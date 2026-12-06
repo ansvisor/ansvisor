@@ -103,6 +103,7 @@ import {
 import { CITED_DAYS, MAX_PASSAGES, type CitedPassage } from '@/lib/content/cited-passages';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   type DraftExportFormat,
 } from '@/lib/content/draft-export';
@@ -1829,6 +1830,7 @@ export function DraftEditor({
       stale: t('suggestions.stale'),
       heading: t('suggestions.heading'),
       links: t('suggestions.links'),
+      replaces: t('suggestions.replaces'),
       basedOn: t('suggestions.basedOn'),
       sourceKinds: {
         prompt: t('suggestions.sourceKinds.prompt'),
@@ -3119,7 +3121,16 @@ export function DraftEditor({
     const name = title.trim() || t('untitled');
     try {
       saveBlob(
-        await draftExportBlob(format, name, html, undefined, draft.sourceUrl, await exportAuthor()),
+        await draftExportBlob(
+          format,
+          name,
+          html,
+          undefined,
+          draft.sourceUrl,
+          await exportAuthor(),
+          undefined,
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
+        ),
         draftExportFileName(name, format, await exportFileWord()),
       );
     } catch (err) {
@@ -4770,6 +4781,7 @@ export function DraftEditor({
       {quality && exportOpen && exportChecks && (
         <ExportDialog
           onClose={() => setExportOpen(null)}
+          draftId={draft.id}
           title={title}
           html={exportOpen.html}
           isNew={draft.method === 'create'}

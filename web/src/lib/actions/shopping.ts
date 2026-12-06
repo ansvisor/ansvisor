@@ -1185,6 +1185,7 @@ const SHELF_CARD_COLUMNS = `
       created_at,
       platform,
       product_title,
+      product_brand,
       price_amount,
       price_currency,
       image_url,
@@ -1196,6 +1197,7 @@ const SHELF_CARD_COLUMNS = `
       marketplace,
       catalog_product_id,
       prompt_results:prompt_result_id (
+        mention_count,
         prompt:prompt_id (
           id,
           text
@@ -1224,7 +1226,10 @@ export async function getShoppingShelf(
     timed('cards', () =>
       fetchAllCards<
         Omit<ShelfCardRow, 'prompt_id' | 'prompt_text'> & {
-          prompt_results: { prompt: { id: string; text: string } | null } | null;
+          prompt_results: {
+            mention_count: number | null;
+            prompt: { id: string; text: string } | null;
+          } | null;
         }
       >(() => cardsInWindow(supabase, brandId, filters, SHELF_CARD_COLUMNS)),
     ),
@@ -1241,6 +1246,7 @@ export async function getShoppingShelf(
     ...card,
     prompt_id: prompt_results?.prompt?.id ?? null,
     prompt_text: prompt_results?.prompt?.text ?? null,
+    mention_count: prompt_results?.mention_count ?? null,
   }));
   return {
     rows: buildShelf(cards),

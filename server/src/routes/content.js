@@ -507,6 +507,7 @@ router.get('/brand/:brandId', async (req, res) => {
       source,
       created_from: createdFrom,
       created_to: createdTo,
+      hide_on_site: hideOnSite,
       limit = 50,
       offset = 0,
       sort = 'score',
@@ -545,6 +546,15 @@ router.get('/brand/:brandId', async (req, res) => {
       // When it was suggested (CONTENT-002's date filter).
       if (fromBound) filteredQuery = filteredQuery.gte('created_at', fromBound);
       if (toBound) filteredQuery = filteredQuery.lte('created_at', toBound);
+
+      // "Hide topics my site has": a new page whose topic the site already
+      // has pages like (the ones Write this offers to expand, item 10). Work
+      // on an existing page stays listed.
+      if (hideOnSite === '1') {
+        filteredQuery = filteredQuery.or(
+          'source_data->consideredPages.is.null,decision.neq.create',
+        );
+      }
 
       // A prompt matches its cluster's opportunities, own or merged, and any
       // older opportunity written for the prompt itself.

@@ -21,6 +21,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
+import { brandLanguage } from './brand-language.js';
 import { planTasks } from './tasks/plan.js';
 import { getTask } from './tasks/registry.js';
 import { brandNoOf } from './action-code.js';
@@ -68,11 +69,11 @@ export function modeFor(taskKey, who) {
  * line on it ("Rewrite the page for women's fit and weight") as the task's
  * why, and the product's page where it's done on the page.
  */
-export function productTasks(work, { sources, payload }) {
+export function productTasks(work, { sources, payload, language = null }) {
   const keys = work.flatMap((item) => WORK_TASKS[item.type] ?? []);
   const plan = planTasks(
     { id: PRODUCT_ACTION_KIND, tasks: keys.map((id) => ({ id })) },
-    { sources, payload },
+    { sources, payload, language },
   );
   return plan.map((item) => {
     const from = work.find((w) => WORK_TASKS[w.type]?.includes(item.taskKey));
@@ -169,8 +170,12 @@ export async function sendProductActions(brandId, { target, work, promptIds, use
   };
 
   // Planned before the action opens: one without a task isn't opened.
-  const sources = await resolveBrandSources(brandId);
-  const plan = productTasks(work, { sources, payload });
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
+  const plan = productTasks(work, { sources, payload, language });
   if (!plan.length) {
     throw httpError('None of the work picked has a task to plan for this brand.', 422);
   }

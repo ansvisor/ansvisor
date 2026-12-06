@@ -23,6 +23,7 @@ import captureAiTraffic from './definitions/g01-capture-ai-traffic.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 
 export const TRAFFIC_PAGES_ACTION_KIND = 'traffic_pages';
@@ -268,10 +269,14 @@ export async function sendTrafficPagesToActionCenter(brandId, { pages, reason, f
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: TRAFFIC_PAGES_ACTION_KIND, tasks: trafficPagesTasks(reason) },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

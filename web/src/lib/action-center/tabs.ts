@@ -1,5 +1,8 @@
-/** Action Center › Today: the Action Center's first tab, where it opens. */
+/** Action Center › Today: where the Action Center opens. */
 export const ACTION_CENTER_TODAY = '/dashboard/action-center/today';
+
+/** Action Center › Playbook: the first tab, the brand's 14-day road map (lib/playbooks). */
+export const ACTION_CENTER_PLAYBOOK = '/dashboard/action-center/playbook';
 
 /** KPIs' page: one of History's views, not a tab of its own. */
 export const ACTION_CENTER_KPIS = '/dashboard/action-center/kpis';
@@ -12,7 +15,7 @@ export const ACTION_CENTER_KPIS = '/dashboard/action-center/kpis';
 export const ACTION_CENTER_REVIEW = '/dashboard/action-center/review';
 
 /**
- * The Action Center's tabs, in order: Today first, then Actions, Signals,
+ * The Action Center's tabs, in order: Playbook first, Today, then Actions, Signals,
  * Agents and History. Agents is Agent Center, at its own address
  * (/dashboard/agents), so its menu section, its links and Chat's routes to
  * it stay as they are; it shows only with the new Chat on, a plan with
@@ -21,6 +24,7 @@ export const ACTION_CENTER_REVIEW = '/dashboard/action-center/review';
  * either: its page stays, reached from Today.
  */
 export const ACTION_CENTER_TABS = [
+  { key: 'playbook', href: ACTION_CENTER_PLAYBOOK },
   { key: 'today', href: ACTION_CENTER_TODAY },
   { key: 'actions', href: '/dashboard/action-center/actions' },
   { key: 'signals', href: '/dashboard/action-center/signals' },

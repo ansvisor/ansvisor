@@ -58,9 +58,9 @@ const {
 
 const messagesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
 const written = [];
-/** A throwaway language file next to English, removed after each test. */
+/** A throwaway language file in this test file's own copy of the folder. */
 function addLanguage(code, tree) {
-  const file = path.join(messagesDir, `${code}.json`);
+  const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, `${code}.json`);
   fs.writeFileSync(file, JSON.stringify(tree));
   written.push(file);
   forgetMessages();
@@ -128,6 +128,13 @@ describe('languages', () => {
       a: 'x',
       b: { c: 'z' },
     });
+  });
+
+  it('takes a translated list only whole: as many items, each a non-empty string', () => {
+    const base = { ok: ['One', 'Two'], short: ['One', 'Two'], blank: ['One', 'Two'], odd: ['One'] };
+    expect(
+      mergeMessages(base, { ok: ['Bir', 'İki'], short: ['Bir'], blank: ['Bir', ''], odd: [1] }),
+    ).toEqual({ ok: ['Bir', 'İki'], short: ['One', 'Two'], blank: ['One', 'Two'], odd: ['One'] });
   });
 
   it('formats numbers and dates by language, English staying en-US', () => {

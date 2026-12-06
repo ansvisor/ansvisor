@@ -1,11 +1,12 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   ArrowUpRight,
+  ChevronDown,
   Eye,
   HelpCircle,
   Layers,
@@ -13,12 +14,14 @@ import {
   ListOrdered,
   MessageCircle,
   PieChart,
+  Pin,
   Quote,
   Sigma,
   Smile,
   Target,
   type LucideIcon,
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
@@ -34,6 +37,17 @@ import type {
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import {
+  DEFAULT_KPI_PINS,
+  KPI_KEYS,
+  KPI_PINS_STORAGE_KEY,
+  MAX_KPI_PINS,
+  normalizeKpiPins,
+  toggleKpiPin,
+  unpinnedKpis,
+  type KpiKey,
+} from '@/lib/insights-kpi-pins';
+import { readKpiPins, saveKpiPins } from '@/lib/actions/kpi-pins';
+import {
   lowerIsGood,
   signedChange,
   signedValue,
@@ -44,6 +58,7 @@ import {
   type RateSample,
 } from './kpi-format';
 import { FormulaDialog, type FormulaSection } from './_formula-dialog';
+import { isFirstMeasurement } from './summary-format';
 
 // ─── Info tooltip ─────────────────────────────────────────────────────────────
 
@@ -112,7 +127,7 @@ export function InfoTip({ content }: { content: string }) {
  * A daily sparkline. Days without a value are skipped; fewer than two
  * points draw nothing. Grey normally, red when the card's change is bad.
  */
-function Sparkline({ values, bad }: { values: (number | null)[]; bad: boolean }) {
+export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boolean }) {
   const points = values
     .map((v, i) => (v === null ? null : { i, v }))
     .filter((p): p is { i: number; v: number } => p !== null);
@@ -188,6 +203,24 @@ interface MetricCardProps {
   formulaLabel?: string;
   /** "Based on N answers · See answers": the answers behind the number. */
   answers?: { text: string; action: string; label: string; onSee: () => void } | null;
+  /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
+  size?: 'default' | 'compact';
+  /**
+   * The page's main number (the owner's mockup, idea 6): its card takes the
+   * warm light in its corner; the number keeps its colour. One a page.
+   */
+  main?: boolean;
+  /**
+   * Pin or unpin the card in the Overview's row: the button shows on hover
+   * (always under "Show all"); a pinned card's place, 1 to 5, while open.
+   */
+  pin?: {
+    pinned: boolean;
+    label: string;
+    onToggle: () => void;
+    order?: number;
+    alwaysShown?: boolean;
+  };
 }
 
 /** One KPI card, as in the v2 mockup: label, value with its change, a line of context, a sparkline. */
@@ -207,10 +240,16 @@ export function MetricCard({
   onFormula,
   formulaLabel,
   answers,
+  size = 'default',
+  main = false,
+  pin,
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
+  const compact = size === 'compact';
   return (
     <Card
+      data-kpi-size={compact ? 'compact' : undefined}
+      data-kpi-main={main ? '' : undefined}
       onClick={onClick}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -225,8 +264,10 @@ export function MetricCard({
             }
           : undefined
       }
+      data-kpi-pinned={pin?.pinned ? '' : undefined}
       className={cn(
-        'group flex min-w-0 flex-col gap-1.5 rounded-xl px-4 pt-3.5 pb-2.5',
+        'group relative flex min-w-0 flex-col rounded-xl px-4',
+        compact ? 'gap-1 pt-2.5 pb-2' : 'gap-1.5 pt-3.5 pb-2.5',
         clickable &&
           'cursor-pointer transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
@@ -255,6 +296,30 @@ export function MetricCard({
           </button>
         )}
         <span className="flex-1" />
+        {pin && (
+          <button
+            type="button"
+            aria-label={pin.label}
+            aria-pressed={pin.pinned}
+            title={pin.label}
+            data-slot="kpi-pin"
+            // Inside a clickable card: pin it, not open its page.
+            onClick={(e) => {
+              e.stopPropagation();
+              pin.onToggle();
+            }}
+            onKeyDown={(e) => e.stopPropagation()}
+            className={cn(
+              'inline-flex h-5 shrink-0 items-center gap-0.5 rounded-sm px-0.5 text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              pin.alwaysShown ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+            )}
+          >
+            {pin.order !== undefined && (
+              <span className="text-[10px] font-semibold tabular-nums">{pin.order}</span>
+            )}
+            <Pin className={cn('h-3 w-3', pin.pinned && 'fill-current')} aria-hidden />
+          </button>
+        )}
         <span className="relative flex h-4 w-4 items-center justify-center">
           <Icon
             className={cn(
@@ -271,7 +336,12 @@ export function MetricCard({
         </span>
       </div>
       <div className="flex items-baseline gap-2">
-        <span className="text-[28px] font-semibold leading-tight tracking-tight tabular-nums">
+        <span
+          className={cn(
+            'font-semibold leading-tight tracking-tight tabular-nums',
+            compact ? 'text-xl' : 'text-[28px]',
+          )}
+        >
           {value}
         </span>
         {unit && <span className="text-sm text-muted-foreground tabular-nums">{unit}</span>}
@@ -342,9 +412,10 @@ interface KpiRowsProps {
 }
 
 /**
- * The Insights KPI cards (VIS-003): today's five on the first row, the new
- * rates on the second, as in the v2 mockup. Changes are against the previous
- * period; the values themselves cover every prompt in the window.
+ * The Insights KPI cards (VIS-003), as in the approved Visibility mockup: four
+ * larger cards first (Visibility, Mentions, Citations, Net sentiment), then
+ * five smaller ones (Tracked prompts and the rates). Changes are against the
+ * previous period; the values themselves cover every prompt in the window.
  */
 export function KpiRows({
   summary,
@@ -375,7 +446,15 @@ export function KpiRows({
     `${tip} ${t(`sampleTip.${s.of}`, { count: s.count })}`;
   const rateSub = (s: RateSample, sub: React.ReactNode, hasValue = true) =>
     hasValue && low(s) ? t('lowSample', { count: s.count }) : sub;
-  const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : delta);
+  // A brand's first measurement has no earlier period: no card shows a
+  // change, and Tracked prompts no "+N" new prompts (every prompt is new).
+  const first = isFirstMeasurement({ comparison });
+  const changeOf = (delta: Change | null) => (first ? null : delta);
+  const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
+  // A rate's change is in percentage points: "+5 pts", never a bare "+5"
+  // that could be read as five prompts.
+  const points = (delta: Change | null): Change | null =>
+    delta && { ...delta, text: t('pointsChange', { value: delta.text }) };
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -414,7 +493,7 @@ export function KpiRows({
           })
         : null;
   // Under a change, what it is against; nothing without one.
-  const vsPrevious = (change: number | null) => (change === null ? null : t('vsPrevious'));
+  const vsPrevious = (change: number | null) => (change === null || first ? null : t('vsPrevious'));
 
   const quota =
     trackedPrompts && trackedPrompts.quotaLimit !== -1
@@ -434,181 +513,313 @@ export function KpiRows({
   const daily = <K extends keyof KpiSeriesDay>(key: K) =>
     series ? series.map((d) => d[key] as number | null) : null;
 
-  return (
-    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <MetricCard
-          label={t('visibility')}
-          tooltip={rateTip(t('visibilityTip'), samples.visibility)}
-          icon={Eye}
-          // No trend read: "No data", never a 0 that reads as a score.
-          value={
-            trend ? (
-              f.number(trend.summary.rate)
-            ) : trendPending ? (
-              <Skeleton data-slot="kpi-pending" className="h-9 w-24" />
-            ) : (
-              none
-            )
-          }
-          delta={rateDelta(samples.visibility, upIsGood(trend?.summary.change ?? null, { locale }))}
-          // The rank stays beside a short mark (the count is in the tooltip):
-          // the card is narrow, and the leaderboard is marked too.
-          sub={
-            trend && low(samples.visibility)
-              ? visibilitySub
-                ? `${visibilitySub} · ${t('lowSampleShort')}`
-                : t('lowSample', { count: samples.visibility.count })
-              : visibilitySub
-          }
-          spark={trend ? trend.points.map((p) => p.values.you ?? null) : null}
-          onClick={() => onBreakdown('visibility')}
-          {...formulaFor('visibility', t('visibility'))}
-          answers={seeAnswers(
-            'visibility',
-            summary.totalResults,
-            t('basedOnAnswers', { count: summary.totalResults }),
-          )}
-          clickLabel={t('viewBreakdown', { metric: t('visibility') })}
-        />
-        <MetricCard
-          label={t('trackedPrompts')}
-          tooltip={
-            quota
-              ? t('trackedPromptsTip', {
+  // The person's row (profiles.kpi_pins), this browser's copy first so the
+  // row doesn't move when the profile answers.
+  const [pins, setPins] = useState<KpiKey[]>(() => {
+    try {
+      return (
+        normalizeKpiPins(JSON.parse(localStorage.getItem(KPI_PINS_STORAGE_KEY) ?? 'null')) ?? [
+          ...DEFAULT_KPI_PINS,
+        ]
+      );
+    } catch {
+      return [...DEFAULT_KPI_PINS];
+    }
+  });
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void readKpiPins().then((saved) => {
+      if (!live || !saved) return;
+      setPins(saved);
+      try {
+        localStorage.setItem(KPI_PINS_STORAGE_KEY, JSON.stringify(saved));
+      } catch {}
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const rest = unpinnedKpis(pins);
+  const togglePin = (key: KpiKey) => {
+    const change = toggleKpiPin(pins, key);
+    const name = t(key);
+    if (change.kind === 'kept') {
+      toast(t('pinKeepOne'));
+      return;
+    }
+    setPins(change.pins);
+    try {
+      localStorage.setItem(KPI_PINS_STORAGE_KEY, JSON.stringify(change.pins));
+    } catch {}
+    void saveKpiPins(change.pins);
+    toast(
+      change.kind === 'unpinned'
+        ? t('unpinned', { metric: name })
+        : change.replaced
+          ? t('pinnedReplaced', { metric: name, replaced: t(change.replaced) })
+          : t('pinned', { metric: name }),
+    );
+  };
+  const pinFor = (key: KpiKey, pinned: boolean, order?: number) => ({
+    pinned,
+    order,
+    alwaysShown: !pinned || order !== undefined,
+    label: t(pinned ? 'unpinLabel' : 'pinLabel', { metric: t(key) }),
+    onToggle: () => togglePin(key),
+  });
+
+  // The nine cards, by key; the row and "Show all" place them.
+  const CARDS: Record<
+    KpiKey,
+    (extra: Pick<MetricCardProps, 'pin' | 'size'>) => React.ReactElement
+  > = {
+    visibility: (extra) => (
+      <MetricCard
+        main
+        label={t('visibility')}
+        tooltip={rateTip(t('visibilityTip'), samples.visibility)}
+        icon={Eye}
+        // No trend read: "No data", never a 0 that reads as a score.
+        value={
+          trend ? (
+            f.number(trend.summary.rate)
+          ) : trendPending ? (
+            <Skeleton data-slot="kpi-pending" className="h-9 w-24" />
+          ) : (
+            none
+          )
+        }
+        delta={rateDelta(samples.visibility, upIsGood(trend?.summary.change ?? null, { locale }))}
+        // The rank stays beside a short mark (the count is in the tooltip):
+        // the card is narrow, and the leaderboard is marked too.
+        sub={
+          trend && low(samples.visibility)
+            ? visibilitySub
+              ? `${visibilitySub} · ${t('lowSampleShort')}`
+              : t('lowSample', { count: samples.visibility.count })
+            : visibilitySub
+        }
+        spark={trend ? trend.points.map((p) => p.values.you ?? null) : null}
+        onClick={() => onBreakdown('visibility')}
+        {...formulaFor('visibility', t('visibility'))}
+        answers={seeAnswers(
+          'visibility',
+          summary.totalResults,
+          t('basedOnAnswers', { count: summary.totalResults }),
+        )}
+        clickLabel={t('viewBreakdown', { metric: t('visibility') })}
+        {...extra}
+      />
+    ),
+    mentions: (extra) => (
+      <MetricCard
+        label={t('mentions')}
+        tooltip={t('mentionsTip')}
+        icon={MessageCircle}
+        value={f.compact(summary.totalMentions)}
+        delta={changeOf(upIsGood(summary.mentionsChange, { percent: true, locale }))}
+        sub={vsPrevious(summary.mentionsChange)}
+        spark={daily('mentions')}
+        onClick={() => onNavigate(mentionsHref)}
+        clickLabel={t('openMentions')}
+        {...formulaFor('mentions', t('mentions'))}
+        answers={seeAnswers(
+          'mentions',
+          summary.mentioningResults,
+          t('answersNameYou', { count: summary.mentioningResults }),
+        )}
+        {...extra}
+      />
+    ),
+    citations: (extra) => (
+      <MetricCard
+        label={t('citations')}
+        tooltip={t('citationsTip')}
+        icon={Quote}
+        value={f.compact(summary.totalCitations)}
+        delta={changeOf(upIsGood(summary.citationsChange, { percent: true, locale }))}
+        sub={vsPrevious(summary.citationsChange)}
+        spark={daily('citations')}
+        // The card counts the brand's own citations: Citations on Brand.
+        onClick={() => onNavigate('/dashboard/citations?scope=own')}
+        clickLabel={t('openCitations')}
+        {...formulaFor('citations', t('citations'))}
+        {...extra}
+      />
+    ),
+    netSentiment: (extra) => (
+      <MetricCard
+        label={t('netSentiment')}
+        tooltip={rateTip(t('netSentimentTip'), samples.netSentiment)}
+        icon={Smile}
+        value={summary.netSentiment === null ? none : signedValue(summary.netSentiment, locale)}
+        delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
+        sub={rateSub(
+          samples.netSentiment,
+          summary.netSentiment === null
+            ? null
+            : t('sentimentSplit', {
+                positive: f.percent(summary.positiveSentimentPct),
+                negative: f.percent(summary.negativeSentimentPct ?? 0),
+              }),
+          summary.netSentiment !== null,
+        )}
+        spark={daily('netSentiment')}
+        onClick={() => onNavigate(mentionsHref)}
+        clickLabel={t('openSentiment')}
+        {...formulaFor('sentiment', t('netSentiment'))}
+        {...extra}
+      />
+    ),
+    trackedPrompts: (extra) => (
+      <MetricCard
+        label={t('trackedPrompts')}
+        tooltip={
+          quota
+            ? t('trackedPromptsTip', {
+                used: f.number(quota.used),
+                limit: f.number(quota.limit),
+              })
+            : t('trackedPromptsTipUnlimited')
+        }
+        icon={Layers}
+        value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
+        delta={
+          comparison && comparison.newPrompts > 0 && !first
+            ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
+            : null
+        }
+        sub={trackedSub}
+        quota={
+          quota
+            ? {
+                ...quota,
+                label: t('quotaLabel', {
                   used: f.number(quota.used),
                   limit: f.number(quota.limit),
-                })
-              : t('trackedPromptsTipUnlimited')
-          }
-          icon={Layers}
-          value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
-          delta={
-            comparison && comparison.newPrompts > 0
-              ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
-              : null
-          }
-          sub={trackedSub}
-          quota={
-            quota
-              ? {
-                  ...quota,
-                  label: t('quotaLabel', {
-                    used: f.number(quota.used),
-                    limit: f.number(quota.limit),
-                  }),
-                }
-              : null
-          }
-          onClick={() => onNavigate('/dashboard/prompts')}
-          clickLabel={t('openPrompts')}
-        />
-        <MetricCard
-          label={t('mentions')}
-          tooltip={t('mentionsTip')}
-          icon={MessageCircle}
-          value={f.compact(summary.totalMentions)}
-          delta={upIsGood(summary.mentionsChange, { percent: true, locale })}
-          sub={vsPrevious(summary.mentionsChange)}
-          spark={daily('mentions')}
-          onClick={() => onNavigate(mentionsHref)}
-          clickLabel={t('openMentions')}
-          {...formulaFor('mentions', t('mentions'))}
-          answers={seeAnswers(
-            'mentions',
-            summary.mentioningResults,
-            t('answersNameYou', { count: summary.mentioningResults }),
-          )}
-        />
-        <MetricCard
-          label={t('citations')}
-          tooltip={t('citationsTip')}
-          icon={Quote}
-          value={f.compact(summary.totalCitations)}
-          delta={upIsGood(summary.citationsChange, { percent: true, locale })}
-          sub={vsPrevious(summary.citationsChange)}
-          spark={daily('citations')}
-          // The card counts the brand's own citations: Citations on Brand.
-          onClick={() => onNavigate('/dashboard/citations?scope=own')}
-          clickLabel={t('openCitations')}
-          {...formulaFor('citations', t('citations'))}
-        />
-        <MetricCard
-          label={t('netSentiment')}
-          tooltip={rateTip(t('netSentimentTip'), samples.netSentiment)}
-          icon={Smile}
-          value={summary.netSentiment === null ? none : signedValue(summary.netSentiment, locale)}
-          delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
-          sub={rateSub(
-            samples.netSentiment,
-            summary.netSentiment === null
-              ? null
-              : t('sentimentSplit', {
-                  positive: f.percent(summary.positiveSentimentPct),
-                  negative: f.percent(summary.negativeSentimentPct ?? 0),
                 }),
-            summary.netSentiment !== null,
-          )}
-          spark={daily('netSentiment')}
-          onClick={() => onNavigate(mentionsHref)}
-          clickLabel={t('openSentiment')}
-          {...formulaFor('sentiment', t('netSentiment'))}
-        />
+              }
+            : null
+        }
+        onClick={() => onNavigate('/dashboard/prompts')}
+        clickLabel={t('openPrompts')}
+        {...extra}
+      />
+    ),
+    coverage: (extra) => (
+      <MetricCard
+        label={t('coverage')}
+        tooltip={t('coverageTip')}
+        icon={Target}
+        value={pct(coverage?.value ?? null)}
+        delta={changeOf(points(upIsGood(coverage?.change ?? null, { locale })))}
+        // Coverage counts prompts, and its line already gives them.
+        sub={
+          coverage
+            ? t('coverageSub', {
+                visible: f.number(coverage.visiblePrompts),
+                active: f.number(coverage.activePrompts),
+              })
+            : null
+        }
+        spark={daily('coverage')}
+        {...formulaFor('coverage', t('coverage'))}
+        {...extra}
+      />
+    ),
+    shareOfVoice: (extra) => (
+      <MetricCard
+        label={t('shareOfVoice')}
+        tooltip={rateTip(t('shareOfVoiceTip'), samples.shareOfVoice)}
+        icon={PieChart}
+        value={pct(sov ? sov.overallSov : null)}
+        delta={rateDelta(
+          samples.shareOfVoice,
+          points(upIsGood(sov?.overallSovChange ?? null, { locale })),
+        )}
+        sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
+        spark={daily('shareOfVoice')}
+        {...formulaFor('shareOfVoice', t('shareOfVoice'))}
+        {...extra}
+      />
+    ),
+    avgPosition: (extra) => (
+      <MetricCard
+        label={t('avgPosition')}
+        tooltip={rateTip(t('avgPositionTip'), samples.avgPosition)}
+        icon={ListOrdered}
+        value={summary.avgPosition === null ? none : `#${f.number(summary.avgPosition)}`}
+        delta={rateDelta(samples.avgPosition, lowerIsGood(summary.avgPositionChange, locale))}
+        sub={rateSub(samples.avgPosition, t('avgPositionSub'), summary.avgPosition !== null)}
+        spark={daily('avgPosition')}
+        {...formulaFor('position', t('avgPosition'))}
+        {...extra}
+      />
+    ),
+    citationRate: (extra) => (
+      <MetricCard
+        label={t('citationRate')}
+        tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
+        icon={Link2}
+        value={pct(summary.citationRate)}
+        delta={rateDelta(
+          samples.citationRate,
+          points(upIsGood(summary.citationRateChange, { locale })),
+        )}
+        sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
+        spark={daily('citationRate')}
+        {...formulaFor('citationRate', t('citationRate'))}
+        {...extra}
+      />
+    ),
+  };
+
+  return (
+    <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
+      {/* The pinned cards: one row on wide screens, three and two below. */}
+      <div
+        data-slot="kpi-row-main"
+        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+      >
+        {pins.map((key, index) => (
+          <Fragment key={key}>
+            {CARDS[key]({ pin: pinFor(key, true, showAll ? index + 1 : undefined) })}
+          </Fragment>
+        ))}
+      </div>
+      <div className="-mt-1.5 flex justify-end">
+        <button
+          type="button"
+          data-slot="kpi-show-all"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((open) => !open)}
+          className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {showAll ? t('showLess') : t('showAll', { count: KPI_KEYS.length })}
+          <ChevronDown
+            className={cn('h-3 w-3 transition-transform', showAll && 'rotate-180')}
+            aria-hidden
+          />
+        </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard
-          label={t('coverage')}
-          tooltip={t('coverageTip')}
-          icon={Target}
-          value={pct(coverage?.value ?? null)}
-          delta={upIsGood(coverage?.change ?? null, { locale })}
-          // Coverage counts prompts, and its line already gives them.
-          sub={
-            coverage
-              ? t('coverageSub', {
-                  visible: f.number(coverage.visiblePrompts),
-                  active: f.number(coverage.activePrompts),
-                })
-              : null
-          }
-          spark={daily('coverage')}
-          {...formulaFor('coverage', t('coverage'))}
-        />
-        <MetricCard
-          label={t('shareOfVoice')}
-          tooltip={rateTip(t('shareOfVoiceTip'), samples.shareOfVoice)}
-          icon={PieChart}
-          value={pct(sov ? sov.overallSov : null)}
-          delta={rateDelta(
-            samples.shareOfVoice,
-            upIsGood(sov?.overallSovChange ?? null, { locale }),
-          )}
-          sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
-          spark={daily('shareOfVoice')}
-          {...formulaFor('shareOfVoice', t('shareOfVoice'))}
-        />
-        <MetricCard
-          label={t('avgPosition')}
-          tooltip={rateTip(t('avgPositionTip'), samples.avgPosition)}
-          icon={ListOrdered}
-          value={summary.avgPosition === null ? none : `#${f.number(summary.avgPosition)}`}
-          delta={rateDelta(samples.avgPosition, lowerIsGood(summary.avgPositionChange, locale))}
-          sub={rateSub(samples.avgPosition, t('avgPositionSub'), summary.avgPosition !== null)}
-          spark={daily('avgPosition')}
-          {...formulaFor('position', t('avgPosition'))}
-        />
-        <MetricCard
-          label={t('citationRate')}
-          tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
-          icon={Link2}
-          value={pct(summary.citationRate)}
-          delta={rateDelta(samples.citationRate, upIsGood(summary.citationRateChange, { locale }))}
-          sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
-          spark={daily('citationRate')}
-          {...formulaFor('citationRate', t('citationRate'))}
-        />
-      </div>
+      {showAll && rest.length > 0 && (
+        <div className="-mt-1.5 flex flex-col gap-2">
+          <p className="text-xs text-muted-foreground">{t('pinHint', { max: MAX_KPI_PINS })}</p>
+          {/* The rest, smaller, each with its Pin. */}
+          <div
+            data-slot="kpi-row-more"
+            className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+          >
+            {rest.map((key) => (
+              <Fragment key={key}>
+                {CARDS[key]({ size: 'compact', pin: pinFor(key, false) })}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+      )}
 
       <FormulaDialog
         open={formula !== null}

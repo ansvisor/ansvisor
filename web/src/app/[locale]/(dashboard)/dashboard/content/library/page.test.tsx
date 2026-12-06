@@ -18,6 +18,10 @@ const setContentDraftStatus = vi.fn();
 const archiveContentDraft = vi.fn();
 const deleteContentDraft = vi.fn();
 const getContentDraftPages = vi.fn();
+const getDraftHowMade = vi.fn();
+vi.mock('@/lib/actions/content-how-made', () => ({
+  getDraftHowMade: (...args: unknown[]) => getDraftHowMade(...args),
+}));
 // No white label kit: downloads keep Ansvisor's names (export-name.test.ts has a kit's).
 vi.mock('@/lib/actions/white-label', () => ({
   getExportBranding: async () => ({ ok: true, branding: null }),
@@ -47,12 +51,19 @@ vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => []) }
 vi.mock('@/lib/actions/action-center', () => ({ assignAction: vi.fn() }));
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
     </a>
   ),
   useRouter: () => ({ push }),
+}));
+// Content's tabs are section-tabs.test.tsx's: here, where the header draws them.
+vi.mock('@/components/layout/section-tabs', () => ({
+  SectionTabs: ({ section }: { section: string }) => (
+    <nav data-testid="content-tabs" data-section={section} />
+  ),
 }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
@@ -223,6 +234,7 @@ beforeEach(() => {
   setContentDraftStatus.mockReset().mockResolvedValue(undefined);
   archiveContentDraft.mockReset().mockResolvedValue(undefined);
   deleteContentDraft.mockReset().mockResolvedValue(undefined);
+  getDraftHowMade.mockReset().mockResolvedValue(null);
   getContentDraftPages.mockReset().mockImplementation(async (_brand: string, ids: string[]) => ({
     pages: ids.map((id) => ({
       id,
@@ -1401,6 +1413,37 @@ describe('a Library row’s menu (00233)', () => {
     expect(await readText(blob)).toBe('# Pipeline forecasting\n\nTeams trust it.\n');
   });
 
+  it('ends a row’s HTML export with the page on how it was made, and not its Markdown', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    getDraftHowMade.mockResolvedValue({
+      method: 'optimize',
+      opportunity: null,
+      prompts: ['best forecasting tool'],
+      fanouts: [],
+      brief: null,
+      standards: null,
+      rules: null,
+      products: [],
+      sources: [],
+      quality: null,
+      createdAt: '2026-10-18T09:00:00Z',
+      updatedAt: '2026-10-19T09:00:00Z',
+    });
+    await renderPage();
+    await pick('Pipeline forecasting', 'Export HTML');
+    await act(async () => {});
+    expect(getDraftHowMade).toHaveBeenCalledWith('d1');
+    const html = await readText(saveBlob.mock.calls[0][0] as Blob);
+    expect(html).toContain('page-break-before:always');
+    expect(html).toContain('How this content was made');
+    expect(html).toContain('best forecasting tool');
+
+    getDraftHowMade.mockClear();
+    await pick('Pipeline forecasting', 'Export Markdown');
+    await act(async () => {});
+    expect(getDraftHowMade).not.toHaveBeenCalled();
+  });
+
   it("gives an optimize draft's CSV the live page's slug, for a CMS import to update it", async () => {
     getContentDrafts.mockResolvedValue([row({})]);
     await renderPage();
@@ -1428,7 +1471,7 @@ describe('a Library row’s menu (00233)', () => {
 describe('the Library’s Export and Created filter (CE-002)', () => {
   const openExport = async () => {
     const trigger = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === 'Export',
+      (b) => b.getAttribute('aria-label') === 'Export',
     )!;
     await act(async () => {
       trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
@@ -1606,7 +1649,7 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     readCmsStatuses.mockReturnValue(new Promise(() => {}));
     await renderPage();
     const exportButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === 'Export',
+      (b) => b.getAttribute('aria-label') === 'Export',
     )!;
     expect(exportButton.disabled).toBe(true);
   });
@@ -1654,7 +1697,7 @@ describe('the Library’s Export and Created filter (CE-002)', () => {
     await renderPage();
     expect(container.textContent).toContain('Nothing in this tab was created in this period.');
     const exportButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === 'Export',
+      (b) => b.getAttribute('aria-label') === 'Export',
     )!;
     expect(exportButton.disabled).toBe(true);
   });
@@ -1920,5 +1963,83 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
     await renderPage();
     expect(view().filters).toEqual([]);
     expect(view().view).toEqual({ tab: 'archived' });
+  });
+});
+
+/**
+ * The redesign's header: "Content" with the Library's line under it, then
+ * Content's tabs and, at their right, Export as an icon named on hover and
+ * New content, the one word button. The Library's own tabs and filters stay
+ * under it.
+ */
+describe('the header', () => {
+  const headerRow = () => container.querySelector<HTMLElement>('[data-slot="content-tabs-row"]')!;
+  const actions = () => headerRow().querySelector<HTMLElement>('[data-slot="content-actions"]')!;
+  const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+
+  it('titles the area Content, names the Library for screen readers, and keeps its line', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Content: Library');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Library');
+    expect(container.textContent).toContain('Everything you and the agents wrote or changed.');
+    // The Library's status tabs stay, with their counts.
+    expect(tab('All')).toBeDefined();
+  });
+
+  it('puts the tabs, Export and New content in one row, New content last', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    expect(
+      headerRow().querySelector('[data-testid="content-tabs"]')?.getAttribute('data-section'),
+    ).toBe('/dashboard/content');
+    const buttons = [...actions().querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent || b.getAttribute('aria-label'))).toEqual([
+      'Export',
+      'New content',
+    ]);
+  });
+
+  it('shows Export as an icon named on hover, with what it downloads, opening the three formats', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const trigger = actions().querySelector<HTMLButtonElement>('button[aria-label="Export"]')!;
+    expect(trigger.textContent).toBe('');
+    expect(trigger.disabled).toBe(false);
+    const span = trigger.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    expect(span).not.toBeNull();
+    // Never pinned open; named on hover, and told to screen readers too.
+    expect(tip()).toBeNull();
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    expect(tip()?.textContent).toBe('ExportDownload the drafts listed here, with their pages');
+    const described = (trigger.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(described).toContain('Download the drafts listed here, with their pages');
+
+    await act(async () => {
+      trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      trigger.click();
+    });
+    expect(
+      [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(['Export Word', 'Export Excel', 'Export CSV']);
+  });
+
+  it('keeps the title and the tabs without a brand', async () => {
+    brandState.activeBrandId = null;
+    await renderPage();
+    expect(container.querySelector('h1')?.textContent).toBe('Content: Library');
+    expect(headerRow().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
+    expect(container.textContent).toContain('Select a brand to see its content.');
   });
 });

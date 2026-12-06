@@ -121,6 +121,78 @@ describe('messages, with English as the fallback', () => {
     expect(mergeMessages(base, null)).toEqual(base);
   });
 
+  describe('a list (read with t.raw)', () => {
+    const base = { steps: ['Open it', 'Add it', 'Save'], title: 'Steps' };
+
+    it("takes the language's list when it translates every item", () => {
+      expect(
+        mergeMessages(base, { steps: ['Açın', 'Ekleyin', 'Kaydedin'], title: 'Adımlar' }),
+      ).toEqual({ steps: ['Açın', 'Ekleyin', 'Kaydedin'], title: 'Adımlar' });
+    });
+
+    it('keeps the English list whole when the lengths differ', () => {
+      expect(mergeMessages(base, { steps: ['Açın', 'Ekleyin'] }).steps).toEqual(base.steps);
+      expect(
+        mergeMessages(base, { steps: ['Açın', 'Ekleyin', 'Kaydedin', 'Bitti'] }).steps,
+      ).toEqual(base.steps);
+    });
+
+    it('keeps the English list whole when an item is not a text, or empty', () => {
+      for (const odd of [
+        ['Açın', 2, 'Kaydedin'],
+        ['Açın', '', 'Kaydedin'],
+        ['Açın', null, 'Kaydedin'],
+      ])
+        expect(mergeMessages(base, { steps: odd }).steps).toEqual(base.steps);
+    });
+
+    it('keeps English where the language has a text or a tree instead of a list, and the reverse', () => {
+      expect(mergeMessages(base, { steps: 'Açın', title: ['Adımlar'] })).toEqual(base);
+      expect(mergeMessages(base, { steps: { 0: 'Açın', 1: 'Ekleyin', 2: 'Kaydedin' } })).toEqual(
+        base,
+      );
+    });
+
+    it('still merges nested trees around and above a list', () => {
+      const nested = { a: { b: { list: ['One', 'Two'], text: 'Three' }, c: 'Four' } };
+      expect(mergeMessages(nested, { a: { b: { list: ['Bir', 'İki'] }, c: 'Dört' } })).toEqual({
+        a: { b: { list: ['Bir', 'İki'], text: 'Three' }, c: 'Dört' },
+      });
+    });
+  });
+
+  it("gives each language's lists from its own file wherever the file has them whole", async () => {
+    const listsOf = (tree: unknown, prefix = ''): [string, unknown[]][] =>
+      Array.isArray(tree)
+        ? [[prefix, tree]]
+        : tree && typeof tree === 'object'
+          ? Object.entries(tree).flatMap(([k, v]) => listsOf(v, prefix ? `${prefix}.${k}` : k))
+          : [];
+    const englishLists = new Map(listsOf(english));
+    expect(englishLists.size).toBeGreaterThan(0);
+    for (const locale of TRANSLATED_LOCALES.filter((code) => code !== 'en')) {
+      const own = new Map(listsOf((await import(`../../messages/${locale}.json`)).default));
+      const loaded = listsOf(await loadMessages(locale));
+      expect(loaded.map(([path]) => path)).toEqual([...englishLists.keys()]);
+      for (const [path, list] of loaded) {
+        const source = englishLists.get(path)!;
+        const mine = own.get(path);
+        const whole =
+          mine?.length === source.length &&
+          mine.every((item) => typeof item === 'string' && item !== '');
+        expect(list, `${locale} ${path}`).toEqual(whole ? mine : source);
+      }
+    }
+  });
+
+  it('reads a real list in Turkish: the Netlify log drain steps', async () => {
+    const turkish = (await loadMessages('tr')) as unknown as typeof english;
+    const steps = turkish.traffic.bots.steps.netlify_log_drain;
+    expect(steps).toHaveLength(english.traffic.bots.steps.netlify_log_drain.length);
+    expect(steps[0]).toContain("Netlify'da");
+    expect(steps).not.toEqual(english.traffic.bots.steps.netlify_log_drain);
+  });
+
   it('makes the test language from English at runtime', async () => {
     const pseudo = (await loadMessages(PSEUDO_LOCALE)) as unknown as typeof english;
     expect(pseudo).toEqual(pseudoLocalize(english));

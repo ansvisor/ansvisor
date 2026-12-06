@@ -25,17 +25,39 @@ const database = async () => (await import('../config/supabase.js')).default;
 
 export const DEFAULT_LOCALE = 'en';
 
-const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
+const REPO_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
+
+/**
+ * Where the language files are read: server/messages, or the throwaway copy
+ * a test file works in (ANSVISOR_TEST_MESSAGES_DIR, set by
+ * src/test-messages-dir.js), so test files running side by side never
+ * overwrite or delete each other's language files.
+ */
+export const messagesDir = () => process.env.ANSVISOR_TEST_MESSAGES_DIR || REPO_DIR;
 
 const isTree = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** `base` with `over`'s text where `over` has a non-empty string; keys only `over` has are dropped. */
+/**
+ * A language's list is a translation of English's when it has as many items,
+ * each a non-empty string; anything else keeps the English list whole (as
+ * the web's mergeMessages).
+ */
+const isListFor = (english, next) =>
+  Array.isArray(next) &&
+  next.length === english.length &&
+  next.every((item) => typeof item === 'string' && item !== '');
+
+/**
+ * `base` with `over`'s text where `over` has a non-empty string, and its list
+ * where it has a whole one (isListFor); keys only `over` has are dropped.
+ */
 export function mergeMessages(base, over) {
   if (!isTree(over)) return base;
   const out = {};
   for (const [key, value] of Object.entries(base)) {
     const next = over[key];
     if (isTree(value)) out[key] = mergeMessages(value, next);
+    else if (Array.isArray(value)) out[key] = isListFor(value, next) ? next : value;
     else out[key] = typeof next === 'string' && next !== '' ? next : value;
   }
   return out;
@@ -45,7 +67,7 @@ export function mergeMessages(base, over) {
 function availableCodes() {
   try {
     return fs
-      .readdirSync(DIR)
+      .readdirSync(messagesDir())
       .filter((name) => name.endsWith('.json'))
       .map((name) => name.slice(0, -'.json'.length));
   } catch {
@@ -74,7 +96,7 @@ const cache = new Map();
 
 function readFile(code) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(DIR, `${code}.json`), 'utf8'));
+    return JSON.parse(fs.readFileSync(path.join(messagesDir(), `${code}.json`), 'utf8'));
   } catch {
     return null;
   }

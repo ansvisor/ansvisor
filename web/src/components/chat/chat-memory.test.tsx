@@ -77,10 +77,10 @@ async function settle() {
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
 const openUpgrade = vi.fn();
-async function render({ isLocked = false } = {}) {
+async function render({ isLocked = false, locale = 'en' } = {}) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -142,6 +142,13 @@ describe('Memory', () => {
     ]);
     expect(container.textContent).toContain('20 of 4,000 characters');
     expect(container.textContent).toContain('Say “remember that…” in any chat to add one.');
+  });
+
+  it('writes when a line changed in the interface language', async () => {
+    await render({ locale: 'tr' });
+    expect(rows()[1].textContent).toContain('1 Kas 2026');
+    await render();
+    expect(rows()[1].textContent).toContain('Nov 1, 2026');
   });
 
   it('shows the brand’s rules read-only beside its notes, with where to edit them', async () => {

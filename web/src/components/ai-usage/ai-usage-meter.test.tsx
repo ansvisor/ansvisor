@@ -21,6 +21,7 @@ vi.mock('@/config/plans', async (importOriginal) => ({
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => env.pathname }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   useRouter: () => ({ refresh: () => {} }),
   Link: ({
     href,
@@ -509,7 +510,9 @@ describe('HeaderWithAiUsage', () => {
     );
     const row = container.firstElementChild!;
     expect(row.firstElementChild!.textContent).toBe('Mentions');
-    expect(row.lastElementChild).toBe(trigger());
+    // The meter and Ask Chat share a group centred on each other.
+    expect(row.lastElementChild!.className).toContain('sm:items-center');
+    expect(row.lastElementChild!.lastElementChild).toBe(trigger());
     expect(trigger()!.className).toContain('self-end');
     expect(row.className).toContain('sm:flex-row');
   });
@@ -552,7 +555,7 @@ describe('HeaderWithAiUsage', () => {
       </HeaderWithAiUsage>,
     );
     expect(container.firstElementChild!.className).toContain('pe-8');
-    expect(container.firstElementChild!.lastElementChild).toBe(trigger());
+    expect(container.firstElementChild!.lastElementChild!.lastElementChild).toBe(trigger());
   });
 
   it('leaves the banner to the page with banner={false}', async () => {

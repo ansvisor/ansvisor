@@ -9,7 +9,7 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
-import { reserveRelevanceAllowance, settleRelevanceUsage } from './plan-guard.js';
+import { getOrgPlan, reserveRelevanceAllowance, settleRelevanceUsage } from './plan-guard.js';
 import { withRetry } from './retry.js';
 import { getGscSuggestionCandidates } from './gsc-suggestions.js';
 import { getGaSuggestionCandidates } from './ga-suggestions.js';
@@ -140,12 +140,66 @@ export async function brandPromptTexts(brandId, log) {
 }
 
 /**
- * Suggestions generated per refresh. The schema floor sits well below it: a
+ * Suggestions one model call writes. The schema floor sits well below it: a
  * model that returns a few short of the target should still produce a list,
  * not fail the whole refresh on validation.
  */
-const SUGGESTIONS_PER_REFRESH = 25;
+const SUGGESTIONS_PER_CALL = 25;
 const MIN_SUGGESTIONS = 15;
+
+/**
+ * Suggestions one refresh writes (the owner, 2026-12-01): a full list of 100,
+ * or 50 on a plan that tracks at most 50 prompts (Starter), so the list never
+ * offers far more than the plan can take. Written by parallel calls of
+ * SUGGESTIONS_PER_CALL each, so a refresh takes about as long as one call.
+ */
+export const SUGGESTIONS_PER_REFRESH = 100;
+export const SUGGESTIONS_ON_SMALL_PLANS = 50;
+
+/** How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH). */
+export function suggestionTarget(plan) {
+  const max = plan?.limits?.maxPrompts;
+  return typeof max === 'number' && max > 0 && max <= SUGGESTIONS_ON_SMALL_PLANS
+    ? SUGGESTIONS_ON_SMALL_PLANS
+    : SUGGESTIONS_PER_REFRESH;
+}
+
+/**
+ * What each part of a refresh leans toward. The parts run side by side and
+ * can't see each other's lists, so each asks mostly for one kind of question
+ * and works its own share of the brand's data (partOf): together they cover
+ * every intent without writing the same prompts.
+ */
+const PART_FOCUS = [
+  'comparisons and alternatives: one option against another, or alternatives to a known choice',
+  'best-of and recommendations for a use, a budget or a kind of person',
+  'how-to and problem-solving questions',
+  'buying decisions: price and value, which type to choose, reviews and trust',
+];
+
+/** Part `part` of `parts`' share of a list: every parts-th item, so no two parts get the same one. */
+export function partOf(list, part, parts) {
+  return parts <= 1 ? list : list.filter((_, i) => i % parts === part);
+}
+
+/**
+ * The parts' suggestions as one list, in part order, without two of the same
+ * prompt (promptKey), up to `target`.
+ */
+export function mergeParts(parts, target) {
+  const seen = new Set();
+  const merged = [];
+  for (const suggestions of parts) {
+    for (const s of suggestions) {
+      const key = promptKey(s.text);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      merged.push(s);
+      if (merged.length >= target) return merged;
+    }
+  }
+  return merged;
+}
 // Floors for suggestions drawn from the brand's own data, when it has any —
 // about two in five from Search Console and one in four from Analytics, and
 // a few shopping questions from its catalog (ECOM-003).
@@ -216,7 +270,7 @@ const newSuggestionSchema = z.object({
       }),
     )
     .min(MIN_SUGGESTIONS)
-    .max(SUGGESTIONS_PER_REFRESH),
+    .max(SUGGESTIONS_PER_CALL),
 });
 
 // Relevance (VIS-011), asked for while the org's monthly allowance covers it.
@@ -233,12 +287,12 @@ const ratedSuggestionSchema = z.object({
       }),
     )
     .min(MIN_SUGGESTIONS)
-    .max(SUGGESTIONS_PER_REFRESH),
+    .max(SUGGESTIONS_PER_CALL),
 });
 
 const SUGGESTION_TTL_HOURS = 48;
 
-/** Model calls one refresh may make (withRetry's attempts). */
+/** Model calls one part of a refresh may make (withRetry's attempts). */
 const REFRESH_ATTEMPTS = 3;
 
 /**
@@ -253,7 +307,7 @@ async function reserveRating(orgId, brandId, modelId, log) {
       brandId,
       modelId,
       costUsd: ratingCostUsd(modelId, {
-        suggestions: SUGGESTIONS_PER_REFRESH,
+        suggestions: SUGGESTIONS_PER_CALL,
         attempts: REFRESH_ATTEMPTS,
       }),
     });
@@ -275,14 +329,21 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
     await settleRelevanceUsage(reservation.id, {
       attempts,
       usage,
-      costUsd: ratingCostUsd(modelId, { suggestions: SUGGESTIONS_PER_REFRESH, attempts }),
+      costUsd: ratingCostUsd(modelId, { suggestions: SUGGESTIONS_PER_CALL, attempts }),
     });
   } catch (err) {
     log.error({ err }, 'suggestion relevance usage settle error');
   }
 }
 
-async function generateSuggestions(brandId, { orgId, log }) {
+/**
+ * Writes a refresh's suggestions: the brand's context and data are read once,
+ * then `target` suggestions are asked for in parts of SUGGESTIONS_PER_CALL,
+ * side by side (generatePart), each with its share of the data and its own
+ * lean (PART_FOCUS). A part that fails is left out as long as one wrote a
+ * list; with none, the first failure is thrown.
+ */
+async function generateSuggestions(brandId, { orgId, log, target = SUGGESTIONS_PER_REFRESH }) {
   const ctx = await loadSuggestionContext(brandId);
   const langName = getLanguageName(ctx.brand.language);
 
@@ -311,13 +372,72 @@ async function generateSuggestions(brandId, { orgId, log }) {
 
   const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
   const aiModel = resolveModel(promptModel);
+  const parts = Math.max(1, Math.ceil(target / SUGGESTIONS_PER_CALL));
+  const results = await Promise.allSettled(
+    Array.from({ length: parts }, (_, part) =>
+      generatePart({
+        brandId,
+        orgId,
+        log,
+        ctx,
+        langName,
+        promptModel,
+        aiModel,
+        part,
+        parts,
+        gscCandidates: partOf(gscCandidates, part, parts),
+        gaCandidates: partOf(gaCandidates, part, parts),
+        catalogCandidates: partOf(catalogCandidates, part, parts),
+        productCandidates: partOf(productCandidates, part, parts),
+      }),
+    ),
+  );
+  const written = results.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  const failed = results.filter((r) => r.status === 'rejected');
+  if (written.length === 0) throw failed[0].reason;
+  if (failed.length) {
+    log.warn(
+      { err: failed[0].reason, failed: failed.length, parts },
+      'prompt-suggestions refresh: some parts failed',
+    );
+  }
+  return {
+    suggestions: mergeParts(written, target),
+    gscCandidates,
+    gaCandidates,
+    catalogCandidates,
+    productCandidates,
+    trackedTexts,
+  };
+}
+
+/**
+ * One part of a refresh (generateSuggestions): one model call, retried, for
+ * up to SUGGESTIONS_PER_CALL suggestions from its share of the brand's data.
+ * Relevance is reserved and settled per part.
+ */
+async function generatePart({
+  brandId,
+  orgId,
+  log,
+  ctx,
+  langName,
+  promptModel,
+  aiModel,
+  part,
+  parts,
+  gscCandidates,
+  gaCandidates,
+  catalogCandidates,
+  productCandidates,
+}) {
   const reservation = await reserveRating(orgId, brandId, promptModel, log);
   const rate = reservation !== null;
 
   const system = `You are an AEO (Answer Engine Optimization) strategist. You suggest NEW search prompts a brand should track in AI engines (ChatGPT, Perplexity, Gemini, Claude).
 
 RULES:
-- Suggest ${SUGGESTIONS_PER_REFRESH} prompts that are NOT already tracked by this brand.
+- Suggest ${SUGGESTIONS_PER_CALL} prompts that are NOT already tracked by this brand.
 ${yearRule()}
 - Every suggestion must be distinct: no two may be rephrasings of the same question.
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
@@ -332,6 +452,11 @@ ${yearRule()}
       : ''
   }
 - Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.${
+    parts > 1
+      ? `
+- This is part ${part + 1} of ${parts} of one list, written side by side. Most of this part's prompts are ${PART_FOCUS[part % PART_FOCUS.length]}; the other parts cover the other kinds.`
+      : ''
+  }${
     gscCandidates.length
       ? `
 - REAL SEARCH DEMAND: a list of actual Google Search Console queries for this brand is provided — proven demand the brand does not track yet. Derive at least ${Math.min(MIN_FROM_SEARCH_CONSOLE, gscCandidates.length)} suggestions from those queries: rephrase each raw query as a natural question a user would ask an AI assistant, preserving its intent exactly (never invent a different topic). For each such suggestion set sourceQuery to the EXACT original query string, verbatim. Never set sourceQuery on suggestions that did not come from that list.`
@@ -439,7 +564,7 @@ ${productCandidates
       : ''
   }
 
-Suggest the next ${SUGGESTIONS_PER_REFRESH} prompts this brand should start tracking, with topic, reason and a calibrated monthly AI search volume (estVolume).`;
+Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start tracking, with topic, reason and a calibrated monthly AI search volume (estVolume).`;
 
   // #379 pattern — bounded retry: generateObject throws "No object generated:
   // response did not match schema" when the model misses a constraint (short
@@ -461,14 +586,7 @@ Suggest the next ${SUGGESTIONS_PER_REFRESH} prompts this brand should start trac
       { attempts: REFRESH_ATTEMPTS, baseDelayMs: 500, label: 'suggestion-refresh' },
     );
     usage = callUsage;
-    return {
-      suggestions: object.suggestions,
-      gscCandidates,
-      gaCandidates,
-      catalogCandidates,
-      productCandidates,
-      trackedTexts,
-    };
+    return object.suggestions;
   } finally {
     if (rate) await settleRating(log, reservation, { modelId: promptModel, attempts, usage });
   }
@@ -574,10 +692,13 @@ async function replaceNewSuggestions(brandId, generated, log) {
  * an opportunity (auto-prompt-suggestions.js).
  *
  * @param {string} brandId
- * @param {{ orgId: string, log: import('pino').Logger }} opts
+ * @param {{ orgId: string, log: import('pino').Logger, plan?: object }} opts
+ *   `plan`: the organization's, when the caller has it; else it is read.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
-export async function refreshBrandSuggestions(brandId, { orgId, log }) {
+export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
+  // The organization's plan sets the list's size; unread, the full list.
+  const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
   const {
     suggestions,
     gscCandidates,
@@ -588,6 +709,7 @@ export async function refreshBrandSuggestions(brandId, { orgId, log }) {
   } = await generateSuggestions(brandId, {
     orgId,
     log,
+    target: suggestionTarget(orgPlan),
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();

@@ -14,7 +14,17 @@ import {
 } from './content-brief.js';
 import { inputSources, readDraftInputs } from './content-inputs.js';
 import { brandFactSources } from './content-brand-facts.js';
-import { bannedPhrasesIn, readBannedPhrases } from './content-rules.js';
+import { bannedPhrasesIn, readBrandStandards, sourceAllowed } from './content-rules.js';
+import {
+  STATS_RULE,
+  competitorLine,
+  competitorLink,
+  competitorsAdded,
+  insertLines,
+  readSuggestionGuards,
+  statKnown,
+  statSourced,
+} from './content-suggestion-guards.js';
 import {
   RESEARCH_RULE,
   lookUpSuggestionFacts,
@@ -233,6 +243,7 @@ ${RESEARCH_RULE}
 ${HEALTH_RULE}
 ${SOURCES_RULE}
 ${ATTRIBUTION_RULE}
+${STATS_RULE}
 - Keep the page's voice and change as little as each rule needs. At most ${MAX_AGENT_SUGGESTIONS} suggestions.
 - "reason" says in a few words what the change does and why, e.g. "add a dated data point (rule)".
 - Write in the language asked for.`;
@@ -1045,7 +1056,18 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
   const health = sourcing.health ?? null;
   // The brand's banned phrases (Content rules): no change brings one in.
   const bannedPhrases = sourcing.bannedPhrases ?? [];
+  // The brand's own page (content-suggestion-guards.js): its competitors'
+  // guard (null on a page weighing options), its source rules and domains,
+  // and the figures a statistic may use with no link (null: not checked).
+  const rivals = sourcing.competitors ?? null;
+  const ownDomains = sourcing.ownDomains ?? [];
+  const sourceRules = sourcing.sourceRules ?? null;
+  const linkPermitted = sourceRules ? sourceAllowed(sourceRules, ownDomains) : () => true;
+  const statsKnown = sourcing.statKnown ?? null;
   let droppedBanned = 0;
+  let droppedRivals = 0;
+  let droppedRuled = 0;
+  let droppedStats = 0;
   let droppedLinks = 0;
   let droppedLabels = 0;
   const kept = [];
@@ -1187,12 +1209,46 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
       row.kind === 'insert'
         ? [...String(row.after_text).matchAll(/<a\s[^>]*href="([^"]+)"/gi)].map((m) => m[1])
         : (row.after_links ?? []).map((l) => l.href);
+    const newHrefs = changes
+      .flatMap((c) => hrefsOf(c.row))
+      .filter((href) => !ownHrefs.has(linkKey(href) ?? href));
+    const added = changes.map((c) => htmlLines(c.row.after_text).join(' ')).join(' ');
+    // On the brand's own page, no competitor it didn't name already, and no
+    // link to a competitor's site or a ranking article (owner, 2026-12-01).
+    if (
+      competitorsAdded(rivals, added, said).length ||
+      newHrefs.some((href) => competitorLink(rivals, href))
+    ) {
+      droppedRivals += 1;
+      continue;
+    }
+    // No new link to a domain the brand blocked, or outside its allowed ones
+    // with "only these" on (Settings › Content rules).
+    if (newHrefs.some((href) => !linkPermitted(href))) {
+      droppedRuled += 1;
+      continue;
+    }
+    // A new statistic only with a link, in its sentence, to a source a
+    // reader can trust: its data owner's, an official or a reputable one.
+    if (
+      statsKnown &&
+      !statSourced(
+        changes.flatMap((c) =>
+          c.row.kind === 'insert'
+            ? insertLines(c.row.after_text)
+            : [{ text: c.row.after_text, links: c.row.after_links ?? [] }],
+        ),
+        statsKnown,
+        { ownDomains, rules: sourceRules },
+      )
+    ) {
+      droppedStats += 1;
+      continue;
+    }
     const shown = shownRules(rules, {
       before: s.kind === 'replace' ? s.before : '',
-      added: changes.map((c) => htmlLines(c.row.after_text).join(' ')).join(' '),
-      newLinks: changes
-        .flatMap((c) => hrefsOf(c.row))
-        .filter((href) => !ownHrefs.has(linkKey(href) ?? href)).length,
+      added,
+      newLinks: newHrefs.length,
     });
     if (!shown) {
       droppedLabels += 1;
@@ -1218,6 +1274,18 @@ export function keepSuggestions(raw, passages, lockedKeys, ruleKeys, links = nul
     logger.info(
       { draftId: sourcing.draftId, links: droppedLinks },
       '[content-agent] suggestions losing a link dropped',
+    );
+  }
+  // Counted, never the names or the links.
+  if (droppedRivals || droppedRuled || droppedStats) {
+    logger.info(
+      {
+        draftId: sourcing.draftId,
+        competitors: droppedRivals,
+        sourceRules: droppedRuled,
+        stats: droppedStats,
+      },
+      '[content-agent] suggestions naming a competitor or citing a weak source dropped',
     );
   }
   // Counted, never the phrases.
@@ -1396,6 +1464,7 @@ export function buildFixPrompt({
   handoff = false,
   careful = '',
   livePage = '',
+  ownPage = '',
 }) {
   const lines = passages.map((p, i) => {
     const locked = lockedKeys.has(passageKey(p.text)) ? ', LOCKED' : '';
@@ -1422,13 +1491,13 @@ export function buildFixPrompt({
   return `Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
-
+${brand?.standards ? `\n${brand.standards}\n` : ''}
 Page: ${draft.title || 'Untitled'}
 Page type: ${pageTypeFormat(draft.page_type)}
 
 Rules the page doesn't meet yet (key: rule — what it asks and how the page reads now):
 ${rules.join('\n')}
-${over ? `${over}\n` : ''}${careful ? `${careful}\n` : ''}${livePage ? `${livePage}\n` : ''}${handoff ? `${KEEP_PLACEHOLDERS}\n` : ''}${brandRules ? `\n${brandRules}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${own.length ? `\nThe writer's own rules, to follow in every change:\n${own.join('\n')}\n` : ''}${sources ? `\n${sources}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
+${over ? `${over}\n` : ''}${careful ? `${careful}\n` : ''}${livePage ? `${livePage}\n` : ''}${handoff ? `${KEEP_PLACEHOLDERS}\n` : ''}${brandRules ? `\n${brandRules}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${ownPage ? `\n${ownPage}\n` : ''}${own.length ? `\nThe writer's own rules, to follow in every change:\n${own.join('\n')}\n` : ''}${sources ? `\n${sources}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
 The page, passage by passage:
 ${lines.join('\n')}
 
@@ -1556,7 +1625,9 @@ export async function fixDraftRules({ draftId, brandId, input, handoff = null })
   // The brand's rules (00450), read here: the prompt puts them first.
   brand.rules = await readBrandRules(brandId);
   // Its banned phrases: the prompt names them, and no suggestion brings one in.
-  brand.bannedPhrases = await readBannedPhrases(brandId);
+  const standards = await readBrandStandards(brandId);
+  brand.bannedPhrases = standards.bannedPhrases;
+  brand.standards = standards.block;
   // Turned off since the draft was made: its automatic hand-off doesn't run.
   if (handoff?.origin === 'auto' && brand.content_quality_handoff !== true) {
     throw Object.assign(new Error('The brand hands off no quality fixes'), {
@@ -1757,10 +1828,20 @@ async function fixWithRun({
       ...ruleWords,
       ...facts,
       shopping.prices,
+      // Its standards (Settings › Content rules): the brand's own words, its products' names too.
+      brand.standards,
       todayText(),
     ),
     shopping.names,
   );
+  // The figures a new statistic may use with no link: read before the
+  // research pass adds the ones it found (content-suggestion-guards.js).
+  const statsKnown = statKnown(known, numbered);
+  // The brand's competitors, source rules and domains, by the run's brand.
+  const guards = await readSuggestionGuards(brandId, {
+    pageType: draft.page_type,
+    brandName: brand.name,
+  });
   // The people and quotes it may name: the same words, its data's and the authors' (CE-044).
   const authors = await authorWords(supabaseAdmin, brand.organization_id);
   const people = knownPeople(
@@ -1840,6 +1921,7 @@ async function fixWithRun({
           handoff,
           careful: carefulLine(careful),
           livePage: livePageLine(livePage),
+          ownPage: competitorLine(guards.competitors),
         }),
         abortSignal,
       }),
@@ -1902,6 +1984,10 @@ async function fixWithRun({
       banned: bannedWordsOf(input.rules),
       health,
       bannedPhrases: brand.bannedPhrases,
+      competitors: guards.competitors,
+      sourceRules: guards.sourceRules,
+      ownDomains: guards.ownDomains,
+      statKnown: statsKnown,
       draftId,
     },
   );

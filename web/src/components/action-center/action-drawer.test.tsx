@@ -228,10 +228,10 @@ describe('ActionDrawer', () => {
 
     expect(server.getPromptDemand).toHaveBeenCalledWith('b1', ['p1', 'p2']);
     // The kept prompt alone, as the title (1 prompt) and the Affected tab
-    // list it, with its own demand: the sum of the rows below (4.1–6.9k).
+    // list it, with its own demand: the sum of the rows below (4,100–6,900).
     const text = document.body.querySelector('[role="dialog"]')!.textContent;
     expect(text).toContain(
-      '“Best coffee subscription?” (4.1–6.9k AI searches a month, estimated) lost its citations',
+      '“Best coffee subscription?” (4,100–6,900 AI searches a month, estimated) lost its citations',
     );
     expect(text).not.toContain('2 prompts');
   });

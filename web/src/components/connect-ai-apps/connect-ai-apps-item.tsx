@@ -4,12 +4,11 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plug } from 'lucide-react';
 import { NavIcon } from '@/components/layout/nav-icon';
-import { McpTag } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 import { cn } from '@/lib/utils';
 
 /**
- * "Connect AI apps" with its MCP tag, right under Chat on the sidebar and the
+ * "MCP", right under Chat on the sidebar and the
  * phone's menu. Not a page: it opens the Connect AI apps window over the page
  * the person is on. It looks and hovers like the menu's links (today's gray,
  * the owner's call of 29 Nov), and the arrow keys reach it as one of them.
@@ -35,16 +34,22 @@ export function ConnectAiAppsItem({
   useEffect(() => {
     if (!open) void refreshConnected();
   }, [open, refreshConnected]);
+  // "MCP", as people call it (the owner's call). What it does, "Connect AI
+  // apps", is in its accessible name and the window's title, not a tooltip:
+  // like the menu's links it has one only when collapsed to its icon, since a
+  // tooltip over the full menu covers it (the owner's call of 29 Nov).
   const name = t('menuLabel');
+  const hint = t('title');
   const count = connected ? t('connectedCount', { count: connected }) : null;
+  const described = count ? `${name}, ${hint} (${count})` : `${name}, ${hint}`;
   return (
     <button
       type="button"
       data-nav-item="link"
       data-action="connect-ai-apps.open"
       aria-haspopup="dialog"
-      aria-label={compact ? `${name} (${count ?? t('mcpTag')})` : undefined}
-      title={compact ? `${name} · ${count ?? t('mcpTag')}` : undefined}
+      aria-label={described}
+      title={compact ? (count ? `${name} (${count})` : name) : undefined}
       onClick={() => {
         onOpen?.();
         setOpen(true);
@@ -59,7 +64,7 @@ export function ConnectAiAppsItem({
       {!compact && (
         <>
           <span className="flex-1 truncate">{name}</span>
-          {count ? <span className="shrink-0 text-xs">{count}</span> : <McpTag />}
+          {count && <span className="shrink-0 text-xs">{count}</span>}
         </>
       )}
     </button>

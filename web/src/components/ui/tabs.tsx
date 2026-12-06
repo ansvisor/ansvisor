@@ -21,8 +21,15 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-muted',
+        // Light: no band, like the menu; the picked tab is a white chip with a soft
+        // edge, so it shows on the stone page and on a white card (owner, 6 Dec 2026).
+        default: 'bg-transparent dark:bg-muted',
         line: 'gap-1 bg-transparent',
+        // An area's page tabs (components/layout/area-tabs.ts): no frame, a soft fill on the tab shown.
+        area: 'gap-1 bg-transparent p-0 group-data-horizontal/tabs:h-auto',
+        // A tab's own views under the area tabs (Mentions' Summary / Answers / Perception,
+        // Products' views): taller, roomier and the one shown stands out (owner, 30 Nov 2026).
+        sub: 'gap-1 bg-transparent p-1 group-data-horizontal/tabs:h-9 dark:bg-muted',
       },
     },
     defaultVariants: {
@@ -51,9 +58,11 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground dark:group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent',
-        'data-active:bg-card data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground',
+        'hover:bg-card/60 dark:hover:bg-transparent group-data-[variant=line]/tabs-list:hover:bg-transparent data-active:bg-card data-active:hover:bg-card data-active:shadow-[0_0_0_1px_rgb(28_26_23/8%),0_1px_2px_rgb(28_26_23/6%)] dark:data-active:shadow-none dark:data-active:hover:bg-input/30 data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground',
+        'group-data-[variant=area]/tabs-list:flex-none group-data-[variant=area]/tabs-list:rounded-lg group-data-[variant=area]/tabs-list:px-3 group-data-[variant=area]/tabs-list:py-1.5 group-data-[variant=area]/tabs-list:text-[15px] group-data-[variant=area]/tabs-list:text-muted-foreground group-data-[variant=area]/tabs-list:hover:bg-card/60 dark:group-data-[variant=area]/tabs-list:hover:bg-muted/60 group-data-[variant=area]/tabs-list:data-active:border-transparent group-data-[variant=area]/tabs-list:data-active:bg-card group-data-[variant=area]/tabs-list:data-active:text-foreground group-data-[variant=area]/tabs-list:data-active:shadow-[inset_0_-2px_0_var(--gold),0_0_0_1px_rgb(28_26_23/6%)] dark:group-data-[variant=area]/tabs-list:data-active:shadow-none dark:group-data-[variant=area]/tabs-list:data-active:border-transparent dark:group-data-[variant=area]/tabs-list:data-active:bg-muted',
+        'group-data-[variant=sub]/tabs-list:flex-none group-data-[variant=sub]/tabs-list:px-3.5 group-data-[variant=sub]/tabs-list:text-[14px] dark:group-data-[variant=sub]/tabs-list:data-active:shadow-sm dark:group-data-[variant=sub]/tabs-list:data-active:bg-input/60',
         'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
         className,
       )}

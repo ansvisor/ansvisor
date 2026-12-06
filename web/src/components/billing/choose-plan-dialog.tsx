@@ -13,7 +13,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { aiUsageMultiple, usePlanCardsChatMetered } from '@/components/settings/plan-features';
+import {
+  CUSTOM_PLAN_LINES,
+  CUSTOM_PLAN_LINES_CHAT,
+  aiUsageMultiple,
+  usePlanCardsChatMetered,
+  usePlanLines,
+} from '@/components/settings/plan-features';
 import {
   CONTACT_SALES_URL,
   CUSTOM_PLAN_STARTING_PRICE,
@@ -22,7 +28,12 @@ import {
   firstMonthOfferOn,
 } from '@/config/plans';
 import { useUserRole } from '@/hooks/use-user-role';
-import { FIRST_MONTH_CODE, choicePeriod, periodPrice } from '@/lib/billing/plan-purchase';
+import {
+  FIRST_MONTH_CODE,
+  checkoutCode,
+  choicePeriod,
+  periodPrice,
+} from '@/lib/billing/plan-purchase';
 import { ownBrandOf, type DemoOffer } from '@/lib/demo/demo-brand';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -68,8 +79,8 @@ const PROMO_NOTE_ID = 'upgrade-promo-note';
  * (FIRST_MONTH_OFFER), applied for an admin from the first frame; without it
  * (the offer off, a year, a code Stripe refused) the button is the plain
  * Choose {plan}. And, for a workspace that never had a subscription
- * (`pitch.offer` 'trial'), the free trial, with no offer and limited AI
- * usage. A `pitch` also says where the dialog was opened from: the demo
+ * (`pitch.offer` 'trial'), the free trial, with limited AI usage and the
+ * first-month offer on its first paid month. A `pitch` also says where the dialog was opened from: the demo
  * brand, or a brand never tracked; either names the workspace's own brand
  * once it has one.
  */
@@ -96,6 +107,7 @@ export function ChoosePlanDialog({
   const tPlans = useTranslations('readOnly.plans');
   const tSettings = useTranslations('settings');
   const chatMetered = usePlanCardsChatMetered();
+  const planLines = usePlanLines();
   const tOffer = useTranslations('planOffer');
   const { canAdmin } = useUserRole();
   // The workspace's own brand, named in the demo's and a new brand's pitch.
@@ -196,14 +208,14 @@ export function ChoosePlanDialog({
     ) : null;
 
   const aiMultiple = aiUsageMultiple('enterprise');
-  const customPoints = tSettings.raw('customPlanPoints') as string[];
+  const customPoints = planLines(CUSTOM_PLAN_LINES);
   // With the new Chat on, its points follow the AI usage they draw on.
-  const customChatPoints = chatMetered ? (tSettings.raw('customPlanPointsChat') as string[]) : [];
+  const customChatPoints = planLines(chatMetered ? CUSTOM_PLAN_LINES_CHAT : []);
   // Custom's list as the pricing page has it: its AI usage after the data points.
   const customFeatures = aiMultiple
     ? [
         ...customPoints.slice(0, 4),
-        tPlans('customAiUsage', { count: aiMultiple }),
+        { text: tPlans('customAiUsage', { count: aiMultiple }) },
         ...customChatPoints,
         ...customPoints.slice(4),
       ]
@@ -266,6 +278,7 @@ export function ChoosePlanDialog({
             choice={choice}
             onChange={setChoice}
             trialOffered={trialOffered && canAdmin}
+            monthOffer={offer}
           />
 
           {canAdmin &&
@@ -341,19 +354,14 @@ export function ChoosePlanDialog({
                   choice={choice}
                   offer={offer}
                   trialOffered={trialOffered}
+                  onPickMonth={() => setChoice('month')}
                   opening={checkout?.planId === planId ? checkout.mode : null}
                   disabled={
                     periodPrice(planId, period) == null || !organizationId || checkout != null
                   }
                   error={failed?.planId === planId ? failed.message : null}
-                  // A code goes with buying monthly only: the trial comes without an offer.
-                  onStart={(mode) =>
-                    void start(
-                      planId,
-                      mode,
-                      mode === 'buy' && choice === 'month' ? offer?.code : undefined,
-                    )
-                  }
+                  // A code goes with buying monthly; the trial takes the first-month offer only.
+                  onStart={(mode) => void start(planId, mode, checkoutCode(choice, offer))}
                 />
               ) : (
                 <p
@@ -378,12 +386,7 @@ export function ChoosePlanDialog({
             </h3>
             <PlanDetailsStack
               details={details}
-              info={
-                <PlanDetailsList
-                  tagline={tPlans('customTagline')}
-                  points={customFeatures.map((text) => ({ text }))}
-                />
-              }
+              info={<PlanDetailsList tagline={tPlans('customTagline')} points={customFeatures} />}
             >
               <div className="flex flex-wrap content-end items-baseline gap-x-1.5 lg:min-h-20">
                 <span className="w-full text-sm text-muted-foreground">{tPlans('startingAt')}</span>

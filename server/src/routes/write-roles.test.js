@@ -35,6 +35,8 @@ const OPEN = {
   // Site Audit: running an audit stays open (2026-10-29).
   'POST /api/audits': 'Runs a Site Audit.',
   'POST /api/audits/bulk': 'Re-audits the pages picked.',
+  'POST /api/audits/:id/google-eligibility/recheck':
+    "Mark fixed: re-checks one page's Google AI eligibility.",
   // Content Editor: writing stays open (2026-10-29); each AI step is metered.
   'POST /api/content-drafts/:draftId/brief': "Writes the draft's brief.",
   'POST /api/content-drafts/:draftId/shopping-path': "Reads the draft's shopping path.",
@@ -69,6 +71,8 @@ const OPEN = {
   'POST /api/demo': 'Opens the demo brand, for any member.',
   // Ads: asking to hear when a later ad platform is ready is anyone's (ADS-01 §3.5).
   'POST /api/ads/connections/notify': 'Notify me: logged once per person; nothing runs or costs.',
+  'POST /api/ads/early-access':
+    'Contact us for Ads early access: logged once per person and e-mailed to the team; nothing runs or costs.',
 };
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');

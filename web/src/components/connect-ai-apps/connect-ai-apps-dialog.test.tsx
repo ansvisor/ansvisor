@@ -263,4 +263,25 @@ describe('ConnectAiAppsDialog', () => {
     expect(text()).toContain('VS Code connects with an API key');
     expect(text()).not.toContain('Install in VS Code');
   });
+
+  it('lists the apps already connected first, and marks their rows', async () => {
+    await openWith(200, {
+      connections: [{ ...claudeApp, last_used_at: null }],
+      access: 'ok',
+    });
+    const connected = page().querySelector('[data-connection="g1"]');
+    expect(connected?.textContent).toContain('Claude');
+    expect(connected?.textContent).toContain('Not used yet');
+    expect(connected?.textContent).toContain('Read and changes');
+    expect(text()).toContain('Connected now');
+    expect(app('claude')!.textContent).toContain('Connected');
+    expect(app('chatgpt')!.textContent).toContain('Sign in');
+    await act(async () => app('claude')!.click());
+    expect(text()).toContain('Claude is already connected (Read and changes).');
+  });
+
+  it('lists nothing extra when no app is connected', async () => {
+    await openWith(200);
+    expect(text()).not.toContain('Connected now');
+  });
 });

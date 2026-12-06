@@ -4,14 +4,14 @@ route: /dashboard/content/library
 keywords: [content library, drafts, draft status, archive, export drafts, made in, open chat, from chat, first ai crawl, ai bot visit after publish]
 synonyms: [content list, my articles, saved pages, draft list]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-editor.mdx]
 ---
-The **Library**, under **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor.
+The **Library**, a tab of **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor.
 
 ## The tabs
 
@@ -54,10 +54,14 @@ Send to CMS, archiving and deleting are for admins and managers.
 
 ## Export the list
 
-**Export** in the header downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:
+**Export**, the download icon at the right of Content's tabs beside **New content** (point at it to see its name), downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:
 
 - **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.
 - **Export Word**: one document, each draft starting on a page of its own.
+
+## How the content was made
+
+**Export Word** and **Export HTML** on a row end the file with a page of its own on how the content was made: the opportunity, prompts, brief, brand standards and rules behind it. The editor's **Export** lets you leave it out.
 
 ## Shopping path check for online shops
 

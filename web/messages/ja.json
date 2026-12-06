@@ -41,6 +41,8 @@
     "cityNote": "都市は Google AI Mode、AI Overviews、API モデルに送信されます。ChatGPT、Gemini、Grok は国単位で回答するため、それらを確認するには国もトラッキングしてください。"
   },
   "promptCard": {
+    "apiGroup": "{provider}（API）",
+    "scraperGroup": "{provider}（Scraper）",
     "save": "変更を保存",
     "cancelEdit": "編集をキャンセル",
     "edit": "Promptを編集",
@@ -62,7 +64,8 @@
     "description": "テストするPromptを選択してください。選択したPromptのみが、有効なプラットフォーム全体で実行されます。",
     "empty": "有効なPromptが見つかりません。先にブランド設定でPromptを追加してください。",
     "loadFailed": "Promptを読み込めませんでした。もう一度お試しください。",
-    "runFailed": "Promptを実行できませんでした。もう一度お試しください。"
+    "runFailed": "Promptを実行できませんでした。もう一度お試しください。",
+    "run": "実行"
   },
   "responseDetail": {
     "response": "AIの回答",
@@ -231,11 +234,38 @@
     "close": "閉じる",
     "failed": "プランを継続できませんでした。「設定」›「請求」からもう一度お試しください。"
   },
+  "noCardTrial": {
+    "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
+    "bannerWarn": "無料トライアルはあと{days, plural, other {#日}}（{date}）で終了します。追跡を続けるにはプランを開始してください。",
+    "bannerSaved": "カードを保存しました · Starterは{date}に開始します。それまではトライアルで{prompts}件のPromptを追跡します。",
+    "askAdmin": "プランを開始するには、ワークスペースの管理者にお問い合わせください。",
+    "startPlan": "プランを開始",
+    "dialogTitle": "プランを開始",
+    "dialogBody": "プランは本日開始され、上限がすぐに解放されます。ブランド、Prompt、結果はそのまま残ります。",
+    "planLabel": "プラン",
+    "planLimits": "{prompts}件のPrompt · {platforms}プラットフォーム",
+    "intervalLabel": "請求期間",
+    "monthly": "月払い",
+    "yearly": "年払い",
+    "today": "本日のお支払いは${amount}です。",
+    "todayOffer": "本日のお支払いは${amount}です。初月は50%オフ（その後は月額${full}）。",
+    "startNow": "{plan}を開始 · 本日${amount}",
+    "saveCard": "カードを保存するだけ：トライアル終了時にStarterが開始されます",
+    "working": "少々お待ちください…",
+    "failed": "問題が発生しました。しばらくしてからもう一度お試しください。",
+    "paymentFailed": "お支払いが完了しませんでした。トライアルは継続します。別のカードをお試しください。",
+    "limitHow": "無料トライアルでは最大{prompts}件のPromptを追跡できます。このPromptを追跡するには、必要性の低いPromptを一時停止するか、本日プランを開始してください。",
+    "result": {
+      "started": "プランが開始されました。上限が解放されています。",
+      "saved": "カードを保存しました。トライアル終了時にStarterが開始されます。",
+      "payment_failed": "カードは保存されましたが、お支払いが完了しませんでした。トライアルは継続します。"
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはプランが必要です。",
       "payment_failed": "最後のお支払いが処理されなかったため、ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはお支払い方法の更新が必要です。",
-      "trial": "ブランドはまだ追跡されていません。{offer, select, both {{days}日間の無料トライアルを開始するか、初月50%オフをご利用ください。} other {{days}日間の無料トライアルを開始しましょう。}}",
+      "trial": "ブランドはまだ追跡されていません。{offer, select, both {{days}日間の無料トライアルを開始するか、今すぐ購入できます。どちらでも最初の有料月は50%オフです。} other {{days}日間の無料トライアルを開始しましょう。}}",
       "seePlans": "プランを見る"
     },
     "dialog": {
@@ -399,6 +429,7 @@
       "correctSentiment": "センチメントを修正するにはプランが必要です",
       "connectBotLogs": "ボットログを連携するにはプランが必要です",
       "uploadBotLogs": "ボットログをアップロードするにはプランが必要です",
+      "uploadGscGenAi": "Search Console のレポートのアップロードにはプランが必要です",
       "connectIntegrations": "連携を追加するにはプランが必要です",
       "mapProperties": "プロパティを選択するにはプランが必要です",
       "setProductFeed": "商品フィードの設定を変更するにはプランが必要です",
@@ -421,7 +452,7 @@
       "readBrandFacts": "ブランド情報の再読み込みにはプランが必要です",
       "renameOrganization": "組織名の変更にはプランが必要です",
       "saveWhiteLabel": "ホワイトラベルの変更にはプランが必要です",
-      "changeClientLogo": "クライアントロゴの変更にはプランが必要です",
+      "changeClientLogo": "ブランドロゴの変更にはプランが必要です",
       "inviteMembers": "メンバーの招待にはプランが必要です",
       "resendInvitations": "招待の再送信にはプランが必要です",
       "changeRoles": "役割の変更にはプランが必要です",
@@ -446,6 +477,7 @@
       "setByline": "署名設定の変更にはプランが必要です",
       "changeContentSettings": "コンテンツ設定の変更にはプランが必要です",
       "disconnectIntegrations": "連携の解除にはプランが必要です",
+      "requestIntegrations": "連携をリクエストするにはプランが必要です",
       "changeChatSettings": "Chat設定の変更にはプランが必要です",
       "changeTags": "タグの変更にはプランが必要です",
       "removeTags": "タグの削除にはプランが必要です"
@@ -496,7 +528,7 @@
       "savingPrompts": "Promptを保存中...",
       "tipsTitle": "トピック選びのヒント",
       "tip1Title": "1つのトピックにつき5つのPromptが作成されます",
-      "tip1Body": "最大10個のトピックを選択して、合計50個のPromptを作成できます。ダッシュボードからいつでも追加可能です。",
+      "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加可能です。",
       "tip2Title": "顧客の視点で考える",
       "tip2Body": "貴社のような商品やサービスを探す際にターゲット層が検索しそうな言葉を使用してください。",
       "tip3Title": "簡潔にまとめる",
@@ -539,7 +571,12 @@
       "title": "Promptを選択",
       "intro": "追跡したい質問にチェックを入れます。各トピックからいくつかがあらかじめ選択されています。追跡が開始されると、Ansvisorが毎日AIプラットフォーム上でそれらを質問します。どのトピックの下にでも独自に追加できます。",
       "count": "{total, plural, other {#件のPrompt}}中{picked}件選択済み",
-      "topicCount": "{total}件中{picked}件選択済み"
+      "topicCount": "{total}件中{picked}件選択済み",
+      "selectAll": "すべて選択",
+      "clear": "選択を解除",
+      "selectAllRoom": "「すべて選択」で選択されるのは最大{room}件のPromptです（プランの残り枠）。",
+      "selectTopic": "{topic}ですべて選択",
+      "clearTopic": "{topic}で選択を解除"
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
@@ -553,7 +590,7 @@
     "managePlan": "プランを管理",
     "start": {
       "title": "どのように開始しますか？",
-      "intro": "{trial, select, yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。} other {プランを選択し、カードを登録してください。}}いつでもキャンセルできます。その後ブランドを設定すると、追跡が開始されます。",
+      "intro": "{trial, select, nocard {{days}日間の無料トライアルはカード不要で、請求は発生しません。} yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。いつでもキャンセルできます。} other {プランを選択し、カードを登録してください。いつでもキャンセルできます。}}その後ブランドを設定すると、追跡が開始されます。",
       "workspaceName": "マイワークスペース",
       "workspaceFailed": "ワークスペースを設定できませんでした。もう一度お試しください。"
     },
@@ -600,17 +637,24 @@
     "cardNote": "{both, select, yes {どちらもクレジットカードが必要です。} other {クレジットカードが必要です。}}",
     "limitedOffer": "期間限定オファー",
     "trialUsed": "このワークスペースの無料トライアルは既に使用されています。プランを開始するには今すぐご購入ください。",
+    "noCardFree": "{days}日間無料、カード不要",
+    "noCardLimits": "トライアルでは{engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡します。いつでも{plan}を開始して、すべてを利用できます：{platforms}プラットフォームで{planPrompts}件のPrompt、{planBrands, plural, other {#ブランド}}。",
+    "noCardNote": "無料トライアルにカードは不要です。",
+    "noCardTrustLine": "<part>カード不要</part> · <part>請求は発生しません</part>",
+    "noCardWorkEmail": "カードなしで無料トライアルを開始するには、仕事用のメールアドレスをご使用ください。",
     "chooseHowToStart": "開始方法を選択",
     "choosePlan": "プランを選択",
     "choice": {
       "label": "開始方法",
       "trial": "{days}日間トライアル",
       "month": "月払い",
-      "year": "年払い",
-      "demo": "デモ <note>· カード不要</note>"
+      "monthOffer": "初月{discount}オフ",
+      "year": "年払い"
     },
     "dueToday": "本日のお支払い",
+    "orStartNow": "今すぐ始める：本日{price}（{code}）",
     "freeUntil": "{date}まで無料、その後は{price}/月",
+    "freeUntilOffer": "{date}まで無料、その後初月{first}（{code}）、以降{price}/月",
     "trustLine": "<part>Stripeによる安全な決済</part> · <part>いつでも解約可能</part>",
     "haveCode": "コードをお持ちですか？",
     "showDetails": "プランの詳細を表示",
@@ -619,9 +663,12 @@
   },
   "demo": {
     "band": {
-      "text": "現在、サンプルデータを含むデモブランドの<b>{brand}</b>を表示しています。{offer, select, both {{days}日間の無料トライアルを開始するか、初月50%オフをご利用ください。} trial {{days}日間の無料トライアルを開始してください。} discount {初月50%オフをご利用ください。} other {ご自身のブランドで利用するにはプランを選択してください。}}",
-      "textFor": "現在、サンプルデータを含むデモブランドの<b>{brand}</b>を表示しています。{offer, select, both {{days}日間の無料トライアルで<b>{ownBrand}</b>の追跡を開始するか、初月50%オフをご利用ください。} trial {{days}日間の無料トライアルで<b>{ownBrand}</b>の追跡を開始してください。} discount {初月50%オフで<b>{ownBrand}</b>の追跡を開始してください。} other {プランを選択して<b>{ownBrand}</b>を追跡しましょう。}}",
-      "textPlanActive": "現在、サンプルデータを含むデモブランドの<b>{brand}</b>を表示しています。ここでは何も実行されず、AIも使用されません。",
+      "title": "これはサンプルデータです。ご自身のブランドでお試しください。",
+      "titleFor": "これはサンプルデータです。<b>{ownBrand}</b>でお試しください。",
+      "offer": "{offer, select, both {{days}日間無料・その後初月50%オフ} trial {{days}日間無料} discount {初月50%オフ} other {ご自身のブランドで使うにはプランを選択してください。}}",
+      "titlePlanActive": "これはサンプルデータです。ここでは何も実行されず、AIも使われません。",
+      "startTrial": "無料トライアルを開始",
+      "getDiscount": "50%オフで始める",
       "switchToOwnBrand": "ご自身のブランドに切り替える",
       "switchToBrand": "{brand}に切り替える"
     },
@@ -636,12 +683,6 @@
       "failed": "デモブランドを開けませんでした。もう一度お試しください。"
     },
     "onboarding": {
-      "title": "サンプルブランドを見る",
-      "badge": "{demoBrand} · サンプルデータ",
-      "body": "<b>{brand}</b>ではなく、サンプルデータを含む架空のブランド<b>{demoBrand}</b>を表示します。すべてのページを閲覧できますが、データの実行や変更は行われません。{named, select, yes {{brand}} other {貴社のブランド}}は保存されたままで、プランを選択するとトラッキングが開始されます。クレジットカードは不要です。",
-      "bodyNoBrand": "サンプルデータを含む架空のブランド<b>{demoBrand}</b>を表示します。すべてのページを閲覧できますが、データの実行や変更は行われません。プランを選択すると自社ブランドを設定でき、トラッキングが開始されます。クレジットカードは不要です。",
-      "yourBrand": "自社ブランド",
-      "cta": "サンプルブランドを見る",
       "notReady": "カードの登録をまだ迷っていますか？ <link>まずはサンプルブランドを見る →</link>"
     },
     "seeTheDemo": "デモを見る",
@@ -661,7 +702,7 @@
       },
       "usual": "初回は数秒かかります。",
       "slow": "通常より時間がかかっています。",
-      "ready": "準備完了。Promptsを開いています…",
+      "ready": "準備完了。デモを開いています…",
       "failed": "デモを準備できませんでした。接続を確認して再試行してください。",
       "stuck": "デモの準備はできましたが、ページが開きませんでした。もう一度開くか、閉じて後でお試しください。",
       "open": "デモを開く",
@@ -676,7 +717,10 @@
     "minutesLeft": "約{minutes}分",
     "hoursLeft": "{hours, plural, other {約#時間}}",
     "fillsIn": "トラッキング完了後にここに表示されます。",
-    "ready": "最初の結果の準備ができました"
+    "ready": "最初の結果の準備ができました",
+    "moreArriving": "新しい回答が届いています",
+    "moreQueued": "順番が来次第、トラッキングが開始されます",
+    "updates": "トラッキング完了後、ここの数値が更新されます。"
   },
   "managersOnly": {
     "suggestPrompts": "Promptの提案を生成するには、管理者またはマネージャーに依頼してください。",
@@ -696,6 +740,11 @@
     "close": "閉じる"
   },
   "common": {
+    "pager": {
+      "next": "次へ",
+      "previous": "前へ",
+      "range": "{total}件中{start}～{end}件"
+    },
     "loading": "読み込み中...",
     "error": "問題が発生しました。",
     "retry": "再試行",
@@ -739,7 +788,17 @@
     "sourceCompetitors": "競合他社",
     "sourceThirdParty": "サードパーティ",
     "all": "すべて",
-    "upgrade": "アップグレード"
+    "upgrade": "アップグレード",
+    "rangePreset": {
+      "hours": "{count}時間",
+      "days": "{count}日"
+    },
+    "rangePhrase": {
+      "hours": "過去{count}時間",
+      "days": "過去{count}日間",
+      "selected": "選択した期間",
+      "all": "全期間"
+    }
   },
   "nav": {
     "overview": "概要",
@@ -749,6 +808,7 @@
     "insights": "視認性",
     "traffic": "AIリファラルトラフィック",
     "ads": "広告",
+    "adsEarlyAccess": "早期アクセス",
     "prompts": "Prompts",
     "content": "コンテンツ",
     "audit": "監査",
@@ -761,15 +821,24 @@
     "settings": "設定",
     "analytics": "アナリティクス",
     "execution": "実行",
+    "analyticsHint": "追跡 · 測定 · 発見",
+    "executionHint": "実行 · 改善 · 成果",
+    "playbook": "Playbook",
     "today": "今日",
     "actions": "アクション",
     "signals": "シグナル",
     "agents": "エージェント",
     "history": "履歴",
     "agentsInActionCenter": "エージェント · アクションセンター内",
+    "connectAiAppsSection": "AIアプリを連携 (MCP)",
     "toggleMenu": "ナビゲーションメニューを切り替え",
     "keepSidebarOpen": "サイドバーを開いたままにする",
     "collapseSidebar": "サイドバーを折りたたむ",
+    "unpinSidebar": "サイドバーを自動で隠す",
+    "modes": "チャットまたはワークスペース",
+    "modeChat": "チャット",
+    "modeWorkspace": "ワークスペース",
+    "sectionTabs": "{section}のページ",
     "switchToDark": "ダークモードに切り替え",
     "switchToLight": "ライトモードに切り替え",
     "feedback": "フィードバックを送信",
@@ -777,7 +846,7 @@
     "promptSuggestions": "Promptの提案",
     "topics": "トピック",
     "queryFanouts": "クエリ fan-out",
-    "promptsInsights": "インサイト",
+    "promptsInsights": "ボリューム",
     "contentOpportunities": "オポチュニティ",
     "contentLibrary": "ライブラリ",
     "contentPlan": "プラン",
@@ -790,7 +859,7 @@
     "railTip": "Ansvisor · ホバーまたはクリックして展開"
   },
   "connectAiApps": {
-    "menuLabel": "AIアプリを接続",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "AIアプリを接続",
     "intro": "普段使っているアプリから、ブランドのAI可視性について質問できます。アプリはあなたのロールとブランドの範囲で、あなたとして動作します。",
@@ -801,6 +870,12 @@
     "groupMore": "その他のアプリ",
     "pillSignIn": "サインイン",
     "pillApiKey": "APIキー",
+    "connectedNow": "接続中",
+    "manage": "管理",
+    "lastUsed": "最終使用日: {date}",
+    "notUsed": "未使用",
+    "pillConnected": "接続済み",
+    "alreadyConnected": "{app}はすでに接続されています（{access}）。別のデバイスやアカウントで接続する場合のみ、この手順に従ってください。",
     "claudeSub": "Web、デスクトップ、モバイル、Claude Code",
     "chatgptSub": "カスタムコネクターとして（プランが対応している場合）",
     "otherName": "その他のMCPクライアント",
@@ -851,11 +926,31 @@
     "otherSignInTitle": "サインイン",
     "otherSignInBody": "アプリがMCPのサインインに対応している場合は、キーやヘッダーなしでこのアドレスを指定します。Ansvisorが開いたら、サインインして <b>許可</b> をクリックします。",
     "otherKeyTitle": "APIキー",
-    "otherKeyBody": "サインインできないアプリ向けです。設定でキーを作成すると、アプリに貼り付けるだけの設定が表示されます。"
+    "otherKeyBody": "サインインできないアプリ向けです。設定でキーを作成すると、アプリに貼り付けるだけの設定が表示されます。",
+    "waiting": "Ansvisorでアクセスが許可されるのを待っています…",
+    "tipsTitle": "まだ表示されませんか？",
+    "tipAllow": "Ansvisorのページで、キャンセルではなく <b>許可</b> をクリックしたか確認してください。",
+    "tipWorkspace": "そのブラウザで、このワークスペースにサインインしていることを確認してください。",
+    "tipUseTool": "アプリによっては、ツールを初めて使ったときに接続されます。ブランドについて何か質問してみてください。",
+    "keepWaiting": "このまま待つ",
+    "anApp": "アプリ",
+    "connectedTitle": "{app}が接続されました",
+    "connectedBody": "あなたのロールとブランドの範囲で、あなたとして動作します。",
+    "connectedVia": "たった今接続 · {host} 経由",
+    "readWrite": "読み取りと変更",
+    "readOnly": "読み取り専用",
+    "tryAsking": "こんな質問をしてみましょう",
+    "firstQuestion1": "今週、可視性が下がったトラッキング中のPromptはどれですか？",
+    "firstQuestion2": "AIの回答で、自社ブランドと最大の競合他社を比較してください。",
+    "firstQuestion3": "コンテンツプランをもとに、次に作成または更新すべきものは何ですか？",
+    "connectAnother": "別のアプリを接続",
+    "done": "完了",
+    "connectedCount": "接続済み: {count}"
   },
   "accountMenu": {
     "open": "アカウントメニュー",
     "openFor": "{name}のアカウントメニュー",
+    "userNameFallback": "ユーザー名",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {トライアル · 本日終了} other {トライアル · 残り#日}}",
     "settings": "設定",
@@ -910,7 +1005,8 @@
       "agentWorking": "現在実行中です",
       "agentNeedsOk": "あなたの承認を待っています",
       "agentRunFailed": "前回の実行が失敗しました"
-    }
+    },
+    "waitingForAnswers": "送信済み · 回答を待っています"
   },
   "pageDots": {
     "reasons": {
@@ -949,7 +1045,7 @@
       "overview": "概要",
       "mentions": "言及",
       "citations": "引用",
-      "products": "製品の可視性"
+      "products": "製品"
     },
     "pageName": {
       "mentions": "可視性 · 言及",
@@ -983,7 +1079,9 @@
       "trend": "可視性トレンドを読み込めませんでした",
       "gaps": "競合ギャップを読み込めませんでした",
       "sections": "一部のセクションを読み込めなかったため、除外されています。"
-    }
+    },
+    "askWhy": "理由をチャットで質問",
+    "trackingStopped": "追跡を停止しました"
   },
   "actionCenter": {
     "dismissReason": {
@@ -1008,7 +1106,9 @@
       "skip": "理由を指定せずに却下"
     },
     "tabs": {
+      "playbookDone": "すべてのステップが完了",
       "label": "アクションセンターのセクション",
+      "playbook": "Playbook",
       "review": "要確認",
       "kpis": "KPI",
       "actions": "アクション",
@@ -1019,6 +1119,7 @@
     },
     "header": {
       "title": "アクションセンター",
+      "pageSuffix": "：{page}",
       "agentsSubtitle": "エージェントが定期的な作業を自動で行います。本番環境に反映する前には必ず確認を求めます。"
     },
     "today": {
@@ -1050,6 +1151,15 @@
         "doneWeek": "今週 {count}件",
         "noChange": "変動なし",
         "tomorrow": "明日"
+      },
+      "playbook": {
+        "title": "あなたのPlaybook",
+        "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
+        "choose": "おすすめの目標: {goal}",
+        "chooseAbout": "14日間の目標を選ぶと、データをもとにステップが自動でチェックされるロードマップが手に入ります。",
+        "who": "通常の担当: {owner}",
+        "goToStep": "ステップへ移動",
+        "chooseGoal": "目標を選ぶ"
       },
       "focus": {
         "title": "今日のフォーカス",
@@ -1174,7 +1284,8 @@
           "prompts": "3分",
           "gsc": "2分",
           "ga": "2分",
-          "snippet": "5分"
+          "snippet": "5分",
+          "feed": "3分"
         },
         "state": {
           "new": "未着手",
@@ -1188,6 +1299,9 @@
         "hideHintBrand": "このブランドの全員に対してセットアップ手順を非表示にします。完了したステップは保持されます。",
         "hideHintPerson": "あなたのアカウントでこのカードを非表示にします。完了したステップは保持されます。",
         "hideFailed": "非表示にできませんでした。もう一度お試しください。",
+        "reopen": "はじめに · {count, plural, other {残り#ステップ}}",
+        "reopenHint": "セットアップのステップを再び表示します。",
+        "reopenFailed": "表示できませんでした。もう一度お試しください。",
         "askFailed": "保存できませんでした。もう一度お試しください。"
       },
       "firstDay": {
@@ -2148,7 +2262,12 @@
         "inProgress": "進行中",
         "inProgressSub": "現在実行中のアクション",
         "priority": "最優先",
-        "prioritySub": "未完了のアクション全体"
+        "prioritySub": "未完了のアクション全体",
+        "startHere": "ここから開始",
+        "topLabel": "{count, plural, other {優先アクション}}",
+        "topNext": "次に取り組む最優先",
+        "highest": "未完了アクションの最高優先度: {level}",
+        "share": "未完了の{percent}%"
       },
       "allActions": "すべて",
       "fromProducts": "製品から",
@@ -2256,7 +2375,11 @@
         "open": "未完了{count}件",
         "closed": "今週完了{count}件",
         "closedHint": "過去{days}日間に完了または却下された項目。クリックして一覧表示します。",
-        "new": "前回のアクセス以降に新着{count}件"
+        "new": "前回のアクセス以降に新着{count}件",
+        "openLabel": "{count, plural, other {未完了アクション}}",
+        "inProgress": "進行中 {count}件",
+        "inProgressHint": "誰かが取り組み中のアクション。クリックで一覧表示。",
+        "bar": "リスク {atRisk}、オポチュニティ {opportunities}、その他 {other}"
       },
       "newMark": {
         "label": "新規",
@@ -3212,6 +3335,21 @@
             "公開すると、初回訪問が自動で検出されます"
           ]
         },
+        "feed": {
+          "title": "商品フィードを追加",
+          "summary": "フィードURL、ファイル、またはストア。",
+          "open": "商品フィードを追加",
+          "doneWhen": "カタログを同期済み",
+          "why": [
+            "AIの回答は商品をおすすめします。あなたの商品を追跡します。",
+            "ショッピングのプロンプトは、カテゴリと主力商品から作られます。"
+          ],
+          "how": [
+            "商品カタログを開きます",
+            "フィードURLを追加、ファイルをアップロード、またはストアを接続します",
+            "同期します。最初の同期が成功すると完了です"
+          ]
+        },
         "visibility": {
           "title": "Visibilityで現状を確認",
           "summary": "競合他社と比較したAI回答のシェア。",
@@ -3748,7 +3886,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のPrompt}}",
         "competitors": "{more, plural, =0 {{name}} other {{name}ほか#社の競合}}",
-        "topics": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のトピック}}"
+        "topics": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のトピック}}",
+        "sources": "{more, plural, =0 {{name}} other {{name} ほか # サイト}}"
       },
       "targets": {
         "prompts": "{count, plural, other {#件のPrompt}}",
@@ -4043,6 +4182,7 @@
     "reviewPage": {
       "title": "要確認",
       "subtitle": "エージェントが作成したタスクのうち、対象ページ、変更内容、完了条件、確認方法のいずれかが不足しているものです。不足項目を入力してアクションに承認するか、却下してください。",
+      "subtitleNamed": "<name>要確認</name> · エージェントが作成した、対象ページ、変更内容、完了条件、確認方法が不足しているタスクです。不足分を補って各アクションに承認するか、却下してください。",
       "noBrand": "ブランドを選択すると、確認待ちのタスクが表示されます。",
       "managersOnly": "タスクをレビューできるのは管理者とマネージャーのみです。",
       "empty": "レビュー待ちのタスクはありません。エージェントがページ、変更内容、「完了の基準」、「確認方法」なしで作成したタスクがここに表示されます。",
@@ -4399,7 +4539,8 @@
     "keyMissingBody": "チャットでは、Anthropic、OpenAI、Google Gemini、Microsoft Azure OpenAI、OpenRouterの独自のキーを使用します。利用料金はそのアカウントに請求され、Ansvisorには請求されません。設定でキーを追加してチャットを利用できるようにしてください。",
     "goToSettings": "設定へ移動",
     "planGateTitle": "Agentは{plan}プランの機能です",
-    "planGateBody": "プランをアップグレードすると、可視性、競合他社、引用、コンテンツのギャップについてダッシュボードとチャットできるようになります。"
+    "planGateBody": "プランをアップグレードすると、可視性、競合他社、引用、コンテンツのギャップについてダッシュボードとチャットできるようになります。",
+    "sendFailed": "メッセージを送信できませんでした"
   },
   "chatWhy": {
     "aria": "変動の理由",
@@ -4728,8 +4869,8 @@
       "step": "AI回答を読み込み中"
     },
     "promptInsights": {
-      "name": "Promptインサイトを読み取る",
-      "step": "Prompts・インサイトを読み込み中"
+      "name": "Promptのボリュームを読み取る",
+      "step": "Prompts・ボリュームを読み込み中"
     },
     "overviewSummary": {
       "name": "ブランド概要を読み取る",
@@ -4952,6 +5093,19 @@
     "readyAgents": {
       "name": "すぐに使えるエージェントを確認",
       "step": "エージェントを確認しました"
+    },
+    "playbook": {
+      "name": "Playbookを読む",
+      "step": "Playbookを読む"
+    },
+    "playbookGoal": { "name": "Playbook の目標を設定", "step": "Playbook の目標を設定しました" },
+    "playbookAssign": {
+      "name": "Playbook のステップを割り当て",
+      "step": "Playbook のステップを割り当てました"
+    },
+    "playbookSkip": {
+      "name": "Playbook のステップをスキップ",
+      "step": "Playbook のステップを変更しました"
     },
     "today": {
       "name": "「今日」を確認",
@@ -6264,6 +6418,23 @@
       "aiAnswer": "AIの回答"
     }
   },
+  "chatPagePicker": {
+    "add": "ワークスペースのページを追加",
+    "title": "Chat が読み取り、作業するページを選択",
+    "search": "ページを検索…",
+    "none": "一致するページはありません。",
+    "settings": "設定",
+    "chatHere": "ここでチャット",
+    "openWithChat": "Chat と一緒に開く",
+    "openWithChatLabel": "{page} を Chat と並べて開く",
+    "placeholder": "{page} について質問…",
+    "note": "Chat はメッセージと一緒にページのデータを読み取り、ロールで許可された範囲で作業できます。メニューにあるページだけが表示されます。",
+    "offer": {
+      "question": "{page} を Chat と並べて開きますか？",
+      "open": "{page} を開く",
+      "keep": "ここでチャットを続ける"
+    }
+  },
   "chatRange": {
     "day": "過去24時間",
     "days": "過去{days}日間",
@@ -6426,6 +6597,8 @@
       "files": "ファイル",
       "scheduled": "スケジュール設定済み",
       "scheduledLabel": "スケジュール設定済み、{count, plural, other {#件のジョブ}}が有効",
+      "more": "その他",
+      "toggleMore": "連携、ファイル、スケジュール設定済みを表示または非表示",
       "agents": "エージェント",
       "agentsShort": "エージェント",
       "agentsLabel": "エージェント · アクションセンター",
@@ -7100,6 +7273,7 @@
       "perMonth": "{price}/月",
       "trial": "トライアル",
       "custom": "カスタム契約",
+      "includes": "お使いのプランには{list}が含まれます。",
       "chips": {
         "platforms": "{count, plural, other {# AIプラットフォーム}}",
         "fullAuto": "フルオート",
@@ -7134,8 +7308,14 @@
       }
     },
     "roles": {
-      "title": "ロールとアクセス権",
-      "lead": "このワークスペース内で、アプリおよびチャットを通じて誰が何を実行できるかを管理します。チャットはログイン中のユーザーとして動作し、そのユーザーを超える権限を持つことはありません。",
+      "leadShort": "チャットはログイン中のユーザーとして動作し、そのユーザー以上の権限を持つことはありません。",
+      "cards": {
+        "label": "各ロールの役割",
+        "admin": "表のすべて（請求、チーム、チャットポリシー、キーを含む）。",
+        "manager": "ワークスペースの変更、トラッキングとAIの実行、クリック後の公開が可能。請求、チーム、ポリシー、キーは対象外。",
+        "analyst": "すべてを閲覧し日常業務を行えます。ワークスペースの変更は不可。",
+        "agency_partner": "アナリストと同じ：すべてを閲覧し日常業務を行えます。ワークスペースの変更は不可。"
+      },
       "readOnly": "現在{role, select, manager {マネージャー} analyst {アナリスト} other {代理店パートナー}}として参加しています · 閲覧専用",
       "readOnlyNote": "ロールを変更できるのは管理者のみです",
       "members": "メンバー",
@@ -7160,6 +7340,12 @@
         "manager": "承認付きで書き込み · クリック後に実行",
         "analyst": "閲覧のみ作成 · 管理者にリクエスト",
         "agency_partner": "閲覧のみ作成 · 管理者にリクエスト"
+      },
+      "throughChatShort": {
+        "admin": "すべて",
+        "manager": "承認後",
+        "analyst": "読み取り専用",
+        "agency_partner": "読み取り専用"
       },
       "matrix": {
         "title": "各ロールで実行できる操作",
@@ -7255,6 +7441,7 @@
       "switches": {
         "title": "管理者スイッチ",
         "onlyAdmins": "管理者のみが変更できます",
+        "managerExecuteShort": "マネージャーは公開と送信が可能",
         "managerExecute": "マネージャーはクリック後に公開、PRの作成、外部メールの送信が可能です",
         "managerExecuteNote": "EXECUTEは実行者に関わらず常にクリックが必要です",
         "fullAuto": "メンバーはフルオートを使用できます",
@@ -7264,6 +7451,7 @@
         "offFor": "{groups}ではオフ",
         "needsPlan": "{plan}が必要です",
         "setBy": "{name}が設定",
+        "more": "{name}の詳細",
         "groups": {
           "publishing": "公開",
           "email_outreach": "メールとアウトリーチ",
@@ -7296,6 +7484,8 @@
       "yours": "あなたのリクエスト",
       "lead": "チャットや設定から管理者にリクエストできます。最初に対応した管理者が決定します。",
       "leadYours": "管理者に依頼した内容と、その決定結果です。",
+      "source": "チャットと設定から",
+      "how": "リクエストの仕組み",
       "empty": "リクエストはありません。",
       "emptyYours": "リクエストはまだありません。",
       "loadError": "リクエストを読み込めませんでした。",
@@ -7625,6 +7815,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook の目標を「{goal}」に設定しました",
+      "playbookAssign": "Playbook のステップ「{step}」を{assigned, select, yes {割り当てました} other {割り当て解除しました}}",
+      "playbookSkip": "Playbook のステップ「{step}」を{skipped, select, yes {スキップしました} other {元に戻しました}}",
       "saveDraft": "下書き「{title}」を保存しました",
       "saveDraftUndo": "下書き「{title}」をアーカイブに移動しました",
       "opportunityStatus": "機会「{title}」を{status, select, dismissed {却下} other {確認済みとしてマーク}}しました",
@@ -8808,7 +9001,7 @@
       },
       "paid-opportunity": {
         "name": "有料機会",
-        "description": "毎週、コンテンツで獲得すべきか広告を出稿すべきかの購買意向Promptを提示し、競合他社がお客様のブランド名で出稿を始めたなどの変化を通知し、AIがすでに引用している箇所でGoogleに支払っている広告費を表示して、Ansvisor内で広告の下書きを作成します。"
+        "description": "毎週、コンテンツで獲得すべきか広告を出稿すべきかの購買意向Promptを提示し、競合他社がお客様のブランド名で出稿を始めたなどの変化を通知して、Ansvisor内で広告の下書きを作成します。"
       },
       "ai-ads-watch": {
         "name": "AI広告ウォッチ",
@@ -9826,6 +10019,8 @@
     },
     "lists": {
       "label": "サイト監査リスト",
+      "overview": "概要",
+      "issues": "問題",
       "opportunities": "改善機会",
       "pages": "ページ",
       "noPages": "監査済みのページはまだありません。改善機会を監査するか、上にURLを入力してください。",
@@ -9991,12 +10186,17 @@
     },
     "autoRun": {
       "label": "自動監査",
+      "last": "前回の自動監査 <b>{date}</b>",
+      "pages": "{count, plural, other {# ページ}}",
+      "critical": "{count, plural, other {# 件の重大な問題}}",
+      "nextRunPages": "次回実行: {date}（{count, plural, other {# ページ}}）",
       "done": "{pages, plural, other {# ページ}}を監査完了 · {issues, plural, other {# 件の重大な問題}}",
       "running": "{pages, plural, other {# ページ}}を監査中 · {completed} 完了",
       "nextRun": "次回実行: {date}",
       "nextRunSoon": "次回実行: 24時間以内",
       "failed": "{count, plural, other {# ページ}}を監査できませんでした",
       "viewPages": "ページを表示",
+      "viewIssues": "問題を表示 →",
       "setUp": "設定する",
       "dismiss": "閉じる"
     },
@@ -10068,7 +10268,7 @@
     "cancel": "キャンセル",
     "auditsLeft": "今月の残り監査回数",
     "siteTrust": {
-      "title": "サイトの信頼性 {score}/5",
+      "title": "サイトの信頼性 {score}/{outOf}",
       "titleLoading": "サイトの信頼性",
       "description": "サイトのページから読み取られます。この監査スコアではなく、コンテンツエディターの品質内の「信頼性」に反映されます。",
       "checkAgain": "再確認",
@@ -10081,6 +10281,7 @@
       "missingLabel": "未検出",
       "notAnswered": "サイトから応答がありませんでした。数分後に再確認します。",
       "notAnsweredLabel": "未読み取り",
+      "notCountedLabel": "対象外",
       "open": "開く",
       "openLabel": "{name}を開く（新しいタブ）",
       "refreshFailed": "再確認できませんでした。上記の読み取り結果が維持されます。",
@@ -10088,17 +10289,17 @@
         "about": {
           "name": "会社情報／Aboutページ",
           "ok": "サイトで見つかりました。",
-          "missing": "運営者情報や事業内容を説明するページを /about に追加してください。"
+          "missing": "運営者情報や事業内容を説明するページを {path} に追加してください。"
         },
         "contact": {
           "name": "お問い合わせページ",
           "ok": "サイト上で見つかりました。",
-          "missing": "連絡先を記載したページを /contact に追加してください。"
+          "missing": "連絡先を記載したページを {path} に追加してください。"
         },
         "editorial": {
           "name": "編集方針",
           "ok": "サイト上で見つかりました。",
-          "missing": "コンテンツの執筆・確認方法を記載したページを /editorial-policy または /how-we-review に追加してください。"
+          "missing": "コンテンツの執筆・確認方法を記載したページを {path} に追加してください。"
         },
         "organizationSchema": {
           "name": "ホームページのOrganizationスキーマ",
@@ -10108,8 +10309,8 @@
         "authorPages": {
           "name": "著者ページ",
           "ok": "{count, plural, other {#人すべての著者にページがあります。}}",
-          "missing": "次の著者のページが見つかりません: {names}。/authors/their-name などのページをそれぞれ追加してください。",
-          "noAuthors": "「設定」›「著者」で著者を追加し、サイト上に各著者のページを追加してください。"
+          "missing": "次の著者のページが見つかりません: {names}。{path} などのページをそれぞれ追加してください。",
+          "noAuthors": "このブランドには著者が設定されていないため、カウントされません。<link>「設定」›「著者」</link>でデフォルトの著者を選択してください。"
         }
       }
     },
@@ -10249,7 +10450,121 @@
       "recommend": "AIの改善提案を生成中…"
     },
     "emptyTitle": "任意のページでAI検索への適合性を監査",
-    "emptyBody": "上記にURLを入力して、48個のAEO/GEOシグナルでスコアリングし、AIによる修正案を取得します。"
+    "emptyBody": "上記にURLを入力して、48個のAEO/GEOシグナルでスコアリングし、AIによる修正案を取得します。",
+    "urlAria": "ウェブサイトのURL",
+    "chartScore": "スコア: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label}（失敗）",
+      "warning": "{label}（警告）"
+    }
+  },
+  "auditGoogle": {
+    "title": "Google AI Overviews と AI Mode の表示対象条件",
+    "notScored": "スコア対象外",
+    "intro": "Google は、インデックスに登録され、スニペットを表示できるページを AI Overviews と AI Mode に表示できます。それ以外の条件はありません。",
+    "info": "Search Console › generative AI features（生成 AI 機能）でサイトが対象に含まれていることを確認してください。",
+    "cantVerify": "確認できません",
+    "status": {
+      "pass": "合格",
+      "warn": "警告",
+      "fail": "不合格",
+      "na": "未確認"
+    },
+    "finding": "検出結果",
+    "fix": "修正",
+    "copyCode": "コードをコピー",
+    "markFixed": "修正済みにする",
+    "rechecking": "ページを再確認しています…",
+    "recheckPassed": "{label}：合格になりました。",
+    "recheckStill": "{status, select, fail {{label}：まだ不合格です。} warn {{label}：まだ警告があります。} other {{label}：確認できませんでした。}}",
+    "recheckFailed": "ページを再確認できませんでした。後でもう一度お試しください。",
+    "recheckUnreadable": "ページを読み取れませんでした。後でもう一度試すか、ページを再監査してください。",
+    "recheckedAt": "再確認：{date}",
+    "checks": {
+      "google-indexable": {
+        "label": "インデックス登録可能",
+        "what": "ページが 200 を返し、Google にインデックス登録しないよう伝える指定（robots メタタグや X-Robots-Tag ヘッダー。googlebot 専用のものを含む）がなく、canonical タグがページ自身か有効なページを指していること。"
+      },
+      "google-snippet": {
+        "label": "スニペット可",
+        "what": "Google がページのスニペットを表示できること：nosnippet がなく、max-snippet が 0 や 50 文字未満でなく、本文に data-nosnippet がかかっていないこと。AI Overviews と AI Mode は、スニペットに表示できるテキストだけを使います。"
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot がページを読める",
+        "what": "robots.txt で Googlebot がこのアドレスを読めること（Googlebot 用のグループ、なければ * のグループ）、そして Googlebot としてのリクエストに、ブロックや確認画面ではなくページ自体が返ること。"
+      },
+      "google-main-text": {
+        "label": "本文がページの HTML にある",
+        "what": "ページの本文が、サーバーが送る HTML にテキストとして含まれていること。後から JavaScript で追加されるだけだったり、画像の中にだけあったりしないこと。"
+      },
+      "google-date-consistency": {
+        "label": "日付が一致している",
+        "what": "ページに表示された日付、datePublished と dateModified、サイトマップの lastmod が一致し、dateModified は本文が変わったときだけ更新されること。"
+      }
+    },
+    "findings": {
+      "http_ok": "ページは {status} を返しました。",
+      "http_not_ok": "ページは 200 ではなく {status} を返したため、Google はインデックスに登録しません。",
+      "meta_noindex": "{source, select, googlebot {googlebot メタタグ} other {robots メタタグ}}が {directive} を指定しています。Google はこのページをインデックスに登録しません。",
+      "header_noindex": "X-Robots-Tag ヘッダーが {directive} を指定しています。Google はこのページをインデックスに登録しません。",
+      "no_noindex": "robots・googlebot メタタグにも X-Robots-Tag ヘッダーにも noindex はありません。",
+      "header_unread": "X-Robots-Tag ヘッダーを読み取れませんでした。ページがテストリクエストに応答しませんでした。",
+      "canonical_missing": "canonical タグはありません。ページの正規アドレスは Google が選びます。",
+      "canonical_self": "canonical タグはページ自身を指しています。",
+      "canonical_other_page": "canonical タグはサイト内の別の公開ページ {target} を指しています。Google はおそらく代わりにそのページを表示します。",
+      "canonical_invalid": "canonical タグが有効なアドレスではないため、Google は無視します。",
+      "canonical_other_host": "canonical タグは別のサイトを指しています：{target}",
+      "canonical_redirect": "canonical タグはリダイレクトする {target} を指しています。",
+      "canonical_noindex": "canonical タグは、インデックス登録しないよう求めている {target} を指しています。",
+      "canonical_not_found": "canonical タグは存在しない {target} を指しています。",
+      "canonical_error_status": "canonical タグは {status} を返す {target} を指しています。",
+      "canonical_unreadable": "canonical タグは読み取れなかった {target} を指しています。",
+      "nosnippet": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が nosnippet を指定しています。Google はスニペットを表示せず、ページのテキストを AI Overviews や AI Mode で使いません。",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が max-snippet を 0 にしています。Google はページを一切引用できません。",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が max-snippet を {value} 文字にしています。AI の回答はページをほとんど引用できません。",
+      "snippet_ok": "nosnippet はなく、50 文字未満の max-snippet もありません。",
+      "data_nosnippet_main": "data-nosnippet が本文の {percent}% にかかっています。Google はそのテキストを使いません。",
+      "data_nosnippet_side": "data-nosnippet は本文ではなく {count, plural, other {# 個のブロック}}に付いています。",
+      "robots_none": "robots.txt はありません。Googlebot はすべてのページを読めます。",
+      "robots_allowed": "robots.txt は Googlebot にこのページの読み取りを許可しています{group, select, googlebot {（Googlebot 専用のルールによる）} star {（すべてのクローラー向けのルールによる）} other {}}。",
+      "robots_blocked": "robots.txt が Googlebot をこのページから締め出しています：{group, select, googlebot {Googlebot 専用のルール} other {すべてのクローラー向けのルール}}の {rule}。",
+      "live_not_tested": "Googlebot としてページを取得していないため、robots.txt だけを読みました。",
+      "live_ok": "Googlebot として取得すると、ページは {status} を返しました。",
+      "cant_verify_refused": "確認できません：Googlebot として取得するとページは {status} を返しましたが、Ansvisor 自身のリクエストは通りました。ファイアウォールは、Googlebot を名乗るだけのリクエストを拒否しつつ、本物の Googlebot は通すことがよくあります。",
+      "cant_verify_challenge": "確認できません：Googlebot として取得するとページはボット確認画面を返しましたが、Ansvisor 自身のリクエストは通りました。ファイアウォールは、Googlebot を名乗るだけのリクエストに確認を求めつつ、本物の Googlebot は通すことがよくあります。",
+      "cant_verify_no_answer": "確認できません：Googlebot として取得するとページは時間内に応答しませんでしたが、Ansvisor 自身のリクエストは通りました。",
+      "cant_verify_all": "確認できません：サイトは Ansvisor 自身のリクエストも Googlebot としてのリクエストも拒否しました。本物の Googlebot は通している可能性があります。",
+      "main_images_only": "ページにはテキストがほとんどなく（{words, plural, other {# 語}}）、画像が {images, plural, other {# 枚}}あります。本文が画像の中にあるようです。",
+      "main_too_short": "確認できるほどの本文がありません（{words, plural, other {# 語}}）。",
+      "main_in_html": "本文の {percent}% が、JavaScript 実行前の HTML にあります。",
+      "main_js_only": "本文の {percent}% は、JavaScript 実行後にしか表示されません。",
+      "main_not_compared": "比較できる JavaScript 実行前の HTML がありません。どのテストリクエストもページを取得できませんでした。",
+      "modified_before_published": "dateModified（{modified}）が datePublished（{published}）より前になっています。",
+      "visible_vs_jsonld": "ページ上の日付（{visible}）が datePublished（{published}）とも dateModified（{modified}）とも一致しません。",
+      "lastmod_vs_modified": "サイトマップの lastmod（{lastmod}）が、ページの最新の日付（{modified}）と一致しません。",
+      "lastmod_vs_visible": "サイトマップの lastmod（{lastmod}）が、ページ上の日付（{visible}）と一致しません。",
+      "modified_without_change": "前回の監査以降、dateModified は {previous} から {modified} に変わりましたが、本文は変わっていません。",
+      "not_in_sitemap": "読み取ったサイトマップにこのページがないため、lastmod は比較していません。",
+      "dates_match": "日付は一致しています：{date}",
+      "one_date": "日付が 1 つ（{date}）しか見つからず、比較するものがありません。",
+      "no_dates": "比較する日付がありません。ページ上の日付も datePublished も dateModified もありません。",
+      "check_error": "このページではこのチェックを実行できませんでした。"
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google がページをインデックスに登録できるよう、robots メタタグから noindex を削除するか、index にしてください。",
+      "remove_noindex_header": "サーバーや CDN がこのページに送る X-Robots-Tag ヘッダーから noindex を削除してください。",
+      "serve_ok": "ページがエラーなく読み込まれるようにしてください。サーバーエラーを直すか、代わりにページの公開中のアドレスにリンクしてください。",
+      "fix_canonical": "canonical タグを、このページ自身のアドレスか、エラーなく読み込まれるサイト内の公開ページに向けてください。",
+      "remove_nosnippet": "Google がページを引用できるよう、robots メタタグや X-Robots-Tag ヘッダーから nosnippet を削除してください。",
+      "raise_max_snippet": "AI の回答がページを十分に引用できるよう、max-snippet を削除するか、制限なしにしてください。",
+      "remove_data_nosnippet": "本文から data-nosnippet を削除してください。サイドバーなど、Google に引用させたくないブロックにだけ残してください。",
+      "allow_googlebot": "robots.txt で、Googlebot をこのページから締め出している Disallow ルールを削除するか、同じグループにこの Allow 行を追加してください。",
+      "verify_in_search_console": "Search Console › URL 検査を開き、このページで公開 URL をテストして、Googlebot がページを取得できるか確認してください。",
+      "server_render_main": "本文は JavaScript 実行後だけでなく、サーバーが送る HTML に含めてください。サーバーサイドレンダリングかプリレンダリングを使います。",
+      "text_not_images": "本文はページ上のテキストとして書いてください。画像は説明用にし、それぞれに代替テキストを付けてください。",
+      "align_dates": "ページ上、dateModified、サイトマップの lastmod で、同じ最終更新日を示してください。",
+      "modified_only_on_change": "dateModified は公開やビルドのたびではなく、本文が変わったときだけ更新してください。"
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10574,31 +10889,38 @@
   },
   "auth": {
     "signIn": "サインイン",
-    "signUp": "サインアップ",
-    "signInSubtitle": "おかえりなさい！ワークスペースに進んでください。",
-    "signUpHeadline": "AIが回答する存在へ。",
+    "logIn": "ログイン",
+    "logInTitle": "Ansvisorにログイン",
+    "signUpTitle": "Ansvisorアカウントを作成",
+    "noAccountLine": "アカウントをお持ちでない方は<link>サインアップ</link>。",
+    "hasAccountLine": "すでにアカウントをお持ちの方は<link>ログイン</link>。",
+    "logInWith": "{provider}でログイン",
+    "signUpWith": "{provider}でサインアップ",
+    "or": "または",
+    "home": "ホーム",
     "signOut": "サインアウト",
     "email": "メールアドレス",
     "workEmail": "勤務先メールアドレス",
     "workEmailSuggested": "会社用メールアドレスを推奨",
-    "language": "言語",
+    "languageCurrent": "言語: {language}",
     "languageFailed": "言語を変更できませんでした。もう一度お試しください。",
     "password": "パスワード",
     "forgotPassword": "パスワードをお忘れですか？",
-    "noAccount": "アカウントをお持ちでないですか？",
-    "hasAccount": "すでにアカウントをお持ちですか？",
     "createAccount": "アカウントを作成",
-    "signingIn": "サインイン中...",
+    "noCardNeeded": "開始にクレジットカードは不要です",
+    "loggingIn": "ログイン中...",
     "signingUp": "アカウント作成中...",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを非表示",
     "passwordRuleLength": "8文字以上",
     "fullName": "氏名",
     "fullNamePlaceholder": "山田 太郎",
     "magicLink": "マジックリンクを送信",
     "magicLinkSent": "サインイン用リンクをメールで送信しました。受信トレイをご確認ください。",
     "verificationEmailSent": "確認メールを送信しました。受信トレイを確認してアカウントを認証してください。",
-    "verificationPending": "受信トレイに確認メールを送信しました。サインインする前にリンクをクリックしてアカウントを認証してください。",
+    "verificationPending": "確認メールを受信トレイに送信しました。ログインする前に、リンクをクリックしてアカウントを確認してください。",
     "forgotPasswordTitle": "パスワードの再設定",
     "forgotPasswordSubtitle": "メールアドレスを入力すると、パスワード再設定用のリンクをお送りします。",
     "sendResetLink": "再設定リンクを送信",
@@ -10612,7 +10934,6 @@
     "updatePassword": "パスワードを更新",
     "updatingPassword": "更新中...",
     "passwordUpdated": "パスワードが更新されました。サインインできるようになりました。",
-    "orContinueWith": "または次で続行",
     "termsAgreement": "アカウントを作成することで、お客様は当社の",
     "termsOfService": "利用規約",
     "and": "および",
@@ -10627,7 +10948,6 @@
       "emailNotConfirmed": "まずメールアドレスの確認を行ってください。受信トレイに届いた確認リンクをご確認ください。",
       "signOutError": "サインアウトに失敗しました。もう一度お試しください。"
     },
-    "tracksEngines": "ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode を追跡",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10656,8 +10976,8 @@
       "terms": "利用規約",
       "privacy": "プライバシー"
     },
-    "oauthSignInLine": "<b>サインインして{app}をAnsvisorに連携します。</b>次に、許可する操作を選択します。",
-    "oauthSignInLineUnchecked": "<b>サインインしてアプリをAnsvisorに連携します。</b>次に、許可する操作を選択します。"
+    "oauthSignInLine": "<b>ログインして{app}をAnsvisorに連携します。</b>次に、許可する操作を選択します。",
+    "oauthSignInLineUnchecked": "<b>ログインしてアプリをAnsvisorに連携します。</b>次に、許可する操作を選択します。"
   },
   "oauthConsent": {
     "metaTitle": "アプリを連携",
@@ -10826,9 +11146,20 @@
     "compare": {
       "hint": "変更の比較には、両方の期間で追跡されたPromptsのみが含まれます",
       "newExcluded": "{count, plural, other {# 件の新しいPromptを除外}}",
-      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}"
+      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}",
+      "firstMeasurement": "初回の計測 · 比較できる前の期間はありません",
+      "firstMeasurementHint": "比較できる回答が前の期間にあると、変化が表示されます。"
     },
     "kpi": {
+      "showAll": "{count} 個の指標をすべて表示",
+      "showLess": "表示を減らす",
+      "pinHint": "最大 {max} 個の指標をピン留めすると、ピン留めした順に上の行に表示されます。さらにピン留めすると最も古いものが下に移ります。",
+      "pinLabel": "{metric} を上の行にピン留め",
+      "unpinLabel": "{metric} のピン留めを解除",
+      "pinned": "{metric} をピン留めしました",
+      "unpinned": "{metric} のピン留めを解除しました",
+      "pinnedReplaced": "{metric} をピン留めしました · {replaced} は下に移動",
+      "pinKeepOne": "上の行には少なくとも 1 つの指標が必要です",
       "sectionLabel": "主要指標",
       "noData": "データがありません",
       "viewBreakdown": "{metric}: 内訳を表示",
@@ -10894,6 +11225,7 @@
       "upMost": "最大上昇:",
       "downMost": "最大下落:",
       "vs": "vs {from} – {to}",
+      "askWhyText": "可視性が変化した理由は？ {summary}",
       "copy": "サマリーをコピー",
       "copied": "サマリーをコピーしました",
       "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。"
@@ -10911,12 +11243,39 @@
       "noRuns": "この期間の実行はありません",
       "biggestDrop": "最大の下落"
     },
+    "dataHealth": {
+      "title": "データの健全性",
+      "summary": "{range} · 想定回答の{percent}を受信",
+      "loading": "データの健全性を読み込み中",
+      "tableLabel": "AIプラットフォーム別の受信回答",
+      "platform": "プラットフォーム",
+      "expected": "想定",
+      "received": "受信",
+      "missing": "不足",
+      "lastAnswer": "最新の回答",
+      "none": "まだありません",
+      "empty": "この期間、どのAIプラットフォームでもトラッキング中のPromptはまだありません。",
+      "loadFailed": "データの健全性を読み込めませんでした",
+      "footnote": "想定 = 現在トラッキング中のPrompt × ロケーション × 各Promptを追加してからの日数。回答のない日は「トラッキングなし」として数え、「言及なし」とは数えません。",
+      "pausedNote": "しばらく一時停止していたPromptは、その期間が不足として表示されることがあります。今日の回答は届き次第数え、不足とは数えません。",
+      "runNote": "過去24時間は最後に完了した実行を数えます。その実行で得られなかった回答は欠落として数えます。",
+      "scopePrompts": "{prompts, plural, other {#件のPrompt}}",
+      "scopeLocations": "{prompts, plural, other {#件のPrompt}}（{locations, plural, other {Promptロケーション#か所}}）",
+      "range": {
+        "24h": "過去24時間",
+        "7d": "過去7日間",
+        "30d": "過去30日間",
+        "90d": "過去90日間",
+        "all": "全期間",
+        "custom": "{from} – {to}"
+      }
+    },
     "leaderboard": {
       "title": "リーダーボード",
       "headToHead": "直接対決",
       "lowSample": "{count, plural, other {サンプル数少 · 回答数 #件}}",
       "you": "自社",
-      "coverageSov": "カバレッジ {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · カバレッジ {coverage} · SoV {sov}",
       "scoreDetail": "{mentions}件の回答で言及 · {citations}件で引用 · 掲載順位係数 {factor}",
       "more": "他{count}件",
       "moreLabel": "{count, plural, other {他#件のブランドを表示}}",
@@ -10961,7 +11320,7 @@
       "pin": "固定",
       "pinTitle": "競合他社を最大5社まで固定",
       "pinMenu": "グラフ上の競合他社",
-      "pinLimit": "最大5社まで",
+      "pinLimit": "最大5社 · 新しく選ぶと最も古い選択と入れ替わります",
       "pinFailed": "固定する競合他社を保存できませんでした。",
       "promptsAdded": "{count, plural, other {#件のPrompt}}を追加 · {date}",
       "windowRolling": "{date}までの直近{days}日間 · {count, plural, other {#件の回答}}",
@@ -11005,7 +11364,41 @@
       "hours": "{n}時間",
       "days": "{n}日"
     },
+    "firstMoves": {
+      "label": "最初にやること",
+      "passLine": "{count}社中#{rank}位 · あと<b>{gap}pt</b>",
+      "topLine": "{count}社中#1位 · 最も近いライバルの{competitor}は{gap}pt後ろです",
+      "since": "{period, select, day {昨日から} week {先週から} month {先月から} other {前の期間から}}",
+      "title": "まずこれをやりましょう",
+      "source": "{period, select, day {今日の回答から} other {この期間の回答から}}",
+      "platformTitle": "{platform}での差を縮める",
+      "platformWhy": "{platform}はPromptの{you}で自社に言及、{bestPlatform}は{best} · #{rank}へのレバー",
+      "platformWhyRival": "{platform}はPromptの{them}で{competitor}に、{you}で自社に言及 · #{rank}へのレバー",
+      "buildPlan": "プランを作成",
+      "topicTitle": "「{topic}」で勝つ",
+      "topicWhy": "自社 {you} · {leader} {them} · トピック別で最大の差",
+      "createContent": "コンテンツを作成",
+      "createContentHint": "追跡中のPromptが得た回答から、このトピックのコンテンツ提案を作成し、続けてページの下書きを作成します。",
+      "trackTopicTitle": "「{topic}」のPromptを追跡",
+      "trackPromptTitle": "「{prompt}」を追跡",
+      "untracked": "{count, plural, other {未追跡のPrompt #件}}",
+      "hide": "提案を非表示",
+      "show": "提案を表示",
+      "hideFailed": "提案を非表示にできませんでした。もう一度お試しください。",
+      "showFailed": "提案を表示できませんでした。もう一度お試しください。"
+    },
     "opportunities": {
+      "draft": {
+        "writing": "下書きを作成中…",
+        "ready": "下書きの準備ができました",
+        "stillWriting": "下書きはまだ作成中です",
+        "stillWritingWhy": "Content Agent が作成を続けています。下書きを開いて確認できます。",
+        "failed": "下書きを作成できませんでした",
+        "failedWhy": "開いて Content Agent をもう一度開始してください。",
+        "notStarted": "コンテンツ提案は作成されましたが、下書きは開始されませんでした",
+        "notOwned": "この提案は他のサイト向けのため、下書きするあなたのページはありません。",
+        "openSuggestion": "提案を開く"
+      },
       "title": "機会",
       "seeAll": "すべて表示",
       "listLabel": "次に追跡すべき項目",
@@ -11315,12 +11708,13 @@
       "avgCompetitor": "競合平均",
       "noShareOfVoice": "シェアオブボイスのデータがありません",
       "moreInfo": "詳細情報",
-      "overallShareOfVoice": "全体のシェアオブボイス"
+      "overallShareOfVoice": "全体のシェアオブボイス",
+      "sovTooltip": "あなたのシェアオブボイス: <strong>{sov}%</strong> — ここでのブランド＋競合のメンション{total}件中、あなたのブランドは{brand}件",
+      "sovSlice": "追跡対象のメンション全体の{share}%が{provider}で発生（スライスのサイズ）"
     }
   },
   "topics": {
     "addTopic": "トピックを追加",
-    "addTopicDescription": "このブランドの新しいトピックを作成します。",
     "topicAlreadyExists": "このトピックは既に存在します",
     "topicAdded": "「{name}」を追加しました。追跡を開始するには、このトピックにPromptを割り当ててください。",
     "failedToAddTopic": "トピックの追加に失敗しました",
@@ -11328,6 +11722,19 @@
     "noBrandBody": "トピック分析を表示するには、上部のスイッチャーからブランドを選択してください。",
     "exportHint": "トピックがまだありません。まずトピックを追加するか、追跡ジョブを実行してください。",
     "manageTopics": "トピックを管理",
+    "manage": {
+      "description": "このブランドのPromptをグループ化するトピックを追加、名前変更、削除します。",
+      "add": "追加",
+      "count": "{count, plural, other {#件のトピック}}",
+      "empty": "トピックはまだありません。",
+      "rename": "{name}の名前を変更",
+      "renameInput": "{name}の新しい名前",
+      "delete": "{name}を削除",
+      "renamed": "「{name}」に名前を変更しました",
+      "renameFailed": "トピックの名前を変更できませんでした",
+      "readOnlyTitle": "閲覧のみのアクセス",
+      "readOnlyBody": "あなたのロールではトピックを閲覧できますが、追加・名前変更・削除はできません。変更は管理者またはマネージャーに依頼してください。"
+    },
     "kpi": {
       "trackedTopics": "追跡中のトピック",
       "unassignedPrompts": "{count, plural, other {トピック未設定のPrompt #件}}",
@@ -11342,7 +11749,7 @@
     "leaderboardTitle": "トピックのリーダーボード",
     "leaderboardHint": "トピックをクリックして詳細なアナリティクスを確認できます",
     "emptyTitle": "トピックがまだ定義されていません。",
-    "emptyBody": "ブランド設定からトピックを追加すると、トピックごとのアナリティクスが有効になります。",
+    "emptyBody": "トピックを追加すると、トピックごとのアナリティクスが有効になります。",
     "loadError": "トピックの読み込みに失敗しました",
     "columns": {
       "topic": "トピック",
@@ -11372,7 +11779,41 @@
       "deleted": "トピックを削除しました",
       "undo": "元に戻す",
       "failed": "「{name}」を削除できなかったため、リストに戻しました。"
-    }
+    },
+    "addTopicPlaceholder": "例: 業界、比較…",
+    "detail": {
+      "competitorsAvg": "競合平均",
+      "brand": "ブランド",
+      "pts": "pt",
+      "noData": "このトピックのデータはまだありません。",
+      "loadFailed": "このトピックを読み込めませんでした",
+      "noBrandBody": "まず上部のスイッチャーでブランドを選択してください。",
+      "loadErrorTitle": "このトピックを読み込めません",
+      "retry": "再試行",
+      "back": "トピック",
+      "notFound": "トピックが見つかりません",
+      "visibilityHint": "{mentions}件の回答でメンション · {citations}件で引用 · {total}件のPromptのうち{visible}件に登場",
+      "brandMentions": "ブランドのメンション",
+      "positiveSentiment": "ポジティブなセンチメント",
+      "trendTitle": "可視性トレンド",
+      "trendSub": "このトピックの日次平均可視性と競合平均の比較",
+      "sovTitle": "プラットフォーム別シェアオブボイス",
+      "sovSub": "回答エンジンでのブランドと競合の比較",
+      "noPlatform": "プラットフォームのデータはまだありません。",
+      "competitorsTitle": "競合比較",
+      "competitorsSub": "このトピックにおけるブランドと直接の競合の比較",
+      "competitorHint": "{total}件のPromptのうち{visible}件に登場 · 平均スコア{score}%",
+      "you": "あなた",
+      "noCompetitors": "競合のメンションはまだありません。",
+      "performanceTitle": "Promptのパフォーマンス",
+      "performanceSub": "このトピックで成績の良いPromptと悪いPrompt（直近50回の実行）",
+      "noResults": "Promptの結果はまだありません。",
+      "top": "好成績",
+      "weak": "要改善",
+      "runs": "{count}回実行",
+      "viewAll": "このトピックのすべてのPrompt結果を見る →"
+    },
+    "sortBy": "{column}で並べ替え"
   },
   "contentEditor": {
     "publish": {
@@ -11883,8 +12324,8 @@
           "placeholder": "追跡中のPromptを選択",
           "search": "Promptを検索",
           "empty": "追跡中のPromptはありません。",
-          "seen": "過去30日間にAIが既にあなたに言及または引用している{count, plural, other {#件のPrompt}}は一覧に表示されません（新しいページを作成する必要はありません）。",
-          "allSeen": "追跡中のすべてのPromptにおいて、過去30日間にAIが既にあなたに言及または引用しています。"
+          "seenMeta": "AIの回答に掲載済み",
+          "seen": "過去30日間にAIがすでに自社名を挙げているか引用している{count}件のPromptは、リストの最後に表示されます。"
         },
         "topic": {
           "tab": "トピック",
@@ -12325,6 +12766,7 @@
         "heading": "これにより、見出し以上の内容が見出しに含まれてしまいます。却下し、見出しの下にテキストをご自身で追加してください。",
         "links": "リンク",
         "basedOn": "ソース",
+        "replaces": "提案 · 下の取り消し線の語句を置き換えます",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "fan-out",
@@ -13473,7 +13915,12 @@
         "copiedAsHtml": "HTMLとしてコピーしました。エディターのHTMLまたはコードビューに貼り付けてください。",
         "copyFailed": "コピーできませんでした。HTMLビューを開き、そこからコピーしてください。",
         "failed": "ページをエクスポートできませんでした。もう一度お試しください。",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "howMade": {
+          "option": "最終ページを追加：このコンテンツの作成経緯",
+          "optionHintWord": "Word ファイルの最後に別ページとして追加します。ページの背景にある機会、プロンプト、ブリーフ、ブランド基準、ルールを載せます。",
+          "optionHintHtml": "保存する HTML ファイルの末尾にも同じページが付きます（印刷では別ページ）。HTML のコピーには含まれません。"
+        }
       },
       "placeholders": {
         "label": "入力が必要です",
@@ -13724,7 +14171,7 @@
         "needsAuthor": "ページに著者が設定されるとスコアが算出されます",
         "site": {
           "label": "サイトの信頼度",
-          "score": "サイトの信頼度 {score}/5",
+          "score": "サイトの信頼度 {score}/{outOf}",
           "missing": "未対応: {checks}",
           "fix": "サイト診断で修正"
         },
@@ -14261,6 +14708,68 @@
           "numberCheckHint": "下書きのスコアリング時に数値としてチェックされます。",
           "aiCheckHint": "下書きのスコアリング時にAIによってチェックされます。"
         }
+      },
+      "howMade": {
+        "title": "このコンテンツの作成経緯",
+        "intro": "最初のシグナルから完成した下書きまで、Ansvisor が記録した内容です。",
+        "more": "ほか {count} 件",
+        "method": {
+          "create": "新規ページ",
+          "optimize": "最適化したページ"
+        },
+        "opportunity": {
+          "heading": "機会",
+          "name": "機会",
+          "method": "方法",
+          "type": "種類",
+          "types": {
+            "owned": "自社サイト（オウンド）",
+            "earned": "他サイト（アーンド）"
+          },
+          "priority": "優先度",
+          "impacts": {
+            "high": "影響：大",
+            "medium": "影響：中",
+            "low": "影響：小"
+          },
+          "score": "スコア {score}"
+        },
+        "prompts": "回答するプロンプト",
+        "fanouts": "AI エンジンが実行したファンアウトクエリ",
+        "brief": {
+          "heading": "ブリーフ",
+          "goal": "目的",
+          "audience": "対象読者",
+          "outline": "構成",
+          "keywords": "キーワード"
+        },
+        "standards": {
+          "heading": "適用したブランド基準",
+          "voice": "トーン",
+          "always": "常に守ること",
+          "never": "してはいけないこと",
+          "signatureTerms": "固有の用語"
+        },
+        "rules": {
+          "heading": "コンテンツルール",
+          "met": "満たしたルール",
+          "count": "{total} 件中 {met} 件",
+          "passed": "クリア",
+          "open": "未対応"
+        },
+        "products": "使用したカタログ商品",
+        "sources": "引用したソース",
+        "quality": {
+          "heading": "品質",
+          "score": "品質スコア",
+          "beforeAfter": "前 {before}、後 {after}"
+        },
+        "dates": {
+          "heading": "日付",
+          "found": "機会の発見日",
+          "created": "下書きの作成日",
+          "updated": "最終編集日"
+        }
       }
     },
     "status": {
@@ -14313,6 +14822,10 @@
     },
     "title": "コンテンツ機会",
     "description": "AI生成の回答での可視性を高めるための、AIを活用したコンテンツ推奨事項。",
+    "header": {
+      "title": "コンテンツ",
+      "pageSuffix": "：{page}"
+    },
     "opportunities": "機会",
     "autoGeneratedHint": "トラッキングデータの収集に合わせて、機会が自動的に生成されます。",
     "flowNote": {
@@ -14357,7 +14870,15 @@
       "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み",
       "cancel": "キャンセル",
       "confirm": "これを執筆",
-      "pageUnread": "{page}を読み込めなかったため、まだ変更の提案ができません。「エディターに送信」をクリックすると、タイトルから執筆を開始します。"
+      "pageUnread": "{page}を読み込めなかったため、まだ変更の提案ができません。「エディターに送信」をクリックすると、タイトルから執筆を開始します。",
+      "similar": {
+        "title": "{count, plural, other {サイトに類似ページが # 件あります}}",
+        "hint": "いずれかを拡充するか、新しいページを作成してください。",
+        "label": "作成する内容",
+        "newPage": "新しいページを作成",
+        "newPageHint": "機会の提案どおり",
+        "expand": "{page} を拡充"
+      }
     },
     "openDraft": "下書きを開く",
     "sendToPlan": "プランに送信",
@@ -14447,7 +14968,9 @@
       "allImpacts": "すべての影響度",
       "allTypes": "すべてのタイプ",
       "allTopics": "すべてのトピック",
-      "allSources": "すべてのソース"
+      "allSources": "すべてのソース",
+      "hideOnSite": "サイトにあるトピックを非表示",
+      "hideOnSiteHint": "サイトに似たページがあるトピックの新規ページ提案を非表示にします。「これを書く」では引き続きそのページの拡充を提案します。"
     },
     "suggestedRange": {
       "label": "提案日時",
@@ -14644,11 +15167,40 @@
       },
       "targetTitle": "貴社サイト",
       "targetStats": "過去30日間の {citations, plural, other {# 件の AI 引用}} · {sessions, plural, other {# セッション}}",
+      "consideredTitle": "検討したページ ({count})",
+      "consideredHint": "このニーズにすでに応えている可能性がある貴社のページと、それぞれを見送った理由です。",
       "assetsTitle": "おすすめのアセット",
       "primaryAsset": "プライマリ",
       "resultsTitle": "結果",
       "resultsPending": "完了しました。1期間が経過した {date} 以降に測定されます。",
-      "resultsUnavailable": "この機会から送信されたアクションは利用できなくなりました。"
+      "resultsUnavailable": "この機会から送信されたアクションは利用できなくなりました。",
+      "notFound": "オポチュニティが見つかりません。",
+      "backAria": "コンテンツ一覧に戻る",
+      "scoreBadge": "スコア: {score}",
+      "intents": {
+        "comparison": "比較",
+        "howTo": "ハウツー",
+        "whatIs": "〜とは",
+        "bestTop": "ベスト / トップ",
+        "vsReview": "比較 / レビュー",
+        "recommendation": "おすすめ",
+        "problemSolving": "問題解決",
+        "other": "その他"
+      },
+      "fanoutTitle": "観測されたfan-outクエリ",
+      "fanoutSearched": "回答エンジンが{count}回検索",
+      "brief": {
+        "title": "コンテンツブリーフ",
+        "words": "約{count}語",
+        "cta": "CTA",
+        "limitTitle": "月間ブリーフ上限に達しました",
+        "limitBody": "今回の請求期間に、プランに含まれる{limit}件のコンテンツブリーフをすべて使用しました。上限を増やすにはアップグレードするか、サブスクリプションの更新で上限がリセットされるまでお待ちください。",
+        "upgrade": "プランをアップグレード",
+        "emptyTitle": "コンテンツブリーフはまだありません",
+        "remaining": "今回の請求期間の残りブリーフ: {remaining}/{limit}件",
+        "outline": "ブリーフの構成",
+        "competitorInsights": "競合インサイト"
+      }
     },
     "webhook": {
       "title": "Webhook 設定",
@@ -14746,7 +15298,8 @@
     "newSignal": "新しいシグナルを検出しました",
     "newSignalScoreRose": "以前に完了しましたが、その後オポチュニティが拡大しました。スコアが{from}から{to}に上昇しました。",
     "newSignalGainLost": "以前に完了しましたが、効果は維持されませんでした。これらのPromptsでの可視性は対応後に{after}%でしたが、現在は{now}%です。",
-    "noWorkflowConnected": "ワークフローが接続されていません。"
+    "noWorkflowConnected": "ワークフローが接続されていません。",
+    "selectBrand": "ブランドを選択すると、コンテンツのオポチュニティを表示します。"
   },
   "traffic": {
     "chat": {
@@ -14812,6 +15365,7 @@
       "failed": "エクスポートに失敗しました。もう一度お試しください。",
       "tooLarge": "この期間の訪問数は{max}件を超えており、一度にエクスポートするには多すぎます。より短い期間を選択してください。",
       "sheets": {
+        "aiValue": "AIからの収益",
         "filters": "フィルター",
         "kpis": "KPI",
         "trend": "推移",
@@ -14829,6 +15383,11 @@
         "visits": "訪問数"
       },
       "columns": {
+        "orders": "注文",
+        "currency": "通貨",
+        "snippetConversions": "コンバージョン（Ansvisorトラッキング）",
+        "revenuePerSession": "セッションあたりの収益",
+        "purchases": "購入",
         "setting": "設定",
         "metric": "指標",
         "value": "値",
@@ -14900,6 +15459,10 @@
         "platforms": "プラットフォーム"
       },
       "notes": {
+        "sameDays": "比較のための同じ期間",
+        "googleOrganic": "Googleオーガニック",
+        "otherAssistants": "その他",
+        "noAiValue": "AI訪問からの収益やコンバージョンはまだありません",
         "lowSample": "サンプル数僅少: 今期または前期の訪問数が30件未満です",
         "new": "新規: 前期に訪問がありませんでした",
         "noPreviousPeriod": "全期間のため前期データがありません",
@@ -15015,6 +15578,15 @@
         "until": "{day}までのGoogleクリック数：Googleのレポートは約2日遅れます。",
         "legend": "各折れ線グラフはデータのある初日を100として開始します。AI OverviewsおよびAI Modeのクリック数はGoogleのオーガニッククリック数に含まれており、分けることはできません。",
         "markers": "オレンジ色の破線は、アクションセンターにアクションが追加された日、またはPromptが追加された日を示しています。"
+      },
+      "titles": {
+        "24h": "AI参照トレンド — 過去24時間",
+        "7d": "AI参照トレンド — 過去7日間",
+        "30d": "AI参照トレンド — 過去30日間",
+        "90d": "AI参照トレンド — 過去90日間",
+        "all": "AI参照トレンド — 全期間",
+        "custom": "AI参照トレンド — {from}～{to}",
+        "plain": "AI参照トレンド"
       }
     },
     "platforms": {
@@ -15070,6 +15642,84 @@
       "waitGa": "約15分",
       "waitGsc": "最大48時間",
       "unmapped": "このブランドのプロパティを選択してください"
+    },
+    "aiValue": {
+      "aiRevenue": "AIからの収益",
+      "aiRevenueTip": "AIアシスタントから来た訪問による収益です。プロパティが購入を記録している場合はGoogle Analyticsの購入収益（プロパティの通貨）、それ以外はトラッキングスニペットまたはShopifyピクセルがAI訪問に紐づけた注文の金額で、通貨ごとに表示します。両者を合算することはありません。どちらかの期間でAIセッションが30（注文が5）未満の場合、変化は表示しません。",
+      "revenueSub": "{purchases, plural, other {#件の購入}} · AIセッションあたり{amount}",
+      "revenueSubNoSessions": "{purchases, plural, other {#件の購入}}",
+      "revenueNone": "{range}にAI訪問からの購入はありません · {sessions, plural, other {#件のAIセッション}}",
+      "ordersSub": "{orders, plural, other {#件の注文}}",
+      "ordersSubPerVisit": "{orders, plural, other {#件の注文}} · AI訪問あたり{amount}",
+      "ordersNone": "{range}にAI訪問からの注文はありません",
+      "ordersLine": "{source}: {orders, plural, other {#件の注文}}",
+      "ordersLineToday": "{source}: {orders, plural, other {#件の注文}} · 今日{today, number}件",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisorトラッキング",
+        "both": "ShopifyとAnsvisorトラッキング"
+      },
+      "freshGa": "Google Analytics · 毎日更新 · {day}までのデータ",
+      "freshOrders": "{source} · リアルタイム · 最新の注文 {when}",
+      "freshOrdersNone": "{source} · リアルタイム",
+      "freshSnippet": "Ansvisorトラッキング · リアルタイム · 最新のコンバージョン {when}",
+      "freshSnippetNone": "Ansvisorトラッキング · リアルタイム · コンバージョンはまだありません",
+      "demand": "AIからの需要",
+      "demandTip": "AI訪問からのコンバージョンです。AI訪問のコンバージョンがオンの場合は、トラッキングスニペットが記録した登録、フォーム、デモ依頼、注文を、最初に訪問者を送ったAIアシスタントに紐づけて表示します。オフの場合はAIセッションのGoogle Analyticsキーイベントです。両者は別の計測で、合算しません。率はキーイベントのあるAIセッションの割合で、双方が30セッションと5キーイベントに達するとGoogleオーガニックと比較します。",
+      "demandRate": "AIセッションの{rate}がコンバージョン",
+      "demandRateVsOrganic": "AIセッションの{rate}がコンバージョン · Googleオーガニックの{ratio}",
+      "demandSessions": "{sessions, plural, other {#件のAIセッション}}中",
+      "demandNone": "{range}にAI訪問からのコンバージョンはありません · {sessions, plural, other {#件のAIセッション}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, other {#件のキーイベント}} · AIセッションの{rate}",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, other {#件のキーイベント}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, other {#件のキーイベント}} · {rate} · Googleオーガニックの{ratio}",
+      "goals": {
+        "signup": "{count, plural, other {#件の登録}}",
+        "demo": "{count, plural, other {#件のデモ依頼}}",
+        "order": "{count, plural, other {#件の注文}}",
+        "booking": "{count, plural, other {#件の予約}}",
+        "newsletter": "{count, plural, other {#件のニュースレター登録}}",
+        "custom": "{count, plural, other {#件のその他のコンバージョン}}"
+      },
+      "sendPurchases": "Google Analyticsから購入収益を送信する",
+      "sendPurchasesQuestion": "Google AnalyticsからAnsvisorに購入収益を送るにはどうすればよいですか？",
+      "section": {
+        "revenueTitle": "AIからの収益",
+        "demandTitle": "AIからの需要",
+        "revenueSub": "AIアシスタントからのセッションでGoogle Analyticsが記録した購入収益、{range} · 毎日更新、{day}までのデータ",
+        "ordersSub": "最初に訪問者を送ったAIアシスタントに紐づく注文、{range} · {source}、リアルタイム",
+        "demandSubGa": "AIアシスタントからのセッションでGoogle Analyticsが記録したキーイベント、{range} · 毎日更新、{day}までのデータ",
+        "demandSubSnippet": "最初に訪問者を送ったAIアシスタントに紐づくコンバージョン、{range} · Ansvisorトラッキング、リアルタイム",
+        "byAssistant": "アシスタント別",
+        "byPage": "ランディングページ別",
+        "chartRevenue": "アシスタント別のAIからの日次収益",
+        "chartKeyEvents": "アシスタント別のAIからの日次キーイベント",
+        "chartConversions": "アシスタント別のAIからの日次コンバージョン",
+        "columns": {
+          "assistant": "アシスタント",
+          "page": "ランディングページ",
+          "revenue": "収益",
+          "purchases": "購入",
+          "orders": "注文",
+          "perSession": "セッションあたり",
+          "conversions": "コンバージョン",
+          "keyEvents": "キーイベント",
+          "rate": "コンバージョン率",
+          "vsOrganic": "Googleオーガニック比"
+        },
+        "other": "その他",
+        "lowSample": "サンプル不足",
+        "organicPerSession": "Googleオーガニック: 同じ期間でセッションあたり{amount}。",
+        "organicNoRevenue": "Googleオーガニックは同じ期間に購入収益を記録していません。",
+        "organicRate": "Googleオーガニック: 同じ期間でセッションの{rate}がコンバージョン。",
+        "currency": "収益はGoogle Analyticsプロパティの通貨です。",
+        "ordersNote": "金額のある注文を通貨ごとに表示し、合算しません。",
+        "chartCurrency": "グラフは{currency}を表示しています。表にはすべての通貨があります。",
+        "sources": "コンバージョンはAnsvisorトラッキング、キーイベントと率はGoogle Analyticsからです。合算はしません。",
+        "pagesShown": "{total, plural, other {#件のランディングページ}}のうち上位{shown, number}件",
+        "footnote": "AI OverviewsとAI Modeからの訪問はGoogle AnalyticsではGoogleオーガニックとして表示されるため、含まれません。リファラーのない訪問は「Direct」として数えられます。",
+        "footnoteSnippet": "AI OverviewsとAI Modeは独自のリファラーを送らないため、含まれません。リファラーのない訪問は「Direct」として数えられます。"
+      }
     },
     "sources": {
       "label": "データソース",
@@ -15158,6 +15808,11 @@
           "what": "FastlyがHTTPS経由でAnsvisorにリクエストログを送信します。確認済みのユーザーエージェントおよび送信元IPを持つAIボットのみがカウントされます。",
           "cost": "AIボット以外のリクエストを含め、受信したすべてのログレコードが月間未加工ログ上限のカウント対象となります。"
         },
+        "netlify_log_drain": {
+          "name": "Netlifyログドレイン",
+          "what": "NetlifyがサイトのリクエストログをHTTPSでAnsvisorに送信します。ユーザーエージェントと送信元IPが検証されたAIボットのみがカウントされます。",
+          "cost": "NetlifyのログドレインはEnterpriseプランで利用できます。AIボット以外のリクエストを含め、受信したすべてのログレコードが月間の生ログ上限に加算されます。"
+        },
         "log_webhook": {
           "name": "任意のサーバー（Webhook）",
           "what": "任意のサーバーまたはCDN: ログシッパーがアクセスログをJSON Linesとして送信し、AnsvisorはAIボットのみを保持して残りを破棄します。",
@@ -15185,6 +15840,11 @@
           "Fastlyでサービスを開き、HTTPSロギングエンドポイントを追加します。",
           "以下のエンドポイントURLを設定し、POSTを使用し、Content-Typeをapplication/jsonに設定して、以下のカスタムヘッダー（Bearer値を含むAuthorization）を追加します。",
           "「Newline delimited」出力とカスタムログ行形式の「JSON log entries」を選択します。以下の形式を貼り付け、サービス設定を有効化します。AnsvisorはそのAPIエンドポイントに対するFastlyのドメイン制御チャレンジに自動で応答するため、DNSレコードを追加する必要はありません。"
+        ],
+        "netlify_log_drain": [
+          "Netlifyでサイトのログドレイン（Enterpriseプラン）を開き、General HTTP endpointドレインを追加します。",
+          "下のエンドポイントURLを設定して形式にJSONを選び、下のカスタムAuthorizationヘッダーを追加します。",
+          "Ansvisorは各レコードのuser_agent、client_ip、url、status_code、timestamp、countryを読み取り、AIボットのみを保持します。"
         ],
         "log_webhook": [
           "ログシッパー（Vector、Fluent Bit、Logstash、または独自のスクリプト）で、以下のエンドポイントにPOSTするHTTP出力を追加します。",
@@ -15271,6 +15931,7 @@
       "noData": "{source}にこの期間のデータがありません",
       "showAllTime": "全期間を表示",
       "sections": {
+        "aiRevenue": "AIからの収益",
         "aiShare": "トラフィックに占めるAIの割合",
         "engagedVisits": "エンゲージメントのあった訪問",
         "keyEvents": "AIからのキーイベント",
@@ -15308,6 +15969,45 @@
         "positionsTip": "このページに関連する追跡中Promptで引用されているか「順位」で確認",
         "addPrompts": "Promptを追加",
         "addPromptsTip": "このページに関連する追跡中Promptはまだありません"
+      },
+      "genAi": {
+        "title": "Google の AI 回答",
+        "subtitle": "AI Overviews と AI Mode（Search Console より）",
+        "upload": "レポートをアップロード",
+        "uploadAgain": "新しいレポートをアップロード",
+        "uploading": "レポートを読み込んでいます…",
+        "uploaded": "{days, plural, other {# 日分}}と{pages, plural, other {# ページ}}を保存しました（{from} – {to}）。",
+        "failed": "この数値を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
+        "empty": "Google の AI Overviews と AI Mode があなたのページをどれだけ表示し、クリックをもたらしているかを確認できます。Search Console はこの数値を持っていますが自動では共有しないため、レポートをアップロードしてください：",
+        "steps": {
+          "open": "Search Console でサイトの［検索パフォーマンス］›［生成 AI］を開きます。",
+          "export": "［エクスポート］をクリックし、［CSV をダウンロード］を選びます。",
+          "upload": "ここで［レポートをアップロード］をクリックし、zip ファイルを選びます。",
+          "askManager": "管理者またはマネージャーにここでアップロードしてもらってください。"
+        },
+        "stats": {
+          "clicks": "クリック数",
+          "impressions": "表示回数",
+          "ctr": "CTR"
+        },
+        "change": "前の期間比 {change}",
+        "vsBefore": "直前の同じ日数との比較",
+        "noDaysInRange": "この期間の数値はありません。アップロード済みの範囲は {from} – {to} です。",
+        "pages": {
+          "title": "上位ページ（{from} – {to}）"
+        },
+        "legend": "Search Console の報告どおり、AI Overviews と AI Mode の合計です。最終アップロード {date}。",
+        "until": "{day} までの数値です。",
+        "stale": "このアップロードは {days} 日以上前のものです。最新の日を見るには新しいレポートをアップロードしてください。",
+        "errors": {
+          "unreadable": "このファイルを読み込めませんでした。Search Console のエクスポートの zip または CSV ファイルをアップロードしてください。",
+          "not_gen_ai": "これは Search Console のメインの検索パフォーマンス レポートです。代わりに生成 AI レポートをエクスポートしてください。",
+          "no_days": "このファイルには日別データがありません。生成 AI レポートのエクスポートをアップロードしてください。",
+          "too_large": "このファイルは大きすぎます。期間を短くしてエクスポートしてください。",
+          "invalid": "このファイルの数値を読み取れませんでした。レポートをもう一度エクスポートしてアップロードしてください。",
+          "forbidden": "このレポートをアップロードできるのは管理者とマネージャーだけです。",
+          "failed": "レポートを保存できませんでした。もう一度お試しください。"
+        }
       },
       "untracked": {
         "title": "未追跡のGoogleクエリ",
@@ -15587,6 +16287,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "AIトラフィック",
+      "overview": "概要",
+      "pages": "ページ",
+      "conversions": "コンバージョン",
+      "google": "Google Search",
+      "bots": "AIボット",
+      "visits": "訪問"
+    },
     "page": {
       "subtitle": "AI経由のウェブサイトへの訪問",
       "range": "{total} 件中 {start}–{end} 件",
@@ -15604,6 +16313,16 @@
         "time": "時間",
         "country": "国"
       }
+    },
+    "range": {
+      "24h": "過去24時間",
+      "7d": "過去7日間",
+      "30d": "過去30日間",
+      "90d": "過去90日間",
+      "custom": "{from}～{to}",
+      "customFrom": "{from}以降",
+      "customTo": "{to}まで",
+      "selected": "選択した期間"
     }
   },
   "ads": {
@@ -15652,6 +16371,7 @@
       "sovNote": "AIの回答内のスポンサー広告はまだ取得されていません",
       "cost": "AI支援による登録あたりのコスト",
       "costNote": "「連携」で広告アカウントを接続して読み込む必要があります",
+      "costNoteChatGpt": "「連携」でChatGPT Adsアカウントを接続して読み込む必要があります",
       "costOf": "広告費{spend} ÷ {count, plural, other {#件のAI経由の登録}}",
       "costSpend": "この期間の広告費: {spend}",
       "costNoSignups": "登録はまだありません",
@@ -15668,6 +16388,7 @@
       "paidOnly": "ペイドのみ",
       "neither": "どちらでもない",
       "paidNotMeasured": "Google Adsアカウントを連携して読み込むまで有料広告は測定されないため、バーにはオーガニック獲得とどちらでもないもののみが表示されます。",
+      "paidNotMeasuredChatGpt": "有料広告はPromptごとに測定されません。ChatGPT Adsは広告がどの質問に表示されたかを示さないため、バーにはオーガニック獲得とどちらでもないもののみが表示されます。",
       "spendOverlap": "AIがすでに引用しているPromptに対してGoogleに支払った金額: {amount}",
       "spendMatched": "すべてのトラッキング中Prompt: {amount}",
       "spendUnmatched": "トラッキング中のどのPromptにも一致しない検索語句: {amount}",
@@ -15777,6 +16498,7 @@
       "pay": {
         "title": "有料獲得 · 今すぐ成果を出す",
         "intro": "このPromptと承認済みのブランドファクトから生成された、ChatGPT、Google、Microsoft向けの広告下書きです。広告アカウントには送信されません。",
+        "introChatGpt": "このPromptと承認済みのブランドファクトから生成された、ChatGPT向けの広告下書きです。広告アカウントには送信されません。",
         "none": "このPromptの広告下書きはまだありません。",
         "create": "広告下書きを作成",
         "creating": "広告下書きを作成中…",
@@ -15855,6 +16577,7 @@
       },
       "empty": "広告アカウントがまだ連携されていません",
       "emptyNote": "Google AdsまたはChatGPT Adsを連携すると、ここにキャンペーンが読み取り専用で表示されます。",
+      "emptyNoteChatGpt": "ChatGPT Adsを連携すると、ここにキャンペーンが読み取り専用で表示されます。",
       "openConnections": "連携設定を開く",
       "failed": "キャンペーンを読み込めませんでした。しばらくしてからもう一度お試しください。",
       "firstRead": "連携後、24時間以内に最初のデータが届きます。",
@@ -15867,7 +16590,8 @@
         "click": "有効化、一時停止、予算や入札単価の変更はすべて、どのモードでも担当者によるクリックと確認が必要です。",
         "agents": "エージェントが自動で費用を消化することはありません。エージェントが提案を行い、変更を実行できるのは人のみです。",
         "cap": "管理者がチャネルごとに月次上限を設定します。過去24時間の変更を含め、上限を超える変更はブロックされます。",
-        "billing": "広告費はお客様ご自身の広告アカウントからGoogle、Microsoft、OpenAIに直接支払われます。Ansvisorが支払い方法の確認や変更を行うことはありません。"
+        "billing": "広告費はお客様ご自身の広告アカウントからGoogle、Microsoft、OpenAIに直接支払われます。Ansvisorが支払い方法の確認や変更を行うことはありません。",
+        "billingChatGpt": "広告費はお客様ご自身のChatGPT AdsアカウントからOpenAIに直接支払われます。Ansvisorが支払い方法の確認や変更を行うことはありません。"
       }
     },
     "connections": {
@@ -15983,6 +16707,24 @@
           "note": "AIの回答および広告からの登録と主要イベント"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "早期アクセス",
+      "title": "ChatGPTがすでに話している購入者を獲得しましょう",
+      "lead": "ChatGPTの広告は、どの商品を買うべきか尋ねている人に届きます。Ansvisorは、コンテンツだけで回答を獲得できる場所と、広告の方が早く獲得できる場所を示すので、効果のある場所にだけ支払えます。",
+      "gets": {
+        "split": "購入意図のあるプロンプトを<b>獲得</b>、<b>広告</b>、<b>両方</b>に分類",
+        "drafts": "ブランド情報で確認されたChatGPT広告の下書き",
+        "cost": "ChatGPT Adsアカウントからの費用とAI経由の登録あたりのコスト"
+      },
+      "contact": "お問い合わせ",
+      "few": "広告はまず一部のチームに公開します。",
+      "done": "ありがとうございます。広告を一緒に設定するためにメールでご連絡します。",
+      "failed": "メッセージを送信できませんでした。もう一度お試しください。",
+      "platforms": "プラットフォーム",
+      "chatgptNote": "ChatGPTの会話内の広告",
+      "first": "最初",
+      "later": "近日公開"
     },
     "locked": {
       "title": "Adsは{plan}プランからご利用いただけます",
@@ -16135,14 +16877,39 @@
       "notMentioned": "言及なし",
       "notMentionedTitle": "この期間の{count, plural, other {#件の回答}}で言及されていません",
       "citedOnly": "引用のみ",
-      "citedOnlyTitle": "この期間の{count, plural, other {#件中{cited}件の回答}}で引用されましたが、名前は記載されていません"
+      "citedOnlyTitle": "この期間の{count, plural, other {#件中{cited}件の回答}}で引用されましたが、名前は記載されていません",
+      "dot": {
+        "early": "上位で言及",
+        "late": "下位で言及",
+        "mentioned": "言及あり、順位不明",
+        "missing": "言及なし",
+        "no_runs": "実行なし",
+        "missingRate": "言及なし · {runs, plural, other {{runs}回}}の実行中{mentioned}回で言及",
+        "withAverage": "{label}（#{avg}）"
+      }
     },
     "title": "Promptの検索ボリューム",
     "showFullText": "全文を表示",
     "description": "AIプラットフォーム全体のクエリボリュームとトレンドを把握できます。",
     "similarTopics": {
       "aiTitle": "推定AIボリューム",
-      "aiSub": "月間AI検索数（Prompt全体）"
+      "aiSub": "月間AI検索数（Prompt全体）",
+      "title": "類似トピック",
+      "cardHint": "全Promptで最も検索されているキーワードクラスター",
+      "seeAll": "すべて表示",
+      "keywordIn": "{keyword}（{count}件のPromptに含まれる）",
+      "noKeywords": "キーワードデータはまだありません",
+      "back": "ボリュームに戻る",
+      "description": "分析済みPrompt全体で集計したキーワードクラスター。",
+      "clustersTitle": "トピッククラスター",
+      "clustersSub": "ユニークなキーワード",
+      "googleTitle": "Google検索ボリューム",
+      "googleSub": "月間検索数（Prompt全体）",
+      "allTitle": "すべての類似トピック",
+      "search": "トピックを検索…",
+      "googleColumn": "Google検索数",
+      "topPrompt": "トップPrompt",
+      "empty": "類似トピックが見つかりません。"
     },
     "volumesFailed": {
       "title": "ボリュームデータを読み込めませんでした。",
@@ -16161,7 +16928,32 @@
       "aiTip": "推定月間AI検索数（範囲表示）：関連キーワードのGoogle検索数 × AI採用率。信頼度が低い場合はグレーで表示されます。",
       "footnote": "* 推定AIボリュームは推定値であり、範囲で表示されます（Promptの関連キーワードのGoogle検索数中央値 × AI採用率）。範囲にカーソルを合わせると、情報ソース、信頼度、日付を確認できます。計画用の指標であり、実測値ではありません。",
       "opportunityVolumeTip": "推定月間AI検索数（降順）。信頼度の低い推定値は単独でリストアップされません。",
-      "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。"
+      "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。",
+      "analyzing": "分析中...",
+      "analyzingProgress": "分析中 {done}/{total}...",
+      "analysesLeft": "残り分析 {remaining}/{limit}回",
+      "refreshing": "更新中...",
+      "refresh": "ボリュームを更新",
+      "reanalyze": "キーワードを再分析",
+      "analyzeNew": "新しいPromptを分析",
+      "emptyTitle": "ボリュームデータはまだありません",
+      "emptyHint": "「ボリュームを分析」をクリックすると、Promptの検索ボリュームデータを取得します。",
+      "emptyNoPrompts": "まずブランドにPromptを追加してから、ボリュームを分析してください。",
+      "analyze": "ボリュームを分析",
+      "limitReached": "月間の分析上限に達しました。サブスクリプションの更新時にリセットされます。",
+      "analysesRemaining": "今月の残り分析 {remaining}/{limit}回",
+      "analyzedTitle": "分析済みPrompt",
+      "analyzedSub": "{count}個のキーワードにわたる",
+      "adoptionTitle": "AI採用率",
+      "adoptionSub": "Google検索ボリュームに対する割合",
+      "intent": "インテント",
+      "intentTip": "AI分析で検出された検索インテント。インテントの違いは、ユーザーが検索をどう表現するかを示します。",
+      "intentTipShort": "検出された検索インテント。",
+      "opportunityTitle": "オポチュニティの高いPrompt",
+      "opportunitySub": "推定AI検索需要が最も高いPrompt",
+      "opportunity": "オポチュニティ",
+      "levelHigh": "高",
+      "levelMedium": "中"
     },
     "totalVolume": "合計ボリューム",
     "trending": "急上昇",
@@ -16187,7 +16979,7 @@
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
       "catalog": {
-        "badge": "あなたのカタログ",
+        "badge": "商品カタログ",
         "tooltip": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}）からのショッピングに関する質問です。",
         "tooltipPrice": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}、大半が {price} 未満）からのショッピングに関する質問です。",
         "tooltipProduct": "カタログで最も売れている商品、または AI ショッピングの回答で最も頻繁に表示される商品の1つである「{product}」に関する購入者の質問です。",
@@ -16278,21 +17070,100 @@
         "addFailed": "Prompt を追加できませんでした。もう一度お試しください。",
         "trackingNow": "現在追跡を実行中です。",
         "trackingNext": "次回の追跡実行時に最初の回答が取得されます。"
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AIアシスタント",
+        "aiLabel": "AIトラフィック · {sessions}セッション",
+        "aiTooltip": "{engines}は過去28日間にすでに{page}へ{sessions}件の訪問を送っています。このトピックはAIエンジンが回答できることが実証済みで、あなたはすでに情報源の候補です。関連するPromptを追跡すれば、偶然を計測可能な順位に変えられます。",
+        "earnsRevenue": "売上{amount}",
+        "earnsConversions": "コンバージョン{count}件",
+        "rankLabel": "{by, select, revenue {売上} other {コンバージョン}}で#{rank}位",
+        "blindTooltip": "{page}は過去28日間に{sessions}セッションから{earns}を生み出しましたが、追跡中のものでAI回答に表示されるものはありません。アシスタントにこれを尋ねる人は、あなたを見つけられません。"
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "トラフィックを守る",
+          "tooltip": "このクエリは現在、サイトへの実際のクリックを生んでいます。同じ質問をAIアシスタントに尋ねる人が増えています。追跡して、すでに得ているトラフィックがAI回答に奪われないようにしましょう。"
+        },
+        "capture_demand": {
+          "label": "需要を獲得",
+          "tooltip": "Googleでよく検索され、検索結果にも表示されていますが、ほとんどクリックされていません。AI回答で引用されることは、この確かな需要を獲得する2度目のチャンスです。"
+        },
+        "low_competition": {
+          "label": "競合が少ない",
+          "tooltip": "この用語の広告主間の競合は低く、AIアシスタントが引用する回答になることは低コストで得られる成果です。"
+        }
+      },
+      "sources": {
+        "gscTip": "Google Search Consoleのデータより — クエリ「{query}」は過去28日間に{impressions}回表示されました。",
+        "dataForSeoTip": "DataForSEOはこのクエリの広告主間の競合度を{index}/100と評価しました。",
+        "gaTip": "Google Analyticsより — {page}から導出。URLや商品名ではなく、ページ自体の内容を読み取っています。",
+        "gaTipTitled": "Google Analyticsより — 「{title}」（{page}）から導出。URLや商品名ではなく、ページ自体の内容を読み取っています。",
+        "agentsTip": "あなたのブランド、すでに追跡中のPrompt、AI回答で引用された競合をもとに、Ansvisorが作成しました。"
+      },
+      "filters": {
+        "all": "すべてのソース",
+        "data": "自分のデータから",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agentsのみ"
+      },
+      "notice": {
+        "join": "{first}と{last}",
+        "ready": "{names}のデータの準備ができました。これらの提案はデータが届く前に生成されたものです。反映するには新しい提案を生成してください。",
+        "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
+      },
+      "refreshed": "提案を更新しました",
+      "dismissFailed": "却下できませんでした",
+      "title": "Promptの提案",
+      "description": "データと業界トレンドに基づくAIの提案。",
+      "clearAllTitle": "下に表示されているすべての提案を却下",
+      "clearAll": "すべてクリア",
+      "generateNew": "新しい提案を生成",
+      "emptyTitle": "現在、提案はありません",
+      "emptyBody": "更新をクリックすると、ブランドと競合の動きに合わせた新しいPromptのアイデアを生成します。",
+      "firstListTitle": "最初の提案を作成中",
+      "firstListBody": "Ansvisorがブランド、競合、データをもとに最初のリストを作成しています。1分ほどかかります。",
+      "firstListReady": "最初の提案ができました",
+      "generate": "提案を生成",
+      "source": "ソース",
+      "noMatch": "このフィルターに一致する提案はありません。",
+      "impressions": "月{impressions}回表示",
+      "dismissOne": "提案を却下"
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "カタログ",
+        "badge": "商品カタログ",
         "tooltip": "商品カタログからの提案：在庫のある商品があり、まだどのトピックでもカバーされていないカテゴリーです。",
         "evidence": "カタログの「{category}」カテゴリーから：在庫あり {inStock, plural, other {# 件の商品}}（まだどのトピックでもカバーされていません）。"
-      }
+      },
+      "refreshed": "トピックの提案を更新しました",
+      "refreshFailed": "更新できませんでした",
+      "added": "「{name}」をトピックに追加しました",
+      "addFailed": "追加できませんでした",
+      "title": "トピックの提案",
+      "info": "ブランド向けにAIが生成したトピック案。すでに追跡中のトピックや却下したアイデアは再表示されません。",
+      "noNewIdeas": "新しいアイデアなし — 展開",
+      "expandHint": "展開してAIのトピック案を表示",
+      "refresh": "更新",
+      "refreshLabel": "トピックの提案を更新",
+      "more": "{count, plural, other {ほか#件の提案}}",
+      "fewer": "表示を減らす",
+      "emptyBody": "ブランドと業界に合わせたAIのトピック案を生成します。すでに追跡中のトピックは自動的に除外されます。",
+      "emptyBodyReadOnly": "このブランドのトピック提案はまだ生成されていません。",
+      "addOne": "追跡トピックに追加"
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {#件を追跡中}}",
+        "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません} other {プランのPromptロケーションは残り#か所}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "クエリ fan-out",
-        "insights": "インサイト"
+        "fanouts": "Fan-out",
+        "volumes": "ボリューム"
       },
       "addPrompt": "Prompt を追加",
       "moreActions": "その他の操作",
@@ -16302,7 +17173,6 @@
       "locationsUsed": "{used} / {limit} 件のPrompt地域を使用中",
       "planEnded": "プランが終了しました。プランを選択するまでPromptはトラッキングされません",
       "view": {
-        "label": "Prompt一覧",
         "tracked": "追跡中",
         "suggestions": "候補"
       },
@@ -16520,9 +17390,15 @@
       "silentTitleNoDate": "{engine}は通常、回答の背景にある検索を共有しますが、この期間内には届いていません。",
       "silentBody": "回答は通常どおり追跡されています。検索のリストのみがありません。",
       "notSharedNote": "{engines}は回答の背景にある検索を提供しないため、ここには表示されません。",
+      "notSharedAbout": "これらのエンジンが表示されない理由",
       "enginesLegend": "カラー表示: 期間内にこのPromptの検索が共有されたエンジン。薄い表示: 追跡中ですが共有されなかったエンジン。",
       "engineEmptyTitle": "{range}内に{engine}の検索はありません",
       "engineEmptyBody": "{engine}は通常、回答の背景にある検索を共有します。より長い期間を指定してお試しください。",
+      "about": "Query fan-outについて",
+      "byPromptShort": "追跡中のPromptを、回答が実際に実行したサブクエリ別にグループ化。Promptを展開するとfan-outが表示されます。",
+      "byPromptLong": "追跡中のPromptを、回答が実際に実行したサブクエリ別にグループ化しています。Promptを展開すると、観測されたfan-outを確認できます。「fan-outのある回答」は、そのPromptの追跡済み回答のうち、ライブ検索を実行した件数です。",
+      "frequencyShort": "回答エンジンが最も多く実行したサブクエリ（{range}）。観測値であり、予測ではありません。+で追跡できます。",
+      "frequencyLong": "回答の生成時に回答エンジンが実際に実行したサブクエリ（{range}）。観測値であり、予測ではありません。検索回数の多い順に並んでいます。+で追跡すると、そのクエリ自体の可視性を測定できます。",
       "sourceNote": "Perplexityは追跡対象外となり、Bing AI Modeは検索内容を共有しないため、これらはChatGPTのみから取得されます。ChatGPTが共有するのも一部の日のみです。以前より件数は少なくなっています。",
       "emptyTitle": "キャプチャされたfan-outはまだありません",
       "emptyBody": "ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。Google AI Overviews、AI Mode、Geminiは検索を共有しません。対象のエンジンがお客様のPromptで実行されると、検索がここに表示されます。",
@@ -16530,7 +17406,26 @@
       "tracked": "追跡中のPromptとして追加しました",
       "trackFailed": "このクエリを追跡できませんでした。もう一度お試しください。",
       "trackedBadge": "追跡中",
-      "trackQuery": "「{query}」をPromptとして追跡"
+      "trackQuery": "「{query}」をPromptとして追跡",
+      "loadFailed": "クエリfan-outを読み込めませんでした。もう一度お試しください。",
+      "byPrompt": "Prompt別",
+      "highFrequency": "高頻度",
+      "truncated": "このブランドは、この期間の追跡済み回答が1回の読み込みで扱える数より多いため、最新のものが含まれていません。ここでの件数とカバレッジは下限値です。",
+      "searchSubQueries": "サブクエリを検索…",
+      "noSubQueryMatch": "検索に一致するサブクエリはありません",
+      "noPromptMatch": "検索に一致するPromptはありません",
+      "noAnswersInRange": "{range}に追跡済みの回答はありません",
+      "columns": {
+        "subQuery": "サブクエリ",
+        "engine": "エンジン",
+        "timesSearched": "検索回数",
+        "sourcedPrompts": "由来のPrompt",
+        "track": "追跡",
+        "answersWithFanout": "fan-outのある回答",
+        "subQueries": "サブクエリ"
+      },
+      "showFanout": "「{prompt}」のfan-outを表示",
+      "hideFanout": "「{prompt}」のfan-outを非表示"
     },
     "bulkTags": {
       "bulkButton": "タグ",
@@ -16609,7 +17504,7 @@
         "positions": "{range}でAIの回答があなたのブランドに言及した平均順位です。数字が小さいほど優れています。",
         "volume": "このPromptの月間推定AI検索数の範囲です。信頼度が低いものはグレー表示され、末尾にソートされます。",
         "competition": "キーワードのGoogle広告の競合度: 低、中、高。",
-        "runs": "{range}で収集されたAI回答数です。1回の実行は、1つのAIプラットフォームがこのPromptに1回答えることに相当します。",
+        "runs": "{range}に集めた回答の数です。プロンプトを1回聞くたびに、AIプラットフォームごとに1件ずつ回答が届きます。5つのプラットフォームを1日1回 = 1日5件。",
         "added": "このPromptが追加された日時です。",
         "lastRun": "このPromptが最後に確認された日時です。"
       },
@@ -16617,6 +17512,10 @@
         "label": "{code} · 改善中",
         "title": "「改善」タブを開く · {code}は現在も追跡中です",
         "aria": "{code} · 改善中: 「改善」タブを開く"
+      },
+      "runsCell": {
+        "even": "{platforms}プラットフォーム × {times}回 = {runs}",
+        "uneven": "{platforms}プラットフォームから{runs}件の回答"
       }
     },
     "locations": {
@@ -16739,6 +17638,7 @@
       "create": "コンテンツを作成",
       "optimize": "コンテンツを最適化",
       "openDraft": "下書きを開く",
+      "createAnother": "新しい記事",
       "createTitle": "ここではどの回答でも言及・引用されていません",
       "createBody": "この期間の{answers, plural, other {#件の回答}}のいずれでも、ブランド名の言及やサイトの引用がありませんでした。このPrompt向けのページを作成することで、AIエンジンが参照できる情報源を提供できます。",
       "rareTitle": "回答の{pct}%で言及",
@@ -16931,15 +17831,22 @@
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
     "bulkImport": {
-      "intro": "Prompt を<b>1列</b>に、1行につき1つ、上から下へ入力してください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、単一で選択したプラットフォームとブランドの地域が適用されます。トピックと地域は、あとから「すべての Prompts」の編集で設定してください。",
+      "intro": "Prompt を1行に1つずつ貼り付けるか、Prompt を<b>1列</b>に1行1つずつ入力したファイルを使ってください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、「単体」で選択したプラットフォーム、ここで選んだトピック、ブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
       "drop": ".xlsx または .csv ファイルをドロップするか、クリックして選択してください",
       "perRow": "1行に1つの Prompt · 最大{max}行",
       "template": "テンプレートをダウンロード",
+      "topic": "トピック",
+      "noTopic": "トピックなし",
+      "fileLabel": "ファイルをアップロード",
+      "pasteLabel": "Prompt を貼り付け",
+      "pastePlaceholder": "1行に1つの Prompt",
+      "pasteHint": "最大{max}行",
       "chooseFile": ".xlsx または .csv ファイルを選択してください。",
       "unreadable": "このファイルを読み込めませんでした。有効な .xlsx または .csv ファイルか確認してください。",
       "counts": "<b>{valid}件が有効</b> · {duplicates, plural, other {重複 #件}} · {errors, plural, other {エラー #件}}",
       "inUse": "· Prompt の地域枠 {used} / {max} 使用中",
       "truncated": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。大きなファイルは分割してください。",
+      "truncatedLines": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。",
       "extraColumns": "Prompt の列のみ読み込まれます。ファイルのその他の列は無視されました。",
       "noneImportable": "Prompt をインポートできません。{plan}プランでは最大{max}件の Prompt の地域を追跡でき、すでに{used}件が使用中です。",
       "someImportable": "{total}件中{valid}件のPromptのみインポートされます。ご利用の{plan}プランでは最大{max}件のPromptロケーションを追跡でき、すでに{used}件が使用されています。残りの{count, plural, other {#件のPrompt}}（{row}行目以降）はインポートされません。",
@@ -16975,15 +17882,10 @@
       "done": "完了",
       "set": "ステータスを設定",
       "setLabel": "作業ステータスを設定",
-      "none": "ステータスなし"
+      "none": "ステータスなし",
+      "updateFailed": "ステータスを更新できませんでした"
     },
     "detail": {
-      "presets": {
-        "24h": "24時間",
-        "7d": "7日間",
-        "30d": "30日間",
-        "90d": "90日間"
-      },
       "unknownModel": "不明",
       "sentiment": {
         "positive": "ポジティブ",
@@ -17126,6 +18028,132 @@
         "allFailed": "コンテンツ提案を作成できませんでした",
         "none": "新しいコンテンツ提案はありません"
       }
+    },
+    "form": {
+      "placeholder": "例: スタートアップ向けのおすすめプロジェクト管理ツール",
+      "noTopics": "トピックがまだ定義されていません。ブランド設定でトピックを追加してください。",
+      "scraperGroup": "{provider}（Scraper）",
+      "apiGroup": "{provider}（API）",
+      "saving": "保存中…"
+    },
+    "addDialog": {
+      "title": "Promptを追加",
+      "description": "選択したプラットフォームで、このブランドの新しいPromptを追跡します。",
+      "single": "単体",
+      "bulk": "一括インポート",
+      "addToList": "リストに追加",
+      "readyToSave": "保存の準備完了（{count}）",
+      "removeStaged": "「{text}」をリストから削除",
+      "saveAndMore": "保存して続けて追加",
+      "saveAndClose": "保存して閉じる",
+      "saveCountAndClose": "{count}件を保存して閉じる",
+      "duplicate": "このPromptはすでに追跡中か、リストに含まれています。",
+      "noneAdded": "何も追加されませんでした。プランの上限に達したか、これらのPromptはすでに追跡中です。",
+      "addFailed": "Promptを追加できませんでした。もう一度お試しください。",
+      "added": "{count, plural, other {{count}件のPrompt}}を追加しました",
+      "addedSkipped": "{count, plural, other {{count}件のPrompt}}を追加 · {skipped}件は未追加（プランの上限または重複）",
+      "analyzingNow": "いま分析しています。",
+      "nextRun": "次回の追跡実行で取り込まれます。"
+    },
+    "editDialog": {
+      "title": "Promptを編集",
+      "description": "変更は次回の追跡実行から適用されます。過去の結果はこのPromptに残ります。",
+      "active": "有効 — 追跡実行に含める",
+      "confirmDelete": "このPromptと追跡履歴を削除しますか？",
+      "keep": "残す",
+      "save": "変更を保存",
+      "updated": "Promptを更新しました。",
+      "deleted": "Promptを削除しました。",
+      "deleteFailed": "Promptを削除できませんでした。もう一度お試しください。"
+    },
+    "page": {
+      "loadFailed": "Promptデータを読み込めませんでした",
+      "volumesUnavailable": "ボリュームデータは一時的に利用できません。Promptをデータなしで表示しています。",
+      "selectBrand": "ブランドを選択するとPromptを表示します。"
+    },
+    "intent": {
+      "comparison": "比較",
+      "how-to": "ハウツー",
+      "what-is": "〜とは",
+      "best-top": "ベスト / トップ",
+      "vs-review": "比較 / レビュー",
+      "recommendation": "おすすめ",
+      "problem-solving": "問題解決",
+      "other": "その他"
+    },
+    "noSearchMatch": "検索に一致するPromptはありません。",
+    "rowMenu": {
+      "label": "{prompt}の操作",
+      "pause": "追跡を一時停止",
+      "resume": "追跡を再開",
+      "improve": "順位を改善…",
+      "openSuggestion": "コンテンツ提案を開く",
+      "suggesting": "提案を作成中…",
+      "suggest": "コンテンツを提案",
+      "paused": "追跡を一時停止しました",
+      "resumed": "追跡を再開しました"
+    },
+    "workFilter": {
+      "all": "すべての作業"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Promptを削除しました} other {{count}件のPromptを削除しました}}",
+      "bulkDone": "{action, select, resume {{count, plural, other {{count}件のPrompt}}の追跡を再開しました} other {{count, plural, other {{count}件のPrompt}}の追跡を一時停止しました}}",
+      "emptyTitle": "Promptはまだありません",
+      "emptyBody": "ブランドにPromptを追加して、AIでの可視性の追跡を始めましょう。",
+      "selectPage": "このページのすべてのPromptを選択",
+      "actions": "操作",
+      "citedTitle": "{total}件のターゲットURLのうち{cited}件がAI回答で引用",
+      "cited": "{cited}/{total}件引用",
+      "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · カバレッジ{rate}%（{visible}/{runs}回）",
+      "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor} · カバレッジ{rate}%（{visible}/{runs}回）",
+      "viewPositions": "{prompt}の順位を表示",
+      "seePositions": "順位を見る",
+      "selectRow": "{prompt}を選択",
+      "waitForSelected": "選択したPromptの完了をお待ちください",
+      "waitForSuggestion": "作成中の提案の完了をお待ちください",
+      "sortBy": "{column}で並べ替え"
+    },
+    "deleteDialog": {
+      "titleOne": "Promptと履歴を削除しますか？",
+      "titleMany": "{count}件のPromptと履歴を削除しますか？",
+      "bodyOne": "「{text}」とその追跡結果が削除されます。",
+      "bodyMany": "これらのPromptと追跡結果が削除されます。",
+      "undoHint": "10秒間は元に戻せます。",
+      "keepThem": "残す"
+    },
+    "bulkBar": {
+      "label": "選択したPromptの操作",
+      "pause": "一時停止",
+      "pauseCount": "{count}件を一時停止",
+      "resume": "再開",
+      "resumeCount": "{count}件を再開",
+      "clear": "選択を解除"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "クエリとインプレッションのデータから、オポチュニティの高いPromptを見つけます。",
+        "ga": "ユーザーのインテントと行動を理解し、関連するPromptを見つけます。",
+        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。",
+        "catalog": "カテゴリーや売れ筋商品について、購入前の質問を見つけます。"
+      },
+      "hide": "データソースを非表示",
+      "title": "より賢いPrompt提案を有効にする",
+      "body": "データソースを連携して、最も価値のあるPromptのオポチュニティを見つけましょう。",
+      "connectAll": "データソースを連携",
+      "secure": "データは安全に保護され、共有されることはありません。",
+      "connected": "連携済み",
+      "enabled": "有効",
+      "syncing": "連携済み · 初回同期中",
+      "mapProperty": "プロパティをマッピング",
+      "catalogName": "商品カタログ",
+      "addFeed": "フィードを追加",
+      "connect": "連携"
+    },
+    "volumeChart": {
+      "empty": "ボリュームデータがありません",
+      "estQueries": "推定クエリ数:",
+      "share": "シェア:"
     }
   },
   "volumeEstimate": {
@@ -17241,7 +18269,7 @@
     "paid": {
       "pending": "読み取り中。1日以内に準備が完了します。",
       "noVolume": "まずボリュームを分析してください。ボリューム分析で特定されたキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
-      "noVolumeLink": "Prompts Insightsを開く",
+      "noVolumeLink": "Prompts・ボリュームを開く",
       "noKeyword": "読み取るデータがありません: このPromptのキーワードに関するGoogle検索はありません。",
       "off": "まだ読み取られていません。週次での読み取りが有効になっていません。",
       "notRead": "まだ読み取られていません。週に1回程度読み取られます。"
@@ -17269,7 +18297,11 @@
       "allTopics": "すべてのトピック",
       "search": "検索",
       "searchPlaceholder": "プロンプトを検索…",
-      "searchPlaceholderPerception": "キーワードを検索…"
+      "searchPlaceholderPerception": "キーワードを検索…",
+      "searchPlaceholderSummary": "Promptテキストで絞り込み…",
+      "searchSummary": "Promptテキストで絞り込み",
+      "searchPerception": "キーワードを検索",
+      "closeSearch": "検索を閉じる"
     },
     "overview": {
       "sectionLabel": "言及の概要",
@@ -17287,6 +18319,7 @@
         "moverUp": "増加の大部分は<b>{platform}（{change}）</b>によるものです。",
         "companionsOne": "AIは通常、{brand}を<b>{first}</b>と並べて言及します。",
         "companionsTwo": "AIは通常、{brand}を<b>{first}</b>や<b>{second}</b>と並べて言及します。",
+        "askWhyText": "言及が変化した理由は？ {summary}",
         "period": "{days, plural, other {#日間}}",
         "period24h": "24時間",
         "basis": "固定テンプレートの集計から生成（LLM呼び出しなし） · {range} · {answers, plural, other {#件の追跡された回答}} · {mentions, plural, other {#回のメンション}}"
@@ -17546,6 +18579,8 @@
     "trackedCompetitors": "追跡中の競合他社",
     "selectToCompare": "直接比較を表示する競合他社を選択してください。",
     "windowLastDays": "{days, plural, other {スコアは過去 # 日間が対象です。}}",
+    "windowLatestRun": "スコアは過去24時間（最新のトラッキング実行）を対象としています。",
+    "seeOnVisibility": "この期間を視認性で開く",
     "windowAllTime": "スコアは追跡された全履歴を対象としています。",
     "windowSelectedRange": "スコアは選択した日付範囲を反映しています。",
     "card": {
@@ -17553,12 +18588,56 @@
       "scoreTip": "{mentionAnswers}件の回答で言及 · {citationAnswers}件で引用 · 掲載順位係数 {position} · 言及 {mentions}回 · 引用 {citations}回"
     },
     "selected": "選択中",
+    "showMore": "{count, plural, other {さらに#件表示}}",
+    "showFewer": "表示を減らす",
     "rank": {
       "short": "#{rank}",
       "label": "可視性スコア順位: {rank}位",
       "you": "自社",
       "lowSample": "サンプル不足",
-      "lowSampleTip": "この期間中に10件未満のPromptで言及されているため、まだランク付けされていません。"
+      "lowSampleTip": "この期間中に10件未満のPromptで言及されているため、まだランク付けされていません。",
+      "change": "{period, select, week {今週 {change}} month {今月 {change}} other {この期間 {change}}}",
+      "changeTip": "直前の同じ長さの期間と比べた可視性スコアの変化"
+    },
+    "goal": {
+      "eyebrow": "次の目標 · {period}",
+      "eyebrowFiltered": "次の目標 · {period} · フィルター適用中",
+      "pass": "{competitor}を抜いて#{rank}へ",
+      "level": "{competitor}と#{rank}で並んでいます",
+      "top": "#1をキープ",
+      "topMore": "#1をキープし、より多くのPromptに登場しましょう",
+      "away": "あと{gap}pt · {you} → {them}",
+      "levelLine": "どちらも{score} — 一歩抜け出して#{rank}を単独で確保しましょう",
+      "topLine": "最も近い追走者の{competitor}は{gap}pt後ろです",
+      "you": "#{rank} 自社 · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "道のりの{percent}を達成",
+      "progressLabel": "自社のスコアは{competitor}の{percent}です",
+      "lowSample": "この期間に自社名が挙がったPromptは10件未満のため、まだランク外です。ランク入りするとすぐに次の目標が表示されます。",
+      "fastest": "最短で上がる道",
+      "platform": "Promptの{you}で自社に、{them}で{competitor}に言及",
+      "platformTip": "この期間にこのプラットフォームが回答した自社のPromptのうち、回答で各ブランドに言及した割合",
+      "topics": "追い抜けるトピック",
+      "topicTip": "{topic}：自社 {you}、{competitor} {them}",
+      "topicsLoading": "相手がリードしているトピックを探しています",
+      "plan": "追い抜くプランを作成",
+      "planTip": "この目標を入力欄に入れた状態でChatを開きます。そのまま送信できます",
+      "compare": "直接比較する",
+      "discoverPrompts": "新しいPromptを見つける",
+      "planIntro": "{kind, select, level {競合他社ページで、自社は{competitor}と#{rank}で並んでいます。どちらも可視性スコアは{you}です。} other {競合他社ページで、{competitor}は可視性スコア{them}で#{rank}です。自社は{you}で、{gap}pt差です。}}",
+      "planPlatform": "{platform}では、回答が{competitor}に言及したのは自社Promptの{them}、自社に言及したのは{you}です。",
+      "planTopics": "{count, plural, other {相手のスコアが自社より高いトピック：{topics}。}}",
+      "planAsk": "相手を追い抜くためのプランを作成してください。差を最も早く縮めるステップを、アクションセンターに送れる形でお願いします。"
+    },
+    "road": {
+      "title": "#1への道",
+      "near": "{count, plural, other {#社のライバルが{points}pt以内 — #つ上の順位まで射程圏内です}}",
+      "you": "#{rank} 自社",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}、自社より{gap}pt上",
+      "passedBadge": "{period, select, week {今週} month {今月} other {この期間}}",
+      "passed": "{names}を追い抜きました。",
+      "passedMore": "{count, plural, other {{names}ほか#社を追い抜きました。}}"
     },
     "noData": "データなし",
     "emptyTitle": "競合他社がまだありません",
@@ -17704,7 +18783,14 @@
         "noMatch": "一致するPromptはありません。",
         "more": "さらに{count}件を表示",
         "caseRepeats": "{count, plural, other {#件のPromptが大文字・小文字の違いのみで他のPromptと重複しています}}。回答が重複して集計されないよう、Promptsで余分なコピーを一時停止してください。"
-      }
+      },
+      "viewLatest": "最新のAI回答を表示",
+      "previousRuns": "過去の実行",
+      "date": "日付",
+      "sentiment": "センチメント",
+      "viewResponse": "AI回答を表示",
+      "models": "{count}モデル",
+      "sentimentValue": "{sentiment, select, positive {ポジティブ} neutral {ニュートラル} negative {ネガティブ} other {{sentiment}}}"
     },
     "timeline": {
       "title": "時系列での{competitor}のページ",
@@ -17747,6 +18833,13 @@
     "kpiUniqueDomainsSub": "{urls}件のユニークURL",
     "kpiAvgPerResult": "結果あたりの平均引用数",
     "kpiAvgPerResultSub": "AIの回答あたりのリンク数",
+    "summary": {
+      "label": "概要",
+      "citations": "追跡された{results, plural, other {#件}}の結果で{count, plural, other {<b>#</b>件}}の引用",
+      "domains": "{count, plural, other {<b>#</b>ドメイン}}",
+      "topSource": "最も引用されたソースは<b>{domain}</b>（{share}）",
+      "askWhyText": "引用が変化した理由は？ {summary}"
+    },
     "sourcesTitle": "上位の参照元",
     "sourceTypesTitle": "参照元タイプ",
     "tabDomains": "ドメイン",
@@ -17826,6 +18919,9 @@
       "other": "その他"
     },
     "page": {
+      "searchPlaceholder": "サイトまたはURLを検索…",
+      "searchNoMatch": "「{query}」に一致する結果はありません",
+      "searchClear": "検索をクリア",
       "noSources": "引用元はまだありません。",
       "columns": {
         "rank": "順位",
@@ -17928,7 +19024,15 @@
       "allChannels": "すべてのチャネル",
       "you": "あなた",
       "via": "{place} 経由",
+      "notYourSite": "自社サイトではありません",
+      "siteMissing": "自社サイトはありません",
       "absent": "このシェルフには掲載されていません",
+      "absentMentioned": "回答には名前がありますが、シェルフには掲載されていません",
+      "ideas": {
+        "label": "製品ではなくアイデア",
+        "next": "このテーマのガイドを作成すると、この回答に自社製品が表示される可能性があります。",
+        "create": "コンテンツを作成"
+      },
       "whyNot": {
         "yours": "自社商品（ここには未掲載）",
         "link": "選ばれなかった理由",
@@ -17964,11 +19068,11 @@
         "unread": "読み込めませんでした"
       },
       "sources": {
-        "chatgpt_us": "OpenAI商品インデックス",
-        "chatgpt_europe": "Googleショッピング · Merchant Center経由",
-        "google-aio": "Merchant Center経由",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "商品の出どころ: OpenAIの商品インデックス",
+        "chatgpt_europe": "商品の出どころ: Google ショッピング（Merchant Center 経由）",
+        "google-aio": "商品の出どころ: Google Merchant Center",
+        "google-aimode": "商品の出どころ: Google Shopping Graph",
+        "gemini-web": "商品の出どころ: Google Shopping Graph"
       },
       "view": "商品を表示",
       "connect": "連携",
@@ -18271,7 +19375,8 @@
       "europe": "ヨーロッパ",
       "sourceLabel": "ChatGPTの製品ソース:",
       "sourceUs": "OpenAI製品インデックス · Shopify経由",
-      "sourceEurope": "Google Shopping · Merchant Center経由"
+      "sourceEurope": "Google Shopping · Merchant Center経由",
+      "outside": "米国と欧州以外でも、Ansvisor は ChatGPT が表示する商品を追跡しますが、これらの市場で接続できる商品ソースはまだありません。ChatGPT は米国では OpenAI のインデックスから、欧州では Google Shopping から商品を取得しています。"
     },
     "noBrandTitle": "ブランドが選択されていません",
     "noBrandDescription": "ブランドを選択または作成すると、ショッピングカードの分析が表示されます。",
@@ -18314,6 +19419,7 @@
     "compDistinctProducts": "ユニーク商品数",
     "compSov": "ショッピングSOV",
     "compSummaryTitle": "競合の概要",
+    "compSummaryNote": "この期間に追跡したすべてのAIショッピング回答から集計しています（商品フィードからではありません）。",
     "competitorName": "競合",
     "searchPrompts": "Promptを検索...",
     "drawerTimestamp": "タイムスタンプ",
@@ -18380,14 +19486,41 @@
       "verifiedDetail": "OpenAIは認証済みセラーフラグの付与基準を公表しておらず、初期のテストではこのフラグを持たないショップが回答から除外されていました。詳細が発表されるまでは、ダイレクト製品フィードを送信してください。"
     },
     "page": {
-      "allTime": "全期間",
-      "last": "過去{period}",
       "allPlatforms": "すべてのプラットフォーム",
       "allRegions": "すべての地域",
       "noProducts": "フィルターに一致する商品が見つかりません。",
       "appearances": "{count, plural, other {#件の表示}}",
       "brandAppearances": "{brand} • {count, plural, other {#件の表示}}",
       "viewPrompt": "Promptの詳細を見る"
+    },
+    "addFeed": {
+      "title": "商品フィードを追加",
+      "value": "価格、在庫、商品ページがAIの回答に反映されます。",
+      "button": "フィードを追加",
+      "askAdmin": "管理者とマネージャーは、設定 › 連携から追加できます。"
+    },
+    "noCards": {
+      "collecting": "回答を収集中です。ショッピングカードは届きしだいここに表示されます。",
+      "shelf": {
+        "title": "AIシェルフはここに表示されます",
+        "description": "AIショッピング回答の商品枠に占める貴社のシェアと、シェルフに並んだ商品です。"
+      },
+      "categories": {
+        "title": "カテゴリーはここに表示されます",
+        "description": "カタログの各カテゴリー、そのシェルフシェアと最大の競合です。"
+      },
+      "products": {
+        "title": "製品はここに表示されます",
+        "description": "AIショッピング回答に表示された商品です。フィードを追加すると、カタログの商品が表示されます。"
+      },
+      "readiness": {
+        "title": "準備状況のチェックリストはここに表示されます",
+        "description": "AIショッピングがカタログとフィードに求めることと、各修正の始め方です。"
+      },
+      "competitors": {
+        "title": "競合の製品はここに表示されます",
+        "description": "AIショッピング回答に競合のどの商品がどれくらい表示されるかです。"
+      }
     }
   },
   "reports": {
@@ -18573,6 +19706,42 @@
     "dateRange": "期間",
     "platforms": "プラットフォーム",
     "libraryTitle": "生成済みレポート",
+    "tabs": {
+      "generated": "生成済み",
+      "scheduled": "スケジュール済み"
+    },
+    "cards": {
+      "generate": "生成",
+      "generateLabel": "{name}を生成"
+    },
+    "types": {
+      "weekly_visibility": "週次",
+      "executive_summary": "エグゼクティブ",
+      "competitor_benchmark": "競合",
+      "citation_sources": "引用",
+      "custom": "カスタム"
+    },
+    "scheduled": {
+      "label": "スケジュール済みレポート",
+      "columns": {
+        "name": "名前",
+        "schedule": "スケジュール",
+        "status": "ステータス",
+        "nextRun": "次回の実行",
+        "lastReport": "前回のレポート",
+        "manage": "管理"
+      },
+      "source": {
+        "agent": "エージェント",
+        "job": "チャットでスケジュール"
+      },
+      "manageAgent": "エージェントで管理",
+      "manageJob": "スケジュール済みで管理",
+      "empty": "このブランドのスケジュール済みレポートはまだありません。エージェントが、毎週金曜日など定期的にレポートを作成できます。",
+      "setUp": "{name}エージェントを設定",
+      "openAgents": "エージェントを開く",
+      "loadFailed": "スケジュール済みレポートを読み込めませんでした。"
+    },
     "emptyLibrary": "レポートはまだありません。最初のレポートを生成するとここに表示されます。",
     "loadFailed": "レポートの読み込みに失敗しました",
     "generated": "レポートが生成されました",
@@ -18651,6 +19820,7 @@
       "custom": "カスタム"
     },
     "columns": {
+      "type": "種類",
       "title": "タイトル",
       "period": "期間",
       "created": "作成日",
@@ -18740,19 +19910,66 @@
     "mentionEvidenceDescription": "この期間にお客様が最も多く言及された回答と、その言及の前後の文章です。",
     "newestFirst": "新しい順。",
     "citationEvidence": "引用の根拠",
-    "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。"
+    "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。",
+    "newCount": "新規 +{count}"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "キャンセル済み",
+      "pastDue": "支払い期限切れ",
+      "trialing": "トライアル",
+      "active": "有効"
+    },
+    "integrations_timedOut": "接続がタイムアウトしました。もう一度お試しください。",
+    "integrations_connectedToast": "{label}を連携しました",
     "title": "設定",
     "description": "プロジェクトとアカウントの設定を管理します。",
     "account": "アカウント",
     "accountDescription": "プロフィールとログイン詳細です。",
+    "profile": "プロフィール",
     "general": "一般",
     "apiKeys": "MCPおよびAPIキー",
     "team": "チーム",
     "rolesAccess": "ロールとアクセス権",
     "teamRolesAccess": "チーム、ロール、アクセス権",
+    "teamViews": {
+      "label": "チームビュー",
+      "members": "メンバー",
+      "roles": "ロールと権限",
+      "requests": "リクエスト"
+    },
     "chatSettings": "チャット",
+    "brandsSection": {
+      "title": "ブランド",
+      "description": "各ブランドの名前、ドメイン、トラッキング、競合、メンバー。",
+      "breadcrumb": "パンくずリスト",
+      "columns": {
+        "brand": "ブランド",
+        "domain": "ドメイン",
+        "market": "市場",
+        "prompts": "Prompts",
+        "status": "ステータス",
+        "open": "開く"
+      },
+      "tracking": "トラッキング中",
+      "paused": "一時停止中",
+      "open": "開く",
+      "openLabel": "{name} の設定を開く",
+      "planLine": "プランの {max} ブランド中 {count} ブランドを使用中。"
+    },
+    "nav": {
+      "label": "設定のセクション",
+      "back": "Workspace に戻る",
+      "backLabel": "設定を閉じてホームに戻る",
+      "billing": "プランと請求",
+      "rolesAccess": "チームとアクセス",
+      "groups": {
+        "account": "アカウント",
+        "workspace": "ワークスペース",
+        "brandData": "ブランドとデータ",
+        "chatApi": "チャットとAPI"
+      }
+    },
     "whiteLabel": {
       "title": "ホワイトレーベル",
       "description": "クライアントへの送信用に代理店ブランドを設定します。Ansvisorの代わりにロゴ、メインカラー、会社名、フッターを表示できます。",
@@ -18804,27 +20021,56 @@
       "title": "メニューアクセス",
       "new": "新規",
       "notAllowed": "各ロールのメニュー表示を設定できるのは、管理者および管理者が許可したマネージャーのみです。",
-      "note": "セクションを非表示にしても、メニューから消えるだけです。リンクから該当ページを開くことは可能で、各ロールで実行できる操作も変わりません。管理者のメニューからセクションを削除することはできず（自身の作業エリアによってのみ絞り込まれます）、アクションセンターは全ユーザーのメニューに表示されます。",
+      "subtitle": "各ロールが左メニューに表示する項目を選択",
+      "whatHidingDoes": "非表示にするとどうなるか",
+      "points": {
+        "hideOnly": "非表示にするとメニューから外れるだけで、ページはリンクから開けます。",
+        "rights": "各ロールがそこでできる操作は変わりません。",
+        "admins": "管理者のメニューからセクションを外すことはできません（本人の担当範囲による絞り込みのみ）。",
+        "actionCenter": "アクションセンターは全員のメニューに表示されます。"
+      },
+      "views": {
+        "label": "メニューアクセスのビュー",
+        "roles": "ロール",
+        "people": "ユーザー",
+        "who": "変更できるユーザー"
+      },
       "rolesTitle": "各ロールに表示されるセクション",
-      "rolesDescription": "各ロールのユーザーの左側メニューに表示する項目を選択します。プリセットから開始して調整できます。",
       "section": "セクション",
+      "footGroup": "メニューの下部",
+      "tabTag": "タブ",
+      "onEveryMenu": "全員のメニューに表示",
+      "connectAiAppsNote": "非表示にするとメニューのMCPボタンだけが消えます。MCPは各ロールの権限で引き続き動作します。",
+      "tabNote": "タブを非表示にするとそのエリアのタブから外れますが、ページはリンクから開けます。",
+      "columnCount": "{count}/{total}",
+      "preview": {
+        "label": "メニューのプレビュー",
+        "title": "プレビュー",
+        "live": "チェックに合わせて更新",
+        "as": "メニューをプレビュー:",
+        "locked": "お使いのプランでは利用不可"
+      },
       "everything": "すべて",
       "useSet": "プリセットを使用…",
       "useSetLabel": "プリセットから{role}を設定",
       "sees": "{role}に{section}を表示",
       "alwaysOn": "全員に{section}を表示",
       "adminSees": "管理者に{section}を表示",
-      "otherGroup": "その他",
       "saveFailed": "メニューを保存できませんでした。もう一度お試しください。",
       "loadFailed": "メニューアクセス権を読み込めませんでした。",
       "managersTitle": "メニューを変更できるユーザー",
       "managersDescription": "管理者は常に変更できます。マネージャーにも許可すると、このページが表示されるようになります（管理者のその他の設定は表示されません）。",
       "managersAdminOnly": "メニューを変更できるユーザーを設定できるのは管理者のみです。",
+      "aboutManagers": "メニューを変更できるユーザーについて",
+      "adminsAlways": "管理者 · 常時",
+      "openTeam": "チームを開く",
       "noManagers": "マネージャーはまだいません。まず「チーム」でマネージャーロールを付与してください。",
       "canChangeMenus": "メニューの変更可能",
       "canChangeMenusLabel": "{name} はメニューを変更できます",
       "peopleTitle": "ユーザー",
       "peopleDescription": "各ユーザーのメニューには、ロールのセクションが表示されます。ここで設定した例外や、各自が選択した担当エリアによって絞り込まれます。",
+      "peopleShort": "個人ごとの例外",
+      "aboutPeople": "個人のメニューの構成方法",
       "noPeople": "現在管理者のみです。「チーム」でユーザーを招待してください。",
       "person": "ユーザー",
       "workAreas": "担当エリア",
@@ -19121,6 +20367,7 @@
     "billing": "請求",
     "danger": "危険地帯",
     "displayName": "表示名",
+    "displayNamePlaceholder": "お名前",
     "email": "メールアドレス",
     "timeZone": {
       "label": "タイムゾーン",
@@ -19167,6 +20414,38 @@
         }
       }
     },
+    "languageTime": {
+      "title": "言語と時刻",
+      "description": "あなただけに適用されるタイムゾーンと画面の言語です。"
+    },
+    "appearance": {
+      "title": "外観",
+      "theme": {
+        "title": "テーマ",
+        "hint": "左メニュー下部の太陽/月アイコンからもワンクリックで変更できます。",
+        "system": "システム",
+        "light": "ライト",
+        "dark": "ダーク",
+        "systemHint": "お使いのコンピューターの設定に従います"
+      },
+      "sidebar": {
+        "title": "サイドバー",
+        "hint": "メニュー下部のピンボタンと同じ設定です。",
+        "keepOpen": "開いたままにする",
+        "keepOpenHint": "メニューがページの横に固定されます。",
+        "autoHide": "自動で隠す",
+        "autoHideHint": "マウスが離れるとアイコンだけに縮み、ポインターを合わせると再び開きます。"
+      },
+      "openIn": {
+        "title": "Ansvisor の起動画面",
+        "hint": "ログイン後に開く場所です。",
+        "chat": "チャット",
+        "workspace": "ワークスペース",
+        "last": "前回使用した画面",
+        "saved": "次回のログインに向けて保存しました",
+        "saveFailed": "保存できませんでした。もう一度お試しください。"
+      }
+    },
     "save": "変更を保存",
     "saved": "変更を保存しました！",
     "signOut": "サインアウト",
@@ -19194,7 +20473,7 @@
       "trialNote": "無料トライアルには初期AIクレジットが含まれています。プランを開始すると、月間の全AI使用量をご利用いただけます。",
       "trialWarning": "トライアルのAIクレジットがもうすぐ上限に達します。今すぐプランを開始すると、月間の全AI使用量をご利用いただけます。",
       "trialEnds": "トライアルは{date}に終了します",
-      "morePlans": "以下のより上位のプランでは、さらに多くの枠をご利用いただけます。",
+      "morePlans": "より大きいプラン（プラン内）では上限が増えます。",
       "features": {
         "improve": "改善の提案",
         "content": "コンテンツエディター（ブリーフ、Content Agent、品質チェック）",
@@ -19216,7 +20495,11 @@
       },
       "chat": "エージェントチャットはお客様独自のAIキーで動作するため、この利用可能枠は消費されません。",
       "chatMetered": "チャットもこの利用可能枠を消費します。独自のAIキーを使用したチャットはカウントされません。",
-      "failed": "今期のAI使用状況を読み込めませんでした。後でもう一度お試しください。"
+      "failed": "今期のAI使用状況を読み込めませんでした。後でもう一度お試しください。",
+      "short": "アプリのAI機能で共有",
+      "shortChat": "チャットとアプリのAI機能で共有",
+      "howShared": "AI使用量の共有方法",
+      "breakdown": "使用内訳"
     },
     "addOns": {
       "title": "アドオン",
@@ -19301,7 +20584,10 @@
           "stepsLead": "各段階の割引率は、その段階を超える部分に適用されます。",
           "step": "{from}/{interval, select, year {年} other {月}}超で{percent}%オフ",
           "yours": "· 現在",
-          "nextTag": "· 次"
+          "nextTag": "· 次",
+          "how": "ボリュームディスカウントの仕組み",
+          "base": "基本",
+          "markPercent": "{percent}%オフ"
         },
         "unit": "<b>1 slot</b> = そのプラットフォームの1つのロケーションで、1つのPromptを毎日追跡できる単位です。",
         "unitInfo": "slot とは?",
@@ -19318,6 +20604,8 @@
         "extraOn": "{platform}の追加slots",
         "was": "変更前: {slots}",
         "undo": "元に戻す",
+        "groupIncluded": "お使いのプランに含まれる",
+        "groupAdd": "プラットフォームを追加",
         "footer": "料金は各プラットフォームの追跡にかかるコストに基づいています。回答の取得に手間がかかるもの(例: Perplexity)は高くなります。年払いなら2か月分無料です。"
       },
       "tracking": {
@@ -19341,6 +20629,9 @@
         "title": "AI使用量のチャージ",
         "description": "1回払いです。{date}にプランが更新されるまで、AI使用量、ブリーフ、機会が追加されます。自動更新はされません。",
         "descriptionNoDate": "1回払いです。プランが更新されるまで、AI使用量、ブリーフ、機会が追加されます。自動更新はされません。",
+        "short": "一回払い · {date}まで · 自動更新なし",
+        "shortNoDate": "一回払い · プラン更新まで · 自動更新なし",
+        "what": "追加購入の内容",
         "label": "AI使用量のチャージ",
         "none": "なし",
         "option": "+{multiplier}倍",
@@ -19463,6 +20754,8 @@
     "planNotStarted": "今すぐプランを購入するか、まずは{days}日間の無料トライアルをお試しください。どちらの場合も、Stripeの安全な決済ページでカードをご登録いただきます。",
     "checkoutFailed": "決済ページを開けませんでした。もう一度お試しください。",
     "planAdminOnly": "プランの購入や変更ができるのは管理者のみです。組織の管理者にお問い合わせください。",
+    "planManaged": "お客様のプランは契約により管理されています。変更をご希望の場合はお問い合わせください。",
+    "contactToChangeOrCancel": "プランの変更・解約はお問い合わせください",
     "seeAllPlanFeatures": "各プランに含まれるすべての機能を見る",
     "switchToAnnual": "年払いに切り替える",
     "switchToMonthly": "月払いに切り替える",
@@ -19513,38 +20806,53 @@
     "invoiceAmount": "金額",
     "invoiceStatus": "ステータス",
     "invoiceDownload": "ダウンロード",
+    "invoiceDownloadOne": "請求書{number}をダウンロード",
+    "billingTabs": {
+      "label": "請求ビュー",
+      "addOns": "アドオン",
+      "plans": "プラン",
+      "invoices": "請求書"
+    },
     "noInvoices": "請求書はまだありません。",
+    "invoicesLoadFailed": "請求書を読み込めませんでした",
     "noSubscription": "有効なサブスクリプションが見つかりません。",
     "planChanged": "プランが正常に更新されました。",
     "subscriptionCanceled": "サブスクリプションがキャンセルされました。",
     "needCustomPlan": "カスタムプランが必要ですか？",
     "customPlanDescription": "AIの可視性を大規模に管理する大企業や代理店向けです。月額${price}から。",
-    "customPlanPoints": [
-      "最初は1ブランドと3,000 Prompts、追加は契約により対応",
-      "すべての回答エンジンに対応、Claudeは契約により対応",
-      "コンテンツブリーフ、機会、サイト監査が無制限",
-      "SSO / SAML、優先サポート、SLA",
-      "請求書払いとAPIアクセス",
-      "独自のAIキーを利用可能:OpenAI、Anthropic、Google、Azure、OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "チャットとエージェント",
-      "自律的に公開するエージェントによるフルオートメーション"
-    ],
     "planCards": {
       "expandable": "+ アドオン",
       "expandableHint": "Growthでは、設定 › 請求から、トラッキング、ブランド、AI使用量のチャージをいつでも追加できます。",
+      "includes": "含まれるもの:",
+      "everythingIn": "{plan}のすべてに加えて:",
+      "mostPopular": "人気No.1",
+      "yourPlan": "現在のプラン",
+      "customName": "カスタム",
+      "customTagline": "AIの可視性を大規模に管理する大企業・代理店向け。",
+      "customFrom": "開始価格",
+      "lines": {
+        "chatAgents": "チャットとエージェント",
+        "fullAuto": "エージェントが自動で公開する完全自動化",
+        "mcpApi": "MCPおよびAPIアクセス",
+        "multiRegion": "マルチリージョン追跡",
+        "whiteLabel": "ホワイトラベルレポート＆エクスポート",
+        "lookerStudio": "Looker Studio",
+        "customStart": "最初は1ブランドと3,000 Prompts、追加は契約により対応",
+        "allEngines": "すべての回答エンジンに対応、Claudeは契約により対応",
+        "unlimitedContent": "コンテンツブリーフ、機会、サイト監査が無制限",
+        "ssoSupport": "SSO / SAML、優先サポート、SLA",
+        "invoiceApi": "請求書払いとAPIアクセス",
+        "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter"
+      },
       "starter": {
         "tagline": "AI可視性のモニタリングと最適化を始める小規模チーム向け。",
-        "engines": "ChatGPTおよびGeminiの追跡",
-        "extras": ["MCPおよびAPIアクセス"],
-        "extrasChat": ["チャットとエージェント"]
+        "engines": "AIプラットフォーム2つ",
+        "enginesHint": "ChatGPTとGoogle Gemini"
       },
       "growth": {
         "tagline": "AIでの露出度をモニタリングし、AI検索向けにコンテンツを最適化したい成長中のチーム向け。",
-        "engines": "ChatGPT、Gemini、Google AI Mode、Google AI Overviewsの追跡",
-        "extras": ["マルチリージョン追跡", "ホワイトラベルレポート＆エクスポート", "Looker Studio"],
-        "extrasChat": ["チャットとエージェント", "エージェントが自動で公開する完全自動化"]
+        "engines": "AIプラットフォーム5つ",
+        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode、Bing AI Mode"
       },
       "brands": "{count, plural, other {#ブランド}}",
       "unlimitedBrands": "無制限のブランド",
@@ -19575,6 +20883,11 @@
     "apiKeys_mcpEndpoint": "MCPエンドポイント",
     "apiKeys_mcpEndpointHint": "キーを作成すると、Claude、Codex、Cursor、その他のMCPクライアント用のすぐに貼り付けられる設定を取得できます。<link>MCPガイド</link>をご覧ください。",
     "apiKeys_planNote": "Starterおよび無料トライアルでは、MCPツールとAPIは読み取りが可能です。変更にはGrowthが必要です。",
+    "apiKeys_loadFailed": "読み込めませんでした",
+    "apiKeys_createFailed": "作成できませんでした",
+    "apiKeys_revokeFailed": "取り消せませんでした",
+    "apiKeys_revokedToast": "キーを取り消しました",
+    "apiKeys_copied": "クリップボードにコピーしました",
     "apiKeys_noKeys": "APIキーはまだありません。MCPサーバーに接続するには作成してください。",
     "apiKeys_revoked": "失効済み",
     "apiKeys_created": "作成日: {date} · 最終使用日: {lastUsed}",
@@ -19591,6 +20904,7 @@
     "apiKeys_connectHint": "設定にこのキーが含まれているため、今すぐコピーしてください。<link>MCPガイド</link>では、キーを環境変数に保持する方法を説明しています。",
     "apiKeys_mcpEndpointHintSignIn": "<b>ClaudeおよびChatGPT：</b>このアドレスをコネクターとして追加してサインインしてください。<b>その他のクライアント：</b>キーを作成して、すぐに貼り付けられる設定を取得してください。<link>MCPガイド</link>をご覧ください。",
     "apiKeys_planNoteSignIn": "アプリからのサインインには有料プランが必要です。",
+    "apiKeys_setupSteps": "アプリ別の詳しい設定手順",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Claudeで「Settings」→「Connectors」→「Add custom connector」を開き、これらの項目を入力してください。または、名前とURLのみを入力し、キーを使用する代わりにAnsvisorにサインインすることもできます。",
     "connectedApps": {
       "title": "接続済みアプリ",
@@ -19612,12 +20926,13 @@
       "disconnected": "{app} の接続を解除しました",
       "disconnectFailed": "接続を解除できませんでした。もう一度お試しください",
       "empty": "接続済みのアプリはありません。",
-      "emptyHint": "ClaudeまたはChatGPTでコネクターとして <b>{url}</b> を追加し、サインインしてください。",
       "idleNote": "30日間使用されていないアプリは、自動的に接続が解除されます。",
       "trialNote": "アプリからのサインインには有料プランが必要です。無料トライアル中は、以下のAPIキーをご利用ください（データの読み取りが可能です）。",
       "endedNote": "ワークスペースのプランが終了しました。管理者がプランを選択すると、接続済みアプリが再び機能するようになります。",
       "askAdmin": "管理者にプランの選択を依頼してください。",
-      "choosePlan": "プランを選択"
+      "choosePlan": "プランを選択",
+      "connectApp": "アプリを接続",
+      "emptyHintConnect": "Claude、ChatGPT、その他のAIアプリをお使いですか？<link>数ステップで接続できます</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "ターミナルで実行してください。",
@@ -19632,14 +20947,22 @@
       "zed": "Zed の settings.json に追加してください。"
     },
     "apiKeys_name": "名前",
-    "agent_description": "AnsvisorのChatは、プロバイダーにあるお客様自身のアカウントのAIモデルで応答するため、利用料金はAnsvisorではなくそのアカウントに請求されます。1つ以上のプロバイダーのキーを追加し、Chatで使用するものを選択してください。キーは暗号化されて保存され、Ansvisorのサポートが読み取ることはできません。",
+    "agent_description": "AnsvisorのチャットはAIプロバイダーのご自身のアカウントのAIモデルで回答するため、使用料金はAnsvisorではなくそのアカウントに請求されます。1つ以上のプロバイダーのキーを追加し、チャットで使うものを選択してください。",
+    "agent_tagline": "チャットを自分のAIアカウントで実行",
+    "agent_taglineMetered": "チャットとエージェントを自分のAIアカウントで実行",
+    "agent_howItWorks": "自分のAIキーの仕組み",
+    "agent_encrypted": "キーは暗号化して保存され、Ansvisorサポートも読み取れません。",
+    "agent_keyInUse": "使用中のキー",
+    "agent_otherProviders": "その他のプロバイダー",
+    "agent_allProviders": "プロバイダー",
+    "agent_otherProvidersNote": "各プロバイダーのご自身のアカウントに請求",
     "agent_usedByChat": "Chatで使用中",
     "agent_keySaved": "キーが保存されました",
     "agent_savedAt": "{date}に保存",
     "agent_savedBy": "{email}による",
     "agent_modelInUse": "モデル {model}",
     "agent_noKey": "キーがまだありません。キーが保存されるまで、この組織の全員に対してChatはロックされたままになります。",
-    "agent_descriptionMetered": "Chatはお使いのプランの月間AI上限で動作します。Enterpriseプランでは、管理者が代わりにAIプロバイダーのお客様自身のアカウントを連携できます。その場合、Chatはそのアカウントで動作し、プロバイダーからそのアカウントに請求されます。キーは暗号化されて保存され、Ansvisorのサポートが読み取ることはできません。",
+    "agent_descriptionMetered": "チャットはプランの月間AI上限で動作します。Enterpriseプランでは、管理者がAIプロバイダーのご自身のアカウントを代わりに連携でき、その場合チャットはそのアカウントで動作し、プロバイダーが請求します。",
     "agent_kept": "保存されたキーは{date}までChatの実行を継続します。その後、Chatはお使いのプランの月間AI上限を使用します。独自のAIキーの利用にはEnterpriseプランが必要です。",
     "agent_locked": "独自のAIキーの利用にはEnterpriseプランが必要です。Chatはお使いのプランの月間AI上限で動作します。",
     "agent_comparePlans": "プランを比較",
@@ -19695,6 +21018,8 @@
       "month": "今月: 約<b>{used}</b> / {cap} · 更新日: {date}",
       "monthNoDate": "今月: 約<b>{used}</b> / {cap}",
       "estimated": "見積もり",
+      "how": "エージェント上限の仕組み",
+      "pauses": "上限に達するとエージェントは一時停止し、翌月に再開します。",
       "progress": "今月のエージェントによる上限の使用状況",
       "unreadable": "現在、今月の使用量を読み取れませんでした。しばらくしてからページを再読み込みしてください。",
       "unavailable": "この上限はまだ変更できません。次回の更新後にやり直してください。",
@@ -19747,11 +21072,6 @@
     "integrations_propertyMapping": "プロパティのマッピング",
     "integrations_notMapped": "未マッピング",
     "integrations_selectProperty": "プロパティを選択",
-    "integrations_stores": "ストアとマーケットプレイス",
-    "integrations_cms": "コンテンツ管理システム（CMS）",
-    "integrations_team": "チームとアラート",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "ビジネス プロフィール",
     "integrations_description": "外部データソースを連携します。連携は組織全体で共有されます。",
     "catalog": {
       "title": "商品カタログ",
@@ -20441,37 +21761,167 @@
     "integrations_connected": "接続済み",
     "integrations_notConfigured": "未設定",
     "integrations_comingSoon": "近日公開",
-    "demoIntegrations": {
-      "sampleData": "サンプルデータ",
-      "shopify": {
-        "label": "Shopify",
-        "description": "製品の可視性と各ページ向けの、Shopifyストアの製品です。"
+    "integrationCards": {
+      "howItWorks": "連携の仕組み",
+      "about": "各カードには、現在のブランドにおける連携の状態が表示されます。カードをクリックすると、サイドパネルで連携や設定変更ができます。Google Search ConsoleとAnalyticsはワークスペースで一度だけ連携し、各ブランドがプロパティを選びます。ストア、CMS、IndexNow、Slack、HubSpotはブランドごとに設定します。",
+      "filters": {
+        "label": "表示する連携",
+        "all": "すべて",
+        "connected": "連携済み",
+        "builtin": "組み込み",
+        "data": "データ",
+        "stores": "ストア",
+        "cms": "CMS",
+        "workflow": "ワークフロー",
+        "alerts": "通知とCRM",
+        "soon": "近日公開"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "CMSへ送信によってブランドのページが配置されるWordPressサイトです。"
+      "categories": {
+        "data": "データソース",
+        "stores": "ストア",
+        "cms": "CMS",
+        "workflow": "ワークフロー",
+        "alerts": "通知とCRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "CMSへ送信によってブランドのページが配置されるFramerサイトです。"
+      "status": {
+        "checking": "確認中…",
+        "unavailable": "確認できません",
+        "no_brand": "ブランド未選択",
+        "connected": "連携済み",
+        "not_connected": "未連携",
+        "not_configured": "未設定",
+        "attention": "要確認",
+        "off": "オフ",
+        "locked": "お使いのプランでは利用不可",
+        "manual": "手動セットアップ",
+        "empty": "カタログなし",
+        "offForBrand": "このブランドではオフ",
+        "notSetUp": "未設定",
+        "noDomain": "ドメインなし",
+        "planNeeded": "{plan}プラン"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "CMSへ送信によってブランドのページが配置されるWixサイトです。"
+      "meta": {
+        "onThisServer": "このサーバー上",
+        "sampleData": "サンプルデータ",
+        "mapped": "{total, plural, other {#ブランド}}中{mapped}がマッピング済み",
+        "catalog": "{sources, plural, other {ソース#件}} · {products, plural, other {商品#件}}"
+      },
+      "actions": {
+        "manage": "管理",
+        "connect": "連携",
+        "addFeed": "フィードを追加",
+        "details": "詳細"
+      },
+      "empty": "まだ何もありません。",
+      "emptyConnected": "まだ連携されたものはありません。「すべて」からカードを選んで連携してください。",
+      "storeHint": "下の「ストアを連携」で{store}を連携してください。商品はブランドの商品カタログに追加されます。",
+      "items": {
+        "google-search-console": "サイトの実際の検索クエリとインプレッション。",
+        "google-analytics": "GA4プロパティのセッションとコンバージョン。",
+        "chatgpt-business-hub": "ChatGPTでビジネスを登録し、表示内容を修正。",
+        "merchant-center": "商品と、Merchant Centerが報告する問題。",
+        "product-catalog": "毎日読み込む商品フィードURL、またはアップロードしたファイル。",
+        "store": "{store}ストアを連携して商品を読み込みます。",
+        "webflow": "Send to CMSでページをWebflowコレクションに下書きとして追加。",
+        "wordpress": "Send to CMSでページをサイトに下書き投稿として追加。",
+        "framer": "Send to CMSでページをFramer CMSコレクションに下書きとして追加。",
+        "wix": "Send to CMSでページをサイトのブログに下書きとして追加。",
+        "indexnow": "ページ公開時に検索エンジンへ通知。",
+        "slack": "毎日のPulseとアラートをSlackチャンネルに配信。",
+        "hubspot": "AI回答由来の連絡先、取引、売上。"
+      },
+      "builtIn": {
+        "title": "組み込み",
+        "tag": "設定不要",
+        "line": "お使いのプランのすべてのブランドですでに動作中。",
+        "included": "含まれる",
+        "available": "利用可能",
+        "learnMore": "詳細を見る",
+        "setUp": "設定",
+        "openGuide": "ガイドを開く",
+        "items": {
+          "dataforseo": "Promptと機会向けの検索需要・キーワードデータ。",
+          "keyword-planner": "Promptとトピック向けのGoogle検索需要。",
+          "mcp": "Claude、ChatGPT、CursorなどのAIエージェントを連携。",
+          "looker-studio": "Ansvisorのデータを自分のダッシュボードやレポートで利用。"
+        }
+      },
+      "soon": {
+        "title": "近日公開",
+        "tag": "開発中",
+        "line": "最初に必要なものを教えてください。リクエストが多いものから優先します。",
+        "lineSelfHosted": "Ansvisor向けに開発中です。GitHubでフォローすると、完成時に通知されます。",
+        "badge": "近日公開",
+        "want": "これが欲しい",
+        "requested": "リクエスト済み",
+        "wantLabel": "これが欲しい: {name}",
+        "requestedLabel": "リクエスト済み: {name}",
+        "requestFailed": "リクエストを保存できませんでした。もう一度お試しください。",
+        "followOnGitHub": "GitHubでフォロー",
+        "other": {
+          "title": "お探しのものがありませんか？",
+          "label": "どのツールを連携しますか？",
+          "placeholder": "例: Shopware、Klaviyo",
+          "send": "リクエストを送信",
+          "sent": "ありがとうございます。受け付けました。",
+          "short": "ツール名を入力してください。",
+          "long": "200文字以内で入力してください。",
+          "tooMany": "本日は5件のリクエストを送信済みです。続きは明日お送りください。",
+          "failed": "送信できませんでした。もう一度お試しください。",
+          "selfHosted": "連携の計画はGitHubで管理しています。GitHubでリクエストしてください。",
+          "askOnGitHub": "GitHubでリクエスト"
+        },
+        "items": {
+          "google-merchant-center": "AIショッピングでの可視性のための商品・ショッピングデータ。",
+          "shopify": "カタログ同期、注文、商品ごとのAI経由売上。",
+          "amazon": "出品と注文（購入者データなし）。",
+          "ebay": "在庫と注文。",
+          "walmart": "マーケットプレイスの商品と注文。",
+          "etsy": "出品と領収書。",
+          "trendyol": "商品と注文。",
+          "hepsiburada": "商品と注文。",
+          "ghost": "Send to CMSで下書き投稿として送信。",
+          "contentful": "Send to CMSで下書きエントリとして送信。",
+          "strapi": "Send to CMSで下書きエントリとして送信。",
+          "sanity": "Send to CMSで下書きドキュメントとして送信。",
+          "drupal": "Send to CMSで下書きノードとして送信。",
+          "payload": "Send to CMSで下書きドキュメントとして送信。",
+          "directus": "Send to CMSで下書きアイテムとして送信。",
+          "hubspot-pages": "サイトページとランディングページをSend to CMSの送信先に。",
+          "bing-webmaster-tools": "公開済みページをブランドごとにBingへ送信。",
+          "posthog": "プロダクト利用シグナルをAI Searchのオポチュニティと並べて表示。",
+          "akamai": "CDNログからのAIボット訪問。",
+          "aws-cloudfront": "CDNログからのAIボット訪問。",
+          "google-cloud-cdn": "CDNログからのAIボット訪問。",
+          "wordpress-plugin": "サイトが記録したAIボット訪問。",
+          "google-sheets": "Prompt、引用、オポチュニティをエクスポート。",
+          "google-docs": "ブリーフや下書きをGoogle Docsに送信。",
+          "notion": "ブリーフや下書きをNotionに送信。",
+          "zapier": "Ansvisorを数千のアプリに連携。"
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "サンプルデータ"
     },
     "integrations_disconnect": "切断",
     "integrations_disconnectDescription": "保存された接続情報は組織全体で削除されます。いつでも再接続できます。",
     "removeMember": "チームメンバーを削除",
     "invitationActions": "招待のアクション",
     "team_description": "チームメンバーとそのアクセス権限を管理します。",
+    "team_subtitleAccess": "メンバーと各ロールの権限。",
     "team_seatsUsedUnlimited": "{count, plural, other {#シート}}使用中",
     "team_seatsUsed": "{used} / {max} 席を使用中",
+    "team_seatsUnlimitedOn": "{plan}ではシート無制限",
+    "team_seatsOn": "{plan}プラン",
+    "team_planIncludesLabel": "プランに含まれるもの",
+    "team_membersLabel": "メンバー",
     "team_seatLimitTitle": "シート数の上限に達しました",
     "team_seatLimitDescription": "ご利用中の{plan}プランには{count, plural, other {#席}}が含まれています。チームメンバーをさらに招待するにはアップグレードしてください。",
     "team_upgrade": "アップグレード",
     "team_pendingInvitations": "保留中の招待",
     "team_pendingInvitationsDescription": "まだ承諾されていない招待です。",
+    "team_pendingInvitationsAbout": "保留中の招待について",
     "team_role_admin": "管理者",
     "team_role_manager": "マネージャー",
     "team_role_analyst": "アナリスト",
@@ -20573,6 +22023,14 @@
     "agent_testFailed": "キーをテストできませんでした。もう一度お試しください。",
     "agent_clearFailed": "キーを削除できませんでした。もう一度お試しください。",
     "integrations_disconnectFailed": "接続を解除できませんでした。もう一度お試しください。",
+    "integrations_disconnected": "{label}の連携を解除しました",
+    "integrations_notConfiguredHint": "このサーバーには{label}用のComposio認証情報がありません。有効にするには、サーバー環境で<code>COMPOSIO_API_KEY</code>と<code>{env}</code>を設定してください。",
+    "integrations_gscDescription": "サイトの実際の検索クエリとインプレッション。Promptの提案や、検索とAIの比較インサイトに活用されます。",
+    "integrations_gaDescription": "GA4プロパティのセッションとコンバージョン。トラッキングスニペットを入れずにAIトラフィック履歴を把握するための基盤です。",
+    "integrations_gscMappingDescription": "各ブランドのデータを取得するSearch Consoleプロパティを選択します。ドメインが一致するブランドは自動的にマッピングされます。",
+    "integrations_gscNoProperties": "連携したアカウントにSearch Consoleのプロパティがありません。先にSearch Consoleでサイトを追加してから、もう一度お試しください。",
+    "integrations_gaMappingDescription": "各ブランドのデータを取得するGA4プロパティを選択します。ドメインがプロパティのウェブデータストリームと一致するブランドは自動的にマッピングされます。",
+    "integrations_gaNoProperties": "連携したアカウントにGA4プロパティがありません。先にGoogle Analyticsで作成してから、もう一度お試しください。",
     "integrations_propertySaveFailed": "プロパティを保存できませんでした。もう一度お試しください。",
     "integrations_propertiesLoadFailed": "プロパティを読み込めませんでした。"
   },
@@ -20639,7 +22097,7 @@
         "looksGood": "完了",
         "tipsTitle": "トピック選択のヒント",
         "tip1Title": "1トピックにつき5個のPromptが作成されます",
-        "tip1Body": "最大10個のトピックを選択でき、合計50個のPromptが作成されます。ダッシュボードからいつでも追加できます。",
+        "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加できます。",
         "tip2Title": "顧客の視点で考える",
         "tip2Body": "自社のような製品やサービスを探す際に、ターゲット層が検索する用語を使用してください。",
         "tip3Title": "簡潔に保つ",
@@ -20667,6 +22125,13 @@
         "finishing": "設定を完了しています...",
         "start": "{count, plural, other {#件の競合}}で追跡を開始",
         "skip": "スキップして追跡を開始"
+      },
+      "feed": {
+        "title": "商品フィード",
+        "value": "価格、在庫、商品が初日からAIのショッピング回答に表示されます。",
+        "hint": "任意：Googleの商品フィード（XML）またはストアのCSVエクスポート。毎日読み込まれます。あとから［設定］›［連携］›［商品カタログ］で追加することもできます。",
+        "add": "フィードを追加して追跡を開始",
+        "skip": "スキップして追跡を開始"
       }
     },
     "description": "AIプラットフォーム全体で追跡するすべてのブランドを管理します。",
@@ -20687,6 +22152,7 @@
     "switchBrand": "ブランドを切り替え",
     "opensPromptsPage": "Promptsページを開きます",
     "selectBrand": "ブランドを選択",
+    "paused": "一時停止中",
     "brand": "ブランド",
     "domains": "ドメイン",
     "domain": "ドメイン",
@@ -20730,6 +22196,61 @@
       "promptSuggestionsUsedUp": "本日の設定候補の生成上限に達しました。続行するには、以下の各トピックにご自身のPromptを追加してください。"
     },
     "settings": {
+      "trackingTab": "トラッキング",
+      "competitorsTab": "競合",
+      "generalDescription": "ブランドの基本情報を更新します。",
+      "domainsDescription": "このブランドで追跡するドメインを管理します。1つのドメインをプライマリに設定する必要があります。",
+      "notFound": {
+        "title": "ブランドが見つかりません",
+        "description": "このブランドは削除された可能性があります。",
+        "back": "ブランド一覧に戻る"
+      },
+      "deleted": "ブランドを削除しました。",
+      "deleting": "ブランドを削除しています。データが多いため、数分かかることがあります。",
+      "pause": {
+        "title": "トラッキング",
+        "paused": "一時停止中",
+        "pausedDescription": "トラッキングは一時停止中です。過去のデータは保持され閲覧できますが、毎日のトラッキングは停止し、オンデマンド実行はブロックされます。再開するまでクレジットは消費されません。",
+        "activeDescription": "このブランドを一時停止すると、毎日のトラッキングとすべてのオンデマンド実行が止まります。過去のデータは保持され閲覧できます。いつでも再開でき、次の実行からトラッキングが再開されます。",
+        "resume": "トラッキングを再開",
+        "pause": "トラッキングを一時停止",
+        "resumedToast": "トラッキングを再開しました",
+        "pausedToast": "トラッキングを一時停止しました",
+        "adminsOnly": "この設定を変更できるのは管理者のみです。"
+      },
+      "competitors": {
+        "title": "競合",
+        "description": "AIでの可視性を比較するために競合を追加します。プロンプトの実行時に、各競合があなたのブランドとともに言及される頻度が自動的に検出されます。",
+        "added": "{name} を追加しました",
+        "removed": "競合を削除しました",
+        "deleteAria": "競合を削除",
+        "removeTitle": "{name} を削除しますか？",
+        "removeDescription": "競合とその比較データが削除されます。この操作は元に戻せません。",
+        "cancel": "キャンセル",
+        "remove": "削除",
+        "empty": "競合はまだ追加されていません。下から競合を追加してください。",
+        "addLabel": "競合を追加",
+        "namePlaceholder": "競合名",
+        "add": "追加"
+      },
+      "traffic": {
+        "title": "AIトラフィックのトラッキング",
+        "description": "ChatGPT、Perplexity、Claudeなどの AI プラットフォームからのサイトへの訪問を追跡します。",
+        "serverUrlTitle": "サーバーURLが設定されていません",
+        "serverUrlBody": "<c>{file}</c> ファイルで <c>{name}</c> をaeo-serverのURL（例: <c>{url}</c>）に設定してください。",
+        "code": "トラッキングコード",
+        "copyCode": "トラッキングコードをコピー",
+        "snippet": "インストール用スニペット",
+        "snippetHint": "このスクリプトタグを、サイトの閉じタグ <c>{tag}</c> の前に追加してください。",
+        "copyScript": "トラッキングスクリプトをコピー",
+        "howTitle": "仕組み",
+        "how1": "スクリプトは AI プラットフォーム（ChatGPT、Perplexity、Claude、Gemini、Copilot など）からの訪問者を検出します",
+        "how2": "AI 経由の訪問のみが追跡され、通常のトラフィックは無視されます",
+        "how3": "データは AI トラフィック分析ダッシュボードに表示されます",
+        "how4": "スクリプトは軽量（約1KB）で、ページのパフォーマンスに影響しません",
+        "none": "このブランドには利用できるトラッキングコードがありません。",
+        "noneHint": "トラッキングコードは、ブランドの作成時に自動的に生成されます。"
+      },
       "facts": {
         "tab": "ブランドファクト",
         "title": "ブランドファクト",
@@ -20857,6 +22378,11 @@
       "siteTypeHint": "コンテンツエディターで提案されるページタイプを設定します：B2B SaaS向けには機能ページや比較ページ、Eコマース向けには商品ページやカテゴリーページ、B2C向けには目的地ページやヘルプページ、モバイルアプリ向けには機能、価格、ヘルプページ。",
       "siteTypeGuessed": "選択するまでは、業界やショッピングモードから推測されます。",
       "siteTypeDetected": "Webサイトから自動検出されました。誤っている場合は別の一覧から選択してください。",
+      "otherNames": "別名",
+      "otherNamesPlaceholder": "例: Nike Inc.、Nike Store",
+      "otherNamesHint": "AIがブランドを呼ぶときに使う名前（法人格なしの表記など）。カンマで区切ってください。いずれかを含む回答は言及として数えます。",
+      "recounting": "保存しました。既存の回答を新しい名前で数え直しています。可視性は数分で更新されます。",
+      "recountFailed": "保存しましたが、既存の回答を数え直せませんでした。新しい回答には新しい名前が使われます。",
       "deleteWarning": "この操作は取り消せません。このブランドのすべてのデータ（インサイト、コンテンツ、競合）が完全に削除されます。",
       "confirmDelete": "確認のためブランド名を入力してください：",
       "deleteConfirmPlaceholder": "ブランド名",
@@ -20865,17 +22391,41 @@
       "adminsOnlyDelete": "ブランドを削除できるのは管理者のみです。",
       "demoCantDelete": "デモブランドは削除できません。代わりにブランドメニューから非表示にしてください。",
       "clientLogo": {
-        "title": "クライアントのロゴ",
-        "description": "このブランドのレポート表紙の「Prepared for {brand}」の横に表示されるクライアントのロゴです。",
-        "locked": "クライアントロゴは、{plan}プランのホワイトレーベル機能で利用できます。",
-        "managersOnly": "クライアントロゴを変更できるのは管理者とマネージャーのみです。",
-        "saved": "クライアントのロゴを保存しました。",
-        "removed": "クライアントのロゴを削除しました。",
-        "loadFailed": "クライアントのロゴを読み込めませんでした。"
+        "title": "ブランドロゴ",
+        "description": "ブランドのロゴ。レポートの表紙で「{brand} 向けに作成」の横に表示されます。",
+        "locked": "ブランドロゴのアップロードは、{plan}プランのホワイトラベルで利用できます。",
+        "managersOnly": "ブランドロゴを変更できるのは管理者とマネージャーのみです。",
+        "saved": "ブランドロゴを保存しました。",
+        "removed": "ブランドロゴを削除しました。",
+        "loadFailed": "ブランドロゴを読み込めませんでした。",
+        "urlLabel": "またはロゴのURLを貼り付け",
+        "urlInvalid": "URLは https:// または http:// で始まる必要があります",
+        "urlSave": "URLを保存",
+        "urlSaved": "ロゴのURLを保存しました。"
       },
       "contentRules": {
         "title": "コンテンツルール",
         "description": "エージェントやChatがこのブランド向けに執筆する際に遵守すべきルールです。",
+        "voice": {
+          "label": "ブランドの声",
+          "placeholder": "温かく、平易で、自信のある文体。短い文で。読者には「あなた」と呼びかける。",
+          "hint": "トーンとスタイルを数文で、{maxVoice}文字まで。エージェントはこの声で書きます。"
+        },
+        "always": {
+          "label": "常に",
+          "placeholder": "素材の話題ではAcme Weaveに触れる",
+          "hint": "1行に短い指示を1つ、{max}件まで。エージェントはすべてのブリーフと下書きで従いますが、後から確認はされません。"
+        },
+        "never": {
+          "label": "決して",
+          "placeholder": "他のファッションブランドを挙げたりリンクしたりしない",
+          "hint": "1行に1つ、{max}件まで。単語や名前(3語まで)は禁止フレーズと同様に確認されます。長い指示はエージェントへの案内のみです。"
+        },
+        "signatureTerms": {
+          "label": "ブランド固有の用語",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "1行に1つ、{max}件まで。ブランド独自の用語や商品名で、エージェントは一般的な言葉より優先します。"
+        },
         "bannedPhrases": {
           "label": "禁止フレーズ",
           "placeholder": "最安値\n保証",
@@ -20901,6 +22451,7 @@
         "error": {
           "invalid": "リストを確認してください。無効なドメインが含まれているか、フレーズが長すぎます。",
           "too_many": "各リストには最大{max}件まで登録できます。",
+          "too_many_standards": "「常に」「決して」「ブランド固有の用語」はそれぞれ{maxStandards}件までです。",
           "forbidden": "コンテンツルールを変更できるのは管理者またはマネージャーのみです。",
           "failed": "コンテンツルールを保存できませんでした。もう一度お試しください。"
         }
@@ -20989,6 +22540,8 @@
       }
     },
     "card": {
+      "paused": "一時停止中",
+      "active": "有効",
       "visibility": "可視性スコア",
       "mentions": "メンション",
       "citations": "引用",
@@ -21109,6 +22662,10 @@
       "woocommerce": {
         "name": "WooCommerce",
         "description": "専用ログインで読み込むストアの商品データ。"
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
+        "description": "ストアの商品を、専用のサインインで読み取り。"
       },
       "product_feed": {
         "name": "商品フィードまたはファイル",
@@ -21281,5 +22838,457 @@
     "noFailures": "失敗したカードはありません。",
     "checks": "手動確認",
     "noChecks": "確認が必要なカードはありません。すべてのカードでサイトに一致する十分な質問が見つかりました。"
+  },
+  "playbooks": {
+    "results": {
+      "title": "開始してから",
+      "about": "Playbookの1日目からのデータで測定しています。",
+      "titleDay14": "最初の14日間",
+      "aboutDay14": "Playbookの14日間で増えたものを、データから測定しました。レポートから共有できます。",
+      "prompts": "追跡中のPrompts",
+      "fromTo": "{from} → {to}",
+      "pages": "準備できたページ",
+      "agentRuns": "エージェントの実行",
+      "audits": "サイト監査"
+    },
+    "types": {
+      "ecommerce": "オンラインストア",
+      "b2b": "B2B",
+      "b2c": "消費者向けサービス",
+      "app": "アプリ"
+    },
+    "phases": {
+      "setup": {
+        "name": "セットアップ",
+        "about": "どのPlaybookでも共通です。連携と、計測のための質問を整えます。"
+      },
+      "data": {
+        "name": "データの蓄積",
+        "about": "AIの回答は1週間かけて蓄積されます。その間に、最初の成果づくりを始められます。"
+      },
+      "win": {
+        "name": "最初の成果",
+        "about": "目標に向けた最初の本格的な取り組みです。各ステップは計測されます。"
+      },
+      "grow": {
+        "name": "成長と計測",
+        "about": "成果を定着させ、14日目に結果を計測します。"
+      }
+    },
+    "owners": {
+      "manager": "マネージャー",
+      "content": "コンテンツチーム",
+      "tech": "技術チーム",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "AIのショッピング棚に載る",
+        "about": "何を買うべきかAIに尋ねると、商品の棚が表示されます。その棚に自社商品を載せましょう。"
+      },
+      "category": {
+        "name": "カテゴリの質問で勝つ",
+        "about": "1つの商品ではなくカテゴリについて尋ねられたとき、AIが挙げるストアになりましょう。"
+      },
+      "rival": {
+        "name": "ライバルに勝つ",
+        "about": "競合がわずかに先行しているPromptsの差を縮めます。"
+      },
+      "compare": {
+        "name": "比較で目立つ",
+        "about": "他社との比較や代替案をAIに尋ねられたとき、答えに選ばれる存在になりましょう。"
+      },
+      "lists": {
+        "name": "「ベスト」リストやガイドに載る",
+        "about": "AIは「おすすめツール」の回答をリストやガイドから作ります。そこに載りましょう。"
+      },
+      "demand": {
+        "name": "AI経由の訪問をデモ申込や登録につなげる",
+        "about": "AIがサイトに連れてきた人を、デモや登録のページへ案内します。"
+      },
+      "recommend": {
+        "name": "おすすめの質問で1番目に挙がる",
+        "about": "誰を選ぶべきか尋ねられたとき、AIが最初に挙げる存在になりましょう。"
+      },
+      "trust": {
+        "name": "信頼のシグナルを強化する",
+        "about": "AIが読む情報ソースを通じて、AIがあなたについて語る内容をより好意的にします。"
+      },
+      "consumer_rival": {
+        "name": "ライバルに勝つ",
+        "about": "競合がわずかに先行しているPromptsの差を縮めます。"
+      },
+      "best": {
+        "name": "「ベストアプリ」リストに載る",
+        "about": "何かに最適なアプリを尋ねられたときにAIが読むリストに載りましょう。"
+      },
+      "features": {
+        "name": "機能の質問に自社ページで答える",
+        "about": "尋ねられる機能ごとに、AIが引用できるページを用意します。"
+      },
+      "alt": {
+        "name": "ライバルアプリの代替になる",
+        "about": "競合の代替案をAIに尋ねられたとき、答えに選ばれる存在になりましょう。"
+      }
+    },
+    "goals": {
+      "shelf_share": "目標：AIショッピング棚でのシェア",
+      "category_visibility": "目標：カテゴリの質問での可視性",
+      "prompts_won": "目標：ライバルに勝つPrompts",
+      "comparison_visibility": "目標：比較の質問での可視性",
+      "lists_present": "目標：掲載されているリスト",
+      "ai_lead_rate": "目標：AI経由の訪問からのデモ申込",
+      "recommend_rank": "目標：おすすめの質問での順位",
+      "positive_share": "目標：AIによる好意的な言及の度合い",
+      "feature_visibility": "目標：機能の質問での可視性",
+      "alternative_visibility": "目標：代替案の質問での可視性"
+    },
+    "steps": {
+      "topics": {
+        "title": "トピックを3件以上トラッキングする",
+        "why": "トピックは、人々が尋ねる内容ごとにPromptsをまとめ、優位な分野と不足している分野を可視化します。"
+      },
+      "kpis": {
+        "title": "評価の基準となるKPIを設定する",
+        "why": "作業を始める前に何を成果とみなすかを決め、すべての結果をそれに照らして測定します。"
+      },
+      "feed": {
+        "title": "商品を連携する",
+        "why": "棚、商品アイデア、準備スコアはカタログを読み取ります。"
+      },
+      "snippet": {
+        "title": "AIトラフィック用スニペットをサイトに追加する",
+        "why": "ChatGPT、Gemini、Perplexityからの訪問と、その後の成果を計測します。"
+      },
+      "google": {
+        "title": "Search ConsoleとGoogle Analyticsを連携する",
+        "why": "検索とAIで成果の出ているページが分かり、アクションが成果の大きい順に並びます。"
+      },
+      "hubspot": {
+        "title": "コンバージョンを連携する",
+        "why": "AI経由の訪問者がデモを申し込む様子が見えると、アクションがもたらす需要の順に並びます。"
+      },
+      "prompts": {
+        "title": "Promptsの上限を埋める",
+        "why": "購入に関する質問を多く追跡するほど、見える棚やチャンスが増えます。"
+      },
+      "competitors": {
+        "title": "競合を揃える",
+        "why": "AIがあなたと並べて挙げるブランドがないと、目標を計測できません。"
+      },
+      "first_week": {
+        "title": "回答が1週間たまる",
+        "why": "7日分の回答がたまると、トレンドや競合との比較が使えるようになります。"
+      },
+      "see_shelf": {
+        "title": "棚での自社の位置を確認する",
+        "why": "どの棚に載っているか、他の棚には誰がいてなぜかを、1ページで確認できます。"
+      },
+      "shelf_product_pages": {
+        "title": "商品ページ5件をAI向けに見直す",
+        "why": "棚に載っていない、最もよく尋ねられる商品が対象です。タイトル、特長、FAQ、商品データを整えます。"
+      },
+      "shelf_feed_gaps": {
+        "title": "商品フィードの不足を埋める",
+        "why": "GTINやブランドなどの項目が欠けた商品は、AIのショッピング棚から外れます。"
+      },
+      "shelf_product_post": {
+        "title": "商品カード付きの記事を公開する",
+        "why": "購入に関する質問に答え、カタログの商品カードを載せた記事です。"
+      },
+      "shelf_category_guide": {
+        "title": "カテゴリ全体をカバーする購入ガイドを公開する",
+        "why": "AIが引用でき、カテゴリ同士をつなぐガイドです。"
+      },
+      "shelf_why_not": {
+        "title": "載っていない棚について「なぜ自社ではないのか」に対応する",
+        "why": "棚ごとに、載っている商品にあって自社にないものを確認します。価格、レビュー、在庫、名称などです。"
+      },
+      "shelf_agent": {
+        "title": "フィードを見守るエージェントを有効にする",
+        "why": "毎週フィードを読み、欠けている項目や価格差についてタスクを作成します。"
+      },
+      "shelf_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "棚のシェア、AI経由の訪問、売上を、開始時点と並べて確認します。"
+      },
+      "category_pages": {
+        "title": "カテゴリページ3件をAI向けに見直す",
+        "why": "AIでの検索が最も多く、在庫のあるカテゴリから始めましょう。"
+      },
+      "category_guides": {
+        "title": "ガイドのない2つのカテゴリの購入ガイドを書く",
+        "why": "自社のガイドがないと、AIは競合のガイドを引用します。各ガイドはそのカテゴリページにリンクします。"
+      },
+      "category_bridges": {
+        "title": "記事をカテゴリページにリンクする",
+        "why": "AI経由のトラフィックはあるのに、販売ページにつながっていない記事です。"
+      },
+      "category_prompts": {
+        "title": "カテゴリページから新しい質問を追跡する",
+        "why": "各カテゴリページの提案から、まだ計測していない需要が見えてきます。"
+      },
+      "category_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "カテゴリの質問での可視性と、AIがもたらす売上です。"
+      },
+      "rival_close": {
+        "title": "1つ差で負けているPromptsから始める",
+        "why": "AIがライバルを先に挙げる理由と、Promptごとの変更点を確認します。"
+      },
+      "rival_compare": {
+        "title": "ライバルとの比較ページを公開する",
+        "why": "比較されたとき、AIが相手のページだけでなく自社のページも引用できるようにします。"
+      },
+      "rival_sources": {
+        "title": "AIがライバルについて引用する情報ソースに載る",
+        "why": "AIがライバルには挙げるのに自社には挙げない、比較サイトやリストサイトです。"
+      },
+      "rival_agent": {
+        "title": "ライバルを見守るエージェントを有効にする",
+        "why": "ライバルの新しいページと、勝っているPromptsを毎週まとめます。"
+      },
+      "rival_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "勝てたPromptsと、残っている差です。"
+      },
+      "compare_pages": {
+        "title": "よく尋ねられる比較ページを2件書く",
+        "why": "AIに最も多く寄せられる「自社か他社か」という質問に、自社サイトで答えます。"
+      },
+      "compare_alternatives": {
+        "title": "代替案ページを公開する",
+        "why": "AIは競合の代替案ページを引用します。自社のページも用意しましょう。"
+      },
+      "compare_schema": {
+        "title": "料金ページと機能ページに構造化データを追加する",
+        "why": "AIが料金や機能を他サイトではなく自社サイトから読み取れるようにします。"
+      },
+      "compare_reviews": {
+        "title": "レビューサイトのプロフィールを更新する",
+        "why": "比較では、AIはレビューサイトを最も多く引用します。"
+      },
+      "compare_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "比較の質問での可視性と、AIがもたらすデモ申込です。"
+      },
+      "lists_own": {
+        "title": "自社の「おすすめツール」ガイドを書く",
+        "why": "公平な比較ガイドは、AIが最もよく引用するタイプのページです。"
+      },
+      "lists_outreach": {
+        "title": "自社を載せていないリストに働きかける",
+        "why": "AIが最もよく引用するリストと、掲載を依頼すべき相手です。"
+      },
+      "lists_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "掲載されているリストと、AIがもたらす訪問です。"
+      },
+      "demand_bridges": {
+        "title": "AIが人を送るページをデモページにリンクする",
+        "why": "AI経由の訪問の多くは、製品につながらない記事やドキュメントに着地します。"
+      },
+      "demand_landing": {
+        "title": "AI経由の訪問者向けにウェルカムセクションを書く",
+        "why": "AIが人を送るページの冒頭で、まず質問に答え、その先へ案内します。"
+      },
+      "demand_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "AI経由の訪問からのデモ申込を、開始時点と並べて確認します。"
+      },
+      "recommend_pages": {
+        "title": "よく尋ねられるサービスページ3件を見直す",
+        "why": "価格帯、仕組み、FAQ、担当者など、AIがおすすめする前に確認する情報です。"
+      },
+      "recommend_sources": {
+        "title": "AIが読む情報ソース間で自社情報を揃える",
+        "why": "AIは住所、営業時間、サービス内容を他のサイトからも読みます。内容が一致するようにしましょう。"
+      },
+      "recommend_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "おすすめの質問での順位です。"
+      },
+      "trust_mentions": {
+        "title": "否定的な言及の出どころを確認し、対応する",
+        "why": "AIの回答に含まれる否定的な文の多くは、少数の情報ソースに由来します。"
+      },
+      "trust_about": {
+        "title": "会社概要ページとチームページに専門性を追加する",
+        "why": "AIは信頼に関する質問に答えるとき、サービスの背後にいる人を探します。"
+      },
+      "trust_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "AIによる好意的な言及の度合いです。"
+      },
+      "consumer_rival_close": {
+        "title": "1つ差で負けているPromptsから始める",
+        "why": "AIがライバルを先に挙げる理由と、Promptごとの変更点を確認します。"
+      },
+      "consumer_rival_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "勝てたPromptsと、残っている差です。"
+      },
+      "best_posts": {
+        "title": "自社のテーマで「ベストアプリ」記事を書く",
+        "why": "自社アプリと同じ用途の最適なアプリを公平にまとめた、AIが引用できるリストです。"
+      },
+      "best_store_copy": {
+        "title": "AIが尋ねる内容でアプリの機能ページを更新する",
+        "why": "AIに尋ねられる機能を、ユーザーの言葉で名前を付けて載せます。"
+      },
+      "best_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "掲載されているリストと、AIがもたらす訪問です。"
+      },
+      "features_pages": {
+        "title": "よく尋ねられる4つの機能それぞれのページを書く",
+        "why": "自社のページがないと、AIは競合のヘルプページを引用します。"
+      },
+      "features_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "機能の質問での可視性です。"
+      },
+      "alt_page": {
+        "title": "代替案と比較のページを公開する",
+        "why": "AIは競合自身の代替案ページを引用します。自社のページも用意しましょう。"
+      },
+      "alt_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "代替案の質問での可視性です。"
+      }
+    },
+    "actions": {
+      "track_topics": "トピックを追加",
+      "set_kpis": "KPIを設定",
+      "assign": "チームメンバーに任せる",
+      "connect_store": "ストアを連携",
+      "copy_snippet": "スニペットを取得",
+      "connect_google": "Googleを連携",
+      "connect_hubspot": "HubSpotを連携",
+      "see_integrations": "他の方法を見る",
+      "add_prompts": "提案されたPromptsを追加",
+      "review_first": "先に確認する",
+      "add_prompts_count": "{count, plural, other {提案されたPromptsを#件追加}}",
+      "add_competitors": "提案された競合を追加",
+      "choose": "選ぶ",
+      "open_shelf": "棚を開く",
+      "plan_report": "レポートを計画",
+      "open_in_editor": "エディターで開く",
+      "start_in_editor": "エディターで始める",
+      "agent": "エージェントに任せる",
+      "agent_upgrade": "エージェント：プランをアップグレード",
+      "list_products": "商品を一覧表示",
+      "go_to_shelves": "棚へ移動",
+      "see_links": "リンクを見る",
+      "open_prompts": "Promptsを開く",
+      "see_sources": "情報ソースを見る",
+      "run_audit": "監査を実行",
+      "see_lists": "リストを見る",
+      "see_pages": "ページを見る",
+      "see_differences": "違いを見る",
+      "open_sources": "情報ソースを開く"
+    },
+    "doneWhen": {
+      "topics": "トピックが{min}件になると自動でチェックされます",
+      "kpis": "KPIが保存されると自動でチェックされます",
+      "catalog": "カタログが同期されると自動でチェックされます",
+      "snippet": "最初のAI経由の訪問で自動でチェックされます",
+      "google": "両方が連携されると自動でチェックされます",
+      "hubspot": "HubSpotが連携されると自動でチェックされます",
+      "prompts_quota": "Promptsの{share}%が使用されると自動でチェックされます",
+      "competitors": "競合が{min}件になると自動でチェックされます",
+      "data_days": "{days}日目に自動でチェックされます",
+      "opened": "ページを開くと自動でチェックされます",
+      "drafts": "{min, plural, other {#ページ}}が準備完了または公開されると自動でチェックされます",
+      "audit": "監査が完了すると自動でチェックされます",
+      "agent_run": "エージェントの初回実行時に自動でチェックされます",
+      "prompts_added": "新しいPromptsが{min}件になると自動でチェックされます",
+      "day": "{day}日目にレポートを開くと自動でチェックされます"
+    },
+    "progress": {
+      "topics": "{value}/{target}件のトピック",
+      "prompts_quota": "{value}/{target}件のPrompts",
+      "competitors": "{value}/{target}件の競合",
+      "data_days": "{value}/{target}日目",
+      "drafts": "{value}/{target}ページが準備完了",
+      "prompts_added": "{value}/{target}件の新しいPrompts"
+    },
+    "reasons": {
+      "shelf": "Promptsの背後にあるAI検索の{share}%は、何を買うか選んでいる人たちです。",
+      "category": "Promptsの背後にあるAI検索の{share}%は、購入前に情報を集めている人たちです。",
+      "rival": "Promptsの背後にあるAI検索の{share}%は、ブランドを比較しています。",
+      "compare": "Promptsの背後にあるAI検索の{share}%は、ツールの比較や代替案を探しています。",
+      "lists": "Promptsの背後にあるAI検索の{share}%は、最良の選択肢を尋ねています。",
+      "demand": "Promptsの背後にあるAI検索の{share}%は、情報を集めている人たちです。訪問を需要につなげましょう。",
+      "recommend": "Promptsの背後にあるAI検索の{share}%は、誰を選ぶべきかを尋ねています。",
+      "trust": "Promptsの背後にあるAI検索の{share}%は、レビューを求めています。",
+      "consumer_rival": "Promptsの背後にあるAI検索の{share}%は、ブランドを比較しています。",
+      "best": "Promptsの背後にあるAI検索の{share}%は、最高のアプリを尋ねています。",
+      "features": "Promptsの背後にあるAI検索の{share}%は、仕組みを尋ねています。",
+      "alt": "Promptsの背後にあるAI検索の{share}%は、アプリの比較や代替案を探しています。",
+      "default": "まず選ぶならこちらがおすすめです。Promptsの検索データが集まったら、そのデータをもとにおすすめします。"
+    },
+    "page": {
+      "seeAllGoals": "すべての目標を見る",
+      "backToPlaybook": "自分のプレイブックに戻る",
+      "inProgress": "進行中",
+      "seeSteps": "この目標のステップを見る",
+      "hideSteps": "ステップを隠す",
+      "continueGoal": "この目標を続ける",
+      "switchToGoal": "この目標に切り替える",
+      "managersChange": "目標は管理者またはマネージャーが切り替えられます。完了したステップは保持されます。",
+      "subtitle": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "{day}日目 / 14日",
+      "chooseTitle": "{brand}の14日間ロードマップ",
+      "chooseTitleNoBrand": "14日間のロードマップ",
+      "chooseAbout": "最初の2つのフェーズは、どの目標でも共通です。セットアップのあと、1週間データを集めます。その後のステップは目標に沿って進みます。データをもとに1つおすすめします。いつでも変更でき、完了したステップは保持されます。",
+      "recommended": "おすすめ",
+      "alternative": "代替案",
+      "startWith": "この目標で始める",
+      "managersStart": "Playbookは管理者またはマネージャーが開始します。以下は、データに基づくおすすめ目標のステップです。",
+      "previewBelow": "以下は、データに基づくおすすめ目標のステップです。今完了したセットアップのステップは、開始後にカウントされます。",
+      "changeGoal": "目標を変更",
+      "keptHint": "完了したステップは保持されます。",
+      "goalChanged": "目標を変更しました。完了したステップは保持されます。",
+      "changeFailed": "目標を変更できませんでした。もう一度お試しください。",
+      "recommendedBecause": "「{goal}」をおすすめします：",
+      "unassigned": "担当なし",
+      "assigneeLabel": "このステップの担当者",
+      "assignedTo": "{name}さんに割り当て済み",
+      "unassignDone": "このステップの担当者はいなくなりました",
+      "assignFailed": "ステップを割り当てられませんでした。もう一度お試しください。",
+      "promptsAdded": "{count, plural, other {Promptsを#件追加しました}}",
+      "promptsAddFailed": "Promptsを追加できませんでした。もう一度お試しください。",
+      "promptsNoneLeft": "これらの提案はすでに追加または却下されています。",
+      "connectAbout": "ここで接続します。接続が完了すると、このステップは自動で完了になります。",
+      "started": "Playbookを開始しました",
+      "startFailed": "Playbookを開始できませんでした。もう一度お試しください。",
+      "doneCount": "{total}ステップ中{complete}ステップが完了",
+      "next": "次のステップ · {owner}",
+      "goToNext": "次のステップへ",
+      "allDone": "すべてのステップが完了しました。14日目のレポートを計画できます。",
+      "phase": "{n} · {name}",
+      "phaseShort": "フェーズ{n}",
+      "phaseDone": "完了",
+      "phaseCount": "{total}件中{complete}件が完了",
+      "showDone": "{count, plural, other {完了済みの#ステップ}}を表示",
+      "hideDone": "完了済みのステップを非表示",
+      "minutes": "約{count}分",
+      "hours": "約{count, plural, other {#時間}}",
+      "waiting": "データ待ち",
+      "later": "最初の成果の後",
+      "laterHint": "順番は最初の成果の後ですが、今から始めることもできます。",
+      "skipped": "スキップ済み",
+      "doneLabel": "完了",
+      "skip": "今はスキップ",
+      "skipHint": "完了として扱われます。あとで元に戻せます。",
+      "unskip": "元に戻す",
+      "skipFailed": "ステップを変更できませんでした。もう一度お試しください。",
+      "loadFailed": "Playbookを読み込めませんでした。",
+      "retry": "もう一度試す",
+      "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。"
+    }
   }
 }

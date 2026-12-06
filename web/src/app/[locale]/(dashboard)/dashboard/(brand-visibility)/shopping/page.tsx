@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 const DynamicPlatformCardRateChart = dynamic(
   () => import('./shopping_charts').then((m) => m.PlatformCardRateChartView),
@@ -9,6 +9,13 @@ const DynamicPlatformCardRateChart = dynamic(
     ssr: false,
     loading: () => <Skeleton className="h-[220px] w-full" />,
   },
+);
+
+// The Content Editor's Start, for a shelf of ideas' Create content: loaded
+// when it opens.
+const DynamicNewContentDialog = dynamic(
+  () => import('@/components/content/new-content-dialog').then((m) => m.NewContentDialog),
+  { ssr: false },
 );
 
 const DynamicShoppingTrendChart = dynamic(
@@ -28,6 +35,7 @@ import {
 } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useFirstRun } from '@/hooks/use-first-run';
 import { useUserRole } from '@/hooks/use-user-role';
 import type {
   ShoppingDatePreset,
@@ -54,6 +62,7 @@ import {
   TabHeaderActions,
   useBrandVisibilityShell,
 } from '@/components/brand-visibility/shell-context';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Select,
@@ -65,6 +74,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@/i18n/navigation';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { UpgradeCard } from '@/components/billing/upgrade-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -94,18 +104,23 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { RECHECK_TARGETS } from '@/lib/shopping/recheck';
 import { readinessChecklist } from '@/lib/shopping/readiness';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { AddFeed } from './_add-feed';
 import { CatalogNote } from './_catalog-note';
 import { ProductDataStrip, useProductSources } from './_data-strip';
 import { CategoriesTable } from './_categories-table';
 import { ProductsTable } from './_products-table';
 import { ReadinessTab } from './_readiness';
-import { ShelfFailed, ShelfKpis, ShelfRows } from './_shelf';
+import { ProductImage } from './_product-image';
+import { ShelfFailed, ShelfKpis, ShelfRows, type ShelfContentStart } from './_shelf';
+import { siteTypeOf } from '@/lib/content/page-types';
+import type { DialogPreset } from '@/components/content/new-content-dialog';
 import { ShoppingMarketSwitch, useShoppingMarket } from './_market-switch';
 import { ShoppingModeOff } from './_shopping-off';
 import { WhyDialog } from './_why-dialog';
+import { NoCardsYet } from './_no-cards-yet';
 import { MerchantSplitCard } from './merchant_split_card';
 import { OpenAiIndexCard } from './openai_index_card';
 import { ProductMatchScores } from './product_match_scores';
@@ -151,7 +166,8 @@ const NO_SUMMARIES: CompetitorShoppingSummary[] = [];
 export default function ShoppingPage() {
   const t = useTranslations('shopping');
   const tCommon = useTranslations('common');
-  const { shown } = useBrandVisibilityShell();
+  const locale = useLocale();
+  const { shown, isRunning } = useBrandVisibilityShell();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
   const { canUse } = useFeatureGate();
@@ -160,6 +176,18 @@ export default function ShoppingPage() {
 
   const [datePreset, setDatePreset] = useState<ShoppingDatePreset>('30d');
   const [platform, setPlatform] = useState<string>('all');
+  // A shelf of ideas' question the Content Editor's Start is open on.
+  const [contentStart, setContentStart] = useState<ShelfContentStart | null>(null);
+  const contentPreset = useMemo<DialogPreset | null>(
+    () =>
+      contentStart && {
+        kind: 'prompt',
+        id: contentStart.promptId,
+        text: contentStart.promptText,
+        method: 'create',
+      },
+    [contentStart],
+  );
   const [region, setRegion] = useState<string>('all');
   const shoppingMarket = useShoppingMarket(activeBrandId, region);
 
@@ -247,6 +275,10 @@ export default function ShoppingPage() {
   // sufficient as a "do we have any data at all?" check.
   const totalCards = (charts?.ownPresenceTrend ?? []).reduce((sum, p) => sum + p.totalCards, 0);
   const isEmpty = !!overview && overview.kpis.shoppingCardRateSampleSize === 0 && totalCards === 0;
+  // No card yet: the brand's first run, while it goes on, says how far it is.
+  const firstRun = useFirstRun({ enabled: isEmpty });
+  // The catalog sources read, and none: "Add feed" where the catalog counts.
+  const catalogMissing = sources.loaded && sources.catalog !== null && !sources.catalog.length;
 
   // ── Shelf (ECOM-006) ───────────────────────────────────────────────────────
   // Readiness reads it too, for its channel cards, with every channel shown.
@@ -427,7 +459,7 @@ export default function ShoppingPage() {
               ? [{ key: 'platform', label: PLATFORM_LABELS[platform] ?? platform, value: platform }]
               : []),
             ...(region !== 'all'
-              ? [{ key: 'region', label: formatRegionDisplay(region), value: region }]
+              ? [{ key: 'region', label: formatRegionDisplay(region, locale), value: region }]
               : []),
           ],
           view: {
@@ -445,12 +477,20 @@ export default function ShoppingPage() {
 
   return (
     <div className="space-y-6">
-      {/* "Why Ansvisor Product Visibility?" (ECOM-010), beside Reports in the shared header. */}
+      {/* "Why Ansvisor Product Visibility?" (ECOM-010), an icon named on hover
+          beside Reports in the shared header. */}
       <TabHeaderActions>
-        <Button variant="outline" className="gap-2" onClick={() => setWhyOpen(true)}>
-          <HelpCircle className="h-4 w-4" aria-hidden />
-          {t('why.button')}
-        </Button>
+        <HeaderIconAction label={t('why.button')}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('why.button')}
+            className="text-muted-foreground"
+            onClick={() => setWhyOpen(true)}
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden />
+          </Button>
+        </HeaderIconAction>
       </TabHeaderActions>
       <WhyDialog
         open={whyOpen}
@@ -466,7 +506,7 @@ export default function ShoppingPage() {
         onValueChange={(value) => changeTab(value as ShoppingTab)}
         className="space-y-6"
       >
-        <TabsList aria-label={t('views')}>
+        <TabsList variant="sub" aria-label={t('views')}>
           <TabsTrigger value="shelf">{t('tabShelf')}</TabsTrigger>
           <TabsTrigger value="categories">
             {t('tabCategories')}
@@ -527,7 +567,15 @@ export default function ShoppingPage() {
         )}
 
         {isEmpty ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} />
+          // No shopping card in the period yet (a first run, say): what the
+          // view will show, where the answers are, and "Add feed".
+          <NoCardsYet
+            view={activeTab}
+            firstRun={firstRun}
+            collecting={isRunning}
+            catalogMissing={catalogMissing}
+            canConnect={canManage}
+          />
         ) : (
           <>
             <TabsContent value="shelf" className="space-y-6">
@@ -554,6 +602,7 @@ export default function ShoppingPage() {
                       products={
                         catalogTable && catalogTable !== 'failed' ? catalogTable.rows : undefined
                       }
+                      onCreateContent={setContentStart}
                     />
                   )}
                   <h2 className="pt-2 text-sm font-semibold">{t('shelf.trends')}</h2>
@@ -576,6 +625,7 @@ export default function ShoppingPage() {
             </TabsContent>
 
             <TabsContent value="categories" className="space-y-6">
+              {hasFullAccess && catalogMissing && <AddFeed canConnect={canManage} />}
               {hasFullAccess ? (
                 <CategoriesTable
                   brandId={activeBrandId}
@@ -604,7 +654,10 @@ export default function ShoppingPage() {
                       {t('products.failed')}
                     </p>
                   ) : (
-                    <CatalogNote sources={sources.loaded ? sources.catalog : null} />
+                    <CatalogNote
+                      sources={sources.loaded ? sources.catalog : null}
+                      canConnect={canManage}
+                    />
                   )}
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-semibold">{t('tabMyProducts')}</h2>
@@ -798,6 +851,16 @@ export default function ShoppingPage() {
           }}
         />
       )}
+
+      {contentPreset && activeBrandId && (
+        <DynamicNewContentDialog
+          open
+          onOpenChange={(open) => !open && setContentStart(null)}
+          brandId={activeBrandId}
+          siteType={siteTypeOf(activeBrand ?? {})}
+          preset={contentPreset}
+        />
+      )}
     </div>
   );
 }
@@ -825,26 +888,16 @@ function FilterBar({
   platformOpts: string[];
   regionOpts: string[];
 }) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
-      <FilterField label={t('filterDateRange')}>
-        <Select value={datePreset} onValueChange={(v) => setDatePreset(v as ShoppingDatePreset)}>
-          <SelectTrigger className="h-8 w-32">
-            <SelectValue>
-              {(value) =>
-                value === 'all' ? t('page.allTime') : t('page.last', { period: String(value) })
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {DATE_PRESETS.map((p) => (
-              <SelectItem key={p} value={p}>
-                {p === 'all' ? t('page.allTime') : t('page.last', { period: p })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FilterField>
+      {/* The date range's buttons sit on Visibility's tabs row (the redesign). */}
+      <TabDateRange
+        value={datePreset}
+        presets={DATE_PRESETS}
+        onChange={setDatePreset}
+        label={t('filterDateRange')}
+      />
 
       <FilterField label={t('filterPlatform')}>
         <Select value={platform} onValueChange={(v) => setPlatform(v ?? 'all')}>
@@ -875,7 +928,7 @@ function FilterBar({
               {(value) =>
                 value === 'all' || !value
                   ? t('page.allRegions')
-                  : formatRegionDisplay(String(value))
+                  : formatRegionDisplay(String(value), locale)
               }
             </SelectValue>
           </SelectTrigger>
@@ -883,7 +936,7 @@ function FilterBar({
             <SelectItem value="all">{t('page.allRegions')}</SelectItem>
             {regionOpts.map((r) => (
               <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r)}
+                {formatRegionDisplay(r, locale)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -1055,6 +1108,8 @@ function ProductTable({
   onRowClick,
   showCompetitorName = false,
 }: ProductTableProps) {
+  const locale = intlLocaleOf(useLocale());
+
   if (loading) {
     return (
       <div className="space-y-2">
@@ -1105,7 +1160,7 @@ function ProductTable({
             const lastPriceStr =
               p.last_price !== null ? `${formattedPrice} ${p.price_currency || ''}` : '—';
             const formattedDate = p.last_seen
-              ? new Date(p.last_seen).toLocaleDateString('en-US', {
+              ? new Date(p.last_seen).toLocaleDateString(locale, {
                   month: 'short',
                   day: 'numeric',
                 })
@@ -1118,21 +1173,12 @@ function ProductTable({
                 onClick={() => onRowClick(p)}
               >
                 <TableCell>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted overflow-hidden">
-                    {p.image_url ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={p.image_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <ShoppingBag className="h-5 w-5 text-muted-foreground/40" />
-                    )}
-                  </div>
+                  <ProductImage
+                    src={p.image_url}
+                    title={p.product_title}
+                    className="h-10 w-10 rounded-md border"
+                    imgClassName="p-0.5"
+                  />
                 </TableCell>
                 <TableCell className="font-medium max-w-[240px] truncate">
                   <div>
@@ -1218,6 +1264,7 @@ function CompetitorSummaryList({ t, summaries, loading }: CompetitorSummaryListP
       <h3 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
         {t('compSummaryTitle')}
       </h3>
+      <p className="text-xs text-muted-foreground">{t('compSummaryNote')}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summaries.map((s) => (
           <Card key={s.competitor_id} className="relative overflow-hidden bg-card">
@@ -1276,6 +1323,7 @@ function ProductAppearancesDrawer({
   brandId,
   filters,
 }: ProductAppearancesDrawerProps) {
+  const locale = intlLocaleOf(useLocale());
   const isOpen = product !== null;
 
   return (
@@ -1301,7 +1349,7 @@ function ProductAppearancesDrawer({
             <ProductMatchScores brandId={brandId} filters={filters} product={product} />
           )}
           {product?.appearances.map((app) => {
-            const dateStr = new Date(app.created_at).toLocaleDateString('en-US', {
+            const dateStr = new Date(app.created_at).toLocaleDateString(locale, {
               month: 'short',
               day: 'numeric',
               hour: '2-digit',

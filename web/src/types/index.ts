@@ -22,6 +22,8 @@ export interface Brand {
   region?: string;
   /** Optional US state (USPS code) for state-level geo-targeting; US brands only (#554). */
   state?: string;
+  /** Other names AI answers may use for the brand, counted as its name (00575). */
+  aliases?: string[];
   language?: string;
   trackingCode?: string;
   shoppingModeEnabled: boolean;
@@ -262,6 +264,12 @@ export interface ContentOpportunitySourceData {
    */
   questionVolume?: number;
   targetPages?: OpportunityPage[];
+  /**
+   * The candidate pages the generator weighed (#2394), each with the model's
+   * one-line reason; `chosen` on the ones the decision acts on. Absent on
+   * rows made before it was recorded.
+   */
+  consideredPages?: ConsideredPage[];
   assets?: OpportunityAsset[];
   /** Action Center actions sent from this opportunity, by asset key ('all' for the whole). */
   actions?: Record<string, string>;
@@ -332,6 +340,12 @@ export interface OpportunityPage {
   aiCitations: number;
   gaSessions: number;
   lastmod: string | null;
+}
+
+/** A candidate page an opportunity weighed, and why it was set aside (#2394). */
+export interface ConsideredPage extends OpportunityPage {
+  reason: string | null;
+  chosen?: boolean;
 }
 
 /**

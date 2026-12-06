@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -268,10 +267,7 @@ describe('sendFirstResultsEmail', () => {
   });
 
   it("sends each person's e-mail in their own language, one send per language (LOC-008)", async () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(
       file,
       JSON.stringify({ firstResults: { subject: 'Ihre ersten Ergebnisse: {brand}' } }),
@@ -296,10 +292,7 @@ describe('sendFirstResultsEmail', () => {
   });
 
   it('gives back only the claim of the language whose send was refused', async () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(file, JSON.stringify({}));
     forgetMessages();
     try {

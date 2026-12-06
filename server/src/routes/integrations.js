@@ -25,6 +25,7 @@ import {
   usableAccounts,
   useAccountForBrand,
 } from '../lib/brand-integrations.js';
+import { googleAdsLive } from '../config/ads.js';
 import { adsEnabled } from '../lib/ads-flag.js';
 import { runGscSync } from '../lib/gsc-sync.js';
 import { runGaSync } from '../lib/ga-sync.js';
@@ -107,8 +108,12 @@ async function workspaceActiveConnection(organizationId, provider, entityId) {
  */
 function resolveProvider(req, res) {
   const { provider } = req.params;
-  // Google Ads exists only with Ads (ADS_ENABLED), as every /api/ads path does.
-  if (!isKnownProvider(provider) || (provider === GOOGLE_ADS && !adsEnabled())) {
+  // Google Ads exists only with Ads (ADS_ENABLED), as every /api/ads path does,
+  // and while Google Ads is live (config/ads.js: ChatGPT Ads only at launch).
+  if (
+    !isKnownProvider(provider) ||
+    (provider === GOOGLE_ADS && !(adsEnabled() && googleAdsLive()))
+  ) {
     res.status(404).json({ error: 'Unknown integration provider.' });
     return null;
   }

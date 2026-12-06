@@ -11,6 +11,7 @@ import {
   buildPreview,
   cellsToText,
   parseCsv,
+  parsePasted,
   promptColumn,
   promptKey,
   type PreviewContext,
@@ -36,6 +37,37 @@ describe('parseCsv', () => {
       ['Prompt'],
       ['En iyi kahve aboneliği hangisi?'],
     ]);
+  });
+});
+
+describe('parsePasted', () => {
+  test('reads one prompt per line, dropping blank lines and CRLF', () => {
+    expect(parsePasted('Best coffee, cheapest?\r\n\n  Best tea  \n\n')).toEqual([
+      ['Best coffee, cheapest?'],
+      ['Best tea'],
+    ]);
+  });
+
+  test('keeps the cells of lines copied from a spreadsheet', () => {
+    const rows = parsePasted('id\tPrompt\n1\tBest coffee\n2\tBest tea');
+    expect(rows).toEqual([
+      ['id', 'Prompt'],
+      ['1', 'Best coffee'],
+      ['2', 'Best tea'],
+    ]);
+    expect(buildPreview(rows, ctx()).importable.map((r) => r.text)).toEqual([
+      'Best coffee',
+      'Best tea',
+    ]);
+  });
+
+  test('reads at most MAX_IMPORT_ROWS lines, like a file', () => {
+    const text = Array.from({ length: MAX_IMPORT_ROWS + 5 }, (_, i) => `Prompt number ${i}`).join(
+      '\n',
+    );
+    const preview = buildPreview(parsePasted(text), ctx());
+    expect(preview.counts.valid).toBe(MAX_IMPORT_ROWS);
+    expect(preview.truncated).toBe(5);
   });
 });
 

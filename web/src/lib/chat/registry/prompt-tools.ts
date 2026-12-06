@@ -32,7 +32,7 @@ export const PROMPT_TOOLS = [
     costClass: 'C1',
     labelKey: 'trackPrompts',
     route: '/dashboard/prompts',
-    mcpTool: null,
+    mcpTool: 'add_prompts',
     specRow: '20',
     // At most 50 a run (§9), counted by prompt (run-limits.ts).
     batch: { field: 'prompts' },
@@ -68,7 +68,7 @@ export const PROMPT_TOOLS = [
     costClass: 'C1',
     labelKey: 'pauseTracking',
     route: '/dashboard/prompts',
-    mcpTool: null,
+    mcpTool: 'pause_prompts',
     specRow: '22',
     // More than 5 at once shows a card in every mode (§9 row 22: "> 5 prompts: Ask").
     batch: { field: 'prompt_ids', askAbove: 5 },

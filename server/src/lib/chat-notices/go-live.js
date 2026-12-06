@@ -129,18 +129,18 @@ export async function tell({
 }
 
 export const BUTTON =
-  'background:#111827;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;margin-right:8px;';
+  'background:#1C1A17;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;margin-right:8px;';
 const LINK_BUTTON =
-  'background:#ffffff;color:#111827;text-decoration:none;padding:9px 17px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;display:inline-block;';
+  'background:#ffffff;color:#1C1A17;text-decoration:none;padding:9px 17px;border:1px solid #E2DED6;border-radius:8px;font-size:14px;display:inline-block;';
 
 export function frame(title, lines, buttons, footer) {
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-  <h1 style="font-size:18px;color:#111827;margin:0 0 8px 0;">${title}</h1>
-  ${lines.map((line) => `<p style="font-size:14px;color:#111827;margin:0 0 16px 0;">${line}</p>`).join('\n  ')}
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 8px 0;">${title}</h1>
+  ${lines.map((line) => `<p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${line}</p>`).join('\n  ')}
   <div style="margin:24px 0;">
     ${buttons.join('\n    ')}
   </div>
-  <p style="font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:16px;">${footer}</p>
+  <p style="font-size:12px;color:#6E685E;border-top:1px solid #EBE6DE;padding-top:16px;">${footer}</p>
 </div>`;
 }
 

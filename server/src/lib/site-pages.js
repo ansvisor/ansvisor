@@ -10,7 +10,10 @@
  * - the landing pages GA reports traffic for,
  * - the brand's own pages AI answers cite.
  *
- * Up to 500 are kept, pages with AI citations and traffic first. For each,
+ * Up to 500 are kept, pages with AI citations and traffic first. Every
+ * address the sitemap lists, up to 5,000, is kept besides in
+ * site_sitemap_urls (00581), unread: similar pages and category pages are
+ * matched on them too (sitemapPages). For each,
  * only the title, meta description and first heading are read, and a page is
  * re-read every 30 days. Pages are asked for directly; only a page that
  * answers with a block (403, 429, a bot challenge) goes through Scrape.do,
@@ -22,11 +25,17 @@ import supabaseAdmin from '../config/supabase.js';
 import { fetchViaScrapeDo, proxyFetcherConfigured } from './audit/fetcher.js';
 import { isExcludedPath } from './page-paths.js';
 import { logger } from './logger.js';
+import { decode, parseSitemap, robotsSitemaps } from './sitemap-xml.js';
+
+// Still the page inventory's own exports: its tests read them here.
+export { parseSitemap, robotsSitemaps };
 
 export const MAX_PAGES = 500;
 const REFRESH_DAYS = 30;
 const WINDOW_DAYS = 30;
-const MAX_SITEMAP_URLS = 5000;
+export const MAX_SITEMAP_URLS = 5000;
+/** Rows written or read in one request: PostgREST answers 1,000 rows at most. */
+const BATCH = 1000;
 const MAX_CHILD_SITEMAPS = 20;
 const FETCH_TIMEOUT_MS = 10_000;
 const CONCURRENCY = 5;
@@ -62,47 +71,6 @@ export function normalizePageUrl(raw, domain) {
   // www. is dropped so the same page listed both ways is one entry; reading
   // it follows the site's redirect.
   return `https://${host}${path === '/' ? '' : path}`;
-}
-
-const decode = (s) =>
-  s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/\s+/g, ' ')
-    .trim();
-
-const tag = (block, name) => {
-  const m = block.match(new RegExp(`<(?:[a-z]+:)?${name}>([\\s\\S]*?)</(?:[a-z]+:)?${name}>`, 'i'));
-  return m ? decode(m[1]) : null;
-};
-
-/** Page entries and child sitemaps of one sitemap (or sitemap index) document. */
-export function parseSitemap(xml) {
-  const blocks = (name) =>
-    [
-      ...String(xml).matchAll(
-        new RegExp(`<(?:[a-z]+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:[a-z]+:)?${name}>`, 'gi'),
-      ),
-    ].map((m) => m[1]);
-  return {
-    sitemaps: blocks('sitemap')
-      .map((b) => tag(b, 'loc'))
-      .filter(Boolean),
-    urls: blocks('url')
-      .map((b) => ({ loc: tag(b, 'loc'), lastmod: tag(b, 'lastmod') }))
-      .filter((u) => u.loc),
-  };
-}
-
-/** Sitemap URLs a robots.txt declares. */
-export function robotsSitemaps(robots) {
-  return [...String(robots).matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1]);
 }
 
 const clip = (s) => (s ? decode(s.replace(/<[^>]+>/g, ' ')).slice(0, FIELD_MAX) || null : null);
@@ -176,6 +144,85 @@ export function selectPages({ sitemap, ga, citations }, domain, limit = MAX_PAGE
     )
     .slice(0, limit)
     .map(({ order: _order, ...page }) => page);
+}
+
+/**
+ * The sitemap's pages as site_sitemap_urls keeps them: in site_pages'
+ * canonical form, each once, with its lastmod, at most MAX_SITEMAP_URLS.
+ *
+ * @param {{loc: string, lastmod: string|null}[]} sitemap
+ */
+export function sitemapRows(sitemap, domain) {
+  const rows = new Map();
+  for (const u of sitemap) {
+    const url = normalizePageUrl(u.loc, domain);
+    if (!url || rows.has(url)) continue;
+    const lastmod =
+      u.lastmod && !Number.isNaN(Date.parse(u.lastmod)) ? new Date(u.lastmod).toISOString() : null;
+    rows.set(url, { url, lastmod });
+    if (rows.size >= MAX_SITEMAP_URLS) break;
+  }
+  return [...rows.values()];
+}
+
+/**
+ * The brand's sitemap pages that aren't in site_pages, in its page shape:
+ * an address and nothing read, so they are matched on their address alone
+ * (page-matching.js, category-pages.js). A page site_pages has is left out
+ * however its read went: one that answered 404 stays out.
+ *
+ * @param {string} brandId
+ */
+export async function sitemapPages(brandId, { db = supabaseAdmin } = {}) {
+  const listed = await db.from('site_pages').select('url').eq('brand_id', brandId);
+  if (listed.error) throw new Error(`site pages read: ${listed.error.message}`);
+  const skip = new Set((listed.data ?? []).map((p) => p.url));
+  const pages = [];
+  for (let from = 0; from < MAX_SITEMAP_URLS; from += BATCH) {
+    const { data, error } = await db
+      .from('site_sitemap_urls')
+      .select('url, lastmod')
+      .eq('brand_id', brandId)
+      .order('url')
+      .range(from, from + BATCH - 1);
+    if (error) throw new Error(`sitemap urls read: ${error.message}`);
+    for (const row of data ?? []) {
+      if (skip.has(row.url)) continue;
+      pages.push({
+        url: row.url,
+        title: null,
+        h1: null,
+        description: null,
+        lastmod: row.lastmod,
+        ai_citations: 0,
+        ga_sessions: 0,
+      });
+    }
+    if ((data ?? []).length < BATCH) break;
+  }
+  return pages;
+}
+
+/**
+ * Keeps the sitemap's addresses (site_sitemap_urls): writes this read's and
+ * drops the ones it no longer lists. A sitemap that couldn't be read leaves
+ * the last list as it was.
+ */
+async function writeSitemapUrls(brandId, rows, stamp) {
+  if (!rows.length) return;
+  for (let i = 0; i < rows.length; i += BATCH) {
+    const { error } = await supabaseAdmin.from('site_sitemap_urls').upsert(
+      rows.slice(i, i + BATCH).map((r) => ({ brand_id: brandId, ...r, updated_at: stamp })),
+      { onConflict: 'brand_id,url' },
+    );
+    if (error) throw new Error(error.message);
+  }
+  const { error } = await supabaseAdmin
+    .from('site_sitemap_urls')
+    .delete()
+    .eq('brand_id', brandId)
+    .lt('updated_at', stamp);
+  if (error) throw new Error(error.message);
 }
 
 // ─── Fetching ────────────────────────────────────────────────────────────────
@@ -295,8 +342,10 @@ export async function refreshSitePages(brandId) {
     const { error } = await supabaseAdmin.from('site_pages').delete().in('id', dropped);
     if (error) throw new Error(error.message);
   }
+  const stamp = new Date(now).toISOString();
+  const sitemapUrls = sitemapRows(sitemap, domain);
+  await writeSitemapUrls(brandId, sitemapUrls, stamp);
   if (selected.length) {
-    const stamp = new Date(now).toISOString();
     const { error } = await supabaseAdmin.from('site_pages').upsert(
       selected.map((p) => ({ brand_id: brandId, ...p, updated_at: stamp })),
       { onConflict: 'brand_id,url' },
@@ -335,6 +384,7 @@ export async function refreshSitePages(brandId) {
       brandId,
       domain,
       sitemapUrls: sitemap.length,
+      sitemapKept: sitemapUrls.length,
       pages: selected.length,
       dropped: dropped.length,
       read: stale.length,

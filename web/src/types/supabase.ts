@@ -1000,8 +1000,96 @@ export type Database = {
           },
         ]
       }
+      brand_playbook_steps: {
+        Row: {
+          assignee_id: string | null
+          brand_id: string
+          done_at: string | null
+          opened_at: string | null
+          skipped_at: string | null
+          step: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          brand_id: string
+          done_at?: string | null
+          opened_at?: string | null
+          skipped_at?: string | null
+          step: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          brand_id?: string
+          done_at?: string | null
+          opened_at?: string | null
+          skipped_at?: string | null
+          step?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_playbook_steps_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbook_steps_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_playbooks: {
+        Row: {
+          baseline: Json
+          brand_id: string
+          option: string
+          started_at: string
+          started_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          baseline?: Json
+          brand_id: string
+          option: string
+          started_at?: string
+          started_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          baseline?: Json
+          brand_id?: string
+          option?: string
+          started_at?: string
+          started_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_playbooks_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbooks_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
+          aliases: string[]
           brand_rules: string[]
           client_logo_path: string | null
           content_byline: boolean
@@ -1048,6 +1136,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          aliases?: string[]
           brand_rules?: string[]
           client_logo_path?: string | null
           content_byline?: boolean
@@ -1094,6 +1183,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          aliases?: string[]
           brand_rules?: string[]
           client_logo_path?: string | null
           content_byline?: boolean
@@ -4269,11 +4359,13 @@ export type Database = {
           focus_prompted_at: string | null
           home_seen_at: string | null
           home_view: string
+          last_mode: string | null
           legacy_imported_at: string | null
           memory_enabled: boolean
           menu_open: boolean
           model: string | null
           notify_via: string
+          open_in: string
           page_open: string
           panel_on_pages: boolean
           panel_size: string
@@ -4297,11 +4389,13 @@ export type Database = {
           focus_prompted_at?: string | null
           home_seen_at?: string | null
           home_view?: string
+          last_mode?: string | null
           legacy_imported_at?: string | null
           memory_enabled?: boolean
           menu_open?: boolean
           model?: string | null
           notify_via?: string
+          open_in?: string
           page_open?: string
           panel_on_pages?: boolean
           panel_size?: string
@@ -4325,11 +4419,13 @@ export type Database = {
           focus_prompted_at?: string | null
           home_seen_at?: string | null
           home_view?: string
+          last_mode?: string | null
           legacy_imported_at?: string | null
           memory_enabled?: boolean
           menu_open?: boolean
           model?: string | null
           notify_via?: string
+          open_in?: string
           page_open?: string
           panel_on_pages?: boolean
           panel_size?: string
@@ -5864,6 +5960,105 @@ export type Database = {
           },
         ]
       }
+      gsc_gen_ai_daily: {
+        Row: {
+          brand_id: string
+          clicks: number
+          date: string
+          impressions: number
+          updated_at: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          date: string
+          impressions?: number
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          date?: string
+          impressions?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_daily_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_imports: {
+        Row: {
+          brand_id: string
+          days: number
+          imported_at: string
+          imported_by: string | null
+          pages: number
+          period_end: string
+          period_start: string
+        }
+        Insert: {
+          brand_id: string
+          days?: number
+          imported_at?: string
+          imported_by?: string | null
+          pages?: number
+          period_end: string
+          period_start: string
+        }
+        Update: {
+          brand_id?: string
+          days?: number
+          imported_at?: string
+          imported_by?: string | null
+          pages?: number
+          period_end?: string
+          period_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_imports_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_pages: {
+        Row: {
+          brand_id: string
+          clicks: number
+          impressions: number
+          page: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          impressions?: number
+          page: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          impressions?: number
+          page?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_pages_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gsc_page_stats: {
         Row: {
           brand_id: string
@@ -6606,6 +6801,51 @@ export type Database = {
           },
         ]
       }
+      integration_requests: {
+        Row: {
+          brand_id: string | null
+          created_at: string
+          id: string
+          integration_key: string
+          note: string | null
+          organization_id: string
+          user_id: string
+        }
+        Insert: {
+          brand_id?: string | null
+          created_at?: string
+          id?: string
+          integration_key: string
+          note?: string | null
+          organization_id: string
+          user_id: string
+        }
+        Update: {
+          brand_id?: string | null
+          created_at?: string
+          id?: string
+          integration_key?: string
+          note?: string | null
+          organization_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_requests_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           accepted_at: string | null
@@ -7015,6 +7255,10 @@ export type Database = {
           id: string
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
+          no_card_trial_card_at: string | null
+          no_card_trial_email: string | null
+          no_card_trial_plan: string | null
+          no_card_trial_started_at: string | null
           name: string
           plan: string
           plan_overrides: Json | null
@@ -7023,6 +7267,7 @@ export type Database = {
           stripe_subscription_id: string | null
           subscription_ends_at: string | null
           subscription_status: string
+          trial_without_card: boolean
           updated_at: string
         }
         Insert: {
@@ -7038,6 +7283,10 @@ export type Database = {
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name: string
           plan?: string
           plan_overrides?: Json | null
@@ -7046,6 +7295,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Update: {
@@ -7061,6 +7311,10 @@ export type Database = {
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name?: string
           plan?: string
           plan_overrides?: Json | null
@@ -7069,6 +7323,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -7175,6 +7430,7 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          kpi_pins: string[] | null
           menu_hidden: string[]
           menu_shown: string[]
           onboarding_completed: boolean | null
@@ -7193,6 +7449,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          kpi_pins?: string[] | null
           menu_hidden?: string[]
           menu_shown?: string[]
           onboarding_completed?: boolean | null
@@ -7211,6 +7468,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          kpi_pins?: string[] | null
           menu_hidden?: string[]
           menu_shown?: string[]
           onboarding_completed?: boolean | null
@@ -9116,6 +9374,27 @@ export type Database = {
         }
         Returns: Json
       }
+      brand_data_health: {
+        Args: {
+          p_asked_before?: string
+          p_brand_id: string
+          p_complete_to?: string
+          p_day_from?: string
+          p_day_to?: string
+          p_known_cities?: string[]
+          p_platform_models?: Json
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          expected: number
+          last_answer_at: string | null
+          platform: string
+          prompt_locations: number
+          prompts: number
+          received: number
+        }[]
+      }
       can_access_brand: {
         Args: { p_brand_id: string; p_user_id?: string }
         Returns: boolean
@@ -9595,6 +9874,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      ga_ai_value: {
+        Args: {
+          p_brand_id: string
+          p_limit?: number
+          p_since: string | null
+          p_until: string
+        }
+        Returns: Json
+      }
       ga_page_ai_visibility: {
         Args: { p_brand_id: string; p_since: string }
         Returns: {
@@ -9749,6 +10037,10 @@ export type Database = {
           p_day_from: string | null
           p_day_to: string | null
         }
+        Returns: Json
+      }
+      import_gsc_gen_ai: {
+        Args: { p_brand_id: string; p_days: Json; p_pages: Json }
         Returns: Json
       }
       insights_aggregates: {

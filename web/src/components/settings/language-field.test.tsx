@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
 /**
- * Settings › Account › Language (LOC-005): the person's own screens'
- * language, Automatic by default, each language in its own name, saved as it
- * is picked, and put back when the save fails.
+ * Settings › Language & time › Language (LOC-005): the person's own screens'
+ * language, Automatic by default, each language in its own name, in a
+ * dropdown (the redesign, 2026-11-30), saved as it is picked, and put back
+ * when the save fails.
  */
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -22,6 +23,37 @@ const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => router }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+// The dropdown as a native select: its items, the value shown and a pick.
+vi.mock('@/components/ui/select', () => ({
+  Select: ({
+    items,
+    value,
+    onValueChange,
+    disabled,
+  }: {
+    items: { value: string; label: string }[];
+    value: string;
+    onValueChange: (value: string) => void;
+    disabled?: boolean;
+  }) => (
+    <select
+      data-slot="language-select"
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onValueChange(e.target.value)}
+    >
+      {items.map((item) => (
+        <option key={item.value} value={item.value} data-locale={item.value}>
+          {item.label}
+        </option>
+      ))}
+    </select>
+  ),
+  SelectTrigger: () => null,
+  SelectValue: () => null,
+  SelectContent: () => null,
+  SelectItem: () => null,
+}));
 
 const { LanguageField } = await import('./language-field');
 
@@ -63,17 +95,33 @@ async function render() {
     );
   });
 }
-const rows = () => [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+const select = () => container.querySelector<HTMLSelectElement>('[data-slot="language-select"]')!;
+const rows = () => [...select().querySelectorAll<HTMLOptionElement>('option')];
 const row = (locale: string) =>
-  container.querySelector<HTMLButtonElement>(`[data-locale="${locale}"]`)!;
-const checked = () => rows().find((r) => r.getAttribute('aria-checked') === 'true')?.dataset.locale;
+  container.querySelector<HTMLOptionElement>(`option[data-locale="${locale}"]`)!;
+const checked = () => select().value;
 async function click(locale: string) {
   await act(async () => {
-    row(locale).click();
+    const element = select();
+    // React tracks the value it set: change it the way a pick does.
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')!.set!.call(
+      element,
+      locale,
+    );
+    element.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
 
 describe('LanguageField', () => {
+  it('is a dropdown, not a long open list', async () => {
+    await render();
+    expect(select()).not.toBeNull();
+    expect(container.querySelector('[role="radio"]')).toBeNull();
+    expect(container.querySelector('[data-slot="account-language"] label')?.textContent).toBe(
+      'Language',
+    );
+  });
+
   it('lists Automatic and only the languages that have a translation, with a note that more come', async () => {
     await render();
     expect(rows().map((r) => r.dataset.locale)).toEqual(['automatic', 'en']);

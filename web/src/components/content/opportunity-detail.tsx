@@ -91,32 +91,19 @@ import { toast } from 'sonner';
 import { suggestedDate } from '@/lib/suggested-date';
 import { formatNumber } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
+import { DotBadge } from '@/components/ui/dot-badge';
+import { IMPACT_DOT, STATUS_DOT } from './opportunity-badges';
 
-export const IMPACT_COLORS: Record<string, string> = {
-  high: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  low: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  new: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  reviewed: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  sent: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  in_progress: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  done: 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400',
-  dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
-  archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
-};
-
-const INTENT_LABELS: Record<string, string> = {
-  comparison: 'Comparison',
-  'how-to': 'How-to',
-  'what-is': 'What is',
-  'best-top': 'Best / Top',
-  'vs-review': 'vs. / Review',
-  recommendation: 'Recommendation',
-  'problem-solving': 'Problem Solving',
-  other: 'Other',
+/** A search intent's label, as its key under content.detail.intents. */
+const INTENT_KEYS: Record<string, string> = {
+  comparison: 'comparison',
+  'how-to': 'howTo',
+  'what-is': 'whatIs',
+  'best-top': 'bestTop',
+  'vs-review': 'vsReview',
+  recommendation: 'recommendation',
+  'problem-solving': 'problemSolving',
+  other: 'other',
 };
 
 /**
@@ -515,7 +502,7 @@ export function OpportunityDetail({
   if (!opportunity) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Opportunity not found.</p>
+        <p className="text-muted-foreground">{t('detail.notFound')}</p>
       </div>
     );
   }
@@ -602,7 +589,7 @@ export function OpportunityDetail({
           <div className="flex items-start gap-3">
             {!inDrawer && (
               <Link href="/dashboard/content">
-                <Button variant="ghost" size="icon" aria-label="Go back to content list">
+                <Button variant="ghost" size="icon" aria-label={t('detail.backAria')}>
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
               </Link>
@@ -647,14 +634,14 @@ export function OpportunityDetail({
               {primaryType}
             </Badge>
           )}
-          <Badge variant="outline" className={cn('text-xs', IMPACT_COLORS[opportunity.impact])}>
+          <DotBadge tone={IMPACT_DOT[opportunity.impact] ?? 'muted'}>
             {t(`impact.${opportunity.impact}` as 'impact.high' | 'impact.medium' | 'impact.low')}
-          </Badge>
-          <Badge variant="outline" className={cn('text-xs', STATUS_COLORS[opportunity.status])}>
+          </DotBadge>
+          <DotBadge tone={STATUS_DOT[opportunity.status] ?? 'muted'}>
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
-          </Badge>
+          </DotBadge>
           <Badge variant="outline" className="text-xs tabular-nums">
-            Score: {Math.round(opportunity.opportunityScore)}
+            {t('detail.scoreBadge', { score: Math.round(opportunity.opportunityScore) })}
           </Badge>
           {/* The UI's language, not the browser's: an English page showed "25 Eyl". */}
           <span
@@ -911,7 +898,11 @@ export function OpportunityDetail({
                   <StatCard
                     icon={Tag}
                     label={t('detail.intent')}
-                    value={INTENT_LABELS[sd.intent] || sd.intent}
+                    value={
+                      INTENT_KEYS[sd.intent]
+                        ? t(`detail.intents.${INTENT_KEYS[sd.intent]}`)
+                        : sd.intent
+                    }
                   />
                 )}
               </div>
@@ -931,14 +922,14 @@ export function OpportunityDetail({
 
               {fanoutQueries.length > 0 && (
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1.5">Observed fan-out queries</p>
+                  <p className="text-xs text-muted-foreground mb-1.5">{t('detail.fanoutTitle')}</p>
                   <div className="flex flex-wrap gap-1">
                     {fanoutQueries.map((sq) => (
                       <Badge
                         key={sq.query}
                         variant="outline"
                         className="text-xs border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400 gap-1"
-                        title={`Searched ${sq.timesSearched}× by answer engines`}
+                        title={t('detail.fanoutSearched', { count: sq.timesSearched })}
                       >
                         <Search className="h-2.5 w-2.5 shrink-0" />
                         {sq.query}
@@ -976,7 +967,7 @@ export function OpportunityDetail({
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-medium">Content Brief</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('detail.brief.title')}</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -987,7 +978,7 @@ export function OpportunityDetail({
                     {brief.contentType.replace(/-/g, ' ')}
                   </Badge>
                   <Badge variant="outline" className="text-xs tabular-nums">
-                    ~{formatNumber(brief.targetWordCount)} words
+                    {t('detail.brief.words', { count: formatNumber(brief.targetWordCount) })}
                   </Badge>
                 </div>
               </div>
@@ -995,7 +986,7 @@ export function OpportunityDetail({
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <Target className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-medium">Keywords</p>
+                  <p className="text-xs font-medium">{t('detail.keywords')}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {brief.targetKeywords.map((kw) => (
@@ -1011,7 +1002,7 @@ export function OpportunityDetail({
               </div>
 
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-                <p className="text-xs text-muted-foreground mb-0.5">CTA</p>
+                <p className="text-xs text-muted-foreground mb-0.5">{t('detail.brief.cta')}</p>
                 <p className="text-xs font-medium">{brief.callToAction}</p>
               </div>
             </CardContent>
@@ -1022,23 +1013,21 @@ export function OpportunityDetail({
               {quotaExhausted ? (
                 <>
                   <Crown className="h-10 w-10 text-amber-500/60 mb-3" />
-                  <h3 className="text-sm font-medium mb-1">Monthly Brief Limit Reached</h3>
+                  <h3 className="text-sm font-medium mb-1">{t('detail.brief.limitTitle')}</h3>
                   <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                    You&apos;ve used all {quota.limit} content briefs included in your plan this
-                    billing period. Upgrade for a higher limit, or wait until your subscription
-                    renews and the quota resets.
+                    {t('detail.brief.limitBody', { limit: quota.limit })}
                   </p>
                   <Link href="/dashboard/settings?tab=billing">
                     <Button className="gap-2">
                       <Crown className="h-4 w-4" />
-                      Upgrade Plan
+                      {t('detail.brief.upgrade')}
                     </Button>
                   </Link>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-10 w-10 text-muted-foreground/40 mb-3" />
-                  <h3 className="text-sm font-medium mb-1">No Content Brief Yet</h3>
+                  <h3 className="text-sm font-medium mb-1">{t('detail.brief.emptyTitle')}</h3>
                   <p className="text-xs text-muted-foreground mb-4 max-w-sm">{t('briefEmpty')}</p>
                   {canManage ? (
                     <Button
@@ -1056,7 +1045,10 @@ export function OpportunityDetail({
                     <p className="text-xs text-muted-foreground mt-3 tabular-nums">
                       {noPlan
                         ? tReadOnly('noPlan')
-                        : `${quota.remaining}/${quota.limit} briefs remaining this billing period`}
+                        : t('detail.brief.remaining', {
+                            remaining: quota.remaining,
+                            limit: quota.limit,
+                          })}
                     </p>
                   )}
                 </>
@@ -1072,7 +1064,7 @@ export function OpportunityDetail({
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <ListOrdered className="h-4 w-4 text-primary" />
-              <CardTitle className="text-sm font-medium">Brief Outline</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('detail.brief.outline')}</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -1096,7 +1088,7 @@ export function OpportunityDetail({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm font-medium">Competitor Insights</p>
+                <p className="text-sm font-medium">{t('detail.brief.competitorInsights')}</p>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {brief.competitorInsights}

@@ -48,6 +48,7 @@ import { MenuDot } from './menu-dot';
 import { UserMenuLanguage } from './user-menu-language';
 import { SuggestTranslationDialog } from '@/components/settings/suggest-translation';
 import { SettingsDotMark, useSettingsDotWords, useSettingsDots } from './settings-dots';
+import { NAV_ACTIVE } from './nav-item-classes';
 
 const SETTINGS_HREF = '/dashboard/settings';
 
@@ -120,7 +121,7 @@ export function UserProfileNavItem({
   // What's new's unread dot, as Chat's chip reads it: asked when the menu opens.
   const [whatsNewUnread, setWhatsNewUnread] = useState(false);
 
-  const label = displayName || email || 'User Name';
+  const label = displayName || email || tMenu('userNameFallback');
   const initials = displayName
     ? displayName
         .trim()
@@ -240,7 +241,7 @@ export function UserProfileNavItem({
     <span className="relative shrink-0">
       {/* The initials repeat the name, so screen readers skip them. */}
       <Avatar className="h-8 w-8" aria-hidden>
-        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+        <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-foreground dark:bg-primary/10 dark:text-primary">
           {initials}
         </AvatarFallback>
       </Avatar>
@@ -345,7 +346,7 @@ export function UserProfileNavItem({
           className={cn(
             'relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
             active
-              ? 'bg-primary/10 text-primary'
+              ? NAV_ACTIVE
               : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
           )}
         >

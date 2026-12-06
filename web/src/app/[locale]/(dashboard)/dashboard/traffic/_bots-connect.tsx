@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
+import { Bot, Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import {
   botsCardState,
@@ -34,6 +34,7 @@ import {
 } from '@/lib/actions/ai-bots';
 import { SourceCard } from './_source-card';
 import { getBotConnections } from '@/lib/traffic-reads';
+import { forgetTrafficReads } from '@/lib/traffic-read-cache';
 import {
   BOT_LOG_UPLOAD_ACCEPT,
   BOT_LOG_UPLOAD_MAX_BYTES,
@@ -307,6 +308,7 @@ export function BotsDialog({
 }) {
   const t = useTranslations('traffic.bots');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const [kind, setKind] = useState<BotConnectionKind>('cloudflare_worker');
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<NewBotConnection | null>(null);
@@ -363,7 +365,7 @@ export function BotsDialog({
   const pausedUntil = rowsPausedUntil(usage);
   const logsPaused = logsPausedUntil(info);
   const shortDay = (day: string) =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',
@@ -571,6 +573,7 @@ export function BotsSource({
   if (!info) {
     return (
       <SourceCard
+        icon={Bot}
         tone="off"
         title={title}
         line={current?.failed ? t('botsFailed') : t('botsLoading')}
@@ -593,9 +596,10 @@ export function BotsSource({
   return (
     <>
       {current?.failed ? (
-        <SourceCard tone="off" title={title} line={t('botsFailed')} />
+        <SourceCard tone="off" icon={Bot} title={title} line={t('botsFailed')} />
       ) : state === 'locked' ? (
         <SourceCard
+          icon={Bot}
           tone="off"
           title={title}
           line={t('botsLocked')}
@@ -610,6 +614,7 @@ export function BotsSource({
         />
       ) : state === 'off' ? (
         <SourceCard
+          icon={Bot}
           tone="off"
           title={title}
           line={t('botsNotConnected')}
@@ -618,6 +623,7 @@ export function BotsSource({
             <span title={canConnect ? undefined : t('connectNotAllowed')}>
               <Button
                 size="sm"
+                variant="outline"
                 className="h-7 text-xs"
                 disabled={!canConnect}
                 onClick={() => setOpen(true)}
@@ -629,6 +635,7 @@ export function BotsSource({
         />
       ) : (
         <SourceCard
+          icon={Bot}
           tone={state === 'on' ? 'on' : 'sync'}
           title={title}
           line={
@@ -646,7 +653,12 @@ export function BotsSource({
           info={info}
           canConnect={canConnect}
           onOpenChange={setOpen}
-          onChanged={() => (onChanged ? onChanged() : load())}
+          onChanged={() => {
+            // A connection changed: the page's kept reads are out of date.
+            forgetTrafficReads();
+            if (onChanged) onChanged();
+            else load();
+          }}
         />
       )}
     </>

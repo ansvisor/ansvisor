@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeAiVisibilityScore } from './visibility-score';
 import {
+  HEAT_SHADES,
   heatShade,
   parseTopicCompetitors,
   topicHeatmap,
@@ -74,6 +75,18 @@ describe('topicHeatmap', () => {
 
   it('reads a tie at the top as a lead', () => {
     expect(topicHeatmap([topic('tie', 100, 50, { a: 50 })], ['you', 'a'])[0].status).toBe('lead');
+  });
+});
+
+describe('HEAT_SHADES', () => {
+  it('shades in warm sand, deeper with the score, never gold, in both themes', () => {
+    expect(HEAT_SHADES).toHaveLength(5);
+    for (const shade of HEAT_SHADES.slice(1)) {
+      expect(shade).toMatch(/bg-\[#[0-9a-f]{6}\]/);
+      expect(shade).toMatch(/dark:bg-\[#[0-9a-f]{6}\]/);
+      expect(shade).not.toContain('gold');
+      expect(shade).not.toContain('bg-foreground/');
+    }
   });
 });
 

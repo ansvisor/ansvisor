@@ -14,15 +14,16 @@ export type BillingInterval = 'month' | 'year';
 /**
  * The first-month offer's code (FIRST_MONTH_OFFER): a Stripe promotion code
  * for a 50% off, once-only coupon on Starter and Growth. Billing fills it in
- * when a trial is bought monthly, and "Buy now" applies it at Checkout.
+ * when a trial is bought monthly, "Buy now" applies it at Checkout, and the
+ * free trial carries it to its first paid month (lib/billing/trial-offer.ts).
  */
 export const FIRST_MONTH_CODE: string = FIRST_MONTH_OFFER.code;
 
 /**
  * How a new subscription starts at Checkout, both with a card: `buy` bills
  * the full plan from day one (the first-month offer on a monthly plan);
- * `trial` starts the free trial, with no offer, for an organization that
- * never had a subscription.
+ * `trial` starts the free trial, for an organization that never had a
+ * subscription, with the first-month offer on its first paid month.
  */
 export const CHECKOUT_MODES = ['buy', 'trial'] as const;
 export type CheckoutMode = (typeof CHECKOUT_MODES)[number];
@@ -70,6 +71,32 @@ export function dueToday(
 /** A monthly price's first month with the first-month offer, to the cent. */
 export function firstMonthPrice(monthly: number): number {
   return Math.round(monthly * (100 - FIRST_MONTH_OFFER.percentOff)) / 100;
+}
+
+/**
+ * The offer the free trial carries to its first paid month: the first-month
+ * offer while it's on, and no other code (one typed is for buying now).
+ */
+export function trialOffer(
+  offer: PromoOffer | null,
+  offerOn: boolean = firstMonthOfferOn(),
+): PromoOffer | null {
+  return offerOn && offer?.code.toUpperCase() === FIRST_MONTH_CODE ? offer : null;
+}
+
+/**
+ * The code Checkout opens with for a start choice: the page's code on a
+ * monthly plan bought now, the first-month offer with the trial, none for a
+ * year up front.
+ */
+export function checkoutCode(
+  choice: StartChoice,
+  offer: PromoOffer | null,
+  offerOn: boolean = firstMonthOfferOn(),
+): string | undefined {
+  if (choice === 'month') return offer?.code;
+  if (choice === 'trial') return trialOffer(offer, offerOn)?.code;
+  return undefined;
 }
 
 export function offerChoice(trialAvailable: boolean, offerOn = firstMonthOfferOn()): OfferChoice {

@@ -17,7 +17,7 @@ import { FirstRunEmptyState } from './first-run-empty-state';
 let container: HTMLDivElement;
 let root: Root;
 
-async function text(run: Partial<FirstRun>) {
+async function text(run: Partial<FirstRun> & { first?: boolean }) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -63,6 +63,17 @@ describe('FirstRunEmptyState', () => {
   it('says when it waits for a slot', async () => {
     expect(await text({ queued: true })).toBe(
       'Your first tracking starts as soon as its turn comes. This fills in when tracking finishes.',
+    );
+  });
+
+  it('says new answers are arriving for a brand that has some (Track now, Run All)', async () => {
+    expect(
+      await text({ first: false, progress: { current: 3, total: 40 }, left: { minutes: 2 } }),
+    ).toBe(
+      'New answers are arriving (3 of 40) · ~2 min. The numbers here update when tracking finishes.',
+    );
+    expect(await text({ first: false, queued: true })).toBe(
+      'Your tracking starts as soon as its turn comes. The numbers here update when tracking finishes.',
     );
   });
 });

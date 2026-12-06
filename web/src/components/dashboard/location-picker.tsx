@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { X } from 'lucide-react';
 
@@ -81,6 +81,7 @@ export function LocationPicker({
   allowEmpty = false,
 }: LocationPickerProps) {
   const t = useTranslations('locationPicker');
+  const locale = useLocale();
   const noun = countNoun ?? t('tracked');
   // The countries the engines answer from, as the API last read them; until
   // then, or without a read, the picker's own list (PROMPT-015e).
@@ -100,7 +101,7 @@ export function LocationPicker({
             return {
               value: country.code,
               // Found by its other names too: "Turkey" or "Turkiye" finds Türkiye.
-              label: locationSearchText(country.code),
+              label: locationSearchText(country.code, locale),
               sublabel: missing.length
                 ? t('countryMissing', { engines: missing.join(', ') })
                 : t('country'),
@@ -108,7 +109,7 @@ export function LocationPicker({
           })
       : TRACKING_COUNTRIES.map((region) => ({
           value: region.code,
-          label: locationSearchText(region.code),
+          label: locationSearchText(region.code, locale),
           sublabel: t('country'),
         }));
     // A city only where Google's engines answer from its country.
@@ -127,11 +128,11 @@ export function LocationPicker({
         value: cityCode(city.country, city.id),
         // Found typed with or without its marks, or by its country: "Ist" finds
         // İstanbul, "Sao" São Paulo, "Turkey" every city in Türkiye.
-        label: locationSearchText(cityCode(city.country, city.id)),
-        sublabel: t('city', { country: regionLabel(city.country) }),
+        label: locationSearchText(cityCode(city.country, city.id), locale),
+        sublabel: t('city', { country: regionLabel(city.country, locale) }),
       })),
     ];
-  }, [engineCountries, t]);
+  }, [engineCountries, t, locale]);
 
   const selected = new Set(value);
   const atCap = maxSelectable !== null && value.length >= maxSelectable;
@@ -179,7 +180,7 @@ export function LocationPicker({
                   disabled={selected.has(option.value) || atCap}
                 >
                   <div>
-                    <div>{formatRegionDisplay(option.value)}</div>
+                    <div>{formatRegionDisplay(option.value, locale)}</div>
                     <div className="text-[10px] text-muted-foreground">
                       {selected.has(option.value)
                         ? t('already', { noun })
@@ -199,7 +200,7 @@ export function LocationPicker({
         <div className="mt-1.5 flex flex-wrap gap-1">
           {value.map((code) => (
             <Badge key={code} variant="outline" className="gap-1 text-xs">
-              {formatRegionDisplay(code)}
+              {formatRegionDisplay(code, locale)}
               {canRemove && (
                 <button
                   type="button"

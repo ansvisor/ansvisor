@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [ai recommendations, fix audit issues, placeholders, your input needed, send to action center, re-audit, translated, your language]
 synonyms: [audit fixes, improve audit score, fix failed signals, raise page score]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -35,7 +35,7 @@ Each draft and code block has a copy icon in its corner. It copies the block exa
 
 ## Send a page to the Action Center
 
-On a page that fails checks, **Send to Action Center** sends the page and the checks it fails as one Fix action, without waiting for the nightly pass. Sent again while that action is open, it doesn't add another: a notice names the open action, with **Open**. Only a page's latest report can be sent; an older one offers **Open the latest report**.
+On a page that fails checks, **Send to Action Center** sends the page and the checks it fails as one Fix action, without waiting for the nightly pass. Failed **Google AI Overviews & AI Mode eligibility** checks go with them. Sent again while that action is open, it doesn't add another: a notice names the open action, with **Open**. Only a page's latest report can be sent; an older one offers **Open the latest report**.
 
 Once you complete the action, it is judged by the page's next audit: the checks it failed now passing.
 

@@ -42,6 +42,8 @@ export const SKIPPED = {
     "A brand's merged competitors (00543): a merge is a person's own click, refused on a demo brand, whose competitors are the sample ones.",
   user_brand_state:
     "A person's own Today and menu state on a brand (00529): their visits, focus and hidden cards, made by their own clicks, never sample data; on the demo brand everyone starts with none.",
+  integration_requests:
+    "A person's own requests for integrations still to come (00571), made with their own clicks and refused on a demo brand, whose I want this opens the plan dialog.",
 
   // demo-site
   brand_cms_connections:
@@ -70,6 +72,8 @@ export const SKIPPED = {
     "The nightly engine's queue of findings not yet raised as actions: no page reads it, and the engine never runs for a demo brand.",
   action_task_runs:
     "The audit trail of the agent's tool runs on a task: no page reads it, and no agent runs for a demo brand.",
+  site_sitemap_urls:
+    "Every page address a brand's sitemap lists (00581), written when the page inventory refreshes from the live site: a demo brand's site_pages are built, and with no sitemap past them it keeps none.",
   signal_runs:
     "The nightly signal pass's run log (one row per tracking run it covered): no page reads it, and the pass never runs for a demo brand.",
   content_author_defaults:
@@ -113,6 +117,12 @@ export const SKIPPED = {
     "What Chat remembers (00459): saved only with a person's click, never sample data, and Chat's precedence refuses saving on a demo brand.",
   gsc_shopping_page_stats:
     "Search Console's shopping results by page (00377): the sync that reads them never runs for a demo brand, and with the brand's gsc_shopping_synced_at left empty, Readiness shows that item as not read yet and leaves it out of the score.",
+  gsc_gen_ai_daily:
+    "Search Console's Generative AI report by day (00583): uploaded by hand from a CSV, and import_gsc_gen_ai refuses a demo brand's rows, so the demo brand shows the upload prompt.",
+  gsc_gen_ai_pages:
+    "Search Console's Generative AI report by page (00583): from the same hand upload, which a demo brand can't make.",
+  gsc_gen_ai_imports:
+    'The latest Generative AI report upload (00583): a demo brand never uploads, so it has none.',
   member_brands:
     "The brands shared with a Selected-brands person (00388): the organization's own people, set by its admins; everyone sees the demo brand without a row.",
   agent_conversations:

@@ -130,8 +130,11 @@ describe('HeatmapCard', () => {
       ['open source', '0%', '0%', '30%', '5%', '—'],
     ]);
     const [, , profound, , otterly] = [...rows[1].querySelectorAll('td')] as HTMLElement[];
-    expect(profound.style.backgroundColor).toBe('rgba(120, 113, 108, 0.4)');
-    expect(otterly.style.backgroundColor).toBe('');
+    // The warm sand steps of Topics vs competitors: the highest share deepest, 0% the lightest.
+    expect(profound.dataset.shade).toBe('4');
+    expect(profound.className).toContain('bg-[#cdbfa5]');
+    expect(otterly.dataset.shade).toBe('0');
+    expect(profound.getAttribute('style')).toBeNull();
   });
 });
 

@@ -4,14 +4,14 @@ route: /dashboard/prompts/suggestions
 keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-**Prompt Suggestions** gives you new prompts to track. Open it with the **Tracked** | **Suggestions** switch, at the left of the date range, on the **Prompts** tab of the **Prompts** page. Each refresh writes up to 25 prompt ideas, each with a topic label and a one-line reason.
+**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts), each with a topic label and a one-line reason. Your first visit to **Suggestions** writes the first list by itself.
 
 ## Where suggestions come from
 
@@ -20,18 +20,22 @@ Suggestions come from four sources. The sources filter (**All sources**) shows o
 - **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.
 - **Google Search Console**: queries people already search, with their impressions over the last 28 days.
 - **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.
-- **Your catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
+- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
 
+## Your data sources
+
+The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
+
 ## Shopping suggestions from your catalog
 
-For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Your catalog**:
+For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:
 
 - the questions a shopper asks before buying in a category, using its price band;
 - buyer questions about the products that sell most, or that AI shopping answers show most.
 
-Each row names the category or the product it's about; hover **Your catalog** for more. A product one of your prompts already names isn't asked about again.
+Each row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again.
 
 ## A brand without topics
 
@@ -41,13 +45,15 @@ Suggestions are written for a brand's topics. If the brand has none, **Generate 
 
 Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
 
-Suggestions expire after 48 hours. Click **New suggestions** for fresh ideas, for example after you change your content.
+Suggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
 
 ## New suggestions on their own
 
 When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.
+
+A full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting.
 
 ## Edit a suggestion before adding it
 

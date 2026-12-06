@@ -167,6 +167,9 @@ vi.mock('@/lib/mcp/signal-page', async (importOriginal) =>
 vi.mock('@/lib/mcp/today-reads', async (importOriginal) =>
   tracked.all('mcp/today-reads', await importOriginal<Record<string, unknown>>()),
 );
+vi.mock('@/lib/mcp/playbook-reads', async (importOriginal) =>
+  tracked.all('mcp/playbook-reads', await importOriginal<Record<string, unknown>>()),
+);
 vi.mock('@/lib/mcp/agent-reads', async (importOriginal) =>
   tracked.all('mcp/agent-reads', await importOriginal<Record<string, unknown>>()),
 );
@@ -271,6 +274,13 @@ vi.mock('@/lib/actions/prompt', () => ({
 vi.mock('@/lib/actions/topic', () => ({
   addBrandTopic: tracked.track('actions/topic.addBrandTopic'),
   renameBrandTopic: tracked.track('actions/topic.renameBrandTopic'),
+}));
+// Playbook's writes (the owner's request of 2026-12-05), the page's own actions.
+vi.mock('@/lib/actions/playbooks', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  startPlaybook: tracked.track('actions/playbooks.startPlaybook'),
+  assignPlaybookStep: tracked.track('actions/playbooks.assignPlaybookStep'),
+  skipPlaybookStep: tracked.track('actions/playbooks.skipPlaybookStep'),
 }));
 vi.mock('@/lib/actions/competitor', () => ({
   addCompetitors: tracked.track('actions/competitor.addCompetitors'),
@@ -1194,6 +1204,9 @@ describe('approval policies', () => {
     expect(Object.fromEntries(writes.map((t) => [t.name, allowedRoles(t)]))).toEqual({
       create_draft: ['admin', 'manager', 'analyst', 'agency_partner'],
       update_opportunity: ['admin', 'manager'],
+      set_playbook_goal: ['admin', 'manager'],
+      assign_playbook_step: ['admin', 'manager'],
+      skip_playbook_step: ['admin', 'manager'],
       dismiss_prompt_suggestion: ['admin', 'manager', 'analyst'],
       request_access: ['admin', 'manager', 'analyst', 'agency_partner'],
       // The brand's tracking setup (W2-06): Admins and Managers, as the app (00382, #1762).

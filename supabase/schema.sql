@@ -69760,6 +69760,182 @@ alter table public.ai_bot_connections
 notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00568_brand_data_health.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00568: Data health on Brand Visibility
+-- ============================================================================
+-- Insights gains a "Data health" card: per AI platform, how many answers the
+-- brand's tracked prompts should have brought in over the page's window, how
+-- many came in, how many are missing and when the last one landed. It shows
+-- the data is complete, and that a missing day is a day not tracked, never a
+-- day the brand wasn't mentioned. One read function only: no table, no index,
+-- nothing backfilled.
+--
+--   * Expected: today's active prompts × each platform they run on
+--     (prompts.platforms, the unit tracking slots are counted in, 00564) ×
+--     their locations (one per region, one untargeted run when there are
+--     none) × the window's days on or after the day the prompt was added
+--     (UTC days). Waiting platforms (prompts.waiting_platforms) are never in
+--     platforms, so they don't count; paused prompts don't either. A city
+--     counts only on Google's engines, the only ones the worker asks from a
+--     city (CITY_SCRAPERS in server/src/lib/locations.js). ChatGPT Shopping
+--     is left out, as Insights leaves it out.
+--   * Only cells the worker actually asks count (tracking-worker.js skips
+--     the rest, so they could never be answered):
+--       - not an engine in a country it doesn't answer from: read here from
+--         cloro_countries (00364), the same lists the worker reads before a
+--         run, with the caller's engine → provider list map
+--         (p_platform_models, the web's PLATFORM_MODELS, which mirrors the
+--         API's CLORO_COUNTRY_MODELS). As in the worker, an engine with no
+--         map entry or no list read, and an untargeted run, are never
+--         skipped;
+--       - not a city no city list names (isUnknownCity): the caller passes
+--         the city codes it knows (p_known_cities, web/src/config/cities.ts,
+--         kept in step with server/src/lib/cities.js). Null skips neither
+--         check, so an older caller only over-counts.
+--     Today's lists decide every day of the window, so a country an engine
+--     dropped reads as never asked there.
+--   * Received: the expected prompt × platform × location × day cells that
+--     have at least one answer, from the Insights rollup
+--     (insights_prompt_daily). The unit is the expected one, so a run that
+--     answered a cell twice still counts once and received never passes
+--     expected.
+--   * Today is still being tracked: its cells count once answered and never
+--     as missing.
+--   * Last answer: the newest answer of those cells in the window.
+--
+-- Security invoker, like the Insights reads beside it: RLS on prompts,
+-- prompt_sets and the rollup decides whose brand this is. It reads the
+-- rollup through its (brand_id, day) index; cloro_countries is a few
+-- hundred rows every member may read.
+
+-- The first draft of this function took five arguments; never keep both.
+drop function if exists public.brand_data_health(uuid, date, date, text, uuid);
+
+create or replace function public.brand_data_health(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_region text default null,
+  p_topic_id uuid default null,
+  p_platform_models jsonb default null,
+  p_known_cities text[] default null
+)
+returns table (
+  platform text,
+  expected bigint,
+  received bigint,
+  last_answer_at timestamptz
+)
+language sql
+stable
+security invoker
+set search_path to 'public'
+as $$
+  with active as (
+    select p.id, p.regions, p.platforms,
+           (p.created_at at time zone 'utc')::date as added_day
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.is_active
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+  ),
+  bounds as (
+    -- All time starts on the day the oldest active prompt was added. The
+    -- window never runs past today; complete_to is the last finished day.
+    select coalesce(p_day_from, (select min(added_day) from active)) as day_from,
+           least(coalesce(p_day_to, today), today) as day_to,
+           least(coalesce(p_day_to, today), today - 1) as complete_to
+    from (select (now() at time zone 'utc')::date as today) t
+  ),
+  listed as (
+    -- The countries each provider list names (the worker's supportsCountry).
+    select c.model, array_agg(c.country) as countries
+    from public.cloro_countries c
+    group by c.model
+  ),
+  cells as (
+    -- One per prompt × platform × location, as the worker runs them.
+    select a.id as prompt_id, pl.platform, loc.region,
+           greatest(a.added_day, b.day_from) as first_day
+    from active a
+    cross join bounds b
+    cross join lateral unnest(a.platforms) as pl(platform)
+    cross join lateral (
+      select r from unnest(a.regions) as r
+      union all
+      select null::text where coalesce(cardinality(a.regions), 0) = 0
+    ) as loc(region)
+    left join listed l on l.model = p_platform_models ->> pl.platform
+    where pl.platform <> 'chatgpt-shopping'
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or pl.platform in ('google-aio', 'google-aimode'))
+      -- A city no list names is asked by no engine.
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or p_known_cities is null or upper(loc.region) = any (p_known_cities))
+      -- Nor is an engine in a country its list leaves out.
+      and (loc.region is null or l.model is null
+           or upper(split_part(split_part(loc.region, '~', 1), '-', 1)) = any (l.countries))
+      and (p_region is null or loc.region = p_region)
+      and a.added_day <= b.day_to
+  ),
+  answered as (
+    -- One per prompt × platform × location × day with an answer.
+    select d.prompt_id, d.platform, coalesce(d.region, '') as region, d.day,
+           max(d.max_created_at) as last_at
+    from public.insights_prompt_daily d
+    cross join bounds b
+    where d.brand_id = p_brand_id
+      and d.day between b.day_from and b.day_to
+      and (p_region is null or d.region = p_region)
+      and d.answer_count > 0
+    group by d.prompt_id, d.platform, coalesce(d.region, ''), d.day
+  ),
+  hits as (
+    select c.platform, h.day, h.last_at
+    from cells c
+    join answered h
+      on h.prompt_id = c.prompt_id
+     and h.platform = c.platform
+     and h.region = coalesce(c.region, '')
+     and h.day >= c.first_day
+  ),
+  due as (
+    -- Whole days due per platform, up to the last finished day.
+    select c.platform,
+           sum(greatest((select complete_to from bounds) - c.first_day + 1, 0))::bigint as days
+    from cells c
+    group by c.platform
+  ),
+  got as (
+    select h.platform,
+           count(*)::bigint as received,
+           count(*) filter (where h.day > (select complete_to from bounds))::bigint as today,
+           max(h.last_at) as last_at
+    from hits h
+    group by h.platform
+  )
+  select d.platform,
+         d.days + coalesce(g.today, 0) as expected,
+         coalesce(g.received, 0) as received,
+         g.last_at as last_answer_at
+  from due d
+  left join got g on g.platform = d.platform
+  order by d.platform;
+$$;
+
+revoke all on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[]) from public, anon;
+grant execute on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[])
+  to authenticated, service_role;
+
+comment on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[]) is
+  'Data health on Insights (00568): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added, less the engine × country pairs and unknown cities the worker skips; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
 -- migrations/00569_citations_json_reads.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
@@ -69945,4 +70121,1704 @@ comment on function public.citations_urls_daily_json(
   'citations_urls_daily (00541) as one jsonb array of its top p_limit URLs, ordered by citations then URL, so PostgREST''s max_rows does not cut them at 1000. Security invoker: citations_urls_daily checks access.';
 
 notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00570_ga_ai_value.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00570: what AI visits are worth, for the AI Traffic page's first card and
+-- its "Revenue from AI" / "Demand from AI" section
+-- ============================================================================
+-- The KPI row opens with AI revenue: Google Analytics purchase revenue from
+-- AI sessions, or, without it, the value of orders the tracking snippet or
+-- the Shopify pixel credited to an AI visit. With no revenue anywhere (lead
+-- generation, B2B) it shows Demand from AI: conversions from AI visits. The
+-- section under the cards breaks the same figures down by day and assistant,
+-- and by landing page.
+--
+-- ga_ai_value(brand, since, until, limit) returns one jsonb:
+--   * through: the latest day Google Analytics has been synced for (the
+--     card's "data through"), first_day: the earliest;
+--   * has_purchases: the property has reported a purchase (revenue or a
+--     transaction) on any synced day, in any channel. Without one, the card
+--     shows conversions instead of a revenue of 0 that only means "not sent";
+--   * ai / organic: AI sessions' and Google organic's sessions, key events,
+--     sessions with a key event, transactions and purchase revenue in the
+--     range; prev: the AI figures of the same-length period before, only
+--     when Analytics covers all of it (null otherwise, and for all time);
+--   * days: per day and AI platform, the same figures (for the chart and
+--     the table by assistant);
+--   * pages / page_count: the landing pages AI sessions entered on, the most
+--     revenue first, then transactions, key events and sessions;
+--   * snippet: the tracking snippet's conversions from AI visits (00286),
+--     read with conversions on or when the range holds some: per day, goal
+--     and first AI source; orders and bookings per day, source, way in
+--     (the Shopify pixel or the site's own tracking) and currency, with
+--     their value; the top landing pages of conversions and of orders; the
+--     counts in the period before; the latest conversion's and the latest
+--     valued order's time from each way in. Null otherwise.
+--
+-- Reads only the daily Analytics tables and the snippet's conversions,
+-- each by its (brand, date) / (brand, occurred_at) index; no backfill.
+-- Revenue stays in the property's currency: the sync stores no currency, so
+-- nothing here converts or adds currencies.
+--
+-- Security invoker: the tables' member select policies decide the brand.
+
+create or replace function public.ga_ai_value(
+  p_brand_id uuid,
+  p_since date,
+  p_until date,
+  p_limit integer default 10
+)
+returns jsonb
+language sql
+stable
+security invoker
+set search_path to 'public'
+as $$
+  with bounds as (
+    select
+      (
+        select max(c.date)
+        from public.ga_channel_stats c
+        where c.brand_id = p_brand_id
+      ) as through,
+      (
+        select min(c.date)
+        from public.ga_channel_stats c
+        where c.brand_id = p_brand_id
+      ) as first_day,
+      -- The same number of days, just before the range.
+      case when p_since is null then null else p_since - (p_until - p_since + 1) end as prev_since,
+      case when p_since is null then null else p_since - 1 end as prev_until
+  ),
+  ai_rows as (
+    select
+      gat.date,
+      coalesce(gat.platform, gat.source) as platform,
+      gat.landing_page,
+      gat.sessions,
+      gat.key_events,
+      gat.key_event_sessions,
+      gat.transactions,
+      gat.purchase_revenue
+    from public.ga_ai_traffic_stats gat
+    where gat.brand_id = p_brand_id
+      and gat.date >= coalesce(p_since, '-infinity'::date)
+      and gat.date <= p_until
+  ),
+  ai as (
+    select
+      coalesce(sum(r.sessions), 0)::bigint as sessions,
+      coalesce(sum(r.key_events), 0)::bigint as key_events,
+      coalesce(sum(r.key_event_sessions), 0)::bigint as key_event_sessions,
+      coalesce(sum(r.transactions), 0)::bigint as transactions,
+      coalesce(sum(r.purchase_revenue), 0)::double precision as revenue
+    from ai_rows r
+  ),
+  prev as (
+    select
+      coalesce(sum(gat.sessions), 0)::bigint as sessions,
+      coalesce(sum(gat.key_events), 0)::bigint as key_events,
+      coalesce(sum(gat.transactions), 0)::bigint as transactions,
+      coalesce(sum(gat.purchase_revenue), 0)::double precision as revenue
+    from bounds b
+    join public.ga_ai_traffic_stats gat
+      on gat.brand_id = p_brand_id
+     and gat.date >= b.prev_since
+     and gat.date <= b.prev_until
+  ),
+  organic as (
+    select
+      coalesce(sum(gcs.sessions), 0)::bigint as sessions,
+      coalesce(sum(gcs.key_events), 0)::bigint as key_events,
+      coalesce(sum(gcs.key_event_sessions), 0)::bigint as key_event_sessions,
+      coalesce(sum(gcs.transactions), 0)::bigint as transactions,
+      coalesce(sum(gcs.purchase_revenue), 0)::double precision as revenue
+    from public.ga_channel_stats gcs
+    where gcs.brand_id = p_brand_id
+      and gcs.channel = 'Organic Search'
+      and gcs.date >= coalesce(p_since, '-infinity'::date)
+      and gcs.date <= p_until
+  ),
+  days as (
+    select
+      r.date,
+      r.platform,
+      sum(r.sessions)::bigint as sessions,
+      sum(r.key_events)::bigint as key_events,
+      sum(r.key_event_sessions)::bigint as key_event_sessions,
+      sum(r.transactions)::bigint as transactions,
+      sum(r.purchase_revenue)::double precision as revenue
+    from ai_rows r
+    group by r.date, r.platform
+  ),
+  pages as (
+    select
+      r.landing_page as page,
+      sum(r.sessions)::bigint as sessions,
+      sum(r.key_events)::bigint as key_events,
+      sum(r.key_event_sessions)::bigint as key_event_sessions,
+      sum(r.transactions)::bigint as transactions,
+      sum(r.purchase_revenue)::double precision as revenue
+    from ai_rows r
+    group by r.landing_page
+  ),
+  -- The snippet's conversions are read with conversions on, or when the
+  -- range holds some from while they were on, as Chat reads them.
+  snippet_on as (
+    select
+      coalesce(
+        (select b.conversions_enabled from public.brands b where b.id = p_brand_id),
+        false
+      )
+      or exists (
+        select 1
+        from public.ai_traffic_events e
+        where e.brand_id = p_brand_id
+          and e.kind = 'conversion'
+          and e.occurred_at >= coalesce(p_since::timestamp at time zone 'UTC', '-infinity'::timestamptz)
+          and e.occurred_at < (p_until + 1)::timestamp at time zone 'UTC'
+      ) as enabled
+  ),
+  conversions as (
+    select
+      (e.occurred_at at time zone 'UTC')::date as day,
+      e.goal,
+      e.first_source,
+      e.first_key,
+      e.origin,
+      e.currency,
+      e.value
+    from snippet_on s
+    join public.ai_traffic_events e
+      on s.enabled
+     and e.brand_id = p_brand_id
+     and e.kind = 'conversion'
+     and e.occurred_at >= coalesce(p_since::timestamp at time zone 'UTC', '-infinity'::timestamptz)
+     and e.occurred_at < (p_until + 1)::timestamp at time zone 'UTC'
+  ),
+  -- Orders and bookings, as the Content Editor adds them up: a value counts
+  -- only with its currency, and each currency stays apart. Shopify's pixel
+  -- (origin 'shopify') apart from the site's own calls and forms.
+  orders as (
+    select
+      c.day,
+      c.first_source,
+      c.first_key,
+      case when c.origin = 'shopify' then 'shopify' else 'tracking' end as via,
+      case when c.value is not null then c.currency end as currency,
+      case when c.currency is not null then c.value end as value
+    from conversions c
+    where c.goal in ('order', 'booking')
+  ),
+  snippet_bounds as (
+    select
+      (
+        select min(e.occurred_at)
+        from public.ai_traffic_events e
+        where e.brand_id = p_brand_id
+          and e.kind = 'conversion'
+      ) as first_at,
+      (
+        select max(e.occurred_at)
+        from public.ai_traffic_events e
+        where e.brand_id = p_brand_id
+          and e.kind = 'conversion'
+      ) as last_at,
+      -- The latest order with a value, from each way orders arrive.
+      (
+        select max(e.occurred_at)
+        from public.ai_traffic_events e
+        where e.brand_id = p_brand_id
+          and e.kind = 'conversion'
+          and e.goal in ('order', 'booking')
+          and e.value is not null
+          and e.currency is not null
+          and e.origin = 'shopify'
+      ) as last_shopify_order_at,
+      (
+        select max(e.occurred_at)
+        from public.ai_traffic_events e
+        where e.brand_id = p_brand_id
+          and e.kind = 'conversion'
+          and e.goal in ('order', 'booking')
+          and e.value is not null
+          and e.currency is not null
+          and e.origin is distinct from 'shopify'
+      ) as last_tracking_order_at
+    from snippet_on s
+    where s.enabled
+  )
+  select jsonb_build_object(
+    'through', b.through,
+    'first_day', b.first_day,
+    'has_purchases', exists (
+      select 1
+      from public.ga_channel_stats c
+      where c.brand_id = p_brand_id
+        and (c.purchase_revenue > 0 or c.transactions > 0)
+    ),
+    'ai', (select to_jsonb(ai) from ai),
+    -- Only when Analytics covers the whole period before.
+    'prev', case
+      when b.prev_since is not null and b.first_day is not null and b.first_day <= b.prev_since
+        then (select to_jsonb(prev) from prev)
+    end,
+    'organic', (select to_jsonb(organic) from organic),
+    'days', coalesce(
+      (
+        select jsonb_agg(
+          jsonb_build_object(
+            'day', d.date,
+            'platform', d.platform,
+            'sessions', d.sessions,
+            'key_events', d.key_events,
+            'key_event_sessions', d.key_event_sessions,
+            'transactions', d.transactions,
+            'revenue', d.revenue
+          )
+          order by d.date, d.platform
+        )
+        from days d
+      ),
+      '[]'::jsonb
+    ),
+    'page_count', (select count(*) from pages),
+    'pages', coalesce(
+      (
+        select jsonb_agg(to_jsonb(p) order by p.revenue desc, p.transactions desc, p.key_events desc, p.sessions desc, p.page)
+        from (
+          select *
+          from pages
+          order by revenue desc, transactions desc, key_events desc, sessions desc, page
+          limit greatest(coalesce(p_limit, 10), 0)
+        ) p
+      ),
+      '[]'::jsonb
+    ),
+    'snippet', case
+      when (select s.enabled from snippet_on s) then jsonb_build_object(
+        'last_at', (select sb.last_at from snippet_bounds sb),
+        'last_order_at', jsonb_build_object(
+          'shopify', (select sb.last_shopify_order_at from snippet_bounds sb),
+          'tracking', (select sb.last_tracking_order_at from snippet_bounds sb)
+        ),
+        'conversions', coalesce(
+          (
+            select jsonb_agg(
+              jsonb_build_object(
+                'day', g.day,
+                'goal', g.goal,
+                'source', g.first_source,
+                'conversions', g.n
+              )
+              order by g.day, g.goal, g.first_source
+            )
+            from (
+              select c.day, c.goal, c.first_source, count(*)::bigint as n
+              from conversions c
+              group by c.day, c.goal, c.first_source
+            ) g
+          ),
+          '[]'::jsonb
+        ),
+        'orders', coalesce(
+          (
+            select jsonb_agg(
+              jsonb_build_object(
+                'day', g.day,
+                'source', g.first_source,
+                'via', g.via,
+                'currency', g.currency,
+                'orders', g.n,
+                'revenue', g.revenue
+              )
+              order by g.day, g.first_source, g.via, g.currency
+            )
+            from (
+              select o.day, o.first_source, o.via, o.currency, count(*)::bigint as n,
+                coalesce(sum(o.value), 0)::double precision as revenue
+              from orders o
+              group by o.day, o.first_source, o.via, o.currency
+            ) g
+          ),
+          '[]'::jsonb
+        ),
+        'pages', coalesce(
+          (
+            select jsonb_agg(jsonb_build_object('page', g.first_key, 'conversions', g.n) order by g.n desc, g.first_key)
+            from (
+              select c.first_key, count(*)::bigint as n
+              from conversions c
+              group by c.first_key
+              order by n desc, c.first_key
+              limit greatest(coalesce(p_limit, 10), 0)
+            ) g
+          ),
+          '[]'::jsonb
+        ),
+        -- Orders' landing pages, the most revenue first, each currency apart.
+        'order_pages', coalesce(
+          (
+            select jsonb_agg(
+              jsonb_build_object('page', g.first_key, 'currency', g.currency, 'orders', g.n, 'revenue', g.revenue)
+              order by g.revenue desc, g.n desc, g.first_key
+            )
+            from (
+              select o.first_key, o.currency, count(*)::bigint as n,
+                coalesce(sum(o.value), 0)::double precision as revenue
+              from orders o
+              group by o.first_key, o.currency
+              order by revenue desc, n desc, o.first_key
+              limit greatest(coalesce(p_limit, 10), 0)
+            ) g
+          ),
+          '[]'::jsonb
+        ),
+        -- The period before, when the snippet's first conversion is no later than its start.
+        'prev', case
+          when b.prev_since is not null
+            and (select sb.first_at from snippet_bounds sb)
+              <= b.prev_since::timestamp at time zone 'UTC'
+          then (
+            select count(*)
+            from public.ai_traffic_events e
+            where e.brand_id = p_brand_id
+              and e.kind = 'conversion'
+              and e.occurred_at >= b.prev_since::timestamp at time zone 'UTC'
+              and e.occurred_at < p_since::timestamp at time zone 'UTC'
+          )
+        end,
+        'orders_prev', case
+          when b.prev_since is not null
+            and (select sb.first_at from snippet_bounds sb)
+              <= b.prev_since::timestamp at time zone 'UTC'
+          then coalesce(
+            (
+              select jsonb_agg(
+                jsonb_build_object('via', g.via, 'currency', g.currency, 'orders', g.n, 'revenue', g.revenue)
+                order by g.via, g.currency
+              )
+              from (
+                select
+                  case when e.origin = 'shopify' then 'shopify' else 'tracking' end as via,
+                  case when e.value is not null then e.currency end as currency,
+                  count(*)::bigint as n,
+                  coalesce(sum(case when e.currency is not null then e.value end), 0)::double precision
+                    as revenue
+                from public.ai_traffic_events e
+                where e.brand_id = p_brand_id
+                  and e.kind = 'conversion'
+                  and e.goal in ('order', 'booking')
+                  and e.occurred_at >= b.prev_since::timestamp at time zone 'UTC'
+                  and e.occurred_at < p_since::timestamp at time zone 'UTC'
+                group by 1, 2
+              ) g
+            ),
+            '[]'::jsonb
+          )
+        end
+      )
+    end
+  )
+  from bounds b;
+$$;
+
+revoke all on function public.ga_ai_value(uuid, date, date, integer) from public, anon;
+grant execute on function public.ga_ai_value(uuid, date, date, integer)
+  to authenticated, service_role;
+
+comment on function public.ga_ai_value(uuid, date, date, integer) is
+  'AI Traffic''s first KPI card and the section under the cards: Google Analytics'' AI sessions, key events, transactions and purchase revenue (in the property''s currency) for one brand between two days, the period before when Analytics covers it, Google organic''s for comparison, by day and AI platform, by landing page; whether the property has ever reported a purchase; the latest synced day; and, with conversions from AI visits on, the snippet''s conversions by day, goal and source. Security invoker: RLS decides the brand.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00571_integration_requests.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00571: integration requests (Settings › Integrations, Coming soon)
+-- ============================================================================
+-- Settings › Integrations lists the integrations in the works (web
+-- src/config/integrations-soon.ts), each with an I want this button, and a
+-- "Don't see yours?" box for one it doesn't list. Each request is a row here,
+-- for the team to see which ones people want first.
+--
+--   * integration_key: a Coming soon key (shopify, ghost …), or 'other' for a
+--     "Don't see yours?" request, whose words are its note. The web checks a
+--     key against its list; here only its shape is checked.
+--   * One row per person and key (I want this again takes it back, a delete);
+--     'other' rows add up, at most 5 a day per person, and are never taken
+--     back, so the daily limit holds.
+--   * brand_id: the brand on screen when it was asked for, when one was.
+--
+-- Schema only: a new, empty table, no backfill. The web writes it as the
+-- person (lib/actions/integration-requests.ts), never with the service role:
+-- row-level security keeps every row the person's own, in their own
+-- organization, on a brand they can access. Ansvisor's team reads the counts
+-- with the service role. No update: a request is added or taken back.
+
+create table if not exists public.integration_requests (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations (id) on delete cascade,
+  brand_id uuid references public.brands (id) on delete set null,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  -- A Coming soon key or 'other': lowercase words joined by dashes.
+  integration_key text not null check (
+    char_length(integration_key) <= 40
+    and integration_key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+  ),
+  -- The person's words, only on an 'other' request.
+  note text check (note is null or char_length(note) between 2 and 200),
+  created_at timestamptz not null default now(),
+  constraint integration_requests_note_only_other
+    check ((integration_key = 'other') = (note is not null))
+);
+
+-- One request per person for each listed integration; 'other' rows add up.
+create unique index if not exists integration_requests_one_per_key
+  on public.integration_requests (organization_id, user_id, integration_key)
+  where integration_key <> 'other';
+
+-- The person's own requests, newest first: the page's read and the daily limit.
+create index if not exists integration_requests_user_created_idx
+  on public.integration_requests (user_id, created_at desc);
+
+-- ─── The daily limits ───────────────────────────────────────────────────────
+-- At most 5 "Don't see yours?" requests a day per person, and 60 rows of any
+-- kind, so the table can't be filled through the API around the page. Counted
+-- as the table's owner, whatever the caller may read.
+
+create or replace function public.integration_requests_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_others integer;
+  v_all integer;
+begin
+  select count(*) filter (where r.integration_key = 'other'), count(*)
+    into v_others, v_all
+    from public.integration_requests r
+   where r.user_id = new.user_id
+     and r.created_at > now() - interval '1 day';
+  if (new.integration_key = 'other' and v_others >= 5) or v_all >= 60 then
+    raise exception 'integration_requests: daily limit reached'
+      using errcode = '54000';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.integration_requests_limit() from public, anon, authenticated;
+
+drop trigger if exists trg_integration_requests_limit on public.integration_requests;
+create trigger trg_integration_requests_limit
+  before insert on public.integration_requests
+  for each row execute function public.integration_requests_limit();
+
+-- ─── Who reads and writes ───────────────────────────────────────────────────
+-- The person, on their own rows, in their own organization. A row made on a
+-- brand is theirs while they can access that brand (00388); one made on no
+-- brand stays theirs. A demo brand's rows are refused (00381): the demo asks
+-- for nothing.
+
+alter table public.integration_requests enable row level security;
+revoke all on table public.integration_requests from anon, authenticated;
+grant select, insert, delete on table public.integration_requests to authenticated;
+grant all on table public.integration_requests to service_role;
+
+drop policy if exists "integration_requests: read own" on public.integration_requests;
+create policy "integration_requests: read own"
+  on public.integration_requests
+  for select
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    and organization_id in (
+      select p.organization_id from public.profiles p where p.id = (select auth.uid())
+    )
+    and (brand_id is null or public.can_access_brand(brand_id))
+  );
+
+-- Added as the person, in their organization, on no brand or one they can access.
+drop policy if exists "integration_requests: add own" on public.integration_requests;
+create policy "integration_requests: add own"
+  on public.integration_requests
+  for insert
+  to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and organization_id in (
+      select p.organization_id from public.profiles p where p.id = (select auth.uid())
+    )
+    and (
+      brand_id is null
+      or (
+        public.can_access_brand(brand_id)
+        and exists (
+          select 1
+          from public.brands b
+          where b.id = integration_requests.brand_id
+            and b.organization_id = integration_requests.organization_id
+        )
+      )
+    )
+  );
+
+-- I want this, clicked again: the person's own request for a listed integration.
+drop policy if exists "integration_requests: withdraw own" on public.integration_requests;
+create policy "integration_requests: withdraw own"
+  on public.integration_requests
+  for delete
+  to authenticated
+  using (
+    user_id = (select auth.uid())
+    and integration_key <> 'other'
+    and organization_id in (
+      select p.organization_id from public.profiles p where p.id = (select auth.uid())
+    )
+    and (brand_id is null or public.can_access_brand(brand_id))
+  );
+
+drop trigger if exists integration_requests_refuse_demo_brand_writes on public.integration_requests;
+create trigger integration_requests_refuse_demo_brand_writes
+  before insert or update or delete on public.integration_requests
+  for each row execute function public.refuse_demo_brand_writes();
+
+comment on table public.integration_requests is
+  'Requests for integrations still to come (00571): I want this on a Coming soon card (one row per person and key, taken back by deleting it) or a "Don''t see yours?" note (integration_key ''other'', at most 5 a day). The person adds, reads and takes back their own rows by RLS; the team reads the counts with the service role.';
+comment on column public.integration_requests.integration_key is
+  'A Coming soon key from web src/config/integrations-soon.ts, or ''other'' for a "Don''t see yours?" request.';
+comment on column public.integration_requests.note is
+  'The person''s words on an ''other'' request (2–200 characters); null otherwise.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00572_chat_open_in.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00572: Open Ansvisor in — where a person lands after signing in
+-- ============================================================================
+-- Settings › Appearance (the redesign, 2026-11-30) lets each person pick
+-- where a sign-in opens while the new Chat is on: Chat Home, their home
+-- among the areas (the Workspace), or the one of the two they used last.
+--
+--   * open_in: 'workspace' (the default: where everyone lands today),
+--     'chat' or 'last'.
+--   * last_mode: the mode the person was in last, 'chat' or 'workspace';
+--     null until they have been in one. Read only for 'last'.
+--
+-- A link to a page (sign-in's ?next=), an invitation, onboarding and the
+-- Workspace switch still open what they open today. Schema only: two
+-- columns with constant defaults on a small table, no backfill. Behind
+-- CHAT_AGENTIC: nothing reads them while the flag is off. The person reads
+-- and writes their own row (00400's policies).
+
+alter table public.chat_user_prefs
+  add column if not exists open_in text not null default 'workspace'
+    check (open_in in ('chat', 'workspace', 'last')),
+  add column if not exists last_mode text
+    check (last_mode in ('chat', 'workspace'));
+
+comment on column public.chat_user_prefs.open_in is
+  'Where a sign-in with no page asked for opens (Settings › Appearance): workspace (the default, the person''s home among the areas), chat (Chat Home) or last (last_mode).';
+comment on column public.chat_user_prefs.last_mode is
+  'The mode the person was in last, chat or workspace (null before either), for open_in = last.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00573_data_health_last_run.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00573: Data health counts the last run on the 24-hour view
+-- ============================================================================
+-- The owner (30 Nov 2026): Insights showed 233 tracked prompts while Data
+-- health expected 474 answers per platform over "Last 24 hours". The card
+-- read the two UTC days a rolling 24 hours touches, so one daily run was
+-- expected twice, while every other number on the 24-hour view counts the
+-- last finished run alone.
+--
+--   * p_complete_to: the last day whose cells count as due. Without it, as
+--     before: up to yesterday, today's cells only once answered. The card
+--     passes a finished run's last day, so what that run didn't answer is
+--     missing even when the run was today.
+--   * p_asked_before: only prompts there were by then (a finished run's
+--     end), so a prompt added after the run isn't expected from it.
+--   * prompts, prompt_locations: the prompts and prompt × location pairs
+--     behind the expected cells, the same on every row, so the card can say
+--     "233 prompts in 237 locations".
+--
+-- Function only: no table, no index, nothing backfilled. The old seven-
+-- argument function is dropped, never kept beside it; a caller that names
+-- only the old arguments still matches, as the new ones have defaults.
+
+drop function if exists public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[]);
+
+create or replace function public.brand_data_health(
+  p_brand_id uuid,
+  p_day_from date default null,
+  p_day_to date default null,
+  p_region text default null,
+  p_topic_id uuid default null,
+  p_platform_models jsonb default null,
+  p_known_cities text[] default null,
+  p_complete_to date default null,
+  p_asked_before timestamptz default null
+)
+returns table (
+  platform text,
+  expected bigint,
+  received bigint,
+  last_answer_at timestamptz,
+  prompts bigint,
+  prompt_locations bigint
+)
+language sql
+stable
+security invoker
+set search_path to 'public'
+as $$
+  with active as (
+    select p.id, p.regions, p.platforms,
+           (p.created_at at time zone 'utc')::date as added_day
+    from public.prompts p
+    join public.prompt_sets ps on ps.id = p.prompt_set_id
+    where ps.brand_id = p_brand_id
+      and p.is_active
+      and (p_topic_id is null or p.topic_id = p_topic_id)
+      -- A run's window: only the prompts there were when it ended.
+      and (p_asked_before is null or p.created_at <= p_asked_before)
+  ),
+  bounds as (
+    -- All time starts on the day the oldest active prompt was added. The
+    -- window never runs past today; complete_to is the last finished day:
+    -- yesterday, or the caller's (a finished run's last day, which may be today).
+    select coalesce(p_day_from, (select min(added_day) from active)) as day_from,
+           least(coalesce(p_day_to, today), today) as day_to,
+           case when p_complete_to is null
+                then least(coalesce(p_day_to, today), today - 1)
+                else least(p_complete_to, coalesce(p_day_to, today), today)
+           end as complete_to
+    from (select (now() at time zone 'utc')::date as today) t
+  ),
+  listed as (
+    -- The countries each provider list names (the worker's supportsCountry).
+    select c.model, array_agg(c.country) as countries
+    from public.cloro_countries c
+    group by c.model
+  ),
+  cells as (
+    -- One per prompt × platform × location, as the worker runs them.
+    select a.id as prompt_id, pl.platform, loc.region,
+           greatest(a.added_day, b.day_from) as first_day
+    from active a
+    cross join bounds b
+    cross join lateral unnest(a.platforms) as pl(platform)
+    cross join lateral (
+      select r from unnest(a.regions) as r
+      union all
+      select null::text where coalesce(cardinality(a.regions), 0) = 0
+    ) as loc(region)
+    left join listed l on l.model = p_platform_models ->> pl.platform
+    where pl.platform <> 'chatgpt-shopping'
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or pl.platform in ('google-aio', 'google-aimode'))
+      -- A city no list names is asked by no engine.
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or p_known_cities is null or upper(loc.region) = any (p_known_cities))
+      -- Nor is an engine in a country its list leaves out.
+      and (loc.region is null or l.model is null
+           or upper(split_part(split_part(loc.region, '~', 1), '-', 1)) = any (l.countries))
+      and (p_region is null or loc.region = p_region)
+      and a.added_day <= b.day_to
+  ),
+  answered as (
+    -- One per prompt × platform × location × day with an answer.
+    select d.prompt_id, d.platform, coalesce(d.region, '') as region, d.day,
+           max(d.max_created_at) as last_at
+    from public.insights_prompt_daily d
+    cross join bounds b
+    where d.brand_id = p_brand_id
+      and d.day between b.day_from and b.day_to
+      and (p_region is null or d.region = p_region)
+      and d.answer_count > 0
+    group by d.prompt_id, d.platform, coalesce(d.region, ''), d.day
+  ),
+  hits as (
+    select c.platform, h.day, h.last_at
+    from cells c
+    join answered h
+      on h.prompt_id = c.prompt_id
+     and h.platform = c.platform
+     and h.region = coalesce(c.region, '')
+     and h.day >= c.first_day
+  ),
+  due as (
+    -- Whole days due per platform, up to the last finished day.
+    select c.platform,
+           sum(greatest((select complete_to from bounds) - c.first_day + 1, 0))::bigint as days
+    from cells c
+    group by c.platform
+  ),
+  got as (
+    select h.platform,
+           count(*)::bigint as received,
+           count(*) filter (where h.day > (select complete_to from bounds))::bigint as today,
+           max(h.last_at) as last_at
+    from hits h
+    group by h.platform
+  )
+  select d.platform,
+         d.days + coalesce(g.today, 0) as expected,
+         coalesce(g.received, 0) as received,
+         g.last_at as last_answer_at,
+         -- The same on every row: the prompts and prompt × location pairs
+         -- the expected cells come from, so 233 prompts and 474 expected read
+         -- as 233 prompts in 237 locations over two days.
+         (select count(distinct c.prompt_id) from cells c)::bigint as prompts,
+         (select count(distinct c.prompt_id::text || '|' || coalesce(c.region, ''))
+            from cells c)::bigint as prompt_locations
+  from due d
+  left join got g on g.platform = d.platform
+  order by d.platform;
+$$;
+
+revoke all on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[], date, timestamptz) from public, anon;
+grant execute on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[], date, timestamptz)
+  to authenticated, service_role;
+
+comment on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[], date, timestamptz) is
+  'Data health on Insights (00568, 00573): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added, less the engine × country pairs and unknown cities the worker skips; days after p_complete_to, by default today, only once answered; with p_asked_before, only prompts there were by then), how many of those cells were answered, the last answer, and the prompts and prompt × location pairs behind them. Security invoker: RLS decides the brand.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00574_site_audit_google_eligibility.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00574: Site Audit — Google AI Overviews & AI Mode eligibility
+-- ============================================================================
+-- Each audited page gets a group of Google's basics for AI Overviews and AI
+-- Mode (the owner's spec, 2026-12-01): indexable, snippet allowed, Googlebot
+-- can read the page, main text in the page's HTML, dates agree. It is shown
+-- as its own section of the report and is never part of the page's score
+-- or the 49 signals, so it lives beside them, not in audit_signal_results.
+--
+--   * google_eligibility: the group as the audit found it
+--     (server lib/audit/google-eligibility.js): its checks, each with a
+--     status, findings and fixes; the line that isn't a check; the main
+--     text's hash and dateModified, which the page's next audit compares
+--     with. "Mark fixed" reads the page again and writes it back with
+--     `recheckedAt`. Null for an audit from before this, or one whose group
+--     couldn't be worked out.
+--
+-- Schema only: one nullable column, no default, nothing backfilled; older
+-- audits show no group until the page is audited again. Read and written
+-- by the API (service role); the members' policies on site_audits (00017)
+-- already cover the row.
+
+alter table public.site_audits
+  add column if not exists google_eligibility jsonb;
+
+comment on column public.site_audits.google_eligibility is
+  'Google AI Overviews & AI Mode eligibility (lib/audit/google-eligibility.js): checks with status, findings and fixes, the info line, the main-text hash and dateModified for the next audit; recheckedAt after Mark fixed. Not part of the score. Null before 00574.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00575_brand_aliases.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00575: A brand's other names
+-- ============================================================================
+-- An e-commerce brand saved as "Lacoste (Eren)" showed no mentions: answers
+-- name it "Lacoste", and a mention was counted on the saved name alone.
+-- Tracking now matches the brand by its name, that name without a note in
+-- brackets, and the other names saved here (Settings › General, "Other
+-- names"), as a competitor is matched by the names merged into it (00543).
+--
+-- aliases: at most 20 names of at most 100 characters each, as the app saves
+-- them (trimmed, each once). Admins and managers change them, as the brand's
+-- other settings (brands: admin/manager update).
+--
+-- Schema only: a column with a constant default, nothing backfilled.
+
+alter table public.brands
+  add column if not exists aliases text[] not null default '{}'
+    check (
+      cardinality(aliases) <= 20
+      and char_length(array_to_string(aliases, '')) <= 2000
+    );
+
+comment on column public.brands.aliases is
+  '00575: other names AI answers may use for the brand (at most 20, 100 characters each), matched as its name when answers are counted.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00576_mcp_rate_limit.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00576: A request limit for MCP and its REST API, per credential
+-- ============================================================================
+-- Nothing limited how often an API key or an app's sign-in connection could
+-- call /api/mcp (and the REST routes that sign in the same way). The web app
+-- runs on serverless functions, so a counter in memory would be per instance:
+-- the count lives here instead.
+--
+--   * mcp_request_counts: one row per credential and fixed window (a minute
+--     by default). credential_id is the API key's id, or `oauth:<grant id>`
+--     for an app's connection (McpAuthContext.apiKeyId).
+--   * mcp_rate_hit(): adds one request to the credential's current window and
+--     returns the count and the seconds left in the window, atomically (one
+--     insert ... on conflict). The first request of a new window deletes the
+--     credential's older windows, and at most 200 rows of any credential's
+--     windows older than an hour, so the table stays about one row per
+--     credential in use.
+--
+-- Only the service role reads or writes it (lib/mcp/rate-limit.ts): RLS on,
+-- no policies, nothing granted to anon or authenticated.
+--
+-- Schema and a function only: a new, empty table; nothing backfilled.
+
+create table if not exists public.mcp_request_counts (
+  credential_id text not null,
+  window_start timestamptz not null,
+  request_count integer not null default 0,
+  primary key (credential_id, window_start)
+);
+
+comment on table public.mcp_request_counts is
+  '00576: MCP/REST API requests per credential (API key id, or oauth:<grant id>) per fixed window, for the request limit. Service role only.';
+
+alter table public.mcp_request_counts enable row level security;
+revoke all on table public.mcp_request_counts from public, anon, authenticated;
+grant all on table public.mcp_request_counts to service_role;
+
+create or replace function public.mcp_rate_hit(
+  p_credential_id text,
+  p_window_seconds integer default 60
+)
+returns table (hit_count integer, retry_after_seconds integer)
+language plpgsql
+volatile
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_window integer := greatest(coalesce(p_window_seconds, 60), 1);
+  v_start timestamptz := to_timestamp(
+    floor(extract(epoch from now()) / v_window) * v_window
+  );
+  v_count integer;
+begin
+  insert into public.mcp_request_counts as c (credential_id, window_start, request_count)
+  values (p_credential_id, v_start, 1)
+  on conflict (credential_id, window_start)
+  do update set request_count = c.request_count + 1
+  returning c.request_count into v_count;
+
+  -- A new window: drop this credential's old ones, and a few stale rows of
+  -- credentials no longer in use, so the table never grows.
+  if v_count = 1 then
+    delete from public.mcp_request_counts
+    where credential_id = p_credential_id
+      and window_start < v_start;
+    delete from public.mcp_request_counts
+    where ctid in (
+      select ctid from public.mcp_request_counts
+      where window_start < now() - interval '1 hour'
+      limit 200
+    );
+  end if;
+
+  return query
+  select v_count,
+         greatest(
+           ceil(extract(epoch from (v_start + make_interval(secs => v_window) - now())))::integer,
+           1
+         );
+end;
+$$;
+
+comment on function public.mcp_rate_hit(text, integer) is
+  '00576: counts one MCP/REST API request for a credential in the current fixed window; returns the count and the seconds left in the window. Service role only.';
+
+revoke all on function public.mcp_rate_hit(text, integer) from public, anon, authenticated;
+grant execute on function public.mcp_rate_hit(text, integer) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00577_shopping_card_brand_matches.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00577: A brand's shopping cards matched again
+-- ============================================================================
+-- A shopping card's brand (matched_brand_id, matched_brand_role: own,
+-- competitor or other) was decided once, when the card was stored, with the
+-- brand's names, domains and competitors of that moment. A brand renamed
+-- ("Lacoste (Eren)" → "Lacoste"), given other names (00575) or another domain
+-- kept its old matches, and the Shelf said "You're not on this shelf" beside
+-- the brand's own product.
+--
+-- The API now matches a brand's stored cards again after such a change
+-- (server/src/lib/shopping-card-rematch.js), a page at a time, and writes the
+-- matches that changed through this function. Function only: nothing is
+-- backfilled here; the API and server/src/scripts/rematch-shopping-cards.js
+-- do it, chunked, per brand.
+--
+-- set_shopping_card_brand_matches(p_brand_id, p_matches): p_matches is
+-- [{"id", "matched_brand_id", "role"}]. Only the brand's own cards change, and
+-- only those whose match changed; returns how many did. A match must name the
+-- brand itself (own), one of its competitors (competitor) or nothing (other):
+-- any other entry is skipped. A card no longer the brand's own loses its
+-- catalog product (00360), which only the brand's own cards have.
+
+create or replace function public.set_shopping_card_brand_matches(p_brand_id uuid, p_matches jsonb)
+returns integer
+language sql
+security definer
+set search_path = public
+as $$
+  with m as (
+    select
+      (e->>'id')::uuid as id,
+      nullif(e->>'matched_brand_id', '')::uuid as matched_id,
+      e->>'role' as role
+    from jsonb_array_elements(coalesce(p_matches, '[]'::jsonb)) as e
+  ),
+  valid as (
+    select m.*
+    from m
+    where (m.role = 'own' and m.matched_id = p_brand_id)
+       or (m.role = 'other' and m.matched_id is null)
+       or (
+         m.role = 'competitor'
+         and exists (
+           select 1 from public.competitors k
+           where k.id = m.matched_id and k.brand_id = p_brand_id
+         )
+       )
+  ),
+  changed as (
+    update public.prompt_result_shopping_cards c
+    set matched_brand_id = v.matched_id,
+        matched_brand_role = v.role,
+        catalog_product_id = case when v.role = 'own' then c.catalog_product_id else null end,
+        catalog_match = case when v.role = 'own' then c.catalog_match else null end
+    from valid v
+    where c.id = v.id
+      and c.brand_id = p_brand_id
+      and (
+        c.matched_brand_id is distinct from v.matched_id
+        or c.matched_brand_role is distinct from v.role
+      )
+    returning 1
+  )
+  select count(*)::integer from changed;
+$$;
+
+revoke all on function public.set_shopping_card_brand_matches(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.set_shopping_card_brand_matches(uuid, jsonb) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00578_brand_content_rules_size.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Brand standards (always, never, voice, signatureTerms) live in the same
+-- brands.content_rules jsonb as the banned phrases and source rules, so no
+-- new column is needed. This only caps the stored value's size as a
+-- backstop to the limits the web app validates (30 items of 200 characters
+-- per list, a 600 character voice). NOT VALID: schema only, no scan of the
+-- existing rows; it checks every new write.
+alter table public.brands
+  add constraint brands_content_rules_size
+  check (content_rules is null or pg_column_size(content_rules) <= 65536) not valid;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00579_source_site_roles.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00579: Source signals only for sites a brand can earn a place on
+-- ============================================================================
+-- The citation-source signals (third_party_presence_gap,
+-- competitor_cited_source, competitor_winning_source,
+-- authority_citation_gap, third_party_citation_gap) treated every cited site
+-- as one to "earn a place on". Many are a business's own site: a brand's
+-- store, a retailer or a marketplace. Being named there is a commercial
+-- deal, not content or SEO work, so no signal or action should ask for it.
+--
+-- What role a site plays is read by the model once, from its address only,
+-- and kept for every workspace for 90 days (unknown: a day), as
+-- content_source_classes (00264) keeps a site's kind for the editor: what
+-- a public website is isn't any workspace's own data. Server-only.
+
+create table if not exists public.source_site_roles (
+  -- A site as the citations name it: lower case, without "www.", a public
+  -- DNS name only (as content_source_classes.host).
+  host text primary key
+    check (
+      char_length(host) between 1 and 253
+      and host ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$'
+      and host !~ '^www\.'
+    ),
+  -- commerce: a business's own site that sells (a brand's site or store, a
+  -- retailer, a marketplace); publication: news, magazines, blogs; community:
+  -- forums and Q&A; social: social networks and video; review: review and
+  -- comparison sites; reference: encyclopedias, directories, institutions;
+  -- unknown: the model doesn't know the site (asked again after a day).
+  role text not null
+    check (role in ('commerce', 'publication', 'community', 'social', 'review', 'reference', 'unknown')),
+  model text check (model is null or char_length(model) <= 100),
+  classified_at timestamptz not null default now()
+);
+
+alter table public.source_site_roles enable row level security;
+revoke all on table public.source_site_roles from anon, authenticated;
+grant all on table public.source_site_roles to service_role;
+
+comment on table public.source_site_roles is
+  'Source signals (00579): the role a cited site plays (commerce, publication, community, social, review, reference; unknown when the model doesn''t know it), read by the model from the address alone. Commerce and unknown sites raise no source signal. Kept 90 days (unknown, a day), shared by every workspace; server-only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00580_ae_source_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00580: The pages and prompts behind a source signal
+-- ============================================================================
+-- A source signal named only a site ("reddit.com"), never which of its pages
+-- AI answers cite or for which prompts, so nobody could act on it. For the
+-- few sites a night raises, this reads each one's most cited pages and the
+-- prompts whose answers cite it most, in the brand's window.
+--
+-- Reads from the domain index (citation_urls.domain is stored without
+-- "www." and lower case) and the (url_id, brand_id) index on citations: a
+-- handful of sites' URLs, not the brand's whole window.
+
+create or replace function public.ae_source_pages(
+  p_brand_id uuid,
+  p_from timestamptz,
+  p_domains text[]
+)
+returns jsonb
+language sql stable
+as $$
+  with u as materialized (
+    select id, url, domain
+    from public.citation_urls
+    where domain = any (p_domains)
+  ),
+  hit as materialized (
+    select distinct u.domain, u.url, prc.prompt_result_id as rid
+    from u
+    join public.prompt_result_citations prc
+      on prc.url_id = u.id and prc.brand_id = p_brand_id and prc.created_at >= p_from
+  ),
+  pages as (
+    select domain, url, count(*) as answers,
+           row_number() over (partition by domain order by count(*) desc, url) as rank
+    from hit
+    group by domain, url
+  ),
+  prompts as (
+    select hit.domain, r.prompt_id, count(distinct hit.rid) as answers,
+           row_number() over (
+             partition by hit.domain order by count(distinct hit.rid) desc, r.prompt_id
+           ) as rank
+    from hit
+    join public.prompt_results r on r.id = hit.rid
+    where r.prompt_id is not null
+    group by hit.domain, r.prompt_id
+  )
+  select coalesce(jsonb_object_agg(d.domain, jsonb_build_object(
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object('url', p.url, 'answers', p.answers) order by p.rank)
+      from pages p where p.domain = d.domain and p.rank <= 5
+    ), '[]'::jsonb),
+    'prompts', coalesce((
+      select jsonb_agg(jsonb_build_object('id', q.prompt_id, 'answers', q.answers) order by q.rank)
+      from prompts q where q.domain = d.domain and q.rank <= 5
+    ), '[]'::jsonb)
+  )), '{}'::jsonb)
+  from (select distinct domain from hit) d
+$$;
+
+revoke all on function public.ae_source_pages(uuid, timestamptz, text[]) from public, anon, authenticated;
+grant execute on function public.ae_source_pages(uuid, timestamptz, text[]) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00581_site_sitemap_urls.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00581: Every page a brand's sitemap lists
+-- ============================================================================
+-- site_pages (00104) keeps 500 pages a brand, read for their title and
+-- headings, and many screens count on that list. A shop's sitemap lists
+-- thousands, so "your site has a similar page" and the catalog's category
+-- pages missed most of them. This keeps the sitemap's addresses alone, up to
+-- 5,000 a brand, written when the page inventory refreshes; nothing is read
+-- from the pages themselves.
+--
+-- A new, empty table: it applies in seconds. Server only.
+
+create table public.site_sitemap_urls (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  -- In site_pages' canonical form (site-pages.js normalizePageUrl).
+  url text not null,
+  -- From the sitemap, when it gives one.
+  lastmod timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (brand_id, url)
+);
+
+comment on table public.site_sitemap_urls is
+  'Page inventory (00581): every page address a brand''s sitemap lists, up to 5,000, written with site_pages. Server only.';
+
+alter table public.site_sitemap_urls enable row level security;
+
+revoke all on table public.site_sitemap_urls from public, anon, authenticated;
+grant all on table public.site_sitemap_urls to service_role;
+-- No grant and no policy for a session (anon, authenticated): it reads no row.
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00582_no_card_trial.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00582: The free trial without a card
+-- ============================================================================
+-- A free trial can start without a card (web/src/lib/billing/no-card-trial.ts):
+-- Stripe keeps the subscription trialing and cancels it at the trial's end
+-- unless a card is added. Until then the workspace tracks less than the plan
+-- (config/plans no-card limits). Five columns on organizations:
+--   - trial_without_card: true while the trial runs with no card; the card
+--     added sets it back to false, and the plan's own limits apply;
+--   - no_card_trial_started_at: when such a trial started, kept for good, so
+--     a workspace gets one, and a day's starts can be counted;
+--   - no_card_trial_email: who started it (lowercased), kept for good, so the
+--     same address, or a company's domain, doesn't get a second one;
+--   - no_card_trial_card_at: when a card was saved to it. The trial keeps its
+--     smaller limits (more is paid for, owner 2026-12-04) and Starter starts
+--     on the saved card when the trial ends;
+--   - no_card_trial_plan: the plan clicked to start it, starter or growth. A
+--     Growth trial also tracks Google AI Overviews (owner, 2026-12-04).
+--
+-- Columns with a constant default or none, on a small table: applies in
+-- seconds. Server only: a session can't set them (their own guard, as
+-- 00546's columns).
+
+alter table public.organizations
+  add column if not exists trial_without_card boolean not null default false,
+  add column if not exists no_card_trial_started_at timestamptz,
+  add column if not exists no_card_trial_email text,
+  add column if not exists no_card_trial_card_at timestamptz,
+  add column if not exists no_card_trial_plan text
+    check (no_card_trial_plan is null or no_card_trial_plan in ('starter', 'growth'));
+
+comment on column public.organizations.trial_without_card is
+  'Free trial without a card (00582): true while the trial runs with no card (smaller limits), false once a card is added or for any other workspace. Written by the billing routes and the Stripe webhook; server only.';
+comment on column public.organizations.no_card_trial_started_at is
+  'Free trial without a card (00582): when it started; kept after the trial, so a workspace has one, and the day''s starts are counted. Server only.';
+
+comment on column public.organizations.no_card_trial_email is
+  'Free trial without a card (00582): the address that started it, lowercased; kept after the trial, so the address or its company domain gets one. Server only.';
+
+comment on column public.organizations.no_card_trial_card_at is
+  'Free trial without a card (00582): when a card was saved to it; the trial keeps its smaller limits and Starter starts on the card at its end. Server only.';
+
+comment on column public.organizations.no_card_trial_plan is
+  'Free trial without a card (00582): the plan clicked to start it (starter or growth); a Growth trial also tracks Google AI Overviews. Server only.';
+
+create or replace function public.guard_organization_no_card_trial_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+
+  if (tg_op = 'INSERT' and (new.trial_without_card is distinct from false
+                            or new.no_card_trial_started_at is not null
+                            or new.no_card_trial_email is not null
+                            or new.no_card_trial_card_at is not null
+                            or new.no_card_trial_plan is not null))
+     or (tg_op = 'UPDATE' and (new.trial_without_card is distinct from old.trial_without_card
+                               or new.no_card_trial_started_at is distinct from old.no_card_trial_started_at
+                               or new.no_card_trial_email is distinct from old.no_card_trial_email
+                               or new.no_card_trial_card_at is distinct from old.no_card_trial_card_at
+                               or new.no_card_trial_plan is distinct from old.no_card_trial_plan))
+  then
+    raise exception 'organization column is managed server-side and cannot be set from the client'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists organizations_guard_no_card_trial_columns on public.organizations;
+
+create trigger organizations_guard_no_card_trial_columns
+  before insert or update on public.organizations
+  for each row
+  execute function public.guard_organization_no_card_trial_columns();
+
+-- The day's no-card trials are counted by when they started.
+create index if not exists organizations_no_card_trial_started_at_idx
+  on public.organizations (no_card_trial_started_at)
+  where no_card_trial_started_at is not null;
+
+-- One no-card trial an address, or a company's domain.
+create index if not exists organizations_no_card_trial_email_idx
+  on public.organizations (no_card_trial_email)
+  where no_card_trial_email is not null;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00583_gsc_gen_ai_stats.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00583: Search Console's Generative AI report, uploaded by hand
+-- ============================================================================
+-- Search Console reports a site's clicks and impressions in Google's AI
+-- Overviews and AI Mode (Performance › Generative AI), but the Search
+-- Analytics API can't return them. So a brand's admin or manager exports the
+-- report (CSV) and uploads it on AI Traffic › Google Search; the browser reads
+-- the file (lib/gsc-gen-ai-import.ts) and sends its rows here, through
+-- import_gsc_gen_ai, in one transaction.
+--
+--   * gsc_gen_ai_daily: the report's chart, one row per brand and day. Each
+--     upload adds its days and replaces the days it has again, so the history
+--     grows upload by upload.
+--   * gsc_gen_ai_pages: the report's pages table, totals over the upload's
+--     period. Each upload replaces the brand's pages.
+--   * gsc_gen_ai_imports: the brand's latest upload: its period, when and by
+--     whom, for "Uploaded on …" and the reminder to upload again.
+--
+-- AI Overviews and AI Mode come as one total: the report doesn't split them.
+-- Schema only: new, empty tables, no backfill. Members read; only
+-- import_gsc_gen_ai writes, as the person, after checking they are an admin
+-- or a manager who can access the brand. A demo brand's rows are refused.
+
+create table if not exists public.gsc_gen_ai_daily (
+    brand_id uuid not null references public.brands(id) on delete cascade,
+    date date not null,
+    clicks integer not null default 0 check (clicks >= 0),
+    impressions integer not null default 0 check (impressions >= 0),
+    updated_at timestamptz not null default now(),
+    primary key (brand_id, date)
+);
+
+create table if not exists public.gsc_gen_ai_pages (
+    brand_id uuid not null references public.brands(id) on delete cascade,
+    page text not null check (char_length(page) between 1 and 2048),
+    clicks integer not null default 0 check (clicks >= 0),
+    impressions integer not null default 0 check (impressions >= 0),
+    primary key (brand_id, page)
+);
+
+create table if not exists public.gsc_gen_ai_imports (
+    brand_id uuid primary key references public.brands(id) on delete cascade,
+    -- The first and last day of the uploaded report.
+    period_start date not null,
+    period_end date not null check (period_end >= period_start),
+    days integer not null default 0,
+    pages integer not null default 0,
+    imported_by uuid references public.profiles(id) on delete set null,
+    imported_at timestamptz not null default now()
+);
+
+-- ─── Who reads and writes ───────────────────────────────────────────────────
+-- Through the brands table, so brand access (00388, 00389) applies. No write
+-- grant: import_gsc_gen_ai writes.
+
+alter table public.gsc_gen_ai_daily enable row level security;
+alter table public.gsc_gen_ai_pages enable row level security;
+alter table public.gsc_gen_ai_imports enable row level security;
+
+revoke all on table public.gsc_gen_ai_daily from anon, authenticated;
+revoke all on table public.gsc_gen_ai_pages from anon, authenticated;
+revoke all on table public.gsc_gen_ai_imports from anon, authenticated;
+grant select on table public.gsc_gen_ai_daily to authenticated;
+grant select on table public.gsc_gen_ai_pages to authenticated;
+grant select on table public.gsc_gen_ai_imports to authenticated;
+grant all on table public.gsc_gen_ai_daily to service_role;
+grant all on table public.gsc_gen_ai_pages to service_role;
+grant all on table public.gsc_gen_ai_imports to service_role;
+
+drop policy if exists "gsc_gen_ai_daily: member select" on public.gsc_gen_ai_daily;
+create policy "gsc_gen_ai_daily: member select"
+  on public.gsc_gen_ai_daily
+  for select
+  to authenticated
+  using (
+    brand_id in (
+      select b.id from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+drop policy if exists "gsc_gen_ai_pages: member select" on public.gsc_gen_ai_pages;
+create policy "gsc_gen_ai_pages: member select"
+  on public.gsc_gen_ai_pages
+  for select
+  to authenticated
+  using (
+    brand_id in (
+      select b.id from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+drop policy if exists "gsc_gen_ai_imports: member select" on public.gsc_gen_ai_imports;
+create policy "gsc_gen_ai_imports: member select"
+  on public.gsc_gen_ai_imports
+  for select
+  to authenticated
+  using (
+    brand_id in (
+      select b.id from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+create or replace trigger gsc_gen_ai_daily_refuse_demo_brand_writes
+  before insert or update or delete on public.gsc_gen_ai_daily
+  for each row execute function public.refuse_demo_brand_writes();
+create or replace trigger gsc_gen_ai_pages_refuse_demo_brand_writes
+  before insert or update or delete on public.gsc_gen_ai_pages
+  for each row execute function public.refuse_demo_brand_writes();
+create or replace trigger gsc_gen_ai_imports_refuse_demo_brand_writes
+  before insert or update or delete on public.gsc_gen_ai_imports
+  for each row execute function public.refuse_demo_brand_writes();
+
+-- ─── The upload ─────────────────────────────────────────────────────────────
+-- p_days: [{"date":"2026-09-03","clicks":2,"impressions":196}, …]
+-- p_pages: [{"page":"https://…","clicks":35,"impressions":5010}, …]
+-- Refused (42501) unless the caller is an admin or a manager of the brand's
+-- organization who can access the brand. At most 1,000 days and 5,000 pages.
+
+create or replace function public.import_gsc_gen_ai(
+    p_brand_id uuid,
+    p_days jsonb,
+    p_pages jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+    v_uid uuid := auth.uid();
+    v_start date;
+    v_end date;
+    v_days integer;
+    v_pages integer;
+begin
+    if v_uid is null
+       or not public.can_access_brand(p_brand_id)
+       or not exists (
+           select 1
+           from public.brands b
+           join public.profiles p on p.organization_id = b.organization_id
+           where b.id = p_brand_id
+             and p.id = v_uid
+             and p.role in ('admin', 'manager')
+       )
+    then
+        raise exception 'import_gsc_gen_ai: not allowed' using errcode = '42501';
+    end if;
+
+    if jsonb_typeof(p_days) <> 'array' or jsonb_typeof(p_pages) <> 'array'
+       or jsonb_array_length(p_days) = 0
+       or jsonb_array_length(p_days) > 1000
+       or jsonb_array_length(p_pages) > 5000
+    then
+        raise exception 'import_gsc_gen_ai: invalid rows' using errcode = '22023';
+    end if;
+
+    insert into public.gsc_gen_ai_daily (brand_id, date, clicks, impressions, updated_at)
+    select p_brand_id, (d->>'date')::date,
+           greatest(0, (d->>'clicks')::integer),
+           greatest(0, (d->>'impressions')::integer),
+           now()
+    from jsonb_array_elements(p_days) d
+    on conflict (brand_id, date) do update
+        set clicks = excluded.clicks,
+            impressions = excluded.impressions,
+            updated_at = excluded.updated_at;
+
+    select min((d->>'date')::date), max((d->>'date')::date), count(*)
+      into v_start, v_end, v_days
+      from jsonb_array_elements(p_days) d;
+
+    delete from public.gsc_gen_ai_pages where brand_id = p_brand_id;
+    insert into public.gsc_gen_ai_pages (brand_id, page, clicks, impressions)
+    select p_brand_id, x.page, sum(x.clicks), sum(x.impressions)
+    from (
+        select left(p->>'page', 2048) as page,
+               greatest(0, (p->>'clicks')::integer) as clicks,
+               greatest(0, (p->>'impressions')::integer) as impressions
+        from jsonb_array_elements(p_pages) p
+        where coalesce(p->>'page', '') <> ''
+    ) x
+    group by x.page;
+    get diagnostics v_pages = row_count;
+
+    insert into public.gsc_gen_ai_imports
+        (brand_id, period_start, period_end, days, pages, imported_by, imported_at)
+    values (p_brand_id, v_start, v_end, v_days, v_pages, v_uid, now())
+    on conflict (brand_id) do update
+        set period_start = excluded.period_start,
+            period_end = excluded.period_end,
+            days = excluded.days,
+            pages = excluded.pages,
+            imported_by = excluded.imported_by,
+            imported_at = excluded.imported_at;
+
+    return jsonb_build_object(
+        'days', v_days,
+        'pages', v_pages,
+        'periodStart', v_start,
+        'periodEnd', v_end
+    );
+end;
+$$;
+
+revoke execute on function public.import_gsc_gen_ai(uuid, jsonb, jsonb) from public, anon;
+grant execute on function public.import_gsc_gen_ai(uuid, jsonb, jsonb) to authenticated;
+
+comment on table public.gsc_gen_ai_daily is
+  'Search Console Generative AI report (00583): a brand''s clicks and impressions in Google''s AI Overviews and AI Mode by day, from uploaded exports (one total, not split). Each upload adds and replaces days. Members read; import_gsc_gen_ai writes.';
+comment on table public.gsc_gen_ai_pages is
+  'Search Console Generative AI report (00583): the latest upload''s pages with their clicks and impressions over its period. Members read; import_gsc_gen_ai replaces them.';
+comment on table public.gsc_gen_ai_imports is
+  'Search Console Generative AI report (00583): the brand''s latest upload: period, row counts, who and when. Members read; import_gsc_gen_ai writes.';
+comment on function public.import_gsc_gen_ai(uuid, jsonb, jsonb) is
+  'Saves an uploaded Search Console Generative AI export (00583) for a brand in one transaction: upserts its days, replaces its pages, records the upload. Admins and managers who can access the brand only (42501 otherwise).';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00584_brand_playbooks.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00584: Playbooks (Action Center's first tab)
+-- ============================================================================
+-- A brand runs one playbook: a goal picked from three for its site type
+-- (web/src/lib/playbooks/definitions.ts), walked through in four phases. Its
+-- steps tick themselves from the brand's data, as Getting started's do
+-- (00196), so only what the data can't show is kept here:
+--   - brand_playbooks: the goal picked, when, by whom, and what was measured
+--     when it started (the prompts tracked, the goal's value), so a step
+--     like "track 30 new prompts" and the goal's change read against it;
+--   - brand_playbook_steps: a step given to a person, skipped, or its page
+--     opened from it (the day-14 report: the data can't show it's been read).
+-- Option and step keys are the web's: not enums, so a new one takes no
+-- migration. Switching the goal keeps the steps done (they're the data's).
+--
+-- Two new empty tables: applies in seconds. Members read; admins and
+-- managers write, as Getting started (00197). The demo brand's sample data
+-- keeps none (00381).
+
+create table if not exists public.brand_playbooks (
+  brand_id uuid primary key references public.brands(id) on delete cascade,
+  option text not null check (option ~ '^[a-z_]{1,40}$'),
+  started_at timestamptz not null default now(),
+  started_by uuid references public.profiles(id) on delete set null,
+  -- What was measured when the playbook started: { prompts, goal }.
+  baseline jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+comment on table public.brand_playbooks is
+  'Playbooks (Action Center): the goal a brand runs (an option of its site type''s playbook, web/src/lib/playbooks), since when, and what was measured then.';
+
+create table if not exists public.brand_playbook_steps (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  step text not null check (step ~ '^[a-z_]{1,40}$'),
+  assignee_id uuid references public.profiles(id) on delete set null,
+  skipped_at timestamptz,
+  opened_at timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (brand_id, step)
+);
+
+comment on table public.brand_playbook_steps is
+  'Playbooks (Action Center): a step given to a person, skipped, or opened from the playbook. Done is never stored: the brand''s data shows it.';
+
+create or replace trigger brand_playbooks_updated_at
+  before update on public.brand_playbooks
+  for each row execute function public.handle_updated_at();
+
+create or replace trigger brand_playbook_steps_updated_at
+  before update on public.brand_playbook_steps
+  for each row execute function public.handle_updated_at();
+
+alter table public.brand_playbooks enable row level security;
+alter table public.brand_playbook_steps enable row level security;
+
+create policy "brand_playbooks: member select"
+  on public.brand_playbooks
+  for select
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+create policy "brand_playbooks: admin/manager insert"
+  on public.brand_playbooks
+  for insert
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create policy "brand_playbooks: admin/manager update"
+  on public.brand_playbooks
+  for update
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  )
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create policy "brand_playbook_steps: member select"
+  on public.brand_playbook_steps
+  for select
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+create policy "brand_playbook_steps: admin/manager insert"
+  on public.brand_playbook_steps
+  for insert
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create policy "brand_playbook_steps: admin/manager update"
+  on public.brand_playbook_steps
+  for update
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  )
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create or replace trigger brand_playbooks_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_playbooks
+  for each row execute function public.refuse_demo_brand_writes();
+
+create or replace trigger brand_playbook_steps_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_playbook_steps
+  for each row execute function public.refuse_demo_brand_writes();
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00585_playbook_step_done.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Playbooks (Action Center): when a step was first seen done.
+--
+-- A step's done state is still worked out from the brand's data on every
+-- read (00584). done_at only records the first time the playbook page found
+-- it done, so the step's playbook_step_done event is sent once
+-- (web/src/lib/actions/playbooks.ts recordPlaybookProgress). Nullable, no
+-- backfill: steps already done are recorded on the next visit.
+
+alter table public.brand_playbook_steps
+  add column if not exists done_at timestamptz;
+
+comment on column public.brand_playbook_steps.done_at is
+  'When the playbook page first found the step done (its data shows it): the step''s playbook_step_done event is sent once. Done itself is never stored.';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00586_profiles_kpi_pins.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00586: a person's pinned metric cards on Visibility's Overview
+-- ============================================================================
+-- profiles.kpi_pins: the cards the person keeps in the Overview's one row,
+-- in the order they pinned them, at most five ("visibility", "coverage", …);
+-- null until they pin, and the web's defaults apply. Per person, never per
+-- workspace or brand, so every device and brand shows the same row (owner,
+-- 2026-12-06). Theirs to set, on their own row ("profiles: own row update",
+-- 00001): 00228's guard keeps role and organization with the server and
+-- leaves this column to the person.
+--
+-- Schema only: one nullable column on a small table, no backfill. The check
+-- only keeps a stray value out; which cards exist is the web app's list
+-- (web/src/lib/insights-kpi-pins.ts), so a new card needs no migration.
+
+alter table public.profiles
+  add column if not exists kpi_pins text[]
+    constraint profiles_kpi_pins_format check (
+      kpi_pins is null
+      or (
+        cardinality(kpi_pins) between 1 and 5
+        and array_position(kpi_pins, null) is null
+      )
+    );
+
+comment on column public.profiles.kpi_pins is
+  'The metric cards the person pinned to Visibility Overview''s row, in order, at most five (web/src/lib/insights-kpi-pins.ts); null = the defaults.';
 

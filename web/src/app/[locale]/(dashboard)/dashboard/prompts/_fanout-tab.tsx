@@ -28,7 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Check, ChevronRight, Info, Plus, Loader2, Search } from 'lucide-react';
+import { Check, ChevronRight, Plus, Loader2, Search } from 'lucide-react';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
@@ -38,6 +38,7 @@ import { isNoTopics } from '@/lib/topics-required';
 import {
   FanoutEngineNotices,
   FanoutEngineStrip,
+  FanoutInfo,
   PromptEnginesCell,
   platformLabel,
 } from './_fanout-engines';
@@ -123,6 +124,7 @@ export function QueryFanoutTab({
   // instead, and the intents (an AI call the API refuses then) aren't asked.
   const { guard, isLocked } = useUpgradeGate();
   const t = useTranslations('prompts.fanout');
+  const tHeader = useTranslations('prompts.header');
   const tActions = useTranslations('readOnly.actions');
   // A brand with no topic yet: Track asks for one first.
   const topicFirst = useTopicFirstDialog({ onAddTopic });
@@ -227,7 +229,7 @@ export function QueryFanoutTab({
         if (!isLocked) void classifyProgressively(result.subQueries.map((s) => s.query));
       } catch (err) {
         console.error('[fanout] load failed', err);
-        toast.error(userErrorMessage(err, 'Failed to load query fan-out — please retry.'));
+        toast.error(userErrorMessage(err, t('loadFailed')));
         setData({
           subQueries: [],
           totalObserved: 0,
@@ -241,7 +243,7 @@ export function QueryFanoutTab({
         }
       }
     },
-    [brandId, range, classifyProgressively, isLocked],
+    [brandId, range, classifyProgressively, isLocked, t],
   );
 
   useEffect(() => {
@@ -378,7 +380,20 @@ export function QueryFanoutTab({
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-4">
-          <CardTitle className="text-sm font-medium">Query Fan-out</CardTitle>
+          <div className="flex items-center gap-1">
+            <CardTitle className="text-sm font-medium">{tHeader('tabs.fanout')}</CardTitle>
+            {/* The view's full explanation and where the searches come from, on
+                hover or focus; the line under the title says it in short. */}
+            <FanoutInfo
+              label={t('about')}
+              paragraphs={[
+                view === 'by-prompt'
+                  ? t('byPromptLong')
+                  : t('frequencyLong', { range: rangeLabel }),
+                t('sourceNote'),
+              ]}
+            />
+          </div>
           {!loading && !isEmpty && (
             <div className="flex rounded-md border p-0.5">
               <button
@@ -390,7 +405,7 @@ export function QueryFanoutTab({
                 )}
                 onClick={() => setView('by-prompt')}
               >
-                By prompt
+                {t('byPrompt')}
               </button>
               <button
                 className={cn(
@@ -401,19 +416,13 @@ export function QueryFanoutTab({
                 )}
                 onClick={() => setView('frequency')}
               >
-                High frequency
+                {t('highFrequency')}
               </button>
             </div>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {view === 'by-prompt'
-            ? 'Your tracked prompts grouped by the sub-queries their answers actually triggered — expand a prompt to see its observed fan-out. "Answers with fan-out" is how many of that prompt’s tracked answers ran a live search at all.'
-            : `The sub-queries answer engines actually ran while building your answers (${rangeLabel}) — observed, never predicted. Sorted by how often they were searched. Track any of them with the + to measure its own visibility.`}
-        </p>
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {t('sourceNote')}
+        <p className="text-xs text-muted-foreground" data-fanout-intro>
+          {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
         </p>
         {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
       </CardHeader>
@@ -466,10 +475,7 @@ export function QueryFanoutTab({
           />
         )}
         {!loading && data?.truncated && (
-          <p className="pt-3 text-[11px] text-muted-foreground">
-            This brand has more tracked answers in this window than one read covers, so the most
-            recent ones are missing — counts and coverage here are a lower bound.
-          </p>
+          <p className="pt-3 text-[11px] text-muted-foreground">{t('truncated')}</p>
         )}
         {topicFirst.dialog}
       </CardContent>
@@ -539,6 +545,8 @@ function HighFrequencyView({
   searchText: string;
   onSearchChange: (text: string) => void;
 }) {
+  const t = useTranslations('prompts.fanout');
+  const tVolumes = useTranslations('prompts.volumeInsights');
   const pageRows = subQueries.slice(pager.start, pager.end);
 
   return (
@@ -546,13 +554,13 @@ function HighFrequencyView({
       <FanoutSearchInput
         value={searchText}
         onChange={onSearchChange}
-        placeholder="Search sub-queries…"
+        placeholder={t('searchSubQueries')}
       />
       {subQueries.length === 0 ? (
         // Unfiltered and still empty means nothing fanned out at all — the tab
         // no longer gates on that, so this view has to explain it itself.
         searchText ? (
-          <NoMatches label="No sub-queries match your search" />
+          <NoMatches label={t('noSubQueryMatch')} />
         ) : engine ? (
           <EngineEmptyState engine={engine} rangeLabel={rangeLabel} />
         ) : (
@@ -563,12 +571,12 @@ function HighFrequencyView({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Sub-query</TableHead>
-                <TableHead className="w-[160px]">Engine</TableHead>
-                <TableHead className="w-[120px] text-end">Times searched</TableHead>
-                <TableHead className="w-[220px]">Sourced prompts</TableHead>
-                <TableHead className="w-[130px]">Intent</TableHead>
-                <TableHead className="w-[64px] text-end">Track</TableHead>
+                <TableHead>{t('columns.subQuery')}</TableHead>
+                <TableHead className="w-[160px]">{t('columns.engine')}</TableHead>
+                <TableHead className="w-[120px] text-end">{t('columns.timesSearched')}</TableHead>
+                <TableHead className="w-[220px]">{t('columns.sourcedPrompts')}</TableHead>
+                <TableHead className="w-[130px]">{tVolumes('intent')}</TableHead>
+                <TableHead className="w-[64px] text-end">{t('columns.track')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -659,6 +667,8 @@ function ByPromptView({
   onSearchChange: (text: string) => void;
 }) {
   const t = useTranslations('prompts.fanout');
+  const tVolumes = useTranslations('prompts.volumeInsights');
+  const tCommon = useTranslations('common');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const pageRows = groups.slice(pager.start, pager.end);
 
@@ -681,15 +691,15 @@ function ByPromptView({
       <FanoutSearchInput
         value={searchText}
         onChange={onSearchChange}
-        placeholder="Search prompts…"
+        placeholder={tCommon('searchPrompts')}
       />
       {groups.length === 0 ? (
         searchText ? (
-          <NoMatches label="No prompts match your search" />
+          <NoMatches label={t('noPromptMatch')} />
         ) : engine ? (
           <EngineEmptyState engine={engine} rangeLabel={rangeLabel} />
         ) : (
-          <NoMatches label={`No tracked answers in the ${rangeLabel}`} />
+          <NoMatches label={t('noAnswersInRange', { range: rangeLabel })} />
         )
       ) : (
         <>
@@ -697,12 +707,14 @@ function ByPromptView({
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[28px]" />
-                <TableHead>Prompt</TableHead>
+                <TableHead>{tCommon('prompt')}</TableHead>
                 <TableHead className="w-[150px]" title={t('enginesLegend')}>
                   {t('engines')}
                 </TableHead>
-                <TableHead className="w-[170px] text-end">Answers with fan-out</TableHead>
-                <TableHead className="w-[110px] text-end">Sub-queries</TableHead>
+                <TableHead className="w-[170px] text-end">
+                  {t('columns.answersWithFanout')}
+                </TableHead>
+                <TableHead className="w-[110px] text-end">{t('columns.subQueries')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -727,7 +739,9 @@ function ByPromptView({
                             <button
                               type="button"
                               aria-expanded={isOpen}
-                              aria-label={`${isOpen ? 'Hide' : 'Show'} fan-out for "${prompt.text}"`}
+                              aria-label={t(isOpen ? 'hideFanout' : 'showFanout', {
+                                prompt: prompt.text,
+                              })}
                               className="flex items-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -770,13 +784,19 @@ function ByPromptView({
                               <Table>
                                 <TableHeader>
                                   <TableRow>
-                                    <TableHead>Sub-query</TableHead>
-                                    <TableHead className="w-[160px]">Engine</TableHead>
-                                    <TableHead className="w-[120px] text-end">
-                                      Times searched
+                                    <TableHead>{t('columns.subQuery')}</TableHead>
+                                    <TableHead className="w-[160px]">
+                                      {t('columns.engine')}
                                     </TableHead>
-                                    <TableHead className="w-[130px] ps-6">Intent</TableHead>
-                                    <TableHead className="w-[64px] text-end">Track</TableHead>
+                                    <TableHead className="w-[120px] text-end">
+                                      {t('columns.timesSearched')}
+                                    </TableHead>
+                                    <TableHead className="w-[130px] ps-6">
+                                      {tVolumes('intent')}
+                                    </TableHead>
+                                    <TableHead className="w-[64px] text-end">
+                                      {t('columns.track')}
+                                    </TableHead>
                                   </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -944,6 +964,7 @@ function FanoutCoverageCell({
 }
 
 function IntentBadge({ intent }: { intent?: string }) {
+  const t = useTranslations('prompts.intent');
   // Intents load on-demand (async, cached server-side); show a placeholder
   // until this row's classification resolves.
   if (!intent) return <span className="text-xs text-muted-foreground">—</span>;
@@ -953,7 +974,7 @@ function IntentBadge({ intent }: { intent?: string }) {
       variant="outline"
       className={cn('text-[10px] whitespace-nowrap', INTENT_COLORS[intent] ?? '')}
     >
-      {INTENT_LABELS[intent] ?? intent}
+      {INTENT_LABELS[intent] ? t(intent) : intent}
     </Badge>
   );
 }

@@ -11,6 +11,7 @@ const reads = vi.hoisted(() => ({
   getTodayWaiting: vi.fn(),
   getGettingStarted: vi.fn(),
   readUserBrandState: vi.fn(),
+  getPlaybook: vi.fn(),
 }));
 vi.mock('@/lib/actions/today', () => reads);
 vi.mock('@/lib/actions/today-changes', () => reads);
@@ -18,6 +19,7 @@ vi.mock('@/lib/actions/today-focus', () => reads);
 vi.mock('@/lib/actions/today-waiting', () => reads);
 vi.mock('@/lib/actions/getting-started', () => reads);
 vi.mock('@/lib/actions/user-brand-state', () => reads);
+vi.mock('@/lib/actions/playbooks', () => reads);
 
 const { getTodayStart } = await import('./today-start');
 
@@ -36,6 +38,7 @@ beforeEach(() => {
   reads.readUserBrandState.mockResolvedValue({ navSeen: { today: SEEN }, focus: [], hidden: {} });
   // No part ever answers: each must start without waiting for another.
   for (const read of PARTS) read.mockReturnValue(new Promise(() => {}));
+  reads.getPlaybook.mockReturnValue(new Promise(() => {}));
 });
 
 describe('getTodayStart', () => {
@@ -49,6 +52,7 @@ describe('getTodayStart', () => {
     expect(reads.getTodayFocus).toHaveBeenCalledWith('b1', SEEN);
     expect(reads.getTodayWaiting).toHaveBeenCalledWith('b1', 'Europe/Istanbul');
     expect(reads.getGettingStarted).toHaveBeenCalledWith('b1');
+    expect(reads.getPlaybook).toHaveBeenCalledWith('b1');
   });
 
   it("reads none of the normal day's parts on a brand's first day", async () => {
@@ -57,6 +61,8 @@ describe('getTodayStart', () => {
     await expect(start.focus).resolves.toBeNull();
     await expect(start.waiting).resolves.toBeNull();
     for (const read of PARTS) expect(read).not.toHaveBeenCalled();
+    // The playbook's next step leads the first day too.
+    expect(reads.getPlaybook).toHaveBeenCalledWith('b1');
   });
 
   it('reads only the focus after the plan ended, without waiting for the overview', async () => {
@@ -65,6 +71,7 @@ describe('getTodayStart', () => {
     await expect(start.standing).resolves.toBeNull();
     expect(reads.getTodayFocus).toHaveBeenCalledWith('b1', SEEN);
     expect(reads.getTodayWaiting).not.toHaveBeenCalled();
+    await expect(start.playbook).resolves.toBeNull();
   });
 
   it('reads the normal day when the overview failed, as the page then shows it', async () => {

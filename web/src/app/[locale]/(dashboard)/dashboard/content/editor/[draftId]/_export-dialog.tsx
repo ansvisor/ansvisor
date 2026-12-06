@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
+import { useHowMadeBlocks } from '@/hooks/use-how-made';
 import { toast } from 'sonner';
 import { AlertTriangle, Check, ChevronDown, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import type { ContentAuthor } from '@/lib/content/authors';
 import {
   DRAFT_EXPORT_FORMATS,
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   draftText,
   type DraftExportFormat,
@@ -162,6 +164,7 @@ type RowState = 'ok' | 'missing' | 'check';
  */
 export function ExportDialog({
   onClose,
+  draftId,
   title,
   html,
   isNew,
@@ -178,6 +181,8 @@ export function ExportDialog({
   publish = null,
 }: {
   onClose: () => void;
+  /** The draft, for the last page on how it was made (Word and HTML files). */
+  draftId?: string;
   title: string;
   /** The page as Copy HTML gives it (publishableHtml). */
   html: string;
@@ -225,6 +230,9 @@ export function ExportDialog({
     () => initialDestination ?? storedDestination(),
   );
   const [skipPlaceholders, setSkipPlaceholders] = useState(false);
+  // Word and HTML files end with the page on how the content was made.
+  const [addHowMade, setAddHowMade] = useState(true);
+  const howMadeFor = useHowMadeBlocks();
   // Open when the page goes to a platform; folded away otherwise.
   const [platformsOpen, setPlatformsOpen] = useState(() => isPlatform(destination));
   const platformsId = useId();
@@ -344,8 +352,23 @@ export function ExportDialog({
   const download = async (format: DraftExportFormat) => {
     const name = title.trim() || t('untitled');
     try {
+      const howMade =
+        draftId && addHowMade && (format === 'docx' || format === 'html')
+          ? await howMadeFor(draftId)
+          : undefined;
       saveBlob(
-        await draftExportBlob(format, name, withLine, exportFields, null, await exportAuthor()),
+        await draftExportBlob(
+          format,
+          name,
+          withLine,
+          exportFields,
+          null,
+          await exportAuthor(),
+          howMade,
+          format === 'docx' || format === 'html'
+            ? await exportImages(draftId, withLine)
+            : undefined,
+        ),
         draftExportFileName(name, format, await exportFileWord()),
       );
     } catch (err) {
@@ -511,6 +534,22 @@ export function ExportDialog({
             </div>
           </section>
           <DialogDescription className="text-xs">{t(`hints.${destination}`)}</DialogDescription>
+          {draftId && (destination === 'docx' || destination === 'html') && (
+            <label className="flex items-start gap-2 text-xs">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={addHowMade}
+                onChange={(event) => setAddHowMade(event.target.checked)}
+              />
+              <span>
+                {t('howMade.option')}
+                <span className="block text-muted-foreground">
+                  {t(destination === 'docx' ? 'howMade.optionHintWord' : 'howMade.optionHintHtml')}
+                </span>
+              </span>
+            </label>
+          )}
         </div>
 
         {placeholders > 0 &&

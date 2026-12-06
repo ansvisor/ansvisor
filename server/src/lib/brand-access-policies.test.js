@@ -76,6 +76,8 @@ const SERVER_ONLY = [
   'notification_sends',
   'prompt_improve_suggestions',
   'signal_runs',
+  // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.
+  'site_sitemap_urls',
   // What was posted to a brand's Slack channel (00515, #2139): its dedupe and error codes.
   'slack_posts',
   'suggestion_relevance_usage',
@@ -160,6 +162,12 @@ const OWN_ROWS_WITHOUT_BRAND = {
     'A person’s own Me memory (00459): only they read it, and it never has a brand.',
   'chat_memory_items: chat_memory_items: workspace select':
     'The workspace’s memory (00459): its rules for every brand and member, no brand’s data; a brand’s facts are its own lines.',
+  'integration_requests: integration_requests: read own':
+    "A person's own requests for integrations to come (00571): one asked on no brand is about the workspace, no brand's data; one asked on a brand only while they reach it.",
+  'integration_requests: integration_requests: add own':
+    'A person adds their own request (00571), on no brand or on a brand they can access.',
+  'integration_requests: integration_requests: withdraw own':
+    'A person takes back their own request (00571): one on no brand, or on a brand they still reach.',
 };
 
 /** Roles that bypass RLS: a policy for them only is the server's. */

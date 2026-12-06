@@ -327,6 +327,19 @@ describe('Ask Chat and Ctrl J', () => {
     expect(document.activeElement).toBe(ask());
   });
 
+  it('is the shining main button on Action Center › Today only, while the panel is closed', async () => {
+    route.pathname = '/dashboard/action-center/today';
+    await render();
+    expect(ask()!.className).toContain('glow-pulse');
+    await click(ask());
+    expect(ask()!.className).not.toContain('glow-pulse');
+    act(() => root.unmount());
+    root = createRoot(container);
+    route.pathname = '/dashboard/insights';
+    await render();
+    expect(ask()!.className).not.toContain('glow-');
+  });
+
   it('toggles with Ctrl J from a page input, without the browser’s own action', async () => {
     await render();
     const input = container.querySelector('input')!;

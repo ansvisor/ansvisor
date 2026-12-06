@@ -12,9 +12,10 @@ import {
 import { useTranslations } from 'next-intl';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { useSearchParams } from 'next/navigation';
-import { FileText, FlaskConical, Loader2, Play } from 'lucide-react';
+import { FileChartColumn, FlaskConical, Loader2, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,8 @@ import {
   loadTrackingJob,
   saveTrackingJob,
 } from '@/lib/tracking-job-store';
-import { withSample, type ProgressSample } from '@/lib/tracking-eta';
+import type { ArrivingRun } from '@/components/first-run/first-run-empty-state';
+import { etaParts, minutesLeft, withSample, type ProgressSample } from '@/lib/tracking-eta';
 import { writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { getTrackingWindow } from '@/lib/visibility-reads';
@@ -44,7 +46,11 @@ import { createReadCache } from './read-cache';
 import { RunAllDialog } from './run-all-dialog';
 import { RunLine } from './run-line';
 import { RunSinglePromptDialog, ServerRunBanner, TrackingProgressBanner } from './run-controls';
-import { BrandVisibilityShellContext, type BrandVisibilityShell } from './shell-context';
+import {
+  AnswersArrivingContext,
+  BrandVisibilityShellContext,
+  type BrandVisibilityShell,
+} from './shell-context';
 import { BrandVisibilityTabs } from './tabs';
 
 /** How often the run ledger is read for the run line and a run going on. */
@@ -86,6 +92,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   }, [tInsights]);
 
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  const [dateRangeSlot, setDateRangeSlot] = useState<HTMLElement | null>(null);
   const [refreshes, setRefreshes] = useState(0);
   const refresh = useCallback(() => setRefreshes((n) => n + 1), []);
 
@@ -291,7 +298,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     setActiveJobId(null);
     setIsRunning(false);
     setJobStatus(null);
-    toast.success('Tracking stopped');
+    toast.success(t('trackingStopped'));
     refresh();
   };
 
@@ -311,11 +318,50 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   const stableRunAll = useCallback(() => actionsRef.current.runAll(), []);
   const stableOpenSinglePrompt = useCallback(() => actionsRef.current.openSinglePrompt(), []);
 
+  // The band this browser's job draws (with progress and Stop) wins; the
+  // ledger's covers every other run.
+  const liveJob =
+    jobStatus !== null && (jobStatus.status === 'active' || jobStatus.status === 'waiting')
+      ? jobStatus
+      : null;
+  const localJobActive = liveJob !== null;
+  const times = runTimes && runTimes.brandId === brandId ? runTimes : null;
+  const known = facts && facts.brandId === brandId ? facts : null;
+  // No completed run yet: the brand's first answers.
+  const firstRun = !times?.lastRunAt;
+
+  // Answers on their way, for the band and a tab with nothing to show yet:
+  // this browser's job, with how many are in of those expected and the time
+  // left at its pace; else the ledger's run, with neither.
+  const jobProgress = liveJob?.progress ?? null;
+  const arrivingCurrent = jobProgress && jobProgress.total > 0 ? jobProgress.current : null;
+  const arrivingTotal = jobProgress && jobProgress.total > 0 ? jobProgress.total : null;
+  const arrivingEta = arrivingTotal === null ? null : minutesLeft(pace, arrivingTotal);
+  const arrivingQueued = liveJob?.status === 'waiting';
+  const arrivingOn = localJobActive || cronRun !== null;
+  const arrivingRun = useMemo<ArrivingRun | null>(
+    () =>
+      arrivingOn
+        ? {
+            first: firstRun,
+            queued: arrivingQueued,
+            progress:
+              arrivingCurrent !== null && arrivingTotal !== null
+                ? { current: arrivingCurrent, total: arrivingTotal }
+                : null,
+            left: arrivingEta === null ? null : etaParts(arrivingEta),
+          }
+        : null,
+    [arrivingOn, firstRun, arrivingQueued, arrivingCurrent, arrivingTotal, arrivingEta],
+  );
+
   const value = useMemo<BrandVisibilityShell>(
     () => ({
       actionsSlot,
+      dateRangeSlot,
       refreshes,
       isRunning,
+      arriving: arrivingOn,
       runAll: canRun ? stableRunAll : undefined,
       openSinglePrompt: canRun ? stableOpenSinglePrompt : undefined,
       reportRunWindow,
@@ -325,8 +371,10 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     }),
     [
       actionsSlot,
+      dateRangeSlot,
       refreshes,
       isRunning,
+      arrivingOn,
       canRun,
       stableRunAll,
       stableOpenSinglePrompt,
@@ -337,59 +385,24 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     ],
   );
 
-  // The band this browser's job draws (with progress and Stop) wins; the
-  // ledger's covers every other run.
-  const localJobActive =
-    jobStatus !== null && (jobStatus.status === 'active' || jobStatus.status === 'waiting');
-  const times = runTimes && runTimes.brandId === brandId ? runTimes : null;
-  const known = facts && facts.brandId === brandId ? facts : null;
-
   return (
     <BrandVisibilityShellContext.Provider value={value}>
       <div className="space-y-6">
         <HeaderWithAiUsage>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-              {brand && (
-                // The brand's last full run from the ledger; before the ledger
-                // has one, the newest answer the Overview read.
-                <RunLine
-                  brandName={brand.name}
-                  loading={times === null}
-                  lastRunAt={times?.lastRunAt ?? known?.lastCheckedAt ?? null}
-                  nextRunAt={times?.nextRunAt ?? null}
-                  // Unknown off the Overview: say nothing rather than "No runs yet".
-                  hasData={known?.hasData ?? true}
-                />
-              )}
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {/* The tab's own actions (Export CSV, Copy summary) land here. */}
-              <div ref={setActionsSlot} className="contents" data-testid="tab-actions" />
-              <Link href="/dashboard/reports" className={cn(buttonVariants(), 'gap-2')}>
-                <FileText className="h-4 w-4" />
-                {t('actions.reports')}
-              </Link>
-              {/* Self-host only, for admins and managers. */}
-              {canRun && (
-                <>
-                  <Button variant="outline" onClick={openSinglePrompt} className="gap-2">
-                    <FlaskConical className="h-4 w-4" />
-                    {t('actions.testSinglePrompt')}
-                  </Button>
-                  <Button onClick={runAll} disabled={isRunning} className="gap-2">
-                    {isRunning ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Play className="h-4 w-4" />
-                    )}
-                    {t('actions.runAll')}
-                  </Button>
-                </>
-              )}
-            </div>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+            {brand && (
+              // The brand's last full run from the ledger; before the ledger
+              // has one, the newest answer the Overview read.
+              <RunLine
+                brandName={brand.name}
+                loading={times === null}
+                lastRunAt={times?.lastRunAt ?? known?.lastCheckedAt ?? null}
+                nextRunAt={times?.nextRunAt ?? null}
+                // Unknown off the Overview: say nothing rather than "No runs yet".
+                hasData={known?.hasData ?? true}
+              />
+            )}
           </div>
         </HeaderWithAiUsage>
 
@@ -405,16 +418,73 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
           />
         )}
 
-        <BrandVisibilityTabs current={tab} prefetch={warm} />
+        {/* The tabs, and on their row's right the tab's date range, a thin
+            divider and the actions (the redesign's header): the tab's own and
+            Reports as icons named on hover, then Run All, the one word button. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0 max-w-full">
+            <BrandVisibilityTabs current={tab} prefetch={warm} />
+          </div>
+          <div
+            data-slot="visibility-actions"
+            // On a line of its own when the tabs leave no room, still at the right.
+            className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1"
+          >
+            {/* The tab's date range lands here (TabDateRange), then its own
+                actions (Formulas, Export CSV, Copy summary). */}
+            <div ref={setDateRangeSlot} className="contents" data-testid="tab-date-range" />
+            <div ref={setActionsSlot} className="contents" data-testid="tab-actions" />
+            <HeaderIconAction label={t('actions.reports')}>
+              <Link
+                href="/dashboard/reports"
+                aria-label={t('actions.reports')}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'icon' }),
+                  'text-muted-foreground',
+                )}
+              >
+                <FileChartColumn className="h-4 w-4" />
+              </Link>
+            </HeaderIconAction>
+            {/* Self-host only, for admins and managers. */}
+            {canRun && (
+              <>
+                <HeaderIconAction label={t('actions.testSinglePrompt')}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('actions.testSinglePrompt')}
+                    onClick={openSinglePrompt}
+                    className="text-muted-foreground"
+                  >
+                    <FlaskConical className="h-4 w-4" />
+                  </Button>
+                </HeaderIconAction>
+                <Button onClick={runAll} disabled={isRunning} className="ms-1 gap-2">
+                  {isRunning ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Play className="h-4 w-4" />
+                  )}
+                  {t('actions.runAll')}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
 
         <TrackingProgressBanner
           jobStatus={jobStatus}
           pace={pace}
+          firstRun={firstRun}
           onStop={canManage ? handleStopTracking : undefined}
         />
-        {!localJobActive && <ServerRunBanner run={cronRun} firstRun={!times?.lastRunAt} />}
+        {!localJobActive && <ServerRunBanner run={cronRun} firstRun={firstRun} />}
 
-        {children}
+        {/* A tab with nothing to show yet says how far the run is (AnswersArrivingNote). */}
+        <AnswersArrivingContext.Provider value={arrivingRun}>
+          {children}
+        </AnswersArrivingContext.Provider>
       </div>
 
       {brandId && (

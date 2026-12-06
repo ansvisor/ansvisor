@@ -52,22 +52,94 @@ export function sourceAllowed(rules, ownDomains = []) {
 /** In "prefer" mode (the switch off): the allowed domains to name to the agent; none when "only" is on. */
 export const preferredDomains = (rules) => (rules.onlyAllowedDomains ? [] : rules.allowedDomains);
 
-/** The brand's banned phrases as stored, cleaned like the others; none when unreadable. Pure. */
-export const bannedPhrasesOf = (value) =>
-  value && typeof value === 'object' ? list(value.bannedPhrases).map((p) => p.trim()) : [];
+/** Limits the web app enforces when it saves (web/src/lib/content/content-rules.ts). */
+export const STANDARDS_LIMITS = { items: 30, itemLength: 200, voiceLength: 600 };
 
-/** The brand's banned phrases for the writer's prompt; none when unset or unread (never blocks a run). */
-export async function readBannedPhrases(brandId) {
+const clip = (text, max) => text.trim().replace(/\s+/g, ' ').slice(0, max);
+
+/**
+ * The brand's standards as stored: always / never (short instructions), voice
+ * (tone and style) and signature terms. Read defensively; nothing readable is
+ * none. Pure.
+ */
+export function standardsOf(value) {
+  const v = value && typeof value === 'object' ? value : {};
+  const items = (x) =>
+    list(x)
+      .map((t) => clip(t, STANDARDS_LIMITS.itemLength))
+      .slice(0, STANDARDS_LIMITS.items);
+  return {
+    always: items(v.always),
+    never: items(v.never),
+    voice: typeof v.voice === 'string' ? clip(v.voice, STANDARDS_LIMITS.voiceLength) : '',
+    signatureTerms: items(v.signatureTerms),
+  };
+}
+
+const INSTRUCTION_START = /^(never|don'?t|do not|avoid|no|not|without|stop)\b/i;
+
+/**
+ * Whether a "never" item is a plain term (a word, a name, a short phrase) the
+ * check can look for, not an instruction such as "Never name other brands".
+ * Pure.
+ */
+export const isPlainTerm = (item) =>
+  item.length <= 40 && item.split(/\s+/).length <= 3 && !INSTRUCTION_START.test(item);
+
+/** The "never" items that are plain terms: found in a text like banned phrases. Pure. */
+export const neverTermsOf = (value) => standardsOf(value).never.filter(isPlainTerm);
+
+/**
+ * The brand's standards as one prompt block, for the brief, the writer and the
+ * agent; '' when it has none. "Always" and "voice" are prompt-only (nothing
+ * checks them after); "never" plain terms are also checked (neverTermsOf).
+ * Pure.
+ */
+export function standardsBlock(value) {
+  const s = standardsOf(value);
+  const lines = [];
+  if (s.voice) lines.push(`Voice and style: ${s.voice}`);
+  if (s.always.length) lines.push(`Always:\n${s.always.map((t) => `- ${t}`).join('\n')}`);
+  if (s.never.length) lines.push(`Never:\n${s.never.map((t) => `- ${t}`).join('\n')}`);
+  if (s.signatureTerms.length) {
+    lines.push(
+      `The brand's own terms and product names, written exactly like this and preferred to generic words: ${s.signatureTerms.map((t) => `"${t}"`).join(', ')}.`,
+    );
+  }
+  return lines.length
+    ? `The brand's standards. They outrank the writer's own preferences, and nothing written may go outside them:\n${lines.join('\n')}`
+    : '';
+}
+
+/** The brand's banned phrases as stored, cleaned like the others, with its plain "never" terms; none when unreadable. Pure. */
+export const bannedPhrasesOf = (value) =>
+  value && typeof value === 'object'
+    ? [...new Set([...list(value.bannedPhrases).map((p) => p.trim()), ...neverTermsOf(value)])]
+    : [];
+
+/**
+ * The brand's banned phrases (with its plain "never" terms) and its standards
+ * block, in one read; none when unset or unread (never blocks a run).
+ */
+export async function readBrandStandards(brandId) {
   try {
     const { data } = await supabaseAdmin
       .from('brands')
       .select('content_rules')
       .eq('id', brandId)
       .maybeSingle();
-    return bannedPhrasesOf(data?.content_rules);
+    return {
+      bannedPhrases: bannedPhrasesOf(data?.content_rules),
+      block: standardsBlock(data?.content_rules),
+    };
   } catch {
-    return [];
+    return { bannedPhrases: [], block: '' };
   }
+}
+
+/** The brand's banned phrases for the writer's prompt; none when unset or unread (never blocks a run). */
+export async function readBannedPhrases(brandId) {
+  return (await readBrandStandards(brandId)).bannedPhrases;
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

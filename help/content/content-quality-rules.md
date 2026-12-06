@@ -4,8 +4,8 @@ route: /dashboard/content/editor
 keywords: [content rules, run agent, fix open rules, rewrite the whole page, agent suggestions, accept suggestions, rules tab, brand rules, banned phrases]
 synonyms: [writing rules, style guide rules, apply rules with agent, rewrite page, let the agent fix the page]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-02
+last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -37,6 +37,12 @@ Admins and managers keep a brand's rules in **Settings › Content › Brand rul
 
 When a brand has banned phrases in the **Content rules** of its settings, the **Style** group adds **Avoid your brand's banned phrases**, on unless you turn it off for a draft. It lists the ones on the page, as whole words in any case: **Fix** asks the Content Agent to say them in other words, its suggestions never add one, its rewrites are checked for them, and **Before you publish** asks you to fix them first.
 
+## Your brand's standards
+
+The **Content rules** card in a brand's settings also holds the brand's standards: **Brand voice** (tone and style), **Always** and **Never** (short instructions, one per line) and **Signature terms** (the brand's own terms and product names, which the agent prefers to generic words). The brief, the written page and the Content Agent's suggestions all follow them.
+
+**Always** and **Brand voice** guide the agent only; nothing checks them afterward. A plain word or name under **Never** (up to three words) is checked like a banned phrase. A longer instruction, such as "Never name other brands", guides the agent only. Admins and Managers change them; others read them.
+
 ## Fix open rules
 
 **Fix open rules** sits at the top of **Rules**. It asks the Content Agent to suggest small, reviewable changes for the rules the page doesn't meet yet. Its suggestions appear in the page, each with **Accept** and **Reject**, under a bar with **Accept all** and **Reject all**. A suggestion that would break a rule the page meets now says which, in amber under its label; the bar shows an amber sign with how many, named on hover. When accepting them all meets fewer rules than your page now, **Reject all** is the main button.
@@ -46,6 +52,14 @@ A decided suggestion can be taken back with **Undo** or **Restore**, and **Undo 
 ## What a suggestion keeps
 
 A suggestion keeps the links of the words it changes: a shorter sentence keeps its link, or the agent doesn't suggest it. Its label only names a rule the change itself meets, so one called a dated point adds a date.
+
+## How a suggestion reads in the page
+
+A suggestion that replaces words shows them once: struck through in red in your page, under its card. The card shows only the new words in green, marked **Proposed · replaces the crossed-out words below**. **Accept** puts the new words in their place; **Reject** keeps yours. Where the words can't be replaced, such as a passage AI quotes, the card names them itself.
+
+## Competitors and statistics
+
+On your own pages, the agent never names or recommends one of the competitors you track, never links their sites or "best tools" lists, and answers a "best tools" search with your brand and the kinds of tools instead. A comparison, alternatives or best-of page still names them. A new statistic, such as a percent, comes only with a link to its data owner, an official body or a well-known publication, or one of your allowed domains, and never to a blocked one. Without one, the agent leaves it out.
 
 ## Rules that are yours
 

@@ -65,6 +65,11 @@ export interface ShoppingMarketState {
   /** The brand's market: the remembered choice, else its default. Null when it has none. */
   market: ShoppingMarket | null;
   /**
+   * True when the brand's countries were read and none is in either market
+   * (Türkiye, say): the page says so instead of showing no switch silently.
+   */
+  outside: boolean;
+  /**
    * What the switch and the source line show: the market, or while the region
    * filter has one picked, that region's market (null outside both).
    */
@@ -98,25 +103,30 @@ export function useShoppingMarket(brandId: string | null, region: string): Shopp
   const [resolved, setResolved] = useState<{
     brandId: string;
     market: ShoppingMarket | null;
+    outside: boolean;
   } | null>(null);
 
   const { cache } = useBrandVisibilityShell();
   useEffect(() => {
     if (!brandId) return;
     let cancelled = false;
-    const resolve = (fallback: ShoppingMarket | null) =>
-      setResolved({ brandId, market: fallback && (readStoredMarket(brandId) ?? fallback) });
+    const resolve = (fallback: ShoppingMarket | null, outside = false) =>
+      setResolved({
+        brandId,
+        market: fallback && (readStoredMarket(brandId) ?? fallback),
+        outside: !fallback && outside,
+      });
     const key = readKey('shopping', 'market', brandId);
     const keptCountries = cache.get<string[]>(key);
     const known = keptCountries ? defaultMarket(keptCountries) : readKnownDefault(brandId);
-    if (known !== undefined) resolve(known);
+    if (known !== undefined) resolve(known, Boolean(keptCountries?.length));
     cache
       .read(key, () => getBrandMarketCountries(brandId))
       .then(
         (countries) => {
           const fallback = defaultMarket(countries);
           storeKnownDefault(brandId, fallback);
-          if (!cancelled) resolve(fallback);
+          if (!cancelled) resolve(fallback, countries.length > 0);
         },
         // A failed read makes no claim: no market, no switch; a market known stays.
         () => {
@@ -132,7 +142,7 @@ export function useShoppingMarket(brandId: string | null, region: string): Shopp
     (next: ShoppingMarket) => {
       if (!brandId) return;
       storeMarket(brandId, next);
-      setResolved({ brandId, market: next });
+      setResolved({ brandId, market: next, outside: false });
     },
     [brandId],
   );
@@ -144,6 +154,7 @@ export function useShoppingMarket(brandId: string | null, region: string): Shopp
   return {
     ready,
     market,
+    outside: ready && !market && Boolean(resolved?.outside),
     shown: market && (regionPicked ? marketForCountry(region) : market),
     filter: market && !regionPicked ? market : undefined,
     select,
@@ -152,8 +163,8 @@ export function useShoppingMarket(brandId: string | null, region: string): Shopp
 
 /**
  * The US / Europe switch, with where ChatGPT's products come from in the
- * market shown. Nothing renders for a brand with no market: its countries
- * get no source claim. The Readiness checklist and the Content Editor's
+ * market shown. A brand whose countries are outside both gets a line saying
+ * so, with no source claim; one with no countries known, nothing. The Readiness checklist and the Content Editor's
  * Shopping tab are to share this switch and its state once they exist.
  */
 export function ShoppingMarketSwitch({
@@ -166,7 +177,19 @@ export function ShoppingMarketSwitch({
   const t = useTranslations('shopping.market');
   const labelId = useId();
 
-  if (!state.market) return null;
+  if (!state.market) {
+    return state.outside ? (
+      <p
+        data-slot="shopping-market-outside"
+        className="flex items-start gap-2 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground"
+      >
+        <span aria-hidden="true" className="shrink-0">
+          <AIProviderAvatar provider="openai" />
+        </span>
+        {t('outside')}
+      </p>
+    ) : null;
+  }
   const { shown } = state;
 
   return (

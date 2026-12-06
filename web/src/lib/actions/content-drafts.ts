@@ -31,7 +31,7 @@ import {
   PAGE_IMPORT_ERRORS,
 } from '@/lib/content/drafts';
 import { escapeHtml } from '@/lib/content/attachments';
-import { contentRulesOf } from '@/lib/content/content-rules';
+import { blockedPhrasesOf, contentRulesOf } from '@/lib/content/content-rules';
 import { IMPACT_PERIODS, type ContentImpact, type ContentResults } from '@/lib/content/impact';
 import type { ContentConversions } from '@/lib/content/conversions';
 import { MAX_TITLE_LENGTH, type SaveDraftResult } from '@/lib/content/editor';
@@ -378,7 +378,7 @@ export async function getContentDraft(id: string): Promise<ContentDraft | null> 
       .eq('id', id)
       .maybeSingle()
       .then(
-        ({ data }) => contentRulesOf(data?.brands?.content_rules).bannedPhrases,
+        ({ data }) => blockedPhrasesOf(contentRulesOf(data?.brands?.content_rules)),
         () => [],
       ),
     readOpening(supabase, id),

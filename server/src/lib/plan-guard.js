@@ -1,5 +1,6 @@
 import supabaseAdmin from '../config/supabase.js';
 import {
+  applyNoCardTrial,
   getPlan,
   hasFeature,
   isWithinLimit,
@@ -110,7 +111,9 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
 
   const { data: org } = await supabaseAdmin
     .from('organizations')
-    .select('plan, subscription_status, plan_overrides, subscription_ends_at')
+    .select(
+      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan',
+    )
     .eq('id', orgId)
     .single();
 
@@ -127,7 +130,11 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
     );
   }
 
-  const plan = applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org);
+  // A free trial without a card tracks less until the card is added (00582).
+  const plan = applyNoCardTrial(
+    applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org),
+    org,
+  );
   return applyTopUps(plan, await topUpsThisPeriod(orgId, org));
 }
 
@@ -195,7 +202,9 @@ export function applyTopUps(plan, topUps) {
  * keeps its own: its trials are a deal's, with its budget.
  */
 export function applyTrialAiBudget(plan, org) {
-  if (org?.subscription_status !== 'trialing' || org.plan === 'enterprise') return plan;
+  // A trial without a card is one while its flag is on (00582), even read active.
+  const trialing = org?.subscription_status === 'trialing' || org?.trial_without_card === true;
+  if (!trialing || org.plan === 'enterprise') return plan;
   const budget = plan.limits.improveMonthlyBudgetUsd ?? -1;
   if (budget === -1) return plan;
   return {
@@ -1220,6 +1229,16 @@ export async function getBotCaps(orgId, { readOnly = false } = {}) {
     rawCap: plan.limits.maxBotRawRecordsPerMonth ?? 0,
     ...noPlanMark(plan),
   };
+}
+
+/**
+ * The organization's plan with its overrides, as its features are checked
+ * (resolveOrgPlanByOrgId): for work that runs without a person, such as a
+ * suggestion refresh sizing its list by the plan. Throws PlanLimitError
+ * without an active subscription.
+ */
+export async function getOrgPlan(orgId) {
+  return resolveOrgPlanByOrgId(orgId);
 }
 
 /**

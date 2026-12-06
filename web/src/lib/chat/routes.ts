@@ -49,7 +49,6 @@ export interface ChatRoute {
 const navT = createTranslator({ locale: 'en', messages, namespace: 'nav' });
 const settingsT = createTranslator({ locale: 'en', messages, namespace: 'settings' });
 const actionCenterT = createTranslator({ locale: 'en', messages, namespace: 'actionCenter' });
-const brandsT = createTranslator({ locale: 'en', messages, namespace: 'brands' });
 
 /** The platform ids the pages filter by: the answer engines tracked. */
 export const PLATFORM_IDS = SCRAPER_GROUPS.flatMap((group) => group.scrapers.map((s) => s.id));
@@ -73,13 +72,14 @@ const FILTERS: Record<string, readonly RouteFilter[]> = {
   'prompts/tracked': [RANGE('range', PROMPT_RANGE_PRESETS)],
   'prompts/topics': [RANGE('range', PROMPT_RANGE_PRESETS)],
   'prompts/fan-outs': [RANGE('range', PROMPT_RANGE_PRESETS)],
-  competitors: [RANGE('preset', ['7d', '30d', '90d', 'all'])],
+  // The Overview's presets (lib/competitors/range.ts).
+  competitors: [RANGE('preset', ALL_DATE_PRESETS)],
 };
 
 /** Other words for a page, by id. */
 const SYNONYMS: Record<string, readonly string[]> = {
-  // "insights" alone is this page's address and Prompts › Insights' name: the model asks.
-  // Named Brand Visibility until 2026-11-06.
+  // "insights" alone is this page's address. Named Brand Visibility until
+  // 2026-11-06; Prompts › Volumes was Prompts › Insights until 2026-11-30.
   insights: ['brand visibility', 'answer engine insights', 'visibility dashboard', 'insights'],
   // Was Chat › Agents; now Action Center › Agents.
   agents: ['agents', 'my agents', 'agent centre', 'agent center'],
@@ -97,13 +97,21 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'prompts/tracked': ['tracked prompts', 'my prompts'],
   'prompts/suggestions': ['prompt suggestions', 'suggestions'],
   'prompts/fan-outs': ['query fan-outs', 'fan-outs', 'fanouts', 'fan outs'],
-  'prompts/insights': ['prompts insights', 'prompt insights', 'search volume', 'ai search volume'],
+  // Named Prompts › Volumes since 2026-11-30 (its menu name); its older name still finds it.
+  'prompts/insights': [
+    'prompts insights',
+    'prompt insights',
+    'prompt volumes',
+    'search volume',
+    'ai search volume',
+  ],
   mentions: ['mentions & sentiment', 'mentions and sentiment', 'sentiment'],
   citations: ['sources', 'cited sources'],
   shopping: ['product visibility', 'shopping'],
   traffic: ['ai traffic', 'referral traffic', 'traffic'],
   competitors: ['competitors', 'competitor comparison', 'head to head'],
-  brands: ['brands', 'all brands', 'my brands'],
+  // Settings › Brands, the brands list since 2026-12-01.
+  'settings/brands': ['brands', 'all brands', 'my brands'],
   settings: ['settings'],
   'settings/billing': ['plan', 'subscription'],
   'settings/api-keys': ['api key', 'mcp'],
@@ -149,7 +157,6 @@ const EXTRA_PAGES: ExtraPage[] = [
     section: null,
     requiredFeature: 'competitor_tracking',
   },
-  { href: '/dashboard/brands', name: brandsT('title'), section: null },
 ];
 
 /** Settings sections by their Settings name. */
@@ -160,10 +167,13 @@ const SETTINGS_NAMES: Partial<Record<(typeof SETTINGS_SECTIONS)[number], string>
   'roles-access': settingsT('teamRolesAccess'),
   'menu-access': settingsT('menuAccess.title'),
   notifications: settingsT('notifications'),
+  language: settingsT('languageTime.title'),
+  appearance: settingsT('appearance.title'),
   integrations: settingsT('integrations'),
   'api-keys': settingsT('apiKeys'),
   'ai-providers': settingsT('aiProviders'),
   billing: settingsT('billing'),
+  brands: settingsT('brandsSection.title'),
 };
 
 const idOf = (href: string) => href.replace(/^\/dashboard\/?/, '');

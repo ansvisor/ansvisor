@@ -13,6 +13,7 @@ import {
   parseUserBrandState,
   readSeenKeys,
   withHidden,
+  withoutHidden,
   withSeen,
   withSeenKey,
   type FocusPin,
@@ -192,8 +193,8 @@ export async function setFocus(
 /**
  * Hides a card for the person on the brand until `until`, or for good with
  * null: "Finish setting up" (setup), the first day's prompt check
- * (prompts_check), "New area to track" (topic:<key>) or a focus card
- * (skip:<action id>). `until` must be ahead. Cards whose time has passed
+ * (prompts_check), "New area to track" (topic:<key>), a focus card
+ * (skip:<action id>) or the Overview's "What to do first" band (first-moves). `until` must be ahead. Cards whose time has passed
  * are dropped as it is kept.
  */
 export async function hideCard(
@@ -211,4 +212,15 @@ export async function hideCard(
     return { ok: false, error: 'invalid' };
   }
   return keep(brandId, 'hidden', (current) => withHidden(current, key, time, now), `card ${key}`);
+}
+
+/**
+ * Shows a card the person hid on the brand again (Today's "Getting started
+ * · 3 steps left" brings back "Finish setting up"). Its other hidden cards
+ * stay hidden.
+ */
+export async function showCard(brandId: string, key: string): Promise<UserBrandStateResult> {
+  if (!isUuid(brandId) || !isHiddenKey(key)) return { ok: false, error: 'invalid' };
+  const now = new Date();
+  return keep(brandId, 'hidden', (current) => withoutHidden(current, key, now), `card ${key}`);
 }

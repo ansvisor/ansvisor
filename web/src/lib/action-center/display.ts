@@ -57,7 +57,7 @@ export function actionKindName(kind: string, t: Translator): string {
 const MAX_NAME = 80;
 
 /** Entities a title can name by their first target (en.json actionTexts.namedTargets). */
-const NAMEABLE = new Set(['prompts', 'competitors', 'topics']);
+const NAMEABLE = new Set(['prompts', 'competitors', 'topics', 'sources']);
 
 /**
  * The action's targets by name: its first, and how many more (“best decaf
@@ -91,6 +91,12 @@ const NAMED_TITLES: Record<string, string> = {
   protect_visibility: 'namedTitle',
   recover_lost_mentions: 'namedTitle',
   strengthen_emerging_content: 'namedTitle',
+  // A cited source's title ends with its site, or its count: "…: reddit.com".
+  increase_authority_citations: 'title',
+  earn_third_party_presence: 'title',
+  earn_third_party_citations: 'title',
+  capture_competitor_cited_sources: 'title',
+  earn_competitor_source_presence: 'title',
 };
 
 /**

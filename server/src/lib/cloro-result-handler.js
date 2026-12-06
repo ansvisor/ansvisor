@@ -12,6 +12,8 @@
  *   4. Inserts a `prompt_results` row
  *   5. Normalizes any captured shopping_cards, then ChatGPT's inline products,
  *      into prompt_result_shopping_cards
+ *   6. Outside a full run in progress, notes the answer so the brand's
+ *      rollups take it within a minute (out-of-run-rollups.js)
  */
 
 import supabaseAdmin from '../config/supabase.js';
@@ -28,6 +30,7 @@ import { logger } from './logger.js';
 import { queueFanoutIntents } from './fanout-intent-cache.js';
 import { classifyMerchant } from './merchant-detection.js';
 import { catalogIndexFor, matchCard } from './catalog/card-match.js';
+import { noteAnswerOutsideRun } from './out-of-run-rollups.js';
 
 /**
  * @param {object} args
@@ -37,7 +40,8 @@ import { catalogIndexFor, matchCard } from './catalog/card-match.js';
  * @param {string} args.promptId
  * @param {string} args.brandId
  * @param {string|null} args.region
- * @param {{ brandName: string, domains: string[] }} args.brandInfo
+ * @param {{ brandName: string, domains: string[], aliases?: string[] }} args.brandInfo
+ *   aliases: the brand's other names (00575), matched as its name
  * @param {Array<{ id: string, name: string, domain: string }>} args.competitors
  * @returns {Promise<{ inserted: boolean }>}
  */
@@ -53,7 +57,12 @@ export async function handleScraperResult({
   const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
   const sentimentResult =
     mentionCount > 0
-      ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
+      ? await analyzeSentimentAI(
+          aiResponse.text,
+          brandInfo.brandName,
+          brandInfo.domains,
+          brandInfo.aliases,
+        )
       : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
 
   const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
@@ -97,9 +106,16 @@ export async function handleScraperResult({
     region,
     rawCards: aiResponse.shopping_cards ?? [],
     rawInlineProducts: aiResponse.inline_products ?? [],
-    brandInfo: { brandId, brandName: brandInfo.brandName, domains: brandInfo.domains },
+    brandInfo: { brandId, ...brandInfo },
     competitors,
   });
+
+  // Outside a full run in progress (Track now, a prompt analyzed when added,
+  // an answer after its run stamped), the brand's day is refreshed within a
+  // minute rather than the next morning (out-of-run-rollups.js). Before the
+  // callback drops its pending row, so a worker waiting on that row flushes
+  // with this answer noted. Never throws.
+  await noteAnswerOutsideRun(brandId, inserted.created_at);
 
   return { inserted: true };
 }

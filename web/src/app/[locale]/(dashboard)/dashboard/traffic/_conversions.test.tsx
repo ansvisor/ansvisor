@@ -5,6 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { SourceState } from '@/lib/actions/integrations';
 import type { TrafficConversions, TrafficDateWindow } from '@/lib/actions/traffic';
+import {
+  forgetTrafficReads,
+  keepTrafficRead,
+  trafficReadGeneration,
+} from '@/lib/traffic-read-cache';
 
 /**
  * Where AI visitors convert (AT-014, spec §3.4b): its two cards for the
@@ -97,6 +102,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  forgetTrafficReads();
 });
 
 async function render(source: SourceState | null = ga()) {
@@ -176,6 +182,21 @@ describe('ConversionsSection', () => {
     expect(getTrafficConversions).not.toHaveBeenCalled();
     expect(text()).toContain('Connect Google Analytics');
     expect(text()).toContain('where AI visitors convert');
+    expect(container.querySelector('table')).toBeNull();
+  });
+
+  // Owner (30 Nov 2026): back on a tab, what it read shows at once, not read again.
+  it('starts on the read the page kept for its range, without waiting for a new one', async () => {
+    keepTrafficRead('conversions', [BRAND, WEEK], conversions(), trafficReadGeneration());
+    getTrafficConversions.mockReturnValue(new Promise(() => {}));
+    await render();
+    expect(rows(0).length).toBeGreaterThan(0);
+
+    // Another range has nothing kept: it waits for its own read.
+    act(() => root.unmount());
+    root = createRoot(container);
+    forgetTrafficReads();
+    await render();
     expect(container.querySelector('table')).toBeNull();
   });
 });

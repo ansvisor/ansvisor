@@ -283,7 +283,7 @@ describe('New content', () => {
     expect(value?.closest('[data-slot="combobox-trigger"]')).not.toBeNull();
   });
 
-  it('lists the prompts AI doesn’t name or cite the brand for yet, and says how many are left out', async () => {
+  it('lists the prompts AI doesn’t name or cite the brand for yet first, then the rest, marked', async () => {
     getContentStartOptions.mockResolvedValue({
       ...OPTIONS,
       prompts: [
@@ -296,15 +296,17 @@ describe('New content', () => {
     await render();
     await click(tab('Prompt'));
     expect(document.body.textContent).toContain(
-      "2 prompts where AI already names or cites you in the last 30 days aren't listed: they need no new page.",
+      '2 prompts where AI already names or cites you in the last 30 days are listed last.',
     );
     await click(button('Pick a tracked prompt'));
     expect([...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual([
       'best crm for realtors',
+      'crm pricingAlready in AI answers',
+      'crm for teamsAlready in AI answers',
     ]);
   });
 
-  it('says so when AI already names or cites the brand for every prompt', async () => {
+  it('still lists the prompts when AI already names or cites the brand for every one', async () => {
     getContentStartOptions.mockResolvedValue({
       ...OPTIONS,
       prompts: [{ id: 'p2', text: 'crm pricing', seen: true }],
@@ -313,10 +315,9 @@ describe('New content', () => {
     await render();
     await click(tab('Prompt'));
     await click(button('Pick a tracked prompt'));
-    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0);
-    expect(document.body.textContent).toContain(
-      'AI already names or cites you for every tracked prompt in the last 30 days.',
-    );
+    expect([...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual([
+      'crm pricingAlready in AI answers',
+    ]);
   });
 
   it('says no prompt matches on a search miss, not that every prompt is seen', async () => {
@@ -465,6 +466,41 @@ describe('New content', () => {
     await click(button('Try again'));
     expect(getContentStartOptions).toHaveBeenCalledTimes(2);
     expect(button('Pick a content opportunity')).toBeDefined();
+  });
+
+  describe('opened from a playbook step', () => {
+    it('starts on the step’s page type, kept over the title’s', async () => {
+      await render('b2b', { kind: 'start', method: 'create', pageType: 'alternatives' });
+      await click(button('Pick a content opportunity'));
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => o.textContent === 'Northwind vs HubSpot',
+      );
+      await click(option);
+      await click(button('Continue'));
+      expect(checkedType()).toBe('Alternatives page');
+      await click(button('Open editor'));
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'create', pageType: 'alternatives', typePicked: true }),
+      );
+    });
+
+    it('opens on Optimize content, and leaves a type the site type hasn’t to the content', async () => {
+      await render('ecommerce', { kind: 'start', method: 'optimize', pageType: 'pricing' });
+      expect(radio('Optimize content').getAttribute('aria-checked')).toBe('true');
+      await click(tab('Paste text'));
+      const box = document.querySelector('textarea')!;
+      const paste = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(paste, 'clipboardData', {
+        value: {
+          getData: (type: string) =>
+            type === 'text/html' ? '<h2>Returns policy</h2><p>30 days.</p>' : '',
+        },
+      });
+      await act(async () => box.dispatchEvent(paste));
+      await click(button('Continue'));
+      expect(checkedType()).toBe('Policy');
+    });
   });
 
   describe('opened from Tracked Prompts', () => {

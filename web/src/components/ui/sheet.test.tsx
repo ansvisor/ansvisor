@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Sheet, SheetContent, SheetTitle } from './sheet';
@@ -48,5 +48,40 @@ describe('a sheet’s side follows the reading direction (RTL)', () => {
     expect([start.dataset.side, start.dataset.logical]).toEqual(['left', 'start']);
     const right = await sheet('right');
     expect([right.dataset.side, right.dataset.logical]).toEqual(['right', undefined]);
+  });
+});
+
+describe('a sheet kept mounted', () => {
+  it('holds its content, hidden, while closed, and shows the same content when opened', async () => {
+    const effects: string[] = [];
+    function Reads() {
+      useEffect(() => {
+        effects.push('mounted');
+        return () => {
+          effects.push('unmounted');
+        };
+      }, []);
+      return <p data-testid="kept">Kept</p>;
+    }
+    const render = (open: boolean) =>
+      act(async () =>
+        root.render(
+          <Sheet open={open}>
+            <SheetContent keepMounted>
+              <SheetTitle>Guide</SheetTitle>
+              <Reads />
+            </SheetContent>
+          </Sheet>,
+        ),
+      );
+    await render(false);
+    const kept = document.querySelector('[data-testid="kept"]')!;
+    expect(kept).not.toBeNull();
+    expect(kept.closest('[data-slot="sheet-content"]')!.hasAttribute('hidden')).toBe(true);
+
+    await render(true);
+    expect(document.querySelector('[data-testid="kept"]')).toBe(kept);
+    expect(kept.closest('[data-slot="sheet-content"]')!.hasAttribute('hidden')).toBe(false);
+    expect(effects).toEqual(['mounted']);
   });
 });

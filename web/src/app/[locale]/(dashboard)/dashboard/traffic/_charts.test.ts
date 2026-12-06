@@ -87,6 +87,19 @@ describe('formatTrafficBucketDate', () => {
   });
 });
 
+describe('formatTrafficBucketDate in the interface language', () => {
+  it('names a day and an hour in the locale it is given', () => {
+    expect(formatTrafficBucketDate('2026-10-12', { locale: 'tr' })).toBe('12 Eki');
+    expect(
+      formatTrafficBucketDate('2026-10-17T13:00:00.000Z', {
+        withDay: true,
+        timeZone: 'UTC',
+        locale: 'tr',
+      }),
+    ).toBe('17 Eki, 13:00');
+  });
+});
+
 describe('formatTrafficBucketDate for the 24-hour range', () => {
   it("names an hour on the axis, and its day too in the tooltip, in the member's time zone", () => {
     const hour = '2026-10-17T13:00:00.000Z';

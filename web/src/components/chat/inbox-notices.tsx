@@ -1,7 +1,7 @@
 'use client';
 
 import { useContext, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { TakeDownDialog } from '@/components/content/take-down-dialog';
 import { RoleContext } from '@/components/providers/role-provider';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -15,6 +15,7 @@ import {
 } from '@/lib/actions/chat-notices';
 import { hostOf } from '@/lib/action-center/affected';
 import { CMS_NAMES } from '@/lib/content/cms-names';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { INBOX_ROW } from './inbox-suggestions';
 
@@ -69,8 +70,9 @@ const NOTICE_ROW = cn(
   'cursor-default border-amber-200 bg-amber-50/40 hover:translate-y-0 hover:shadow-[0_1px_2px_rgba(10,10,10,.04)] dark:border-amber-900 dark:bg-amber-950/20',
 );
 
-const dayOf = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+/** A notice's day, in the interface language: "Nov 3". */
+const dayOf = (iso: string, locale: string) =>
+  new Date(iso).toLocaleDateString(intlLocaleOf(locale), { month: 'short', day: 'numeric' });
 
 const dollars = (usd: number) =>
   new Intl.NumberFormat('en-US', {
@@ -82,6 +84,7 @@ const dollars = (usd: number) =>
 /** A scheduled job's notice (00461): "{Job} didn't run", or "{Job} is paused", why, and Open. */
 function ScheduleNoticeRow({ notice }: { notice: ScheduleNotice }) {
   const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
   // A follow-up check's result is news, not a problem: no amber.
   const result = notice.kind === 'followup_result';
   return (
@@ -122,7 +125,7 @@ function ScheduleNoticeRow({ notice }: { notice: ScheduleNotice }) {
         </span>
       </span>
       <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-        {dayOf(notice.createdAt)}
+        {dayOf(notice.createdAt, locale)}
       </span>
       <Link
         href={notice.href}
@@ -137,9 +140,10 @@ function ScheduleNoticeRow({ notice }: { notice: ScheduleNotice }) {
 
 function KeyLimitRow({ notice }: { notice: Extract<ChatNotice, { kind: 'own_key_limit' }> }) {
   const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
   const reached = notice.level === 100;
   const renews = notice.renewsAt
-    ? new Date(notice.renewsAt).toLocaleDateString('en-US', {
+    ? new Date(notice.renewsAt).toLocaleDateString(intlLocaleOf(locale), {
         month: 'short',
         day: 'numeric',
         timeZone: 'UTC',
@@ -166,7 +170,7 @@ function KeyLimitRow({ notice }: { notice: Extract<ChatNotice, { kind: 'own_key_
         <span className="block truncate text-xs text-amber-700 dark:text-amber-400">{detail}</span>
       </span>
       <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-        {dayOf(notice.createdAt)}
+        {dayOf(notice.createdAt, locale)}
       </span>
       <Link
         href="/dashboard/settings/ai-providers"
@@ -181,6 +185,7 @@ function KeyLimitRow({ notice }: { notice: Extract<ChatNotice, { kind: 'own_key_
 
 function KeyFailedRow({ notice }: { notice: Extract<ChatNotice, { kind: 'own_key_failed' }> }) {
   const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
   const tOwnKey = useTranslations('chatAgents.ownKey');
   const tProviders = useTranslations('settings.agent_providers');
   const provider = tProviders.has(`${notice.provider}.name`)
@@ -199,7 +204,7 @@ function KeyFailedRow({ notice }: { notice: Extract<ChatNotice, { kind: 'own_key
         </span>
       </span>
       <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-        {dayOf(notice.createdAt)}
+        {dayOf(notice.createdAt, locale)}
       </span>
       <Link
         href="/dashboard/settings/ai-providers"
@@ -231,6 +236,7 @@ const TAKE_DOWN_MS = 30 * 24 * 60 * 60 * 1000;
  */
 function WentLiveRow({ notice }: { notice: Extract<ChatNotice, { kind: 'agent_went_live' }> }) {
   const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
   const tTakeDown = useTranslations('contentEditor.takeDown');
   const { role } = useContext(RoleContext);
   const [takingDown, setTakingDown] = useState(false);
@@ -304,7 +310,7 @@ function WentLiveRow({ notice }: { notice: Extract<ChatNotice, { kind: 'agent_we
         </span>
       </span>
       <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-        {dayOf(notice.createdAt)}
+        {dayOf(notice.createdAt, locale)}
       </span>
       {live && notice.url ? (
         <a
@@ -346,6 +352,7 @@ function WentLiveRow({ notice }: { notice: Extract<ChatNotice, { kind: 'agent_we
 /** An edit stopped an agent from going live on its own (§7.2): the Admin may turn it on again. */
 function GoLiveOffRow({ notice }: { notice: Extract<ChatNotice, { kind: 'agent_go_live_off' }> }) {
   const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
   return (
     <div data-slot="inbox-notice" data-kind={notice.kind} className={NOTICE_ROW}>
       <span aria-hidden className="size-2 rounded-full bg-amber-600 dark:bg-amber-400" />
@@ -358,7 +365,7 @@ function GoLiveOffRow({ notice }: { notice: Extract<ChatNotice, { kind: 'agent_g
         </span>
       </span>
       <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-        {dayOf(notice.createdAt)}
+        {dayOf(notice.createdAt, locale)}
       </span>
       <Link
         href={`/dashboard/agents/${notice.agentId}`}
@@ -372,9 +379,9 @@ function GoLiveOffRow({ notice }: { notice: Extract<ChatNotice, { kind: 'agent_g
   );
 }
 
-/** A plan's day, as its summary names it: "Nov 18". */
-const planDayOf = (day: string) =>
-  new Date(`${day}T00:00:00.000Z`).toLocaleDateString('en-US', {
+/** A plan's day, as its summary names it: "Nov 18", in the interface language. */
+const planDayOf = (day: string, locale: string) =>
+  new Date(`${day}T00:00:00.000Z`).toLocaleDateString(intlLocaleOf(locale), {
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
@@ -391,8 +398,9 @@ function PlanSummaryRow({
   notice: Extract<ChatNotice, { kind: 'agent_plan_summary' }>;
 }) {
   const t = useTranslations('chatShell.inbox.notice');
+  const locale = useLocale();
   const waits = notice.waiting > 0;
-  const words = t('planSummary', { agent: notice.agent, day: planDayOf(notice.day) });
+  const words = t('planSummary', { agent: notice.agent, day: planDayOf(notice.day, locale) });
   const detail =
     notice.total === 0
       ? t('planNone')
@@ -436,7 +444,7 @@ function PlanSummaryRow({
         </span>
       </span>
       <span className="text-[11px] whitespace-nowrap text-muted-foreground">
-        {dayOf(notice.createdAt)}
+        {dayOf(notice.createdAt, locale)}
       </span>
       <Link
         href={

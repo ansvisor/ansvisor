@@ -1,6 +1,215 @@
 {
   "entries": [
     {
+      "slug": "revenue-from-ai",
+      "feature": "Revenue from AI",
+      "homeLine": "See the revenue that visitors from AI assistants bring, by assistant and by landing page.",
+      "route": "/dashboard/traffic",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-30",
+      "lines": [
+        "Visits from AI assistants matter most when they turn into sales.",
+        "AI Traffic adds Revenue from AI: a daily chart by assistant and a table by assistant or by landing page.",
+        "You see which assistant and which page earn money, next to what Google organic earns per session.",
+        "Open AI Traffic and connect Google Analytics or your store's orders to fill it in."
+      ]
+    },
+    {
+      "slug": "simpler-menu",
+      "feature": "A simpler menu",
+      "homeLine": "The menu now has one line per area, and each area's pages are tabs at the top of the page.",
+      "route": "/dashboard/prompts",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-30",
+      "lines": [
+        "The menu had grown long, with folding groups and submenus to open.",
+        "Each area is one line in the menu, its pages are tabs on the page, and pages open about twice as fast.",
+        "You reach a page in one click, and the dots on the tabs show which page has news or needs you.",
+        "Open an area from the menu and move between its pages with the tabs; Settings and Chat have their own menus."
+      ]
+    },
+    {
+      "slug": "your-language",
+      "feature": "Ansvisor in your language",
+      "homeLine": "Use Ansvisor in 13 languages, with e-mails, dates and AI-written text in your language too.",
+      "route": "/dashboard/settings/account",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-30",
+      "lines": [
+        "A team spread across countries needs Ansvisor in each person's own language.",
+        "Each person picks one of 13 languages; screens, e-mails, dates and AI-written titles and reasons follow it.",
+        "Everyone reads the same data in their own language, and Arabic reads right to left.",
+        "Pick yours under Language in the account menu, and use Suggest a better translation when a word reads wrong."
+      ]
+    },
+    {
+      "slug": "behind-each-number",
+      "feature": "The answers behind a number",
+      "homeLine": "Each Visibility card explains how its number is counted and lists the AI answers behind it.",
+      "route": "/dashboard/insights",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-29",
+      "lines": [
+        "A number is hard to trust when you can't see where it comes from.",
+        "Each card on Visibility explains how its number is counted, and its Answers tab lists the answers behind it.",
+        "You check a number in a click, and Data health shows which AI platforms are missing answers.",
+        "Open Visibility and use the info icon on any card."
+      ]
+    },
+    {
+      "slug": "rolling-or-daily",
+      "feature": "Rolling or daily trend",
+      "homeLine": "Switch the visibility trend between a rolling line and each day on its own.",
+      "route": "/dashboard/insights",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-29",
+      "lines": [
+        "A rolling line smooths the trend, but sometimes you need to see a single day.",
+        "The visibility trend has a Rolling and a Daily switch; Daily scores each day on that day's answers alone.",
+        "You spot a one-day drop or jump without losing the longer trend.",
+        "Open Visibility and pick Daily above the trend."
+      ]
+    },
+    {
+      "slug": "clearer-actions",
+      "feature": "Clearer actions",
+      "homeLine": "Actions are numbered, new ones are marked, and each shows how earlier ones of its kind did.",
+      "route": "/dashboard/action-center/actions",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-28",
+      "lines": [
+        "With many actions open, it was hard to tell what was new and which kind of work pays off.",
+        "Actions and signals have numbers, new actions are marked, and each shows how earlier ones of its kind did.",
+        "You pick the work that has paid off before, and can name an action by its number in Chat.",
+        "Open Actions in the Action Center and start with the ones marked new."
+      ]
+    },
+    {
+      "slug": "prompt-answers-first",
+      "feature": "AI answers first on a prompt",
+      "homeLine": "A prompt's page now shows its AI answers right away, and Tracked Prompts links straight to them.",
+      "route": "/dashboard/prompts",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-28",
+      "lines": [
+        "What AI actually says about you is the first thing to see on a prompt.",
+        "A prompt's page shows its AI answers on each platform right below its numbers, and every prompt reads in full.",
+        "You read the answers behind a prompt's numbers in one click.",
+        "Open Tracked Prompts and click See AI answers on a row."
+      ]
+    },
+    {
+      "slug": "more-agents",
+      "feature": "More ready-made agents",
+      "homeLine": "Eight more ready-made agents, from a content plan builder to a crawler and technical fixer.",
+      "route": "/dashboard/agents",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-27",
+      "lines": [
+        "Many teams repeat the same planning, reporting and fixing work every week.",
+        "New ready agents include Content Plan Builder, Seasonal Prompt Planner, Agency Client Reporter and Localization.",
+        "The routine work keeps pace with you: some start when a page is published or your product catalog syncs.",
+        "Open Agents in the Action Center and turn on the ones that fit your work."
+      ]
+    },
+    {
+      "slug": "choose-your-emails",
+      "feature": "Choose your e-mails",
+      "homeLine": "Pick which Ansvisor e-mails you get and how often, in one place in Settings.",
+      "route": "/dashboard/settings/notifications",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-24",
+      "lines": [
+        "Everyone on a team got the same e-mails, whether they needed them or not.",
+        "Notifications lists every e-mail by area, with choices such as Right away, Daily summary, Weekly or Off.",
+        "You get only the e-mails you want, such as when an audit finishes, and your choices never change a teammate's.",
+        "Open Notifications in Settings, pick your e-mails and save."
+      ]
+    },
+    {
+      "slug": "what-ansvisor-did",
+      "feature": "What Ansvisor did for you",
+      "homeLine": "Reports now show what each change you shipped did in AI answers, month by month.",
+      "route": "/dashboard/reports/impact",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-22",
+      "lines": [
+        "After publishing a change, you want to know whether it moved your AI visibility.",
+        "What Ansvisor did for you lists the changes you shipped each month and what each did in AI answers.",
+        "You see which work paid off, with proof to share with your team or clients.",
+        "Open Reports and click the trophy icon beside Generate Report."
+      ]
+    },
+    {
+      "slug": "competitor-types",
+      "feature": "Competitor types and merging",
+      "homeLine": "Give each competitor a type, filter by it, and merge two entries that are the same company.",
+      "route": "/dashboard/competitors",
+      "plans": [
+        "starter",
+        "growth",
+        "enterprise"
+      ],
+      "planMode": "show_upgrade",
+      "published": "2026-11-18",
+      "lines": [
+        "A marketplace or a review site doesn't compete with you the way a direct rival does.",
+        "Set a type on each competitor, such as Direct competitor or Publisher / review site, then filter or group by it.",
+        "When one company shows up twice, merge the two and every answer that names either counts for one.",
+        "Open Competitors to set types, or use the merge icon in Tracked Competitors."
+      ]
+    },
+    {
       "slug": "editor-ask-chat",
       "feature": "Ask Chat in the Content Editor",
       "homeLine": "Select a passage in the Content Editor and ask Chat about it.",

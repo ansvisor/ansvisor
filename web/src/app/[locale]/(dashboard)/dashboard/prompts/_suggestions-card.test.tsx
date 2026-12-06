@@ -75,11 +75,16 @@ const onAccepted = vi.fn();
 let isLocked = false;
 const openUpgrade = vi.fn();
 
-async function render(count: number, onAddTopic?: () => void) {
+async function render(
+  count: number,
+  onAddTopic?: () => void,
+  read: { everGenerated?: boolean } = {},
+) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
     suggestions: Array.from({ length: count }, (_, i) => suggestion(i + 1)),
     stale: false,
+    ...read,
   });
   await act(async () => {
     root.render(
@@ -307,7 +312,7 @@ describe('SuggestionsCard — Clear All', () => {
     source,
   });
 
-  async function renderList(list: PromptSuggestion[]) {
+  async function renderList(list: PromptSuggestion[], onCountChange?: (count: number) => void) {
     actions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: list, stale: false });
     await act(async () => {
       root.render(
@@ -315,7 +320,12 @@ describe('SuggestionsCard — Clear All', () => {
           <UpgradeDialogContext.Provider
             value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
           >
-            <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+            <SuggestionsCard
+              brandId="b1"
+              onAccepted={onAccepted}
+              sourceStates={null}
+              onCountChange={onCountChange}
+            />
           </UpgradeDialogContext.Provider>
         </NextIntlClientProvider>,
       );
@@ -372,6 +382,16 @@ describe('SuggestionsCard — Clear All', () => {
     expect(toast.error).toHaveBeenCalledWith("1 suggestion couldn't be dismissed. Try again.");
   });
 
+  it('tells the page how many are listed once read, and again once cleared', async () => {
+    actions.dismissSuggestions.mockResolvedValue({ ok: true, dismissed: ['s1', 's2'], failed: [] });
+    const onCountChange = vi.fn();
+    await renderList([suggestion(1), suggestion(2)], onCountChange);
+    expect(onCountChange).toHaveBeenLastCalledWith(2);
+    await click(button('Clear All'));
+    await click(button('Clear all', dialog()!));
+    expect(onCountChange).toHaveBeenLastCalledWith(0);
+  });
+
   it('puts every one back when the dismiss could not run', async () => {
     actions.dismissSuggestions.mockResolvedValue({ ok: false, failure: 'failed' });
     await renderList([suggestion(1), measured(2, 'gsc')]);
@@ -397,8 +417,8 @@ describe('SuggestionsCard — estimated volume', () => {
       );
     });
     const range = container.querySelector<HTMLButtonElement>('button[aria-label*="a month"]')!;
-    expect(range.textContent).toBe('600–2.4k/mo');
-    expect(range.getAttribute('aria-label')).toBe('600–2.4k a month, estimated, Low confidence');
+    expect(range.textContent).toBe('600–2,400/mo');
+    expect(range.getAttribute('aria-label')).toBe('600–2,400 a month, estimated, Low confidence');
     expect(range.className).toContain('text-muted-foreground');
     expect(container.textContent).not.toContain('~1,200');
   });
@@ -678,11 +698,11 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
 
   afterEach(() => window.history.replaceState(null, '', '/'));
 
-  it('marks a suggestion drawn from the catalog as Your catalog', async () => {
+  it('marks a suggestion drawn from the catalog as Product catalog', async () => {
     await show();
     const [plain, shopping] = [...rows()];
-    expect(plain.textContent).not.toContain('Your catalog');
-    expect(shopping.textContent).toContain('Your catalog');
+    expect(plain.textContent).not.toContain('Product catalog');
+    expect(shopping.textContent).toContain('Product catalog');
     expect(shopping.textContent).toContain('Ansvisor Agents');
   });
 
@@ -711,7 +731,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(chip?.textContent).toBe('Atmos AG 65');
     expect(product.textContent).toContain('Hiking backpacks');
     expect(product.textContent).toContain('/mo');
-    expect(product.textContent).toContain('Your catalog');
+    expect(product.textContent).toContain('Product catalog');
     // Its category isn't shown as well: the product says more.
     expect(product.querySelector('[title^="Category from your catalog"]')).toBeNull();
   });
@@ -1088,5 +1108,44 @@ describe('SuggestionsCard — editing before adding', () => {
     await act(async () => button('By topic')!.click());
     expect(openUpgrade).toHaveBeenCalledWith('Generating prompts needs a plan');
     expect(topicActions.getTopics).not.toHaveBeenCalled();
+  });
+});
+
+describe('the first list', () => {
+  it('writes the first list by itself on a first visit, and says so while it does', async () => {
+    let finish: (value: unknown) => void = () => {};
+    actions.refreshPromptSuggestions.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await render(0, undefined, { everGenerated: false });
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain('Writing your first suggestions');
+    await act(async () => {
+      finish({ ok: true, suggestions: [suggestion(1), suggestion(2)] });
+    });
+    expect(toast.success).toHaveBeenCalledWith('Your first suggestions are ready');
+    expect(rows().length).toBe(2);
+  });
+
+  it('leaves a brand that already had a list to click', async () => {
+    await render(0, undefined, { everGenerated: true });
+    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("doesn't write it for an analyst", async () => {
+    viewer.role = 'analyst';
+    await render(0, undefined, { everGenerated: false });
+    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("doesn't write it in a read-only workspace", async () => {
+    isLocked = true;
+    await render(0, undefined, { everGenerated: false });
+    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+  });
+
+  it("doesn't open the topic dialog unasked when the brand has no topic yet", async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_topics' });
+    await render(0, undefined, { everGenerated: false });
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledTimes(1);
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
   });
 });

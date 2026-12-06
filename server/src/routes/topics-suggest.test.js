@@ -10,6 +10,7 @@ import { BRAND_SETUP_LIMITS, promptsFromTopicsSchema } from '../lib/brand-setup-
  */
 
 const generateObject = vi.fn();
+const webResearch = vi.fn();
 
 let server;
 let baseUrl;
@@ -31,9 +32,7 @@ async function startApp() {
   }));
   vi.doMock('../lib/plan-guard.js', () => ({ requireFeature: () => (req, res, next) => next() }));
   vi.doMock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn() }));
-  vi.doMock('../lib/web-research.js', () => ({
-    webResearch: vi.fn(async () => ({ text: 'research', searched: true, sources: [] })),
-  }));
+  vi.doMock('../lib/web-research.js', () => ({ webResearch }));
   vi.doMock('../lib/logger.js', () => {
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), fatal: vi.fn() };
     return { default: logger, logger };
@@ -65,6 +64,7 @@ const suggest = (body) =>
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  webResearch.mockResolvedValue({ text: 'research', searched: true, sources: [] });
   await startApp();
 });
 
@@ -96,5 +96,47 @@ describe('POST /api/topics/suggest', () => {
     expect(
       promptsFromTopicsSchema.safeParse({ brandName: 'Acme Coffee', topics: names }).success,
     ).toBe(true);
+  });
+
+  describe("an online store's buying topics", () => {
+    beforeEach(() => {
+      generateObject.mockResolvedValue({ object: { topics: [{ name: 'Polo yaka tişört' }] } });
+    });
+    const asked = () => ({
+      research: webResearch.mock.calls[0][1],
+      structuring: generateObject.mock.calls[0][0].system,
+    });
+    const brand = { brandName: 'Lacoste', website: 'lacoste.com.tr', language: 'tr' };
+
+    it('asks a third of them as buying topics for a store', async () => {
+      expect((await suggest({ ...brand, siteType: 'ecommerce' })).status).toBe(200);
+      const { research, structuring } = asked();
+      expect(research).toContain(
+        '"Lacoste" sells products online, so at least a third of the topics must be BUYING topics',
+      );
+      expect(research).toContain('never the name "Lacoste"');
+      expect(research).toContain('Write them in Turkish');
+      expect(structuring).toContain('This brand is an online store');
+    });
+
+    it('lets the research decide while the kind of site is unknown', async () => {
+      await suggest(brand);
+      const { research, structuring } = asked();
+      expect(research).toContain('if your research shows "Lacoste" sells products online');
+      expect(structuring).toContain('If the research says the brand sells products online');
+    });
+
+    it('keeps the rules as they were for another kind of site', async () => {
+      await suggest({ ...brand, siteType: 'b2b' });
+      const { research, structuring } = asked();
+      expect(research).not.toContain('BUYING');
+      expect(research).toContain('Topics should be diverse');
+      expect(structuring).not.toContain('online store');
+    });
+
+    it('refuses a kind of site it does not know', async () => {
+      expect((await suggest({ ...brand, siteType: 'shop' })).status).toBe(400);
+      expect(webResearch).not.toHaveBeenCalled();
+    });
   });
 });

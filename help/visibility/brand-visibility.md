@@ -1,45 +1,72 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, overview tab, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, topics vs competitors, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, prompts with a mention or citation, pin metrics, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-12-06
+last_checked: 2026-12-06
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/answer-engine-insights.mdx, docs/guides/competitors.mdx, docs/guides/prompts.mdx]
 ---
-**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Product Visibility**, for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility comes right after Prompts in the **Analytics** group of the menu.
+
+**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it.
 
 ## The tabs and how to reach them
 
 The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.
 
-Each tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. Product Visibility keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working.
+Each tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working.
 
 ## The header
 
-The header is the same on every tab. It shows the brand's name, when the last run finished and when the next one is due. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.
+The header is the same on every tab: the brand's name, when the last run finished and when the next is due. At the right of the tabs, after the date range, the page's actions are icons; point at one for its name, or for why it can't be used yet. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.
 
-A self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing.
+A self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question.
+
+## What to do first
+
+Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.
+
+**Do these first** lists up to three moves:
+
+1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.
+2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.
+3. The first item on **Opportunities**: **Review & track** opens it there.
+
+A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
+
+**Hide suggestions** (the eye icon) leaves the summary line, **Ask why in Chat** on its right; **Show suggestions** undoes it. It stays hidden per brand, on all devices.
+
+## Your goal's period
+
+Your next goal names the period it's set over, such as **Your next goal · last 24 hours**. Over the same date range, **Competitors** sets the same goal, and the range carries between the two pages: **Head-to-Head** opens Competitors on this range, and **Open this period on Visibility** there opens this tab on its range. With a topic, region or AI model filter on, the goal adds **with your filters**: it's set over the filtered answers, like the **Leaderboard** below it, while Competitors has no filters, so its goal can differ.
 
 ## The summary line
 
-Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. The copy button puts the line on your clipboard, ready to paste into a message or a report.
+Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. With the band hidden, the line also shows your Visibility score and rank.
 
 ## The key metric cards
 
-Nine cards follow. Most show their change **vs previous period** and a small daily line:
+Nine cards, most with their change **vs previous period** and a small daily line:
 
 - **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.
-- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
 - **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.
 - **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.
+- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
 - **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
+
+## Pin the cards you watch
+
+One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 9 metrics** opens the other four below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand.
+
+## Coverage and the rates
+
+**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice** and **Citation rate** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.
 
 ## The answers behind a card
 
@@ -49,7 +76,7 @@ Under the **Visibility** card, **Based on N answers · See answers** opens the *
 
 The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.
 
-The trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
+The trend draws your Visibility over the date range as a bold dark line, its logo ringed in gold, next to your competitors' thin grey lines, each ending in its logo. Point at a competitor, on the chart or its chip, to bring its line forward. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
 
 ## Rolling and Daily trend
 
@@ -57,9 +84,9 @@ The trend draws your Visibility over the date range next to your competitors' li
 
 ## Leaderboard
 
-The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.
+The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.
 
-**Head-to-Head** opens the **Competitors** page. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
+**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
 
 ## By AI platform
 
@@ -69,15 +96,23 @@ A platform with too few answers shows **Low sample** or **No runs this period** 
 
 Each platform has one name everywhere in Ansvisor, in reports and e-mails too: Google's Gemini app is **Gemini**. Answers from an AI model asked directly, not through its app, have **API** after the name: **ChatGPT API**, **Gemini API** and **Claude API**.
 
+## Data health
+
+Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example "Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received". A prompt tracked in two countries is two prompt locations.
+
+Expected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.
+
+**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
+
 ## Why it changed
 
-**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change.
+**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
 
 Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
 ## Topics vs competitors
 
-**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded from low to high. The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
 
 ## Opportunities
 
@@ -92,16 +127,23 @@ Each tracked prompt uses one prompt location, at your brand's location. On plans
 
 The volumes shown with these suggestions are an AI's guess, since no keyword behind them is measured yet. They are always low confidence: grey, from half to twice the guess. Track a prompt to get an estimate from its keywords' Google searches.
 
+## Create content and its draft
+
+**Create content** on the band does what you'd do by hand in two steps. It writes a content suggestion about that topic, then starts **Write this** on it: the Content Agent builds the brief and writes the page as a draft. The toast shows each step, from **Writing a content suggestion…** to **Writing a draft…**, then **Draft ready**; **Open** goes to the draft in the Content Editor. It uses one of the month's content suggestions and some of your AI usage, as Write this does.
+
+If the draft can't start, for example when the month's AI usage is spent, the toast says why, and **Open suggestion** opens the suggestion on Content to write it later. **Suggest content** on Opportunities writes the suggestion only.
+
 ## Filters and date range
 
-Under the tabs:
+The date range sits at the right of the tabs: **24h** (default: latest run + **Track now**), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.
 
-- **Date Range**: **24h** (the default, the latest completed run), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter. The same calendar sets dates elsewhere in the app.
+Under the tabs, each filter is a button showing its choice, such as **Region: All**:
+
 - **Topic**: one topic, shown when the brand has topics.
 - **Region**: one region your prompts run in.
 - **AI Model**: one AI platform; versions of the same engine count as one.
 
-The filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs.
+The filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs.
 
 ## A weekly review
 
@@ -109,3 +151,7 @@ The filters apply to everything on the tab except **Opportunities**, which lists
 2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.
 3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.
 4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**.
+
+## While answers arrive
+
+While a tracking run goes on, a band under the tabs says so on every tab. For a run started in your browser, such as the first run after setup, **Track now** or **Run All**, it counts the answers in of those expected: **Your first answers are arriving (16 of 300)**, or **New answers are arriving (3 of 40)** for a brand that has answers. Once the pace shows, it adds about how long is left. A tab with nothing to show yet, such as Mentions or Citations, says the same instead of an empty state. The figures update when the run finishes. In the menu, a pulsing grey ring beside **Visibility** means **Sent · waiting for answers**.

@@ -86,18 +86,18 @@ export function renderOutsideEmail({
 }) {
   const t = translator(locale);
   const lines = summary.length
-    ? `<ul style="font-size:14px;color:#111827;margin:0 0 16px 0;padding-left:20px;">${summary
+    ? `<ul style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;padding-left:20px;">${summary
         .map((line) => `<li style="margin:0 0 6px 0;">${escapeHtml(line)}</li>`)
         .join('')}</ul>`
     : '';
   const file = attached
-    ? `<p style="font-size:14px;color:#111827;margin:0 0 16px 0;">${t('outside.attached')}</p>`
+    ? `<p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${t('outside.attached')}</p>`
     : '';
   const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-  <h1 style="font-size:18px;color:#111827;margin:0 0 16px 0;">${escapeHtml(title)}</h1>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 16px 0;">${escapeHtml(title)}</h1>
   ${lines}
   ${file}
-  <p style="font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:16px;">${t('outside.sentBy', { person: escapeHtml(person), workspace: escapeHtml(workspace) })}</p>
+  <p style="font-size:12px;color:#6E685E;border-top:1px solid #EBE6DE;padding-top:16px;">${t('outside.sentBy', { person: escapeHtml(person), workspace: escapeHtml(workspace) })}</p>
 </div>`;
   return { subject: title, html };
 }

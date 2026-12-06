@@ -58,7 +58,7 @@ function StateBlock({
         {icon}
         {title}
       </div>
-      <p className="max-w-[460px] text-xs text-muted-foreground">{body}</p>
+      <p className="max-w-3xl text-xs text-muted-foreground">{body}</p>
       {action}
       {footer && <p className="text-xs text-muted-foreground">{footer}</p>}
     </div>

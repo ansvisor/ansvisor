@@ -15,7 +15,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { AuditResult, AuditSignal, AuditRecommendation } from '@/lib/actions/audits';
+import type {
+  AuditResult,
+  AuditSignal,
+  AuditRecommendation,
+  GoogleEligibility,
+} from '@/lib/actions/audits';
 import {
   firstPersonEvidence,
   languageName,
@@ -26,10 +31,14 @@ import { scoreRange, type ScoreRange } from '@/lib/audit/score-range';
 import { AUTHORITY_SIGNAL, AuthoritySources } from './authority-sources';
 import { BOT_ACCESS_SIGNAL, BotAccess } from './bot-access';
 import { NO_JS_SIGNAL, NoJsFinding, noJsEvidence } from './no-js-finding';
+import { GoogleEligibilitySection, type GoogleRecheck } from './google-eligibility';
+import { STATUS_COLOR, STATUS_ICON } from './status-icon';
 import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
 import { formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { auditNextGoal } from '@/lib/audit/next-goal';
+import { GoalCard } from '@/components/ui/goal-card';
 import { useRubricText, type RubricSignalField } from '@/hooks/use-rubric-text';
 import { useAiText } from '@/hooks/use-ai-text';
 import { auditRecommendationField } from '@/lib/i18n/ai-text-client';
@@ -71,28 +80,27 @@ function byBand<T>(
   return band === null ? none : classes[band];
 }
 
+/*
+ * Scores and their bars in one tone, ink (the owner's mockup, idea 8, 5 Dec
+ * 2026): only a Poor score, under 40, turns red, so the warning stands out
+ * instead of three colours all as loud. The band's name (Good, Needs work)
+ * still says where it stands.
+ */
 export function scoreColor(score: number | null): string {
   return byBand(score, 'text-muted-foreground', {
-    good: 'text-green-600',
-    needsWork: 'text-amber-500',
+    good: 'text-foreground',
+    needsWork: 'text-foreground',
     poor: 'text-destructive',
   });
 }
 
 export function barColor(score: number | null): string {
   return byBand(score, 'bg-muted', {
-    good: 'bg-green-600',
-    needsWork: 'bg-amber-500',
+    good: 'bg-foreground',
+    needsWork: 'bg-foreground',
     poor: 'bg-destructive',
   });
 }
-
-const STATUS_ICON = {
-  pass: CheckCircle2,
-  warn: AlertTriangle,
-  fail: XCircle,
-  na: Minus,
-} as const;
 
 // Strong evidence stands out; the hygiene and informational levels stay quiet (SA-010).
 const EVIDENCE_VARIANT = {
@@ -100,13 +108,6 @@ const EVIDENCE_VARIANT = {
   likely: 'secondary',
   hygiene: 'outline',
   informational: 'outline',
-} as const;
-
-const STATUS_COLOR = {
-  pass: 'text-green-600',
-  warn: 'text-amber-500',
-  fail: 'text-destructive',
-  na: 'text-muted-foreground',
 } as const;
 
 function gradeKey(score: number | null): 'good' | 'needsWork' | 'poor' | null {
@@ -126,8 +127,8 @@ export function ScoreGauge({
   const circ = 2 * Math.PI * radius;
   const dash = (p / 100) * circ;
   const stroke = byBand(score, 'stroke-muted-foreground', {
-    good: 'stroke-green-600',
-    needsWork: 'stroke-amber-500',
+    good: 'stroke-foreground',
+    needsWork: 'stroke-foreground',
     poor: 'stroke-destructive',
   });
   return (
@@ -410,7 +411,16 @@ function RecommendationItem({ rec }: { rec: AuditRecommendation }) {
   );
 }
 
-export function AuditReport({ audit }: { audit: AuditResult }) {
+export function AuditReport({
+  audit,
+  recheckGoogle,
+  onGoogleEligibilityChange,
+}: {
+  audit: AuditResult;
+  /** Mark fixed on a Google eligibility check: the page read again (none: no button). */
+  recheckGoogle?: GoogleRecheck;
+  onGoogleEligibilityChange?: (group: GoogleEligibility) => void;
+}) {
   const t = useTranslations('audit');
   const rubric = useRubricText();
   const [onlyIssues, setOnlyIssues] = useState(false);
@@ -444,6 +454,19 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
     audit.previousCreatedAt && Number.isFinite(Date.parse(audit.previousCreatedAt))
       ? formatMonthDay(audit.previousCreatedAt)
       : null;
+
+  // The next goal under the bars: fix up to three issues of one category, to reach a score.
+  const nextGoal = audit.partial
+    ? null
+    : auditNextGoal(audit.signals, audit.categoryScores, CATEGORY_META, audit.totalScore);
+  const seeTheFixes = (category: string) => {
+    setOnlyIssues(true);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`audit-category-${category}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  };
 
   const visibleSignals = (cat: string) =>
     audit.signals.filter(
@@ -553,7 +576,7 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="font-medium">{rubric.category(cat.key, cat.label)}</span>
                   <span className="text-muted-foreground">
-                    {p === null ? 'n/a' : `${p}/100`}
+                    {p === null ? t('na') : `${p}/100`}
                     {cs ? ` · ${cs.evaluated}/${cs.total}` : ''}
                   </span>
                 </div>
@@ -566,8 +589,43 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
               </div>
             );
           })}
+          {nextGoal && (
+            <GoalCard
+              data-slot="audit-next-goal"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3"
+            >
+              <p className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden
+                  className="size-[7px] shrink-0 rounded-full bg-gold shadow-[0_0_10px_rgb(227_182_106/80%)]"
+                />
+                {t('nextGoal', {
+                  count: nextGoal.count,
+                  category: rubric.category(
+                    nextGoal.category,
+                    CATEGORY_META.find((c) => c.key === nextGoal.category)?.label ??
+                      nextGoal.category,
+                  ),
+                  score: nextGoal.reach,
+                })}
+              </p>
+              <Button size="sm" onClick={() => seeTheFixes(nextGoal.category)}>
+                {t('seeTheFixes')}
+              </Button>
+            </GoalCard>
+          )}
         </CardContent>
       </Card>
+
+      {/* Google AI Overviews & AI Mode eligibility: its own section, never in the score. */}
+      {audit.googleEligibility && (
+        <GoogleEligibilitySection
+          key={audit.id}
+          group={audit.googleEligibility}
+          recheck={recheckGoogle}
+          onChange={onGoogleEligibilityChange}
+        />
+      )}
 
       {/* Signals header + issues-only filter */}
       <div className="flex items-center justify-between">
@@ -588,7 +646,7 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
           const sigs = visibleSignals(cat.key);
           if (sigs.length === 0) return null;
           return (
-            <Card key={cat.key}>
+            <Card key={cat.key} id={`audit-category-${cat.key}`} className="scroll-mt-4">
               <CardHeader>
                 <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
               </CardHeader>

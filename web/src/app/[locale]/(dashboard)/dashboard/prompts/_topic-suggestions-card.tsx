@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +25,7 @@ import {
   type TopicSuggestion,
 } from '@/lib/actions/topic-suggestions';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
 import { SuggestionsLoadError } from './_suggestions-load-error';
 
@@ -38,6 +39,9 @@ interface Props {
 /** localStorage key remembering whether the card is expanded across visits. */
 const EXPANDED_KEY = 'aeo:topic-suggestions-expanded';
 
+/** Ideas shown before "N more suggestions": three rows of two (the owner's mockup, 2026-11-30). */
+const SHOWN = 6;
+
 export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) {
   const [suggestions, setSuggestions] = useState<TopicSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
@@ -50,6 +54,8 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
   // on both server and client (no hydration mismatch), then the effect below
   // restores the stored preference.
   const [expanded, setExpanded] = useState(false);
+  // Every idea, past the first SHOWN, once "N more suggestions" is clicked.
+  const [showAll, setShowAll] = useState(false);
   const [, startTransition] = useTransition();
   // A read-only workspace (plan not active): generating, adding and
   // dismissing open the upgrade dialog instead.
@@ -57,6 +63,8 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
   const tActions = useTranslations('readOnly.actions');
   const tManagers = useTranslations('managersOnly');
   const tCatalog = useTranslations('prompts.topicSuggestions.catalog');
+  const t = useTranslations('prompts.topicSuggestions');
+  const tSuggestions = useTranslations('prompts.suggestions');
 
   useEffect(() => {
     try {
@@ -123,9 +131,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
       setSuggestions(fresh);
       setLoaded(true);
       setError(null);
-      toast.success('Topic suggestions refreshed');
+      toast.success(t('refreshed'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Refresh failed');
+      toast.error(err instanceof Error ? err.message : t('refreshFailed'));
     } finally {
       setRefreshing(false);
     }
@@ -138,9 +146,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
         await acceptTopicSuggestion(s.id);
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
         onAccepted?.();
-        toast.success(`"${s.name}" added to your topics`);
+        toast.success(t('added', { name: s.name }));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to add');
+        toast.error(err instanceof Error ? err.message : t('addFailed'));
       } finally {
         setPendingId(null);
       }
@@ -154,118 +162,133 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
       .catch(() => {
         // Roll back on failure
         setSuggestions((prev) => [...prev, s]);
-        toast.error('Failed to dismiss');
+        toast.error(tSuggestions('dismissFailed'));
       })
       .finally(() => setPendingId(null));
   };
 
+  const hiddenCount = Math.max(0, suggestions.length - SHOWN);
+  const shown = showAll ? suggestions : suggestions.slice(0, SHOWN);
+
   return (
-    <Card id="topic-opportunities">
-      <CardHeader className={expanded ? 'pb-3' : 'py-4'}>
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <button
-            type="button"
-            onClick={toggleExpanded}
-            aria-expanded={expanded}
-            className="flex items-center gap-2 text-start"
+    <Card id="topic-opportunities" className="gap-0 py-0">
+      <div className="flex items-center gap-2 px-4 py-3">
+        <button
+          type="button"
+          onClick={toggleExpanded}
+          aria-expanded={expanded}
+          className="flex min-w-0 items-center gap-2 text-start"
+        >
+          {expanded ? (
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          )}
+          <CardTitle className="text-sm font-semibold">{t('title')}</CardTitle>
+          <Info
+            className="h-3.5 w-3.5 shrink-0 cursor-help text-muted-foreground"
+            aria-label={t('info')}
           >
-            {expanded ? (
-              <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-            ) : (
-              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-            )}
-            <Sparkles className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm font-medium">Topic Suggestions</CardTitle>
-            <Info
-              className="h-3.5 w-3.5 text-muted-foreground cursor-help"
-              aria-label="AI-generated topic ideas for your brand. Topics you already track and dismissed ideas never reappear."
-            >
-              <title>
-                AI-generated topic ideas for your brand. Topics you already track and dismissed
-                ideas never reappear.
-              </title>
-            </Info>
-            {loading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-            ) : loaded && suggestions.length > 0 ? (
-              <Badge variant="secondary" className="text-xs tabular-nums">
-                {suggestions.length}
-              </Badge>
-            ) : loaded ? (
-              !expanded && (
-                <span className="text-xs text-muted-foreground">no new ideas — expand</span>
-              )
-            ) : (
-              !expanded && (
-                <span className="text-xs text-muted-foreground">expand for AI topic ideas</span>
-              )
-            )}
-          </button>
-          {expanded && canManage && (
+            <title>{t('info')}</title>
+          </Info>
+          {loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+          ) : loaded && suggestions.length > 0 ? (
+            <Badge variant="secondary" className="text-xs tabular-nums">
+              {suggestions.length}
+            </Badge>
+          ) : loaded ? (
+            !expanded && <span className="text-xs text-muted-foreground">{t('noNewIdeas')}</span>
+          ) : (
+            !expanded && <span className="text-xs text-muted-foreground">{t('expandHint')}</span>
+          )}
+        </button>
+        <span className="flex-1" />
+        {/* Refresh, an icon named on hover (the owner's mockup, 2026-11-30). */}
+        {expanded && canManage && (
+          <HeaderIconAction
+            label={refreshing ? tSuggestions('generatingSuggestions') : t('refresh')}
+          >
             <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t('refreshLabel')}
               onClick={guard(handleRefresh, { action: tActions('suggestTopics') })}
               disabled={refreshing}
-              size="sm"
-              variant="outline"
-              className="gap-2"
+              className="shrink-0 text-muted-foreground"
+              data-action="refresh-topic-suggestions"
             >
               {refreshing ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-4 w-4" />
               )}
-              {refreshing ? 'Generating…' : 'Refresh'}
             </Button>
-          )}
-        </div>
-      </CardHeader>
-      {expanded && (
-        <CardContent>
-          {loading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
-          ) : error ? (
+          </HeaderIconAction>
+        )}
+      </div>
+      {expanded &&
+        (loading ? (
+          <div className="flex items-center justify-center border-t py-10">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : error ? (
+          <div className="border-t px-4">
             <SuggestionsLoadError failure={error} onRetry={load} />
-          ) : suggestions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-              <p className="text-sm font-medium mb-1">No suggestions right now</p>
-              <p className="text-xs text-muted-foreground mb-3 max-w-sm">
-                {canManage
-                  ? 'Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.'
-                  : 'No topic suggestions have been generated for this brand yet.'}
-              </p>
-              {canManage ? (
-                <Button
-                  onClick={guard(handleRefresh, { action: tActions('suggestTopics') })}
-                  disabled={refreshing}
-                  size="sm"
-                  className="gap-2"
-                >
-                  {refreshing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  Generate Suggestions
-                </Button>
-              ) : (
-                <p className="text-xs text-muted-foreground">{tManagers('suggestTopics')}</p>
-              )}
-            </div>
-          ) : (
-            <ul className="space-y-2">
-              {suggestions.map((s) => {
+          </div>
+        ) : suggestions.length === 0 ? (
+          <div className="flex flex-col items-center justify-center border-t px-4 py-10 text-center">
+            <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
+            <p className="text-sm font-medium mb-1">{tSuggestions('emptyTitle')}</p>
+            <p className="text-xs text-muted-foreground mb-3 max-w-sm">
+              {canManage ? t('emptyBody') : t('emptyBodyReadOnly')}
+            </p>
+            {canManage ? (
+              <Button
+                onClick={guard(handleRefresh, { action: tActions('suggestTopics') })}
+                disabled={refreshing}
+                size="sm"
+                className="gap-2"
+              >
+                {refreshing ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                {tSuggestions('generate')}
+              </Button>
+            ) : (
+              <p className="text-xs text-muted-foreground">{tManagers('suggestTopics')}</p>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Two columns from a tablet's width up, one row per idea: its
+                name, then + (add) and × (dismiss). */}
+            <ul className="grid sm:grid-cols-2" data-slot="topic-suggestions-grid">
+              {shown.map((s) => {
                 const busy = pendingId === s.id;
+                // Why it's suggested: the catalog's evidence, then the reason.
+                const detail = [
+                  s.sourceData
+                    ? tCatalog('evidence', {
+                        category: s.sourceData.category,
+                        inStock: s.sourceData.inStock,
+                      })
+                    : null,
+                  s.reason,
+                ]
+                  .filter(Boolean)
+                  .join(' ');
                 return (
                   <li
                     key={s.id}
-                    className="group flex items-center gap-3 rounded-lg border bg-muted/20 p-3 transition-colors hover:bg-muted/40"
+                    className="flex min-w-0 items-center gap-2 border-t px-4 py-2 transition-colors hover:bg-muted/40 sm:even:border-s"
                   >
-                    <div className="flex-1 min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-medium leading-snug">{s.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <p className="text-sm leading-snug break-words">{s.name}</p>
                         {/* A category of the brand's catalog no topic covers (AC plan P-8). */}
                         {s.sourceData && (
                           <Badge
@@ -278,30 +301,27 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                           </Badge>
                         )}
                       </div>
-                      {s.sourceData && (
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {tCatalog('evidence', {
-                            category: s.sourceData.category,
-                            inStock: s.sourceData.inStock,
-                          })}
+                      {/* Two lines at most, all of it on hover. */}
+                      {detail && (
+                        <p
+                          className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+                          title={detail}
+                        >
+                          {detail}
                         </p>
-                      )}
-                      {s.reason && (
-                        <p className="text-xs text-muted-foreground leading-relaxed">{s.reason}</p>
                       )}
                     </div>
                     {canManage && (
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex shrink-0 items-center gap-1">
                         <Button
-                          size="icon"
+                          size="icon-sm"
                           variant="outline"
-                          className="h-8 w-8"
                           onClick={guard(() => handleAccept(s), {
                             action: tActions('addTopics'),
                           })}
                           disabled={busy}
-                          title="Add to tracked topics"
-                          aria-label="Add to tracked topics"
+                          title={t('addOne')}
+                          aria-label={t('addOne')}
                         >
                           {busy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -310,15 +330,15 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                           )}
                         </Button>
                         <Button
-                          size="icon"
+                          size="icon-sm"
                           variant="ghost"
-                          className="h-8 w-8 text-muted-foreground"
+                          className="text-muted-foreground"
                           onClick={guard(() => handleDismiss(s), {
                             action: tActions('dismissSuggestions'),
                           })}
                           disabled={busy}
-                          title="Dismiss suggestion"
-                          aria-label="Dismiss suggestion"
+                          title={tSuggestions('dismissOne')}
+                          aria-label={tSuggestions('dismissOne')}
                         >
                           <X className="h-3.5 w-3.5" />
                         </Button>
@@ -328,9 +348,20 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                 );
               })}
             </ul>
-          )}
-        </CardContent>
-      )}
+            {hiddenCount > 0 && (
+              <div className="border-t px-4 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAll((all) => !all)}
+                  aria-expanded={showAll}
+                  className="text-[13px] text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                >
+                  {showAll ? t('fewer') : t('more', { count: hiddenCount })}
+                </button>
+              </div>
+            )}
+          </>
+        ))}
     </Card>
   );
 }

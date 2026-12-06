@@ -22,7 +22,7 @@ import { BRAND } from './brewline.js';
 import { agents, hideDemoAgents } from './agents.js';
 import { chat, hideDemoChats } from './chat.js';
 import { content } from './content.js';
-import { core } from './core.js';
+import { core, latestRunStart } from './core.js';
 // demo-site: AI Referral Traffic, Site Audit, the catalog and fan-out intents.
 import { catalog } from './catalog.js';
 import { fanoutIntents } from './fanout-intents.js';
@@ -46,10 +46,15 @@ import { demoWriter } from './write.js';
  *    gap and a product sent this week, a result in last week, the weekly Business Hub
  *    reminder (with BUSINESS_HUB_ENABLED).
  * 11: Chat's read steps say their period and platforms, never how many rows they read.
+ * 12: Action Center › Playbook filled: the brand on day 10 of the shelf goal (00584).
  */
-export const DEMO_VERSION = 11;
+export const DEMO_VERSION = 12;
 
-/** Data older than this is rebuilt, so the demo's latest run stays recent. */
+/**
+ * Data older than this is rebuilt, so the demo's latest run stays recent. A
+ * demo is also rebuilt once a newer daily run is due (demoState), so its
+ * latest run is always within the last day and the 24h views aren't empty.
+ */
 export const DEMO_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 
 /**
@@ -159,7 +164,12 @@ export function demoState(brand, now = new Date()) {
   // A newer server's demo is left to it.
   if (brand.demo_version > DEMO_VERSION) return 'fresh';
   if (brand.demo_version < DEMO_VERSION) return 'stale';
-  return age < DEMO_MAX_AGE_MS ? 'fresh' : 'stale';
+  if (age >= DEMO_MAX_AGE_MS) return 'stale';
+  // A newer daily run is due since it was built: rebuilt, so the latest
+  // run stays within the last day and 24h reads aren't empty.
+  return latestRunStart(now).getTime() > latestRunStart(new Date(builtAt)).getTime()
+    ? 'stale'
+    : 'fresh';
 }
 
 /**

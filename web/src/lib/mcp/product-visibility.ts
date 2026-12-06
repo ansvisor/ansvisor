@@ -183,7 +183,10 @@ export async function getShoppingShelfFor(
       (err: unknown) => ({ err }),
     );
     const shelf = await getShoppingShelf(params.brandId, filters);
-    const rows = params.absentOnly ? shelf.rows.filter((row) => row.ownRank === null) : shelf.rows;
+    // A shelf of ideas, not products, is no shelf the brand is missing from.
+    const rows = params.absentOnly
+      ? shelf.rows.filter((row) => row.ownRank === null && !row.ideas)
+      : shelf.rows;
     const page = rows.slice(offset, offset + limit);
     let products: readonly ProductRow[] = [];
     if (shelf.catalogProducts && page.some((row) => row.ownRank === null)) {

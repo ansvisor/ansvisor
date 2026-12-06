@@ -15,50 +15,24 @@ import {
   weeklyMentions,
   type CompetitorTimeline,
 } from '@/lib/competitor-timeline';
-import { COMPETITOR_TYPE_MAX_LENGTH, normalizeCompetitorType } from '@/lib/competitor-types';
+import { normalizeCompetitorType } from '@/lib/competitor-types';
 import {
-  MAX_MERGED_AT_ONCE,
-  mergedMatch,
-  type MergedCompetitor,
-  type MergedCompetitorRow,
-} from '@/lib/competitor-merge';
+  TYPE_TOO_LONG,
+  addCompetitorsWith,
+  brandCompetitorTypes,
+  deleteCompetitorWith,
+  insertCompetitorWith,
+  mapRow,
+  missingMergedTable,
+  readMergedRows,
+  removeCompetitorWith,
+  type AddCompetitorsResult,
+  type RemoveBrandCompetitorResult,
+} from '@/lib/competitors/store';
+import { MAX_MERGED_AT_ONCE, type MergedCompetitor } from '@/lib/competitor-merge';
 
 /** A competitor's page events the timeline reads at most. */
 const TIMELINE_EVENTS = 50;
-
-function mapRow(row: Record<string, unknown>): Competitor {
-  return {
-    id: row.id as string,
-    brandId: row.brand_id as string,
-    name: row.name as string,
-    domain: (row.domain as string) ?? '',
-    type: (row.type as string | null) ?? null,
-  };
-}
-
-const TYPE_TOO_LONG = `A competitor type can be at most ${COMPETITOR_TYPE_MAX_LENGTH} characters.`;
-
-/**
- * The types the brand's competitors have (00542), but for the ones named in
- * `except`: what a typed type is matched against, so "airline" joins the
- * brand's "Airline". The competitors being changed are left out, so one can
- * still change its own label's case.
- */
-async function brandCompetitorTypes(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  brandId: string,
-  except: readonly string[] = [],
-): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('competitors')
-    .select('id, type')
-    .eq('brand_id', brandId)
-    .not('type', 'is', null);
-  if (error) throw new Error(error.message);
-  return (data ?? [])
-    .filter((row) => !except.includes(row.id as string))
-    .map((row) => row.type as string);
-}
 
 export async function getCompetitors(brandId: string): Promise<Competitor[]> {
   const supabase = await createClient();
@@ -78,75 +52,10 @@ export async function addCompetitor(
   input: { name: string; domain: string; type?: string | null },
 ): Promise<Competitor> {
   await assertWritable({ onboarding: true, brandId });
-  const supabase = await createClient();
-
-  // Its type (00542), when one was picked: one of the brand's own labels in
-  // any case is stored as the brand wrote it.
-  let type: string | null = null;
-  if (input.type?.trim()) {
-    const normalized = normalizeCompetitorType(
-      input.type,
-      await brandCompetitorTypes(supabase, brandId),
-    );
-    if (!normalized.ok) throw new Error(TYPE_TOO_LONG);
-    type = normalized.type;
-  }
-
-  // One merged into another (00543) is that one already: answers naming it
-  // count for it. Unmerge it instead of adding it again.
-  const merged = mergedMatch(input, await readMergedRows(supabase, brandId).catch(() => []));
-  if (merged) {
-    throw new Error(
-      `${merged.name} is merged into ${(await keptName(supabase, merged.merged_into_id)) || 'another competitor'}: answers naming it already count there. Unmerge it to track it on its own.`,
-    );
-  }
-
-  const { data, error } = await supabase
-    .from('competitors')
-    .insert({
-      brand_id: brandId,
-      name: input.name.trim(),
-      domain: input.domain
-        .trim()
-        .replace(/^https?:\/\//, '')
-        .replace(/\/+$/, ''),
-      ...(type ? { type } : {}),
-    })
-    .select()
-    .single();
-
-  if (error || !data) throw new Error(error?.message ?? 'Failed to add competitor');
-
-  revalidatePath('/dashboard/brands');
-  await invalidateVisibilityCache(brandId);
-  return mapRow(data as Record<string, unknown>);
+  return insertCompetitorWith(await createClient(), brandId, input);
 }
 
-/** A competitor's domain as two are compared: scheme, www, case and trailing slash aside. */
-const domainKey = (domain: string) =>
-  domain
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/\/+$/, '');
-
-export type AddCompetitorsResult =
-  | {
-      ok: true;
-      /** partial: some weren't added (CHAT-20 §11a), each with why. */
-      code: 'ok' | 'partial';
-      added: Competitor[];
-      skipped: {
-        name: string;
-        domain: string;
-        type?: string | null;
-        /** merged: one merged into another competitor (00543), named in mergedInto. */
-        reason: 'duplicate' | 'merged' | 'failed';
-        mergedInto?: { id: string; name: string };
-      }[];
-    }
-  | { ok: false; reason: 'forbidden_role' | 'duplicate' | 'failed'; message: string };
+export type { AddCompetitorsResult, RemoveBrandCompetitorResult } from '@/lib/competitors/store';
 
 /**
  * Add competitors to a brand: Chat's add_competitors (CHAT-20 §9 row 30).
@@ -176,76 +85,16 @@ async function addSomeCompetitors(
   brandId: string,
   items: { name: string; domain: string; type?: string | null }[],
 ): Promise<AddCompetitorsResult> {
-  if (!(await isManager(await createClient()))) {
+  const supabase = await createClient();
+  if (!(await isManager(supabase))) {
     return {
       ok: false,
       reason: 'forbidden_role',
       message: 'Only an admin or a manager can add competitors.',
     };
   }
-  let existing: Competitor[];
-  let merged: MergedCompetitorRow[];
-  try {
-    [existing, merged] = await Promise.all([
-      getCompetitors(brandId),
-      createClient().then((supabase) => readMergedRows(supabase, brandId)),
-    ]);
-  } catch (err) {
-    return {
-      ok: false,
-      reason: 'failed',
-      message: err instanceof Error ? err.message : String(err),
-    };
-  }
-  const keyOf = (c: { name: string; domain: string }) =>
-    c.domain.trim() ? `d:${domainKey(c.domain)}` : `n:${c.name.trim().toLowerCase()}`;
-  const known = new Set(existing.map(keyOf));
-  const added: Competitor[] = [];
-  const skipped: Extract<AddCompetitorsResult, { ok: true }>['skipped'] = [];
-  for (const item of items) {
-    if (known.has(keyOf(item))) {
-      skipped.push({ ...item, reason: 'duplicate' });
-      continue;
-    }
-    // Merged into another (00543): that one already counts it. Offer it, never a second copy.
-    const alias = mergedMatch(item, merged);
-    const kept = alias && existing.find((c) => c.id === alias.merged_into_id);
-    if (alias) {
-      skipped.push({
-        ...item,
-        reason: 'merged',
-        mergedInto: { id: alias.merged_into_id, name: kept?.name ?? '' },
-      });
-      continue;
-    }
-    known.add(keyOf(item));
-    try {
-      added.push(await addCompetitor(brandId, item));
-    } catch {
-      skipped.push({ ...item, reason: 'failed' });
-    }
-  }
-  if (added.length === 0) {
-    const merges = skipped.filter((s) => s.reason === 'merged');
-    return skipped.every((s) => s.reason === 'duplicate' || s.reason === 'merged')
-      ? {
-          ok: false,
-          reason: 'duplicate',
-          message:
-            merges.length > 0
-              ? `The brand already has these competitors. ${merges
-                  .map((s) => `${s.name} is merged into ${s.mergedInto?.name || 'another one'}`)
-                  .join('; ')}: answers naming it already count there.`
-              : 'The brand already has these competitors.',
-        }
-      : { ok: false, reason: 'failed', message: "The competitors couldn't be added." };
-  }
-  return { ok: true, code: skipped.length > 0 ? 'partial' : 'ok', added, skipped };
+  return addCompetitorsWith(supabase, brandId, items);
 }
-
-export type RemoveBrandCompetitorResult =
-  | { ok: true; removed: Competitor }
-  | { ok: false; reason: 'forbidden_role' | 'not_found' | 'failed'; message: string };
 
 /**
  * Remove one of a brand's competitors: Chat's remove_competitor (CHAT-20 §9
@@ -283,84 +132,12 @@ async function removeOneCompetitor(
       message: 'Only an admin or a manager can remove competitors.',
     };
   }
-  const { data, error } = await supabase
-    .from('competitors')
-    .select('*')
-    .eq('id', competitorId)
-    .eq('brand_id', brandId)
-    .maybeSingle();
-  if (error) return { ok: false, reason: 'failed', message: error.message };
-  if (!data) {
-    return {
-      ok: false,
-      reason: 'not_found',
-      message: "That competitor isn't one of this brand's.",
-    };
-  }
-  try {
-    await deleteCompetitor(competitorId);
-  } catch (err) {
-    return {
-      ok: false,
-      reason: 'failed',
-      message: err instanceof Error ? err.message : String(err),
-    };
-  }
-  return { ok: true, removed: mapRow(data as Record<string, unknown>) };
+  return removeCompetitorWith(supabase, brandId, competitorId);
 }
 
 export async function deleteCompetitor(id: string): Promise<void> {
   await assertWritable();
-  const supabase = await createClient();
-
-  // A delete the row rules don't allow removes nothing rather than failing:
-  // say so instead of reporting it removed.
-  const { data, error } = await supabase
-    .from('competitors')
-    .delete()
-    .eq('id', id)
-    .select('id, brand_id');
-  if (error) throw new Error(error.message);
-  if (!data?.length) throw new Error("The competitor couldn't be removed.");
-
-  revalidatePath('/dashboard/brands');
-  await invalidateVisibilityCache((data[0] as { brand_id?: string }).brand_id);
-}
-
-/** A database without merged_competitors yet (the web deployed ahead of 00543). */
-function missingMergedTable(error: { code?: string; message?: string }): boolean {
-  return (
-    (error.code === '42P01' || error.code === 'PGRST205') &&
-    (error.message ?? '').includes('merged_competitors')
-  );
-}
-
-/** The brand's merged competitors (00543), read through the person's own client. */
-async function readMergedRows(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  brandId: string,
-): Promise<MergedCompetitorRow[]> {
-  const { data, error } = await supabase
-    .from('merged_competitors')
-    .select('id, merged_into_id, name, domain')
-    .eq('brand_id', brandId);
-  if (error) {
-    if (missingMergedTable(error)) return [];
-    throw new Error(error.message);
-  }
-  return (data ?? []) as MergedCompetitorRow[];
-}
-
-async function keptName(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  competitorId: string,
-): Promise<string> {
-  const { data } = await supabase
-    .from('competitors')
-    .select('name')
-    .eq('id', competitorId)
-    .maybeSingle();
-  return (data?.name as string | undefined) ?? '';
+  await deleteCompetitorWith(await createClient(), id);
 }
 
 /**

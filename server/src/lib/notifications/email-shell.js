@@ -34,24 +34,24 @@ export function notificationHtml({ title, lines, items = [], button, why, change
   const paragraphs = lines
     .map(
       (line) =>
-        `<p style="font-size:14px;color:#111827;margin:0 0 12px 0;">${escapeHtml(line)}</p>`,
+        `<p style="font-size:14px;color:#1C1A17;margin:0 0 12px 0;">${escapeHtml(line)}</p>`,
     )
     .join('');
   const list = items.length
     ? `<ul style="margin:0 0 16px 0;padding-left:20px;">${items
         .map(
           (item) =>
-            `<li style="margin:0 0 6px 0;color:#374151;font-size:14px;">${escapeHtml(item)}</li>`,
+            `<li style="margin:0 0 6px 0;color:#464442;font-size:14px;">${escapeHtml(item)}</li>`,
         )
         .join('')}</ul>`
     : '';
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-  <h1 style="font-size:18px;color:#111827;margin:0 0 12px 0;">${escapeHtml(title)}</h1>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 12px 0;">${escapeHtml(title)}</h1>
   ${paragraphs}
   ${list}
   <div style="margin:24px 0;">
-    <a href="${escapeHtml(button.url)}" style="background:#111827;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${escapeHtml(button.label)}</a>
+    <a href="${escapeHtml(button.url)}" style="background:#1C1A17;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${escapeHtml(button.label)}</a>
   </div>
-  <p style="font-size:12px;color:#6b7280;margin:24px 0 0 0;">${escapeHtml(why)} <a href="${escapeHtml(settingsUrl())}" style="color:#6b7280;">${escapeHtml(change)}</a></p>
+  <p style="font-size:12px;color:#6E685E;margin:24px 0 0 0;">${escapeHtml(why)} <a href="${escapeHtml(settingsUrl())}" style="color:#6E685E;">${escapeHtml(change)}</a></p>
 </div>`;
 }

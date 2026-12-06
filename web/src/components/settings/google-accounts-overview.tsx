@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { brandSettingsPath } from '@/lib/brand-path';
 import {
   Table,
   TableBody,
@@ -83,7 +84,7 @@ export function GoogleAccountsOverview({ refreshKey = 0 }: { refreshKey?: number
                 <TableCell className="text-sm">{cell(row.ga)}</TableCell>
                 <TableCell className="text-end">
                   <Link
-                    href={`/dashboard/brands/${row.brandId}/settings?tab=integrations`}
+                    href={brandSettingsPath(row.brandId, 'integrations')}
                     className="text-xs font-medium underline-offset-2 hover:underline"
                   >
                     {t('change')}

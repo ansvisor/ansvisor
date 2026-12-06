@@ -1,0 +1,55 @@
+'use server';
+
+import { z } from 'zod';
+import { CITIES } from '@/config/cities';
+import { dbClient } from '@/lib/supabase/scoped';
+import { cityCode } from '@/lib/region';
+import { PLATFORM_MODELS } from '@/lib/tracking-countries';
+import { parseDataHealth, type DataHealth, type DataHealthArgs } from '@/lib/data-health';
+
+/**
+ * Data health on Insights (00568): per AI platform, expected answers,
+ * answers received, missing and the last answer, over the page's window,
+ * region and topic. A read through the member's session: RLS on the prompts
+ * and the rollup decides whose brand this is, as for the other Insights
+ * reads, so it takes no subscription check.
+ *
+ * Expected leaves out what the tracking run never asks: an engine in a
+ * country its provider list leaves out (the lists themselves are read in
+ * SQL, from the same cloro_countries the run reads) and a city no city list
+ * names. The function is handed the engine → provider list map and the known
+ * city codes from the web's own copies, rather than a third copy in SQL.
+ */
+
+const day = z.iso.date();
+const args = z.object({
+  dayFrom: day.optional(),
+  dayTo: day.optional(),
+  completeTo: day.optional(),
+  askedBefore: z.iso.datetime({ offset: true }).optional(),
+  region: z.string().min(1).max(64).optional(),
+  topicId: z.guid().optional(),
+});
+
+export async function getDataHealth(
+  brandId: string,
+  opts: DataHealthArgs = {},
+): Promise<DataHealth> {
+  const parsed = args.safeParse(opts);
+  if (!z.guid().safeParse(brandId).success || !parsed.success) throw new Error('invalid');
+  const { dayFrom, dayTo, completeTo, askedBefore, region, topicId } = parsed.data;
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('brand_data_health', {
+    p_brand_id: brandId,
+    p_day_from: dayFrom,
+    p_day_to: dayTo,
+    p_region: region,
+    p_topic_id: topicId,
+    p_platform_models: PLATFORM_MODELS,
+    p_known_cities: CITIES.map((c) => cityCode(c.country, c.id)),
+    p_complete_to: completeTo,
+    p_asked_before: askedBefore,
+  });
+  if (error) throw new Error(error.message);
+  return parseDataHealth(data);
+}

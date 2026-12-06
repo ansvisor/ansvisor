@@ -57,9 +57,9 @@ afterEach(() => {
   container.remove();
 });
 
-function tree(ui: ReactElement, isLocked: boolean) {
+function tree(ui: ReactElement, isLocked: boolean, locale = 'en') {
   return (
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale={locale} messages={messages}>
       <UpgradeDialogContext.Provider
         value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
       >
@@ -69,8 +69,8 @@ function tree(ui: ReactElement, isLocked: boolean) {
   );
 }
 
-async function render(ui: ReactElement, { isLocked = false } = {}) {
-  await act(async () => root.render(tree(ui, isLocked)));
+async function render(ui: ReactElement, { isLocked = false, locale = 'en' } = {}) {
+  await act(async () => root.render(tree(ui, isLocked, locale)));
 }
 
 const $ = <T extends Element = HTMLElement>(selector: string) =>
@@ -532,6 +532,13 @@ describe('ResultCard', () => {
     );
     await render(<ResultCard state="done" {...base} dataAsOf={null} />);
     expect(container.textContent).not.toContain('Data as of');
+  });
+
+  it('writes the times in the interface language', async () => {
+    await render(<ResultCard state="done" {...base} />, { locale: 'tr' });
+    const head = $('[data-slot="agent-head"]')!;
+    expect(head.textContent).toContain('Generated 26 Eki 2026 · 14:32');
+    expect(head.textContent).toContain('Data as of 26 Eki, 08:00');
   });
 
   it('opens files only at a path in the app', async () => {
@@ -1039,8 +1046,15 @@ describe('QuestionCard as the range card (owner request 2026-11-11)', () => {
       $$('[data-slot="range-custom"] [data-slot="date-picker"]') as HTMLElement[];
     expect(action('question.useDates')!.disabled).toBe(true);
     await pickDate(pickers()[0], day(-5));
-    // The app's date picker (AC-25) won't take a last day before the first: nothing is picked.
-    await pickDate(pickers()[1], day(-10));
+    // The app's date picker (AC-25) won't take a last day before the first: the
+    // day is off or not shown (in the month before, early in a month), so
+    // nothing is picked.
+    await act(async () => pickers()[1].click());
+    const early = document.querySelector<HTMLButtonElement>(`[data-day="${day(-10)}"]`);
+    if (early) {
+      expect(early.getAttribute('aria-disabled')).toBe('true');
+      await act(async () => early.click());
+    }
     expect(pickers()[1].dataset.value).toBe('');
     expect(action('question.useDates')!.disabled).toBe(true);
     await act(async () => pickers()[1].click());

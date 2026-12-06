@@ -61,6 +61,8 @@ const FACTS: GettingStartedFacts = {
   audits: 0,
   draftsCreated: 0,
   draftsOptimized: 0,
+  sellsOnline: false,
+  catalogSynced: false,
 };
 
 let container: HTMLDivElement;

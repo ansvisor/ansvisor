@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronUp, Columns3, GripVertical, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -57,6 +57,7 @@ export function ColumnsPanel({
   locations: string[];
 }) {
   const t = useTranslations('prompts.columns.picker');
+  const locale = useLocale();
   const tLabels = useTranslations('prompts.columns.labels');
   const tMetrics = useTranslations('prompts.locations.metrics');
   const view = effectiveView(views.mine, views.brand);
@@ -71,7 +72,7 @@ export function ColumnsPanel({
   const locationCount = view.order.filter(isLocationColumn).length;
   const labelOf = (id: TableColumnId) => {
     const loc = parseLocationColumn(id);
-    return loc ? `${tMetrics(loc.metric)} · ${regionLabel(loc.region)}` : tLabels(id);
+    return loc ? `${tMetrics(loc.metric)} · ${regionLabel(loc.region, locale)}` : tLabels(id);
   };
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -234,7 +235,7 @@ export function ColumnsPanel({
               >
                 {locations.map((r) => (
                   <option key={r} value={r}>
-                    {regionLabel(r)}
+                    {regionLabel(r, locale)}
                   </option>
                 ))}
               </select>

@@ -113,7 +113,7 @@ const texts: ExportTexts = {
     {
       entity: 'Prompt',
       label: 'Which tools track AI search?',
-      volume: '18–32k',
+      volume: '18,000–32,000',
       volumeType: 'estimate',
       volumeConfidence: 'medium',
       volumeConfidenceLabel: 'Medium',
@@ -206,7 +206,7 @@ describe('actionMarkdown', () => {
         'link: https://app.example/dashboard/action-center/actions?action=a1',
         '',
         '## affectedHeading(1)',
-        '- Which tools track AI search? · estimatedVolume(18–32k,Medium) · ChatGPT, Gemini · lostPage: https://acme.example/blog/best-tools · citedInstead: https://profound.com/features',
+        '- Which tools track AI search? · estimatedVolume(18,000–32,000,Medium) · ChatGPT, Gemini · lostPage: https://acme.example/blog/best-tools · citedInstead: https://profound.com/features',
         '',
         '## tasksHeading(2)',
         '1. Add a 2026 comparison table to /blog/best-tools (Completed)',
@@ -267,7 +267,7 @@ describe('actionCsv', () => {
       'signal,AC-52',
     ]);
     expect(rows[0]).toContain(
-      '18–32k,estimate,medium,https://acme.example/blog/best-tools,https://profound.com/features,ChatGPT; Gemini',
+      '"18,000–32,000",estimate,medium,https://acme.example/blog/best-tools,https://profound.com/features,ChatGPT; Gemini',
     );
     // A cell a spreadsheet would run as a formula is kept as text.
     expect(rows[2]).toContain(`"'=HYPERLINK(""x"")"`);
@@ -341,7 +341,7 @@ describe('actionWorkbook', () => {
     expect(sheets[1].data[1].slice(0, 6)).toEqual([
       'Prompt',
       'Which tools track AI search?',
-      '18–32k',
+      '18,000–32,000',
       'estimate',
       'Medium',
       'ChatGPT, Gemini',

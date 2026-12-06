@@ -28,7 +28,12 @@ vi.mock('@/stores/use-brand-store', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('@/components/action-center/action-center-tabs', () => ({ ActionCenterTabs: () => null }));
+// The tabs as a row: their right holds the page's range and header actions.
+vi.mock('@/components/action-center/action-center-tabs', () => ({
+  ActionCenterTabs: ({ actions }: { actions?: ReactNode }) => (
+    <div data-testid="tabs-row">{actions}</div>
+  ),
+}));
 // The list and its drawer have their own tests: here, what the page hands Chat.
 vi.mock('@/components/action-center/signal-table', () => ({
   SignalTable: () => null,
@@ -192,5 +197,49 @@ describe('what the page says about its signals', () => {
     expect(note?.getAttribute('title')).toBe(
       'Can be more than New: it includes signals opened before this period and resolved in it.',
     );
+  });
+});
+
+/**
+ * The redesign's header: one title for the Action Center with this tab's
+ * line under it, and at the tabs' right the date range and Export CSV, an
+ * icon named on hover.
+ */
+describe('the header', () => {
+  const row = () => container.querySelector('[data-testid="tabs-row"]')!;
+  const exportButton = () =>
+    row().querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
+
+  it('titles the page Action Center, naming Signals for screen readers', async () => {
+    await render();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Action Center: Signals');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Signals');
+  });
+
+  it('puts the range and Export CSV at the tabs’ right, the range switching the window', async () => {
+    await render();
+    const range = row().querySelector('[role="group"][aria-label="Detected"]')!;
+    const presets = [...range.querySelectorAll('button')];
+    expect(presets.map((b) => b.textContent)).toEqual(['7d', '30d', '90d']);
+    expect(presets[1].getAttribute('aria-pressed')).toBe('true');
+    expect(exportButton().textContent).toBe('');
+    expect(exportButton().closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    expect(exportButton().disabled).toBe(false);
+
+    await act(async () => presets[0].click());
+    expect(signals.getSignals).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ dayFrom: expect.any(String) }),
+    );
+    expect(setPage.mock.lastCall![0].dateRange).toMatchObject({ from: '7d' });
+  });
+
+  it('keeps the range with no signals in the window, Export held', async () => {
+    signals.getSignals.mockResolvedValue([]);
+    await render();
+    expect(container.textContent).toContain(messages.actionCenter.signalsPage.empty.title);
+    expect(row().querySelector('[role="group"]')).not.toBeNull();
+    expect(exportButton().disabled).toBe(true);
   });
 });

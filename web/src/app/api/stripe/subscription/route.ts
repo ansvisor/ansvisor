@@ -30,10 +30,21 @@ type SubscriptionRaw = {
   cancel_at_period_end: boolean;
   metadata: Record<string, string>;
   items: { data: SubscriptionItem[] };
+  /** Its discounts, expanded where it's read for a change. */
+  discounts?: (string | { promotion_code?: string | { id: string } | null })[];
   // Some older API versions still return this on the subscription itself.
   // Newer versions (2025-03-31+) moved it to subscription items.
   current_period_end?: number;
 };
+
+/** Whether the subscription has a discount from this promotion code already. */
+function holdsPromotionCode(sub: SubscriptionRaw, promotionCodeId: string): boolean {
+  return (sub.discounts ?? []).some((discount) => {
+    if (typeof discount === 'string') return false;
+    const code = discount.promotion_code;
+    return (typeof code === 'string' ? code : code?.id) === promotionCodeId;
+  });
+}
 
 async function getOrgStripeIds() {
   const supabase = await createClient();
@@ -54,7 +65,7 @@ async function getOrgStripeIds() {
   const { data: org } = await supabase
     .from('organizations')
     .select(
-      'id, plan, subscription_status, stripe_customer_id, stripe_subscription_id, subscription_ends_at, add_on_prompts, add_on_brands',
+      'id, plan, subscription_status, stripe_customer_id, stripe_subscription_id, subscription_ends_at, add_on_prompts, add_on_brands, trial_without_card',
     )
     .eq('id', profile.organization_id)
     .single();
@@ -196,6 +207,16 @@ export async function PATCH(req: NextRequest) {
     }
     const body = parsed.data;
 
+    // A free trial without a card (00582) picks its plan with the card
+    // (api/stripe/add-card): with none to charge, starting or changing it here
+    // would leave nothing to pay with.
+    if (org.trial_without_card === true && !body.reactivate) {
+      return NextResponse.json(
+        { error: 'Add a card to choose your plan', code: 'add_card_first' },
+        { status: 409 },
+      );
+    }
+
     const subscriptionId = org.stripe_subscription_id as string;
 
     // Reactivate a canceled-at-period-end subscription
@@ -216,9 +237,9 @@ export async function PATCH(req: NextRequest) {
       });
     }
 
-    const currentSub = (await stripe.subscriptions.retrieve(
-      subscriptionId,
-    )) as unknown as SubscriptionRaw;
+    const currentSub = (await stripe.subscriptions.retrieve(subscriptionId, {
+      expand: ['discounts'],
+    })) as unknown as SubscriptionRaw;
     // The plan's item: a storage pack's (CHAT-18) stays as it is.
     const itemId = planItemOf(currentSub.items.data)?.id;
 
@@ -271,7 +292,10 @@ export async function PATCH(req: NextRequest) {
           cancel_at_period_end: false,
           proration_behavior: 'none',
           payment_behavior: 'error_if_incomplete',
-          ...(promotionCodeId ? { discounts: [{ promotion_code: promotionCodeId }] } : {}),
+          // A code it holds already (the trial's first-month offer) stays as it is.
+          ...(promotionCodeId && !holdsPromotionCode(currentSub, promotionCodeId)
+            ? { discounts: [{ promotion_code: promotionCodeId }] }
+            : {}),
           metadata: { plan_id: change.planId, organization_id: org.id },
         })) as unknown as SubscriptionRaw;
       } catch (err) {

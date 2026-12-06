@@ -66,6 +66,14 @@ vi.mock('../../traffic/_bots-connect', () => ({ BotsSource: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const analytics = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/lib/analytics', () => analytics);
+// The brand's first run, as useFirstRun reads it; none unless a test sets one.
+const firstRun = vi.hoisted(() => ({ run: null as unknown, enabled: [] as boolean[] }));
+vi.mock('@/hooks/use-first-run', () => ({
+  useFirstRun: ({ enabled = true }: { enabled?: boolean } = {}) => {
+    firstRun.enabled.push(enabled);
+    return enabled ? firstRun.run : null;
+  },
+}));
 
 // The charts measure their box; this jsdom has no ResizeObserver.
 vi.stubGlobal(
@@ -183,6 +191,8 @@ beforeEach(() => {
   answer();
   access.plan = true;
   access.canManage = true;
+  firstRun.run = null;
+  firstRun.enabled = [];
   analytics.track.mockClear();
   window.localStorage.clear();
   useBrandStore.setState({ brands: [shop as never], activeBrandId: BRAND, loaded: true });
@@ -225,7 +235,12 @@ describe('the Product Visibility tab', () => {
       'Readiness',
       'Competitors',
     ]);
-    expect(container.textContent).toContain('Why Ansvisor Product Visibility?');
+    // "Why Ansvisor Product Visibility?" is an icon in the header, named on hover.
+    const why = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Why Ansvisor Product Visibility?"]',
+    )!;
+    expect(why.textContent).toBe('');
+    expect(why.closest('[data-slot="header-icon-action"]')).not.toBeNull();
   });
 
   it("sends the window's reads together, not one after another", async () => {
@@ -307,6 +322,77 @@ describe('the Product Visibility tab', () => {
       "Admins and managers can turn it on in the brand's settings.",
     );
     expect(off.querySelector('button')).toBeNull();
+  });
+});
+
+/**
+ * A brand without a shopping card yet (a first run) and without a catalog:
+ * every view says what it will show and where the answers are, with "Add
+ * feed", never a bare empty table.
+ */
+describe('before the first shopping card', () => {
+  const noCards = () =>
+    reads.getShoppingOverview.mockResolvedValue({
+      kpis: { shoppingCardRateSampleSize: 0 },
+      charts: { platformCardRate: [], ownPresenceTrend: [] },
+    });
+  const tab = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (t) => t.textContent === name,
+    )!;
+  const addFeed = () => container.querySelector('[data-slot="add-feed"] a');
+
+  it('says what each view will show, the first run’s progress and Add feed', async () => {
+    noCards();
+    firstRun.run = {
+      brandId: BRAND,
+      queued: false,
+      progress: { current: 16, total: 300 },
+      left: null,
+    };
+    await render();
+    const empty = () => container.querySelector('[data-slot="shopping-no-cards"]')!;
+    expect(empty().textContent).toContain('Your AI shelf will show here');
+    expect(empty().textContent).toContain('Your first answers are arriving (16 of 300).');
+    expect(addFeed()!.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations?integration=product-catalog',
+    );
+    // The first run is read only while there is no card.
+    expect(firstRun.enabled).toContain(true);
+    for (const [name, title] of [
+      ['Categories', 'Your categories will show here'],
+      ['Products', 'Your products will show here'],
+      ['Readiness', 'Your readiness checklist will show here'],
+      ['Competitors', "Your competitors' products will show here"],
+    ]) {
+      await act(async () => tab(name).click());
+      expect(empty().textContent).toContain(title);
+      expect(addFeed()).not.toBeNull();
+    }
+  });
+
+  it('leaves Add feed out for a brand with a catalog', async () => {
+    noCards();
+    reads.getProductSources.mockResolvedValue({
+      catalog: [{ id: 's1' }],
+      google: null,
+      merchantCenterOffered: false,
+    });
+    await render();
+    expect(container.querySelector('[data-slot="shopping-no-cards"]')).not.toBeNull();
+    expect(addFeed()).toBeNull();
+  });
+
+  it('reads no first run once the brand has cards', async () => {
+    await render();
+    expect(container.querySelector('[data-slot="shopping-no-cards"]')).toBeNull();
+    expect(firstRun.enabled.every((on) => !on)).toBe(true);
+  });
+
+  it('offers Add feed on Categories while the brand has no catalog', async () => {
+    await render('/dashboard/shopping?tab=categories');
+    expect(addFeed()?.textContent).toBe('Add feed');
+    expect(container.textContent).toContain('Your catalog has no categories yet.');
   });
 });
 

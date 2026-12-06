@@ -205,6 +205,15 @@ describe('whenParts', () => {
     // 23:30 UTC on Oct 30 is already Oct 31 in Istanbul.
     expect(whenParts('2026-10-30T23:30:00Z', now, 'Europe/Istanbul').kind).toBe('tomorrow');
   });
+
+  it('words the weekday and the date in the interface language when given', () => {
+    expect(whenParts('2026-11-02T07:00:00Z', now, 'UTC', 'tr')).toMatchObject({
+      weekday: 'Pzt',
+      time: '07:00',
+    });
+    expect(whenParts('2026-10-19T07:00:00Z', now, 'UTC', 'tr').date).toBe('19 Eki');
+    expect(whenParts('2025-10-19T07:00:00Z', now, 'UTC', 'tr').date).toBe('19 Eki 2025');
+  });
 });
 
 describe('runs', () => {

@@ -116,10 +116,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function render(canConnect = true, revision = 0, onChanged?: () => void) {
+async function render(canConnect = true, revision = 0, onChanged?: () => void, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <BotsReportSection
           brandId="b1"
           dateWindow={WEEK}
@@ -226,6 +226,30 @@ describe('BotsReportSection', () => {
     getTrafficBots.mockResolvedValue(report({ uncrawledCount: 0, uncrawled: [] }));
     await remount();
     expect(text()).toContain('Every page AI answers cited in the last 30 days was read');
+  });
+
+  it('writes the days in the interface language', async () => {
+    getTrafficBots.mockResolvedValue(report({ uncrawledCount: null, uncrawled: null }));
+    getBotConnections.mockResolvedValue(
+      info({
+        connections: [
+          { id: 'c1', kind: 'cloudflare_logpush', createdAt: 't', lastEventAt: hoursAgo(30) },
+        ],
+        usage: {
+          month: '2026-10-01',
+          stored: 10,
+          counted: 10,
+          cappedAt: null,
+          cap: 2_000_000,
+          raw: 20_000_400,
+          rawCappedAt: '2026-10-18T09:00:00Z',
+          rawCap: 20_000_000,
+        },
+      }),
+    );
+    await render(true, 0, undefined, 'tr');
+    expect(text()).toContain('The search-bot alert starts on 30 Eyl');
+    expect(text()).toContain('Log files paused until 1 Kas:');
   });
 
   it("pauses the alert while the bot data isn't whole, rather than listing every cited page", async () => {

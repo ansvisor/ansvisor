@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 import { dbClient, withDbClient } from '@/lib/supabase/scoped';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { expandDateToEndOfDay } from '@/lib/dates';
-import { runDayWindow } from '@/lib/citations/rollup-window';
+import { runDayWindow, withOutOfRunAnswers } from '@/lib/citations/rollup-window';
 import {
   comparisonWindows,
   dailyWindow,
@@ -883,7 +883,7 @@ export interface TrackingWindow {
 export async function getTrackingWindow(brandId: string): Promise<TrackingWindow> {
   const supabase = await dbClient();
 
-  const [completedResp, activeResp, scheduledResp] = await Promise.all([
+  const [completedResp, activeResp, scheduledResp, newestResp] = await Promise.all([
     supabase
       .from('tracking_runs')
       .select('started_at, completed_at')
@@ -909,6 +909,14 @@ export async function getTrackingWindow(brandId: string): Promise<TrackingWindow
       .eq('source', 'cron')
       .order('started_at', { ascending: false })
       .limit(2),
+    // The brand's newest answer: one from Track now or a single prompt's run
+    // comes outside any full run, so the ledger never stamps it.
+    supabase
+      .from('prompt_results')
+      .select('created_at')
+      .eq('brand_id', brandId)
+      .order('created_at', { ascending: false })
+      .limit(1),
   ]);
 
   const completed = (completedResp.data ?? []) as {
@@ -942,9 +950,15 @@ export async function getTrackingWindow(brandId: string): Promise<TrackingWindow
   }
 
   const active = activeResp.data?.[0];
+  // Answers that came after the last full run, outside any run (Track now, a
+  // single prompt), join its window: otherwise 24h shows none of them until
+  // the next daily run. Not while a full run is streaming in: the window
+  // stays frozen on the last completed one then.
+  const newest = (newestResp.data?.[0]?.created_at as string | undefined) ?? undefined;
+  const window = withOutOfRunAnswers({ anchored, runDays }, newest, Boolean(active));
   return {
-    anchored,
-    runDays,
+    anchored: window.anchored,
+    runDays: window.runDays,
     previousRunDays,
     activeRun: active
       ? { startedAt: active.started_at as string, source: (active.source as string) ?? 'manual' }

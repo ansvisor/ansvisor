@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { Sigma } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -92,7 +93,7 @@ interface FormulaDialogProps {
 }
 
 /**
- * "Formulas" header button + dialog explaining how every metric on the
+ * "Formulas" header icon + dialog explaining how every metric on the
  * Insights page is computed. The Visibility weights are read from the
  * shared score module so this stays correct if the blend is ever tuned.
  * Controlled (`open`), it has no button: a KPI card opens it on its section.
@@ -122,11 +123,19 @@ export function FormulaDialog({
 
   return (
     <>
+      {/* The header's icon, named on hover (the redesign's header). */}
       {!controlled && (
-        <Button variant="outline" className="gap-2" onClick={() => setOpen(true)}>
-          <Sigma className="h-4 w-4" />
-          {t('button')}
-        </Button>
+        <HeaderIconAction label={t('button')}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('button')}
+            className="text-muted-foreground"
+            onClick={() => setOpen(true)}
+          >
+            <Sigma className="h-4 w-4" />
+          </Button>
+        </HeaderIconAction>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>

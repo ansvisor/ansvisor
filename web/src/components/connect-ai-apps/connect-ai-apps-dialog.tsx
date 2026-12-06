@@ -29,8 +29,10 @@ import {
   vscodeKeySnippet,
   vscodeSignInSnippet,
 } from '@/lib/mcp/connect-snippets';
+import { formatDate } from '@/lib/format';
 import {
   canWrite,
+  connectAppOf,
   fetchConnections,
   type ConnectedAppRow,
   type ConnectionsList,
@@ -41,6 +43,7 @@ import {
   type ConnectApp,
 } from '@/stores/use-connect-ai-apps-store';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * Connect AI apps (MCP), opened from the menu item under Chat: pick an app,
@@ -117,6 +120,8 @@ function useConnections(open: boolean, view: View) {
   const [state, setState] = useState<SignInState>({ signIn: true, blocked: null, isAdmin: false });
   const waiting = open && signsIn(view, state.signIn);
   const [justConnected, setJustConnected] = useState<ConnectedAppRow | null>(null);
+  // The apps already connected, listed at the top of the window.
+  const [connections, setConnections] = useState<ConnectedAppRow[]>([]);
   const known = useRef<Set<string> | null>(null);
   const setConnected = useConnectAiAppsStore((s) => s.setConnected);
 
@@ -127,6 +132,7 @@ function useConnections(open: boolean, view: View) {
         if (!live()) return;
         setState(signInOf(list));
         setConnected(list ? list.connections.length : null);
+        setConnections(list ? list.connections : []);
         if (!list) return;
         if (known.current === null) {
           known.current = new Set(list.connections.map((c) => c.id));
@@ -171,6 +177,7 @@ function useConnections(open: boolean, view: View) {
   return {
     ...state,
     waiting,
+    connections,
     justConnected,
     clearJustConnected: () => setJustConnected(null),
   };
@@ -243,10 +250,8 @@ export function ConnectAiAppsDialog() {
     if (open) setView(startApp ?? 'pick');
   }, [open, startApp]);
 
-  const { signIn, blocked, isAdmin, waiting, justConnected, clearJustConnected } = useConnections(
-    open,
-    view,
-  );
+  const { signIn, blocked, isAdmin, waiting, connections, justConnected, clearJustConnected } =
+    useConnections(open, view);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setWaitingSince(waiting ? Date.now() : null);
@@ -280,6 +285,7 @@ export function ConnectAiAppsDialog() {
           />
         ) : view === 'pick' || view === 'connected' ? (
           <AppPicker
+            connections={connections}
             signIn={signIn}
             blocked={blocked}
             isAdmin={isAdmin}
@@ -290,6 +296,7 @@ export function ConnectAiAppsDialog() {
         ) : (
           <AppSteps
             app={view}
+            existing={connections.find((c) => connectAppOf(c) === view)}
             signIn={signIn}
             blocked={blocked}
             isAdmin={isAdmin}
@@ -525,6 +532,7 @@ function Footer({ onClose }: { onClose: () => void }) {
 }
 
 function AppPicker({
+  connections,
   signIn,
   blocked,
   isAdmin,
@@ -532,6 +540,8 @@ function AppPicker({
   onPick,
   onClose,
 }: {
+  /** The apps already connected: listed first, and marked on their rows. */
+  connections: ConnectedAppRow[];
   signIn: boolean;
   blocked: Blocked;
   isAdmin: boolean;
@@ -576,6 +586,12 @@ function AppPicker({
     </section>
   );
   const chatPill = signIn ? t('pillSignIn') : t('pillApiKey');
+  const connectedKinds = new Set(connections.map(connectAppOf));
+  // An app already connected says so on its row, in place of how it connects.
+  const pillOf = (app: AppId, pill: string | null, ok = false) =>
+    connectedKinds.has(app) ? ([t('pillConnected'), true] as const) : ([pill, ok] as const);
+  const kindRow = (app: AppId, name: string, sub: string | null, pill: string | null, ok = false) =>
+    row(app, name, sub, ...pillOf(app, pill, ok));
 
   return (
     <>
@@ -587,27 +603,84 @@ function AppPicker({
         <DialogDescription>{t('intro')}</DialogDescription>
       </div>
       <PlanNotice blocked={blocked} isAdmin={isAdmin} onClose={onClose} />
+      {connections.length > 0 && <ConnectedNow connections={connections} onClose={onClose} />}
       {group(
         signIn ? t('groupChat') : t('groupChatKey'),
         <>
-          {row('claude', 'Claude', t('claudeSub'), chatPill, signIn)}
-          {row('chatgpt', 'ChatGPT', t('chatgptSub'), signIn ? t('pillSignIn') : null, signIn)}
+          {kindRow('claude', 'Claude', t('claudeSub'), chatPill, signIn)}
+          {kindRow('chatgpt', 'ChatGPT', t('chatgptSub'), signIn ? t('pillSignIn') : null, signIn)}
         </>,
       )}
       {group(
         t('groupEditors'),
         <>
-          {row('cursor', 'Cursor', null, t('pillApiKey'))}
-          {row('vscode', 'VS Code', null, signIn ? t('pillOneClick') : t('pillApiKey'), signIn)}
+          {kindRow('cursor', 'Cursor', null, t('pillApiKey'))}
+          {kindRow('vscode', 'VS Code', null, signIn ? t('pillOneClick') : t('pillApiKey'), signIn)}
         </>,
       )}
-      {group(t('groupMore'), row('other', t('otherName'), t('otherSub'), null))}
+      {group(t('groupMore'), kindRow('other', t('otherName'), t('otherSub'), null))}
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold">{t('serverAddress')}</span>
         <AddressField endpoint={endpoint} />
       </div>
       <Footer onClose={onClose} />
     </>
+  );
+}
+
+/**
+ * The apps this person has connected by signing in, first in the window: each
+ * with what it may do and when it was last used, and where to manage them.
+ */
+function ConnectedNow({
+  connections,
+  onClose,
+}: {
+  connections: ConnectedAppRow[];
+  onClose: () => void;
+}) {
+  const t = useTranslations('connectAiApps');
+  return (
+    <section aria-labelledby="connected-now" className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-3 px-0.5">
+        <h3
+          id="connected-now"
+          className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+        >
+          {t('connectedNow')}
+        </h3>
+        <Link
+          href={SETTINGS_HREF}
+          onClick={onClose}
+          className="text-xs font-medium text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+        >
+          {t('manage')}
+        </Link>
+      </div>
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        {connections.map((app) => (
+          <li key={app.id} data-connection={app.id} className="flex items-center gap-3 px-3 py-2.5">
+            <AppIcon app={connectAppOf(app)} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm font-semibold">{app.name ?? t('anApp')}</span>
+              <span className="truncate text-xs text-muted-foreground">
+                {app.last_used_at
+                  ? t('lastUsed', { date: formatDate(app.last_used_at) })
+                  : t('notUsed')}
+              </span>
+            </span>
+            <span
+              className={cn(
+                'shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+                GREEN_PILL,
+              )}
+            >
+              {canWrite(app) ? t('readWrite') : t('readOnly')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -653,6 +726,7 @@ function KeyButton({ onClose }: { onClose: () => void }) {
 
 function AppSteps({
   app,
+  existing,
   signIn,
   blocked,
   isAdmin,
@@ -662,6 +736,8 @@ function AppSteps({
   onClose,
 }: {
   app: AppId;
+  /** This app's connection, when it is already connected. */
+  existing?: ConnectedAppRow;
   signIn: boolean;
   blocked: Blocked;
   isAdmin: boolean;
@@ -698,13 +774,27 @@ function AppSteps({
         </DialogTitle>
       </div>
       <DialogDescription className="sr-only">{t('intro')}</DialogDescription>
+      {existing && (
+        <p
+          role="note"
+          className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-800 dark:text-emerald-300"
+        >
+          <Check aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            {t('alreadyConnected', {
+              app: existing.name ?? name,
+              access: canWrite(existing) ? t('readWrite') : t('readOnly'),
+            })}
+          </span>
+        </p>
+      )}
 
       {app === 'claude' && signIn && (
         <>
           <div
             role="tablist"
             aria-label="Claude"
-            className="flex gap-1 self-start rounded-lg bg-muted p-1"
+            className="flex gap-1 self-start rounded-lg p-1 bg-transparent dark:bg-muted/40"
           >
             {(['app', 'code'] as const).map((tab) => (
               <button
@@ -715,9 +805,7 @@ function AppSteps({
                 onClick={() => setClaudeTab(tab)}
                 className={cn(
                   'h-8 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                  claudeTab === tab
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
+                  claudeTab === tab ? SEGMENT_ON : SEGMENT_OFF,
                 )}
               >
                 {tab === 'app' ? t('claudeTabApp') : t('claudeTabCode')}

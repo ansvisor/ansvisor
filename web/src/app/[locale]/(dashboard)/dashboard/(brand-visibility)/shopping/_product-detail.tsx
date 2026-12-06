@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ArrowDown, Check, ExternalLink, HelpCircle, Minus, ShoppingBag, X } from 'lucide-react';
+import { ArrowDown, Check, ExternalLink, HelpCircle, Minus, X } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { ActionPlan } from './_action-plan';
 import { ActionResultCard } from './_action-result';
 import { AiSaysCard } from './_ai-says';
+import { ProductImage } from './_product-image';
 
 const platformName = (platform: string) => PLATFORM_LABELS[platform] ?? platform;
 
@@ -60,19 +61,11 @@ export function ProductDetailView({
     <div className="space-y-6">
       <HeaderWithAiUsage>
         <div className="flex min-w-0 items-start gap-4">
-          <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border bg-muted/50">
-            {product.image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- catalog images from the brand's store
-              <img
-                src={product.image}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <ShoppingBag className="h-6 w-6 text-muted-foreground/40" aria-hidden />
-            )}
-          </div>
+          <ProductImage
+            src={product.image}
+            title={product.title}
+            className="h-16 w-16 rounded-lg border"
+          />
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl font-bold tracking-tight">{product.title}</h1>
             <p className="text-sm text-muted-foreground">

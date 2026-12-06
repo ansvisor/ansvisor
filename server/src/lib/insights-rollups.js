@@ -7,12 +7,17 @@
  *
  *   - tracking-worker, the moment a run's ledger row is stamped — so a day
  *     enters the rollups only once its run completed, never mid-stream; a
- *     brand's first run, which has no complete day to keep, also while its
- *     answers land (first-run-rollups.js)
+ *     brand's first run, and any run on its first day, which have no
+ *     complete day to keep, also while their answers land
+ *     (first-run-rollups.js)
+ *   - answers outside a stamped run (out-of-run-rollups.js): Track now, a
+ *     prompt analyzed the moment it was added (#754), any run of some
+ *     prompts only, and an answer landing after its run stamped, within a
+ *     minute and once their batch is in (refreshBrandDays)
  *   - the daily sweep, which re-refreshes the trailing days for every brand
  *     as a backstop: runs that never stamped (partial, crashed, ghost tasks)
- *     and out-of-run writes (a prompt analyzed the moment it was added, #754)
- *     all get their day picked up the next morning
+ *     and anything the refreshes above missed get their day picked up the
+ *     next morning
  *   - the rebuild queue, which refreshes the days of a deleted prompt
  *     (00192): its answers are gone, but the rows keep them until then
  *
@@ -97,6 +102,22 @@ export async function refreshForCompletedRun(brandId, runStartedAtIso) {
     rollups: each.insights && each.citations && each.mentions,
     perception,
   };
+}
+
+/**
+ * Every rollup the Visibility pages read, for one brand's inclusive UTC day
+ * range: Insights (with the Topics sums kept beside them, 00536), Citations,
+ * Mentions (with the answers' terms and Perception's daily terms), then the
+ * Perception views (00241). For answers outside a stamped run
+ * (out-of-run-rollups.js), whose days no stamp refreshes. Resolves to
+ * whether each refreshed; never throws.
+ */
+export async function refreshBrandDays(brandId, dayFrom, dayTo) {
+  const insights = await refreshInsightsDaily(brandId, dayFrom, dayTo);
+  const citations = (await refreshCitationsDaily(brandId, dayFrom, dayTo)) === true;
+  const mentions = (await refreshMentionsDaily(brandId, dayFrom, dayTo)) === true;
+  const perception = await Promise.resolve(refreshPerceptionSnapshots(brandId)).catch(() => false);
+  return { insights, citations, mentions, perception: perception === true };
 }
 
 /** Days refreshed per call when a queued range is rebuilt, as the backfill chunks them. */

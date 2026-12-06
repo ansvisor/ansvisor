@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { forgetMessages } from '../i18n.js';
@@ -123,8 +122,8 @@ describe('renderPulseEmail', () => {
       settingsUrl: 'https://example.com/settings',
     });
 
-    expect(html).toContain('color:#059669;">▲ 0 pts vs the 7 days before</div>');
-    expect(html).not.toContain('color:#dc2626;">▼ 0');
+    expect(html).toContain('color:#067647;">▲ 0 pts vs the 7 days before</div>');
+    expect(html).not.toContain('color:#B42318;">▼ 0');
   });
 
   // D1/D2/D4 (metric dictionary): the score is points out of 100, the trend
@@ -288,10 +287,7 @@ describe('the Pulse in the reader’s language (LOC-008)', () => {
   });
 
   it('writes the words and numbers in German, English where German has no text', () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(
       file,
       JSON.stringify({

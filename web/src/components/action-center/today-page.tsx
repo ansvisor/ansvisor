@@ -25,8 +25,9 @@ import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
 import { FirstDayView } from './today/first-day';
+import { PlaybookTodayCard } from './today/playbook-card';
 import { FocusSection } from './today/focus-section';
-import { SetupSection } from './today/setup-section';
+import { SetupSection, type SetupReopen } from './today/setup-section';
 import { SinceSection } from './today/since-section';
 import { TopicCard } from './today/topic-card';
 import { WaitingSection } from './today/waiting-section';
@@ -46,7 +47,7 @@ import {
   useAnswersCell,
   type LoopCell,
 } from './today/today-parts';
-import { useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
+import { useTodayPart, useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
 
 /**
  * Which Today the brand gets: read-only after the plan or trial ended, its
@@ -78,6 +79,7 @@ function startFailed(): TodayStart {
     waiting: failed,
     setup: failed,
     standing: failed,
+    playbook: failed,
   };
 }
 
@@ -85,11 +87,13 @@ function startFailed(): TodayStart {
 const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]';
 
 /**
- * Action Center › Today, the Action Center's first tab (mockup Main): the date, brand and when AI answers
+ * Action Center › Today, where the Action Center opens (mockup Main): the date, brand and when AI answers
  * last came in, with how many changes and things wait; the loop strip; a
  * summary row with Waiting for you and Where you stand side by side; then
  * Since yesterday and Today's focus across the page, with New area to
- * track and Finish setting up under them when they show. Ask Chat is the
+ * track and Finish setting up under them when they show (once hidden with
+ * steps left, the header's "Getting started · 3 steps left" brings it
+ * back). Ask Chat is the
  * header's, on every page. A brand's
  * first day, before its first run is stamped, asks the person to check the
  * prompts tracked for them instead (mockup Bugun-ilk-gun). On the person's
@@ -132,6 +136,10 @@ export function TodayPage() {
 
   // Steps done, for today_viewed when it has read by then.
   const [setupDone, setSetupDone] = useState<number | null>(null);
+  // Finish setting up hidden with steps left: the header's link brings it back.
+  const [setupReopen, setSetupReopen] = useState<SetupReopen | null>(null);
+  const onSetupReopen = useCallback((reopen: SetupReopen | null) => setSetupReopen(reopen), []);
+  const tSetup = useTranslations('actionCenter.today.setup');
   const personState = useTodayRead(parts?.state ?? null, () => parts!.state);
   const visit = useTodayVisit(brandId, personState, VISIT_PARTS[mode], () => ({
     state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
@@ -139,6 +147,10 @@ export function TodayPage() {
   }));
   // The normal day's parts, once the overview says it is one.
   const day = mode === 'normal' ? parts : null;
+  // The playbook's setup phase took Getting started's place (owner decision 1, 2026-12-04):
+  // Finish setting up shows only when the playbook can't be read.
+  const playbookRead = useTodayPart(day?.playbook ?? null);
+  const setupInPlaybook = playbookRead.status !== 'failed';
   const standing = useTodayRead(day?.standing ?? null, () => day!.standing);
   const [firstDayVersion, setFirstDayVersion] = useState(0);
   const reloadFirstDay = useCallback(() => setFirstDayVersion((v) => v + 1), []);
@@ -286,9 +298,24 @@ export function TodayPage() {
   return (
     <div className="space-y-6">
       <ActionCenterHeader
+        page={tTabs('today')}
         subtitle={subtitle}
         note={summary}
-        aside={mode === 'ended' ? tEnded('readOnly') : null}
+        aside={
+          mode === 'ended' ? (
+            tEnded('readOnly')
+          ) : mode === 'normal' && setupReopen && !setupInPlaybook ? (
+            <button
+              type="button"
+              data-setup-reopen
+              onClick={setupReopen.reopen}
+              title={tSetup('reopenHint')}
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {tSetup('reopen', { count: setupReopen.left })}
+            </button>
+          ) : null
+        }
       />
       <ActionCenterTabs />
       {week ? (
@@ -321,6 +348,7 @@ export function TodayPage() {
           <EndedChatNote />
         </>
       )}
+      {brandId && day1 && <PlaybookTodayCard read={parts?.playbook ?? null} />}
       {brandId && day1 && (
         <FirstDayView brandId={brandId} visit={visit} load={firstDay} reload={reloadFirstDay} />
       )}
@@ -345,6 +373,7 @@ export function TodayPage() {
             onSummary={onSince}
             onSignals={setSinceRead}
           />
+          <PlaybookTodayCard read={day?.playbook ?? null} />
           <FocusSection
             brandId={brandId}
             read={day?.focus ?? null}
@@ -353,13 +382,16 @@ export function TodayPage() {
             title={week ? tFocus('weekTitle') : undefined}
           />
           {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
-          <SetupSection
-            brandId={brandId}
-            read={day?.setup ?? null}
-            brandName={brandName ?? null}
-            visit={visit}
-            onDone={setSetupDone}
-          />
+          {!setupInPlaybook && (
+            <SetupSection
+              brandId={brandId}
+              read={day?.setup ?? null}
+              brandName={brandName ?? null}
+              visit={visit}
+              onDone={setSetupDone}
+              onReopen={onSetupReopen}
+            />
+          )}
         </div>
       )}
     </div>

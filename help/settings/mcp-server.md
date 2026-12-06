@@ -1,11 +1,11 @@
 ---
 title: Use Ansvisor in AI assistants with MCP
 route: /dashboard/settings/api-keys
-keywords: [mcp, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
+keywords: [mcp, rate limit, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-12-05
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,13 +15,17 @@ Ansvisor has an MCP (Model Context Protocol) server, so AI assistants such as Cl
 
 ## Connect from the menu
 
-Click **Connect AI apps** in the left menu, right under **Chat**. A window opens over the page you're on:
+Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Connect AI apps** window opens over the page you're on:
 
 1. Pick your app: **Claude**, **ChatGPT** or **VS Code** (they sign in; VS Code installs in one click), **Cursor** (it uses an API key), or **Other MCP clients**.
-2. Follow its steps. Each has the server address or a setup with a **Copy** button.
+2. Follow its steps, with a **Copy** button for the address or setup.
 3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
 
-The menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup.
+The window then lists your connected apps first; the menu shows how many. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup.
+
+## Hide the MCP button
+
+An admin can take the **MCP** button off a role's menu, or one person's, in **Settings › Menu access**. Only the button goes: MCP still works for them, with their role's rights, and **Settings › MCP & API Keys** still connects apps.
 
 ## Connect Claude or ChatGPT by signing in
 
@@ -60,7 +64,7 @@ Ask in plain words, for example:
 - "What is signal S-07?" or "Is example.com cited?" The assistant reads what you name directly, not from a page of a list.
 - "Which pages and AI assistants bring us customers and revenue?"
 
-The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data, such as accepting a suggested prompt, writing a content draft or recording a task's progress. Assistants are told to make a change only when you ask for it.
+The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data: adding topics, competitors or prompts, pausing prompts, or writing a content draft. Added prompts start at the next scheduled run. Assistants change data only when you ask.
 
 ## What your plan includes
 
@@ -72,7 +76,7 @@ Changes, runs and anything that uses credits, such as accepting a suggestion, wr
 
 A key acts as the person who created it, and an app you connected by signing in acts as you. Both have that person's role and brands, read again on every request, so a change to their access counts from the next one. Reading, drafts and suggestions in the Content Editor, Site Audits, task progress and an opportunity's progress are open to every role.
 
-Adding prompts or topics, reviewing tasks, dismissing, and work that costs AI, such as content briefs and Improve actions, are for admins and managers. Dismissing a prompt suggestion is open to analysts too. Anything a role can't do is refused before it changes anything.
+Adding prompts, topics or competitors, renaming topics, removing competitors, pausing prompts, reviewing tasks, dismissing, and work that costs AI, such as content briefs and Improve actions, are for admins and managers. Dismissing a prompt suggestion is open to analysts too. Anything a role can't do is refused before it changes anything.
 
 An app you let only read is told "This connection can only read" when it tries a change. Connect it again with **Make changes you ask for** ticked.
 
@@ -95,6 +99,14 @@ Ansvisor never sends a page to your CMS through MCP. Instead, the assistant can 
 On Ansvisor Cloud, a workspace without an active plan is read-only. Its API keys keep working for reading, but every change is refused until an admin chooses a plan in **Settings › Billing**. Retrying doesn't help. New API keys can still be created; on a read-only workspace they only read.
 
 Apps connected by signing in stay connected, but Ansvisor answers every request, reads too, by saying the plan has ended, so the assistant can tell you why. They work again once an admin chooses a plan. A self-hosted instance is never read-only.
+
+## Too many requests
+
+Each API key, and each app you connected by signing in, may make 120 requests a minute to Ansvisor. Each one has its own count, so two keys of the same person don't share it.
+
+Over the limit, Ansvisor refuses the request before anything runs and says how long to wait, for example "Too many requests: this connection may make 120 requests a minute to Ansvisor. Try again in 42 seconds." The assistant can tell you that and try again after the wait. Nothing was changed by the refused request.
+
+A self-hosted admin can raise, lower or switch off the limit in the instance's environment variables.
 
 ## Revoke a key
 

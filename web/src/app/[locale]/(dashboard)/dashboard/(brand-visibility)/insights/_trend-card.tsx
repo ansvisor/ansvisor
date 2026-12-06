@@ -26,7 +26,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { setPinnedCompetitors } from '@/lib/actions/brand';
 import type { VisibilityRateTrendData } from '@/lib/actions/tracking';
 import {
-  MAX_PINNED_COMPETITORS,
+  nextPins,
   trendLines,
   trendMarkers,
   type TrendMarker,
@@ -38,6 +38,7 @@ import {
   writeTrendView,
   type TrendView,
 } from '@/lib/insights-trend-daily';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 const VisibilityRateTrendChart = dynamic(
   () => import('./_charts').then((m) => m.VisibilityRateTrendChart),
@@ -60,7 +61,7 @@ export function TrendViewSwitch({
     <div
       role="group"
       aria-label={t('viewLabel')}
-      className="inline-flex h-7 rounded-lg border bg-muted/40 p-0.5"
+      className="inline-flex h-7 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
     >
       {TREND_VIEWS.map((v) => (
         <button
@@ -71,9 +72,7 @@ export function TrendViewSwitch({
           onClick={() => onChange(v)}
           className={cn(
             'rounded-md px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            view === v
-              ? 'bg-background font-medium shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
+            view === v ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
           )}
         >
           {t(v === 'daily' ? 'viewDaily' : 'viewRolling')}
@@ -143,8 +142,8 @@ export function TrendCard({
   const onChart = lines.filter((l) => !l.isOwnBrand).map((l) => l.key);
 
   const togglePin = async (key: string) => {
-    const next = onChart.includes(key) ? onChart.filter((k) => k !== key) : [...onChart, key];
-    if (saving || next.length === 0 || next.length > MAX_PINNED_COMPETITORS) return;
+    const next = nextPins(onChart, key);
+    if (saving || !next) return;
     const previous = data.pinned;
     onPinnedChange(next);
     setSaving(true);
@@ -233,14 +232,9 @@ export function TrendCard({
                           <DropdownMenuCheckboxItem
                             key={c.key}
                             checked={checked}
-                            disabled={
-                              saving ||
-                              // At most five, and at least one: an empty list
-                              // would bring back the automatic four.
-                              (checked
-                                ? onChart.length === 1
-                                : onChart.length >= MAX_PINNED_COMPETITORS)
-                            }
+                            // At least one: an empty list would bring back the
+                            // automatic four. A sixth replaces the oldest (nextPins).
+                            disabled={saving || (checked && onChart.length === 1)}
                             onCheckedChange={guard(() => togglePin(c.key), {
                               action: tActions('pinCompetitors'),
                             })}

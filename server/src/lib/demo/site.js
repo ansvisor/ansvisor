@@ -19,6 +19,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { auditContextOf } from '../audit/context.js';
 import { runSignals } from '../audit/engine.js';
+import { evaluateGoogleEligibility } from '../audit/google-eligibility.js';
 import { DEFAULT_MODEL as AUDIT_MODEL, LLM_SIGNAL_KEYS } from '../audit/llm-signals.js';
 import { opportunityKey } from '../audit/opportunities.js';
 import { RECOMMENDABLE_SIGNALS } from '../audit/recommendations.js';
@@ -427,6 +428,9 @@ async function auditPage(page, round, { brandId, id, at }) {
       rubric_version: RUBRIC_VERSION,
       error: null,
       recommendations: recommendationsOf(page, results),
+      // Google's AI Overviews & AI Mode eligibility, read from the page alone:
+      // the demo site isn't asked as Googlebot.
+      google_eligibility: evaluateGoogleEligibility(ctx, { now: at }),
       source: AUDIT_ROUNDS[round].source,
       created_at: createdAt,
       completed_at: new Date(at + AUDIT_TAKES_MS).toISOString(),

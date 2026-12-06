@@ -24,13 +24,16 @@ import { arrowChange, TONE_TEXT } from './kpi-format';
  * The leaderboard (VIS-004), as in the v2 mockup: ranks 1 and 2, the brands
  * around yours and "Show all"; each brand's score, change, Coverage and share
  * of voice; and under your row, the gap to the brand ahead and the platform
- * where it leads you most.
+ * where it leads you most. Each brand's line counts the prompts it shows up
+ * in, mentioned or cited, out of the prompts with answers (20/200 prompts).
  */
 export function Leaderboard({
   brands,
   providerRows,
   platforms,
   answers,
+  competitorsHref = (competitorId) =>
+    competitorId ? `/dashboard/competitors?competitor=${competitorId}` : '/dashboard/competitors',
   className,
 }: {
   /** Brands in rank order, yours included. */
@@ -43,6 +46,11 @@ export function Leaderboard({
    * board is a low sample (VIS-005), and no change is read into it.
    */
   answers?: number;
+  /**
+   * Competitors' address, a competitor's open there: on the Overview's
+   * range, so Competitors shows the same period and the same goal.
+   */
+  competitorsHref?: (competitorId?: string) => string;
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
@@ -77,7 +85,7 @@ export function Leaderboard({
             />
           </div>
           <Link
-            href="/dashboard/competitors"
+            href={competitorsHref()}
             className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             {t('headToHead')}
@@ -123,7 +131,7 @@ export function Leaderboard({
                     <span className="flex items-center gap-1.5">
                       {entry.competitorId ? (
                         <Link
-                          href={`/dashboard/competitors?competitor=${entry.competitorId}`}
+                          href={competitorsHref(entry.competitorId)}
                           className="truncate text-sm font-medium hover:underline"
                         >
                           {entry.name}
@@ -139,6 +147,8 @@ export function Leaderboard({
                     </span>
                     <span className="block truncate text-xs tabular-nums text-muted-foreground">
                       {t('coverageSov', {
+                        visible: f.number(entry.visiblePrompts),
+                        prompts: f.number(entry.promptCount),
                         coverage: percent(coverage(entry.visiblePrompts, entry.promptCount)),
                         sov: percent(shares[line.index]),
                       })}

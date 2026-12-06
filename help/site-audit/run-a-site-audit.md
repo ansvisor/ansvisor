@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [site audit, run audit, audit a page, auto-audit, audit settings, audit again, bulk audit, audit all, your language]
 synonyms: [page audit, check my page, scan a page, AI readiness check]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ sources: [docs/guides/site-audit.mdx]
 
 ## Start an audit
 
-The field at the top of the Site Audit page is filled in with your brand's primary domain. Replace it with the page you want to check and click **Run Audit**.
+The field under the tabs already holds your brand's own address, ready to run, on every tab. Replace it with the page you want to check and click **Run Audit**. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.
 
 You can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score.
 
@@ -25,7 +25,7 @@ The report opens right away and follows the audit through its stages: **Fetching
 
 ## Other ways to start an audit
 
-- **Audit selected** on the **Opportunities** tab, or **Audit all** under its **Not audited** filter;
+- **Audit selected** on the **Issues** tab, or **Audit all** under its **Not audited** filter;
 - **Re-audit** on the pages you select on the **Pages** tab;
 - **Audit page** on a landing page of the **AI Referral Traffic** page, or **Audit pages** for several;
 - the re-run icon at the top of a report, to audit the same page again;
@@ -43,7 +43,7 @@ When fewer audits are left than pages, the most valuable go now (on Pages, the f
 
 ## Following a bulk audit
 
-While a bulk audit runs, a bar above the lists shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.
+While a bulk audit runs, a bar under **Run Audit**, on every tab, shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.
 
 Click **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it.
 
@@ -67,9 +67,9 @@ Each completed audit uses one of your plan's monthly audits. An audit still runn
 
 ## How auto-audit works
 
-Auto-audit spends a quarter of your monthly audits on the top pages of the **Opportunities** tab, in five runs on days 1, 7, 14, 21 and 28 of your billing month. On a plan without a monthly limit, auto-audit is off until you turn it on.
+Auto-audit spends a quarter of your monthly audits on the top pages of the **Issues** tab, in five runs on days 1, 7, 14, 21 and 28 of your billing month. On a plan without a monthly limit, auto-audit is off until you turn it on.
 
-Pages you fixed go first: a page whose Site Audit fix you completed in the Action Center in the last 30 days, and that hasn't been audited since, so the action's result says whether the fix took. Pinned pages come next. Pages audited in the last 30 days wait for a later run. After a run, a notice sums it up with **View pages**, and its audits show **Auto** in the Pages list.
+Pages you fixed go first: a page whose Site Audit fix you completed in the Action Center in the last 30 days, and that hasn't been audited since, so the action's result says whether the fix took. Pinned pages come next. Pages audited in the last 30 days wait for a later run. After a run, the status line on **Overview** sums it up, with **View pages** and **View issues →**, and its audits show **Auto** in the Pages list.
 
 ## Reports in your language
 
@@ -77,11 +77,11 @@ The report's categories and checks (each check's name, what it looks for, why it
 
 ## Site Audit settings
 
-**Settings**, at the top right of the Site Audit page, holds:
+**Site Audit settings**, the sliders icon at the right end of the tabs (point at it, or tab to it, to see its name), holds:
 
 - **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.
 - **E-mail the team after each run**: a summary e-mail after each auto-audit run.
-- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Opportunities and auto-audits.
-- **Pinned pages**: the pages you pinned from Opportunities, with **Unpin**.
+- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Issues and auto-audits.
+- **Pinned pages**: the pages you pinned from Issues, with **Unpin**.
 
 Only admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only.

@@ -27,6 +27,7 @@
 
 import { logger } from './logger.js';
 import { extractDomain } from './citation-rows.js';
+import { ownBrandNames, withoutBracketNote } from './brand-aliases.js';
 
 // Loose set of currency codes Perplexity / Copilot embed in price strings
 // like "$29.99", "EUR 19,90", "₺499". Anything else falls back to null —
@@ -473,6 +474,13 @@ export function normalizeInlineProducts(platform, items, afterPosition = 0) {
  *   - `own` when the product brand, product title, or merchant domain
  *     contains the tracked brand name OR matches one of its domains.
  *     `matched_brand_id` is the brand's uuid.
+ *
+ * Domains compare as citations do (extractDomain): without "www." or a
+ * scheme, and a shop on a subdomain of the domain counts. A brand saved as
+ * www.example.com.tr then matches the card's example.com.tr, which an exact
+ * comparison missed. The name is also tried without a note in brackets
+ * ("Lacoste (Eren)" → "lacoste"), and the brand's other names (00575) are
+ * tried as its name: the card names the brand as shoppers do.
  *   - `competitor` when those same fields contain a tracked competitor's
  *     name or merchant domain. `matched_brand_id` is the competitor's uuid.
  *   - `other` otherwise. `matched_brand_id` is null.
@@ -481,7 +489,7 @@ export function normalizeInlineProducts(platform, items, afterPosition = 0) {
  * keeps the two surfaces aligned without an extra dependency.
  *
  * @param {ReturnType<typeof parsePerplexityCard>} card
- * @param {{ brandId: string, brandName: string, domains: string[] }} brand
+ * @param {{ brandId: string, brandName: string, domains: string[], aliases?: string[] }} brand
  * @param {Array<{ id: string, name: string, domain: string|null }>} competitors
  */
 export function matchCardBrand(card, brand, competitors) {
@@ -489,28 +497,42 @@ export function matchCardBrand(card, brand, competitors) {
     .filter(Boolean)
     .join(' ')
     .toLowerCase();
+  const merchant = card.merchant_domain ? extractDomain(card.merchant_domain) : null;
 
-  const brandName = brand.brandName?.toLowerCase() ?? '';
-  if (brandName && blob.includes(brandName)) {
+  if (ownBrandNames(brand).some((name) => blob.includes(name.toLowerCase()))) {
     return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
   }
-  for (const domain of brand.domains ?? []) {
-    const d = domain?.toLowerCase();
-    if (d && card.merchant_domain === d) {
-      return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
-    }
+  if ((brand.domains ?? []).some((domain) => sameShop(merchant, domain))) {
+    return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
   }
 
   for (const comp of competitors ?? []) {
-    const compName = comp.name?.toLowerCase();
-    if (compName && blob.includes(compName)) {
+    if (namesOf(comp.name).some((name) => blob.includes(name))) {
       return { matched_brand_id: comp.id, matched_brand_role: 'competitor' };
     }
-    const compDomain = comp.domain?.toLowerCase();
-    if (compDomain && card.merchant_domain === compDomain) {
+    if (sameShop(merchant, comp.domain)) {
       return { matched_brand_id: comp.id, matched_brand_role: 'competitor' };
     }
   }
 
   return { matched_brand_id: null, matched_brand_role: 'other' };
+}
+
+/** A name as it's looked for on a card: lower case, and without a note in brackets. */
+function namesOf(name) {
+  const full = String(name ?? '')
+    .toLowerCase()
+    .trim();
+  if (!full) return [];
+  const bare = withoutBracketNote(full);
+  return bare && bare !== full ? [full, bare] : [full];
+}
+
+/** Whether a card's merchant (already bare, as extractDomain gives it) is the domain's shop or a subdomain of it. */
+function sameShop(merchant, domain) {
+  const d = domain
+    ? extractDomain(String(domain).includes('://') ? domain : `https://${domain}`)
+    : null;
+  if (!merchant || !d) return false;
+  return merchant === d || merchant.endsWith(`.${d}`);
 }

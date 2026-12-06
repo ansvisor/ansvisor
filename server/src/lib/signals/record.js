@@ -845,6 +845,76 @@ export function signalsToResolve(existingRows, detected, unreadKinds, { now, gra
   return { superseded, resolved };
 }
 
+/**
+ * Open signals a finding says should never have been raised (a store's site
+ * for the source signals, 00579): the same subject, of its kind or one of
+ * its group (a source's kind changes as its counts do).
+ */
+export function signalsToWithdraw(existingRows, withdrawn) {
+  const keys = new Set();
+  for (const { kind, dedupKey } of withdrawn) {
+    keys.add(dedupKey);
+    const group = GROUP_OF.get(kind);
+    const subject = subjectOf(dedupKey);
+    if (group !== undefined && subject) keys.add(`${group}|${subject}`);
+  }
+  return existingRows.filter((row) => {
+    if (!isOpen(row)) return false;
+    if (keys.has(row.dedup_key)) return true;
+    const group = GROUP_OF.get(row.kind);
+    const subject = subjectOf(row.dedup_key);
+    return group !== undefined && Boolean(subject) && keys.has(`${group}|${subject}`);
+  });
+}
+
+/**
+ * Withdraws these signals (dismissed, with `withdrawn` in the payload so the
+ * record says why), and closes the actions they alone raised that nobody
+ * has started: still New, every linked signal withdrawn. An action someone
+ * is working on stays theirs. Returns how many actions it closed.
+ */
+async function withdrawSignals(rows, nowIso) {
+  if (!rows.length) return 0;
+  for (const row of rows) {
+    const { error } = await supabaseAdmin
+      .from('signals')
+      .update({
+        status: 'dismissed',
+        updated_at: nowIso,
+        payload: { ...(row.payload ?? {}), withdrawn: 'not_earnable' },
+      })
+      .eq('id', row.id);
+    if (error) throw new Error(error.message);
+  }
+  const ids = rows.map((row) => row.id);
+  const { data: links, error: linkErr } = await supabaseAdmin
+    .from('action_signals')
+    .select('action_id')
+    .in('signal_id', ids);
+  if (linkErr) throw new Error(linkErr.message);
+  const actionIds = [...new Set((links ?? []).map((link) => link.action_id))];
+  if (!actionIds.length) return 0;
+  const { data: all, error: allErr } = await supabaseAdmin
+    .from('action_signals')
+    .select('action_id, signals(status, payload)')
+    .in('action_id', actionIds);
+  if (allErr) throw new Error(allErr.message);
+  const onlyWithdrawn = actionIds.filter((id) =>
+    (all ?? [])
+      .filter((link) => link.action_id === id)
+      .every((link) => link.signals?.payload?.withdrawn),
+  );
+  if (!onlyWithdrawn.length) return 0;
+  const { data: closed, error } = await supabaseAdmin
+    .from('actions')
+    .update({ status: 'dismissed', dismiss_reason: 'wrong_data', updated_at: nowIso })
+    .in('id', onlyWithdrawn)
+    .eq('status', 'new')
+    .select('id');
+  if (error) throw new Error(error.message);
+  return (closed ?? []).length;
+}
+
 export async function recordSignalsForBrand(brandId, { now = new Date() } = {}) {
   const metrics = await computePulseMetrics(brandId, {
     windowDays: detection.windowDays,
@@ -955,6 +1025,9 @@ export async function recordSignalsForBrand(brandId, { now = new Date() } = {}) 
     if (current.status === 'dismissed') continue;
 
     const patch = {
+      // A kind's category can move (00580: a cited source is a citation
+      // finding, not a competitor one); an open signal follows it.
+      category: meta.category,
       last_detected_at: nowIso,
       previous_value: candidate.previousValue,
       current_value: candidate.currentValue,
@@ -975,16 +1048,26 @@ export async function recordSignalsForBrand(brandId, { now = new Date() } = {}) 
     if (error) throw new Error(error.message);
   }
 
+  // Findings that should never have been raised: withdrawn below, not
+  // resolved (nothing was solved), with the untouched actions they alone raised.
+  const withdrawing = signalsToWithdraw(existingRows ?? [], library.withdrawn ?? []);
+  const withdrawingIds = new Set(withdrawing.map((row) => row.id));
+
   // Persistent conditions this run no longer detects have ended — close
   // them. Not during an outage: the engine suppresses drop/loss warnings
   // while a platform is degraded, and treating that silence as recovery
   // would close real signals.
   const closing = outage
     ? { superseded: [], resolved: [] }
-    : signalsToResolve(existingRows ?? [], [...candidates, ...overflow], unreadKinds, {
-        now,
-        graceHours: libraryThresholds.resolveAfterHours,
-      });
+    : signalsToResolve(
+        (existingRows ?? []).filter((row) => !withdrawingIds.has(row.id)),
+        [...candidates, ...overflow],
+        unreadKinds,
+        {
+          now,
+          graceHours: libraryThresholds.resolveAfterHours,
+        },
+      );
   for (const row of closing.resolved) {
     const { error } = await supabaseAdmin
       .from('signals')
@@ -1005,10 +1088,14 @@ export async function recordSignalsForBrand(brandId, { now = new Date() } = {}) 
     if (error) throw new Error(error.message);
   }
 
+  const actionsWithdrawn = await withdrawSignals(withdrawing, nowIso);
+
   const summary = {
     inserted,
     refreshed,
     reopened,
+    withdrawn: withdrawing.length,
+    actionsWithdrawn,
     autoResolved: closing.resolved.length,
     superseded: closing.superseded.length,
   };

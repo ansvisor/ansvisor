@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -18,13 +17,35 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { BarChart3, Globe, Loader2, Search, ShoppingBag, Unplug } from 'lucide-react';
+import {
+  BarChart3,
+  Globe,
+  LayoutTemplate,
+  Loader2,
+  Newspaper,
+  Package,
+  Plug,
+  Radar,
+  Search,
+  ShoppingBag,
+  Slack,
+  Store,
+  Unplug,
+  Users,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import {
   disconnectIntegration,
@@ -47,7 +68,27 @@ import {
 } from '@/lib/integrations-client';
 import { matchProperty } from '@/lib/property-match';
 import { MERCHANT_CENTER_LABEL } from '@/lib/catalog';
-import { CatalogSourcesCard, type CatalogSourcesRead } from './catalog-sources-card';
+import { siteConfig } from '@/config/site';
+import {
+  SOON_INTEGRATIONS,
+  type IntegrationCategory,
+  type SoonIntegration,
+} from '@/config/integrations-soon';
+import {
+  INTEGRATION_FILTERS,
+  addressWith,
+  filterFromAddress,
+  integrationFromAddress,
+  isCategoryFilter,
+  resolveIntegrationRequest,
+  type IntegrationFilter,
+} from '@/lib/integration-links';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
+import {
+  CatalogSourcesCard,
+  type CatalogSourcesRead,
+  type StoreConnectorsRead,
+} from './catalog-sources-card';
 import { CatalogCategoryPages } from './catalog-category-pages';
 import { TopicCategories } from './topic-categories';
 import { FramerCard } from './framer-card';
@@ -61,57 +102,189 @@ import { SampleDataBadge } from './sample-data-badge';
 import { SlackCard } from './slack-card';
 import { WixCard } from './wix-card';
 import { WordPressCard } from './wordpress-card';
+import { InfoTip } from './info-tip';
+import {
+  IntegrationReportContext,
+  IntegrationStatusBadge,
+  isConnectedReport,
+  useReportIntegration,
+  useReportIntegrationMeta,
+  type IntegrationReport,
+  type IntegrationReporter,
+} from './integration-status';
+import { BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
+import { integrationLogo } from '@/config/integration-logos';
+import { SoonIntegrations } from './integrations-soon';
 import { useIntegrationConnect } from '@/hooks/use-integration-connect';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Brand } from '@/types';
 import {
   DEMO_ANALYTICS_PROPERTY_ID,
   demoIntegration,
   demoSearchConsoleProperty,
-  upcomingDemoIntegrations,
 } from '@/lib/demo/integrations';
 
 /**
- * Settings → Integrations (#577, Google Analytics added in #658).
+ * Settings › Integrations (#577, Google Analytics added in #658), as cards
+ * and a drawer (the redesign, 2026-11-30).
+ *
+ * The page lists every live integration as a card: its group, a line on what
+ * it does, its state, a short meta line and an action word. Filter tabs pick
+ * All, Connected, Built in, a group, or Soon (?filter=). A card opens its
+ * panel in a drawer on the side: the panel each integration always had,
+ * unchanged. ?integration=<key> opens one, and so do the older anchors
+ * (#webflow, #product-catalog) that Chat's Connections, AI Traffic, Ads and
+ * the tour link to; a card carries its anchor, which the tour outlines.
+ *
+ * Every panel stays mounted in the drawer, hidden but for the one shown, so
+ * each reads its state on its own, once, as it always did (a slow or failing
+ * one never holds up the rest), and reports it to its card
+ * (integration-status.tsx): the card's state is the panel's.
  *
  * Every OAuth provider shares the same lifecycle — not configured (self-host
  * without Composio env) → not connected → connecting (OAuth popup open,
- * polling) → connected — so the card and its state live in one place and each
- * provider only supplies its labels and any post-connection UI of its own.
+ * polling) → connected — so its panel and its state live in one place and
+ * each provider only supplies its labels and any post-connection UI of its
+ * own.
  *
  * Stores and marketplaces (#1270): Google Merchant Center connects the same
  * way, then each brand picks its account, whose products land in the
- * product catalog card below it. Content management systems: where Send to
- * CMS puts a brand's pages. Team and alerts (#2139): the Slack channel a
- * brand's Pulse and alerts go to. Business profiles: ChatGPT Business Hub,
- * behind BUSINESS_HUB_ENABLED, a manual setup since it has no API.
+ * product catalog below it. Each store the API can connect has a card of its
+ * own, opening the product catalog where it connects. Content management
+ * systems: where Send to CMS puts a brand's pages. Alerts (#2139): the Slack
+ * channel a brand's Pulse and alerts go to; CRM (#2140): HubSpot. ChatGPT
+ * Business Hub, behind BUSINESS_HUB_ENABLED, is a manual setup since it has
+ * no API.
  *
- * Every card reads on its own, from the browser or with a timeout, so a slow
- * or failing one never holds up the rest: each says when it couldn't be read.
+ * Below them: Built in (no setup), and Coming soon, whose cards take
+ * requests (integrations-soon.tsx, 00571).
  *
- * On the demo brand, the cards show the demo's states (lib/demo/integrations):
- * the live ones connected with sample data, the ones still to come as Coming
- * soon, those without a card of their own as a row in their group.
+ * On the demo brand, the panels show the demo's states (lib/demo/integrations):
+ * the live ones connected with sample data, the ones still to come (Merchant
+ * Center, Shopify) in Coming soon.
  */
+
+/** A live integration's card, and the panel its drawer shows. */
+interface LiveIntegration {
+  /** Its key: ?integration=, its card's anchor, and its report's. */
+  key: string;
+  name: string;
+  category: IntegrationCategory;
+  description: string;
+  mark: ReactNode;
+  /** A store: its panel is the product catalog's, where it connects. */
+  store?: true;
+}
+
+/** A Built in integration: working with no setup. */
+interface BuiltInIntegration {
+  key: string;
+  name: string;
+  category: IntegrationCategory;
+  mark: ReactNode;
+  badge: 'included' | 'available';
+  action: 'learnMore' | 'setUp' | 'openGuide';
+  href: string;
+  external?: true;
+  /** Only on Ansvisor Cloud: a self-hosted server brings its own DataForSEO key. */
+  cloudOnly?: true;
+}
+
+const ICON = 'h-4 w-4';
+
+/** Keys whose panel is a part of the catalog's: the catalog, Merchant Center, the stores. */
+const CATALOG_PART = 'product-catalog';
+
+const BUILT_IN: readonly BuiltInIntegration[] = [
+  {
+    key: 'dataforseo',
+    name: 'DataForSEO',
+    category: 'data',
+    mark: <IntegrationMark logo="/dataforseo.svg" name="DataForSEO" />,
+    badge: 'included',
+    action: 'learnMore',
+    href: `${siteConfig.links.docs}/guides/prompts`,
+    external: true,
+    cloudOnly: true,
+  },
+  {
+    key: 'keyword-planner',
+    name: 'Google Keyword Planner',
+    category: 'data',
+    mark: <IntegrationMark name="Google Keyword Planner" {...integrationLogo('keyword-planner')} />,
+    badge: 'included',
+    action: 'learnMore',
+    href: `${siteConfig.links.docs}/guides/prompts`,
+    external: true,
+    cloudOnly: true,
+  },
+  {
+    key: 'mcp',
+    name: 'MCP Server',
+    category: 'workflow',
+    mark: <IntegrationMark name="MCP Server" icon={<Plug className={ICON} />} />,
+    badge: 'available',
+    action: 'setUp',
+    href: '/dashboard/settings/api-keys',
+  },
+  {
+    key: 'looker-studio',
+    name: 'Looker Studio',
+    category: 'workflow',
+    mark: <IntegrationMark name="Looker Studio" {...integrationLogo('looker-studio')} />,
+    badge: 'available',
+    action: 'openGuide',
+    href: `${siteConfig.links.docs}/guides/looker-studio`,
+    external: true,
+  },
+];
+
+/** The keys a card never takes from a store connector: the panels' own. */
+const STATIC_KEYS = new Set([
+  'google-search-console',
+  'google-analytics',
+  'chatgpt-business-hub',
+  'merchant-center',
+  CATALOG_PART,
+  'webflow',
+  'wordpress',
+  'framer',
+  'wix',
+  'indexnow',
+  'slack',
+  'hubspot',
+]);
+
 export function IntegrationsSection() {
   const t = useTranslations('settings');
+  const tCards = useTranslations('settings.integrationCards');
+  const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
+  const { isCloud } = usePlanContext();
+  const activeBrandId = useBrandStore((s) => s.activeBrandId);
   // Merchant Center's card shows only where this server offers it (its Composio auth config),
   // as the API's config says: env only, read at once and never behind a status. Until it
   // says so the card isn't there, with no skeleton; a config that can't be read (an older
   // API, or one that is down) offers nothing.
   const [merchantCenterOffered, setMerchantCenterOffered] = useState(false);
+  const [configRead, setConfigRead] = useState(false);
   useEffect(() => {
     let cancelled = false;
     void readIntegrationsConfig().then((config) => {
-      if (!cancelled) setMerchantCenterOffered(config?.googleMerchantCenter === true);
+      if (cancelled) return;
+      setMerchantCenterOffered(config?.googleMerchantCenter === true);
+      setConfigRead(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+  // On the demo brand Merchant Center is still to come (lib/demo/integrations): in Coming soon.
+  const merchantCenterSoonOnDemo = isDemo && demoIntegration('google-merchant-center') === 'soon';
+  const merchantCenterLive = merchantCenterOffered && !merchantCenterSoonOnDemo;
   // Bumped when a brand adds a Merchant Center account, so the catalog card lists it.
   const [catalogReads, setCatalogReads] = useState(0);
   // The catalog's sources as its card read them, for the picker to mark the accounts added.
@@ -128,184 +301,707 @@ export function IntegrationsSection() {
     if (last?.brandId === read.brandId) setCategoryReads((n) => n + 1);
     lastSourcesRead.current = read;
   }, []);
+  // The stores the API can connect, as the catalog card read them: a card each.
+  const [stores, setStores] = useState<{ read: boolean; value: StoreConnectorsRead }>({
+    read: false,
+    value: null,
+  });
+  const onStores = useCallback(
+    (value: StoreConnectorsRead) => setStores({ read: true, value }),
+    [],
+  );
   // ChatGPT Business Hub's card shows only where the server has BUSINESS_HUB_ENABLED on.
   const businessHub = useBusinessHubSetup();
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('integrations')}</CardTitle>
-        <CardDescription>{t('integrations_description')}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <IntegrationCard
-          anchor="google-search-console"
-          provider="google-search-console"
-          label="Google Search Console"
-          description="Real search queries and impressions for your site — powers prompt suggestions and search-vs-AI insights."
-          icon={<Search className="h-5 w-5 text-muted-foreground" />}
-          authConfigEnv="COMPOSIO_GSC_AUTH_CONFIG_ID"
-        >
-          <GscPropertyMapping />
-        </IntegrationCard>
 
-        <IntegrationCard
-          anchor="google-analytics"
-          provider="google-analytics"
-          label="Google Analytics"
-          description="Sessions and conversions from your GA4 property — the basis for AI traffic history without installing the tracking snippet."
-          icon={<BarChart3 className="h-5 w-5 text-muted-foreground" />}
-          authConfigEnv="COMPOSIO_GA_AUTH_CONFIG_ID"
-        >
-          <GaPropertyMapping />
-        </IntegrationCard>
+  // What each panel reports for its card (integration-status.tsx).
+  const [reports, setReports] = useState<Readonly<Record<string, IntegrationReport>>>({});
+  const [metas, setMetas] = useState<Readonly<Record<string, string>>>({});
+  const reporter = useMemo<IntegrationReporter>(
+    () => ({
+      report: (key, report) =>
+        setReports((now) => {
+          const was = now[key];
+          if (
+            report
+              ? was?.state === report.state &&
+                (was.label ?? null) === (report.label ?? null) &&
+                (was.meta ?? null) === (report.meta ?? null)
+              : !was
+          ) {
+            return now;
+          }
+          const next = { ...now };
+          if (report) next[key] = report;
+          else delete next[key];
+          return next;
+        }),
+      meta: (key, meta) =>
+        setMetas((now) => {
+          if ((now[key] ?? null) === meta) return now;
+          const next = { ...now };
+          if (meta) next[key] = meta;
+          else delete next[key];
+          return next;
+        }),
+    }),
+    [],
+  );
 
-        {/* Which Google account each brand uses: changed in the brand's own settings. */}
-        {!isDemo && <GoogleAccountsOverview />}
+  // The product catalog's and each store's state, from the catalog card's own reads.
+  const sources =
+    catalogSources && catalogSources.brandId === activeBrandId ? catalogSources.sources : undefined;
+  const catalogReport: IntegrationReport = !activeBrandId
+    ? { state: 'no_brand' }
+    : sources === undefined
+      ? { state: 'checking' }
+      : sources === null
+        ? { state: 'unavailable' }
+        : sources.length === 0
+          ? { state: 'empty' }
+          : {
+              state: 'connected',
+              meta: tCards('meta.catalog', {
+                sources: sources.length,
+                products: sources.reduce((sum, source) => sum + source.products, 0),
+              }),
+            };
+  const storeReport = (kind: string): IntegrationReport => {
+    if (!activeBrandId) return { state: 'no_brand' };
+    if (sources === undefined) return { state: 'checking' };
+    if (sources === null) return { state: 'unavailable' };
+    const own = sources.filter((source) => source.kind === kind);
+    if (own.some((source) => source.lastStatus === 'auth_failed')) {
+      return { state: 'attention', label: tCatalog('status.auth_failed') };
+    }
+    if (own.length > 0) {
+      return {
+        state: 'connected',
+        meta:
+          own
+            .map((source) => source.account ?? source.label)
+            .filter(Boolean)
+            .join(', ') || null,
+      };
+    }
+    if (stores.value && !stores.value.ready) return { state: 'not_configured' };
+    return { state: 'not_connected' };
+  };
 
-        <IntegrationGroup title={t('integrations_stores')}>
-          {/* On the demo brand it shows, as Coming soon (lib/demo/integrations). */}
-          {(merchantCenterOffered || isDemo) && (
-            <IntegrationCard
-              anchor="merchant-center"
-              provider="google-merchant-center"
-              label={MERCHANT_CENTER_LABEL}
-              description={t('merchantCenter.description')}
-              icon={<ShoppingBag className="h-5 w-5 text-muted-foreground" />}
-              authConfigEnv="COMPOSIO_GMC_AUTH_CONFIG_ID"
-            >
-              <MerchantCenterAccounts
-                sources={catalogSources}
-                onConnected={() => setCatalogReads((n) => n + 1)}
+  const storeConnectors = stores.value?.connectors ?? [];
+  const live: LiveIntegration[] = [
+    {
+      key: 'google-search-console',
+      name: 'Google Search Console',
+      category: 'data',
+      description: tCards('items.google-search-console'),
+      mark: (
+        <IntegrationMark
+          logo="/google-search-console.svg"
+          icon={<Search className={ICON} />}
+          name="Google Search Console"
+        />
+      ),
+    },
+    {
+      key: 'google-analytics',
+      name: 'Google Analytics',
+      category: 'data',
+      description: tCards('items.google-analytics'),
+      mark: (
+        <IntegrationMark
+          logo="/google-analytics.svg"
+          icon={<BarChart3 className={ICON} />}
+          name="Google Analytics"
+        />
+      ),
+    },
+    ...(businessHub.enabled
+      ? [
+          {
+            key: 'chatgpt-business-hub',
+            name: t('businessHub.title'),
+            category: 'data' as const,
+            description: tCards('items.chatgpt-business-hub'),
+            mark: (
+              <IntegrationMark
+                name="ChatGPT"
+                {...integrationLogo('chatgpt')}
+                icon={<Store className={ICON} />}
               />
-            </IntegrationCard>
-          )}
+            ),
+          },
+        ]
+      : []),
+    ...(merchantCenterLive
+      ? [
+          {
+            key: 'merchant-center',
+            name: MERCHANT_CENTER_LABEL,
+            category: 'stores' as const,
+            description: tCards('items.merchant-center'),
+            mark: (
+              <IntegrationMark
+                name={MERCHANT_CENTER_LABEL}
+                icon={<ShoppingBag className={ICON} />}
+              />
+            ),
+          },
+        ]
+      : []),
+    {
+      key: CATALOG_PART,
+      name: tCatalog('title'),
+      category: 'stores',
+      description: tCards('items.product-catalog'),
+      mark: <IntegrationMark name={tCatalog('title')} icon={<Package className={ICON} />} />,
+    },
+    ...storeConnectors
+      .filter((connector) => !STATIC_KEYS.has(connector.kind))
+      .map((connector) => ({
+        key: connector.kind,
+        name: connector.label,
+        category: 'stores' as const,
+        description: tCards('items.store', { store: connector.label }),
+        mark: (
+          <IntegrationMark
+            name={connector.label}
+            {...integrationLogo(connector.kind)}
+            icon={<Store className={ICON} />}
+          />
+        ),
+        store: true as const,
+      })),
+    {
+      key: 'webflow',
+      name: 'Webflow',
+      category: 'cms',
+      description: tCards('items.webflow'),
+      mark: (
+        <IntegrationMark
+          name="Webflow"
+          {...integrationLogo('webflow')}
+          icon={<Globe className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'wordpress',
+      name: 'WordPress',
+      category: 'cms',
+      description: tCards('items.wordpress'),
+      mark: (
+        <IntegrationMark
+          name="WordPress"
+          {...integrationLogo('wordpress')}
+          icon={<Newspaper className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'framer',
+      name: 'Framer',
+      category: 'cms',
+      description: tCards('items.framer'),
+      mark: (
+        <IntegrationMark
+          name="Framer"
+          {...integrationLogo('framer')}
+          icon={<LayoutTemplate className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'wix',
+      name: 'Wix',
+      category: 'cms',
+      description: tCards('items.wix'),
+      mark: (
+        <IntegrationMark name="Wix" {...integrationLogo('wix')} icon={<Globe className={ICON} />} />
+      ),
+    },
+    {
+      key: 'indexnow',
+      name: 'IndexNow',
+      category: 'cms',
+      description: tCards('items.indexnow'),
+      mark: (
+        <IntegrationMark
+          name="IndexNow"
+          {...integrationLogo('indexnow')}
+          icon={<Radar className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'slack',
+      name: 'Slack',
+      category: 'alerts',
+      description: tCards('items.slack'),
+      mark: (
+        <IntegrationMark
+          name="Slack"
+          {...integrationLogo('slack')}
+          icon={<Slack className={ICON} />}
+        />
+      ),
+    },
+    {
+      key: 'hubspot',
+      name: 'HubSpot',
+      category: 'alerts',
+      description: tCards('items.hubspot'),
+      mark: (
+        <IntegrationMark
+          name="HubSpot"
+          {...integrationLogo('hubspot')}
+          icon={<Users className={ICON} />}
+        />
+      ),
+    },
+  ];
 
-          {isDemo &&
-            upcomingDemoIntegrations('stores').map((id) => (
-              <UpcomingIntegrationCard key={id} id={id} />
-            ))}
+  /** A card's state: the catalog's and the stores' from its reads, the rest as each panel reports. */
+  const reportOf = (item: LiveIntegration): IntegrationReport | null => {
+    if (item.key === CATALOG_PART) return catalogReport;
+    if (item.store) return storeReport(item.key);
+    if (item.key === 'chatgpt-business-hub') return { state: 'manual' };
+    return reports[item.key] ?? null;
+  };
 
-          <div id="product-catalog" className="scroll-mt-4">
-            <CatalogSourcesCard refreshKey={catalogReads} onSources={onCatalogSources} />
-          </div>
-
-          <CatalogCategoryPages refreshKey={categoryReads} />
-
-          <TopicCategories refreshKey={categoryReads} />
-        </IntegrationGroup>
-
-        {/* Send to CMS destinations: a new CMS's card goes in this group. */}
-        <IntegrationGroup title={t('integrations_cms')}>
-          {/* Each has its anchor: Chat's Connections opens it by name (#webflow). */}
-          <div id="webflow" className="scroll-mt-4">
-            <WebflowCard />
-          </div>
-
-          <div id="wordpress" className="scroll-mt-4">
-            <WordPressCard />
-          </div>
-
-          <div id="framer" className="scroll-mt-4">
-            <FramerCard />
-          </div>
-
-          <div id="wix" className="scroll-mt-4">
-            <WixCard />
-          </div>
-
-          {/* Pages that go live through Send to CMS, announced to search engines (#2142). */}
-          <div id="indexnow" className="scroll-mt-4">
-            <IndexNowCard />
-          </div>
-          {isDemo &&
-            upcomingDemoIntegrations('cms').map((id) => (
-              <UpcomingIntegrationCard key={id} id={id} />
-            ))}
-        </IntegrationGroup>
-
-        {/* Where a brand's alerts go (#2139): a team tool's card goes in this group. */}
-        <IntegrationGroup title={t('integrations_team')}>
-          {/* Chat's Connections opens it by name (#slack). */}
-          <div id="slack" className="scroll-mt-4">
-            <SlackCard />
-          </div>
-        </IntegrationGroup>
-
-        {/* CRM (#2140): HubSpot, per brand, with consent before any write. */}
-        <IntegrationGroup title={t('integrations_crm')}>
-          <div id="hubspot" className="scroll-mt-4">
-            <HubspotCard />
-          </div>
-        </IntegrationGroup>
-
-        {/* ChatGPT Business Hub: no API, so a manual setup; off, neither group nor card is there. */}
-        {businessHub.enabled && (
-          <IntegrationGroup title={t('integrations_businessProfiles')}>
-            <div id="chatgpt-business-hub" className="scroll-mt-4">
-              <BusinessHubCard setup={businessHub.setup} />
-            </div>
-          </IntegrationGroup>
-        )}
-      </CardContent>
-    </Card>
+  const builtIn = BUILT_IN.filter((item) => isCloud || !item.cloudOnly);
+  // Merchant Center is in Coming soon on the demo brand, and on Ansvisor Cloud where the
+  // server doesn't offer it (once its config is read); on a self-hosted server without it,
+  // it's for that server to set up, so it isn't listed.
+  const soon = SOON_INTEGRATIONS.filter(
+    (item) =>
+      !item.whereNotOffered ||
+      merchantCenterSoonOnDemo ||
+      (isCloud && configRead && !merchantCenterOffered),
   );
-}
 
-/**
- * A group of integration cards under its heading: a section the heading
- * names, so a screen reader lists the heading and the group by it.
- */
-function IntegrationGroup({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId();
+  // The filter tab, kept in the address (?filter=).
+  const [filter, setFilter] = useState<IntegrationFilter>('all');
+  const pickFilter = (next: IntegrationFilter) => {
+    setFilter(next);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      addressWith(window.location.href, { filter: next }),
+    );
+  };
+
+  // The drawer: open, and the panel it shows (kept while it slides closed).
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [shown, setShown] = useState<string | null>(null);
+  // An integration an address asked for, opened once its card is on the page.
+  const [requested, setRequested] = useState<string | null>(null);
+  const openPanel = useCallback((key: string) => {
+    setShown(key);
+    setDrawerOpen(true);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      addressWith(window.location.href, { integration: key }),
+    );
+  }, []);
+  const closePanel = () => {
+    setDrawerOpen(false);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      addressWith(window.location.href, { integration: null }),
+    );
+  };
+
+  // The address's filter and integration; a link to an integration's anchor on this page
+  // (Chat's Connections in the side panel) changes the address without a hashchange, so the
+  // link itself is read as it is clicked.
+  useEffect(() => {
+    const here = new URL(window.location.href);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address, read once it's there
+    setFilter(filterFromAddress(here));
+    const named = integrationFromAddress(here);
+    if (named) setRequested(named);
+    const onAddress = () => {
+      const asked = integrationFromAddress(new URL(window.location.href));
+      if (asked) setRequested(asked);
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const link = (event.target as Element | null)?.closest?.('a[href]');
+      if (!(link instanceof HTMLAnchorElement) || link.target === '_blank') return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) {
+        return;
+      }
+      const asked = integrationFromAddress(url);
+      if (asked) setRequested(asked);
+    };
+    window.addEventListener('hashchange', onAddress);
+    window.addEventListener('popstate', onAddress);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('hashchange', onAddress);
+      window.removeEventListener('popstate', onAddress);
+      document.removeEventListener('click', onClick);
+    };
+  }, []);
+
+  const liveKeys = live.map((item) => item.key).join('|');
+  useEffect(() => {
+    if (!requested) return;
+    const key = resolveIntegrationRequest(requested, new Set(liveKeys.split('|')), stores.read);
+    if (!key) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- an address's integration opens once its card is there
+    setRequested(null);
+    openPanel(key);
+  }, [requested, liveKeys, stores.read, openPanel]);
+
+  const shownItem = live.find((item) => item.key === shown) ?? null;
+  /** Whether the drawer shows a part: the panel open is one of its keys. */
+  const showing = (...keys: string[]) => shown !== null && keys.includes(shown);
+  const storeKeys = live.filter((item) => item.store).map((item) => item.key);
+
+  // What each filter shows.
+  const visibleLive =
+    filter === 'all'
+      ? live
+      : filter === 'connected'
+        ? live.filter((item) => isConnectedReport(reportOf(item)))
+        : isCategoryFilter(filter)
+          ? live.filter((item) => item.category === filter)
+          : [];
+  const visibleBuiltIn =
+    filter === 'all' || filter === 'builtin'
+      ? builtIn
+      : isCategoryFilter(filter)
+        ? builtIn.filter((item) => item.category === filter)
+        : [];
+  const visibleSoon =
+    filter === 'all' || filter === 'soon'
+      ? soon
+      : isCategoryFilter(filter)
+        ? soon.filter((item) => item.category === filter)
+        : [];
+  // "Don't see yours?": under All and Soon, after the Coming soon cards.
+  const showOther = filter === 'all' || filter === 'soon';
+  const counts: Partial<Record<IntegrationFilter, number>> = {
+    all: live.length,
+    connected: live.filter((item) => isConnectedReport(reportOf(item))).length,
+    builtin: builtIn.length,
+    soon: soon.length,
+  };
+  const nothing =
+    visibleLive.length === 0 &&
+    visibleBuiltIn.length === 0 &&
+    visibleSoon.length === 0 &&
+    !showOther;
+
+  const builtInHeading = useId();
+  const soonHeading = useId();
+
   return (
-    <section aria-labelledby={id} className="space-y-4">
-      <h3 id={id} className="pt-2 text-sm font-medium text-muted-foreground">
-        {title}
-      </h3>
-      {children}
-    </section>
-  );
-}
-
-/** The icons of the integrations without a card of their own yet. */
-const UPCOMING_ICONS: Record<string, ReactNode> = {
-  shopify: <ShoppingBag className="h-5 w-5 text-muted-foreground" />,
-};
-
-/**
- * An integration still to come, on the demo brand: its row as an
- * integration card has it, saying Coming soon, with nothing to connect.
- */
-function UpcomingIntegrationCard({ id }: { id: string }) {
-  const t = useTranslations('settings');
-  return (
-    <div
-      data-integration={id}
-      className="flex items-center justify-between gap-4 rounded-lg border p-4"
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted/50">
-          {UPCOMING_ICONS[id] ?? <Globe className="h-5 w-5 text-muted-foreground" />}
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-medium">{t(`demoIntegrations.${id}.label`)}</p>
-            <Badge variant="secondary" className="bg-muted text-muted-foreground">
-              {t('integrations_comingSoon')}
-            </Badge>
-          </div>
-          <p className="truncate text-xs text-muted-foreground">
-            {t(`demoIntegrations.${id}.description`)}
+    <IntegrationReportContext.Provider value={reporter}>
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <Plug className="h-4 w-4" aria-hidden />
+            {t('integrations')}
+          </h2>
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            <span>{t('integrations_description')}</span>
+            <InfoTip label={tCards('howItWorks')} text={tCards('about')} />
           </p>
         </div>
+
+        <div role="group" aria-label={tCards('filters.label')} className={AREA_TABS}>
+          {INTEGRATION_FILTERS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              data-filter={option}
+              aria-pressed={filter === option}
+              onClick={() => pickFilter(option)}
+              className={areaTabClass(filter === option, 'text-sm')}
+            >
+              {tCards(`filters.${option}`)}
+              {counts[option] !== undefined && (
+                <span className="text-xs text-muted-foreground tabular-nums">{counts[option]}</span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {visibleLive.length > 0 && (
+          <section
+            aria-label={t('integrations')}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+          >
+            {visibleLive.map((item) => (
+              <IntegrationTile
+                key={item.key}
+                id={item.key}
+                name={item.name}
+                category={item.category}
+                description={item.description}
+                mark={item.mark}
+                report={reportOf(item)}
+                partMeta={metas[item.key] ?? null}
+                selected={drawerOpen && shown === item.key}
+                onOpen={() => openPanel(item.key)}
+              />
+            ))}
+          </section>
+        )}
+
+        {filter === 'connected' && visibleLive.length === 0 && (
+          <p className="text-sm text-muted-foreground">{tCards('emptyConnected')}</p>
+        )}
+        {filter !== 'connected' && nothing && (
+          <p className="text-sm text-muted-foreground">{tCards('empty')}</p>
+        )}
+
+        {visibleBuiltIn.length > 0 && (
+          <section aria-labelledby={builtInHeading} className="space-y-3">
+            <SectionHeading
+              id={builtInHeading}
+              title={tCards('builtIn.title')}
+              tag={tCards('builtIn.tag')}
+              line={tCards('builtIn.line')}
+            />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {visibleBuiltIn.map((item) => (
+                <BuiltInTile
+                  key={item.key}
+                  id={item.key}
+                  name={item.name}
+                  category={item.category}
+                  description={tCards(`builtIn.items.${item.key}`)}
+                  mark={item.mark}
+                  badge={tCards(`builtIn.${item.badge}`)}
+                  action={tCards(`builtIn.${item.action}`)}
+                  href={item.href}
+                  external={item.external}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {(visibleSoon.length > 0 || showOther) && (
+          <section aria-labelledby={soonHeading} className="space-y-3">
+            <SectionHeading
+              id={soonHeading}
+              title={tCards('soon.title')}
+              tag={tCards('soon.tag')}
+              line={isCloud ? tCards('soon.line') : tCards('soon.lineSelfHosted')}
+            />
+            <SoonIntegrations
+              items={visibleSoon as readonly SoonIntegration[]}
+              cloud={isCloud}
+              brandId={activeBrandId ?? null}
+              showOther={showOther}
+            />
+          </section>
+        )}
       </div>
+
+      {/* Every panel, kept mounted: each reads on its own and reports to its card. */}
+      <Sheet
+        open={drawerOpen}
+        onOpenChange={(open) => {
+          if (!open) closePanel();
+        }}
+      >
+        <SheetContent
+          keepMounted
+          className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+        >
+          <SheetHeader className="border-b px-5 py-4 pe-12">
+            <div className="flex items-center gap-3">
+              {shownItem?.mark}
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SheetTitle>{shownItem?.name ?? t('integrations')}</SheetTitle>
+                  {shownItem && <IntegrationStatusBadge report={reportOf(shownItem)} />}
+                </div>
+                <SheetDescription className="text-xs">{shownItem?.description}</SheetDescription>
+              </div>
+            </div>
+          </SheetHeader>
+
+          <div
+            className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
+            data-slot="integration-panels"
+          >
+            {shownItem?.store && (
+              <p className="text-sm text-muted-foreground">
+                {tCards('storeHint', { store: shownItem.name })}
+              </p>
+            )}
+
+            <Panel keys={['google-search-console']} showing={showing}>
+              <IntegrationCard
+                reportKey="google-search-console"
+                provider="google-search-console"
+                label="Google Search Console"
+                description={t('integrations_gscDescription')}
+                icon={<Search className="h-5 w-5 text-muted-foreground" />}
+                authConfigEnv="COMPOSIO_GSC_AUTH_CONFIG_ID"
+              >
+                <GscPropertyMapping />
+              </IntegrationCard>
+            </Panel>
+
+            <Panel keys={['google-analytics']} showing={showing}>
+              <IntegrationCard
+                reportKey="google-analytics"
+                provider="google-analytics"
+                label="Google Analytics"
+                description={t('integrations_gaDescription')}
+                icon={<BarChart3 className="h-5 w-5 text-muted-foreground" />}
+                authConfigEnv="COMPOSIO_GA_AUTH_CONFIG_ID"
+              >
+                <GaPropertyMapping />
+              </IntegrationCard>
+            </Panel>
+
+            {/* Which Google account each brand uses: changed in the brand's own settings. */}
+            {!isDemo && (
+              <Panel
+                name="google-accounts"
+                keys={['google-search-console', 'google-analytics']}
+                showing={showing}
+              >
+                <GoogleAccountsOverview />
+              </Panel>
+            )}
+
+            {merchantCenterLive && (
+              <Panel keys={['merchant-center', CATALOG_PART]} showing={showing}>
+                <IntegrationCard
+                  reportKey="merchant-center"
+                  provider="google-merchant-center"
+                  label={MERCHANT_CENTER_LABEL}
+                  description={t('merchantCenter.description')}
+                  icon={<ShoppingBag className="h-5 w-5 text-muted-foreground" />}
+                  authConfigEnv="COMPOSIO_GMC_AUTH_CONFIG_ID"
+                >
+                  <MerchantCenterAccounts
+                    sources={catalogSources}
+                    onConnected={() => setCatalogReads((n) => n + 1)}
+                  />
+                </IntegrationCard>
+              </Panel>
+            )}
+
+            {/* The product catalog, with Merchant Center above it (its accounts land in
+                it), as the stores' group always was; each store's card opens it too (its
+                sign-in form is in it). */}
+            <Panel keys={[CATALOG_PART, 'merchant-center', ...storeKeys]} showing={showing}>
+              <div className="space-y-4">
+                <CatalogSourcesCard
+                  refreshKey={catalogReads}
+                  onSources={onCatalogSources}
+                  onStores={onStores}
+                />
+                <CatalogCategoryPages refreshKey={categoryReads} />
+                <TopicCategories refreshKey={categoryReads} />
+              </div>
+            </Panel>
+
+            {/* Send to CMS destinations. */}
+            <Panel keys={['webflow']} showing={showing}>
+              <WebflowCard />
+            </Panel>
+            <Panel keys={['wordpress']} showing={showing}>
+              <WordPressCard />
+            </Panel>
+            <Panel keys={['framer']} showing={showing}>
+              <FramerCard />
+            </Panel>
+            <Panel keys={['wix']} showing={showing}>
+              <WixCard />
+            </Panel>
+            {/* Pages that go live through Send to CMS, announced to search engines (#2142). */}
+            <Panel keys={['indexnow']} showing={showing}>
+              <IndexNowCard />
+            </Panel>
+
+            {/* Where a brand's alerts go (#2139). */}
+            <Panel keys={['slack']} showing={showing}>
+              <SlackCard />
+            </Panel>
+
+            {/* CRM (#2140): HubSpot, per brand, with consent before any write. */}
+            <Panel keys={['hubspot']} showing={showing}>
+              <HubspotCard />
+            </Panel>
+
+            {/* ChatGPT Business Hub: no API, so a manual setup; off, its card isn't there. */}
+            {businessHub.enabled && (
+              <Panel keys={['chatgpt-business-hub']} showing={showing}>
+                <BusinessHubCard setup={businessHub.setup} />
+              </Panel>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </IntegrationReportContext.Provider>
+  );
+}
+
+/** A part of the drawer, shown while the panel open is one of its keys. */
+function Panel({
+  name,
+  keys,
+  showing,
+  children,
+}: {
+  /** What it is, when it isn't its first key's panel (google-accounts). */
+  name?: string;
+  keys: string[];
+  showing: (...keys: string[]) => boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div data-integration-panel={name ?? keys[0]} hidden={!showing(...keys)}>
+      {children}
+    </div>
+  );
+}
+
+/** Built in's and Coming soon's heading: its name, a tag, and a line beside it. */
+function SectionHeading({
+  id,
+  title,
+  tag,
+  line,
+}: {
+  id: string;
+  title: string;
+  tag: string;
+  line: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+      <h3 id={id} className="flex items-center gap-2 text-sm font-medium">
+        {title}
+        <Badge variant="secondary" className="font-normal">
+          {tag}
+        </Badge>
+      </h3>
+      <span className="text-xs text-muted-foreground">{line}</span>
     </div>
   );
 }
 
 /**
- * One integration row: status badge, Connect / Disconnect, and whatever the
- * provider wants to render once connected (`children`).
+ * One integration's panel: status badge, Connect / Disconnect, and whatever
+ * the provider wants to render once connected (`children`). It reports its
+ * state to its card on the page (`reportKey`).
  *
  * Its status is read on its own (lib/integrations-client.ts): one that is
  * slow or fails leaves the other cards be, and after its timeout the card
@@ -316,7 +1012,7 @@ function UpcomingIntegrationCard({ id }: { id: string }) {
  * Coming soon. No set-up line there.
  */
 function IntegrationCard({
-  anchor,
+  reportKey,
   provider,
   label,
   description,
@@ -324,8 +1020,8 @@ function IntegrationCard({
   authConfigEnv,
   children,
 }: {
-  /** Its id on the page, which Chat's Connections opens it by (#google-analytics). */
-  anchor: string;
+  /** Its card's key on the page (google-analytics), which Chat's Connections opens it by. */
+  reportKey: string;
   provider: IntegrationProvider;
   label: string;
   description: string;
@@ -369,7 +1065,7 @@ function IntegrationCard({
     try {
       await disconnectIntegration(provider);
       setStatus('not_connected');
-      toast.success(`${label} disconnected`);
+      toast.success(t('integrations_disconnected', { label }));
     } catch (err) {
       toast.error(caughtError(err, t('integrations_disconnectFailed')));
     } finally {
@@ -379,8 +1075,23 @@ function IntegrationCard({
 
   const soon = demo === 'soon';
 
+  // Its state for its card on the page, from the same status as the panel's.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    reportKey,
+    demo === 'connected'
+      ? { state: 'connected', meta: tCards('meta.sampleData') }
+      : status === null
+        ? { state: failure ? 'unavailable' : 'checking' }
+        : status === 'not_configured'
+          ? { state: 'not_configured' }
+          : status === 'connected'
+            ? { state: 'connected' }
+            : { state: 'not_connected' },
+  );
+
   return (
-    <div id={anchor} className="scroll-mt-4 space-y-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted/50">
@@ -485,10 +1196,11 @@ function IntegrationCard({
 
       {status === 'not_configured' && !soon && (
         <p className="text-xs text-muted-foreground">
-          This server has no Composio credentials for {label}. Set{' '}
-          <code className="rounded bg-muted px-1">COMPOSIO_API_KEY</code> and{' '}
-          <code className="rounded bg-muted px-1">{authConfigEnv}</code> in the server environment
-          to enable it.
+          {t.rich('integrations_notConfiguredHint', {
+            label,
+            env: authConfigEnv,
+            code: (chunks) => <code className="rounded bg-muted px-1">{chunks}</code>,
+          })}
         </p>
       )}
 
@@ -538,6 +1250,7 @@ export function isGoogleAccessMissing(message: string): boolean {
 }
 
 function PropertyMapping({
+  reportKey,
   sourceName,
   description,
   emptyMessage,
@@ -545,6 +1258,8 @@ function PropertyMapping({
   loadRows,
   save,
 }: {
+  /** Its integration's card on the page, which shows how many brands are mapped. */
+  reportKey: string;
   sourceName: string;
   description: string;
   emptyMessage: string;
@@ -637,6 +1352,18 @@ function PropertyMapping({
     }
   };
 
+  // "2 of 5 brands mapped", for its card on the page.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegrationMeta(
+    reportKey,
+    rows && !loadFailed
+      ? tCards('meta.mapped', {
+          mapped: rows.filter((r) => r.value).length,
+          total: rows.length,
+        })
+      : null,
+  );
+
   if (loadFailed) {
     return (
       <div className="rounded-lg border bg-card p-4 text-sm">
@@ -675,7 +1402,7 @@ function PropertyMapping({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{t('integrations_propertyMapping')}</p>
         <span className="text-xs text-muted-foreground">
-          {mappedCount} of {rows.length} brand{rows.length !== 1 ? 's' : ''} mapped
+          {tCards('meta.mapped', { mapped: mappedCount, total: rows.length })}
         </span>
       </div>
       <p className="text-xs text-muted-foreground">{description}</p>
@@ -795,14 +1522,16 @@ function demoGaProperty(brand: Brand): PropertyOption {
 }
 
 function GscPropertyMapping() {
+  const t = useTranslations('settings');
   const { isDemo } = useDemoBrand();
   const demo = useDemoMapping(demoGscProperty);
   return (
     <PropertyMapping
       key={isDemo ? 'demo' : 'live'}
+      reportKey="google-search-console"
       sourceName="Search Console"
-      description="Pick which Search Console property each brand's data comes from. Brands matching a property by domain are mapped automatically."
-      emptyMessage="The connected account has no Search Console properties. Add your site in Search Console first, then retry."
+      description={t('integrations_gscMappingDescription')}
+      emptyMessage={t('integrations_gscNoProperties')}
       loadOptions={isDemo ? demo.loadOptions : loadGscOptions}
       loadRows={isDemo ? demo.loadRows : loadGscRows}
       save={isDemo ? saveNothing : setBrandGscProperty}
@@ -837,14 +1566,16 @@ async function loadGaRows(): Promise<BrandPropertyRow[]> {
 }
 
 function GaPropertyMapping() {
+  const t = useTranslations('settings');
   const { isDemo } = useDemoBrand();
   const demo = useDemoMapping(demoGaProperty);
   return (
     <PropertyMapping
       key={isDemo ? 'demo' : 'live'}
+      reportKey="google-analytics"
       sourceName="Analytics"
-      description="Pick which GA4 property each brand's data comes from. Brands whose domain matches a property's web data stream are mapped automatically."
-      emptyMessage="The connected account has no GA4 properties. Create one in Google Analytics first, then retry."
+      description={t('integrations_gaMappingDescription')}
+      emptyMessage={t('integrations_gaNoProperties')}
       loadOptions={isDemo ? demo.loadOptions : loadGaOptions}
       loadRows={isDemo ? demo.loadRows : loadGaRows}
       save={isDemo ? saveNothing : setBrandGaProperty}

@@ -7,11 +7,13 @@ import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { goalMainButton } from '@/components/ui/goal-card';
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogEyebrow,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -154,9 +156,11 @@ export function ReadOnlyAction({
   reason,
   variant = 'default',
   size = 'default',
+  className,
   onChoose,
 }: {
   reason: ReadOnlyReason;
+  className?: string;
   variant?: 'default' | 'outline';
   size?: 'default' | 'sm';
   /** Called as the admin leaves for Billing: the dialog closes. */
@@ -169,6 +173,7 @@ export function ReadOnlyAction({
       <Button
         variant={variant}
         size={size}
+        className={className}
         disabled={opening}
         onClick={() => {
           setOpening(true);
@@ -183,7 +188,11 @@ export function ReadOnlyAction({
     );
   }
   return (
-    <Link href={CHOOSE_PLAN_HREF} className={buttonVariants({ variant, size })} onClick={onChoose}>
+    <Link
+      href={CHOOSE_PLAN_HREF}
+      className={buttonVariants({ variant, size, className })}
+      onClick={onChoose}
+    >
       {t('choosePlan')}
     </Link>
   );
@@ -265,8 +274,9 @@ function UpgradeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent important className="max-w-md">
         <DialogHeader>
+          <DialogEyebrow>{t('dialog.eyebrow')}</DialogEyebrow>
           {action && (
             <Badge variant="secondary" className="w-fit" data-slot="upgrade-action">
               {action}
@@ -278,7 +288,13 @@ function UpgradeDialog({
         {!canAdmin && <p className="text-sm">{ask}</p>}
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>{t('dialog.notNow')}</DialogClose>
-          {canAdmin && <ReadOnlyAction reason={reason} onChoose={() => onOpenChange(false)} />}
+          {canAdmin && (
+            <ReadOnlyAction
+              reason={reason}
+              className={goalMainButton}
+              onChoose={() => onOpenChange(false)}
+            />
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

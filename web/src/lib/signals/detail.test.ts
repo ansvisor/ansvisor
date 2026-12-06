@@ -215,15 +215,33 @@ describe('signalWhereFields', () => {
     });
   });
 
-  it("lists a competitor source's open questions as not available", () => {
-    expect(keys(source)).toEqual([
-      'competitor (n/a)',
-      'domain',
-      'platforms (n/a)',
-      'competitorPositions (n/a)',
-      'winningSources (n/a)',
-      'competitorPageEvents (n/a)',
-    ]);
+  it('asks a cited source for its site, its cited pages and its prompts', () => {
+    expect(keys(source)).toEqual(['domain', 'platforms (n/a)']);
+  });
+
+  it("lists a cited source's pages and the prompts whose answers cite it (00580)", () => {
+    const withPages = signal({
+      ...source,
+      payload: {
+        ...source.payload,
+        exampleUrls: [{ url: 'https://yotpo.com/blog/reviews', answers: 12 }, { url: 3 }],
+        examplePrompts: [
+          { id: 'p1', text: 'best review apps', answers: 9 },
+          { id: 'p2', text: '' },
+        ],
+      },
+    });
+    expect(keys(withPages)).toEqual(['domain', 'exampleUrls', 'prompts', 'platforms (n/a)']);
+    const byKey = Object.fromEntries(signalWhereFields(withPages).map((f) => [f.key, f.value]));
+    expect(byKey.exampleUrls).toEqual({
+      type: 'citations',
+      items: [{ url: 'https://yotpo.com/blog/reviews', position: null, answers: 12 }],
+    });
+    expect(byKey.prompts).toEqual({
+      type: 'prompts',
+      items: [{ id: 'p1', text: 'best review apps' }],
+      total: 6,
+    });
   });
 
   it("names a platform signal's scope and platform", () => {

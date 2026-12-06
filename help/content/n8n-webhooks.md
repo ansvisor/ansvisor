@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [n8n, webhook, workflow, automation, brand events]
 synonyms: [connect n8n, send events to n8n, n8n integration]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-08
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Ansvisor
 app_version: 0.3.0
 approved: false
@@ -15,7 +15,7 @@ Send a brand's Ansvisor events to an n8n workflow with the n8n community node. E
 
 ## Configure the brand webhook
 
-Open **Content** for the brand and choose **Webhook Settings**, the settings icon at the top right. Enter the Production URL from the n8n **Ansvisor Trigger** node, choose the events the workflow should receive, and set a secret key. Save the webhook. Use an HTTPS address so the secret is protected while it is sent.
+Open **Content** for the brand and, on **Opportunities**, choose **Webhook Settings**, the settings icon at the right of Content's tabs. Enter the Production URL from the n8n **Ansvisor Trigger** node, choose the events the workflow should receive, and set a secret key. Save the webhook. Use an HTTPS address so the secret is protected while it is sent.
 
 ## Connect the trigger in n8n
 

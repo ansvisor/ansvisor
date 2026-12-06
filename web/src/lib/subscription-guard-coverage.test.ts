@@ -42,6 +42,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   'organization.ts:updateAccountName': "the person's own profile",
   'organization.ts:updateAccountTimeZone':
     "the person's own profile: the time zone their own times are read in, nothing that costs",
+  'kpi-pins.ts:saveKpiPins':
+    "the person's own profile: the metric cards they keep in Visibility's row (00586), nothing that costs",
   'ui-language.ts:setUiLanguage':
     "the person's own profile: the language of their own screens (00549), nothing that costs",
   'translation-suggestions-review.ts:reviewTranslationSuggestion':
@@ -75,6 +77,8 @@ const OPEN_ACTIONS: Record<string, string> = {
     "the person's own Today focus: which open actions they keep in view, nothing that costs",
   'user-brand-state.ts:hideCard':
     "the person's own hidden or snoozed Today cards, nothing that costs",
+  'user-brand-state.ts:showCard':
+    "the person's own hidden Today card shown again, nothing that costs",
   'user-brand-state.ts:markPageSeen':
     "the person's own record of opening an action or an Audit tab (a page dot clears), nothing that costs",
   'menu-access.ts:setMyWorkAreas':
@@ -103,6 +107,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'chat-prefs.ts:skipChatFocus': "the person's own Chat focus left empty, nothing that costs",
   'chat-prefs.ts:markFocusPrompted':
     "the person's own record of being asked their focus, nothing that costs",
+  'chat-prefs.ts:saveOpenIn':
+    "the person's own Open Ansvisor in (00572): where their sign-in opens, nothing that costs",
+  'chat-prefs.ts:saveLastMode':
+    "the person's own record of the mode they were in (00572), nothing that costs",
   'chat-range.ts:saveChatDateRange':
     "the person's own Chat date range (00528): it only sets the period a run reads, nothing that costs",
   // requestAccess writes through lib/chat/access-request-store.ts: asking an Admin
@@ -149,15 +157,19 @@ const OPEN_ROUTES: Record<string, string> = {
     'an app redeems a code or refreshes its tokens; the MCP calls check the plan (oauthMcpAccess)',
   'oauth/revoke:POST': 'an app ends its own connection: takes back access',
   'settings/ai-providers:DELETE': 'removing a key takes back access',
+  'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/checkout:POST': 'billing: choosing a plan',
   'stripe/portal:POST': 'billing: the payment method',
   'stripe/promo-code:POST': 'billing: checking a promo code',
   'stripe/subscription:PATCH': 'billing: changing the plan',
   'stripe/subscription:DELETE': 'billing: canceling the plan',
+  'stripe/trial:POST': 'billing: starting the free trial without a card',
   'stripe/webhook:POST': "Stripe's own calls",
   'traffic/read:POST': 'reads only',
   'visibility/read:POST': 'reads only',
   'prompts/read:POST': 'reads only (Tracked Prompts: the table and its volumes)',
+  'content/drafts/[id]/export-images:POST':
+    "reads only: a draft's public images for its export, nothing stored or charged",
   // Settings › Connected apps (MCP over OAuth, #2141): Disconnect ends one of
   // the person's own connections.
   'oauth/connections/[id]:DELETE': 'disconnecting an app takes back access',
@@ -218,6 +230,9 @@ const OPEN_ROUTES: Record<string, string> = {
   // The API server, after a run's stamp (CRON_SECRET): fills the Visibility result cache.
   'internal/visibility-prewarm:POST':
     "warms the Visibility cache with reads after the server's run stamp; no table written",
+  // The API server, after counting a brand's answers again (CRON_SECRET): drops its cached results.
+  'internal/visibility-invalidate:POST':
+    "drops the brand's cached Visibility results after the server's recount; no table written",
 };
 
 /** What checks a route's plan before it writes. */

@@ -1,17 +1,17 @@
 ---
 title: Approve your brand facts
-route: /dashboard/brands
+route: /dashboard/settings/brands
 keywords: [brand facts, approve facts, approved facts, prices and plans, trial, founding year, destination, route, operator, island, applies to]
 synonyms: [fact check, facts per destination, price per route, facts per island, wrong price flagged]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [web/messages/en.json, server/src/lib/brand-facts.js, server/src/lib/fact-scope.js, server/src/lib/content-brand-facts.js]
 ---
-**Brand facts** are your prices and plans, your trial, when you were founded and the claims you make, read from your own pricing, About and product pages. Open a brand's settings and go to the **Brand facts** tab.
+**Brand facts** are your prices and plans, your trial, when you were founded and the claims you make, read from your own pricing, About and product pages. In **Settings › Brands**, open a brand and go to the **Brand facts** tab.
 
 ## Approve or reject a fact
 

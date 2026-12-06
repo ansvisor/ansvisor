@@ -64,8 +64,8 @@ describe('DashboardPreview', () => {
       'Ansvisor',
       'Acme Coffee',
       'Chat',
-      'Prompts',
       'Visibility',
+      'Prompts',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
@@ -95,7 +95,7 @@ describe('DashboardPreview', () => {
 
   it('marks Prompts, where Tracked Prompts is, as the page the wizard leads to', async () => {
     await render(true);
-    const marked = [...container.querySelectorAll('aside div.bg-accent')].map(
+    const marked = [...container.querySelectorAll('aside [aria-current="page"]')].map(
       (item) => item.textContent,
     );
     expect(marked).toEqual(['Prompts']);

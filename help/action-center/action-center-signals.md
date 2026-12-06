@@ -4,8 +4,8 @@ route: /dashboard/action-center/signals
 keywords: [signals, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-14
+updated: 2026-12-04
+last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,9 +15,11 @@ The **Signals** tab lists what changed: a visibility drop, a lost citation, a co
 
 ## Cards and filters
 
-The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for the selected range (7, 30 or 90 days) against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.
+Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.
 
 Filter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.
+
+**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view.
 
 ## Signal status
 
@@ -43,3 +45,13 @@ The nightly pass also watches AI Referral Traffic and raises these signals:
 - **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.
 - **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.
 - **… started sending visitors**: an AI platform sent visits for the first time.
+
+## Source signals
+
+Source signals name a site AI answers cite, such as a forum, a magazine or a review site, where you could be mentioned and aren't, or are mentioned less than others.
+
+They are raised only for sites you can earn a place on: publications, forums and Q&A sites, social networks, review sites and reference sites. A brand's own site or store, a retailer and a marketplace raise none, because being named there is a commercial deal, not content work. Ansvisor reads what kind of site each one is from its address. A source signal raised earlier for such a site is closed as **Dismissed**, not Resolved, and an action built only from those signals that nobody started is dismissed too.
+
+## Inside a source signal
+
+Click a source signal to see the site's pages that AI answers cite, with how many answers cite each, and the prompts whose answers cite it most. Open a page from the list to see what is said there. Actions built from source signals end with the site's name, such as "Get mentioned on sites AI answers cite: reddit.com".

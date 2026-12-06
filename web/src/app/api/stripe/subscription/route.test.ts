@@ -147,6 +147,36 @@ describe('buying a trial now', () => {
     });
   });
 
+  it('keeps the first-month offer a trial holds already, rather than redeeming it again', async () => {
+    stripeApi.retrieve.mockResolvedValue({
+      ...subscription('trialing'),
+      discounts: [{ id: 'di_1', promotion_code: 'promo_save50' }],
+    });
+    stripeApi.listCodes.mockResolvedValue({ data: [{ id: 'promo_save50' }] });
+    stripeApi.update.mockResolvedValue(subscription('active'));
+
+    const res = await patch({ buyNow: true, interval: 'month', promoCode: 'SAVE50' });
+
+    expect(res.status).toBe(200);
+    expect(stripeApi.retrieve).toHaveBeenCalledWith('sub1', { expand: ['discounts'] });
+    expect(stripeApi.update.mock.calls[0][1].discounts).toBeUndefined();
+  });
+
+  it('replaces the trial’s offer with another code typed', async () => {
+    stripeApi.retrieve.mockResolvedValue({
+      ...subscription('trialing'),
+      discounts: [{ id: 'di_1', promotion_code: { id: 'promo_save50' } }],
+    });
+    stripeApi.listCodes.mockResolvedValue({ data: [{ id: 'promo_welcome' }] });
+    stripeApi.update.mockResolvedValue(subscription('active'));
+
+    await patch({ buyNow: true, interval: 'month', promoCode: 'WELCOME' });
+
+    expect(stripeApi.update.mock.calls[0][1].discounts).toEqual([
+      { promotion_code: 'promo_welcome' },
+    ]);
+  });
+
   it('buys a year without a code', async () => {
     stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
     stripeApi.update.mockResolvedValue(subscription('active', 'year', 47000));

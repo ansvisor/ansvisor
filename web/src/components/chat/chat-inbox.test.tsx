@@ -226,10 +226,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function render(node: ReactNode) {
+async function render(node: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         {node}
       </NextIntlClientProvider>,
     );
@@ -802,6 +802,17 @@ describe('the daily suggestions', () => {
       'Open',
       'Open',
       'Open',
+    ]);
+  });
+
+  it('writes the days they were sent in the interface language', async () => {
+    await render(<ChatInbox suggestions={ok()} />, 'tr');
+    await openTab('suggestions');
+    const rows = [...host.querySelectorAll('[data-suggestion]')];
+    expect(rows.map((row) => row.querySelector('.whitespace-nowrap')?.textContent)).toEqual([
+      'Today · 29 Eki',
+      '28 Eki',
+      '27 Eki',
     ]);
   });
 

@@ -29,6 +29,7 @@ import {
 } from '@/lib/wordpress-client';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 
 /**
  * Send to CMS → WordPress (#1331, phase 2; 00294): the active brand's
@@ -85,6 +86,24 @@ export function WordPressCard() {
   const setConnection = (next: WordPressConnection | null) =>
     setRead((r) => (r && r.brandId === activeBrandId ? { ...r, connection: next } : r));
   const site = connection ? (connection.siteName ?? connection.siteUrl) : '';
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  useReportIntegration(
+    'wordpress',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed
+          ? { state: 'unavailable' }
+          : !current.configured
+            ? { state: 'not_configured' }
+            : !connection
+              ? { state: 'not_connected' }
+              : connection.status === 'auth_failed'
+                ? { state: 'attention', label: t('refused') }
+                : { state: 'connected', meta: site || null },
+  );
 
   const disconnect = async () => {
     if (!activeBrandId) return;

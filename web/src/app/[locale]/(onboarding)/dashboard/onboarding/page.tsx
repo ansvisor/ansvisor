@@ -58,7 +58,7 @@ import {
   toPlanId,
   type PlanId,
 } from '@/config/plans';
-import { choicePeriod, type CheckoutMode } from '@/lib/billing/plan-purchase';
+import { checkoutCode, choicePeriod, type CheckoutMode } from '@/lib/billing/plan-purchase';
 import {
   PlanDetailsToggle,
   PlanStart,
@@ -113,7 +113,7 @@ import {
   type SuggestFailure,
 } from '@/lib/ai-brand-setup';
 import { DashboardPreview } from '@/components/onboarding/dashboard-preview';
-import { ExploreDemoChoice, ExploreDemoLine } from '@/components/onboarding/explore-demo-card';
+import { ExploreDemoLine } from '@/components/onboarding/explore-demo-card';
 import { WhyAnsvisor } from '@/components/onboarding/why-ansvisor';
 import { ConnectSite } from '@/components/onboarding/connect-site';
 import { DemoSetupDialog } from '@/components/demo/demo-setup-dialog';
@@ -124,6 +124,7 @@ import {
   defaultPickCount,
   pickedCount,
   promptRoom,
+  tipLimit,
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
@@ -350,6 +351,8 @@ export default function OnboardingPage() {
   // Trial length when the plan step is reached; null once the organization has
   // had a subscription, which then only buys now (Checkout refuses its trial).
   const [trialDays, setTrialDays] = useState<number | null>(TRIAL_DAYS);
+  // Whether that trial starts without a card (api/stripe/trial's `noCard`).
+  const [noCard, setNoCard] = useState(false);
   // How the plan starts, as on the plan dialog: one choice above the cards,
   // the first-month offer shown from the first frame (the person setting up
   // the workspace is its admin), its code checked once the step is reached.
@@ -376,19 +379,25 @@ export default function OnboardingPage() {
       toast.error(tPlans('promo.invalid', { code: code.toUpperCase() }));
     },
     // Its trial is used after all: buying now is the way.
-    onTrialUsed: () => setTrialDays(null),
+    onTrialUsed: () => {
+      setTrialDays(null);
+      setNoCard(false);
+    },
+    noCard,
   });
 
-  // Asked once the organization exists: the trial is its first subscription's.
-  // A new person on the first screen, with none yet, may have it.
+  // Asked again once the organization exists: the trial is its first
+  // subscription's. A new person on the first screen, with none yet, may have
+  // it; asked then too, for whether it starts without a card.
   useEffect(() => {
-    if (step !== PLAN_STEP || !organizationId) return;
+    if (step !== PLAN_STEP) return;
     let cancelled = false;
     fetch('/api/stripe/trial')
       .then((res) => (res.ok ? res.json() : null))
-      .then((body: { trialAvailable: boolean; trialDays: number } | null) => {
+      .then((body: { trialAvailable: boolean; trialDays: number; noCard?: boolean } | null) => {
         if (cancelled || !body) return;
         setTrialDays(body.trialAvailable ? body.trialDays : null);
+        setNoCard(Boolean(body.trialAvailable && body.noCard));
       })
       // Keeps the default copy; checkout itself decides whether there is a trial.
       .catch(() => {});
@@ -418,10 +427,9 @@ export default function OnboardingPage() {
     };
   }, [step, organizationId]);
   usePreloadDemo(step === PLAN_STEP && demoMissing);
-  // The demo brand, the plan step's other way in: chosen in the switch above
-  // the plans (its card then shows in their place), or straight from the line
-  // under them. Both run the one explore action, with its setup screen.
-  const [demoChosen, setDemoChosen] = useState(false);
+  // The demo brand, the plan step's other way in: a small line under the
+  // plans, so the free trial stays the main path. It runs the one explore
+  // action, with its setup screen.
   const exploreDemo = useExploreDemo();
 
   // A new workspace's demo brand is built as soon as the organization exists,
@@ -562,7 +570,7 @@ export default function OnboardingPage() {
   // Know the plan's prompt cap while reviewing, so the step can warn and
   // disable Continue instead of failing the save afterwards.
   useEffect(() => {
-    if (step === 4 && createdBrand && !promptCapacity) {
+    if ((step === 3 || step === 4) && createdBrand && !promptCapacity) {
       getPromptCapacity(createdBrand.id)
         .then(setPromptCapacity)
         .catch(() => {});
@@ -1369,10 +1377,11 @@ export default function OnboardingPage() {
     setPersonProperties({
       intended_plan: planId,
     });
-    void start(planId, mode, mode === 'buy' && choice === 'month' ? offer?.code : undefined, orgId);
+    void start(planId, mode, checkoutCode(choice, offer), orgId);
   };
 
-  // The sample brand, the plan step's other way in (choice: 'demo'). From the
+  // The sample brand, the plan step's other way in (choice: 'demo', from the
+  // line under the plans: entry 'link'). From the
   // first screen it needs no setup: onboarding is marked completed first, so
   // the dashboard opens on the demo, read-only (a workspace that never had a
   // plan, with its demo brand). Its own brand is set up once a plan is bought.
@@ -1400,6 +1409,7 @@ export default function OnboardingPage() {
       step: PLAN_STEP,
       step_name: 'plan',
       choice: startChoiceName('demo'),
+      entry: 'link',
       ...startPositionProps(startFirst),
     });
     void exploreDemo.explore();
@@ -1808,7 +1818,7 @@ export default function OnboardingPage() {
                       <div>
                         <p className="text-sm font-medium">{tSetup('setup.tip1Title')}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip1Body')}
+                          {tSetup('setup.tip1Body', tipLimit(promptCapacity))}
                         </p>
                       </div>
                     </div>
@@ -2207,7 +2217,7 @@ export default function OnboardingPage() {
                   className="mx-auto max-w-xl text-sm text-balance text-muted-foreground"
                 >
                   {tStart('intro', {
-                    trial: trialOffered ? 'yes' : 'no',
+                    trial: trialOffered ? (noCard ? 'nocard' : 'yes') : 'no',
                     days: trialDays ?? 0,
                   })}
                 </p>
@@ -2240,89 +2250,76 @@ export default function OnboardingPage() {
           {/* Why Ansvisor: four short reasons before the choice. */}
           <WhyAnsvisor className="mb-4" />
 
-          {/* How the plan starts: the trial, monthly, or a year; or the demo first */}
+          {/* How the plan starts: the trial, monthly, or a year */}
           <div className="mb-5 flex">
             <StartChoicePicker
               choice={choice}
-              onChange={(next) => {
-                setDemoChosen(false);
-                setChoice(next);
-              }}
+              onChange={setChoice}
               trialOffered={trialOffered}
               centered
-              demo={{ chosen: demoChosen, onChoose: () => setDemoChosen(true) }}
+              monthOffer={offer}
             />
           </div>
 
-          {!demoChosen && (
-            <div className="mb-4">
-              <CheckoutCanceledNote demo />
-            </div>
-          )}
+          <div className="mb-4">
+            <CheckoutCanceledNote demo />
+          </div>
 
-          {demoChosen ? (
-            // The demo, chosen above: its card in place of the plans. On the
-            // first screen there is no brand of the person's own yet.
-            <ExploreDemoChoice
-              brandName={startFirst ? null : planBrandName}
-              hasOwnBrand={!startFirst}
+          {/* Plan cards */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {SUBSCRIBABLE_PLANS.map((planId) => (
+              <PlanStartCard
+                key={planId}
+                planId={planId}
+                choice={choice}
+                offer={offer}
+                details={planDetails}
+              >
+                <PlanStart
+                  planId={planId}
+                  choice={choice}
+                  offer={offer}
+                  trialOffered={trialOffered}
+                  onPickMonth={() => setChoice('month')}
+                  opening={
+                    checkout?.planId === planId
+                      ? checkout.mode
+                      : preparing !== null && preparing !== 'demo' && preparing.planId === planId
+                        ? preparing.mode
+                        : null
+                  }
+                  // The first screen makes its organization on the click.
+                  disabled={
+                    (!organizationId && !startFirst) || checkout != null || preparing !== null
+                  }
+                  error={failed?.planId === planId ? failed.message : null}
+                  onStart={(mode) => handleCheckout(planId, mode)}
+                  noCard={noCard}
+                />
+              </PlanStartCard>
+            ))}
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span data-slot="card-note">
+              {noCard && choice === 'trial'
+                ? tOffer('noCardNote')
+                : tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}
+            </span>
+            <PlanDetailsToggle
+              open={planDetails}
+              onToggle={() => setPlanDetails((open) => !open)}
+            />
+          </div>
+
+          {/* Not ready for a card: the demo, straight from one line. The trial
+              needs no card when it starts without one (owner, 2026-12-04). */}
+          {!noCard && (
+            <ExploreDemoLine
+              className="mt-5"
               opening={exploreDemo.opening || preparing === 'demo'}
               onExplore={() => void handleExploreDemo()}
             />
-          ) : (
-            <>
-              {/* Plan cards */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                {SUBSCRIBABLE_PLANS.map((planId) => (
-                  <PlanStartCard
-                    key={planId}
-                    planId={planId}
-                    choice={choice}
-                    offer={offer}
-                    details={planDetails}
-                  >
-                    <PlanStart
-                      planId={planId}
-                      choice={choice}
-                      offer={offer}
-                      trialOffered={trialOffered}
-                      opening={
-                        checkout?.planId === planId
-                          ? checkout.mode
-                          : preparing !== null &&
-                              preparing !== 'demo' &&
-                              preparing.planId === planId
-                            ? preparing.mode
-                            : null
-                      }
-                      // The first screen makes its organization on the click.
-                      disabled={
-                        (!organizationId && !startFirst) || checkout != null || preparing !== null
-                      }
-                      error={failed?.planId === planId ? failed.message : null}
-                      onStart={(mode) => handleCheckout(planId, mode)}
-                    />
-                  </PlanStartCard>
-                ))}
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                <span data-slot="card-note">
-                  {tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}
-                </span>
-                <PlanDetailsToggle
-                  open={planDetails}
-                  onToggle={() => setPlanDetails((open) => !open)}
-                />
-              </div>
-
-              {/* Not ready for a card: the demo, straight from one line. */}
-              <ExploreDemoLine
-                className="mt-5"
-                opening={exploreDemo.opening || preparing === 'demo'}
-                onExplore={() => void handleExploreDemo()}
-              />
-            </>
           )}
           <DemoSetupDialog {...exploreDemo.setupDialog} />
         </div>

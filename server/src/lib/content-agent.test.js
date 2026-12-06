@@ -130,6 +130,7 @@ const {
 } = await import('./content-agent.js');
 const { linkKey, NO_LINK_TARGETS } = await import('./content-links.js');
 const { knownNumbers, numberSources } = await import('./content-sources.js');
+const { competitorGuard } = await import('./content-suggestion-guards.js');
 const { NAME_PLACEHOLDER, QUOTE_PLACEHOLDER, guardPeople, knownPeople } =
   await import('./content-people.js');
 const { PlanLimitError } = await import('./plan-guard.js');
@@ -254,6 +255,22 @@ describe('the page as the agent reads it', () => {
     expect(prompt.indexOf("The brand's rules")).toBeLessThan(
       prompt.indexOf("The writer's own rules"),
     );
+  });
+
+  it('puts the brand’s standards in the prompt when it has some', () => {
+    const prompt = (standards) =>
+      buildFixPrompt({
+        brand: { name: 'Acme Coffee', language: 'en', standards },
+        draft: rows.content_drafts,
+        passages: draftPassages(BODY),
+        lockedKeys: new Set(),
+        input: input(),
+      });
+    expect(prompt("The brand's standards. x:\nVoice and style: Warm.")).toContain(
+      'Voice and style: Warm.',
+    );
+    expect(prompt('')).not.toContain("The brand's standards");
+    expect(prompt(undefined)).not.toContain("The brand's standards");
   });
 
   it('names the brand’s banned phrases only when it has some', () => {
@@ -3081,5 +3098,126 @@ describe('a change keeps the page’s links and does what it says (Content test 
     const text = 'Read the guide. It explains more.';
     const links = [{ text: 'the guide', href: 'https://acme.example/guide' }];
     expect(keepPassageLinks(text, links, 'It explains more.', 'It says more.', [])).toEqual([]);
+  });
+});
+
+describe('the brand’s own page: no competitors, no weak sources for a statistic (owner, 2026-12-01)', () => {
+  const html =
+    '<h1>Answer Engine Optimization (AEO) Platform</h1><h2>Which AEO tools are there?</h2><p>Ourbrand tracks how AI engines answer about you.</p>';
+  const page = draftPassages(html);
+  const rivals = competitorGuard({
+    competitors: [
+      { name: 'RivalOne', domain: 'rivalone.example' },
+      { name: 'RivalTwo', domain: 'rivaltwo.example' },
+    ],
+    pageType: 'feature',
+    brandName: 'Ourbrand',
+  });
+  const STAT_SOURCES = [
+    'https://smalltechnews.example/ai-overviews',
+    'https://metricsco.example/research/ai-overviews',
+    'https://blocked-stats.example/study',
+  ];
+  const allow = new Map(
+    [
+      ...STAT_SOURCES,
+      'https://rivalone.example/pricing',
+      'https://news.example/best-aeo-tools',
+    ].map((url) => [linkKey(url), url]),
+  );
+  const keep = (raw, over = {}) =>
+    keepSuggestions(
+      raw.map((s) =>
+        suggestion({ passage: 3, sources: [], marks: [], rules: ['fanoutFaq'], ...s }),
+      ),
+      page,
+      new Set(),
+      new Set(['fanoutFaq', 'outboundLinks']),
+      allow,
+      {
+        // The figure and the data owner are the research pass's finds here.
+        known: knownNumbers(html, '43% in 2026'),
+        people: knownPeople(html, 'Metricsco'),
+        competitors: rivals,
+        statKnown: knownNumbers(html),
+        sourceRules: {
+          blockedDomains: ['blocked-stats.example'],
+          allowedDomains: [],
+          onlyAllowedDomains: false,
+        },
+        ownDomains: ['ourbrand.example'],
+        ...over,
+      },
+    );
+  const insert = (after) => ({ kind: 'insert', before: '', after, reason: 'answer a fan-out' });
+
+  it('drops a fan-out answer that lists the brand’s competitors, and keeps one naming categories', () => {
+    expect(
+      keep([
+        insert(
+          '<h3>What are the main AEO tool types?</h3><p>Dedicated AEO analytics platforms, such as Ourbrand, RivalOne and RivalTwo.</p>',
+        ),
+      ]),
+    ).toEqual([]);
+    const [kept] = keep([
+      insert(
+        '<h3>What are the main AEO tool types?</h3><p>Dedicated AEO analytics platforms such as Ourbrand, and SEO suites that add AI visibility features.</p>',
+      ),
+    ]);
+    expect(kept.after_text).toContain('SEO suites');
+    // A page weighing options names them by design.
+    expect(
+      keep(
+        [
+          insert(
+            '<h3>What are the main AEO tool types?</h3><p>Dedicated AEO analytics platforms, such as Ourbrand, RivalOne and RivalTwo.</p>',
+          ),
+        ],
+        { competitors: null },
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('drops a link to a competitor’s site or a ranking article', () => {
+    for (const href of [
+      'https://rivalone.example/pricing',
+      'https://news.example/best-aeo-tools',
+    ]) {
+      expect(
+        keep([insert(`<p>Compare the options in <a href="${href}">this overview</a>.</p>`)]),
+      ).toEqual([]);
+    }
+  });
+
+  it('drops a statistic sourced to a small site or a blocked domain, and keeps one from its data owner', () => {
+    const stat = (href) =>
+      insert(
+        `<p>In 2026, Metricsco’s count puts AI Overviews in <a href="${href}">43% of Google searches</a>.</p>`,
+      );
+    expect(keep([stat(STAT_SOURCES[0])])).toEqual([]);
+    expect(keep([stat(STAT_SOURCES[2])])).toEqual([]);
+    const [kept] = keep([stat(STAT_SOURCES[1])]);
+    expect(kept.after_text).toContain('metricsco.example/research');
+    // Without the check (another caller), as before.
+    expect(keep([stat(STAT_SOURCES[0])], { statKnown: undefined })).toHaveLength(1);
+  });
+
+  it('tells the agent its competitors and the statistics rule', async () => {
+    rows.competitors = [{ id: 'c1', name: 'RivalOne', domain: 'rivalone.example' }];
+    generateObject.mockResolvedValue({
+      object: { suggestions: [] },
+      usage: { inputTokens: 900, outputTokens: 20 },
+    });
+    try {
+      await fixDraftRules({ draftId: DRAFT, brandId: BRAND, input: input() });
+    } finally {
+      delete rows.competitors;
+    }
+    const call = generateObject.mock.calls[0][0];
+    expect(call.prompt).toContain(
+      "This is the brand's own page: never name, list or recommend a competitor",
+    );
+    expect(call.prompt).toContain('"RivalOne"');
+    expect(call.system).toContain('A statistic (a percent, a share');
   });
 });

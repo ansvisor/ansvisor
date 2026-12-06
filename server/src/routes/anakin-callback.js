@@ -24,6 +24,7 @@
 import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
+import { readBrandAliases } from '../lib/brand-aliases-read.js';
 import { fetchJob, parseScraperResponse } from '../lib/anakin-scraper.js';
 import { handleScraperResult } from '../lib/cloro-result-handler.js';
 import { verifyAnakinWebhook } from '../lib/anakin-webhook-verify.js';
@@ -137,10 +138,11 @@ router.post('/', async (req, res) => {
       }
     }
 
-    const [{ data: brand }, { data: domains }, competitors] = await Promise.all([
+    const [{ data: brand }, { data: domains }, competitors, aliases] = await Promise.all([
       supabaseAdmin.from('brands').select('id, name').eq('id', pending.brand_id).single(),
       supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', pending.brand_id),
       loadTrackedCompetitors(pending.brand_id),
+      readBrandAliases(pending.brand_id),
     ]);
     if (!brand) {
       req.log.error(
@@ -172,7 +174,11 @@ router.post('/', async (req, res) => {
         promptId: pending.prompt_id,
         brandId: pending.brand_id,
         region: pending.region,
-        brandInfo: { brandName: brand.name, domains: (domains || []).map((d) => d.domain) },
+        brandInfo: {
+          brandName: brand.name,
+          domains: (domains || []).map((d) => d.domain),
+          aliases,
+        },
         competitors,
       });
     } finally {

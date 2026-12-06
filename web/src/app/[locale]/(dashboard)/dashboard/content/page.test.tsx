@@ -61,6 +61,12 @@ vi.mock('@/i18n/navigation', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+// Content's tabs are section-tabs.test.tsx's: here, where the header draws them.
+vi.mock('@/components/layout/section-tabs', () => ({
+  SectionTabs: ({ section }: { section: string }) => (
+    <nav data-testid="content-tabs" data-section={section} />
+  ),
+}));
 // The dialogs are their own tests'; here, whether the page opens them.
 const opened = vi.hoisted(() => ({ newOpportunities: false, newContent: false }));
 vi.mock('@/components/content/new-opportunities-dialog', () => ({
@@ -714,5 +720,143 @@ describe("what Chat's side panel sees", () => {
     const setPage = vi.fn();
     await renderWithPanel(setPage);
     expect(setPage.mock.lastCall![0].view).toEqual({ sort: { key: 'newest', dir: 'desc' } });
+  });
+});
+
+/**
+ * The redesign's header, as the Action Center's: one title for Content with
+ * this page's line under it, then Content's tabs and the page's actions in
+ * one row: Export CSV and Webhook Settings as icons named on hover, New
+ * opportunities the one word button.
+ */
+describe('the header', () => {
+  const row = () => container.querySelector<HTMLElement>('[data-slot="content-tabs-row"]')!;
+  const actions = () => row().querySelector<HTMLElement>('[data-slot="content-actions"]')!;
+  const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+  async function hover(el: HTMLElement) {
+    await act(async () => {
+      el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+  }
+
+  it('titles the area Content, names the page for screen readers, and keeps its line', async () => {
+    await render(false);
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Content: Opportunities');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Opportunities');
+    expect(container.textContent).toContain(
+      'AI-powered content recommendations to improve your visibility in AI-generated answers.',
+    );
+    expect(container.textContent).not.toContain('Content Opportunities');
+  });
+
+  it('puts Content’s tabs and the page’s actions in one row, the word button last', async () => {
+    await render(false);
+    expect(row().querySelector('[data-testid="content-tabs"]')?.getAttribute('data-section')).toBe(
+      '/dashboard/content',
+    );
+    const named = [...actions().querySelectorAll('button')].map(
+      (b) => b.textContent?.trim() || b.getAttribute('aria-label'),
+    );
+    expect(named).toEqual(['Export CSV', 'Webhook Settings', 'New opportunities']);
+  });
+
+  it('shows Export CSV and Webhook Settings as icons, named on hover only', async () => {
+    await render(false);
+    for (const name of ['Export CSV', 'Webhook Settings']) {
+      const button = actions().querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+      expect(button.textContent, name).toBe('');
+      const span = button.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+      expect(span, name).not.toBeNull();
+      // Never pinned open.
+      expect(tip(), name).toBeNull();
+      await hover(span);
+      expect(tip()?.textContent, name).toBe(name);
+      await act(async () => {
+        span.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+        span.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+    }
+  });
+
+  it('opens the webhook settings and exports from the icons, as before', async () => {
+    content.getOpportunities.mockResolvedValue({
+      opportunities: [OPPORTUNITY],
+      total: 1,
+      aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
+    });
+    await render(false);
+    await act(async () =>
+      actions().querySelector<HTMLButtonElement>('button[aria-label="Webhook Settings"]')!.click(),
+    );
+    await act(async () => {});
+    expect(content.getWebhookConfig).toHaveBeenCalledWith('b1');
+    expect(
+      actions().querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!.disabled,
+    ).toBe(false);
+  });
+
+  it('keeps the reason New is off reachable, in its tooltip and description', async () => {
+    content.getContentUsage.mockResolvedValue({
+      plan: 'growth',
+      planName: 'Growth',
+      periodStart: '2026-10-01T00:00:00.000Z',
+      periodEnd: '2026-11-01T00:00:00.000Z',
+      opportunities: { used: 50, limit: 50, remaining: 0, perRequest: 5 },
+      briefs: { used: 4, limit: 50, remaining: 46 },
+    });
+    await render(false);
+    const button = [...actions().querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'New opportunities',
+    )!;
+    expect(button.disabled).toBe(true);
+    const wrapper = button.closest<HTMLElement>('[data-slot="disabled-reason"]')!;
+    expect(wrapper.getAttribute('tabindex')).toBe('0');
+    const described = (button.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(described).toContain('Monthly limit reached. Resets on Nov 1.');
+  });
+
+  it('keeps the title and the tabs without a brand', async () => {
+    brandState.activeBrandId = null as unknown as string;
+    try {
+      await render(false);
+      expect(container.querySelector('h1')?.textContent).toBe('Content: Opportunities');
+      expect(row().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
+      expect(row().querySelector('[data-slot="content-actions"]')).toBeNull();
+    } finally {
+      brandState.activeBrandId = 'b1';
+    }
+  });
+});
+
+describe('Content Opportunities hide topics my site has (item 10)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const box = () =>
+    Array.from(container.querySelectorAll('label')).find((l) =>
+      l.textContent?.includes('Hide topics my site has'),
+    )!;
+
+  it('lists them all until ticked, then asks without them and keeps it in the URL', async () => {
+    await render(false);
+    expect(lastFilters().hideOnSite).toBeUndefined();
+
+    await act(async () => {
+      box().querySelector('button')!.click();
+    });
+    expect(lastFilters().hideOnSite).toBe('1');
+    expect(new URL(window.location.href).searchParams.get('onSite')).toBe('hide');
+  });
+
+  it('reads it from the URL', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?onSite=hide');
+    await render(false);
+    expect(lastFilters().hideOnSite).toBe('1');
   });
 });

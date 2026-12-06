@@ -1914,10 +1914,7 @@ async function helpTurn(rc: RunContext): Promise<'none' | 'ended'> {
   const key = helpCacheKey(question);
   const kept = key ? await readHelpAnswer(key) : null;
   // The answer's figures may only be the question's and the sections' (CHAT-05 item 11).
-  const out = new TextOut(
-    rc,
-    figuresOfRun({ question: `${question}\n${todayLine()}`, history: [], reads: [message] }),
-  );
+  const out = new TextOut(rc, figuresOfRun({ question, history: [], reads: [message] }));
   if (kept) {
     out.push(kept.answer);
     out.close();
@@ -2936,10 +2933,11 @@ const APP_PERIODS = [1, 7, DEFAULT_RANGE_DAYS, ...Object.values(DAYS_DEFAULTS), 
 
 /**
  * The figures this answer may state (facts.ts): the question, the chat so
- * far, what was read and every tool result in this run, today's date, the
- * page's scope, the loaded skills' word and character targets (as lengths only)
- * and the app's periods. Never the model's own earlier text: a figure it
- * made up stays made up.
+ * far, what was read and every tool result in this run, the page's scope,
+ * the loaded skills' word and character targets (as lengths only) and the
+ * app's periods. Never the model's own earlier text: a figure it made up
+ * stays made up. Nor today's date line: its day and month aren't data (on
+ * the 30th, "30 visits" would pass); a span to today counts from the clock.
  */
 function runFigures(rc: RunContext): KnownFigures {
   const results: Json[] = [];
@@ -2950,7 +2948,7 @@ function runFigures(rc: RunContext): KnownFigures {
     }
   }
   return figuresOfRun({
-    question: `${rc.progress.question ?? ''}\n${todayLine()}`,
+    question: rc.progress.question ?? '',
     history: [rc.history.summary ?? '', ...rc.history.recent.map((m) => toJson(m.content))],
     reads: [...rc.progress.readLog.map((read) => toJson(read)), ...results],
     // A figure in a file the person attached is theirs, as one in their message: its text's,

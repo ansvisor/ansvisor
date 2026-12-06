@@ -5,30 +5,37 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter, Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
+import { AUTH_FIELD, type AuthSubmitState } from '@/components/auth/auth-field';
+import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 import { track } from '@/lib/analytics';
-import { safeNextPath } from '@/lib/auth-next';
+import { signInNextPath } from '@/lib/auth-next';
 
+/**
+ * The log-in form, top to bottom (the approved mockup, 2026-11-30): Google
+ * and GitHub, "or", then e-mail and password with Log in last.
+ */
 export function SignInForm() {
   const t = useTranslations('auth');
   const router = useRouter();
   const searchParams = useSearchParams();
-  // The page the visitor was on before signing in; only one of ours.
-  const nextPath = safeNextPath(searchParams.get('next'));
+  // The page the visitor was on before signing in; only one of ours. With
+  // none, the landing the person chose (Settings › Appearance).
+  const nextPath = signInNextPath(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [state, setState] = useState<AuthSubmitState>('idle');
+  const isLoading = state !== 'idle';
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setIsLoading(true);
+    setState('loading');
 
     const supabase = createClient();
 
@@ -46,13 +53,14 @@ export function SignInForm() {
       } else {
         toast.error(t('errors.generic'));
       }
-      setIsLoading(false);
+      setState('idle');
       return;
     }
 
     // identify() runs centrally in AuthProvider on the SIGNED_IN auth event,
     // so the form just needs to capture the funnel event.
     track('signin_completed', { source: 'email' });
+    setState('done');
 
     router.push(nextPath);
     router.refresh();
@@ -60,6 +68,9 @@ export function SignInForm() {
 
   return (
     <div className="space-y-5">
+      <OAuthButtons next={searchParams.get('next') ? nextPath : null} intent="logIn" />
+      <OrDivider label={t('or')} />
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">{t('email')}</Label>
@@ -72,12 +83,12 @@ export function SignInForm() {
             required
             autoComplete="email"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <Label htmlFor="password">{t('password')}</Label>
             <Link
               href="/forgot-password"
@@ -94,27 +105,20 @@ export function SignInForm() {
             required
             autoComplete="current-password"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
-        <Button type="submit" className="h-11 w-full text-base" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t('signingIn')}
-            </>
-          ) : (
-            <>
-              {t('signIn')}
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </Button>
+        <AuthSubmitButton
+          state={state}
+          filled={Boolean(email && password)}
+          loadingLabel={t('loggingIn')}
+          doneLabel={t('signedIn')}
+        >
+          {t('logIn')}
+          <ArrowRight className="h-4 w-4" />
+        </AuthSubmitButton>
       </form>
-
-      <OrDivider label={t('orContinueWith')} />
-      <OAuthButtons next={searchParams.get('next') ? nextPath : null} />
     </div>
   );
 }

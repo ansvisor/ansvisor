@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { AIProviderAvatar } from '@/components/ai-provider-avatar';
@@ -22,6 +22,7 @@ import {
 } from '@/lib/signals/detail';
 import { languageName } from '@/lib/audit/reading-evidence';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { ActionStatusBadge } from './action-table';
 
@@ -495,7 +496,18 @@ function WhereValueView({ value }: { value: WhereValue }) {
         <ul className="space-y-1">
           {value.items.map((page, i) => (
             <li key={i}>
-              <span className="break-all">{page.url.replace(/^https?:\/\//, '')}</span>
+              {/^https?:\/\//i.test(page.url) ? (
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all hover:underline"
+                >
+                  {page.url.replace(/^https?:\/\//, '')}
+                </a>
+              ) : (
+                <span className="break-all">{page.url}</span>
+              )}
               <span className="block text-xs text-muted-foreground">
                 {[
                   page.position !== null && t('drawer.cited.position', { position: page.position }),
@@ -740,6 +752,7 @@ function FigureBox({ label, value }: { label: string; value: string }) {
 export function SignalEvidenceBlock({ signal, brandId }: { signal: Signal; brandId: string }) {
   const t = useTranslations('actionCenter.signalsPage.drawer');
   const tActions = useTranslations('actionCenter.actionTexts');
+  const locale = intlLocaleOf(useLocale());
   // Loaded per signal and current action; until the answer for them arrives
   // it is loading. A signal is linked to an action only by becoming its
   // current one, and deleting an action drops both, so a signal without one
@@ -776,7 +789,7 @@ export function SignalEvidenceBlock({ signal, brandId }: { signal: Signal; brand
         : 'failed';
 
   const stamp = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-US', {
+    new Date(iso).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',

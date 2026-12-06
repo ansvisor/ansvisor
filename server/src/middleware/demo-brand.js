@@ -104,6 +104,8 @@ export const DEMO_GUARDED = [
   ),
   // Notify me on a later ad platform: logged, and the demo's log stays empty.
   guard('POST /ads/connections/notify', brandIn('body')),
+  // Ads' early access, Contact us while Ads is off (routes/ads-early-access.js).
+  guard('POST /ads/early-access', brandIn('body')),
   // A brand's ad accounts (Phase 1): a demo brand reads no real ad account.
   guard('POST /ads/accounts/chatgpt', brandIn('body')),
   guard('POST /ads/accounts/google', brandIn('body')),
@@ -119,6 +121,8 @@ export const DEMO_GUARDED = [
   guard('PUT /audits/opportunities/prefs', brandIn('body')),
   guard('PUT /audits/settings', brandIn('body')),
   guard('DELETE /audits/:id', rowIn('site_audits', 'path')),
+  // Mark fixed on a Google eligibility check: re-reads the page and saves the group.
+  guard('POST /audits/:id/google-eligibility/recheck', rowIn('site_audits', 'path')),
 
   // AI-bot log connections (bots.js): the demo's are samples; removing one
   // would revoke a secret that was never given out.
@@ -140,6 +144,8 @@ export const DEMO_GUARDED = [
   // and for the tracking snippet (a demo brand's site is a sample).
   guard('POST /brands/:id/detect-site-type', brandIn('path', 'id')),
   guard('POST /brands/:id/tracking-snippet/check', brandIn('path', 'id')),
+  // Counting its answers again after a rename (00575): writes its answers.
+  guard('POST /brands/:id/recount', brandIn('path', 'id')),
 
   // Product catalog (catalog.js): the demo's stores are samples, so neither
   // connecting, syncing nor removing one may reach a store.

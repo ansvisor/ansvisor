@@ -9,6 +9,7 @@ import {
   subscriptionInactiveResponse,
   type OAuthMcpAccess,
 } from '@/lib/mcp/subscription-gate';
+import { hitMcpRateLimit, rateLimitedResponse } from '@/lib/mcp/rate-limit';
 import { unauthorizedWithChallenge } from '@/lib/mcp-oauth/challenge';
 import { mcpOAuthEnabled, mcpResourceUrl, oauthIssuer } from '@/lib/mcp-oauth/config';
 import { logOAuthEvent } from '@/lib/mcp-oauth/events';
@@ -70,6 +71,12 @@ const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
  * also takes an app's access token (`ans_oat_`), and its 401s carry the
  * WWW-Authenticate that starts an app's sign-in.
  *
+ * Every signed-in request counts toward its credential's limit (API key or
+ * app connection; lib/mcp/rate-limit.ts, 120 a minute unless
+ * MCP_RATE_LIMIT_PER_MINUTE says otherwise). Over it, the request answers 429
+ * with Retry-After before anything runs: a JSON-RPC error at the MCP endpoint
+ * (`allowOAuth`), `{ error, code: 'rate_limited' }` on a REST route.
+ *
  * A key belongs to a person, so it carries their brand access (BRAND-ACCESS
  * §5.3): All brands, or the ones shared with them, read once per request
  * for the tools to check. A read that fails answers 503: no tool runs on
@@ -95,7 +102,7 @@ export async function authenticateMcpRequest(
 
   // An app's token is never looked up as an API key, here or elsewhere.
   if (token && isOAuthSecret(token)) {
-    if (issuer && isAccessToken(token)) return authenticateOAuth(req, token, issuer);
+    if (issuer && isAccessToken(token)) return authenticateOAuth(req, token, issuer, allowOAuth);
     return unauthorized(
       issuer ? 'Invalid access token' : 'This address takes an API key',
       'invalid_token',
@@ -117,6 +124,10 @@ export async function authenticateMcpRequest(
   if (error || !key || key.revoked_at) {
     return unauthorized('Invalid API key', 'invalid_token');
   }
+
+  // The request limit, before any other read: 429 with how long to wait.
+  const rate = await hitMcpRateLimit(key.id);
+  if (!rate.ok) return rateLimitedResponse(req, rate, { jsonRpc: allowOAuth });
 
   // Resolve the owning user, their organization and the brands they may use, so handlers don't have to.
   let profile: Awaited<ReturnType<typeof readAccessProfile>>;
@@ -177,6 +188,7 @@ async function authenticateOAuth(
   req: Request,
   token: string,
   issuer: string,
+  jsonRpc: boolean,
 ): Promise<McpAuthContext | NextResponse> {
   let check: Awaited<ReturnType<typeof checkAccessToken>>;
   try {
@@ -189,6 +201,9 @@ async function authenticateOAuth(
     return unauthorizedWithChallenge(issuer, TOKEN_REFUSED[check.reason], 'invalid_token');
   }
   const { grant, scopes } = check;
+
+  const rate = await hitMcpRateLimit(`oauth:${grant.id}`);
+  if (!rate.ok) return rateLimitedResponse(req, rate, { jsonRpc });
 
   let profile: Awaited<ReturnType<typeof readAccessProfile>>;
   let brandAccess: BrandAccess | null = null;

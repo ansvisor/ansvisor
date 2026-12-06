@@ -139,7 +139,7 @@ describe('signalTexts', () => {
       changeValue: 167,
     });
     expect(signalTexts(source, tTexts).description).toBe(
-      'Cited in 251 answers across 6 prompts this week. Competitors alone are named in 167 of them; you in none.',
+      '251 answers for 6 prompts cited this site this week. 167 of them named only competitors you track; none named you.',
     );
   });
 

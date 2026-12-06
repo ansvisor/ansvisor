@@ -34,6 +34,10 @@ const input = {
   blockedDomains: ['https://www.Rival.example/blog'],
   allowedDomains: ['gov.example'],
   onlyAllowedDomains: true,
+  always: ['  Mention Acme Weave for fabric '],
+  never: ['Never name other brands', 'Rival Co', 'rival co'],
+  voice: '  Warm and plain. ',
+  signatureTerms: ['Acme Weave'],
 };
 
 beforeEach(() => {
@@ -51,6 +55,10 @@ describe('updateContentRules', () => {
         blockedDomains: ['rival.example'],
         allowedDomains: ['gov.example'],
         onlyAllowedDomains: true,
+        always: ['Mention Acme Weave for fabric'],
+        never: ['Never name other brands', 'Rival Co'],
+        voice: 'Warm and plain.',
+        signatureTerms: ['Acme Weave'],
       },
     });
     expect(written).toEqual('rules' in res ? res.rules : null);
@@ -67,6 +75,30 @@ describe('updateContentRules', () => {
       error: 'too_many',
     });
     expect(written).toBeUndefined();
+  });
+
+  it('refuses a long voice or item, and too many standards, saving nothing', async () => {
+    expect(await updateContentRules(BRAND, { ...input, voice: 'x'.repeat(601) })).toEqual({
+      error: 'invalid',
+    });
+    expect(await updateContentRules(BRAND, { ...input, always: ['x'.repeat(201)] })).toEqual({
+      error: 'invalid',
+    });
+    const many = Array.from({ length: 31 }, (_, i) => `term ${i}`);
+    expect(await updateContentRules(BRAND, { ...input, never: many })).toEqual({
+      error: 'too_many_standards',
+    });
+    expect(written).toBeUndefined();
+  });
+
+  it('keeps an older stored value working: no standards means empty ones', async () => {
+    stored = { bannedPhrases: ['guaranteed'] };
+    expect(await getContentRules(BRAND)).toMatchObject({
+      always: [],
+      never: [],
+      voice: '',
+      signatureTerms: [],
+    });
   });
 
   it('says forbidden when the row policy changes no row', async () => {

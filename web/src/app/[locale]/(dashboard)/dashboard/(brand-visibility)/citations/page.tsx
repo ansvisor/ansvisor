@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import dynamic from 'next/dynamic';
 const DynamicSourceTypeDonutChart = dynamic(
@@ -22,7 +22,9 @@ import {
   Info,
   Download,
   RotateCw,
+  Search,
 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -77,6 +79,7 @@ import {
 import { PAGE_SIZE, TablePager, usePagination } from '@/components/table-pager';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -99,6 +102,7 @@ import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { readKey } from '@/components/brand-visibility/read-cache';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import {
   TabHeaderActions,
@@ -106,6 +110,7 @@ import {
   useBrandVisibilityShell,
 } from '@/components/brand-visibility/shell-context';
 import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
+import { CitationsSummaryLine } from './_summary-line';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -549,6 +554,20 @@ function EmptyRows({
   );
 }
 
+/** The search matched no site or page in the rows read. */
+function NoSearchMatch({ query, onClear }: { query: string; onClear: () => void }) {
+  const t = useTranslations('citations.page');
+  return (
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+      <Search className="mb-3 h-8 w-8 text-muted-foreground/40" />
+      <p className="text-sm font-medium">{t('searchNoMatch', { query })}</p>
+      <Button variant="outline" size="sm" className="mt-4 text-xs" onClick={onClear}>
+        {t('searchClear')}
+      </Button>
+    </div>
+  );
+}
+
 // ─── Competitor Gaps (#300) ───────────────────────────────────────────────────
 
 function StrengthBar({ value, max }: { value: number; max: number }) {
@@ -875,7 +894,7 @@ function filtersFromUrl(): UIFilters {
   };
 }
 
-function writeFiltersToUrl(f: UIFilters) {
+function writeFiltersToUrl(f: UIFilters, query: string) {
   const custom = f.datePreset === 'custom';
   writeUrlParams(
     {
@@ -887,6 +906,7 @@ function writeFiltersToUrl(f: UIFilters) {
       topic: f.topic,
       prompt: f.prompt,
       scope: f.sourceScope,
+      q: query.trim() || null,
     },
     { preset: DEFAULT_FILTERS.datePreset, scope: DEFAULT_FILTERS.sourceScope },
   );
@@ -895,13 +915,15 @@ function writeFiltersToUrl(f: UIFilters) {
 /**
  * Brand Visibility's Citations tab (was the Citations page): the domains and
  * URLs AI answers cite, under the tab's filters. Export CSV sits in the
- * shared header, beside Reports.
+ * shared header, beside Reports. Under the filters, a summary strip with
+ * "Ask why in Chat" (the redesign), then the cards and the sources.
  */
 export default function CitationsPage() {
   const t = useTranslations('citations');
   const tBrandVisibility = useTranslations('brandVisibility');
-  const { cache, shown } = useBrandVisibilityShell();
+  const { cache, shown, arriving } = useBrandVisibilityShell();
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
   const caughtError = useCaughtErrorText();
@@ -913,14 +935,18 @@ export default function CitationsPage() {
   // Read after mount (window isn't available during the server render); the
   // loads below wait for it so a linked view doesn't load the defaults first.
   const [urlRead, setUrlRead] = useState(false);
+  // The Domains and URLs search (?q=): narrows the rows already read, a site
+  // or a page by any part of its address (a URL's title too).
+  const [query, setQuery] = useState('');
   useEffect(() => {
     setFilters(filtersFromUrl());
+    setQuery(readUrlParam('q'));
     setUrlRead(true);
   }, []);
 
   useEffect(() => {
-    if (urlRead) writeFiltersToUrl(filters);
-  }, [urlRead, filters]);
+    if (urlRead) writeFiltersToUrl(filters, query);
+  }, [urlRead, filters, query]);
   const [data, setData] = useState<CitationsOverview | null>(null);
   // Whether the brand has any citations at all, as last checked.
   const [checked, setChecked] = useState<{ brandId: string; has: boolean } | null>(null);
@@ -932,20 +958,29 @@ export default function CitationsPage() {
 
   // Every cited domain arrives (the list isn't capped), so the scope is
   // applied here, and the Domains tab counts these rows rather than all of them.
-  const filteredDomainRows = (data?.rows ?? []).filter((row) =>
+  // The cards and the summary line count these; the search narrows only the table.
+  const scopedDomainRows = (data?.rows ?? []).filter((row) =>
     inSourceScope(row.category, filters.sourceScope),
   );
+  const needle = query.trim().toLowerCase();
+  const filteredDomainRows = needle
+    ? scopedDomainRows.filter((row) => row.domain.toLowerCase().includes(needle))
+    : scopedDomainRows;
 
   // The server already scoped these (#745). This is kept for the moment
   // between picking a scope and the refetch landing, when `data` still holds
   // the previous scope's rows — without it the table would show the old scope
   // under the new one's name. Once the fresh rows arrive it filters nothing.
-  const filteredUrlRows = (data?.urlRows ?? []).filter((urlRow) =>
-    inSourceScope(urlRow.category, filters.sourceScope),
+  const filteredUrlRows = (data?.urlRows ?? []).filter(
+    (urlRow) =>
+      inSourceScope(urlRow.category, filters.sourceScope) &&
+      (!needle ||
+        urlRow.url.toLowerCase().includes(needle) ||
+        (urlRow.title ?? '').toLowerCase().includes(needle)),
   );
 
-  // Pagination — resets to page 0 whenever any filter changes
-  const filterKey = JSON.stringify(filters);
+  // Pagination — resets to page 0 whenever any filter or the search changes
+  const filterKey = JSON.stringify({ ...filters, q: needle });
   const domainPager = usePagination(filteredDomainRows.length, filterKey);
   const urlPager = usePagination(filteredUrlRows.length, filterKey);
   const [isLoading, setIsLoading] = useState(true);
@@ -1197,8 +1232,8 @@ export default function CitationsPage() {
   }, [sourceTab, activeBrandId, gapFilters, urlRead, gapsAttempt]);
 
   const totals = data?.totals;
-  // Within the selected scope, as the Domains tab and the URL count under it.
-  const domainsInScope = filteredDomainRows.length;
+  // Within the selected scope, as the URL count under it; the search doesn't change it.
+  const domainsInScope = scopedDomainRows.length;
   const kpis = useMemo(
     () => [
       {
@@ -1302,7 +1337,7 @@ export default function CitationsPage() {
     } finally {
       setIsExporting(false);
     }
-  }, [brand, data, gaps, sourceTab, caughtError, t]);
+  }, [brand, data, gaps, sourceTab, caughtError, t, filteredDomainRows, filteredUrlRows]);
 
   // Chat's side panel sees the page (W1-08): its dates and filters, the
   // source cited most, and the sources table to ask about.
@@ -1313,6 +1348,11 @@ export default function CitationsPage() {
     third_party: tCommon('sourceThirdParty'),
   }[filters.sourceScope];
   const topSource = data?.rows.reduce<CitationDomainRow | null>(
+    (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
+    null,
+  );
+  // The summary strip's top source: within the source choice, as the Domains table ranks them.
+  const topInScope = scopedDomainRows.reduce<CitationDomainRow | null>(
     (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
     null,
   );
@@ -1369,7 +1409,7 @@ export default function CitationsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
@@ -1413,12 +1453,19 @@ export default function CitationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* This tab's Export CSV, in the shared header beside Reports. */}
+      {/* This tab's Export CSV, an icon named on hover in the shared header
+          beside Reports; on Source Types it says why it can't export. */}
       <TabHeaderActions>
-        <span title={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}>
+        <HeaderIconAction
+          label={tCommon('exportCsv')}
+          reason={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}
+        >
           <Button
-            variant="outline"
-            className="gap-2"
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon('exportCsv')}
+            aria-busy={isExporting || undefined}
+            className="text-muted-foreground"
             onClick={handleExportCsv}
             disabled={exportDisabled}
           >
@@ -1427,10 +1474,8 @@ export default function CitationsPage() {
             ) : (
               <Download className="h-4 w-4" />
             )}
-
-            {isExporting ? tCommon('exporting') : tCommon('exportCsv')}
           </Button>
-        </span>
+        </HeaderIconAction>
       </TabHeaderActions>
 
       <CitationsFilterBar
@@ -1459,6 +1504,17 @@ export default function CitationsPage() {
             </div>
           )}
           <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
+            {/* No citation in the period while a run brings answers in: the
+                zeros under it are on their way, not the brand's figures. */}
+            {arriving && totals && totals.citations === 0 && <AnswersArrivingNote />}
+            {totals && (
+              <CitationsSummaryLine
+                citations={totals.citations}
+                results={totals.results}
+                domains={domainsInScope}
+                topSource={topInScope}
+              />
+            )}
             <div className="grid gap-4 sm:grid-cols-3">
               {kpis.map((k) => (
                 <KpiCard key={k.title} {...k} />
@@ -1480,11 +1536,23 @@ export default function CitationsPage() {
                   appears with those two rather than standing over all four
                   claiming to narrow them. */}
                 {(sourceTab === 'domains' || sourceTab === 'urls') && (
-                  <SourceScopeFilter
-                    value={filters.sourceScope}
-                    onChange={(sourceScope) => setFilters((f) => ({ ...f, sourceScope }))}
-                    className="mb-4"
-                  />
+                  <div className="mb-4 flex flex-wrap items-center gap-3">
+                    <SourceScopeFilter
+                      value={filters.sourceScope}
+                      onChange={(sourceScope) => setFilters((f) => ({ ...f, sourceScope }))}
+                    />
+                    <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+                      <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={t('page.searchPlaceholder')}
+                        aria-label={t('page.searchPlaceholder')}
+                        className="h-9 ps-9 text-sm"
+                      />
+                    </div>
+                  </div>
                 )}
                 <Tabs
                   value={sourceTab}
@@ -1496,7 +1564,8 @@ export default function CitationsPage() {
                       {t('tabDomains')} ({filteredDomainRows.length})
                     </TabsTrigger>
                     <TabsTrigger value="urls">
-                      {t('tabUrls')} ({data?.totals.urls ?? 0})
+                      {/* All of them, or under a search the matches among those listed. */}
+                      {t('tabUrls')} ({needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)})
                     </TabsTrigger>
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
                     <TabsTrigger value="types">{t('sourceTypesTitle')}</TabsTrigger>
@@ -1505,34 +1574,42 @@ export default function CitationsPage() {
                     once and make switching a pure CSS visibility toggle (#299).
                     Competitor Gaps stays lazy — it fetches on activation. */}
                   <TabsContent value="domains" keepMounted className="mt-4">
-                    <DomainsTable
-                      rows={filteredDomainRows}
-                      brandId={activeBrandId ?? ''}
-                      onAdded={loadData}
-                      page={domainPager.page}
-                      onPage={domainPager.setPage}
-                      filters={filters}
-                      onResetFilters={() =>
-                        setFilters({ ...DEFAULT_FILTERS, datePreset: 'all', sourceScope: 'all' })
-                      }
-                      hasAnyCitations={hasAnyCitations}
-                      loadFailed={checkFailed}
-                      onRetry={retry}
-                    />
+                    {needle && filteredDomainRows.length === 0 ? (
+                      <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
+                    ) : (
+                      <DomainsTable
+                        rows={filteredDomainRows}
+                        brandId={activeBrandId ?? ''}
+                        onAdded={loadData}
+                        page={domainPager.page}
+                        onPage={domainPager.setPage}
+                        filters={filters}
+                        onResetFilters={() =>
+                          setFilters({ ...DEFAULT_FILTERS, datePreset: 'all', sourceScope: 'all' })
+                        }
+                        hasAnyCitations={hasAnyCitations}
+                        loadFailed={checkFailed}
+                        onRetry={retry}
+                      />
+                    )}
                   </TabsContent>
                   <TabsContent value="urls" keepMounted className="mt-4">
-                    <UrlsTable
-                      rows={filteredUrlRows}
-                      page={urlPager.page}
-                      onPage={urlPager.setPage}
-                      filters={filters}
-                      onResetFilters={() =>
-                        setFilters({ ...DEFAULT_FILTERS, datePreset: 'all', sourceScope: 'all' })
-                      }
-                      hasAnyCitations={hasAnyCitations}
-                      loadFailed={checkFailed}
-                      onRetry={retry}
-                    />
+                    {needle && filteredUrlRows.length === 0 ? (
+                      <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
+                    ) : (
+                      <UrlsTable
+                        rows={filteredUrlRows}
+                        page={urlPager.page}
+                        onPage={urlPager.setPage}
+                        filters={filters}
+                        onResetFilters={() =>
+                          setFilters({ ...DEFAULT_FILTERS, datePreset: 'all', sourceScope: 'all' })
+                        }
+                        hasAnyCitations={hasAnyCitations}
+                        loadFailed={checkFailed}
+                        onRetry={retry}
+                      />
+                    )}
                   </TabsContent>
                   <TabsContent value="gaps" className="mt-4">
                     <CompetitorGapsTab

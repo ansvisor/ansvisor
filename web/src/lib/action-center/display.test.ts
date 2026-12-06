@@ -257,7 +257,7 @@ describe('actionTexts', () => {
   it('names a topic opportunity after its topic and demand (VIS-011)', () => {
     const payload = { topicName: 'GEO tools for agencies', demand: 92_000 };
     expect(actionTexts(action({ kind: 'topic_opportunity', payload }), t).title).toBe(
-      'Capture 46–190k/mo of estimated AI demand in GEO tools for agencies',
+      'Capture 46,000–190,000/mo of estimated AI demand in GEO tools for agencies',
     );
     const tags = actionContextTags(
       action({ kind: 'topic_opportunity', payload, signalCount: 0 }),
@@ -995,6 +995,25 @@ describe('actionTexts naming what the action is about', () => {
     expect(
       actionTexts(item('protect_visibility', { ...payload, removedKeys: ['p1'] }), tx).title,
     ).toBe('Protect visibility across 3 prompts');
+  });
+
+  it('names the cited site a source action is about, or how many', () => {
+    const payload = {
+      targetEntity: 'sources',
+      targetCount: 1,
+      targets: [{ id: 'reddit.com', label: 'reddit.com' }],
+    };
+    expect(actionTexts(item('earn_third_party_presence', payload), tx).title).toBe(
+      'Get mentioned on sites AI answers cite: reddit.com',
+    );
+    expect(
+      actionTexts(item('capture_competitor_cited_sources', { ...payload, targetCount: 3 }), tx)
+        .title,
+    ).toBe('Get mentioned where answers name your competitors: reddit.com and 2 more sites');
+    // No name to give: its count.
+    expect(
+      actionTexts(item('earn_third_party_citations', { ...payload, targets: [] }), tx).title,
+    ).toBe('Get links to your pages from sites that mention you: 1 source');
   });
 
   it('says why a content opportunity matters instead of where it came from', () => {

@@ -118,7 +118,7 @@ export function RunSinglePromptDialog({
                   ) : (
                     <Play className="h-3.5 w-3.5" />
                   )}
-                  Run
+                  {t('run')}
                 </Button>
               </div>
             ))}
@@ -130,18 +130,28 @@ export function RunSinglePromptDialog({
 
 // ─── Tracking Progress ────────────────────────────────────────────────────────
 
+/**
+ * The band of a run this browser started (Run All, Track now, the first run
+ * after setup), as Tracked Prompts says it: "Your first answers are arriving
+ * (16 of 300)", or "New answers are arriving (3 of 40)" for a brand that
+ * has answers, then about how long is left at its pace, a bar and Stop.
+ */
 export function TrackingProgressBanner({
   jobStatus,
   pace,
+  firstRun = false,
   onStop,
 }: {
   jobStatus: TrackingJobStatus | null;
   /** The run's progress readings while this page polls it, for the time left. */
   pace: ProgressSample[];
+  /** The brand has no completed run yet: its first answers. */
+  firstRun?: boolean;
   /** Stop: admins and managers only, as the run's start. */
   onStop?: () => void;
 }) {
   const t = useTranslations('insights.tracking');
+  const tArriving = useTranslations('firstRun');
   if (!jobStatus) return null;
 
   const isActive = jobStatus.status === 'active' || jobStatus.status === 'waiting';
@@ -151,14 +161,21 @@ export function TrackingProgressBanner({
   const pct = progress ? Math.round((progress.current / progress.total) * 100) : 0;
   const eta = progress ? minutesLeft(pace, progress.total) : null;
   const left = eta === null ? null : etaParts(eta);
+  // Answers in of those expected, once the job says.
+  const count =
+    progress && progress.total > 0
+      ? ` ${tArriving('count', { current: progress.current, total: progress.total })}`
+      : '';
 
   return (
     <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <span className="text-sm font-medium">
-            {jobStatus.status === 'waiting' ? t('queued') : t('analyzing')}
+          <span className="text-sm font-medium tabular-nums">
+            {jobStatus.status === 'waiting'
+              ? t('queued')
+              : `${tArriving(firstRun ? 'arriving' : 'moreArriving')}${count}`}
           </span>
         </div>
         {onStop && (
