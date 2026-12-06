@@ -2362,6 +2362,23 @@
         "deleted": "Działanie usunięte",
         "startNow": "Rozpocznij w Edytorze treści"
       },
+      "bulk": {
+        "selectAll": "Zaznacz wszystkie widoczne działania",
+        "selectRow": "Zaznacz {title}",
+        "selected": "Zaznaczono: {count}",
+        "dismiss": "Odrzuć",
+        "delete": "Usuń",
+        "clear": "Wyczyść",
+        "cancel": "Anuluj",
+        "deleteTitle": "{count, plural, one {Usunąć # działanie?} few {Usunąć # działania?} many {Usunąć # działań?} other {Usunąć # działania?}}",
+        "deleteConfirm": "Znikną z Action Center dla wszystkich i jutro same nie wrócą.",
+        "dismissInstead": "Chcesz zostawić je na liście? Odrzuć je zamiast tego: zostaną w Odrzuconych.",
+        "more": "i {count} więcej",
+        "deleteButton": "{count, plural, one {Usuń # działanie} few {Usuń # działania} many {Usuń # działań} other {Usuń # działania}}",
+        "deleted": "{count, plural, one {Usunięto # działanie} few {Usunięto # działania} many {Usunięto # działań} other {Usunięto # działania}}",
+        "dismissed": "{count, plural, one {Odrzucono # działanie} few {Odrzucono # działania} many {Odrzucono # działań} other {Odrzucono # działania}}",
+        "someFailed": "Zmieniono: {done} · nie udało się: {failed}"
+      },
       "empty": {
         "title": "Brak działań",
         "description": "Działania są generowane na podstawie Twoich sygnałów po codziennych przebiegach monitorowania. Gdy pojawią się istotne zadania, zobaczysz je tutaj — jakość ponad ilość."

@@ -2362,6 +2362,23 @@
         "deleted": "Azione eliminata",
         "startNow": "Inizia nell'editor dei contenuti"
       },
+      "bulk": {
+        "selectAll": "Seleziona tutte le azioni mostrate",
+        "selectRow": "Seleziona {title}",
+        "selected": "{count} selezionate",
+        "dismiss": "Ignora",
+        "delete": "Elimina",
+        "clear": "Deseleziona",
+        "cancel": "Annulla",
+        "deleteTitle": "{count, plural, one {Eliminare # azione?} other {Eliminare # azioni?}}",
+        "deleteConfirm": "Escono dall'Action Center per tutti e domani non torneranno da sole.",
+        "dismissInstead": "Vuoi tenerle nell'elenco? Ignorale invece: restano in Ignorate.",
+        "more": "e altre {count}",
+        "deleteButton": "{count, plural, one {Elimina # azione} other {Elimina # azioni}}",
+        "deleted": "{count, plural, one {# azione eliminata} other {# azioni eliminate}}",
+        "dismissed": "{count, plural, one {# azione ignorata} other {# azioni ignorate}}",
+        "someFailed": "{done} modificate · {failed} non modificate"
+      },
       "empty": {
         "title": "Ancora nessuna azione",
         "description": "Le azioni vengono generate dai tuoi segnali dopo l'esecuzione del monitoraggio giornaliero. Quando emergono attività rilevanti, appariranno qui: privilegiamo la qualità rispetto alla quantità."

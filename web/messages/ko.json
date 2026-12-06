@@ -2362,6 +2362,23 @@
         "deleted": "액션이 삭제되었습니다",
         "startNow": "Content Editor에서 시작"
       },
+      "bulk": {
+        "selectAll": "표시된 액션 모두 선택",
+        "selectRow": "{title} 선택",
+        "selected": "{count}개 선택됨",
+        "dismiss": "무시",
+        "delete": "삭제",
+        "clear": "선택 해제",
+        "cancel": "취소",
+        "deleteTitle": "액션 {count}개를 삭제할까요?",
+        "deleteConfirm": "모든 사람의 Action Center에서 사라지며 내일 저절로 돌아오지 않습니다.",
+        "dismissInstead": "목록에 남겨 두시겠어요? 대신 무시하면 '무시됨'에 남습니다.",
+        "more": "외 {count}개",
+        "deleteButton": "액션 {count}개 삭제",
+        "deleted": "액션 {count}개를 삭제했습니다",
+        "dismissed": "액션 {count}개를 무시했습니다",
+        "someFailed": "{done}개 변경 · {failed}개 변경 실패"
+      },
       "empty": {
         "title": "아직 액션이 없습니다",
         "description": "일일 추적 실행 후 시그널을 바탕으로 액션이 생성됩니다. 중요한 작업이 발견되면 여기에 표시됩니다. 양보다 질을 우선합니다."
