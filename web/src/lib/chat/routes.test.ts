@@ -125,7 +125,7 @@ describe('routeRegistry', () => {
   });
 
   // The menu's pages in its order, the Action Center's tabs under it, Agents among them.
-  it('reads the menu: the tabs under the Action Center, Prompts before Visibility', () => {
+  it('reads the menu: the tabs under the Action Center, Visibility before Prompts', () => {
     for (const id of ['action-center/actions', 'action-center/signals', 'action-center/history']) {
       expect(routeById(id, routes)).toMatchObject({ section: 'Action Center' });
     }
@@ -135,7 +135,7 @@ describe('routeRegistry', () => {
     expect(routeRequest('open agent center', routes)?.route.href).toBe('/dashboard/agents');
     expect(routeRequest('open my agents', routes)?.route.href).toBe('/dashboard/agents');
     const ids = routes.map((r) => r.id);
-    expect(ids.indexOf('prompts')).toBeLessThan(ids.indexOf('insights'));
+    expect(ids.indexOf('insights')).toBeLessThan(ids.indexOf('prompts'));
     expect(ids.indexOf('action-center/playbook')).toBe(ids.indexOf('action-center') + 1);
     expect(ids.indexOf('action-center/today')).toBe(ids.indexOf('action-center') + 2);
     // "Actions" opens the Actions tab, not the Action Center.

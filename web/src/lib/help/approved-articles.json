@@ -3266,11 +3266,11 @@
         "set type"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
-          "text": "Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, and each one then appears in **Tracked Competitors** for a head-to-head comparison."
+          "text": "Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics** in the sidebar, right after **Prompts**, and each one then appears in **Tracked Competitors** for a head-to-head comparison."
         },
         {
           "heading": "Open the Competitors page",
@@ -3340,11 +3340,11 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
-          "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
+          "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Prompts**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
         },
         {
           "heading": "Your next goal",
@@ -4636,6 +4636,8 @@
         "change colors",
         "warm colors",
         "cream background",
+        "stone background",
+        "beige menu",
         "focus ring",
         "gold outline",
         "dark theme",
@@ -4648,7 +4650,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -4660,7 +4662,7 @@
         },
         {
           "heading": "The colours",
-          "text": "Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a white menu, its current item in cream; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
+          "text": "Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page and a menu a shade deeper, with white cards on top; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
         },
         {
           "heading": "Dark mode's work area",
@@ -4668,7 +4670,7 @@
         },
         {
           "heading": "Logos",
-          "text": "Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode."
+          "text": "Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode. The logo, its white and its thin border share one rounded square, so no white corner shows around it."
         },
         {
           "heading": "Menus and lists",
@@ -4676,7 +4678,7 @@
         },
         {
           "heading": "The menu's open page",
-          "text": "In the menu on the left, the page you're on has a plain cream background, as in Chat's menu. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream."
+          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a light cream, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
         },
         {
           "heading": "Number cards",
@@ -4708,7 +4710,7 @@
         },
         {
           "heading": "Tables",
-          "text": "Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a thin gold edge on its left, so you see what is picked."
+          "text": "Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a gold edge on its left, so you see what is picked; in light mode the row also turns a faint warm white.\n\nIn a row of choices, such as **Rolling | Daily** or **Table | Locations**, the one you picked is white with a thin gold ring in light mode. Dark mode is unchanged."
         }
       ]
     },
@@ -6430,7 +6432,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -6438,7 +6440,7 @@
         },
         {
           "heading": "One line per area",
-          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. A short line under each title says so. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
+          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. A short line under each title says so. Click **Visibility**, **Prompts**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
@@ -7225,6 +7227,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "pin metrics",
+        "pinned cards",
+        "show all metrics",
         "waiting for answers",
         "answers arriving",
         "overview tab",
@@ -7258,11 +7263,11 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility comes right after Prompts in the **Analytics** group of the menu."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
         },
         {
           "heading": "The tabs and how to reach them",
@@ -7274,7 +7279,7 @@
         },
         {
           "heading": "What to do first",
-          "text": "Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions** (the eye icon) leaves only the summary line, on a narrower dark card; **Show suggestions** brings it back. It stays hidden per brand, on all devices."
+          "text": "Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions** (the eye icon) leaves the summary line, **Ask why in Chat** on its right; **Show suggestions** undoes it. It stays hidden per brand, on all devices."
         },
         {
           "heading": "Your goal's period",
@@ -7286,7 +7291,11 @@
         },
         {
           "heading": "The key metric cards",
-          "text": "Nine cards follow, most with their change **vs previous period** and a small daily line. Four larger cards come first:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n\nThen five smaller cards:\n\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "Nine cards, most with their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
+        },
+        {
+          "heading": "Pin the cards you watch",
+          "text": "One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 9 metrics** opens the other four below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",

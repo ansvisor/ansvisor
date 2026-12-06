@@ -11140,6 +11140,15 @@
       "firstMeasurementHint": "比較できる回答が前の期間にあると、変化が表示されます。"
     },
     "kpi": {
+      "showAll": "{count} 個の指標をすべて表示",
+      "showLess": "表示を減らす",
+      "pinHint": "最大 {max} 個の指標をピン留めすると、ピン留めした順に上の行に表示されます。さらにピン留めすると最も古いものが下に移ります。",
+      "pinLabel": "{metric} を上の行にピン留め",
+      "unpinLabel": "{metric} のピン留めを解除",
+      "pinned": "{metric} をピン留めしました",
+      "unpinned": "{metric} のピン留めを解除しました",
+      "pinnedReplaced": "{metric} をピン留めしました · {replaced} は下に移動",
+      "pinKeepOne": "上の行には少なくとも 1 つの指標が必要です",
       "sectionLabel": "主要指標",
       "noData": "データがありません",
       "viewBreakdown": "{metric}: 内訳を表示",

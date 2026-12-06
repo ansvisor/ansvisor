@@ -256,8 +256,8 @@ describe('MenuAccessSection', () => {
       option.click();
     });
     expect(actions.setRoleMenu).toHaveBeenCalledWith('manager', [
-      'prompts',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',
@@ -298,8 +298,8 @@ describe('MenuAccessSection', () => {
 describe('hiddenForSet', () => {
   it('hides what a ready-made set leaves out, never Action Center', () => {
     expect(hiddenForSet('brand')).toEqual([
-      'prompts',
       'shopping',
+      'prompts',
       'traffic',
       'ads',
       'content',
@@ -341,11 +341,11 @@ describe('MenuAccessSection and the menu’s groups', () => {
       '# Chat',
       'agent',
       '# Analytics',
-      'prompts',
       'insights',
       'mentions',
       'citations',
       'shopping',
+      'prompts',
       'competitors',
       'traffic',
       '# Execution',

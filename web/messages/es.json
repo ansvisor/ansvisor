@@ -11145,6 +11145,15 @@
       "firstMeasurementHint": "Los cambios aparecen cuando un periodo anterior tiene respuestas para comparar."
     },
     "kpi": {
+      "showAll": "Mostrar las {count} métricas",
+      "showLess": "Mostrar menos",
+      "pinHint": "Fija hasta {max} métricas para mantenerlas en la fila superior, en el orden en que las fijas. Fijar una más baja la más antigua.",
+      "pinLabel": "Fijar {metric} en la fila superior",
+      "unpinLabel": "Desfijar {metric}",
+      "pinned": "{metric} fijada",
+      "unpinned": "{metric} desfijada",
+      "pinnedReplaced": "{metric} fijada · {replaced} bajó",
+      "pinKeepOne": "Deja al menos una métrica en la fila superior",
       "sectionLabel": "Métricas clave",
       "noData": "Sin datos",
       "viewBreakdown": "{metric}: ver desglose",

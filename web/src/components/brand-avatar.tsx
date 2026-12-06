@@ -142,15 +142,17 @@ function BrandAvatarInner({
 
   return (
     // A white backing, in both themes: a black logo on a clear background
-    // would vanish on the dark theme's cards (owner's call, 5 Dec 2026).
-    <Avatar className={cn('bg-white', className)}>
+    // would vanish on the dark theme's cards (owner's call, 5 Dec 2026). The
+    // logo and its border take the backing's shape (a caller's rounded-md),
+    // so no white corner shows outside a round border (owner, 6 Dec 2026).
+    <Avatar className={cn('bg-white after:rounded-[inherit]', className)}>
       {src && (
         <AvatarImage
           key={src}
           src={src}
           alt={name}
           onLoadingStatusChange={handleLoadingStatusChange}
-          className={cn('object-contain p-0.5', imageClassName)}
+          className={cn('rounded-[inherit] object-contain p-0.5', imageClassName)}
         />
       )}
       <AvatarFallback

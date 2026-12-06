@@ -39,7 +39,10 @@ describe('stickyTableClasses', () => {
     const c = stickyTableClasses({ stickyFirstColumn: true });
     expect(c.table).toContain('[&_tr>*:first-child]:bg-card');
     expect(c.table).toContain('[&_tbody_tr:hover>*:first-child]:bg-');
-    expect(c.table).toContain('[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted');
+    expect(c.table).toContain(
+      '[&_tbody_tr[data-state=selected]>*:first-child]:bg-[color-mix(in_oklab,var(--gold)_8%,var(--card))]',
+    );
+    expect(c.table).toContain('dark:[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted');
   });
 
   test('with both, the top-left header cell sits above the other sticky cells', () => {

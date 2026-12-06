@@ -11089,6 +11089,15 @@
       "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
+      "showAll": "显示全部 {count} 项指标",
+      "showLess": "收起",
+      "pinHint": "最多固定 {max} 项指标，按固定顺序显示在第一行。再固定一项会把最早固定的移到下方。",
+      "pinLabel": "将{metric}固定到第一行",
+      "unpinLabel": "取消固定{metric}",
+      "pinned": "已固定{metric}",
+      "unpinned": "已取消固定{metric}",
+      "pinnedReplaced": "已固定{metric} · {replaced}已移到下方",
+      "pinKeepOne": "第一行至少保留一项指标",
       "sectionLabel": "关键指标",
       "noData": "暂无数据",
       "viewBreakdown": "{metric}：查看明细",

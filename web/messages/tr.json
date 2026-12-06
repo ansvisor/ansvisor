@@ -11136,6 +11136,15 @@
       "firstMeasurementHint": "Değişimler, önceki bir dönemde karşılaştırılacak yanıt olduğunda görünür."
     },
     "kpi": {
+      "showAll": "{count} metriğin tümünü göster",
+      "showLess": "Daha az göster",
+      "pinHint": "En fazla {max} metriği sabitleyerek üst satırda, sabitlediğiniz sırayla tutun. Bir tane daha sabitlemek en eskisini aşağı indirir.",
+      "pinLabel": "{metric} metriğini üst satıra sabitle",
+      "unpinLabel": "{metric} sabitlemesini kaldır",
+      "pinned": "{metric} sabitlendi",
+      "unpinned": "{metric} sabitlemesi kaldırıldı",
+      "pinnedReplaced": "{metric} sabitlendi · {replaced} aşağı indi",
+      "pinKeepOne": "Üst satırda en az bir metrik kalmalı",
       "sectionLabel": "Temel metrikler",
       "noData": "Veri yok",
       "viewBreakdown": "{metric}: kırılımı görüntüle",

@@ -11154,6 +11154,15 @@
       "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
+      "showAll": "Afficher les {count} indicateurs",
+      "showLess": "Afficher moins",
+      "pinHint": "Épinglez jusqu’à {max} indicateurs pour les garder sur la ligne du haut, dans l’ordre où vous les épinglez. En épingler un de plus fait descendre le plus ancien.",
+      "pinLabel": "Épingler {metric} sur la ligne du haut",
+      "unpinLabel": "Désépingler {metric}",
+      "pinned": "{metric} épinglé",
+      "unpinned": "{metric} désépinglé",
+      "pinnedReplaced": "{metric} épinglé · {replaced} descendu",
+      "pinKeepOne": "Gardez au moins un indicateur sur la ligne du haut",
       "sectionLabel": "Indicateurs clés",
       "noData": "Aucune donnée",
       "viewBreakdown": "{metric} : afficher la répartition",

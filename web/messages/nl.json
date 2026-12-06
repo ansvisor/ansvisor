@@ -11141,6 +11141,15 @@
       "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
+      "showAll": "Alle {count} statistieken tonen",
+      "showLess": "Minder tonen",
+      "pinHint": "Zet tot {max} statistieken vast om ze in de bovenste rij te houden, in de volgorde waarin je ze vastzet. Nog één vastzetten schuift de oudste omlaag.",
+      "pinLabel": "{metric} vastzetten in de bovenste rij",
+      "unpinLabel": "{metric} losmaken",
+      "pinned": "{metric} vastgezet",
+      "unpinned": "{metric} losgemaakt",
+      "pinnedReplaced": "{metric} vastgezet · {replaced} omlaag",
+      "pinKeepOne": "Houd minstens één statistiek in de bovenste rij",
       "sectionLabel": "Belangrijkste statistieken",
       "noData": "Geen gegevens",
       "viewBreakdown": "{metric}: uitsplitsing bekijken",
