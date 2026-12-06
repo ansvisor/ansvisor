@@ -11265,7 +11265,7 @@
       "headToHead": "Confronto diretto",
       "lowSample": "{count, plural, one {Campione ridotto · # risposta} other {Campione ridotto · # risposte}}",
       "you": "Tu",
-      "coverageSov": "Copertura {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompt · Copertura {coverage} · SoV {sov}",
       "scoreDetail": "Menzione in {mentions} risposte · citazione in {citations} · fattore di posizione {factor}",
       "more": "Altri {count}",
       "moreLabel": "Mostra {count, plural, one {# altro brand} other {# altri brand}}",

@@ -11250,7 +11250,7 @@
       "headToHead": "Porównanie bezpośrednie",
       "lowSample": "{count, plural, one {Mała próba · # odpowiedź} few {Mała próba · # odpowiedzi} many {Mała próba · # odpowiedzi} other {Mała próba · # odpowiedzi}}",
       "you": "Ty",
-      "coverageSov": "Pokrycie {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Promptów · Pokrycie {coverage} · SoV {sov}",
       "scoreDetail": "Wzmianka w {mentions} odpowiedziach · cytowanie w {citations} · współczynnik pozycji {factor}",
       "more": "{count} więcej",
       "moreLabel": "Pokaż {count, plural, one {# markę więcej} few {# marki więcej} many {# marek więcej} other {# marek więcej}}",

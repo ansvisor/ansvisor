@@ -11231,7 +11231,7 @@
       "headToHead": "직접 비교",
       "lowSample": "{count, plural, other {적은 샘플 수 · 답변 #개}}",
       "you": "나",
-      "coverageSov": "도달률 {coverage} · 점유율 {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · 도달률 {coverage} · 점유율 {sov}",
       "scoreDetail": "{mentions}개 답변에서 언급됨 · {citations}개에서 인용됨 · 순위 가중치 {factor}",
       "more": "더 보기 ({count}개)",
       "moreLabel": "{count, plural, other {브랜드 #개 더 보기}}",

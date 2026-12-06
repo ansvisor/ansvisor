@@ -11269,7 +11269,7 @@
       "headToHead": "Face-à-face",
       "lowSample": "{count, plural, one {Échantillon faible · # réponse} other {Échantillon faible · # réponses}}",
       "you": "Vous",
-      "coverageSov": "Couverture {coverage} · PdV {sov}",
+      "coverageSov": "{visible}/{prompts} prompts · Couverture {coverage} · PdV {sov}",
       "scoreDetail": "Mentionné dans {mentions} réponses · cité dans {citations} · facteur de position {factor}",
       "more": "{count} de plus",
       "moreLabel": "Afficher {count, plural, one {# autre marque} other {# autres marques}}",

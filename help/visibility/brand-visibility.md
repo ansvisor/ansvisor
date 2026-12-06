@@ -1,10 +1,10 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, prompts with a mention or citation, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-06
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -83,7 +83,7 @@ The trend draws your Visibility over the date range as a bold dark line, its log
 
 ## Leaderboard
 
-The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.
+The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.
 
 **Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
 

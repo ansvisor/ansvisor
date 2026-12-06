@@ -11241,7 +11241,7 @@
       "headToHead": "مواجهة مباشرة",
       "lowSample": "{count, plural, zero {عينة منخفضة · # إجابة} one {عينة منخفضة · إجابة واحدة} two {عينة منخفضة · إجابتان} few {عينة منخفضة · # إجابات} many {عينة منخفضة · # إجابة} other {عينة منخفضة · # إجابة}}",
       "you": "أنت",
-      "coverageSov": "التغطية {coverage} · الحصة من الصوت {sov}",
+      "coverageSov": "{visible}/{prompts} Prompt · التغطية {coverage} · الحصة من الصوت {sov}",
       "scoreDetail": "مذكور في {mentions} من الإجابات · تمت الإشارة إليه في {citations} · عامل الموضع {factor}",
       "more": "{count} إضافي",
       "moreLabel": "عرض {count, plural, zero {# علامة تجارية إضافية} one {علامة تجارية إضافية واحدة} two {علامتان تجاريتان إضافيتان} few {# علامات تجارية إضافية} many {# علامة تجارية إضافية} other {# علامة تجارية إضافية}}",

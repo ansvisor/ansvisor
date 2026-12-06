@@ -7225,6 +7225,7 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "prompts with a mention or citation",
         "waiting for answers",
         "answers arriving",
         "overview tab",
@@ -7258,7 +7259,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -7306,7 +7307,7 @@
         },
         {
           "heading": "Leaderboard",
-          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
+          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Each brand's line also counts the prompts it shows up in, mentioned or cited, out of the prompts with answers in the period, such as **20/200 prompts**. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
         },
         {
           "heading": "By AI platform",

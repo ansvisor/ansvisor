@@ -11204,7 +11204,7 @@
       "headToHead": "正面对决",
       "lowSample": "{count, plural, other {样本量较小 · # 个回答}}",
       "you": "您",
-      "coverageSov": "覆盖率 {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · 覆盖率 {coverage} · SoV {sov}",
       "scoreDetail": "在 {mentions} 个回答中被提及 · 引用 {citations} 次 · 排名因子 {factor}",
       "more": "还有 {count} 个",
       "moreLabel": "{count, plural, other {显示另外 # 个品牌}}",

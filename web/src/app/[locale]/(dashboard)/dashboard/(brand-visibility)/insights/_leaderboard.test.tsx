@@ -1,0 +1,70 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../../../../messages/en.json';
+import type { CompetitorComparisonEntry } from '@/lib/actions/tracking';
+import { Leaderboard } from './_leaderboard';
+
+(
+  globalThis as typeof globalThis & {
+    IS_REACT_ACT_ENVIRONMENT: boolean;
+  }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, ...props }: React.ComponentProps<'a'>) => <a {...props}>{children}</a>,
+}));
+vi.mock('@/components/chat/panel/ask-about-this', () => ({ AskAboutThis: () => null }));
+
+/** A brand on the board; only what its line reads. */
+const brand = (over: Partial<CompetitorComparisonEntry>) =>
+  ({
+    name: 'Brand',
+    isOwnBrand: false,
+    competitorId: undefined,
+    visiblePrompts: 0,
+    promptCount: 200,
+    score: 10,
+    scoreChange: null,
+    mentionAnswers: 0,
+    citationAnswers: 0,
+    positionFactor: null,
+    ...over,
+  }) as unknown as CompetitorComparisonEntry;
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('the leaderboard', () => {
+  it('counts the prompts each brand shows up in, out of the prompts with answers', () => {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Leaderboard
+            brands={[
+              brand({ name: 'Rival', competitorId: 'c1', visiblePrompts: 60, score: 30 }),
+              brand({ name: 'Mine', isOwnBrand: true, visiblePrompts: 20, score: 8 }),
+            ]}
+            providerRows={[]}
+            platforms={null}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    const text = container.textContent ?? '';
+    expect(text).toContain('20/200 prompts · Coverage 10%');
+    expect(text).toContain('60/200 prompts · Coverage 30%');
+  });
+});

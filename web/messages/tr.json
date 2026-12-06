@@ -11251,7 +11251,7 @@
       "headToHead": "Bire Bir",
       "lowSample": "{count, plural, one {Düşük örneklem · # yanıt} other {Düşük örneklem · # yanıt}}",
       "you": "Siz",
-      "coverageSov": "Kapsam {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} prompt · Kapsam {coverage} · SoV {sov}",
       "scoreDetail": "{mentions} yanıtta bahsedildi · {citations} atıf aldı · konum faktörü {factor}",
       "more": "{count} daha",
       "moreLabel": "{count, plural, one {# marka daha göster} other {# marka daha göster}}",

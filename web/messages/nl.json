@@ -11256,7 +11256,7 @@
       "headToHead": "Head-to-head",
       "lowSample": "{count, plural, one {Kleine steekproef · # antwoord} other {Kleine steekproef · # antwoorden}}",
       "you": "U",
-      "coverageSov": "Dekking {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · Dekking {coverage} · SoV {sov}",
       "scoreDetail": "Genoemd in {mentions} antwoorden · geciteerd in {citations} · positiefactor {factor}",
       "more": "Nog {count}",
       "moreLabel": "Toon {count, plural, one {# ander merk} other {# andere merken}}",
