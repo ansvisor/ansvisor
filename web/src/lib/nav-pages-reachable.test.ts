@@ -64,6 +64,10 @@ function contentTabsReach(item: NavItem, header = CONTENT_HEADER) {
 
 /** Each area with pages, by its address, and its page tabs. */
 const TAB_SOURCES: Record<string, TabSource> = {
+  '/dashboard/insights': {
+    name: 'BrandVisibilityTabs (BRAND_VISIBILITY_TABS)',
+    reachable: () => BRAND_VISIBILITY_TABS.map(({ href }) => href),
+  },
   // The Prompts page's one row of tabs (Tracked, Suggestions, Topics,
   // Fan-outs, Volumes): PromptsTabs links each of PROMPTS_SECTIONS to its
   // route, so its sections count once the page draws it.
@@ -78,10 +82,6 @@ const TAB_SOURCES: Record<string, TabSource> = {
         header.includes('PROMPTS_SECTIONS.map(');
       return drawn ? PROMPTS_SECTIONS.map(({ href }) => href) : [];
     },
-  },
-  '/dashboard/insights': {
-    name: 'BrandVisibilityTabs (BRAND_VISIBILITY_TABS)',
-    reachable: () => BRAND_VISIBILITY_TABS.map(({ href }) => href),
   },
   // Agents' tab and its menu entry are both /dashboard/agents, Agent
   // Center's own address: no alias to map.
