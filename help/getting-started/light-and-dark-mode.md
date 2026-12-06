@@ -31,7 +31,7 @@ In dark mode the menu and the page share one tone, and the cards you work in, su
 
 ## Logos
 
-Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
+Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode. The logo, its white and its thin border share one rounded square, so no white corner shows around it.
 
 ## Menus and lists
 
