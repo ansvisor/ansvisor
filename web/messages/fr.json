@@ -429,6 +429,7 @@
       "correctSentiment": "Corriger le sentiment nécessite un forfait",
       "connectBotLogs": "Connecter les journaux de bots nécessite un forfait",
       "uploadBotLogs": "Importer des journaux de bots nécessite un forfait",
+      "uploadGscGenAi": "Importer des rapports Search Console nécessite un abonnement",
       "connectIntegrations": "Connecter une intégration nécessite un forfait",
       "mapProperties": "Choisir une propriété nécessite un forfait",
       "setProductFeed": "Modifier les paramètres du flux de produits nécessite un forfait",
@@ -15972,6 +15973,45 @@
         "positionsTip": "Voyez dans Positions si vous êtes cité pour un prompt suivi lié à cette page",
         "addPrompts": "Ajouter des prompts",
         "addPromptsTip": "Aucun prompt suivi ne concerne encore cette page"
+      },
+      "genAi": {
+        "title": "Les réponses IA de Google",
+        "subtitle": "AI Overviews et AI Mode, depuis la Search Console",
+        "upload": "Importer le rapport",
+        "uploadAgain": "Importer un rapport plus récent",
+        "uploading": "Lecture du rapport…",
+        "uploaded": "{days, plural, one {# jour} other {# jours}} et {pages, plural, one {# page} other {# pages}} enregistrés, {from} – {to}.",
+        "failed": "Impossible de charger ces chiffres. Rechargez la page pour réessayer.",
+        "empty": "Voyez à quelle fréquence AI Overviews et AI Mode de Google affichent vos pages et vous apportent des clics. La Search Console a ces chiffres mais ne les partage pas automatiquement : importez donc son rapport :",
+        "steps": {
+          "open": "Dans la Search Console, ouvrez Performances › IA générative pour votre site.",
+          "export": "Cliquez sur Exporter et choisissez Télécharger au format CSV.",
+          "upload": "Cliquez ici sur Importer le rapport et choisissez le fichier zip.",
+          "askManager": "Demandez à un admin ou à un manager de l'importer ici."
+        },
+        "stats": {
+          "clicks": "Clics",
+          "impressions": "Impressions",
+          "ctr": "CTR"
+        },
+        "change": "{change} par rapport à la période précédente",
+        "vsBefore": "Comparé au même nombre de jours avant",
+        "noDaysInRange": "Aucun chiffre pour cette période. Vos imports couvrent {from} – {to}.",
+        "pages": {
+          "title": "Pages principales, {from} – {to}"
+        },
+        "legend": "AI Overviews et AI Mode ensemble, tels que la Search Console les indique. Dernier import {date}.",
+        "until": "Chiffres jusqu'au {day}.",
+        "stale": "Cet import date de plus de {days} jours. Importez un rapport plus récent pour voir les derniers jours.",
+        "errors": {
+          "unreadable": "Ce fichier n'a pas pu être lu. Importez le zip ou les fichiers CSV de l'export de la Search Console.",
+          "not_gen_ai": "Il s'agit du rapport Performances principal de la Search Console. Exportez plutôt le rapport IA générative.",
+          "no_days": "Ce fichier ne contient aucun jour. Importez l'export du rapport IA générative.",
+          "too_large": "Ce fichier est trop volumineux. Exportez une période plus courte.",
+          "invalid": "Les chiffres de ce fichier n'ont pas pu être lus. Exportez à nouveau le rapport et importez-le.",
+          "forbidden": "Seuls les admins et les managers peuvent importer ce rapport.",
+          "failed": "L'enregistrement du rapport a échoué. Réessayez."
+        }
       },
       "untracked": {
         "title": "Requêtes Google non suivies",

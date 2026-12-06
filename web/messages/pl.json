@@ -429,6 +429,7 @@
       "correctSentiment": "Korygowanie wydźwięku wymaga planu",
       "connectBotLogs": "Podłączanie logów botów wymaga planu",
       "uploadBotLogs": "Przesyłanie logów botów wymaga planu",
+      "uploadGscGenAi": "Przesyłanie raportów Search Console wymaga planu",
       "connectIntegrations": "Podłączanie integracji wymaga planu",
       "mapProperties": "Wybór usługi wymaga planu",
       "setProductFeed": "Zmiana ustawień pliku danych o produktach wymaga planu",
@@ -15953,6 +15954,45 @@
         "positionsTip": "Sprawdź w Pozycjach, czy jesteś cytowany dla monitorowanego promptu dotyczącego tej strony",
         "addPrompts": "Dodaj Prompty",
         "addPromptsTip": "Żaden monitorowany Prompt nie dotyczy jeszcze tej strony"
+      },
+      "genAi": {
+        "title": "Odpowiedzi AI Google",
+        "subtitle": "AI Overviews i AI Mode, z Search Console",
+        "upload": "Prześlij raport",
+        "uploadAgain": "Prześlij nowszy raport",
+        "uploading": "Odczytywanie raportu…",
+        "uploaded": "Zapisano {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} i {pages, plural, one {# stronę} few {# strony} many {# stron} other {# strony}}, {from} – {to}.",
+        "failed": "Nie udało się wczytać tych liczb. Odśwież stronę, aby spróbować ponownie.",
+        "empty": "Zobacz, jak często AI Overviews i AI Mode Google pokazują Twoje strony i przynoszą Ci kliknięcia. Search Console ma te liczby, ale nie udostępnia ich automatycznie, więc prześlij jej raport:",
+        "steps": {
+          "open": "W Search Console otwórz Skuteczność › Generatywna AI dla swojej witryny.",
+          "export": "Kliknij Eksportuj i wybierz Pobierz plik CSV.",
+          "upload": "Kliknij tutaj Prześlij raport i wybierz plik zip.",
+          "askManager": "Poproś administratora lub menedżera, aby przesłał go tutaj."
+        },
+        "stats": {
+          "clicks": "Kliknięcia",
+          "impressions": "Wyświetlenia",
+          "ctr": "CTR"
+        },
+        "change": "{change} w porównaniu z poprzednim okresem",
+        "vsBefore": "W porównaniu z tą samą liczbą dni wcześniej",
+        "noDaysInRange": "Brak liczb dla tego zakresu. Twoje przesłane raporty obejmują {from} – {to}.",
+        "pages": {
+          "title": "Najczęstsze strony, {from} – {to}"
+        },
+        "legend": "AI Overviews i AI Mode razem, tak jak podaje je Search Console. Ostatnie przesłanie {date}.",
+        "until": "Liczby do {day}.",
+        "stale": "Ten raport ma ponad {days} dni. Prześlij nowszy raport, aby zobaczyć ostatnie dni.",
+        "errors": {
+          "unreadable": "Nie udało się odczytać tego pliku. Prześlij plik zip lub pliki CSV z eksportu Search Console.",
+          "not_gen_ai": "To główny raport Skuteczność z Search Console. Wyeksportuj zamiast niego raport Generatywna AI.",
+          "no_days": "Ten plik nie zawiera dni. Prześlij eksport raportu Generatywna AI.",
+          "too_large": "Ten plik jest za duży. Wyeksportuj krótszy zakres dat.",
+          "invalid": "Nie udało się odczytać liczb z tego pliku. Wyeksportuj raport ponownie i prześlij go.",
+          "forbidden": "Tylko administratorzy i menedżerowie mogą przesłać ten raport.",
+          "failed": "Nie udało się zapisać raportu. Spróbuj ponownie."
+        }
       },
       "untracked": {
         "title": "Niemonitorowane zapytania z Google",

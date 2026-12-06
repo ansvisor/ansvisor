@@ -27,6 +27,7 @@ import { formatTrafficBucketDate } from './_charts';
 import { PagePromptsDialog } from './_page-prompts-dialog';
 import { NeedsTag, SourceUnavailable } from './_source-gate';
 import { UntrackedQueriesCard } from './_untracked-queries';
+import { GoogleGenAiCard } from './_google-gen-ai';
 import { getTrafficGooglePages } from '@/lib/traffic-reads';
 import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
@@ -302,6 +303,9 @@ export function GoogleSection({
           />
         </div>
       )}
+
+      {/* Uploaded from Search Console's Generative AI report: no connection needed. */}
+      <GoogleGenAiCard brandId={brandId} dateWindow={dateWindow} canUpload={canManage} />
 
       <PagePromptsDialog
         key={promptsOpened}

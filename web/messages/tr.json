@@ -429,6 +429,7 @@
       "correctSentiment": "Duyguyu düzeltmek için bir plan gerekir",
       "connectBotLogs": "Bot günlüklerini bağlamak için bir plan gerekir",
       "uploadBotLogs": "Bot günlüklerini yüklemek için bir plan gerekir",
+      "uploadGscGenAi": "Search Console raporu yüklemek için bir plan gerekir",
       "connectIntegrations": "Bir entegrasyon bağlamak için bir plan gerekir",
       "mapProperties": "Bir mülk seçmek için bir plan gerekir",
       "setProductFeed": "Ürün feed'i ayarını değiştirmek için bir plan gerekir",
@@ -15954,6 +15955,45 @@
         "positionsTip": "Bu sayfa hakkındaki takip edilen bir Prompt için Atıflar alıp almadığınızı Sıralamalar'da görün",
         "addPrompts": "Prompt ekle",
         "addPromptsTip": "Henüz bu sayfayla ilgili takip edilen bir Prompt yok"
+      },
+      "genAi": {
+        "title": "Google'ın AI cevapları",
+        "subtitle": "AI Overviews ve AI Mode, Search Console'dan",
+        "upload": "Raporu yükle",
+        "uploadAgain": "Yeni rapor yükle",
+        "uploading": "Rapor okunuyor…",
+        "uploaded": "{days, plural, one {# gün} other {# gün}} ve {pages, plural, one {# sayfa} other {# sayfa}} kaydedildi, {from} – {to}.",
+        "failed": "Bu sayılar yüklenemedi. Tekrar denemek için sayfayı yenileyin.",
+        "empty": "Google'ın AI Overviews ve AI Mode cevaplarının sayfalarınızı ne sıklıkla gösterdiğini ve size ne kadar tıklama getirdiğini görün. Search Console bu sayıları tutuyor ama otomatik paylaşmıyor; bu yüzden raporunu yükleyin:",
+        "steps": {
+          "open": "Search Console'da sitenizin Performans › Üretken yapay zeka raporunu açın.",
+          "export": "Dışa aktar'a tıklayıp CSV dosyasını indir'i seçin.",
+          "upload": "Burada Raporu yükle'ye tıklayıp zip dosyasını seçin.",
+          "askManager": "Bir admin ya da yöneticiden buraya yüklemesini isteyin."
+        },
+        "stats": {
+          "clicks": "Tıklama",
+          "impressions": "Gösterim",
+          "ctr": "TO"
+        },
+        "change": "önceki döneme göre {change}",
+        "vsBefore": "Önceki aynı sayıda günle karşılaştırma",
+        "noDaysInRange": "Bu aralık için sayı yok. Yüklemeleriniz {from} – {to} arasını kapsıyor.",
+        "pages": {
+          "title": "En çok görünen sayfalar, {from} – {to}"
+        },
+        "legend": "AI Overviews ve AI Mode birlikte, Search Console'un verdiği gibi. Son yükleme {date}.",
+        "until": "Sayılar {day} tarihine kadar.",
+        "stale": "Bu yükleme {days} günden eski. Son günleri görmek için yeni bir rapor yükleyin.",
+        "errors": {
+          "unreadable": "Bu dosya okunamadı. Search Console'un dışa aktarımındaki zip ya da CSV dosyalarını yükleyin.",
+          "not_gen_ai": "Bu, Search Console'un ana Performans raporu. Bunun yerine Üretken yapay zeka raporunu dışa aktarın.",
+          "no_days": "Bu dosyada gün verisi yok. Üretken yapay zeka raporunun dışa aktarımını yükleyin.",
+          "too_large": "Bu dosya çok büyük. Daha kısa bir tarih aralığını dışa aktarın.",
+          "invalid": "Bu dosyadaki sayılar okunamadı. Raporu yeniden dışa aktarıp yükleyin.",
+          "forbidden": "Bu raporu yalnız adminler ve yöneticiler yükleyebilir.",
+          "failed": "Rapor kaydedilemedi. Tekrar deneyin."
+        }
       },
       "untracked": {
         "title": "Takip edilmeyen Google sorguları",

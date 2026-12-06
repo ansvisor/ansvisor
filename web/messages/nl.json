@@ -429,6 +429,7 @@
       "correctSentiment": "Sentiment corrigeren vereist een abonnement",
       "connectBotLogs": "Bot-logs koppelen vereist een abonnement",
       "uploadBotLogs": "Bot-logs uploaden vereist een abonnement",
+      "uploadGscGenAi": "Search Console-rapporten uploaden vereist een abonnement",
       "connectIntegrations": "Een integratie koppelen vereist een abonnement",
       "mapProperties": "Een property kiezen vereist een abonnement",
       "setProductFeed": "De productfeed-instelling wijzigen vereist een abonnement",
@@ -15959,6 +15960,45 @@
         "positionsTip": "Bekijk in Posities of u wordt geciteerd voor een gevolgde Prompt over deze pagina",
         "addPrompts": "Prompts toevoegen",
         "addPromptsTip": "Er gaat nog geen gevolgde Prompt over deze pagina"
+      },
+      "genAi": {
+        "title": "De AI-antwoorden van Google",
+        "subtitle": "AI Overviews en AI Mode, uit Search Console",
+        "upload": "Rapport uploaden",
+        "uploadAgain": "Nieuwer rapport uploaden",
+        "uploading": "Rapport wordt gelezen…",
+        "uploaded": "{days, plural, one {# dag} other {# dagen}} en {pages, plural, one {# pagina} other {# pagina's}} opgeslagen, {from} – {to}.",
+        "failed": "Deze cijfers konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.",
+        "empty": "Zie hoe vaak AI Overviews en AI Mode van Google je pagina's tonen en je klikken opleveren. Search Console heeft deze cijfers maar deelt ze niet automatisch, dus upload het rapport:",
+        "steps": {
+          "open": "Open in Search Console Prestaties › Generatieve AI voor je site.",
+          "export": "Klik op Exporteren en kies CSV downloaden.",
+          "upload": "Klik hier op Rapport uploaden en kies het zipbestand.",
+          "askManager": "Vraag een admin of manager om het hier te uploaden."
+        },
+        "stats": {
+          "clicks": "Klikken",
+          "impressions": "Vertoningen",
+          "ctr": "CTR"
+        },
+        "change": "{change} t.o.v. de periode ervoor",
+        "vsBefore": "Vergeleken met hetzelfde aantal dagen ervoor",
+        "noDaysInRange": "Geen cijfers voor deze periode. Je uploads beslaan {from} – {to}.",
+        "pages": {
+          "title": "Toppagina's, {from} – {to}"
+        },
+        "legend": "AI Overviews en AI Mode samen, zoals Search Console ze rapporteert. Laatste upload {date}.",
+        "until": "Cijfers tot {day}.",
+        "stale": "Deze upload is ouder dan {days} dagen. Upload een nieuwer rapport om de laatste dagen te zien.",
+        "errors": {
+          "unreadable": "Dit bestand kon niet worden gelezen. Upload de zip of de CSV-bestanden uit de export van Search Console.",
+          "not_gen_ai": "Dit is het hoofdrapport Prestaties van Search Console. Exporteer in plaats daarvan het rapport Generatieve AI.",
+          "no_days": "Dit bestand bevat geen dagen. Upload de export van het rapport Generatieve AI.",
+          "too_large": "Dit bestand is te groot. Exporteer een kortere periode.",
+          "invalid": "De cijfers in dit bestand konden niet worden gelezen. Exporteer het rapport opnieuw en upload het.",
+          "forbidden": "Alleen admins en managers kunnen dit rapport uploaden.",
+          "failed": "Het rapport opslaan is mislukt. Probeer het opnieuw."
+        }
       },
       "untracked": {
         "title": "Niet-gevolgde Google-zoekopdrachten",
