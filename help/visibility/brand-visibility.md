@@ -62,7 +62,7 @@ A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
 ## Pin the cards you watch
 
-One row shows five cards: at first Visibility, Mentions, Citations, Coverage and Net sentiment. **Show all 9 metrics** opens the other four below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand.
+One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 9 metrics** opens the other four below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand.
 
 ## Coverage and the rates
 

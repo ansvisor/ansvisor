@@ -24,12 +24,16 @@ export type KpiKey = (typeof KPI_KEYS)[number];
 /** At most this many cards in the row. */
 export const MAX_KPI_PINS = 5;
 
-/** Until the person pins: the four larger cards of before, and Coverage. */
+/**
+ * Until the person pins: Visibility, then Coverage (in how many prompts you
+ * show up, read with the score: owner, 6 Dec 2026), Mentions, Citations and
+ * Net sentiment.
+ */
 export const DEFAULT_KPI_PINS: readonly KpiKey[] = [
   'visibility',
+  'coverage',
   'mentions',
   'citations',
-  'coverage',
   'netSentiment',
 ];
 

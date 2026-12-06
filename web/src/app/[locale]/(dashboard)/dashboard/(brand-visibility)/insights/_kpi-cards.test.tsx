@@ -117,9 +117,9 @@ describe('the two rows', () => {
     render(plan(47, 50), {}, {}, false);
     expect(cards('kpi-row-main').map(label)).toEqual([
       'Visibility',
+      'Coverage',
       'Mentions',
       'Citations',
-      'Coverage',
       'Net sentiment',
     ]);
     expect(cards('kpi-row-more')).toEqual([]);
@@ -276,9 +276,9 @@ describe('"How is this calculated?" on the cards', () => {
     );
     expect(labels).toEqual([
       'Visibility: how is this calculated?',
+      'Coverage: how is this calculated?',
       'Mentions: how is this calculated?',
       'Citations: how is this calculated?',
-      'Coverage: how is this calculated?',
       'Net sentiment: how is this calculated?',
       'Share of voice: how is this calculated?',
       'Avg. position: how is this calculated?',
@@ -393,14 +393,14 @@ describe('pinning the cards', () => {
     render(plan(47, 50));
     pin('Pin Citation rate to the top row');
     expect(rowLabels()).toEqual([
+      'Coverage',
       'Mentions',
       'Citations',
-      'Coverage',
       'Net sentiment',
       'Citation rate',
     ]);
     expect(pinStore.kept).toEqual([
-      ['mentions', 'citations', 'coverage', 'netSentiment', 'citationRate'],
+      ['coverage', 'mentions', 'citations', 'netSentiment', 'citationRate'],
     ]);
     expect(JSON.parse(localStorage.getItem('ansvisor.insights.kpiPins')!)).toEqual(
       pinStore.kept[0],
@@ -410,7 +410,7 @@ describe('pinning the cards', () => {
   it('moves an unpinned card down without opening its page', () => {
     render(plan(47, 50));
     pin('Unpin Visibility');
-    expect(rowLabels()).toEqual(['Mentions', 'Citations', 'Coverage', 'Net sentiment']);
+    expect(rowLabels()).toEqual(['Coverage', 'Mentions', 'Citations', 'Net sentiment']);
     expect(onBreakdown).not.toHaveBeenCalled();
   });
 

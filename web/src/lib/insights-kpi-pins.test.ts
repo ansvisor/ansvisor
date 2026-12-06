@@ -38,7 +38,7 @@ describe('the pinned metric cards', () => {
     const change = toggleKpiPin(DEFAULT_KPI_PINS, 'citationRate');
     expect(change).toEqual({
       kind: 'pinned',
-      pins: ['mentions', 'citations', 'coverage', 'netSentiment', 'citationRate'],
+      pins: ['coverage', 'mentions', 'citations', 'netSentiment', 'citationRate'],
       key: 'citationRate',
       replaced: 'visibility',
     });
