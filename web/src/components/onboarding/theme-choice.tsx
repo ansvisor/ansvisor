@@ -9,8 +9,8 @@ import { cn } from '@/lib/utils';
 const emptySubscribe = () => () => {};
 
 /**
- * Light or dark, in onboarding's corner: a new person starts on the dark
- * theme (NEW_USER_THEME) with no menu yet to find the sun/moon button in.
+ * Light or dark, in onboarding's corner: a new person starts on
+ * NEW_USER_THEME (light) with no menu yet to find the sun/moon button in.
  * A click switches at once and is kept like the menu's button keeps it
  * (next-themes, per browser); the line under it says where to change it
  * later. Never blocks a step.

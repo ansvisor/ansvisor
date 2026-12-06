@@ -42,7 +42,7 @@ function SignInView({
 
   return (
     <>
-      {/* Before the page: a browser with no theme yet starts on dark, for a while
+      {/* Before the page: a browser with no theme yet starts on light
           (config/theme.ts). New and returning people look the same here. */}
       <NewUserTheme />
       <AuthShell

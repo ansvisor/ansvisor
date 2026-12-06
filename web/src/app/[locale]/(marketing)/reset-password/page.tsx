@@ -8,7 +8,7 @@ export default function ResetPasswordPage() {
 
   return (
     <>
-      {/* Before the page: a browser with no theme yet starts on dark, for a while (config/theme.ts). */}
+      {/* Before the page: a browser with no theme yet starts on light (config/theme.ts). */}
       <NewUserTheme />
       <AuthShell cta={{ href: '/sign-in', label: t('signIn') }} brandAboveCard>
         <AuthCard title={t('resetPasswordTitle')} subtitle={t('resetPasswordSubtitle')}>

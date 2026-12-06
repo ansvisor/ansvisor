@@ -7,6 +7,7 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { localeDirection } from '@/i18n/locales';
 import { routing } from '@/i18n/routing';
 import { Toaster } from '@/components/ui/sonner';
+import { LightOnce } from '@/components/theme/light-once';
 
 export default async function LocaleLayout({
   children,
@@ -27,6 +28,8 @@ export default async function LocaleLayout({
 
   return (
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+      {/* Every browser switched to light once (config/theme.ts). */}
+      <LightOnce />
       <NextIntlClientProvider messages={messages} locale={uiLocale}>
         <DirectionProvider direction={localeDirection(uiLocale)}>
           <FormatLocale locale={uiLocale} />
