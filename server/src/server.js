@@ -50,6 +50,7 @@ import { runTrackingJob, recoverWaitingJobs } from './lib/job-runner.js';
 import { joinPersonRoom } from './lib/socket-rooms.js';
 import { listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
+import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
 import { rebuildQueuedCitationRollups, REBUILD_QUEUE_SCHEDULE } from './lib/citations-rollups.js';
 import { sweepActionValidation } from './lib/action-center/validate.js';
 import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
@@ -1003,6 +1004,12 @@ server.listen(PORT, async () => {
     recoverWaitingJobs(io).catch((err) => logger.error({ err }, 'waiting-job recovery failed'));
   await recover();
   setInterval(recover, 60_000);
+
+  // Fill the Insights rollups' history where a migration's new columns left
+  // it empty (00587: Overview's Named first and Citation share cards), in the
+  // background and brand by brand, so no one has to run the backfill script.
+  // Once every brand is filled it only reads; never blocks the start.
+  fillInsightsRollupsOnStart();
 
   // Rebuild the citation rollups of brands whose prompts changed topic
   // (00118), and the Insights days of deleted prompts (00192), within
