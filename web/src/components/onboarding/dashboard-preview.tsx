@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { isDashboardHomeItem } from '@/config/home';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useAdsEnabled } from '@/components/providers/ads-provider';
+import { NAV_ACTIVE_FILL } from '@/components/layout/nav-item-classes';
 
 export interface DashboardPreviewCompetitor {
   name: string;
@@ -125,11 +126,10 @@ export function DashboardPreview({
                   .map((item) => (
                     <div
                       key={item.href}
+                      aria-current={isDashboardHomeItem(item.href) ? 'page' : undefined}
                       className={cn(
                         'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium',
-                        isDashboardHomeItem(item.href)
-                          ? 'bg-accent text-accent-foreground'
-                          : 'text-muted-foreground',
+                        isDashboardHomeItem(item.href) ? NAV_ACTIVE_FILL : 'text-muted-foreground',
                       )}
                     >
                       <item.icon className="h-4 w-4 shrink-0" />
