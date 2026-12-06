@@ -1096,6 +1096,7 @@
       "skip": "Odrzuć bez podawania przyczyny"
     },
     "tabs": {
+      "playbookDone": "Wszystkie kroki wykonane",
       "label": "Sekcje Action Center",
       "playbook": "Playbook",
       "review": "Wymaga weryfikacji",

@@ -1096,6 +1096,7 @@
       "skip": "이유를 밝히지 않고 숨기기"
     },
     "tabs": {
+      "playbookDone": "모든 단계 완료",
       "label": "Action Center 섹션",
       "playbook": "Playbook",
       "review": "검토 필요",

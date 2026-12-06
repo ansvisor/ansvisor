@@ -1096,6 +1096,7 @@
       "skip": "Ignora senza specificare il motivo"
     },
     "tabs": {
+      "playbookDone": "Tutti i passaggi completati",
       "label": "Sezioni del Centro azioni",
       "playbook": "Playbook",
       "review": "Da verificare",

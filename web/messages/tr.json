@@ -1096,6 +1096,7 @@
       "skip": "Neden belirtmeden yoksay"
     },
     "tabs": {
+      "playbookDone": "Tüm adımlar tamamlandı",
       "label": "Aksiyon Merkezi bölümleri",
       "playbook": "Playbook",
       "review": "İnceleme gerekiyor",

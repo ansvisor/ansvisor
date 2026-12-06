@@ -1096,6 +1096,7 @@
       "skip": "Ignorer sans préciser de raison"
     },
     "tabs": {
+      "playbookDone": "Toutes les étapes sont faites",
       "label": "Sections du Centre d'actions",
       "playbook": "Playbook",
       "review": "À examiner",

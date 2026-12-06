@@ -1097,6 +1097,7 @@
       "skip": "Dismiss without saying why"
     },
     "tabs": {
+      "playbookDone": "Every step is done",
       "label": "Action Center sections",
       "playbook": "Playbook",
       "review": "Needs review",

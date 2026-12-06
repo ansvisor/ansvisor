@@ -1096,6 +1096,7 @@
       "skip": "Descartar sem informar o motivo"
     },
     "tabs": {
+      "playbookDone": "Todas as etapas concluídas",
       "label": "Seções da Central de ações",
       "playbook": "Playbook",
       "review": "Requer revisão",

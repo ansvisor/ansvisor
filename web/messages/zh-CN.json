@@ -1096,6 +1096,7 @@
       "skip": "直接忽略，不填写原因"
     },
     "tabs": {
+      "playbookDone": "所有步骤已完成",
       "label": "行动中心板块",
       "playbook": "Playbook",
       "review": "待审核",

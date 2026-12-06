@@ -1096,6 +1096,7 @@
       "skip": "Ohne Angabe von Gründen verwerfen"
     },
     "tabs": {
+      "playbookDone": "Alle Schritte erledigt",
       "label": "Bereiche des Aktionszentrums",
       "playbook": "Playbook",
       "review": "Prüfung erforderlich",

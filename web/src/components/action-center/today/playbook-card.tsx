@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -7,6 +8,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { ACTION_CENTER_PLAYBOOK } from '@/lib/action-center/tabs';
 import type { PlaybookView } from '@/lib/actions/playbooks';
 import { cn } from '@/lib/utils';
+import { rememberPlaybookDone } from '@/lib/playbooks/done-tab';
+import { useBrandStore } from '@/stores/use-brand-store';
 import { TodaySection } from './today-parts';
 import { useTodayPart } from './use-today';
 
@@ -24,6 +27,12 @@ export function PlaybookTodayCard({ read }: { read: Promise<PlaybookView | null>
   const t = useTranslations('playbooks');
   const tCard = useTranslations('actionCenter.today.playbook');
   const load = useTodayPart(read);
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  // Every step done: the Playbook tab steps aside to the row's end (lib/playbooks/done-tab.ts).
+  const allDone = load.status === 'ready' ? load.data.started && !load.data.next : null;
+  useEffect(() => {
+    if (brandId && allDone !== null) rememberPlaybookDone(brandId, allDone);
+  }, [brandId, allDone]);
   if (load.status !== 'ready') return null;
   const playbook = load.data;
   if (playbook.started && !playbook.next) return null;

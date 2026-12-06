@@ -1096,6 +1096,7 @@
       "skip": "Afwijzen zonder reden"
     },
     "tabs": {
+      "playbookDone": "Alle stappen gedaan",
       "label": "Secties van Action Center",
       "playbook": "Playbook",
       "review": "Beoordeling vereist",

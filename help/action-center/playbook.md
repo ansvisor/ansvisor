@@ -4,14 +4,14 @@ route: /dashboard/action-center/playbook
 keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-06
 last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [docs/guides/action-center.mdx]
 ---
-**Playbook** is the first tab of the **Action Center**, and where it opens until your first wins are done (then it opens on **Today**): a 14-day road map for your brand, built for your kind of site (online store, B2B, consumer service or app) and one goal, such as **Get onto AI shopping shelves** or **Stand out in comparisons**. Every step ticks itself from your data, so you never mark one done by hand.
+**Playbook** is the first tab of the **Action Center**, and where it opens until your first wins are done (then it opens on **Today**): a 14-day road map for your brand, built for your kind of site (online store, B2B, consumer service or app) and one goal, such as **Get onto AI shopping shelves** or **Stand out in comparisons**. Every step ticks itself from your data, so you never mark one done by hand. Once every step is done, the **Playbook** tab moves to the end of the Action Center's tabs with a tick, out of the way but still there for your steps and the day-14 report.
 
 ## Choosing a goal
 
