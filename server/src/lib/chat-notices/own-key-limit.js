@@ -80,13 +80,13 @@ export function renderOwnKeyLimitEmail({
     renews: dayOf(renewsAt, locale),
   });
   const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-  <h1 style="font-size:18px;color:#111827;margin:0 0 8px 0;">${title}</h1>
-  <p style="font-size:14px;color:#111827;margin:0 0 16px 0;">${body}</p>
-  <p style="font-size:14px;color:#111827;margin:0 0 16px 0;">${t('ownKeyLimit.estimate')}</p>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 8px 0;">${title}</h1>
+  <p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${body}</p>
+  <p style="font-size:14px;color:#1C1A17;margin:0 0 16px 0;">${t('ownKeyLimit.estimate')}</p>
   <div style="margin:24px 0;">
-    <a href="${escapeHtml(url)}" style="background:#111827;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${t('ownKeyLimit.button')}</a>
+    <a href="${escapeHtml(url)}" style="background:#1C1A17;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${t('ownKeyLimit.button')}</a>
   </div>
-  <p style="font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:16px;">
+  <p style="font-size:12px;color:#6E685E;border-top:1px solid #EBE6DE;padding-top:16px;">
     ${t('ownKeyLimit.footer')}
   </p>
 </div>`;

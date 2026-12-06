@@ -122,8 +122,8 @@ describe('renderPulseEmail', () => {
       settingsUrl: 'https://example.com/settings',
     });
 
-    expect(html).toContain('color:#059669;">▲ 0 pts vs the 7 days before</div>');
-    expect(html).not.toContain('color:#dc2626;">▼ 0');
+    expect(html).toContain('color:#067647;">▲ 0 pts vs the 7 days before</div>');
+    expect(html).not.toContain('color:#B42318;">▼ 0');
   });
 
   // D1/D2/D4 (metric dictionary): the score is points out of 100, the trend
