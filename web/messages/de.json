@@ -18126,6 +18126,11 @@
     "workFilter": {
       "all": "Alle Arbeit"
     },
+    "suggestButton": {
+      "label": "Prompts vorschlagen",
+      "ready": "{count} bereit",
+      "title": "Prompts ansehen, die Menschen KI zu Ihren Themen stellen und die Sie noch nicht verfolgen"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt gelöscht} other {{count} Prompts gelöscht}}",
       "bulkDone": "{action, select, resume {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} fortgesetzt} other {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} pausiert}}",

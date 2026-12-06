@@ -18129,6 +18129,11 @@
     "workFilter": {
       "all": "Tout le travail"
     },
+    "suggestButton": {
+      "label": "Suggérer des prompts",
+      "ready": "{count} prêts",
+      "title": "Voir les prompts que les gens posent à l'IA sur vos sujets et que vous ne suivez pas encore"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt supprimé} other {{count} Prompts supprimés}}",
       "bulkDone": "{action, select, resume {Suivi repris pour {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Suivi mis en pause pour {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",

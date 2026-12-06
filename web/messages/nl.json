@@ -18116,6 +18116,11 @@
     "workFilter": {
       "all": "Al het werk"
     },
+    "suggestButton": {
+      "label": "Prompts voorstellen",
+      "ready": "{count} klaar",
+      "title": "Bekijk prompts die mensen AI stellen over je onderwerpen en die je nog niet volgt"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt verwijderd} other {{count} Prompts verwijderd}}",
       "bulkDone": "{action, select, resume {Tracking hervat voor {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Tracking gepauzeerd voor {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",

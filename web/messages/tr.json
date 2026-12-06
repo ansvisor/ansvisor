@@ -18111,6 +18111,11 @@
     "workFilter": {
       "all": "Tüm işler"
     },
+    "suggestButton": {
+      "label": "Prompt öner",
+      "ready": "{count} hazır",
+      "title": "Konularınız hakkında insanların yapay zekâya sorduğu, henüz takip etmediğiniz promptları görün"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt silindi} other {{count} Prompt silindi}}",
       "bulkDone": "{action, select, resume {{count, plural, one {{count} Prompt} other {{count} Prompt}} için takip sürdürüldü} other {{count, plural, one {{count} Prompt} other {{count} Prompt}} için takip duraklatıldı}}",

@@ -17729,6 +17729,11 @@
     "workFilter": {
       "all": "All work"
     },
+    "suggestButton": {
+      "label": "Suggest prompts",
+      "ready": "{count} ready",
+      "title": "See prompts people ask AI about your topics that you don't track yet"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt deleted} other {{count} prompts deleted}}",
       "bulkDone": "{action, select, resume {Tracking resumed for {count, plural, one {{count} prompt} other {{count} prompts}}} other {Tracking paused for {count, plural, one {{count} prompt} other {{count} prompts}}}}",

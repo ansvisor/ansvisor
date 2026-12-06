@@ -18121,6 +18121,11 @@
     "workFilter": {
       "all": "Todo o trabalho"
     },
+    "suggestButton": {
+      "label": "Sugerir prompts",
+      "ready": "{count} prontos",
+      "title": "Veja prompts que as pessoas fazem à IA sobre seus temas e que você ainda não acompanha"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt excluído} other {{count} Prompts excluídos}}",
       "bulkDone": "{action, select, resume {Rastreamento retomado para {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Rastreamento pausado para {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",

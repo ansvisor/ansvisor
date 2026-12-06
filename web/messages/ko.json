@@ -18091,6 +18091,11 @@
     "workFilter": {
       "all": "모든 작업"
     },
+    "suggestButton": {
+      "label": "프롬프트 제안",
+      "ready": "{count}개 준비됨",
+      "title": "사람들이 내 주제에 대해 AI에 묻지만 아직 추적하지 않는 프롬프트 보기"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt를 삭제했습니다} other {Prompt {count}개를 삭제했습니다}}",
       "bulkDone": "{action, select, resume {{count, plural, other {Prompt {count}개}}의 추적을 재개했습니다} other {{count, plural, other {Prompt {count}개}}의 추적을 일시 중지했습니다}}",
