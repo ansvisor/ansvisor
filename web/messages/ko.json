@@ -11117,6 +11117,15 @@
       "firstMeasurementHint": "이전 기간에 비교할 답변이 있으면 변화가 표시됩니다."
     },
     "kpi": {
+      "showAll": "지표 {count}개 모두 보기",
+      "showLess": "간단히 보기",
+      "pinHint": "지표를 최대 {max}개까지 고정하면 고정한 순서대로 맨 윗줄에 표시됩니다. 하나 더 고정하면 가장 오래된 지표가 아래로 내려갑니다.",
+      "pinLabel": "{metric}을(를) 맨 윗줄에 고정",
+      "unpinLabel": "{metric} 고정 해제",
+      "pinned": "{metric} 고정됨",
+      "unpinned": "{metric} 고정 해제됨",
+      "pinnedReplaced": "{metric} 고정됨 · {replaced} 아래로 이동",
+      "pinKeepOne": "맨 윗줄에 지표를 하나 이상 두세요",
       "sectionLabel": "핵심 지표",
       "noData": "데이터 없음",
       "viewBreakdown": "{metric}: 세부정보 보기",

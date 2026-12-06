@@ -2,10 +2,10 @@
 title: Switch between light and dark mode
 route: /dashboard
 keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
-synonyms: [change colors, warm colors, cream background, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
+synonyms: [change colors, warm colors, cream background, stone background, beige menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2026-12-06
+last_checked: 2026-12-06
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -19,7 +19,7 @@ On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log
 
 ## The colours
 
-Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a white menu, its current item in cream; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.
+Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page and a menu a shade deeper, with white cards on top; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.
 
 When you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.
 
@@ -31,7 +31,7 @@ In dark mode the menu and the page share one tone, and the cards you work in, su
 
 ## Logos
 
-Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
+Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode. The logo, its white and its thin border share one rounded square, so no white corner shows around it.
 
 ## Menus and lists
 
@@ -39,7 +39,7 @@ In a menu, a drop-down or a search list, the item you're on is plain cream, like
 
 ## The menu's open page
 
-In the menu on the left, the page you're on has a plain cream background, as in Chat's menu. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream.
+In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a light cream, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream.
 
 ## Number cards
 
@@ -75,4 +75,6 @@ On a trackpad, a sideways swipe scrolls the table or chart under it and never ta
 
 ## Tables
 
-Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a thin gold edge on its left, so you see what is picked.
+Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a gold edge on its left, so you see what is picked; in light mode the row also turns a faint warm white.
+
+In a row of choices, such as **Rolling | Daily** or **Table | Locations**, the one you picked is white with a thin gold ring in light mode. Dark mode is unchanged.

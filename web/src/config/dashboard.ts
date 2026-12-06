@@ -107,9 +107,9 @@ export interface NavGroup {
 /**
  * The left menu (the owner's decisions of 2026-11-17, from the mockup,
  * replacing 2026-11-11's order): analytics before execution. Chat first, in
- * no group. ANALYTICS, with Prompts first (adding prompts is the way in, and
- * where everyone lands: config/home.ts), then Visibility, Competitors, AI
- * Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
+ * no group. ANALYTICS, with Visibility first (the result, owner 2026-12-06),
+ * then Prompts (the way in, where a brand with no answers lands:
+ * config/home.ts), Competitors, AI Referral Traffic and Ads, last and only with ADS_ENABLED. EXECUTION:
  * the Action Center first, as a group of its own tabs (Today, Actions,
  * Signals, Agents, at its own address so its menu section, links and Chat's
  * routes stay, only with the new Chat on and a plan with agents, and
@@ -138,23 +138,6 @@ export const dashboardNav: NavGroup[] = [
   {
     title: 'Analytics',
     items: [
-      // Prompts first: adding prompts is the way in.
-      {
-        title: 'Prompts',
-        href: '/dashboard/prompts',
-        icon: Globe,
-        children: [
-          { title: 'Tracked Prompts', href: '/dashboard/prompts/tracked' },
-          { title: 'Prompt Suggestions', href: '/dashboard/prompts/suggestions' },
-          // Was the Topics page (/dashboard/topics, which redirects here).
-          { title: 'Topics', href: '/dashboard/prompts/topics' },
-          { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
-          // Named Volumes on the menu and its tab (nav.promptsInsights, the
-          // owner's mockup of 2026-11-30); the title and the address stay, so
-          // its links keep working.
-          { title: 'Prompts Insights', href: '/dashboard/prompts/insights' },
-        ],
-      },
       // Brand Visibility (the owner's mockup): one page with its tabs, a
       // group like Prompts and Content. Each tab keeps its page's address
       // (Mentions & Sentiment, Citations and Product Visibility were items
@@ -181,8 +164,27 @@ export const dashboardNav: NavGroup[] = [
           },
         ],
       },
-      // The head-to-head with each competitor, after Visibility, whose
-      // Leaderboard still opens it.
+      // Prompts after Visibility (owner, 2026-12-06): the result first, then
+      // what is measured. A brand with no answers still lands on Tracked
+      // Prompts (config/home.ts).
+      {
+        title: 'Prompts',
+        href: '/dashboard/prompts',
+        icon: Globe,
+        children: [
+          { title: 'Tracked Prompts', href: '/dashboard/prompts/tracked' },
+          { title: 'Prompt Suggestions', href: '/dashboard/prompts/suggestions' },
+          // Was the Topics page (/dashboard/topics, which redirects here).
+          { title: 'Topics', href: '/dashboard/prompts/topics' },
+          { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
+          // Named Volumes on the menu and its tab (nav.promptsInsights, the
+          // owner's mockup of 2026-11-30); the title and the address stay, so
+          // its links keep working.
+          { title: 'Prompts Insights', href: '/dashboard/prompts/insights' },
+        ],
+      },
+      // The head-to-head with each competitor, after Visibility and Prompts;
+      // Visibility's Leaderboard still opens it.
       {
         title: 'Competitors',
         href: '/dashboard/competitors',

@@ -81,100 +81,100 @@ export function SummaryLine({
     }
   };
 
+  const factNodes = shown.map((fact, i) => (
+    <Fragment key={fact.key}>
+      {i > 0 && (
+        <span className="text-muted-foreground/40" aria-hidden>
+          •
+        </span>
+      )}
+      <span>
+        {fact.parts.map((part, j) => (
+          <Fragment key={j}>
+            {j > 0 && ' '}
+            <span
+              className={cn(
+                'tabular-nums',
+                part.bold && 'font-semibold',
+                part.tone && ['font-medium', TONE_TEXT[part.tone]],
+                fact.labelled && j === 0 && 'sr-only',
+              )}
+            >
+              {part.text}
+            </span>
+          </Fragment>
+        ))}
+      </span>
+    </Fragment>
+  ));
+  const askWhy = (
+    <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
+  );
+  const copyButton = (
+    <HeaderIconAction label={t('copy')}>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        onClick={copy}
+        aria-label={t('copy')}
+        className="text-muted-foreground"
+      >
+        <Copy className="h-3.5 w-3.5" />
+      </Button>
+    </HeaderIconAction>
+  );
+  const contextNode = context && (
+    <span
+      className="text-xs text-muted-foreground"
+      title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
+    >
+      {context}
+    </span>
+  );
+
+  if (full) {
+    // On its own card, as Mentions' and Citations' headlines (owner, 6 Dec
+    // 2026): what moved, with the compared range, Copy and Show suggestions
+    // under it, and Ask why on the right, level with both rows.
+    return (
+      <section
+        aria-label={t('label')}
+        data-slot="since-line"
+        className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px]', className)}
+      >
+        <div data-slot="since-text" className="min-w-0 flex-1 basis-72">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+            <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
+            {factNodes}
+          </div>
+          <div
+            data-slot="since-actions"
+            className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5"
+          >
+            {contextNode}
+            {copyButton}
+            {trailing}
+          </div>
+        </div>
+        {askWhy}
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label={t('label')}
       data-slot="since-line"
-      className={cn(
-        'flex flex-wrap items-center gap-x-2.5 gap-y-1.5',
-        full ? 'text-[13.5px]' : 'text-[13px]',
-        className,
-      )}
+      className={cn('flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]', className)}
     >
-      {full && <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
       {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
-      {shown.map((fact, i) => (
-        <Fragment key={fact.key}>
-          {i > 0 && (
-            <span className="text-muted-foreground/40" aria-hidden>
-              •
-            </span>
-          )}
-          <span>
-            {fact.parts.map((part, j) => (
-              <Fragment key={j}>
-                {j > 0 && ' '}
-                <span
-                  className={cn(
-                    'tabular-nums',
-                    part.bold && 'font-semibold',
-                    part.tone && ['font-medium', TONE_TEXT[part.tone]],
-                    fact.labelled && j === 0 && 'sr-only',
-                  )}
-                >
-                  {part.text}
-                </span>
-              </Fragment>
-            ))}
-          </span>
-        </Fragment>
-      ))}
-      {full ? (
-        // On its own card the line is two rows: what moved, then what to do with
-        // it, Ask why and Copy at the start, the compared range at the end.
-        <div
-          data-slot="since-actions"
-          className="flex basis-full flex-wrap items-center gap-x-2.5 gap-y-1.5"
-        >
-          <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
-          <HeaderIconAction label={t('copy')}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={copy}
-              aria-label={t('copy')}
-              className="text-muted-foreground"
-            >
-              <Copy className="h-3.5 w-3.5" />
-            </Button>
-          </HeaderIconAction>
-          <span className="flex-1" />
-          {context && (
-            <span
-              className="text-xs text-muted-foreground"
-              title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
-            >
-              {context}
-            </span>
-          )}
-          {trailing}
-        </div>
-      ) : (
-        <>
-          <span className="flex-1" />
-          {context && (
-            <span
-              className="text-xs text-muted-foreground"
-              title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
-            >
-              {context}
-            </span>
-          )}
-          <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
-          <HeaderIconAction label={t('copy')}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={copy}
-              aria-label={t('copy')}
-              className="text-muted-foreground"
-            >
-              <Copy className="h-3.5 w-3.5" />
-            </Button>
-          </HeaderIconAction>
-          {trailing}
-        </>
-      )}
+      {factNodes}
+      <span className="flex-1" />
+      {contextNode}
+      {askWhy}
+      {copyButton}
+      {trailing}
     </section>
   );
 }
