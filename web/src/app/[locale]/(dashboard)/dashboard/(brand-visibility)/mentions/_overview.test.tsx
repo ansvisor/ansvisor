@@ -339,13 +339,14 @@ describe('CompetitorTable', () => {
   it('puts you first, then competitors by mentions and how often they name you too', () => {
     render(<CompetitorTable overview={overview} brand="Ansvisor" />);
     const headers = [...container.querySelectorAll('th')].map((th) => th.textContent);
-    // Responses naming each brand: occurrences aren't kept for competitors.
-    expect(headers).toEqual(['Brand', 'Responses', 'Rate', 'Also names you']);
+    // AI answers naming each brand: occurrences aren't kept for competitors.
+    expect(headers).toEqual(['Brand', 'AI answers', 'Rate', 'Also names you']);
     const rows = [...container.querySelectorAll('tbody tr')].map((r) =>
       [...r.querySelectorAll('td')].map((td) => td.textContent),
     );
-    // The last column asks about competitors: empty for you, not "—".
-    expect(rows[0]).toEqual(['AnsvisorYou', '100', '25.0%', '']);
+    // The last column asks about competitors: a quiet "—" for you, so the
+    // cell doesn't look like data still loading.
+    expect(rows[0]).toEqual(['AnsvisorYou', '100', '25.0%', '—']);
     // Each competitor's mentions that name you too, and their share.
     expect(rows.slice(1)).toEqual([
       ['Profound', '260', '65.0%', '41 · 16%'],
@@ -353,7 +354,8 @@ describe('CompetitorTable', () => {
       ['Peec AI', '90', '22.5%', '36 · 40%'],
     ]);
     // Sentiment is measured toward your brand alone, and shown in the KPI cards.
-    expect(container.textContent).not.toMatch(/Sentiment|—/);
+    expect(container.textContent).not.toMatch(/Sentiment/);
+    expect(headers).toHaveLength(4);
   });
 });
 

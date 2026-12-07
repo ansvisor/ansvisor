@@ -18065,13 +18065,13 @@
       },
       "competitors": {
         "title": "Competitor framing",
-        "description": "How often AI names each brand, and how often in the same responses as you.",
+        "description": "How often AI names each brand, and how often in the same AI answers as you.",
         "tableLabel": "Mentions of your brand and competitors",
         "brand": "Brand",
-        "mentions": "Responses",
+        "mentions": "AI answers",
         "rate": "Rate",
         "alsoNamesYou": "Also names you",
-        "alsoNamesYouTip": "Of the responses naming this competitor, how many name {brand} too, and what share of its mentions that is.",
+        "alsoNamesYouTip": "Of the AI answers naming this competitor, how many name {brand} too, and what share of its mentions that is.",
         "you": "You",
         "none": "No competitors yet. Add them on the Competitors page to compare."
       }

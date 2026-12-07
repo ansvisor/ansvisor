@@ -18455,7 +18455,7 @@
         "description": "Hoe vaak AI elk merk noemt, en hoe vaak in dezelfde antwoorden als u.",
         "tableLabel": "Vermeldingen van uw merk en concurrenten",
         "brand": "Merk",
-        "mentions": "Antwoorden",
+        "mentions": "AI-antwoorden",
         "rate": "Percentage",
         "alsoNamesYou": "Noemt u ook",
         "alsoNamesYouTip": "Van de antwoorden waarin deze concurrent wordt genoemd: hoeveel noemen ook {brand}, en welk aandeel van de vermeldingen dat is.",

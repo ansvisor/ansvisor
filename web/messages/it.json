@@ -18464,7 +18464,7 @@
         "description": "Con quale frequenza l'IA nomina ciascun brand e quante volte nelle stesse risposte in cui compari tu.",
         "tableLabel": "Menzioni del tuo brand e dei concorrenti",
         "brand": "Brand",
-        "mentions": "Risposte",
+        "mentions": "Risposte dell'IA",
         "rate": "Tasso",
         "alsoNamesYou": "Nomina anche te",
         "alsoNamesYouTip": "Tra le risposte che nominano questo concorrente, quante nominano anche {brand} e quale quota delle sue menzioni rappresenta.",

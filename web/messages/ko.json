@@ -18430,7 +18430,7 @@
         "description": "AI가 각 브랜드를 언급하는 빈도 및 귀사와 동일한 답변에서 함께 언급하는 빈도입니다.",
         "tableLabel": "귀사 브랜드 및 경쟁사 언급 현황",
         "brand": "브랜드",
-        "mentions": "답변 수",
+        "mentions": "AI 답변",
         "rate": "비율",
         "alsoNamesYou": "귀사 동시 언급",
         "alsoNamesYouTip": "해당 경쟁사를 언급한 답변 중 {brand}도 함께 언급한 답변 수와 해당 경쟁사 전체 언급 중 차지하는 비중입니다.",

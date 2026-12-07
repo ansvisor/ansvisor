@@ -18454,7 +18454,7 @@
         "description": "AIが各ブランドを言及する頻度と、貴社と同じ回答内で言及する頻度です。",
         "tableLabel": "貴社ブランドと競合他社の言及数",
         "brand": "ブランド",
-        "mentions": "回答数",
+        "mentions": "AIの回答",
         "rate": "割合",
         "alsoNamesYou": "貴社も同時に言及",
         "alsoNamesYouTip": "この競合他社を挙げている回答のうち、{brand}も挙げている回答の数とその割合です。",

@@ -18403,7 +18403,7 @@
         "description": "AI 提及各品牌的频率，以及与您的品牌在同一回答中同时出现的频率。",
         "tableLabel": "您的品牌与竞争对手的提及情况",
         "brand": "品牌",
-        "mentions": "回答数",
+        "mentions": "AI 回答",
         "rate": "提及率",
         "alsoNamesYou": "同时提及您",
         "alsoNamesYouTip": "在提及该竞对的回答中，同时提及 {brand} 的回答数量及其占该竞对提及总量的比例。",
