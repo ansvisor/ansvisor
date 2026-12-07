@@ -22315,6 +22315,8 @@
       "promptSuggestionsUsedUp": "Les suggestions de configuration sont épuisées pour aujourd'hui. Ajoutez vos propres prompts à chaque sujet ci-dessous pour continuer."
     },
     "settings": {
+      "contentLanguage": "Langue du contenu",
+      "contentLanguageHint": "Les suggestions de prompts, les sujets et le contenu sont rédigés dans cette langue. Vos prompts suivis restent inchangés.",
       "trackingTab": "Suivi",
       "competitorsTab": "Concurrents",
       "generalDescription": "Mettez à jour les informations de base de votre marque.",

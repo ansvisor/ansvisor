@@ -22296,6 +22296,8 @@
       "promptSuggestionsUsedUp": "Sugestie dotyczące konfiguracji na dzisiaj się wyczerpały. Aby kontynuować, dodaj własne Prompty do każdego tematu poniżej."
     },
     "settings": {
+      "contentLanguage": "Język treści",
+      "contentLanguageHint": "Sugestie promptów, tematy i treści są pisane w tym języku. Śledzone prompty pozostają bez zmian.",
       "trackingTab": "Śledzenie",
       "competitorsTab": "Konkurenci",
       "generalDescription": "Zaktualizuj podstawowe informacje o marce.",

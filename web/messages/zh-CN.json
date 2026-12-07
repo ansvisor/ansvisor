@@ -22250,6 +22250,8 @@
       "promptSuggestionsUsedUp": "今天的设置建议额度已用尽。请在下方各主题中添加您自己的 Prompt 以继续。"
     },
     "settings": {
+      "contentLanguage": "内容语言",
+      "contentLanguageHint": "提示词建议、主题和内容将使用此语言撰写。您跟踪的提示词保持不变。",
       "trackingTab": "追踪",
       "competitorsTab": "竞争对手",
       "generalDescription": "更新您品牌的基本信息。",

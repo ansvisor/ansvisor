@@ -22307,6 +22307,8 @@
       "promptSuggestionsUsedUp": "As sugestões de configuração se esgotaram por hoje. Adicione seus próprios prompts a cada tópico abaixo para continuar."
     },
     "settings": {
+      "contentLanguage": "Idioma do conteúdo",
+      "contentLanguageHint": "Sugestões de prompts, tópicos e conteúdo são escritos neste idioma. Seus prompts acompanhados continuam como estão.",
       "trackingTab": "Rastreamento",
       "competitorsTab": "Concorrentes",
       "generalDescription": "Atualize as informações básicas da sua marca.",

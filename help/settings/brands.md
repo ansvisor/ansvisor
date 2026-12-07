@@ -1,11 +1,11 @@
 ---
 title: Manage your brands in Settings
 route: /dashboard/settings/brands
-keywords: [brands, brand settings, all brands, add brand, switch brand, brand list, edit brand]
+keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand]
 synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear]
 plan: all
-updated: 2026-12-02
-last_checked: 2026-12-02
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -20,6 +20,10 @@ Your brands and their settings are in **Settings › Brands**, the first section
 ## A brand's settings
 
 A brand opens with **Brands › its name** at the top. Click **Brands** to go back, or click the brand's name, marked with a small arrow, to open another brand's settings. The tabs are as before: **General**, **Domains**, **Tracking**, **Competitors**, **Brand facts** where it's on, **Integrations**, **People** and **Danger zone**. Admins and managers change them; only admins delete a brand. Saving **General**, or changing the brand's domains or competitors, also checks its stored AI shopping cards again, so **Visibility › Products** shows your products under the names you saved. Topics and prompts are on the **Prompts** page.
+
+## The brand's content language
+
+On a brand's **General** tab, **Content language** is the language Ansvisor writes the brand's prompt suggestions, topics and content in. It's set when you add the brand. Change it there if suggestions come in the wrong language, then click **Save changes**. Your tracked prompts stay as they are.
 
 ## The brand's logo
 

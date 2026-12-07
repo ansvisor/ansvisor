@@ -22297,6 +22297,8 @@
       "promptSuggestionsUsedUp": "Bugünlük kurulum önerileri tükendi. Devam etmek için aşağıdaki her konuya kendi promptlarınızı ekleyin."
     },
     "settings": {
+      "contentLanguage": "İçerik dili",
+      "contentLanguageHint": "Prompt önerileri, konular ve içerikler bu dilde yazılır. Takip ettiğiniz Prompt'lar olduğu gibi kalır.",
       "trackingTab": "Takip",
       "competitorsTab": "Rakipler",
       "generalDescription": "Markanızın temel bilgilerini güncelleyin.",
