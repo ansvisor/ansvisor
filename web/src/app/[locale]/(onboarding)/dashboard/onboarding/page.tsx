@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { createBrand, markBrandAsEcommerce } from '@/lib/actions/brand';
+import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
+import { syncDomains } from '@/lib/actions/brand-domain';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
 import { createTopics, getTopics } from '@/lib/actions/topic';
@@ -870,6 +871,8 @@ export default function OnboardingPage() {
 
       setOrganizationId(orgId);
 
+      // Topics suggested in another language or market are asked again.
+      let askTopics = suggestedTopics.length === 0;
       // Create brand if not already created
       if (!createdBrand) {
         // Setup after purchase: never with a plan that lapsed meanwhile.
@@ -919,12 +922,40 @@ export default function OnboardingPage() {
           region: brand.region,
           language: brand.language,
         });
+      } else {
+        // Back → Continue: the brand is updated in place with what changed,
+        // as Add Brand does (#447). Kept only in this page before, a market or
+        // language changed on the way back never reached the brand, and
+        // everything generated later (prompt suggestions, content) used the
+        // first pass's language.
+        let brand = await updateBrand(createdBrand.id, {
+          name: brandName.trim(),
+          description: description.trim() || null,
+          region,
+          state: region === 'US' ? usState || null : null,
+          language,
+        });
+        const previousDomain =
+          createdBrand.domains.find((d) => d.isPrimary)?.domain ?? createdBrand.domains[0]?.domain;
+        if (domain !== (previousDomain ?? '')) {
+          const domains = await syncDomains(
+            createdBrand.id,
+            domain ? [{ domain, isPrimary: true }] : [],
+          );
+          brand = { ...brand, domains };
+        }
+        if (brand.language !== createdBrand.language || brand.region !== createdBrand.region) {
+          setSuggestedTopics([]);
+          askTopics = true;
+        }
+        setCreatedBrand(brand);
+        updateBrandInStore(brand.id, brand);
       }
 
       setStep(3);
 
       // Auto-suggest topics
-      if (suggestedTopics.length === 0) {
+      if (askTopics) {
         fetchTopicSuggestions();
       }
     } catch (err) {

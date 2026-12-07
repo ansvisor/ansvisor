@@ -192,7 +192,10 @@ vi.mock('@/lib/actions/competitor', () => ({
   addCompetitor: vi.fn(),
 }));
 const createBrand = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/brand', () => ({ createBrand, markBrandAsEcommerce: vi.fn() }));
+const updateBrand = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/brand', () => ({ createBrand, updateBrand, markBrandAsEcommerce: vi.fn() }));
+const syncDomains = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/brand-domain', () => ({ syncDomains }));
 const getTrackedPromptCount = vi.hoisted(() => vi.fn(async () => 10));
 vi.mock('@/lib/actions/prompt', () => ({
   getPromptCapacity: vi.fn(async () => ({ maxPrompts: 50, used: 0 })),
@@ -467,6 +470,45 @@ describe('topic suggestions', () => {
     expect(createBrand).toHaveBeenCalledOnce();
     expect(setup.suggestTopics).toHaveBeenCalledOnce();
     expect(topicRows()).toEqual(['Espresso', 'Cold brew']);
+  });
+
+  it('update the brand in place on Back → Continue, never a second one', async () => {
+    db.ownBrand = false;
+    const brand = {
+      id: 'b1',
+      organizationId: 'org-1',
+      name: 'Acme',
+      slug: 'acme',
+      region: 'US',
+      language: 'en',
+      domains: [{ id: 'd1', brandId: 'b1', domain: 'acme.com', isPrimary: true }],
+    };
+    createBrand.mockResolvedValueOnce({ brand });
+    updateBrand.mockResolvedValueOnce(brand);
+    setup.suggestTopics.mockResolvedValue({ topics: ['Espresso', 'Cold brew'] });
+    await render();
+    await type('brandName', 'Acme');
+    await type('website', 'acme.com');
+    await act(async () => button('Continue')!.click());
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(text()).toContain('Choose topics to monitor');
+
+    await act(async () => button('Back')!.click());
+    expect(text()).toContain('Select your target market');
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(createBrand).toHaveBeenCalledOnce();
+    expect(updateBrand).toHaveBeenCalledExactlyOnceWith('b1', {
+      name: 'Acme',
+      description: null,
+      region: 'US',
+      state: null,
+      language: 'en',
+    });
+    // Same domain: nothing to sync; same language and market: topics kept.
+    expect(syncDomains).not.toHaveBeenCalled();
+    expect(setup.suggestTopics).toHaveBeenCalledOnce();
   });
 
   it('are not fetched on coming back with topics saved', async () => {
