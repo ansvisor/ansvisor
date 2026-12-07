@@ -66,6 +66,7 @@ import {
   type PageType,
 } from '@/lib/content/drafts';
 import { DOCUMENT_ACCEPT, readDocumentFile } from '@/lib/content/import-document';
+import { pageUnreadReason } from '@/lib/content/write-this';
 import {
   overlapOptions,
   pagePath,
@@ -563,9 +564,12 @@ export function NewContentDialog({
     CONTENT_GENERATE.started();
     try {
       // An existing page Start chose to optimize brings its live text; if it
-      // can't be read, the draft starts with its title, and says so.
+      // can't be read, the draft starts with its title, and says so. The
+      // agent has nothing to suggest changes to then: it writes a new
+      // version of the page instead.
       let bodyHtml = start.bodyHtml;
       let pageAuthor = existing ? undefined : start.pageAuthor;
+      let method = startMethod;
       if (existing) {
         const read = await importContentPage(brandId, existing.url);
         if ('page' in read) {
@@ -573,11 +577,16 @@ export function NewContentDialog({
           pageAuthor = read.page.author;
         } else {
           bodyHtml = undefined;
-          toast.warning(t('start.pageUnread', { page: pagePath(existing.url) }));
+          const page = pagePath(existing.url);
+          const why = pageUnreadReason(read.error, read.status);
+          if (who === 'agent') {
+            method = 'create';
+            toast.info(t('start.pageUnreadAgent', { page, why }), { duration: 12_000 });
+          } else toast.warning(t('start.pageUnread', { page }));
         }
       }
       const id = await createContentDraft(brandId, {
-        method: startMethod,
+        method,
         title: startTitle,
         pageType: start.pageType,
         typePicked: start.picked,
@@ -591,7 +600,7 @@ export function NewContentDialog({
         return;
       }
       if (who === 'agent') {
-        await sendToAgent(id, bodyHtml);
+        await sendToAgent(id, bodyHtml, method);
         return;
       }
       CONTENT_GENERATE.completed();
@@ -611,7 +620,7 @@ export function NewContentDialog({
    * dialog stays until it does. It stays in the Library as a draft if it
    * can't start.
    */
-  const sendToAgent = async (id: string, bodyHtml: string | undefined) => {
+  const sendToAgent = async (id: string, bodyHtml: string | undefined, method: DraftMethod) => {
     const openDraft = {
       label: t('start.openDraft'),
       onClick: () => router.push(contentEditorPath(id)),
@@ -624,11 +633,11 @@ export function NewContentDialog({
           brandId,
           title: startTitle,
           pageType: start?.pageType ?? null,
-          method: startMethod,
+          method,
           sourceUrl: existing?.url ?? start?.sourceUrl ?? null,
           bodyHtml: bodyHtml ?? '',
           // As the draft started: a page brought in aims at its own length.
-          rules: startingRules(startMethod, bodyHtml),
+          rules: startingRules(method, bodyHtml),
           language: brandLanguage,
         },
         describeRule,

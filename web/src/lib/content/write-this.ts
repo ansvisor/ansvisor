@@ -1,7 +1,7 @@
 import type { ContentOpportunity } from '@/types';
 import { opportunityPageType } from './asset-types';
 import { refreshYears } from './current-year';
-import type { DraftMethod, PageType } from './drafts';
+import type { DraftMethod, PageImportError, PageType } from './drafts';
 import { opportunityStart } from './opportunity-start';
 import { pagePath } from './overlap';
 import { detectPageType, type SiteType } from './page-types';
@@ -31,19 +31,45 @@ export function writeThisStart(
   /** A page of the brand's to expand instead of the new page (similarPages), picked in the dialog. */
   expand: WriteThisPage | null = null,
 ): WriteThisStart {
-  const suggested = opportunity.brief?.suggestedTitle?.trim();
-  const title = suggested || refreshYears(opportunity.title);
-  const pageType =
-    opportunityPageType(opportunity.sourceData?.assets?.[0]?.type, siteType) ??
-    startPageType({ title }, siteType).pageType;
+  const newPage = writeThisNewPage(opportunity, siteType);
   const page = opportunityStart(opportunity).page ?? expand;
-  if (!page) return { method: 'create', title, pageType, page: null };
+  if (!page) return newPage;
+  const { pageType } = newPage;
   return {
     method: 'optimize',
     title: page.title || pagePath(page.url),
     pageType: detectPageType({ url: page.url, title: page.title }, siteType) ?? pageType,
     page,
   };
+}
+
+/**
+ * The new page Write this writes for an opportunity: the brief's suggested
+ * title, else the opportunity's, and the page type the opportunity names,
+ * else the one its title reads as. Also what it writes when the existing
+ * page it works on can't be read (startWriteThis).
+ */
+export function writeThisNewPage(
+  opportunity: Pick<ContentOpportunity, 'title' | 'sourceData' | 'brief'>,
+  siteType: SiteType,
+): WriteThisStart {
+  const suggested = opportunity.brief?.suggestedTitle?.trim();
+  const title = suggested || refreshYears(opportunity.title);
+  const pageType =
+    opportunityPageType(opportunity.sourceData?.assets?.[0]?.type, siteType) ??
+    startPageType({ title }, siteType).pageType;
+  return { method: 'create', title, pageType, page: null };
+}
+
+/** Why a page couldn't be read, in the words a toast gives it. */
+export type PageUnreadReason = 'blocked' | 'timeout' | 'missing' | 'other';
+
+/** A page read's failure as the reason a person is told. */
+export function pageUnreadReason(error: PageImportError, status?: number): PageUnreadReason {
+  if (error === 'timeout') return 'timeout';
+  if (error === 'http_error' && (status === 404 || status === 410)) return 'missing';
+  if (error === 'http_error' && [401, 403, 429, 503].includes(status ?? 0)) return 'blocked';
+  return 'other';
 }
 
 export type WriteThisPage = { url: string; title: string | null };

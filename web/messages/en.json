@@ -12089,6 +12089,7 @@
         "detectedOpportunity": "Picked from the opportunity.",
         "openEditor": "Open editor",
         "pageUnread": "Couldn't read {page}: the draft starts with its title.",
+        "pageUnreadAgent": "Couldn't read {page}: {why, select, blocked {its site turned the read away} timeout {it answered too slowly} missing {it isn't there} other {it couldn't be reached}}. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
         "failed": "Couldn't start the draft. Try again.",
         "sendToTeam": "Send to Action Center",
         "sent": "Sent to the Action Center",
@@ -14572,7 +14573,7 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Cancel",
       "confirm": "Write this",
-      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title.",
+      "pageUnread": "Couldn't read {page}: {why, select, blocked {its site turned the read away} timeout {it answered too slowly} missing {it isn't there} other {it couldn't be reached}}. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
       "similar": {
         "title": "{count, plural, one {Your site has a similar page} other {Your site has # similar pages}}",
         "hint": "Expand one of them, or write the new page anyway.",

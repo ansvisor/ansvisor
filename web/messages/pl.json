@@ -12464,6 +12464,7 @@
         "detectedOpportunity": "Pobrano z okazji.",
         "openEditor": "Otwórz edytor",
         "pageUnread": "Nie udało się odczytać strony {page}: wersja robocza zaczyna się od jej tytułu.",
+        "pageUnreadAgent": "Nie udało się odczytać {page}: {why, select, blocked {witryna zablokowała odczyt} timeout {strona odpowiadała zbyt wolno} missing {strona nie istnieje} other {strona była niedostępna}}. Agent pisze jej nową wersję na podstawie briefu. Aby zamiast tego zoptymalizować opublikowaną stronę, wklej jej tekst w edytorze.",
         "failed": "Nie udało się utworzyć wersji roboczej. Spróbuj ponownie.",
         "sendToTeam": "Wyślij do Centrum akcji",
         "sent": "Wysłano do Centrum akcji",
@@ -14947,7 +14948,7 @@
       "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
       "cancel": "Anuluj",
       "confirm": "Napisz to",
-      "pageUnread": "Nie udało się odczytać strony {page}, więc nie można jeszcze zaproponować zmian. Opcja „Wyślij do edytora” rozpocznie pracę na podstawie tytułu.",
+      "pageUnread": "Nie udało się odczytać {page}: {why, select, blocked {witryna zablokowała odczyt} timeout {strona odpowiadała zbyt wolno} missing {strona nie istnieje} other {strona była niedostępna}}. Agent pisze jej nową wersję na podstawie briefu. Aby zamiast tego zoptymalizować opublikowaną stronę, wklej jej tekst w edytorze.",
       "similar": {
         "title": "{count, plural, one {Twoja witryna ma podobną stronę} few {Twoja witryna ma # podobne strony} many {Twoja witryna ma # podobnych stron} other {Twoja witryna ma # podobnej strony}}",
         "hint": "Rozbuduj jedną z nich albo mimo to napisz nową stronę.",

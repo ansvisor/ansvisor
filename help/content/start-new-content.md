@@ -4,8 +4,8 @@ route: /dashboard/content/library
 keywords: [new content, create page, optimize page, content agent, import page, page type, site type]
 synonyms: [write a new article, start a draft, new page, improve an existing page]
 plan: all
-updated: 2026-12-04
-last_checked: 2026-12-01
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -64,7 +64,7 @@ On an online shop, the brief's **Shopping path** shows only once the brand has a
 ## Choose who does it
 
 - **Me**, the default: **Open editor** opens the draft for you to write.
-- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.
+- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. If the existing page can't be read, it writes a new version of it instead, and says why. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.
 - **Team**: **Send to Action Center** saves the draft in the Library and sends it to the Action Center as an action. Pick a teammate in **Assign to**, or leave it unassigned.
 
 ## If the agent can't start

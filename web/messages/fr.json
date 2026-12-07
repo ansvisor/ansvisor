@@ -12483,6 +12483,7 @@
         "detectedOpportunity": "Déterminé d'après l'opportunité.",
         "openEditor": "Ouvrir l'éditeur",
         "pageUnread": "Impossible de lire {page} : le brouillon commence avec son titre.",
+        "pageUnreadAgent": "Impossible de lire {page} : {why, select, blocked {le site a bloqué la lecture} timeout {la page a répondu trop lentement} missing {la page n'existe pas} other {la page est injoignable}}. L'agent en rédige une nouvelle version à partir du brief. Pour optimiser plutôt la page en ligne, collez son texte dans l'éditeur.",
         "failed": "Impossible de créer le brouillon. Réessayez.",
         "sendToTeam": "Envoyer au Centre d'actions",
         "sent": "Envoyé au Centre d'actions",
@@ -14966,7 +14967,7 @@
       "usageSmall": "Utilise moins de <b>1%</b> de votre {trial, select, yes {crédit IA d'essai} other {consommation IA mensuelle}} · {used} utilisé jusqu'ici",
       "cancel": "Annuler",
       "confirm": "Rédiger ceci",
-      "pageUnread": "Impossible de lire {page}, il n'y a donc rien à modifier pour le moment. Envoyer vers l'éditeur démarre à partir de son titre.",
+      "pageUnread": "Impossible de lire {page} : {why, select, blocked {le site a bloqué la lecture} timeout {la page a répondu trop lentement} missing {la page n'existe pas} other {la page est injoignable}}. L'agent en rédige une nouvelle version à partir du brief. Pour optimiser plutôt la page en ligne, collez son texte dans l'éditeur.",
       "similar": {
         "title": "{count, plural, one {Votre site a une page similaire} other {Votre site a # pages similaires}}",
         "hint": "Enrichissez l'une d'elles ou écrivez quand même la nouvelle page.",

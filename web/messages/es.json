@@ -12474,6 +12474,7 @@
         "detectedOpportunity": "Detectado a partir de la oportunidad.",
         "openEditor": "Abrir editor",
         "pageUnread": "No se pudo leer {page}: el borrador comienza con su título.",
+        "pageUnreadAgent": "No se pudo leer {page}: {why, select, blocked {el sitio bloqueó la lectura} timeout {la página respondió demasiado lento} missing {la página no existe} other {no se pudo acceder a la página}}. El agente está escribiendo una nueva versión a partir del brief. Para optimizar la página publicada, pega su texto en el editor.",
         "failed": "No se pudo iniciar el borrador. Inténtelo de nuevo.",
         "sendToTeam": "Enviar al Centro de acciones",
         "sent": "Enviado al Centro de acciones",
@@ -14957,7 +14958,7 @@
       "usageSmall": "Usa menos del <b>1%</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora",
       "cancel": "Cancelar",
       "confirm": "Escribir esto",
-      "pageUnread": "No se pudo leer {page}, por lo que aún no hay nada sobre lo que sugerir cambios. Enviar al editor lo iniciará a partir de su título.",
+      "pageUnread": "No se pudo leer {page}: {why, select, blocked {el sitio bloqueó la lectura} timeout {la página respondió demasiado lento} missing {la página no existe} other {no se pudo acceder a la página}}. El agente está escribiendo una nueva versión a partir del brief. Para optimizar la página publicada, pega su texto en el editor.",
       "similar": {
         "title": "{count, plural, one {Tu sitio tiene una página similar} other {Tu sitio tiene # páginas similares}}",
         "hint": "Amplía una de ellas o escribe la nueva página de todos modos.",

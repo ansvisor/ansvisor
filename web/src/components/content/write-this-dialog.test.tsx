@@ -29,7 +29,7 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 const toast = vi.hoisted(() =>
-  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }),
 );
 vi.mock('sonner', () => ({ toast }));
 const analytics = vi.hoisted(() => ({ track: vi.fn() }));
@@ -262,8 +262,8 @@ describe('WriteThisDialog', () => {
     expect(document.querySelector('[data-slot="write-this-similar"]')).toBeNull();
   });
 
-  it('starts nothing when the existing page can’t be read', async () => {
-    importContentPage.mockResolvedValue({ error: 'failed' });
+  it('writes a new version from the brief when the existing page can’t be read, and says why', async () => {
+    importContentPage.mockResolvedValue({ error: 'http_error', status: 403 });
     await render(
       opportunity({
         decision: 'optimize',
@@ -273,12 +273,26 @@ describe('WriteThisDialog', () => {
       }),
     );
     await click(button('Write this'));
-    expect(createContentDraft).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith(
-      "/espresso couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title.",
+    expect(createContentDraft).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        method: 'create',
+        sourceUrl: 'https://acme.example/espresso',
+        bodyHtml: undefined,
+      }),
     );
-    expect(button('Write this').disabled).toBe(false);
-    expect(flows()).toEqual([STARTED, failed('page_unread')]);
+    expect(startAgentWriting).toHaveBeenCalledWith(
+      expect.any(String),
+      'b1',
+      expect.objectContaining({ buildBrief: true }),
+    );
+    expect(toast.info).toHaveBeenCalledWith(
+      "Couldn't read /espresso: its site turned the read away. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
+      expect.anything(),
+    );
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalled();
+    expect(flows()).toEqual([STARTED, ['flow_completed', { flow: 'content_generate' }]]);
   });
 
   it('keeps the draft in the Library, to open, when the agent can’t start', async () => {
