@@ -1,0 +1,26 @@
+---
+title: Make a side panel wider
+route: /dashboard/prompts/tracked
+keywords: [panel size, wide, full screen, compact, see positions, action panel, opportunity panel, bigger panel]
+synonyms: [widen the panel, expand the drawer, make it full screen, panel too narrow, see more in the panel]
+plan: all
+updated: 2026-12-07
+last_checked: 2026-12-07
+owner: Cihan
+app_version: 0.3.0
+approved: false
+sources: [web/src/components/ui/panel-size.tsx, web/src/lib/sheet-size.ts]
+---
+Some panels open on the right side of the page: **See positions** on Tracked Prompts, an action on Actions, and an opportunity on Content. At the top right of each, next to the close button, three buttons set its size, as in the Chat panel:
+
+- **Compact** is the panel's usual width.
+- **Wide** makes it about half again as wide.
+- **Full screen** fills the page beside the menu. Click it again to go back to the size you had before.
+
+## Nothing is lost at any size
+
+Only the width changes. Every field, tab and button stays where it was, so you can assign an action, change its status or open a draft at any size.
+
+## Your size is remembered
+
+Each panel remembers its own size in this browser. On a small screen the panel is already full width, so the buttons don't show.

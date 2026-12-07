@@ -6468,6 +6468,12 @@
       "aiAnswer": "AIの回答"
     }
   },
+  "panelSize": {
+    "group": "パネルサイズ",
+    "compact": "コンパクト",
+    "wide": "ワイド",
+    "full": "全画面"
+  },
   "chatPagePicker": {
     "add": "ワークスペースのページを追加",
     "title": "Chat が読み取り、作業するページを選択",

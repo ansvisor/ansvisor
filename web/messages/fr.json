@@ -6482,6 +6482,12 @@
       "aiAnswer": "Réponse IA"
     }
   },
+  "panelSize": {
+    "group": "Taille du panneau",
+    "compact": "Compact",
+    "wide": "Large",
+    "full": "Plein écran"
+  },
   "chatPagePicker": {
     "add": "Ajouter une page de l'espace",
     "title": "Choisissez une page que Chat lira et sur laquelle il travaillera",

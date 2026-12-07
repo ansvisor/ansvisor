@@ -152,6 +152,7 @@ import {
 } from '@/lib/action-center/task-details';
 import { ImproveOutcomeCard } from './improve-outcome-card';
 import { improvePlatformLabels } from '@/lib/improve-outcome';
+import { PanelSizeButtons, useSheetSize } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
 import { useDotViewer } from '@/components/layout/menu-dot';
 import { PageDot } from '@/components/layout/page-dot';
@@ -198,6 +199,7 @@ export function ActionDrawer({
   onPatched: (actionId: string, patch: Partial<ActionItem>) => void;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
+  const sheetSize = useSheetSize('action');
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tSignalTexts = useTranslations('actionCenter.signalTexts');
   const tCategories = useTranslations('actionCenter.actionCategories');
@@ -510,9 +512,16 @@ export function ActionDrawer({
           }
         />
       )}
-      <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
+      <SheetContent
+        style={sheetSize.style}
+        className={cn(
+          'flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl',
+          sheetSize.className,
+        )}
+      >
+        <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
         {/* pt-3: the top row lines up with the sheet's close button. */}
-        <SheetHeader className="border-b px-6 pt-3 pb-4 pe-12">
+        <SheetHeader className="border-b px-6 pt-3 pb-4 pe-12 min-[760px]:pe-36">
           {/* One quiet line (UX: drawer mockup 1): kind, priority and the
               action's number; Run agent, Copy Data, Export and its previous
               number sit in the ⋯ menu, so the title comes first. */}
