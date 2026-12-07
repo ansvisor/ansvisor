@@ -84,6 +84,7 @@ import {
   actionTexts,
   memberLabel,
   pickedAssignee,
+  singleTargetName,
   taskText,
 } from '@/lib/action-center/display';
 import { signalTexts } from '@/lib/signals/display';
@@ -528,7 +529,7 @@ export function ActionDrawer({
               key={task.id}
               task={task}
               disabled={isBusy}
-              text={taskText(task, tTasks)}
+              text={taskText(task, tTasks, singleTargetName(action.payload))}
               statusLabel={tTaskStatus}
               t={t}
               onStatusChange={(status, skipReason) =>
@@ -542,7 +543,12 @@ export function ActionDrawer({
                 // The webhook is for admins and managers, as the server allows it.
                 webhook: canManage && webhookReady,
                 onSend: guard(
-                  (to: 'content' | 'webhook') => void sendTask(task.id, taskText(task, tTasks), to),
+                  (to: 'content' | 'webhook') =>
+                    void sendTask(
+                      task.id,
+                      taskText(task, tTasks, singleTargetName(action.payload)),
+                      to,
+                    ),
                   { action: tActions('sendTasks') },
                 ),
               }}

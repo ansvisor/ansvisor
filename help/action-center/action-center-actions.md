@@ -116,6 +116,8 @@ If a stale action's kind still finds something, the nightly run replaces it: it 
 
 Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.
 
+A title names what the action is about when it can: the region ("Expand AI visibility in United Kingdom"), the competitor, or the first prompt or fan-out query and how many more. With a single region or query, its tasks name it too.
+
 ## Inside an action
 
 An open action's tabs:

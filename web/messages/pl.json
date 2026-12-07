@@ -3938,7 +3938,9 @@
         "prompts": "{more, plural, =0 {„{name}”} one {„{name}” i # inny prompt} few {„{name}” i # inne prompty} many {„{name}” i # innych promptów} other {„{name}” i # innego promptu}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} i # inny konkurent} few {{name} i # innych konkurentów} many {{name} i # innych konkurentów} other {{name} i # innego konkurenta}}",
         "topics": "{more, plural, =0 {„{name}”} one {„{name}” i # inny temat} few {„{name}” i # inne tematy} many {„{name}” i # innych tematów} other {„{name}” i # innego tematu}}",
-        "sources": "{more, plural, =0 {{name}} one {{name} i # inna witryna} few {{name} i # inne witryny} many {{name} i # innych witryn} other {{name} i # innej witryny}}"
+        "sources": "{more, plural, =0 {{name}} one {{name} i # inna witryna} few {{name} i # inne witryny} many {{name} i # innych witryn} other {{name} i # innej witryny}}",
+        "regions": "{more, plural, =0 {{name}} one {{name} i # inny region} few {{name} i # inne regiony} many {{name} i # innych regionów} other {{name} i # innego regionu}}",
+        "queries": "{more, plural, =0 {„{name}”} one {„{name}” i # inne zapytanie} few {„{name}” i # inne zapytania} many {„{name}” i # innych zapytań} other {„{name}” i # innego zapytania}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",

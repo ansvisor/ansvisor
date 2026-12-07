@@ -3944,7 +3944,9 @@
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” en # andere prompt} other {“{name}” en # andere prompts}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} en # andere concurrent} other {{name} en # andere concurrenten}}",
         "topics": "{more, plural, =0 {“{name}”} one {“{name}” en # ander onderwerp} other {“{name}” en # andere onderwerpen}}",
-        "sources": "{more, plural, =0 {{name}} one {{name} en # andere site} other {{name} en # andere sites}}"
+        "sources": "{more, plural, =0 {{name}} one {{name} en # andere site} other {{name} en # andere sites}}",
+        "regions": "{more, plural, =0 {{name}} one {{name} en # andere regio} other {{name} en # andere regio's}}",
+        "queries": "{more, plural, =0 {“{name}”} one {“{name}” en # andere zoekopdracht} other {“{name}” en # andere zoekopdrachten}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# prompt} other {# prompts}}",
