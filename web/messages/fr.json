@@ -17853,6 +17853,7 @@
       "notCited": "Non cité",
       "cited": "Cité",
       "locked": {
+        "trialLine": "S’ouvre au démarrage de votre forfait · {admin, select, yes {Démarrez votre forfait} other {Demandez à un administrateur de démarrer le forfait}} pour suivre les résultats et positions de {platform}.",
         "growth": "Disponible avec l'offre Growth",
         "notEnabled": "Non activé pour cet espace de travail",
         "enterprise": "Disponible avec l'offre Enterprise",

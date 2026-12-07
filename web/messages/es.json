@@ -17844,6 +17844,7 @@
       "notCited": "No citado",
       "cited": "Citado",
       "locked": {
+        "trialLine": "Se abre cuando empieza su plan · {admin, select, yes {Inicie su plan} other {Pida a un administrador que inicie el plan}} para seguir los resultados y posiciones de {platform}.",
         "growth": "Disponible en Growth",
         "notEnabled": "No habilitado para este espacio de trabajo",
         "enterprise": "Disponible en Enterprise",

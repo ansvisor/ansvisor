@@ -53,6 +53,9 @@ import { formatRegionDisplay } from '@/lib/region';
 import { intlLocaleOf } from '@/lib/format';
 import { positionTone } from '@/lib/position-tone';
 import { CONTACT_SALES_URL, type PlanId } from '@/config/plans';
+import { usePlanContext } from '@/components/providers/plan-provider';
+import { useUserRole } from '@/hooks/use-user-role';
+import { START_PLAN_EVENT } from '@/components/billing/start-plan-dialog';
 import { PROMPT_RANGE_PRESETS, type PromptRangePreset } from '@/config/prompt-options';
 import type { PositionsRange } from '@/lib/positions-range';
 import { DateRangeFilter } from '@/components/filters/date-range-filter';
@@ -585,6 +588,9 @@ function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolea
 function LockedRow({ platform, planId }: { platform: PlatformPositions; planId: PlanId }) {
   const t = useTranslations('prompts.positionsSheet');
   const tSlots = useTranslations('prompts.positions.slots');
+  const tNoCard = useTranslations('noCardTrial');
+  const { noCardTrial } = usePlanContext();
+  const { canAdmin } = useUserRole();
   if (platform.access.state !== 'locked') return null;
   // A platform sold as tracking slots: bought in Billing, never a sales call (00564).
   if (platform.access.addSlots) {
@@ -612,6 +618,39 @@ function LockedRow({ platform, planId }: { platform: PlatformPositions; planId: 
     );
   }
   const growth = platform.access.requiredPlan === 'growth';
+  // A trial without a card (00582) tracks a few platforms; Growth's others
+  // open with the plan, started from the trial band's dialog (admins).
+  if (growth && noCardTrial) {
+    return (
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 px-3 py-3"
+        data-locked={platform.id}
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <AIProviderAvatar
+            plain
+            provider={resolveAIProvider('', platform.id)}
+            className="h-6 w-6"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{platform.label}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('locked.trialLine', { platform: platform.label, admin: canAdmin ? 'yes' : 'no' })}
+            </p>
+          </div>
+        </div>
+        {canAdmin && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.dispatchEvent(new Event(START_PLAN_EVENT))}
+          >
+            {tNoCard('startPlan')}
+          </Button>
+        )}
+      </div>
+    );
+  }
   const note = growth
     ? t('locked.growth')
     : planId === 'enterprise'

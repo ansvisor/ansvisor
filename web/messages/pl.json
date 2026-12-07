@@ -17834,6 +17834,7 @@
       "notCited": "Niecytowano",
       "cited": "Cytowano",
       "locked": {
+        "trialLine": "Otwiera się po rozpoczęciu planu · {admin, select, yes {Rozpocznij plan} other {Poproś administratora o rozpoczęcie planu}}, aby śledzić wyniki i pozycje w {platform}.",
         "growth": "Dostępne w planie Growth",
         "notEnabled": "Nie włączono dla tego obszaru roboczego",
         "enterprise": "Dostępne w planie Enterprise",
