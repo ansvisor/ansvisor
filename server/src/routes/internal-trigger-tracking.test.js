@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import crypto from 'node:crypto';
 import express from 'express';
 
 /**
@@ -126,5 +127,18 @@ describe('POST /api/internal/trigger-tracking', () => {
 
     expect(res.status).toBe(500);
     expect(runTrackingJob).not.toHaveBeenCalled();
+  });
+
+  it('checks the secret in constant time and rejects a wrong or missing one', async () => {
+    const spy = vi.spyOn(crypto, 'timingSafeEqual');
+    try {
+      expect((await send({ brandId: 'b1' }, 'secret')).status).toBe(200);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect((await send({ brandId: 'b1' }, 'secreT')).status).toBe(401);
+      expect((await send({ brandId: 'b1' }, 'secret-longer')).status).toBe(401);
+      expect((await send({ brandId: 'b1' }, '')).status).toBe(401);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

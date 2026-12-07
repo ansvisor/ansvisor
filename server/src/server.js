@@ -9,6 +9,7 @@ import { Server as SocketIOServer } from 'socket.io';
 import cron from 'node-cron';
 
 import logger from './lib/logger.js';
+import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
 import Middleware from './middleware/index.js';
@@ -541,7 +542,7 @@ async function runDailyTracking() {
 // take longer than a cron request may stay open.
 app.post('/api/internal/health-report', (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -552,7 +553,7 @@ app.post('/api/internal/health-report', (req, res) => {
 // --- Internal cron endpoint (CRON_SECRET auth, used by Vercel Cron in cloud mode) ---
 app.post('/api/internal/daily-tracking', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -575,7 +576,7 @@ app.post('/api/internal/daily-tracking', async (req, res) => {
 // a demo brand (00380): 402 demo_brand, as the API answers.
 app.post('/api/internal/content/:id/brief', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -621,7 +622,7 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
 // Never on a demo brand (00380).
 app.post('/api/internal/site-audits', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -662,7 +663,7 @@ app.post('/api/internal/site-audits', async (req, res) => {
 // MCP layer passes its authenticated org id.
 app.get('/api/internal/site-audit-quota', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -695,7 +696,7 @@ app.get('/api/internal/site-audit-quota', async (req, res) => {
 // id. Without an active plan there is no allowance to meter: 402 plan_limit.
 app.get('/api/internal/ai-usage', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -724,7 +725,7 @@ app.get('/api/internal/ai-usage', async (req, res) => {
 // only where it is offered). Booleans only.
 app.get('/api/internal/integrations-config', (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
   return res.json({ success: true, config: integrationsConfig() });
@@ -780,7 +781,7 @@ app.use('/api/internal/action-center', internalActionCenterRoutes);
 // Never on a demo brand's prompt (00380).
 app.post('/api/internal/prompts/:promptId/improve/action', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -830,7 +831,7 @@ const internalPublishBody = z.object({
 
 app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -878,7 +879,7 @@ app.post('/api/internal/content-drafts/:draftId/publish', async (req, res) => {
 // live classification. See lib/citation-recount.js.
 app.post('/api/internal/recount-citations', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
@@ -907,7 +908,7 @@ app.post('/api/internal/recount-citations', async (req, res) => {
 // otherwise. Answers 202 at once.
 app.post('/api/internal/rematch-shopping-cards', (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
   const { brandId } = req.body || {};

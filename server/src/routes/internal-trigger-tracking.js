@@ -19,6 +19,7 @@ import { startFirstRun } from '../lib/first-run.js';
 import { runTrackingJob } from '../lib/job-runner.js';
 import { analyzeBrandVolumes } from '../lib/volume-analysis.js';
 import { DEMO_BRAND, isDemoBrand } from '../middleware/demo-brand.js';
+import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 
 const router = Router();
 
@@ -29,7 +30,7 @@ const body = z.object({
 
 router.post('/', async (req, res) => {
   const secret = req.headers.authorization?.replace('Bearer ', '');
-  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+  if (!webhookSecretsMatch(process.env.CRON_SECRET, secret)) {
     return res.status(401).json({ success: false, message: 'Unauthorized' });
   }
 
