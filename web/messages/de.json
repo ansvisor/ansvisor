@@ -593,7 +593,9 @@
       "title": "Wie möchten Sie starten?",
       "intro": "{trial, select, nocard {Für die kostenlose {days}-Tage-Testversion brauchen Sie keine Karte, und es wird nichts berechnet.} yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet. Jederzeit kündbar.} other {Wählen Sie einen Tarif und hinterlegen Sie eine Karte. Jederzeit kündbar.}} Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
       "workspaceName": "Mein Workspace",
-      "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut."
+      "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut.",
+      "startingTitle": "Ihre kostenlose Testphase wird gestartet…",
+      "startingText": "{days} Tage, keine Karte nötig. Das dauert nur ein paar Sekunden."
     },
     "connectSite": {
       "trackingStarted": "Ihr erster Tracking-Lauf hat begonnen.",

@@ -53,6 +53,25 @@ export function opensOnStartChoice({
   return !isSubscriptionActive(subscriptionStatus) && !everSubscribed && ownBrands === 0;
 }
 
+/**
+ * Whether the first screen starts the free trial by itself, with no choice
+ * shown (the owner, 2026-12-07: a plan is chosen in the trial or at its
+ * end): when the workspace may have the trial and it starts without a card
+ * today. Otherwise the choice shows, as before: the trial takes a card (off,
+ * or the day's no-card trials started) or the workspace had it.
+ */
+export function autoStartsTrial({
+  noCard,
+  trialOffered,
+}: {
+  /** api/stripe/trial's `noCard`. */
+  noCard: boolean;
+  /** The workspace may have the trial (api/stripe/trial's `trialAvailable`). */
+  trialOffered: boolean;
+}): boolean {
+  return noCard && trialOffered;
+}
+
 /** The choice made, as analytics names it. */
 export type StartChoiceName = 'trial' | 'monthly' | 'yearly' | 'demo';
 

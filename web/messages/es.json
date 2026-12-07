@@ -593,7 +593,9 @@
       "title": "¿Cómo desea empezar?",
       "intro": "{trial, select, nocard {La prueba gratuita de {days} días no requiere tarjeta y no se le cobra nada.} yes {Con la prueba gratuita de {days} días, añade una tarjeta y no se le cobrará nada hasta que finalice. Cancele en cualquier momento.} other {Elija un plan y añada una tarjeta. Cancele en cualquier momento.}} Después configure su marca y comenzará su seguimiento.",
       "workspaceName": "Mi espacio de trabajo",
-      "workspaceFailed": "No pudimos configurar su espacio de trabajo. Inténtelo de nuevo."
+      "workspaceFailed": "No pudimos configurar su espacio de trabajo. Inténtelo de nuevo.",
+      "startingTitle": "Iniciando su prueba gratuita…",
+      "startingText": "{days} días, sin tarjeta. Esto tarda unos segundos."
     },
     "connectSite": {
       "trackingStarted": "Se ha iniciado su primera ejecución de seguimiento.",

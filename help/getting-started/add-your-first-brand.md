@@ -1,17 +1,23 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
+keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-06
-last_checked: 2026-12-06
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
 ---
-When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, then on the cloud an optional last screen, **Connect your site**. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, then on the cloud an optional last screen, **Connect your site**. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+
+## On the cloud: the trial starts by itself
+
+When the free trial starts without a card, you don't choose anything first. After you sign up, **Starting your free trial…** shows for a few seconds, then the five setup steps open. The trial is Growth's: it also tracks Google AI Overviews. You pick a plan later, with **Start your plan** in the band at the top, or when the trial ends.
+
+If the trial needs a card that day, or your workspace already had one, the choice below opens instead.
 
 ## On the cloud: choose how to start
 

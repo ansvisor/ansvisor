@@ -593,7 +593,9 @@
       "title": "Nasıl başlamak istersiniz?",
       "intro": "{trial, select, nocard {{days} günlük ücretsiz deneme kart gerektirmez ve hiçbir ücret alınmaz.} yes {{days} günlük ücretsiz denemede bir kart eklersiniz ve deneme süresi bitene kadar hiçbir ücret alınmaz. İstediğiniz zaman iptal edin.} other {Bir plan seçin ve bir kart ekleyin. İstediğiniz zaman iptal edin.}} Ardından markanızı kurun ve takibi başlasın.",
       "workspaceName": "Çalışma alanım",
-      "workspaceFailed": "Çalışma alanınız kurulamadı. Lütfen tekrar deneyin."
+      "workspaceFailed": "Çalışma alanınız kurulamadı. Lütfen tekrar deneyin.",
+      "startingTitle": "Ücretsiz denemeniz başlıyor…",
+      "startingText": "{days} gün, kart gerekmez. Birkaç saniye sürer."
     },
     "connectSite": {
       "trackingStarted": "İlk takip işleminiz başladı.",

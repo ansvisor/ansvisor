@@ -593,7 +593,9 @@
       "title": "Hoe wilt u starten?",
       "intro": "{trial, select, nocard {Voor de gratis proefperiode van {days} dagen is geen betaalkaart nodig en wordt er niets in rekening gebracht.} yes {Bij de gratis proefperiode van {days} dagen voegt u een betaalkaart toe en wordt er niets in rekening gebracht tot deze afloopt. Altijd opzegbaar.} other {Kies een abonnement en voeg een betaalkaart toe. Altijd opzegbaar.}} Stel vervolgens uw merk in en het volgen begint.",
       "workspaceName": "Mijn werkruimte",
-      "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw."
+      "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw.",
+      "startingTitle": "Je gratis proefperiode wordt gestart…",
+      "startingText": "{days} dagen, geen kaart nodig. Dit duurt een paar seconden."
     },
     "connectSite": {
       "trackingStarted": "Uw eerste trackingronde is gestart.",

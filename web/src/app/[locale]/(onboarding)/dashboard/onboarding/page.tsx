@@ -25,6 +25,7 @@ import {
   setupLanding,
 } from '@/lib/onboarding/setup-after-purchase';
 import {
+  autoStartsTrial,
   opensOnStartChoice,
   startChoiceName,
   startPositionProps,
@@ -64,6 +65,7 @@ import {
   PlanStart,
   PlanStartCard,
   StartChoicePicker,
+  startNoCardTrial,
   useFirstMonthOffer,
   useStartChoice,
   useStartCheckout,
@@ -353,6 +355,15 @@ export default function OnboardingPage() {
   const [trialDays, setTrialDays] = useState<number | null>(TRIAL_DAYS);
   // Whether that trial starts without a card (api/stripe/trial's `noCard`).
   const [noCard, setNoCard] = useState(false);
+  // Whether api/stripe/trial has answered (or failed) since the step opened.
+  const [trialAsked, setTrialAsked] = useState(false);
+  // The first screen starts the no-card trial by itself (autoStartsTrial):
+  // null until decided, 'starting' while it starts, 'off' once the choice
+  // shows instead (no no-card trial today, or it was refused).
+  const [autoStart, setAutoStart] = useState<'starting' | 'off' | null>(null);
+  // The trial was found to take a card today (the day's no-card trials
+  // started): asked again, the route's `noCard` doesn't count the day.
+  const cardTrialToday = useRef(false);
   // How the plan starts, as on the plan dialog: one choice above the cards,
   // the first-month offer shown from the first frame (the person setting up
   // the workspace is its admin), its code checked once the step is reached.
@@ -395,12 +406,17 @@ export default function OnboardingPage() {
     fetch('/api/stripe/trial')
       .then((res) => (res.ok ? res.json() : null))
       .then((body: { trialAvailable: boolean; trialDays: number; noCard?: boolean } | null) => {
-        if (cancelled || !body) return;
-        setTrialDays(body.trialAvailable ? body.trialDays : null);
-        setNoCard(Boolean(body.trialAvailable && body.noCard));
+        if (cancelled) return;
+        if (body) {
+          setTrialDays(body.trialAvailable ? body.trialDays : null);
+          setNoCard(Boolean(body.trialAvailable && body.noCard) && !cardTrialToday.current);
+        }
+        setTrialAsked(true);
       })
       // Keeps the default copy; checkout itself decides whether there is a trial.
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setTrialAsked(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -1380,6 +1396,63 @@ export default function OnboardingPage() {
     void start(planId, mode, checkoutCode(choice, offer), orgId);
   };
 
+  // The first screen with a no-card trial today: no choice to make. The
+  // workspace is made and Growth's trial starts without a card (the owner,
+  // 2026-12-07: it tracks AI Overviews too), then setup after purchase; the
+  // plan is chosen in the trial's band or at its end. Anything else (the
+  // day's no-card trials started, the trial used, a refusal, no answer)
+  // shows the choice as before, the refusal said there when it is ours to
+  // say (a work e-mail) by the person's own click. Events as the trial's
+  // button, with entry: 'auto'.
+  const autoStartTrial = async () => {
+    setAutoStart('starting');
+    const orgId = await choiceOrganization();
+    if (!orgId) {
+      setAutoStart('off');
+      return;
+    }
+    const planId: PlanId = 'growth';
+    const chosen = {
+      choice: startChoiceName('trial'),
+      entry: 'auto',
+      ...startPositionProps(true),
+    };
+    track('onboarding_step_completed', {
+      step: PLAN_STEP,
+      step_name: 'plan',
+      plan_id: planId,
+      ...chosen,
+    });
+    track('onboarding_plan_selected', { plan_id: planId, checkout_mode: 'trial', ...chosen });
+    setPersonProperties({ intended_plan: planId });
+    const outcome = await startNoCardTrial(planId, orgId);
+    if (outcome.kind === 'started') {
+      window.location.href = outcome.url;
+      // No reset: the page is leaving for the workspace.
+      return;
+    }
+    if (outcome.kind === 'card') {
+      cardTrialToday.current = true;
+      setNoCard(false);
+    }
+    if (outcome.kind === 'refused' && outcome.code === 'trial_unavailable') {
+      setTrialDays(null);
+      setNoCard(false);
+    }
+    setAutoStart('off');
+  };
+
+  useEffect(() => {
+    if (step !== PLAN_STEP || !startFirst || !trialAsked || autoStart !== null) return;
+    if (!autoStartsTrial({ noCard, trialOffered: trialDays != null })) {
+      setAutoStart('off');
+      return;
+    }
+    void autoStartTrial();
+    // autoStartTrial reads the state named here; it runs once (autoStart set).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, startFirst, trialAsked, autoStart, noCard, trialDays]);
+
   // The sample brand, the plan step's other way in (choice: 'demo', from the
   // line under the plans: entry 'link'). From the
   // first screen it needs no setup: onboarding is marked completed first, so
@@ -2191,6 +2264,27 @@ export default function OnboardingPage() {
     // ── Choose Plan (cloud only) ──
 
     if (step !== PLAN_STEP) return null;
+
+    // The first screen while the trial is asked about or starts by itself.
+    if (startFirst && autoStart !== 'off') {
+      return (
+        <div
+          data-slot="trial-starting"
+          role="status"
+          className="flex min-h-64 flex-col items-center justify-center gap-3 p-6 text-center"
+        >
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          {autoStart === 'starting' && (
+            <>
+              <h1 className="text-2xl font-bold tracking-tight">{tStart('startingTitle')}</h1>
+              <p className="max-w-md text-sm text-balance text-muted-foreground">
+                {tStart('startingText', { days: trialDays ?? TRIAL_DAYS })}
+              </p>
+            </>
+          )}
+        </div>
+      );
+    }
 
     const trialOffered = trialDays != null;
     const planBrandName = createdBrand?.name ?? resumedPreview?.brandName ?? (brandName || null);

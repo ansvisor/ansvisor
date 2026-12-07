@@ -593,7 +593,9 @@
       "title": "Como você deseja começar?",
       "intro": "{trial, select, nocard {O teste grátis de {days} dias não exige cartão, e nada é cobrado.} yes {Com o teste grátis de {days} dias, você adiciona um cartão e nada é cobrado até o término. Cancele a qualquer momento.} other {Escolha um plano e adicione um cartão. Cancele a qualquer momento.}} Depois configure sua marca, e o monitoramento dela começará.",
       "workspaceName": "Meu espaço de trabalho",
-      "workspaceFailed": "Não foi possível configurar seu espaço de trabalho. Tente novamente."
+      "workspaceFailed": "Não foi possível configurar seu espaço de trabalho. Tente novamente.",
+      "startingTitle": "Iniciando seu teste grátis…",
+      "startingText": "{days} dias, sem cartão. Isso leva alguns segundos."
     },
     "connectSite": {
       "trackingStarted": "Sua primeira execução de monitoramento começou.",
