@@ -86,16 +86,19 @@ export function useWriteTopicContent(brandId: string, { draft = false }: { draft
           language: brand?.language,
           describeRule,
         });
-        if (outcome.kind === 'pageUnread') {
-          return notStarted(tWrite('pageUnread', { page: pagePath(outcome.url) }));
-        }
         if (outcome.kind === 'draftFailed') {
           return notStarted(serverError(outcome.error, tStart('failed')));
         }
         if (outcome.kind === 'agentFailed') {
           return notStarted(tStart(`agentErrors.${outcome.error}`));
         }
-        const { draftId } = outcome;
+        const { draftId, unread } = outcome;
+        // The page couldn't be read: the agent writes a new version, and says why.
+        if (unread) {
+          toast.info(tWrite('pageUnread', { page: pagePath(unread.url), why: unread.reason }), {
+            duration: 12_000,
+          });
+        }
         const done = await waitForDraftWriting(draftId, {
           getState: async (id) => {
             const read = await getContentDraft(id);

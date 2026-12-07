@@ -12418,6 +12418,7 @@
         "detectedOpportunity": "已根据机会识别。",
         "openEditor": "打开编辑器",
         "pageUnread": "无法读取 {page}：草稿以其标题开头。",
+        "pageUnreadAgent": "无法读取 {page}：{why, select, blocked {网站阻止了读取} timeout {页面响应太慢} missing {页面不存在} other {无法访问页面}}。智能体正在根据简报撰写新版本。如需优化线上页面，请将其文本粘贴到编辑器中。",
         "failed": "无法开始草稿。请重试。",
         "sendToTeam": "发送至行动中心",
         "sent": "已发送至行动中心",
@@ -14901,7 +14902,7 @@
       "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
       "cancel": "取消",
       "confirm": "开始撰写",
-      "pageUnread": "无法读取 {page}，因此目前暂无修改建议。“发送至编辑器”将根据其标题从头开始创作。",
+      "pageUnread": "无法读取 {page}：{why, select, blocked {网站阻止了读取} timeout {页面响应太慢} missing {页面不存在} other {无法访问页面}}。智能体正在根据简报撰写新版本。如需优化线上页面，请将其文本粘贴到编辑器中。",
       "similar": {
         "title": "{count, plural, other {您的网站已有 # 个类似页面}}",
         "hint": "扩充其中一个，或仍然撰写新页面。",

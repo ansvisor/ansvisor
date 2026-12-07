@@ -4120,7 +4120,8 @@
         "dismiss opportunity",
         "send to actions",
         "new signal detected",
-        "write this"
+        "write this",
+        "page couldn't be read"
       ],
       "synonyms": [
         "opportunity panel",
@@ -4129,7 +4130,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -4150,6 +4151,10 @@
         {
           "heading": "Write this",
           "text": "**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. Then:\n\n1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.\n2. It writes the page from the brief, by your rules and the page type's. On a page you have, it suggests changes instead.\n3. The editor opens and shows the agent at work. When you mark the page ready, **Before you publish** estimates its Site Audit score for free. Nothing is published.\n\nIf your site has pages like a new page's topic, it lists up to three, with why, and asks: **Write a new page** (the default) or **Expand** one. The opportunity stays either way.\n\nYou can stop it from the editor."
+        },
+        {
+          "heading": "When your page can't be read",
+          "text": "If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor."
         },
         {
           "heading": "The … menu",
@@ -4377,7 +4382,7 @@
         },
         {
           "heading": "Choose who does it",
-          "text": "- **Me**, the default: **Open editor** opens the draft for you to write.\n- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.\n- **Team**: **Send to Action Center** saves the draft in the Library and sends it to the Action Center as an action. Pick a teammate in **Assign to**, or leave it unassigned."
+          "text": "- **Me**, the default: **Open editor** opens the draft for you to write.\n- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. If the existing page can't be read, it writes a new version of it instead, and says why. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.\n- **Team**: **Send to Action Center** saves the draft in the Library and sends it to the Action Center as an action. Pick a teammate in **Assign to**, or leave it unassigned."
         },
         {
           "heading": "If the agent can't start",

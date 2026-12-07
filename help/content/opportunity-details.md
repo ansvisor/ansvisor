@@ -1,11 +1,11 @@
 ---
 title: Open an opportunity and act on it
 route: /dashboard/content
-keywords: [opportunity details, source data, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this]
+keywords: [opportunity details, source data, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this, page couldn't be read]
 synonyms: [opportunity panel, opportunity page, act on an opportunity, follow an opportunity]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -51,6 +51,10 @@ An opportunity built for a group of prompts also shows:
 If your site has pages like a new page's topic, it lists up to three, with why, and asks: **Write a new page** (the default) or **Expand** one. The opportunity stays either way.
 
 You can stop it from the editor.
+
+## When your page can't be read
+
+If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor.
 
 ## The … menu
 

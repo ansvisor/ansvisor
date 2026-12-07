@@ -12465,6 +12465,7 @@
         "detectedOpportunity": "Fırsattan seçildi.",
         "openEditor": "Düzenleyiciyi aç",
         "pageUnread": "{page} okunamadı: Taslak başlığıyla başlar.",
+        "pageUnreadAgent": "{page} okunamadı: {why, select, blocked {site okumayı engelledi} timeout {site çok geç yanıt verdi} missing {sayfa bulunamadı} other {sayfaya ulaşılamadı}}. Ajan, brief'ten sayfanın yeni bir sürümünü yazıyor. Bunun yerine canlı sayfayı iyileştirmek için metnini editöre yapıştırın.",
         "failed": "Taslak başlatılamadı. Tekrar deneyin.",
         "sendToTeam": "Aksiyon Merkezi'ne gönder",
         "sent": "Aksiyon Merkezi'ne gönderildi",
@@ -14948,7 +14949,7 @@
       "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı",
       "cancel": "İptal",
       "confirm": "Bunu yaz",
-      "pageUnread": "{page} okunamadı, bu nedenle henüz değişiklik önerilecek bir şey yok. Editöre Gönder, süreci başlıktan başlatır.",
+      "pageUnread": "{page} okunamadı: {why, select, blocked {site okumayı engelledi} timeout {site çok geç yanıt verdi} missing {sayfa bulunamadı} other {sayfaya ulaşılamadı}}. Ajan, brief'ten sayfanın yeni bir sürümünü yazıyor. Bunun yerine canlı sayfayı iyileştirmek için metnini editöre yapıştırın.",
       "similar": {
         "title": "{count, plural, one {Sitenizde benzer bir sayfa var} other {Sitenizde # benzer sayfa var}}",
         "hint": "Birini genişletin ya da yine de yeni sayfayı yazın.",

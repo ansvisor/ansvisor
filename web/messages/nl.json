@@ -12470,6 +12470,7 @@
         "detectedOpportunity": "Gekozen op basis van de kans.",
         "openEditor": "Editor openen",
         "pageUnread": "Kon {page} niet lezen: het concept begint met de titel ervan.",
+        "pageUnreadAgent": "{page} kon niet worden gelezen: {why, select, blocked {de site blokkeerde het lezen} timeout {de pagina reageerde te traag} missing {de pagina bestaat niet} other {de pagina was niet bereikbaar}}. De agent schrijft er een nieuwe versie van op basis van de brief. Wil je de live pagina optimaliseren, plak dan de tekst in de editor.",
         "failed": "Kon het concept niet starten. Probeer het opnieuw.",
         "sendToTeam": "Verzenden naar Action Center",
         "sent": "Verzonden naar het Action Center",
@@ -14953,7 +14954,7 @@
       "usageSmall": "Verbruikt minder dan <b>1%</b> van uw {trial, select, yes {proefperiode-AI-tegoed} other {maandelijkse AI-verbruik}} · tot nu toe {used} gebruikt",
       "cancel": "Annuleren",
       "confirm": "Dit schrijven",
-      "pageUnread": "{page} kon niet worden gelezen, dus er kunnen nog geen wijzigingen worden voorgesteld. Met 'Verzenden naar editor' begint u vanaf de titel.",
+      "pageUnread": "{page} kon niet worden gelezen: {why, select, blocked {de site blokkeerde het lezen} timeout {de pagina reageerde te traag} missing {de pagina bestaat niet} other {de pagina was niet bereikbaar}}. De agent schrijft er een nieuwe versie van op basis van de brief. Wil je de live pagina optimaliseren, plak dan de tekst in de editor.",
       "similar": {
         "title": "{count, plural, one {Je site heeft een vergelijkbare pagina} other {Je site heeft # vergelijkbare pagina's}}",
         "hint": "Breid er een uit of schrijf toch de nieuwe pagina.",

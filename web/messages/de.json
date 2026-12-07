@@ -12480,6 +12480,7 @@
         "detectedOpportunity": "Aus der Opportunity übernommen.",
         "openEditor": "Editor öffnen",
         "pageUnread": "{page} konnte nicht gelesen werden: Der Entwurf beginnt mit dem Titel.",
+        "pageUnreadAgent": "{page} konnte nicht gelesen werden: {why, select, blocked {die Website hat den Abruf blockiert} timeout {die Seite hat zu langsam geantwortet} missing {die Seite existiert nicht} other {die Seite war nicht erreichbar}}. Der Agent schreibt aus dem Briefing eine neue Version. Um stattdessen die Live-Seite zu optimieren, füge ihren Text im Editor ein.",
         "failed": "Der Entwurf konnte nicht gestartet werden. Versuchen Sie es erneut.",
         "sendToTeam": "An Aktionszentrum senden",
         "sent": "An das Aktionszentrum gesendet",
@@ -14963,7 +14964,7 @@
       "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
       "cancel": "Abbrechen",
       "confirm": "Dies schreiben",
-      "pageUnread": "{page} konnte nicht gelesen werden, daher können noch keine Änderungen vorgeschlagen werden. „An Editor senden“ startet anhand des Titels.",
+      "pageUnread": "{page} konnte nicht gelesen werden: {why, select, blocked {die Website hat den Abruf blockiert} timeout {die Seite hat zu langsam geantwortet} missing {die Seite existiert nicht} other {die Seite war nicht erreichbar}}. Der Agent schreibt aus dem Briefing eine neue Version. Um stattdessen die Live-Seite zu optimieren, füge ihren Text im Editor ein.",
       "similar": {
         "title": "{count, plural, one {Ihre Website hat eine ähnliche Seite} other {Ihre Website hat # ähnliche Seiten}}",
         "hint": "Erweitern Sie eine davon oder schreiben Sie trotzdem die neue Seite.",

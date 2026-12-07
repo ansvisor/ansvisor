@@ -82,7 +82,7 @@ const push = vi.fn();
 const onSent = vi.fn();
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 const toast = vi.hoisted(() =>
-  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }),
+  Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }),
 );
 vi.mock('sonner', () => ({ toast }));
 const analytics = vi.hoisted(() => ({ track: vi.fn() }));
@@ -964,6 +964,33 @@ describe('New content', () => {
         bodyHtml: undefined,
         sourceUrl: GUIDE.url,
       });
+    });
+
+    it('has the agent write a new version of an existing page it can’t read, and says why', async () => {
+      getContentOverlap.mockResolvedValue({ totalPrompts: 4, pages: [GUIDE] });
+      importContentPage.mockResolvedValue({ error: 'timeout' });
+      await startFromOpportunity();
+      await click(overlapOption('Optimize /guides/espresso-machines-for-beginners instead'));
+      const agent = [
+        ...document.querySelectorAll<HTMLElement>('[aria-labelledby="start-who"] [role="radio"]'),
+      ].find((r) => r.textContent?.startsWith('Agent'))!;
+      await click(agent);
+      await click(button('Start the agent'));
+      expect(toast.info).toHaveBeenCalledWith(
+        "Couldn't read /guides/espresso-machines-for-beginners: it answered too slowly. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
+        expect.anything(),
+      );
+      expect(toast.warning).not.toHaveBeenCalled();
+      // Nothing to suggest changes to: a new page, for the same address.
+      expect(createContentDraft.mock.calls[0][1]).toMatchObject({
+        method: 'create',
+        bodyHtml: undefined,
+        sourceUrl: GUIDE.url,
+      });
+      expect(agentWriteRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ method: 'create', sourceUrl: GUIDE.url, bodyHtml: '' }),
+        describeRule,
+      );
     });
 
     it('goes back to the new page after picking an existing one', async () => {

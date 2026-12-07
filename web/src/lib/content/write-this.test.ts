@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ContentOpportunity } from '@/types';
-import { similarPages, writeThisPrompts, writeThisStart } from './write-this';
+import {
+  pageUnreadReason,
+  similarPages,
+  writeThisNewPage,
+  writeThisPrompts,
+  writeThisStart,
+} from './write-this';
 
 const opp = (over: Partial<ContentOpportunity> = {}) =>
   ({
@@ -141,5 +147,24 @@ describe('writeThisPrompts', () => {
     expect(
       writeThisPrompts({ clusterId: null, sourceData: { fromAction: { actionNo: 4 } } as never }),
     ).toBeNull();
+  });
+});
+
+describe('when the page Write this works on can’t be read', () => {
+  it('names why: a bot wall, a slow answer, a missing page, or anything else', () => {
+    expect(pageUnreadReason('http_error', 403)).toBe('blocked');
+    expect(pageUnreadReason('http_error', 429)).toBe('blocked');
+    expect(pageUnreadReason('timeout')).toBe('timeout');
+    expect(pageUnreadReason('http_error', 404)).toBe('missing');
+    expect(pageUnreadReason('http_error', 500)).toBe('other');
+    expect(pageUnreadReason('failed')).toBe('other');
+  });
+
+  it('writes the new page the opportunity would, from its brief’s title', () => {
+    const start = writeThisNewPage(
+      opp({ decision: 'optimize', brief: { suggestedTitle: 'Office coffee, compared' } as never }),
+      'b2b',
+    );
+    expect(start).toMatchObject({ method: 'create', title: 'Office coffee, compared', page: null });
   });
 });

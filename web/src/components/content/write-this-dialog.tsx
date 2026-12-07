@@ -87,11 +87,6 @@ export function WriteThisDialog({
       describeRule,
       expand,
     });
-    if (outcome.kind === 'pageUnread') {
-      toast.error(t('pageUnread', { page: pagePath(outcome.url) }));
-      setStarting(false);
-      return;
-    }
     if (outcome.kind === 'draftFailed') {
       toast.error(serverError(outcome.error, tStart('failed')));
       setStarting(false);
@@ -109,6 +104,13 @@ export function WriteThisDialog({
         },
       });
       return;
+    }
+    // The page couldn't be read: the agent writes a new version, and says why.
+    if (outcome.unread) {
+      toast.info(
+        t('pageUnread', { page: pagePath(outcome.unread.url), why: outcome.unread.reason }),
+        { duration: 12_000 },
+      );
     }
     // As Start's Agent: the dialog stays busy until the editor shows the agent at work.
     router.push(contentEditorPath(draftId));

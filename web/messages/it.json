@@ -12479,6 +12479,7 @@
         "detectedOpportunity": "Rilevato dall'opportunità.",
         "openEditor": "Apri editor",
         "pageUnread": "Impossibile leggere {page}: la bozza inizia con il suo titolo.",
+        "pageUnreadAgent": "Impossibile leggere {page}: {why, select, blocked {il sito ha bloccato la lettura} timeout {la pagina ha risposto troppo lentamente} missing {la pagina non esiste} other {la pagina non è raggiungibile}}. L'agente ne sta scrivendo una nuova versione dal brief. Per ottimizzare invece la pagina pubblicata, incolla il suo testo nell'editor.",
         "failed": "Impossibile avviare la bozza. Riprova.",
         "sendToTeam": "Invia al Centro azioni",
         "sent": "Inviato al Centro azioni",
@@ -14962,7 +14963,7 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Annulla",
       "confirm": "Scrivi questo",
-      "pageUnread": "Impossibile leggere {page}, quindi non ci sono ancora modifiche da suggerire. \"Invia all'editor\" avvia la stesura a partire dal titolo.",
+      "pageUnread": "Impossibile leggere {page}: {why, select, blocked {il sito ha bloccato la lettura} timeout {la pagina ha risposto troppo lentamente} missing {la pagina non esiste} other {la pagina non è raggiungibile}}. L'agente ne sta scrivendo una nuova versione dal brief. Per ottimizzare invece la pagina pubblicata, incolla il suo testo nell'editor.",
       "similar": {
         "title": "{count, plural, one {Il tuo sito ha una pagina simile} other {Il tuo sito ha # pagine simili}}",
         "hint": "Amplia una di esse o scrivi comunque la nuova pagina.",

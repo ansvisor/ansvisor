@@ -66,7 +66,7 @@ On an online shop, the brief's **Shopping path** shows only once the brand has a
 ## Choose who does it
 
 - **Me**, the default: **Open editor** opens the draft for you to write.
-- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.
+- **Agent**: **Start the agent**, and the Content Agent writes a new page, or suggests changes to an existing one, in the background. If the existing page can't be read, it writes a new version of it instead, and says why. The editor shows it at work. You can leave: the draft waits in the Library under **In review**. It uses this month's AI usage.
 - **Team**: **Send to Action Center** saves the draft in the Library and sends it to the Action Center as an action. Pick a teammate in **Assign to**, or leave it unassigned.
 
 ## If the agent can't start
