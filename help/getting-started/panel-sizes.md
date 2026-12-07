@@ -24,3 +24,7 @@ Only the width changes. Every field, tab and button stays where it was, so you c
 ## Your size is remembered
 
 Each panel remembers its own size in this browser. On a small screen the panel is already full width, so the buttons don't show.
+
+## Tasks beside an action in Full screen
+
+When an action is open in **Full screen**, its task list sits on the right, next to **Overview**, **Affected**, **Signals** and **History**, so you can tick a task while you read why it matters. Everything a task offers stays there: status, details, Send, Check now and Add task. At **Compact** and **Wide**, tasks keep their own **Tasks** tab.
