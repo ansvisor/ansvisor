@@ -1,11 +1,11 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
+keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-01
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -83,6 +83,10 @@ Prompts show in full, wrapping onto as many lines as they need, in the table and
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
 
+## Get prompt suggestions
+
+**Suggest prompts**, right of **Columns** in the filter row, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or generate **New suggestions**.
+
 ## What the Runs column counts
 
 The **Runs** column counts the answers collected in the date range: one from each AI platform every time the prompt is asked, so 5 platforms asked once a day make 5 a day. Hover a number to see its sum, such as **5 platforms × 2 = 10**.
@@ -100,11 +104,11 @@ The **Performance** filter groups prompts by where your brand is named in their 
 - **Late**: named in the last third.
 - **Missing**: named in fewer than half the answers.
 
-Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu.
+Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu.
 
 ## Platforms in the positions panel
 
-The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them.
+The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.
 
 ## Organize with tags
 

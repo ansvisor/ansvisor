@@ -498,6 +498,25 @@ describe('Sidebar', () => {
       });
       expect(aside().className).toContain('w-16');
     });
+
+    it('opens when Tab brings the focus in, not when a closing panel hands it back', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await render();
+      const link = container.querySelector<HTMLElement>('a[href="/dashboard/action-center"]')!;
+      // The action drawer closes on a click and gives its focus back.
+      await act(async () => {
+        document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        link.focus();
+      });
+      expect(aside().className).toContain('w-16');
+
+      await act(async () => link.blur());
+      await act(async () => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+        link.focus();
+      });
+      expect(aside().className).toContain('w-60');
+    });
   });
   describe('Agent Center', () => {
     const render = (chatOn: boolean, hidden: string[] = []) =>
@@ -856,6 +875,13 @@ describe('Sidebar', () => {
       );
       expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
         'Act · improve · win',
+      );
+      // Near-black and semibold in light mode (option D), grey in dark; the hint stays grey.
+      expect(title.className).toContain('text-foreground');
+      expect(title.className).toContain('font-semibold');
+      expect(title.className).toContain('dark:text-muted-foreground');
+      expect(container.querySelector('[data-nav-group-hint="Analytics"]')!.className).toContain(
+        'text-muted-foreground',
       );
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();

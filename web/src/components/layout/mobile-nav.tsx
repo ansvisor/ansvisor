@@ -51,7 +51,7 @@ import {
 import { Crown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
-import { NAV_ACTIVE } from './nav-item-classes';
+import { NAV_ACTIVE, NAV_GROUP_TITLE } from './nav-item-classes';
 
 /** Settings' menu reads nothing ahead here: a touch has no hover. */
 const noPrefetch = () => ({
@@ -186,7 +186,8 @@ export function MobileNav() {
                     <div
                       data-nav-group={group.title}
                       className={cn(
-                        'px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground',
+                        'px-3',
+                        NAV_GROUP_TITLE,
                         !getDashboardNavGroupHint(group.title, t) && 'mb-1',
                       )}
                     >

@@ -167,6 +167,7 @@ export function YourEmailsCard() {
         ) : (
           <>
             {!state?.saved && <p className="text-xs text-muted-foreground">{t('carriedOver')}</p>}
+            <p className="text-xs text-muted-foreground">{t('weeklyTogether')}</p>
 
             {brands.length > 1 && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm">

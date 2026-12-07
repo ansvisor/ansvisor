@@ -4,6 +4,7 @@ import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import {
   actionContextTags,
+  isManualAction,
   actionEventText,
   actionGoal,
   actionTexts,
@@ -103,6 +104,37 @@ describe('actionTexts', () => {
     expect(actionContextTags({ ...resolved, status: 'new', signalCount: 2 }, tPage)).toEqual([
       '2 signals',
     ]);
+  });
+
+  it('marks an action added by hand, and only that one, with its prompts counted', () => {
+    const tPage = (key: string, values?: Record<string, string | number>) => {
+      const value = key
+        .split('.')
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+          messages.actionCenter.actionsPage,
+        );
+      if (typeof value !== 'string') throw new Error(`missing message: ${key}`);
+      return value.replace(/\{count, plural, one \{[^}]*\} other \{([^}]*)\}\}/, (_m, other) =>
+        String(other).replace('#', String(values?.count ?? '')),
+      );
+    };
+    const manual = action({
+      kind: 'chat_finding',
+      signalCount: 0,
+      payload: {
+        source: 'manual',
+        title: 'Publish the page',
+        targetEntity: 'prompts',
+        targetCount: 2,
+      },
+    });
+    expect(isManualAction(manual)).toBe(true);
+    expect(actionContextTags(manual, tPage)).toEqual(['Added by hand', '2 prompts']);
+    expect(actionTexts(manual, t).title).toBe('Publish the page');
+    const fromChat = action({ kind: 'chat_finding', signalCount: 0, payload: { source: 'chat' } });
+    expect(isManualAction(fromChat)).toBe(false);
+    expect(actionContextTags(fromChat, tPage)).toEqual([]);
   });
 
   it('names the ChatGPT Business Hub setup for where claiming is open, or the waitlist, with its evidence', () => {

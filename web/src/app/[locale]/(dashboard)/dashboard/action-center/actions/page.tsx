@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { AlertCircle, Download, ListChecks, Loader2, Search, X } from 'lucide-react';
+import { AlertCircle, Download, ListChecks, Loader2, Plus, Search, X } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -69,6 +69,7 @@ import {
   type PriorityLevel,
 } from '@/lib/action-center/priority';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
+import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionDrawer } from '@/components/action-center/action-drawer';
 import { useStartNow } from '@/components/action-center/start-now';
@@ -79,6 +80,8 @@ import {
 } from '@/components/action-center/actions-summary';
 import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { NewActionSheet } from '@/components/action-center/new-action-sheet';
+import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -211,8 +214,17 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [search, setSearch] = useState('');
   const [isExporting, setIsExporting] = useState(false);
   const { canManage } = useUserRole();
+  // New action (admins and managers): its side panel, and the upgrade dialog
+  // instead on a read-only workspace.
+  const [adding, setAdding] = useState(false);
+  const { guard } = useUpgradeGate();
+  const tReadOnly = useTranslations('readOnly.actions');
   // Rows with a menu change in flight.
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
+  // The rows ticked for Dismiss or Delete together (admins and managers), and
+  // whether that change is on its way.
+  const [checked, setChecked] = useState<Set<string>>(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
   // False once this brand's view is gone, so an export still reading doesn't
   // download the previous brand's file after a switch.
   const mounted = useRef(true);
@@ -406,6 +418,39 @@ function ActionsContent({ brand }: { brand: Brand }) {
     );
   const keepAction = (action: ActionItem) =>
     void runRowChange(action, () => keepActionRelevant(brand.id, action.id), t('stale.kept'));
+  const toggleChecked = (ids: string[], on: boolean) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  // Dismiss or Delete the ticked rows shown, one by one as the row menu does,
+  // then one toast with how many went and how many didn't.
+  const runBulk = async (
+    picked: ActionItem[],
+    change: (action: ActionItem) => Promise<void>,
+    done: (count: number) => string,
+  ) => {
+    if (picked.some((action) => action.id === selectedId)) selectAction(null);
+    setBulkBusy(true);
+    let failed = 0;
+    for (const action of picked) {
+      try {
+        await change(action);
+      } catch {
+        failed += 1;
+      }
+    }
+    const succeeded = picked.length - failed;
+    if (failed === 0) toast.success(done(succeeded));
+    else toast.error(t('bulk.someFailed', { done: succeeded, failed }));
+    setChecked(new Set());
+    await load();
+    setBulkBusy(false);
+  };
   const removeAction = (action: ActionItem) => {
     if (selectedId === action.id) selectAction(null);
     void runRowChange(action, () => deleteAction(action.id), t('rowMenu.deleted'));
@@ -598,12 +643,45 @@ function ActionsContent({ brand }: { brand: Brand }) {
   };
 
   // Header and tabs above every state of the page; `actions` at the tabs' right.
+  // ＋ New action, after the tab's other actions, on every state of the list.
+  const newActionButton = canManage ? (
+    <Button
+      type="button"
+      size="sm"
+      className="ms-1 gap-1.5"
+      data-action="actions.newAction"
+      onClick={guard(() => setAdding(true), { action: tReadOnly('addActions') })}
+    >
+      <Plus className="h-4 w-4" />
+      {t('newAction.button')}
+    </Button>
+  ) : null;
   const frame = (body: React.ReactNode, actions?: React.ReactNode) => (
     <div className="space-y-6">
       <ActionsHeader />
-      <ActionCenterTabs actions={actions} />
+      <ActionCenterTabs
+        actions={
+          actions || newActionButton ? (
+            <>
+              {actions}
+              {newActionButton}
+            </>
+          ) : undefined
+        }
+      />
       {body}
       {startNow.confirm}
+      {canManage && (
+        <NewActionSheet
+          open={adding}
+          onOpenChange={setAdding}
+          brandId={brand.id}
+          members={members}
+          onCreated={({ actionId }) => {
+            void load().then(() => selectAction(actionId));
+          }}
+        />
+      )}
     </div>
   );
 
@@ -694,6 +772,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
   }
 
   const list = actions ?? [];
+  // Only the ticked rows still shown count: a filter or search hides the rest.
+  const picked = canManage ? visible.filter((action) => checked.has(action.id)) : [];
   const toggleFocus = (card: CardFocus) => setFocus(focus === card ? null : card);
   const onSummary = (card: ActionsSummaryFocus) =>
     card === 'closedWeek' ? showClosedWeek() : toggleFocus(card);
@@ -839,19 +919,42 @@ function ActionsContent({ brand }: { brand: Brand }) {
       </div>
 
       {visible.length > 0 ? (
-        <ActionTable
-          actions={visible}
-          newIds={newIds}
-          onSelect={(action) => selectAction(action.id)}
-          onStatusChange={changeStatus}
-          onKeep={keepAction}
-          onDelete={removeAction}
-          onStartNow={(action) => void startFromRow(action)}
-          canDelete={canManage}
-          busyIds={busyIds}
-          sort={sort}
-          onSortChange={setSort}
-        />
+        <>
+          <ActionTable
+            actions={visible}
+            newIds={newIds}
+            onSelect={(action) => selectAction(action.id)}
+            onStatusChange={changeStatus}
+            onKeep={keepAction}
+            onDelete={removeAction}
+            onStartNow={(action) => void startFromRow(action)}
+            canDelete={canManage}
+            busyIds={busyIds}
+            sort={sort}
+            onSortChange={setSort}
+            checkedIds={canManage ? checked : undefined}
+            onCheckedChange={canManage ? toggleChecked : undefined}
+          />
+          <ActionBulkBar
+            titles={picked.map((action) => actionTexts(action, tTexts).title)}
+            busy={bulkBusy}
+            onDismiss={(reason) =>
+              void runBulk(
+                picked,
+                (action) => updateActionStatus(brand.id, action.id, 'dismissed', reason),
+                (count) => t('bulk.dismissed', { count }),
+              )
+            }
+            onDelete={() =>
+              void runBulk(
+                picked,
+                (action) => deleteAction(action.id),
+                (count) => t('bulk.deleted', { count }),
+              )
+            }
+            onClear={() => setChecked(new Set())}
+          />
+        </>
       ) : (
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
           {/* Open by default: with every action closed, nothing is filtered but the status. */}

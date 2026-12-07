@@ -53,7 +53,7 @@ import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
-import { NAV_ACTIVE, NAV_HOVER } from './nav-item-classes';
+import { NAV_ACTIVE, NAV_GROUP_TITLE, NAV_HOVER } from './nav-item-classes';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
 /**
@@ -222,6 +222,28 @@ export function Sidebar() {
 
   useEffect(() => () => clearTimeout(peekTimer.current), []);
 
+  // Whether the last key or click was Tab: only tabbing into a collapsed
+  // sidebar opens it. A panel that closes (Action Center's action drawer)
+  // hands the focus back to the menu link that opened its page, and that
+  // opened the menu over the list the person was still reading.
+  const tabbed = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      tabbed.current = e.key === 'Tab';
+    };
+    const onPointer = () => {
+      tabbed.current = false;
+    };
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onPointer, true);
+    document.addEventListener('mousedown', onPointer, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onPointer, true);
+      document.removeEventListener('mousedown', onPointer, true);
+    };
+  }, []);
+
   // An open peek closes on Escape and on a click outside the sidebar.
   useEffect(() => {
     if (!peeking) return;
@@ -323,8 +345,9 @@ export function Sidebar() {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         // Keyboard users open a collapsed sidebar by tabbing into it, as
-        // pointer users do by hovering.
-        onFocus={() => canPeek && setPeeking(true)}
+        // pointer users do by hovering; focus handed back by a closing panel
+        // opens nothing.
+        onFocus={() => canPeek && tabbed.current && setPeeking(true)}
         onBlur={(e) => {
           if (!asideRef.current?.contains(e.relatedTarget as Node | null)) setPeeking(false);
         }}
@@ -415,7 +438,8 @@ export function Sidebar() {
                       <div
                         data-nav-group={group.title}
                         className={cn(
-                          'px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground',
+                          'px-2',
+                          NAV_GROUP_TITLE,
                           !getDashboardNavGroupHint(group.title, t) && 'mb-1',
                         )}
                       >

@@ -153,6 +153,7 @@ import {
 } from '@/lib/action-center/task-details';
 import { ImproveOutcomeCard } from './improve-outcome-card';
 import { improvePlatformLabels } from '@/lib/improve-outcome';
+import { PanelSizeButtons, useSheetSize, useSheetSizesShown } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
 import { useDotViewer } from '@/components/layout/menu-dot';
 import { PageDot } from '@/components/layout/page-dot';
@@ -199,6 +200,10 @@ export function ActionDrawer({
   onPatched: (actionId: string, patch: Partial<ActionItem>) => void;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
+  const sheetSize = useSheetSize('action');
+  // In Full screen the task list sits beside the other tabs (mockup
+  // panel-sizes 5), so ticking a task doesn't mean leaving the evidence.
+  const tasksBeside = useSheetSizesShown() && sheetSize.size === 'full';
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tSignalTexts = useTranslations('actionCenter.signalTexts');
   const tCategories = useTranslations('actionCenter.actionCategories');
@@ -498,6 +503,102 @@ export function ActionDrawer({
     void changeField({ dueDate }, () => setActionDueDate(brandId, action.id, dueDate));
   };
 
+  /** The Tasks tab's list; in Full screen it also sits beside the other tabs. */
+  const tasksSection = (detail: ActionDetail) => (
+    <section>
+      {/* Canceled tasks leave the denominator — the work was called
+                  off, so it should not hold the action short of done. */}
+      <p className="text-xs text-muted-foreground">
+        {t('drawer.tasksProgress', taskProgress(detail.tasks.map((task) => task.status)))}
+      </p>
+      <div className="mt-3 space-y-2">
+        {detail.tasks.map((task) => {
+          const method = draftMethodForTask(task.taskKey);
+          const draftWork: TaskDraftWork | undefined = method
+            ? {
+                method,
+                pages: method === 'optimize' ? actionPages(action.payload) : [],
+                drafts,
+                onStart: guard((page: string | null) => void startDraft(task.id, page), {
+                  action: tActions(method === 'optimize' ? 'optimizeContent' : 'createContent'),
+                }),
+              }
+            : undefined;
+          return (
+            <TaskRow
+              key={task.id}
+              task={task}
+              disabled={isBusy}
+              text={taskText(task, tTasks, singleTargetName(action.payload))}
+              statusLabel={tTaskStatus}
+              t={t}
+              onStatusChange={(status, skipReason) =>
+                void mutate(() => updateTaskStatus(brandId, action.id, task.id, status, skipReason))
+              }
+              onEdit={(edit) => mutate(() => updateTaskDetails(brandId, action.id, task.id, edit))}
+              onDelete={() => void mutate(() => deleteTask(brandId, action.id, task.id))}
+              send={{
+                // A content task, unless the action itself came from Content.
+                content: task.details?.type === 'content' && !opportunityId,
+                // The webhook is for admins and managers, as the server allows it.
+                webhook: canManage && webhookReady,
+                onSend: guard(
+                  (to: 'content' | 'webhook') =>
+                    void sendTask(
+                      task.id,
+                      taskText(task, tTasks, singleTargetName(action.payload)),
+                      to,
+                    ),
+                  { action: tActions('sendTasks') },
+                ),
+              }}
+              // An open task the API checks on its page (AC-010).
+              check={
+                (task.status === 'todo' || task.status === 'in_progress') &&
+                pageCheckable(task, action.kind)
+                  ? {
+                      onCheck: guard(() => void checkTask(task.id), {
+                        action: tActions('checkTasks'),
+                      }),
+                      busy: checking === task.id,
+                    }
+                  : undefined
+              }
+              draftWork={draftWork}
+            />
+          );
+        })}
+      </div>
+      <AddTaskForm
+        disabled={isBusy}
+        t={t}
+        onAdd={(title) => void mutate(() => addTask(brandId, action.id, title))}
+      />
+      {/* Written from the action's evidence (AC-004): not for an
+                  action a person sent, which carries its own, nor a closed one;
+                  nor a bridge links action, whose tasks are its pairs', nor a
+                  product pages action, whose tasks are its plan's. */}
+      {taskWriterEnabled() &&
+        action.kind !== 'prompt_improve' &&
+        action.kind !== 'bridge_links' &&
+        action.kind !== 'product_pages_optimize' &&
+        !opportunityId &&
+        action.status !== 'completed' &&
+        action.status !== 'dismissed' &&
+        detail.signals.length > 0 && (
+          <RegenerateTasks
+            actionId={action.id}
+            disabled={isBusy}
+            onBusyChange={setIsBusy}
+            onDone={async () => {
+              await load();
+              onChanged();
+            }}
+          />
+        )}
+    </section>
+  );
+
   return (
     <Sheet open={Boolean(action)} onOpenChange={onOpenChange}>
       {action && (
@@ -511,9 +612,16 @@ export function ActionDrawer({
           }
         />
       )}
-      <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
+      <SheetContent
+        style={sheetSize.style}
+        className={cn(
+          'flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl',
+          sheetSize.className,
+        )}
+      >
+        <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
         {/* pt-3: the top row lines up with the sheet's close button. */}
-        <SheetHeader className="border-b px-6 pt-3 pb-4 pe-12">
+        <SheetHeader className="border-b px-6 pt-3 pb-4 pe-12 min-[760px]:pe-36">
           {/* One quiet line (UX: drawer mockup 1): kind, priority and the
               action's number; Run agent, Copy Data, Export and its previous
               number sit in the ⋯ menu, so the title comes first. */}
@@ -753,398 +861,325 @@ export function ActionDrawer({
         </SheetHeader>
 
         <nav className="flex gap-4 border-b px-6" aria-label={t('table.action')}>
-          {tabs.map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              aria-current={tab === key ? 'page' : undefined}
-              className={cn(
-                '-mb-px border-b-2 py-2 text-xs font-medium transition-colors',
-                tab === key
-                  ? 'border-foreground text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {key === 'tasks' && detail
-                ? // Progress, not only how many (mockup: "Tasks 0/8").
-                  t(
-                    'drawer.tabs.tasksProgress',
-                    taskProgress(detail.tasks.map((task) => task.status)),
-                  )
-                : t(`drawer.tabs.${key}`)}
-              {key === 'affected' && affected ? ` (${affectedTotal(affected)})` : ''}
-              {key === 'signals' && detail && detail.signals.length > 0
-                ? ` (${detail.signals.length})`
-                : ''}
-            </button>
-          ))}
+          {tabs
+            .filter((key) => !(tasksBeside && key === 'tasks'))
+            .map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                aria-current={tab === key ? 'page' : undefined}
+                className={cn(
+                  '-mb-px border-b-2 py-2 text-xs font-medium transition-colors',
+                  tab === key
+                    ? 'border-foreground text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {key === 'tasks' && detail
+                  ? // Progress, not only how many (mockup: "Tasks 0/8").
+                    t(
+                      'drawer.tabs.tasksProgress',
+                      taskProgress(detail.tasks.map((task) => task.status)),
+                    )
+                  : t(`drawer.tabs.${key}`)}
+                {key === 'affected' && affected ? ` (${affectedTotal(affected)})` : ''}
+                {key === 'signals' && detail && detail.signals.length > 0
+                  ? ` (${detail.signals.length})`
+                  : ''}
+              </button>
+            ))}
         </nav>
 
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-4 text-sm">
-          {!detail || !ready ? (
-            <div className="space-y-3">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
-            </div>
-          ) : tab === 'overview' ? (
-            <>
-              {(play || startNow) && (
-                <>
-                  {play ? <PlaySection play={play}>{startNowBlock}</PlaySection> : startNowBlock}
-                  <Separator />
-                </>
-              )}
-              {detail.runs && detail.runs.length > 0 && (
-                <>
-                  <ActionRunsSection runs={detail.runs} />
-                  <Separator />
-                </>
-              )}
-              {/* What happened (mockup 7): why it ranks where it does and the
+        <div className="flex min-h-0 flex-1">
+          <div className="min-w-0 flex-1 space-y-5 overflow-y-auto px-6 py-4 text-sm">
+            {!detail || !ready ? (
+              <div className="space-y-3">
+                {[0, 1, 2].map((i) => (
+                  <Skeleton key={i} className="h-16 w-full" />
+                ))}
+              </div>
+            ) : tab === 'overview' || (tab === 'tasks' && tasksBeside) ? (
+              <>
+                {(play || startNow) && (
+                  <>
+                    {play ? <PlaySection play={play}>{startNowBlock}</PlaySection> : startNowBlock}
+                    <Separator />
+                  </>
+                )}
+                {detail.runs && detail.runs.length > 0 && (
+                  <>
+                    <ActionRunsSection runs={detail.runs} />
+                    <Separator />
+                  </>
+                )}
+                {/* What happened (mockup 7): why it ranks where it does and the
                   signals behind it, in one place. The Why itself is under the
                   title, so it isn't said twice. */}
-              {(action.priorityReason || detail.signals.length > 0) && (
-                <>
-                  <section>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t('drawer.whatHappened')}
-                      </p>
-                      <LowConfidenceTag confidence={action.priorityReason?.confidence} />
+                {(action.priorityReason || detail.signals.length > 0) && (
+                  <>
+                    <section>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          {t('drawer.whatHappened')}
+                        </p>
+                        <LowConfidenceTag confidence={action.priorityReason?.confidence} />
+                      </div>
+                      {action.priorityReason && (
+                        <p className="mt-1">
+                          {priorityReasonText(action.priorityReason, tPriority)}
+                        </p>
+                      )}
+                      {detail.signals.length > 0 ? (
+                        <SupportingSignals
+                          actionId={action.id}
+                          signals={detail.signals}
+                          onOpenSignal={openSignal}
+                          onShowAll={() => setTab('signals')}
+                        />
+                      ) : null}
+                    </section>
+                    <Separator />
+                  </>
+                )}
+                <section>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t('drawer.doneWhen')}
+                  </p>
+                  <p className="mt-1">
+                    {story?.goal ?? actionGoal(action.kind, tTexts, shownAction(action).payload)}
+                  </p>
+                  {/* A passed goal date is said, never moved (UX audit AC-21, D9). */}
+                  {goalDatePassed(story, action.status) && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-amber-700 dark:text-amber-400">
+                      <span className="font-medium">{t('drawer.goalPassed')}</span>
+                      <button
+                        type="button"
+                        className="underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
+                        onClick={() => {
+                          const field = document.getElementById(
+                            'action-drawer-due-date',
+                          ) as HTMLInputElement | null;
+                          field?.focus();
+                          try {
+                            field?.showPicker?.();
+                          } catch {
+                            // Not every browser opens the picker on request; the field has focus.
+                          }
+                        }}
+                      >
+                        {t('drawer.setNewDate')}
+                      </button>
+                    </p>
+                  )}
+                </section>
+                <Separator />
+                <section>
+                  <p className="text-xs font-medium text-muted-foreground">{t('drawer.kpis')}</p>
+                  {detail.kpis.filter((kpi) => relatedKpis.includes(kpi.kpiKey)).length > 0 ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {detail.kpis
+                        .filter((kpi) => relatedKpis.includes(kpi.kpiKey) && isKpiKey(kpi.kpiKey))
+                        .map((kpi) => (
+                          <div key={kpi.kpiKey} className="rounded-md border px-3 py-2">
+                            <p className="text-xs font-medium">{tRegistry(`${kpi.kpiKey}.name`)}</p>
+                            {/* The brand's monthly goal, said so (AC-22, D11). */}
+                            <p className="text-xs text-muted-foreground">
+                              {t('drawer.kpiBrandGoal', {
+                                target: brandGoalText(kpi.kpiKey, kpi.target),
+                                timeframe: kpi.timeframe,
+                              })}
+                            </p>
+                          </div>
+                        ))}
                     </div>
-                    {action.priorityReason && (
-                      <p className="mt-1">{priorityReasonText(action.priorityReason, tPriority)}</p>
+                  ) : (
+                    <p className="mt-1 text-xs text-muted-foreground">{t('drawer.noKpis')}</p>
+                  )}
+                </section>
+                {/* What a person sent the action from; a detected action's
+                  evidence is its supporting signals, above. */}
+                {action.kind === 'prompt_improve' ? (
+                  <>
+                    <Separator />
+                    {detail.positionOutcome && (
+                      <>
+                        <ImproveOutcomeCard
+                          outcome={detail.positionOutcome}
+                          labels={improvePlatformLabels(action.payload)}
+                        />
+                        <Separator />
+                      </>
                     )}
-                    {detail.signals.length > 0 ? (
-                      <SupportingSignals
-                        actionId={action.id}
-                        signals={detail.signals}
-                        onOpenSignal={openSignal}
-                        onShowAll={() => setTab('signals')}
-                      />
-                    ) : null}
-                  </section>
-                  <Separator />
-                </>
-              )}
-              <section>
-                <p className="text-xs font-medium text-muted-foreground">{t('drawer.doneWhen')}</p>
-                <p className="mt-1">
-                  {story?.goal ?? actionGoal(action.kind, tTexts, shownAction(action).payload)}
-                </p>
-                {/* A passed goal date is said, never moved (UX audit AC-21, D9). */}
-                {goalDatePassed(story, action.status) && (
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs text-amber-700 dark:text-amber-400">
-                    <span className="font-medium">{t('drawer.goalPassed')}</span>
-                    <button
-                      type="button"
-                      className="underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300"
-                      onClick={() => {
-                        const field = document.getElementById(
-                          'action-drawer-due-date',
-                        ) as HTMLInputElement | null;
-                        field?.focus();
-                        try {
-                          field?.showPicker?.();
-                        } catch {
-                          // Not every browser opens the picker on request; the field has focus.
-                        }
+                    <ImproveContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'topic_competitor_gap' ? (
+                  <>
+                    <Separator />
+                    <TopicGapContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'topic_opportunity' ? (
+                  <>
+                    <Separator />
+                    <TopicOpportunityContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'mention_review' ? (
+                  <>
+                    <Separator />
+                    <MentionReviewContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'traffic_pages' ? (
+                  <>
+                    <Separator />
+                    <TrafficPagesContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'content_draft' ? (
+                  <>
+                    <Separator />
+                    <ContentDraftContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'shopping_links' ? (
+                  <>
+                    <Separator />
+                    <ShoppingLinksContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'business_hub_setup' ||
+                  action.kind === 'business_hub_numbers' ? (
+                  <>
+                    <Separator />
+                    <BusinessHubContext
+                      payload={action.payload ?? {}}
+                      reminder={action.kind === 'business_hub_numbers'}
+                    />
+                  </>
+                ) : action.kind === 'bridge_links' ? (
+                  <>
+                    <Separator />
+                    <BridgeLinksContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'product_pages_optimize' ? (
+                  <>
+                    <Separator />
+                    <ProductPagesContext
+                      payload={action.payload ?? {}}
+                      brandId={brandId}
+                      actionId={action.id}
+                      editable={action.status !== 'completed' && action.status !== 'dismissed'}
+                      onChanged={async () => {
+                        await load();
+                        onChanged();
                       }}
-                    >
-                      {t('drawer.setNewDate')}
-                    </button>
+                    />
+                  </>
+                ) : action.kind === 'audit_page' ? (
+                  <>
+                    <Separator />
+                    <AuditPageContext payload={action.payload ?? {}} />
+                  </>
+                ) : action.kind === 'chat_finding' ? (
+                  <>
+                    <Separator />
+                    <ChatFindingContext
+                      payload={action.payload ?? {}}
+                      chatHref={detail.chatHref ?? null}
+                    />
+                  </>
+                ) : opportunityId ? (
+                  <>
+                    <Separator />
+                    <OpportunityContext
+                      opportunityId={opportunityId}
+                      pageUrls={action.payload?.assetKey ? opportunityPages : undefined}
+                    />
+                  </>
+                ) : null}
+              </>
+            ) : tab === 'affected' && affected ? (
+              <AffectedTab affected={affected} volumes={volumes} />
+            ) : tab === 'tasks' && !tasksBeside ? (
+              tasksSection(detail)
+            ) : tab === 'signals' ? (
+              <section className="space-y-2">
+                {detail.signals.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {action.kind === 'prompt_improve'
+                      ? t('drawer.noSignalsImprove')
+                      : action.kind === 'topic_competitor_gap'
+                        ? t('drawer.noSignalsTopicGap')
+                        : action.kind === 'topic_opportunity'
+                          ? t('drawer.noSignalsTopicOpportunity')
+                          : action.kind === 'mention_review'
+                            ? t('drawer.noSignalsMentionReview')
+                            : action.kind === 'traffic_pages'
+                              ? t('drawer.noSignalsTrafficPages')
+                              : action.kind === 'audit_page'
+                                ? t('drawer.noSignalsAuditPage')
+                                : action.kind === 'shopping_links'
+                                  ? t('drawer.noSignalsShoppingLinks')
+                                  : action.kind === 'chat_finding'
+                                    ? action.payload?.source === 'manual'
+                                      ? t('drawer.noSignalsManual')
+                                      : t('drawer.noSignalsChat')
+                                    : action.kind === 'business_hub_setup'
+                                      ? t('drawer.noSignalsBusinessHub')
+                                      : action.kind === 'business_hub_numbers'
+                                        ? t('drawer.noSignalsBusinessHubNumbers')
+                                        : opportunityId
+                                          ? t('drawer.noSignalsOpportunity')
+                                          : t('drawer.noSignals')}
                   </p>
                 )}
-              </section>
-              <Separator />
-              <section>
-                <p className="text-xs font-medium text-muted-foreground">{t('drawer.kpis')}</p>
-                {detail.kpis.filter((kpi) => relatedKpis.includes(kpi.kpiKey)).length > 0 ? (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {detail.kpis
-                      .filter((kpi) => relatedKpis.includes(kpi.kpiKey) && isKpiKey(kpi.kpiKey))
-                      .map((kpi) => (
-                        <div key={kpi.kpiKey} className="rounded-md border px-3 py-2">
-                          <p className="text-xs font-medium">{tRegistry(`${kpi.kpiKey}.name`)}</p>
-                          {/* The brand's monthly goal, said so (AC-22, D11). */}
-                          <p className="text-xs text-muted-foreground">
-                            {t('drawer.kpiBrandGoal', {
-                              target: brandGoalText(kpi.kpiKey, kpi.target),
-                              timeframe: kpi.timeframe,
-                            })}
-                          </p>
-                        </div>
-                      ))}
-                  </div>
-                ) : (
-                  <p className="mt-1 text-xs text-muted-foreground">{t('drawer.noKpis')}</p>
-                )}
-              </section>
-              {/* What a person sent the action from; a detected action's
-                  evidence is its supporting signals, above. */}
-              {action.kind === 'prompt_improve' ? (
-                <>
-                  <Separator />
-                  {detail.positionOutcome && (
-                    <>
-                      <ImproveOutcomeCard
-                        outcome={detail.positionOutcome}
-                        labels={improvePlatformLabels(action.payload)}
-                      />
-                      <Separator />
-                    </>
-                  )}
-                  <ImproveContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'topic_competitor_gap' ? (
-                <>
-                  <Separator />
-                  <TopicGapContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'topic_opportunity' ? (
-                <>
-                  <Separator />
-                  <TopicOpportunityContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'mention_review' ? (
-                <>
-                  <Separator />
-                  <MentionReviewContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'traffic_pages' ? (
-                <>
-                  <Separator />
-                  <TrafficPagesContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'content_draft' ? (
-                <>
-                  <Separator />
-                  <ContentDraftContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'shopping_links' ? (
-                <>
-                  <Separator />
-                  <ShoppingLinksContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'business_hub_setup' || action.kind === 'business_hub_numbers' ? (
-                <>
-                  <Separator />
-                  <BusinessHubContext
-                    payload={action.payload ?? {}}
-                    reminder={action.kind === 'business_hub_numbers'}
-                  />
-                </>
-              ) : action.kind === 'bridge_links' ? (
-                <>
-                  <Separator />
-                  <BridgeLinksContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'product_pages_optimize' ? (
-                <>
-                  <Separator />
-                  <ProductPagesContext
-                    payload={action.payload ?? {}}
-                    brandId={brandId}
-                    actionId={action.id}
-                    editable={action.status !== 'completed' && action.status !== 'dismissed'}
-                    onChanged={async () => {
-                      await load();
-                      onChanged();
-                    }}
-                  />
-                </>
-              ) : action.kind === 'audit_page' ? (
-                <>
-                  <Separator />
-                  <AuditPageContext payload={action.payload ?? {}} />
-                </>
-              ) : action.kind === 'chat_finding' ? (
-                <>
-                  <Separator />
-                  <ChatFindingContext
-                    payload={action.payload ?? {}}
-                    chatHref={detail.chatHref ?? null}
-                  />
-                </>
-              ) : opportunityId ? (
-                <>
-                  <Separator />
-                  <OpportunityContext
-                    opportunityId={opportunityId}
-                    pageUrls={action.payload?.assetKey ? opportunityPages : undefined}
-                  />
-                </>
-              ) : null}
-            </>
-          ) : tab === 'affected' && affected ? (
-            <AffectedTab affected={affected} volumes={volumes} />
-          ) : tab === 'tasks' ? (
-            <section>
-              {/* Canceled tasks leave the denominator — the work was called
-                  off, so it should not hold the action short of done. */}
-              <p className="text-xs text-muted-foreground">
-                {t('drawer.tasksProgress', taskProgress(detail.tasks.map((task) => task.status)))}
-              </p>
-              <div className="mt-3 space-y-2">
-                {detail.tasks.map((task) => {
-                  const method = draftMethodForTask(task.taskKey);
-                  const draftWork: TaskDraftWork | undefined = method
-                    ? {
-                        method,
-                        pages: method === 'optimize' ? actionPages(action.payload) : [],
-                        drafts,
-                        onStart: guard((page: string | null) => void startDraft(task.id, page), {
-                          action: tActions(
-                            method === 'optimize' ? 'optimizeContent' : 'createContent',
-                          ),
-                        }),
-                      }
-                    : undefined;
+                {detail.signals.map((signal) => {
+                  const st = signalTexts(signal, tSignalTexts);
                   return (
-                    <TaskRow
-                      key={task.id}
-                      task={task}
-                      disabled={isBusy}
-                      text={taskText(task, tTasks, singleTargetName(action.payload))}
-                      statusLabel={tTaskStatus}
-                      t={t}
-                      onStatusChange={(status, skipReason) =>
-                        void mutate(() =>
-                          updateTaskStatus(brandId, action.id, task.id, status, skipReason),
-                        )
-                      }
-                      onEdit={(edit) =>
-                        mutate(() => updateTaskDetails(brandId, action.id, task.id, edit))
-                      }
-                      onDelete={() => void mutate(() => deleteTask(brandId, action.id, task.id))}
-                      send={{
-                        // A content task, unless the action itself came from Content.
-                        content: task.details?.type === 'content' && !opportunityId,
-                        // The webhook is for admins and managers, as the server allows it.
-                        webhook: canManage && webhookReady,
-                        onSend: guard(
-                          (to: 'content' | 'webhook') =>
-                            void sendTask(
-                              task.id,
-                              taskText(task, tTasks, singleTargetName(action.payload)),
-                              to,
-                            ),
-                          { action: tActions('sendTasks') },
-                        ),
-                      }}
-                      // An open task the API checks on its page (AC-010).
-                      check={
-                        (task.status === 'todo' || task.status === 'in_progress') &&
-                        pageCheckable(task, action.kind)
-                          ? {
-                              onCheck: guard(() => void checkTask(task.id), {
-                                action: tActions('checkTasks'),
-                              }),
-                              busy: checking === task.id,
-                            }
-                          : undefined
-                      }
-                      draftWork={draftWork}
-                    />
+                    <button
+                      key={signal.id}
+                      type="button"
+                      onClick={() => openSignal(signal.id)}
+                      className="block w-full rounded-md border px-3 py-2 text-start transition-colors hover:bg-muted/40"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-xs font-medium">{st.title}</p>
+                        <SignalStatusBadge
+                          status={signal.status}
+                          superseded={isSuperseded(signal)}
+                        />
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">{st.description}</p>
+                    </button>
                   );
                 })}
-              </div>
-              <AddTaskForm
-                disabled={isBusy}
-                t={t}
-                onAdd={(title) => void mutate(() => addTask(brandId, action.id, title))}
-              />
-              {/* Written from the action's evidence (AC-004): not for an
-                  action a person sent, which carries its own, nor a closed one;
-                  nor a bridge links action, whose tasks are its pairs', nor a
-                  product pages action, whose tasks are its plan's. */}
-              {taskWriterEnabled() &&
-                action.kind !== 'prompt_improve' &&
-                action.kind !== 'bridge_links' &&
-                action.kind !== 'product_pages_optimize' &&
-                !opportunityId &&
-                action.status !== 'completed' &&
-                action.status !== 'dismissed' &&
-                detail.signals.length > 0 && (
-                  <RegenerateTasks
-                    actionId={action.id}
-                    disabled={isBusy}
-                    onBusyChange={setIsBusy}
-                    onDone={async () => {
-                      await load();
-                      onChanged();
-                    }}
-                  />
-                )}
-            </section>
-          ) : tab === 'signals' ? (
-            <section className="space-y-2">
-              {detail.signals.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {action.kind === 'prompt_improve'
-                    ? t('drawer.noSignalsImprove')
-                    : action.kind === 'topic_competitor_gap'
-                      ? t('drawer.noSignalsTopicGap')
-                      : action.kind === 'topic_opportunity'
-                        ? t('drawer.noSignalsTopicOpportunity')
-                        : action.kind === 'mention_review'
-                          ? t('drawer.noSignalsMentionReview')
-                          : action.kind === 'traffic_pages'
-                            ? t('drawer.noSignalsTrafficPages')
-                            : action.kind === 'audit_page'
-                              ? t('drawer.noSignalsAuditPage')
-                              : action.kind === 'shopping_links'
-                                ? t('drawer.noSignalsShoppingLinks')
-                                : action.kind === 'chat_finding'
-                                  ? t('drawer.noSignalsChat')
-                                  : action.kind === 'business_hub_setup'
-                                    ? t('drawer.noSignalsBusinessHub')
-                                    : action.kind === 'business_hub_numbers'
-                                      ? t('drawer.noSignalsBusinessHubNumbers')
-                                      : opportunityId
-                                        ? t('drawer.noSignalsOpportunity')
-                                        : t('drawer.noSignals')}
-                </p>
-              )}
-              {detail.signals.map((signal) => {
-                const st = signalTexts(signal, tSignalTexts);
-                return (
-                  <button
-                    key={signal.id}
-                    type="button"
-                    onClick={() => openSignal(signal.id)}
-                    className="block w-full rounded-md border px-3 py-2 text-start transition-colors hover:bg-muted/40"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-xs font-medium">{st.title}</p>
-                      <SignalStatusBadge status={signal.status} superseded={isSuperseded(signal)} />
+              </section>
+            ) : (
+              <section className="space-y-3">
+                {detail.events.map((event) => (
+                  <div key={event.id} className="flex gap-3">
+                    <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/50" />
+                    <div>
+                      <p className="text-xs font-medium">{actionEventText(event, t, tTasks)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(event.createdAt).toLocaleDateString(locale, {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}
+                      </p>
                     </div>
-                    <p className="truncate text-xs text-muted-foreground">{st.description}</p>
-                  </button>
-                );
-              })}
-            </section>
-          ) : (
-            <section className="space-y-3">
-              {detail.events.map((event) => (
-                <div key={event.id} className="flex gap-3">
-                  <div className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/50" />
-                  <div>
-                    <p className="text-xs font-medium">{actionEventText(event, t, tTasks)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(event.createdAt).toLocaleDateString(locale, {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                      })}
-                    </p>
                   </div>
-                </div>
-              ))}
-            </section>
+                ))}
+              </section>
+            )}
+          </div>
+          {tasksBeside && detail && ready && (
+            <aside
+              data-slot="tasks-beside"
+              aria-label={t('drawer.tabs.tasks')}
+              className="w-[420px] shrink-0 space-y-3 overflow-y-auto border-s px-6 py-4 text-sm"
+            >
+              <h3 className="text-sm font-semibold">{t('drawer.tabs.tasks')}</h3>
+              {tasksSection(detail)}
+            </aside>
           )}
         </div>
       </SheetContent>

@@ -302,4 +302,39 @@ describe('PromptPositionsSheet', () => {
     const tooltip = document.querySelector('[data-slot="tooltip-content"]');
     expect(tooltip?.textContent).toContain('8 Eki 2026 · 1 run');
   });
+
+  it('writes the dates under a week of blocks for a wide panel, and keeps them from the screen reader', async () => {
+    await open();
+    const row = document.querySelector<HTMLElement>('[data-slot="heatmap-days"]')!;
+    // Shown only once the sheet is wide (a container query); Compact keeps the small blocks.
+    expect(row.className).toContain('hidden');
+    expect(row.className).toContain('@4xl:flex');
+    expect(row.getAttribute('aria-hidden')).toBe('true');
+    expect(row.textContent).toContain('Oct 8');
+    const block = document.querySelector<HTMLElement>('[data-day="2026-10-08"]')!;
+    expect(block.className).toContain('@4xl:flex-1');
+  });
+
+  it('adds the size buttons next to the close button', async () => {
+    await open();
+    const sizes = document.querySelectorAll('[data-action="sheet.size"]');
+    expect([...sizes].map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Compact',
+      'Wide',
+      'Full screen',
+    ]);
+  });
+
+  it("puts a day's date, mention, citation and runs on one row when a platform opens", async () => {
+    await open();
+    const toggle = document.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!;
+    await act(async () => toggle.click());
+    const row = document.querySelector<HTMLElement>('[data-slot="day-row"]')!;
+    // Three columns, centred on one line: the date, the answers, the run count.
+    expect(row.className).toContain('sm:grid-cols-[7rem_1fr_auto]');
+    expect(row.className).toContain('sm:items-center');
+    expect(row.children).toHaveLength(3);
+    expect(row.children[0].textContent).toMatch(/2026/);
+    expect(row.children[2].textContent).toMatch(/run/);
+  });
 });

@@ -73,6 +73,7 @@ import {
   Plus,
   ChevronDown,
 } from 'lucide-react';
+import { PanelSizeButtons, useSheetSize } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
 import { useAiText } from '@/hooks/use-ai-text';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -453,6 +454,7 @@ interface PromptFilterItem {
 
 export default function ContentPage() {
   const t = useTranslations('content');
+  const sheetSize = useSheetSize('opportunity');
   const failureToast = useFailureToast();
   const fullText = useMemo(() => createClampedTextHandle(), []);
   const assetTypeLabel = useAssetTypeLabel();
@@ -2097,9 +2099,16 @@ export default function ContentPage() {
           if (!open) selectOpportunity(null);
         }}
       >
-        <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-4xl">
+        <SheetContent
+          style={sheetSize.style}
+          className={cn(
+            'flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-4xl',
+            sheetSize.className,
+          )}
+        >
+          <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
           <SheetTitle className="sr-only">{t('viewDetails')}</SheetTitle>
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 overflow-y-auto p-6 min-[760px]:pt-12">
             {openOpportunityId && (
               <OpportunityDetail
                 key={openOpportunityId}

@@ -481,7 +481,8 @@
       "requestIntegrations": "Asking for an integration needs a plan",
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
-      "removeTags": "Removing tags needs a plan"
+      "removeTags": "Removing tags needs a plan",
+      "addActions": "Adding actions needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -2331,7 +2332,8 @@
         "topics": "{count, plural, one {# topic} other {# topics}}",
         "platforms": "{count, plural, one {# platform} other {# platforms}}",
         "regions": "{count, plural, one {# region} other {# regions}}",
-        "competitors": "{count, plural, one {# competitor} other {# competitors}}"
+        "competitors": "{count, plural, one {# competitor} other {# competitors}}",
+        "manual": "Added by hand"
       },
       "removed": {
         "note": "({items} removed since this action was created)",
@@ -2362,6 +2364,23 @@
         "statusChanged": "Moved to {status}",
         "deleted": "Action deleted",
         "startNow": "Start in Content Editor"
+      },
+      "bulk": {
+        "selectAll": "Select all actions shown",
+        "selectRow": "Select {title}",
+        "selected": "{count} selected",
+        "dismiss": "Dismiss",
+        "delete": "Delete",
+        "clear": "Clear",
+        "cancel": "Cancel",
+        "deleteTitle": "{count, plural, one {Delete # action?} other {Delete # actions?}}",
+        "deleteConfirm": "They leave the Action Center for everyone and won't come back on their own tomorrow.",
+        "dismissInstead": "Want to keep them in the list? Dismiss them instead: they stay under Dismissed.",
+        "more": "and {count} more",
+        "deleteButton": "{count, plural, one {Delete # action} other {Delete # actions}}",
+        "deleted": "{count, plural, one {# action deleted} other {# actions deleted}}",
+        "dismissed": "{count, plural, one {# action dismissed} other {# actions dismissed}}",
+        "someFailed": "{done} changed · {failed} couldn't be changed"
       },
       "empty": {
         "title": "No actions yet",
@@ -2740,7 +2759,7 @@
         "setNewDate": "Set a new date",
         "statusLabel": "Status",
         "events": {
-          "created": "{source, select, chat {Action created from Chat} ads {Action created from Ads} other {Action created}}",
+          "created": "{source, select, chat {Action created from Chat} ads {Action created from Ads} manual {Action added by hand} other {Action created}}",
           "evidence_attached": "Finding added from Chat: “{finding}”",
           "evidence_withdrawn": "Finding from Chat withdrawn with Undo: “{finding}”",
           "file_attached": "Attached from Chat to {task}{title}: “{file}”",
@@ -3022,7 +3041,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "competitors": "{count, plural, one {# competitor} other {# competitors}}",
-          "platforms": "Platforms"
+          "platforms": "Platforms",
+          "sourceManual": "Added by hand"
         },
         "topicOpportunity": {
           "source": "Source",
@@ -3139,7 +3159,8 @@
           "rangeAll": "All time",
           "pages": "Pages when sent",
           "figures": "{citations, plural, one {# citation} other {# citations}} · {sessions, plural, one {# session} other {# sessions}} · {aiVisits, plural, one {# AI visit} other {# AI visits}}"
-        }
+        },
+        "noSignalsManual": "This action was added by hand, so it has no detection signals. Its evidence is what you wrote on the Overview tab, and anything added later in History."
       },
       "runAgent": {
         "button": "Run agent",
@@ -3210,6 +3231,35 @@
         "also": "Also worth doing here",
         "alsoLine": "{name} · {share, number, percent} of the AI searches",
         "alsoGuideLine": "{name} next to {page}: no page of yours guides shoppers to your {category} category yet. Link it to that page and the category’s best sellers."
+      },
+      "newAction": {
+        "button": "New action",
+        "title": "New action",
+        "description": "Work you want to track here, next to the actions Ansvisor finds.",
+        "titleLabel": "Title",
+        "titlePlaceholder": "e.g. Publish the pricing comparison page",
+        "why": "Why",
+        "optional": "optional",
+        "whyPlaceholder": "What it's for, in a sentence",
+        "category": "Category",
+        "priority": "Priority",
+        "tasks": "Tasks",
+        "taskPlaceholder": "Add a task and press Enter",
+        "addTask": "Add",
+        "remove": "Remove {label}",
+        "about": "About",
+        "aboutHint": "Prompts or pages it's about let Ansvisor measure the result once it's done.",
+        "promptsSearch": "Search your prompts…",
+        "noPrompts": "No prompts match.",
+        "pagePlaceholder": "Add a page URL or path and press Enter",
+        "assignee": "Assignee",
+        "unassigned": "Unassigned",
+        "dueDate": "Due date",
+        "cancel": "Cancel",
+        "create": "Create action",
+        "created": "AC-{number} added",
+        "failed": "Couldn't add the action. Try again.",
+        "manualNote": "Shows as “Added by hand”"
       }
     },
     "gettingStarted": {
@@ -6089,6 +6139,12 @@
       "aiAnswer": "AI answer"
     }
   },
+  "panelSize": {
+    "group": "Panel size",
+    "compact": "Compact",
+    "wide": "Wide",
+    "full": "Full screen"
+  },
   "chatPagePicker": {
     "add": "Add workspace page",
     "title": "Pick a page for Chat to read and work on",
@@ -6823,6 +6879,7 @@
         "updated": "Updated"
       },
       "select": "Select chat",
+      "selectAll": "Select all chats shown",
       "selectFirst": "Select chats to change them together",
       "archiveSelected": "Archive selected",
       "deleteSelected": "Delete selected",
@@ -17731,6 +17788,11 @@
     "workFilter": {
       "all": "All work"
     },
+    "suggestButton": {
+      "label": "Suggest prompts",
+      "ready": "{count} ready",
+      "title": "See prompts people ask AI about your topics that you don't track yet"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt deleted} other {{count} prompts deleted}}",
       "bulkDone": "{action, select, resume {Tracking resumed for {count, plural, one {{count} prompt} other {{count} prompts}}} other {Tracking paused for {count, plural, one {{count} prompt} other {{count} prompts}}}}",
@@ -18006,13 +18068,13 @@
       },
       "competitors": {
         "title": "Competitor framing",
-        "description": "How often AI names each brand, and how often in the same responses as you.",
+        "description": "How often AI names each brand, and how often in the same AI answers as you.",
         "tableLabel": "Mentions of your brand and competitors",
         "brand": "Brand",
-        "mentions": "Responses",
+        "mentions": "AI answers",
         "rate": "Rate",
         "alsoNamesYou": "Also names you",
-        "alsoNamesYouTip": "Of the responses naming this competitor, how many name {brand} too, and what share of its mentions that is.",
+        "alsoNamesYouTip": "Of the AI answers naming this competitor, how many name {brand} too, and what share of its mentions that is.",
         "you": "You",
         "none": "No competitors yet. Add them on the Competitors page to compare."
       }
@@ -19882,6 +19944,7 @@
       "title": "Your e-mails",
       "description": "Pick which e-mails Ansvisor sends you and how often. These are yours only: everyone on the team sets their own.",
       "carriedOver": "These are the e-mails you get today. Save to keep them as your own choices.",
+      "weeklyTogether": "E-mails set to Weekly come together on Mondays: one e-mail per brand with a section for each.",
       "for": "For",
       "scopeAll": "All my brands ({count})",
       "deliveryHint": "Brand e-mails come one per brand, or together in one e-mail:",

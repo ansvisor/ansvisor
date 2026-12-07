@@ -45,7 +45,7 @@ export function tagAppLink(
  * English ("2.1", "-4"), "2,1" in German. No grouping, so a count reads as
  * it always has.
  */
-function numbersIn(locale) {
+export function numbersIn(locale) {
   const format = (value) =>
     formatNumberIn(locale, value, { useGrouping: false, maximumFractionDigits: 10 });
   /** A change with its sign, to one decimal: "+2.1", "-4", "0". */
@@ -85,69 +85,69 @@ function listItem(text) {
 
 const strong = (text) => `<strong>${escapeHtml(text)}</strong>`;
 
-function highlightLine(h, t, { format, signedIn }) {
+/** A highlight's line as HTML (its parts escaped), in `t`'s language; empty for an unknown one. */
+export function highlightText(h, t, { format, signedIn }) {
   switch (h.type) {
     case 'first_citation': {
       const link = `<a href="${escapeHtml(h.url)}" style="color:#1C1A17;">${escapeHtml(h.label || h.url)}</a>`;
-      return listItem(
-        h.promptText
-          ? t('pulse.highlight.firstCitationPrompt', { link, prompt: escapeHtml(h.promptText) })
-          : t('pulse.highlight.firstCitation', { link }),
-      );
+      return h.promptText
+        ? t('pulse.highlight.firstCitationPrompt', { link, prompt: escapeHtml(h.promptText) })
+        : t('pulse.highlight.firstCitation', { link });
     }
     case 'prompt_gain':
-      return listItem(
-        t('pulse.highlight.promptGain', {
-          prompt: escapeHtml(h.promptText),
-          gain: strong(t('pulse.pts', { value: signedIn(h.gain) })),
-        }),
-      );
+      return t('pulse.highlight.promptGain', {
+        prompt: escapeHtml(h.promptText),
+        gain: strong(t('pulse.pts', { value: signedIn(h.gain) })),
+      });
     case 'competitor_overtaken':
-      return listItem(
-        t('pulse.highlight.competitorOvertaken', {
-          competitor: strong(h.competitorName),
-          brandRate: escapeHtml(format(h.brandRate)),
-          competitorRate: escapeHtml(format(h.competitorRate)),
-        }),
-      );
+      return t('pulse.highlight.competitorOvertaken', {
+        competitor: strong(h.competitorName),
+        brandRate: escapeHtml(format(h.brandRate)),
+        competitorRate: escapeHtml(format(h.competitorRate)),
+      });
     case 'new_engine':
-      return listItem(
-        t('pulse.highlight.newEngine', { platform: strong(platformLabel(h.platform)) }),
-      );
+      return t('pulse.highlight.newEngine', { platform: strong(platformLabel(h.platform)) });
     default:
       return '';
   }
 }
 
-function warningLine(w, t, { format }) {
+/** A warning's line as HTML (its parts escaped), in `t`'s language; empty for an unknown one. */
+export function warningText(w, t, { format }) {
   const fromTo = () => strong(`${format(w.from)} → ${format(w.to)}`);
   switch (w.type) {
     case 'sharp_drop':
-      return listItem(t('pulse.warning.sharpDrop', { change: fromTo() }));
+      return t('pulse.warning.sharpDrop', { change: fromTo() });
     case 'visibility_slipping':
-      return listItem(t('pulse.warning.slipping', { change: fromTo() }));
+      return t('pulse.warning.slipping', { change: fromTo() });
     case 'competitor_surge':
-      return listItem(
-        t('pulse.warning.competitorSurge', {
-          competitor: strong(w.competitorName),
-          from: escapeHtml(format(w.from)),
-          to: escapeHtml(format(w.to)),
-        }),
-      );
+      return t('pulse.warning.competitorSurge', {
+        competitor: strong(w.competitorName),
+        from: escapeHtml(format(w.from)),
+        to: escapeHtml(format(w.to)),
+      });
     case 'competitor_crossed':
-      return listItem(
-        t('pulse.warning.competitorCrossed', {
-          competitor: strong(w.competitorName),
-          competitorRate: escapeHtml(format(w.competitorRate)),
-          brandRate: escapeHtml(format(w.brandRate)),
-        }),
-      );
+      return t('pulse.warning.competitorCrossed', {
+        competitor: strong(w.competitorName),
+        competitorRate: escapeHtml(format(w.competitorRate)),
+        brandRate: escapeHtml(format(w.brandRate)),
+      });
     case 'lost_citations':
-      return listItem(t('pulse.warning.lostCitations', { prompt: escapeHtml(w.promptText) }));
+      return t('pulse.warning.lostCitations', { prompt: escapeHtml(w.promptText) });
     default:
       return '';
   }
 }
+
+const highlightLine = (h, t, numbers) => {
+  const text = highlightText(h, t, numbers);
+  return text ? listItem(text) : '';
+};
+
+const warningLine = (w, t, numbers) => {
+  const text = warningText(w, t, numbers);
+  return text ? listItem(text) : '';
+};
 
 /**
  * Render the pulse into { subject, html }, in `locale`: the reader's

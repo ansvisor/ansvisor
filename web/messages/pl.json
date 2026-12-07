@@ -480,7 +480,8 @@
       "requestIntegrations": "Prośba o integrację wymaga planu",
       "changeChatSettings": "Zmiana ustawień modułu Chat wymaga planu",
       "changeTags": "Zmiana tagów wymaga planu",
-      "removeTags": "Usuwanie tagów wymaga planu"
+      "removeTags": "Usuwanie tagów wymaga planu",
+      "addActions": "Dodawanie działań wymaga planu"
     },
     "plans": {
       "perMonthBilledYearly": "{price} miesięcznie, rozliczane rocznie",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# temat} few {# tematy} many {# tematów} other {# tematów}}",
         "platforms": "{count, plural, one {# platforma} few {# platformy} many {# platform} other {# platform}}",
         "regions": "{count, plural, one {# region} few {# regiony} many {# regionów} other {# regionów}}",
-        "competitors": "{count, plural, one {# konkurent} few {# konkurentów} many {# konkurentów} other {# konkurentów}}"
+        "competitors": "{count, plural, one {# konkurent} few {# konkurentów} many {# konkurentów} other {# konkurentów}}",
+        "manual": "Dodane ręcznie"
       },
       "removed": {
         "note": "(usunięto {items} od czasu utworzenia tego działania)",
@@ -2361,6 +2363,23 @@
         "statusChanged": "Przeniesiono do: {status}",
         "deleted": "Działanie usunięte",
         "startNow": "Rozpocznij w Edytorze treści"
+      },
+      "bulk": {
+        "selectAll": "Zaznacz wszystkie widoczne działania",
+        "selectRow": "Zaznacz {title}",
+        "selected": "Zaznaczono: {count}",
+        "dismiss": "Odrzuć",
+        "delete": "Usuń",
+        "clear": "Wyczyść",
+        "cancel": "Anuluj",
+        "deleteTitle": "{count, plural, one {Usunąć # działanie?} few {Usunąć # działania?} many {Usunąć # działań?} other {Usunąć # działania?}}",
+        "deleteConfirm": "Znikną z Action Center dla wszystkich i jutro same nie wrócą.",
+        "dismissInstead": "Chcesz zostawić je na liście? Odrzuć je zamiast tego: zostaną w Odrzuconych.",
+        "more": "i {count} więcej",
+        "deleteButton": "{count, plural, one {Usuń # działanie} few {Usuń # działania} many {Usuń # działań} other {Usuń # działania}}",
+        "deleted": "{count, plural, one {Usunięto # działanie} few {Usunięto # działania} many {Usunięto # działań} other {Usunięto # działania}}",
+        "dismissed": "{count, plural, one {Odrzucono # działanie} few {Odrzucono # działania} many {Odrzucono # działań} other {Odrzucono # działania}}",
+        "someFailed": "Zmieniono: {done} · nie udało się: {failed}"
       },
       "empty": {
         "title": "Brak działań",
@@ -2739,7 +2758,7 @@
         "setNewDate": "Ustaw nową datę",
         "statusLabel": "Status",
         "events": {
-          "created": "{source, select, chat {Działanie utworzone z poziomu czatu} ads {Działanie utworzone z poziomu Reklam} other {Działanie utworzone}}",
+          "created": "{source, select, chat {Działanie utworzone z poziomu czatu} ads {Działanie utworzone z poziomu Reklam} manual {Działanie dodane ręcznie} other {Działanie utworzone}}",
           "evidence_attached": "Dodano wniosek z czatu: „{finding}”",
           "evidence_withdrawn": "Wycofano wniosek z czatu za pomocą Cofnij: „{finding}”",
           "file_attached": "Załączono z czatu do {task}{title}: „{file}”",
@@ -3021,7 +3040,8 @@
           "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",
           "pages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
           "competitors": "{count, plural, one {# konkurent} few {# konkurentów} many {# konkurentów} other {# konkurenta}}",
-          "platforms": "Platformy"
+          "platforms": "Platformy",
+          "sourceManual": "Dodane ręcznie"
         },
         "topicOpportunity": {
           "source": "Źródło",
@@ -3138,7 +3158,8 @@
           "rangeAll": "Cały okres",
           "pages": "Strony w momencie wysłania",
           "figures": "{citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowań}} · {sessions, plural, one {# sesja} few {# sesje} many {# sesji} other {# sesji}} · {aiVisits, plural, one {# wizyta z AI} few {# wizyty z AI} many {# wizyt z AI} other {# wizyt z AI}}"
-        }
+        },
+        "noSignalsManual": "To działanie dodano ręcznie, więc nie ma sygnałów wykrycia. Jego dowodem jest to, co napisano na karcie Przegląd, i to, co dojdzie później w Historii."
       },
       "runAgent": {
         "button": "Uruchom agenta",
@@ -3209,6 +3230,35 @@
         "also": "Warto tu również zrobić",
         "alsoLine": "{name} · {share, number, percent} wyszukiwań AI",
         "alsoGuideLine": "{name} obok {page}: żadna z Twoich stron nie prowadzi jeszcze kupujących do Twojej kategorii {category}. Podlinkuj ją do tej strony oraz do bestsellerów z tej kategorii."
+      },
+      "newAction": {
+        "button": "Nowe działanie",
+        "title": "Nowe działanie",
+        "description": "Praca, którą chcesz śledzić tutaj, obok działań znalezionych przez Ansvisor.",
+        "titleLabel": "Tytuł",
+        "titlePlaceholder": "np. Opublikuj stronę porównania cen",
+        "why": "Dlaczego",
+        "optional": "opcjonalnie",
+        "whyPlaceholder": "Do czego służy, w jednym zdaniu",
+        "category": "Kategoria",
+        "priority": "Priorytet",
+        "tasks": "Zadania",
+        "taskPlaceholder": "Wpisz zadanie i naciśnij Enter",
+        "addTask": "Dodaj",
+        "remove": "Usuń {label}",
+        "about": "Dotyczy",
+        "aboutHint": "Prompty lub strony, których dotyczy, pozwalają Ansvisor zmierzyć wynik po wykonaniu.",
+        "promptsSearch": "Szukaj w swoich promptach…",
+        "noPrompts": "Brak pasujących promptów.",
+        "pagePlaceholder": "Wpisz adres URL lub ścieżkę strony i naciśnij Enter",
+        "assignee": "Osoba odpowiedzialna",
+        "unassigned": "Nieprzypisane",
+        "dueDate": "Termin",
+        "cancel": "Anuluj",
+        "create": "Utwórz działanie",
+        "created": "Dodano AC-{number}",
+        "failed": "Nie udało się dodać działania. Spróbuj ponownie.",
+        "manualNote": "Wyświetla się jako „Dodane ręcznie”"
       }
     },
     "gettingStarted": {
@@ -6415,6 +6465,12 @@
       "aiAnswer": "Odpowiedź AI"
     }
   },
+  "panelSize": {
+    "group": "Rozmiar panelu",
+    "compact": "Kompaktowy",
+    "wide": "Szeroki",
+    "full": "Pełny ekran"
+  },
   "chatPagePicker": {
     "add": "Dodaj stronę obszaru roboczego",
     "title": "Wybierz stronę, którą Chat przeczyta i na której będzie pracować",
@@ -7149,6 +7205,7 @@
         "updated": "Zaktualizowano"
       },
       "select": "Wybierz czat",
+      "selectAll": "Wybierz wszystkie widoczne czaty",
       "selectFirst": "Wybierz czaty, aby zmienić je jednocześnie",
       "archiveSelected": "Zarchiwizuj zaznaczone",
       "deleteSelected": "Usuń zaznaczone",
@@ -18112,6 +18169,11 @@
     "workFilter": {
       "all": "Wszystkie prace"
     },
+    "suggestButton": {
+      "label": "Zaproponuj prompty",
+      "ready": "Gotowe: {count}",
+      "title": "Zobacz prompty, które ludzie zadają AI o Twoich tematach, a których jeszcze nie śledzisz"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt usunięty} few {Usunięto {count} Prompty} many {Usunięto {count} Promptów} other {Usunięto {count} Promptu}}",
       "bulkDone": "{action, select, resume {Wznowiono śledzenie: {count, plural, one {{count} Prompt} few {{count} Prompty} many {{count} Promptów} other {{count} Promptu}}} other {Wstrzymano śledzenie: {count, plural, one {{count} Prompt} few {{count} Prompty} many {{count} Promptów} other {{count} Promptu}}}}",
@@ -18390,7 +18452,7 @@
         "description": "Jak często AI wymienia poszczególne marki i jak często w tych samych odpowiedziach co Twoją.",
         "tableLabel": "Wzmianki o Twojej marce i konkurentach",
         "brand": "Marka",
-        "mentions": "Odpowiedzi",
+        "mentions": "Odpowiedzi AI",
         "rate": "Wskaźnik",
         "alsoNamesYou": "Wymienia też Ciebie",
         "alsoNamesYouTip": "Spośród odpowiedzi wymieniających tego konkurenta: ile wymienia również markę {brand} i jaki to odsetek jej wzmianek.",
@@ -20263,6 +20325,7 @@
       "title": "Twoje e-maile",
       "description": "Wybierz, jakie e-maile Ansvisor ma do Ciebie wysyłać i jak często. Dotyczą tylko Ciebie: każdy członek zespołu ustawia własne.",
       "carriedOver": "To e-maile, które otrzymujesz obecnie. Zapisz, aby zachować je jako własne ustawienia.",
+      "weeklyTogether": "E-maile ustawione na Co tydzień przychodzą razem w poniedziałek: jeden e-mail na markę, z sekcją dla każdego.",
       "for": "Dla",
       "scopeAll": "Wszystkie moje marki ({count})",
       "deliveryHint": "E-maile o markach przychodzą osobno dla każdej marki lub razem w jednym e-mailu:",

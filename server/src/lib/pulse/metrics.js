@@ -186,7 +186,29 @@ async function visibilityRate(brandId, from, to, days = null) {
       citationAnswers: vis?.citation_answers ?? 0,
       positionFactor: vis?.position_factor ?? null,
     }) ?? 0;
-  return { visible, total, rate: score };
+  return { visible, total, rate: score, answers: vis?.answers ?? 0 };
+}
+
+/**
+ * The visibility score of each of the trailing `length` whole UTC days, oldest
+ * first, from the daily rollups (cheap: a day each). For the weekly e-mail's
+ * bar per day; a day without answers, or one that fails to read, is null.
+ * @returns {Promise<Array<{ day: string, rate: number | null }>>}
+ */
+export async function dailyScores(brandId, { now = new Date(), length = 7 } = {}) {
+  const { cur } = trailingDayWindows(now, length);
+  const days = Array.from({ length }, (_, i) => addDays(cur.from, i));
+  return series(
+    days.map((day) => async () => {
+      try {
+        const { rate, answers } = await visibilityRate(brandId, null, null, { from: day, to: day });
+        return { day, rate: answers > 0 ? rate : null };
+      } catch (err) {
+        logger.warn({ err, brandId, day }, '[pulse] a day of the weekly scores failed');
+        return { day, rate: null };
+      }
+    }),
+  );
 }
 
 /**

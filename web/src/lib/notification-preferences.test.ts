@@ -15,10 +15,12 @@ import {
 
 describe('legacyChoices', () => {
   it("gives everyone the brand's Pulse and digest while its list is empty", () => {
+    // Only when notable, the default, comes in the weekly e-mail.
     expect(legacyChoices(undefined, 'ana@acme.test')).toEqual({
-      daily_pulse: 'notable',
+      daily_pulse: 'weekly',
       traffic_digest: 'weekly',
     });
+    expect(legacyChoices({ frequency: 'notable' }, 'ana@acme.test').daily_pulse).toBe('weekly');
     expect(legacyChoices({ frequency: 'daily', recipients: [] }, 'ana@acme.test')).toEqual({
       daily_pulse: 'daily',
       traffic_digest: 'weekly',

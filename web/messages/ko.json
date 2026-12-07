@@ -480,7 +480,8 @@
       "requestIntegrations": "연동을 요청하려면 요금제가 필요합니다",
       "changeChatSettings": "Chat 설정을 변경하려면 플랜이 필요합니다",
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
-      "removeTags": "태그를 삭제하려면 플랜이 필요합니다"
+      "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
+      "addActions": "액션을 추가하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, other {주제 #개}}",
         "platforms": "{count, plural, other {플랫폼 #개}}",
         "regions": "{count, plural, other {지역 #개}}",
-        "competitors": "{count, plural, other {경쟁사 #개}}"
+        "competitors": "{count, plural, other {경쟁사 #개}}",
+        "manual": "직접 추가"
       },
       "removed": {
         "note": "(이 액션 생성 후 {items}개 삭제됨)",
@@ -2361,6 +2363,23 @@
         "statusChanged": "{status}(으)로 이동됨",
         "deleted": "액션이 삭제되었습니다",
         "startNow": "Content Editor에서 시작"
+      },
+      "bulk": {
+        "selectAll": "표시된 액션 모두 선택",
+        "selectRow": "{title} 선택",
+        "selected": "{count}개 선택됨",
+        "dismiss": "무시",
+        "delete": "삭제",
+        "clear": "선택 해제",
+        "cancel": "취소",
+        "deleteTitle": "액션 {count}개를 삭제할까요?",
+        "deleteConfirm": "모든 사람의 Action Center에서 사라지며 내일 저절로 돌아오지 않습니다.",
+        "dismissInstead": "목록에 남겨 두시겠어요? 대신 무시하면 '무시됨'에 남습니다.",
+        "more": "외 {count}개",
+        "deleteButton": "액션 {count}개 삭제",
+        "deleted": "액션 {count}개를 삭제했습니다",
+        "dismissed": "액션 {count}개를 무시했습니다",
+        "someFailed": "{done}개 변경 · {failed}개 변경 실패"
       },
       "empty": {
         "title": "아직 액션이 없습니다",
@@ -2739,7 +2758,7 @@
         "setNewDate": "새 날짜 설정",
         "statusLabel": "상태",
         "events": {
-          "created": "{source, select, chat {채팅에서 액션을 생성함} ads {광고에서 액션을 생성함} other {액션을 생성함}}",
+          "created": "{source, select, chat {채팅에서 액션을 생성함} ads {광고에서 액션을 생성함} manual {액션을 직접 추가함} other {액션을 생성함}}",
           "evidence_attached": "채팅에서 발견 항목 추가됨: “{finding}”",
           "evidence_withdrawn": "실행 취소로 채팅의 발견 항목을 철회함: “{finding}”",
           "file_attached": "채팅에서 {task}{title}에 첨부됨: “{file}”",
@@ -3021,7 +3040,8 @@
           "prompts": "{count, plural, other {Prompt #개}}",
           "pages": "{count, plural, other {페이지 #개}}",
           "competitors": "{count, plural, other {경쟁사 #개}}",
-          "platforms": "플랫폼"
+          "platforms": "플랫폼",
+          "sourceManual": "직접 추가"
         },
         "topicOpportunity": {
           "source": "출처",
@@ -3138,7 +3158,8 @@
           "rangeAll": "전체 기간",
           "pages": "전송 당시 페이지",
           "figures": "{citations, plural, other {인용 #회}} · {sessions, plural, other {세션 #회}} · {aiVisits, plural, other {AI 방문 #회}}"
-        }
+        },
+        "noSignalsManual": "이 액션은 직접 추가되어 감지 신호가 없습니다. 근거는 개요 탭에 작성한 내용과 이후 기록에 추가된 내용입니다."
       },
       "runAgent": {
         "button": "에이전트 실행",
@@ -3209,6 +3230,35 @@
         "also": "함께 진행하면 좋은 작업",
         "alsoLine": "{name} · AI 검색량의 {share, number, percent}",
         "alsoGuideLine": "{page} 옆의 {name}: 구매자를 {category} 카테고리로 안내하는 페이지가 아직 없습니다. 해당 페이지와 카테고리의 베스트셀러로 연결하세요."
+      },
+      "newAction": {
+        "button": "새 액션",
+        "title": "새 액션",
+        "description": "Ansvisor가 찾은 액션과 함께 여기서 추적하려는 작업입니다.",
+        "titleLabel": "제목",
+        "titlePlaceholder": "예: 가격 비교 페이지 게시",
+        "why": "이유",
+        "optional": "선택 사항",
+        "whyPlaceholder": "무엇을 위한 것인지 한 문장으로",
+        "category": "카테고리",
+        "priority": "우선순위",
+        "tasks": "작업",
+        "taskPlaceholder": "작업을 입력하고 Enter를 누르세요",
+        "addTask": "추가",
+        "remove": "{label} 제거",
+        "about": "대상",
+        "aboutHint": "대상 프롬프트나 페이지를 지정하면 완료 후 Ansvisor가 결과를 측정할 수 있습니다.",
+        "promptsSearch": "프롬프트 검색…",
+        "noPrompts": "일치하는 프롬프트가 없습니다.",
+        "pagePlaceholder": "페이지 URL이나 경로를 입력하고 Enter를 누르세요",
+        "assignee": "담당자",
+        "unassigned": "미지정",
+        "dueDate": "마감일",
+        "cancel": "취소",
+        "create": "액션 만들기",
+        "created": "AC-{number} 추가됨",
+        "failed": "액션을 추가하지 못했습니다. 다시 시도하세요.",
+        "manualNote": "'직접 추가'로 표시됩니다"
       }
     },
     "gettingStarted": {
@@ -6396,6 +6446,12 @@
       "aiAnswer": "AI 답변"
     }
   },
+  "panelSize": {
+    "group": "패널 크기",
+    "compact": "컴팩트",
+    "wide": "넓게",
+    "full": "전체 화면"
+  },
   "chatPagePicker": {
     "add": "워크스페이스 페이지 추가",
     "title": "Chat이 읽고 작업할 페이지를 선택하세요",
@@ -7130,6 +7186,7 @@
         "updated": "수정일"
       },
       "select": "채팅 선택",
+      "selectAll": "표시된 채팅 모두 선택",
       "selectFirst": "채팅을 선택하여 함께 변경하세요",
       "archiveSelected": "선택 항목 보관",
       "deleteSelected": "선택 항목 삭제",
@@ -18093,6 +18150,11 @@
     "workFilter": {
       "all": "모든 작업"
     },
+    "suggestButton": {
+      "label": "프롬프트 제안",
+      "ready": "{count}개 준비됨",
+      "title": "사람들이 내 주제에 대해 AI에 묻지만 아직 추적하지 않는 프롬프트 보기"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt를 삭제했습니다} other {Prompt {count}개를 삭제했습니다}}",
       "bulkDone": "{action, select, resume {{count, plural, other {Prompt {count}개}}의 추적을 재개했습니다} other {{count, plural, other {Prompt {count}개}}의 추적을 일시 중지했습니다}}",
@@ -18371,7 +18433,7 @@
         "description": "AI가 각 브랜드를 언급하는 빈도 및 귀사와 동일한 답변에서 함께 언급하는 빈도입니다.",
         "tableLabel": "귀사 브랜드 및 경쟁사 언급 현황",
         "brand": "브랜드",
-        "mentions": "답변 수",
+        "mentions": "AI 답변",
         "rate": "비율",
         "alsoNamesYou": "귀사 동시 언급",
         "alsoNamesYouTip": "해당 경쟁사를 언급한 답변 중 {brand}도 함께 언급한 답변 수와 해당 경쟁사 전체 언급 중 차지하는 비중입니다.",
@@ -20244,6 +20306,7 @@
       "title": "내 이메일",
       "description": "Ansvisor가 보내는 이메일의 종류와 빈도를 선택하세요. 본인에게만 적용되며, 팀원마다 각자 설정합니다.",
       "carriedOver": "현재 받고 계신 이메일입니다. 저장하면 내 설정으로 유지됩니다.",
+      "weeklyTogether": "매주로 설정한 이메일은 월요일에 함께 도착합니다. 브랜드마다 한 통이며 각 이메일은 별도 섹션으로 표시됩니다.",
       "for": "대상",
       "scopeAll": "내 모든 브랜드 ({count})",
       "deliveryHint": "브랜드 이메일은 브랜드별로 각각 받거나 하나의 이메일로 함께 받을 수 있습니다:",

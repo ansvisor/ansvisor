@@ -166,9 +166,8 @@ describe('NotificationsSection', () => {
     };
     await render();
     expect(container.textContent).toContain('These are the e-mails you get today.');
-    expect(container.querySelector('[aria-label="Daily Pulse"]')?.textContent).toContain(
-      'Only when notable',
-    );
+    // A brand's default, Only when notable, comes in the weekly e-mail.
+    expect(container.querySelector('[aria-label="Daily Pulse"]')?.textContent).toContain('Weekly');
   });
 
   it('saves the choices, Turn off all optional e-mails included', async () => {

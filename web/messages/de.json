@@ -480,7 +480,8 @@
       "requestIntegrations": "Für Integrationsanfragen ist ein Tarif nötig",
       "changeChatSettings": "Das Ändern der Chat-Einstellungen erfordert ein Abo",
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
-      "removeTags": "Das Entfernen von Tags erfordert ein Abo"
+      "removeTags": "Das Entfernen von Tags erfordert ein Abo",
+      "addActions": "Aktionen hinzufügen erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# Thema} other {# Themen}}",
         "platforms": "{count, plural, one {# Plattform} other {# Plattformen}}",
         "regions": "{count, plural, one {# Region} other {# Regionen}}",
-        "competitors": "{count, plural, one {# Mitbewerber} other {# Mitbewerber}}"
+        "competitors": "{count, plural, one {# Mitbewerber} other {# Mitbewerber}}",
+        "manual": "Manuell hinzugefügt"
       },
       "removed": {
         "note": "({items} seit Erstellung dieser Aktion entfernt)",
@@ -2361,6 +2363,23 @@
         "statusChanged": "Verschoben nach {status}",
         "deleted": "Aktion gelöscht",
         "startNow": "Im Inhalte-Editor starten"
+      },
+      "bulk": {
+        "selectAll": "Alle angezeigten Aktionen auswählen",
+        "selectRow": "{title} auswählen",
+        "selected": "{count} ausgewählt",
+        "dismiss": "Verwerfen",
+        "delete": "Löschen",
+        "clear": "Auswahl aufheben",
+        "cancel": "Abbrechen",
+        "deleteTitle": "{count, plural, one {# Aktion löschen?} other {# Aktionen löschen?}}",
+        "deleteConfirm": "Sie verschwinden für alle aus dem Action Center und kommen morgen nicht von selbst zurück.",
+        "dismissInstead": "Sollen sie in der Liste bleiben? Verwerfen Sie sie stattdessen: Sie bleiben unter Verworfen.",
+        "more": "und {count} weitere",
+        "deleteButton": "{count, plural, one {# Aktion löschen} other {# Aktionen löschen}}",
+        "deleted": "{count, plural, one {# Aktion gelöscht} other {# Aktionen gelöscht}}",
+        "dismissed": "{count, plural, one {# Aktion verworfen} other {# Aktionen verworfen}}",
+        "someFailed": "{done} geändert · {failed} nicht geändert"
       },
       "empty": {
         "title": "Noch keine Aktionen",
@@ -2739,7 +2758,7 @@
         "setNewDate": "Neues Datum festlegen",
         "statusLabel": "Status",
         "events": {
-          "created": "{source, select, chat {Aktion aus Chat erstellt} ads {Aktion aus Ads erstellt} other {Aktion erstellt}}",
+          "created": "{source, select, chat {Aktion aus Chat erstellt} ads {Aktion aus Ads erstellt} manual {Aktion manuell hinzugefügt} other {Aktion erstellt}}",
           "evidence_attached": "Erkenntnis aus Chat hinzugefügt: „{finding}“",
           "evidence_withdrawn": "Erkenntnis aus Chat mit Rückgängig entfernt: „{finding}“",
           "file_attached": "Aus Chat an {task}{title} angehängt: „{file}“",
@@ -3021,7 +3040,8 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# Seite} other {# Seiten}}",
           "competitors": "{count, plural, one {# Mitbewerber} other {# Mitbewerber}}",
-          "platforms": "Plattformen"
+          "platforms": "Plattformen",
+          "sourceManual": "Manuell hinzugefügt"
         },
         "topicOpportunity": {
           "source": "Quelle",
@@ -3138,7 +3158,8 @@
           "rangeAll": "Gesamter Zeitraum",
           "pages": "Seiten beim Senden",
           "figures": "{citations, plural, one {# Zitierung} other {# Zitierungen}} · {sessions, plural, one {# Sitzung} other {# Sitzungen}} · {aiVisits, plural, one {# KI-Besuch} other {# KI-Besuche}}"
-        }
+        },
+        "noSignalsManual": "Diese Aktion wurde manuell hinzugefügt und hat daher keine Erkennungssignale. Ihre Belege sind das, was Sie im Tab Übersicht geschrieben haben, und alles, was später im Verlauf hinzukommt."
       },
       "runAgent": {
         "button": "Agent ausführen",
@@ -3209,6 +3230,35 @@
         "also": "Hier ebenfalls empfehlenswert",
         "alsoLine": "{name} · {share, number, percent} der KI-Suchen",
         "alsoGuideLine": "{name} neben {page}: Noch keine Ihrer Seiten führt Käufer zu Ihrer Kategorie {category}. Verlinken Sie sie mit dieser Seite und den Bestsellern der Kategorie."
+      },
+      "newAction": {
+        "button": "Neue Aktion",
+        "title": "Neue Aktion",
+        "description": "Arbeit, die Sie hier neben den Aktionen verfolgen möchten, die Ansvisor findet.",
+        "titleLabel": "Titel",
+        "titlePlaceholder": "z. B. Die Preisvergleichsseite veröffentlichen",
+        "why": "Warum",
+        "optional": "optional",
+        "whyPlaceholder": "Wofür sie ist, in einem Satz",
+        "category": "Kategorie",
+        "priority": "Priorität",
+        "tasks": "Aufgaben",
+        "taskPlaceholder": "Aufgabe eingeben und Enter drücken",
+        "addTask": "Hinzufügen",
+        "remove": "{label} entfernen",
+        "about": "Bezug",
+        "aboutHint": "Prompts oder Seiten, auf die sie sich bezieht, lassen Ansvisor das Ergebnis messen, sobald sie erledigt ist.",
+        "promptsSearch": "Ihre Prompts durchsuchen…",
+        "noPrompts": "Keine passenden Prompts.",
+        "pagePlaceholder": "Seiten-URL oder -Pfad eingeben und Enter drücken",
+        "assignee": "Zuständig",
+        "unassigned": "Nicht zugewiesen",
+        "dueDate": "Fälligkeitsdatum",
+        "cancel": "Abbrechen",
+        "create": "Aktion erstellen",
+        "created": "AC-{number} hinzugefügt",
+        "failed": "Die Aktion konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+        "manualNote": "Wird als „Manuell hinzugefügt“ angezeigt"
       }
     },
     "gettingStarted": {
@@ -6431,6 +6481,12 @@
       "aiAnswer": "KI-Antwort"
     }
   },
+  "panelSize": {
+    "group": "Panel-Größe",
+    "compact": "Kompakt",
+    "wide": "Breit",
+    "full": "Vollbild"
+  },
   "chatPagePicker": {
     "add": "Workspace-Seite hinzufügen",
     "title": "Wählen Sie eine Seite, die Chat lesen und bearbeiten soll",
@@ -7165,6 +7221,7 @@
         "updated": "Aktualisiert"
       },
       "select": "Chat auswählen",
+      "selectAll": "Alle angezeigten Chats auswählen",
       "selectFirst": "Wählen Sie Chats aus, um sie gemeinsam zu bearbeiten",
       "archiveSelected": "Ausgewählte archivieren",
       "deleteSelected": "Ausgewählte löschen",
@@ -18128,6 +18185,11 @@
     "workFilter": {
       "all": "Alle Arbeit"
     },
+    "suggestButton": {
+      "label": "Prompts vorschlagen",
+      "ready": "{count} bereit",
+      "title": "Prompts ansehen, die Menschen KI zu Ihren Themen stellen und die Sie noch nicht verfolgen"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt gelöscht} other {{count} Prompts gelöscht}}",
       "bulkDone": "{action, select, resume {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} fortgesetzt} other {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} pausiert}}",
@@ -18406,7 +18468,7 @@
         "description": "Wie oft die KI jede Marke nennt und wie oft in denselben Antworten wie Ihre.",
         "tableLabel": "Erwähnungen Ihrer Marke und Mitbewerber",
         "brand": "Marke",
-        "mentions": "Antworten",
+        "mentions": "KI-Antworten",
         "rate": "Rate",
         "alsoNamesYou": "Nennt auch Sie",
         "alsoNamesYouTip": "Wie viele der Antworten, die diesen Mitbewerber nennen, auch {brand} nennen, und welcher Anteil seiner Erwähnungen das ist.",
@@ -20279,6 +20341,7 @@
       "title": "Ihre E-Mails",
       "description": "Wählen Sie, welche E-Mails Ansvisor Ihnen sendet und wie oft. Diese Einstellungen gelten nur für Sie: Jedes Teammitglied legt seine eigenen fest.",
       "carriedOver": "Das sind die E-Mails, die Sie aktuell erhalten. Speichern Sie, um sie als Ihre eigene Auswahl zu übernehmen.",
+      "weeklyTogether": "Auf Wöchentlich gestellte E-Mails kommen montags zusammen: eine E-Mail pro Marke, mit einem Abschnitt für jede.",
       "for": "Für",
       "scopeAll": "Alle meine Marken ({count})",
       "deliveryHint": "Marken-E-Mails kommen einzeln pro Marke oder gesammelt in einer E-Mail:",

@@ -50,7 +50,7 @@ vi.mock('../i18n.js', async (importOriginal) => ({
 const sendEmail = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../email.js', () => ({ sendEmail }));
 
-const { renderDueEmail, renderWeeklyEmail, sendDueActions, sendWeeklyActions } =
+const { renderDueEmail, sendDueActions, weekOf, weekOfActions, weekParts } =
   await import('./actions-digest.js');
 
 const brands = { name: 'Acme', organization_id: 'o1' };
@@ -95,7 +95,7 @@ describe('Overdue and due today (due_actions)', () => {
     expect(html).toContain('AC-04 · Fix · due today');
   });
 
-  it('mails each assignee their own actions, daily or on Mondays, once, and only those who may see the brand', async () => {
+  it('mails each assignee their own actions daily, once, and only those who may see the brand', async () => {
     db.due = [
       action('a1', 3, { due_date: '2026-11-22', assignee_id: 'ana' }),
       action('a2', 4, { due_date: '2026-11-22', assignee_id: 'bo' }),
@@ -108,41 +108,33 @@ describe('Overdue and due today (due_actions)', () => {
     expect(await sendDueActions(TUESDAY)).toBe(1);
     expect(sendEmail.mock.calls[0][0].to).toEqual(['ana@acme.test']);
     expect(await sendDueActions(TUESDAY)).toBe(0);
-    // Monday: Weekly too.
-    expect(await sendDueActions(MONDAY)).toBe(2);
+    // Weekly goes in the brand's weekly e-mail (weekly-digest.js), not here.
+    expect(await sendDueActions(MONDAY)).toBe(1);
+    expect(sendEmail.mock.calls.map(([mail]) => mail.to[0])).toEqual([
+      'ana@acme.test',
+      'ana@acme.test',
+    ]);
   });
 });
 
 describe('Weekly action summary (weekly_actions)', () => {
   it('says what was done and what’s open, and names the next three by priority', () => {
-    const next = [action('a1', 7), action('a2', 8)];
-    const { subject, html } = renderWeeklyEmail(
-      { brand: 'Acme', completed: 3, open: 9, next },
-      'en',
-    );
-    expect(subject).toBe('Acme: your week in the Action Center');
-    expect(html).toContain('3 actions were completed; 9 are open.');
-    expect(html).toContain('AC-07 · Fix');
-  });
-
-  it('goes on Mondays only, once, to those who chose it', async () => {
-    db.week = [
+    const rows = [
       action('a1', 1, { status: 'new', priority_score: 40 }),
       action('a2', 2, { status: 'in_progress', priority_score: 90 }),
       action('a3', 3, { status: 'completed', completed_at: '2026-11-20T00:00:00Z' }),
+      action('a4', 4, { status: 'completed', completed_at: '2026-11-01T00:00:00Z' }),
     ];
-    audience.map = new Map([
-      ['ana', 'weekly'],
-      ['bo', 'off'],
-    ]);
-    expect(await sendWeeklyActions(TUESDAY)).toBe(0);
-    expect(await sendWeeklyActions(MONDAY)).toBe(1);
-    const [mail] = sendEmail.mock.calls[0];
-    expect(mail.to).toEqual(['ana@acme.test']);
-    expect(mail.html).toContain('1 action was completed; 2 are open.');
+    const week = weekOf(rows, '2026-11-16T07:00:00.000Z');
+    expect(week).toMatchObject({ completed: 1, open: 2 });
     // The highest priority first.
-    expect(mail.html.indexOf('AC-02')).toBeLessThan(mail.html.indexOf('AC-01'));
-    expect(await sendWeeklyActions(MONDAY)).toBe(0);
+    expect(week.next.map((a) => a.id)).toEqual(['a2', 'a1']);
+    const { lines, items } = weekParts(week, 'en');
+    expect(lines).toEqual([
+      'In the last seven days, 1 action was completed; 2 are open.',
+      'Next, by priority:',
+    ]);
+    expect(items).toEqual(['AC-02 · Fix', 'AC-01 · Fix']);
   });
 });
 
@@ -151,9 +143,8 @@ describe('more actions than one page (PostgREST’s 1,000 rows)', () => {
     db.week = Array.from({ length: 1200 }, (_, i) =>
       action(`a${i}`, i + 1, { status: 'new', priority_score: i }),
     );
-    audience.map = new Map([['ana', 'weekly']]);
-    expect(await sendWeeklyActions(MONDAY)).toBe(1);
+    const rows = await weekOfActions('2026-11-16T07:00:00.000Z');
     expect(db.pages).toBe(2);
-    expect(sendEmail.mock.calls[0][0].html).toMatch(/1,?200 are open/);
+    expect(weekOf(rows, '2026-11-16T07:00:00.000Z').open).toBe(1200);
   });
 });

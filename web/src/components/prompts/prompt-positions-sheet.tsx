@@ -47,6 +47,7 @@ import {
 } from '@/components/ui/tooltip';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { PositionLabel } from '@/components/position-label';
+import { PanelSizeButtons, useSheetSize } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
 import { formatRegionDisplay } from '@/lib/region';
 import { intlLocaleOf } from '@/lib/format';
@@ -184,6 +185,7 @@ export function PromptPositionsSheet({
 }: Props) {
   const locale = useLocale();
   const t = useTranslations('prompts.positionsSheet');
+  const sheetSize = useSheetSize('positions');
   const dates = useDateFormats();
   const preset = range.preset;
   // A range change asked for while the Improve tab has unsent edits waits here
@@ -266,8 +268,15 @@ export function PromptPositionsSheet({
 
   return (
     <Sheet open={prompt !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
-        <SheetHeader className="gap-2 border-b px-5 py-4 pe-12">
+      <SheetContent
+        style={sheetSize.style}
+        className={cn(
+          '@container flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl',
+          sheetSize.className,
+        )}
+      >
+        <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
+        <SheetHeader className="gap-2 border-b px-5 py-4 pe-12 min-[760px]:pe-36">
           <SheetTitle className="text-base leading-snug break-words">{prompt?.text}</SheetTitle>
           {data && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -555,7 +564,7 @@ function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolea
   const locale = useLocale();
   const dates = useDateFormats();
   return (
-    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:gap-3">
+    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:items-center sm:gap-3">
       {showTime ? (
         <span className="tabular-nums text-muted-foreground">
           {/* The time keeps its zone on one line ("16:28 GMT+5:30"). */}
@@ -979,6 +988,16 @@ function dayTooltip(
   return `${dates.day(day)} · ${t('runs', { count: runs })}\n${mentionLine}\n${citationLine}`;
 }
 
+/** Up to a month of days fits as one row with dates under it in a wide panel. */
+const LABELLED_DAYS_MAX = 31;
+
+/** Every how many days a date is written under the row, so the dates never crowd. */
+function dayLabelStep(count: number): number {
+  if (count <= 10) return 1;
+  if (count <= 16) return 2;
+  return 7;
+}
+
 function Heatmap({ platform, days }: { platform: PlatformPositions; days: string[] }) {
   const byDay = useMemo(() => new Map(platform.days.map((d) => [d.day, d])), [platform.days]);
   // One tooltip for the row, showing whichever block is hovered: up to 90
@@ -988,40 +1007,64 @@ function Heatmap({ platform, days }: { platform: PlatformPositions; days: string
   const tooltip = useMemo(() => createTooltipHandle<string>(), []);
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
+  // In a Wide or Full screen panel (the sheet is a container), up to a month
+  // of blocks stretch into one row with dates under them, so a bad day reads
+  // without hovering. Compact keeps the small blocks that wrap.
+  const labelled = days.length <= LABELLED_DAYS_MAX;
+  const step = dayLabelStep(days.length);
   return (
-    <div
-      role="img"
-      aria-label={t('heatmapLabel', {
-        platform: platform.label,
-        mentioned: platform.mentionedDays,
-        cited: platform.citedDays,
-        count: platform.trackedDays,
-      })}
-      className="mt-2 flex flex-wrap gap-[3px]"
-    >
-      {days.map((day) => {
-        const entry = byDay.get(day);
-        return (
-          <TooltipTrigger
-            key={day}
-            handle={tooltip}
-            payload={dayTooltip(day, entry, t, dates)}
-            delay={0}
-            closeDelay={0}
-            render={
-              <span
-                data-day={day}
-                className={cn('h-3 w-3 rounded-[3px]', CELL_CLASS[cellTone(entry)])}
-              />
-            }
-          />
-        );
-      })}
-      <Tooltip handle={tooltip}>
-        {({ payload }) => (
-          <TooltipContent className="whitespace-pre-line">{payload}</TooltipContent>
-        )}
-      </Tooltip>
+    <div className="mt-2">
+      <div
+        role="img"
+        aria-label={t('heatmapLabel', {
+          platform: platform.label,
+          mentioned: platform.mentionedDays,
+          cited: platform.citedDays,
+          count: platform.trackedDays,
+        })}
+        className={cn('flex flex-wrap gap-[3px]', labelled && '@4xl:flex-nowrap')}
+      >
+        {days.map((day) => {
+          const entry = byDay.get(day);
+          return (
+            <TooltipTrigger
+              key={day}
+              handle={tooltip}
+              payload={dayTooltip(day, entry, t, dates)}
+              delay={0}
+              closeDelay={0}
+              render={
+                <span
+                  data-day={day}
+                  className={cn(
+                    'h-3 w-3 rounded-[3px]',
+                    labelled && '@4xl:h-5 @4xl:w-auto @4xl:min-w-3 @4xl:flex-1',
+                    CELL_CLASS[cellTone(entry)],
+                  )}
+                />
+              }
+            />
+          );
+        })}
+        <Tooltip handle={tooltip}>
+          {({ payload }) => (
+            <TooltipContent className="whitespace-pre-line">{payload}</TooltipContent>
+          )}
+        </Tooltip>
+      </div>
+      {labelled && (
+        <div
+          aria-hidden
+          data-slot="heatmap-days"
+          className="mt-1 hidden gap-[3px] text-[10px] text-muted-foreground @4xl:flex"
+        >
+          {days.map((day, i) => (
+            <span key={day} className="min-w-3 flex-1 truncate text-center">
+              {i % step === 0 ? dates.shortDay(day) : ''}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -1127,16 +1170,23 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
           </p>
           <ul className="space-y-2">
             {p.days.slice(0, shown).map((d) => (
-              <li key={d.day} className="rounded-md bg-muted/40 px-3 py-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium">{dates.day(d.day)}</span>
-                  <span className="text-muted-foreground">{runsNote(d, t)}</span>
-                </div>
-                <div className="mt-1.5 space-y-1.5">
+              // One row a day: the date, its answers' mention and citation
+              // columns, and the run count, all centred on one line and in
+              // the same columns from day to day. A narrow panel stacks them.
+              <li
+                key={d.day}
+                data-slot="day-row"
+                className="grid gap-1.5 rounded-md bg-muted/40 px-3 py-2 text-xs sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:gap-3"
+              >
+                <span className="font-medium">{dates.day(d.day)}</span>
+                <div className="space-y-1.5">
                   {d.answers.map((a, i) => (
                     <AnswerLine key={`${a.at}-${i}`} answer={a} showTime={d.answers.length > 1} />
                   ))}
                 </div>
+                <span className="text-muted-foreground sm:text-end sm:whitespace-nowrap">
+                  {runsNote(d, t)}
+                </span>
               </li>
             ))}
           </ul>

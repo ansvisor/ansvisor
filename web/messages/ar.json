@@ -480,7 +480,8 @@
       "requestIntegrations": "طلب عملية دمج يتطلب خطة",
       "changeChatSettings": "تغيير إعدادات Chat يتطلب خطة",
       "changeTags": "تغيير الوسوم يتطلب خطة",
-      "removeTags": "إزالة الوسوم تتطلب خطة"
+      "removeTags": "إزالة الوسوم تتطلب خطة",
+      "addActions": "تتطلب إضافة الإجراءات خطة"
     },
     "plans": {
       "perMonthBilledYearly": "{price} شهرياً، تدفع سنوياً",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, zero {# موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعاً} other {# موضوع}}",
         "platforms": "{count, plural, zero {# منصة} one {منصة واحدة} two {منصتان} few {# منصات} many {# منصة} other {# منصة}}",
         "regions": "{count, plural, zero {# منطقة} one {منطقة واحدة} two {منطقتان} few {# مناطق} many {# منطقة} other {# منطقة}}",
-        "competitors": "{count, plural, zero {# منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافساً} other {# منافس}}"
+        "competitors": "{count, plural, zero {# منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافساً} other {# منافس}}",
+        "manual": "أُضيف يدويًا"
       },
       "removed": {
         "note": "(تمت إزالة {items} منذ إنشاء هذا الإجراء)",
@@ -2361,6 +2363,23 @@
         "statusChanged": "تم النقل إلى {status}",
         "deleted": "تم حذف الإجراء",
         "startNow": "البدء في محرر المحتوى"
+      },
+      "bulk": {
+        "selectAll": "تحديد كل الإجراءات المعروضة",
+        "selectRow": "تحديد {title}",
+        "selected": "تم تحديد {count}",
+        "dismiss": "تجاهل",
+        "delete": "حذف",
+        "clear": "مسح",
+        "cancel": "إلغاء",
+        "deleteTitle": "{count, plural, one {حذف إجراء واحد؟} other {حذف # إجراءات؟}}",
+        "deleteConfirm": "ستختفي من Action Center للجميع ولن تعود تلقائيًا غدًا.",
+        "dismissInstead": "هل تريد إبقاءها في القائمة؟ تجاهلها بدلًا من ذلك: ستبقى ضمن المتجاهلة.",
+        "more": "و{count} أخرى",
+        "deleteButton": "{count, plural, one {حذف إجراء واحد} other {حذف # إجراءات}}",
+        "deleted": "{count, plural, one {تم حذف إجراء واحد} other {تم حذف # إجراءات}}",
+        "dismissed": "{count, plural, one {تم تجاهل إجراء واحد} other {تم تجاهل # إجراءات}}",
+        "someFailed": "تم تغيير {done} · تعذّر تغيير {failed}"
       },
       "empty": {
         "title": "لا توجد إجراءات بعد",
@@ -2739,7 +2758,7 @@
         "setNewDate": "تحديد تاريخ جديد",
         "statusLabel": "الحالة",
         "events": {
-          "created": "{source, select, chat {تم إنشاء الإجراء من الدردشة} ads {تم إنشاء الإجراء من الإعلانات} other {تم إنشاء الإجراء}}",
+          "created": "{source, select, chat {تم إنشاء الإجراء من الدردشة} ads {تم إنشاء الإجراء من الإعلانات} manual {أُضيف الإجراء يدويًا} other {تم إنشاء الإجراء}}",
           "evidence_attached": "تمت إضافة نتيجة بحث من الدردشة: \"{finding}\"",
           "evidence_withdrawn": "تم التراجع عن نتيجة بحث من الدردشة باستخدام \"تراجع\": \"{finding}\"",
           "file_attached": "تم إرفاق ملف من الدردشة إلى {task}{title}: \"{file}\"",
@@ -3021,7 +3040,8 @@
           "prompts": "{count, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}",
           "pages": "{count, plural, zero {ولا صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
           "competitors": "{count, plural, zero {ولا منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافساً} other {# منافس}}",
-          "platforms": "المنصات"
+          "platforms": "المنصات",
+          "sourceManual": "أُضيف يدويًا"
         },
         "topicOpportunity": {
           "source": "المصدر",
@@ -3138,7 +3158,8 @@
           "rangeAll": "كل الأوقات",
           "pages": "الصفحات عند الإرسال",
           "figures": "{citations, plural, zero {# إشارة مصدر} one {إشارة مصدر واحدة} two {إشارتا مصدر} few {# إشارات مصدر} many {# إشارة مصدر} other {# إشارة مصدر}} · {sessions, plural, zero {# جلسة} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} · {aiVisits, plural, zero {# زيارة ذكاء اصطناعي} one {زيارة ذكاء اصطناعي واحدة} two {زيارتا ذكاء اصطناعي} few {# زيارات ذكاء اصطناعي} many {# زيارة ذكاء اصطناعي} other {# زيارة ذكاء اصطناعي}}"
-        }
+        },
+        "noSignalsManual": "أُضيف هذا الإجراء يدويًا، لذا لا توجد له إشارات رصد. دليله هو ما كتبته في علامة تبويب النظرة العامة، وما يُضاف لاحقًا في السجل."
       },
       "runAgent": {
         "button": "تشغيل الوكيل",
@@ -3209,6 +3230,35 @@
         "also": "يستحق التنفيذ هنا أيضًا",
         "alsoLine": "{name} · {share, number, percent} من عمليات البحث بالذكاء الاصطناعي",
         "alsoGuideLine": "{name} بجانب {page}: لا توجد صفحة لديك توجه المتسوقين إلى فئة {category} الخاصة بك حتى الآن. اربطها بتلك الصفحة وبالمنتجات الأكثر مبيعًا في الفئة."
+      },
+      "newAction": {
+        "button": "إجراء جديد",
+        "title": "إجراء جديد",
+        "description": "عمل تريد متابعته هنا بجانب الإجراءات التي يجدها Ansvisor.",
+        "titleLabel": "العنوان",
+        "titlePlaceholder": "مثال: نشر صفحة مقارنة الأسعار",
+        "why": "السبب",
+        "optional": "اختياري",
+        "whyPlaceholder": "الغرض منه في جملة واحدة",
+        "category": "الفئة",
+        "priority": "الأولوية",
+        "tasks": "المهام",
+        "taskPlaceholder": "اكتب مهمة واضغط Enter",
+        "addTask": "إضافة",
+        "remove": "إزالة {label}",
+        "about": "يتعلق بـ",
+        "aboutHint": "المطالبات أو الصفحات المرتبطة تتيح لـ Ansvisor قياس النتيجة عند اكتماله.",
+        "promptsSearch": "ابحث في مطالباتك…",
+        "noPrompts": "لا توجد مطالبات مطابقة.",
+        "pagePlaceholder": "اكتب رابط صفحة أو مسارها واضغط Enter",
+        "assignee": "المسؤول",
+        "unassigned": "غير معيّن",
+        "dueDate": "تاريخ الاستحقاق",
+        "cancel": "إلغاء",
+        "create": "إنشاء الإجراء",
+        "created": "تمت إضافة AC-{number}",
+        "failed": "تعذّرت إضافة الإجراء. حاول مرة أخرى.",
+        "manualNote": "يظهر بعنوان «أُضيف يدويًا»"
       }
     },
     "gettingStarted": {
@@ -6406,6 +6456,12 @@
       "aiAnswer": "إجابة الذكاء الاصطناعي"
     }
   },
+  "panelSize": {
+    "group": "حجم اللوحة",
+    "compact": "مدمج",
+    "wide": "عريض",
+    "full": "ملء الشاشة"
+  },
   "chatPagePicker": {
     "add": "إضافة صفحة من مساحة العمل",
     "title": "اختر صفحة ليقرأها Chat ويعمل عليها",
@@ -7140,6 +7196,7 @@
         "updated": "تاريخ التحديث"
       },
       "select": "تحديد الدردشة",
+      "selectAll": "تحديد كل الدردشات المعروضة",
       "selectFirst": "حدد الدردشات لتعديلها معًا",
       "archiveSelected": "أرشفة المحدد",
       "deleteSelected": "حذف المحدد",
@@ -18103,6 +18160,11 @@
     "workFilter": {
       "all": "كل العمل"
     },
+    "suggestButton": {
+      "label": "اقتراح مطالبات",
+      "ready": "{count} جاهزة",
+      "title": "اطّلع على المطالبات التي يسألها الناس للذكاء الاصطناعي عن مواضيعك ولا تتابعها بعد"
+    },
     "table": {
       "deleted": "{count, plural, =1 {تم حذف Prompt} two {تم حذف Promptين} few {تم حذف {count} Prompts} many {تم حذف {count} Prompt} other {تم حذف {count} Prompt}}",
       "bulkDone": "{action, select, resume {تم استئناف التتبع لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}} other {تم إيقاف التتبع مؤقتًا لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}}}",
@@ -18381,7 +18443,7 @@
         "description": "كم مرة يذكر الذكاء الاصطناعي كل علامة تجارية، وكم مرة يذكرها في نفس الردود معك.",
         "tableLabel": "إشارات إلى علامتك التجارية والمنافسين",
         "brand": "العلامة التجارية",
-        "mentions": "الردود",
+        "mentions": "إجابات الذكاء الاصطناعي",
         "rate": "المعدل",
         "alsoNamesYou": "يذكرك أيضاً",
         "alsoNamesYouTip": "من بين الردود التي تذكر هذا المنافس، كم منها يذكر {brand} أيضاً، وما هي نسبة ذلك من إجمالي إشاراته.",
@@ -20254,6 +20316,7 @@
       "title": "رسائلك الإلكترونية",
       "description": "اختر الرسائل الإلكترونية التي يرسلها لك Ansvisor وعدد مرات إرسالها. هذه الإعدادات لك وحدك: كل فرد في الفريق يحدد إعداداته الخاصة.",
       "carriedOver": "هذه هي الرسائل الإلكترونية التي تتلقاها حاليًا. احفظ للاحتفاظ بها كاختياراتك الخاصة.",
+      "weeklyTogether": "تصل الرسائل المضبوطة على أسبوعي معًا يوم الاثنين: رسالة واحدة لكل علامة تجارية، مع قسم لكل منها.",
       "for": "لـ",
       "scopeAll": "جميع علاماتي التجارية ({count})",
       "deliveryHint": "تصلك رسائل البريد الإلكتروني الخاصة بالعلامات التجارية برسالة لكل علامة تجارية، أو معًا في رسالة واحدة:",

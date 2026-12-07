@@ -480,7 +480,8 @@
       "requestIntegrations": "Demander une intégration nécessite un forfait",
       "changeChatSettings": "La modification des paramètres du Chat nécessite un forfait",
       "changeTags": "La modification des tags nécessite un forfait",
-      "removeTags": "La suppression des tags nécessite un forfait"
+      "removeTags": "La suppression des tags nécessite un forfait",
+      "addActions": "Ajouter des actions nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# sujet} other {# sujets}}",
         "platforms": "{count, plural, one {# plateforme} other {# plateformes}}",
         "regions": "{count, plural, one {# région} other {# régions}}",
-        "competitors": "{count, plural, one {# concurrent} other {# concurrents}}"
+        "competitors": "{count, plural, one {# concurrent} other {# concurrents}}",
+        "manual": "Ajoutée à la main"
       },
       "removed": {
         "note": "({items} supprimés depuis la création de cette action)",
@@ -2361,6 +2363,23 @@
         "statusChanged": "Déplacé vers {status}",
         "deleted": "Action supprimée",
         "startNow": "Commencer dans l'éditeur de Contenu"
+      },
+      "bulk": {
+        "selectAll": "Sélectionner toutes les actions affichées",
+        "selectRow": "Sélectionner {title}",
+        "selected": "{count} sélectionnée(s)",
+        "dismiss": "Ignorer",
+        "delete": "Supprimer",
+        "clear": "Effacer",
+        "cancel": "Annuler",
+        "deleteTitle": "{count, plural, one {Supprimer # action ?} other {Supprimer # actions ?}}",
+        "deleteConfirm": "Elles quittent l'Action Center pour tout le monde et ne reviendront pas d'elles-mêmes demain.",
+        "dismissInstead": "Vous voulez les garder dans la liste ? Ignorez-les plutôt : elles restent sous Ignorées.",
+        "more": "et {count} de plus",
+        "deleteButton": "{count, plural, one {Supprimer # action} other {Supprimer # actions}}",
+        "deleted": "{count, plural, one {# action supprimée} other {# actions supprimées}}",
+        "dismissed": "{count, plural, one {# action ignorée} other {# actions ignorées}}",
+        "someFailed": "{done} modifiée(s) · {failed} non modifiée(s)"
       },
       "empty": {
         "title": "Aucune action pour le moment",
@@ -2739,7 +2758,7 @@
         "setNewDate": "Définir une nouvelle date",
         "statusLabel": "Statut",
         "events": {
-          "created": "{source, select, chat {Action créée depuis le Chat} ads {Action créée depuis Ads} other {Action créée}}",
+          "created": "{source, select, chat {Action créée depuis le Chat} ads {Action créée depuis Ads} manual {Action ajoutée à la main} other {Action créée}}",
           "evidence_attached": "Constat ajouté depuis le Chat : « {finding} »",
           "evidence_withdrawn": "Constat issu du Chat retiré avec Annuler : « {finding} »",
           "file_attached": "Ajouté en pièce jointe depuis le Chat à {task}{title} : « {file} »",
@@ -3021,7 +3040,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "competitors": "{count, plural, one {# concurrent} other {# concurrents}}",
-          "platforms": "Plateformes"
+          "platforms": "Plateformes",
+          "sourceManual": "Ajoutée à la main"
         },
         "topicOpportunity": {
           "source": "Source",
@@ -3138,7 +3158,8 @@
           "rangeAll": "Depuis le début",
           "pages": "Pages lors de l'envoi",
           "figures": "{citations, plural, one {# citation} other {# citations}} · {sessions, plural, one {# session} other {# sessions}} · {aiVisits, plural, one {# visite IA} other {# visites IA}}"
-        }
+        },
+        "noSignalsManual": "Cette action a été ajoutée à la main : elle n'a donc pas de signaux de détection. Ses preuves sont ce que vous avez écrit dans l'onglet Vue d'ensemble, et tout ce qui est ajouté ensuite dans l'Historique."
       },
       "runAgent": {
         "button": "Exécuter l'agent",
@@ -3209,6 +3230,35 @@
         "also": "Également utile à faire ici",
         "alsoLine": "{name} · {share, number, percent} des recherches IA",
         "alsoGuideLine": "{name} à côté de {page} : aucune de vos pages ne guide encore les acheteurs vers votre catégorie {category}. Liez-la à cette page et aux meilleures ventes de la catégorie."
+      },
+      "newAction": {
+        "button": "Nouvelle action",
+        "title": "Nouvelle action",
+        "description": "Un travail à suivre ici, à côté des actions trouvées par Ansvisor.",
+        "titleLabel": "Titre",
+        "titlePlaceholder": "ex. Publier la page de comparaison des prix",
+        "why": "Pourquoi",
+        "optional": "facultatif",
+        "whyPlaceholder": "À quoi elle sert, en une phrase",
+        "category": "Catégorie",
+        "priority": "Priorité",
+        "tasks": "Tâches",
+        "taskPlaceholder": "Saisissez une tâche et appuyez sur Entrée",
+        "addTask": "Ajouter",
+        "remove": "Retirer {label}",
+        "about": "Sujet",
+        "aboutHint": "Les prompts ou pages concernés permettent à Ansvisor de mesurer le résultat une fois terminé.",
+        "promptsSearch": "Rechercher dans vos prompts…",
+        "noPrompts": "Aucun prompt ne correspond.",
+        "pagePlaceholder": "Saisissez l'URL ou le chemin d'une page et appuyez sur Entrée",
+        "assignee": "Responsable",
+        "unassigned": "Non attribuée",
+        "dueDate": "Échéance",
+        "cancel": "Annuler",
+        "create": "Créer l'action",
+        "created": "AC-{number} ajoutée",
+        "failed": "Impossible d'ajouter l'action. Réessayez.",
+        "manualNote": "Affichée comme « Ajoutée à la main »"
       }
     },
     "gettingStarted": {
@@ -6434,6 +6484,12 @@
       "aiAnswer": "Réponse IA"
     }
   },
+  "panelSize": {
+    "group": "Taille du panneau",
+    "compact": "Compact",
+    "wide": "Large",
+    "full": "Plein écran"
+  },
   "chatPagePicker": {
     "add": "Ajouter une page de l'espace",
     "title": "Choisissez une page que Chat lira et sur laquelle il travaillera",
@@ -7168,6 +7224,7 @@
         "updated": "Mis à jour"
       },
       "select": "Sélectionner la discussion",
+      "selectAll": "Sélectionner toutes les discussions affichées",
       "selectFirst": "Sélectionnez des discussions pour les modifier ensemble",
       "archiveSelected": "Archiver la sélection",
       "deleteSelected": "Supprimer la sélection",
@@ -18131,6 +18188,11 @@
     "workFilter": {
       "all": "Tout le travail"
     },
+    "suggestButton": {
+      "label": "Suggérer des prompts",
+      "ready": "{count} prêts",
+      "title": "Voir les prompts que les gens posent à l'IA sur vos sujets et que vous ne suivez pas encore"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt supprimé} other {{count} Prompts supprimés}}",
       "bulkDone": "{action, select, resume {Suivi repris pour {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Suivi mis en pause pour {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",
@@ -18409,7 +18471,7 @@
         "description": "Fréquence à laquelle l'IA cite chaque marque, et fréquence à laquelle elle le fait dans les mêmes réponses que vous.",
         "tableLabel": "Mentions de votre marque et de vos concurrents",
         "brand": "Marque",
-        "mentions": "Réponses",
+        "mentions": "Réponses de l'IA",
         "rate": "Taux",
         "alsoNamesYou": "Vous cite également",
         "alsoNamesYouTip": "Parmi les réponses citant ce concurrent, combien citent également {brand}, et quelle part de ses mentions cela représente.",
@@ -20282,6 +20344,7 @@
       "title": "Vos e-mails",
       "description": "Choisissez les e-mails que Ansvisor vous envoie et leur fréquence. Ces réglages vous sont propres : chaque membre de l'équipe définit les siens.",
       "carriedOver": "Voici les e-mails que vous recevez actuellement. Enregistrez pour les conserver comme vos propres choix.",
+      "weeklyTogether": "Les e-mails réglés sur Hebdomadaire arrivent ensemble le lundi : un e-mail par marque, avec une section pour chacun.",
       "for": "Pour",
       "scopeAll": "Toutes mes marques ({count})",
       "deliveryHint": "Les e-mails de marque sont envoyés un par marque, ou regroupés dans un seul e-mail :",

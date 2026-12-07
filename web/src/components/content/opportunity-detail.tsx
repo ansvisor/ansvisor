@@ -656,6 +656,22 @@ export function OpportunityDetail({
             })}
           </span>
         </div>
+      </div>
+      {/* Out of the header block, so in the drawer it can stay at the top
+          of the whole panel (a sticky element only sticks inside its parent).
+          In the drawer the bar stays at the top while the basket and
+          the score scroll under it (mockup panel-sizes 7), clear of the
+          close and size buttons; on the page it scrolls as before. */}
+      <div
+        data-slot="opportunity-actions"
+        className={cn(
+          '-mt-3',
+          // Its top is the panel's own top padding pulled back (p-6, then
+          // pt-12 from 760px), so nothing scrolls into view above it.
+          inDrawer &&
+            'sticky -top-6 z-[5] -mx-6 bg-card px-6 py-2 pe-14 min-[760px]:-top-12 min-[760px]:pe-40',
+        )}
+      >
         <OpportunityActions
           actionId={actionId ?? null}
           sendToActions={
@@ -720,7 +736,9 @@ export function OpportunityDetail({
           onExport={(format) => void handleExport(format)}
           onReviewed={
             opportunity.status === 'new'
-              ? guard(() => void handleReviewed(), { action: tActions('markOpportunityReviewed') })
+              ? guard(() => void handleReviewed(), {
+                  action: tActions('markOpportunityReviewed'),
+                })
               : undefined
           }
           // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),

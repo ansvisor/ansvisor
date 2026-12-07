@@ -1,11 +1,11 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, email preferences, daily pulse, weekly digest, unsubscribe]
+keywords: [notifications, e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -25,15 +25,26 @@ Until you save for the first time, the page shows the e-mails you get today, so 
 
 **A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.
 
-**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
+**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly e-mail with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
 
 Each e-mail comes once, only for brands you can open.
 
 ## Due actions and the weekly summary
 
-**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
+**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly e-mail with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
 
-**Weekly action summary** comes on Mondays, one per brand: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
+**Weekly action summary** comes on Mondays in your weekly e-mail: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
+
+## One weekly e-mail per brand
+
+On Mondays, everything you set to **Weekly** for a brand comes in one e-mail, **Brand: your week**, about last week, instead of one e-mail each. A line at the top tells the week, then each part has its own section and button:
+
+- **Visibility in AI answers**: the visibility score with a bar per day, mentions, citations, prompts with a mention, and the wins and things to watch. The Daily Pulse starts at **Weekly**.
+- **Visitors from AI assistants**: AI visits by platform, and pages cited but not clicked. A brand that has never had AI traffic gets a card to connect it instead.
+- **Waiting for you**: your due or late actions and the drafts in review.
+- **The week in the Action Center**.
+
+A part with nothing to say is left out; with nothing at all, no e-mail comes. E-mails set to **Daily summary** still come every day.
 
 ## Audit finished and Score dropped
 
@@ -59,8 +70,8 @@ With more than one brand, **For** picks what your choices apply to. **All my bra
 
 ## Send to people outside the workspace
 
-Admins can send a brand's Daily Pulse and AI Traffic weekly digest to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and a tick box for the weekly digest. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace never get approvals or account e-mails.
+Admins can send a brand's Daily Pulse and AI Traffic weekly digest to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and a tick box for the weekly digest. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep the Daily Pulse and the digest as e-mails of their own, and never get approvals or account e-mails.
 
 ## Teammates who haven't chosen yet
 
-A teammate who hasn't saved their own choices gets a brand's e-mails as before: every teammate while the brand's list is empty, else only those on it, at the frequency set there. The same frequency sets the brand's Slack channel and webhooks.
+A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly e-mail; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks.
