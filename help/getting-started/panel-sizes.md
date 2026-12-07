@@ -14,7 +14,7 @@ sources: [web/src/components/ui/panel-size.tsx, web/src/lib/sheet-size.ts]
 Some panels open on the right side of the page: **See positions** on Tracked Prompts, an action on Actions, and an opportunity on Content. At the top right of each, next to the close button, three buttons set its size, as in the Chat panel:
 
 - **Compact** is the panel's usual width.
-- **Wide** makes it about half again as wide.
+- **Wide** makes it wider, with room left beside it.
 - **Full screen** fills the page beside the menu. Click it again to go back to the size you had before.
 
 ## Nothing is lost at any size
