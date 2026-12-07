@@ -20341,6 +20341,7 @@
       "title": "Vos e-mails",
       "description": "Choisissez les e-mails que Ansvisor vous envoie et leur fréquence. Ces réglages vous sont propres : chaque membre de l'équipe définit les siens.",
       "carriedOver": "Voici les e-mails que vous recevez actuellement. Enregistrez pour les conserver comme vos propres choix.",
+      "weeklyTogether": "Les e-mails réglés sur Hebdomadaire arrivent ensemble le lundi : un e-mail par marque, avec une section pour chacun.",
       "for": "Pour",
       "scopeAll": "Toutes mes marques ({count})",
       "deliveryHint": "Les e-mails de marque sont envoyés un par marque, ou regroupés dans un seul e-mail :",

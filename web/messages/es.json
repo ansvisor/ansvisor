@@ -20332,6 +20332,7 @@
       "title": "Sus correos electrónicos",
       "description": "Elija qué correos electrónicos le envía Ansvisor y con qué frecuencia. Son solo suyos: cada persona del equipo configura los suyos.",
       "carriedOver": "Estos son los correos electrónicos que recibe hoy. Guarde para conservarlos como sus propias preferencias.",
+      "weeklyTogether": "Los correos configurados como Semanal llegan juntos los lunes: un correo por marca, con una sección para cada uno.",
       "for": "Para",
       "scopeAll": "Todas mis marcas ({count})",
       "deliveryHint": "Los correos de marca se envían uno por marca, o todos juntos en un solo correo:",

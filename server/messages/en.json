@@ -115,6 +115,15 @@
       "more": "and {count} more",
       "button": "Open Library › In review",
       "why": "You get this because you chose to hear about drafts waiting for your review."
+    },
+    "digest": {
+      "subject": "{brand}: your week",
+      "title": "{brand}: your week",
+      "leadDue": "{count, plural, one {# action of yours is due or late.} other {# actions of yours are due or late.}}",
+      "leadDrafts": "{count, plural, one {# draft waits for your review.} other {# drafts wait for your review.}}",
+      "leadWeek": "{count, plural, =0 {No action was completed in the last seven days.} one {# action was completed in the last seven days.} other {# actions were completed in the last seven days.}}",
+      "week": "The week in the Action Center",
+      "why": "You get this because these e-mails are set to Weekly for {brand}."
     }
   },
   "autoAudit": {

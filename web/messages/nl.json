@@ -20328,6 +20328,7 @@
       "title": "Uw e-mails",
       "description": "Kies welke e-mails Ansvisor u stuurt en hoe vaak. Dit geldt alleen voor u: iedereen in het team stelt zijn eigen voorkeuren in.",
       "carriedOver": "Dit zijn de e-mails die u nu ontvangt. Sla op om ze als uw eigen keuzes te bewaren.",
+      "weeklyTogether": "E-mails die op Wekelijks staan, komen op maandag samen: één e-mail per merk, met een sectie voor elk.",
       "for": "Voor",
       "scopeAll": "Al mijn brands ({count})",
       "deliveryHint": "Brand-e-mails komen per brand binnen, of samen in één e-mail:",

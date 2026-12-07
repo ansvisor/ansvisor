@@ -1,11 +1,11 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, email preferences, daily pulse, weekly digest, unsubscribe]
+keywords: [notifications, e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -25,15 +25,19 @@ Until you save for the first time, the page shows the e-mails you get today, so 
 
 **A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.
 
-**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
+**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly e-mail with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
 
 Each e-mail comes once, only for brands you can open.
 
 ## Due actions and the weekly summary
 
-**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
+**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly e-mail with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
 
-**Weekly action summary** comes on Mondays, one per brand: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
+**Weekly action summary** comes on Mondays in your weekly e-mail: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
+
+## One weekly e-mail per brand
+
+On Mondays, everything you set to **Weekly** for a brand comes in one e-mail, **Brand: your week**, instead of one e-mail each. A line at the top says what waits for you, then each part has its own section and button: the actions assigned to you that are due or late, the drafts waiting for your review (the first three named), and the brand's week in the Action Center. A part with nothing to say is left out, and with nothing at all, no e-mail comes. E-mails you set to **Daily summary** still come every day on their own.
 
 ## Audit finished and Score dropped
 
