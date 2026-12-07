@@ -24,3 +24,7 @@ Only the width changes. Every field, tab and button stays where it was, so you c
 ## Your size is remembered
 
 Each panel remembers its own size in this browser. On a small screen the panel is already full width, so the buttons don't show.
+
+## Dates under the days in See positions
+
+In **See positions**, a period of up to a month shows one block per day. When the panel is **Wide** or **Full screen**, the blocks stretch into one row with the dates written under them, so you can see on which day a platform stopped mentioning you without hovering over each block. Longer periods keep the small blocks; hover a block for its day.
