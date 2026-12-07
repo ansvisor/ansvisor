@@ -138,7 +138,7 @@ import {
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { useFirstRun } from '@/hooks/use-first-run';
+import { onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -1817,6 +1817,16 @@ export default function PromptsPage() {
     return loadData();
   }, [loadData, loadVolumes]);
 
+  // The brand's first tracking run, once it's done: its answers are read in
+  // (visibility, mentions, citations, positions) with no reload.
+  useEffect(
+    () =>
+      onFirstRunFinished((finished) => {
+        if (finished === activeBrandId) void reloadAfterChange();
+      }),
+    [activeBrandId, reloadAfterChange],
+  );
+
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
   const waitingFirst = useMemo(() => oldestWaiting(allPrompts), [allPrompts]);
@@ -2477,7 +2487,8 @@ export default function PromptsPage() {
                         limitReached={quotaExhausted}
                       />
                     )}
-                    {!loading && canManage && (
+                    {/* Not while the first run asks them: their answers are coming. */}
+                    {!loading && canManage && !firstRun && (
                       <TrackNowLine
                         count={trackNow.noAnswers.size}
                         starting={trackNow.starting}

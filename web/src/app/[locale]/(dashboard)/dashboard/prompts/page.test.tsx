@@ -122,8 +122,17 @@ vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage: role.
 const swap = vi.hoisted(() => ({ getSwapOptions: vi.fn(), swapPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt-swap', () => swap);
 // The brand's first run: null unless a test says it goes on.
-const firstRun = vi.hoisted(() => ({ run: null as FirstRun | null }));
-vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun.run }));
+const firstRun = vi.hoisted(() => ({
+  run: null as FirstRun | null,
+  finished: new Set<(brandId: string) => void>(),
+}));
+vi.mock('@/hooks/use-first-run', () => ({
+  useFirstRun: () => firstRun.run,
+  onFirstRunFinished: (listener: (brandId: string) => void) => {
+    firstRun.finished.add(listener);
+    return () => firstRun.finished.delete(listener);
+  },
+}));
 // The Topics tab has tests of its own; here, what the page asks of it.
 const topicsTab = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }));
 vi.mock('./_topics-tab', () => ({
@@ -285,6 +294,17 @@ afterEach(() => {
 });
 
 describe("Tracked Prompts during the brand's first run", () => {
+  it('reads the table again once the run is done, for this brand only', async () => {
+    await render(false);
+    const reads = actions.getPromptsPageData.mock.calls.length;
+
+    await act(async () => firstRun.finished.forEach((listener) => listener('b2')));
+    expect(actions.getPromptsPageData.mock.calls.length).toBe(reads);
+
+    await act(async () => firstRun.finished.forEach((listener) => listener('b1')));
+    expect(actions.getPromptsPageData.mock.calls.length).toBeGreaterThan(reads);
+  });
+
   it('says the first answers are arriving above the table, and nothing once it is done', async () => {
     firstRun.run = {
       brandId: 'b1',
@@ -1947,6 +1967,12 @@ describe('Track now', () => {
     expect(trackNowButton()?.getAttribute('aria-label')).toBe('Track 2 prompts now');
     // Not Analyze: that is the volume analysis.
     expect(line('waiting')?.textContent).not.toContain('Analyze');
+  });
+
+  it('says nothing of it while the first run asks them', async () => {
+    firstRun.run = { brandId: 'b1', queued: false, progress: null, left: null };
+    await render(false);
+    expect(line('waiting')).toBeNull();
   });
 
   it('tracks them now with the brand page’s call, saves the job, and says so in place', async () => {
