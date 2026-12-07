@@ -15,7 +15,7 @@ Some panels open on the right side of the page: **See positions** on Tracked Pro
 
 - **Compact** is the panel's usual width.
 - **Wide** makes it wider, with room left beside it.
-- **Full screen** fills the page beside the menu. Click it again to go back to the size you had before.
+- **Full screen** fills the page beside the menu; an opportunity's panel covers the whole window, menu included. Click it again to go back to the size you had before.
 
 ## Nothing is lost at any size
 

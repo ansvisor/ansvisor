@@ -12,15 +12,21 @@ export { nextPanelSize, PANEL_SIZES, type PanelSize };
 export const SHEET_PANELS = ['positions', 'action', 'opportunity'] as const;
 export type SheetPanel = (typeof SHEET_PANELS)[number];
 
-/** Wide, in px: wider than compact and, on a 1440px window, narrower than Full screen (1200px). */
-export const SHEET_WIDE_PX: Record<SheetPanel, number> = {
-  positions: 1040,
-  action: 960,
-  opportunity: 1040,
-};
-
-/** Full screen leaves the app sidebar, as Chat's panel does. */
+/** Full screen beside the app sidebar, as Chat's panel. */
 export const SHEET_FULL_WIDTH = 'calc(100vw - 240px)';
+
+/**
+ * Each panel's Wide and Full screen widths. Wide is wider than compact and, on
+ * a 1440px window, narrower than Full screen.
+ */
+export const SHEET_WIDTHS: Record<SheetPanel, { wide: string; full: string }> = {
+  positions: { wide: `min(1040px, ${SHEET_FULL_WIDTH})`, full: SHEET_FULL_WIDTH },
+  action: { wide: `min(960px, ${SHEET_FULL_WIDTH})`, full: SHEET_FULL_WIDTH },
+  // An opportunity's compact is already 896px (max-w-4xl), so beside the
+  // sidebar the three sizes were barely apart: Full screen covers the whole
+  // window, and Wide sits halfway between compact and it (1168px at 1440px).
+  opportunity: { wide: 'calc((min(896px, 100vw) + 100vw) / 2)', full: '100vw' },
+};
 
 /** Below this viewport width a sheet is full width and has no size buttons (as Chat). */
 export const SHEET_SIZES_MIN = 760;
@@ -37,6 +43,5 @@ export function sheetSizeOf(value: unknown): PanelSize {
 /** The sheet's width for a size; null for compact, which keeps the panel's own classes. */
 export function sheetWidth(panel: SheetPanel, size: PanelSize): string | null {
   if (size === 'compact') return null;
-  if (size === 'full') return SHEET_FULL_WIDTH;
-  return `min(${SHEET_WIDE_PX[panel]}px, ${SHEET_FULL_WIDTH})`;
+  return SHEET_WIDTHS[panel][size];
 }
