@@ -118,11 +118,18 @@ vi.mock('../pulse/engine.js', () => ({
   appUrl: () => 'https://app.example.com',
   resolveRecipients: async (_org, settings) => settings?.recipients ?? ['team@acme.example'],
 }));
-// People's own choices (00554): none saved unless a test says so.
-const choices = vi.hoisted(() => ({ value: { savers: new Set(), people: new Map() }, asked: [] }));
+// People's own choices (00554): none saved unless a test says so. `members`
+// are the workspace's addresses: they read the digest in the weekly e-mail.
+const choices = vi.hoisted(() => ({
+  value: { savers: new Set(), people: new Map() },
+  asked: [],
+  members: [],
+}));
 vi.mock('../pulse/audience.js', async (original) => ({
   ...(await original()),
   brandChoices: async (...args) => (choices.asked.push(args), choices.value),
+  outsideAddresses: async (_org, _brand, list) =>
+    list.filter((address) => !choices.members.includes(address.toLowerCase())),
 }));
 vi.mock('../untracked-queries.js', () => ({ untrackedGoogleQueries: async () => ({ count: 0 }) }));
 let cloud = true;
@@ -164,6 +171,7 @@ beforeEach(() => {
   });
   choices.value = { savers: new Set(), people: new Map() };
   choices.asked = [];
+  choices.members = [];
   deliverEmail.mockReset().mockResolvedValue('sent');
   logger.warn.mockReset();
   logger.error.mockReset();
@@ -430,18 +438,33 @@ describe('sendTrafficDigestForBrand', () => {
     expect(deliverEmail.mock.calls.map(([mail]) => mail.to)).toEqual([['client@else.example']]);
   });
 
-  it("sends it to a teammate who picked it, even while the brand's own is off", async () => {
-    state.settings = { recipients: null, traffic_digest: false };
-    state.emails = { u2: 'bo@acme.example' };
-    choices.value = { savers: new Set(['u2']), people: new Map([['u2', 'weekly']]) };
+  it('leaves the team to the weekly e-mail, and mails only outside recipients', async () => {
+    state.settings = { recipients: ['ana@acme.example', 'client@else.example'] };
+    choices.members = ['ana@acme.example', 'bo@acme.example'];
     expect(await sendTrafficDigestForBrand('b1', { now: MONDAY })).toMatchObject({
       emailSent: true,
       recipients: 1,
     });
-    expect(deliverEmail.mock.calls.map(([mail]) => mail.to)).toEqual([['bo@acme.example']]);
+    expect(deliverEmail.mock.calls.map(([mail]) => mail.to)).toEqual([['client@else.example']]);
 
-    // Nobody picked it and the brand's is off: nothing at all.
-    choices.value = { savers: new Set(['u2']), people: new Map([['u2', 'off']]) };
+    // A teammate who picked Weekly reads it in the weekly e-mail, not here.
+    deliverEmail.mockClear();
+    state.settings = { recipients: null, traffic_digest: true };
+    state.rpc.ai_traffic_merged = () => ({ visits: 40, platforms: [], pages: [] });
+    choices.members = ['team@acme.example', 'bo@acme.example'];
+    state.emails = { u2: 'bo@acme.example' };
+    choices.value = { savers: new Set(['u2']), people: new Map([['u2', 'weekly']]) };
+    state.existing = null;
+    expect(await sendTrafficDigestForBrand('b1', { now: MONDAY })).toMatchObject({
+      emailSent: false,
+      recipients: 0,
+    });
+    expect(deliverEmail).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing on its own while the brand's own is off, whoever picked it", async () => {
+    state.settings = { recipients: null, traffic_digest: false };
+    choices.value = { savers: new Set(['u2']), people: new Map([['u2', 'weekly']]) };
     expect(await sendTrafficDigestForBrand('b1', { now: MONDAY })).toEqual({ skipped: 'off' });
   });
 

@@ -40,7 +40,7 @@ const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FR
 export const actionUrl = (id) => `${appOrigin()}/dashboard/action-center/actions?action=${id}`;
 export const actionsUrl = () => `${appOrigin()}/dashboard/action-center/actions`;
 
-const monthDay = (day, locale) =>
+export const monthDay = (day, locale) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString(formatLocale(locale), {
     month: 'short',
     day: 'numeric',
