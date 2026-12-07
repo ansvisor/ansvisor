@@ -1,6 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
-import { brandReaders } from '../access.js';
+import { brandOutsiders, brandReaders } from '../access.js';
 
 /**
  * Who chose what for a brand's e-mails (Settings › Notifications, "Your
@@ -116,4 +116,70 @@ export function uniqueAddresses(addresses) {
     seen.add(key);
     return true;
   });
+}
+
+/** The Pulse's choices, as web's NOTIFICATION_KIND_SPECS gives them. */
+const PULSE_CHOICES = ['daily', 'weekly', 'notable', 'off'];
+
+/**
+ * What a teammate who hasn't saved their own choices gets of a brand's Pulse
+ * and AI Traffic digest, as web's legacyChoices reads pulse_settings: an
+ * empty list is everyone who can see the brand, else only the addresses on
+ * it. The Pulse's "When notable", the default, counts as Weekly: it comes in
+ * the brand's weekly e-mail (notifications/weekly-digest.js).
+ * @returns {{ pulse: string, traffic: string }}
+ */
+export function carriedOverChoices(settings, email) {
+  const list = settings?.recipients ?? [];
+  const listed =
+    list.length === 0 ||
+    (!!email && list.some((address) => sameAddress(address) === sameAddress(email)));
+  const frequency = settings?.frequency ?? 'notable';
+  const pulse =
+    !listed || !PULSE_CHOICES.includes(frequency)
+      ? 'off'
+      : frequency === 'notable'
+        ? 'weekly'
+        : frequency;
+  const traffic = pulse !== 'off' && settings?.traffic_digest !== false ? 'weekly' : 'off';
+  return { pulse, traffic };
+}
+
+/**
+ * Each brand reader's Pulse and AI Traffic choices for the brand: their own
+ * (00554; Weekly, the default, when they saved others but none for it), else
+ * carriedOverChoices.
+ * @returns {Promise<Map<string, { pulse: string, traffic: string }>>}
+ */
+export async function teamChoices(organizationId, brandId, settings) {
+  const [pulse, traffic, readers] = await Promise.all([
+    brandChoices(organizationId, brandId, 'daily_pulse'),
+    brandChoices(organizationId, brandId, 'traffic_digest'),
+    brandReaders(organizationId, [brandId]),
+  ]);
+  const team = new Map();
+  for (const id of readers.keys()) {
+    const [email] = await emailsOf([id]);
+    const carried = carriedOverChoices(settings, email);
+    team.set(id, {
+      pulse: pulse.savers.has(id) ? (pulse.people.get(id) ?? 'weekly') : carried.pulse,
+      traffic: traffic.savers.has(id) ? (traffic.people.get(id) ?? 'weekly') : carried.traffic,
+    });
+  }
+  return team;
+}
+
+/**
+ * Of `addresses`, those of no one in the workspace: a brand's outside
+ * recipients (a client, team@), who keep the Pulse and the AI Traffic digest
+ * as their own e-mails while the team gets them as it chose.
+ */
+export async function outsideAddresses(organizationId, brandId, addresses) {
+  if (addresses.length === 0) return addresses;
+  const [readers, outsiders] = await Promise.all([
+    brandReaders(organizationId, [brandId]),
+    brandOutsiders(organizationId, brandId),
+  ]);
+  const members = new Set((await emailsOf([...readers.keys(), ...outsiders])).map(sameAddress));
+  return addresses.filter((address) => !members.has(sameAddress(address)));
 }

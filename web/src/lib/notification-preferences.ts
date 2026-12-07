@@ -71,7 +71,8 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
     group: 'visibility',
     options: ['daily', 'weekly', 'notable', 'off'],
     labels: 'pulse',
-    fallback: 'notable',
+    // In the brand's weekly e-mail, with the other Weekly ones.
+    fallback: 'weekly',
     brandScoped: true,
     comingSoon: false,
   },
@@ -217,8 +218,10 @@ const sameAddress = (address: string) => address.trim().toLowerCase();
 /**
  * What a brand's Pulse settings give a member today, by the rule the senders
  * used before 00554: an empty list is everyone who can see the brand, else
- * only the addresses on it; at the brand's frequency ('notable' with no
- * settings); the digest too, unless it or the Pulse is off.
+ * only the addresses on it; at the brand's frequency; the digest too, unless
+ * it or the Pulse is off. "Only when notable", the brand's default, counts as
+ * Weekly: the team gets it in the brand's weekly e-mail (the server's
+ * carriedOverChoices, pulse/audience.js, reads it the same way).
  */
 export function legacyChoices(
   settings: LegacyPulseSettings | null | undefined,
@@ -228,7 +231,8 @@ export function legacyChoices(
   const listed =
     list.length === 0 ||
     (!!email && list.some((address) => sameAddress(address) === sameAddress(email)));
-  const frequency = (settings?.frequency ?? 'notable') as NotificationFrequency;
+  const saved = (settings?.frequency ?? 'notable') as NotificationFrequency;
+  const frequency: NotificationFrequency = saved === 'notable' ? 'weekly' : saved;
   const pulse: NotificationFrequency =
     listed && fitsKind('daily_pulse', frequency) ? frequency : 'off';
   const digest: NotificationFrequency =

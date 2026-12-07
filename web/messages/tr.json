@@ -20323,6 +20323,7 @@
       "title": "E-postalarınız",
       "description": "Ansvisor'ın size hangi e-postaları ne sıklıkla göndereceğini seçin. Bunlar yalnızca size aittir: ekipteki herkes kendi tercihini belirler.",
       "carriedOver": "Bunlar bugün aldığınız e-postalar. Kendi tercihleriniz olarak korumak için kaydedin.",
+      "weeklyTogether": "Haftalık seçilen e-postalar pazartesi bir arada gelir: her marka için, her biri ayrı bölümde olan tek bir e-posta.",
       "for": "Kapsam",
       "scopeAll": "Tüm markalarım ({count})",
       "deliveryHint": "Marka e-postaları marka başına ayrı ayrı ya da tek bir e-postada birlikte gelir:",

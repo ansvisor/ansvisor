@@ -94,7 +94,8 @@ import {
   sendCriticalActionSummaries,
 } from './lib/notifications/critical-action.js';
 import { sendDraftsReview } from './lib/notifications/drafts-review.js';
-import { sendDueActions, sendWeeklyActions } from './lib/notifications/actions-digest.js';
+import { sendDueActions } from './lib/notifications/actions-digest.js';
+import { sendWeeklyDigests } from './lib/notifications/weekly-digest.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
 import {
   sendRunAlerts,
@@ -502,20 +503,21 @@ async function runDailyTracking() {
         logger.error({ err }, '[traffic-digest] weekly sweep crashed');
       });
       // The notification e-mails people chose (Settings › Notifications):
-      // the day's Critical actions, and drafts waiting for review (daily, or
-      // Mondays for Weekly). Each goes once (notification_sends, 00556).
+      // the day's Critical actions, and drafts waiting for review (Daily
+      // summary). Each goes once (notification_sends, 00556).
       sendCriticalActionSummaries().catch((err) => {
         logger.error({ err }, '[notifications] critical summaries crashed');
       });
       sendDraftsReview().catch((err) => {
         logger.error({ err }, '[notifications] drafts review crashed');
       });
-      // Actions due or late for their assignee, and Mondays' action summary.
+      // Actions due or late for their assignee (Daily summary).
       sendDueActions().catch((err) => {
         logger.error({ err }, '[notifications] due actions crashed');
       });
-      sendWeeklyActions().catch((err) => {
-        logger.error({ err }, '[notifications] weekly actions crashed');
+      // Mondays: each brand's one weekly e-mail, every choice set to Weekly.
+      sendWeeklyDigests().catch((err) => {
+        logger.error({ err }, '[notifications] weekly e-mails crashed');
       });
       // The day's finished audits and dropped scores, for Daily summary.
       sendAuditSummaries().catch((err) => {

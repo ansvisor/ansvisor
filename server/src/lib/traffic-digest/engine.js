@@ -6,8 +6,7 @@ import { addressesByLanguage } from '../i18n.js';
 import { appUrl, resolveRecipients } from '../pulse/engine.js';
 import {
   brandChoices,
-  chose,
-  emailsOf,
+  outsideAddresses,
   uniqueAddresses,
   withoutSavers,
 } from '../pulse/audience.js';
@@ -30,8 +29,9 @@ import { renderTrafficDigestEmail, sendTrafficDigestEmail } from './email.js';
  * week before, "the summary line and the top three changes" to the Daily
  * Pulse's recipients (00036), unless Settings › Notifications turned it off
  * for the brand (00187) or the brand's pulse is off. Since 00554 each person
- * picks it for themselves ("Your e-mails"); the brand's setting stays for
- * its outside recipients and the teammates who haven't saved their own.
+ * picks it for themselves ("Your e-mails"), and the team reads it in the
+ * brand's weekly e-mail (notifications/weekly-digest.js): this e-mail goes
+ * only to the brand's outside recipients.
  *
  * A brand with no AI visits in either week gets nothing. A week is claimed in
  * ai_traffic_digests before anything is sent, so two sweeps can't mail it
@@ -176,6 +176,26 @@ export async function readDigestData(brandId, week) {
 }
 
 /**
+ * Whether the brand has ever had AI traffic, from either origin (the
+ * snippet's or a log source's visits, or Analytics' AI sessions), as the AI
+ * Traffic page tells "nothing set up" from "a quiet week".
+ */
+export async function hasAnyTraffic(brandId) {
+  const [logs, ga] = await Promise.all([
+    supabaseAdmin.from('ai_traffic_logs').select('id').eq('brand_id', brandId).limit(1),
+    supabaseAdmin
+      .from('ga_ai_traffic_stats')
+      .select('id')
+      .eq('brand_id', brandId)
+      .gt('sessions', 0)
+      .limit(1),
+  ]);
+  if (logs.error) throw new Error(`ai_traffic_logs: ${logs.error.message}`);
+  if (ga.error) throw new Error(`ga_ai_traffic_stats: ${ga.error.message}`);
+  return (logs.data ?? []).length > 0 || (ga.data ?? []).length > 0;
+}
+
+/**
  * The words of the digest that depend on the reader's language (LOC-008):
  * the summary line and the share of traffic. English when none.
  */
@@ -257,11 +277,11 @@ export async function sendTrafficDigestForBrand(
   // The brand's own audience: on by default, but not where the brand's pulse
   // is off. No settings row: on.
   const brandOn = settings?.traffic_digest !== false && settings?.frequency !== 'off';
-  // People who saved their own choices (00554): those who picked it, wherever
-  // the brand's setting stands.
+  // The team gets it in the brand's weekly e-mail as each chose
+  // (notifications/weekly-digest.js): only the brand's outside recipients
+  // get it on its own, while the brand's own is on.
+  if (!brandOn) return { skipped: 'off' };
   const choices = await brandChoices(brand.organization_id, brandId, 'traffic_digest');
-  const chosen = chose(choices.people, 'weekly');
-  if (!brandOn && chosen.length === 0) return { skipped: 'off' };
 
   const week = digestWeek(now);
   const { data: existing } = await supabaseAdmin
@@ -305,9 +325,7 @@ export async function sendTrafficDigestForBrand(
       organizationId: brand.organization_id,
       brandId,
       settings,
-      brandOn,
       choices,
-      chosen,
     });
     if (recipients.length) {
       const settingsUrl = `${appUrl()}/dashboard/settings?tab=notifications`;
@@ -376,25 +394,15 @@ export async function sendTrafficDigestForBrand(
 }
 
 /**
- * Who gets the digest: the brand's own audience while it is on
- * (resolveRecipients, less the people who saved their own choices), and the
- * people who picked it.
+ * Who gets the digest on its own: the brand's outside recipients
+ * (resolveRecipients, less the people who saved their own choices and
+ * anyone in the workspace). The team reads it in the weekly e-mail.
  */
-export async function digestRecipients({
-  organizationId,
-  brandId,
-  settings,
-  brandOn,
-  choices,
-  chosen,
-}) {
-  const addresses = [];
-  if (brandOn) {
-    const list = await resolveRecipients(organizationId, settings, brandId);
-    addresses.push(...(await withoutSavers(list, choices.savers)));
-  }
-  addresses.push(...(await emailsOf(chosen)));
-  return uniqueAddresses(addresses);
+export async function digestRecipients({ organizationId, brandId, settings, choices }) {
+  const list = await resolveRecipients(organizationId, settings, brandId);
+  return uniqueAddresses(
+    await outsideAddresses(organizationId, brandId, await withoutSavers(list, choices.savers)),
+  );
 }
 
 /** Take back a claim, so a later sweep sends the week. */

@@ -20333,6 +20333,7 @@
       "title": "Seus e-mails",
       "description": "Escolha quais e-mails o Ansvisor envia para você e com que frequência. Isso vale só para você: cada pessoa da equipe define os seus.",
       "carriedOver": "Estes são os e-mails que você recebe hoje. Salve para mantê-los como suas escolhas.",
+      "weeklyTogether": "Os e-mails definidos como Semanal chegam juntos às segundas-feiras: um e-mail por marca, com uma seção para cada um.",
       "for": "Para",
       "scopeAll": "Todas as minhas marcas ({count})",
       "deliveryHint": "Os e-mails de marca chegam um por marca ou todos juntos em um único e-mail:",

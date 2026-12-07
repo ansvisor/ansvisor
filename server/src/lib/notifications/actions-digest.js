@@ -4,8 +4,8 @@ import { sendEmail } from '../email.js';
 import { formatLocale, translator, uiLanguagesOf } from '../i18n.js';
 import { actionCode } from '../action-center/action-code.js';
 import { emailsOf } from '../pulse/audience.js';
-import { brandAudience, choosing, ofActiveWorkspaces } from './choices.js';
-import { claimSend, dayKey, markSent, weekKey } from './sends.js';
+import { brandAudience, ofActiveWorkspaces } from './choices.js';
+import { claimSend, dayKey, markSent } from './sends.js';
 import { appOrigin, notificationHtml } from './email-shell.js';
 
 /**
@@ -14,11 +14,14 @@ import { appOrigin, notificationHtml } from './email-shell.js';
  * their language:
  *
  *   * due_actions, "Overdue and due today": the open actions assigned to the
- *     person whose due date is today or past, daily or on Mondays as they
- *     chose (Weekly by default); nothing when none.
- *   * weekly_actions, "Weekly action summary", Mondays: the brand's last
- *     seven days, what was completed, what's open and the next three by
- *     priority (on by default); nothing for a brand with no action at all.
+ *     person whose due date is today or past, every day for Daily summary;
+ *     nothing when none.
+ *   * weekly_actions, "Weekly action summary": the brand's last seven days,
+ *     what was completed, what's open and the next three by priority.
+ *
+ * Their Weekly choices (Weekly is the default of both) go out on Mondays as
+ * sections of the brand's one weekly e-mail (weekly-digest.js), with these
+ * readers and lines.
  */
 
 export const DUE_KIND = 'due_actions';
@@ -34,10 +37,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM_EMAIL;
 
-const actionUrl = (id) => `${appOrigin()}/dashboard/action-center/actions?action=${id}`;
-const actionsUrl = () => `${appOrigin()}/dashboard/action-center/actions`;
+export const actionUrl = (id) => `${appOrigin()}/dashboard/action-center/actions?action=${id}`;
+export const actionsUrl = () => `${appOrigin()}/dashboard/action-center/actions`;
 
-const monthDay = (day, locale) =>
+export const monthDay = (day, locale) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString(formatLocale(locale), {
     month: 'short',
     day: 'numeric',
@@ -63,7 +66,7 @@ async function allRows(query, what) {
 }
 
 /** Each brand of `rows`: brand id → { brandId, brand, organizationId, rows }. */
-function byBrand(rows) {
+export function byBrand(rows) {
   const brands = new Map();
   for (const row of rows) {
     const group = brands.get(row.brand_id) ?? {
@@ -76,16 +79,6 @@ function byBrand(rows) {
     brands.set(row.brand_id, group);
   }
   return [...brands.values()];
-}
-
-/** The periods a run sends: Daily every day; Weekly on Mondays (UTC). */
-function periodsOf(now, choices) {
-  const periods = [];
-  if (choices.includes('daily')) periods.push({ choice: 'daily', key: `daily:${dayKey(now)}` });
-  if (choices.includes('weekly') && new Date(now).getUTCDay() === 1) {
-    periods.push({ choice: 'weekly', key: `weekly:${weekKey(now)}` });
-  }
-  return periods;
 }
 
 /** One e-mail to one person, once: claimed first, marked sent after. */
@@ -104,34 +97,44 @@ async function sendOnce({ kind, userId, brandId, subject, address, mail }) {
  */
 export function renderDueEmail({ brand, actions, today }, locale) {
   const t = translator(locale);
-  const count = actions.length;
-  const late = actions.filter((a) => a.due_date < today).length;
-  const items = actions.map((a) =>
-    t('notifications.due.item', {
-      code: actionCode(a),
-      category: t(`notifications.categories.${a.category}`),
-      date: monthDay(a.due_date, locale),
-      late: daysLate(a.due_date, today),
-    }),
-  );
+  const { count, late, items, button } = dueParts({ actions, today }, locale);
   return {
     subject: t('notifications.due.subject', { brand, count, late }),
     html: notificationHtml({
       title: t('notifications.due.title', { count }),
       lines: [t('notifications.due.line', { brand, count, late })],
       items,
-      button: {
-        label: t('notifications.due.button', { count }),
-        url: count === 1 ? actionUrl(actions[0].id) : actionsUrl(),
-      },
+      button,
       why: t('notifications.due.why'),
       change: t('notifications.change'),
     }),
   };
 }
 
+/** A person's due actions, as both their own e-mail and the weekly e-mail say them. */
+export function dueParts({ actions, today }, locale) {
+  const t = translator(locale);
+  const count = actions.length;
+  return {
+    count,
+    late: actions.filter((a) => a.due_date < today).length,
+    items: actions.map((a) =>
+      t('notifications.due.item', {
+        code: actionCode(a),
+        category: t(`notifications.categories.${a.category}`),
+        date: monthDay(a.due_date, locale),
+        late: daysLate(a.due_date, today),
+      }),
+    ),
+    button: {
+      label: t('notifications.due.button', { count }),
+      url: count === 1 ? actionUrl(actions[0].id) : actionsUrl(),
+    },
+  };
+}
+
 /** Open assigned actions due today or before, with their brand, the latest due first. */
-async function dueActions(today) {
+export async function dueActions(today) {
   return allRows(
     () =>
       supabaseAdmin
@@ -152,7 +155,7 @@ async function dueActions(today) {
 }
 
 /**
- * Daily for Daily summary; on Mondays also for Weekly summary.
+ * Every day, for those who chose Daily summary (Weekly goes in the weekly e-mail).
  * @returns {Promise<number>} e-mails sent
  */
 export async function sendDueActions(now = new Date()) {
@@ -169,15 +172,14 @@ export async function sendDueActions(now = new Date()) {
       const ids = [...assigned.keys()].filter((id) => audience.has(id));
       const languages = await uiLanguagesOf(ids);
       for (const id of ids) {
-        const period = periodsOf(now, [audience.get(id)])[0];
-        if (!period) continue;
+        if (audience.get(id) !== 'daily') continue;
         const [address] = await emailsOf([id]);
         if (!address) continue;
         const mail = renderDueEmail(
           { brand: group.brand, actions: assigned.get(id), today },
           languages.get(id),
         );
-        const subject = `${period.key}:${group.brandId}`;
+        const subject = `daily:${today}:${group.brandId}`;
         if (
           await sendOnce({
             kind: DUE_KIND,
@@ -203,35 +205,8 @@ export async function sendDueActions(now = new Date()) {
 
 // ─── Weekly action summary ──────────────────────────────────────────────────
 
-/**
- * @param {{ brand: string, completed: number, open: number, next: Array<{ id: string, action_no: number, brand_no?: number|null, category: string }> }} what
- * @param {string} locale
- */
-export function renderWeeklyEmail({ brand, completed, open, next }, locale) {
-  const t = translator(locale);
-  return {
-    subject: t('notifications.weekly.subject', { brand }),
-    html: notificationHtml({
-      title: t('notifications.weekly.title', { brand }),
-      lines: [
-        t('notifications.weekly.line', { completed, open }),
-        ...(next.length ? [t('notifications.weekly.next')] : []),
-      ],
-      items: next.map((a) =>
-        t('notifications.weekly.item', {
-          code: actionCode(a),
-          category: t(`notifications.categories.${a.category}`),
-        }),
-      ),
-      button: { label: t('notifications.weekly.button'), url: actionsUrl() },
-      why: t('notifications.weekly.why'),
-      change: t('notifications.change'),
-    }),
-  };
-}
-
 /** Each brand's open actions and those completed since `since`. */
-async function weekOfActions(since) {
+export async function weekOfActions(since) {
   return allRows(
     () =>
       supabaseAdmin
@@ -248,54 +223,32 @@ async function weekOfActions(since) {
   );
 }
 
-/**
- * Mondays (UTC): each brand's week to those who chose it.
- * @returns {Promise<number>} e-mails sent
- */
-export async function sendWeeklyActions(now = new Date()) {
-  if (!emailReady() || new Date(now).getUTCDay() !== 1) return 0;
-  const since = new Date(new Date(now) - 7 * DAY_MS).toISOString();
-  const key = `weekly:${weekKey(now)}`;
-  let sent = 0;
-  for (const group of await ofActiveWorkspaces(byBrand(await weekOfActions(since)))) {
-    try {
-      const open = group.rows.filter((a) => OPEN.includes(a.status));
-      const what = {
-        brand: group.brand,
-        completed: group.rows.filter((a) => a.status === 'completed' && a.completed_at >= since)
-          .length,
-        open: open.length,
-        next: [...open]
-          .sort((a, b) => (b.priority_score ?? 0) - (a.priority_score ?? 0))
-          .slice(0, NEXT),
-      };
-      const audience = await brandAudience(group.organizationId, group.brandId, WEEKLY_KIND);
-      const ids = choosing(audience, 'weekly');
-      const languages = await uiLanguagesOf(ids);
-      for (const id of ids) {
-        const [address] = await emailsOf([id]);
-        if (!address) continue;
-        const mail = renderWeeklyEmail(what, languages.get(id));
-        const subject = `${key}:${group.brandId}`;
-        if (
-          await sendOnce({
-            kind: WEEKLY_KIND,
-            userId: id,
-            brandId: group.brandId,
-            subject,
-            address,
-            mail,
-          })
-        ) {
-          sent += 1;
-        }
-      }
-    } catch (err) {
-      logger.error(
-        { err, brandId: group.brandId },
-        '[notifications] weekly actions failed for a brand',
-      );
-    }
-  }
-  return sent;
+/** A brand's week from its rows: completed since `since`, open, and the next by priority. */
+export function weekOf(rows, since) {
+  const open = rows.filter((a) => OPEN.includes(a.status));
+  return {
+    completed: rows.filter((a) => a.status === 'completed' && a.completed_at >= since).length,
+    open: open.length,
+    next: [...open]
+      .sort((a, b) => (b.priority_score ?? 0) - (a.priority_score ?? 0))
+      .slice(0, NEXT),
+  };
+}
+
+/** The weekly summary's lines and items. */
+export function weekParts({ completed, open, next }, locale) {
+  const t = translator(locale);
+  return {
+    lines: [
+      t('notifications.weekly.line', { completed, open }),
+      ...(next.length ? [t('notifications.weekly.next')] : []),
+    ],
+    items: next.map((a) =>
+      t('notifications.weekly.item', {
+        code: actionCode(a),
+        category: t(`notifications.categories.${a.category}`),
+      }),
+    ),
+    button: { label: t('notifications.weekly.button'), url: actionsUrl() },
+  };
 }

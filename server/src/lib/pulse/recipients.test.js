@@ -112,7 +112,8 @@ vi.mock('../slack/deliver.js', () => ({
 }));
 
 const { generatePulseForBrand, resolveRecipients } = await import('./engine.js');
-const { emailsOf, forgetEmails } = await import('./audience.js');
+const { carriedOverChoices, emailsOf, forgetEmails, outsideAddresses, teamChoices } =
+  await import('./audience.js');
 
 beforeEach(() => {
   forgetEmails();
@@ -167,9 +168,17 @@ describe('resolveRecipients', () => {
 });
 
 describe('generatePulseForBrand', () => {
-  it('mails the brand’s readers', async () => {
+  it('mails the brand’s readers while its Pulse is Daily', async () => {
+    db.settings = { frequency: 'daily', recipients: null };
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
     expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+  });
+
+  it('leaves the team to the weekly e-mail under When notable, the default', async () => {
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: false });
+    expect(sent.to).toEqual([]);
+    // The webhook still goes at the brand's own frequency.
+    expect(hooks.calls).toBe(1);
   });
 
   it('claims nothing when the recipients can’t be read, so the catch-up sweep sends it', async () => {
@@ -218,6 +227,7 @@ describe("people's own choices (00554)", () => {
   });
 
   it("leaves out a teammate who turned it off, and keeps the brand's list for the rest", async () => {
+    db.settings = { frequency: 'daily', recipients: null };
     db.prefs = [pref('u1', 'off')];
     expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
     expect(sent.to).toEqual([['bo@acme.test']]);
@@ -253,6 +263,7 @@ describe("people's own choices (00554)", () => {
   });
 
   it("takes a brand's own row over All my brands", async () => {
+    db.settings = { frequency: 'daily', recipients: null };
     db.prefs = [pref('u1', 'off'), pref('u1', 'daily', 'b1'), pref('u2', 'daily', 'other')];
     await generatePulseForBrand('b1');
     // Bo saved, but only for another brand: the brand's list no longer speaks
@@ -260,7 +271,8 @@ describe("people's own choices (00554)", () => {
     expect(sent.to).toEqual([['ana@acme.test']]);
   });
 
-  it('mails a weekly pick on Mondays only, with the last 7 days', async () => {
+  it('leaves a Weekly pick to the weekly e-mail, on Mondays too', async () => {
+    db.settings = { frequency: 'daily', recipients: null };
     db.prefs = [pref('u1', 'weekly')];
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(TUESDAY);
@@ -272,9 +284,18 @@ describe("people's own choices (00554)", () => {
     db.windows = [];
     vi.setSystemTime(MONDAY);
     await generatePulseForBrand('b1');
-    // The brand's own (Only when notable) first, then the weekly one.
-    expect(sent.to).toEqual([['bo@acme.test'], ['ana@acme.test']]);
-    expect(db.windows).toEqual([1, 7]);
+    // No 7-day pulse of its own: Ana reads it in the weekly e-mail.
+    expect(sent.to).toEqual([['bo@acme.test']]);
+    expect(db.windows).toEqual([1]);
+  });
+
+  it("keeps a Weekly brand's Pulse for its outside recipients only", async () => {
+    db.settings = { frequency: 'weekly', recipients: ['ana@acme.test', 'client@partner.test'] };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(MONDAY);
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['client@partner.test']]);
+    expect(db.windows).toEqual([7]);
   });
 });
 
@@ -295,5 +316,55 @@ describe('emailsOf', () => {
     forgetEmails();
     await emailsOf(['u1']);
     expect(db.lookups).toEqual(['u1', 'u2', 'u1']);
+  });
+});
+
+describe('carriedOverChoices', () => {
+  it("counts When notable, the default, as Weekly, and keeps the brand's other frequencies", () => {
+    expect(carriedOverChoices(null, 'ana@acme.test')).toEqual({
+      pulse: 'weekly',
+      traffic: 'weekly',
+    });
+    expect(carriedOverChoices({ frequency: 'daily' }, 'ana@acme.test')).toEqual({
+      pulse: 'daily',
+      traffic: 'weekly',
+    });
+    expect(carriedOverChoices({ frequency: 'off' }, 'ana@acme.test')).toEqual({
+      pulse: 'off',
+      traffic: 'off',
+    });
+    expect(carriedOverChoices({ traffic_digest: false }, 'ana@acme.test')).toEqual({
+      pulse: 'weekly',
+      traffic: 'off',
+    });
+  });
+
+  it('gives nothing to a teammate a set list leaves out, whatever its case', () => {
+    const settings = { frequency: 'notable', recipients: ['ANA@acme.test'] };
+    expect(carriedOverChoices(settings, 'ana@acme.test').pulse).toBe('weekly');
+    expect(carriedOverChoices(settings, 'bo@acme.test')).toEqual({ pulse: 'off', traffic: 'off' });
+  });
+});
+
+describe('teamChoices', () => {
+  it("takes a teammate's own choice, else the brand's, for each reader", async () => {
+    db.prefs = [{ user_id: 'u1', brand_id: null, frequency: 'daily' }];
+    const team = await teamChoices('org-1', 'b1', { frequency: 'notable', recipients: null });
+    // The mock answers both kinds with the same rows: Ana saved, Bo didn't.
+    expect(team.get('u1')).toEqual({ pulse: 'daily', traffic: 'daily' });
+    expect(team.get('u2')).toEqual({ pulse: 'weekly', traffic: 'weekly' });
+  });
+});
+
+describe('outsideAddresses', () => {
+  it("keeps only the addresses of no one in the workspace, those who can't see the brand included", async () => {
+    asked.outsiders = ['u3'];
+    expect(
+      await outsideAddresses('org-1', 'b1', [
+        'ANA@acme.test',
+        'client@partner.test',
+        'cem@acme.test',
+      ]),
+    ).toEqual(['client@partner.test']);
   });
 });

@@ -20337,6 +20337,7 @@
       "title": "Le tue e-mail",
       "description": "Scegli quali e-mail ti invia Ansvisor e con che frequenza. Sono solo tue: ogni membro del team imposta le proprie.",
       "carriedOver": "Queste sono le e-mail che ricevi oggi. Salva per mantenerle come tue scelte.",
+      "weeklyTogether": "Le e-mail impostate su Settimanale arrivano insieme il lunedì: un'e-mail per brand, con una sezione per ciascuna.",
       "for": "Per",
       "scopeAll": "Tutti i miei brand ({count})",
       "deliveryHint": "Le e-mail dei brand arrivano una per brand, oppure insieme in un'unica e-mail:",
