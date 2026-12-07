@@ -11208,6 +11208,8 @@
       "firstMeasurementHint": "Değişimler, önceki bir dönemde karşılaştırılacak yanıt olduğunda görünür."
     },
     "kpi": {
+      "notNamedYet": "Henüz adınız geçmiyor",
+      "notNamedSub": "AI yanıtları sizi andığında görünür",
       "showAll": "{count} metriğin tümünü göster",
       "showLess": "Daha az göster",
       "pinHint": "En fazla {max} metriği sabitleyerek üst satırda, sabitlediğiniz sırayla tutun. Bir tane daha sabitlemek en eskisini aşağı indirir.",

@@ -337,6 +337,28 @@ describe('"See answers" on Visibility and Mentions', () => {
   });
 });
 
+describe('answers that never name the brand', () => {
+  const card = (title: string) =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="card"]')].find(
+      (c) => c.querySelector('span[title]')?.getAttribute('title') === title,
+    )!;
+
+  it('say "Not named yet" on the cards measured when named, not No data', () => {
+    render(plan(15, 25), { totalResults: 30, mentioningResults: 0, positionedResults: 0 });
+    for (const title of ['Net sentiment', 'Avg. position', 'Named first']) {
+      expect(card(title).textContent).toContain('Not named yet');
+      expect(card(title).textContent).toContain('Shows once AI answers name you');
+      expect(card(title).textContent).not.toContain('No data');
+    }
+  });
+
+  it('keep No data when no answers came in at all', () => {
+    render(plan(15, 25), { totalResults: 0, mentioningResults: 0, positionedResults: 0 });
+    expect(card('Net sentiment').textContent).toContain('No data');
+    expect(card('Net sentiment').textContent).not.toContain('Not named yet');
+  });
+});
+
 describe('InfoTip', () => {
   /** Hovers an icon whose box starts at `left`, and returns where the tooltip is centred. */
   function tooltipCentreFor(left: number) {

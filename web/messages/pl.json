@@ -11207,6 +11207,8 @@
       "firstMeasurementHint": "Zmiany pojawią się, gdy wcześniejszy okres będzie miał odpowiedzi do porównania."
     },
     "kpi": {
+      "notNamedYet": "Jeszcze bez wzmianki",
+      "notNamedSub": "Pojawi się, gdy odpowiedzi AI Cię wymienią",
       "showAll": "Pokaż wszystkie wskaźniki ({count})",
       "showLess": "Pokaż mniej",
       "pinHint": "Przypnij do {max} wskaźników, aby trzymać je w górnym rzędzie w kolejności przypinania. Przypięcie kolejnego przesuwa najstarszy w dół.",

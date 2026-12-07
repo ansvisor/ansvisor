@@ -11213,6 +11213,8 @@
       "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
+      "notNamedYet": "Nog niet genoemd",
+      "notNamedSub": "Verschijnt zodra AI-antwoorden je noemen",
       "showAll": "Alle {count} statistieken tonen",
       "showLess": "Minder tonen",
       "pinHint": "Zet tot {max} statistieken vast om ze in de bovenste rij te houden, in de volgorde waarin je ze vastzet. Nog één vastzetten schuift de oudste omlaag.",

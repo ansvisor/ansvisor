@@ -11161,6 +11161,8 @@
       "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
+      "notNamedYet": "尚未被提及",
+      "notNamedSub": "AI 回答提及您后显示",
       "showAll": "显示全部 {count} 项指标",
       "showLess": "收起",
       "pinHint": "最多固定 {max} 项指标，按固定顺序显示在第一行。再固定一项会把最早固定的移到下方。",

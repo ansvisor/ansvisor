@@ -11218,6 +11218,8 @@
       "firstMeasurementHint": "As variações aparecem quando um período anterior tem respostas para comparar."
     },
     "kpi": {
+      "notNamedYet": "Ainda não citado",
+      "notNamedSub": "Aparece quando as respostas de IA citarem você",
       "showAll": "Mostrar todas as {count} métricas",
       "showLess": "Mostrar menos",
       "pinHint": "Fixe até {max} métricas para mantê-las na linha de cima, na ordem em que você as fixa. Fixar mais uma move a mais antiga para baixo.",
