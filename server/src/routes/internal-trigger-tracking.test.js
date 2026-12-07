@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
+import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 /**
  * The first run after a payment, asked for by the Stripe return page and the
@@ -126,5 +128,23 @@ describe('POST /api/internal/trigger-tracking', () => {
 
     expect(res.status).toBe(500);
     expect(runTrackingJob).not.toHaveBeenCalled();
+  });
+
+  it('checks the bearer secret in constant time', async () => {
+    const spy = vi.spyOn(crypto, 'timingSafeEqual');
+    try {
+      expect((await send({ brandId: 'b1' }, 'secreu')).status).toBe(401);
+      expect((await send({ brandId: 'b1' }, 'secret')).status).toBe(200);
+      expect(spy).toHaveBeenCalledTimes(2);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('no internal CRON_SECRET check compares with !==', () => {
+    for (const file of ['../server.js', './internal-trigger-tracking.js', './internal-chat-pages.js']) {
+      const src = readFileSync(new URL(file, import.meta.url), 'utf8');
+      expect(src, file).not.toMatch(/!==\s*process\.env\.CRON_SECRET/);
+    }
   });
 });
