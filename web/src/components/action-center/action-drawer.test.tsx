@@ -815,3 +815,51 @@ describe('ActionDrawer Check now (AC-010)', () => {
     expect(button('Send to webhook')).toBeUndefined();
   });
 });
+
+describe('ActionDrawer in Full screen', () => {
+  const task = {
+    id: 't1',
+    position: 1,
+    status: 'todo',
+    taskKey: null,
+    title: 'Write the comparison page',
+    titleParams: {},
+    dependsOn: [],
+    details: null,
+  };
+  const wideWindow = (matches: boolean) =>
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches, addEventListener: () => {}, removeEventListener: () => {} })),
+    );
+  const tabNames = () =>
+    [...document.querySelectorAll('nav button')].map((b) => b.textContent?.trim());
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    window.localStorage.clear();
+  });
+
+  it('keeps the tasks beside the Overview, with no Tasks tab, and every task control', async () => {
+    wideWindow(true);
+    window.localStorage.setItem('ansvisor.sheetSize.action', 'full');
+    server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [task] });
+    await renderDrawer();
+    const aside = document.querySelector('[data-slot="tasks-beside"]')!;
+    expect(aside.textContent).toContain('Write the comparison page');
+    expect(tabNames().some((name) => name?.startsWith('Tasks'))).toBe(false);
+    expect(tabNames()).toContain('Overview');
+    // The status, assignee and due date chips stay in the header.
+    expect(document.body.textContent).toContain('In Progress');
+    expect(document.body.textContent).toContain('Everyone');
+  });
+
+  it('keeps the Tasks tab at Compact and Wide, and on a narrow window', async () => {
+    wideWindow(false);
+    window.localStorage.setItem('ansvisor.sheetSize.action', 'full');
+    server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [task] });
+    await renderDrawer();
+    expect(document.querySelector('[data-slot="tasks-beside"]')).toBeNull();
+    expect(tabNames().some((name) => name?.startsWith('Tasks'))).toBe(true);
+  });
+});

@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   PANEL_SIZES,
   nextPanelSize,
   sheetSizeKey,
+  SHEET_SIZES_MIN,
   sheetSizeOf,
   sheetWidth,
   type PanelSize,
@@ -43,6 +44,28 @@ function readSize(panel: SheetPanel): PanelSize {
   } catch {
     return 'compact';
   }
+}
+
+const SIZES_QUERY = `(min-width: ${SHEET_SIZES_MIN}px)`;
+
+/** No matchMedia (an old browser, a test page): the window counts as narrow. */
+const sizesQuery = () =>
+  typeof window.matchMedia === 'function' ? window.matchMedia(SIZES_QUERY) : null;
+
+function watchSizesShown(onChange: () => void) {
+  const query = sizesQuery();
+  if (!query) return () => {};
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** Whether the window is wide enough for the size buttons (and a size other than full width). */
+export function useSheetSizesShown(): boolean {
+  return useSyncExternalStore(
+    watchSizesShown,
+    () => sizesQuery()?.matches ?? false,
+    () => false,
+  );
 }
 
 /**
