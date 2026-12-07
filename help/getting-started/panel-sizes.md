@@ -24,3 +24,7 @@ Only the width changes. Every field, tab and button stays where it was, so you c
 ## Your size is remembered
 
 Each panel remembers its own size in this browser. On a small screen the panel is already full width, so the buttons don't show.
+
+## An opportunity's buttons stay in view
+
+When you open an opportunity from the Content list, its buttons (**Send to Action Center**, **Build brief**, **Send to Editor**, **Write this**, **Export** and **⋯**) stay at the top of the panel while you scroll through its basket, score and brief. You can start the work the moment you have read enough, at any panel size.
