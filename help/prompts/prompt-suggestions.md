@@ -1,11 +1,11 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts]
-synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic]
+keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language]
+synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -48,6 +48,10 @@ Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** 
 Suggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
+
+## The language suggestions are written in
+
+Suggestions are written in your brand's content language. Admins and managers can pick another beside **New suggestions**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
 
 ## New suggestions on their own
 

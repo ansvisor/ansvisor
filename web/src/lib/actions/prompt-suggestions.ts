@@ -155,10 +155,12 @@ export type RefreshPromptSuggestionsResult =
  * used-up AI budget, a read-only workspace or the demo brand, a role refusal
  * or an outage read as React's #441. A brand with no topic yet gets
  * `no_topics`, before anything is generated: suggestions are prompts, which
- * are grouped under topics.
+ * are grouped under topics. `language`, a code picked on the page, is the
+ * one they are written in; without it, the brand's.
  */
 export async function refreshPromptSuggestions(
   brandId: string,
+  language?: string,
 ): Promise<RefreshPromptSuggestionsResult> {
   const supabase = await createClient();
   const {
@@ -168,7 +170,11 @@ export async function refreshPromptSuggestions(
   try {
     const res = await fetch(`${AEO_SERVER_URL}/api/prompts/suggestions/${brandId}/refresh`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${session.access_token}` },
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(language ? { language } : {}),
     });
     if (!res.ok) {
       // Read once: no_topics is this route's own, the rest are the API's shared failures.

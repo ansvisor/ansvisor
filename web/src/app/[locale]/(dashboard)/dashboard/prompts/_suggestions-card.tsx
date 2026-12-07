@@ -30,7 +30,7 @@ import {
   Building2,
   Tags,
 } from 'lucide-react';
-import { Filter } from 'lucide-react';
+import { Filter, Languages } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -60,6 +60,8 @@ import {
   type PromptSuggestion,
 } from '@/lib/actions/prompt-suggestions';
 import { priceText } from '@/lib/shopping/price';
+import { LANGUAGE_ITEMS } from '@/config/prompt-options';
+import { useBrandStore } from '@/stores/use-brand-store';
 import {
   businessHubSourceData,
   catalogProductSourceData,
@@ -438,6 +440,37 @@ export function SuggestionsCard({
     hubAsked.current = readUrlParam('hub') === '1';
   }, []);
   const [search, setSearch] = useState('');
+  // The language new suggestions are written in: the brand's until the
+  // person picks another for this page, such as after a setup in the wrong one.
+  const brandLanguage =
+    useBrandStore((s) => s.brands.find((b) => b.id === brandId)?.language) || 'en';
+  const [language, setLanguage] = useState(brandLanguage);
+  useEffect(() => setLanguage(brandLanguage), [brandLanguage]);
+  const languageItems = LANGUAGE_ITEMS.some((l) => l.value === brandLanguage)
+    ? LANGUAGE_ITEMS
+    : [...LANGUAGE_ITEMS, { value: brandLanguage, label: brandLanguage }];
+  const languagePicker = canManage && (
+    <Select value={language} onValueChange={(v) => v && setLanguage(v)}>
+      <SelectTrigger
+        className="h-8 w-36 text-xs"
+        aria-label={t('language.label')}
+        title={t('language.title')}
+        data-slot="suggestions-language"
+      >
+        <Languages className="h-3.5 w-3.5 text-muted-foreground" />
+        <SelectValue>
+          {(value) => languageItems.find((l) => l.value === value)?.label ?? String(value)}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {languageItems.map((l) => (
+          <SelectItem key={l.value} value={l.value}>
+            {l.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
   const [clearing, setClearing] = useState(false);
   // Clear All asks first: how many it dismisses, and how many of them come
   // from Search Console or Analytics (hidden for 30 days once dismissed).
@@ -528,7 +561,10 @@ export function SuggestionsCard({
   const runRefresh = async (first: boolean) => {
     setRefreshing(true);
     try {
-      const fresh = await refreshPromptSuggestions(brandId);
+      const fresh = await refreshPromptSuggestions(
+        brandId,
+        language === brandLanguage ? undefined : language,
+      );
       if (!fresh.ok) {
         if (fresh.failure === NO_TOPICS) {
           if (!first) topicFirst.show();
@@ -813,6 +849,8 @@ export function SuggestionsCard({
                 </Button>
               )}
 
+              {languagePicker}
+
               {canManage && (
                 <Button
                   onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
@@ -1012,6 +1050,7 @@ export function SuggestionsCard({
                 <p className="text-xs text-muted-foreground mb-3 max-w-sm">
                   {refreshing && !everGenerated ? t('firstListBody') : t('emptyBody')}
                 </p>
+                {languagePicker && <div className="mb-3">{languagePicker}</div>}
                 <Button
                   onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
                   disabled={refreshing}

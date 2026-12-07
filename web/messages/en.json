@@ -16685,6 +16685,10 @@
       },
       "addAll": "Add All",
       "newSuggestions": "New suggestions",
+      "language": {
+        "label": "Language",
+        "title": "The language new suggestions are written in. It starts on your brand's content language."
+      },
       "generatingSuggestions": "Generating…",
       "addingAll": "Adding…",
       "addAllTitle": "Add every suggestion listed below to your tracked prompts",

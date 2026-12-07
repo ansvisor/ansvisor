@@ -17066,6 +17066,10 @@
       },
       "addAll": "Dodaj wszystko",
       "newSuggestions": "Nowe sugestie",
+      "language": {
+        "label": "Język",
+        "title": "Język, w którym powstają nowe sugestie. Domyślnie język treści Twojej marki."
+      },
       "generatingSuggestions": "Generowanie…",
       "addingAll": "Dodawanie…",
       "addAllTitle": "Dodaj wszystkie poniższe sugestie do śledzonych promptów",

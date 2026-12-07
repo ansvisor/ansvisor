@@ -17071,6 +17071,10 @@
       },
       "addAll": "すべて追加",
       "newSuggestions": "新しい提案",
+      "language": {
+        "label": "言語",
+        "title": "新しい提案を書く言語です。最初はブランドのコンテンツ言語になります。"
+      },
       "generatingSuggestions": "生成中…",
       "addingAll": "追加中…",
       "addAllTitle": "下に表示されているすべての提案を追跡対象の Prompt に追加します",

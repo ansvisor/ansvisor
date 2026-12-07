@@ -17081,6 +17081,10 @@
       },
       "addAll": "Aggiungi tutto",
       "newSuggestions": "Nuovi suggerimenti",
+      "language": {
+        "label": "Lingua",
+        "title": "La lingua in cui sono scritti i nuovi suggerimenti. Parte dalla lingua dei contenuti del tuo brand."
+      },
       "generatingSuggestions": "Generazione…",
       "addingAll": "Aggiunta in corso…",
       "addAllTitle": "Aggiungi ogni suggerimento elencato di seguito ai tuoi Prompt monitorati",

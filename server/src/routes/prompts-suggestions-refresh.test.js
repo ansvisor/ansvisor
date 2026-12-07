@@ -556,3 +556,31 @@ describe('the suggestions list', () => {
     expect((await (await fetch(`${baseUrl}/suggestions/b1`)).json()).everGenerated).toBe(true);
   });
 });
+
+describe('suggestion refresh language', () => {
+  const post = (body) =>
+    fetch(`${baseUrl}/suggestions/b1/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const asked = () => generateObject.mock.calls.map((c) => c[0].system).join('\n');
+
+  it("writes in the brand's language when none is picked", async () => {
+    expect((await refresh()).status).toBe(200);
+    expect(asked()).toContain('written in English');
+  });
+
+  it('writes in the language picked for this refresh', async () => {
+    expect((await post({ language: 'tr' })).status).toBe(200);
+    expect(asked()).toContain('written in Turkish');
+    expect(asked()).not.toContain('written in English');
+  });
+
+  it('refuses a language it does not know, before anything is generated', async () => {
+    for (const language of ['xx', 'constructor']) {
+      expect((await post({ language })).status).toBe(400);
+    }
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+});

@@ -17076,6 +17076,10 @@
       },
       "addAll": "Añadir todas",
       "newSuggestions": "Nuevas sugerencias",
+      "language": {
+        "label": "Idioma",
+        "title": "El idioma en que se escriben las nuevas sugerencias. Empieza con el idioma de contenido de tu marca."
+      },
       "generatingSuggestions": "Generando…",
       "addingAll": "Añadiendo…",
       "addAllTitle": "Añada todas las sugerencias listadas a continuación a sus Prompts monitorizados",

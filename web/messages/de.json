@@ -17082,6 +17082,10 @@
       },
       "addAll": "Alle hinzufügen",
       "newSuggestions": "Neue Vorschläge",
+      "language": {
+        "label": "Sprache",
+        "title": "Die Sprache, in der neue Vorschläge geschrieben werden. Sie startet mit der Inhaltssprache Ihrer Marke."
+      },
       "generatingSuggestions": "Wird erstellt…",
       "addingAll": "Wird hinzugefügt…",
       "addAllTitle": "Jeden unten aufgeführten Vorschlag zu Ihren getrackten Prompts hinzufügen",
