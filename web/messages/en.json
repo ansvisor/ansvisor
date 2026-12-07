@@ -6877,6 +6877,7 @@
         "updated": "Updated"
       },
       "select": "Select chat",
+      "selectAll": "Select all chats shown",
       "selectFirst": "Select chats to change them together",
       "archiveSelected": "Archive selected",
       "deleteSelected": "Delete selected",

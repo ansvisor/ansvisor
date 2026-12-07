@@ -7218,6 +7218,7 @@
         "updated": "Aggiornato"
       },
       "select": "Seleziona chat",
+      "selectAll": "Seleziona tutte le chat mostrate",
       "selectFirst": "Seleziona le chat per modificarle insieme",
       "archiveSelected": "Archivia selezionate",
       "deleteSelected": "Elimina selezionate",

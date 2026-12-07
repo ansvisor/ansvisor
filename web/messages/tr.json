@@ -7201,6 +7201,7 @@
         "updated": "Güncellendi"
       },
       "select": "Sohbet seç",
+      "selectAll": "Gösterilen tüm sohbetleri seç",
       "selectFirst": "Birlikte değiştirmek için sohbetleri seçin",
       "archiveSelected": "Seçilenleri arşivle",
       "deleteSelected": "Seçilenleri sil",

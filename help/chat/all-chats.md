@@ -4,7 +4,7 @@ route: /dashboard/chat/all
 keywords: [search chats, find a chat, all chats, archived chats, unarchive, archive selected, ctrl k, clear chats, clear all, delete selected, delete many chats, too many chats]
 synonyms: [chat history, old chats, past conversations, look up a chat, clean up chats, remove old chats]
 plan: all
-updated: 2026-11-21
+updated: 2026-12-07
 last_checked: 2026-11-21
 owner: Cihan
 app_version: 0.3.0
@@ -30,7 +30,7 @@ Click **All chats** at the bottom of the chat menu. **Active** lists every chat 
 
 ## Archive and unarchive
 
-**Archive** in a chat's **⋯** menu takes it off the chat menu; the message that appears says where it went. To archive several at once, tick your chats in **All chats** and click **Archive selected**.
+**Archive** in a chat's **⋯** menu takes it off the chat menu; the message that appears says where it went. To archive several at once, tick your chats in **All chats** and click **Archive selected**. The box at the top of the list ticks all your chats shown, after any filter or search; click it again to clear them.
 
 Archived chats are under **Archived** in **All chats**, or **Archived** at the bottom of the chat menu. Tick them and click **Unarchive selected** to put them back in your chat menu. You can still open an archived chat to read it.
 

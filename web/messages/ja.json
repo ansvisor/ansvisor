@@ -7208,6 +7208,7 @@
         "updated": "更新日時"
       },
       "select": "チャットを選択",
+      "selectAll": "表示中のチャットをすべて選択",
       "selectFirst": "一括変更するチャットを選択",
       "archiveSelected": "選択した項目をアーカイブ",
       "deleteSelected": "選択した項目を削除",
