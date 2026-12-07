@@ -95,7 +95,9 @@ export function useSheetSize(panel: SheetPanel) {
     size,
     resize,
     className: width
-      ? 'min-[760px]:data-[side=right]:w-(--sheet-width) min-[760px]:data-[side=right]:max-w-none'
+      ? // Important: a sheet's own `data-[side=right]:sm:max-w-*` comes later in
+        // the stylesheet and would otherwise keep it at its compact width.
+        'min-[760px]:data-[side=right]:w-(--sheet-width)! min-[760px]:data-[side=right]:max-w-none!'
       : undefined,
     style: width ? ({ '--sheet-width': width } as CSSProperties) : undefined,
   };
