@@ -71,7 +71,7 @@ Your choice decides:
 - the location your prompts are asked from;
 - the competitors suggested in step 5.
 
-You can track prompts in more locations later.
+Changed after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later.
 
 ## Step 3: Topics
 
