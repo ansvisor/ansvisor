@@ -12,11 +12,11 @@ export { nextPanelSize, PANEL_SIZES, type PanelSize };
 export const SHEET_PANELS = ['positions', 'action', 'opportunity'] as const;
 export type SheetPanel = (typeof SHEET_PANELS)[number];
 
-/** Wide, in px: about half again a panel's compact width, capped by the window. */
+/** Wide, in px: wider than compact and, on a 1440px window, narrower than Full screen (1200px). */
 export const SHEET_WIDE_PX: Record<SheetPanel, number> = {
   positions: 1040,
   action: 960,
-  opportunity: 1200,
+  opportunity: 1040,
 };
 
 /** Full screen leaves the app sidebar, as Chat's panel does. */

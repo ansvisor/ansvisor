@@ -656,100 +656,105 @@ export function OpportunityDetail({
             })}
           </span>
         </div>
-        {/* In the drawer the bar stays at the top while the basket and
-            the score scroll under it (mockup panel-sizes 7), clear of the
-            close and size buttons; on the page it scrolls as before. */}
-        <div
-          data-slot="opportunity-actions"
-          className={cn(
-            inDrawer && 'sticky top-0 z-[5] -mx-6 bg-card px-6 py-2 pe-14 min-[760px]:pe-40',
-          )}
-        >
-          <OpportunityActions
-            actionId={actionId ?? null}
-            sendToActions={
-              canSendToActionCenter
-                ? {
-                    sending: sendingAction === 'all',
-                    disabled: sendingAction !== null,
-                    onSend: guard(() => void handleSendToActionCenter(), {
-                      action: tActions('sendAction'),
-                    }),
-                  }
-                : null
-            }
-            brief={{
-              generated: !!brief,
-              generating: generatingBrief,
-              blockedReason: quotaExhausted ? t('briefLimitReached') : null,
-              // Generating costs AI: admins and managers start it.
-              onGenerate: canManage
-                ? guard(() => void handleGenerateBrief(), { action: tActions('generateBrief') })
-                : null,
-            }}
-            content={{
-              draftId:
-                draft?.opportunityId === opportunity.id && !draft.failed ? draft.id : undefined,
-              lookupFailed: draft?.opportunityId === opportunity.id && draft.failed,
-              onRetry: retryDraft,
-              canStart: canWriteOpportunity(opportunity),
-              onStart: guard(() => setContentPreset(opportunityStart(opportunity)), {
-                action: tActions('createContent'),
-              }),
-              onWriteThis: guard(() => setWriteThisOpen(true), {
-                action: tActions('createContent'),
-              }),
-              onOpenDraft: (draftId) => router.push(contentEditorPath(draftId)),
-            }}
-            plan={
-              canManage && canWriteOpportunity(opportunity)
-                ? {
-                    prioritized:
-                      priority?.opportunityId === opportunity.id ? priority.on : undefined,
-                    onSend: guard(() => void handleSendToPlan(), {
-                      action: tActions('prioritizeContent'),
-                    }),
-                    onOpen: () => router.push('/dashboard/content/plan'),
-                  }
-                : null
-            }
-            // Another angle is written from a cluster or a prompt; a task sent
-            // from the Action Center (AC-004) has neither.
-            alternative={
-              canManage && opportunity.source !== 'action'
-                ? {
-                    running: alternativeRunning,
-                    onOpen: guard(() => setAlternativeOpen(true), {
-                      action: tActions('generateOpportunities'),
-                    }),
-                  }
-                : null
-            }
-            workflow={canSendToWorkflow ? workflowItem : null}
-            onCopy={() => void handleCopy()}
-            onExport={(format) => void handleExport(format)}
-            onReviewed={
-              opportunity.status === 'new'
-                ? guard(() => void handleReviewed(), {
-                    action: tActions('markOpportunityReviewed'),
-                  })
-                : undefined
-            }
-            // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
-            // and bringing it back is for admins and managers, as the server allows it.
-            onRestore={
-              opportunity.status === 'archived' || (canManage && opportunity.status === 'dismissed')
-                ? guard(() => void handleRestore(), { action: tActions('restoreOpportunities') })
-                : undefined
-            }
-            // Dismissing is for admins and managers, as the server allows it.
-            onDismiss={
-              canManage && opportunity.status === 'new'
-                ? guard(() => setDismissOpen(true), { action: tActions('dismissOpportunities') })
-                : undefined
-            }
-          />
-        </div>
+      </div>
+      {/* Out of the header block, so in the drawer it can stay at the top
+          of the whole panel (a sticky element only sticks inside its parent).
+          In the drawer the bar stays at the top while the basket and
+          the score scroll under it (mockup panel-sizes 7), clear of the
+          close and size buttons; on the page it scrolls as before. */}
+      <div
+        data-slot="opportunity-actions"
+        className={cn(
+          '-mt-3',
+          // Its top is the panel's own top padding pulled back (p-6, then
+          // pt-12 from 760px), so nothing scrolls into view above it.
+          inDrawer &&
+            'sticky -top-6 z-[5] -mx-6 bg-card px-6 py-2 pe-14 min-[760px]:-top-12 min-[760px]:pe-40',
+        )}
+      >
+        <OpportunityActions
+          actionId={actionId ?? null}
+          sendToActions={
+            canSendToActionCenter
+              ? {
+                  sending: sendingAction === 'all',
+                  disabled: sendingAction !== null,
+                  onSend: guard(() => void handleSendToActionCenter(), {
+                    action: tActions('sendAction'),
+                  }),
+                }
+              : null
+          }
+          brief={{
+            generated: !!brief,
+            generating: generatingBrief,
+            blockedReason: quotaExhausted ? t('briefLimitReached') : null,
+            // Generating costs AI: admins and managers start it.
+            onGenerate: canManage
+              ? guard(() => void handleGenerateBrief(), { action: tActions('generateBrief') })
+              : null,
+          }}
+          content={{
+            draftId:
+              draft?.opportunityId === opportunity.id && !draft.failed ? draft.id : undefined,
+            lookupFailed: draft?.opportunityId === opportunity.id && draft.failed,
+            onRetry: retryDraft,
+            canStart: canWriteOpportunity(opportunity),
+            onStart: guard(() => setContentPreset(opportunityStart(opportunity)), {
+              action: tActions('createContent'),
+            }),
+            onWriteThis: guard(() => setWriteThisOpen(true), {
+              action: tActions('createContent'),
+            }),
+            onOpenDraft: (draftId) => router.push(contentEditorPath(draftId)),
+          }}
+          plan={
+            canManage && canWriteOpportunity(opportunity)
+              ? {
+                  prioritized: priority?.opportunityId === opportunity.id ? priority.on : undefined,
+                  onSend: guard(() => void handleSendToPlan(), {
+                    action: tActions('prioritizeContent'),
+                  }),
+                  onOpen: () => router.push('/dashboard/content/plan'),
+                }
+              : null
+          }
+          // Another angle is written from a cluster or a prompt; a task sent
+          // from the Action Center (AC-004) has neither.
+          alternative={
+            canManage && opportunity.source !== 'action'
+              ? {
+                  running: alternativeRunning,
+                  onOpen: guard(() => setAlternativeOpen(true), {
+                    action: tActions('generateOpportunities'),
+                  }),
+                }
+              : null
+          }
+          workflow={canSendToWorkflow ? workflowItem : null}
+          onCopy={() => void handleCopy()}
+          onExport={(format) => void handleExport(format)}
+          onReviewed={
+            opportunity.status === 'new'
+              ? guard(() => void handleReviewed(), {
+                  action: tActions('markOpportunityReviewed'),
+                })
+              : undefined
+          }
+          // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
+          // and bringing it back is for admins and managers, as the server allows it.
+          onRestore={
+            opportunity.status === 'archived' || (canManage && opportunity.status === 'dismissed')
+              ? guard(() => void handleRestore(), { action: tActions('restoreOpportunities') })
+              : undefined
+          }
+          // Dismissing is for admins and managers, as the server allows it.
+          onDismiss={
+            canManage && opportunity.status === 'new'
+              ? guard(() => setDismissOpen(true), { action: tActions('dismissOpportunities') })
+              : undefined
+          }
+        />
       </div>
       <AiUsageBanner />
 
