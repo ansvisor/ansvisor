@@ -17835,6 +17835,7 @@
       "notCited": "Atıf yapılmadı",
       "cited": "Atıf yapıldı",
       "locked": {
+        "trialLine": "Planınız başlayınca açılır · {platform} sonuçlarını ve konumlarını takip etmek için {admin, select, yes {planınızı başlatın} other {bir yöneticiden planı başlatmasını isteyin}}.",
         "growth": "Growth planında kullanılabilir",
         "notEnabled": "Bu çalışma alanı için etkin değil",
         "enterprise": "Enterprise planında kullanılabilir",

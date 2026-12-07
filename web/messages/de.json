@@ -17850,6 +17850,7 @@
       "notCited": "Nicht zitiert",
       "cited": "Zitiert",
       "locked": {
+        "trialLine": "Wird mit Ihrem Plan freigeschaltet · {admin, select, yes {Starten Sie Ihren Plan} other {Bitten Sie einen Admin, den Plan zu starten}}, um {platform}-Ergebnisse und -Positionen zu verfolgen.",
         "growth": "Verfügbar im Growth-Tarif",
         "notEnabled": "Für diesen Workspace nicht aktiviert",
         "enterprise": "Verfügbar im Enterprise-Tarif",

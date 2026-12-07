@@ -17453,6 +17453,7 @@
       "notCited": "Not cited",
       "cited": "Cited",
       "locked": {
+        "trialLine": "Opens when your plan starts · {admin, select, yes {Start your plan} other {Ask an admin to start the plan}} to track {platform} results and positions.",
         "growth": "Available on Growth",
         "notEnabled": "Not enabled for this workspace",
         "enterprise": "Available on Enterprise",

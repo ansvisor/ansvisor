@@ -17840,6 +17840,7 @@
       "notCited": "Niet geciteerd",
       "cited": "Geciteerd",
       "locked": {
+        "trialLine": "Gaat open zodra je plan start · {admin, select, yes {Start je plan} other {Vraag een beheerder het plan te starten}} om resultaten en posities in {platform} te volgen.",
         "growth": "Beschikbaar met Growth",
         "notEnabled": "Niet ingeschakeld voor deze workspace",
         "enterprise": "Beschikbaar met Enterprise",
