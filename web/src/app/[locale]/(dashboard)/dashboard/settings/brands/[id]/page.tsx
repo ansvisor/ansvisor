@@ -16,7 +16,13 @@ import { getCompetitors, addCompetitor, deleteCompetitor } from '@/lib/actions/c
 import { getFaviconUrl } from '@/lib/favicon';
 import type { Competitor } from '@/types';
 import { INDUSTRIES, type Brand, type BrandDomain } from '@/types';
-import { REGIONS, REGION_ITEMS, US_STATES, US_STATE_ITEMS } from '@/config/prompt-options';
+import {
+  LANGUAGE_ITEMS,
+  REGIONS,
+  REGION_ITEMS,
+  US_STATES,
+  US_STATE_ITEMS,
+} from '@/config/prompt-options';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -233,6 +239,12 @@ function GeneralTab({
   const [description, setDescription] = useState(brand.description ?? '');
   const [region, setRegion] = useState(brand.region ?? 'US');
   const [usState, setUsState] = useState(brand.state ?? '');
+  // The language suggestions and content are written in (brands.language).
+  // Set at setup only before: a brand saved in the wrong one had no way back.
+  const [language, setLanguage] = useState(brand.language || 'en');
+  const languageItems = LANGUAGE_ITEMS.some((l) => l.value === language)
+    ? LANGUAGE_ITEMS
+    : [...LANGUAGE_ITEMS, { value: language, label: language }];
   // Null until someone picks one: the guess follows the industry meanwhile.
   const [siteType, setSiteType] = useState<SiteType | null>(
     isSiteType(brand.siteType) ? brand.siteType : null,
@@ -259,6 +271,7 @@ function GeneralTab({
         description: description || null,
         region,
         state: region === 'US' ? usState || null : null,
+        language,
         ...(siteType ? { siteType } : {}),
       });
       onUpdate({
@@ -269,6 +282,7 @@ function GeneralTab({
         description: updated.description,
         region: updated.region,
         state: updated.state,
+        language: updated.language,
         siteType: updated.siteType,
         updatedAt: updated.updatedAt,
       });
@@ -427,6 +441,29 @@ function GeneralTab({
               <p className="text-xs text-muted-foreground">{t('settings.stateHint')}</p>
             </div>
           )}
+
+          <div className="space-y-2">
+            <Label>{t('settings.contentLanguage')}</Label>
+            <Select
+              items={languageItems}
+              value={language}
+              onValueChange={(v) => {
+                if (v) setLanguage(v);
+              }}
+            >
+              <SelectTrigger data-slot="brand-language">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {languageItems.map((l) => (
+                  <SelectItem key={l.value} value={l.value}>
+                    {l.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">{t('settings.contentLanguageHint')}</p>
+          </div>
 
           <Button
             onClick={guard(handleSave, { action: tActions('saveBrandSettings') })}

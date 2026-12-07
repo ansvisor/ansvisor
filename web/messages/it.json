@@ -22311,6 +22311,8 @@
       "promptSuggestionsUsedUp": "I suggerimenti per la configurazione sono esauriti per oggi. Aggiungi i tuoi prompt a ciascun argomento qui sotto per continuare."
     },
     "settings": {
+      "contentLanguage": "Lingua dei contenuti",
+      "contentLanguageHint": "Suggerimenti di prompt, argomenti e contenuti sono scritti in questa lingua. I prompt monitorati restano invariati.",
       "trackingTab": "Tracciamento",
       "competitorsTab": "Concorrenti",
       "generalDescription": "Aggiorna le informazioni di base del tuo brand.",

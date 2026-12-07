@@ -22312,6 +22312,8 @@
       "promptSuggestionsUsedUp": "Die Vorschläge für die Einrichtung sind für heute aufgebraucht. Fügen Sie unten jedem Thema Ihre eigenen Prompts hinzu, um fortzufahren."
     },
     "settings": {
+      "contentLanguage": "Inhaltssprache",
+      "contentLanguageHint": "Prompt-Vorschläge, Themen und Inhalte werden in dieser Sprache geschrieben. Ihre verfolgten Prompts bleiben unverändert.",
       "trackingTab": "Tracking",
       "competitorsTab": "Wettbewerber",
       "generalDescription": "Aktualisieren Sie die Grunddaten Ihrer Marke.",

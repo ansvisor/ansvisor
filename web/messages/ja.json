@@ -22301,6 +22301,8 @@
       "promptSuggestionsUsedUp": "本日の設定候補の生成上限に達しました。続行するには、以下の各トピックにご自身のPromptを追加してください。"
     },
     "settings": {
+      "contentLanguage": "コンテンツの言語",
+      "contentLanguageHint": "プロンプトの提案、トピック、コンテンツはこの言語で作成されます。追跡中のプロンプトは変わりません。",
       "trackingTab": "トラッキング",
       "competitorsTab": "競合",
       "generalDescription": "ブランドの基本情報を更新します。",

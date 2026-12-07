@@ -22302,6 +22302,8 @@
       "promptSuggestionsUsedUp": "De suggesties voor configuratie zijn op voor vandaag. Voeg hieronder uw eigen prompts toe aan elk onderwerp om door te gaan."
     },
     "settings": {
+      "contentLanguage": "Contenttaal",
+      "contentLanguageHint": "Promptsuggesties, onderwerpen en content worden in deze taal geschreven. Je gevolgde prompts blijven zoals ze zijn.",
       "trackingTab": "Tracking",
       "competitorsTab": "Concurrenten",
       "generalDescription": "Werk de basisgegevens van je merk bij.",

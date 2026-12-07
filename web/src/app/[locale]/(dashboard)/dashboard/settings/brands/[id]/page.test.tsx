@@ -161,6 +161,7 @@ describe('brand settings location selects', () => {
       'siteTypes.b2b',
       'United States',
       'California',
+      'English (en)',
     ]);
     expect(container.textContent).toContain('Translated Region');
     expect(container.textContent).toContain('Translated State');
@@ -188,6 +189,36 @@ describe('brand settings location selects', () => {
 
     expect(values[3]?.textContent).toBe('Translated Nationwide');
 
+    await act(async () => root.unmount());
+  });
+});
+
+describe('brand settings content language', () => {
+  it("shows the brand's language and saves the one picked with the rest", async () => {
+    brand.language = 'tr';
+    updateBrand.mockResolvedValue({ ...brand });
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    expect(
+      container.querySelector('[data-slot="brand-language"] [data-slot="select-value"]')
+        ?.textContent,
+    ).toBe('Turkish (tr)');
+    expect(container.textContent).toContain('settings.contentLanguageHint');
+
+    const save = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'settings.saveChanges',
+    )!;
+    await act(async () => save.click());
+    expect(updateBrand).toHaveBeenCalledWith(brand.id, expect.objectContaining({ language: 'tr' }));
+    brand.language = undefined;
     await act(async () => root.unmount());
   });
 });

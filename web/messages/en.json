@@ -21915,6 +21915,8 @@
       "promptSuggestionsUsedUp": "Setup suggestions are used up for today. Add your own prompts to each topic below to continue."
     },
     "settings": {
+      "contentLanguage": "Content language",
+      "contentLanguageHint": "Prompt suggestions, topics and content are written in this language. Your tracked prompts stay as they are.",
       "trackingTab": "Tracking",
       "competitorsTab": "Competitors",
       "generalDescription": "Update your brand's basic information.",

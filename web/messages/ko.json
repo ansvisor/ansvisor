@@ -22277,6 +22277,8 @@
       "promptSuggestionsUsedUp": "오늘 사용할 수 있는 설정 추천을 모두 소진했습니다. 계속하려면 아래 각 주제에 직접 Prompt를 추가하세요."
     },
     "settings": {
+      "contentLanguage": "콘텐츠 언어",
+      "contentLanguageHint": "프롬프트 제안, 주제, 콘텐츠가 이 언어로 작성됩니다. 추적 중인 프롬프트는 그대로 유지됩니다.",
       "trackingTab": "트래킹",
       "competitorsTab": "경쟁사",
       "generalDescription": "브랜드의 기본 정보를 업데이트하세요.",
