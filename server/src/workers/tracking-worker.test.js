@@ -19,6 +19,7 @@ import {
   fetchAllPendingRows,
   interactiveTailExhausted,
   loadOrgPlanRow,
+  runPlan,
   runnablePlatforms,
   pollTrackingTask,
   runAsksChatgptFanout,
@@ -516,5 +517,42 @@ describe('loadOrgPlanRow', () => {
   it('gives nothing when the row cannot be read', async () => {
     db.from.mockReturnValueOnce(answer({ data: null, error: { message: 'timeout' } }));
     expect(await loadOrgPlanRow('org-1')).toBeNull();
+  });
+
+  it("reads the no-card trial's columns", async () => {
+    const select = vi.fn(() => ({
+      eq: () => ({ single: () => Promise.resolve({ data: { plan: 'starter' }, error: null }) }),
+    }));
+    db.from.mockReturnValueOnce({ select });
+    await loadOrgPlanRow('org-1');
+    expect(select.mock.calls[0][0]).toContain('trial_without_card');
+    expect(select.mock.calls[0][0]).toContain('no_card_trial_plan');
+    expect(select.mock.calls[0][0]).toContain('subscription_status');
+  });
+});
+
+describe('runPlan', () => {
+  const trial = (plan) => ({
+    plan: 'starter',
+    subscription_status: 'trialing',
+    trial_without_card: true,
+    no_card_trial_plan: plan,
+  });
+
+  it('tracks Google AI Overviews in a trial started from Growth, as its banner says', () => {
+    const limits = runPlan(trial('growth')).limits;
+    expect(limits.allowedScrapers).toEqual(['chatgpt-web', 'gemini-web', 'google-aio']);
+  });
+
+  it("keeps Starter's platforms in a trial started from Starter", () => {
+    expect(runPlan(trial('starter')).limits.allowedScrapers).toEqual(
+      getPlan('starter').limits.allowedScrapers,
+    );
+  });
+
+  it('keeps the plan as it is outside the trial', () => {
+    expect(runPlan({ plan: 'growth', subscription_status: 'active' }).limits).toEqual(
+      getPlan('growth').limits,
+    );
   });
 });
