@@ -12,6 +12,8 @@ import { readPage } from '../lib/content-quality-page.js';
 import { checkLinks, reserveReads } from '../lib/link-check.js';
 import { MAX_CONTENT_LENGTH, extractPageContent } from '../lib/page-content.js';
 import { PageFetchError, fetchPage } from '../lib/safe-fetch.js';
+import { fetchViaScrapeDo, proxyFetcherConfigured } from '../lib/audit/fetcher.js';
+import { looksBlocked } from '../lib/site-pages.js';
 import { PlanLimitError } from '../lib/plan-guard.js';
 import {
   claimsLimiter,
@@ -49,6 +51,56 @@ const FETCH_STATUS = {
   unreachable: 502,
 };
 
+/**
+ * Whether a direct read that failed is worth one more through the proxy: a
+ * bot wall (401, 403, 429, 503), a slow answer, or a connection cut short.
+ * A page that isn't there (404, an unknown host) or a private address isn't.
+ */
+function proxyMayRead(err) {
+  if (!(err instanceof PageFetchError)) return false;
+  if (err.code === 'timeout') return true;
+  if (err.code === 'http_error') return looksBlocked(err.status, '');
+  return err.code === 'unreachable' && err.errno !== 'ENOTFOUND';
+}
+
+/**
+ * A page of the brand's: read directly, then, when a bot wall or a slow
+ * answer stopped that read, once through the proxy fetcher (Scrape.do, with
+ * a browser render), as the Site Audit reads pages. Many sites turn away a
+ * bot's plain request but not a browser's. Without a proxy configured, or
+ * when it can't read the page either, the direct read's error stands.
+ */
+async function readBrandPage(url) {
+  let direct;
+  try {
+    direct = await fetchPage(url);
+  } catch (err) {
+    if (!proxyMayRead(err) || !proxyFetcherConfigured()) throw err;
+    const proxied = await readThroughProxy(url);
+    if (!proxied) throw err;
+    return proxied;
+  }
+  // A bot wall's challenge served as 200 is no page of the brand's either.
+  if (!challengePage(direct.html) || !proxyFetcherConfigured()) return direct;
+  return (await readThroughProxy(url)) ?? direct;
+}
+
+/**
+ * A bot wall's challenge in place of the page. Narrower than looksBlocked's
+ * words: a real page may load a captcha for its own form.
+ */
+function challengePage(html) {
+  return /cf-challenge|<title>\s*just a moment\.\.\./i.test(String(html).slice(0, 5000));
+}
+
+/** The page through the proxy, or null when it couldn't read it either. */
+async function readThroughProxy(url) {
+  const proxied = await fetchViaScrapeDo(url, { render: true });
+  const isHtml = /html/i.test(proxied.contentType ?? 'text/html');
+  if (!proxied.ok || !isHtml || challengePage(proxied.html)) return null;
+  return { url, status: proxied.status, html: proxied.html };
+}
+
 router.post('/import', async (req, res) => {
   const parsed = importBody.safeParse(req.body);
   if (!parsed.success) {
@@ -73,7 +125,7 @@ router.post('/import', async (req, res) => {
       return res.status(400).json({ error: 'Not on the brand’s site', code: 'off_site' });
     }
 
-    const page = await fetchPage(url);
+    const page = await readBrandPage(url);
     // A redirect off the brand's site isn't the brand's page.
     if (!onBrandDomain(page.url, brandDomains)) {
       return res.status(422).json({ error: 'The page redirects off the site', code: 'off_site' });

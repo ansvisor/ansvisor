@@ -1,11 +1,11 @@
 ---
 title: Start a page in New content
 route: /dashboard/content/library
-keywords: [new content, create page, optimize page, content agent, import page, page type, site type]
+keywords: [new content, create page, optimize page, content agent, import page, page type, site type, page couldn't be read, bot protection]
 synonyms: [write a new article, start a draft, new page, improve an existing page]
 plan: all
-updated: 2026-12-04
-last_checked: 2026-12-01
+updated: 2026-12-07
+last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -30,6 +30,8 @@ Pick **Optimize content** to work on an existing page:
 - **Page URL**: a page on your brand's site. **Import** brings in its main text, headings, lists, tables, links and schema; menus and footers stay out.
 - **Paste text** from Word, Google Docs or a web page. Headings, lists, links and tables are kept.
 - **Upload file**: Word, Markdown, HTML or text, up to 10 MB.
+
+If your site's bot protection turns the first read away or answers too slowly, Ansvisor reads the page once more the way a browser does. Only a page it still can't read says so; **Paste text** works for any page.
 
 The character count shown under the content is the one the editor shows once it opens. Schema isn't counted as text.
 
