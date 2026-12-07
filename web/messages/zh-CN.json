@@ -6417,6 +6417,12 @@
       "aiAnswer": "AI 回答"
     }
   },
+  "panelSize": {
+    "group": "面板大小",
+    "compact": "紧凑",
+    "wide": "宽",
+    "full": "全屏"
+  },
   "chatPagePicker": {
     "add": "添加工作区页面",
     "title": "选择一个页面供 Chat 读取和处理",

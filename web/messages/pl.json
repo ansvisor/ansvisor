@@ -6463,6 +6463,12 @@
       "aiAnswer": "Odpowiedź AI"
     }
   },
+  "panelSize": {
+    "group": "Rozmiar panelu",
+    "compact": "Kompaktowy",
+    "wide": "Szeroki",
+    "full": "Pełny ekran"
+  },
   "chatPagePicker": {
     "add": "Dodaj stronę obszaru roboczego",
     "title": "Wybierz stronę, którą Chat przeczyta i na której będzie pracować",

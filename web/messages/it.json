@@ -6478,6 +6478,12 @@
       "aiAnswer": "Risposta IA"
     }
   },
+  "panelSize": {
+    "group": "Dimensioni pannello",
+    "compact": "Compatto",
+    "wide": "Largo",
+    "full": "Schermo intero"
+  },
   "chatPagePicker": {
     "add": "Aggiungi pagina dello spazio",
     "title": "Scegli una pagina che Chat leggerà e su cui lavorerà",

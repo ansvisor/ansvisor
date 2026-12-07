@@ -6473,6 +6473,12 @@
       "aiAnswer": "Respuesta de IA"
     }
   },
+  "panelSize": {
+    "group": "Tamaño del panel",
+    "compact": "Compacto",
+    "wide": "Ancho",
+    "full": "Pantalla completa"
+  },
   "chatPagePicker": {
     "add": "Añadir página del espacio",
     "title": "Elige una página para que Chat la lea y trabaje en ella",

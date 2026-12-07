@@ -6479,6 +6479,12 @@
       "aiAnswer": "KI-Antwort"
     }
   },
+  "panelSize": {
+    "group": "Panel-Größe",
+    "compact": "Kompakt",
+    "wide": "Breit",
+    "full": "Vollbild"
+  },
   "chatPagePicker": {
     "add": "Workspace-Seite hinzufügen",
     "title": "Wählen Sie eine Seite, die Chat lesen und bearbeiten soll",

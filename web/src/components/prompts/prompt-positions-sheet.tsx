@@ -47,6 +47,7 @@ import {
 } from '@/components/ui/tooltip';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { PositionLabel } from '@/components/position-label';
+import { PanelSizeButtons, useSheetSize } from '@/components/ui/panel-size';
 import { cn } from '@/lib/utils';
 import { formatRegionDisplay } from '@/lib/region';
 import { intlLocaleOf } from '@/lib/format';
@@ -184,6 +185,7 @@ export function PromptPositionsSheet({
 }: Props) {
   const locale = useLocale();
   const t = useTranslations('prompts.positionsSheet');
+  const sheetSize = useSheetSize('positions');
   const dates = useDateFormats();
   const preset = range.preset;
   // A range change asked for while the Improve tab has unsent edits waits here
@@ -266,8 +268,15 @@ export function PromptPositionsSheet({
 
   return (
     <Sheet open={prompt !== null} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
-        <SheetHeader className="gap-2 border-b px-5 py-4 pe-12">
+      <SheetContent
+        style={sheetSize.style}
+        className={cn(
+          'flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl',
+          sheetSize.className,
+        )}
+      >
+        <PanelSizeButtons size={sheetSize.size} onResize={sheetSize.resize} />
+        <SheetHeader className="gap-2 border-b px-5 py-4 pe-12 min-[760px]:pe-36">
           <SheetTitle className="text-base leading-snug break-words">{prompt?.text}</SheetTitle>
           {data && (
             <div className="flex flex-wrap items-center gap-1.5">

@@ -6461,6 +6461,12 @@
       "aiAnswer": "AI yanıtı"
     }
   },
+  "panelSize": {
+    "group": "Panel boyutu",
+    "compact": "Kompakt",
+    "wide": "Geniş",
+    "full": "Tam ekran"
+  },
   "chatPagePicker": {
     "add": "Çalışma alanı sayfası ekle",
     "title": "Chat'in okuyup üzerinde çalışacağı bir sayfa seçin",

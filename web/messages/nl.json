@@ -6469,6 +6469,12 @@
       "aiAnswer": "AI-antwoord"
     }
   },
+  "panelSize": {
+    "group": "Paneelgrootte",
+    "compact": "Compact",
+    "wide": "Breed",
+    "full": "Volledig scherm"
+  },
   "chatPagePicker": {
     "add": "Werkruimtepagina toevoegen",
     "title": "Kies een pagina die Chat leest en waaraan het werkt",

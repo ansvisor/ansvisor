@@ -6444,6 +6444,12 @@
       "aiAnswer": "AI 답변"
     }
   },
+  "panelSize": {
+    "group": "패널 크기",
+    "compact": "컴팩트",
+    "wide": "넓게",
+    "full": "전체 화면"
+  },
   "chatPagePicker": {
     "add": "워크스페이스 페이지 추가",
     "title": "Chat이 읽고 작업할 페이지를 선택하세요",

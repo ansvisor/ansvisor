@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { ArrowLeft, History, MessageSquareOff, Plus, X } from 'lucide-react';
 import { AgentAvatar } from '@/components/agentic/agent-avatar';
 import { Button } from '@/components/ui/button';
+import { PanelSizeIcon } from '@/components/ui/panel-size';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import type { ChatListItem } from '@/lib/chat/conversations';
@@ -17,7 +18,6 @@ import {
   PANEL_SIZES,
   PANEL_WIDTHS,
   reopenChatId,
-  type PanelSize,
 } from '@/lib/chat/panel';
 import type { ChatThread } from '@/lib/chat/thread';
 import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
@@ -92,29 +92,6 @@ function PanelTitle({ row }: { row: ChatListItem | null }) {
     return <RenameField chat={row} className="min-w-0 flex-1 text-sm font-semibold" />;
   }
   return <h2 className="text-sm font-semibold">{t('title')}</h2>;
-}
-
-/** The size group's icons (mockup `.szg`): the panel's share of a window. */
-function SizeIcon({ size }: { size: PanelSize }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      aria-hidden
-      className="size-4 fill-none stroke-current"
-      strokeWidth={1.4}
-    >
-      <rect
-        x="1.5"
-        y="2.5"
-        width="13"
-        height="11"
-        rx="2"
-        fill={size === 'full' ? 'currentColor' : 'none'}
-      />
-      {size === 'compact' && <rect x="10.5" y="2.5" width="4" height="11" fill="currentColor" />}
-      {size === 'wide' && <rect x="7.5" y="2.5" width="7" height="11" fill="currentColor" />}
-    </svg>
-  );
 }
 
 /**
@@ -449,7 +426,7 @@ export function ChatSidePanel() {
                     size === option && 'bg-muted text-foreground',
                   )}
                 >
-                  <SizeIcon size={option} />
+                  <PanelSizeIcon size={option} />
                 </button>
               ))}
             </div>

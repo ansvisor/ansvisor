@@ -6137,6 +6137,12 @@
       "aiAnswer": "AI answer"
     }
   },
+  "panelSize": {
+    "group": "Panel size",
+    "compact": "Compact",
+    "wide": "Wide",
+    "full": "Full screen"
+  },
   "chatPagePicker": {
     "add": "Add workspace page",
     "title": "Pick a page for Chat to read and work on",
