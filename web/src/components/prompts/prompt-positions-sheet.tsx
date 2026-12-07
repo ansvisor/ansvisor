@@ -564,7 +564,7 @@ function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolea
   const locale = useLocale();
   const dates = useDateFormats();
   return (
-    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:gap-3">
+    <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:items-center sm:gap-3">
       {showTime ? (
         <span className="tabular-nums text-muted-foreground">
           {/* The time keeps its zone on one line ("16:28 GMT+5:30"). */}
@@ -1170,16 +1170,23 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
           </p>
           <ul className="space-y-2">
             {p.days.slice(0, shown).map((d) => (
-              <li key={d.day} className="rounded-md bg-muted/40 px-3 py-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium">{dates.day(d.day)}</span>
-                  <span className="text-muted-foreground">{runsNote(d, t)}</span>
-                </div>
-                <div className="mt-1.5 space-y-1.5">
+              // One row a day: the date, its answers' mention and citation
+              // columns, and the run count, all centred on one line and in
+              // the same columns from day to day. A narrow panel stacks them.
+              <li
+                key={d.day}
+                data-slot="day-row"
+                className="grid gap-1.5 rounded-md bg-muted/40 px-3 py-2 text-xs sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:gap-3"
+              >
+                <span className="font-medium">{dates.day(d.day)}</span>
+                <div className="space-y-1.5">
                   {d.answers.map((a, i) => (
                     <AnswerLine key={`${a.at}-${i}`} answer={a} showTime={d.answers.length > 1} />
                   ))}
                 </div>
+                <span className="text-muted-foreground sm:text-end sm:whitespace-nowrap">
+                  {runsNote(d, t)}
+                </span>
               </li>
             ))}
           </ul>

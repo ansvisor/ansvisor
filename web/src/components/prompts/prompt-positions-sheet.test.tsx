@@ -324,4 +324,17 @@ describe('PromptPositionsSheet', () => {
       'Full screen',
     ]);
   });
+
+  it("puts a day's date, mention, citation and runs on one row when a platform opens", async () => {
+    await open();
+    const toggle = document.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!;
+    await act(async () => toggle.click());
+    const row = document.querySelector<HTMLElement>('[data-slot="day-row"]')!;
+    // Three columns, centred on one line: the date, the answers, the run count.
+    expect(row.className).toContain('sm:grid-cols-[7rem_1fr_auto]');
+    expect(row.className).toContain('sm:items-center');
+    expect(row.children).toHaveLength(3);
+    expect(row.children[0].textContent).toMatch(/2026/);
+    expect(row.children[2].textContent).toMatch(/run/);
+  });
 });
