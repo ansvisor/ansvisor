@@ -150,7 +150,7 @@ export function useStartChoice(trialOffered: boolean, initial: StartChoice = 'mo
 const CHECKOUT_TIMEOUT_MS = 30_000;
 
 /** How starting the trial without a card went (api/stripe/trial). */
-type NoCardOutcome =
+export type NoCardOutcome =
   | { kind: 'started'; url: string }
   /** The trial takes a card today: Checkout opens instead. */
   | { kind: 'card' }
@@ -160,7 +160,10 @@ type NoCardOutcome =
 const CARD_TRIAL_CODES = new Set(['no_card_off', 'daily_cap']);
 
 /** Starts the free trial without a card, for `planId` (the plan clicked). */
-async function startNoCardTrial(planId: PlanId, organizationId: string): Promise<NoCardOutcome> {
+export async function startNoCardTrial(
+  planId: PlanId,
+  organizationId: string,
+): Promise<NoCardOutcome> {
   try {
     const res = await fetch('/api/stripe/trial', {
       method: 'POST',

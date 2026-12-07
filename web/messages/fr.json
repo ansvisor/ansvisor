@@ -593,7 +593,9 @@
       "title": "Comment souhaitez-vous commencer ?",
       "intro": "{trial, select, nocard {L'essai gratuit de {days} jours ne nécessite aucune carte, et rien n'est débité.} yes {Avec l'essai gratuit de {days} jours, vous renseignez une carte et rien n'est débité avant la fin. Résiliez à tout moment.} other {Choisissez un forfait et ajoutez une carte. Résiliez à tout moment.}} Configurez ensuite votre marque pour lancer son suivi.",
       "workspaceName": "Mon espace de travail",
-      "workspaceFailed": "Impossible de configurer votre espace de travail. Veuillez réessayer."
+      "workspaceFailed": "Impossible de configurer votre espace de travail. Veuillez réessayer.",
+      "startingTitle": "Démarrage de votre essai gratuit…",
+      "startingText": "{days} jours, sans carte. Cela prend quelques secondes."
     },
     "connectSite": {
       "trackingStarted": "Votre première analyse de suivi a commencé.",

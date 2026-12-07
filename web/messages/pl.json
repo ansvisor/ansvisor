@@ -593,7 +593,9 @@
       "title": "Jak chcesz zacząć?",
       "intro": "{trial, select, nocard {{days}-dniowy bezpłatny okres próbny nie wymaga karty i nic nie zostanie naliczone.} yes {W ramach {days}-dniowego bezpłatnego okresu próbnego dodajesz kartę i nic nie zostanie naliczone do jego zakończenia. Możesz anulować w dowolnym momencie.} other {Wybierz plan i dodaj kartę. Możesz anulować w dowolnym momencie.}} Następnie skonfiguruj swoją markę, a jej śledzenie się rozpocznie.",
       "workspaceName": "Mój obszar roboczy",
-      "workspaceFailed": "Nie udało się skonfigurować Twojego obszaru roboczego. Spróbuj ponownie."
+      "workspaceFailed": "Nie udało się skonfigurować Twojego obszaru roboczego. Spróbuj ponownie.",
+      "startingTitle": "Uruchamiamy bezpłatny okres próbny…",
+      "startingText": "{days} dni, bez karty. To potrwa kilka sekund."
     },
     "connectSite": {
       "trackingStarted": "Twoje pierwsze śledzenie zostało rozpoczęte.",

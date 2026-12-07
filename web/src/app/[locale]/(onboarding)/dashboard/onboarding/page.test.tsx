@@ -482,29 +482,33 @@ describe('the plan step', () => {
   // The trial check, the first-month code's check, and Checkout's answer.
   const trialAvailable = { value: true };
   const noCard = { value: false };
+  // The no-card trial's start (POST api/stripe/trial): its answer.
+  const trialStart = { body: { url: '/dashboard/onboarding' } as object, status: 200 };
   const promo = { status: 200 };
-  const answer = async (url: string) =>
-    url === '/api/stripe/trial'
-      ? Response.json({
-          trialAvailable: trialAvailable.value,
-          trialDays: 7,
-          noCard: noCard.value,
-        })
-      : url === '/api/stripe/promo-code'
-        ? Response.json(
-            promo.status === 200
-              ? {
-                  valid: true,
-                  code: 'SAVE50',
-                  percentOff: 50,
-                  amountOff: null,
-                  duration: 'once',
-                  durationInMonths: null,
-                }
-              : { error: 'Internal error' },
-            { status: promo.status },
-          )
-        : Response.json({ url: '#checkout' });
+  const answer = async (url: string, init?: RequestInit) =>
+    url === '/api/stripe/trial' && init?.method === 'POST'
+      ? Response.json(trialStart.body, { status: trialStart.status })
+      : url === '/api/stripe/trial'
+        ? Response.json({
+            trialAvailable: trialAvailable.value,
+            trialDays: 7,
+            noCard: noCard.value,
+          })
+        : url === '/api/stripe/promo-code'
+          ? Response.json(
+              promo.status === 200
+                ? {
+                    valid: true,
+                    code: 'SAVE50',
+                    percentOff: 50,
+                    amountOff: null,
+                    duration: 'once',
+                    durationInMonths: null,
+                  }
+                : { error: 'Internal error' },
+              { status: promo.status },
+            )
+          : Response.json({ url: '#checkout' });
   const fetchMock = vi.fn(answer);
   /** What was sent to Checkout. */
   const checkoutBody = () =>
@@ -530,6 +534,8 @@ describe('the plan step', () => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
     trialAvailable.value = true;
     noCard.value = false;
+    trialStart.body = { url: '/dashboard/onboarding' };
+    trialStart.status = 200;
     promo.status = 200;
     fetchMock.mockClear();
     fetchMock.mockImplementation(answer);
@@ -861,6 +867,19 @@ describe('the plan step', () => {
     );
   });
 
+  it('never starts the no-card trial by itself where the plan step comes last', async () => {
+    noCard.value = true;
+    getCompetitors.mockResolvedValue([{ id: 'c1', name: 'Crema Club' }]);
+    await render();
+    await act(async () => {});
+    expect(text()).toContain('Choose how to start');
+    expect(
+      (fetchMock.mock.calls as unknown as [string, RequestInit?][]).filter(
+        ([url, init]) => url === '/api/stripe/trial' && init?.method === 'POST',
+      ),
+    ).toEqual([]);
+  });
+
   it('keeps the plan step, with the brand, for a brand set up under the old order', async () => {
     getCompetitors.mockResolvedValue([{ id: 'c1', name: 'Crema Club' }]);
     await render();
@@ -937,12 +956,76 @@ describe('the plan step', () => {
       expect(db.log).toEqual([]);
     });
 
-    it('says the free trial needs no card when it starts without one', async () => {
-      noCard.value = true;
-      await render();
-      expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
-        'The 7-day free trial needs no card, and nothing is charged. Then set up your brand, and its tracking starts.',
-      );
+    describe('with a no-card trial today', () => {
+      const trialStarts = () =>
+        (fetchMock.mock.calls as unknown as [string, RequestInit?][])
+          .filter(([url, init]) => url === '/api/stripe/trial' && init?.method === 'POST')
+          .map(([, init]) => JSON.parse(init!.body as string));
+
+      beforeEach(() => {
+        noCard.value = true;
+      });
+
+      it("starts Growth's trial by itself, with no choice shown, then setup after it", async () => {
+        vi.stubGlobal('location', { href: '' });
+        await render();
+        // The organization, named for now, made once; then the trial, once.
+        expect(inserted()).toEqual([
+          {
+            organizations: {
+              insert: { id: db.orgId, name: 'My workspace', slug: 'my-workspace' },
+            },
+          },
+        ]);
+        expect(trialStarts()).toEqual([{ planId: 'growth', organizationId: db.orgId }]);
+        expect(window.location.href).toBe('/dashboard/onboarding');
+        expect(text()).not.toContain('How do you want to start?');
+        expect(choices()).toEqual([]);
+        expect(container.querySelector('[data-slot="trial-starting"]')?.textContent).toBe(
+          'Starting your free trial…7 days, no card needed. This takes a few seconds.',
+        );
+        expect(track).toHaveBeenCalledWith('onboarding_plan_selected', {
+          plan_id: 'growth',
+          checkout_mode: 'trial',
+          choice: 'trial',
+          entry: 'auto',
+          position: 'first',
+        });
+      });
+
+      it("shows the choice, a card's, once the day's no-card trials started", async () => {
+        trialStart.body = { code: 'daily_cap' };
+        trialStart.status = 403;
+        await render();
+        expect(trialStarts()).toHaveLength(1);
+        expect(text()).toContain('How do you want to start?');
+        expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
+          'With the 7-day free trial, you add a card and nothing is charged until it ends. Cancel any time. Then set up your brand, and its tracking starts.',
+        );
+      });
+
+      it('shows the choice, still without a card, when the trial was refused for its e-mail', async () => {
+        trialStart.body = { code: 'disposable_email' };
+        trialStart.status = 400;
+        await render();
+        expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
+          'The 7-day free trial needs no card, and nothing is charged. Then set up your brand, and its tracking starts.',
+        );
+        expect(modeButtons('trial').every((b) => !b.disabled)).toBe(true);
+      });
+
+      it('offers only buying when the trial turns out used', async () => {
+        trialStart.body = { code: 'trial_unavailable' };
+        trialStart.status = 409;
+        // Asked again once the organization is made, the trial says used too.
+        fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+          if (init?.method === 'POST') trialAvailable.value = false;
+          return answer(url, init);
+        });
+        await render();
+        expect(modeButtons('trial')).toEqual([]);
+        expect(modeButtons('buy').length).toBeGreaterThan(0);
+      });
     });
 
     it('makes one organization when asked twice at once', async () => {
