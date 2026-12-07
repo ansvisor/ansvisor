@@ -58,6 +58,9 @@ describe('PanelSizeButtons', () => {
     act(() => button('wide').click());
     expect(sheet().style.getPropertyValue('--sheet-width')).toBe('min(960px, calc(100vw - 240px))');
     expect(window.localStorage.getItem('ansvisor.sheetSize.action')).toBe('wide');
+    // Important, so the sheet's own later max-width can't keep it compact (seen on prod 12-07).
+    expect(sheet().className).toContain('max-w-none!');
+    expect(sheet().className).toContain('w-(--sheet-width)!');
 
     act(() => button('full').click());
     expect(button('full').getAttribute('aria-pressed')).toBe('true');
