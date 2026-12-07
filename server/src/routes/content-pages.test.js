@@ -90,6 +90,15 @@ vi.mock('../lib/safe-fetch.js', async (importOriginal) => {
   };
 });
 
+// The proxy fetcher: not configured unless a test says so.
+let proxyOn;
+const fetchViaScrapeDo = vi.fn();
+vi.mock('../lib/audit/fetcher.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  proxyFetcherConfigured: () => proxyOn,
+  fetchViaScrapeDo: (...args) => fetchViaScrapeDo(...args),
+}));
+
 const checkLinks = vi.fn();
 vi.mock('../lib/link-check.js', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -115,6 +124,8 @@ beforeEach(async () => {
     skipped: ['/pricing'],
   });
   fetched = [];
+  proxyOn = false;
+  fetchViaScrapeDo.mockReset();
   fetchResult = {
     url: 'https://northwind.example/pricing',
     status: 200,
@@ -201,6 +212,93 @@ describe('POST /api/content-pages/import', () => {
     res = await importPage('https://northwind.example/slow');
     expect(res.status).toBe(504);
     await expect(res.json()).resolves.toMatchObject({ code: 'timeout' });
+  });
+
+  describe('a page a bot wall turns away', () => {
+    const proxied = (html, extra = {}) =>
+      fetchViaScrapeDo.mockResolvedValue({
+        ok: true,
+        status: 200,
+        html,
+        contentType: 'text/html; charset=utf-8',
+        ...extra,
+      });
+    beforeEach(() => {
+      proxyOn = true;
+      proxied('<main><h1>Pricing</h1><p>Plans</p></main>');
+    });
+
+    it('reads it once more through the proxy, rendered, after a 403, 503 or a slow answer', async () => {
+      for (const error of [
+        new PageFetchError('http_error', 'The page answered 403', { status: 403 }),
+        new PageFetchError('http_error', 'The page answered 503', { status: 503 }),
+        new PageFetchError('timeout', 'slow'),
+        new PageFetchError('unreachable', 'reset', { errno: 'ECONNRESET' }),
+      ]) {
+        fetchResult = error;
+        const res = await importPage('https://northwind.example/pricing');
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toMatchObject({
+          url: 'https://northwind.example/pricing',
+          title: 'Pricing',
+          html: '<h1>Pricing</h1><p>Plans</p>',
+        });
+      }
+      expect(fetchViaScrapeDo).toHaveBeenCalledTimes(4);
+      expect(fetchViaScrapeDo).toHaveBeenCalledWith('https://northwind.example/pricing', {
+        render: true,
+      });
+    });
+
+    it('reads a challenge served as 200 through the proxy, and leaves a real page alone', async () => {
+      fetchResult = {
+        url: 'https://northwind.example/pricing',
+        status: 200,
+        html: '<html><head><title>Just a moment...</title></head><body>cf-challenge</body></html>',
+      };
+      let res = await importPage('https://northwind.example/pricing');
+      await expect(res.json()).resolves.toMatchObject({ title: 'Pricing' });
+      expect(fetchViaScrapeDo).toHaveBeenCalledTimes(1);
+
+      // A page with its own form's captcha is the page.
+      fetchResult = {
+        url: 'https://northwind.example/contact',
+        status: 200,
+        html: '<main><h1>Contact</h1><script src="/recaptcha.js"></script><p>Write to us</p></main>',
+      };
+      res = await importPage('https://northwind.example/contact');
+      await expect(res.json()).resolves.toMatchObject({ title: 'Contact' });
+      expect(fetchViaScrapeDo).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the direct error when the proxy can’t read it either', async () => {
+      fetchResult = new PageFetchError('http_error', 'The page answered 403', { status: 403 });
+      for (const answer of [
+        { ok: false, status: 403, html: '' },
+        { ok: true, status: 200, html: '%PDF', contentType: 'application/pdf' },
+        { ok: true, status: 200, html: '<title>Just a moment...</title>' },
+      ]) {
+        proxied(answer.html, answer);
+        const res = await importPage('https://northwind.example/pricing');
+        expect(res.status).toBe(422);
+        await expect(res.json()).resolves.toMatchObject({ code: 'http_error', status: 403 });
+      }
+    });
+
+    it('tries no proxy for a page that isn’t there, an unknown host, or without one configured', async () => {
+      for (const error of [
+        new PageFetchError('http_error', 'The page answered 404', { status: 404 }),
+        new PageFetchError('unreachable', 'no host', { errno: 'ENOTFOUND' }),
+        new PageFetchError('blocked', 'private'),
+      ]) {
+        fetchResult = error;
+        expect((await importPage('https://northwind.example/x')).ok).toBe(false);
+      }
+      proxyOn = false;
+      fetchResult = new PageFetchError('http_error', 'The page answered 403', { status: 403 });
+      expect((await importPage('https://northwind.example/x')).status).toBe(422);
+      expect(fetchViaScrapeDo).not.toHaveBeenCalled();
+    });
   });
 
   it('refuses another organization’s brand, and an id that isn’t one', async () => {
