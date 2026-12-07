@@ -17825,6 +17825,7 @@
       "notCited": "غير مستشهد به",
       "cited": "مستشهد به",
       "locked": {
+        "trialLine": "يُفتح عند بدء خطتك · {admin, select, yes {ابدأ خطتك} other {اطلب من المسؤول بدء الخطة}} لتتبع نتائج {platform} ومواقعها.",
         "growth": "متاح في خطة Growth",
         "notEnabled": "غير مفعّل لمساحة العمل هذه",
         "enterprise": "متاح في خطة Enterprise",

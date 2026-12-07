@@ -17839,6 +17839,7 @@
       "notCited": "引用なし",
       "cited": "引用あり",
       "locked": {
+        "trialLine": "プランの開始時に利用可能 · {platform} の結果と順位を追跡するには{admin, select, yes {プランを開始してください} other {管理者にプランの開始を依頼してください}}。",
         "growth": "Growthプランで利用できます",
         "notEnabled": "このワークスペースでは有効になっていません",
         "enterprise": "Enterpriseプランで利用できます",

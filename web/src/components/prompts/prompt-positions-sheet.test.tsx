@@ -28,6 +28,13 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/lib/actions/content-drafts', () => ({ getDraftForPrompt: async () => null }));
 
+// A trial without a card, and who looks: the locked rows say so.
+const plan = vi.hoisted(() => ({ noCardTrial: false, canAdmin: true }));
+vi.mock('@/components/providers/plan-provider', () => ({
+  usePlanContext: () => ({ noCardTrial: plan.noCardTrial }),
+}));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canAdmin: plan.canAdmin }) }));
+
 const { PromptPositionsSheet } = await import('./prompt-positions-sheet');
 
 (
@@ -245,6 +252,39 @@ describe('PromptPositionsSheet', () => {
       'CitationNot citedDetected earlier in this period',
     ]);
     expect(rows[1].textContent).toContain('No completed tracking runs in this period');
+  });
+
+  describe('in a trial without a card', () => {
+    afterEach(() => {
+      plan.noCardTrial = false;
+      plan.canAdmin = true;
+    });
+
+    it("says Growth's platforms open with the plan, and starts it from the trial band", async () => {
+      plan.noCardTrial = true;
+      getPromptPositions.mockResolvedValue(data({ locked: true }));
+      const started = vi.fn();
+      window.addEventListener('aeo:no-card-start-plan', started);
+      await open();
+      const row = document.querySelector<HTMLElement>('[data-locked]')!;
+      expect(row.textContent).toContain('Opens when your plan starts · Start your plan to track');
+      expect(row.textContent).not.toContain('Upgrade');
+      const button = row.querySelector('button')!;
+      expect(button.textContent).toBe('Start your plan');
+      await act(async () => button.click());
+      expect(started).toHaveBeenCalledOnce();
+      window.removeEventListener('aeo:no-card-start-plan', started);
+    });
+
+    it('asks a member to turn to an admin, with no button', async () => {
+      plan.noCardTrial = true;
+      plan.canAdmin = false;
+      getPromptPositions.mockResolvedValue(data({ locked: true }));
+      await open();
+      const row = document.querySelector<HTMLElement>('[data-locked]')!;
+      expect(row.textContent).toContain('Ask an admin to start the plan');
+      expect(row.querySelector('button, a')).toBeNull();
+    });
   });
 
   it('says the counts leave out a platform the plan locks', async () => {

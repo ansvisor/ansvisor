@@ -17815,6 +17815,7 @@
       "notCited": "인용되지 않음",
       "cited": "인용됨",
       "locked": {
+        "trialLine": "플랜이 시작되면 열립니다 · {platform} 결과와 순위를 추적하려면 {admin, select, yes {플랜을 시작하세요} other {관리자에게 플랜 시작을 요청하세요}}.",
         "growth": "Growth 요금제에서 사용 가능",
         "notEnabled": "이 워크스페이스에서는 사용할 수 없음",
         "enterprise": "Enterprise 요금제에서 사용 가능",

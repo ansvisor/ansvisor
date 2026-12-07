@@ -17849,6 +17849,7 @@
       "notCited": "Non citato",
       "cited": "Citato",
       "locked": {
+        "trialLine": "Si apre all’avvio del piano · {admin, select, yes {Avvia il tuo piano} other {Chiedi a un amministratore di avviare il piano}} per monitorare risultati e posizioni su {platform}.",
         "growth": "Disponibile nel piano Growth",
         "notEnabled": "Non abilitato per questo workspace",
         "enterprise": "Disponibile nel piano Enterprise",

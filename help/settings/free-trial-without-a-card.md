@@ -1,7 +1,7 @@
 ---
 title: The free trial without a card
 route: /dashboard/settings/billing
-keywords: [free trial, trial starts by itself, no card, without a card, start your plan, save a card, trial ends, trial limits]
+keywords: [free trial, trial starts by itself, no card, without a card, start your plan, platforms in the trial, google ai mode in the trial, save a card, trial ends, trial limits]
 synonyms: [no credit card, no credit card needed to start, trial without payment, add card later, unlock more prompts, end trial early]
 plan: starter
 updated: 2026-12-07
@@ -21,7 +21,7 @@ While the trial runs, a band at the top of each page shows how many days are lef
 
 ## Start your plan
 
-Click **Start your plan**, pick Starter or Growth, monthly or yearly, and click **Start … today**. You add a card, today's payment is taken (a monthly plan's first month is 50% off while the offer is on), and the plan's full limits open at once. Reaching the trial's prompt limit offers the same button.
+Click **Start your plan**, pick Starter or Growth, monthly or yearly, and click **Start … today**. You add a card, today's payment is taken (a monthly plan's first month is 50% off while the offer is on), and the plan's full limits open at once. Reaching the trial's prompt limit offers the same button. So do the platforms the trial doesn't track, such as Google AI Mode, in a prompt's **See positions**: they say *Opens when your plan starts*.
 
 ## Just save a card
 

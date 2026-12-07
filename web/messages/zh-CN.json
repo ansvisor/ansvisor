@@ -17788,6 +17788,7 @@
       "notCited": "未被引用",
       "cited": "已被引用",
       "locked": {
+        "trialLine": "计划开始后开放 · {admin, select, yes {开始您的计划} other {请管理员开始计划}}，以跟踪 {platform} 的结果和排名。",
         "growth": "Growth 套餐可用",
         "notEnabled": "此工作区未启用",
         "enterprise": "Enterprise 套餐可用",
