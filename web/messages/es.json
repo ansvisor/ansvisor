@@ -11217,6 +11217,8 @@
       "firstMeasurementHint": "Los cambios aparecen cuando un periodo anterior tiene respuestas para comparar."
     },
     "kpi": {
+      "notNamedYet": "Aún sin mencionar",
+      "notNamedSub": "Aparece cuando las respuestas de IA le mencionen",
       "showAll": "Mostrar las {count} métricas",
       "showLess": "Mostrar menos",
       "pinHint": "Fija hasta {max} métricas para mantenerlas en la fila superior, en el orden en que las fijas. Fijar una más baja la más antigua.",

@@ -10854,6 +10854,8 @@
       "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
+      "notNamedYet": "Not named yet",
+      "notNamedSub": "Shows once AI answers name you",
       "showAll": "Show all {count} metrics",
       "showLess": "Show less",
       "pinHint": "Pin up to {max} metrics to keep them in the top row, in the order you pin them. Pinning one more moves the oldest down.",

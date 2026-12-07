@@ -7295,7 +7295,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-06",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -7331,7 +7331,7 @@
         },
         {
           "heading": "Coverage and the rates",
-          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts."
+          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.\n\nWhen answers came in but none names you yet, **Net sentiment**, **Avg. position** and **Named first** say **Not named yet**: they're measured in the answers that name you, and fill in once one does."
         },
         {
           "heading": "The answers behind a card",

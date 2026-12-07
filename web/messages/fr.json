@@ -11226,6 +11226,8 @@
       "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
+      "notNamedYet": "Pas encore cité",
+      "notNamedSub": "S’affiche dès que les réponses IA vous citent",
       "showAll": "Afficher les {count} indicateurs",
       "showLess": "Afficher moins",
       "pinHint": "Épinglez jusqu’à {max} indicateurs pour les garder sur la ligne du haut, dans l’ordre où vous les épinglez. En épingler un de plus fait descendre le plus ancien.",

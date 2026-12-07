@@ -438,6 +438,11 @@ export function KpiRows({
   const f = numberFormat(locale);
   const none = t('noData');
   const pct = (n: number | null) => (n === null ? none : f.percent(n));
+  // Answers came in, but none names the brand: the cards that measure how
+  // it is named say so, not "No data", which reads as nothing arriving.
+  const unnamed = summary.totalResults > 0 && summary.mentioningResults === 0;
+  const named = (value: React.ReactNode, sub: React.ReactNode) =>
+    unnamed ? { value: t('notNamedYet'), sub: t('notNamedSub') } : { value, sub };
 
   // Every rate comes with its sample size (VIS-005): in the tooltip, and
   // under 20 answers as "Low sample" on the context line, with no change
@@ -659,18 +664,20 @@ export function KpiRows({
         label={t('netSentiment')}
         tooltip={rateTip(t('netSentimentTip'), samples.netSentiment)}
         icon={Smile}
-        value={summary.netSentiment === null ? none : signedValue(summary.netSentiment, locale)}
-        delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
-        sub={rateSub(
-          samples.netSentiment,
-          summary.netSentiment === null
-            ? null
-            : t('sentimentSplit', {
-                positive: f.percent(summary.positiveSentimentPct),
-                negative: f.percent(summary.negativeSentimentPct ?? 0),
-              }),
-          summary.netSentiment !== null,
+        {...named(
+          summary.netSentiment === null ? none : signedValue(summary.netSentiment, locale),
+          rateSub(
+            samples.netSentiment,
+            summary.netSentiment === null
+              ? null
+              : t('sentimentSplit', {
+                  positive: f.percent(summary.positiveSentimentPct),
+                  negative: f.percent(summary.negativeSentimentPct ?? 0),
+                }),
+            summary.netSentiment !== null,
+          ),
         )}
+        delta={rateDelta(samples.netSentiment, upIsGood(summary.netSentimentChange, { locale }))}
         spark={daily('netSentiment')}
         onClick={() => onNavigate(mentionsHref)}
         clickLabel={t('openSentiment')}
@@ -755,9 +762,11 @@ export function KpiRows({
         label={t('avgPosition')}
         tooltip={rateTip(t('avgPositionTip'), samples.avgPosition)}
         icon={ListOrdered}
-        value={summary.avgPosition === null ? none : `#${f.number(summary.avgPosition)}`}
+        {...named(
+          summary.avgPosition === null ? none : `#${f.number(summary.avgPosition)}`,
+          rateSub(samples.avgPosition, t('avgPositionSub'), summary.avgPosition !== null),
+        )}
         delta={rateDelta(samples.avgPosition, lowerIsGood(summary.avgPositionChange, locale))}
-        sub={rateSub(samples.avgPosition, t('avgPositionSub'), summary.avgPosition !== null)}
         spark={daily('avgPosition')}
         {...formulaFor('position', t('avgPosition'))}
         {...extra}
@@ -784,12 +793,14 @@ export function KpiRows({
         label={t('firstPlace')}
         tooltip={rateTip(t('firstPlaceTip'), samples.firstPlace)}
         icon={Trophy}
-        value={pct(summary.firstPlace)}
+        {...named(
+          pct(summary.firstPlace),
+          rateSub(samples.firstPlace, t('firstPlaceSub'), summary.firstPlace !== null),
+        )}
         delta={rateDelta(
           samples.firstPlace,
           points(upIsGood(summary.firstPlaceChange, { locale })),
         )}
-        sub={rateSub(samples.firstPlace, t('firstPlaceSub'), summary.firstPlace !== null)}
         spark={daily('firstPlace')}
         {...formulaFor('firstPlace', t('firstPlace'))}
         {...extra}

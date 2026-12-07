@@ -11223,6 +11223,8 @@
       "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
+      "notNamedYet": "Noch nicht genannt",
+      "notNamedSub": "Erscheint, sobald KI-Antworten Sie nennen",
       "showAll": "Alle {count} Kennzahlen anzeigen",
       "showLess": "Weniger anzeigen",
       "pinHint": "Hefte bis zu {max} Kennzahlen an, um sie in der oberen Reihe zu behalten, in der Reihenfolge des Anheftens. Eine weitere verschiebt die älteste nach unten.",
