@@ -184,6 +184,18 @@ describe('the opportunity panel on a read-only workspace', () => {
     expect(container.textContent).toContain('Your Site');
   });
 
+  it('keeps the action bar at the top of the drawer while it scrolls, not on the page', async () => {
+    await render(false);
+    const bar = container.querySelector('[data-slot="opportunity-actions"]')!;
+    expect(bar.className).toContain('sticky');
+    expect(bar.textContent).toContain('Write this');
+
+    await render(false, { inDrawer: false });
+    expect(container.querySelector('[data-slot="opportunity-actions"]')!.className).not.toContain(
+      'sticky',
+    );
+  });
+
   it('shows no page for a new one', async () => {
     content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, decision: 'create' });
     await render(false);

@@ -32,3 +32,7 @@ In **See positions**, a period of up to a month shows one block per day. When th
 ## Tasks beside an action in Full screen
 
 When an action is open in **Full screen**, its task list sits on the right, next to **Overview**, **Affected**, **Signals** and **History**, so you can tick a task while you read why it matters. Everything a task offers stays there: status, details, Send, Check now and Add task. At **Compact** and **Wide**, tasks keep their own **Tasks** tab.
+
+## An opportunity's buttons stay in view
+
+When you open an opportunity from the Content list, its buttons (**Send to Action Center**, **Build brief**, **Send to Editor**, **Write this**, **Export** and **⋯**) stay at the top of the panel while you scroll through its basket, score and brief. You can start the work the moment you have read enough, at any panel size.
