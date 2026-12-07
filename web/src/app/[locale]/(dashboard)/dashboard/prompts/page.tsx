@@ -276,6 +276,7 @@ import {
 } from '@/components/prompts/volume-estimate';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
+import { isRowOwnClick } from '@/lib/row-click';
 import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import {
   ClampedText,
@@ -4997,8 +4998,17 @@ function AllPromptsTab({
                 return (
                   <TableRow
                     key={p.id}
-                    className="hover:bg-muted/50"
+                    className={cn(
+                      'hover:bg-muted/50',
+                      opensPositionsPanel(vis) && 'cursor-pointer',
+                    )}
                     data-state={selectedIds.has(p.id) ? 'selected' : undefined}
+                    // A click on the row's free space opens See positions, as the
+                    // chart button does (which stays, for the keyboard).
+                    onClick={(event) => {
+                      if (opensPositionsPanel(vis) && isRowOwnClick(event, window.getSelection()))
+                        openPositionsPanel(p.id);
+                    }}
                   >
                     {/* Pinned on the left with the checkbox (stickyFirstColumn), on the
                         card's background, so the prompt stays in view as the table
