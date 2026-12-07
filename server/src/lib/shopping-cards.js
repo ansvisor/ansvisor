@@ -304,6 +304,15 @@ export function parseCopilotCard(card, position) {
  *     offers: [{ url, price, brand, tag, details, … }], variants, specs,
  *     price_history, … }
  *
+ * Anakin's ChatGPT answers (anakin-scraper.js) carry the same products under
+ * other names (Anakin, 7 Dec 2026): `link` for the url, `reviews` for
+ * num_reviews, `image` / `all_images`, `cite` (ChatGPT's product id, as the
+ * answer's citation anchors name it), and one `purchasing_options[]` entry
+ * per offer: { merchant, seller, url, price, original_price, available,
+ * shipping, brand, product_name, … }. Its `brand` is often null; the brand
+ * is then matched from the title (matchCardBrand), never taken from the
+ * shop's name. Both shapes are read here.
+ *
  * Unlike the other parsers, `raw` keeps only a compact subset: a single
  * ChatGPT product runs to tens of KB (variants, price_history, specs,
  * analytics metadata), and the full original is already persisted on
@@ -314,29 +323,40 @@ export function parseCopilotCard(card, position) {
  * @param {number} position
  */
 export function parseChatgptCard(card, position) {
-  const firstOffer =
-    Array.isArray(card.offers) && card.offers[0] && typeof card.offers[0] === 'object'
-      ? card.offers[0]
-      : null;
-  const price = parsePrice(card.price ?? firstOffer?.price);
-  const merchantUrl = toStringOrNull(card.url) ?? toStringOrNull(firstOffer?.url);
+  const firstOffer = firstObject(card.offers);
+  // Anakin's offers: the first with a link, else the first.
+  const options = Array.isArray(card.purchasing_options)
+    ? card.purchasing_options.filter((o) => o && typeof o === 'object')
+    : [];
+  const option = options.find((o) => toStringOrNull(o.url)) ?? options[0] ?? null;
+  const price = parsePrice(card.price ?? firstOffer?.price ?? option?.price);
+  const merchantUrl =
+    toStringOrNull(card.url) ??
+    toStringOrNull(firstOffer?.url) ??
+    toStringOrNull(option?.url) ??
+    toStringOrNull(card.link);
   // `merchants` is a bare string in captured payloads; tolerate an array.
   const merchant = Array.isArray(card.merchants)
     ? toStringOrNull(card.merchants[0])
     : toStringOrNull(card.merchants);
+  const images = card.image_urls ?? card.all_images;
   return {
     position: toInteger(card.position) ?? position,
     product_title: toStringOrNull(card.title ?? card.name),
-    product_brand: toStringOrNull(firstOffer?.brand) ?? merchant,
+    product_brand:
+      toStringOrNull(firstOffer?.brand) ??
+      merchant ??
+      toStringOrNull(options.find((o) => toStringOrNull(o.brand))?.brand) ??
+      toStringOrNull(card.brand),
     price_amount: price.amount,
     price_currency: price.currency,
-    image_url: Array.isArray(card.image_urls)
-      ? toStringOrNull(card.image_urls[0])
+    image_url: Array.isArray(images)
+      ? toStringOrNull(images[0])
       : toStringOrNull(card.image_url ?? card.image),
     merchant_url: merchantUrl,
     merchant_domain: extractDomain(merchantUrl),
     rating: toNumber(card.rating),
-    review_count: toInteger(card.num_reviews ?? card.review_count),
+    review_count: toInteger(card.num_reviews ?? card.review_count ?? card.reviews),
     raw: {
       id: card.id ?? null,
       title: card.title ?? null,
@@ -356,8 +376,29 @@ export function parseChatgptCard(card, position) {
             },
           ]
         : [],
+      // Anakin's: the product's link and id, and the offer read.
+      ...(card.link !== undefined && { link: card.link ?? null }),
+      ...(card.cite !== undefined && { cite: card.cite ?? null }),
+      ...(card.reviews !== undefined && { reviews: card.reviews ?? null }),
+      ...(option && {
+        purchasing_options: [
+          {
+            merchant: option.merchant ?? null,
+            seller: option.seller ?? null,
+            url: option.url ?? null,
+            price: option.price ?? null,
+            available: option.available ?? null,
+            brand: option.brand ?? null,
+          },
+        ],
+      }),
     },
   };
+}
+
+/** An array's first element when it is an object, else null. */
+function firstObject(list) {
+  return Array.isArray(list) && list[0] && typeof list[0] === 'object' ? list[0] : null;
 }
 
 /**
