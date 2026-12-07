@@ -480,7 +480,8 @@
       "requestIntegrations": "連携をリクエストするにはプランが必要です",
       "changeChatSettings": "Chat設定の変更にはプランが必要です",
       "changeTags": "タグの変更にはプランが必要です",
-      "removeTags": "タグの削除にはプランが必要です"
+      "removeTags": "タグの削除にはプランが必要です",
+      "addActions": "アクションの追加にはプランが必要です"
     },
     "plans": {
       "perMonthBilledYearly": "月額{price}（年払い）",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, other {# 件のトピック}}",
         "platforms": "{count, plural, other {# 件のプラットフォーム}}",
         "regions": "{count, plural, other {# 件の地域}}",
-        "competitors": "{count, plural, other {# 件の競合}}"
+        "competitors": "{count, plural, other {# 件の競合}}",
+        "manual": "手動で追加"
       },
       "removed": {
         "note": "(このアクションの作成後に {items} が削除されました)",
@@ -2756,7 +2758,7 @@
         "setNewDate": "新しい日付を設定",
         "statusLabel": "ステータス",
         "events": {
-          "created": "{source, select, chat {Chatからアクションを作成しました} ads {Adsからアクションを作成しました} other {アクションを作成しました}}",
+          "created": "{source, select, chat {Chatからアクションを作成しました} ads {Adsからアクションを作成しました} manual {アクションを手動で追加} other {アクションを作成しました}}",
           "evidence_attached": "Chatから検出事項を追加しました: “{finding}”",
           "evidence_withdrawn": "元に戻す操作でChatからの検出事項を取り消しました: “{finding}”",
           "file_attached": "Chatから{task}{title}に添付しました: “{file}”",
@@ -3038,7 +3040,8 @@
           "prompts": "{count, plural, other {#件のプロンプト}}",
           "pages": "{count, plural, other {#ページ}}",
           "competitors": "{count, plural, other {#社の競合}}",
-          "platforms": "プラットフォーム"
+          "platforms": "プラットフォーム",
+          "sourceManual": "手動で追加"
         },
         "topicOpportunity": {
           "source": "ソース",
@@ -3155,7 +3158,8 @@
           "rangeAll": "全期間",
           "pages": "送信時のページ",
           "figures": "{citations, plural, other {# 件の引用}} · {sessions, plural, other {# セッション}} · {aiVisits, plural, other {# 件のAI訪問}}"
-        }
+        },
+        "noSignalsManual": "このアクションは手動で追加されたため、検出シグナルはありません。根拠は概要タブに書いた内容と、後から履歴に追加されたものです。"
       },
       "runAgent": {
         "button": "エージェントを実行",
@@ -3226,6 +3230,35 @@
         "also": "こちらもおすすめの施策",
         "alsoLine": "{name} · AI検索の{share, number, percent}",
         "alsoGuideLine": "{page}に沿った{name}: 購入者を{category}カテゴリーに導くページがまだありません。そのページとカテゴリーのベストセラーにリンクしてください。"
+      },
+      "newAction": {
+        "button": "新しいアクション",
+        "title": "新しいアクション",
+        "description": "Ansvisor が見つけたアクションと並べて追跡したい作業です。",
+        "titleLabel": "タイトル",
+        "titlePlaceholder": "例：料金比較ページを公開する",
+        "why": "理由",
+        "optional": "任意",
+        "whyPlaceholder": "何のためか、一文で",
+        "category": "カテゴリー",
+        "priority": "優先度",
+        "tasks": "タスク",
+        "taskPlaceholder": "タスクを入力して Enter",
+        "addTask": "追加",
+        "remove": "{label} を削除",
+        "about": "対象",
+        "aboutHint": "対象のプロンプトやページを指定すると、完了後に Ansvisor が結果を測定できます。",
+        "promptsSearch": "プロンプトを検索…",
+        "noPrompts": "一致するプロンプトはありません。",
+        "pagePlaceholder": "ページの URL またはパスを入力して Enter",
+        "assignee": "担当者",
+        "unassigned": "未割り当て",
+        "dueDate": "期日",
+        "cancel": "キャンセル",
+        "create": "アクションを作成",
+        "created": "AC-{number} を追加しました",
+        "failed": "アクションを追加できませんでした。もう一度お試しください。",
+        "manualNote": "「手動で追加」と表示されます"
       }
     },
     "gettingStarted": {

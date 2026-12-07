@@ -481,7 +481,8 @@
       "requestIntegrations": "Asking for an integration needs a plan",
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
-      "removeTags": "Removing tags needs a plan"
+      "removeTags": "Removing tags needs a plan",
+      "addActions": "Adding actions needs a plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} a month, billed yearly",
@@ -2331,7 +2332,8 @@
         "topics": "{count, plural, one {# topic} other {# topics}}",
         "platforms": "{count, plural, one {# platform} other {# platforms}}",
         "regions": "{count, plural, one {# region} other {# regions}}",
-        "competitors": "{count, plural, one {# competitor} other {# competitors}}"
+        "competitors": "{count, plural, one {# competitor} other {# competitors}}",
+        "manual": "Added by hand"
       },
       "removed": {
         "note": "({items} removed since this action was created)",
@@ -2757,7 +2759,7 @@
         "setNewDate": "Set a new date",
         "statusLabel": "Status",
         "events": {
-          "created": "{source, select, chat {Action created from Chat} ads {Action created from Ads} other {Action created}}",
+          "created": "{source, select, chat {Action created from Chat} ads {Action created from Ads} manual {Action added by hand} other {Action created}}",
           "evidence_attached": "Finding added from Chat: “{finding}”",
           "evidence_withdrawn": "Finding from Chat withdrawn with Undo: “{finding}”",
           "file_attached": "Attached from Chat to {task}{title}: “{file}”",
@@ -3039,7 +3041,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "competitors": "{count, plural, one {# competitor} other {# competitors}}",
-          "platforms": "Platforms"
+          "platforms": "Platforms",
+          "sourceManual": "Added by hand"
         },
         "topicOpportunity": {
           "source": "Source",
@@ -3156,7 +3159,8 @@
           "rangeAll": "All time",
           "pages": "Pages when sent",
           "figures": "{citations, plural, one {# citation} other {# citations}} · {sessions, plural, one {# session} other {# sessions}} · {aiVisits, plural, one {# AI visit} other {# AI visits}}"
-        }
+        },
+        "noSignalsManual": "This action was added by hand, so it has no detection signals. Its evidence is what you wrote on the Overview tab, and anything added later in History."
       },
       "runAgent": {
         "button": "Run agent",
@@ -3227,6 +3231,35 @@
         "also": "Also worth doing here",
         "alsoLine": "{name} · {share, number, percent} of the AI searches",
         "alsoGuideLine": "{name} next to {page}: no page of yours guides shoppers to your {category} category yet. Link it to that page and the category’s best sellers."
+      },
+      "newAction": {
+        "button": "New action",
+        "title": "New action",
+        "description": "Work you want to track here, next to the actions Ansvisor finds.",
+        "titleLabel": "Title",
+        "titlePlaceholder": "e.g. Publish the pricing comparison page",
+        "why": "Why",
+        "optional": "optional",
+        "whyPlaceholder": "What it's for, in a sentence",
+        "category": "Category",
+        "priority": "Priority",
+        "tasks": "Tasks",
+        "taskPlaceholder": "Add a task and press Enter",
+        "addTask": "Add",
+        "remove": "Remove {label}",
+        "about": "About",
+        "aboutHint": "Prompts or pages it's about let Ansvisor measure the result once it's done.",
+        "promptsSearch": "Search your prompts…",
+        "noPrompts": "No prompts match.",
+        "pagePlaceholder": "Add a page URL or path and press Enter",
+        "assignee": "Assignee",
+        "unassigned": "Unassigned",
+        "dueDate": "Due date",
+        "cancel": "Cancel",
+        "create": "Create action",
+        "created": "AC-{number} added",
+        "failed": "Couldn't add the action. Try again.",
+        "manualNote": "Shows as “Added by hand”"
       }
     },
     "gettingStarted": {

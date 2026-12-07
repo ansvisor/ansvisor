@@ -480,7 +480,8 @@
       "requestIntegrations": "Für Integrationsanfragen ist ein Tarif nötig",
       "changeChatSettings": "Das Ändern der Chat-Einstellungen erfordert ein Abo",
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
-      "removeTags": "Das Entfernen von Tags erfordert ein Abo"
+      "removeTags": "Das Entfernen von Tags erfordert ein Abo",
+      "addActions": "Aktionen hinzufügen erfordert einen Plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} pro Monat, jährliche Abrechnung",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# Thema} other {# Themen}}",
         "platforms": "{count, plural, one {# Plattform} other {# Plattformen}}",
         "regions": "{count, plural, one {# Region} other {# Regionen}}",
-        "competitors": "{count, plural, one {# Mitbewerber} other {# Mitbewerber}}"
+        "competitors": "{count, plural, one {# Mitbewerber} other {# Mitbewerber}}",
+        "manual": "Manuell hinzugefügt"
       },
       "removed": {
         "note": "({items} seit Erstellung dieser Aktion entfernt)",
@@ -2756,7 +2758,7 @@
         "setNewDate": "Neues Datum festlegen",
         "statusLabel": "Status",
         "events": {
-          "created": "{source, select, chat {Aktion aus Chat erstellt} ads {Aktion aus Ads erstellt} other {Aktion erstellt}}",
+          "created": "{source, select, chat {Aktion aus Chat erstellt} ads {Aktion aus Ads erstellt} manual {Aktion manuell hinzugefügt} other {Aktion erstellt}}",
           "evidence_attached": "Erkenntnis aus Chat hinzugefügt: „{finding}“",
           "evidence_withdrawn": "Erkenntnis aus Chat mit Rückgängig entfernt: „{finding}“",
           "file_attached": "Aus Chat an {task}{title} angehängt: „{file}“",
@@ -3038,7 +3040,8 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# Seite} other {# Seiten}}",
           "competitors": "{count, plural, one {# Mitbewerber} other {# Mitbewerber}}",
-          "platforms": "Plattformen"
+          "platforms": "Plattformen",
+          "sourceManual": "Manuell hinzugefügt"
         },
         "topicOpportunity": {
           "source": "Quelle",
@@ -3155,7 +3158,8 @@
           "rangeAll": "Gesamter Zeitraum",
           "pages": "Seiten beim Senden",
           "figures": "{citations, plural, one {# Zitierung} other {# Zitierungen}} · {sessions, plural, one {# Sitzung} other {# Sitzungen}} · {aiVisits, plural, one {# KI-Besuch} other {# KI-Besuche}}"
-        }
+        },
+        "noSignalsManual": "Diese Aktion wurde manuell hinzugefügt und hat daher keine Erkennungssignale. Ihre Belege sind das, was Sie im Tab Übersicht geschrieben haben, und alles, was später im Verlauf hinzukommt."
       },
       "runAgent": {
         "button": "Agent ausführen",
@@ -3226,6 +3230,35 @@
         "also": "Hier ebenfalls empfehlenswert",
         "alsoLine": "{name} · {share, number, percent} der KI-Suchen",
         "alsoGuideLine": "{name} neben {page}: Noch keine Ihrer Seiten führt Käufer zu Ihrer Kategorie {category}. Verlinken Sie sie mit dieser Seite und den Bestsellern der Kategorie."
+      },
+      "newAction": {
+        "button": "Neue Aktion",
+        "title": "Neue Aktion",
+        "description": "Arbeit, die Sie hier neben den Aktionen verfolgen möchten, die Ansvisor findet.",
+        "titleLabel": "Titel",
+        "titlePlaceholder": "z. B. Die Preisvergleichsseite veröffentlichen",
+        "why": "Warum",
+        "optional": "optional",
+        "whyPlaceholder": "Wofür sie ist, in einem Satz",
+        "category": "Kategorie",
+        "priority": "Priorität",
+        "tasks": "Aufgaben",
+        "taskPlaceholder": "Aufgabe eingeben und Enter drücken",
+        "addTask": "Hinzufügen",
+        "remove": "{label} entfernen",
+        "about": "Bezug",
+        "aboutHint": "Prompts oder Seiten, auf die sie sich bezieht, lassen Ansvisor das Ergebnis messen, sobald sie erledigt ist.",
+        "promptsSearch": "Ihre Prompts durchsuchen…",
+        "noPrompts": "Keine passenden Prompts.",
+        "pagePlaceholder": "Seiten-URL oder -Pfad eingeben und Enter drücken",
+        "assignee": "Zuständig",
+        "unassigned": "Nicht zugewiesen",
+        "dueDate": "Fälligkeitsdatum",
+        "cancel": "Abbrechen",
+        "create": "Aktion erstellen",
+        "created": "AC-{number} hinzugefügt",
+        "failed": "Die Aktion konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+        "manualNote": "Wird als „Manuell hinzugefügt“ angezeigt"
       }
     },
     "gettingStarted": {

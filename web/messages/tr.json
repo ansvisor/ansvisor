@@ -480,7 +480,8 @@
       "requestIntegrations": "Entegrasyon istemek için bir plan gerekir",
       "changeChatSettings": "Chat ayarlarını değiştirmek bir plan gerektirir",
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
-      "removeTags": "Etiketleri kaldırmak bir plan gerektirir"
+      "removeTags": "Etiketleri kaldırmak bir plan gerektirir",
+      "addActions": "Aksiyon eklemek için bir plan gerekir"
     },
     "plans": {
       "perMonthBilledYearly": "Aylık {price}, yıllık faturalandırılır",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# konu} other {# konu}}",
         "platforms": "{count, plural, one {# platform} other {# platform}}",
         "regions": "{count, plural, one {# bölge} other {# bölge}}",
-        "competitors": "{count, plural, one {# rakip} other {# rakip}}"
+        "competitors": "{count, plural, one {# rakip} other {# rakip}}",
+        "manual": "Elle eklendi"
       },
       "removed": {
         "note": "({items} bu aksiyon oluşturulduğundan beri kaldırıldı)",
@@ -2756,7 +2758,7 @@
         "setNewDate": "Yeni tarih belirle",
         "statusLabel": "Durum",
         "events": {
-          "created": "{source, select, chat {Aksiyon Chat üzerinden oluşturuldu} ads {Aksiyon Ads üzerinden oluşturuldu} other {Aksiyon oluşturuldu}}",
+          "created": "{source, select, chat {Aksiyon Chat üzerinden oluşturuldu} ads {Aksiyon Ads üzerinden oluşturuldu} manual {Aksiyon elle eklendi} other {Aksiyon oluşturuldu}}",
           "evidence_attached": "Chat üzerinden bulgu eklendi: “{finding}”",
           "evidence_withdrawn": "Chat üzerinden eklenen bulgu Geri Al ile kaldırıldı: “{finding}”",
           "file_attached": "Chat üzerinden {task}{title} öğesine eklendi: “{file}”",
@@ -3038,7 +3040,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompt}}",
           "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
           "competitors": "{count, plural, one {# rakip} other {# rakip}}",
-          "platforms": "Platformlar"
+          "platforms": "Platformlar",
+          "sourceManual": "Elle eklendi"
         },
         "topicOpportunity": {
           "source": "Kaynak",
@@ -3155,7 +3158,8 @@
           "rangeAll": "Tüm zamanlar",
           "pages": "Gönderildiğindeki sayfalar",
           "figures": "{citations, plural, one {# atıf} other {# atıf}} · {sessions, plural, one {# oturum} other {# oturum}} · {aiVisits, plural, one {# AI ziyareti} other {# AI ziyareti}}"
-        }
+        },
+        "noSignalsManual": "Bu aksiyon elle eklendi, bu yüzden tespit sinyali yok. Kanıtı Genel bakış sekmesinde yazdıklarınız ve sonradan Geçmiş'e eklenenler."
       },
       "runAgent": {
         "button": "Agent'ı çalıştır",
@@ -3226,6 +3230,35 @@
         "also": "Burada yapmaya değer diğer işlemler",
         "alsoLine": "{name} · AI aramalarının %{share, number, percent} kadarı",
         "alsoGuideLine": "{page} yanındaki {name}: Henüz hiçbir sayfanız alışveriş yapanları {category} kategorinize yönlendirmiyor. Bu sayfaya ve kategorinin en çok satanlarına bağlantı verin."
+      },
+      "newAction": {
+        "button": "Yeni aksiyon",
+        "title": "Yeni aksiyon",
+        "description": "Ansvisor'ın bulduğu aksiyonların yanında takip etmek istediğiniz iş.",
+        "titleLabel": "Başlık",
+        "titlePlaceholder": "örn. Fiyat karşılaştırma sayfasını yayınla",
+        "why": "Neden",
+        "optional": "isteğe bağlı",
+        "whyPlaceholder": "Ne için olduğu, tek cümleyle",
+        "category": "Kategori",
+        "priority": "Öncelik",
+        "tasks": "Görevler",
+        "taskPlaceholder": "Bir görev yazıp Enter'a basın",
+        "addTask": "Ekle",
+        "remove": "{label} kaldır",
+        "about": "Konu",
+        "aboutHint": "Bağlı olduğu prompt veya sayfalar, iş bitince Ansvisor'ın sonucu ölçmesini sağlar.",
+        "promptsSearch": "Promptlarınızda arayın…",
+        "noPrompts": "Eşleşen prompt yok.",
+        "pagePlaceholder": "Bir sayfa adresi veya yolu yazıp Enter'a basın",
+        "assignee": "Sorumlu",
+        "unassigned": "Atanmadı",
+        "dueDate": "Bitiş tarihi",
+        "cancel": "Vazgeç",
+        "create": "Aksiyonu oluştur",
+        "created": "AC-{number} eklendi",
+        "failed": "Aksiyon eklenemedi. Tekrar deneyin.",
+        "manualNote": "“Elle eklendi” olarak görünür"
       }
     },
     "gettingStarted": {

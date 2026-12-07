@@ -40,6 +40,10 @@
         "delete several actions",
         "bulk delete",
         "select all actions",
+        "new action",
+        "add an action",
+        "manual action",
+        "added by hand",
         "missing actions",
         "start here",
         "open actions",
@@ -106,6 +110,10 @@
         {
           "heading": "Status, dismiss and delete",
           "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.\n\nAdmins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**."
+        },
+        {
+          "heading": "Add an action yourself",
+          "text": "Admins and managers can add work of their own with **New action**, at the right of the tabs. Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
         },
         {
           "heading": "Stale actions",

@@ -168,6 +168,19 @@ vi.mock('@/components/action-center/action-drawer', () => ({
     return null;
   },
 }));
+// New action's side panel as the page opens it: whether it is open, and where it says it made one.
+const sheet = vi.hoisted(() => ({
+  props: null as {
+    open: boolean;
+    onCreated: (made: { actionId: string; actionNo: number }) => void;
+  } | null,
+}));
+vi.mock('@/components/action-center/new-action-sheet', () => ({
+  NewActionSheet: (props: NonNullable<typeof sheet.props>) => {
+    sheet.props = props;
+    return null;
+  },
+}));
 const { default: ActionCenterActionsPage } = await import('./page');
 const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-panel-context');
 
@@ -333,6 +346,37 @@ describe('the From Products chip (ECOM-013)', () => {
     expect(chip()).toBeUndefined();
     await act(async () => exportButton().click());
     expect(getActionsAffected).toHaveBeenLastCalledWith('brand-id', ['a1']);
+  });
+});
+
+describe('New action', () => {
+  const newAction = () =>
+    container.querySelector<HTMLButtonElement>(
+      '[data-testid="tabs-row"] [data-action="actions.newAction"]',
+    );
+
+  it('opens its panel from the tabs row for an admin or a manager, and reads the list again once one is made', async () => {
+    await render();
+    expect(newAction()?.textContent).toBe('newAction.button');
+    expect(sheet.props?.open).toBe(false);
+    await act(async () => newAction()!.click());
+    expect(sheet.props?.open).toBe(true);
+    const reads = getActions.mock.calls.length;
+    await act(async () => sheet.props!.onCreated({ actionId: 'a1', actionNo: 97 }));
+    expect(getActions.mock.calls.length).toBeGreaterThan(reads);
+  });
+
+  it('is not there for a member', async () => {
+    role.canManage = false;
+    await render();
+    expect(newAction()).toBeNull();
+  });
+
+  it('opens the upgrade dialog on a read-only workspace', async () => {
+    await render(true);
+    await act(async () => newAction()!.click());
+    expect(openUpgrade).toHaveBeenCalled();
+    expect(sheet.props?.open).toBe(false);
   });
 });
 

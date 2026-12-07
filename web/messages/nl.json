@@ -480,7 +480,8 @@
       "requestIntegrations": "Een integratie aanvragen vereist een abonnement",
       "changeChatSettings": "Voor het wijzigen van de chatinstellingen is een abonnement vereist",
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
-      "removeTags": "Voor het verwijderen van tags is een abonnement vereist"
+      "removeTags": "Voor het verwijderen van tags is een abonnement vereist",
+      "addActions": "Acties toevoegen vereist een abonnement"
     },
     "plans": {
       "perMonthBilledYearly": "{price} per maand, jaarlijks gefactureerd",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# onderwerp} other {# onderwerpen}}",
         "platforms": "{count, plural, one {# platform} other {# platformen}}",
         "regions": "{count, plural, one {# regio} other {# regio's}}",
-        "competitors": "{count, plural, one {# concurrent} other {# concurrenten}}"
+        "competitors": "{count, plural, one {# concurrent} other {# concurrenten}}",
+        "manual": "Handmatig toegevoegd"
       },
       "removed": {
         "note": "({items} verwijderd sinds deze actie is aangemaakt)",
@@ -2756,7 +2758,7 @@
         "setNewDate": "Nieuwe datum instellen",
         "statusLabel": "Status",
         "events": {
-          "created": "{source, select, chat {Actie gemaakt vanuit Chat} ads {Actie gemaakt vanuit Ads} other {Actie gemaakt}}",
+          "created": "{source, select, chat {Actie gemaakt vanuit Chat} ads {Actie gemaakt vanuit Ads} manual {Actie handmatig toegevoegd} other {Actie gemaakt}}",
           "evidence_attached": "Bevinding toegevoegd vanuit Chat: “{finding}”",
           "evidence_withdrawn": "Bevinding vanuit Chat ingetrokken via Ongedaan maken: “{finding}”",
           "file_attached": "Bijgevoegd vanuit Chat aan {task}{title}: “{file}”",
@@ -3038,7 +3040,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# pagina} other {# pagina's}}",
           "competitors": "{count, plural, one {# concurrent} other {# concurrenten}}",
-          "platforms": "Platforms"
+          "platforms": "Platforms",
+          "sourceManual": "Handmatig toegevoegd"
         },
         "topicOpportunity": {
           "source": "Bron",
@@ -3155,7 +3158,8 @@
           "rangeAll": "Gehele periode",
           "pages": "Pagina's bij verzending",
           "figures": "{citations, plural, one {# citaat} other {# citaten}} · {sessions, plural, one {# sessie} other {# sessies}} · {aiVisits, plural, one {# AI-bezoek} other {# AI-bezoeken}}"
-        }
+        },
+        "noSignalsManual": "Deze actie is handmatig toegevoegd en heeft dus geen detectiesignalen. Het bewijs is wat je op het tabblad Overzicht schreef, en wat later in Geschiedenis wordt toegevoegd."
       },
       "runAgent": {
         "button": "Agent uitvoeren",
@@ -3226,6 +3230,35 @@
         "also": "Hier ook de moeite waard",
         "alsoLine": "{name} · {share, number, percent} van de AI-zoekopdrachten",
         "alsoGuideLine": "{name} naast {page}: er is nog geen pagina van u die shoppers naar uw categorie {category} leidt. Koppel deze aan die pagina en de bestsellers van de categorie."
+      },
+      "newAction": {
+        "button": "Nieuwe actie",
+        "title": "Nieuwe actie",
+        "description": "Werk dat je hier wilt volgen, naast de acties die Ansvisor vindt.",
+        "titleLabel": "Titel",
+        "titlePlaceholder": "bijv. De prijsvergelijkingspagina publiceren",
+        "why": "Waarom",
+        "optional": "optioneel",
+        "whyPlaceholder": "Waar het voor is, in één zin",
+        "category": "Categorie",
+        "priority": "Prioriteit",
+        "tasks": "Taken",
+        "taskPlaceholder": "Typ een taak en druk op Enter",
+        "addTask": "Toevoegen",
+        "remove": "{label} verwijderen",
+        "about": "Over",
+        "aboutHint": "Prompts of pagina's waar het over gaat laten Ansvisor het resultaat meten zodra het klaar is.",
+        "promptsSearch": "Zoek in je prompts…",
+        "noPrompts": "Geen prompts gevonden.",
+        "pagePlaceholder": "Typ een pagina-URL of pad en druk op Enter",
+        "assignee": "Toegewezen aan",
+        "unassigned": "Niet toegewezen",
+        "dueDate": "Deadline",
+        "cancel": "Annuleren",
+        "create": "Actie maken",
+        "created": "AC-{number} toegevoegd",
+        "failed": "De actie kon niet worden toegevoegd. Probeer het opnieuw.",
+        "manualNote": "Wordt getoond als ‘Handmatig toegevoegd’"
       }
     },
     "gettingStarted": {

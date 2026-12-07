@@ -480,7 +480,8 @@
       "requestIntegrations": "연동을 요청하려면 요금제가 필요합니다",
       "changeChatSettings": "Chat 설정을 변경하려면 플랜이 필요합니다",
       "changeTags": "태그를 변경하려면 플랜이 필요합니다",
-      "removeTags": "태그를 삭제하려면 플랜이 필요합니다"
+      "removeTags": "태그를 삭제하려면 플랜이 필요합니다",
+      "addActions": "액션을 추가하려면 요금제가 필요합니다"
     },
     "plans": {
       "perMonthBilledYearly": "월 {price}, 연간 결제",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, other {주제 #개}}",
         "platforms": "{count, plural, other {플랫폼 #개}}",
         "regions": "{count, plural, other {지역 #개}}",
-        "competitors": "{count, plural, other {경쟁사 #개}}"
+        "competitors": "{count, plural, other {경쟁사 #개}}",
+        "manual": "직접 추가"
       },
       "removed": {
         "note": "(이 액션 생성 후 {items}개 삭제됨)",
@@ -2756,7 +2758,7 @@
         "setNewDate": "새 날짜 설정",
         "statusLabel": "상태",
         "events": {
-          "created": "{source, select, chat {채팅에서 액션을 생성함} ads {광고에서 액션을 생성함} other {액션을 생성함}}",
+          "created": "{source, select, chat {채팅에서 액션을 생성함} ads {광고에서 액션을 생성함} manual {액션을 직접 추가함} other {액션을 생성함}}",
           "evidence_attached": "채팅에서 발견 항목 추가됨: “{finding}”",
           "evidence_withdrawn": "실행 취소로 채팅의 발견 항목을 철회함: “{finding}”",
           "file_attached": "채팅에서 {task}{title}에 첨부됨: “{file}”",
@@ -3038,7 +3040,8 @@
           "prompts": "{count, plural, other {Prompt #개}}",
           "pages": "{count, plural, other {페이지 #개}}",
           "competitors": "{count, plural, other {경쟁사 #개}}",
-          "platforms": "플랫폼"
+          "platforms": "플랫폼",
+          "sourceManual": "직접 추가"
         },
         "topicOpportunity": {
           "source": "출처",
@@ -3155,7 +3158,8 @@
           "rangeAll": "전체 기간",
           "pages": "전송 당시 페이지",
           "figures": "{citations, plural, other {인용 #회}} · {sessions, plural, other {세션 #회}} · {aiVisits, plural, other {AI 방문 #회}}"
-        }
+        },
+        "noSignalsManual": "이 액션은 직접 추가되어 감지 신호가 없습니다. 근거는 개요 탭에 작성한 내용과 이후 기록에 추가된 내용입니다."
       },
       "runAgent": {
         "button": "에이전트 실행",
@@ -3226,6 +3230,35 @@
         "also": "함께 진행하면 좋은 작업",
         "alsoLine": "{name} · AI 검색량의 {share, number, percent}",
         "alsoGuideLine": "{page} 옆의 {name}: 구매자를 {category} 카테고리로 안내하는 페이지가 아직 없습니다. 해당 페이지와 카테고리의 베스트셀러로 연결하세요."
+      },
+      "newAction": {
+        "button": "새 액션",
+        "title": "새 액션",
+        "description": "Ansvisor가 찾은 액션과 함께 여기서 추적하려는 작업입니다.",
+        "titleLabel": "제목",
+        "titlePlaceholder": "예: 가격 비교 페이지 게시",
+        "why": "이유",
+        "optional": "선택 사항",
+        "whyPlaceholder": "무엇을 위한 것인지 한 문장으로",
+        "category": "카테고리",
+        "priority": "우선순위",
+        "tasks": "작업",
+        "taskPlaceholder": "작업을 입력하고 Enter를 누르세요",
+        "addTask": "추가",
+        "remove": "{label} 제거",
+        "about": "대상",
+        "aboutHint": "대상 프롬프트나 페이지를 지정하면 완료 후 Ansvisor가 결과를 측정할 수 있습니다.",
+        "promptsSearch": "프롬프트 검색…",
+        "noPrompts": "일치하는 프롬프트가 없습니다.",
+        "pagePlaceholder": "페이지 URL이나 경로를 입력하고 Enter를 누르세요",
+        "assignee": "담당자",
+        "unassigned": "미지정",
+        "dueDate": "마감일",
+        "cancel": "취소",
+        "create": "액션 만들기",
+        "created": "AC-{number} 추가됨",
+        "failed": "액션을 추가하지 못했습니다. 다시 시도하세요.",
+        "manualNote": "'직접 추가'로 표시됩니다"
       }
     },
     "gettingStarted": {

@@ -480,7 +480,8 @@
       "requestIntegrations": "Pedir una integración requiere un plan",
       "changeChatSettings": "Cambiar la configuración de Chat requiere un plan",
       "changeTags": "Cambiar las etiquetas requiere un plan",
-      "removeTags": "Eliminar etiquetas requiere un plan"
+      "removeTags": "Eliminar etiquetas requiere un plan",
+      "addActions": "Añadir acciones requiere un plan"
     },
     "plans": {
       "perMonthBilledYearly": "{price} al mes, facturado anualmente",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# tema} other {# temas}}",
         "platforms": "{count, plural, one {# plataforma} other {# plataformas}}",
         "regions": "{count, plural, one {# región} other {# regiones}}",
-        "competitors": "{count, plural, one {# competidor} other {# competidores}}"
+        "competitors": "{count, plural, one {# competidor} other {# competidores}}",
+        "manual": "Añadida a mano"
       },
       "removed": {
         "note": "({items} eliminados desde que se creó esta acción)",
@@ -2756,7 +2758,7 @@
         "setNewDate": "Establecer una nueva fecha",
         "statusLabel": "Estado",
         "events": {
-          "created": "{source, select, chat {Acción creada desde el Chat} ads {Acción creada desde Ads} other {Acción creada}}",
+          "created": "{source, select, chat {Acción creada desde el Chat} ads {Acción creada desde Ads} manual {Acción añadida a mano} other {Acción creada}}",
           "evidence_attached": "Hallazgo añadido desde el Chat: “{finding}”",
           "evidence_withdrawn": "Hallazgo del Chat retirado con Deshacer: “{finding}”",
           "file_attached": "Adjuntado desde el Chat a {task}{title}: “{file}”",
@@ -3038,7 +3040,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# página} other {# páginas}}",
           "competitors": "{count, plural, one {# competidor} other {# competidores}}",
-          "platforms": "Plataformas"
+          "platforms": "Plataformas",
+          "sourceManual": "Añadida a mano"
         },
         "topicOpportunity": {
           "source": "Origen",
@@ -3155,7 +3158,8 @@
           "rangeAll": "Todo el periodo",
           "pages": "Páginas al enviarse",
           "figures": "{citations, plural, one {# cita} other {# citas}} · {sessions, plural, one {# sesión} other {# sesiones}} · {aiVisits, plural, one {# visita de IA} other {# visitas de IA}}"
-        }
+        },
+        "noSignalsManual": "Esta acción se añadió a mano, así que no tiene señales de detección. Su evidencia es lo que escribiste en la pestaña Resumen y lo que se añada después en el Historial."
       },
       "runAgent": {
         "button": "Ejecutar agente",
@@ -3226,6 +3230,35 @@
         "also": "También conviene hacer aquí",
         "alsoLine": "{name} · {share, number, percent} de las búsquedas con IA",
         "alsoGuideLine": "{name} junto a {page}: todavía ninguna de sus páginas guía a los compradores hacia su categoría {category}. Enlácela a esa página y a los más vendidos de la categoría."
+      },
+      "newAction": {
+        "button": "Nueva acción",
+        "title": "Nueva acción",
+        "description": "Trabajo que quieres seguir aquí, junto a las acciones que encuentra Ansvisor.",
+        "titleLabel": "Título",
+        "titlePlaceholder": "p. ej. Publicar la página de comparación de precios",
+        "why": "Por qué",
+        "optional": "opcional",
+        "whyPlaceholder": "Para qué sirve, en una frase",
+        "category": "Categoría",
+        "priority": "Prioridad",
+        "tasks": "Tareas",
+        "taskPlaceholder": "Escribe una tarea y pulsa Enter",
+        "addTask": "Añadir",
+        "remove": "Quitar {label}",
+        "about": "Sobre",
+        "aboutHint": "Los prompts o páginas a los que se refiere permiten a Ansvisor medir el resultado cuando esté hecha.",
+        "promptsSearch": "Busca en tus prompts…",
+        "noPrompts": "Ningún prompt coincide.",
+        "pagePlaceholder": "Escribe la URL o ruta de una página y pulsa Enter",
+        "assignee": "Responsable",
+        "unassigned": "Sin asignar",
+        "dueDate": "Fecha límite",
+        "cancel": "Cancelar",
+        "create": "Crear acción",
+        "created": "AC-{number} añadida",
+        "failed": "No se pudo añadir la acción. Inténtalo de nuevo.",
+        "manualNote": "Se muestra como «Añadida a mano»"
       }
     },
     "gettingStarted": {
