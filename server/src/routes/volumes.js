@@ -18,35 +18,15 @@ import {
   refreshBrandVolumes,
   getVolumeProgress,
 } from '../lib/volume-analysis.js';
+import {
+  claimVolumeAnalysis,
+  liveVolumeAnalysis,
+  releaseVolumeAnalysis,
+  trackVolumeProgress,
+} from '../lib/volume-claims.js';
 import logger from '../lib/logger.js';
 
 const router = Router();
-
-/**
- * Brands with a volume analysis in flight in this process. The work outlives
- * the request that starts it, so nothing else would stop a double-click from
- * starting a second pass over the same prompts.
- */
-const runningBrands = new Map();
-
-/**
- * Claim the brand, or report that someone already holds it. Claiming and
- * testing are one step on purpose: a check followed by an await leaves a gap
- * two clicks can both pass through.
- */
-function claimVolumeAnalysis(brandId) {
-  if (runningBrands.has(brandId)) return false;
-  runningBrands.set(brandId, { done: 0, total: 0 });
-  return true;
-}
-
-function trackVolumeProgress(brandId, progress) {
-  if (runningBrands.has(brandId)) runningBrands.set(brandId, progress);
-}
-
-function releaseVolumeAnalysis(brandId) {
-  runningBrands.delete(brandId);
-}
 
 /**
  * POST /api/volumes/analyze
@@ -342,7 +322,7 @@ router.get('/status/:brandId', readVolumes, async (req, res) => {
     await assertBrandAccess(brandId, req.user.id);
 
     const { total, analyzed } = await getVolumeProgress(brandId);
-    const live = runningBrands.get(brandId);
+    const live = liveVolumeAnalysis(brandId);
 
     // While a run is going, `analyzed` counts rows that are all written at the
     // very end — it would read 0 for the whole wait and then jump to the total.
