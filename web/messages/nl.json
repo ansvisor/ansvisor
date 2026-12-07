@@ -17072,6 +17072,10 @@
       },
       "addAll": "Alles toevoegen",
       "newSuggestions": "Nieuwe suggesties",
+      "language": {
+        "label": "Taal",
+        "title": "De taal waarin nieuwe suggesties worden geschreven. Begint bij de contenttaal van je merk."
+      },
       "generatingSuggestions": "Bezig met genereren…",
       "addingAll": "Toevoegen…",
       "addAllTitle": "Voeg elke hieronder getoonde suggestie toe aan uw gevolgde prompts",

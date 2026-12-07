@@ -579,6 +579,15 @@ describe('refreshPromptSuggestions', () => {
     ]);
   });
 
+  it('asks for the language picked, and for none otherwise', async () => {
+    fetchMock.mockResolvedValue(json({ suggestions: [] }));
+    await refreshPromptSuggestions('b1', 'tr');
+    await refreshPromptSuggestions('b1');
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    const bodies = calls.slice(-2).map(([, init]) => JSON.parse(String(init.body)));
+    expect(bodies).toEqual([{ language: 'tr' }, {}]);
+  });
+
   it('says the brand needs a topic first', async () => {
     fetchMock.mockResolvedValueOnce(
       json(

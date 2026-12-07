@@ -17020,6 +17020,10 @@
       },
       "addAll": "全部添加",
       "newSuggestions": "新的建议",
+      "language": {
+        "label": "语言",
+        "title": "新建议使用的语言。默认是您品牌的内容语言。"
+      },
       "generatingSuggestions": "正在生成…",
       "addingAll": "正在添加…",
       "addAllTitle": "将下方列出的所有建议添加到您跟踪的 Prompts 中",

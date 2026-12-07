@@ -7,7 +7,7 @@ import { resolveModel } from '../lib/ai-provider.js';
 import { normalizeIntentQuery } from '../lib/intent-extraction.js';
 import { classifyAndCache } from '../lib/fanout-intent-cache.js';
 import { promptsFromTopicsSchema } from '../lib/brand-setup-input.js';
-import { getLanguageName } from '../lib/languages.js';
+import { LANGUAGE_NAMES, getLanguageName } from '../lib/languages.js';
 import {
   PlanLimitError,
   enforceFeature,
@@ -92,6 +92,14 @@ function refuseNoTopics(res) {
   return res.status(409).json({ error: NO_TOPICS_REFUSAL, code: 'no_topics' });
 }
 
+/** A refresh's body: the language to write in, when the person picked one. */
+const refreshBodySchema = z.object({
+  language: z
+    .string()
+    .refine((code) => Object.hasOwn(LANGUAGE_NAMES, code))
+    .optional(),
+});
+
 router.post(
   '/suggestions/:brandId/refresh',
   requireFeature('prompt_suggestions'),
@@ -99,10 +107,13 @@ router.post(
     try {
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
       await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      const body = refreshBodySchema.safeParse(req.body ?? {});
+      if (!body.success) return res.status(400).json({ error: 'Unknown language' });
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
       const suggestionsNow = await refreshBrandSuggestions(req.params.brandId, {
         orgId: brand.organization_id,
         log: req.log,
+        language: body.data.language,
       });
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {

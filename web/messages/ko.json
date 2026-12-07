@@ -17047,6 +17047,10 @@
       },
       "addAll": "모두 추가",
       "newSuggestions": "새 제안",
+      "language": {
+        "label": "언어",
+        "title": "새 제안이 작성되는 언어입니다. 처음에는 브랜드의 콘텐츠 언어로 설정됩니다."
+      },
       "generatingSuggestions": "생성 중…",
       "addingAll": "추가 중…",
       "addAllTitle": "아래에 표시된 모든 추천을 추적 중인 Prompts에 추가합니다",

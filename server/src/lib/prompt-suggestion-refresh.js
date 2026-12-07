@@ -341,11 +341,16 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
  * then `target` suggestions are asked for in parts of SUGGESTIONS_PER_CALL,
  * side by side (generatePart), each with its share of the data and its own
  * lean (PART_FOCUS). A part that fails is left out as long as one wrote a
- * list; with none, the first failure is thrown.
+ * list; with none, the first failure is thrown. `language`, a code the
+ * person picked for this refresh, is the one they are written in; without
+ * it, the brand's.
  */
-async function generateSuggestions(brandId, { orgId, log, target = SUGGESTIONS_PER_REFRESH }) {
+async function generateSuggestions(
+  brandId,
+  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language },
+) {
   const ctx = await loadSuggestionContext(brandId);
-  const langName = getLanguageName(ctx.brand.language);
+  const langName = getLanguageName(language || ctx.brand.language);
 
   // Real Search Console demand (#648) — [] for brands without GSC, which
   // keeps every prompt block below byte-identical to the pre-GSC behavior.
@@ -692,11 +697,12 @@ async function replaceNewSuggestions(brandId, generated, log) {
  * an opportunity (auto-prompt-suggestions.js).
  *
  * @param {string} brandId
- * @param {{ orgId: string, log: import('pino').Logger, plan?: object }} opts
+ * @param {{ orgId: string, log: import('pino').Logger, plan?: object, language?: string }} opts
  *   `plan`: the organization's, when the caller has it; else it is read.
+ *   `language`: the code the suggestions are written in; else the brand's.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
-export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
+export async function refreshBrandSuggestions(brandId, { orgId, log, plan, language }) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
   const {
@@ -710,6 +716,7 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan }) {
     orgId,
     log,
     target: suggestionTarget(orgPlan),
+    language,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();

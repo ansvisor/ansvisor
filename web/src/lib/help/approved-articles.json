@@ -5279,7 +5279,8 @@
         "catalog suggestions",
         "generate by topic",
         "edit suggestion",
-        "regenerate prompts"
+        "regenerate prompts",
+        "suggestion language"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5287,10 +5288,12 @@
         "new prompt ideas",
         "suggest queries",
         "ai generate prompts",
-        "prompts for a topic"
+        "prompts for a topic",
+        "suggestions in the wrong language",
+        "prompts in turkish"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -5315,6 +5318,10 @@
         {
           "heading": "Add, dismiss or refresh suggestions",
           "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+        },
+        {
+          "heading": "The language suggestions are written in",
+          "text": "Suggestions are written in your brand's content language. Admins and managers can pick another beside **New suggestions**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
         },
         {
           "heading": "New suggestions on their own",

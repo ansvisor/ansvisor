@@ -17067,6 +17067,10 @@
       },
       "addAll": "Tümünü Ekle",
       "newSuggestions": "Yeni öneriler",
+      "language": {
+        "label": "Dil",
+        "title": "Yeni önerilerin yazılacağı dil. Markanızın içerik diliyle başlar."
+      },
       "generatingSuggestions": "Oluşturuluyor…",
       "addingAll": "Ekleniyor…",
       "addAllTitle": "Aşağıda listelenen tüm önerileri takip edilen prompt'larınıza ekleyin",

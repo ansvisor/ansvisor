@@ -6,6 +6,8 @@ import messages from '../../../../../../messages/en.json';
 import type { PromptSuggestion, TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { SuggestionsCard } from './_suggestions-card';
+import { useBrandStore } from '@/stores/use-brand-store';
+import type { Brand } from '@/types';
 
 (
   globalThis as typeof globalThis & {
@@ -1147,5 +1149,57 @@ describe('the first list', () => {
     await render(0, undefined, { everGenerated: false });
     expect(actions.refreshPromptSuggestions).toHaveBeenCalledTimes(1);
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
+
+/**
+ * The language new suggestions are written in: the brand's, unless another
+ * is picked beside the button, such as after a setup in the wrong one.
+ */
+describe('SuggestionsCard — the language suggestions are written in', () => {
+  const pick = async (el: Element) => {
+    await act(async () => {
+      el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      (el as HTMLElement).click();
+    });
+  };
+  const picker = () => container.querySelector('[data-slot="suggestions-language"]')!;
+  const generate = () =>
+    [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Generate Suggestions',
+    )!;
+
+  beforeEach(() => {
+    useBrandStore.setState({ brands: [{ id: 'b1', language: 'en' } as Brand] });
+    actions.refreshPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [suggestion(7)] });
+  });
+  afterEach(() => useBrandStore.setState({ brands: [] }));
+
+  it("starts on the brand's language and asks for no other", async () => {
+    await render(0);
+    expect(picker().textContent).toContain('English (en)');
+    await act(async () => generate().click());
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined);
+  });
+
+  it('writes the next list in the language picked', async () => {
+    await render(0);
+    await pick(picker());
+    const turkish = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Turkish (tr)',
+    )!;
+    await act(async () => {
+      turkish.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await pick(turkish);
+    expect(picker().textContent).toContain('Turkish (tr)');
+    await act(async () => generate().click());
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr');
+  });
+
+  it('is not offered to those who cannot generate suggestions', async () => {
+    viewer.role = 'analyst';
+    await render(3);
+    expect(container.querySelector('[data-slot="suggestions-language"]')).toBeNull();
   });
 });
