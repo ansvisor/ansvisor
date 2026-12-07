@@ -14,7 +14,7 @@ import { parseResponse, countBrandMentions } from '../lib/response-parser.js';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
 import { readBrandAliases } from '../lib/brand-aliases-read.js';
-import { hasFeature, getPlan, isCloud } from '../config/plans.js';
+import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.js';
 import { applyPlanOverrides } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
@@ -79,13 +79,25 @@ export function runnablePlatforms(platforms, { shoppingEnabled, slotted } = {}) 
 export async function loadOrgPlanRow(orgId) {
   const read = (columns) =>
     supabaseAdmin.from('organizations').select(columns).eq('id', orgId).single();
-  const { data, error } = await read('plan, plan_overrides, add_on_slots');
+  // The no-card trial's columns too (00582): its plan is the trial's.
+  const trial = 'subscription_status, trial_without_card, no_card_trial_plan';
+  const { data, error } = await read(`plan, plan_overrides, add_on_slots, ${trial}`);
   if (!error) return data;
   if (/add_on_slots/.test(error.message ?? '')) {
-    const again = await read('plan, plan_overrides');
+    const again = await read(`plan, plan_overrides, ${trial}`);
     return again.data ? { ...again.data, add_on_slots: {} } : null;
   }
   return null;
+}
+
+/**
+ * The plan a run tracks with, as the API's plan-guard reads it: the plan,
+ * its overrides, and a free trial without a card (00582), whose Growth start
+ * also tracks Google AI Overviews. Without the trial, every AI Overviews
+ * task of a Growth-started trial was dropped as unslotted.
+ */
+export function runPlan(org) {
+  return applyNoCardTrial(applyPlanOverrides(getPlan(org?.plan), org), org);
 }
 
 /**
@@ -384,7 +396,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   let slotted = null;
   if (isCloud()) {
     const org = await loadOrgPlanRow(brand.organization_id);
-    plan = applyPlanOverrides(getPlan(org?.plan), org);
+    plan = runPlan(org);
     allowedModels = plan.limits.allowedModels ?? null;
     if (allowedModels) {
       logger.info({ brandId, allowedModels }, 'api-model tracking plan-gated for this org');
