@@ -53,7 +53,7 @@ import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
-import { NAV_ACTIVE, NAV_HOVER } from './nav-item-classes';
+import { NAV_ACTIVE, NAV_GROUP_TITLE, NAV_HOVER } from './nav-item-classes';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
 /**
@@ -415,7 +415,8 @@ export function Sidebar() {
                       <div
                         data-nav-group={group.title}
                         className={cn(
-                          'px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground',
+                          'px-2',
+                          NAV_GROUP_TITLE,
                           !getDashboardNavGroupHint(group.title, t) && 'mb-1',
                         )}
                       >
