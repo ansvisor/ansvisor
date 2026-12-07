@@ -12,9 +12,14 @@ describe('sheet sizes', () => {
   it('keeps a panel own width when compact, and widens it otherwise', () => {
     expect(sheetWidth('action', 'compact')).toBeNull();
     expect(sheetWidth('positions', 'wide')).toBe('min(1040px, calc(100vw - 240px))');
-    expect(sheetWidth('opportunity', 'full')).toBe('calc(100vw - 240px)');
-    // On a 1440px window Full screen is 1200px, so Wide must stay narrower than that.
-    expect(sheetWidth('opportunity', 'wide')).toBe('min(1040px, calc(100vw - 240px))');
+    expect(sheetWidth('action', 'wide')).toBe('min(960px, calc(100vw - 240px))');
+    expect(sheetWidth('positions', 'full')).toBe('calc(100vw - 240px)');
+    expect(sheetWidth('action', 'full')).toBe('calc(100vw - 240px)');
+  });
+
+  it('gives an opportunity the whole window in Full screen, and Wide halfway', () => {
+    expect(sheetWidth('opportunity', 'full')).toBe('100vw');
+    expect(sheetWidth('opportunity', 'wide')).toBe('calc((min(896px, 100vw) + 100vw) / 2)');
   });
 
   it('remembers each panel apart', () => {
