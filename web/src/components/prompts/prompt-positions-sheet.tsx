@@ -271,7 +271,7 @@ export function PromptPositionsSheet({
       <SheetContent
         style={sheetSize.style}
         className={cn(
-          'flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl',
+          '@container flex flex-col gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl',
           sheetSize.className,
         )}
       >
@@ -988,6 +988,16 @@ function dayTooltip(
   return `${dates.day(day)} · ${t('runs', { count: runs })}\n${mentionLine}\n${citationLine}`;
 }
 
+/** Up to a month of days fits as one row with dates under it in a wide panel. */
+const LABELLED_DAYS_MAX = 31;
+
+/** Every how many days a date is written under the row, so the dates never crowd. */
+function dayLabelStep(count: number): number {
+  if (count <= 10) return 1;
+  if (count <= 16) return 2;
+  return 7;
+}
+
 function Heatmap({ platform, days }: { platform: PlatformPositions; days: string[] }) {
   const byDay = useMemo(() => new Map(platform.days.map((d) => [d.day, d])), [platform.days]);
   // One tooltip for the row, showing whichever block is hovered: up to 90
@@ -997,40 +1007,64 @@ function Heatmap({ platform, days }: { platform: PlatformPositions; days: string
   const tooltip = useMemo(() => createTooltipHandle<string>(), []);
   const t = useTranslations('prompts.positionsSheet');
   const dates = useDateFormats();
+  // In a Wide or Full screen panel (the sheet is a container), up to a month
+  // of blocks stretch into one row with dates under them, so a bad day reads
+  // without hovering. Compact keeps the small blocks that wrap.
+  const labelled = days.length <= LABELLED_DAYS_MAX;
+  const step = dayLabelStep(days.length);
   return (
-    <div
-      role="img"
-      aria-label={t('heatmapLabel', {
-        platform: platform.label,
-        mentioned: platform.mentionedDays,
-        cited: platform.citedDays,
-        count: platform.trackedDays,
-      })}
-      className="mt-2 flex flex-wrap gap-[3px]"
-    >
-      {days.map((day) => {
-        const entry = byDay.get(day);
-        return (
-          <TooltipTrigger
-            key={day}
-            handle={tooltip}
-            payload={dayTooltip(day, entry, t, dates)}
-            delay={0}
-            closeDelay={0}
-            render={
-              <span
-                data-day={day}
-                className={cn('h-3 w-3 rounded-[3px]', CELL_CLASS[cellTone(entry)])}
-              />
-            }
-          />
-        );
-      })}
-      <Tooltip handle={tooltip}>
-        {({ payload }) => (
-          <TooltipContent className="whitespace-pre-line">{payload}</TooltipContent>
-        )}
-      </Tooltip>
+    <div className="mt-2">
+      <div
+        role="img"
+        aria-label={t('heatmapLabel', {
+          platform: platform.label,
+          mentioned: platform.mentionedDays,
+          cited: platform.citedDays,
+          count: platform.trackedDays,
+        })}
+        className={cn('flex flex-wrap gap-[3px]', labelled && '@4xl:flex-nowrap')}
+      >
+        {days.map((day) => {
+          const entry = byDay.get(day);
+          return (
+            <TooltipTrigger
+              key={day}
+              handle={tooltip}
+              payload={dayTooltip(day, entry, t, dates)}
+              delay={0}
+              closeDelay={0}
+              render={
+                <span
+                  data-day={day}
+                  className={cn(
+                    'h-3 w-3 rounded-[3px]',
+                    labelled && '@4xl:h-5 @4xl:w-auto @4xl:min-w-3 @4xl:flex-1',
+                    CELL_CLASS[cellTone(entry)],
+                  )}
+                />
+              }
+            />
+          );
+        })}
+        <Tooltip handle={tooltip}>
+          {({ payload }) => (
+            <TooltipContent className="whitespace-pre-line">{payload}</TooltipContent>
+          )}
+        </Tooltip>
+      </div>
+      {labelled && (
+        <div
+          aria-hidden
+          data-slot="heatmap-days"
+          className="mt-1 hidden gap-[3px] text-[10px] text-muted-foreground @4xl:flex"
+        >
+          {days.map((day, i) => (
+            <span key={day} className="min-w-3 flex-1 truncate text-center">
+              {i % step === 0 ? dates.shortDay(day) : ''}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -302,4 +302,26 @@ describe('PromptPositionsSheet', () => {
     const tooltip = document.querySelector('[data-slot="tooltip-content"]');
     expect(tooltip?.textContent).toContain('8 Eki 2026 · 1 run');
   });
+
+  it('writes the dates under a week of blocks for a wide panel, and keeps them from the screen reader', async () => {
+    await open();
+    const row = document.querySelector<HTMLElement>('[data-slot="heatmap-days"]')!;
+    // Shown only once the sheet is wide (a container query); Compact keeps the small blocks.
+    expect(row.className).toContain('hidden');
+    expect(row.className).toContain('@4xl:flex');
+    expect(row.getAttribute('aria-hidden')).toBe('true');
+    expect(row.textContent).toContain('Oct 8');
+    const block = document.querySelector<HTMLElement>('[data-day="2026-10-08"]')!;
+    expect(block.className).toContain('@4xl:flex-1');
+  });
+
+  it('adds the size buttons next to the close button', async () => {
+    await open();
+    const sizes = document.querySelectorAll('[data-action="sheet.size"]');
+    expect([...sizes].map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Compact',
+      'Wide',
+      'Full screen',
+    ]);
+  });
 });
