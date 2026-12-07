@@ -4,7 +4,7 @@ route: /dashboard/settings/menu-access
 keywords: [menu access, hide menu sections, role menu, customize menu, sidebar sections, page tabs, menu preview, connect ai apps, mcp button]
 synonyms: [hide pages from users, left menu per role, restrict menu, simplify sidebar, hide the mcp button]
 plan: all
-updated: 2026-12-06
+updated: 2026-12-07
 last_checked: 2026-12-06
 owner: Cihan
 app_version: 0.3.0
@@ -17,7 +17,7 @@ The page has three tabs: **Roles**, **People** (with how many people it lists) a
 
 ## One line per area
 
-The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. A short line under each title says so. Click **Visibility**, **Prompts**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too.
+The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. In light mode the titles are dark and bold so the two sections stand apart; a short grey line under each title says what it is for. Click **Visibility**, **Prompts**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too.
 
 ## Choose what each role sees
 

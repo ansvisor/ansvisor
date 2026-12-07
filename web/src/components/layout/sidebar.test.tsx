@@ -857,6 +857,13 @@ describe('Sidebar', () => {
       expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
         'Act · improve · win',
       );
+      // Near-black and semibold in light mode (option D), grey in dark; the hint stays grey.
+      expect(title.className).toContain('text-foreground');
+      expect(title.className).toContain('font-semibold');
+      expect(title.className).toContain('dark:text-muted-foreground');
+      expect(container.querySelector('[data-nav-group-hint="Analytics"]')!.className).toContain(
+        'text-muted-foreground',
+      );
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();

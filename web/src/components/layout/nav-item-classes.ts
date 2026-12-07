@@ -21,3 +21,11 @@ export const NAV_ACTIVE = NAV_ACTIVE_FILL;
 /** A hover is a lighter cream than the page you're on, so the two never mix. */
 export const NAV_HOVER =
   'hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent';
+
+/**
+ * A menu group's title (ANALYTICS, EXECUTION): near-black and semibold in
+ * light mode, so the sections read at a glance on the stone menu (owner,
+ * 7 Dec 2026, option D); its hint line stays grey. Dark mode keeps it grey.
+ */
+export const NAV_GROUP_TITLE =
+  'text-xs font-semibold uppercase tracking-wider text-foreground dark:font-medium dark:text-muted-foreground';
