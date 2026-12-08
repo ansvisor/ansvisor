@@ -34,11 +34,11 @@ import { WorkingDots } from './_working-dots';
  * motion. The card wraps on a narrow page: its buttons go under the text.
  */
 
-/** A ghost button on the card's grey: its hover shows. */
+/** A ghost button on the card: its hover shows. */
 const GHOST = 'hover:bg-foreground/5 dark:hover:bg-foreground/10';
 /**
  * The card's box: one line, about 56 px, with its tile (the owner's layout,
- * 2026-11-14), in the editor's own grey (globals.css --editor-agent-card).
+ * 2026-11-14), in the editor's own card colour (globals.css --editor-agent-card).
  */
 const CARD =
   'mx-4 mt-3 mb-1 flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-2xl border bg-editor-agent-card px-3.5 py-2 shadow-xs';

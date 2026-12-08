@@ -4470,8 +4470,8 @@ export function DraftEditor({
 
       {/* Embedded, the page over its bottom bar (CHAT-25 §4); else the page beside its panel. */}
       <div className={cn('flex min-h-0 flex-1', embedded && 'flex-col')}>
-        {/* The page is written on the editor's own white, off the stone ground
-            under the header (globals.css --editor-page). */}
+        {/* The page is written on the editor's own ground (globals.css
+            --editor-page), so the shared ground's changes don't move it. */}
         <div className={cn('flex min-w-0 flex-1 flex-col bg-editor-page', embedded && 'min-h-0')}>
           {/* From 80% of the month's AI usage, as on the other pages, as a strip
               like the agent's own notices. */}
