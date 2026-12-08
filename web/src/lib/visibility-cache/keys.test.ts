@@ -146,15 +146,24 @@ describe('insightsWindowKey', () => {
 });
 
 describe('the cached reads', () => {
-  it('are the Mentions and Citations reads and the filters', () => {
+  it('are the Mentions, Citations and Lost this week reads and the filters', () => {
     expect(Object.keys(CACHED_VISIBILITY_READS).sort()).toEqual([
       'citationGaps',
       'citationsOverview',
       'filterOptions',
+      'lostPrompts',
       'mentionsList',
       'mentionsOverview',
       'mentionsPerception',
     ]);
+  });
+
+  it('keys Lost this week by its country and topic alone', () => {
+    const key = CACHED_VISIBILITY_READS.lostPrompts!;
+    const now = at('2026-12-08T12:00:00Z');
+    expect(key([{ region: 'de', topicId: 't1' }], now)).toEqual({ region: 'de', topicId: 't1' });
+    // Empty and absent are the same "no filter".
+    expect(key([{ region: '', topicId: null }], now)).toEqual(key([undefined], now));
   });
 
   it('keys a Mentions table page by its window, table state and page', () => {

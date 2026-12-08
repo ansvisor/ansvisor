@@ -26,9 +26,10 @@ import {
 const GROUP = path.resolve(__dirname, '../app/[locale]/(dashboard)/dashboard/(brand-visibility)');
 
 describe('the tabs and their routes', () => {
-  it('are Overview, Mentions, Citations and Product Visibility, on the old pages’ addresses', () => {
+  it('are Overview, Lost this week, Mentions, Citations and Product Visibility, on the old pages’ addresses', () => {
     expect(BRAND_VISIBILITY_TABS).toEqual([
       { id: 'overview', href: '/dashboard/insights' },
+      { id: 'lost', href: '/dashboard/insights/lost' },
       { id: 'mentions', href: '/dashboard/mentions' },
       { id: 'citations', href: '/dashboard/citations' },
       { id: 'products', href: '/dashboard/shopping' },
@@ -37,7 +38,7 @@ describe('the tabs and their routes', () => {
 
   it('each has its own route under the shared layout, with its own loading and error states', () => {
     expect(existsSync(path.join(GROUP, 'layout.tsx'))).toBe(true);
-    for (const folder of ['insights', 'mentions', 'citations', 'shopping']) {
+    for (const folder of ['insights', 'insights/lost', 'mentions', 'citations', 'shopping']) {
       for (const file of ['page.tsx', 'loading.tsx', 'error.tsx']) {
         expect(existsSync(path.join(GROUP, folder, file)), `${folder}/${file}`).toBe(true);
       }
@@ -53,6 +54,7 @@ describe('the tabs and their routes', () => {
 
   it('knows the tab an address opens, and nothing else', () => {
     expect(brandVisibilityTabOf('/dashboard/insights')).toBe('overview');
+    expect(brandVisibilityTabOf('/dashboard/insights/lost')).toBe('lost');
     expect(brandVisibilityTabOf('/dashboard/mentions/')).toBe('mentions');
     expect(brandVisibilityTabOf('/dashboard/citations')).toBe('citations');
     expect(brandVisibilityTabOf('/dashboard/shopping')).toBe('products');
@@ -197,6 +199,22 @@ describe('a tab’s link', () => {
       '/dashboard/mentions?tab=perception&q=latte',
     );
     expect(brandVisibilityTabHref('citations', null, '?range=7d')).toBe('/dashboard/citations');
+  });
+
+  it('carries only the country and topic to Lost this week and back', () => {
+    // Lost this week compares fixed weeks on every engine.
+    expect(
+      brandVisibilityTabHref('lost', 'overview', '?range=90d&model=chatgpt-web&topic=t1&region=de'),
+    ).toBe('/dashboard/insights/lost?region=de&topic=t1');
+    expect(brandVisibilityTabHref('mentions', 'lost', '?region=de&topic=t1&cell=x')).toBe(
+      '/dashboard/mentions?region=de&topic=t1',
+    );
+    expect(brandVisibilityTabHref('lost', 'citations', '?preset=7d')).toBe(
+      '/dashboard/insights/lost',
+    );
+    expect(brandVisibilityTabHref('lost', 'lost', '?region=de&cell=x')).toBe(
+      '/dashboard/insights/lost?region=de&cell=x',
+    );
   });
 
   it('carries no filter to Product Visibility or from it, and keeps its own view', () => {

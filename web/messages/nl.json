@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "Zichtbaarheid",
       "overview": "Overzicht",
+      "lost": "Deze week verloren",
       "mentions": "Vermeldingen",
       "citations": "Citaties",
       "products": "Producten"
     },
     "pageName": {
       "mentions": "Zichtbaarheid · Vermeldingen",
+      "lost": "Zichtbaarheid · Deze week verloren",
       "citations": "Zichtbaarheid · Citaties"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "Het laden is mislukt of duurde te lang. Er is niets verloren gegaan: probeer het opnieuw.",
       "retry": "Opnieuw proberen",
       "overview": "Kon het overzicht niet laden",
+      "lost": "Kon Deze week verloren niet laden",
       "mentions": "Kon de vermeldingen niet laden",
       "citations": "Kon de citaten niet laden",
       "products": "Kon Product Visibility niet laden",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "Vraag Chat waarom",
     "trackingStopped": "Tracking gestopt"
+  },
+  "lost": {
+    "selectBrand": "Kies een merk om te zien wat het deze week verloor.",
+    "loadError": "Kon Deze week verloren niet laden",
+    "unavailable": "Deze week verloren is op deze installatie nog niet beschikbaar.",
+    "noData": "Nog geen antwoorden. Deze week verloren vergelijkt twee weken tracking.",
+    "empty": "Deze week niets verloren: elke Prompt die u vorige week noemde, doet dat nog steeds, op ongeveer dezelfde plek.",
+    "sectionLabel": "Deze week verloren",
+    "summary": {
+      "lost": "Deze week verloor u {losses, plural, one {# plek} other {# plekken}} in AI-antwoorden, bij {prompts, plural, one {# Prompt} other {# Prompts}}.",
+      "rival": "{rival} nam er {count, plural, one {# van} other {# van}} over.",
+      "engine": "De meeste bij {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}, vergeleken met de 7 dagen ervoor",
+    "weekLabel": "{from} – {to}",
+    "backLine": "{regained} van de {lastWeek} vorige week verloren plekken zijn terug",
+    "incomplete": "Sommige dagen worden nog geteld; de lijst kan na de volgende run veranderen.",
+    "askWhyText": "Waarom verloren we deze week deze plekken? {summary}",
+    "kpi": {
+      "lost": "Verloren plekken",
+      "lostTip": "Een plek is één Prompt op één engine. Hij is verloren als u daar vorige week genoemd werd en deze week niet, of 2 of meer plaatsen lager.",
+      "lostSub": "{prompts, plural, one {# Prompt} other {# Prompts}} · vorige week {lastWeek}",
+      "rival": "Nam er de meeste over",
+      "rivalTip": "Waar u een plek verloor: de concurrent die deze week in meer antwoorden genoemd wordt dan vorige week. Deze deed het het vaakst.",
+      "rivalSub": "{count, plural, one {# plek} other {# plekken}}",
+      "back": "Terug van vorige week",
+      "backTip": "Van de plekken die u vorige week verloor, die waar u deze week weer genoemd wordt, op ongeveer uw eerdere plaats.",
+      "backValue": "{regained} van {lastWeek}",
+      "backSub": "deze week weer genoemd",
+      "backNone": "Vorige week niets verloren"
+    },
+    "filters": {
+      "engine": "Engine",
+      "allEngines": "Alle engines",
+      "rival": "Nam uw plek in",
+      "allRivals": "Iedereen"
+    },
+    "table": {
+      "title": "Verloren Prompts",
+      "description": "Vorige week genoemd; deze week niet genoemd, of 2 of meer plaatsen lager. Kies een rij om de antwoorden te vergelijken.",
+      "prompt": "Prompt",
+      "engine": "Engine",
+      "beforeNow": "Eerst → nu",
+      "rival": "Nam uw plek in",
+      "named": "Genoemd",
+      "notNamed": "Niet genoemd",
+      "to": "naar",
+      "gone": "Verdwenen",
+      "dropped": "Gezakt",
+      "noMatch": "Geen verloren Prompts voor deze filters."
+    },
+    "compare": {
+      "selected": "Geselecteerd · {engine}",
+      "openPrompt": "Alle antwoorden",
+      "createAction": "Actie maken",
+      "askQuestion": "Waarom verloren we deze week onze plek in het antwoord van {engine} op “{prompt}”?",
+      "askQuestionRival": "{rival} nam onze plek in.",
+      "before": "Vorige week · {range}",
+      "now": "Deze week · {range}",
+      "youAt": "U: {place}",
+      "youNotNamed": "U: niet genoemd",
+      "citedPages": "Geciteerde pagina's",
+      "noCitations": "Geen pagina's geciteerd",
+      "mark": {
+        "added": "Alleen deze week geciteerd",
+        "removed": "Alleen vorige week geciteerd",
+        "kept": "In beide geciteerd"
+      },
+      "legend": "+ alleen deze week geciteerd · − alleen vorige week geciteerd · • in beide geciteerd",
+      "openAnswer": "Antwoord openen",
+      "noAnswer": "Geen antwoord om te tonen voor deze week.",
+      "loadError": "Kon de twee antwoorden niet laden",
+      "actionTitle": "“{prompt}” terugwinnen op {engine}",
+      "actionWhyGone": "{engine} noemde ons vorige week in {mentions} van {answers} antwoorden en deze week in geen enkel.",
+      "actionWhyDropped": "{engine} noemde ons vorige week op {before} en deze week op {now}.",
+      "actionWhyRival": "{rival} nam onze plek in."
+    },
+    "chat": {
+      "why": "Waarom verloren we deze week deze plekken?",
+      "who": "Wie neemt onze plek in, en met welke pagina's?",
+      "winBack": "Hoe winnen we deze Prompts terug?"
+    }
   },
   "actionCenter": {
     "dismissReason": {

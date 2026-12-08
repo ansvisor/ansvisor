@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "Widoczność",
       "overview": "Przegląd",
+      "lost": "Stracone w tym tygodniu",
       "mentions": "Wzmianki",
       "citations": "Cytowania",
       "products": "Produkty"
     },
     "pageName": {
       "mentions": "Widoczność · Wzmianki",
+      "lost": "Widoczność · Stracone w tym tygodniu",
       "citations": "Widoczność · Cytowania"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "Odczyt nie powiódł się lub trwał zbyt długo. Nic nie zostało utracone: spróbuj ponownie.",
       "retry": "Ponów",
       "overview": "Nie udało się załadować przeglądu",
+      "lost": "Nie udało się wczytać sekcji Stracone w tym tygodniu",
       "mentions": "Nie udało się załadować wzmianek",
       "citations": "Nie udało się załadować cytowań",
       "products": "Nie udało się załadować sekcji Widoczność produktów",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "Zapytaj na czacie o przyczynę",
     "trackingStopped": "Śledzenie zatrzymane"
+  },
+  "lost": {
+    "selectBrand": "Wybierz markę, aby zobaczyć, co straciła w tym tygodniu.",
+    "loadError": "Nie udało się wczytać sekcji Stracone w tym tygodniu",
+    "unavailable": "Sekcja Stracone w tym tygodniu nie jest jeszcze dostępna w tej instalacji.",
+    "noData": "Brak odpowiedzi. Stracone w tym tygodniu porównuje dwa tygodnie śledzenia.",
+    "empty": "W tym tygodniu nic nie stracono: każdy Prompt, który wymieniał Cię w zeszłym tygodniu, nadal to robi, mniej więcej na tym samym miejscu.",
+    "sectionLabel": "Stracone w tym tygodniu",
+    "summary": {
+      "lost": "W tym tygodniu w odpowiedziach AI straciłeś {losses, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}, w {prompts, plural, one {# Prompcie} few {# Promptach} many {# Promptach} other {# Promptach}}.",
+      "rival": "{rival} zajął {count, plural, one {# z nich} few {# z nich} many {# z nich} other {# z nich}}.",
+      "engine": "Najwięcej w {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}, w porównaniu z 7 dniami wcześniej",
+    "weekLabel": "{from} – {to}",
+    "backLine": "Wróciło {regained} z {lastWeek} miejsc straconych w zeszłym tygodniu",
+    "incomplete": "Niektóre dni są jeszcze liczone; lista może się zmienić po następnym uruchomieniu.",
+    "askWhyText": "Dlaczego straciliśmy te miejsca w tym tygodniu? {summary}",
+    "kpi": {
+      "lost": "Stracone miejsca",
+      "lostTip": "Miejsce to jeden Prompt w jednym silniku. Jest stracone, gdy w zeszłym tygodniu byłeś tam wymieniony, a w tym nie jesteś albo jesteś 2 lub więcej pozycji niżej.",
+      "lostSub": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} · w zeszłym tygodniu {lastWeek}",
+      "rival": "Zajął najwięcej",
+      "rivalTip": "Tam, gdzie straciłeś miejsce: konkurent wymieniany w tym tygodniu w większej liczbie odpowiedzi niż w zeszłym. Ten robił to najczęściej.",
+      "rivalSub": "{count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}",
+      "back": "Wróciło z zeszłego tygodnia",
+      "backTip": "Spośród miejsc straconych w zeszłym tygodniu te, w których w tym tygodniu znów jesteś wymieniony, mniej więcej na dawnej pozycji.",
+      "backValue": "{regained} z {lastWeek}",
+      "backSub": "znów wymieniony w tym tygodniu",
+      "backNone": "W zeszłym tygodniu nic nie stracono"
+    },
+    "filters": {
+      "engine": "Silnik",
+      "allEngines": "Wszystkie silniki",
+      "rival": "Zajął Twoje miejsce",
+      "allRivals": "Ktokolwiek"
+    },
+    "table": {
+      "title": "Stracone Prompty",
+      "description": "Wymieniony w zeszłym tygodniu; w tym tygodniu niewymieniony albo 2 lub więcej pozycji niżej. Wybierz wiersz, aby porównać odpowiedzi.",
+      "prompt": "Prompt",
+      "engine": "Silnik",
+      "beforeNow": "Wcześniej → teraz",
+      "rival": "Zajął Twoje miejsce",
+      "named": "Wymieniony",
+      "notNamed": "Niewymieniony",
+      "to": "na",
+      "gone": "Wypadł",
+      "dropped": "Spadł",
+      "noMatch": "Żaden stracony Prompt nie pasuje do tych filtrów."
+    },
+    "compare": {
+      "selected": "Wybrano · {engine}",
+      "openPrompt": "Wszystkie odpowiedzi",
+      "createAction": "Utwórz działanie",
+      "askQuestion": "Dlaczego w tym tygodniu straciliśmy miejsce w odpowiedzi {engine} na „{prompt}”?",
+      "askQuestionRival": "{rival} zajął nasze miejsce.",
+      "before": "Zeszły tydzień · {range}",
+      "now": "Ten tydzień · {range}",
+      "youAt": "Ty: {place}",
+      "youNotNamed": "Ty: niewymieniony",
+      "citedPages": "Cytowane strony",
+      "noCitations": "Brak cytowanych stron",
+      "mark": {
+        "added": "Cytowana tylko w tym tygodniu",
+        "removed": "Cytowana tylko w zeszłym tygodniu",
+        "kept": "Cytowana w obu"
+      },
+      "legend": "+ cytowana tylko w tym tygodniu · − cytowana tylko w zeszłym tygodniu · • cytowana w obu",
+      "openAnswer": "Otwórz odpowiedź",
+      "noAnswer": "Brak odpowiedzi do pokazania w tym tygodniu.",
+      "loadError": "Nie udało się wczytać obu odpowiedzi",
+      "actionTitle": "Odzyskaj „{prompt}” w {engine}",
+      "actionWhyGone": "{engine} wymienił nas w zeszłym tygodniu w {mentions} z {answers} odpowiedzi, a w tym w żadnej.",
+      "actionWhyDropped": "{engine} wymienił nas w zeszłym tygodniu na pozycji {before}, a w tym na {now}.",
+      "actionWhyRival": "{rival} zajął nasze miejsce."
+    },
+    "chat": {
+      "why": "Dlaczego straciliśmy te miejsca w tym tygodniu?",
+      "who": "Kto zajmuje nasze miejsce i dzięki jakim stronom?",
+      "winBack": "Jak odzyskać te Prompty?"
+    }
   },
   "actionCenter": {
     "dismissReason": {

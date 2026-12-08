@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "可见度",
       "overview": "概览",
+      "lost": "本周失去",
       "mentions": "提及",
       "citations": "引用",
       "products": "产品"
     },
     "pageName": {
       "mentions": "可见度 · 提及",
+      "lost": "可见度 · 本周失去",
       "citations": "可见度 · 引用"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "读取失败或超时。数据未丢失，请重试。",
       "retry": "重试",
       "overview": "无法加载概览",
+      "lost": "无法加载“本周失去”",
       "mentions": "无法加载提及",
       "citations": "无法加载引用",
       "products": "无法加载产品可见度",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "向 Chat 咨询原因",
     "trackingStopped": "追踪已停止"
+  },
+  "lost": {
+    "selectBrand": "选择一个品牌，查看它本周失去了什么。",
+    "loadError": "无法加载“本周失去”",
+    "unavailable": "此安装尚不支持“本周失去”。",
+    "noData": "还没有回答。“本周失去”会比较两周的追踪数据。",
+    "empty": "本周没有失去任何位置：上周提到你的每个 Prompt 本周仍然提到你，排名大致相同。",
+    "sectionLabel": "本周失去",
+    "summary": {
+      "lost": "本周你在 AI 回答中失去了 {losses, plural, other {# 个位置}}，涉及 {prompts, plural, other {# 个 Prompt}}。",
+      "rival": "其中 {count, plural, other {# 个}}被 {rival} 占据。",
+      "engine": "最多的是 {engine}（{count}）。"
+    },
+    "weekRange": "{from} – {to}，与之前 7 天相比",
+    "weekLabel": "{from} – {to}",
+    "backLine": "上周失去的 {lastWeek} 个位置中已有 {regained} 个回来",
+    "incomplete": "部分日期仍在统计中；下次运行后列表可能会变化。",
+    "askWhyText": "本周我们为什么失去了这些位置？{summary}",
+    "kpi": {
+      "lost": "失去的位置",
+      "lostTip": "一个位置指一个引擎上的一个 Prompt。如果上周你在那里被提到，而本周没有被提到，或排名下降 2 位或以上，就算失去。",
+      "lostSub": "{prompts, plural, other {# 个 Prompt}} · 上周 {lastWeek}",
+      "rival": "占据最多的竞争对手",
+      "rivalTip": "在你失去位置的地方，本周比上周出现在更多回答中的竞争对手。这家出现得最频繁。",
+      "rivalSub": "{count, plural, other {# 个位置}}",
+      "back": "从上周回来的位置",
+      "backTip": "上周失去的位置中，本周再次以大致原来的排名被提到的那些。",
+      "backValue": "{lastWeek} 个中的 {regained} 个",
+      "backSub": "本周再次被提到",
+      "backNone": "上周没有失去位置"
+    },
+    "filters": {
+      "engine": "引擎",
+      "allEngines": "所有引擎",
+      "rival": "占据你位置的对手",
+      "allRivals": "全部"
+    },
+    "table": {
+      "title": "失去的 Prompt",
+      "description": "上周被提到；本周未被提到，或排名下降 2 位或以上。选择一行以比较回答。",
+      "prompt": "Prompt",
+      "engine": "引擎",
+      "beforeNow": "之前 → 现在",
+      "rival": "占据你位置的对手",
+      "named": "被提到",
+      "notNamed": "未被提到",
+      "to": "→",
+      "gone": "消失",
+      "dropped": "下降",
+      "noMatch": "没有符合这些筛选条件的失去 Prompt。"
+    },
+    "compare": {
+      "selected": "已选择 · {engine}",
+      "openPrompt": "全部回答",
+      "createAction": "创建操作",
+      "askQuestion": "本周我们为什么在 {engine} 对“{prompt}”的回答中失去了位置？",
+      "askQuestionRival": "{rival} 占据了我们的位置。",
+      "before": "上周 · {range}",
+      "now": "本周 · {range}",
+      "youAt": "你：{place}",
+      "youNotNamed": "你：未被提到",
+      "citedPages": "被引用的页面",
+      "noCitations": "没有被引用的页面",
+      "mark": {
+        "added": "仅本周被引用",
+        "removed": "仅上周被引用",
+        "kept": "两周都被引用"
+      },
+      "legend": "+ 仅本周被引用 · − 仅上周被引用 · • 两周都被引用",
+      "openAnswer": "打开回答",
+      "noAnswer": "本周没有可显示的回答。",
+      "loadError": "无法加载这两个回答",
+      "actionTitle": "在 {engine} 上夺回“{prompt}”",
+      "actionWhyGone": "{engine} 上周在 {answers} 个回答中有 {mentions} 个提到我们，本周一个都没有。",
+      "actionWhyDropped": "{engine} 上周以 {before} 提到我们，本周以 {now} 提到我们。",
+      "actionWhyRival": "{rival} 占据了我们的位置。"
+    },
+    "chat": {
+      "why": "本周我们为什么失去了这些位置？",
+      "who": "谁在占据我们的位置，用的是哪些页面？",
+      "winBack": "我们如何夺回这些 Prompt？"
+    }
   },
   "actionCenter": {
     "dismissReason": {
