@@ -11387,7 +11387,9 @@
       "dailyCaveat": "일별 점은 각 날의 답변만으로 점수를 매깁니다. 하루 사이의 변화는 실제 변화뿐 아니라 프롬프트나 플랫폼 구성의 차이, 또는 완료되지 않은 실행 때문일 수도 있습니다.",
       "periodLine": "기간 점수 {value}",
       "goal": "목표 {value}",
-      "goalLegend": "Action Center 목표"
+      "goalLegend": "Action Center 목표",
+      "actionCompleted": "완료: {title} · {date}",
+      "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
     },
     "topicMap": {
       "title": "주제별 경쟁사 비교",

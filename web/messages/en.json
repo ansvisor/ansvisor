@@ -11054,7 +11054,9 @@
       "dailyCaveat": "Daily points score each day's answers on their own. A move from one day to the next can reflect a different mix of prompts or platforms, or runs that didn't finish, not only a real change.",
       "periodLine": "Period score {value}",
       "goal": "Goal {value}",
-      "goalLegend": "Action Center goal"
+      "goalLegend": "Action Center goal",
+      "actionCompleted": "Completed: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
     },
     "topicMap": {
       "title": "Topics vs competitors",

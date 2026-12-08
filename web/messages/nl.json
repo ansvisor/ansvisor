@@ -11412,7 +11412,9 @@
       "dailyCaveat": "Dagelijkse punten scoren de antwoorden van elke dag afzonderlijk. Een verschil van de ene dag op de andere kan komen door een andere mix van prompts of platforms, of door runs die niet zijn afgerond, niet alleen door een echte verandering.",
       "periodLine": "Score van de periode {value}",
       "goal": "Doel {value}",
-      "goalLegend": "Doel in actiecentrum"
+      "goalLegend": "Doel in actiecentrum",
+      "actionCompleted": "Afgerond: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# actie afgerond} other {# acties afgerond}} · {date}"
     },
     "topicMap": {
       "title": "Onderwerpen vergeleken met concurrenten",
