@@ -10,7 +10,8 @@ import { emailsOf } from '../pulse/audience.js';
 import { DAY_2_IDEAS } from './day-2-ideas.js';
 import { DAY_3_COMPETITOR } from './day-3-competitor.js';
 import { DAY_5_ASK_CHAT } from './day-5-ask-chat.js';
-import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
+import { DAY_8_OFFER } from './day-8-offer.js';
+import { endedOrgs, orgAdmins, primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
 
 /**
  * The free trial's e-mails (owner, 2026-12-08), cloud only: a few mails on
@@ -18,19 +19,25 @@ import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
  * Trial tips (Settings › Notifications, kind trial_tips, on by default).
  *
  * A mail (LIFECYCLE_MAILS) is
- *   { key, firstDay, lastDay,
- *     prepare({ org, brand, day, now }) → its data, or null while it isn't ready,
+ *   { key, firstDay, lastDay, audience?,
+ *     prepare({ org, brand, day, now, start }) → its data, or null while it isn't
+ *       ready (`start`: the trial's, trialStartOf),
  *     render(data, locale) → { subject, html } }.
+ * `audience` (AUDIENCES) says which workspaces it is for: 'trialing' (the
+ * default), those in their trial; 'ended_unpaid', those whose trial ended
+ * without a plan ever being paid for (endedUnpaid), whose mails go to the
+ * workspace's admins only, as only they can choose a plan.
  * The hourly sweep (sendLifecycleEmails):
- *   1. reads the workspaces in their trial, and each one's trial day (day 0
- *      the first 24 hours from its start, trialStartOf);
+ *   1. reads the workspaces of each audience, and each one's trial day (day
+ *      0 the first 24 hours from its start, trialStartOf);
  *   2. takes the first mail whose days hold today and that someone of the
  *      workspace hasn't had yet; prepare() null skips the workspace this
  *      hour, so a mail waits for its data until its lastDay, then gives up;
  *   3. sends it, once per person and workspace (notification_sends, subject
  *      "<key>:<org id>"), to everyone who can see the workspace's first brand
- *      and has Trial tips on, in their language, between SEND_FROM and
- *      SEND_UNTIL in their own time zone (Settings › Account, else UTC);
+ *      (of an ended trial, its admins among them) and has Trial tips on, in
+ *      their language, between SEND_FROM and SEND_UNTIL in their own time
+ *      zone (Settings › Account, else UTC);
  *   4. never sends a workspace two different mails within ONE_A_DAY_MS.
  * A later mail joins by adding itself to LIFECYCLE_MAILS in day order.
  */
@@ -38,7 +45,32 @@ import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
 export const TRIAL_TIPS_KIND = 'trial_tips';
 
 /** The mails, in day order. */
-export const LIFECYCLE_MAILS = Object.freeze([DAY_2_IDEAS, DAY_3_COMPETITOR, DAY_5_ASK_CHAT]);
+export const LIFECYCLE_MAILS = Object.freeze([
+  DAY_2_IDEAS,
+  DAY_3_COMPETITOR,
+  DAY_5_ASK_CHAT,
+  DAY_8_OFFER,
+]);
+
+/** Which workspaces a mail is for (its `audience`). */
+export const AUDIENCES = Object.freeze({ trialing: 'trialing', endedUnpaid: 'ended_unpaid' });
+
+/** A mail's audience: 'trialing' unless it says otherwise. */
+export const audienceOf = (mail) => mail.audience ?? AUDIENCES.trialing;
+
+/**
+ * The statuses of a subscription that ended (Stripe's; the webhook writes
+ * canceled when one is deleted, as a trial without a card is at its end, or
+ * a card trial canceled in it). A payment still being retried (past_due,
+ * unpaid) is not ended: Billing asks for a new card then, not a plan.
+ */
+export const ENDED_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
+
+/**
+ * How long after the workspace was made a trial with a card may have
+ * started for its end to be told from a paid month's: see endedUnpaid.
+ */
+export const CARD_TRIAL_START_SLACK_DAYS = 14;
 
 /** The local hours a mail goes out in: the hourly sweep at :05 sends from 10:05. */
 export const SEND_FROM = 10;
@@ -64,6 +96,38 @@ export function trialStartOf(org) {
   const ends = Date.parse(org?.subscription_ends_at ?? '');
   if (Number.isFinite(ends)) return new Date(ends - TRIAL_DAYS * DAY_MS);
   return null;
+}
+
+/**
+ * Whether the workspace's free trial ended without a plan ever being paid
+ * for. The workspace keeps no record of a payment, so it is read from the
+ * dates the billing webhook leaves (`subscription_ends_at`, the end of the
+ * subscription's last period: while it trials, the trial's end; once paid,
+ * the paid month's or year's, a month or more later):
+ *   - its subscription ended (ENDED_STATUSES): trialing, active and a
+ *     payment being retried never count;
+ *   - its last period ended by the trial's end (trialStartOf + TRIAL_DAYS,
+ *     a day's leeway): a trial without a card starts on its own date
+ *     (no_card_trial_started_at), so a paid month, which ends 28 days or more
+ *     after it, shows;
+ *   - a trial with a card is dated by that same period end, so a paid month
+ *     would pass for a trial that started 3 weeks or more after its real
+ *     one: its start must be within CARD_TRIAL_START_SLACK_DAYS of the
+ *     workspace's creation (created_at). A first subscription always starts
+ *     with a trial, so a paid one can't fit; a trial started later than that
+ *     gets no mail.
+ */
+export function endedUnpaid(org) {
+  if (!ENDED_STATUSES.includes(org?.subscription_status)) return false;
+  const ends = Date.parse(org?.subscription_ends_at ?? '');
+  const start = trialStartOf(org);
+  if (!Number.isFinite(ends) || !start) return false;
+  if (ends > start.getTime() + (TRIAL_DAYS + 1) * DAY_MS) return false;
+  if (Number.isFinite(Date.parse(org?.no_card_trial_started_at ?? ''))) return true;
+  const created = Date.parse(org?.created_at ?? '');
+  return (
+    Number.isFinite(created) && start.getTime() - created <= CARD_TRIAL_START_SLACK_DAYS * DAY_MS
+  );
 }
 
 /** The trial's day at `now`: 0 for its first 24 hours. Null without a start. */
@@ -114,13 +178,20 @@ export function dueMails({
 /** The first of dueMails (above), or null. */
 export const dueMail = (input) => dueMails(input)[0] ?? null;
 
-/** One workspace's turn of the sweep: e-mails sent. */
-async function sendForOrg(org, now, mails) {
+/**
+ * One workspace's turn of the sweep: e-mails sent. `mails`: its audience's;
+ * `adminsOnly`: to its admins alone (an ended trial's).
+ */
+async function sendForOrg(org, now, mails, { adminsOnly = false } = {}) {
   const day = trialDay(org, now);
   if (day === null || !mails.some((mail) => day >= mail.firstDay && day <= mail.lastDay)) return 0;
   const brand = await primaryBrand(org.id);
   if (!brand) return 0;
-  const recipients = choosing(await brandAudience(org.id, brand.id, TRIAL_TIPS_KIND), 'on');
+  let recipients = choosing(await brandAudience(org.id, brand.id, TRIAL_TIPS_KIND), 'on');
+  if (adminsOnly) {
+    const admins = new Set(await orgAdmins(org.id));
+    recipients = recipients.filter((id) => admins.has(id));
+  }
   const sends = await sendsOf(TRIAL_TIPS_KIND, recipients);
   for (const mail of dueMails({ orgId: org.id, day, recipients, sends, now, mails })) {
     const subject = subjectOf(mail, org.id);
@@ -129,7 +200,7 @@ async function sendForOrg(org, now, mails) {
     const due = [...zones.keys()].filter((id) => inSendingHours(now, zones.get(id)));
     if (due.length === 0) continue;
 
-    const data = await mail.prepare({ org, brand, day, now });
+    const data = await mail.prepare({ org, brand, day, now, start: trialStartOf(org) });
     if (!data) {
       logger.info({ orgId: org.id, mail: mail.key, day }, '[lifecycle] mail not ready yet');
       continue;
@@ -169,12 +240,25 @@ async function sendMail({ mail, data, brand, subject, due }) {
  */
 export async function sendLifecycleEmails(now = new Date(), { mails = LIFECYCLE_MAILS } = {}) {
   if (!isCloud() || !emailReady()) return 0;
+  const trialing = mails.filter((mail) => audienceOf(mail) === AUDIENCES.trialing);
+  const ended = mails.filter((mail) => audienceOf(mail) === AUDIENCES.endedUnpaid);
+  const groups = [{ orgs: await trialingOrgs(), mails: trialing, adminsOnly: false }];
+  if (ended.length > 0) {
+    // Their trial ended by the last ended mail's last day: its period end is no earlier.
+    const lastDay = Math.max(...ended.map((mail) => mail.lastDay));
+    const since = new Date(now.getTime() - (lastDay - TRIAL_DAYS + 2) * DAY_MS);
+    const orgs = (await endedOrgs(ENDED_STATUSES, since)).filter(endedUnpaid);
+    groups.push({ orgs, mails: ended, adminsOnly: true });
+  }
   let sent = 0;
-  for (const org of await trialingOrgs()) {
-    try {
-      sent += await sendForOrg(org, now, mails);
-    } catch (err) {
-      logger.error({ err, orgId: org.id }, '[lifecycle] trial e-mail failed for a workspace');
+  for (const group of groups) {
+    if (group.mails.length === 0) continue;
+    for (const org of group.orgs) {
+      try {
+        sent += await sendForOrg(org, now, group.mails, { adminsOnly: group.adminsOnly });
+      } catch (err) {
+        logger.error({ err, orgId: org.id }, '[lifecycle] trial e-mail failed for a workspace');
+      }
     }
   }
   return sent;

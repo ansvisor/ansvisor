@@ -425,6 +425,67 @@
       "claude": "Claude",
       "chatgpt": "ChatGPT",
       "others": "Others"
+    },
+    "day8Offer": {
+      "subject": "Your free trial has ended. Your next chapter awaits your move",
+      "why": "You get this because your Ansvisor free trial ended.",
+      "used": {
+        "preheader": "Your data is saved. First month {offer}% off, or save {yearly}% yearly.",
+        "eyebrow": "Your free trial has ended",
+        "title": "Your next chapter is waiting for your move",
+        "intro": "Your data and settings are saved. Start your plan with {offer} and pick up right where you left off.",
+        "offer": "{percent}% off the first month",
+        "recapLead": "Your {days} days with {brand}:",
+        "promptsTracked": "Prompts tracked",
+        "visibility": "Visibility",
+        "aiVisits": "AI visits",
+        "up": "▲ +{delta} in {days} days",
+        "down": "▼ −{delta} in {days} days"
+      },
+      "low": {
+        "preheader": "Buyers asked AI {questions, plural, one {# question} other {# questions}}. It named {competitor} {theirs, plural, one {# time} other {# times}}, you {yours}.",
+        "eyebrow": "Your free trial has ended · your next chapter awaits",
+        "title": "AI recommended {competitor} {theirs, plural, one {# time} other {# times}}. {brand}: {yours}.",
+        "intro": "Ansvisor asked {platforms} {questions, plural, one {# question} other {# questions}} your buyers ask. Mentions out of {answers, plural, one {# answer} other {# answers}}:",
+        "ai": "AI",
+        "list": "{first} and {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand} (you)",
+        "missedHead": "Questions AI answered without you",
+        "missedYou": "✗ you",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "Why it matters:",
+      "need": "Buyers now ask ChatGPT and Google AI what to buy. If AI doesn't name you, they pick someone else. Ansvisor shows why, and what to fix first.",
+      "benefitsHead": "Why teams choose Ansvisor",
+      "benefits": {
+        "win": {
+          "title": "Win customers from AI",
+          "body": "Your buyers' questions asked on ChatGPT, Gemini and Google AI every day."
+        },
+        "fix": {
+          "title": "Know what to fix first",
+          "body": "The Action Center ranks the moves that win the most answers."
+        },
+        "revenue": {
+          "title": "See the revenue",
+          "body": "AI visits, key events and the pages they land on, from Google Analytics."
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "First month",
+      "yearly": "Yearly −{percent}%",
+      "perMonth": "/mo",
+      "billed": "billed {amount}/year",
+      "button": "Choose your plan →",
+      "offerNote": "Limited offer: {percent}% off your first month on monthly plans. No code needed."
     }
   }
 }
