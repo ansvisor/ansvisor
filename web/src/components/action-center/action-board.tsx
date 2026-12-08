@@ -1,0 +1,284 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { ArrowRight, Check, CirclePlay, Hourglass, Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { PageDot } from '@/components/layout/page-dot';
+import { useDotViewer } from '@/components/layout/menu-dot';
+import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { useActionAiText } from '@/hooks/use-action-ai-text';
+import type { ActionItem } from '@/lib/actions/action-center';
+import type { ActionStatus } from '@/lib/action-center/registry';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { actionTexts, assigneeLabel } from '@/lib/action-center/display';
+import {
+  BOARD_COLUMNS,
+  BOARD_COLUMN_CARDS,
+  BOARD_COMPLETED_DAYS,
+  boardColumns,
+  isInReview,
+  nextBoardStatus,
+  type BoardColumn,
+} from '@/lib/action-center/board';
+import { actionDots, localDay, pickDot } from '@/lib/page-dots';
+import { intlLocaleOf } from '@/lib/format';
+import { cn } from '@/lib/utils';
+import { AssigneeAvatar, NewMark, PRIORITY_BADGE } from './action-table';
+
+/** Each column's dot, the colour its status badge has in the list. */
+const COLUMN_DOT: Record<BoardColumn, string> = {
+  new: 'bg-blue-500',
+  in_progress: 'bg-teal-500',
+  on_hold: 'bg-amber-500',
+  completed: 'bg-green-500',
+};
+
+/** The button on a card, by where it takes the action. */
+const MOVE_ICON = { new: ArrowRight, in_progress: Check, on_hold: CirclePlay } as const;
+
+/**
+ * The Actions tab's Board (development plan, item 02): one column per status,
+ * New, In Progress, On Hold and Completed (the last 30 days), each ordered by
+ * the Priority Score. A card opens the action's drawer; its button moves it
+ * on: New starts, In Progress is done, On Hold resumes. The list's filters
+ * apply here too; Dismissed actions stay on the list and History.
+ */
+export function ActionBoard({
+  actions,
+  newIds,
+  onSelect,
+  onMove,
+  busyIds,
+  canMove = true,
+}: {
+  /** The actions the list's filters keep, whatever their status. */
+  actions: ActionItem[];
+  newIds?: Set<string>;
+  onSelect: (action: ActionItem) => void;
+  onMove: (action: ActionItem, status: ActionStatus) => void;
+  busyIds?: Set<string>;
+  canMove?: boolean;
+}) {
+  const t = useTranslations('actionCenter.actionsPage');
+  const tTexts = useTranslations('actionCenter.actionTexts');
+  // Read once for the whole board, as the list does: titles in the person's language.
+  const shownAction = useActionAiText(actions);
+  const columns = useMemo(() => boardColumns(actions), [actions]);
+  // Each column's "Show more": how many cards it shows past the first ones.
+  const [shown, setShown] = useState<Partial<Record<BoardColumn, number>>>({});
+
+  return (
+    <div
+      data-slot="action-board"
+      className="grid gap-3 md:grid-cols-2 xl:grid-cols-4"
+      aria-label={t('board.label')}
+      role="region"
+    >
+      {BOARD_COLUMNS.map((column) => {
+        const cards = columns[column];
+        const limit = shown[column] ?? BOARD_COLUMN_CARDS;
+        return (
+          <section
+            key={column}
+            data-column={column}
+            aria-labelledby={`board-${column}`}
+            className="flex min-w-0 flex-col gap-2 rounded-xl bg-muted/50 p-3 dark:bg-muted/30"
+          >
+            <header className="px-1">
+              <h3 id={`board-${column}`} className="flex items-center gap-2 text-sm font-semibold">
+                <span
+                  aria-hidden="true"
+                  className={cn('h-2 w-2 rounded-full', COLUMN_DOT[column])}
+                />
+                {t(`status.${column}`)}
+                <span className="rounded-full bg-background px-1.5 text-xs font-medium tabular-nums text-muted-foreground">
+                  {cards.length}
+                </span>
+              </h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {column === 'completed'
+                  ? t('board.columns.completed', { days: BOARD_COMPLETED_DAYS })
+                  : t(`board.columns.${column}`)}
+              </p>
+            </header>
+            {cards.length === 0 ? (
+              <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
+                {t('board.empty')}
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {cards.slice(0, limit).map((action) => (
+                  <li key={action.id}>
+                    <BoardCard
+                      action={action}
+                      title={actionTexts(shownAction(action), tTexts).title}
+                      isNew={newIds?.has(action.id) ?? false}
+                      busy={busyIds?.has(action.id) ?? false}
+                      canMove={canMove}
+                      onSelect={onSelect}
+                      onMove={onMove}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {cards.length > limit && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-xs"
+                data-action="actions.board.more"
+                onClick={() =>
+                  setShown((prev) => ({ ...prev, [column]: limit + BOARD_COLUMN_CARDS }))
+                }
+              >
+                {t('board.more', { count: Math.min(BOARD_COLUMN_CARDS, cards.length - limit) })}
+              </Button>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function BoardCard({
+  action,
+  title,
+  isNew,
+  busy,
+  canMove,
+  onSelect,
+  onMove,
+}: {
+  action: ActionItem;
+  title: string;
+  isNew: boolean;
+  busy: boolean;
+  canMove: boolean;
+  onSelect: (action: ActionItem) => void;
+  onMove: (action: ActionItem, status: ActionStatus) => void;
+}) {
+  const t = useTranslations('actionCenter.actionsPage');
+  const tCategories = useTranslations('actionCenter.actionCategories');
+  const tActions = useTranslations('readOnly.actions');
+  const locale = intlLocaleOf(useLocale());
+  const viewer = useDotViewer();
+  const { guard } = useUpgradeGate();
+  const next = nextBoardStatus(action.status);
+  const MoveIcon = next ? MOVE_ICON[action.status as keyof typeof MOVE_ICON] : null;
+  const moveLabel = next ? t(`board.move.${action.status}`) : null;
+  const who = action.assignee ? assigneeLabel(action.assignee) : t('everyone');
+  const date =
+    action.status === 'completed'
+      ? new Date(action.updatedAt).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
+      : action.dueDate
+        ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString(locale, {
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+          })
+        : null;
+
+  return (
+    <div
+      data-slot="board-card"
+      data-action-id={action.id}
+      className="rounded-lg border bg-card p-3 shadow-xs transition-colors hover:border-foreground/20"
+    >
+      <div className="flex flex-wrap items-center gap-1.5">
+        {action.priorityScore !== null && action.priorityLevel !== null ? (
+          <Badge
+            variant="outline"
+            className={cn('font-semibold tabular-nums', PRIORITY_BADGE[action.priorityLevel])}
+            title={t(`priority.levels.${action.priorityLevel}`)}
+          >
+            {action.priorityScore}
+          </Badge>
+        ) : null}
+        <Badge variant="outline" className="text-[10px]">
+          {tCategories(action.category)}
+        </Badge>
+        {isInReview(action) && (
+          <Badge
+            variant="outline"
+            data-slot="board-in-review"
+            className="gap-1 border-indigo-500/30 bg-indigo-500/10 text-[10px] text-indigo-700 dark:text-indigo-300"
+            title={t('board.inReviewHint')}
+          >
+            <Hourglass aria-hidden="true" className="h-3 w-3" />
+            {t('board.inReview')}
+          </Badge>
+        )}
+        {isNew && <NewMark />}
+        <PageDot dot={pickDot(actionDots(action, action.dotFacts, localDay(new Date())), viewer)} />
+      </div>
+
+      <button
+        type="button"
+        data-action="actions.board.open"
+        onClick={() => onSelect(action)}
+        className="mt-2 block w-full text-start text-sm font-medium leading-snug hover:underline focus-visible:underline focus-visible:outline-none"
+      >
+        <span className="sr-only">{actionCode(action)} · </span>
+        <span className="line-clamp-3">{title}</span>
+      </button>
+
+      {action.taskTotal > 0 && action.status !== 'completed' && (
+        <div className="mt-2" data-slot="board-steps">
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{t('board.steps')}</span>
+            <span className="tabular-nums">
+              {t('board.stepsValue', { completed: action.taskCompleted, total: action.taskTotal })}
+            </span>
+          </div>
+          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-amber-500/80"
+              style={{
+                width: `${Math.round((action.taskCompleted / action.taskTotal) * 100)}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="mt-2.5 flex items-center gap-2">
+        <AssigneeAvatar assignee={action.assignee} />
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+          {action.assignee ? who : null}
+          {action.assignee && date ? ' · ' : null}
+          {date
+            ? action.status === 'completed'
+              ? t('board.completedOn', { date })
+              : t('board.due', { date })
+            : null}
+        </span>
+        {next && MoveIcon && moveLabel && canMove && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-7 w-7 shrink-0"
+            aria-label={moveLabel}
+            title={moveLabel}
+            data-action={`actions.board.move.${action.status}`}
+            disabled={busy}
+            onClick={guard(() => onMove(action, next), {
+              action: tActions('changeActionStatus'),
+            })}
+          >
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <MoveIcon className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

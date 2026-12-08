@@ -2416,6 +2416,34 @@
         "description": "Aksiyonlarını görüntülemek için bir marka seçin."
       },
       "updateFailed": "Aksiyon güncellenemedi.",
+      "board": {
+        "label": "Aksiyon panosu",
+        "viewLabel": "Görünüm",
+        "view": {
+          "list": "Liste",
+          "board": "Pano"
+        },
+        "hint": "Her sütun Öncelik Skoru'na göre sıralı. Karttaki düğme kartı bir sonraki adıma taşır.",
+        "columns": {
+          "new": "Henüz başlanmadı",
+          "in_progress": "Ekibinizden biri ya da bir ajan üzerinde çalışıyor",
+          "on_hold": "Bir şey değişene kadar durduruldu",
+          "completed": "Son {days} günde tamamlananlar; daha eskiler Geçmiş'te"
+        },
+        "empty": "Burada bir şey yok",
+        "more": "{count} tane daha göster",
+        "steps": "Adımlar",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "İncelemede",
+        "inReviewHint": "Bu aksiyonun bir görevi ya da taslağı onay bekliyor",
+        "move": {
+          "new": "Başla: Devam Ediyor'a taşı",
+          "in_progress": "Tamamlandı olarak işaretle",
+          "on_hold": "Sürdür: Devam Ediyor'a taşı"
+        },
+        "due": "Termin {date}",
+        "completedOn": "{date} tarihinde tamamlandı"
+      },
       "priority": {
         "label": "Öncelik",
         "levels": {

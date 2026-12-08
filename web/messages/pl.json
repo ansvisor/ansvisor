@@ -2416,6 +2416,34 @@
         "description": "Wybierz markę, aby zobaczyć jej działania."
       },
       "updateFailed": "Nie udało się zaktualizować działania.",
+      "board": {
+        "label": "Tablica działań",
+        "viewLabel": "Widok",
+        "view": {
+          "list": "Lista",
+          "board": "Tablica"
+        },
+        "hint": "Każda kolumna jest posortowana według wyniku priorytetu. Przycisk na karcie przesuwa ją dalej.",
+        "columns": {
+          "new": "Jeszcze nierozpoczęte",
+          "in_progress": "Zajmuje się tym ktoś z zespołu lub agent",
+          "on_hold": "Wstrzymane, dopóki coś się nie zmieni",
+          "completed": "Ukończone w ciągu ostatnich {days} dni; starsze są w Historii"
+        },
+        "empty": "Nic tu nie ma",
+        "more": "Pokaż jeszcze {count}",
+        "steps": "Kroki",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "Do przeglądu",
+        "inReviewHint": "Zadanie lub wersja robocza tego działania czeka na zatwierdzenie",
+        "move": {
+          "new": "Rozpocznij: przenieś do W toku",
+          "in_progress": "Oznacz jako Ukończone",
+          "on_hold": "Wznów: przenieś do W toku"
+        },
+        "due": "Termin {date}",
+        "completedOn": "Ukończono {date}"
+      },
       "priority": {
         "label": "Priorytet",
         "levels": {

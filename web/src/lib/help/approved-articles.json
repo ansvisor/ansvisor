@@ -6,6 +6,12 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "board",
+        "board view",
+        "kanban",
+        "list view",
+        "in review",
+        "move an action",
         "today",
         "todays focus",
         "agent work",
@@ -65,7 +71,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -106,6 +112,10 @@
         {
           "heading": "Sort the list",
           "text": "The list opens on **Recently updated**: the most recently changed action first, by the date in the **Updated** column. **Sort** also offers **Priority**, the highest Priority Score first, and **Due date**, the soonest first.\n\nClick the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.\n\nFilters and the sort are kept in the page's address, so a sorted, filtered view can be shared."
+        },
+        {
+          "heading": "Board view",
+          "text": "**List** and **Board**, beside the category chips, switch how the **Actions** tab shows your actions. It starts on **List**; a link to the Board opens on it.\n\nThe Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with what was completed in the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20.\n\nA card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Click the title to open the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's."
         },
         {
           "heading": "Status, dismiss and delete",

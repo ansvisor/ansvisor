@@ -2417,6 +2417,34 @@
         "description": "Select a brand to view its actions."
       },
       "updateFailed": "Couldn't update the action.",
+      "board": {
+        "label": "Actions board",
+        "viewLabel": "View",
+        "view": {
+          "list": "List",
+          "board": "Board"
+        },
+        "hint": "Each column is ordered by Priority Score. The button on a card moves it on.",
+        "columns": {
+          "new": "Not started yet",
+          "in_progress": "Someone on your team or an agent is on it",
+          "on_hold": "Paused until something changes",
+          "completed": "Done in the last {days} days; older ones are on History"
+        },
+        "empty": "Nothing here",
+        "more": "Show {count} more",
+        "steps": "Steps",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "In review",
+        "inReviewHint": "A task or draft of this action waits for approval",
+        "move": {
+          "new": "Start: move to In Progress",
+          "in_progress": "Mark as Completed",
+          "on_hold": "Resume: move to In Progress"
+        },
+        "due": "Due {date}",
+        "completedOn": "Completed {date}"
+      },
       "priority": {
         "label": "Priority",
         "levels": {
