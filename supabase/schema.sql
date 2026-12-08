@@ -72763,7 +72763,7 @@ comment on table public.ga4_purchases is
 -- 00591: Visibility › Lost this week
 -- ============================================================================
 -- The prompts the brand lost on an engine this week (development plan, item
--- 5): for each prompt × engine (prompt_results.platform), the last 7 days
+-- 01): for each prompt × engine (prompt_results.platform), the last 7 days
 -- against the 7 before them. A cell is lost when the brand was named there
 -- last week and this week, with answers, it either
 --   * isn't named at all ('gone'), or
@@ -72771,7 +72771,9 @@ comment on table public.ga4_purchases is
 --     where it was named, 1 = first, as insights_prompt_daily.sum_position
 --     and position_count count it).
 -- The week ends on the brand's latest rollup day, not today, so a brand
--- whose run hasn't come yet today still compares two full weeks.
+-- whose run hasn't come yet today still compares two full weeks; or on
+-- p_to when given (the Monday summary e-mail's Sunday), so it matches the
+-- week the e-mail describes.
 --
 -- Beside each lost cell, the live competitor that took its place: the one
 -- named in more of this week's answers there than last week's, the most
@@ -72795,7 +72797,8 @@ comment on table public.ga4_purchases is
 create or replace function public.visibility_lost_prompts(
   p_brand_id uuid,
   p_region text default null,
-  p_topic_id uuid default null
+  p_topic_id uuid default null,
+  p_to date default null
 )
 returns jsonb
 language plpgsql
@@ -72814,9 +72817,12 @@ begin
     return null;
   end if;
 
-  select max(d.day) into v_to
-  from public.insights_prompt_daily d
-  where d.brand_id = p_brand_id;
+  v_to := p_to;
+  if v_to is null then
+    select max(d.day) into v_to
+    from public.insights_prompt_daily d
+    where d.brand_id = p_brand_id;
+  end if;
 
   if v_to is null then
     return jsonb_build_object(
@@ -72962,6 +72968,6 @@ begin
 end;
 $$;
 
-comment on function public.visibility_lost_prompts(uuid, text, uuid) is
-  'Visibility › Lost this week (00591): each prompt × engine where the brand was named last week and this week isn''t, or is named 2 places lower, with the live competitor that took its place, from the prompt-grain rollups. Null for a brand the caller can''t see.';
+comment on function public.visibility_lost_prompts(uuid, text, uuid, date) is
+  'Visibility › Lost this week (00591): each prompt × engine where the brand was named last week and this week isn''t, or is named 2 places lower, with the live competitor that took its place, from the prompt-grain rollups. The week ends on the latest rollup day, or on p_to. Null for a brand the caller can''t see.';
 

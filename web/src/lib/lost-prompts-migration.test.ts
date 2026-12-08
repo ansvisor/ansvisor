@@ -32,7 +32,7 @@ describe('00591_visibility_lost_prompts', () => {
     expect(statements).toHaveLength(2);
     expect(statements[0]).toMatch(/^create or replace function public\.visibility_lost_prompts\(/);
     expect(statements[1]).toMatch(
-      /^comment on function public\.visibility_lost_prompts\(uuid, text, uuid\)/,
+      /^comment on function public\.visibility_lost_prompts\(uuid, text, uuid, date\)/,
     );
   });
 
@@ -42,6 +42,13 @@ describe('00591_visibility_lost_prompts', () => {
     expect(statements[0]).toContain("set search_path to 'public'");
     expect(body).toMatch(
       /^ declare v_to date; v_result jsonb; begin if auth\.role\(\) is distinct from 'service_role' and not public\.can_access_brand\(p_brand_id\) then return null; end if;/,
+    );
+  });
+
+  it('ends the week on p_to when given, else on the brand’s latest rollup day', () => {
+    expect(statements[0]).toContain('p_to date default null');
+    expect(body).toContain(
+      'v_to := p_to; if v_to is null then select max(d.day) into v_to from public.insights_prompt_daily d where d.brand_id = p_brand_id; end if;',
     );
   });
 
