@@ -50,7 +50,12 @@ import { getContentUsage } from '@/lib/actions/content';
 import type { ContentUsage } from '@/lib/content-usage';
 import { percentageChange } from '@/lib/metrics';
 import { parseChangeDrivers, whyChanged, type WhyChanged } from '@/lib/insights-drivers';
-import { parseTrendMarkers, type TrendMarkerData } from '@/lib/insights-trend';
+import {
+  MAX_COMPLETED_ACTIONS,
+  parseCompletedActions,
+  parseTrendMarkers,
+  type TrendMarkerData,
+} from '@/lib/insights-trend';
 import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
 import { parseFunnelShare, type FunnelIntent } from '@/lib/insights-funnel';
@@ -1416,11 +1421,23 @@ async function getTrendMarkers(
   if (!opts?.days) return null;
   const supabase = await dbClient();
   const { dayFrom, dayTo } = opts.days;
-  const [markers, kpi] = await Promise.all([
+  const from = dayFrom ? `${dayFrom}T00:00:00Z` : undefined;
+  const to = dayTo ? `${dayTo}T23:59:59.999Z` : undefined;
+  // The brand's actions completed in the range, latest first (development
+  // plan 03). Brand-wide: an action belongs to no topic, region or model.
+  let completed = supabase
+    .from('actions')
+    .select('id, action_no, kind, payload, completed_at')
+    .eq('brand_id', brandId)
+    .eq('status', 'completed')
+    .not('completed_at', 'is', null);
+  if (from) completed = completed.gte('completed_at', from);
+  if (to) completed = completed.lte('completed_at', to);
+  const [markers, kpi, actions] = await Promise.all([
     supabase.rpc('insights_trend_markers', {
       p_brand_id: brandId,
-      p_from: dayFrom ? `${dayFrom}T00:00:00Z` : undefined,
-      p_to: dayTo ? `${dayTo}T23:59:59.999Z` : undefined,
+      p_from: from,
+      p_to: to,
       p_topic_id: opts.topicId ?? undefined,
     }),
     supabase
@@ -1430,10 +1447,13 @@ async function getTrendMarkers(
       .eq('kpi_key', 'ai_visibility')
       .eq('is_active', true)
       .maybeSingle(),
+    completed.order('completed_at', { ascending: false }).limit(MAX_COMPLETED_ACTIONS),
   ]);
   if (markers.error) throw new Error(markers.error.message);
   return {
     ...parseTrendMarkers(markers.data),
+    // A failed read of the actions only means no action markers.
+    actionsCompleted: actions.error ? [] : parseCompletedActions(actions.data),
     // A missing or unreadable KPI only means no goal line.
     goal: kpi.data ? Number(kpi.data.target) : null,
   };

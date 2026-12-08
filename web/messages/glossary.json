@@ -189,6 +189,34 @@
       "zh-CN": "选择",
       "ko": "선택하기",
       "ar": "الاختيار"
+    },
+    "Board": {
+      "tr": "Pano",
+      "de": "Board",
+      "fr": "Tableau",
+      "es": "Tablero",
+      "it": "Bacheca",
+      "pt-BR": "Quadro",
+      "nl": "Bord",
+      "ja": "ボード",
+      "pl": "Tablica",
+      "zh-CN": "看板",
+      "ko": "보드",
+      "ar": "لوحة"
+    },
+    "In review": {
+      "tr": "İncelemede",
+      "de": "In Prüfung",
+      "fr": "En revue",
+      "es": "En revisión",
+      "it": "In revisione",
+      "pt-BR": "Em revisão",
+      "nl": "Ter beoordeling",
+      "ja": "レビュー中",
+      "pl": "Do przeglądu",
+      "zh-CN": "审核中",
+      "ko": "검토 중",
+      "ar": "قيد المراجعة"
     }
   }
 }

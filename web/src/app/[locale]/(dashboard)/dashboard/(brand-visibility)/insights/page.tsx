@@ -36,6 +36,8 @@ import {
   type BreakdownMetric,
   type CoverageKpi,
 } from '@/lib/actions/tracking';
+import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
+import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import {
   getBrandFilterOptions,
   getInsightsData,
@@ -468,6 +470,22 @@ export default function InsightsPage() {
   const brandId = brand?.id;
   // Whether the person hid "What to do first" on this brand, read with the page's data.
   const firstMoves = useFirstMovesHidden(brandId);
+  // The brand's open actions by KPI, for the cards' "N open actions" (a
+  // failed read shows none). Read once a brand, not on every filter.
+  const [openActions, setOpenActions] = useState<{
+    brandId: string;
+    counts: OpenActionCounts;
+  } | null>(null);
+  useEffect(() => {
+    if (!brandId) return;
+    let current = true;
+    getOpenActionCountsByKpi(brandId)
+      .then((counts) => current && setOpenActions({ brandId, counts }))
+      .catch(() => current && setOpenActions(null));
+    return () => {
+      current = false;
+    };
+  }, [brandId]);
   // Another brand's last run is not this one's: forget it until the read says.
   const [runWindowBrand, setRunWindowBrand] = useState(brandId);
   if (runWindowBrand !== brandId) {
@@ -1108,6 +1126,7 @@ export default function InsightsPage() {
                     region: filters.region,
                     topic: filters.topic,
                   })}
+                  openActions={openActions?.brandId === brand.id ? openActions.counts : null}
                 />
               </div>
 

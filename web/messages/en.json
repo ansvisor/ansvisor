@@ -2276,6 +2276,8 @@
       },
       "allActions": "All",
       "fromProducts": "From Products",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "Show actions for every KPI",
       "filters": {
         "priority": "Priority",
         "status": "Status",
@@ -2417,6 +2419,34 @@
         "description": "Select a brand to view its actions."
       },
       "updateFailed": "Couldn't update the action.",
+      "board": {
+        "label": "Actions board",
+        "viewLabel": "View",
+        "view": {
+          "list": "List",
+          "board": "Board"
+        },
+        "hint": "Each column is ordered by Priority Score. The button on a card moves it on.",
+        "columns": {
+          "new": "Not started yet",
+          "in_progress": "Someone on your team or an agent is on it",
+          "on_hold": "Paused until something changes",
+          "completed": "Done in the last {days} days; older ones are on History"
+        },
+        "empty": "Nothing here",
+        "more": "Show {count} more",
+        "steps": "Steps",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "In review",
+        "inReviewHint": "A task or draft of this action waits for approval",
+        "move": {
+          "new": "Start: move to In Progress",
+          "in_progress": "Mark as Completed",
+          "on_hold": "Resume: move to In Progress"
+        },
+        "due": "Due {date}",
+        "completedOn": "Completed {date}"
+      },
       "priority": {
         "label": "Priority",
         "levels": {
@@ -10926,7 +10956,10 @@
       "basedOnAnswers": "{count, plural, one {Based on # answer} other {Based on # answers}}",
       "answersNameYou": "{count, plural, one {# answer names you} other {# answers name you}}",
       "seeAnswers": "See answers",
-      "seeAnswersLabel": "{metric}: see the answers behind it"
+      "seeAnswersLabel": "{metric}: see the answers behind it",
+      "openActions": "{count, plural, one {# open action} other {# open actions}}",
+      "openActionsView": "View",
+      "openActionsLabel": "{metric}: {count, plural, one {view the # open action} other {view the # open actions}}"
     },
     "summary": {
       "label": "Summary",
@@ -11054,7 +11087,9 @@
       "dailyCaveat": "Daily points score each day's answers on their own. A move from one day to the next can reflect a different mix of prompts or platforms, or runs that didn't finish, not only a real change.",
       "periodLine": "Period score {value}",
       "goal": "Goal {value}",
-      "goalLegend": "Action Center goal"
+      "goalLegend": "Action Center goal",
+      "actionCompleted": "Completed: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# action} other {# actions}} completed · {date}"
     },
     "topicMap": {
       "title": "Topics vs competitors",

@@ -35,6 +35,10 @@ vi.mock('@/lib/visibility-reads', () => ({
   getDataHealth: async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
+// The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
+vi.mock('@/lib/actions/open-actions-by-kpi', () => ({
+  getOpenActionCountsByKpi: vi.fn(async () => ({})),
+}));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
 // What the page tells Chat's side panel, last; and the panel itself, where a test gives one.
 const chatPage = vi.hoisted(() => ({ last: undefined as unknown }));

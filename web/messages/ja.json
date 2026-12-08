@@ -2275,6 +2275,8 @@
       },
       "allActions": "すべて",
       "fromProducts": "製品から",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "すべてのKPIのアクションを表示",
       "filters": {
         "priority": "優先度",
         "status": "ステータス",
@@ -2416,6 +2418,34 @@
         "description": "アクションを表示するブランドを選択してください。"
       },
       "updateFailed": "アクションを更新できませんでした。",
+      "board": {
+        "label": "アクションボード",
+        "viewLabel": "表示",
+        "view": {
+          "list": "リスト",
+          "board": "ボード"
+        },
+        "hint": "各列は優先度スコア順に並んでいます。カードのボタンで次の段階に進めます。",
+        "columns": {
+          "new": "まだ開始していません",
+          "in_progress": "チームの誰かまたはエージェントが対応中",
+          "on_hold": "状況が変わるまで一時停止",
+          "completed": "過去{days}日間に完了したもの。それより前は履歴にあります"
+        },
+        "empty": "ここには何もありません",
+        "more": "さらに{count}件表示",
+        "steps": "ステップ",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "レビュー中",
+        "inReviewHint": "このアクションのタスクまたは下書きが承認待ちです",
+        "move": {
+          "new": "開始：進行中に移動",
+          "in_progress": "完了にする",
+          "on_hold": "再開：進行中に移動"
+        },
+        "due": "期限 {date}",
+        "completedOn": "{date}に完了"
+      },
       "priority": {
         "label": "優先度",
         "levels": {
@@ -11283,7 +11313,10 @@
       "basedOnAnswers": "{count, plural, other {#件の回答に基づく}}",
       "answersNameYou": "{count, plural, other {#件の回答があなたに言及}}",
       "seeAnswers": "回答を見る",
-      "seeAnswersLabel": "{metric}: この数値の元になった回答を見る"
+      "seeAnswersLabel": "{metric}: この数値の元になった回答を見る",
+      "openActions": "{count, plural, other {未完了のアクション#件}}",
+      "openActionsView": "見る",
+      "openActionsLabel": "{metric}: {count, plural, other {未完了のアクション#件を見る}}"
     },
     "summary": {
       "label": "概要",
@@ -11411,7 +11444,9 @@
       "dailyCaveat": "日次の点は各日の回答を個別にスコア化します。日ごとの変化は、実際の変化だけでなく、プロンプトやプラットフォームの組み合わせの違いや、完了しなかった実行によるものの場合もあります。",
       "periodLine": "期間のスコア {value}",
       "goal": "目標 {value}",
-      "goalLegend": "アクションセンターの目標"
+      "goalLegend": "アクションセンターの目標",
+      "actionCompleted": "完了: {title} · {date}",
+      "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
     },
     "topicMap": {
       "title": "トピック vs 競合他社",

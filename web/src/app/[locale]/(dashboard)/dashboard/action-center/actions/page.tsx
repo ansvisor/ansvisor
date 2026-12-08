@@ -4,7 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { AlertCircle, Download, ListChecks, Loader2, Plus, Search, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Download,
+  LayoutList,
+  ListChecks,
+  Loader2,
+  Plus,
+  Search,
+  SquareKanban,
+  X,
+} from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -35,6 +45,7 @@ import {
   writeActionsVisit,
 } from '@/lib/action-center/actions-visit';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { isKpiKey as isActionKpiKey, type KpiKey as ActionKpiKey } from '@/lib/kpis/registry';
 import { actionCode, matchesActionCode } from '@/lib/action-center/action-ref';
 import {
   ACTION_CATEGORIES,
@@ -71,6 +82,8 @@ import {
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
 import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
+import { ActionBoard } from '@/components/action-center/action-board';
+import { ACTION_VIEWS, DEFAULT_ACTION_VIEW, type ActionView } from '@/lib/action-center/board';
 import { ActionDrawer } from '@/components/action-center/action-drawer';
 import { useStartNow } from '@/components/action-center/start-now';
 import { getStartNowWork } from '@/lib/actions/content-drafts';
@@ -206,12 +219,17 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [category, setCategory] = useState<CategoryChoice>('all');
   // "From Products" (ECOM-013): only what Product Visibility sent, beside the category.
   const [fromProducts, setFromProducts] = useState(false);
+  // One KPI's actions (?kpi=), from a Visibility card's "N open actions":
+  // a chip beside the categories, removed with its ×.
+  const [kpi, setKpi] = useState<ActionKpiKey | null>(null);
   const [priority, setPriority] = useState<PriorityLevel | 'all'>('all');
   const [status, setStatus] = useState<StatusChoice>(DEFAULT_STATUS);
   const [assignee, setAssignee] = useState<string>('all');
   // Most recently updated first, by the date the list shows (Updated).
   const [sort, setSort] = useState<ActionSort>(DEFAULT_ACTION_SORT);
   const [search, setSearch] = useState('');
+  // List, the default, or Board (development plan, item 02): ?view=board.
+  const [view, setView] = useState<ActionView>(DEFAULT_ACTION_VIEW);
   const [isExporting, setIsExporting] = useState(false);
   const { canManage } = useUserRole();
   // New action (admins and managers): its side panel, and the upgrade dialog
@@ -219,6 +237,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [adding, setAdding] = useState(false);
   const { guard } = useUpgradeGate();
   const tReadOnly = useTranslations('readOnly.actions');
+  const tRegistry = useTranslations('actionCenter.registry');
   // Rows with a menu change in flight.
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
   // The rows ticked for Dismiss or Delete together (admins and managers), and
@@ -265,6 +284,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setSort(parseActionSort(readUrlParam('sort')));
     setSearch(readUrlParam('q'));
     setFromProducts(readUrlParam('from') === 'products');
+    setView(readUrlChoice<ActionView>('view', ACTION_VIEWS, DEFAULT_ACTION_VIEW));
+    const kpiParam = readUrlParam('kpi');
+    setKpi(isActionKpiKey(kpiParam) ? kpiParam : null);
     setUrlRead(true);
   }, []);
 
@@ -282,6 +304,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
             sort,
             q: search.trim(),
             from: fromProducts ? 'products' : 'all',
+            view,
+            kpi: kpi ?? 'all',
           },
           {
             category: 'all',
@@ -290,12 +314,14 @@ function ActionsContent({ brand }: { brand: Brand }) {
             assignee: 'all',
             sort: DEFAULT_ACTION_SORT,
             from: 'all',
+            view: DEFAULT_ACTION_VIEW,
+            kpi: 'all',
           },
         ),
       300,
     );
     return () => clearTimeout(timer);
-  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts]);
+  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts, view, kpi]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -479,15 +505,16 @@ function ActionsContent({ brand }: { brand: Brand }) {
   // The card and its filter read one set, so they cannot disagree.
   const topIds = useMemo(() => topActionIds(actions ?? []), [actions]);
 
-  const visible = useMemo(() => {
+  // Every filter but the status: the Board's columns are the statuses.
+  const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    const filtered = (actions ?? []).filter((action) => {
+    return (actions ?? []).filter((action) => {
       if (focus === 'top' ? !topIds.has(action.id) : focus && !CARD_FILTERS[focus](action))
         return false;
       if (category !== 'all' && action.category !== category) return false;
       if (fromProducts && !FROM_PRODUCTS_KINDS.includes(action.kind)) return false;
+      if (kpi && !action.kpiKeys.includes(kpi)) return false;
       if (priority !== 'all' && action.priorityLevel !== priority) return false;
-      if (!matchesStatus(action, status)) return false;
       if (assignee !== 'all') {
         if (assignee === 'unassigned' ? action.assignee !== null : action.assignee?.id !== assignee)
           return false;
@@ -501,21 +528,13 @@ function ActionsContent({ brand }: { brand: Brand }) {
       }
       return true;
     });
-    return filtered.sort(compareActions(sort));
-  }, [
-    actions,
-    topIds,
-    focus,
-    category,
-    fromProducts,
-    priority,
-    status,
-    assignee,
-    search,
-    sort,
-    tTexts,
-    t,
-  ]);
+  }, [actions, topIds, focus, category, fromProducts, kpi, priority, assignee, search, tTexts, t]);
+
+  const visible = useMemo(
+    () => filtered.filter((action) => matchesStatus(action, status)).sort(compareActions(sort)),
+    [filtered, status, sort],
+  );
+  const board = view === 'board';
 
   const handleExportCsv = useCallback(async () => {
     if (visible.length === 0) return;
@@ -578,6 +597,10 @@ function ActionsContent({ brand }: { brand: Brand }) {
     () => inStatus.filter((action) => FROM_PRODUCTS_KINDS.includes(action.kind)).length,
     [inStatus],
   );
+  const kpiCount = useMemo(
+    () => (kpi ? inStatus.filter((action) => action.kpiKeys.includes(kpi)).length : 0),
+    [inStatus, kpi],
+  );
 
   const summary = useMemo(() => {
     const all = actions ?? [];
@@ -625,17 +648,20 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setFocus(focus === 'closedWeek' ? null : 'closedWeek');
   };
 
+  // The Board has no Status filter: its columns are the statuses.
   const hasActiveFilters =
     focus !== null ||
     category !== 'all' ||
+    kpi !== null ||
     priority !== 'all' ||
-    status !== DEFAULT_STATUS ||
+    (!board && status !== DEFAULT_STATUS) ||
     assignee !== 'all' ||
     search !== '';
 
   const clearFilters = () => {
     setFocus(null);
     setCategory('all');
+    setKpi(null);
     setPriority('all');
     setStatus(DEFAULT_STATUS);
     setAssignee('all');
@@ -702,6 +728,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   }
   if (status !== 'all')
     pageFilters.push({ key: 'status', label: t(`status.${status}`), value: status });
+  if (kpi) pageFilters.push({ key: 'kpi', label: tRegistry(`${kpi}.name`), value: kpi });
   useChatPageContext({
     pageName: t('title'),
     filters: pageFilters,
@@ -848,26 +875,42 @@ function ActionsContent({ brand }: { brand: Brand }) {
               onClick={() => setFromProducts((on) => !on)}
             />
           )}
+          {kpi && (
+            <KpiPill
+              label={t('kpiFilter', { kpi: tRegistry(`${kpi}.name`) })}
+              count={kpiCount}
+              removeLabel={t('kpiFilterClear')}
+              onRemove={() => setKpi(null)}
+            />
+          )}
         </div>
-        {/* One choice per column; a header click turns it the other way round, and
-            the trigger names that too ("Least recently updated"). */}
-        <Select
-          value={sort}
-          onValueChange={(v) => setSort((v ?? DEFAULT_ACTION_SORT) as ActionSort)}
-          items={ACTION_SORTS.map((key) => ({ value: key, label: t(`sort.${key}`) }))}
-        >
-          <SelectTrigger className="h-8 min-w-44 text-xs">
-            <span className="text-muted-foreground">{t('sort.label')}:</span>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ACTION_SORT_CHOICES.map((key) => (
-              <SelectItem key={key} value={key}>
-                {t(`sort.${key}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          <ViewToggle view={view} onChange={setView} />
+          {/* One choice per column; a header click turns it the other way round, and
+            the trigger names that too ("Least recently updated"). The Board orders
+            each column by the Priority Score. */}
+          {board ? (
+            <p className="text-xs text-muted-foreground">{t('board.hint')}</p>
+          ) : (
+            <Select
+              value={sort}
+              onValueChange={(v) => setSort((v ?? DEFAULT_ACTION_SORT) as ActionSort)}
+              items={ACTION_SORTS.map((key) => ({ value: key, label: t(`sort.${key}`) }))}
+            >
+              <SelectTrigger className="h-8 min-w-44 text-xs">
+                <span className="text-muted-foreground">{t('sort.label')}:</span>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ACTION_SORT_CHOICES.map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {t(`sort.${key}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -878,16 +921,18 @@ function ActionsContent({ brand }: { brand: Brand }) {
           options={PRIORITY_LEVELS.map((v) => ({ value: v, label: t(`priority.levels.${v}`) }))}
           allLabel={t('filters.all')}
         />
-        <FilterSelect
-          label={t('filters.status')}
-          value={status}
-          onChange={(v) => setStatus(v as StatusChoice)}
-          options={['open' as const, ...ACTION_STATUSES, 'stale' as const].map((v) => ({
-            value: v,
-            label: t(`status.${v}`),
-          }))}
-          allLabel={t('filters.all')}
-        />
+        {!board && (
+          <FilterSelect
+            label={t('filters.status')}
+            value={status}
+            onChange={(v) => setStatus(v as StatusChoice)}
+            options={['open' as const, ...ACTION_STATUSES, 'stale' as const].map((v) => ({
+              value: v,
+              label: t(`status.${v}`),
+            }))}
+            allLabel={t('filters.all')}
+          />
+        )}
         <FilterSelect
           label={t('filters.assignee')}
           value={assignee}
@@ -918,7 +963,15 @@ function ActionsContent({ brand }: { brand: Brand }) {
         )}
       </div>
 
-      {visible.length > 0 ? (
+      {board && filtered.length > 0 ? (
+        <ActionBoard
+          actions={filtered}
+          newIds={newIds}
+          onSelect={(action) => selectAction(action.id)}
+          onMove={(action, next) => changeStatus(action, next)}
+          busyIds={busyIds}
+        />
+      ) : !board && visible.length > 0 ? (
         <>
           <ActionTable
             actions={visible}
@@ -959,15 +1012,15 @@ function ActionsContent({ brand }: { brand: Brand }) {
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
           {/* Open by default: with every action closed, nothing is filtered but the status. */}
           <p className="text-sm text-muted-foreground">
-            {hasActiveFilters ? t('noResults') : t('noOpen')}
+            {hasActiveFilters || board ? t('noResults') : t('noOpen')}
           </p>
           <Button
             variant="outline"
             size="sm"
             className="mt-3"
-            onClick={hasActiveFilters ? clearFilters : () => setStatus('all')}
+            onClick={hasActiveFilters || board ? clearFilters : () => setStatus('all')}
           >
-            {hasActiveFilters ? t('filters.clear') : t('showAllStatuses')}
+            {hasActiveFilters || board ? t('filters.clear') : t('showAllStatuses')}
           </Button>
         </div>
       )}
@@ -984,6 +1037,48 @@ function ActionsContent({ brand }: { brand: Brand }) {
       />
     </div>,
     exportAction,
+  );
+}
+
+/** List or Board: two buttons, the one showing pressed. */
+function ViewToggle({
+  view,
+  onChange,
+}: {
+  view: ActionView;
+  onChange: (view: ActionView) => void;
+}) {
+  const t = useTranslations('actionCenter.actionsPage');
+  const icons = { list: LayoutList, board: SquareKanban } as const;
+  return (
+    <div
+      role="group"
+      aria-label={t('board.viewLabel')}
+      className="flex h-8 items-center rounded-md border bg-muted/40 p-0.5"
+    >
+      {ACTION_VIEWS.map((key) => {
+        const Icon = icons[key];
+        const active = view === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active}
+            data-action={`actions.view.${key}`}
+            onClick={() => onChange(key)}
+            className={cn(
+              'flex h-full items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium transition-colors',
+              active
+                ? 'bg-background text-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {t(`board.view.${key}`)}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -1045,5 +1140,37 @@ function CategoryPill({
       {label}
       <span className="text-xs text-muted-foreground">{count}</span>
     </button>
+  );
+}
+
+/** The KPI chip (?kpi=): on while it shows, the × takes it off. */
+function KpiPill({
+  label,
+  count,
+  removeLabel,
+  onRemove,
+}: {
+  label: string;
+  count: number;
+  removeLabel: string;
+  onRemove: () => void;
+}) {
+  return (
+    <span
+      data-slot="actions-kpi-filter"
+      className="flex h-8 items-center gap-1.5 rounded-md border border-foreground/20 bg-muted ps-3 pe-1 text-xs font-medium text-foreground"
+    >
+      {label}
+      <span className="text-xs text-muted-foreground">{count}</span>
+      <button
+        type="button"
+        aria-label={removeLabel}
+        title={removeLabel}
+        onClick={onRemove}
+        className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X className="h-3.5 w-3.5" aria-hidden />
+      </button>
+    </span>
   );
 }

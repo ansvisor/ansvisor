@@ -73,6 +73,14 @@ vi.mock('../pulse/metrics.js', () => ({
     reads.metrics[brandId] ?? { kpis: { totalResults: 0 } }
   ),
 }));
+// Each brand's lost spots for the week (pulse/lost.js).
+const lost = vi.hoisted(() => ({ byBrand: {}, asked: [] }));
+vi.mock('../pulse/lost.js', () => ({
+  readLostWeek: async (brandId, opts) => (
+    lost.asked.push([brandId, opts]),
+    lost.byBrand[brandId] ?? null
+  ),
+}));
 vi.mock('../traffic-digest/engine.js', () => ({
   readDigestData: async (brandId) => ({ brandId }),
   digestContent: (data) =>
@@ -140,6 +148,8 @@ beforeEach(() => {
   reads.metrics = {};
   reads.traffic = {};
   reads.asked = [];
+  lost.byBrand = {};
+  lost.asked = [];
   claims.taken = new Set();
   claims.asked = [];
   sendEmail.mockClear();
@@ -248,6 +258,35 @@ describe('the summary', () => {
     expect(quiet.subject).toBe('Your week in Ansvisor');
     expect(quiet.html).toContain('Your week at Acme');
     expect(quiet.html).toContain('2 actions done last week, 5 open.');
+  });
+
+  it('says the spots lost in AI answers under Visibility, with who took the most and a link', () => {
+    const spots = { losses: 4, prompts: 3, lastWeekLost: 0, regained: 0, top: [] };
+    const html = renderWeeklySummary(
+      {
+        range,
+        brands: [
+          {
+            brand: 'Acme',
+            visibility: {
+              ...pulse(),
+              lost: { ...spots, rival: { name: 'Kettle & Co', count: 2 } },
+            },
+          },
+          {
+            brand: 'Beta',
+            visibility: { ...pulse(), lost: { ...spots, losses: 1, prompts: 1, rival: null } },
+          },
+          { brand: 'Gamma', visibility: { ...pulse(), lost: null } },
+        ],
+      },
+      'en',
+    ).html;
+    expect(html).toContain(
+      '4 spots lost in AI answers, on 3 prompts, against the week before. Kettle &amp; Co took the most. · <a href="https://app.ansvisor.test/dashboard/insights/lost"',
+    );
+    expect(html).toContain('1 spot lost in AI answers, on 1 prompt, against the week before. · <a');
+    expect(html.match(/>See them<\/a>/g)).toHaveLength(2);
   });
 
   it('is nothing when no brand has anything to say', () => {
@@ -411,6 +450,8 @@ describe('sending the summaries', () => {
       'b1',
       { windowDays: 7, now: new Date('2026-11-22T23:59:59.000Z') },
     ]);
+    // The lost spots of the same Monday to Sunday, only for a brand with answers.
+    expect(lost.asked).toEqual([['b1', { to: '2026-11-22' }]]);
   });
 
   it('reads nothing nobody chose', async () => {
@@ -419,6 +460,7 @@ describe('sending the summaries', () => {
     reads.metrics = { b1: pulse() };
     expect(await sendWeeklySummaries(MONDAY)).toBe(0);
     expect(reads.asked).toEqual([]);
+    expect(lost.asked).toEqual([]);
   });
 });
 

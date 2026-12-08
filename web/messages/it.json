@@ -2275,6 +2275,8 @@
       },
       "allActions": "Tutte",
       "fromProducts": "Dai prodotti",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "Mostra le azioni di tutti i KPI",
       "filters": {
         "priority": "Priorità",
         "status": "Stato",
@@ -2416,6 +2418,34 @@
         "description": "Seleziona un brand per visualizzare le sue azioni."
       },
       "updateFailed": "Impossibile aggiornare l'azione.",
+      "board": {
+        "label": "Bacheca delle azioni",
+        "viewLabel": "Vista",
+        "view": {
+          "list": "Elenco",
+          "board": "Bacheca"
+        },
+        "hint": "Ogni colonna è ordinata per punteggio di priorità. Il pulsante su una scheda la fa avanzare.",
+        "columns": {
+          "new": "Non ancora iniziate",
+          "in_progress": "Qualcuno del tuo team o un agente ci sta lavorando",
+          "on_hold": "In pausa finché qualcosa non cambia",
+          "completed": "Completate negli ultimi {days} giorni; le più vecchie sono in Cronologia"
+        },
+        "empty": "Niente qui",
+        "more": "Mostra altre {count}",
+        "steps": "Passaggi",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "In revisione",
+        "inReviewHint": "Un’attività o una bozza di questa azione attende l’approvazione",
+        "move": {
+          "new": "Inizia: sposta in In corso",
+          "in_progress": "Segna come Completato",
+          "on_hold": "Riprendi: sposta in In corso"
+        },
+        "due": "Scadenza {date}",
+        "completedOn": "Completato il {date}"
+      },
       "priority": {
         "label": "Priorità",
         "levels": {
@@ -11293,7 +11323,10 @@
       "basedOnAnswers": "{count, plural, one {Basato su # risposta} other {Basato su # risposte}}",
       "answersNameYou": "{count, plural, one {# risposta ti nomina} other {# risposte ti nominano}}",
       "seeAnswers": "Vedi le risposte",
-      "seeAnswersLabel": "{metric}: vedi le risposte dietro il numero"
+      "seeAnswersLabel": "{metric}: vedi le risposte dietro il numero",
+      "openActions": "{count, plural, one {# azione aperta} other {# azioni aperte}}",
+      "openActionsView": "Vedi",
+      "openActionsLabel": "{metric}: {count, plural, one {vedi # azione aperta} other {vedi # azioni aperte}}"
     },
     "summary": {
       "label": "Riepilogo",
@@ -11421,7 +11454,9 @@
       "dailyCaveat": "I punti giornalieri valutano le risposte di ogni giorno separatamente. Una variazione da un giorno all'altro può dipendere da un diverso mix di prompt o piattaforme, o da esecuzioni non completate, non solo da un cambiamento reale.",
       "periodLine": "Punteggio del periodo {value}",
       "goal": "Obiettivo {value}",
-      "goalLegend": "Obiettivo Centro azioni"
+      "goalLegend": "Obiettivo Centro azioni",
+      "actionCompleted": "Completata: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# azione completata} other {# azioni completate}} · {date}"
     },
     "topicMap": {
       "title": "Argomenti e concorrenti",

@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
+import { Link, useRouter } from '@/i18n/navigation';
+import { actionTexts } from '@/lib/action-center/display';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -86,7 +88,9 @@ export function TrendViewSwitch({
  * The visibility trend card (VIS-007), as in the v2 mockup: the score over
  * the range, your line and the pinned competitors (chips to highlight them,
  * "Pin" to choose up to five, saved on the brand), the Action Center goal,
- * and markers for the days prompts were added. Rolling (default) or Daily
+ * and markers for the days prompts were added and actions were completed
+ * (development plan 03): a completed action's marker names it and opens
+ * it. Rolling (default) or Daily
  * points (#2371); the headline is the period's score either way.
  */
 export function TrendCard({
@@ -116,6 +120,8 @@ export function TrendCard({
   // A read-only workspace (plan not active): pinning opens the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tTexts = useTranslations('actionCenter.actionTexts');
+  const router = useRouter();
   const serverError = useServerErrorText();
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -157,18 +163,35 @@ export function TrendCard({
     }
   };
 
-  const describe = (m: TrendMarker) =>
-    t('promptsAdded', { count: m.count, date: dayLabel(m.day, locale) });
+  const describe = (m: TrendMarker) => {
+    const date = dayLabel(m.day, locale);
+    if (m.kind === 'prompts') return t('promptsAdded', { count: m.count, date });
+    return m.actions.length === 1
+      ? t('actionCompleted', { title: actionTexts(m.actions[0], tTexts).title, date })
+      : t('actionsCompleted', { count: m.actions.length, date });
+  };
+  // One action opens itself; a day of several opens the completed actions.
+  const hrefOf = (m: TrendMarker) =>
+    m.kind !== 'actions'
+      ? null
+      : m.actions.length === 1
+        ? `/dashboard/action-center/actions/${m.actions[0].id}`
+        : '/dashboard/action-center/actions?status=completed';
   // Every marker is listed below the chart; only those with a point are drawn on it.
   const daily = view === 'daily';
   // `?? []`: a trend read cached before Daily existed has no `daily`.
   const shownPoints = daily ? (data.daily ?? []) : data.points;
   const placed = markers
-    ? trendMarkers(markers, shownPoints).map((m) => ({
-        ...m,
-        glyph: '+',
-        title: describe(m),
-      }))
+    ? trendMarkers(markers, shownPoints).map((m) => {
+        const href = hrefOf(m);
+        return {
+          ...m,
+          glyph: m.kind === 'prompts' ? '+' : '✓',
+          title: describe(m),
+          href,
+          onOpen: href ? () => router.push(href) : undefined,
+        };
+      })
     : [];
   const goal =
     markers?.goal != null
@@ -289,11 +312,21 @@ export function TrendCard({
         {(placed.length > 0 || goal) && (
           <ul className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11.5px] text-muted-foreground">
             {placed.map((m) => (
-              <li key={`${m.kind}-${m.day}`} className="flex items-center gap-1.5">
+              <li
+                key={`${m.kind}-${m.day}`}
+                data-slot={`trend-marker-${m.kind}`}
+                className="flex items-center gap-1.5"
+              >
                 <span className="font-semibold text-foreground/70" aria-hidden>
                   {m.glyph}
                 </span>
-                {m.title}
+                {m.href ? (
+                  <Link href={m.href} className="hover:text-foreground hover:underline">
+                    {m.title}
+                  </Link>
+                ) : (
+                  m.title
+                )}
               </li>
             ))}
             {goal && (
