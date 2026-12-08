@@ -14965,6 +14965,13 @@
       "cancel": "Abbrechen",
       "confirm": "Dies schreiben",
       "pageUnread": "{page} konnte nicht gelesen werden: {why, select, blocked {die Website hat den Abruf blockiert} timeout {die Seite hat zu langsam geantwortet} missing {die Seite existiert nicht} other {die Seite war nicht erreichbar}}. Der Agent schreibt aus dem Briefing eine neue Version. Um stattdessen die Live-Seite zu optimieren, füge ihren Text im Editor ein.",
+      "own": {
+        "label": "Was geschrieben wird",
+        "improve": "{page} verbessern",
+        "improveHint": "Schlägt Änderungen an deiner Live-Seite vor",
+        "newPage": "Eine neue Seite zu diesem Thema schreiben",
+        "newPageHint": "Aus dem Briefing, als neue Seite. Deine Seite bleibt, wie sie ist."
+      },
       "similar": {
         "title": "{count, plural, one {Ihre Website hat eine ähnliche Seite} other {Ihre Website hat # ähnliche Seiten}}",
         "hint": "Erweitern Sie eine davon oder schreiben Sie trotzdem die neue Seite.",

@@ -14968,6 +14968,13 @@
       "cancel": "Annuler",
       "confirm": "Rédiger ceci",
       "pageUnread": "Impossible de lire {page} : {why, select, blocked {le site a bloqué la lecture} timeout {la page a répondu trop lentement} missing {la page n'existe pas} other {la page est injoignable}}. L'agent en rédige une nouvelle version à partir du brief. Pour optimiser plutôt la page en ligne, collez son texte dans l'éditeur.",
+      "own": {
+        "label": "Que rédiger",
+        "improve": "Améliorer {page}",
+        "improveHint": "Propose des modifications à votre page en ligne",
+        "newPage": "Rédiger une nouvelle page sur ce sujet",
+        "newPageHint": "À partir du brief, comme nouvelle page. Votre page reste telle quelle."
+      },
       "similar": {
         "title": "{count, plural, one {Votre site a une page similaire} other {Votre site a # pages similaires}}",
         "hint": "Enrichissez l'une d'elles ou écrivez quand même la nouvelle page.",

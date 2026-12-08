@@ -14950,6 +14950,13 @@
       "cancel": "İptal",
       "confirm": "Bunu yaz",
       "pageUnread": "{page} okunamadı: {why, select, blocked {site okumayı engelledi} timeout {site çok geç yanıt verdi} missing {sayfa bulunamadı} other {sayfaya ulaşılamadı}}. Ajan, brief'ten sayfanın yeni bir sürümünü yazıyor. Bunun yerine canlı sayfayı iyileştirmek için metnini editöre yapıştırın.",
+      "own": {
+        "label": "Ne yazılsın",
+        "improve": "{page} sayfasını iyileştir",
+        "improveHint": "Canlı sayfanıza değişiklik önerir",
+        "newPage": "Bu konuda yeni bir sayfa yaz",
+        "newPageHint": "Brief'ten, yeni bir sayfa olarak. Mevcut sayfanız olduğu gibi kalır."
+      },
       "similar": {
         "title": "{count, plural, one {Sitenizde benzer bir sayfa var} other {Sitenizde # benzer sayfa var}}",
         "hint": "Birini genişletin ya da yine de yeni sayfayı yazın.",

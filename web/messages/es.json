@@ -14959,6 +14959,13 @@
       "cancel": "Cancelar",
       "confirm": "Escribir esto",
       "pageUnread": "No se pudo leer {page}: {why, select, blocked {el sitio bloqueó la lectura} timeout {la página respondió demasiado lento} missing {la página no existe} other {no se pudo acceder a la página}}. El agente está escribiendo una nueva versión a partir del brief. Para optimizar la página publicada, pega su texto en el editor.",
+      "own": {
+        "label": "Qué escribir",
+        "improve": "Mejorar {page}",
+        "improveHint": "Sugiere cambios en tu página publicada",
+        "newPage": "Escribir una página nueva sobre este tema",
+        "newPageHint": "A partir del brief, como página nueva. Tu página queda como está."
+      },
       "similar": {
         "title": "{count, plural, one {Tu sitio tiene una página similar} other {Tu sitio tiene # páginas similares}}",
         "hint": "Amplía una de ellas o escribe la nueva página de todos modos.",

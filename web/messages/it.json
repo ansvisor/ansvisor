@@ -14964,6 +14964,13 @@
       "cancel": "Annulla",
       "confirm": "Scrivi questo",
       "pageUnread": "Impossibile leggere {page}: {why, select, blocked {il sito ha bloccato la lettura} timeout {la pagina ha risposto troppo lentamente} missing {la pagina non esiste} other {la pagina non è raggiungibile}}. L'agente ne sta scrivendo una nuova versione dal brief. Per ottimizzare invece la pagina pubblicata, incolla il suo testo nell'editor.",
+      "own": {
+        "label": "Cosa scrivere",
+        "improve": "Migliora {page}",
+        "improveHint": "Suggerisce modifiche alla tua pagina pubblicata",
+        "newPage": "Scrivi una nuova pagina su questo tema",
+        "newPageHint": "Dal brief, come nuova pagina. La tua pagina resta com'è."
+      },
       "similar": {
         "title": "{count, plural, one {Il tuo sito ha una pagina simile} other {Il tuo sito ha # pagine simili}}",
         "hint": "Amplia una di esse o scrivi comunque la nuova pagina.",

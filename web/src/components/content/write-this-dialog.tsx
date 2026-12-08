@@ -24,6 +24,7 @@ import type { SiteType } from '@/lib/content/page-types';
 import { startWriteThis } from '@/lib/content/start-write-this';
 import {
   similarPages,
+  writeThisNewPage,
   writeThisPrompts,
   writeThisStart,
   type WriteThisPage,
@@ -64,13 +65,22 @@ export function WriteThisDialog({
   const [starting, setStarting] = useState(false);
   // The similar page picked to expand, for the opportunity it was picked on.
   const [picked, setPicked] = useState<{ id: string; page: WriteThisPage } | null>(null);
+  // A new page on the topic instead of the brand's page, for the opportunity it was picked on.
+  const [newPageFor, setNewPageFor] = useState<string | null>(null);
 
   const similar = opportunity ? similarPages(opportunity) : [];
   const expand =
     picked && picked.id === opportunity?.id && similar.some((p) => p.url === picked.page.url)
       ? picked.page
       : null;
-  const start = opportunity ? writeThisStart(opportunity, siteType, expand) : null;
+  // The brand's page the opportunity is on, when it is: improve it, or write a new page.
+  const ownPage = opportunity ? (writeThisStart(opportunity, siteType).page ?? null) : null;
+  const newPage = ownPage !== null && newPageFor === opportunity?.id;
+  const start = opportunity
+    ? newPage
+      ? writeThisNewPage(opportunity, siteType)
+      : writeThisStart(opportunity, siteType, expand)
+    : null;
   const prompts = opportunity ? writeThisPrompts(opportunity) : null;
 
   const close = (open: boolean) => {
@@ -86,6 +96,7 @@ export function WriteThisDialog({
       language,
       describeRule,
       expand,
+      newPage,
     });
     if (outcome.kind === 'draftFailed') {
       toast.error(serverError(outcome.error, tStart('failed')));
@@ -123,6 +134,9 @@ export function WriteThisDialog({
       prompts={prompts}
       page={start?.page?.url ?? null}
       similar={similar}
+      ownPage={ownPage?.url ?? null}
+      newPage={newPage}
+      onNewPageChange={(next) => setNewPageFor(next && opportunity ? opportunity.id : null)}
       expandUrl={expand?.url ?? null}
       onExpandChange={(page) =>
         setPicked(page && opportunity ? { id: opportunity.id, page } : null)
@@ -147,6 +161,9 @@ export function WriteThisConfirm({
   prompts,
   page,
   similar = [],
+  ownPage = null,
+  newPage = false,
+  onNewPageChange,
   expandUrl = null,
   onExpandChange,
   ready = true,
@@ -163,6 +180,11 @@ export function WriteThisConfirm({
   page: string | null;
   /** The brand's pages like the new page's topic, to expand one instead (similarPages). */
   similar?: (WriteThisPage & { reason: string | null })[];
+  /** The brand's page the opportunity is on, offered against a new page on its topic. */
+  ownPage?: string | null;
+  /** A new page on the topic is picked instead of improving ownPage. */
+  newPage?: boolean;
+  onNewPageChange?: (newPage: boolean) => void;
   /** The similar page picked to expand; null writes the new page. */
   expandUrl?: string | null;
   onExpandChange?: (page: WriteThisPage | null) => void;
@@ -209,6 +231,37 @@ export function WriteThisConfirm({
             </li>
           ))}
         </ol>
+        {ownPage && onNewPageChange && (
+          <div
+            role="radiogroup"
+            aria-label={t('own.label')}
+            data-slot="write-this-own"
+            className="space-y-1.5"
+          >
+            {[false, true].map((option) => (
+              <button
+                key={String(option)}
+                type="button"
+                role="radio"
+                aria-checked={option === newPage}
+                disabled={starting}
+                data-action={option ? 'content.writeThis.newOnTopic' : 'content.writeThis.improve'}
+                onClick={() => onNewPageChange(option)}
+                className={cn(
+                  'block w-full rounded-lg border px-3 py-2 text-start transition-colors hover:bg-muted/50',
+                  option === newPage && 'border-foreground ring-1 ring-inset ring-foreground',
+                )}
+              >
+                <span className="block text-sm font-medium [overflow-wrap:anywhere]">
+                  {option ? t('own.newPage') : t('own.improve', { page: pagePath(ownPage) })}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {option ? t('own.newPageHint') : t('own.improveHint')}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
         {similar.length > 0 && onExpandChange && (
           <div data-slot="write-this-similar" className="space-y-2">
             <div className="space-y-0.5">

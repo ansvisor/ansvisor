@@ -55,6 +55,7 @@ export async function startWriteThis({
   language,
   describeRule,
   expand = null,
+  newPage = false,
 }: {
   opportunity: ContentOpportunity;
   siteType: SiteType;
@@ -63,9 +64,16 @@ export async function startWriteThis({
   describeRule: RuleDescriber;
   /** A similar page of the brand's to expand instead of a new page (similarPages). */
   expand?: WriteThisPage | null;
+  /**
+   * For an opportunity on a page of the brand's: write a new page on its
+   * topic instead, from the brief, leaving that page as it is.
+   */
+  newPage?: boolean;
 }): Promise<WriteThisOutcome> {
   const brandId = opportunity.brandId;
-  let start = writeThisStart(opportunity, siteType, expand);
+  let start = newPage
+    ? writeThisNewPage(opportunity, siteType)
+    : writeThisStart(opportunity, siteType, expand);
   let unread: { url: string; reason: PageUnreadReason } | undefined;
   // The page's address, read or not: the draft is for it.
   let sourceUrl: string | undefined;

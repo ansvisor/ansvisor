@@ -14903,6 +14903,13 @@
       "cancel": "取消",
       "confirm": "开始撰写",
       "pageUnread": "无法读取 {page}：{why, select, blocked {网站阻止了读取} timeout {页面响应太慢} missing {页面不存在} other {无法访问页面}}。智能体正在根据简报撰写新版本。如需优化线上页面，请将其文本粘贴到编辑器中。",
+      "own": {
+        "label": "要写什么",
+        "improve": "改进 {page}",
+        "improveHint": "为您的线上页面提出修改建议",
+        "newPage": "就此主题撰写新页面",
+        "newPageHint": "根据简报撰写新页面。您的现有页面保持不变。"
+      },
       "similar": {
         "title": "{count, plural, other {您的网站已有 # 个类似页面}}",
         "hint": "扩充其中一个，或仍然撰写新页面。",

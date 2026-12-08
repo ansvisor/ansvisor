@@ -14574,6 +14574,13 @@
       "cancel": "Cancel",
       "confirm": "Write this",
       "pageUnread": "Couldn't read {page}: {why, select, blocked {its site turned the read away} timeout {it answered too slowly} missing {it isn't there} other {it couldn't be reached}}. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
+      "own": {
+        "label": "What to write",
+        "improve": "Improve {page}",
+        "improveHint": "Suggests changes to your live page",
+        "newPage": "Write a new page on this topic",
+        "newPageHint": "From the brief, as a new page. Your page stays as it is."
+      },
       "similar": {
         "title": "{count, plural, one {Your site has a similar page} other {Your site has # similar pages}}",
         "hint": "Expand one of them, or write the new page anyway.",

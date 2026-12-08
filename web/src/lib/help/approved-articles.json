@@ -4121,7 +4121,8 @@
         "send to actions",
         "new signal detected",
         "write this",
-        "page couldn't be read"
+        "page couldn't be read",
+        "new page on the topic"
       ],
       "synonyms": [
         "opportunity panel",
@@ -4130,7 +4131,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -4150,7 +4151,11 @@
         },
         {
           "heading": "Write this",
-          "text": "**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. Then:\n\n1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.\n2. It writes the page from the brief, by your rules and the page type's. On a page you have, it suggests changes instead.\n3. The editor opens and shows the agent at work. When you mark the page ready, **Before you publish** estimates its Site Audit score for free. Nothing is published.\n\nIf your site has pages like a new page's topic, it lists up to three, with why, and asks: **Write a new page** (the default) or **Expand** one. The opportunity stays either way.\n\nYou can stop it from the editor."
+          "text": "**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. Then:\n\n1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.\n2. It writes the page from the brief, by your rules and the page type's. On a page you have, it suggests changes instead.\n3. The editor opens and shows the agent at work. When you mark the page ready, **Before you publish** estimates its Site Audit score for free. Nothing is published.\n\nYou can stop it from the editor."
+        },
+        {
+          "heading": "Improve a page, or write a new one",
+          "text": "If your site has pages like a new page's topic, it lists up to three, with why, and asks: **Write a new page** (the default) or **Expand** one. The opportunity stays either way.\n\nOn an opportunity about one of your pages, it asks too: **Improve** that page (the default), or **Write a new page on this topic**, from the brief, leaving your page as it is."
         },
         {
           "heading": "When your page can't be read",

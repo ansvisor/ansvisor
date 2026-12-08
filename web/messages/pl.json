@@ -14949,6 +14949,13 @@
       "cancel": "Anuluj",
       "confirm": "Napisz to",
       "pageUnread": "Nie udało się odczytać {page}: {why, select, blocked {witryna zablokowała odczyt} timeout {strona odpowiadała zbyt wolno} missing {strona nie istnieje} other {strona była niedostępna}}. Agent pisze jej nową wersję na podstawie briefu. Aby zamiast tego zoptymalizować opublikowaną stronę, wklej jej tekst w edytorze.",
+      "own": {
+        "label": "Co napisać",
+        "improve": "Ulepsz {page}",
+        "improveHint": "Proponuje zmiany na opublikowanej stronie",
+        "newPage": "Napisz nową stronę na ten temat",
+        "newPageHint": "Na podstawie briefu, jako nowa strona. Twoja strona zostaje bez zmian."
+      },
       "similar": {
         "title": "{count, plural, one {Twoja witryna ma podobną stronę} few {Twoja witryna ma # podobne strony} many {Twoja witryna ma # podobnych stron} other {Twoja witryna ma # podobnej strony}}",
         "hint": "Rozbuduj jedną z nich albo mimo to napisz nową stronę.",

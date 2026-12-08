@@ -257,6 +257,68 @@ describe('WriteThisDialog', () => {
     );
   });
 
+  describe('on a page of the brand’s', () => {
+    const onPage = () =>
+      opportunity({
+        decision: 'optimize',
+        sourceData: {
+          targetPages: [{ url: 'https://acme.example/espresso', title: null }],
+        } as never,
+      });
+    const own = () => [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="write-this-own"] [role="radio"]',
+      ),
+    ];
+
+    it('improves the page by default, reading it first', async () => {
+      importContentPage.mockResolvedValue({
+        page: {
+          url: 'https://acme.example/espresso',
+          title: 'Espresso',
+          html: '<h1>E</h1>',
+          author: null,
+        },
+      });
+      await render(onPage());
+      expect(own().map((r) => [r.textContent, r.getAttribute('aria-checked')])).toEqual([
+        ['Improve /espressoSuggests changes to your live page', 'true'],
+        [
+          'Write a new page on this topicFrom the brief, as a new page. Your page stays as it is.',
+          'false',
+        ],
+      ]);
+      await click(button('Write this'));
+      expect(importContentPage).toHaveBeenCalled();
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'optimize', sourceUrl: 'https://acme.example/espresso' }),
+      );
+    });
+
+    it('writes a new page on the topic instead, leaving the page alone', async () => {
+      await render(onPage());
+      await click(own()[1]);
+      expect(dialog()!.textContent).toContain('The Content Agent writes the page from the brief');
+      await click(button('Write this'));
+      expect(importContentPage).not.toHaveBeenCalled();
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'create', sourceUrl: undefined }),
+      );
+      expect(startAgentWriting).toHaveBeenCalledWith(
+        expect.any(String),
+        'b1',
+        expect.objectContaining({ buildBrief: true }),
+      );
+    });
+
+    it('offers no such choice for a new page', async () => {
+      await render(opportunity());
+      expect(own()).toEqual([]);
+    });
+  });
+
   it('shows no choice where the site has no similar page', async () => {
     await render(opportunity());
     expect(document.querySelector('[data-slot="write-this-similar"]')).toBeNull();
