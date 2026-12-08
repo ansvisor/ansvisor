@@ -156,8 +156,15 @@ const MIN_SUGGESTIONS = 15;
 export const SUGGESTIONS_PER_REFRESH = 100;
 export const SUGGESTIONS_ON_SMALL_PLANS = 50;
 
-/** How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH). */
+/**
+ * How many suggestions a refresh writes on the plan (SUGGESTIONS_PER_REFRESH).
+ * A free trial, with a card or without (plan-guard's `trial` and
+ * `noCardTrial` marks), gets the full list whatever it tracks: the trial's
+ * day-2 e-mail (lifecycle-emails/day-2-ideas.js) shows the 100 ideas
+ * (owner, 2026-12-08).
+ */
 export function suggestionTarget(plan) {
+  if (plan?.trial === true || plan?.noCardTrial === true) return SUGGESTIONS_PER_REFRESH;
   const max = plan?.limits?.maxPrompts;
   return typeof max === 'number' && max > 0 && max <= SUGGESTIONS_ON_SMALL_PLANS
     ? SUGGESTIONS_ON_SMALL_PLANS

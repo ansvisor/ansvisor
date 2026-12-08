@@ -19983,6 +19983,7 @@
         "agents": "Agents and Chat",
         "audit": "Site Audit",
         "content": "Content",
+        "trial": "Free trial",
         "account": "Account"
       },
       "kinds": {
@@ -20025,6 +20026,10 @@
         "ai_usage": {
           "name": "AI usage",
           "description": "At 80% and 100% of the monthly AI limit."
+        },
+        "trial_tips": {
+          "name": "Trial tips",
+          "description": "A few e-mails during your free trial with ideas from your own data, like your 100 prompt ideas."
         }
       },
       "links": {

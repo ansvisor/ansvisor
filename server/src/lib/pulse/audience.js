@@ -102,6 +102,32 @@ export async function withoutSavers(addresses, savers) {
   return addresses.filter((address) => !theirs.has(sameAddress(address)));
 }
 
+/** How long after "Your first results are ready" a brand's first Pulse waits. */
+export const FIRST_RESULTS_QUIET_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The addresses (lower case) of the organization's people who were sent
+ * "Your first results are ready" (first-results-email.js) in the last
+ * FIRST_RESULTS_QUIET_MS: a new customer's first day gets that e-mail, not
+ * the brand's first Pulse as well. A failed read leaves nobody out, so the
+ * Pulse goes as it did before.
+ */
+export async function justWelcomed(organizationId, now = new Date()) {
+  const since = new Date(now.getTime() - FIRST_RESULTS_QUIET_MS).toISOString();
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select('id')
+    .eq('organization_id', organizationId)
+    .gte('first_results_emailed_at', since);
+  if (error) {
+    logger.warn({ code: error.code ?? null }, '[pulse] first-results e-mails not read');
+    return new Set();
+  }
+  const ids = (data ?? []).map((row) => row.id);
+  if (ids.length === 0) return new Set();
+  return new Set((await emailsOf(ids)).map(sameAddress));
+}
+
 /** The ids of the people whose choice is `frequency`. */
 export function chose(people, frequency) {
   return [...people].filter(([, choice]) => choice === frequency).map(([id]) => id);

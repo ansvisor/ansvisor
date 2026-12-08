@@ -11,6 +11,7 @@ import {
   brandChoices,
   chose,
   emailsOf,
+  justWelcomed,
   outsideAddresses,
   sameAddress,
   uniqueAddresses,
@@ -311,14 +312,16 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
       if (metrics) metrics.warnings = metrics.warnings.filter((w) => !cooldown.has(w.key));
     }
 
-    // "Only when notable" still sends a brand's first pulse. A failed read
-    // counts as "not first", so a hiccup can't turn into an extra mail.
+    // The brand's first pulse: "Only when notable" still sends it, and the
+    // people "Your first results are ready" just reached wait for the next
+    // one. A failed read counts as "not first", so a hiccup can't turn into
+    // an extra mail.
+    const { count, error: countError } = await supabaseAdmin
+      .from('sent_pulses')
+      .select('id', { count: 'exact', head: true })
+      .eq('brand_id', brandId);
+    const isFirstPulse = !countError && count === 0;
     if (due.has('notable')) {
-      const { count, error: countError } = await supabaseAdmin
-        .from('sent_pulses')
-        .select('id', { count: 'exact', head: true })
-        .eq('brand_id', brandId);
-      const isFirstPulse = !countError && count === 0;
       if (skipsAsNotNotable({ frequency: 'notable', isFirstPulse, metrics: dayMetrics })) {
         due.delete('notable');
       }
@@ -336,14 +339,20 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
     // claim, and the catch-up sweep sends the pulse later, webhook included.
     const sends = [];
     if (isCloud()) {
+      // One new-customer e-mail a day: whoever got "Your first results are
+      // ready" lately skips the brand's first pulse. It is still recorded, so
+      // their next pulse follows their own setting.
+      const welcomed = isFirstPulse ? await justWelcomed(brand.organization_id, now) : new Set();
       for (const f of sendOrder) {
-        const to = await pulseRecipients({
-          organizationId: brand.organization_id,
-          brandId: brand.id,
-          settings,
-          choices,
-          frequency: f,
-        });
+        const to = (
+          await pulseRecipients({
+            organizationId: brand.organization_id,
+            brandId: brand.id,
+            settings,
+            choices,
+            frequency: f,
+          })
+        ).filter((address) => !welcomed.has(sameAddress(address)));
         if (to.length) sends.push({ frequency: f, metrics: metricsFor(f), to });
       }
     }

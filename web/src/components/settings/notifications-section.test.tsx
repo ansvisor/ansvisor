@@ -130,6 +130,7 @@ describe('NotificationsSection', () => {
       'Agents and Chat',
       'Site Audit',
       'Content',
+      'Free trial',
       'Account · Admins',
     ]);
     expect(container.textContent).toContain('Your e-mails');
@@ -148,6 +149,8 @@ describe('NotificationsSection', () => {
     role = 'analyst';
     await render();
     expect(groupHeadings()).not.toContain('Account · Admins');
+    // Trial tips are everyone's.
+    expect(groupHeadings()).toContain('Free trial');
     expect(container.textContent).not.toContain('Send to people outside the workspace');
     expect(fetchMock).not.toHaveBeenCalled();
   });

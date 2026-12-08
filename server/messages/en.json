@@ -346,5 +346,78 @@
     "sentBy": "Sent by {person} from {workspace} via Ansvisor",
     "fallbackPerson": "A teammate",
     "fallbackWorkspace": "their workspace"
+  },
+  "lifecycle": {
+    "why": "You get this because you started a free trial of Ansvisor.",
+    "unsubscribe": "Unsubscribe",
+    "day2Ideas": {
+      "subject": "Your {count} AI prompt ideas are ready",
+      "preheader": "{shown} of your {count} prompt ideas, picked from your market.",
+      "eyebrow": "{count} ideas for {brand}",
+      "title": "Questions your buyers ask AI. Is {brand} in the answer?",
+      "intro": "We picked {count} questions people ask ChatGPT, Gemini and Google AI about businesses like yours. Here are {shown}:",
+      "tableHead": "Top {shown} of {count} · est. monthly AI searches",
+      "perMonth": "/mo",
+      "more": "+ {more} more waiting in your list",
+      "button": "See all {count} ideas →",
+      "note": "Add the ones you want in one click. Refresh the list any time to find new growth opportunities."
+    },
+    "day3Competitor": {
+      "subject": "{competitor} is ahead of you in AI answers",
+      "preheader": "AI recommended {competitor} {theirs, plural, one {# time} other {# times}}, {brand} {yours}. Here’s your first move.",
+      "eyebrow": "{brand} · last {days} days",
+      "title": "{competitor} is ahead of you in AI answers",
+      "scoreLead": "AI visibility score, out of 100:",
+      "you": "{brand} (you)",
+      "platformsLead": "Times each brand was recommended:",
+      "versus": "vs",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "Your first move",
+      "moveTopLine": "Your top-priority action right now.",
+      "moveGenericTitle": "Find the moves that close the gap with {competitor}",
+      "moveGenericLine": "The Action Center lists what to do first, ranked by impact.",
+      "moveLink": "Start it in the Action Center →",
+      "moveGenericLink": "Open the Action Center →",
+      "button": "See all competitors →",
+      "addButton": "+ Add competitors",
+      "addNote": "Add more competitors to find more questions you can win."
+    },
+    "day5AskChat": {
+      "subject": "Ask Ansvisor anything, on any page",
+      "preheader": "Chat opens on every page: set up, understand, act.",
+      "eyebrow": "Tip · Ask Chat",
+      "title": "Ask Ansvisor anything, on any page",
+      "intro": "Chat opens on the side of every page. Ask in your own words and it answers from your data.",
+      "heroAlt": "Ask Chat open on the side of the Prompts page",
+      "uses": {
+        "setUp": {
+          "title": "Get set up",
+          "ask": "“Help me pick prompts for my market.”"
+        },
+        "understand": {
+          "title": "Understand",
+          "ask": "“Why did my visibility drop this week?”"
+        },
+        "act": {
+          "title": "Act",
+          "ask": "“Write a comparison page and add it to my actions.”"
+        }
+      },
+      "button": "Ask Chat →",
+      "chatOnlyTitle": "Prefer to work only in Chat?",
+      "chatOnlyLine": "Click {chat} next to the logo, at the top of the left menu.",
+      "chatName": "Chat",
+      "chatMenuAlt": "The Chat button at the top of the left menu",
+      "mcpTitle": "Or use Ansvisor from your own AI",
+      "mcpLine": "Connect with MCP and ask Claude, ChatGPT and others about your brand.",
+      "mcpLink": "How to connect →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "Others"
+    }
   }
 }
