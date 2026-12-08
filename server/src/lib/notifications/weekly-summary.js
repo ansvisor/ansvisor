@@ -6,6 +6,7 @@ import { readAllRpcRows } from '../rpc-pages.js';
 import { emailsOf, teamChoices } from '../pulse/audience.js';
 import { computePulseMetrics } from '../pulse/metrics.js';
 import { numbersIn } from '../pulse/email.js';
+import { readLostWeek } from '../pulse/lost.js';
 import { digestContent, readDigestData } from '../traffic-digest/engine.js';
 import { digestWeek } from '../traffic-digest/summary.js';
 import { brandAudience, ofActiveWorkspaces } from './choices.js';
@@ -61,6 +62,7 @@ const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
 const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM_EMAIL;
 
 const homeUrl = () => `${appOrigin()}/dashboard`;
+const lostUrl = () => `${appOrigin()}/dashboard/insights/lost`;
 const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
 
 /** "2026-W48": the ISO week of `at` (UTC), a summary's key. */
@@ -155,6 +157,19 @@ function blockOf(entry, t, locale) {
     : null;
 
   const lines = [];
+  // The week's lost spots, with the visibility it belongs to (pulse/lost.js).
+  const lost = entry.visibility?.lost;
+  if (lost?.losses) {
+    lines.push({
+      text: [
+        t('notifications.summary.lost', { losses: lost.losses, prompts: lost.prompts }),
+        lost.rival ? t('notifications.summary.lostRival', { rival: lost.rival.name }) : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      link: { label: t('notifications.summary.lostOpen'), url: lostUrl() },
+    });
+  }
   if (entry.week) {
     const { completed, open } = entry.week;
     const items = weekParts(entry.week, locale).items;
@@ -306,10 +321,14 @@ function brandsOf({ brands, due, drafts, week }) {
   return [...groups.values()];
 }
 
-/** The brand's Pulse for the week: null with no answers in it. */
-async function readVisibility(brandId, weekEnd) {
+/**
+ * The brand's Pulse for the week, with the spots it lost that week (Monday to
+ * Sunday, `lastDay`): null with no answers in it.
+ */
+async function readVisibility(brandId, weekEnd, lastDay) {
   const metrics = await computePulseMetrics(brandId, { windowDays: 7, now: weekEnd });
-  return metrics.kpis.totalResults ? metrics : null;
+  if (!metrics.kpis.totalResults) return null;
+  return { ...metrics, lost: await readLostWeek(brandId, { to: lastDay }) };
 }
 
 /** The brand's AI visits for the week; null for a week with none in it or the one before. */
@@ -385,7 +404,11 @@ export async function sendWeeklySummaries(now = new Date()) {
       ]);
       const wants = (pick) => [...team.values()].some((choice) => pick(choice) === 'weekly');
       const visibility = wants((c) => c.pulse)
-        ? await orNull(() => readVisibility(group.brandId, weekEnd), 'visibility', group.brandId)
+        ? await orNull(
+            () => readVisibility(group.brandId, weekEnd, range.lastDay),
+            'visibility',
+            group.brandId,
+          )
         : null;
       const traffic = wants((c) => c.traffic)
         ? await orNull(() => readTraffic(group.brandId, range), 'AI traffic', group.brandId)

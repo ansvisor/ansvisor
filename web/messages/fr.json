@@ -2275,6 +2275,8 @@
       },
       "allActions": "Toutes",
       "fromProducts": "Depuis les produits",
+      "kpiFilter": "KPI : {kpi}",
+      "kpiFilterClear": "Afficher les actions de tous les KPI",
       "filters": {
         "priority": "Priorité",
         "status": "Statut",
@@ -11325,7 +11327,10 @@
       "basedOnAnswers": "{count, plural, one {Basé sur # réponse} other {Basé sur # réponses}}",
       "answersNameYou": "{count, plural, one {# réponse vous mentionne} other {# réponses vous mentionnent}}",
       "seeAnswers": "Voir les réponses",
-      "seeAnswersLabel": "{metric} : voir les réponses derrière ce chiffre"
+      "seeAnswersLabel": "{metric} : voir les réponses derrière ce chiffre",
+      "openActions": "{count, plural, one {# action ouverte} other {# actions ouvertes}}",
+      "openActionsView": "Voir",
+      "openActionsLabel": "{metric} : {count, plural, one {voir # action ouverte} other {voir # actions ouvertes}}"
     },
     "summary": {
       "label": "Résumé",

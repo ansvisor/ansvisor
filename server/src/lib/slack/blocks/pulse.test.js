@@ -122,4 +122,77 @@ describe('pulseMessage', () => {
     expect(warnings.text.text.split('\n')).toHaveLength(7);
     expect(warnings.text.text).toContain('…and 3 more');
   });
+
+  const LOST = {
+    losses: 4,
+    prompts: 3,
+    lastWeekLost: 0,
+    regained: 0,
+    rival: { name: 'Contoso', count: 2 },
+    top: [
+      {
+        text: 'crm & <invoicing>',
+        platform: 'chatgpt-web',
+        kind: 'gone',
+        before: 2,
+        now: null,
+        rival: 'Contoso',
+      },
+      { text: 'best crm', platform: 'gemini-web', kind: 'dropped', before: 1, now: 4, rival: null },
+      {
+        text: 'crm for teams',
+        platform: 'perplexity-web',
+        kind: 'gone',
+        before: 3,
+        now: null,
+        rival: 'Contoso',
+      },
+    ],
+  };
+
+  it('lists the week’s lost spots in a weekly Pulse, after the warnings, with a link', () => {
+    const { blocks } = pulseMessage({
+      brandName: 'Northwind',
+      metrics: { ...METRICS, windowDays: 7, lost: LOST },
+      ...URLS,
+    });
+    const at = blocks.findIndex((b) => b.text?.text?.startsWith('*Lost this week*'));
+    expect(at).toBe(blocks.findIndex((b) => b.text?.text?.startsWith('*Needs attention*')) + 1);
+    expect(blocks[at].text.text.split('\n')).toEqual([
+      '*Lost this week*',
+      'You lost 4 spots in AI answers, on 3 prompts: named in the 7 days before and, in the last 7 days, not named or named 2 or more places lower. *Contoso* took the most: 2 spots.',
+      '• “crm &amp; &lt;invoicing&gt;” on *ChatGPT*: no longer names you · *Contoso* took your place',
+      '• “best crm” on *Gemini*: from #1 to #4',
+      '• “crm for teams” on *Perplexity*: no longer names you · *Contoso* took your place',
+      '…and 1 more',
+      '<https://app.test/dashboard/insights/lost|See what you lost>',
+    ]);
+  });
+
+  it('says how many of the week before’s lost spots are back, when there were any', () => {
+    const { blocks } = pulseMessage({
+      brandName: 'Northwind',
+      metrics: {
+        ...METRICS,
+        windowDays: 7,
+        lost: { ...LOST, rival: null, lastWeekLost: 3, regained: 1 },
+      },
+      ...URLS,
+    });
+    const lost = blocks.find((b) => b.text?.text?.startsWith('*Lost this week*'));
+    expect(lost.text.text.split('\n')[1]).toBe(
+      'You lost 4 spots in AI answers, on 3 prompts: named in the 7 days before and, in the last 7 days, not named or named 2 or more places lower. 1 of the 3 spots lost the week before are back.',
+    );
+  });
+
+  it('leaves Lost this week out of a daily Pulse, and out when nothing was lost', () => {
+    const daily = pulseMessage({ brandName: 'N', metrics: { ...METRICS, lost: LOST }, ...URLS });
+    expect(textOf(daily.blocks)).not.toContain('Lost this week');
+    const none = pulseMessage({
+      brandName: 'N',
+      metrics: { ...METRICS, windowDays: 7, lost: null },
+      ...URLS,
+    });
+    expect(textOf(none.blocks)).not.toContain('Lost this week');
+  });
 });

@@ -58,11 +58,15 @@ const {
 
 const messagesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
 const written = [];
-/** A throwaway language file in this test file's own copy of the folder. */
+/**
+ * A throwaway language file in this test file's own copy of the folder. The
+ * language's real file, where there is one, is put back after the test.
+ */
 function addLanguage(code, tree) {
   const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, `${code}.json`);
+  const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   fs.writeFileSync(file, JSON.stringify(tree));
-  written.push(file);
+  written.push({ file, before });
   forgetMessages();
 }
 
@@ -73,7 +77,10 @@ beforeEach(() => {
   forgetMessages();
 });
 afterEach(() => {
-  for (const file of written.splice(0)) fs.rmSync(file, { force: true });
+  for (const { file, before } of written.splice(0).reverse()) {
+    if (before == null) fs.rmSync(file, { force: true });
+    else fs.writeFileSync(file, before);
+  }
   forgetMessages();
 });
 
@@ -116,7 +123,7 @@ describe('languages', () => {
     expect(translate('de', 'firstResults.title')).toBe('Ihre ersten Ergebnisse sind da');
     expect(translate('de', 'firstResults.button')).toBe('See your results');
     // A language with no file at all reads English too.
-    expect(translate('ko', 'firstResults.button')).toBe('See your results');
+    expect(translate('sv', 'firstResults.button')).toBe('See your results');
   });
 
   it('gives the key itself for a key that does not exist', () => {
@@ -215,6 +222,9 @@ describe('number formats', () => {
   });
 });
 
+/** A `{name}` or `{name, …}`, but not a plural branch's body ("one {its}"). */
+const PLACEHOLDER = /(?<!(?:=\d+|\b(?:zero|one|two|few|many|other))\s*)\{(\w+)[,}]/g;
+
 describe('the files', () => {
   it('every language file has only keys that English has, and the same placeholders', () => {
     const english = JSON.parse(fs.readFileSync(path.join(messagesDir, 'en.json'), 'utf8'));
@@ -222,7 +232,8 @@ describe('the files', () => {
       Object.entries(tree).flatMap(([key, value]) =>
         typeof value === 'string' ? [[`${prefix}${key}`, value]] : flat(value, `${prefix}${key}.`),
       );
-    const names = (text) => [...text.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]).sort();
+    // The same placeholders, each used as often as the sentence needs.
+    const names = (text) => [...new Set([...text.matchAll(PLACEHOLDER)].map((m) => m[1]))].sort();
     const master = new Map(flat(english));
     for (const name of fs.readdirSync(messagesDir).filter((n) => n.endsWith('.json'))) {
       if (name === 'en.json') continue;
@@ -233,4 +244,86 @@ describe('the files', () => {
       }
     }
   });
+
+  /** Each `{count, plural, …}` of a text: its variable and its branches' selectors. */
+  const pluralsOf = (text) => {
+    const out = [];
+    for (const match of text.matchAll(/\{\s*(\w+)\s*,\s*plural\s*,/g)) {
+      const selectors = [];
+      let i = match.index + match[0].length;
+      for (;;) {
+        const head = /^\s*(=\d+|\w+)\s*\{/.exec(text.slice(i));
+        if (!head) break;
+        selectors.push(head[1]);
+        let depth = 0;
+        let j = i + head[0].length - 1;
+        for (; j < text.length; j += 1) {
+          if (text[j] === '{') depth += 1;
+          else if (text[j] === '}' && (depth -= 1) === 0) break;
+        }
+        i = j + 1;
+      }
+      out.push({ name: match[1], selectors });
+    }
+    return out;
+  };
+
+  it("words every plural with its language's own categories (Intl.PluralRules), and an other", () => {
+    const english = new Map(
+      flatten(JSON.parse(fs.readFileSync(path.join(messagesDir, 'en.json'), 'utf8'))),
+    );
+    for (const name of fs.readdirSync(messagesDir).filter((n) => n.endsWith('.json'))) {
+      const code = name.slice(0, -'.json'.length);
+      const categories = new Intl.PluralRules(formatLocale(code)).resolvedOptions()
+        .pluralCategories;
+      const tree = JSON.parse(fs.readFileSync(path.join(messagesDir, name), 'utf8'));
+      for (const [key, text] of flatten(tree)) {
+        const master = pluralsOf(english.get(key));
+        const plurals = pluralsOf(text);
+        const variables = (list) => [...new Set(list.map((p) => p.name))].sort();
+        expect(variables(plurals), `${name}: ${key}`).toEqual(variables(master));
+        for (const { name: variable, selectors } of plurals) {
+          expect(selectors, `${name}: ${key}`).toContain('other');
+          for (const selector of selectors) {
+            if (!selector.startsWith('=')) {
+              expect(categories, `${name}: ${key} (${selector})`).toContain(selector);
+            }
+          }
+          // Where English words this count ("one"), so does the language, in each of its forms.
+          if (master.some((p) => p.name === variable && p.selectors.includes('one'))) {
+            for (const category of categories) {
+              expect(selectors, `${name}: ${key} (${category})`).toContain(category);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('formats every text of every language with any count, leaving no ICU behind', () => {
+    for (const name of fs.readdirSync(messagesDir).filter((n) => n.endsWith('.json'))) {
+      const code = name.slice(0, -'.json'.length);
+      const tree = JSON.parse(fs.readFileSync(path.join(messagesDir, name), 'utf8'));
+      for (const [key, text] of flatten(tree)) {
+        const values = Object.fromEntries([...text.matchAll(PLACEHOLDER)].map((m) => [m[1], 'X']));
+        for (const count of [0, 1, 2, 3, 5, 11, 22, 101]) {
+          for (const { name: variable } of pluralsOf(text)) values[variable] = count;
+          const out = formatMessage(text, values, code);
+          expect(out, `${name}: ${key}`).not.toMatch(/[{}]|\bplural\b/);
+          expect(out.trim(), `${name}: ${key}`).not.toBe('');
+        }
+      }
+    }
+  });
 });
+
+/** A message tree's texts as [dotted key, text]. */
+function flatten(tree, prefix = '') {
+  return Object.entries(tree).flatMap(([key, value]) =>
+    typeof value === 'string'
+      ? [[`${prefix}${key}`, value]]
+      : Array.isArray(value)
+        ? value.map((item, i) => [`${prefix}${key}.${i}`, item])
+        : flatten(value, `${prefix}${key}.`),
+  );
+}

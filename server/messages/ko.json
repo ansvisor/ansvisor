@@ -1,0 +1,499 @@
+{
+  "firstResults": {
+    "subject": "첫 결과가 준비되었습니다: {brand}",
+    "title": "첫 결과가 준비되었습니다",
+    "body": "AI 어시스턴트가 {brand}의 Prompts에 처음으로 답변했습니다. 경쟁사 대비 현재 위치와 Action Center의 첫 액션을 확인하세요.",
+    "button": "결과 보기",
+    "footer": "첫 추적이 끝나면 한 번만 보내드리는 메일입니다."
+  },
+  "ownKey": {
+    "title": "Ansvisor용 AI 키가 작동하지 않습니다",
+    "reminderSubject": "알림: Ansvisor용 AI 키가 아직 작동하지 않습니다",
+    "body": "{why} {workspace}의 채팅과 에이전트는 이 키로 실행되므로, 이 키를 사용하는 에이전트가 일시 중지되었습니다. 해당 실행은 하나도 플랜의 AI 한도로 넘어가지 않았습니다.",
+    "fix": "설정 › AI 제공업체에서 키를 교체하거나 테스트하세요. 이 문제로 일시 중지된 에이전트는 키가 작동하면 자동으로 다시 시작됩니다.",
+    "button": "AI 제공업체 열기",
+    "footer": "워크스페이스 관리자로서, 채팅 설정의 '에이전트가 내 확인을 필요로 할 때 알림 받기'에 따라 이 메일을 받으셨습니다.",
+    "reminderFooter": "알림: 키가 3일째 작동하지 않고 있습니다. 이 알림은 한 번만 보내드립니다.",
+    "fallbackWorkspace": "워크스페이스",
+    "why": {
+      "invalid": "{provider}이(가) 워크스페이스의 키를 거부했습니다.",
+      "noCredit": "{provider} 계정의 크레딧이 소진되었습니다.",
+      "model": "{provider}에서 키에 설정된 모델에 연결할 수 없습니다.",
+      "unreadable": "저장된 {provider} 키를 더 이상 읽을 수 없습니다.",
+      "other": "{provider} 키가 작동하지 않습니다."
+    }
+  },
+  "ownKeyLimit": {
+    "title100": "에이전트가 AI 키의 월간 한도에 도달했습니다",
+    "title80": "에이전트가 AI 키 월간 한도의 80%를 사용했습니다",
+    "spent": "약 {used}(한도 {cap})",
+    "body100": "{workspace}의 에이전트가 이번 달 자체 AI 키로 {spent}을(를) 사용해 한도에 도달했으므로, 이 키로 실행되는 에이전트가 일시 중지되었습니다. {renews}에 월이 갱신되거나 관리자가 설정 › AI 제공업체에서 한도를 올리면 자동으로 다시 시작됩니다. 직접 사용하는 채팅은 계속 작동합니다.",
+    "body80": "{workspace}의 에이전트가 이번 달 자체 AI 키로 {spent}을(를) 사용했습니다. 한도에 도달하면 {renews}에 월이 갱신되거나 관리자가 설정 › AI 제공업체에서 한도를 올릴 때까지 일시 중지됩니다.",
+    "estimate": "금액은 제공업체의 정가 기준 예상치입니다. 실제 금액은 제공업체의 청구서를 따릅니다.",
+    "button": "AI 제공업체 열기",
+    "footer": "워크스페이스 관리자로서, 채팅 설정의 '에이전트가 내 확인을 필요로 할 때 알림 받기'에 따라 이 메일을 받으셨습니다.",
+    "fallbackWorkspace": "워크스페이스"
+  },
+  "notifications": {
+    "change": "내 이메일 설정 변경",
+    "categories": {
+      "growth": "성장",
+      "protect": "보호",
+      "recover": "복구",
+      "fix": "수정",
+      "compete": "경쟁"
+    },
+    "critical": {
+      "subjectOne": "{brand}: 새 긴급 액션, {code}",
+      "subjectMany": "{brand}: {count, plural, other {새 긴급 액션 #개}}",
+      "title": "{count, plural, other {새 긴급 액션 #개}}",
+      "item": "{code} · {category}",
+      "lineOne": "{brand}에 새 긴급 액션 {item}이(가) 생겼습니다. 지금 가장 중요하게 처리해야 할 일 중 하나입니다.",
+      "lineMany": "어제 이후 {brand}에 {count, plural, other {새 긴급 액션 #개가}} 생겼습니다:",
+      "button": "{count, plural, =1 {이 액션 열기} other {액션 열기}}",
+      "why": "새 긴급 액션 알림을 받도록 선택하셨기 때문에 이 메일을 받으셨습니다."
+    },
+    "due": {
+      "subject": "{brand}: 내게 할당된 {count, plural, other {액션 #개}} {late, plural, =0 {오늘 마감} other {마감 또는 지연}}",
+      "title": "{count, plural, other {내 액션 #개가 마감일입니다}}",
+      "line": "{brand}에서 내게 할당된 {count, plural, other {액션 #개가}} 오늘 마감이거나 지연되었습니다:",
+      "item": "{code} · {category} · {late, plural, =0 {오늘 마감} other {{date} 마감, #일 지연}}",
+      "button": "{count, plural, =1 {이 액션 열기} other {액션 열기}}",
+      "why": "내게 할당된 액션이 마감되거나 지연될 때 알림을 받도록 선택하셨기 때문에 이 메일을 받으셨습니다."
+    },
+    "weekly": {
+      "subject": "{brand}: Action Center에서 보낸 한 주",
+      "title": "{brand}: 이번 주 Action Center",
+      "line": "지난 7일 동안 {completed, plural, other {액션 #개가 완료되었고}}, {open, plural, other {#개가 진행 중입니다}}.",
+      "next": "다음 할 일(우선순위순):",
+      "item": "{code} · {category}",
+      "button": "액션 열기",
+      "why": "주간 액션 요약을 선택하셨기 때문에 이 메일을 받으셨습니다."
+    },
+    "audits": {
+      "finishedSubject": "{brand}: {count, plural, other {감사 #건 완료}}",
+      "finishedTitle": "{count, plural, other {감사 #건이 완료되었습니다}}",
+      "finishedLine": "{brand}: {count, plural, other {페이지 #개를 감사했으며}} 평균 점수는 {average}입니다:",
+      "finishedItem": "{page}: {score}",
+      "finishedWhy": "감사가 완료될 때 알림을 받도록 선택하셨기 때문에 이 메일을 받으셨습니다.",
+      "droppedSubject": "{brand}: {count, plural, other {페이지 #개의 점수 하락}}",
+      "droppedTitle": "{count, plural, other {페이지 #개의 점수가 하락했습니다}}",
+      "droppedLine": "{brand}: {count, plural, other {페이지 #개의}} 점수가 마지막 감사보다 {points}점 이상 낮아졌습니다:",
+      "droppedItem": "{page}: {before} → {score}",
+      "droppedWhy": "페이지 점수가 하락할 때 알림을 받도록 선택하셨기 때문에 이 메일을 받으셨습니다.",
+      "more": "외 {count}개",
+      "button": "{count, plural, =1 {감사 열기} other {Site Audit 열기}}"
+    },
+    "runs": {
+      "subjectOne": "{brand}: {agent} {status}",
+      "subjectMany": "{brand}: {count, plural, other {에이전트 실행 #건 종료}}",
+      "title": "{count, plural, other {에이전트 실행 #건이 종료되었습니다}}",
+      "line": "{brand}에서 {count, plural, other {회원님을 대신해 작업한 실행 #건이}} 종료되었습니다:",
+      "item": "{agent}: {status}",
+      "status": {
+        "done": "완료됨",
+        "failed": "실패함",
+        "stopped": "중지됨"
+      },
+      "deletedAgent": "삭제된 에이전트",
+      "button": "{count, plural, =1 {실행 열기} other {에이전트 열기}}",
+      "why": "에이전트 실행이 종료될 때 알림을 받도록 선택하셨기 때문에 이 메일을 받으셨습니다."
+    },
+    "usage": {
+      "subject": "워크스페이스가 월간 AI 한도의 {threshold}%를 사용했습니다",
+      "title": "월간 AI 한도 {threshold}% 사용",
+      "line": "워크스페이스가 이번 달 AI 한도의 80%를 사용했습니다. 한도는 {date}에 재설정되며, 그때까지 AI 사용량을 추가하거나 더 큰 플랜으로 변경하면 작업을 계속할 수 있습니다.",
+      "lineFull": "워크스페이스가 이번 달 AI 한도를 모두 사용했습니다. AI 사용량을 추가하거나 더 큰 플랜으로 변경하지 않으면 {date}에 재설정될 때까지 AI 작업이 대기합니다.",
+      "button": "결제 열기",
+      "why": "워크스페이스 관리자이기 때문에 이 메일을 받으셨습니다."
+    },
+    "drafts": {
+      "subject": "{brand}: {count, plural, other {초안 #개가}} 검토를 기다리고 있습니다",
+      "title": "{count, plural, other {초안 #개가 검토를 기다리고 있습니다}}",
+      "line": "{brand}의 콘텐츠 라이브러리에 검토 중인 {count, plural, other {초안 #개가}} 있습니다:",
+      "untitled": "제목 없는 초안",
+      "more": "외 {count}개",
+      "button": "라이브러리 › 검토 중 열기",
+      "why": "검토를 기다리는 초안 알림을 받도록 선택하셨기 때문에 이 메일을 받으셨습니다."
+    },
+    "summary": {
+      "subject": "Ansvisor에서의 한 주",
+      "subjectWith": "Ansvisor에서의 한 주: {title}",
+      "subjectWaiting": "Ansvisor에서의 한 주: 확인할 {count, plural, other {항목 #개}}",
+      "product": "Ansvisor",
+      "preheader": "{facts}.",
+      "factVisits": "{count, plural, other {AI 방문 #회}}",
+      "factDue": "{count, plural, other {마감 액션 #개}}",
+      "factDrafts": "{count, plural, other {검토할 초안 #개}}",
+      "factDone": "{count, plural, other {완료한 액션 #개}}",
+      "eyebrow": "한 주 요약 · {from} – {to}",
+      "titleTraffic": "{brand}의 AI 유입 방문이 {pct} 늘었습니다",
+      "titleVisibility": "{brand}의 가시성이 {change}점 올랐습니다",
+      "titleWaiting": "{count, plural, other {확인을 기다리는 항목 #개}}",
+      "titleOne": "{brand}에서의 한 주",
+      "titleMany": "모든 브랜드에서의 한 주",
+      "leadOne": "{brand}의 한 주를 이메일 한 통에 정리했습니다.",
+      "leadMany": "브랜드 {count}개의 한 주를 이메일 한 통에 정리했습니다.",
+      "visibility": "가시성",
+      "pointsUp": "▲ +{change}",
+      "pointsDown": "▼ −{change}",
+      "same": "지난주와 동일",
+      "aiVisits": "AI 방문 수",
+      "pctUp": "▲ +{pct}",
+      "pctDown": "▼ −{pct}",
+      "weekBefore": "전주 {count}",
+      "lost": "전주 대비 {prompts, plural, other {Prompt #개}}에서 AI 답변 속 {losses, plural, other {자리 #개}}를 잃었습니다.",
+      "lostRival": "가장 많이 가져간 곳은 {rival}입니다.",
+      "lostOpen": "확인하기",
+      "actions": "액션",
+      "dueOrLate": "마감 또는 지연",
+      "drafts": "초안",
+      "toReview": "검토 대기",
+      "next": "다음: {items}",
+      "nextDue": "{count, plural, other {마감 또는 지연된 액션 #개}}",
+      "nextDrafts": "{count, plural, other {확인을 기다리는 초안 #개}}",
+      "open": "열기 →",
+      "week": "지난주 {completed, plural, other {액션 #개}} 완료, {open}개 진행 중.",
+      "nothingWaiting": "대기 중인 항목이 없습니다.",
+      "upNext": "다음 할 일: {items}.",
+      "moreBrands": "이번 주 소식이 있는 {count, plural, other {브랜드 #개가}} 더 있습니다. Ansvisor에서 확인하세요.",
+      "button": "이번 주 열기 →",
+      "why": "매주 월요일, 가시성, AI 트래픽, 액션, Action Center, 초안을 한 번에 요약해 드립니다. 섹션을 켜거나 끄려면:"
+    }
+  },
+  "autoAudit": {
+    "subject": "Site Audit 결과: {summary}",
+    "title": "자동 감사 완료",
+    "summary": "{pages, plural, other {페이지 #개}} 감사 · {issues, plural, other {심각한 문제 #개}}",
+    "brandLine": "{brand}: {summary}",
+    "headline": "{summary} · 다음 실행 {date}",
+    "failed": "{count, plural, other {페이지 #개를}} 감사하지 못했습니다. 다음 실행에서 다시 진행됩니다.",
+    "button": "Site Audit 열기",
+    "footer": "Site Audit 설정에서 자동 감사 이메일이 켜져 있어 이 메일을 받으셨습니다.",
+    "change": "변경하기"
+  },
+  "goLive": {
+    "publishedSubject": "{agent}이(가) {site}에 “{title}”을(를) 게시했습니다",
+    "webhookSubject": "{agent}이(가) “{title}”을(를) 웹훅으로 전송했습니다",
+    "draftSubject": "{agent}이(가) “{title}”을(를) {cms}에 초안으로 전송했습니다",
+    "publishedBody": "{agent}이(가) {brand} 페이지 “{title}”을(를) 클릭 없이 {cms}을(를) 통해 {site}에 게시했습니다. 관리자가 이 에이전트의 자체 게시 및 전송을 허용했습니다.",
+    "publishedNext": "품질 및 브랜드 정보 검사를 먼저 통과했습니다. 지금 게시되어 있으니 확인해 보시고, 게시되면 안 되는 페이지라면 채팅 받은편지함의 해당 알림에서 게시 중단을 사용하세요.",
+    "webhookBody": "{agent}이(가) {brand} 페이지 “{title}”을(를) 클릭 없이 웹훅으로 전송했습니다. 관리자가 이 에이전트의 자체 게시 및 전송을 허용했습니다.",
+    "webhookNext": "품질 및 브랜드 정보 검사를 먼저 통과했습니다. Ansvisor는 웹훅 전송을 취소할 수 없으며, 이후 처리는 워크플로에 따라 결정됩니다.",
+    "draftBody": "{agent}이(가) {brand} 페이지 “{title}”을(를) 클릭 없이 {cms}에 초안으로 전송했습니다. 관리자가 이 에이전트의 자체 게시 및 전송을 허용했습니다.",
+    "draftNext": "품질 및 브랜드 정보 검사를 먼저 통과했습니다. 아직 게시된 것은 없으며, 페이지는 {cms}에 초안으로 대기 중입니다.",
+    "openLive": "게시된 페이지 열기",
+    "openPage": "페이지 열기",
+    "openRun": "실행 열기",
+    "footer": "에이전트 소유자 또는 알림 대상자로서, 채팅 설정의 '에이전트가 내 확인을 필요로 할 때 알림 받기'에 따라 이 메일을 받으셨습니다.",
+    "yourWebhook": "내 웹훅",
+    "fallbackBrand": "내",
+    "untitled": "제목 없는 페이지",
+    "offSubject": "{agent}이(가) 더 이상 자동으로 게시하지 않습니다",
+    "offBody": "{agent}이(가) 변경되어 더 이상 자동으로 게시하지 않습니다. 계속 사용하려면 다시 켜세요. 관리자가 에이전트의 모드 및 승인 단계에서 '자체적으로 게시 및 전송'을 선택하면 됩니다.",
+    "openAgent": "에이전트 열기",
+    "offFooter": "에이전트를 허용한 관리자 또는 에이전트 소유자로서, 채팅 설정의 '에이전트가 내 확인을 필요로 할 때 알림 받기'에 따라 이 메일을 받으셨습니다."
+  },
+  "needsYou": {
+    "subject": "{agent}에서 확인이 필요합니다",
+    "body": "{agent}이(가) 질문을 하거나 변경 사항에 대한 승인을 기다리기 위해 멈췄습니다. 답변하시면 계속 진행됩니다.",
+    "bodyOnBrand": "{agent}이(가) {brand}에서 질문을 하거나 변경 사항에 대한 승인을 기다리기 위해 멈췄습니다. 답변하시면 계속 진행됩니다.",
+    "nothingChanged": "대기하는 동안에는 아무것도 변경되거나 전송되지 않았습니다.",
+    "button": "실행 열기",
+    "footer": "에이전트가 대신 작업하는 사용자로서, 채팅 설정의 '에이전트가 내 확인을 필요로 할 때 알림 받기'에 따라 이 메일을 받으셨습니다. 실행당 한 번 보내드립니다."
+  },
+  "agentPlan": {
+    "subject": "{brand}의 {operator}: {headline}",
+    "openChat": "해당 채팅 열기",
+    "waitsLabel": "확인 대기:",
+    "waits": "{count, plural, other {에이전트 #개}}. 각 에이전트의 채팅에서 여세요.",
+    "waitsApproveAll": "{count, plural, other {에이전트 #개}}. 각 에이전트의 채팅에서 열거나, 같은 초안에 대한 변경 사항을 받은편지함에서 한 번에 승인하세요.",
+    "openSummary": "요약 열기",
+    "approveAll": "받은편지함에서 모두 승인",
+    "footer": "에이전트가 대신 작업하는 사용자로서, 채팅 설정의 '에이전트가 내 확인을 필요로 할 때 알림 받기'에 따라 이 메일을 받으셨습니다. 플랜당 한 번 보내드립니다."
+  },
+  "planSummary": {
+    "state": {
+      "done": "완료",
+      "failed": "실패",
+      "stopped": "중지됨",
+      "waiting": "확인 대기 중",
+      "working": "진행 중",
+      "notStarted": "시작 안 됨"
+    },
+    "count": {
+      "drafts": "{count, plural, other {초안 #개 저장}}",
+      "findings": "{count, plural, other {Action Center 발견 사항 #개}}",
+      "tasks": "{count, plural, other {검토 준비된 작업 #개}}",
+      "shipped": "{count, plural, other {페이지 #개 전송 또는 게시}}"
+    },
+    "hiddenAgent": "볼 수 없는 에이전트",
+    "anAgent": "에이전트",
+    "noChanges": "변경 사항 없음",
+    "usedOf": "배정된 {share} 중 {used}",
+    "total": "사용한 AI: 하루 예산 {budget} 중 {used}(플랜 자체 실행 포함).",
+    "noneStarted": "시작된 에이전트 없음",
+    "headline": "{total, plural, other {에이전트 #개}} 중 {done}개 완료",
+    "waiting": "{count, plural, other {#개 확인 대기 중}}",
+    "plan": "{operator}이(가) {brand}에서 {day} 분으로 시작한 에이전트",
+    "partial": "{plan}이(가) 수행한 작업을 읽을 수 없어, 각 에이전트의 현재 상태만 알려드립니다.",
+    "done": "{plan}이(가) 모두 완료되었거나 확인을 기다리고 있습니다.",
+    "deadline": "{plan} 중 일부가 아직 작업 중입니다. 각 에이전트의 현재 상태는 다음과 같으며, 작업은 계속 진행됩니다."
+  },
+  "pulse": {
+    "titleWeek": "주간 펄스",
+    "titleDay": "일간 펄스",
+    "windowWeek": "최근 7일",
+    "windowDay": "최근 24시간",
+    "subject": "{brand} {title} — 가시성 점수 {rate}/100, 7일 평균 {weekRate}/100({trend}점)",
+    "heading": "{title} — {brand}",
+    "intro": "{window} 동안 브랜드가 AI 답변에 어떻게 노출되었는지 알려드립니다. 다른 기간을 다루는 항목에는 해당 기간을 표시했습니다.",
+    "kpi": {
+      "visibility": "가시성 점수",
+      "trend": "7일 평균",
+      "mentions": "멘션",
+      "citations": "인용",
+      "sentiment": "긍정적 감성",
+      "prompts": "멘션이 있는 Prompts"
+    },
+    "score": "{value}/100",
+    "trendChange": "이전 7일 대비 {change}점",
+    "promptsValue": "{total}개 중 {visible}개",
+    "promptsNote": "{count, plural, other {{window} 동안 답변이 있는 Prompt {total}개}}",
+    "pts": "{value}점",
+    "degraded": "오늘 {platforms}의 데이터 수집이 원활하지 않아 하락 감지를 일시 중지했습니다. {count, plural, other {해당 플랫폼}}의 수치가 실제보다 낮게 보일 수 있습니다.",
+    "highlights": "✦ 주요 소식",
+    "warnings": "⚠ 주의 필요",
+    "highlight": {
+      "firstCitation": "{link} 첫 인용",
+      "firstCitationPrompt": "{link} 첫 인용 — “{prompt}”",
+      "promptGain": "“{prompt}”의 가시성 점수가 최근 7일 동안 이전 7일 대비 {gain} 올랐습니다",
+      "competitorOvertaken": "최근 7일 동안 리더보드에서 {competitor}을(를) 앞질렀습니다(가시성 점수 {brandRate} 대 {competitorRate})",
+      "newEngine": "{platform}에 처음 노출"
+    },
+    "warning": {
+      "sharpDrop": "가시성 점수 급락: 이전 7일 대비 최근 7일 {change}",
+      "slipping": "가시성 점수 하락 중: 이전 7일 대비 최근 7일 {change}",
+      "competitorSurge": "{competitor}이(가) {from}(이전 7일)에서 {to}(최근 7일)(으)로 급상승했습니다",
+      "competitorCrossed": "최근 7일 동안 {competitor}의 가시성 점수가 회원님을 넘어섰습니다({competitorRate} 대 {brandRate})",
+      "lostCitations": "검색량이 많은 Prompt “{prompt}”에서 3회 연속 인용되지 않았습니다"
+    },
+    "lost": {
+      "title": "↘ 이번 주 잃은 자리",
+      "summary": "AI 답변의 {prompts, plural, other {Prompt #개}}에서 {losses, plural, other {자리 #개}}를 잃었습니다. 자리란 한 AI 엔진의 Prompt 중 이전 7일 동안 회원님을 언급했지만 최근 7일 동안 언급하지 않거나 2단계 이상 낮은 순위로 언급한 경우를 말합니다.",
+      "rival": "가장 많이 가져간 곳은 {rival}입니다: {count, plural, other {자리 #개}}.",
+      "back": "전주에 잃은 자리 {lastWeek}개 중 {regained}개를 되찾았습니다.",
+      "gone": "{engine}의 “{prompt}”: 더 이상 언급하지 않음",
+      "dropped": "{engine}의 “{prompt}”: #{before}에서 #{now}(으)로",
+      "lower": "{engine}의 “{prompt}”: 더 낮은 순위로 언급",
+      "tookPlace": "{rival}이(가) 자리를 차지함",
+      "more": "…외 {count}개",
+      "open": "잃은 자리 확인하기"
+    },
+    "button": "가시성 열기",
+    "footer": "{brand}에 일간 펄스가 켜져 있어 이 메일을 받으셨습니다.",
+    "manage": "알림 설정 관리"
+  },
+  "trafficDigest": {
+    "subject": "{brand} 지난주 AI 트래픽: {count}{change}",
+    "visitCount": "{count, plural, other {AI 방문 #회}}",
+    "eyebrow": "Ansvisor · AI 트래픽 주간 요약",
+    "intro": "AI 어시스턴트에서 사이트로 유입된 방문, {range}",
+    "aiVisits": "AI 방문 수",
+    "changeOnWeekBefore": "전주 대비 {arrow} {pct}",
+    "prevWeek": "전주 {count}",
+    "noneWeekBefore": "전주 없음",
+    "topPlatform": "상위 플랫폼",
+    "visits": "{count, plural, other {방문 #회}}",
+    "noAiVisits": "AI 방문 없음",
+    "share": "트래픽 내 점유율",
+    "shareSub": "Analytics 전체 세션 대비",
+    "citedNotClicked": "인용되었으나 클릭 없음",
+    "citedSub": "{count, plural, other {AI 답변이 인용한 페이지}}",
+    "byDay": "일별 AI 방문 수",
+    "byPlatform": "플랫폼별",
+    "topChanges": "주요 변화",
+    "button": "AI 트래픽 열기 →",
+    "footer": "{brand}에 AI 트래픽 주간 요약이 켜져 있어 이 메일을 받으셨습니다.",
+    "manage": "알림 설정 관리",
+    "summary": {
+      "none": "지난주: AI 유입 방문이 없었습니다.",
+      "lastWeek": "지난주: {count, plural, other {AI 유입 방문 #회}}",
+      "shareOf": "전체 트래픽의 {share}",
+      "up": "전주 대비 {pct} 증가",
+      "down": "전주 대비 {pct} 감소",
+      "topAndBest": "{platform}이(가) 가장 많은 방문({visits})을 보냈고, 전환율도 가장 높습니다(방문의 {rate}에서 주요 이벤트 발생).",
+      "top": "{platform}이(가) 가장 많은 방문({visits})을 보냈습니다",
+      "best": "{platform} 방문자의 전환율이 가장 높습니다(방문의 {rate}에서 주요 이벤트 발생)",
+      "cited": "{count, plural, other {AI 답변에 인용되었지만 클릭이 없는 페이지가 #개 있습니다.}}",
+      "untracked": "{count, plural, other {클릭이 발생한 Google 검색어 #개가 Prompt로 추적되지 않고 있습니다.}}"
+    },
+    "change": {
+      "broken": "{count, plural, other {AI 방문자가 도착한 페이지 중 존재하지 않는 페이지 #개}}",
+      "brokenOnly": "{pages}.",
+      "brokenPage": "{pages}: {page}.",
+      "brokenRedirect": "{pages}: {page}, {target}(으)로 리디렉션.",
+      "platformNew": "{name}이(가) {count, plural, other {AI 방문 #회}}를 보냈습니다(전주에는 없음).",
+      "pageNew": "{name}이(가) {count, plural, other {AI 방문 #회}}를 받았습니다(전주에는 없음).",
+      "platformUp": "{name}이(가) {count, plural, other {AI 방문 #회}}를 보냈습니다({before}회에서 증가).",
+      "platformDown": "{name}이(가) {count, plural, other {AI 방문 #회}}를 보냈습니다({before}회에서 감소).",
+      "pageUp": "{name}이(가) {count, plural, other {AI 방문 #회}}를 받았습니다({before}회에서 증가).",
+      "pageDown": "{name}이(가) {count, plural, other {AI 방문 #회}}를 받았습니다({before}회에서 감소)."
+    }
+  },
+  "schedule": {
+    "subject": "{title}: 예약 작업 결과",
+    "ran": "예약된 작업이 실행되었습니다. 결과는 다음과 같습니다.",
+    "attached": "보고서가 PDF로 첨부되어 있습니다.",
+    "openToRead": "채팅에서 열어 전체 내용을 읽고 다운로드하세요.",
+    "openInChat": "채팅에서 열기",
+    "pause": "이 작업 일시 중지",
+    "failedTitle": "{title}이(가) 실행되지 않았습니다",
+    "pausedTitle": "{title}이(가) 일시 중지되었습니다",
+    "failedNext": "다음 예정 시간에 다시 실행됩니다. 지금 시도하려면 작업을 열고 지금 실행을 클릭하세요.",
+    "pausedNext": "해당 페이지에서 다시 켤 때까지 꺼진 상태로 유지됩니다.",
+    "retry": "다시 시도",
+    "openJob": "작업 열기",
+    "footer": "{sender}의 이 예약 작업이 결과를 이메일로 보내도록 설정되어 있어 이 메일을 받으셨습니다. 작업 페이지에서 작업을 일시 중지하거나 받는 사람을 변경할 수 있습니다."
+  },
+  "outside": {
+    "attached": "전체 보고서가 PDF로 첨부되어 있습니다.",
+    "sentBy": "{workspace}의 {person}님이 Ansvisor를 통해 보냄",
+    "fallbackPerson": "팀원",
+    "fallbackWorkspace": "소속 워크스페이스"
+  },
+  "lifecycle": {
+    "why": "Ansvisor 무료 체험을 시작하셨기 때문에 이 메일을 받으셨습니다.",
+    "unsubscribe": "수신 거부",
+    "day2Ideas": {
+      "subject": "AI Prompt 아이디어 {count}개가 준비되었습니다",
+      "preheader": "회원님의 시장에서 고른 Prompt 아이디어 {count}개 중 {shown}개입니다.",
+      "eyebrow": "{brand}용 아이디어 {count}개",
+      "title": "구매자가 AI에 묻는 질문들. {brand}이(가) 답변에 나오나요?",
+      "intro": "회원님과 같은 비즈니스에 대해 사람들이 ChatGPT, Gemini, Google AI에 묻는 질문 {count}개를 골랐습니다. 그중 {shown}개를 소개합니다:",
+      "tableHead": "{count}개 중 상위 {shown}개 · 예상 월간 AI 검색 수",
+      "perMonth": "/월",
+      "more": "+ 목록에 {more}개가 더 기다리고 있습니다",
+      "button": "아이디어 {count}개 모두 보기 →",
+      "note": "원하는 항목을 클릭 한 번으로 추가하세요. 언제든 목록을 새로고침하여 새로운 성장 기회를 찾아보세요."
+    },
+    "day3Competitor": {
+      "subject": "AI 답변에서 {competitor}이(가) 앞서고 있습니다",
+      "preheader": "AI는 {competitor}을(를) {theirs, plural, other {#회}}, {brand}을(를) {yours}회 추천했습니다. 첫 번째 할 일을 알려드립니다.",
+      "eyebrow": "{brand} · 최근 {days}일",
+      "title": "AI 답변에서 {competitor}이(가) 앞서고 있습니다",
+      "scoreLead": "AI 가시성 점수(100점 만점):",
+      "you": "{brand} (회원님)",
+      "platformsLead": "브랜드별 추천 횟수:",
+      "versus": "대",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "첫 번째 할 일",
+      "moveTopLine": "지금 가장 우선순위가 높은 액션입니다.",
+      "moveGenericTitle": "{competitor}와(과)의 격차를 좁힐 방법 찾기",
+      "moveGenericLine": "Action Center에서 먼저 할 일을 영향도 순으로 보여 드립니다.",
+      "moveLink": "Action Center에서 시작하기 →",
+      "moveGenericLink": "Action Center 열기 →",
+      "button": "모든 경쟁사 보기 →",
+      "addButton": "+ 경쟁사 추가",
+      "addNote": "경쟁사를 더 추가하면 이길 수 있는 질문을 더 많이 찾을 수 있습니다."
+    },
+    "day5AskChat": {
+      "subject": "어느 페이지에서든 Ansvisor에 무엇이든 물어보세요",
+      "preheader": "채팅은 모든 페이지에서 열립니다. 설정하고, 이해하고, 실행하세요.",
+      "eyebrow": "팁 · 채팅에 물어보기",
+      "title": "어느 페이지에서든 Ansvisor에 무엇이든 물어보세요",
+      "intro": "채팅은 모든 페이지 옆에서 열립니다. 평소 쓰는 말로 물어보면 회원님의 데이터를 바탕으로 답변합니다.",
+      "heroAlt": "Prompts 페이지 옆에 열린 채팅에 물어보기",
+      "uses": {
+        "setUp": {
+          "title": "설정하기",
+          "ask": "“내 시장에 맞는 Prompt 선택을 도와주세요.”"
+        },
+        "understand": {
+          "title": "이해하기",
+          "ask": "“이번 주에 내 가시성이 왜 떨어졌나요?”"
+        },
+        "act": {
+          "title": "실행하기",
+          "ask": "“비교 페이지를 작성해서 내 액션에 추가해 주세요.”"
+        }
+      },
+      "button": "채팅에 물어보기 →",
+      "chatOnlyTitle": "채팅에서만 작업하고 싶으신가요?",
+      "chatOnlyLine": "왼쪽 메뉴 상단, 로고 옆의 {chat}을(를) 클릭하세요.",
+      "chatName": "채팅",
+      "chatMenuAlt": "왼쪽 메뉴 상단의 채팅 버튼",
+      "mcpTitle": "또는 사용 중인 AI에서 Ansvisor를 이용하세요",
+      "mcpLine": "MCP로 연결하고 Claude, ChatGPT 등에서 브랜드에 대해 물어보세요.",
+      "mcpLink": "연결 방법 →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "기타"
+    },
+    "day8Offer": {
+      "subject": "무료 체험이 종료되었습니다. 이제 다음 단계로 나아갈 차례입니다",
+      "why": "Ansvisor 무료 체험이 종료되어 이 메일을 받으셨습니다.",
+      "used": {
+        "preheader": "데이터는 저장되어 있습니다. 첫 달 {offer}% 할인, 또는 연간 결제 시 {yearly}% 절약.",
+        "eyebrow": "무료 체험이 종료되었습니다",
+        "title": "다음 단계가 회원님을 기다리고 있습니다",
+        "intro": "데이터와 설정은 저장되어 있습니다. {offer} 혜택으로 플랜을 시작하고 하던 작업을 그대로 이어가세요.",
+        "offer": "첫 달 {percent}% 할인",
+        "recapLead": "{brand}와(과) 함께한 {days}일:",
+        "promptsTracked": "추적한 Prompts",
+        "visibility": "가시성",
+        "aiVisits": "AI 방문 수",
+        "up": "▲ {days}일간 +{delta}",
+        "down": "▼ {days}일간 −{delta}"
+      },
+      "low": {
+        "preheader": "구매자들이 AI에 {questions, plural, other {질문 #개}}를 했습니다. AI는 {competitor}을(를) {theirs, plural, other {#회}}, 회원님을 {yours}회 언급했습니다.",
+        "eyebrow": "무료 체험이 종료되었습니다 · 다음 단계가 기다리고 있습니다",
+        "title": "AI는 {competitor}을(를) {theirs, plural, other {#회}} 추천했습니다. {brand}: {yours}회.",
+        "intro": "Ansvisor가 구매자들이 묻는 {questions, plural, other {질문 #개}}를 {platforms}에 물었습니다. {answers, plural, other {답변 #개}} 중 언급 횟수:",
+        "ai": "AI",
+        "list": "{first} 및 {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand} (회원님)",
+        "missedHead": "AI가 회원님을 언급하지 않은 질문",
+        "missedYou": "✗ 회원님",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "중요한 이유:",
+      "need": "이제 구매자들은 무엇을 살지 ChatGPT와 Google AI에 묻습니다. AI가 회원님을 언급하지 않으면 다른 곳을 선택합니다. Ansvisor는 그 이유와 먼저 고쳐야 할 점을 보여 드립니다.",
+      "benefitsHead": "팀들이 Ansvisor를 선택하는 이유",
+      "benefits": {
+        "win": {
+          "title": "AI에서 고객 확보",
+          "body": "구매자의 질문을 매일 ChatGPT, Gemini, Google AI에 물어봅니다."
+        },
+        "fix": {
+          "title": "먼저 고칠 것을 파악",
+          "body": "Action Center가 가장 많은 답변을 얻을 수 있는 할 일의 순위를 매깁니다."
+        },
+        "revenue": {
+          "title": "매출 확인",
+          "body": "Google Analytics의 AI 방문, 주요 이벤트, 유입 페이지를 보여 드립니다."
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "첫 달",
+      "yearly": "연간 −{percent}%",
+      "perMonth": "/월",
+      "billed": "연 {amount} 청구",
+      "button": "플랜 선택하기 →",
+      "offerNote": "한정 혜택: 월간 플랜 첫 달 {percent}% 할인. 코드가 필요 없습니다."
+    }
+  }
+}

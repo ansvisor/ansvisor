@@ -1,6 +1,7 @@
 import { sendEmail } from '../email.js';
 import { DEFAULT_LOCALE, formatNumberIn, formatPercentIn, translator } from '../i18n.js';
 import { platformLabel } from './format.js';
+import { lostUrlOf } from './lost.js';
 
 /**
  * Daily Pulse email rendering + delivery via the Resend HTTP API (#540).
@@ -139,6 +140,55 @@ export function warningText(w, t, { format }) {
   }
 }
 
+/** A lost spot's line as HTML (its parts escaped), in `t`'s language (lost.js). */
+export function lostText(spot, t, { format }) {
+  const parts = { prompt: escapeHtml(spot.text), engine: strong(platformLabel(spot.platform)) };
+  const line =
+    spot.kind === 'gone'
+      ? t('pulse.lost.gone', parts)
+      : spot.before !== null && spot.now !== null
+        ? t('pulse.lost.dropped', {
+            ...parts,
+            before: escapeHtml(format(spot.before)),
+            now: escapeHtml(format(spot.now)),
+          })
+        : t('pulse.lost.lower', parts);
+  return spot.rival
+    ? `${line} · ${t('pulse.lost.tookPlace', { rival: strong(spot.rival) })}`
+    : line;
+}
+
+/**
+ * Lost this week, in a weekly pulse (lost.js): the count, who took the most,
+ * the first spots and a link to the tab. Empty with nothing lost.
+ */
+function lostSection(lost, t, numbers, url) {
+  if (!lost?.losses) return '';
+  const { format } = numbers;
+  const facts = [
+    t('pulse.lost.summary', { losses: lost.losses, prompts: lost.prompts }),
+    lost.rival
+      ? t('pulse.lost.rival', { rival: strong(lost.rival.name), count: lost.rival.count })
+      : null,
+    lost.lastWeekLost > 0
+      ? t('pulse.lost.back', {
+          regained: escapeHtml(format(lost.regained)),
+          lastWeek: escapeHtml(format(lost.lastWeekLost)),
+        })
+      : null,
+  ].filter(Boolean);
+  const items = lost.top.map((spot) => listItem(lostText(spot, t, numbers)));
+  if (lost.losses > lost.top.length) {
+    items.push(
+      listItem(escapeHtml(t('pulse.lost.more', { count: lost.losses - lost.top.length }))),
+    );
+  }
+  return `<h2 style="font-size:14px;color:#B42318;margin:20px 0 8px 0;">${t('pulse.lost.title')}</h2>
+  <p style="margin:0 0 8px 0;color:#464442;font-size:14px;line-height:1.5;">${facts.join(' ')}</p>
+  <ul style="margin:0;padding-left:20px;">${items.join('')}</ul>
+  <p style="margin:4px 0 0 0;font-size:14px;"><a href="${escapeHtml(tagAppLink(url))}" style="color:#1C1A17;font-weight:600;">${t('pulse.lost.open')} →</a></p>`;
+}
+
 const highlightLine = (h, t, numbers) => {
   const text = highlightText(h, t, numbers);
   return text ? listItem(text) : '';
@@ -188,6 +238,10 @@ export function renderPulseEmail({
     .filter(Boolean)
     .join('');
 
+  // Only a weekly pulse reads the week's lost spots (engine.js).
+  const lostHtml =
+    windowDays === 7 ? lostSection(metrics.lost, t, numbers, lostUrlOf(insightsUrl)) : '';
+
   const degradedNote = degradedPlatforms.length
     ? `<p style="font-size:12px;color:#B54708;background:#FFFAEB;border-radius:6px;padding:8px 12px;">
         ${escapeHtml(t('pulse.degraded', { platforms: degradedPlatforms.map(platformLabel).join(', '), count: degradedPlatforms.length }))}
@@ -230,6 +284,8 @@ export function renderPulseEmail({
          <ul style="margin:0;padding-left:20px;">${warningItems}</ul>`
       : ''
   }
+
+  ${lostHtml}
 
   <div style="margin:28px 0;">
     <a href="${escapeHtml(tagAppLink(insightsUrl))}" style="background:#1C1A17;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${t('pulse.button')}</a>
