@@ -137,7 +137,10 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => stable.store }));
-vi.mock('@/lib/signup-event', () => ({ sendSignupEventOnce: vi.fn() }));
+vi.mock('@/lib/signup-event', () => ({
+  sendSignupEventOnce: vi.fn(),
+  signupAttributionFrom: () => ({ adClick: null, gaClientId: null }),
+}));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
 
 // The dashboard's own parts: what the layout draws is not under test here.
