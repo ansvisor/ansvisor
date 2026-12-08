@@ -58,7 +58,7 @@ On an opportunity about one of your pages, it asks too: **Improve** that page (t
 
 ## When your page can't be read
 
-If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor.
+If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor. A very long page isn't refused: its start is read, and the agent suggests changes to that part.
 
 ## The … menu
 

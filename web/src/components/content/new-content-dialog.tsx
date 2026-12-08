@@ -442,6 +442,12 @@ export function NewContentDialog({
         return;
       }
       const cleaned = cleanHtml(read.page.html, { keepImages: true });
+      // A long page: only its start is brought in.
+      if (read.page.partial) {
+        toast.warning(t('start.pagePartial', { page: pagePath(read.page.url) }), {
+          duration: 12_000,
+        });
+      }
       bring(cleaned.html, cleaned.imagesRemoved, {
         sourceUrl: read.page.url,
         title: read.page.title,
@@ -575,6 +581,11 @@ export function NewContentDialog({
         if ('page' in read) {
           bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
           pageAuthor = read.page.author;
+          if (read.page.partial) {
+            toast.warning(t('start.pagePartial', { page: pagePath(existing.url) }), {
+              duration: 12_000,
+            });
+          }
         } else {
           bodyHtml = undefined;
           const page = pagePath(existing.url);

@@ -4159,7 +4159,7 @@
         },
         {
           "heading": "When your page can't be read",
-          "text": "If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor."
+          "text": "If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor. A very long page isn't refused: its start is read, and the agent suggests changes to that part."
         },
         {
           "heading": "The … menu",
@@ -4355,7 +4355,7 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -4367,7 +4367,11 @@
         },
         {
           "heading": "Optimize a page you have",
-          "text": "Pick **Optimize content** to work on an existing page:\n\n- **Page URL**: a page on your brand's site. **Import** brings in its main text, headings, lists, tables, links and schema; menus and footers stay out.\n- **Paste text** from Word, Google Docs or a web page. Headings, lists, links and tables are kept.\n- **Upload file**: Word, Markdown, HTML or text, up to 10 MB.\n\nIf your site's bot protection turns the first read away or answers too slowly, Ansvisor reads the page once more the way a browser does. Only a page it still can't read says so; **Paste text** works for any page.\n\nThe character count shown under the content is the one the editor shows once it opens. Schema isn't counted as text."
+          "text": "Pick **Optimize content** to work on an existing page:\n\n- **Page URL**: a page on your brand's site. **Import** brings in its main text, headings, lists, tables, links and schema; menus and footers stay out.\n- **Paste text** from Word, Google Docs or a web page. Headings, lists, links and tables are kept.\n- **Upload file**: Word, Markdown, HTML or text, up to 10 MB.\n\nThe character count shown under the content is the one the editor shows once it opens. Schema isn't counted as text."
+        },
+        {
+          "heading": "When a page is hard to read",
+          "text": "If your site's bot protection turns the first read away or answers too slowly, Ansvisor reads the page once more the way a browser does. Only a page it still can't read says so; **Paste text** works for any page.\n\nA very long page, such as a category listing many products, comes in up to the editor's limit: its title, headings and opening text first. A note says only its start was read. The rest isn't in the draft, so keep it when you publish."
         },
         {
           "heading": "What an imported page keeps",

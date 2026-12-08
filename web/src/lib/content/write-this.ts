@@ -62,11 +62,21 @@ export function writeThisNewPage(
 }
 
 /** Why a page couldn't be read, in the words a toast gives it. */
-export type PageUnreadReason = 'blocked' | 'timeout' | 'missing' | 'other';
+export type PageUnreadReason =
+  | 'blocked'
+  | 'timeout'
+  | 'missing'
+  | 'offSite'
+  | 'notPage'
+  | 'tooLarge'
+  | 'other';
 
 /** A page read's failure as the reason a person is told. */
 export function pageUnreadReason(error: PageImportError, status?: number): PageUnreadReason {
   if (error === 'timeout') return 'timeout';
+  if (error === 'off_site') return 'offSite';
+  if (error === 'not_html') return 'notPage';
+  if (error === 'too_large') return 'tooLarge';
   if (error === 'http_error' && (status === 404 || status === 410)) return 'missing';
   if (error === 'http_error' && [401, 403, 429, 503].includes(status ?? 0)) return 'blocked';
   return 'other';

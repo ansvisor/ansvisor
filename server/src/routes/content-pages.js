@@ -69,12 +69,17 @@ function proxyMayRead(err) {
  * a browser render), as the Site Audit reads pages. Many sites turn away a
  * bot's plain request but not a browser's. Without a proxy configured, or
  * when it can't read the page either, the direct read's error stands.
+ * A page over safe-fetch's size cap (a long listing of products) is read up
+ * to it, `partial`: its title, headings and opening text come first.
  */
 async function readBrandPage(url) {
   let direct;
   try {
     direct = await fetchPage(url);
   } catch (err) {
+    if (err instanceof PageFetchError && err.code === 'too_large') {
+      return { ...(await fetchPage(url, { truncate: true })), partial: true };
+    }
     if (!proxyMayRead(err) || !proxyFetcherConfigured()) throw err;
     const proxied = await readThroughProxy(url);
     if (!proxied) throw err;
@@ -91,6 +96,21 @@ async function readBrandPage(url) {
  */
 function challengePage(html) {
   return /cf-challenge|<title>\s*just a moment\.\.\./i.test(String(html).slice(0, 5000));
+}
+
+/**
+ * The editor's HTML up to `max` characters, cut between its top-level
+ * blocks, never inside one; '' when the first block alone is over it.
+ */
+function contentStart(html, max) {
+  const $ = cheerio.load(html, null, false);
+  let out = '';
+  for (const node of $.root().contents().toArray()) {
+    const piece = $.html(node);
+    if (out.length + piece.length > max) break;
+    out += piece;
+  }
+  return out;
 }
 
 /** The page through the proxy, or null when it couldn't read it either. */
@@ -131,14 +151,22 @@ router.post('/import', async (req, res) => {
       return res.status(422).json({ error: 'The page redirects off the site', code: 'off_site' });
     }
     const content = extractPageContent(page.html, page.url, { forEditor: true });
-    if (content.html.length > MAX_CONTENT_LENGTH) {
+    // A long page's start, as far as the editor takes: `partial` says so.
+    let { html } = content;
+    let partial = page.partial === true;
+    if (html.length > MAX_CONTENT_LENGTH) {
+      html = contentStart(html, MAX_CONTENT_LENGTH);
+      partial = true;
+    }
+    if (!html && content.html) {
       return res.status(422).json({ error: 'The page is too large', code: 'too_large' });
     }
     return res.json({
       url: page.url,
       title: content.title,
-      html: content.html,
+      html,
       author: content.author ?? null,
+      ...(partial && { partial: true }),
     });
   } catch (err) {
     if (err instanceof PageFetchError) {

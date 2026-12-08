@@ -732,6 +732,7 @@ export async function importContentPage(
         title: String(body.title ?? ''),
         html: String(body.html ?? ''),
         author: importedAuthor(body.author),
+        ...(body.partial === true && { partial: true }),
       },
     };
   } catch (err) {
