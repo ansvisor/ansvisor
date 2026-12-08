@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic, ask chat tip]
+keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic, ask chat tip, trial ended, trial offer]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-08
@@ -69,6 +69,10 @@ They come in your daytime, by the time zone in your profile, at most one a day, 
 ## The day-five Chat tip
 
 On day five, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day five or six.
+
+## When the free trial ends
+
+If your free trial ends and no plan was bought, Admins get one more Trial tip on day eight: **Your free trial has ended**. It says your data is saved and shows the plans with the first-month offer and their yearly prices, and **Choose your plan**, which opens **Billing**. If your team used the trial, it recaps your seven days: prompts tracked, your visibility score and its change, and AI visits when AI traffic is connected. If the trial was hardly used, it shows how often AI named your top competitor and you instead, with questions AI answered without you. A workspace that bought a plan never gets it. It comes once, up to day ten, and turning off **Trial tips** stops it too.
 
 ## Set a brand apart
 
