@@ -14966,6 +14966,13 @@
       "confirm": "Scrivi questo",
       "pageUnread": "Impossibile leggere {page}: {why, select, blocked {il sito ha bloccato la lettura} timeout {la pagina ha risposto troppo lentamente} missing {la pagina non esiste} offSite {reindirizza fuori dal tuo sito} notPage {non è una pagina web} tooLarge {è troppo grande da leggere} other {la pagina non è raggiungibile}}. L'agente ne sta scrivendo una nuova versione dal brief. Per ottimizzare invece la pagina pubblicata, incolla il suo testo nell'editor.",
       "pagePartial": "È stato letto solo l'inizio di {page}: la pagina è troppo lunga. L'agente suggerisce modifiche a quella parte. Il resto della pagina non è nella bozza: conservalo quando pubblichi.",
+      "own": {
+        "label": "Cosa scrivere",
+        "improve": "Migliora {page}",
+        "improveHint": "Suggerisce modifiche alla tua pagina pubblicata",
+        "newPage": "Scrivi una nuova pagina su questo tema",
+        "newPageHint": "Dal brief, come nuova pagina. La tua pagina resta com'è."
+      },
       "similar": {
         "title": "{count, plural, one {Il tuo sito ha una pagina simile} other {Il tuo sito ha # pagine simili}}",
         "hint": "Amplia una di esse o scrivi comunque la nuova pagina.",

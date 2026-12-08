@@ -14970,6 +14970,13 @@
       "confirm": "Rédiger ceci",
       "pageUnread": "Impossible de lire {page} : {why, select, blocked {le site a bloqué la lecture} timeout {la page a répondu trop lentement} missing {la page n'existe pas} offSite {elle redirige hors de votre site} notPage {ce n'est pas une page web} tooLarge {elle est trop volumineuse} other {la page est injoignable}}. L'agent en rédige une nouvelle version à partir du brief. Pour optimiser plutôt la page en ligne, collez son texte dans l'éditeur.",
       "pagePartial": "Seul le début de {page} a été lu : la page est trop longue. L'agent propose des modifications pour cette partie. Le reste de la page n'est pas dans le brouillon : conservez-le à la publication.",
+      "own": {
+        "label": "Que rédiger",
+        "improve": "Améliorer {page}",
+        "improveHint": "Propose des modifications à votre page en ligne",
+        "newPage": "Rédiger une nouvelle page sur ce sujet",
+        "newPageHint": "À partir du brief, comme nouvelle page. Votre page reste telle quelle."
+      },
       "similar": {
         "title": "{count, plural, one {Votre site a une page similaire} other {Votre site a # pages similaires}}",
         "hint": "Enrichissez l'une d'elles ou écrivez quand même la nouvelle page.",

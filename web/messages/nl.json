@@ -14957,6 +14957,13 @@
       "confirm": "Dit schrijven",
       "pageUnread": "{page} kon niet worden gelezen: {why, select, blocked {de site blokkeerde het lezen} timeout {de pagina reageerde te traag} missing {de pagina bestaat niet} offSite {ze stuurt door naar buiten je site} notPage {het is geen webpagina} tooLarge {ze is te groot om te lezen} other {de pagina was niet bereikbaar}}. De agent schrijft er een nieuwe versie van op basis van de brief. Wil je de live pagina optimaliseren, plak dan de tekst in de editor.",
       "pagePartial": "Alleen het begin van {page} is gelezen: de pagina is te lang. De agent stelt wijzigingen voor dat deel voor. De rest van de pagina staat niet in het concept, dus behoud die bij het publiceren.",
+      "own": {
+        "label": "Wat er geschreven wordt",
+        "improve": "{page} verbeteren",
+        "improveHint": "Stelt wijzigingen voor aan je live pagina",
+        "newPage": "Een nieuwe pagina over dit onderwerp schrijven",
+        "newPageHint": "Op basis van de brief, als nieuwe pagina. Je pagina blijft zoals ze is."
+      },
       "similar": {
         "title": "{count, plural, one {Je site heeft een vergelijkbare pagina} other {Je site heeft # vergelijkbare pagina's}}",
         "hint": "Breid er een uit of schrijf toch de nieuwe pagina.",

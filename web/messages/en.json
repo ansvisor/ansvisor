@@ -14576,6 +14576,13 @@
       "confirm": "Write this",
       "pageUnread": "Couldn't read {page}: {why, select, blocked {its site turned the read away} timeout {it answered too slowly} missing {it isn't there} offSite {it redirects off your site} notPage {it isn't a web page} tooLarge {it's too large to read} other {it couldn't be reached}}. The agent is writing a new version of it from the brief. To optimize the live page instead, paste its text in the editor.",
       "pagePartial": "Only the start of {page} was read: the page is too long. The agent suggests changes to that part. The rest of the page isn't in the draft, so keep it when you publish.",
+      "own": {
+        "label": "What to write",
+        "improve": "Improve {page}",
+        "improveHint": "Suggests changes to your live page",
+        "newPage": "Write a new page on this topic",
+        "newPageHint": "From the brief, as a new page. Your page stays as it is."
+      },
       "similar": {
         "title": "{count, plural, one {Your site has a similar page} other {Your site has # similar pages}}",
         "hint": "Expand one of them, or write the new page anyway.",

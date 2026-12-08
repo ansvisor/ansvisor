@@ -14951,6 +14951,13 @@
       "confirm": "Napisz to",
       "pageUnread": "Nie udało się odczytać {page}: {why, select, blocked {witryna zablokowała odczyt} timeout {strona odpowiadała zbyt wolno} missing {strona nie istnieje} offSite {przekierowuje poza Twoją witrynę} notPage {to nie jest strona internetowa} tooLarge {jest zbyt duża, by ją odczytać} other {strona była niedostępna}}. Agent pisze jej nową wersję na podstawie briefu. Aby zamiast tego zoptymalizować opublikowaną stronę, wklej jej tekst w edytorze.",
       "pagePartial": "Odczytano tylko początek {page}: strona jest za długa. Agent proponuje zmiany w tej części. Reszty strony nie ma w szkicu, więc zachowaj ją przy publikacji.",
+      "own": {
+        "label": "Co napisać",
+        "improve": "Ulepsz {page}",
+        "improveHint": "Proponuje zmiany na opublikowanej stronie",
+        "newPage": "Napisz nową stronę na ten temat",
+        "newPageHint": "Na podstawie briefu, jako nowa strona. Twoja strona zostaje bez zmian."
+      },
       "similar": {
         "title": "{count, plural, one {Twoja witryna ma podobną stronę} few {Twoja witryna ma # podobne strony} many {Twoja witryna ma # podobnych stron} other {Twoja witryna ma # podobnej strony}}",
         "hint": "Rozbuduj jedną z nich albo mimo to napisz nową stronę.",
