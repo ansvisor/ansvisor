@@ -14,6 +14,7 @@
  */
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
+import { allBrandIds } from '../lib/all-brand-ids.js';
 import { mergeBrandSameQuestion } from '../lib/opportunity-same-question-merge.js';
 
 const args = process.argv.slice(2);
@@ -28,9 +29,7 @@ if (!target) {
 
 let brandIds;
 if (target === '--all') {
-  const { data, error } = await supabaseAdmin.from('brands').select('id').limit(1000);
-  if (error) throw new Error(error.message);
-  brandIds = (data ?? []).map((b) => b.id);
+  brandIds = await allBrandIds(supabaseAdmin);
 } else {
   brandIds = [target];
 }
