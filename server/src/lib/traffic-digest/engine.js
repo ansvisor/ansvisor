@@ -30,7 +30,7 @@ import { renderTrafficDigestEmail, sendTrafficDigestEmail } from './email.js';
  * Pulse's recipients (00036), unless Settings › Notifications turned it off
  * for the brand (00187) or the brand's pulse is off. Since 00554 each person
  * picks it for themselves ("Your e-mails"), and the team reads it in the
- * brand's weekly e-mail (notifications/weekly-digest.js): this e-mail goes
+ * Monday summary (notifications/weekly-summary.js): this e-mail goes
  * only to the brand's outside recipients.
  *
  * A brand with no AI visits in either week gets nothing. A week is claimed in
@@ -277,8 +277,8 @@ export async function sendTrafficDigestForBrand(
   // The brand's own audience: on by default, but not where the brand's pulse
   // is off. No settings row: on.
   const brandOn = settings?.traffic_digest !== false && settings?.frequency !== 'off';
-  // The team gets it in the brand's weekly e-mail as each chose
-  // (notifications/weekly-digest.js): only the brand's outside recipients
+  // The team gets it in the Monday summary as each chose
+  // (notifications/weekly-summary.js): only the brand's outside recipients
   // get it on its own, while the brand's own is on.
   if (!brandOn) return { skipped: 'off' };
   const choices = await brandChoices(brand.organization_id, brandId, 'traffic_digest');

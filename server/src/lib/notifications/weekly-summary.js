@@ -1,0 +1,439 @@
+import supabaseAdmin from '../../config/supabase.js';
+import { logger } from '../logger.js';
+import { sendEmail } from '../email.js';
+import { formatPercentIn, translator, uiLanguagesOf } from '../i18n.js';
+import { readAllRpcRows } from '../rpc-pages.js';
+import { emailsOf, teamChoices } from '../pulse/audience.js';
+import { computePulseMetrics } from '../pulse/metrics.js';
+import { numbersIn } from '../pulse/email.js';
+import { digestContent, readDigestData } from '../traffic-digest/engine.js';
+import { digestWeek } from '../traffic-digest/summary.js';
+import { brandAudience, ofActiveWorkspaces } from './choices.js';
+import { claimSend, dayKey, markSent, weekKey } from './sends.js';
+import { appOrigin } from './email-shell.js';
+import { brandBlock, noteLine, summaryHtml } from './summary-html.js';
+import {
+  DUE_KIND,
+  WEEKLY_KIND,
+  actionUrl,
+  actionsUrl,
+  byBrand,
+  dueActions,
+  monthDay,
+  weekOf,
+  weekOfActions,
+  weekParts,
+} from './actions-digest.js';
+import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
+
+/**
+ * The Monday summary (Mondays, UTC): one e-mail per person, with all their
+ * brands, instead of one e-mail per brand. Each brand the person may see gets
+ * a block with what they set to Weekly for it, about last week (Monday to
+ * Sunday):
+ *
+ *   * the brand's week in the Action Center (weekly_actions): done and open;
+ *   * their due or late actions (due_actions);
+ *   * the drafts in review (drafts_review);
+ *   * AI visits (traffic_digest) and the visibility score (daily_pulse), the
+ *     Pulse's and the AI Traffic digest's Weekly choices, as before.
+ *
+ * A part shows only when the person chose Weekly for it and it has something
+ * to say; a brand with nothing to say is left out, and with no brand left, no
+ * e-mail. Daily choices keep their own daily e-mails, and a brand's outside
+ * recipients keep the Pulse and the AI Traffic digest as their own. Each
+ * person gets one summary a week (notification_sends, kind weekly_summary,
+ * subject the ISO week).
+ */
+
+export const KIND = 'weekly_summary';
+
+/** The per-brand weekly e-mail this summary replaced: who got one this week gets no summary. */
+const OLD_KIND = 'weekly_digest';
+
+/** The brands a summary shows; the rest are counted, so Gmail doesn't clip it. */
+export const BRANDS_LISTED = 10;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const MISSING_TABLE = new Set(['42P01', 'PGRST205']);
+
+const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FROM_EMAIL;
+
+const homeUrl = () => `${appOrigin()}/dashboard`;
+const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
+
+/** "2026-W48": the ISO week of `at` (UTC), a summary's key. */
+export function isoWeek(at = new Date()) {
+  const day = new Date(at);
+  day.setUTCHours(0, 0, 0, 0);
+  // The ISO year and week are those of the week's Thursday.
+  day.setUTCDate(day.getUTCDate() + 3 - ((day.getUTCDay() + 6) % 7));
+  const year = day.getUTCFullYear();
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const week = 1 + Math.round(((day - jan4) / DAY_MS - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7);
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+/** Up, down or same, from a signed change rounded as it is shown. */
+const toneOf = (change) => {
+  const shown = Math.round((Number(change) || 0) * 10) / 10;
+  return shown > 0 ? 'up' : shown < 0 ? 'down' : 'same';
+};
+
+/** Whether a brand's sections for a person have anything to say. */
+export const hasNews = (s) =>
+  !!(s.visibility || s.traffic || s.due?.length || s.drafts?.length || s.week);
+
+/** What waits for the person in a brand: their due actions and the drafts. */
+const waitingOf = (s) => (s.due?.length ?? 0) + (s.drafts?.length ?? 0);
+
+/** A brand's block, from the sections the person gets. */
+function blockOf(entry, t, locale) {
+  const { format } = numbersIn(locale);
+  const tiles = [];
+  if (entry.visibility) {
+    const { weekRate, weekTrend } = entry.visibility.kpis;
+    const tone = toneOf(weekTrend);
+    const change = format(Math.abs(Math.round(weekTrend * 10) / 10));
+    tiles.push({
+      label: t('notifications.summary.visibility'),
+      value: format(weekRate),
+      tone,
+      note:
+        tone === 'same'
+          ? t('notifications.summary.same')
+          : t(`notifications.summary.${tone === 'up' ? 'pointsUp' : 'pointsDown'}`, { change }),
+    });
+  }
+  if (entry.traffic) {
+    const { visits, prevVisits, change } = entry.traffic;
+    tiles.push({
+      label: t('notifications.summary.aiVisits'),
+      value: format(visits),
+      tone: change === null ? 'same' : change > 0 ? 'up' : 'down',
+      note:
+        change === null
+          ? t('notifications.summary.weekBefore', { count: prevVisits })
+          : t(`notifications.summary.${change > 0 ? 'pctUp' : 'pctDown'}`, {
+              pct: formatPercentIn(locale, Math.abs(change)),
+            }),
+    });
+  }
+  if (entry.due?.length) {
+    tiles.push({
+      label: t('notifications.summary.actions'),
+      value: format(entry.due.length),
+      note: t('notifications.summary.dueOrLate'),
+    });
+  }
+  if (entry.drafts?.length) {
+    tiles.push({
+      label: t('notifications.summary.drafts'),
+      value: format(entry.drafts.length),
+      note: t('notifications.summary.toReview'),
+    });
+  }
+
+  const todo = [];
+  if (entry.due?.length) todo.push(t('notifications.summary.nextDue', { count: entry.due.length }));
+  if (entry.drafts?.length) {
+    todo.push(t('notifications.summary.nextDrafts', { count: entry.drafts.length }));
+  }
+  const next = todo.length
+    ? {
+        text: t('notifications.summary.next', { items: todo.join(' · ') }),
+        link: {
+          label: t('notifications.summary.open'),
+          url: entry.due?.length
+            ? entry.due.length === 1
+              ? actionUrl(entry.due[0].id)
+              : actionsUrl()
+            : draftsUrl(),
+        },
+      }
+    : null;
+
+  const lines = [];
+  if (entry.week) {
+    const { completed, open } = entry.week;
+    const items = weekParts(entry.week, locale).items;
+    lines.push(
+      [
+        t('notifications.summary.week', { completed, open }),
+        // "Nothing waiting" only where the person would have been told what waits.
+        !next && entry.watchesWaiting ? t('notifications.summary.nothingWaiting') : null,
+        items.length ? t('notifications.summary.upNext', { items: items.join(', ') }) : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+  }
+  return brandBlock({ brand: entry.brand, tiles, next, lines });
+}
+
+/** The title: the week's best news, else what waits, else the week. */
+function titleOf(entries, waiting, t, locale) {
+  const { format } = numbersIn(locale);
+  const traffic = entries
+    .filter((e) => e.traffic?.change > 0)
+    .sort((a, b) => b.traffic.change - a.traffic.change)[0];
+  if (traffic) {
+    return t('notifications.summary.titleTraffic', {
+      brand: traffic.brand,
+      pct: formatPercentIn(locale, traffic.traffic.change),
+    });
+  }
+  const rose = entries
+    .filter((e) => e.visibility && toneOf(e.visibility.kpis.weekTrend) === 'up')
+    .sort((a, b) => b.visibility.kpis.weekTrend - a.visibility.kpis.weekTrend)[0];
+  if (rose) {
+    return t('notifications.summary.titleVisibility', {
+      brand: rose.brand,
+      change: format(Math.round(rose.visibility.kpis.weekTrend * 10) / 10),
+    });
+  }
+  if (waiting > 0) return t('notifications.summary.titleWaiting', { count: waiting });
+  return null;
+}
+
+/**
+ * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, watchesWaiting?: boolean }> }} what
+ *   each brand with the sections this person gets; a missing one is left out,
+ *   and so is a brand with none
+ * @param {string} locale
+ * @returns {{ subject: string, html: string } | null} null with nothing to say
+ */
+export function renderWeeklySummary({ range, brands }, locale) {
+  const t = translator(locale);
+  const { format } = numbersIn(locale);
+  const entries = brands
+    .filter(hasNews)
+    .sort((a, b) => waitingOf(b) - waitingOf(a) || a.brand.localeCompare(b.brand));
+  if (entries.length === 0) return null;
+  const shown = entries.slice(0, BRANDS_LISTED);
+  const waiting = entries.reduce((sum, e) => sum + waitingOf(e), 0);
+  const due = entries.reduce((sum, e) => sum + (e.due?.length ?? 0), 0);
+  const drafts = entries.reduce((sum, e) => sum + (e.drafts?.length ?? 0), 0);
+  const visits = entries.reduce((sum, e) => sum + (e.traffic?.visits ?? 0), 0);
+  const done = entries.reduce((sum, e) => sum + (e.week?.completed ?? 0), 0);
+
+  const title = titleOf(entries, waiting, t, locale);
+  const facts = [
+    entries.some((e) => e.traffic)
+      ? t('notifications.summary.factVisits', { count: visits })
+      : null,
+    due ? t('notifications.summary.factDue', { count: due }) : null,
+    drafts ? t('notifications.summary.factDrafts', { count: drafts }) : null,
+    entries.some((e) => e.week) ? t('notifications.summary.factDone', { count: done }) : null,
+  ].filter(Boolean);
+
+  const body = [
+    ...shown.map((entry) => blockOf(entry, t, locale)),
+    entries.length > shown.length
+      ? noteLine(t('notifications.summary.moreBrands', { count: entries.length - shown.length }))
+      : '',
+  ].join('');
+
+  return {
+    subject:
+      waiting > 0
+        ? t('notifications.summary.subjectWaiting', { count: waiting })
+        : title
+          ? t('notifications.summary.subjectWith', { title })
+          : t('notifications.summary.subject'),
+    html: summaryHtml({
+      product: t('notifications.summary.product'),
+      preheader: facts.length
+        ? t('notifications.summary.preheader', { facts: facts.join(', ') })
+        : '',
+      eyebrow: t('notifications.summary.eyebrow', {
+        from: monthDay(range.firstDay, locale),
+        to: monthDay(range.lastDay, locale),
+      }),
+      title:
+        title ??
+        (entries.length === 1
+          ? t('notifications.summary.titleOne', { brand: entries[0].brand })
+          : t('notifications.summary.titleMany')),
+      lead:
+        entries.length === 1
+          ? t('notifications.summary.leadOne', { brand: entries[0].brand })
+          : t('notifications.summary.leadMany', { count: format(entries.length) }),
+      body,
+      button: { label: t('notifications.summary.button'), url: homeUrl() },
+      why: t('notifications.summary.why'),
+      change: t('notifications.change'),
+    }),
+  };
+}
+
+/** Every brand anyone may be mailed about: active, and not a demo (00380). */
+async function activeBrands() {
+  const { data, error } = await readAllRpcRows('brands', (from, to) =>
+    supabaseAdmin
+      .from('brands')
+      .select('id, name, organization_id')
+      .eq('is_active', true)
+      .eq('is_demo', false)
+      .order('id', { ascending: true })
+      .range(from, to),
+  );
+  if (error) throw new Error(`brands: ${error.message}`);
+  return data ?? [];
+}
+
+/** Each active brand, with its due actions, drafts and actions for the week. */
+function brandsOf({ brands, due, drafts, week }) {
+  const groups = new Map();
+  const groupOf = (group) => {
+    const known = groups.get(group.brandId) ?? {
+      brandId: group.brandId,
+      brand: group.brand,
+      organizationId: group.organizationId,
+      due: [],
+      drafts: [],
+      week: [],
+    };
+    groups.set(group.brandId, known);
+    return known;
+  };
+  for (const b of brands)
+    groupOf({ brandId: b.id, brand: b.name, organizationId: b.organization_id });
+  for (const group of byBrand(due)) groupOf(group).due = group.rows;
+  for (const group of drafts) groupOf(group).drafts = group.drafts;
+  for (const group of byBrand(week)) groupOf(group).week = group.rows;
+  return [...groups.values()];
+}
+
+/** The brand's Pulse for the week: null with no answers in it. */
+async function readVisibility(brandId, weekEnd) {
+  const metrics = await computePulseMetrics(brandId, { windowDays: 7, now: weekEnd });
+  return metrics.kpis.totalResults ? metrics : null;
+}
+
+/** The brand's AI visits for the week; null for a week with none in it or the one before. */
+async function readTraffic(brandId, week) {
+  const { visits, prevVisits, change } = digestContent(await readDigestData(brandId, week), week);
+  return visits > 0 || prevVisits > 0 ? { visits, prevVisits, change } : null;
+}
+
+/** A section's read, or null when it fails: the rest of the e-mail still goes. */
+async function orNull(read, what, brandId) {
+  try {
+    return await read();
+  } catch (err) {
+    logger.warn({ err, brandId }, `[notifications] weekly summary: ${what} left out`);
+    return null;
+  }
+}
+
+/**
+ * Who got the per-brand weekly e-mail this summary replaced this week (sent
+ * the same Monday, before this version): they get no summary on top.
+ */
+async function gotOldWeekly(monday) {
+  const { data, error } = await readAllRpcRows('notification_sends', (from, to) =>
+    supabaseAdmin
+      .from('notification_sends')
+      .select('user_id')
+      .eq('kind', OLD_KIND)
+      .like('subject', `weekly:${monday}:%`)
+      .order('user_id', { ascending: true })
+      .range(from, to),
+  );
+  if (error) {
+    if (MISSING_TABLE.has(error.code)) return new Set();
+    throw new Error(`notification_sends: ${error.message}`);
+  }
+  return new Set((data ?? []).map((row) => row.user_id));
+}
+
+/**
+ * Mondays (UTC): last week, one e-mail per person with all their brands.
+ * @returns {Promise<number>} e-mails sent
+ */
+export async function sendWeeklySummaries(now = new Date()) {
+  if (!emailReady() || new Date(now).getUTCDay() !== 1) return 0;
+  const today = dayKey(now);
+  const since = new Date(new Date(now) - 7 * DAY_MS).toISOString();
+  const range = digestWeek(new Date(now));
+  // Last Sunday's last second: the Pulse reads Monday to Sunday, as the AI Traffic week.
+  const weekEnd = new Date(Date.parse(range.end) - 1000);
+  const subject = isoWeek(now);
+  const groups = brandsOf({
+    brands: await activeBrands(),
+    due: await dueActions(today),
+    drafts: await waitingByBrand(),
+    week: await weekOfActions(since),
+  });
+
+  // Person id → their brands' sections.
+  const people = new Map();
+  for (const group of await ofActiveWorkspaces(groups)) {
+    try {
+      const { data: settings } = await supabaseAdmin
+        .from('pulse_settings')
+        .select('frequency, recipients, traffic_digest')
+        .eq('brand_id', group.brandId)
+        .maybeSingle();
+      const [dueChoices, draftChoices, weekChoices, team] = await Promise.all([
+        brandAudience(group.organizationId, group.brandId, DUE_KIND),
+        brandAudience(group.organizationId, group.brandId, DRAFTS_KIND),
+        brandAudience(group.organizationId, group.brandId, WEEKLY_KIND),
+        teamChoices(group.organizationId, group.brandId, settings),
+      ]);
+      const wants = (pick) => [...team.values()].some((choice) => pick(choice) === 'weekly');
+      const visibility = wants((c) => c.pulse)
+        ? await orNull(() => readVisibility(group.brandId, weekEnd), 'visibility', group.brandId)
+        : null;
+      const traffic = wants((c) => c.traffic)
+        ? await orNull(() => readTraffic(group.brandId, range), 'AI traffic', group.brandId)
+        : null;
+      const week = group.week.length ? weekOf(group.week, since) : null;
+      // Brand access is the same for every kind: anyone in one map may see the brand.
+      for (const id of weekChoices.keys()) {
+        const sections = {
+          brand: group.brand,
+          visibility: team.get(id)?.pulse === 'weekly' ? visibility : null,
+          traffic: team.get(id)?.traffic === 'weekly' ? traffic : null,
+          due:
+            dueChoices.get(id) === 'weekly'
+              ? group.due.filter((action) => action.assignee_id === id)
+              : null,
+          drafts: draftChoices.get(id) === 'weekly' ? group.drafts : null,
+          week: weekChoices.get(id) === 'weekly' ? week : null,
+          watchesWaiting: dueChoices.get(id) === 'weekly' && draftChoices.get(id) === 'weekly',
+        };
+        if (hasNews(sections)) people.set(id, [...(people.get(id) ?? []), sections]);
+      }
+    } catch (err) {
+      logger.error(
+        { err, brandId: group.brandId },
+        '[notifications] weekly summary failed for a brand',
+      );
+    }
+  }
+  if (people.size === 0) return 0;
+
+  const already = await gotOldWeekly(weekKey(now));
+  const ids = [...people.keys()].filter((id) => !already.has(id));
+  const languages = await uiLanguagesOf(ids);
+  let sent = 0;
+  for (const id of ids) {
+    try {
+      const mail = renderWeeklySummary({ range, brands: people.get(id) }, languages.get(id));
+      if (!mail) continue;
+      const [address] = await emailsOf([id]);
+      if (!address) continue;
+      if (!(await claimSend({ kind: KIND, userId: id, subject }))) continue;
+      if (await sendEmail({ to: [address], subject: mail.subject, html: mail.html })) {
+        await markSent({ kind: KIND, userId: id, subject });
+        sent += 1;
+      }
+    } catch (err) {
+      logger.error({ err, userId: id }, '[notifications] weekly summary failed for a person');
+    }
+  }
+  return sent;
+}

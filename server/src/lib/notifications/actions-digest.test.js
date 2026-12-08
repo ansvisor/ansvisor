@@ -108,7 +108,7 @@ describe('Overdue and due today (due_actions)', () => {
     expect(await sendDueActions(TUESDAY)).toBe(1);
     expect(sendEmail.mock.calls[0][0].to).toEqual(['ana@acme.test']);
     expect(await sendDueActions(TUESDAY)).toBe(0);
-    // Weekly goes in the brand's weekly e-mail (weekly-digest.js), not here.
+    // Weekly goes in the person's weekly summary (weekly-summary.js), not here.
     expect(await sendDueActions(MONDAY)).toBe(1);
     expect(sendEmail.mock.calls.map(([mail]) => mail.to[0])).toEqual([
       'ana@acme.test',

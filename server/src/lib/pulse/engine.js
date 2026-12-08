@@ -175,8 +175,8 @@ const FREQUENCY_ORDER = ['daily', 'notable', 'weekly'];
  * audience when it is the brand's frequency (resolveRecipients, less the
  * people who saved their own choices), and the people who chose it.
  *
- * Weekly and When notable reach the team in the brand's weekly e-mail
- * instead (carriedOverChoices, notifications/weekly-digest.js): at those
+ * Weekly and When notable reach the team in the weekly summary
+ * instead (carriedOverChoices, notifications/weekly-summary.js): at those
  * frequencies the brand's audience is only its outside recipients, and
  * nobody who chose Weekly is mailed here.
  */
@@ -242,8 +242,8 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
       : { savers: new Set(), people: new Map() };
     const due = new Set();
     if (frequency !== 'off' && isDue(frequency, now)) due.add(frequency);
-    // A teammate's Weekly comes in the brand's weekly e-mail
-    // (notifications/weekly-digest.js), not as a pulse of its own.
+    // A teammate's Weekly comes in the weekly summary
+    // (notifications/weekly-summary.js), not as a pulse of its own.
     for (const choice of choices.people.values()) {
       if (choice !== 'off' && choice !== 'weekly' && isDue(choice, now)) due.add(choice);
     }

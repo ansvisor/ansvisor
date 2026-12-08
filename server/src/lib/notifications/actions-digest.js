@@ -19,9 +19,8 @@ import { appOrigin, notificationHtml } from './email-shell.js';
  *   * weekly_actions, "Weekly action summary": the brand's last seven days,
  *     what was completed, what's open and the next three by priority.
  *
- * Their Weekly choices (Weekly is the default of both) go out on Mondays as
- * sections of the brand's one weekly e-mail (weekly-digest.js), with these
- * readers and lines.
+ * Their Weekly choices (Weekly is the default of both) go out on Mondays in
+ * the person's one weekly summary (weekly-summary.js), with these readers.
  */
 
 export const DUE_KIND = 'due_actions';
