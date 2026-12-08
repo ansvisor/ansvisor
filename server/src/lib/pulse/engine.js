@@ -6,6 +6,7 @@ import { addressesByLanguage } from '../i18n.js';
 import { dispatchBrandWebhook } from '../webhook-dispatch.js';
 import { computePulseMetrics } from './metrics.js';
 import { renderPulseEmail, sendPulseEmail } from './email.js';
+import { readLostWeek } from './lost.js';
 import { skipsAsNotNotable } from './send-rules.js';
 import {
   brandChoices,
@@ -276,6 +277,10 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
     // Skip windows with no fresh tracking results.
     for (const f of [...due]) if (metricsFor(f).kpis.totalResults === 0) due.delete(f);
     if (due.size === 0) return { skipped: 'no_fresh_results' };
+
+    // A weekly pulse also lists the week's lost spots (lost.js): null when
+    // nothing was lost or the read fails, and the pulse goes all the same.
+    if (due.has('weekly')) weekMetrics.lost = await readLostWeek(brandId);
 
     // Never mail the same window twice, whichever path fired (#701). The
     // pulse_date slot claimed above cannot see this: a recovery pulse dated to

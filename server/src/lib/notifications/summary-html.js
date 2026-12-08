@@ -44,8 +44,8 @@ function tile({ label, value, note = '', tone = 'same' }, width) {
 
 /**
  * A brand's block: its name, a row of tiles, a "Next" line with a link and
- * plain lines under it.
- * @param {{ brand: string, tiles: Array<{ label: string, value: string, note?: string, tone?: 'up'|'down'|'same' }>, next?: { text: string, link: { label: string, url: string } } | null, lines?: string[] }} block
+ * lines under it, plain or with a link.
+ * @param {{ brand: string, tiles: Array<{ label: string, value: string, note?: string, tone?: 'up'|'down'|'same' }>, next?: { text: string, link: { label: string, url: string } } | null, lines?: Array<string | { text: string, link: { label: string, url: string } }> }} block
  */
 export function brandBlock({ brand, tiles, next = null, lines = [] }) {
   const row = tiles.length
@@ -56,10 +56,12 @@ export function brandBlock({ brand, tiles, next = null, lines = [] }) {
   const nextHtml = next
     ? `<div style="margin-top:10px;font-size:14px;color:${BODY};">${escapeHtml(next.text)} · <a href="${escapeHtml(next.link.url)}" style="color:${INK};font-weight:600;">${escapeHtml(next.link.label)}</a></div>`
     : '';
+  // A line is its text, or { text, link } with a link after it, as `next`.
   const linesHtml = lines
-    .map(
-      (line) =>
-        `<div style="margin-top:10px;font-size:14px;color:${MUTED};">${escapeHtml(line)}</div>`,
+    .map((line) =>
+      typeof line === 'string'
+        ? `<div style="margin-top:10px;font-size:14px;color:${MUTED};">${escapeHtml(line)}</div>`
+        : `<div style="margin-top:10px;font-size:14px;color:${BODY};">${escapeHtml(line.text)} · <a href="${escapeHtml(line.link.url)}" style="color:${INK};font-weight:600;">${escapeHtml(line.link.label)}</a></div>`,
     )
     .join('');
   return `<div style="padding:18px 0;border-top:1px solid ${LINE};"><div style="font-size:16px;font-weight:700;color:${INK};margin-bottom:10px;">${escapeHtml(brand)}</div>${row}${nextHtml}${linesHtml}</div>`;
