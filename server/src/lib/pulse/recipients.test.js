@@ -18,6 +18,12 @@ const db = vi.hoisted(() => ({
   settings: null,
   prefs: [],
   windows: [],
+  // The brand's earlier pulses, and who got "Your first results are ready"
+  // lately (profiles.first_results_emailed_at, 00385).
+  pulses: 0,
+  welcomed: [],
+  welcomedError: null,
+  since: [],
 }));
 vi.mock('../../config/supabase.js', () => ({
   default: {
@@ -26,7 +32,10 @@ vi.mock('../../config/supabase.js', () => ({
       const chain = {
         select: () => chain,
         eq: () => chain,
-        gte: () => chain,
+        gte: (column, value) => (
+          column === 'first_results_emailed_at' && db.since.push(value),
+          chain
+        ),
         limit: () => chain,
         insert: (row) => (db.inserts.push([table, row]), chain),
         update: (patch) => (db.updates.push([table, patch]), chain),
@@ -44,11 +53,15 @@ vi.mock('../../config/supabase.js', () => ({
           error: null,
         }),
         then: (resolve) =>
-          resolve({
-            data: table === 'notification_preferences' ? db.prefs : [],
-            count: 0,
-            error: null,
-          }),
+          resolve(
+            table === 'profiles'
+              ? { data: db.welcomed, error: db.welcomedError }
+              : {
+                  data: table === 'notification_preferences' ? db.prefs : [],
+                  count: table === 'sent_pulses' ? db.pulses : 0,
+                  error: null,
+                },
+          ),
       };
       return chain;
     },
@@ -131,6 +144,10 @@ beforeEach(() => {
   db.settings = null;
   db.prefs = [];
   db.windows = [];
+  db.pulses = 0;
+  db.welcomed = [];
+  db.welcomedError = null;
+  db.since = [];
   hooks.calls = 0;
   sent.to = [];
   slack.calls = [];
@@ -296,6 +313,64 @@ describe("people's own choices (00554)", () => {
     await generatePulseForBrand('b1');
     expect(sent.to).toEqual([['client@partner.test']]);
     expect(db.windows).toEqual([7]);
+  });
+});
+
+describe('the first pulse after "Your first results are ready"', () => {
+  const NOW = new Date('2026-11-17T09:00:00Z');
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    db.settings = { frequency: 'daily', recipients: null };
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('leaves out whoever got it in the last 24 hours, and still records the pulse', async () => {
+    db.welcomed = [{ id: 'u1' }];
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: true });
+    expect(sent.to).toEqual([['bo@acme.test']]);
+    // Only the last 24 hours count.
+    expect(db.since).toEqual(['2026-11-16T09:00:00.000Z']);
+    // Recorded as the brand's first, so the next pulse is no longer one.
+    expect(db.inserts).toHaveLength(1);
+    expect(hooks.calls).toBe(1);
+  });
+
+  it('records the first pulse even when everyone just got it', async () => {
+    db.welcomed = [{ id: 'u1' }, { id: 'u2' }];
+    expect(await generatePulseForBrand('b1')).toMatchObject({ generated: true, emailSent: false });
+    expect(sent.to).toEqual([]);
+    expect(db.inserts).toHaveLength(1);
+  });
+
+  it('matches a set list whatever its case', async () => {
+    db.settings = { frequency: 'daily', recipients: ['ANA@acme.test', 'client@partner.test'] };
+    db.welcomed = [{ id: 'u1' }];
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['client@partner.test']]);
+  });
+
+  it('mails everyone when nobody got it lately (older or never)', async () => {
+    // The read answers only the last 24 hours: older stamps and none are not in it.
+    db.welcomed = [];
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+  });
+
+  it('mails everyone when the read fails', async () => {
+    db.welcomedError = { code: '503' };
+    db.welcomed = null;
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+  });
+
+  it('leaves later pulses alone, and does not read the stamps for them', async () => {
+    db.pulses = 3;
+    db.welcomed = [{ id: 'u1' }];
+    await generatePulseForBrand('b1');
+    expect(sent.to).toEqual([['ana@acme.test', 'bo@acme.test']]);
+    expect(db.since).toEqual([]);
   });
 });
 

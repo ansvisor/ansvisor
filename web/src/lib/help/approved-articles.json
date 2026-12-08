@@ -4600,7 +4600,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -4608,7 +4608,7 @@
         },
         {
           "heading": "How long the first run takes",
-          "text": "The first run can take anywhere from a few minutes to one or two hours at busy times. **Visibility** shows that the first tracking is in progress, and fills in with your results as they come back.\n\nYou can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add."
+          "text": "The first run can take anywhere from a few minutes to one or two hours at busy times. **Visibility** shows that the first tracking is in progress, and fills in with your results as they come back.\n\nYou can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add. If you get it, the brand's first Daily Pulse isn't sent to you as well: yours starts with the next one."
         },
         {
           "heading": "Where results appear first",

@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [first results, after onboarding, first run, first tracking, visibility zero, brand name prompts, tracking snippet]
 synonyms: [no data yet, empty dashboard, why is my score zero, what happens next, how long until results]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-08
 last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
@@ -17,7 +17,7 @@ When you finish setting up a brand, the first round of questions to the AI engin
 
 The first run can take anywhere from a few minutes to one or two hours at busy times. **Visibility** shows that the first tracking is in progress, and fills in with your results as they come back.
 
-You can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add.
+You can leave the page: the run keeps going in the background. When your workspace's first results are ready, everyone in it gets one e-mail, **Your first results are ready**, where e-mail is set up, as on the cloud. It's sent once, not for every brand you add. If you get it, the brand's first Daily Pulse isn't sent to you as well: yours starts with the next one.
 
 ## Where results appear first
 
