@@ -209,7 +209,10 @@ describe('the summary', () => {
     expect(html).toContain('>Open this week →</a>');
     expect(html).toContain('href="https://app.ansvisor.test/dashboard/settings?tab=notifications"');
     // Gmail shows no SVG: the summary has no image at all.
-    expect(html).not.toMatch(/<img|\.svg/);
+    // Gmail drops SVG: the one image is the PNG logo.
+    expect(html).not.toMatch(/\.svg/);
+    expect(html.match(/<img /g)).toHaveLength(1);
+    expect(html).toContain('/email/logo-gold.png');
   });
 
   it('leaves out the parts a person doesn’t get and the brands with nothing to say', () => {
@@ -270,7 +273,7 @@ describe('the summary', () => {
     );
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;x&lt;/script&gt; &amp; Co');
-    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<img src=x');
   });
 
   it('counts the brands past the first ten', () => {

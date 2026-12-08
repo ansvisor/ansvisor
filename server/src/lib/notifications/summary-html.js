@@ -1,4 +1,4 @@
-import { escapeHtml, settingsUrl } from './email-shell.js';
+import { appOrigin, escapeHtml, settingsUrl } from './email-shell.js';
 
 /**
  * The pieces of the Monday summary (weekly-summary.js), as the approved
@@ -94,7 +94,7 @@ export function summaryHtml({
 <tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${FONT};">
 <tr><td style="padding:0 4px 14px;">
-  <span style="font-size:16px;font-weight:700;color:${GOLD};vertical-align:middle;">&#9670;</span>
+  <img src="${escapeHtml(`${appOrigin()}/email/logo-gold.png`)}" width="22" height="22" alt="" style="vertical-align:middle;">
   <span style="font-size:16px;font-weight:700;color:${INK};vertical-align:middle;margin-left:4px;">${escapeHtml(product)}</span>
 </td></tr>
 <tr><td style="background:#FFFFFF;border:1px solid ${LINE};border-radius:16px;padding:30px 30px 26px;">
