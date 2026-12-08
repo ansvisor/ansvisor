@@ -217,6 +217,62 @@
       "zh-CN": "审核中",
       "ko": "검토 중",
       "ar": "قيد المراجعة"
+    },
+    "Source classes": {
+      "tr": "Kaynak sınıfları",
+      "de": "Quellenklassen",
+      "fr": "Classes de sources",
+      "es": "Clases de fuentes",
+      "it": "Classi di fonti",
+      "pt-BR": "Classes de fontes",
+      "nl": "Bronklassen",
+      "pl": "Klasy źródeł",
+      "ja": "参照元の分類",
+      "zh-CN": "来源类别",
+      "ko": "출처 분류",
+      "ar": "فئات المصادر"
+    },
+    "Yours (source class)": {
+      "tr": "Sizin",
+      "de": "Ihre",
+      "fr": "Les vôtres",
+      "es": "Propias",
+      "it": "Tue",
+      "pt-BR": "Suas",
+      "nl": "Eigen",
+      "pl": "Twoje",
+      "ja": "自社",
+      "zh-CN": "自有",
+      "ko": "내 사이트",
+      "ar": "مواقعك"
+    },
+    "Earned (source class)": {
+      "tr": "Kazanılmış",
+      "de": "Verdient",
+      "fr": "Acquises",
+      "es": "Ganadas",
+      "it": "Guadagnate",
+      "pt-BR": "Conquistadas",
+      "nl": "Verdiend",
+      "pl": "Zdobyte",
+      "ja": "獲得",
+      "zh-CN": "赢得",
+      "ko": "획득",
+      "ar": "المكتسبة"
+    },
+    "Gap (source class)": {
+      "tr": "Boşluk",
+      "de": "Lücke",
+      "fr": "Écart",
+      "es": "Brecha",
+      "it": "Gap",
+      "pt-BR": "Lacuna",
+      "nl": "Kloof",
+      "pl": "Luka",
+      "ja": "ギャップ",
+      "zh-CN": "差距",
+      "ko": "격차",
+      "ar": "الفجوة"
     }
   }
 }

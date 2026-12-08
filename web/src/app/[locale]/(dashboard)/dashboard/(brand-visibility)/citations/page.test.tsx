@@ -75,6 +75,16 @@ const overview = (urls: number): CitationsOverview => ({
   availableRegions: [],
 });
 
+// Competitor Gaps, read with the overview for Source classes (plan item 05).
+const noGaps = {
+  gapDomains: [],
+  byCompetitor: {},
+  competitors: [],
+  ourAnswerCount: 0,
+  totalAnswers: 0,
+  lowVisibility: false,
+};
+
 const urlRow = (url: string, domain: string, category: SourceCategory) => ({
   url,
   domain,
@@ -110,7 +120,7 @@ function card(title: string): string {
 
 beforeEach(() => {
   getCitationsOverview.mockReset();
-  getCitationGaps.mockReset();
+  getCitationGaps.mockReset().mockResolvedValue(noGaps);
   getBrandFilterOptions.mockReset().mockResolvedValue({
     regions: [],
     models: ['chatgpt-web', 'gpt-5-chat-latest', 'perplexity-web'],
@@ -537,5 +547,110 @@ describe('CitationsPage: the Domains and URLs search', () => {
     await act(async () => clear!.click());
     expect(container.textContent).not.toContain('Nothing matches');
     expect(window.location.search).not.toContain('q=');
+  });
+});
+
+// Development plan, item 05: five classes over the eight source types, a click
+// listing a class's sites, and the forums and review sites of every market.
+describe('CitationsPage: Source classes', () => {
+  const gaps = {
+    ...noGaps,
+    gapDomains: [
+      {
+        domain: 'techcrunch.com',
+        category: 'editorial' as const,
+        competitorAnswers: 3,
+        competitors: ['Rival'],
+        strength: 1,
+      },
+    ],
+  };
+  const classCard = (name: string) =>
+    container.querySelector<HTMLButtonElement>(`button[data-source-class="${name}"]`)!;
+  const selectedTab = () =>
+    container.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? '';
+
+  it("shows each class's share of the citations, a site on Competitor Gaps under Gap", async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('all');
+    const section = container.querySelector('[data-slot="source-classes"]')!;
+    expect(section.textContent).toContain('Source classes');
+    expect(section.textContent).toContain('40 citations · 5 domains');
+    expect(
+      ['yours', 'earned', 'social', 'competitor', 'gap'].map(
+        (name) => classCard(name).querySelector('.text-2xl')?.textContent,
+      ),
+    ).toEqual(['40%', '0%', '20%', '20%', '20%']);
+    expect(classCard('yours').textContent).toContain('2 domains · 16 citations');
+    // A class with no site has nothing to list.
+    expect(classCard('earned').disabled).toBe(true);
+  });
+
+  it('lists a class on Domains, in a scope that holds it, until it is cleared', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('own');
+    await act(async () => classCard('social').click());
+    expect(classCard('social').getAttribute('aria-pressed')).toBe('true');
+    expect(getCitationsOverview).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ sourceScope: 'all' }),
+    );
+    expect(selectedTab()).toBe('Domains (1)');
+    const chip = container.querySelector<HTMLButtonElement>('button[data-class-filter="social"]')!;
+    expect(chip.textContent).toBe('Class: Social');
+    // The cards above the table still count every domain.
+    expect(card('Unique Domains')).toContain('5');
+
+    await act(async () => chip.click());
+    expect(selectedTab()).toBe('Domains (5)');
+    expect(container.querySelector('button[data-class-filter]')).toBeNull();
+  });
+
+  it('opens Competitor Gaps for Gap', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockResolvedValue(gaps);
+    await render('all');
+    await act(async () => classCard('gap').click());
+    expect(selectedTab()).toBe('Competitor Gaps');
+    expect(container.textContent).toContain('techcrunch.com');
+  });
+
+  it('says when the gaps it needs could not be read, and reads them again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    getCitationGaps.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    const section = () => container.querySelector('[data-slot="source-classes"]')!;
+    expect(section().textContent).toContain("Couldn't read the competitor gaps the classes need.");
+    const again = [...section().querySelectorAll('button')].find(
+      (b) => b.textContent === 'Try again',
+    )!;
+    await act(async () => again.click());
+    expect(getCitationGaps).toHaveBeenCalledTimes(2);
+    expect(classCard('yours')).not.toBeNull();
+  });
+
+  it('lists the forums and review sites of the markets answered from, with their citations', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(31),
+      rows: [...overview(31).rows, row('eksisozluk.com', 'forum')],
+      availableRegions: ['TR'],
+    });
+    await render('all');
+    const market = container.querySelector('[data-slot="market-ugc"] [data-market="tr"]')!;
+    const sites = [...market.querySelectorAll('li')].map((li) => li.textContent);
+    expect(sites).toEqual([
+      'eksisozluk.comForum8 citations',
+      'forum.donanimhaber.comForumNot cited',
+      'kizlarsoruyor.comForumNot cited',
+      'sikayetvar.comReview siteNot cited',
+    ]);
+  });
+
+  it('shows no market card for a brand answered from nowhere it has a list for', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    expect(container.querySelector('[data-slot="market-ugc"]')).toBeNull();
   });
 });

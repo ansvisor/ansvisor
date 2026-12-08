@@ -19029,6 +19029,40 @@
     "competitorsOnly": "Concurrents uniquement",
     "noBrandTitle": "Aucune marque sélectionnée",
     "noBrandDescription": "Sélectionnez ou créez une marque pour voir les citations que les plateformes d'IA utilisent lorsqu'elles répondent à son sujet.",
+    "classes": {
+      "title": "Classes de sources",
+      "description": "Chaque source répond à une question : ce site auquel l'IA se fie travaille-t-il pour vous ? Cliquez sur une classe pour lister ses sites.",
+      "total": "{citations, plural, one {# citation} other {# citations}} · {domains, plural, one {# domaine} other {# domaines}}",
+      "barLabel": "Part des citations par classe de source",
+      "segment": "{name} : {pct} des citations",
+      "counts": "{domains, plural, one {# domaine} other {# domaines}} · {citations, plural, one {# citation} other {# citations}}",
+      "names": {
+        "yours": "Les vôtres",
+        "earned": "Acquises",
+        "social": "Social",
+        "competitor": "Concurrent",
+        "gap": "Écart"
+      },
+      "about": {
+        "yours": "Votre propre site et ses sous-domaines.",
+        "earned": "Médias indépendants, sites d'avis, institutions et autres sites.",
+        "social": "Conversations sur les forums, communautés et réseaux sociaux.",
+        "competitor": "Les sites de vos concurrents.",
+        "gap": "Des sites qui citent vos concurrents et jamais vous. Commencez ici."
+      },
+      "showing": "Classe : {name}",
+      "clear": "Retirer le filtre de classe : {name}",
+      "gapsFailed": "Impossible de lire les écarts concurrents dont les classes ont besoin.",
+      "retry": "Réessayer",
+      "ugc": {
+        "title": "Contenu utilisateur sur vos marchés",
+        "description": "Les principaux forums et sites d'avis des marchés que vous suivez, et combien de fois l'IA les a cités sur cette période.",
+        "forum": "Forum",
+        "review": "Site d'avis",
+        "cited": "{count, plural, one {# citation} other {# citations}}",
+        "notCited": "Pas cité"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} ajouté comme concurrent",
       "failed": "Impossible d'ajouter ce domaine comme concurrent. Veuillez réessayer.",

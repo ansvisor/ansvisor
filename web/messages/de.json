@@ -19026,6 +19026,40 @@
     "competitorsOnly": "Nur Mitbewerber",
     "noBrandTitle": "Keine Marke ausgewählt",
     "noBrandDescription": "Wählen oder erstellen Sie eine Marke, um die Zitierungen zu sehen, die KI-Plattformen bei Antworten über sie verwenden.",
+    "classes": {
+      "title": "Quellenklassen",
+      "description": "Jede Quelle beantwortet eine Frage: Arbeitet diese Website, der die KI vertraut, für Sie? Klicken Sie auf eine Klasse, um ihre Websites aufzulisten.",
+      "total": "{citations, plural, one {# Zitierung} other {# Zitierungen}} · {domains, plural, one {# Domain} other {# Domains}}",
+      "barLabel": "Anteil der Zitierungen nach Quellenklasse",
+      "segment": "{name}: {pct} der Zitierungen",
+      "counts": "{domains, plural, one {# Domain} other {# Domains}} · {citations, plural, one {# Zitierung} other {# Zitierungen}}",
+      "names": {
+        "yours": "Ihre",
+        "earned": "Verdient",
+        "social": "Social",
+        "competitor": "Wettbewerber",
+        "gap": "Lücke"
+      },
+      "about": {
+        "yours": "Ihre eigene Website und ihre Subdomains.",
+        "earned": "Unabhängige Medien, Bewertungsportale, Institutionen und sonstige Websites.",
+        "social": "Gespräche in Foren, Communitys und sozialen Netzwerken.",
+        "competitor": "Die eigenen Websites Ihrer Wettbewerber.",
+        "gap": "Websites, die Ihre Wettbewerber zitieren und Sie nie. Beginnen Sie hier."
+      },
+      "showing": "Klasse: {name}",
+      "clear": "Klassenfilter entfernen: {name}",
+      "gapsFailed": "Die Wettbewerber-Lücken, die die Klassen brauchen, konnten nicht gelesen werden.",
+      "retry": "Erneut versuchen",
+      "ugc": {
+        "title": "Nutzerinhalte in Ihren Märkten",
+        "description": "Die wichtigsten Foren und Bewertungsportale der Märkte, die Sie verfolgen, und wie oft die KI sie in diesem Zeitraum zitiert hat.",
+        "forum": "Forum",
+        "review": "Bewertungsportal",
+        "cited": "{count, plural, one {# Zitierung} other {# Zitierungen}}",
+        "notCited": "Nicht zitiert"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} als Wettbewerber hinzugefügt",
       "failed": "Diese Domain konnte nicht als Wettbewerber hinzugefügt werden. Bitte versuchen Sie es erneut.",

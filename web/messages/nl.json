@@ -19016,6 +19016,40 @@
     "competitorsOnly": "Alleen concurrenten",
     "noBrandTitle": "Geen merk geselecteerd",
     "noBrandDescription": "Selecteer of maak een merk aan om te zien welke citaten AI-platforms gebruiken bij antwoorden erover.",
+    "classes": {
+      "title": "Bronklassen",
+      "description": "Elke bron beantwoordt één vraag: werkt deze site die AI vertrouwt voor u? Klik op een klasse om de sites ervan te zien.",
+      "total": "{citations, plural, one {# citaat} other {# citaten}} · {domains, plural, one {# domein} other {# domeinen}}",
+      "barLabel": "Aandeel citaten per bronklasse",
+      "segment": "{name}: {pct} van de citaten",
+      "counts": "{domains, plural, one {# domein} other {# domeinen}} · {citations, plural, one {# citaat} other {# citaten}}",
+      "names": {
+        "yours": "Eigen",
+        "earned": "Verdiend",
+        "social": "Social",
+        "competitor": "Concurrent",
+        "gap": "Kloof"
+      },
+      "about": {
+        "yours": "Uw eigen site en de subdomeinen ervan.",
+        "earned": "Onafhankelijke media, reviewsites, instellingen en andere sites.",
+        "social": "Gesprekken op forums, community's en sociale netwerken.",
+        "competitor": "De eigen sites van uw concurrenten.",
+        "gap": "Sites die uw concurrenten citeren en u nooit. Begin hier."
+      },
+      "showing": "Klasse: {name}",
+      "clear": "Klassefilter wissen: {name}",
+      "gapsFailed": "De concurrentiekloven die de klassen nodig hebben, konden niet worden gelezen.",
+      "retry": "Opnieuw proberen",
+      "ugc": {
+        "title": "Gebruikerscontent in uw markten",
+        "description": "De belangrijkste forums en reviewsites van de markten die u volgt, en hoe vaak AI ze in deze periode citeerde.",
+        "forum": "Forum",
+        "review": "Reviewsite",
+        "cited": "{count, plural, one {# citaat} other {# citaten}}",
+        "notCited": "Niet geciteerd"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} toegevoegd als concurrent",
       "failed": "Dit domein kon niet als concurrent worden toegevoegd. Probeer het opnieuw.",

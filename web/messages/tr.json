@@ -19011,6 +19011,40 @@
     "competitorsOnly": "Yalnızca rakipler",
     "noBrandTitle": "Marka seçilmedi",
     "noBrandDescription": "AI platformlarının hakkında yanıt verirken kullandığı Atıflar'ı görmek için bir marka seçin veya oluşturun.",
+    "classes": {
+      "title": "Kaynak sınıfları",
+      "description": "Her kaynak tek soruya göre sınıflanır: AI'ın güvendiği bu site sizin için çalışıyor mu? Sitelerini görmek için bir sınıfa tıklayın.",
+      "total": "{citations, plural, one {# atıf} other {# atıf}} · {domains, plural, one {# alan adı} other {# alan adı}}",
+      "barLabel": "Kaynak sınıfına göre atıf payı",
+      "segment": "{name}: atıflarda {pct} pay",
+      "counts": "{domains, plural, one {# alan adı} other {# alan adı}} · {citations, plural, one {# atıf} other {# atıf}}",
+      "names": {
+        "yours": "Sizin",
+        "earned": "Kazanılmış",
+        "social": "Sosyal",
+        "competitor": "Rakip",
+        "gap": "Boşluk"
+      },
+      "about": {
+        "yours": "Kendi siteniz ve alt alan adları.",
+        "earned": "Bağımsız yayınlar, inceleme siteleri, kurumlar ve diğer siteler.",
+        "social": "Forum, topluluk ve sosyal ağlardaki konuşmalar.",
+        "competitor": "Rakiplerinizin kendi siteleri.",
+        "gap": "Rakiplerinize atıf yapıp size hiç yapmayan siteler. Buradan başlayın."
+      },
+      "showing": "Sınıf: {name}",
+      "clear": "Sınıf süzgecini kaldır: {name}",
+      "gapsFailed": "Sınıfların ihtiyaç duyduğu rakip boşlukları okunamadı.",
+      "retry": "Tekrar dene",
+      "ugc": {
+        "title": "Pazarlarınızdaki kullanıcı içeriği",
+        "description": "Takip ettiğiniz pazarların büyük forum ve inceleme siteleri ile AI'ın bu dönemde onlara kaç kez atıf yaptığı.",
+        "forum": "Forum",
+        "review": "İnceleme sitesi",
+        "cited": "{count, plural, one {# atıf} other {# atıf}}",
+        "notCited": "Atıf yok"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} rakip olarak eklendi",
       "failed": "Bu alan adı rakip olarak eklenemedi. Lütfen tekrar deneyin.",

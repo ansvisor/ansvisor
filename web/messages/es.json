@@ -19020,6 +19020,40 @@
     "competitorsOnly": "Solo competidores",
     "noBrandTitle": "Ninguna marca seleccionada",
     "noBrandDescription": "Seleccione o cree una marca para ver las citas que las plataformas de IA utilizan al responder sobre ella.",
+    "classes": {
+      "title": "Clases de fuentes",
+      "description": "Cada fuente responde a una pregunta: ¿este sitio en el que confía la IA trabaja para usted? Haga clic en una clase para ver sus sitios.",
+      "total": "{citations, plural, one {# cita} other {# citas}} · {domains, plural, one {# dominio} other {# dominios}}",
+      "barLabel": "Cuota de citas por clase de fuente",
+      "segment": "{name}: {pct} de las citas",
+      "counts": "{domains, plural, one {# dominio} other {# dominios}} · {citations, plural, one {# cita} other {# citas}}",
+      "names": {
+        "yours": "Propias",
+        "earned": "Ganadas",
+        "social": "Social",
+        "competitor": "Competidor",
+        "gap": "Brecha"
+      },
+      "about": {
+        "yours": "Su propio sitio y sus subdominios.",
+        "earned": "Medios independientes, sitios de reseñas, instituciones y otros sitios.",
+        "social": "Conversaciones en foros, comunidades y redes sociales.",
+        "competitor": "Los sitios propios de sus competidores.",
+        "gap": "Sitios que citan a sus competidores y nunca a usted. Empiece aquí."
+      },
+      "showing": "Clase: {name}",
+      "clear": "Quitar el filtro de clase: {name}",
+      "gapsFailed": "No se pudieron leer las brechas frente a competidores que necesitan las clases.",
+      "retry": "Reintentar",
+      "ugc": {
+        "title": "Contenido de usuarios en sus mercados",
+        "description": "Los principales foros y sitios de reseñas de los mercados que sigue, y cuántas veces la IA los citó en este periodo.",
+        "forum": "Foro",
+        "review": "Sitio de reseñas",
+        "cited": "{count, plural, one {# cita} other {# citas}}",
+        "notCited": "Sin citas"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} añadido como competidor",
       "failed": "No se pudo añadir este dominio como competidor. Inténtelo de nuevo.",

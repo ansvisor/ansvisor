@@ -19015,6 +19015,40 @@
     "competitorsOnly": "競合のみ",
     "noBrandTitle": "ブランドが選択されていません",
     "noBrandDescription": "AIプラットフォームが言及時に使用する引用を確認するには、ブランドを選択または作成してください。",
+    "classes": {
+      "title": "参照元の分類",
+      "description": "各参照元を一つの問いで分類します。AIが信頼するこのサイトは自社に有利に働いていますか？分類をクリックすると、そのサイトが一覧表示されます。",
+      "total": "{citations, plural, other {#件の引用}} · {domains, plural, other {#ドメイン}}",
+      "barLabel": "参照元の分類別の引用シェア",
+      "segment": "{name}：引用の{pct}",
+      "counts": "{domains, plural, other {#ドメイン}} · {citations, plural, other {#件の引用}}",
+      "names": {
+        "yours": "自社",
+        "earned": "獲得",
+        "social": "ソーシャル",
+        "competitor": "競合",
+        "gap": "ギャップ"
+      },
+      "about": {
+        "yours": "自社サイトとそのサブドメイン。",
+        "earned": "独立系メディア、レビューサイト、機関、その他のサイト。",
+        "social": "フォーラム、コミュニティ、SNSでの会話。",
+        "competitor": "競合他社の自社サイト。",
+        "gap": "競合を引用し、自社を一度も引用していないサイト。まずここから。"
+      },
+      "showing": "分類：{name}",
+      "clear": "分類の絞り込みを解除：{name}",
+      "gapsFailed": "分類に必要な競合ギャップを読み込めませんでした。",
+      "retry": "再試行",
+      "ugc": {
+        "title": "各市場のユーザー投稿",
+        "description": "追跡している市場の主要なフォーラムとレビューサイト、およびこの期間にAIが引用した回数。",
+        "forum": "フォーラム",
+        "review": "レビューサイト",
+        "cited": "{count, plural, other {#件の引用}}",
+        "notCited": "引用なし"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} を競合として追加しました",
       "failed": "このドメインを競合として追加できませんでした。もう一度お試しください。",
