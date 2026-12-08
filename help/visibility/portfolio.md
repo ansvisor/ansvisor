@@ -28,7 +28,7 @@ sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src
 - **Open actions**: the brand's actions that are new, in progress or on hold.
 - **Last report**: the date of the brand's last report, or **No report yet**.
 
-A paused brand says **Paused** under its name.
+A paused brand has **Paused** beside its name.
 
 ## Sort and open a brand
 
