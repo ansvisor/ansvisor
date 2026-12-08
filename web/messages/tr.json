@@ -1132,6 +1132,28 @@
       "backToToday": "Bugün'e Geri Dön",
       "updated": "AI yanıtları {ago} güncellendi",
       "noAnswersYet": "henüz AI yanıtı yok",
+      "queue": {
+        "chipsLabel": "Aksiyonları kaynağına göre göster",
+        "all": "Tümü",
+        "sources": {
+          "lost": "Kaybedilenler",
+          "content_plan": "İçerik Planı",
+          "opportunities": "Fırsatlar",
+          "site_audit": "Site Denetimi",
+          "daily": "Günlük öneri"
+        },
+        "sourceHint": {
+          "lost": "Bir Kurtarma aksiyonu: kaybettiğiniz görünürlük, atıflar ya da trafik",
+          "content_plan": "İçerik Düzenleyici'deki bir taslaktan gönderildi",
+          "opportunities": "İçerik › Fırsatlar'dan ya da bir Görünürlük fırsatından gönderildi",
+          "site_audit": "Bir Site Denetimi raporundan gönderildi",
+          "daily": "Chat Gelen Kutusu'nda bugün size önerilen aksiyon"
+        },
+        "upNext": "Sırada · {count}",
+        "score": "Öncelik Skoru: {score}",
+        "later": "Sonra: {count} aksiyon daha · Panoda göster",
+        "noneInChip": "Odağınızda ya da sırada {source} kaynaklı bir aksiyon yok."
+      },
       "loop": {
         "label": "Döngünüz",
         "step": "{number} · {name}",

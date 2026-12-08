@@ -1132,6 +1132,28 @@
       "backToToday": "「今日」に戻る",
       "updated": "AIの回答を{ago}に更新",
       "noAnswersYet": "AIの回答はまだありません",
+      "queue": {
+        "chipsLabel": "ソース別にアクションを表示",
+        "all": "すべて",
+        "sources": {
+          "lost": "失ったもの",
+          "content_plan": "コンテンツプラン",
+          "opportunities": "オポチュニティ",
+          "site_audit": "サイト監査",
+          "daily": "今日のおすすめ"
+        },
+        "sourceHint": {
+          "lost": "回復アクション：失った可視性・引用・トラフィック",
+          "content_plan": "コンテンツエディターの下書きから送信",
+          "opportunities": "コンテンツ › オポチュニティ、または視認性のオポチュニティから送信",
+          "site_audit": "サイト監査レポートから送信",
+          "daily": "チャットの受信トレイにある今日のおすすめ"
+        },
+        "upNext": "次に · {count}件",
+        "score": "優先度スコア：{score}",
+        "later": "あとで：ほかに{count}件 · ボードで表示",
+        "noneInChip": "フォーカスにも次にも{source}からのアクションはありません。"
+      },
       "loop": {
         "label": "現在のループ",
         "step": "{number} · {name}",

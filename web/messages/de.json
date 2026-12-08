@@ -1132,6 +1132,28 @@
       "backToToday": "Zurück zu Heute",
       "updated": "KI-Antworten vor {ago} aktualisiert",
       "noAnswersYet": "noch keine KI-Antworten",
+      "queue": {
+        "chipsLabel": "Aktionen anzeigen aus",
+        "all": "Alle",
+        "sources": {
+          "lost": "Verloren",
+          "content_plan": "Content-Plan",
+          "opportunities": "Potenziale",
+          "site_audit": "Website-Audit",
+          "daily": "Täglicher Vorschlag"
+        },
+        "sourceHint": {
+          "lost": "Eine Wiederherstellen-Aktion: verlorene Sichtbarkeit, Zitierungen oder Traffic",
+          "content_plan": "Aus einem Entwurf im Inhalte-Editor gesendet",
+          "opportunities": "Aus Inhalte › Potenziale oder einem Sichtbarkeits-Potenzial gesendet",
+          "site_audit": "Aus einem Website-Audit-Bericht gesendet",
+          "daily": "Ihr täglicher Vorschlag von heute im Chat-Posteingang"
+        },
+        "upNext": "Als Nächstes · {count}",
+        "score": "Prioritätswert: {score}",
+        "later": "Später: {count} weitere · Auf dem Board anzeigen",
+        "noneInChip": "Nichts aus {source} in Ihrem Fokus oder als Nächstes."
+      },
       "loop": {
         "label": "Ihr Ablauf",
         "step": "{number} · {name}",

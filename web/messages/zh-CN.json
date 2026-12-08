@@ -1132,6 +1132,28 @@
       "backToToday": "返回“今日”",
       "updated": "AI 回答更新于 {ago}",
       "noAnswersYet": "暂无 AI 回答",
+      "queue": {
+        "chipsLabel": "按来源显示行动",
+        "all": "全部",
+        "sources": {
+          "lost": "已失去",
+          "content_plan": "内容计划",
+          "opportunities": "机会",
+          "site_audit": "网站审计",
+          "daily": "每日建议"
+        },
+        "sourceHint": {
+          "lost": "恢复类行动：您失去的可见度、引用或流量",
+          "content_plan": "从内容编辑器中的草稿发送",
+          "opportunities": "从内容 › 机会或可见度中的机会发送",
+          "site_audit": "从网站审计报告发送",
+          "daily": "聊天收件箱中今天为您推荐的每日建议"
+        },
+        "upNext": "接下来 · {count}",
+        "score": "优先级评分：{score}",
+        "later": "之后：另有 {count} 项 · 在看板中查看",
+        "noneInChip": "您的重点和接下来的行动中没有来自{source}的行动。"
+      },
       "loop": {
         "label": "您的闭环",
         "step": "{number} · {name}",

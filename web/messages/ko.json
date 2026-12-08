@@ -1132,6 +1132,28 @@
       "backToToday": "오늘로 돌아가기",
       "updated": "AI 답변 업데이트됨({ago})",
       "noAnswersYet": "아직 AI 답변이 없습니다",
+      "queue": {
+        "chipsLabel": "출처별로 작업 보기",
+        "all": "전체",
+        "sources": {
+          "lost": "잃은 자리",
+          "content_plan": "콘텐츠 플랜",
+          "opportunities": "기회",
+          "site_audit": "사이트 감사",
+          "daily": "일일 제안"
+        },
+        "sourceHint": {
+          "lost": "복구 작업: 잃은 가시성, 인용 또는 트래픽",
+          "content_plan": "콘텐츠 편집기의 초안에서 보냄",
+          "opportunities": "콘텐츠 › 기회 또는 가시성의 기회에서 보냄",
+          "site_audit": "사이트 감사 보고서에서 보냄",
+          "daily": "채팅 받은 편지함의 오늘 일일 제안"
+        },
+        "upNext": "다음 · {count}개",
+        "score": "우선순위 점수: {score}",
+        "later": "나중에: {count}개 더 · 보드에서 보기",
+        "noneInChip": "집중 과제와 다음 작업에 {source}에서 온 작업이 없습니다."
+      },
       "loop": {
         "label": "내 루프",
         "step": "{number}단계 · {name}",

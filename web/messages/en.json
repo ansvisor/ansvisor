@@ -1133,6 +1133,28 @@
       "backToToday": "Back to Today",
       "updated": "AI answers updated {ago}",
       "noAnswersYet": "no AI answers yet",
+      "queue": {
+        "chipsLabel": "Show the actions from",
+        "all": "All",
+        "sources": {
+          "lost": "Lost",
+          "content_plan": "Content Plan",
+          "opportunities": "Opportunities",
+          "site_audit": "Site Audit",
+          "daily": "Daily suggestion"
+        },
+        "sourceHint": {
+          "lost": "A Recover action: visibility, citations or traffic you lost",
+          "content_plan": "Sent from a draft in the Content Editor",
+          "opportunities": "Sent from Content › Opportunities or a Visibility opportunity",
+          "site_audit": "Sent from a Site Audit report",
+          "daily": "Today's daily suggestion for you in the Chat Inbox"
+        },
+        "upNext": "Up next · {count}",
+        "score": "Priority Score: {score}",
+        "later": "Later: {count} more · Show on the Board",
+        "noneInChip": "Nothing from {source} in your focus or up next."
+      },
       "loop": {
         "label": "Your loop",
         "step": "{number} · {name}",

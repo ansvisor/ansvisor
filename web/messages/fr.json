@@ -1132,6 +1132,28 @@
       "backToToday": "Retour à Aujourd'hui",
       "updated": "Réponses de l'IA mises à jour {ago}",
       "noAnswersYet": "aucune réponse de l'IA pour le moment",
+      "queue": {
+        "chipsLabel": "Afficher les actions de",
+        "all": "Toutes",
+        "sources": {
+          "lost": "Perdu",
+          "content_plan": "Planning de contenu",
+          "opportunities": "Opportunités",
+          "site_audit": "Audit du site",
+          "daily": "Suggestion quotidienne"
+        },
+        "sourceHint": {
+          "lost": "Une action Récupérer : visibilité, citations ou trafic perdus",
+          "content_plan": "Envoyée depuis un brouillon de l'Éditeur de Contenu",
+          "opportunities": "Envoyée depuis Contenu › Opportunités ou une opportunité de Visibilité",
+          "site_audit": "Envoyée depuis un rapport d'Audit du site",
+          "daily": "Votre suggestion quotidienne du jour dans la Boîte de réception du Chat"
+        },
+        "upNext": "Ensuite · {count}",
+        "score": "Score de priorité : {score}",
+        "later": "Plus tard : {count} de plus · Afficher sur le Tableau",
+        "noneInChip": "Rien de {source} dans vos priorités ou ensuite."
+      },
       "loop": {
         "label": "Votre boucle",
         "step": "{number} · {name}",
