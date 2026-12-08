@@ -2275,6 +2275,8 @@
       },
       "allActions": "Alle",
       "fromProducts": "Van producten",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "Acties voor alle KPI's tonen",
       "filters": {
         "priority": "Prioriteit",
         "status": "Status",
@@ -11284,7 +11286,10 @@
       "basedOnAnswers": "{count, plural, one {Gebaseerd op # antwoord} other {Gebaseerd op # antwoorden}}",
       "answersNameYou": "{count, plural, one {# antwoord noemt je} other {# antwoorden noemen je}}",
       "seeAnswers": "Antwoorden bekijken",
-      "seeAnswersLabel": "{metric}: de antwoorden erachter bekijken"
+      "seeAnswersLabel": "{metric}: de antwoorden erachter bekijken",
+      "openActions": "{count, plural, one {# open actie} other {# open acties}}",
+      "openActionsView": "Bekijken",
+      "openActionsLabel": "{metric}: {count, plural, one {# open actie bekijken} other {# open acties bekijken}}"
     },
     "summary": {
       "label": "Overzicht",

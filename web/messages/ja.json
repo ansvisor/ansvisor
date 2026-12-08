@@ -2275,6 +2275,8 @@
       },
       "allActions": "すべて",
       "fromProducts": "製品から",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "すべてのKPIのアクションを表示",
       "filters": {
         "priority": "優先度",
         "status": "ステータス",
@@ -11283,7 +11285,10 @@
       "basedOnAnswers": "{count, plural, other {#件の回答に基づく}}",
       "answersNameYou": "{count, plural, other {#件の回答があなたに言及}}",
       "seeAnswers": "回答を見る",
-      "seeAnswersLabel": "{metric}: この数値の元になった回答を見る"
+      "seeAnswersLabel": "{metric}: この数値の元になった回答を見る",
+      "openActions": "{count, plural, other {未完了のアクション#件}}",
+      "openActionsView": "見る",
+      "openActionsLabel": "{metric}: {count, plural, other {未完了のアクション#件を見る}}"
     },
     "summary": {
       "label": "概要",

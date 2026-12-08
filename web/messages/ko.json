@@ -2275,6 +2275,8 @@
       },
       "allActions": "전체",
       "fromProducts": "제품 기준",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "모든 KPI의 작업 보기",
       "filters": {
         "priority": "우선순위",
         "status": "상태",
@@ -11259,7 +11261,10 @@
       "basedOnAnswers": "{count, plural, other {답변 #개 기준}}",
       "answersNameYou": "{count, plural, other {답변 #개가 귀사를 언급}}",
       "seeAnswers": "답변 보기",
-      "seeAnswersLabel": "{metric}: 이 숫자의 근거가 된 답변 보기"
+      "seeAnswersLabel": "{metric}: 이 숫자의 근거가 된 답변 보기",
+      "openActions": "{count, plural, other {열린 작업 #개}}",
+      "openActionsView": "보기",
+      "openActionsLabel": "{metric}: {count, plural, other {열린 작업 #개 보기}}"
     },
     "summary": {
       "label": "요약",

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
+import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import { InfoTip, KpiRows } from './_kpi-cards';
 
 // The person's pinned cards (00586): none saved, so the defaults; what's saved is kept here.
@@ -63,6 +64,7 @@ function render(
     trendPending?: boolean;
     comparison?: PromptComparison | null;
     coverage?: CoverageKpi | null;
+    openActions?: OpenActionCounts | null;
   } = {},
   /** Open "Show all", so every card is on the page (the default here). */
   showAll = true,
@@ -334,6 +336,42 @@ describe('"See answers" on Visibility and Mentions', () => {
   it('is left out with no answers to list', () => {
     render(plan(47, 50), { totalResults: 0, mentioningResults: 0 });
     expect(container.querySelector('[data-slot="kpi-see-answers"]')).toBeNull();
+  });
+});
+
+describe('"N open actions" on the cards with a KPI of their own', () => {
+  const bars = () =>
+    [...container.querySelectorAll<HTMLButtonElement>('[data-slot="kpi-open-actions"]')].map(
+      (b) => b.textContent,
+    );
+
+  it('counts the open actions of each card’s KPI and opens them, not the card', () => {
+    render(plan(47, 50), {}, { openActions: { ai_visibility: 3, mentions: 1, share_of_voice: 2 } });
+    expect(bars()).toEqual(['3 open actionsView', '1 open actionView', '2 open actionsView']);
+    act(() =>
+      container
+        .querySelector<HTMLButtonElement>('button[aria-label="Mentions: view the 1 open action"]')!
+        .click(),
+    );
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/action-center/actions?kpi=mentions');
+  });
+
+  it('shows nothing on a KPI with no open actions, or before the counts are read', () => {
+    render(plan(47, 50), {}, { openActions: { citations: 0 } });
+    expect(bars()).toEqual([]);
+    act(() => root.unmount());
+    root = createRoot(container);
+    render(plan(47, 50));
+    expect(bars()).toEqual([]);
+  });
+
+  it('leaves the cards without a KPI unlinked, whatever the counts', () => {
+    render(plan(47, 50), {}, { openActions: { ai_visibility: 3 } });
+    const coverage = [...container.querySelectorAll('[data-slot="card"]')].find(
+      (card) => card.querySelector('span[title]')?.getAttribute('title') === 'Coverage',
+    )!;
+    expect(coverage.querySelector('[data-slot="kpi-open-actions"]')).toBeNull();
   });
 });
 

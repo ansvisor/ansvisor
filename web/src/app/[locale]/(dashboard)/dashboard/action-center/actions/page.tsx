@@ -35,6 +35,7 @@ import {
   writeActionsVisit,
 } from '@/lib/action-center/actions-visit';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { isKpiKey as isActionKpiKey, type KpiKey as ActionKpiKey } from '@/lib/kpis/registry';
 import { actionCode, matchesActionCode } from '@/lib/action-center/action-ref';
 import {
   ACTION_CATEGORIES,
@@ -206,6 +207,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [category, setCategory] = useState<CategoryChoice>('all');
   // "From Products" (ECOM-013): only what Product Visibility sent, beside the category.
   const [fromProducts, setFromProducts] = useState(false);
+  // One KPI's actions (?kpi=), from a Visibility card's "N open actions":
+  // a chip beside the categories, removed with its ×.
+  const [kpi, setKpi] = useState<ActionKpiKey | null>(null);
   const [priority, setPriority] = useState<PriorityLevel | 'all'>('all');
   const [status, setStatus] = useState<StatusChoice>(DEFAULT_STATUS);
   const [assignee, setAssignee] = useState<string>('all');
@@ -219,6 +223,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [adding, setAdding] = useState(false);
   const { guard } = useUpgradeGate();
   const tReadOnly = useTranslations('readOnly.actions');
+  const tRegistry = useTranslations('actionCenter.registry');
   // Rows with a menu change in flight.
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
   // The rows ticked for Dismiss or Delete together (admins and managers), and
@@ -265,6 +270,8 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setSort(parseActionSort(readUrlParam('sort')));
     setSearch(readUrlParam('q'));
     setFromProducts(readUrlParam('from') === 'products');
+    const kpiParam = readUrlParam('kpi');
+    setKpi(isActionKpiKey(kpiParam) ? kpiParam : null);
     setUrlRead(true);
   }, []);
 
@@ -282,6 +289,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             sort,
             q: search.trim(),
             from: fromProducts ? 'products' : 'all',
+            kpi: kpi ?? 'all',
           },
           {
             category: 'all',
@@ -290,12 +298,13 @@ function ActionsContent({ brand }: { brand: Brand }) {
             assignee: 'all',
             sort: DEFAULT_ACTION_SORT,
             from: 'all',
+            kpi: 'all',
           },
         ),
       300,
     );
     return () => clearTimeout(timer);
-  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts]);
+  }, [urlRead, category, priority, status, assignee, sort, search, fromProducts, kpi]);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -486,6 +495,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
         return false;
       if (category !== 'all' && action.category !== category) return false;
       if (fromProducts && !FROM_PRODUCTS_KINDS.includes(action.kind)) return false;
+      if (kpi && !action.kpiKeys.includes(kpi)) return false;
       if (priority !== 'all' && action.priorityLevel !== priority) return false;
       if (!matchesStatus(action, status)) return false;
       if (assignee !== 'all') {
@@ -508,6 +518,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
     focus,
     category,
     fromProducts,
+    kpi,
     priority,
     status,
     assignee,
@@ -578,6 +589,10 @@ function ActionsContent({ brand }: { brand: Brand }) {
     () => inStatus.filter((action) => FROM_PRODUCTS_KINDS.includes(action.kind)).length,
     [inStatus],
   );
+  const kpiCount = useMemo(
+    () => (kpi ? inStatus.filter((action) => action.kpiKeys.includes(kpi)).length : 0),
+    [inStatus, kpi],
+  );
 
   const summary = useMemo(() => {
     const all = actions ?? [];
@@ -628,6 +643,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const hasActiveFilters =
     focus !== null ||
     category !== 'all' ||
+    kpi !== null ||
     priority !== 'all' ||
     status !== DEFAULT_STATUS ||
     assignee !== 'all' ||
@@ -636,6 +652,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const clearFilters = () => {
     setFocus(null);
     setCategory('all');
+    setKpi(null);
     setPriority('all');
     setStatus(DEFAULT_STATUS);
     setAssignee('all');
@@ -702,6 +719,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
   }
   if (status !== 'all')
     pageFilters.push({ key: 'status', label: t(`status.${status}`), value: status });
+  if (kpi) pageFilters.push({ key: 'kpi', label: tRegistry(`${kpi}.name`), value: kpi });
   useChatPageContext({
     pageName: t('title'),
     filters: pageFilters,
@@ -846,6 +864,14 @@ function ActionsContent({ brand }: { brand: Brand }) {
               count={fromProductsCount}
               isActive={fromProducts}
               onClick={() => setFromProducts((on) => !on)}
+            />
+          )}
+          {kpi && (
+            <KpiPill
+              label={t('kpiFilter', { kpi: tRegistry(`${kpi}.name`) })}
+              count={kpiCount}
+              removeLabel={t('kpiFilterClear')}
+              onRemove={() => setKpi(null)}
             />
           )}
         </div>
@@ -1045,5 +1071,37 @@ function CategoryPill({
       {label}
       <span className="text-xs text-muted-foreground">{count}</span>
     </button>
+  );
+}
+
+/** The KPI chip (?kpi=): on while it shows, the × takes it off. */
+function KpiPill({
+  label,
+  count,
+  removeLabel,
+  onRemove,
+}: {
+  label: string;
+  count: number;
+  removeLabel: string;
+  onRemove: () => void;
+}) {
+  return (
+    <span
+      data-slot="actions-kpi-filter"
+      className="flex h-8 items-center gap-1.5 rounded-md border border-foreground/20 bg-muted ps-3 pe-1 text-xs font-medium text-foreground"
+    >
+      {label}
+      <span className="text-xs text-muted-foreground">{count}</span>
+      <button
+        type="button"
+        aria-label={removeLabel}
+        title={removeLabel}
+        onClick={onRemove}
+        className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <X className="h-3.5 w-3.5" aria-hidden />
+      </button>
+    </span>
   );
 }
