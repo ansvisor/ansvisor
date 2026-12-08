@@ -148,6 +148,21 @@ describe('the trial e-mails sweep', () => {
     expect(await sendLifecycleEmails(at(4))).toBe(0);
   });
 
+  it('sends the day-3 mail while the day-2 list is still waiting', async () => {
+    db.suggestions = db.suggestions.slice(0, 10);
+    db.visibility = {
+      answers: 60,
+      mention_answers: 12,
+      by_competitor: [{ competitor_id: 'c1', name: 'Rival Bakery', mention_answers: 30 }],
+    };
+    claims.now = at(3).toISOString();
+    expect(await sendLifecycleEmails(at(3))).toBe(1);
+    expect(claims.sent.map((send) => send.subject)).toEqual(['day3_competitor:o1']);
+    // The ideas list arrives an hour later: not the same day.
+    db.suggestions = Array.from({ length: 100 }, (_, i) => suggestion(i));
+    expect(await sendLifecycleEmails(at(3, '11:05'))).toBe(0);
+  });
+
   it('sends nobody whose Trial tips are off', async () => {
     audience.map = new Map([['bo', 'off']]);
     expect(await sendLifecycleEmails(at(2))).toBe(0);

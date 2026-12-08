@@ -191,6 +191,7 @@ describe('the day-3 competitor e-mail', () => {
     expect(html).toContain('See all competitors →');
     expect(html).toContain('+ Add competitors');
     expect(html).toContain('/dashboard/competitors"');
+    expect(html).toContain('/dashboard/competitors?add=1"');
     expect(html).toContain('Add more competitors to find more questions you can win.');
     expect(html).toContain('/email/logo-gold.png');
     expect(html).toContain('/dashboard/settings?tab=notifications');

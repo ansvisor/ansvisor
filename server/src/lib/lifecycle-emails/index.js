@@ -82,13 +82,14 @@ export function inSendingHours(now, zone) {
 }
 
 /**
- * The mail the workspace is due on `day`, or null: the first whose days hold
- * it that not everyone in `recipients` has had. `sends`: the trial mails
- * claimed for them (notification_sends rows). None while another mail was
- * claimed for the workspace within ONE_A_DAY_MS.
+ * The mails the workspace is due on `day`, in day order: those whose days
+ * hold it that not everyone in `recipients` has had. `sends`: the trial mails
+ * claimed for them (notification_sends rows). A mail is not due while
+ * another was claimed for the workspace within ONE_A_DAY_MS. The sweep sends the first
+ * one whose data is ready, so a mail still waiting doesn't hold up the next.
  * @param {{ orgId: string, day: number, recipients: string[], sends: Array<{ user_id: string, subject: string, created_at: string }>, now?: Date, mails?: readonly object[] }} input
  */
-export function dueMail({
+export function dueMails({
   orgId,
   day,
   recipients,
@@ -96,20 +97,21 @@ export function dueMail({
   now = new Date(),
   mails = LIFECYCLE_MAILS,
 }) {
-  if (day === null || recipients.length === 0) return null;
-  const mail = mails.find((candidate) => {
+  if (day === null || recipients.length === 0) return [];
+  return mails.filter((candidate) => {
     if (day < candidate.firstDay || day > candidate.lastDay) return false;
     const subject = subjectOf(candidate, orgId);
     const had = new Set(sends.filter((row) => row.subject === subject).map((row) => row.user_id));
-    return recipients.some((id) => !had.has(id));
+    if (!recipients.some((id) => !had.has(id))) return false;
+    // Another trial mail went to the workspace less than ONE_A_DAY_MS ago.
+    return !sends.some(
+      (row) => row.subject !== subject && now.getTime() - Date.parse(row.created_at) < ONE_A_DAY_MS,
+    );
   });
-  if (!mail) return null;
-  const subject = subjectOf(mail, orgId);
-  const recent = sends.some(
-    (row) => row.subject !== subject && now.getTime() - Date.parse(row.created_at) < ONE_A_DAY_MS,
-  );
-  return recent ? null : mail;
 }
+
+/** The first of dueMails (above), or null. */
+export const dueMail = (input) => dueMails(input)[0] ?? null;
 
 /** One workspace's turn of the sweep: e-mails sent. */
 async function sendForOrg(org, now, mails) {
@@ -119,20 +121,25 @@ async function sendForOrg(org, now, mails) {
   if (!brand) return 0;
   const recipients = choosing(await brandAudience(org.id, brand.id, TRIAL_TIPS_KIND), 'on');
   const sends = await sendsOf(TRIAL_TIPS_KIND, recipients);
-  const mail = dueMail({ orgId: org.id, day, recipients, sends, now, mails });
-  if (!mail) return 0;
+  for (const mail of dueMails({ orgId: org.id, day, recipients, sends, now, mails })) {
+    const subject = subjectOf(mail, org.id);
+    const had = new Set(sends.filter((row) => row.subject === subject).map((row) => row.user_id));
+    const zones = await timeZonesOf(recipients.filter((id) => !had.has(id)));
+    const due = [...zones.keys()].filter((id) => inSendingHours(now, zones.get(id)));
+    if (due.length === 0) continue;
 
-  const subject = subjectOf(mail, org.id);
-  const had = new Set(sends.filter((row) => row.subject === subject).map((row) => row.user_id));
-  const zones = await timeZonesOf(recipients.filter((id) => !had.has(id)));
-  const due = [...zones.keys()].filter((id) => inSendingHours(now, zones.get(id)));
-  if (due.length === 0) return 0;
-
-  const data = await mail.prepare({ org, brand, day, now });
-  if (!data) {
-    logger.info({ orgId: org.id, mail: mail.key, day }, '[lifecycle] mail not ready yet');
-    return 0;
+    const data = await mail.prepare({ org, brand, day, now });
+    if (!data) {
+      logger.info({ orgId: org.id, mail: mail.key, day }, '[lifecycle] mail not ready yet');
+      continue;
+    }
+    return sendMail({ mail, data, brand, subject, due });
   }
+  return 0;
+}
+
+/** Sends a mail that is ready to the people it is due to: e-mails sent. */
+async function sendMail({ mail, data, brand, subject, due }) {
   const languages = await uiLanguagesOf(due);
   let sent = 0;
   for (const userId of due) {

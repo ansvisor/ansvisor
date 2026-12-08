@@ -368,6 +368,23 @@ describe('Competitors for a member who is not an admin or a manager', () => {
   );
 });
 
+describe("?add=1, the link in the trial's day-3 e-mail", () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('opens the Add dialog once for a manager and drops the parameter', async () => {
+    window.history.replaceState(null, '', '/?add=1&preset=7d');
+    await render(false);
+    expect(dialog()?.textContent).toContain('Add Competitor');
+    expect(window.location.search).not.toContain('add=');
+  });
+
+  it('opens nothing for someone who may only read', async () => {
+    window.history.replaceState(null, '', '/?add=1');
+    await render(false, 'analyst');
+    expect(dialog()).toBeNull();
+  });
+});
+
 describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
 

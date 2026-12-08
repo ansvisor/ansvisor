@@ -37,6 +37,8 @@ const OTHER_BAR = '#D9D2C5';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const competitorsUrl = () => `${appOrigin()}/dashboard/competitors`;
+/** The Competitors page with its Add dialog open (?add=1). */
+export const addCompetitorsUrl = () => `${competitorsUrl()}?add=1`;
 export const actionCenterUrl = () => `${appOrigin()}/dashboard/action-center`;
 export const actionUrl = (id) =>
   `${appOrigin()}/dashboard/action-center/actions/${encodeURIComponent(id)}`;
@@ -252,7 +254,7 @@ export function renderDay3Competitor(data, locale = DEFAULT_LOCALE) {
     `<table role="presentation" cellpadding="0" cellspacing="0"><tr>` +
     `<td><a href="${escapeHtml(competitorsUrl())}" style="display:inline-block;background:${COLORS.ink};color:#ffffff;text-decoration:none;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(t('lifecycle.day3Competitor.button'))}</a></td>` +
     `<td width="10"></td>` +
-    `<td><a href="${escapeHtml(competitorsUrl())}" style="display:inline-block;border:1px solid ${COLORS.ink};color:${COLORS.ink};text-decoration:none;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(t('lifecycle.day3Competitor.addButton'))}</a></td>` +
+    `<td><a href="${escapeHtml(addCompetitorsUrl())}" style="display:inline-block;border:1px solid ${COLORS.ink};color:${COLORS.ink};text-decoration:none;padding:12px 20px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(t('lifecycle.day3Competitor.addButton'))}</a></td>` +
     `</tr></table>` +
     `<p style="margin:14px 0 0;font-size:13px;line-height:1.55;color:${COLORS.muted};">${escapeHtml(t('lifecycle.day3Competitor.addNote'))}</p>`;
   const body =

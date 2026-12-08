@@ -1847,6 +1847,19 @@ export default function CompetitorsPage() {
   // Admins and managers add and remove competitors; others only read them.
   const { canManage } = useUserRole();
   const openAdd = guard(() => setDialogOpen(true), { action: tActions('addCompetitors') });
+  // ?add=1 (the trial's day-3 e-mail, "+ Add competitors") opens the Add
+  // dialog once, for someone who may add; the parameter is then dropped.
+  const [addFromLink, setAddFromLink] = useState(false);
+  useEffect(() => {
+    if (readUrlParam('add') !== '1') return;
+    writeUrlParams({ add: null });
+    setAddFromLink(true);
+  }, []);
+  useEffect(() => {
+    if (!addFromLink || !canManage) return;
+    setAddFromLink(false);
+    openAdd();
+  }, [addFromLink, canManage, openAdd]);
   const openSuggest = guard(() => setSuggestDialogOpen(true), {
     action: tActions('suggestCompetitors'),
   });
