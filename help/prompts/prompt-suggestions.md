@@ -4,14 +4,14 @@ route: /dashboard/prompts/suggestions
 keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts), each with a topic label and a one-line reason. Your first visit to **Suggestions** writes the first list by itself.
+**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first visit to **Suggestions** writes the first list by itself.
 
 ## Where suggestions come from
 

@@ -102,6 +102,7 @@ import {
   sendRunSummaries,
   sendUsageAlerts,
 } from './lib/notifications/runs-usage.js';
+import { sendLifecycleEmails } from './lib/lifecycle-emails/index.js';
 import { runPageOpportunityDetection } from './lib/page-opportunities.js';
 import { runPulseCatchUp } from './lib/pulse/engine.js';
 import { runSignalCatchUp } from './lib/signals/pass.js';
@@ -1032,6 +1033,9 @@ server.listen(PORT, async () => {
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.
   cron.schedule('5 * * * *', () => {
     sendUsageAlerts().catch((err) => logger.error({ err }, '[notifications] usage alerts crashed'));
+    // The free trial's e-mails (Trial tips), each person in their own
+    // daytime: hourly, cloud only (lifecycle-emails).
+    sendLifecycleEmails().catch((err) => logger.error({ err }, '[lifecycle] sweep crashed'));
   });
 
   cron.schedule(REBUILD_QUEUE_SCHEDULE, () => {

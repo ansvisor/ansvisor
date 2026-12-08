@@ -85,7 +85,7 @@ describe('rows and choices', () => {
     expect(rows.filter((row) => row.brand_id !== null)).toEqual([
       { kind: 'daily_pulse', brand_id: 'b1', frequency: 'off', delivery: 'per_brand' },
     ]);
-    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(10);
+    expect(rows.filter((row) => row.brand_id === null)).toHaveLength(11);
     expect(choicesFromRows(rows)).toEqual({
       ...choices,
       brands: { b1: { daily_pulse: 'off' } },
@@ -100,6 +100,17 @@ describe('rows and choices', () => {
     expect(rows.find((row) => row.kind === 'traffic_digest')?.frequency).toBe('weekly');
     expect(rows.some((row) => row.kind === 'ai_usage')).toBe(false);
     expect(rows.some((row) => row.brand_id === 'b1')).toBe(false);
+  });
+
+  it('keeps Trial tips on by default, for everyone, as a workspace choice', () => {
+    expect(defaultChoices().all.trial_tips).toBe('on');
+    const choices = defaultChoices();
+    choices.all.trial_tips = 'off';
+    (choices.brands as Record<string, Record<string, string>>).b1 = { trial_tips: 'on' };
+    const rows = rowsFromChoices(choices, { brandIds: ['b1'], isAdmin: false });
+    expect(rows.filter((row) => row.kind === 'trial_tips')).toEqual([
+      { kind: 'trial_tips', brand_id: null, frequency: 'off', delivery: 'per_brand' },
+    ]);
   });
 
   it('reads saved rows, leaving out what no longer fits', () => {

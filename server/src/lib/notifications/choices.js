@@ -25,6 +25,7 @@ export const KIND_DEFAULTS = Object.freeze({
   score_dropped: 'off',
   drafts_review: 'weekly',
   ai_usage: 'on',
+  trial_tips: 'on',
 });
 
 /** A database without 00554 yet: nobody has saved, everyone has the default. */

@@ -27,6 +27,7 @@ export const NOTIFICATION_GROUPS = [
   'agents',
   'audit',
   'content',
+  'trial',
   'account',
 ] as const;
 export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
@@ -42,6 +43,7 @@ export const NOTIFICATION_KINDS = [
   'score_dropped',
   'drafts_review',
   'ai_usage',
+  'trial_tips',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -151,6 +153,16 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
   {
     kind: 'ai_usage',
     group: 'account',
+    options: ['on', 'off'],
+    labels: 'onoff',
+    fallback: 'on',
+    brandScoped: false,
+    comingSoon: false,
+  },
+  {
+    // The free trial's few e-mails (server lifecycle-emails), for everyone.
+    kind: 'trial_tips',
+    group: 'trial',
     options: ['on', 'off'],
     labels: 'onoff',
     fallback: 'on',

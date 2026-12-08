@@ -1,11 +1,11 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic]
+keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -15,7 +15,7 @@ sources: [docs/guides/daily-pulse.mdx, docs/guides/ai-traffic-analytics.mdx]
 
 ## Pick your e-mails
 
-The e-mails are grouped: **Brand Visibility** (the Daily Pulse), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
+The e-mails are grouped: **Brand Visibility** (the Daily Pulse), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.
 
 Until you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.
 
@@ -59,6 +59,12 @@ Both are **Off** until you pick them, and each audit is told once. With **Audit 
 **Run finished** tells you when an agent's run that acted for you ends, finished, failed or stopped, with the agent's name and a link to the run's chat: **Right away**, gathering the runs that ended in the last few minutes per brand, or in a **Daily summary**. It's **Off** until you pick it.
 
 **AI usage**, for Admins, tells you when the workspace has used 80% of its monthly AI limit, then 100%, once each a month, with a link to **Billing**. It's on until you turn it off; plans without a limit never get it.
+
+## Trial tips
+
+**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. The first comes on the trial's second day: your brand's prompt ideas, the five with the most estimated monthly AI searches first, and **See all 100 ideas** to open **Prompt Suggestions** and add the ones you want. If your list isn't ready yet, it comes when it is, up to the fourth day.
+
+They come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here.
 
 ## Set a brand apart
 
