@@ -336,6 +336,7 @@ describe('sending the summaries', () => {
     const mails = Object.fromEntries(sendEmail.mock.calls.map(([mail]) => [mail.to[0], mail]));
     // Ana: one e-mail with both brands.
     expect(brandNames(mails['ana@acme.test'].html)).toEqual(['Acme', 'Beta']);
+    expect(mails['ana@acme.test'].html).toContain('utm_campaign=weekly_summary');
     expect(mails['ana@acme.test'].html).toContain(
       'Next: 1 action due or late · 1 draft waits for you',
     );

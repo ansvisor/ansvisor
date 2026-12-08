@@ -22,6 +22,40 @@ export function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
+/**
+ * The e-mail's links into the app, tagged so PostHog can tell which e-mail
+ * and which link brought a visit: utm_source=ansvisor_email, utm_medium=email,
+ * utm_campaign the e-mail (e.g. day2_ideas, weekly_summary) and utm_content
+ * the page it opens (e.g. prompts-suggestions). Rewrites only href="…" links
+ * on the app's own origin, in the escaped HTML; images and other sites are
+ * left alone, and a link already tagged keeps its tags.
+ * @param {string} html
+ * @param {string} campaign
+ */
+export function tagLinks(html, campaign) {
+  const origin = escapeHtml(appOrigin());
+  const at = `href="${origin}`;
+  return String(html).replace(/href="([^"]*)"/g, (whole, href) => {
+    if (!`href="${href}`.startsWith(at) || /[?&;]utm_source=/.test(href)) return whole;
+    const path = href.slice(origin.length).split(/[?#]/)[0];
+    const content =
+      path
+        .replace(/^\/dashboard\/?/, '')
+        .replace(/[^a-zA-Z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60) || 'home';
+    const [base, hash = ''] = href.split('#');
+    const tags = [
+      'utm_source=ansvisor_email',
+      'utm_medium=email',
+      `utm_campaign=${encodeURIComponent(campaign)}`,
+      `utm_content=${content}`,
+    ].join('&amp;');
+    const joined = `${base}${base.includes('?') ? '&amp;' : '?'}${tags}`;
+    return `href="${hash ? `${joined}#${hash}` : joined}"`;
+  });
+}
+
 /** Where a person changes their e-mails. */
 export const settingsUrl = () => `${appOrigin()}/dashboard/settings?tab=notifications`;
 
