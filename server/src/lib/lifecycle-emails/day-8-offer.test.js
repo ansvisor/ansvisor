@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// No database in tests (CI has no Supabase variables).
+vi.mock('../../config/supabase.js', () => ({ default: { from: () => ({}) } }));
+
 const db = vi.hoisted(() => ({
   all: {},
   first: {},
