@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic]
+keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic, ask chat tip]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-08
@@ -65,6 +65,10 @@ Both are **Off** until you pick them, and each audit is told once. With **Audit 
 **Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day two: your brand's five prompt ideas with the most estimated monthly AI searches, and **See all 100 ideas** to open **Prompt Suggestions**. If the list isn't ready, it comes when it is, up to day four. On day three, if a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. While you lead, it doesn't come.
 
 They come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here.
+
+## The day-five Chat tip
+
+On day five, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day five or six.
 
 ## Set a brand apart
 

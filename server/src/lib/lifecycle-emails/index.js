@@ -9,6 +9,7 @@ import { claimSend, markSent } from '../notifications/sends.js';
 import { emailsOf } from '../pulse/audience.js';
 import { DAY_2_IDEAS } from './day-2-ideas.js';
 import { DAY_3_COMPETITOR } from './day-3-competitor.js';
+import { DAY_5_ASK_CHAT } from './day-5-ask-chat.js';
 import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
 
 /**
@@ -37,7 +38,7 @@ import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
 export const TRIAL_TIPS_KIND = 'trial_tips';
 
 /** The mails, in day order. */
-export const LIFECYCLE_MAILS = Object.freeze([DAY_2_IDEAS, DAY_3_COMPETITOR]);
+export const LIFECYCLE_MAILS = Object.freeze([DAY_2_IDEAS, DAY_3_COMPETITOR, DAY_5_ASK_CHAT]);
 
 /** The local hours a mail goes out in: the hourly sweep at :05 sends from 10:05. */
 export const SEND_FROM = 10;
