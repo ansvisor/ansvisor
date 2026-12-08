@@ -392,6 +392,39 @@
       "button": "See all competitors →",
       "addButton": "+ Add competitors",
       "addNote": "Add more competitors to find more questions you can win."
+    },
+    "day5AskChat": {
+      "subject": "Ask Ansvisor anything, on any page",
+      "preheader": "Chat opens on every page: set up, understand, act.",
+      "eyebrow": "Tip · Ask Chat",
+      "title": "Ask Ansvisor anything, on any page",
+      "intro": "Chat opens on the side of every page. Ask in your own words and it answers from your data.",
+      "heroAlt": "Ask Chat open on the side of the Prompts page",
+      "uses": {
+        "setUp": {
+          "title": "Get set up",
+          "ask": "“Help me pick prompts for my market.”"
+        },
+        "understand": {
+          "title": "Understand",
+          "ask": "“Why did my visibility drop this week?”"
+        },
+        "act": {
+          "title": "Act",
+          "ask": "“Write a comparison page and add it to my actions.”"
+        }
+      },
+      "button": "Ask Chat →",
+      "chatOnlyTitle": "Prefer to work only in Chat?",
+      "chatOnlyLine": "Click {chat} next to the logo, at the top of the left menu.",
+      "chatName": "Chat",
+      "chatMenuAlt": "The Chat button at the top of the left menu",
+      "mcpTitle": "Or use Ansvisor from your own AI",
+      "mcpLine": "Connect with MCP and ask Claude, ChatGPT and others about your brand.",
+      "mcpLink": "How to connect →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "Others"
     }
   }
 }

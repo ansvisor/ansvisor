@@ -35,8 +35,8 @@ export function paragraph(text, { size = 15, color = COLORS.body, bottom = 18 } 
 }
 
 /** The black button. */
-export function button(label, url) {
-  return `<div style="margin:0 0 18px;"><a href="${escapeHtml(url)}" style="display:inline-block;background:${COLORS.ink};color:#ffffff;text-decoration:none;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(label)}</a></div>`;
+export function button(label, url, { bottom = 18 } = {}) {
+  return `<div style="margin:0 0 ${bottom}px;"><a href="${escapeHtml(url)}" style="display:inline-block;background:${COLORS.ink};color:#ffffff;text-decoration:none;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:600;">${escapeHtml(label)}</a></div>`;
 }
 
 /**

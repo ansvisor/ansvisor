@@ -92,6 +92,7 @@ afterEach(() => {
   delete process.env.IS_CLOUD;
   delete process.env.RESEND_API_KEY;
   delete process.env.RESEND_FROM_EMAIL;
+  delete process.env.CHAT_AGENTIC;
 });
 
 describe('the trial day', () => {
@@ -146,6 +147,21 @@ describe('the trial e-mails sweep', () => {
       'day3_competitor:o1',
     ]);
     expect(await sendLifecycleEmails(at(4))).toBe(0);
+  });
+
+  it('sends the day-5 Ask Chat tip from day 5, once, while Chat is on for the workspace', async () => {
+    claims.now = at(4).toISOString();
+    expect(await sendLifecycleEmails(at(4))).toBe(1);
+    expect(claims.sent.map((send) => send.subject)).toEqual(['day2_ideas:o1']);
+    // Chat off for the workspace: it waits.
+    claims.now = at(5).toISOString();
+    expect(await sendLifecycleEmails(at(5))).toBe(0);
+    process.env.CHAT_AGENTIC = 'true';
+    expect(await sendLifecycleEmails(at(5, '11:05'))).toBe(1);
+    expect(sendEmail.mock.calls[1][0].subject).toBe('Ask Ansvisor anything, on any page');
+    expect(claims.sent.map((send) => send.subject)).toEqual(['day2_ideas:o1', 'day5_ask_chat:o1']);
+    expect(await sendLifecycleEmails(at(6))).toBe(0);
+    expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 
   it('sends the day-3 mail while the day-2 list is still waiting', async () => {
@@ -231,8 +247,15 @@ describe('which mail is due', () => {
     expect(dueMail({ ...base, sends: [sent(first, 'ana', ONE_A_DAY_MS + 60_000)] })).toBe(second);
   });
 
-  it('lists the day-2 ideas first, then the day-3 competitor mail', () => {
-    expect(LIFECYCLE_MAILS.map((mail) => mail.key)).toEqual(['day2_ideas', 'day3_competitor']);
-    expect(LIFECYCLE_MAILS[0].lastDay).toBeLessThan(LIFECYCLE_MAILS[1].lastDay);
+  it('lists the mails in day order: day-2 ideas, day-3 competitor, day-5 Ask Chat', () => {
+    expect(LIFECYCLE_MAILS.map((mail) => mail.key)).toEqual([
+      'day2_ideas',
+      'day3_competitor',
+      'day5_ask_chat',
+    ]);
+    for (let i = 1; i < LIFECYCLE_MAILS.length; i += 1) {
+      expect(LIFECYCLE_MAILS[i - 1].firstDay).toBeLessThan(LIFECYCLE_MAILS[i].firstDay);
+      expect(LIFECYCLE_MAILS[i - 1].lastDay).toBeLessThan(LIFECYCLE_MAILS[i].lastDay);
+    }
   });
 });
