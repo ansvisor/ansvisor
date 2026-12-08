@@ -235,6 +235,13 @@ export const PLANS = {
 export const TRIAL_AI_BUDGET_USD = 2;
 
 /**
+ * Days of the free trial a first subscription starts with, card or not: a
+ * copy of web/src/lib/billing/trial.ts TRIAL_DAYS. While a subscription
+ * trials, its period ends when the trial does (subscription_ends_at).
+ */
+export const TRIAL_DAYS = 7;
+
+/**
  * The free trial without a card (00582; the web's config/plans.ts
  * NO_CARD_TRIAL holds the same numbers): until a card is added it tracks
  * these prompt locations and brands at most, without the features that act

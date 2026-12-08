@@ -97,6 +97,14 @@ describe('suggestionTarget', () => {
     expect(suggestionTarget(starter)).toBe(SUGGESTIONS_ON_SMALL_PLANS);
     expect(suggestionTarget(null)).toBe(100);
   });
+
+  it('writes the full 100 for every free trial, with a card or without', () => {
+    expect(suggestionTarget({ ...starter, trial: true })).toBe(SUGGESTIONS_PER_REFRESH);
+    expect(suggestionTarget({ limits: { maxPrompts: 25 }, noCardTrial: true, trial: true })).toBe(
+      100,
+    );
+    expect(suggestionTarget({ limits: { maxPrompts: 25 }, noCardTrial: true })).toBe(100);
+  });
 });
 
 describe('partOf', () => {

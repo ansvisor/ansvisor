@@ -15,7 +15,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
 import { readBrandAliases } from '../lib/brand-aliases-read.js';
 import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.js';
-import { applyPlanOverrides } from '../lib/plan-guard.js';
+import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
@@ -1103,11 +1103,14 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     if (profile) {
       const { data: org } = await supabaseAdmin
         .from('organizations')
-        .select('plan')
+        .select('plan, subscription_status, trial_without_card, no_card_trial_plan')
         .eq('id', brand.organization_id)
         .single();
 
       const plan = getPlan(org?.plan);
+      // The suggestions' plan carries the free trial's marks (plan-guard), so
+      // a trial's list is the full one (suggestionTarget).
+      const suggestionPlan = org ? applyNoCardTrial(applyTrialAiBudget(plan, org), org) : plan;
       if (hasFeature(plan, 'content_optimization')) {
         refreshPromptClusters(brandId)
           .catch((err) => {
@@ -1125,7 +1128,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             source === 'cron'
               ? autoSuggestPrompts(brandId, {
                   orgId: brand.organization_id,
-                  plan,
+                  plan: suggestionPlan,
                   result,
                   log: logger,
                 })
