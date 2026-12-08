@@ -56,6 +56,10 @@ vi.mock('@/lib/actions/topic', () => ({
   createTopic,
   updateTopic,
 }));
+// A delete cut short by leaving goes through the API, with keepalive.
+const fetchMock = vi.fn<
+  (url: string, init?: RequestInit) => Promise<{ ok: boolean; status: number }>
+>(async () => ({ ok: true, status: 200 }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('./_topic-suggestions-card', () => ({ TopicSuggestionsCard: () => null }));
@@ -84,6 +88,8 @@ beforeEach(() => {
   toast.mockClear();
   toast.error.mockClear();
   toast.success.mockClear();
+  fetchMock.mockClear();
+  vi.stubGlobal('fetch', fetchMock);
   container = document.createElement('div');
   slot = document.createElement('div');
   document.body.append(slot, container);
@@ -93,6 +99,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   container.remove();
   slot.remove();
   document.body.replaceChildren();
@@ -604,7 +611,40 @@ describe('Delete topic in a row\'s "…" menu', () => {
     await pickDelete();
     await confirm();
     act(() => root.unmount());
-    expect(deleteTopic).toHaveBeenCalledExactlyOnceWith('t1');
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/topics/t1', {
+      method: 'DELETE',
+      keepalive: true,
+    });
+    // Sent once: its timer is gone, so the window's end sends nothing more.
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(deleteTopic).not.toHaveBeenCalled();
+  });
+
+  it('still deletes the topic when the page is closed, reloaded or left inside the window', async () => {
+    await render();
+    await pickDelete();
+    await confirm();
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/topics/t1', {
+      method: 'DELETE',
+      keepalive: true,
+    });
+    await act(async () => vi.advanceTimersByTime(10_000));
+    act(() => root.unmount());
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(deleteTopic).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing on leaving after Undo', async () => {
+    await render();
+    await pickDelete();
+    await confirm();
+    await act(async () => toast.mock.calls[0][1].action.onClick());
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    act(() => root.unmount());
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(deleteTopic).not.toHaveBeenCalled();
   });
 
   it('brings the topic back with an error when the delete fails', async () => {

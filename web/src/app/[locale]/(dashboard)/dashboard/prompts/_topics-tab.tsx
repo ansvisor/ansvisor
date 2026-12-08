@@ -242,6 +242,18 @@ function SortableHead({
 /** How long a deleted topic can be put back; it is deleted for real after. */
 const DELETE_UNDO_MS = 10_000;
 
+/**
+ * Deletes a topic whose Undo window was cut short by leaving the tab or the
+ * page. Sent with keepalive, so a closing or reloading page still sends it.
+ */
+function deleteTopicOnLeave(id: string) {
+  fetch(`/api/topics/${encodeURIComponent(id)}`, { method: 'DELETE', keepalive: true })
+    .then((res) => {
+      if (!res.ok) console.error('Failed to delete the topic', res.status);
+    })
+    .catch((err) => console.error('Failed to delete the topic', err));
+}
+
 /** A leaderboard row's "…" menu, for admins and managers. */
 function TopicRowMenu({ name, onDelete }: { name: string; onDelete: () => void }) {
   const t = useTranslations('topics.rowMenu');
@@ -446,16 +458,21 @@ export function TopicsTab({
     loadDataRef.current = loadData;
   }, [loadData]);
 
-  // A pending delete still lands if the tab unmounts inside the window
-  // (switching tabs); only an Undo or closing the page stops it.
+  // Only Undo stops a delete: one still waiting is sent at once when the tab
+  // unmounts (switching tabs) or the page closes, reloads or is left.
   useEffect(() => {
     const timers = deleteTimers.current;
-    return () => {
+    const leave = () => {
       for (const [id, timer] of timers) {
         clearTimeout(timer);
-        deleteTopic(id).catch((err) => console.error('Failed to delete the topic', err));
+        deleteTopicOnLeave(id);
       }
       timers.clear();
+    };
+    window.addEventListener('pagehide', leave);
+    return () => {
+      window.removeEventListener('pagehide', leave);
+      leave();
     };
   }, []);
 
