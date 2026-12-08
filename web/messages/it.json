@@ -11435,6 +11435,36 @@
       "showAll": "Mostra tutti ({count})",
       "showLess": "Mostra meno"
     },
+    "funnel": {
+      "title": "Quota del funnel",
+      "description": "La tua quota delle menzioni dei brand in ogni fase, rispetto al leader della fase.",
+      "stage": {
+        "learn": {
+          "name": "Imparare",
+          "hint": "Domande pratiche, di definizione e di risoluzione dei problemi"
+        },
+        "compare": {
+          "name": "Confrontare",
+          "hint": "Confronti e domande «X o Y»"
+        },
+        "choose": {
+          "name": "Scegliere",
+          "hint": "Domande sul migliore e richieste di consigli"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "you": "Tu",
+      "lead": "Sei in testa",
+      "behind": "{gap} pt indietro",
+      "lowSample": "Campione ridotto",
+      "none": "Nessun brand citato",
+      "aCompetitor": "Un concorrente",
+      "chooseBehind": "In Scegliere, la fase più vicina all'acquisto, sei {gap} punti dietro a {leader}.",
+      "chooseLead": "Sei in testa in Scegliere, la fase più vicina all'acquisto.",
+      "unstaged": "{count, plural, one {# prompt con risposta non ha ancora una fase: il suo intento non è ancora stato letto.} other {# prompt con risposta non hanno ancora una fase: il loro intento non è ancora stato letto.}}",
+      "howTitle": "Come vengono assegnate le fasi",
+      "how": "Ogni prompt rientra in una fase in base al suo intento. Imparare raccoglie le domande pratiche, di definizione e di risoluzione dei problemi. Confrontare raccoglie i confronti e le domande «X o Y». Scegliere raccoglie le domande sul migliore e le richieste di consigli."
+    },
     "breakdown": {
       "noData": "Nessun dato",
       "lowSample": "Campione ridotto"

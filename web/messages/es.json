@@ -11430,6 +11430,36 @@
       "showAll": "Mostrar los {count}",
       "showLess": "Mostrar menos"
     },
+    "funnel": {
+      "title": "Cuota del embudo",
+      "description": "Su cuota de las menciones de marcas en cada etapa, frente al líder de la etapa.",
+      "stage": {
+        "learn": {
+          "name": "Aprender",
+          "hint": "Preguntas prácticas, de definición y de resolución de problemas"
+        },
+        "compare": {
+          "name": "Comparar",
+          "hint": "Comparaciones y preguntas «X o Y»"
+        },
+        "choose": {
+          "name": "Elegir",
+          "hint": "Preguntas sobre la mejor opción y de recomendación"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "Usted",
+      "lead": "Usted lidera",
+      "behind": "{gap} pts por detrás",
+      "lowSample": "Muestra baja",
+      "none": "Ninguna marca mencionada",
+      "aCompetitor": "Un competidor",
+      "chooseBehind": "En Elegir, la etapa más cercana a la compra, está {gap} puntos por detrás de {leader}.",
+      "chooseLead": "Usted lidera en Elegir, la etapa más cercana a la compra.",
+      "unstaged": "{count, plural, one {# prompt con respuesta aún no tiene etapa: su intención aún no se ha leído.} other {# prompts con respuesta aún no tienen etapa: su intención aún no se ha leído.}}",
+      "howTitle": "Cómo se asignan las etapas",
+      "how": "Cada prompt se asigna a una etapa según su intención. Aprender reúne las preguntas prácticas, de definición y de resolución de problemas. Comparar reúne las comparaciones y las preguntas «X o Y». Elegir reúne las preguntas sobre la mejor opción y de recomendación."
+    },
     "breakdown": {
       "noData": "Sin datos",
       "lowSample": "Muestra baja"

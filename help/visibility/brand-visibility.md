@@ -1,10 +1,10 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, share of funnel, funnel stages, learn compare choose, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-07
+updated: 2026-12-08
 last_checked: 2026-12-07
 owner: Cihan
 app_version: 0.3.0
@@ -111,6 +111,18 @@ Expected is today's tracked prompts × their locations × the days since each wa
 **Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
 
 Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
+
+## Share of funnel
+
+The **Share of funnel** card splits your prompts into three stages by their intent:
+
+- **Learn**: how-to, what-is and problem-solving questions.
+- **Compare**: comparisons and X vs Y questions.
+- **Choose**: best-of and recommendation questions, the stage closest to a purchase.
+
+For each stage it shows your share of the brand mentions, the competitor named most there and their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages says how far you are from the leader at Choose.
+
+Prompts whose intent hasn't been read yet have no stage, and the card counts them. Without a prompt in any stage the card isn't shown.
 
 ## Topics vs competitors
 

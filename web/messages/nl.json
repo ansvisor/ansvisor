@@ -11426,6 +11426,36 @@
       "showAll": "Toon alle {count}",
       "showLess": "Minder tonen"
     },
+    "funnel": {
+      "title": "Aandeel in de funnel",
+      "description": "Uw aandeel in de merkvermeldingen per fase, vergeleken met de koploper van die fase.",
+      "stage": {
+        "learn": {
+          "name": "Leren",
+          "hint": "Hoe-, wat-is- en probleemoplossende vragen"
+        },
+        "compare": {
+          "name": "Vergelijken",
+          "hint": "Vergelijkingen en vragen als 'X of Y'"
+        },
+        "choose": {
+          "name": "Kiezen",
+          "hint": "Vragen naar de beste en naar aanbevelingen"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "U",
+      "lead": "U staat voor",
+      "behind": "{gap} ptn achter",
+      "lowSample": "Kleine steekproef",
+      "none": "Geen merk genoemd",
+      "aCompetitor": "Een concurrent",
+      "chooseBehind": "Bij Kiezen, de fase die het dichtst bij een aankoop ligt, staat u {gap} punten achter {leader}.",
+      "chooseLead": "U staat voor bij Kiezen, de fase die het dichtst bij een aankoop ligt.",
+      "unstaged": "{count, plural, one {# beantwoorde prompt heeft nog geen fase: de intentie ervan is nog niet gelezen.} other {# beantwoorde prompts hebben nog geen fase: hun intentie is nog niet gelezen.}}",
+      "howTitle": "Hoe fasen worden toegewezen",
+      "how": "Elke prompt valt op basis van zijn intentie in een fase. Leren bevat hoe-, wat-is- en probleemoplossende vragen. Vergelijken bevat vergelijkingen en vragen als 'X of Y'. Kiezen bevat vragen naar de beste en naar aanbevelingen."
+    },
     "breakdown": {
       "noData": "Geen gegevens",
       "lowSample": "Kleine steekproef"

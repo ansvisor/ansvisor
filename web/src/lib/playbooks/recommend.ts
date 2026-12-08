@@ -8,21 +8,15 @@
  */
 
 import type { SiteType } from '@/lib/content/page-types';
+import { STAGE_INTENTS, type PromptIntent } from '@/lib/funnel-stages';
 import { playbookFor } from './definitions';
 
-/** The intents prompt_volumes keeps (server/src/lib/intent-extraction.js). */
-export type PromptIntent =
-  | 'comparison'
-  | 'vs-review'
-  | 'best-top'
-  | 'recommendation'
-  | 'how-to'
-  | 'what-is'
-  | 'problem-solving';
+export type { PromptIntent };
 
-const COMPARE = ['comparison', 'vs-review'] as const;
-const CHOOSE = ['best-top', 'recommendation'] as const;
-const LEARN = ['how-to', 'what-is', 'problem-solving'] as const;
+// The funnel stages' intents (lib/funnel-stages), as the Overview's Share of funnel groups them.
+const COMPARE = STAGE_INTENTS.compare;
+const CHOOSE = STAGE_INTENTS.choose;
+const LEARN = STAGE_INTENTS.learn;
 
 /** The questions each option answers, by their intents. */
 export const OPTION_INTENTS: Record<string, readonly PromptIntent[]> = {

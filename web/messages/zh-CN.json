@@ -11374,6 +11374,36 @@
       "showAll": "显示全部 {count} 项",
       "showLess": "收起"
     },
+    "funnel": {
+      "title": "漏斗份额",
+      "description": "您在每个阶段的品牌提及中所占的份额，与该阶段的领先者对比。",
+      "stage": {
+        "learn": {
+          "name": "了解",
+          "hint": "操作方法、概念和问题解决类问题"
+        },
+        "compare": {
+          "name": "比较",
+          "hint": "对比和“X 还是 Y”类问题"
+        },
+        "choose": {
+          "name": "选择",
+          "hint": "最佳推荐和求推荐类问题"
+        }
+      },
+      "prompts": "{count, plural, other {# 个提示词}}",
+      "you": "您",
+      "lead": "您领先",
+      "behind": "落后 {gap} 分",
+      "lowSample": "样本量过低",
+      "none": "没有品牌被提及",
+      "aCompetitor": "一位竞争对手",
+      "chooseBehind": "在最接近购买的“选择”阶段，您落后 {leader} {gap} 分。",
+      "chooseLead": "在最接近购买的“选择”阶段，您处于领先。",
+      "unstaged": "{count, plural, other {# 个已有回答的提示词尚无阶段：其意图尚未识别。}}",
+      "howTitle": "阶段如何划分",
+      "how": "每个提示词按其意图归入一个阶段。“了解”包含操作方法、概念和问题解决类问题；“比较”包含对比和“X 还是 Y”类问题；“选择”包含最佳推荐和求推荐类问题。"
+    },
     "breakdown": {
       "noData": "暂无数据",
       "lowSample": "样本量过低"
