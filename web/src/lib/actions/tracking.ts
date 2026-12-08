@@ -1375,6 +1375,8 @@ async function getFunnelShare(
     p_region: opts.region ?? undefined,
     p_topic_id: opts.topicId ?? undefined,
   });
+  // Before 00590 is applied: no card, rather than a failed section.
+  if (error?.code === 'PGRST202') return null;
   if (error) throw new Error(error.message);
   return parseFunnelShare(data);
 }

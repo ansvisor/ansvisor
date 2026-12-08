@@ -110,8 +110,9 @@ const emptyRollups: Record<string, unknown> = {
   visibility_rate_trend_daily: [],
 };
 let rpcByName = false;
-// RPCs that fail, by name, with their error.
+// RPCs that fail, by name, with their error, and the PostgREST code of some.
 let rpcErrors: Record<string, string> = {};
+let rpcErrorCodes: Record<string, string> = {};
 
 let sessionMock: { access_token: string } | null = { access_token: 'access-token' };
 
@@ -121,7 +122,10 @@ vi.mock('@/lib/supabase/server', () => ({
     rpc: (name: string, args: Record<string, unknown>) => {
       rpcCalls.push({ name, args });
       if (rpcErrors[name])
-        return Promise.resolve({ data: null, error: { message: rpcErrors[name] } });
+        return Promise.resolve({
+          data: null,
+          error: { message: rpcErrors[name], code: rpcErrorCodes[name] },
+        });
       return rpcByName ? Promise.resolve({ data: emptyRollups[name], error: null }) : rpcMock();
     },
     auth: { getSession: async () => ({ data: { session: sessionMock } }) },
@@ -326,6 +330,40 @@ describe('Insights 24h rollup routing (#999)', () => {
       expect(data.sections).not.toHaveProperty('sov');
     } finally {
       error.mockRestore();
+    }
+  });
+
+  it('reads Share of funnel with the 24h window and the page’s filters', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const data = await getInsightsSections(
+      'brand-id',
+      { anchor24h: true, region: 'US', topicId: 'topic-1' },
+      ['funnelShare'],
+    );
+    expect(data.failedSections).toEqual([]);
+    expect(rpcCalls).toContainEqual({
+      name: 'insights_funnel_share_daily',
+      args: expect.objectContaining({
+        p_brand_id: 'brand-id',
+        p_day_from: '2026-10-18',
+        p_day_to: '2026-10-19',
+        p_region: 'US',
+        p_topic_id: 'topic-1',
+      }),
+    });
+  });
+
+  it('shows no Share of funnel, rather than a failed section, before its function is deployed', async () => {
+    rpcErrors = { insights_funnel_share_daily: 'Could not find the function' };
+    rpcErrorCodes = { insights_funnel_share_daily: 'PGRST202' };
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, ['funnelShare']);
+      expect(data.failedSections).toEqual([]);
+      expect(data.sections).toEqual({ funnelShare: null });
+    } finally {
+      rpcErrors = {};
+      rpcErrorCodes = {};
     }
   });
 
