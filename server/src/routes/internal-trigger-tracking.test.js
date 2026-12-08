@@ -142,7 +142,11 @@ describe('POST /api/internal/trigger-tracking', () => {
   });
 
   it('no internal CRON_SECRET check compares with !==', () => {
-    for (const file of ['../server.js', './internal-trigger-tracking.js', './internal-chat-pages.js']) {
+    for (const file of [
+      '../server.js',
+      './internal-trigger-tracking.js',
+      './internal-chat-pages.js',
+    ]) {
       const src = readFileSync(new URL(file, import.meta.url), 'utf8');
       expect(src, file).not.toMatch(/!==\s*process\.env\.CRON_SECRET/);
     }
