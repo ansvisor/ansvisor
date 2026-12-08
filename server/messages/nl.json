@@ -1,0 +1,484 @@
+{
+  "firstResults": {
+    "subject": "Uw eerste resultaten zijn klaar: {brand}",
+    "title": "Uw eerste resultaten zijn klaar",
+    "body": "AI-assistenten hebben de prompts van {brand} voor het eerst beantwoord. Bekijk hoe u ervoor staat ten opzichte van uw concurrenten, en de eerste acties in het Actiecentrum.",
+    "button": "Uw resultaten bekijken",
+    "footer": "We sturen dit één keer, zodra uw eerste tracking is afgerond."
+  },
+  "ownKey": {
+    "title": "Uw AI-sleutel voor Ansvisor werkt niet",
+    "reminderSubject": "Herinnering: uw AI-sleutel voor Ansvisor werkt nog steeds niet",
+    "body": "{why} Chat en agents in {workspace} draaien op deze sleutel, dus agents die hem gebruiken zijn gepauzeerd. Geen van hun runs is overgezet naar de AI-limiet van uw abonnement.",
+    "fix": "Open Instellingen › AI-providers om de sleutel te vervangen of te testen. Agents die hierdoor zijn gepauzeerd, starten vanzelf weer zodra de sleutel werkt.",
+    "button": "AI-providers openen",
+    "footer": "U ontvangt dit als Beheerder van de werkruimte, op basis van ‘Meld het me wanneer een agent me nodig heeft’ in uw Chatinstellingen.",
+    "reminderFooter": "Een herinnering: de sleutel werkt al 3 dagen niet. We sturen er maar één.",
+    "fallbackWorkspace": "uw werkruimte",
+    "why": {
+      "invalid": "{provider} heeft de sleutel van uw werkruimte geweigerd.",
+      "noCredit": "Uw {provider}-tegoed is op.",
+      "model": "{provider} kan het model dat voor uw sleutel is ingesteld niet bereiken.",
+      "unreadable": "Uw opgeslagen {provider}-sleutel kan niet meer worden gelezen.",
+      "other": "Uw {provider}-sleutel werkt niet."
+    }
+  },
+  "ownKeyLimit": {
+    "title100": "Uw agents hebben hun maandelijkse limiet op uw AI-sleutel bereikt",
+    "title80": "Uw agents hebben 80% van hun maandelijkse limiet op uw AI-sleutel gebruikt",
+    "spent": "ongeveer {used} van de {cap}",
+    "body100": "In {workspace} hebben agents {spent} gebruikt die ze deze maand via uw eigen AI-sleutel mogen uitgeven, dus de agents die erop draaien zijn gepauzeerd. Ze starten vanzelf weer wanneer de maand op {renews} wordt vernieuwd, of wanneer een Beheerder de limiet verhoogt in Instellingen › AI-providers. Chat die u zelf gebruikt, blijft werken.",
+    "body80": "In {workspace} hebben agents {spent} gebruikt die ze deze maand via uw eigen AI-sleutel mogen uitgeven. Bij de limiet pauzeren ze tot de maand op {renews} wordt vernieuwd, of tot een Beheerder de limiet verhoogt in Instellingen › AI-providers.",
+    "estimate": "De bedragen zijn een schatting op basis van de catalogusprijzen van de providers. De factuur van uw provider is de echte.",
+    "button": "AI-providers openen",
+    "footer": "U ontvangt dit als Beheerder van de werkruimte, op basis van ‘Meld het me wanneer een agent me nodig heeft’ in uw Chatinstellingen.",
+    "fallbackWorkspace": "uw werkruimte"
+  },
+  "notifications": {
+    "change": "Uw e-mails wijzigen",
+    "categories": {
+      "growth": "Groei",
+      "protect": "Beschermen",
+      "recover": "Herstellen",
+      "fix": "Oplossen",
+      "compete": "Concurreren"
+    },
+    "critical": {
+      "subjectOne": "{brand}: een nieuwe kritieke actie, {code}",
+      "subjectMany": "{brand}: {count, plural, one {# nieuwe kritieke actie} other {# nieuwe kritieke acties}}",
+      "title": "{count, plural, one {Een nieuwe kritieke actie} other {# nieuwe kritieke acties}}",
+      "item": "{code} · {category}",
+      "lineOne": "{brand} heeft een nieuwe kritieke actie, {item}: een van de belangrijkste dingen om nu te doen.",
+      "lineMany": "{brand} heeft sinds gisteren {count, plural, one {# nieuwe kritieke actie} other {# nieuwe kritieke acties}}:",
+      "button": "{count, plural, one {Actie openen} other {Acties openen}}",
+      "why": "U ontvangt dit omdat u hebt gekozen voor berichten over nieuwe kritieke acties."
+    },
+    "due": {
+      "subject": "{brand}: {count, plural, one {# aan u toegewezen actie} other {# aan u toegewezen acties}} {late, plural, =0 {vandaag te doen} other {te doen of te laat}}",
+      "title": "{count, plural, one {Een van uw acties is aan de beurt} other {# van uw acties zijn aan de beurt}}",
+      "line": "In {brand} {count, plural, one {is # aan u toegewezen actie} other {zijn # aan u toegewezen acties}} vandaag aan de beurt of te laat:",
+      "item": "{code} · {category} · {late, plural, =0 {vandaag te doen} one {deadline {date}, # dag te laat} other {deadline {date}, # dagen te laat}}",
+      "button": "{count, plural, one {Actie openen} other {Acties openen}}",
+      "why": "U ontvangt dit omdat u hebt gekozen voor berichten over aan u toegewezen acties die aan de beurt of te laat zijn."
+    },
+    "weekly": {
+      "subject": "{brand}: uw week in het Actiecentrum",
+      "title": "{brand}: de week in het Actiecentrum",
+      "line": "In de afgelopen zeven dagen {completed, plural, one {is # actie afgerond} other {zijn # acties afgerond}}; {open, plural, one {# staat open} other {# staan open}}.",
+      "next": "Hierna, op prioriteit:",
+      "item": "{code} · {category}",
+      "button": "Acties openen",
+      "why": "U ontvangt dit omdat u hebt gekozen voor het wekelijkse actieoverzicht."
+    },
+    "audits": {
+      "finishedSubject": "{brand}: {count, plural, one {# audit voltooid} other {# audits voltooid}}",
+      "finishedTitle": "{count, plural, one {Een audit is voltooid} other {# audits voltooid}}",
+      "finishedLine": "{brand}: {count, plural, one {# pagina geaudit} other {# pagina's geaudit}}, gemiddeld {average}:",
+      "finishedItem": "{page}: {score}",
+      "finishedWhy": "U ontvangt dit omdat u hebt gekozen voor berichten wanneer audits zijn voltooid.",
+      "droppedSubject": "{brand}: {count, plural, one {de score van een pagina is gedaald} other {de scores van # pagina's zijn gedaald}}",
+      "droppedTitle": "{count, plural, one {De score van een pagina is gedaald} other {De scores van # pagina's zijn gedaald}}",
+      "droppedLine": "{brand}: {count, plural, one {# pagina scoorde} other {# pagina's scoorden}} {points} punten of meer lager dan bij de vorige audit:",
+      "droppedItem": "{page}: {before} → {score}",
+      "droppedWhy": "U ontvangt dit omdat u hebt gekozen voor berichten wanneer de score van een pagina daalt.",
+      "more": "en nog {count}",
+      "button": "{count, plural, one {Audit openen} other {Site-audit openen}}"
+    },
+    "runs": {
+      "subjectOne": "{brand}: {agent} {status}",
+      "subjectMany": "{brand}: {count, plural, one {# agent-run beëindigd} other {# agent-runs beëindigd}}",
+      "title": "{count, plural, one {Een agent-run is beëindigd} other {# agent-runs beëindigd}}",
+      "line": "In {brand} {count, plural, one {is een run die namens u handelde beëindigd} other {zijn # runs die namens u handelden beëindigd}}:",
+      "item": "{agent}: {status}",
+      "status": {
+        "done": "voltooid",
+        "failed": "mislukt",
+        "stopped": "gestopt"
+      },
+      "deletedAgent": "Een verwijderde agent",
+      "button": "{count, plural, one {Run openen} other {Agents openen}}",
+      "why": "U ontvangt dit omdat u hebt gekozen voor berichten wanneer agent-runs eindigen."
+    },
+    "usage": {
+      "subject": "Uw werkruimte heeft {threshold}% van de maandelijkse AI-limiet gebruikt",
+      "title": "{threshold}% van de maandelijkse AI-limiet gebruikt",
+      "line": "Uw werkruimte heeft 80% van de AI-limiet van deze maand gebruikt. Deze wordt gereset op {date}; tot dan houden extra AI-gebruik of een groter abonnement het werk gaande.",
+      "lineFull": "Uw werkruimte heeft de volledige AI-limiet van deze maand gebruikt: AI-werk wacht tot de reset op {date}, tenzij u AI-gebruik toevoegt of overstapt op een groter abonnement.",
+      "button": "Facturering openen",
+      "why": "U ontvangt dit als Beheerder van de werkruimte."
+    },
+    "drafts": {
+      "subject": "{brand}: {count, plural, one {# concept wacht} other {# concepten wachten}} op uw beoordeling",
+      "title": "{count, plural, one {# concept wacht op uw beoordeling} other {# concepten wachten op uw beoordeling}}",
+      "line": "{brand} heeft {count, plural, one {# concept} other {# concepten}} in beoordeling in de Contentbibliotheek:",
+      "untitled": "Naamloos concept",
+      "more": "en nog {count}",
+      "button": "Bibliotheek › In beoordeling openen",
+      "why": "U ontvangt dit omdat u hebt gekozen voor berichten over concepten die op uw beoordeling wachten."
+    },
+    "summary": {
+      "subject": "Uw week in Ansvisor",
+      "subjectWith": "Uw week in Ansvisor: {title}",
+      "subjectWaiting": "Uw week in Ansvisor: {count, plural, one {# punt} other {# punten}} om te bekijken",
+      "product": "Ansvisor",
+      "preheader": "{facts}.",
+      "factVisits": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}}",
+      "factDue": "{count, plural, one {# actie aan de beurt} other {# acties aan de beurt}}",
+      "factDrafts": "{count, plural, one {# concept te beoordelen} other {# concepten te beoordelen}}",
+      "factDone": "{count, plural, one {# actie afgerond} other {# acties afgerond}}",
+      "eyebrow": "Uw week · {from} – {to}",
+      "titleTraffic": "{brand} kreeg {pct} meer bezoeken via AI",
+      "titleVisibility": "De zichtbaarheid van {brand} steeg {change} punten",
+      "titleWaiting": "{count, plural, one {# punt wacht op u} other {# punten wachten op u}}",
+      "titleOne": "Uw week bij {brand}",
+      "titleMany": "Uw week over al uw merken",
+      "leadOne": "Hier is uw week bij {brand}, in één e-mail.",
+      "leadMany": "Hier is uw week over uw {count} merken, in één e-mail.",
+      "visibility": "Zichtbaarheid",
+      "pointsUp": "▲ +{change}",
+      "pointsDown": "▼ −{change}",
+      "same": "Gelijk aan vorige week",
+      "aiVisits": "AI-bezoeken",
+      "pctUp": "▲ +{pct}",
+      "pctDown": "▼ −{pct}",
+      "weekBefore": "{count} de week ervoor",
+      "actions": "Acties",
+      "dueOrLate": "aan de beurt of te laat",
+      "drafts": "Concepten",
+      "toReview": "te beoordelen",
+      "next": "Volgende: {items}",
+      "nextDue": "{count, plural, one {# actie aan de beurt of te laat} other {# acties aan de beurt of te laat}}",
+      "nextDrafts": "{count, plural, one {# concept wacht op u} other {# concepten wachten op u}}",
+      "open": "Openen →",
+      "week": "Vorige week {completed, plural, one {# actie} other {# acties}} afgerond, {open} open.",
+      "nothingWaiting": "Er wacht niets.",
+      "upNext": "Hierna: {items}.",
+      "moreBrands": "En nog {count, plural, one {# merk} other {# merken}} met nieuws deze week, in Ansvisor.",
+      "button": "Deze week openen →",
+      "why": "Elke maandag: zichtbaarheid, AI-verkeer, acties, het Actiecentrum en concepten in één overzicht. Zet onderdelen aan of uit:"
+    }
+  },
+  "autoAudit": {
+    "subject": "Site-audit: {summary}",
+    "title": "Automatische audit voltooid",
+    "summary": "{pages, plural, one {# pagina} other {# pagina's}} geaudit · {issues, plural, one {# kritiek probleem} other {# kritieke problemen}}",
+    "brandLine": "{brand}: {summary}",
+    "headline": "{summary} · volgende run {date}",
+    "failed": "{count, plural, one {# pagina kon} other {# pagina's konden}} niet worden geaudit; ze komen aan de beurt bij de volgende run.",
+    "button": "Site-audit openen",
+    "footer": "U ontvangt dit omdat e-mails over de automatische audit aanstaan in Instellingen voor Site Audit.",
+    "change": "Deze wijzigen"
+  },
+  "goLive": {
+    "publishedSubject": "{agent} heeft “{title}” gepubliceerd op {site}",
+    "webhookSubject": "{agent} heeft “{title}” naar uw webhook verzonden",
+    "draftSubject": "{agent} heeft “{title}” als concept naar {cms} verzonden",
+    "publishedBody": "{agent} heeft de pagina “{title}” van {brand} via {cms} op {site} gepubliceerd, zonder één klik. Een Beheerder heeft deze agent toegestaan zelfstandig te publiceren en verzenden.",
+    "publishedNext": "De pagina is eerst gecontroleerd op Kwaliteit en uw merkfeiten. Ze staat nu live: controleer haar, en als ze niet live hoort te staan, gebruik dan Offline halen bij de melding in uw Inbox in Chat.",
+    "webhookBody": "{agent} heeft de pagina “{title}” van {brand} naar uw webhook verzonden, zonder één klik. Een Beheerder heeft deze agent toegestaan zelfstandig te publiceren en verzenden.",
+    "webhookNext": "De pagina is eerst gecontroleerd op Kwaliteit en uw merkfeiten. Ansvisor kan een verzonden webhook niet terugdraaien: uw workflow bepaalt wat ermee gebeurt.",
+    "draftBody": "{agent} heeft de pagina “{title}” van {brand} als concept naar {cms} verzonden, zonder één klik. Een Beheerder heeft deze agent toegestaan zelfstandig te publiceren en verzenden.",
+    "draftNext": "De pagina is eerst gecontroleerd op Kwaliteit en uw merkfeiten. Er staat nog niets live: de pagina wacht als concept in {cms}.",
+    "openLive": "Livepagina openen",
+    "openPage": "Pagina openen",
+    "openRun": "Run openen",
+    "footer": "U ontvangt dit als eigenaar van de agent of als een van de mensen die hij op de hoogte brengt, op basis van ‘Meld het me wanneer een agent me nodig heeft’ in uw Chatinstellingen.",
+    "yourWebhook": "uw webhook",
+    "fallbackBrand": "uw merk",
+    "untitled": "Naamloze pagina",
+    "offSubject": "{agent} publiceert niet langer zelfstandig",
+    "offBody": "{agent} is gewijzigd en publiceert daardoor niet langer zelfstandig. Zet het weer aan als u dat nog wilt: een Beheerder vinkt Zelfstandig publiceren en verzenden aan bij de stap Modus & goedkeuringen van de agent.",
+    "openAgent": "Agent openen",
+    "offFooter": "U ontvangt dit als de Beheerder die de agent toestemming gaf, of als eigenaar van de agent, op basis van ‘Meld het me wanneer een agent me nodig heeft’ in uw Chatinstellingen."
+  },
+  "needsYou": {
+    "subject": "{agent} heeft u nodig",
+    "body": "{agent} is gestopt om u iets te vragen of om op uw akkoord voor een wijziging te wachten. De agent gaat verder zodra u antwoordt.",
+    "bodyOnBrand": "{agent} is gestopt bij {brand} om u iets te vragen of om op uw akkoord voor een wijziging te wachten. De agent gaat verder zodra u antwoordt.",
+    "nothingChanged": "Er wordt niets gewijzigd of verzonden zolang de agent wacht.",
+    "button": "Run openen",
+    "footer": "U ontvangt dit als de persoon voor wie de agent draait, op basis van ‘Meld het me wanneer een agent me nodig heeft’ in uw Chatinstellingen. Eén keer per run."
+  },
+  "agentPlan": {
+    "subject": "{operator} voor {brand}: {headline}",
+    "openChat": "De chat openen",
+    "waitsLabel": "Wacht op u:",
+    "waits": "{count, plural, one {# agent} other {# agents}}. Open elke agent vanuit de eigen chat.",
+    "waitsApproveAll": "{count, plural, one {# agent} other {# agents}}. Open elke agent vanuit de eigen chat, of keur de wijzigingen in hetzelfde concept in één keer goed in de Inbox.",
+    "openSummary": "Overzicht openen",
+    "approveAll": "Alles goedkeuren in de Inbox",
+    "footer": "U ontvangt dit als de persoon voor wie de agent draait, op basis van ‘Meld het me wanneer een agent me nodig heeft’ in uw Chatinstellingen. Eén keer per plan."
+  },
+  "planSummary": {
+    "state": {
+      "done": "Voltooid",
+      "failed": "Mislukt",
+      "stopped": "Gestopt",
+      "waiting": "Wacht op u",
+      "working": "Nog bezig",
+      "notStarted": "Niet gestart"
+    },
+    "count": {
+      "drafts": "{count, plural, one {# concept opgeslagen} other {# concepten opgeslagen}}",
+      "findings": "{count, plural, one {# bevinding in het Actiecentrum} other {# bevindingen in het Actiecentrum}}",
+      "tasks": "{count, plural, one {# taak klaar voor beoordeling} other {# taken klaar voor beoordeling}}",
+      "shipped": "{count, plural, one {# pagina verzonden of gepubliceerd} other {# pagina's verzonden of gepubliceerd}}"
+    },
+    "hiddenAgent": "Een agent die u niet kunt zien",
+    "anAgent": "Een agent",
+    "noChanges": "Geen wijzigingen",
+    "usedOf": "{used} van het {share}",
+    "total": "AI gebruikt: {used} van het dagbudget van {budget}, inclusief de eigen run van het plan.",
+    "noneStarted": "Er is geen agent gestart",
+    "headline": "{done} van {total, plural, one {# agent} other {# agents}} voltooid",
+    "waiting": "{count, plural, one {# wacht} other {# wachten}} op u",
+    "plan": "de agents die {operator} bij {brand} heeft gestart voor {day}",
+    "partial": "Wat {plan} hebben gedaan, kon niet worden gelezen; daarom staat hier alleen waar elke agent is.",
+    "done": "Elk van {plan} is voltooid of wacht op u.",
+    "deadline": "Een deel van {plan} is nog bezig: dit is waar elke agent nu is. Ze werken door."
+  },
+  "pulse": {
+    "titleWeek": "Wekelijkse Pulse",
+    "titleDay": "Dagelijkse Pulse",
+    "windowWeek": "afgelopen 7 dagen",
+    "windowDay": "afgelopen 24 uur",
+    "subject": "{brand} {title} — zichtbaarheidsscore {rate}/100, 7-daags gemiddelde {weekRate}/100 ({trend} pt.)",
+    "heading": "{title} — {brand}",
+    "intro": "Hoe uw merk in AI-antwoorden verscheen in de {window}. Een regel over een andere periode vermeldt die periode.",
+    "kpi": {
+      "visibility": "Zichtbaarheidsscore",
+      "trend": "7-daags gemiddelde",
+      "mentions": "Vermeldingen",
+      "citations": "Citaties",
+      "sentiment": "Positief sentiment",
+      "prompts": "Prompts met een vermelding"
+    },
+    "score": "{value}/100",
+    "trendChange": "{change} pt. t.o.v. de 7 dagen ervoor",
+    "promptsValue": "{visible} van {total}",
+    "promptsNote": "{count, plural, one {{total} prompt} other {{total} prompts}} met antwoorden in de {window}",
+    "pts": "{value} pt.",
+    "degraded": "De gegevensverzameling op {platforms} was vandaag verstoord, dus de detectie van dalingen is gepauzeerd — cijfers voor {count, plural, one {dit platform} other {deze platforms}} kunnen kunstmatig laag lijken.",
+    "highlights": "✦ Hoogtepunten",
+    "warnings": "⚠ Aandacht vereist",
+    "highlight": {
+      "firstCitation": "Eerste citatie voor {link}",
+      "firstCitationPrompt": "Eerste citatie voor {link} — “{prompt}”",
+      "promptGain": "“{prompt}” won {gain} zichtbaarheidsscore in de afgelopen 7 dagen, t.o.v. de 7 dagen ervoor",
+      "competitorOvertaken": "U heeft {competitor} in de afgelopen 7 dagen ingehaald op het leaderboard (zichtbaarheidsscore {brandRate} vs {competitorRate})",
+      "newEngine": "Eerste verschijning op {platform}"
+    },
+    "warning": {
+      "sharpDrop": "Zichtbaarheidsscore sterk gedaald: {change} van de 7 dagen ervoor naar de afgelopen 7 dagen",
+      "slipping": "Zichtbaarheidsscore loopt terug: {change} van de 7 dagen ervoor naar de afgelopen 7 dagen",
+      "competitorSurge": "{competitor} steeg sterk van {from} (de 7 dagen ervoor) naar {to} (de afgelopen 7 dagen)",
+      "competitorCrossed": "{competitor} is in de afgelopen 7 dagen boven uw zichtbaarheidsscore uitgekomen ({competitorRate} vs {brandRate})",
+      "lostCitations": "Prompt met hoog volume “{prompt}” citeert u al 3 runs op rij niet meer"
+    },
+    "button": "Zichtbaarheid openen",
+    "footer": "U ontvangt dit omdat de Dagelijkse Pulse is ingeschakeld voor {brand}.",
+    "manage": "Meldingsinstellingen beheren"
+  },
+  "trafficDigest": {
+    "subject": "AI-verkeer van {brand} vorige week: {count}{change}",
+    "visitCount": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}}",
+    "eyebrow": "Ansvisor · Wekelijks overzicht AI-verkeer",
+    "intro": "Bezoeken van AI-assistenten aan uw site, {range}",
+    "aiVisits": "AI-bezoeken",
+    "changeOnWeekBefore": "{arrow} {pct} t.o.v. de week ervoor",
+    "prevWeek": "{count} de week ervoor",
+    "noneWeekBefore": "geen de week ervoor",
+    "topPlatform": "Beste platform",
+    "visits": "{count, plural, one {# bezoek} other {# bezoeken}}",
+    "noAiVisits": "geen AI-bezoeken",
+    "share": "Aandeel in verkeer",
+    "shareSub": "van alle sessies in Analytics",
+    "citedNotClicked": "Geciteerd, niet geklikt",
+    "citedSub": "{count, plural, one {pagina die AI-antwoorden citeren} other {pagina's die AI-antwoorden citeren}}",
+    "byDay": "AI-bezoeken per dag",
+    "byPlatform": "Per platform",
+    "topChanges": "Grootste wijzigingen",
+    "button": "AI-verkeer openen →",
+    "footer": "U ontvangt dit omdat het wekelijkse overzicht van AI-verkeer aanstaat voor {brand}.",
+    "manage": "Meldingsinstellingen beheren",
+    "summary": {
+      "none": "Vorige week: geen bezoeken via AI.",
+      "lastWeek": "Vorige week: {count, plural, one {# bezoek via AI} other {# bezoeken via AI}}",
+      "shareOf": "{share} van al het verkeer",
+      "up": "{pct} meer dan de week ervoor",
+      "down": "{pct} minder dan de week ervoor",
+      "topAndBest": "{platform} stuurde de meeste ({visits}), en de bezoekers ervan converteren het best ({rate} van hun bezoeken had een belangrijke gebeurtenis).",
+      "top": "{platform} stuurde de meeste ({visits})",
+      "best": "{platform} heeft de best converterende bezoekers ({rate} van hun bezoeken had een belangrijke gebeurtenis)",
+      "cited": "{count, plural, one {# pagina wordt geciteerd in AI-antwoorden maar krijgt geen klikken.} other {# pagina's worden geciteerd in AI-antwoorden maar krijgen geen klikken.}}",
+      "untracked": "{count, plural, one {# Google-zoekopdracht met klikken wordt niet gevolgd als prompt.} other {# Google-zoekopdrachten met klikken worden niet gevolgd als prompts.}}"
+    },
+    "change": {
+      "broken": "{count, plural, one {# pagina waarop AI-bezoekers landden, bestaat niet} other {# pagina's waarop AI-bezoekers landden, bestaan niet}}",
+      "brokenOnly": "{pages}.",
+      "brokenPage": "{pages}: {page}.",
+      "brokenRedirect": "{pages}: {page}, doorverwijzing naar {target}.",
+      "platformNew": "{name} stuurde {count, plural, one {# AI-bezoek} other {# AI-bezoeken}}, geen de week ervoor.",
+      "pageNew": "{name} kreeg {count, plural, one {# AI-bezoek} other {# AI-bezoeken}}, geen de week ervoor.",
+      "platformUp": "{name} stuurde {count, plural, one {# AI-bezoek} other {# AI-bezoeken}}, gestegen van {before}.",
+      "platformDown": "{name} stuurde {count, plural, one {# AI-bezoek} other {# AI-bezoeken}}, gedaald van {before}.",
+      "pageUp": "{name} kreeg {count, plural, one {# AI-bezoek} other {# AI-bezoeken}}, gestegen van {before}.",
+      "pageDown": "{name} kreeg {count, plural, one {# AI-bezoek} other {# AI-bezoeken}}, gedaald van {before}."
+    }
+  },
+  "schedule": {
+    "subject": "{title}: uw geplande resultaten",
+    "ran": "Uw geplande taak is uitgevoerd. Dit heeft ze gevonden.",
+    "attached": "Het rapport is als pdf bijgevoegd.",
+    "openToRead": "Open het in Chat om alles te lezen en het te downloaden.",
+    "openInChat": "Openen in Chat",
+    "pause": "Deze taak pauzeren",
+    "failedTitle": "{title} is niet uitgevoerd",
+    "pausedTitle": "{title} is gepauzeerd",
+    "failedNext": "De taak wordt opnieuw uitgevoerd op het volgende tijdstip. Wilt u het nu proberen, open dan de taak en klik op Nu uitvoeren.",
+    "pausedNext": "De taak blijft uit totdat ze op haar pagina weer wordt ingeschakeld.",
+    "retry": "Opnieuw proberen",
+    "openJob": "Taak openen",
+    "footer": "U ontvangt dit omdat deze geplande taak in {sender} haar resultaten per e-mail verstuurt. Pauzeer de taak, of wijzig wie ze ontvangt, op haar pagina."
+  },
+  "outside": {
+    "attached": "Het volledige rapport is als pdf bijgevoegd.",
+    "sentBy": "Verzonden door {person} vanuit {workspace} via Ansvisor",
+    "fallbackPerson": "een teamgenoot",
+    "fallbackWorkspace": "hun werkruimte"
+  },
+  "lifecycle": {
+    "why": "U ontvangt dit omdat u een gratis proefperiode van Ansvisor bent gestart.",
+    "unsubscribe": "Afmelden",
+    "day2Ideas": {
+      "subject": "Uw {count} prompt-ideeën voor AI staan klaar",
+      "preheader": "{shown} van uw {count} prompt-ideeën, gekozen uit uw markt.",
+      "eyebrow": "{count} ideeën voor {brand}",
+      "title": "Vragen die uw kopers aan AI stellen. Staat {brand} in het antwoord?",
+      "intro": "We hebben {count} vragen gekozen die mensen aan ChatGPT, Gemini en Google AI stellen over bedrijven zoals het uwe. Hier zijn er {shown}:",
+      "tableHead": "Top {shown} van {count} · geschatte AI-zoekopdrachten per maand",
+      "perMonth": "/mnd",
+      "more": "+ nog {more} wachten in uw lijst",
+      "button": "Alle {count} ideeën bekijken →",
+      "note": "Voeg met één klik toe wat u wilt. Vernieuw de lijst wanneer u maar wilt om nieuwe groeikansen te vinden."
+    },
+    "day3Competitor": {
+      "subject": "{competitor} staat vóór u in AI-antwoorden",
+      "preheader": "AI raadde {competitor} {theirs, plural, one {# keer} other {# keer}} aan, {brand} {yours}. Dit is uw eerste stap.",
+      "eyebrow": "{brand} · afgelopen {days} dagen",
+      "title": "{competitor} staat vóór u in AI-antwoorden",
+      "scoreLead": "AI-zichtbaarheidsscore, van de 100:",
+      "you": "{brand} (u)",
+      "platformsLead": "Hoe vaak elk merk werd aanbevolen:",
+      "versus": "vs",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "Uw eerste stap",
+      "moveTopLine": "Uw actie met de hoogste prioriteit op dit moment.",
+      "moveGenericTitle": "Vind de stappen die de achterstand op {competitor} inlopen",
+      "moveGenericLine": "Het Actiecentrum toont wat u eerst moet doen, gerangschikt op impact.",
+      "moveLink": "Begin ermee in het Actiecentrum →",
+      "moveGenericLink": "Actiecentrum openen →",
+      "button": "Alle concurrenten bekijken →",
+      "addButton": "+ Concurrenten toevoegen",
+      "addNote": "Voeg meer concurrenten toe om meer vragen te vinden die u kunt winnen."
+    },
+    "day5AskChat": {
+      "subject": "Vraag Ansvisor alles, op elke pagina",
+      "preheader": "Chat opent op elke pagina: instellen, begrijpen, handelen.",
+      "eyebrow": "Tip · Vraag het Chat",
+      "title": "Vraag Ansvisor alles, op elke pagina",
+      "intro": "Chat opent aan de zijkant van elke pagina. Vraag het in uw eigen woorden en Chat antwoordt op basis van uw gegevens.",
+      "heroAlt": "Vraag het Chat geopend aan de zijkant van de pagina Prompts",
+      "uses": {
+        "setUp": {
+          "title": "Aan de slag",
+          "ask": "“Help me prompts te kiezen voor mijn markt.”"
+        },
+        "understand": {
+          "title": "Begrijpen",
+          "ask": "“Waarom is mijn zichtbaarheid deze week gedaald?”"
+        },
+        "act": {
+          "title": "Handelen",
+          "ask": "“Schrijf een vergelijkingspagina en voeg die toe aan mijn acties.”"
+        }
+      },
+      "button": "Vraag het Chat →",
+      "chatOnlyTitle": "Werkt u liever alleen in Chat?",
+      "chatOnlyLine": "Klik op {chat} naast het logo, bovenaan het linkermenu.",
+      "chatName": "Chat",
+      "chatMenuAlt": "De knop Chat bovenaan het linkermenu",
+      "mcpTitle": "Of gebruik Ansvisor vanuit uw eigen AI",
+      "mcpLine": "Maak verbinding via MCP en vraag Claude, ChatGPT en andere naar uw merk.",
+      "mcpLink": "Zo maakt u verbinding →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "Andere"
+    },
+    "day8Offer": {
+      "subject": "Uw gratis proefperiode is afgelopen. Uw volgende hoofdstuk wacht op uw zet",
+      "why": "U ontvangt dit omdat uw gratis proefperiode van Ansvisor is afgelopen.",
+      "used": {
+        "preheader": "Uw gegevens zijn bewaard. Eerste maand {offer}% korting, of bespaar {yearly}% met een jaarabonnement.",
+        "eyebrow": "Uw gratis proefperiode is afgelopen",
+        "title": "Uw volgende hoofdstuk wacht op uw zet",
+        "intro": "Uw gegevens en instellingen zijn bewaard. Start uw abonnement met {offer} en ga verder waar u gebleven was.",
+        "offer": "{percent}% korting op de eerste maand",
+        "recapLead": "Uw {days} dagen met {brand}:",
+        "promptsTracked": "Prompts gevolgd",
+        "visibility": "Zichtbaarheid",
+        "aiVisits": "AI-bezoeken",
+        "up": "▲ +{delta} in {days} dagen",
+        "down": "▼ −{delta} in {days} dagen"
+      },
+      "low": {
+        "preheader": "Kopers stelden AI {questions, plural, one {# vraag} other {# vragen}}. AI noemde {competitor} {theirs, plural, one {# keer} other {# keer}}, u {yours}.",
+        "eyebrow": "Uw gratis proefperiode is afgelopen · uw volgende hoofdstuk wacht",
+        "title": "AI raadde {competitor} {theirs, plural, one {# keer} other {# keer}} aan. {brand}: {yours}.",
+        "intro": "Ansvisor stelde {platforms} {questions, plural, one {# vraag} other {# vragen}} die uw kopers stellen. Vermeldingen op {answers, plural, one {# antwoord} other {# antwoorden}}:",
+        "ai": "AI",
+        "list": "{first} en {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand} (u)",
+        "missedHead": "Vragen die AI zonder u beantwoordde",
+        "missedYou": "✗ u",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "Waarom het ertoe doet:",
+      "need": "Kopers vragen ChatGPT en Google AI nu wat ze moeten kopen. Als AI u niet noemt, kiezen ze iemand anders. Ansvisor laat zien waarom, en wat u eerst moet oplossen.",
+      "benefitsHead": "Waarom teams voor Ansvisor kiezen",
+      "benefits": {
+        "win": {
+          "title": "Win klanten via AI",
+          "body": "De vragen van uw kopers, elke dag gesteld aan ChatGPT, Gemini en Google AI."
+        },
+        "fix": {
+          "title": "Weet wat u eerst moet oplossen",
+          "body": "Het Actiecentrum rangschikt de stappen die de meeste antwoorden winnen."
+        },
+        "revenue": {
+          "title": "Zie de omzet",
+          "body": "AI-bezoeken, belangrijke gebeurtenissen en de pagina's waarop ze landen, uit Google Analytics."
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "Eerste maand",
+      "yearly": "Jaarlijks −{percent}%",
+      "perMonth": "/mnd",
+      "billed": "{amount}/jaar gefactureerd",
+      "button": "Kies uw abonnement →",
+      "offerNote": "Beperkte aanbieding: {percent}% korting op uw eerste maand bij maandabonnementen. Geen code nodig."
+    }
+  }
+}
