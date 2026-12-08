@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} the week before",
+      "lost": "{losses, plural, one {# spot} other {# spots}} lost in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}, against the week before.",
+      "lostRival": "{rival} took the most.",
+      "lostOpen": "See them",
       "actions": "Actions",
       "dueOrLate": "due or late",
       "drafts": "Drafts",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} surged from {from} (the 7 days before) to {to} (the last 7 days)",
       "competitorCrossed": "{competitor} crossed above your visibility score in the last 7 days ({competitorRate} vs {brandRate})",
       "lostCitations": "High-volume prompt “{prompt}” has stopped citing you for 3 runs in a row"
+    },
+    "lost": {
+      "title": "↘ Lost this week",
+      "summary": "You lost {losses, plural, one {# spot} other {# spots}} in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.",
+      "rival": "{rival} took the most: {count, plural, one {# spot} other {# spots}}.",
+      "back": "{regained} of the {lastWeek} spots lost the week before are back.",
+      "gone": "“{prompt}” on {engine}: no longer names you",
+      "dropped": "“{prompt}” on {engine}: from #{before} to #{now}",
+      "lower": "“{prompt}” on {engine}: names you lower",
+      "tookPlace": "{rival} took your place",
+      "more": "…and {count} more",
+      "open": "See what you lost"
     },
     "button": "Open Visibility",
     "footer": "You're receiving this because Daily Pulse is enabled for {brand}.",

@@ -6,6 +6,12 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "board",
+        "board view",
+        "kanban",
+        "list view",
+        "in review",
+        "move an action",
         "today",
         "todays focus",
         "agent work",
@@ -65,7 +71,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -93,7 +99,7 @@
         },
         {
           "heading": "Filters",
-          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products."
+          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
         },
         {
           "heading": "New and closed actions",
@@ -106,6 +112,10 @@
         {
           "heading": "Sort the list",
           "text": "The list opens on **Recently updated**: the most recently changed action first, by the date in the **Updated** column. **Sort** also offers **Priority**, the highest Priority Score first, and **Due date**, the soonest first.\n\nClick the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.\n\nFilters and the sort are kept in the page's address, so a sorted, filtered view can be shared."
+        },
+        {
+          "heading": "Board view",
+          "text": "**List** and **Board**, beside the category chips, switch how the **Actions** tab shows your actions. It starts on **List**; a link to the Board opens on it.\n\nThe Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with what was completed in the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20.\n\nA card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Click the title to open the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's."
         },
         {
           "heading": "Status, dismiss and delete",
@@ -3088,7 +3098,9 @@
         "domains",
         "top sources",
         "export citations",
-        "third-party sources"
+        "third-party sources",
+        "local forums",
+        "local news sites"
       ],
       "synonyms": [
         "which sites AI cites",
@@ -3099,7 +3111,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -3139,7 +3151,11 @@
         },
         {
           "heading": "Source types",
-          "text": "Ansvisor gives every cited domain one of eight types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **Editorial**: a fixed list of well-known news, tech and magazine sites.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review and rating sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+          "text": "Ansvisor gives every cited domain one of eight types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **Editorial**: a fixed list of well-known news, tech and magazine sites.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review, rating and complaint sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+        },
+        {
+          "heading": "Sites from every market",
+          "text": "The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
         },
         {
           "heading": "The Source Types tab",
@@ -5641,7 +5657,10 @@
         "notifications",
         "email summary",
         "highlights",
-        "warnings"
+        "warnings",
+        "lost this week",
+        "lost spots",
+        "weekly pulse"
       ],
       "synonyms": [
         "daily email",
@@ -5684,6 +5703,10 @@
         {
           "heading": "Warnings",
           "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 points or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt with an estimated AI volume above zero was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
+        },
+        {
+          "heading": "Lost this week, on Weekly",
+          "text": "A **Weekly** pulse, by email or in Slack, also has **Lost this week**, when you lost any spots. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.\n\nIt says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the **Lost this week** tab of **Visibility**.\n\nThe same count comes in your Monday summary, under the brand's visibility. Daily and Only when notable pulses don't have it, and the webhook doesn't carry it."
         },
         {
           "heading": "Repeats and collection problems",
@@ -6526,6 +6549,7 @@
       "route": "/dashboard/settings/notifications",
       "keywords": [
         "notifications",
+        "lost this week e-mail",
         "e-mails",
         "trial tips",
         "trial e-mails",
@@ -6570,7 +6594,7 @@
         },
         {
           "heading": "One weekly summary on Mondays",
-          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands in it, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done last week, how many are open and the next by priority.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown, most waiting first. E-mails set to **Daily summary** still come every day."
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and the spots lost in AI answers. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done last week, how many are open and the next by priority.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown, most waiting first. E-mails set to **Daily summary** still come every day."
         },
         {
           "heading": "Audit finished and Score dropped",
@@ -6674,6 +6698,7 @@
       "route": "/dashboard/settings/integrations",
       "keywords": [
         "slack",
+        "lost this week in slack",
         "slack channel",
         "connect slack",
         "pulse in slack",
@@ -6695,7 +6720,7 @@
         "slack buttons"
       ],
       "plan": "starter",
-      "updated": "2026-11-30",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -6707,7 +6732,7 @@
         },
         {
           "heading": "When the Pulse is posted",
-          "text": "With **Daily Pulse** on under the channel, the Pulse is posted as often as the brand's Pulse is set to go out: **Daily**, **Weekly** on Mondays, or **Only when notable** (the default). An Admin changes how often for the brand under **Send to people outside the workspace** in **Settings › Notifications**. When it is **Off** there, nothing is posted. Turn **Daily Pulse** off on the Slack card to keep the e-mail and stop the Slack post.\n\nEach Pulse is posted once. If Slack doesn't take it, Ansvisor tries once more, then leaves it for that day."
+          "text": "With **Daily Pulse** on under the channel, the Pulse is posted as often as the brand's Pulse is set to go out: **Daily**, **Weekly** on Mondays, or **Only when notable** (the default). An Admin changes how often for the brand under **Send to people outside the workspace** in **Settings › Notifications**. When it is **Off** there, nothing is posted. Turn **Daily Pulse** off on the Slack card to keep the e-mail and stop the Slack post. A **Weekly** Pulse also lists the spots you lost in AI answers that week, as the e-mail does.\n\nEach Pulse is posted once. If Slack doesn't take it, Ansvisor tries once more, then leaves it for that day."
         },
         {
           "heading": "Drop alerts",
@@ -7369,7 +7394,8 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
-        "lost this week tab",
+        "open actions on a card",
+        "kpi actions",
         "prompts with a mention or citation",
         "pin metrics",
         "named first",
@@ -7396,6 +7422,12 @@
         "data health",
         "missing answers",
         "topics vs competitors",
+        "completed actions on the trend",
+        "action markers",
+        "share of funnel",
+        "funnel stages",
+        "learn compare choose",
+        "lost this week tab",
         "opportunities",
         "filters",
         "run all",
@@ -7453,8 +7485,16 @@
           "text": "Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there."
         },
         {
+          "heading": "Open actions on a card",
+          "text": "**Visibility**, **Mentions**, **Citations**, **Share of voice** and **Net sentiment** each serve an Action Center KPI. When that KPI has open actions (new, in progress or on hold), the card shows **N open actions · View** at its foot. **View** opens **Actions** with only that KPI's actions listed, under a **KPI** chip. The other cards have no KPI of their own, so they show no count."
+        },
+        {
           "heading": "Visibility trend",
           "text": "The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.\n\nThe trend draws your Visibility over the date range as a bold dark line, its logo ringed in gold, next to your competitors' thin grey lines, each ending in its logo. Point at a competitor, on the chart or its chip, to bring its line forward. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set."
+        },
+        {
+          "heading": "Completed actions on the trend",
+          "text": "The trend also marks the latest three days on which actions were completed, each with a ✓. The list under the chart names them. Click a day with one action to open that action, or a day with several to see the completed actions. Clicking a ✓ on the chart does the same. Actions belong to the whole brand, so the topic, region and model filters don't change these marks."
         },
         {
           "heading": "Rolling and Daily trend",
@@ -7475,6 +7515,10 @@
         {
           "heading": "Why it changed",
           "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+        },
+        {
+          "heading": "Share of funnel",
+          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn**: how-to, what-is and problem-solving questions.\n- **Compare**: comparisons and X vs Y questions.\n- **Choose**: best-of and recommendation questions, the stage closest to a purchase.\n\nFor each stage it shows your share of the brand mentions, the competitor named most there and their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages says how far you are from the leader at Choose.\n\nPrompts whose intent hasn't been read yet have no stage, and the card counts them. Without a prompt in any stage the card isn't shown."
         },
         {
           "heading": "Topics vs competitors",

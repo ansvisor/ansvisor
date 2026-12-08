@@ -2360,6 +2360,8 @@
       },
       "allActions": "Toutes",
       "fromProducts": "Depuis les produits",
+      "kpiFilter": "KPI : {kpi}",
+      "kpiFilterClear": "Afficher les actions de tous les KPI",
       "filters": {
         "priority": "Priorité",
         "status": "Statut",
@@ -2501,6 +2503,34 @@
         "description": "Sélectionnez une marque pour afficher ses actions."
       },
       "updateFailed": "Impossible de mettre à jour l'action.",
+      "board": {
+        "label": "Tableau des actions",
+        "viewLabel": "Affichage",
+        "view": {
+          "list": "Liste",
+          "board": "Tableau"
+        },
+        "hint": "Chaque colonne est triée par score de priorité. Le bouton d’une carte la fait avancer.",
+        "columns": {
+          "new": "Pas encore commencées",
+          "in_progress": "Un membre de votre équipe ou un agent s’en occupe",
+          "on_hold": "En pause jusqu’à ce que quelque chose change",
+          "completed": "Terminées ces {days} derniers jours ; les plus anciennes sont dans l’Historique"
+        },
+        "empty": "Rien ici",
+        "more": "Afficher {count} de plus",
+        "steps": "Étapes",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "En revue",
+        "inReviewHint": "Une tâche ou un brouillon de cette action attend une validation",
+        "move": {
+          "new": "Commencer : passer à En cours",
+          "in_progress": "Marquer comme Terminé",
+          "on_hold": "Reprendre : passer à En cours"
+        },
+        "due": "Échéance {date}",
+        "completedOn": "Terminé le {date}"
+      },
       "priority": {
         "label": "Priorité",
         "levels": {
@@ -11382,7 +11412,10 @@
       "basedOnAnswers": "{count, plural, one {Basé sur # réponse} other {Basé sur # réponses}}",
       "answersNameYou": "{count, plural, one {# réponse vous mentionne} other {# réponses vous mentionnent}}",
       "seeAnswers": "Voir les réponses",
-      "seeAnswersLabel": "{metric} : voir les réponses derrière ce chiffre"
+      "seeAnswersLabel": "{metric} : voir les réponses derrière ce chiffre",
+      "openActions": "{count, plural, one {# action ouverte} other {# actions ouvertes}}",
+      "openActionsView": "Voir",
+      "openActionsLabel": "{metric} : {count, plural, one {voir # action ouverte} other {voir # actions ouvertes}}"
     },
     "summary": {
       "label": "Résumé",
@@ -11510,7 +11543,9 @@
       "dailyCaveat": "Les points quotidiens notent les réponses de chaque jour séparément. Une variation d'un jour à l'autre peut venir d'un autre mélange de prompts ou de plateformes, ou d'exécutions non terminées, et pas seulement d'un vrai changement.",
       "periodLine": "Score de la période {value}",
       "goal": "Objectif {value}",
-      "goalLegend": "Objectif du Centre d'actions"
+      "goalLegend": "Objectif du Centre d'actions",
+      "actionCompleted": "Terminée : {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# action terminée} other {# actions terminées}} · {date}"
     },
     "topicMap": {
       "title": "Sujets vs concurrents",
@@ -11523,6 +11558,36 @@
       "openTopic": "Ouvrir {topic}",
       "showAll": "Tout afficher ({count})",
       "showLess": "Afficher moins"
+    },
+    "funnel": {
+      "title": "Part du tunnel",
+      "description": "Votre part des mentions de marques à chaque étape, face au leader de l'étape.",
+      "stage": {
+        "learn": {
+          "name": "Apprendre",
+          "hint": "Questions pratiques, de définition et de résolution de problèmes"
+        },
+        "compare": {
+          "name": "Comparer",
+          "hint": "Comparaisons et questions « X ou Y »"
+        },
+        "choose": {
+          "name": "Choisir",
+          "hint": "Questions sur le meilleur choix et demandes de recommandation"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "Vous",
+      "lead": "Vous menez",
+      "behind": "{gap} pts de retard",
+      "lowSample": "Échantillon faible",
+      "none": "Aucune marque citée",
+      "aCompetitor": "Un concurrent",
+      "chooseBehind": "À l'étape Choisir, la plus proche de l'achat, vous avez {gap} points de retard sur {leader}.",
+      "chooseLead": "Vous menez à l'étape Choisir, la plus proche de l'achat.",
+      "unstaged": "{count, plural, one {# prompt avec réponse n'a pas encore d'étape : son intention n'a pas encore été lue.} other {# prompts avec réponse n'ont pas encore d'étape : leur intention n'a pas encore été lue.}}",
+      "howTitle": "Comment les étapes sont attribuées",
+      "how": "Chaque prompt est placé dans une étape selon son intention. Apprendre regroupe les questions pratiques, de définition et de résolution de problèmes. Comparer regroupe les comparaisons et les questions « X ou Y ». Choisir regroupe les questions sur le meilleur choix et les demandes de recommandation."
     },
     "breakdown": {
       "noData": "Aucune donnée",

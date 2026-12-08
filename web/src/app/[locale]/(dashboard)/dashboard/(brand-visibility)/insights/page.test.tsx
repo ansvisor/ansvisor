@@ -35,6 +35,10 @@ vi.mock('@/lib/visibility-reads', () => ({
   getDataHealth: async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
+// The cards' "N open actions" (lib/insights-kpi-actions.ts): none here.
+vi.mock('@/lib/actions/open-actions-by-kpi', () => ({
+  getOpenActionCountsByKpi: vi.fn(async () => ({})),
+}));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
 // What the page tells Chat's side panel, last; and the panel itself, where a test gives one.
 const chatPage = vi.hoisted(() => ({ last: undefined as unknown }));
@@ -1049,5 +1053,47 @@ describe('what to do first', () => {
       expect(band()).not.toBeNull();
       expect(toast.error).toHaveBeenCalledWith("Couldn't hide the suggestions. Try again.");
     });
+  });
+});
+
+// Development plan 03: Share of funnel, beside Topics vs competitors.
+describe('the Share of funnel card', () => {
+  const card = () => container.querySelector('[data-slot="funnel-share"]');
+  const funnel = (
+    rows: InsightsData['funnelShare'],
+    brands: unknown[] = [
+      { name: 'Brewline Coffee', isOwnBrand: true },
+      { name: 'Northbound', competitorId: 'c1' },
+    ],
+  ) =>
+    insights({
+      competitors: { brands, providerRows: [] } as unknown as InsightsData['competitors'],
+      funnelShare: rows,
+    });
+
+  it('shows the stages, with the leader named as the leaderboard names it', async () => {
+    actions.getInsightsData.mockResolvedValue(
+      funnel([
+        { intent: 'best-top', prompts: 4, answers: 60, mentions: 2, competitors: { c1: 8 } },
+      ]),
+    );
+    await render();
+    expect(card()).not.toBeNull();
+    expect(card()!.querySelector('[data-stage="choose"]')!.textContent).toContain('Northbound');
+    expect(card()!.textContent).toContain('60.0 points behind Northbound');
+  });
+
+  it('is left out when no answered prompt has a stage, or the read has none', async () => {
+    actions.getInsightsData.mockResolvedValue(
+      funnel([{ intent: null, prompts: 4, answers: 60, mentions: 2, competitors: {} }]),
+    );
+    await render();
+    expect(card()).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(card()).toBeNull();
   });
 });

@@ -161,6 +161,76 @@
       "ko": "이번 주 잃은 자리",
       "zh-CN": "本周失去",
       "ar": "ما فُقد هذا الأسبوع"
+    },
+    "Learn (funnel stage)": {
+      "tr": "Öğren",
+      "de": "Lernen",
+      "fr": "Apprendre",
+      "es": "Aprender",
+      "it": "Imparare",
+      "pt-BR": "Aprender",
+      "nl": "Leren",
+      "ja": "学ぶ",
+      "pl": "Poznaj",
+      "zh-CN": "了解",
+      "ko": "알아보기",
+      "ar": "التعلّم"
+    },
+    "Compare (funnel stage)": {
+      "tr": "Karşılaştır",
+      "de": "Vergleichen",
+      "fr": "Comparer",
+      "es": "Comparar",
+      "it": "Confrontare",
+      "pt-BR": "Comparar",
+      "nl": "Vergelijken",
+      "ja": "比較する",
+      "pl": "Porównaj",
+      "zh-CN": "比较",
+      "ko": "비교하기",
+      "ar": "المقارنة"
+    },
+    "Choose (funnel stage)": {
+      "tr": "Seç",
+      "de": "Auswählen",
+      "fr": "Choisir",
+      "es": "Elegir",
+      "it": "Scegliere",
+      "pt-BR": "Escolher",
+      "nl": "Kiezen",
+      "ja": "選ぶ",
+      "pl": "Wybierz",
+      "zh-CN": "选择",
+      "ko": "선택하기",
+      "ar": "الاختيار"
+    },
+    "Board": {
+      "tr": "Pano",
+      "de": "Board",
+      "fr": "Tableau",
+      "es": "Tablero",
+      "it": "Bacheca",
+      "pt-BR": "Quadro",
+      "nl": "Bord",
+      "ja": "ボード",
+      "pl": "Tablica",
+      "zh-CN": "看板",
+      "ko": "보드",
+      "ar": "لوحة"
+    },
+    "In review": {
+      "tr": "İncelemede",
+      "de": "In Prüfung",
+      "fr": "En revue",
+      "es": "En revisión",
+      "it": "In revisione",
+      "pt-BR": "Em revisão",
+      "nl": "Ter beoordeling",
+      "ja": "レビュー中",
+      "pl": "Do przeglądu",
+      "zh-CN": "审核中",
+      "ko": "검토 중",
+      "ar": "قيد المراجعة"
     }
   }
 }

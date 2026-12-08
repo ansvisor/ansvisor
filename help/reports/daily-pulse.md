@@ -1,7 +1,7 @@
 ---
 title: Daily Pulse email digest
 route: /dashboard/settings/notifications
-keywords: [daily pulse, digest, notifications, email summary, highlights, warnings]
+keywords: [daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
 updated: 2026-12-08
@@ -53,6 +53,14 @@ The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-da
 - **Lost citations**: a prompt with an estimated AI volume above zero was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
 
 A smaller fall shows as **Visibility slipping**, in the email and the webhook alike.
+
+## Lost this week, on Weekly
+
+A **Weekly** pulse, by email or in Slack, also has **Lost this week**, when you lost any spots. A spot is a prompt on one AI engine that named you in the 7 days before and, in the last 7 days, doesn't or names you 2 or more places lower.
+
+It says how many spots you lost and on how many prompts, which competitor took the most, and how many of the week before's lost spots are back. The first three are listed, each with its prompt, engine, your place before and now and who took your place. **See what you lost** opens the **Lost this week** tab of **Visibility**.
+
+The same count comes in your Monday summary, under the brand's visibility. Daily and Only when notable pulses don't have it, and the webhook doesn't carry it.
 
 ## Repeats and collection problems
 

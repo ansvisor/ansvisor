@@ -2360,6 +2360,8 @@
       },
       "allActions": "Tümü",
       "fromProducts": "Ürünlerden",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "Tüm KPI'ların aksiyonlarını göster",
       "filters": {
         "priority": "Öncelik",
         "status": "Durum",
@@ -2501,6 +2503,34 @@
         "description": "Aksiyonlarını görüntülemek için bir marka seçin."
       },
       "updateFailed": "Aksiyon güncellenemedi.",
+      "board": {
+        "label": "Aksiyon panosu",
+        "viewLabel": "Görünüm",
+        "view": {
+          "list": "Liste",
+          "board": "Pano"
+        },
+        "hint": "Her sütun Öncelik Skoru'na göre sıralı. Karttaki düğme kartı bir sonraki adıma taşır.",
+        "columns": {
+          "new": "Henüz başlanmadı",
+          "in_progress": "Ekibinizden biri ya da bir ajan üzerinde çalışıyor",
+          "on_hold": "Bir şey değişene kadar durduruldu",
+          "completed": "Son {days} günde tamamlananlar; daha eskiler Geçmiş'te"
+        },
+        "empty": "Burada bir şey yok",
+        "more": "{count} tane daha göster",
+        "steps": "Adımlar",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "İncelemede",
+        "inReviewHint": "Bu aksiyonun bir görevi ya da taslağı onay bekliyor",
+        "move": {
+          "new": "Başla: Devam Ediyor'a taşı",
+          "in_progress": "Tamamlandı olarak işaretle",
+          "on_hold": "Sürdür: Devam Ediyor'a taşı"
+        },
+        "due": "Termin {date}",
+        "completedOn": "{date} tarihinde tamamlandı"
+      },
       "priority": {
         "label": "Öncelik",
         "levels": {
@@ -11364,7 +11394,10 @@
       "basedOnAnswers": "{count, plural, one {# yanıta dayalı} other {# yanıta dayalı}}",
       "answersNameYou": "{count, plural, one {# yanıt adınızı geçiriyor} other {# yanıt adınızı geçiriyor}}",
       "seeAnswers": "Yanıtları gör",
-      "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör"
+      "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör",
+      "openActions": "{count, plural, one {# açık aksiyon} other {# açık aksiyon}}",
+      "openActionsView": "Gör",
+      "openActionsLabel": "{metric}: {count, plural, one {# açık aksiyonu gör} other {# açık aksiyonu gör}}"
     },
     "summary": {
       "label": "Özet",
@@ -11492,7 +11525,9 @@
       "dailyCaveat": "Günlük noktalar her günün yanıtlarını kendi başına puanlar. Bir günden diğerine değişim, gerçek bir değişimin yanı sıra farklı bir prompt veya platform karışımından ya da tamamlanmamış çalıştırmalardan da kaynaklanabilir.",
       "periodLine": "Dönem puanı {value}",
       "goal": "Hedef: {value}",
-      "goalLegend": "Aksiyon Merkezi hedefi"
+      "goalLegend": "Aksiyon Merkezi hedefi",
+      "actionCompleted": "Tamamlandı: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
     },
     "topicMap": {
       "title": "Rakiplere karşı konular",
@@ -11505,6 +11540,36 @@
       "openTopic": "{topic} konusunu aç",
       "showAll": "Tümünü göster ({count})",
       "showLess": "Daha az göster"
+    },
+    "funnel": {
+      "title": "Huni payı",
+      "description": "Her aşamada marka bahsedilmeleri içindeki payınız, aşamanın liderine göre.",
+      "stage": {
+        "learn": {
+          "name": "Öğren",
+          "hint": "Nasıl yapılır, nedir ve sorun çözme soruları"
+        },
+        "compare": {
+          "name": "Karşılaştır",
+          "hint": "Karşılaştırmalar ve X mi Y mi soruları"
+        },
+        "choose": {
+          "name": "Seç",
+          "hint": "En iyisi hangisi ve öneri soruları"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "you": "Siz",
+      "lead": "Öndesiniz",
+      "behind": "{gap} puan geride",
+      "lowSample": "Düşük örneklem",
+      "none": "Marka bahsedilmedi",
+      "aCompetitor": "Bir rakip",
+      "chooseBehind": "Satın almaya en yakın aşama olan Seç'te {leader} markasının {gap} puan gerisindesiniz.",
+      "chooseLead": "Satın almaya en yakın aşama olan Seç'te öndesiniz.",
+      "unstaged": "{count, plural, one {Yanıt alan # prompt henüz bir aşamada değil: niyeti henüz okunmadı.} other {Yanıt alan # prompt henüz bir aşamada değil: niyetleri henüz okunmadı.}}",
+      "howTitle": "Aşamalar nasıl atanıyor?",
+      "how": "Her prompt niyetine göre bir aşamaya düşer. Öğren; nasıl yapılır, nedir ve sorun çözme sorularını içerir. Karşılaştır; karşılaştırmaları ve X mi Y mi sorularını içerir. Seç; en iyisi hangisi ve öneri sorularını içerir."
     },
     "breakdown": {
       "noData": "Veri yok",

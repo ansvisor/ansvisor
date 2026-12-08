@@ -2360,6 +2360,8 @@
       },
       "allActions": "Wszystkie",
       "fromProducts": "Z produktów",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "Pokaż działania dla wszystkich KPI",
       "filters": {
         "priority": "Priorytet",
         "status": "Status",
@@ -2501,6 +2503,34 @@
         "description": "Wybierz markę, aby zobaczyć jej działania."
       },
       "updateFailed": "Nie udało się zaktualizować działania.",
+      "board": {
+        "label": "Tablica działań",
+        "viewLabel": "Widok",
+        "view": {
+          "list": "Lista",
+          "board": "Tablica"
+        },
+        "hint": "Każda kolumna jest posortowana według wyniku priorytetu. Przycisk na karcie przesuwa ją dalej.",
+        "columns": {
+          "new": "Jeszcze nierozpoczęte",
+          "in_progress": "Zajmuje się tym ktoś z zespołu lub agent",
+          "on_hold": "Wstrzymane, dopóki coś się nie zmieni",
+          "completed": "Ukończone w ciągu ostatnich {days} dni; starsze są w Historii"
+        },
+        "empty": "Nic tu nie ma",
+        "more": "Pokaż jeszcze {count}",
+        "steps": "Kroki",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "Do przeglądu",
+        "inReviewHint": "Zadanie lub wersja robocza tego działania czeka na zatwierdzenie",
+        "move": {
+          "new": "Rozpocznij: przenieś do W toku",
+          "in_progress": "Oznacz jako Ukończone",
+          "on_hold": "Wznów: przenieś do W toku"
+        },
+        "due": "Termin {date}",
+        "completedOn": "Ukończono {date}"
+      },
       "priority": {
         "label": "Priorytet",
         "levels": {
@@ -11363,7 +11393,10 @@
       "basedOnAnswers": "{count, plural, one {Na podstawie # odpowiedzi} few {Na podstawie # odpowiedzi} many {Na podstawie # odpowiedzi} other {Na podstawie # odpowiedzi}}",
       "answersNameYou": "{count, plural, one {# odpowiedź wymienia Cię} few {# odpowiedzi wymieniają Cię} many {# odpowiedzi wymienia Cię} other {# odpowiedzi wymienia Cię}}",
       "seeAnswers": "Zobacz odpowiedzi",
-      "seeAnswersLabel": "{metric}: zobacz odpowiedzi stojące za liczbą"
+      "seeAnswersLabel": "{metric}: zobacz odpowiedzi stojące za liczbą",
+      "openActions": "{count, plural, one {# otwarte działanie} few {# otwarte działania} many {# otwartych działań} other {# otwartego działania}}",
+      "openActionsView": "Zobacz",
+      "openActionsLabel": "{metric}: {count, plural, one {zobacz # otwarte działanie} few {zobacz # otwarte działania} many {zobacz # otwartych działań} other {zobacz # otwartego działania}}"
     },
     "summary": {
       "label": "Podsumowanie",
@@ -11491,7 +11524,9 @@
       "dailyCaveat": "Punkty dzienne oceniają odpowiedzi z każdego dnia osobno. Zmiana z dnia na dzień może wynikać z innego zestawu promptów lub platform albo z niedokończonych uruchomień, a nie tylko z rzeczywistej zmiany.",
       "periodLine": "Wynik okresu {value}",
       "goal": "Cel {value}",
-      "goalLegend": "Cel z Centrum działań"
+      "goalLegend": "Cel z Centrum działań",
+      "actionCompleted": "Ukończono: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
     },
     "topicMap": {
       "title": "Tematy a konkurenci",
@@ -11504,6 +11539,36 @@
       "openTopic": "Otwórz {topic}",
       "showAll": "Pokaż wszystkie ({count})",
       "showLess": "Pokaż mniej"
+    },
+    "funnel": {
+      "title": "Udział w lejku",
+      "description": "Twój udział we wzmiankach o markach na każdym etapie, na tle lidera etapu.",
+      "stage": {
+        "learn": {
+          "name": "Poznaj",
+          "hint": "Pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów"
+        },
+        "compare": {
+          "name": "Porównaj",
+          "hint": "Porównania i pytania „X czy Y”"
+        },
+        "choose": {
+          "name": "Wybierz",
+          "hint": "Pytania o najlepszą opcję i o rekomendacje"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "you": "Ty",
+      "lead": "Prowadzisz",
+      "behind": "{gap} pkt straty",
+      "lowSample": "Mała próba",
+      "none": "Brak wzmianek o markach",
+      "aCompetitor": "Konkurent",
+      "chooseBehind": "Na etapie Wybierz, najbliższym zakupu, tracisz {gap} pkt do {leader}.",
+      "chooseLead": "Prowadzisz na etapie Wybierz, najbliższym zakupu.",
+      "unstaged": "{count, plural, one {# prompt z odpowiedzią nie ma jeszcze etapu: jego intencja nie została jeszcze odczytana.} few {# prompty z odpowiedzią nie mają jeszcze etapu: ich intencja nie została jeszcze odczytana.} many {# promptów z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.} other {# promptu z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.}}",
+      "howTitle": "Jak przypisywane są etapy",
+      "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje."
     },
     "breakdown": {
       "noData": "Brak danych",

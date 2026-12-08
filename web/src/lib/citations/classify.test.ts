@@ -107,3 +107,95 @@ describe('normalizeDomain', () => {
     expect(normalizeDomain(undefined)).toBe('');
   });
 });
+
+describe('every market’s own sources (05 · each market’s forums)', () => {
+  const kind = (domain: string) => classifyDomain(domain, emptyContext);
+
+  it('knows each market’s forums and Q&A sites', () => {
+    for (const domain of [
+      'eksisozluk.com',
+      'gutefrage.net',
+      'forum.doctissimo.fr',
+      'forocoches.com',
+      'forumcommunity.net',
+      'brainly.com.br',
+      'forum.fok.nl',
+      'elektroda.pl',
+      'detail.chiebukuro.yahoo.co.jp',
+      'm.cafe.naver.com',
+      'www.zhihu.com',
+    ]) {
+      expect([domain, kind(domain)]).toEqual([domain, 'forum']);
+    }
+  });
+
+  it('knows each market’s complaint and review sites', () => {
+    for (const domain of [
+      'www.sikayetvar.com',
+      'trustedshops.de',
+      'quechoisir.org',
+      'ocu.org',
+      'reclameaqui.com.br',
+      'kiyoh.com',
+      'ceneo.pl',
+      'kakaku.com',
+      'danawa.com',
+      'dianping.com',
+      'tripadvisor.com.tr',
+    ]) {
+      expect([domain, kind(domain)]).toEqual([domain, 'review']);
+    }
+  });
+
+  it('knows each market’s news sites', () => {
+    for (const domain of [
+      'www.hurriyet.com.tr',
+      'spiegel.de',
+      'lemonde.fr',
+      'elpais.com',
+      'corriere.it',
+      'g1.globo.com',
+      'nos.nl',
+      'wiadomosci.onet.pl',
+      'www.nikkei.com',
+      'chosun.com',
+      'thepaper.cn',
+      'aljazeera.net',
+    ]) {
+      expect([domain, kind(domain)]).toEqual([domain, 'editorial']);
+    }
+  });
+
+  it('reads a portal by its subdomain: forum, blog and news apart, the portal itself other', () => {
+    expect(kind('cafe.naver.com')).toBe('forum');
+    expect(kind('blog.naver.com')).toBe('social');
+    expect(kind('news.naver.com')).toBe('editorial');
+    expect(kind('naver.com')).toBe('other');
+    expect(kind('chiebukuro.yahoo.co.jp')).toBe('forum');
+    expect(kind('news.yahoo.co.jp')).toBe('editorial');
+    expect(kind('yahoo.co.jp')).toBe('other');
+    expect(kind('tieba.baidu.com')).toBe('forum');
+    expect(kind('baike.baidu.com')).toBe('institutional');
+  });
+
+  it('keeps a news site’s own forum a forum', () => {
+    expect(kind('gathering.tweakers.net')).toBe('forum');
+    expect(kind('tweakers.net')).toBe('editorial');
+    expect(kind('forum.donanimhaber.com')).toBe('forum');
+    expect(kind('donanimhaber.com')).toBe('editorial');
+    expect(kind('komachi.yomiuri.co.jp')).toBe('forum');
+    expect(kind('yomiuri.co.jp')).toBe('editorial');
+  });
+
+  it('knows the governments the domain patterns miss', () => {
+    for (const domain of ['www.mhlw.go.jp', 'www.korea.go.kr', 'www.economie.gouv.fr', 'bund.de']) {
+      expect([domain, kind(domain)]).toEqual([domain, 'institutional']);
+    }
+  });
+
+  it('still lets the brand and its competitors win', () => {
+    expect(
+      classifyDomain('sikayetvar.com', { brandDomains: [], competitorDomains: ['sikayetvar.com'] }),
+    ).toBe('competitor');
+  });
+});
