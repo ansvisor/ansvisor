@@ -56,7 +56,7 @@ describe('the day-2 prompt ideas e-mail', () => {
     expect(html).toContain('See all 100 ideas →');
     expect(html).toContain('/dashboard/prompts/suggestions"');
     expect(html).toContain('Refresh the list any time to find new growth opportunities.');
-    expect(html).toContain('/logo_light_gold.svg');
+    expect(html).toContain('/email/logo-gold.png');
     expect(html).toContain('/dashboard/settings?tab=notifications');
     expect(html).toContain('Unsubscribe');
     expect(html).toContain('#B8862F');

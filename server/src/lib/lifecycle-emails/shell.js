@@ -46,7 +46,7 @@ export function button(label, url) {
  */
 export function lifecycleHtml({ preheader, body, why, change, unsubscribe }) {
   const settings = escapeHtml(settingsUrl());
-  const logo = escapeHtml(`${appOrigin()}/logo_light_gold.svg`);
+  const logo = escapeHtml(`${appOrigin()}/email/logo-gold.png`);
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:${COLORS.stone};">
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preheader)}</div>
