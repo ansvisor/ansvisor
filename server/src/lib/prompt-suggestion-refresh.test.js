@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const generateObject = vi.fn();
 const getOrgPlan = vi.fn();
 let inserted;
+/** The brand's topics a read returns, and the topics written. */
+let topicRows;
+let topicInserts;
 
 vi.mock('ai', () => ({ generateObject }));
 vi.mock('./ai-provider.js', () => ({ resolveModel: (id) => id }));
@@ -33,7 +36,10 @@ function query(table) {
     select: () => chain,
     eq: () => chain,
     neq: () => chain,
-    ilike: () => chain,
+    ilike: (_column, value) => {
+      chain.named = value;
+      return chain;
+    },
     in: () => chain,
     order: () => chain,
     limit: () => chain,
@@ -41,6 +47,7 @@ function query(table) {
     update: () => chain,
     insert: (rows) => {
       if (table === 'prompt_suggestions') inserted = rows;
+      if (table === 'topics') topicInserts.push(rows);
       chain.rows = Array.isArray(rows) ? rows.map((r, i) => ({ id: `s${i}`, ...r })) : rows;
       return chain;
     },
@@ -48,9 +55,19 @@ function query(table) {
       data: table === 'brands' ? { name: 'Acme', language: 'en' } : { id: 't1' },
       error: null,
     }),
-    maybeSingle: async () => ({ data: { id: 't1' }, error: null }),
+    maybeSingle: async () => ({
+      // A topic found by name only when the brand has it.
+      data:
+        table === 'topics'
+          ? (topicRows.find((t) => t.name.toLowerCase() === chain.named?.toLowerCase()) ?? null)
+          : { id: 't1' },
+      error: null,
+    }),
     then: (resolve, reject) =>
-      Promise.resolve({ data: chain.rows ?? [], error: null }).then(resolve, reject),
+      Promise.resolve({
+        data: chain.rows ?? (table === 'topics' ? topicRows : []),
+        error: null,
+      }).then(resolve, reject),
   };
   return chain;
 }
@@ -82,6 +99,8 @@ function partList(part) {
 
 beforeEach(() => {
   inserted = undefined;
+  topicRows = [];
+  topicInserts = [];
   getOrgPlan.mockReset().mockResolvedValue(growth);
   generateObject.mockReset().mockImplementation(async ({ system }) => {
     const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
@@ -177,5 +196,39 @@ describe('refreshBrandSuggestions', () => {
     await expect(
       refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter }),
     ).rejects.toThrow('model down');
+  });
+
+  it('makes no topic for suggestions: only a topic the brand has gives its id', async () => {
+    topicRows = [{ id: 't-shoes', name: 'Running Shoes' }];
+    // The new list names the brand's topic in its own words, and two it hasn't.
+    const reason = 'A concrete reason why this prompt matters for the brand.';
+    generateObject.mockResolvedValue({
+      object: {
+        suggestions: [
+          {
+            text: 'Best running shoes for flat feet',
+            topic: 'running  shoes',
+            reason,
+            estVolume: 90,
+          },
+          { text: 'How do I clean white trail shoes', topic: 'Shoe Care', reason, estVolume: 40 },
+          {
+            text: 'Are carbon plate shoes worth it',
+            topic: 'Race Day Gear',
+            reason,
+            estVolume: 30,
+          },
+        ],
+      },
+      usage: {},
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
+    // A list nobody added from leaves no empty topic behind.
+    expect(topicInserts).toEqual([]);
+    expect(inserted.map((r) => [r.topic_name, r.topic_id])).toEqual([
+      ['running  shoes', 't-shoes'],
+      ['Shoe Care', null],
+      ['Race Day Gear', null],
+    ]);
   });
 });

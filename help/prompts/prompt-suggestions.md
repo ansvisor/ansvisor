@@ -2,7 +2,7 @@
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
 keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language]
-synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish]
+synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
 plan: all
 updated: 2026-12-08
 last_checked: 2026-12-08
@@ -44,6 +44,8 @@ Suggestions are written for a brand's topics. If the brand has none, **Generate 
 ## Add, dismiss or refresh suggestions
 
 Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
+
+A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
 Suggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.
 

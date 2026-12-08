@@ -11503,7 +11503,6 @@
       "openSuggestions": "Otwórz sugestie",
       "sendAction": "Wyślij działanie",
       "sendActionHint": "Otwórz działanie Growth dla tematu {topic} w Centrum działań",
-      "sendNeedsTopic": "Ten temat nie jest jeszcze zapisany. Odśwież sugestie, aby go wysłać.",
       "sent": "Wysłano AC-{no} do Centrum działań",
       "alreadySent": "Już znajduje się w Centrum działań jako AC-{no}",
       "sendStale": "Te sugestie zmieniły się od momentu załadowania strony. Odśwież, aby zobaczyć najnowsze.",

@@ -11522,7 +11522,6 @@
       "openSuggestions": "Ouvrir les suggestions",
       "sendAction": "Envoyer l'action",
       "sendActionHint": "Ouvrir une action Croissance pour {topic} dans le Centre d'actions",
-      "sendNeedsTopic": "Ce sujet n'est pas encore enregistré. Actualisez les suggestions pour l'envoyer.",
       "sent": "AC-{no} envoyé au Centre d'actions",
       "alreadySent": "Déjà présent dans le Centre d'actions sous la référence AC-{no}",
       "sendStale": "Ces suggestions ont été modifiées depuis le chargement de la page. Actualisez pour voir les dernières nouveautés.",

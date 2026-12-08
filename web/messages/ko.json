@@ -11484,7 +11484,6 @@
       "openSuggestions": "제안 열기",
       "sendAction": "액션 보내기",
       "sendActionHint": "Action Center에서 {topic}에 대한 성장 액션 열기",
-      "sendNeedsTopic": "아직 저장되지 않은 토픽입니다. 제안을 새로고침하여 전송해 보세요.",
       "sent": "AC-{no}이(가) Action Center로 전송되었습니다",
       "alreadySent": "이미 Action Center에 AC-{no}(으)로 존재합니다",
       "sendStale": "페이지가 로드된 이후 제안 내용이 변경되었습니다. 새로고침하여 최신 내용을 확인해 보세요.",

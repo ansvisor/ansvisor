@@ -11519,7 +11519,6 @@
       "openSuggestions": "Offene Vorschläge",
       "sendAction": "Aktion senden",
       "sendActionHint": "Wachstumsaktion für {topic} im Aktionszentrum öffnen",
-      "sendNeedsTopic": "Dieses Thema ist noch nicht gespeichert. Aktualisieren Sie die Vorschläge, um es zu senden.",
       "sent": "AC-{no} an das Aktionszentrum gesendet",
       "alreadySent": "Bereits im Aktionszentrum als AC-{no} vorhanden",
       "sendStale": "Diese Vorschläge haben sich seit dem Laden der Seite geändert. Aktualisieren Sie, um den neuesten Stand zu sehen.",

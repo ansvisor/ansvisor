@@ -10,6 +10,7 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { MANAGER_ROLES } from '@/lib/mcp/role-gate';
 import { isManager } from '@/lib/session-role';
 import { TOPIC_NAME_CHARS, topicNameFits } from '@/lib/topic-names';
+import { topicOfSuggestions } from '@/lib/topics/suggested-topics';
 import {
   addTopicWith,
   mapTopicRow,
@@ -550,10 +551,13 @@ export async function deleteTopic(topicId: string): Promise<void> {
  * "Send action" on an Insights Opportunities topic (VIS-011): a Growth
  * action to capture the demand of the topic's suggested prompts. The server
  * reads the suggestions again; the same topic sent again returns the open
- * action.
+ * action. `topicId` null: the suggestions name a topic the brand doesn't have
+ * yet (a list of suggestions makes none), so it is made now, as adding one of
+ * them would, and taken back if the send fails.
  */
 export async function sendTopicOpportunityToActionCenter(
-  topicId: string,
+  brandId: string,
+  topicId: string | null,
   suggestionIds: string[],
 ): Promise<
   | { actionId: string; actionNo: number; brandNo?: number | null; created: boolean }
@@ -561,23 +565,44 @@ export async function sendTopicOpportunityToActionCenter(
   // Else the API's stable code, if any, for the browser's words (LOC-008).
   | { error: string; code?: string; status?: number }
 > {
+  await assertWritable({ brandId });
   const supabase = await createClient();
   const {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) return { error: 'Not authenticated' };
 
-  const res = await fetch(`${API_BASE_URL}/api/topics/${topicId}/opportunity-action`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ suggestionIds }),
-  });
+  let id = topicId;
+  let madeTopicId: string | null = null;
+  if (!id) {
+    const topic = await topicOfSuggestions(supabase, brandId, suggestionIds);
+    // None still open: as the server says when the suggestions changed meanwhile.
+    if (!topic) return { error: 'No open suggestions for this topic', code: 'stale' };
+    ({ topicId: id, madeTopicId } = topic);
+  }
+
+  // A topic made for an action that wasn't sent would sit empty.
+  const takeBack = async () => {
+    if (madeTopicId) await supabase.from('topics').delete().eq('id', madeTopicId);
+  };
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/topics/${id}/opportunity-action`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ suggestionIds }),
+    });
+  } catch (err) {
+    await takeBack();
+    throw err;
+  }
 
   // Returned, not thrown: a thrown error's message is masked in production.
   if (!res.ok) {
+    await takeBack();
     const body = await res.json().catch(() => ({}));
     const error = body.details || body.error || `Server error: ${res.status}`;
     if (res.status === 409) return { error, code: 'stale' };
