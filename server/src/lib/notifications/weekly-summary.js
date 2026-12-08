@@ -10,7 +10,7 @@ import { digestContent, readDigestData } from '../traffic-digest/engine.js';
 import { digestWeek } from '../traffic-digest/summary.js';
 import { brandAudience, ofActiveWorkspaces } from './choices.js';
 import { claimSend, dayKey, markSent, weekKey } from './sends.js';
-import { appOrigin } from './email-shell.js';
+import { appOrigin, tagLinks } from './email-shell.js';
 import { brandBlock, noteLine, summaryHtml } from './summary-html.js';
 import {
   DUE_KIND,
@@ -427,7 +427,13 @@ export async function sendWeeklySummaries(now = new Date()) {
       const [address] = await emailsOf([id]);
       if (!address) continue;
       if (!(await claimSend({ kind: KIND, userId: id, subject }))) continue;
-      if (await sendEmail({ to: [address], subject: mail.subject, html: mail.html })) {
+      if (
+        await sendEmail({
+          to: [address],
+          subject: mail.subject,
+          html: tagLinks(mail.html, 'weekly_summary'),
+        })
+      ) {
         await markSent({ kind: KIND, userId: id, subject });
         sent += 1;
       }

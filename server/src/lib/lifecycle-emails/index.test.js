@@ -136,6 +136,8 @@ describe('the trial e-mails sweep', () => {
     const [message] = sendEmail.mock.calls[0];
     expect(message.to).toEqual(['ana@example.test']);
     expect(message.subject).toBe('Your 100 AI prompt ideas are ready');
+    // Its links say which e-mail brought the visit.
+    expect(message.html).toContain('utm_campaign=day2_ideas&amp;utm_content=prompts-suggestions');
     expect(message.headers['List-Unsubscribe']).toMatch(
       /^<.+\/dashboard\/settings\?tab=notifications>$/,
     );

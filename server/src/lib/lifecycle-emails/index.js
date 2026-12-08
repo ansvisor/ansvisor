@@ -4,7 +4,7 @@ import { uiLanguagesOf } from '../i18n.js';
 import { logger } from '../logger.js';
 import { effectiveTimeZone, localClock } from '../chat-suggestions/rules.js';
 import { brandAudience, choosing } from '../notifications/choices.js';
-import { settingsUrl } from '../notifications/email-shell.js';
+import { settingsUrl, tagLinks } from '../notifications/email-shell.js';
 import { claimSend, markSent } from '../notifications/sends.js';
 import { emailsOf } from '../pulse/audience.js';
 import { DAY_2_IDEAS } from './day-2-ideas.js';
@@ -222,7 +222,7 @@ async function sendMail({ mail, data, brand, subject, due }) {
     const ok = await sendEmail({
       to: [address],
       subject: message.subject,
-      html: message.html,
+      html: tagLinks(message.html, mail.key),
       headers: { 'List-Unsubscribe': `<${settingsUrl()}>` },
     });
     if (ok) {
