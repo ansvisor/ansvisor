@@ -8,6 +8,7 @@ import { settingsUrl } from '../notifications/email-shell.js';
 import { claimSend, markSent } from '../notifications/sends.js';
 import { emailsOf } from '../pulse/audience.js';
 import { DAY_2_IDEAS } from './day-2-ideas.js';
+import { DAY_3_COMPETITOR } from './day-3-competitor.js';
 import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
 
 /**
@@ -17,7 +18,7 @@ import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
  *
  * A mail (LIFECYCLE_MAILS) is
  *   { key, firstDay, lastDay,
- *     prepare({ org, brand, day }) → its data, or null while it isn't ready,
+ *     prepare({ org, brand, day, now }) → its data, or null while it isn't ready,
  *     render(data, locale) → { subject, html } }.
  * The hourly sweep (sendLifecycleEmails):
  *   1. reads the workspaces in their trial, and each one's trial day (day 0
@@ -36,7 +37,7 @@ import { primaryBrand, sendsOf, timeZonesOf, trialingOrgs } from './reads.js';
 export const TRIAL_TIPS_KIND = 'trial_tips';
 
 /** The mails, in day order. */
-export const LIFECYCLE_MAILS = Object.freeze([DAY_2_IDEAS]);
+export const LIFECYCLE_MAILS = Object.freeze([DAY_2_IDEAS, DAY_3_COMPETITOR]);
 
 /** The local hours a mail goes out in: the hourly sweep at :05 sends from 10:05. */
 export const SEND_FROM = 10;
@@ -127,7 +128,7 @@ async function sendForOrg(org, now, mails) {
   const due = [...zones.keys()].filter((id) => inSendingHours(now, zones.get(id)));
   if (due.length === 0) return 0;
 
-  const data = await mail.prepare({ org, brand, day });
+  const data = await mail.prepare({ org, brand, day, now });
   if (!data) {
     logger.info({ orgId: org.id, mail: mail.key, day }, '[lifecycle] mail not ready yet');
     return 0;

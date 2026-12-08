@@ -1,12 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../config/supabase.js', () => ({ default: { from: () => ({}) } }));
-const db = vi.hoisted(() => ({ orgs: [], brand: null, suggestions: [], zones: new Map() }));
+const db = vi.hoisted(() => ({
+  orgs: [],
+  brand: null,
+  suggestions: [],
+  zones: new Map(),
+  visibility: {},
+}));
 const claims = vi.hoisted(() => ({ rows: [], sent: [] }));
 vi.mock('./reads.js', () => ({
   trialingOrgs: async () => db.orgs,
   primaryBrand: async () => db.brand,
   newSuggestions: async () => db.suggestions,
+  visibilityAggregates: async (_brandId, _days, platform) =>
+    platform ? { answers: 0 } : db.visibility,
+  topOpenAction: async () => null,
   sendsOf: async (kind, ids) =>
     claims.rows.filter((row) => row.kind === kind && ids.includes(row.user_id)),
   timeZonesOf: async (ids) => new Map(ids.map((id) => [id, db.zones.get(id) ?? null])),
@@ -68,6 +77,7 @@ beforeEach(() => {
   db.brand = { id: 'b1', name: 'Example Bakery' };
   db.suggestions = Array.from({ length: 100 }, (_, i) => suggestion(i));
   db.zones = new Map();
+  db.visibility = {};
   audience.map = new Map([
     ['ana', 'on'],
     ['bo', 'off'],
@@ -115,6 +125,27 @@ describe('the trial e-mails sweep', () => {
     expect(await sendLifecycleEmails(at(2, '11:05'))).toBe(0);
     expect(await sendLifecycleEmails(at(3))).toBe(0);
     expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the day-3 competitor mail a day after the ideas, once a competitor is ahead', async () => {
+    claims.now = at(2).toISOString();
+    expect(await sendLifecycleEmails(at(2))).toBe(1);
+    // Day 3, but the brand leads: nothing yet.
+    db.visibility = { answers: 60, mention_answers: 40, by_competitor: [] };
+    claims.now = at(3).toISOString();
+    expect(await sendLifecycleEmails(at(3))).toBe(0);
+    db.visibility = {
+      answers: 60,
+      mention_answers: 12,
+      by_competitor: [{ competitor_id: 'c1', name: 'Rival Bakery', mention_answers: 30 }],
+    };
+    expect(await sendLifecycleEmails(at(3, '11:05'))).toBe(1);
+    expect(sendEmail.mock.calls[1][0].subject).toBe('Rival Bakery is ahead of you in AI answers');
+    expect(claims.sent.map((send) => send.subject)).toEqual([
+      'day2_ideas:o1',
+      'day3_competitor:o1',
+    ]);
+    expect(await sendLifecycleEmails(at(4))).toBe(0);
   });
 
   it('sends nobody whose Trial tips are off', async () => {
@@ -185,7 +216,8 @@ describe('which mail is due', () => {
     expect(dueMail({ ...base, sends: [sent(first, 'ana', ONE_A_DAY_MS + 60_000)] })).toBe(second);
   });
 
-  it('lists the day-2 ideas first', () => {
-    expect(LIFECYCLE_MAILS[0].key).toBe('day2_ideas');
+  it('lists the day-2 ideas first, then the day-3 competitor mail', () => {
+    expect(LIFECYCLE_MAILS.map((mail) => mail.key)).toEqual(['day2_ideas', 'day3_competitor']);
+    expect(LIFECYCLE_MAILS[0].lastDay).toBeLessThan(LIFECYCLE_MAILS[1].lastDay);
   });
 });

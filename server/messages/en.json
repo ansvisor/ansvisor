@@ -368,6 +368,30 @@
       "more": "+ {more} more waiting in your list",
       "button": "See all {count} ideas →",
       "note": "Add the ones you want in one click. Refresh the list any time to find new growth opportunities."
+    },
+    "day3Competitor": {
+      "subject": "{competitor} is ahead of you in AI answers",
+      "preheader": "AI recommended {competitor} {theirs, plural, one {# time} other {# times}}, {brand} {yours}. Here’s your first move.",
+      "eyebrow": "{brand} · last {days} days",
+      "title": "{competitor} is ahead of you in AI answers",
+      "scoreLead": "AI visibility score, out of 100:",
+      "you": "{brand} (you)",
+      "platformsLead": "Times each brand was recommended:",
+      "versus": "vs",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "Your first move",
+      "moveTopLine": "Your top-priority action right now.",
+      "moveGenericTitle": "Find the moves that close the gap with {competitor}",
+      "moveGenericLine": "The Action Center lists what to do first, ranked by impact.",
+      "moveLink": "Start it in the Action Center →",
+      "moveGenericLink": "Open the Action Center →",
+      "button": "See all competitors →",
+      "addButton": "+ Add competitors",
+      "addNote": "Add more competitors to find more questions you can win."
     }
   }
 }
