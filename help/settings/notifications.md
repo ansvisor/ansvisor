@@ -8,7 +8,7 @@ updated: 2026-12-08
 last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
-approved: false
+approved: true
 sources: [docs/guides/daily-pulse.mdx, docs/guides/ai-traffic-analytics.mdx]
 ---
 **Settings › Notifications** is one place for every e-mail Ansvisor sends you. Under **Your e-mails**, you pick which e-mails you get and how often. These choices are yours only: everyone on the team sets their own, and changing yours never changes a teammate's.

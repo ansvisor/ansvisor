@@ -6520,6 +6520,96 @@
       ]
     },
     {
+      "id": "settings/notifications",
+      "title": "Choose your e-mails",
+      "route": "/dashboard/settings/notifications",
+      "keywords": [
+        "notifications",
+        "e-mails",
+        "trial tips",
+        "trial e-mails",
+        "email preferences",
+        "daily pulse",
+        "weekly digest",
+        "unsubscribe",
+        "weekly e-mail",
+        "weekly summary",
+        "monday summary",
+        "your week",
+        "too many e-mails",
+        "ask chat tip",
+        "trial ended",
+        "trial offer"
+      ],
+      "synonyms": [
+        "stop the emails",
+        "too many emails",
+        "email settings",
+        "notification settings",
+        "who gets the pulse"
+      ],
+      "plan": "all",
+      "updated": "2026-12-08",
+      "sections": [
+        {
+          "heading": null,
+          "text": "**Settings › Notifications** is one place for every e-mail Ansvisor sends you. Under **Your e-mails**, you pick which e-mails you get and how often. These choices are yours only: everyone on the team sets their own, and changing yours never changes a teammate's."
+        },
+        {
+          "heading": "Pick your e-mails",
+          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.\n\nUntil you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.\n\n**Billing and security** e-mails are always sent."
+        },
+        {
+          "heading": "Critical actions and drafts in review",
+          "text": "**A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.\n\n**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.\n\nEach e-mail comes once, only for brands you can open."
+        },
+        {
+          "heading": "Due actions and the weekly summary",
+          "text": "**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.\n\n**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it."
+        },
+        {
+          "heading": "One weekly summary on Mondays",
+          "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands in it, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score and its change. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done last week, how many are open and the next by priority.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown, most waiting first. E-mails set to **Daily summary** still come every day."
+        },
+        {
+          "heading": "Audit finished and Score dropped",
+          "text": "**Audit finished** tells you when audits finish, a bulk run's or a scheduled run's, with each page's score. **Right away** gathers the audits finished in the last few minutes in one e-mail per brand, so a bulk run isn't one e-mail per page; **Daily summary** sends the day's.\n\n**Score dropped** tells you when a page's new audit scores 5 points or more below its previous one, such as 70 → 61, **Right away** or in the day's summary. A page's first audit is never a drop.\n\nBoth are **Off** until you pick them, and each audit is told once. With **Audit finished** on for a brand, its scheduled runs no longer also send the workspace's auto-audit e-mail to you: you get one."
+        },
+        {
+          "heading": "Run finished and AI usage",
+          "text": "**Run finished** tells you when an agent's run that acted for you ends, finished, failed or stopped, with the agent's name and a link to the run's chat: **Right away**, gathering the runs that ended in the last few minutes per brand, or in a **Daily summary**. It's **Off** until you pick it.\n\n**AI usage**, for Admins, tells you when the workspace has used 80% of its monthly AI limit, then 100%, once each a month, with a link to **Billing**. It's on until you turn it off; plans without a limit never get it."
+        },
+        {
+          "heading": "Trial tips",
+          "text": "**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day two: your brand's five prompt ideas with the most estimated monthly AI searches, and **See all 100 ideas** to open **Prompt Suggestions**. If the list isn't ready, it comes when it is, up to day four. On day three, if a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. While you lead, it doesn't come.\n\nThey come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here."
+        },
+        {
+          "heading": "The day-five Chat tip",
+          "text": "On day five, a Trial tip shows **Ask Chat**: it opens on the side of every page and answers from your data, to help you set up, understand your results and act. **Ask Chat** in the e-mail opens Ansvisor, where you click **Ask Chat** at the top right or press **Ctrl J** (**⌘J** on a Mac). It also shows the **Chat** button by the logo, for working in Chat alone, and **How to connect** to use Ansvisor from Claude, ChatGPT and other assistants with MCP (**Settings › MCP & API Keys**). It comes only when Chat is on for your workspace, on day five or six."
+        },
+        {
+          "heading": "When the free trial ends",
+          "text": "If your free trial ends and no plan was bought, Admins get one more Trial tip on day eight: **Your free trial has ended**. It says your data is saved and shows the plans with the first-month offer and their yearly prices, and **Choose your plan**, which opens **Billing**. If your team used the trial, it recaps your seven days: prompts tracked, your visibility score and its change, and AI visits when AI traffic is connected. If the trial was hardly used, it shows how often AI named your top competitor and you instead, with questions AI answered without you. A workspace that bought a plan never gets it. It comes once, up to day ten, and turning off **Trial tips** stops it too."
+        },
+        {
+          "heading": "Set a brand apart",
+          "text": "With more than one brand, **For** picks what your choices apply to. **All my brands** sets them for every brand you can open. Pick one brand to set it differently: the row then says it's set for that brand only, and **Use my All my brands choice** puts it back. Daily brand e-mails come one per brand; the Monday summary has all your brands. E-mails still to come aren't listed until they're ready."
+        },
+        {
+          "heading": "Approvals and scheduled jobs",
+          "text": "**Waiting for your approval** is set in Chat's settings, with **Notify me when an agent needs me**: the row links there. **Scheduled jobs** e-mail as each job is set; **Open jobs** takes you to them."
+        },
+        {
+          "heading": "Send to people outside the workspace",
+          "text": "Admins can send a brand's Daily Pulse and AI Traffic weekly digest to people without an Ansvisor seat, such as a client. Under **Send to people outside the workspace**, each brand has a list of addresses, separated by commas, how often its Daily Pulse comes, and a tick box for the weekly digest. Press **Save changes** under the brand. An address that isn't valid is listed under the field, and nothing is saved until you fix it. People outside the workspace keep the Daily Pulse and the digest as e-mails of their own, and never get approvals or account e-mails."
+        },
+        {
+          "heading": "Teammates who haven't chosen yet",
+          "text": "A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly summary; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks."
+        }
+      ]
+    },
+    {
       "id": "settings/roles-and-access",
       "title": "Roles: who can do what",
       "route": "/dashboard/settings/roles-access",
