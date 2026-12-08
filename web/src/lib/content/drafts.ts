@@ -366,6 +366,8 @@ export interface ImportedPage {
   html: string;
   /** Who the page says it is by; null when it names nobody. */
   author: ImportedAuthor | null;
+  /** Only the page's start was read: it is longer than a read takes. */
+  partial?: boolean;
 }
 
 /** The author the API read from a page, or null for anything that isn't one. */

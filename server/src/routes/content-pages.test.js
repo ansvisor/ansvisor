@@ -82,10 +82,12 @@ vi.mock('../lib/safe-fetch.js', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    fetchPage: async (url) => {
+    fetchPage: async (url, opts) => {
       fetched.push(url);
-      if (fetchResult instanceof Error) throw fetchResult;
-      return fetchResult;
+      // A function answers by the read's options (a truncated read).
+      const result = typeof fetchResult === 'function' ? fetchResult(opts) : fetchResult;
+      if (result instanceof Error) throw result;
+      return result;
     },
   };
 });
@@ -212,6 +214,50 @@ describe('POST /api/content-pages/import', () => {
     res = await importPage('https://northwind.example/slow');
     expect(res.status).toBe(504);
     await expect(res.json()).resolves.toMatchObject({ code: 'timeout' });
+  });
+
+  describe('a page too large to read whole', () => {
+    it('reads its start, and says it is partial', async () => {
+      const truncated = [];
+      fetchResult = (opts) => {
+        truncated.push(opts?.truncate === true);
+        return opts?.truncate
+          ? {
+              url: 'https://northwind.example/shirts',
+              status: 200,
+              html: '<main><h1>Shirts</h1><p>Our range</p><ul><li>A shirt',
+            }
+          : new PageFetchError('too_large', 'The page is too large to read');
+      };
+      const res = await importPage('https://northwind.example/shirts');
+      expect(res.status).toBe(200);
+      expect(truncated).toEqual([false, true]);
+      const body = await res.json();
+      expect(body).toMatchObject({ title: 'Shirts', partial: true });
+      expect(body.html).toContain('<p>Our range</p>');
+    });
+
+    it('keeps the blocks that fit in the editor, cut between them', async () => {
+      const block = (i) => `<p>${'x'.repeat(99_990)} ${i}</p>`;
+      fetchResult = {
+        url: 'https://northwind.example/long',
+        status: 200,
+        html: `<main><h1>Long</h1>${Array.from({ length: 7 }, (_, i) => block(i)).join('')}</main>`,
+      };
+      const res = await importPage('https://northwind.example/long');
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.partial).toBe(true);
+      expect(body.html.length).toBeLessThanOrEqual(500_000);
+      expect(body.html.endsWith('</p>')).toBe(true);
+      expect(body.html).toContain(' 0</p>');
+      expect(body.html).not.toContain(' 6</p>');
+    });
+
+    it('says nothing of a page read whole', async () => {
+      const body = await (await importPage('https://northwind.example/pricing')).json();
+      expect(body).not.toHaveProperty('partial');
+    });
   });
 
   describe('a page a bot wall turns away', () => {

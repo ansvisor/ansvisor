@@ -855,6 +855,23 @@ describe('New content', () => {
       });
     });
 
+    it('says when only the start of a long page came in', async () => {
+      importContentPage.mockResolvedValue({
+        page: {
+          url: 'https://northwind.example/shirts',
+          title: 'Shirts',
+          html: '<h1>Shirts</h1><p>Our range</p>',
+          author: null,
+          partial: true,
+        },
+      });
+      await importUrl('northwind.example/shirts');
+      expect(toast.warning).toHaveBeenCalledWith(
+        "Only the start of /shirts was read: the page is too long. The rest of the page isn't in the draft, so keep it when you publish.",
+        expect.anything(),
+      );
+    });
+
     it('says why a page couldn’t be read', async () => {
       importContentPage.mockResolvedValue({ error: 'off_site' });
       await importUrl('https://competitor.example/pricing');

@@ -4,8 +4,8 @@ route: /dashboard/content/library
 keywords: [new content, create page, optimize page, content agent, import page, page type, site type, page couldn't be read, bot protection]
 synonyms: [write a new article, start a draft, new page, improve an existing page]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -31,9 +31,13 @@ Pick **Optimize content** to work on an existing page:
 - **Paste text** from Word, Google Docs or a web page. Headings, lists, links and tables are kept.
 - **Upload file**: Word, Markdown, HTML or text, up to 10 MB.
 
+The character count shown under the content is the one the editor shows once it opens. Schema isn't counted as text.
+
+## When a page is hard to read
+
 If your site's bot protection turns the first read away or answers too slowly, Ansvisor reads the page once more the way a browser does. Only a page it still can't read says so; **Paste text** works for any page.
 
-The character count shown under the content is the one the editor shows once it opens. Schema isn't counted as text.
+A very long page, such as a category listing many products, comes in up to the editor's limit: its title, headings and opening text first. A note says only its start was read. The rest isn't in the draft, so keep it when you publish.
 
 ## What an imported page keeps
 
