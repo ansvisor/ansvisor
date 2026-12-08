@@ -4,7 +4,7 @@ route: /dashboard/prompts/topics
 keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-08
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -88,7 +88,7 @@ Keep topic names short (two to four words) and intent-driven: "Pricing" works be
 
 Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.
 
-The prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds.
+The prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds. Only **Undo** stops the delete: leaving the tab or the page, or closing or reloading it, in that time still deletes the topic.
 
 ## Use topics for planning
 
