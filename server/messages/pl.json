@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "tydzień wcześniej: {count}",
+      "lost": "{losses, plural, one {# utracone miejsce} few {# utracone miejsca} many {# utraconych miejsc} other {# utraconego miejsca}} w odpowiedziach AI, dla {prompts, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}}, w porównaniu z poprzednim tygodniem.",
+      "lostRival": "Najwięcej z nich przejęła marka {rival}.",
+      "lostOpen": "Zobacz je",
       "actions": "Działania",
       "dueOrLate": "na dziś lub zaległe",
       "drafts": "Wersje robocze",
@@ -274,6 +277,18 @@
       "competitorSurge": "Wynik konkurenta {competitor} gwałtownie wzrósł z {from} (poprzednie 7 dni) do {to} (ostatnie 7 dni)",
       "competitorCrossed": "Wynik widoczności konkurenta {competitor} przewyższył Twój w ciągu ostatnich 7 dni ({competitorRate} vs {brandRate})",
       "lostCitations": "Prompt o dużym wolumenie „{prompt}” przestał Cię cytować w 3 kolejnych uruchomieniach"
+    },
+    "lost": {
+      "title": "↘ Utracone w tym tygodniu",
+      "summary": "Utracono {losses, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} w odpowiedziach AI, dla {prompts, plural, one {# promptu} few {# promptów} many {# promptów} other {# promptu}}. Miejsce to prompt w jednym silniku AI, który w poprzednich 7 dniach Cię wymieniał, a w ostatnich 7 dniach już Cię nie wymienia lub wymienia Cię co najmniej 2 pozycje niżej.",
+      "rival": "Najwięcej przejęła marka {rival}: {count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}.",
+      "back": "Odzyskane miejsca utracone tydzień wcześniej: {regained} z {lastWeek}.",
+      "gone": "„{prompt}” w {engine}: już Cię nie wymienia",
+      "dropped": "„{prompt}” w {engine}: z #{before} na #{now}",
+      "lower": "„{prompt}” w {engine}: wymienia Cię niżej",
+      "tookPlace": "Marka {rival} zajęła Twoje miejsce",
+      "more": "…i jeszcze {count}",
+      "open": "Zobacz, co utracono"
     },
     "button": "Otwórz Widoczność",
     "footer": "Otrzymujesz tę wiadomość, ponieważ Daily Pulse jest włączony dla marki {brand}.",

@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "önceki hafta {count}",
+      "lost": "Önceki haftaya göre AI yanıtlarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybedildi.",
+      "lostRival": "En çoğunu {rival} aldı.",
+      "lostOpen": "Bunları görün",
       "actions": "Aksiyonlar",
       "dueOrLate": "süresi gelen veya geciken",
       "drafts": "Taslaklar",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} hızla yükseldi: {from} (önceki 7 gün) değerinden {to} (son 7 gün) değerine",
       "competitorCrossed": "{competitor}, son 7 günde görünürlük skorunuzun üzerine çıktı ({competitorRate} - {brandRate})",
       "lostCitations": "Yüksek hacimli Prompt “{prompt}” art arda 3 çalıştırmadır size atıf yapmıyor"
+    },
+    "lost": {
+      "title": "↘ Bu hafta kaybedilenler",
+      "summary": "AI yanıtlarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybettiniz. Yer, önceki 7 günde sizi anan ve son 7 günde anmayan ya da sizi 2 veya daha fazla sıra aşağıda anan, tek bir AI motorundaki bir Prompt'tur.",
+      "rival": "En çoğunu {rival} aldı: {count, plural, one {# yer} other {# yer}}.",
+      "back": "Önceki hafta kaybedilen {lastWeek} yerden {regained} tanesi geri geldi.",
+      "gone": "{engine} üzerinde “{prompt}”: artık sizi anmıyor",
+      "dropped": "{engine} üzerinde “{prompt}”: #{before} sıradan #{now} sıraya",
+      "lower": "{engine} üzerinde “{prompt}”: sizi daha aşağıda anıyor",
+      "tookPlace": "Yerinizi {rival} aldı",
+      "more": "…ve {count} tane daha",
+      "open": "Kaybettiklerinizi görün"
     },
     "button": "Görünürlük'ü aç",
     "footer": "Bunu, {brand} için Günlük Özet açık olduğu için alıyorsunuz.",

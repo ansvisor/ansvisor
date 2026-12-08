@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} in der Vorwoche",
+      "lost": "{losses, plural, one {# Platz} other {# Plätze}} in KI-Antworten verloren, bei {prompts, plural, one {# Prompt} other {# Prompts}}, gegenüber der Vorwoche.",
+      "lostRival": "{rival} hat die meisten übernommen.",
+      "lostOpen": "Ansehen",
       "actions": "Aktionen",
       "dueOrLate": "fällig oder überfällig",
       "drafts": "Entwürfe",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} ist stark gestiegen, von {from} (die 7 Tage davor) auf {to} (die letzten 7 Tage)",
       "competitorCrossed": "{competitor} liegt in den letzten 7 Tagen über Ihrem Sichtbarkeitswert ({competitorRate} vs. {brandRate})",
       "lostCitations": "Der Prompt mit hohem Volumen „{prompt}“ zitiert Sie seit 3 Läufen in Folge nicht mehr"
+    },
+    "lost": {
+      "title": "↘ Diese Woche verloren",
+      "summary": "Sie haben {losses, plural, one {# Platz} other {# Plätze}} in KI-Antworten verloren, bei {prompts, plural, one {# Prompt} other {# Prompts}}. Ein Platz ist ein Prompt auf einer KI-Engine, der Sie in den 7 Tagen davor genannt hat und Sie in den letzten 7 Tagen nicht mehr oder 2 oder mehr Positionen tiefer nennt.",
+      "rival": "{rival} hat die meisten übernommen: {count, plural, one {# Platz} other {# Plätze}}.",
+      "back": "{regained} der {lastWeek} in der Vorwoche verlorenen Plätze sind zurück.",
+      "gone": "„{prompt}“ auf {engine}: nennt Sie nicht mehr",
+      "dropped": "„{prompt}“ auf {engine}: von #{before} auf #{now}",
+      "lower": "„{prompt}“ auf {engine}: nennt Sie weiter unten",
+      "tookPlace": "{rival} hat Ihren Platz eingenommen",
+      "more": "…und {count} weitere",
+      "open": "Sehen, was Sie verloren haben"
     },
     "button": "Sichtbarkeit öffnen",
     "footer": "Sie erhalten diese E-Mail, weil der Daily Pulse für {brand} aktiviert ist.",

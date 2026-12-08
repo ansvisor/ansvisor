@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} la semana anterior",
+      "lost": "{losses, plural, one {# posición perdida} many {# posiciones perdidas} other {# posiciones perdidas}} en las respuestas de IA, en {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}, respecto a la semana anterior.",
+      "lostRival": "{rival} se llevó la mayoría.",
+      "lostOpen": "Verlas",
       "actions": "Acciones",
       "dueOrLate": "pendientes o atrasadas",
       "drafts": "Borradores",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} se disparó de {from} (los 7 días anteriores) a {to} (los últimos 7 días)",
       "competitorCrossed": "{competitor} superó su puntuación de visibilidad en los últimos 7 días ({competitorRate} frente a {brandRate})",
       "lostCitations": "El prompt de alto volumen «{prompt}» lleva 3 ejecuciones seguidas sin citarle"
+    },
+    "lost": {
+      "title": "↘ Perdido esta semana",
+      "summary": "Perdió {losses, plural, one {# posición} many {# posiciones} other {# posiciones}} en las respuestas de IA, en {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}. Una posición es un prompt en un motor de IA que le mencionaba en los 7 días anteriores y que, en los últimos 7 días, ya no le menciona o le menciona 2 o más puestos más abajo.",
+      "rival": "{rival} se llevó la mayoría: {count, plural, one {# posición} many {# posiciones} other {# posiciones}}.",
+      "back": "Ha recuperado {regained} de las {lastWeek} posiciones perdidas la semana anterior.",
+      "gone": "«{prompt}» en {engine}: ya no le menciona",
+      "dropped": "«{prompt}» en {engine}: del #{before} al #{now}",
+      "lower": "«{prompt}» en {engine}: le menciona más abajo",
+      "tookPlace": "{rival} ocupó su lugar",
+      "more": "…y {count} más",
+      "open": "Ver lo que perdió"
     },
     "button": "Abrir Visibilidad",
     "footer": "Recibe este correo porque el Resumen diario está activado para {brand}.",

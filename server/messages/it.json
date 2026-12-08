@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} la settimana prima",
+      "lost": "{losses, plural, one {# piazzamento perso} many {# piazzamenti persi} other {# piazzamenti persi}} nelle risposte IA, su {prompts, plural, one {# prompt} many {# prompt} other {# prompt}}, rispetto alla settimana prima.",
+      "lostRival": "{rival} ne ha conquistati di più.",
+      "lostOpen": "Vedili",
       "actions": "Azioni",
       "dueOrLate": "in scadenza o in ritardo",
       "drafts": "Bozze",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} è balzato da {from} (i 7 giorni precedenti) a {to} (gli ultimi 7 giorni)",
       "competitorCrossed": "{competitor} ha superato il tuo punteggio di visibilità negli ultimi 7 giorni ({competitorRate} contro {brandRate})",
       "lostCitations": "Il prompt ad alto volume “{prompt}” non ti cita più da 3 esecuzioni consecutive"
+    },
+    "lost": {
+      "title": "↘ Persi questa settimana",
+      "summary": "Hai perso {losses, plural, one {# piazzamento} many {# piazzamenti} other {# piazzamenti}} nelle risposte IA, su {prompts, plural, one {# prompt} many {# prompt} other {# prompt}}. Un piazzamento è un prompt su un motore IA che ti nominava nei 7 giorni precedenti e che, negli ultimi 7 giorni, non ti nomina più o ti nomina 2 o più posizioni più in basso.",
+      "rival": "{rival} ne ha conquistati di più: {count, plural, one {# piazzamento} many {# piazzamenti} other {# piazzamenti}}.",
+      "back": "{regained} dei {lastWeek} piazzamenti persi la settimana precedente sono tornati.",
+      "gone": "“{prompt}” su {engine}: non ti nomina più",
+      "dropped": "“{prompt}” su {engine}: da #{before} a #{now}",
+      "lower": "“{prompt}” su {engine}: ti nomina più in basso",
+      "tookPlace": "{rival} ha preso il tuo posto",
+      "more": "…e altri {count}",
+      "open": "Vedi cosa hai perso"
     },
     "button": "Apri Visibilità",
     "footer": "Ricevi questa e-mail perché il Daily Pulse è attivo per {brand}.",

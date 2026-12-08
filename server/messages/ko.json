@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "전주 {count}",
+      "lost": "전주 대비 {prompts, plural, other {Prompt #개}}에서 AI 답변 속 {losses, plural, other {자리 #개}}를 잃었습니다.",
+      "lostRival": "가장 많이 가져간 곳은 {rival}입니다.",
+      "lostOpen": "확인하기",
       "actions": "액션",
       "dueOrLate": "마감 또는 지연",
       "drafts": "초안",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor}이(가) {from}(이전 7일)에서 {to}(최근 7일)(으)로 급상승했습니다",
       "competitorCrossed": "최근 7일 동안 {competitor}의 가시성 점수가 회원님을 넘어섰습니다({competitorRate} 대 {brandRate})",
       "lostCitations": "검색량이 많은 Prompt “{prompt}”에서 3회 연속 인용되지 않았습니다"
+    },
+    "lost": {
+      "title": "↘ 이번 주 잃은 자리",
+      "summary": "AI 답변의 {prompts, plural, other {Prompt #개}}에서 {losses, plural, other {자리 #개}}를 잃었습니다. 자리란 한 AI 엔진의 Prompt 중 이전 7일 동안 회원님을 언급했지만 최근 7일 동안 언급하지 않거나 2단계 이상 낮은 순위로 언급한 경우를 말합니다.",
+      "rival": "가장 많이 가져간 곳은 {rival}입니다: {count, plural, other {자리 #개}}.",
+      "back": "전주에 잃은 자리 {lastWeek}개 중 {regained}개를 되찾았습니다.",
+      "gone": "{engine}의 “{prompt}”: 더 이상 언급하지 않음",
+      "dropped": "{engine}의 “{prompt}”: #{before}에서 #{now}(으)로",
+      "lower": "{engine}의 “{prompt}”: 더 낮은 순위로 언급",
+      "tookPlace": "{rival}이(가) 자리를 차지함",
+      "more": "…외 {count}개",
+      "open": "잃은 자리 확인하기"
     },
     "button": "가시성 열기",
     "footer": "{brand}에 일간 펄스가 켜져 있어 이 메일을 받으셨습니다.",
