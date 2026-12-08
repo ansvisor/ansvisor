@@ -1,0 +1,484 @@
+{
+  "firstResults": {
+    "subject": "您的首批结果已就绪：{brand}",
+    "title": "您的首批结果已就绪",
+    "body": "AI 助手首次回答了 {brand} 的 Prompt。查看您与竞争对手相比所处的位置，以及行动中心里的首批行动。",
+    "button": "查看结果",
+    "footer": "此邮件仅在您的首次跟踪完成时发送一次。"
+  },
+  "ownKey": {
+    "title": "您用于 Ansvisor 的 AI 密钥无法使用",
+    "reminderSubject": "提醒：您用于 Ansvisor 的 AI 密钥仍无法使用",
+    "body": "{why}{workspace} 中的聊天和智能体依靠此密钥运行，因此使用该密钥的智能体已暂停。它们的运行均未转为占用您方案的 AI 限额。",
+    "fix": "请打开“设置 › AI 提供商”更换或测试密钥。因此暂停的智能体会在密钥恢复可用后自动重新开始。",
+    "button": "打开 AI 提供商",
+    "footer": "您收到此邮件，是因为您是该工作区的管理员，并在聊天设置中开启了“当 Agent 需要我时通知我”。",
+    "reminderFooter": "提醒：该密钥已有 3 天无法使用。此提醒仅发送一次。",
+    "fallbackWorkspace": "您的工作区",
+    "why": {
+      "invalid": "{provider} 拒绝了您工作区的密钥。",
+      "noCredit": "您的 {provider} 账户余额不足。",
+      "model": "{provider} 无法访问为您的密钥设置的模型。",
+      "unreadable": "已保存的 {provider} 密钥无法再读取。",
+      "other": "您的 {provider} 密钥无法使用。"
+    }
+  },
+  "ownKeyLimit": {
+    "title100": "您的智能体已达到 AI 密钥的每月限额",
+    "title80": "您的智能体已用掉 AI 密钥每月限额的 80%",
+    "spent": "{cap} 中的约 {used}",
+    "body100": "在 {workspace} 中，智能体本月已用掉可通过您自有 AI 密钥花费的 {spent}，因此使用该密钥运行的智能体已暂停。它们会在 {renews} 月度续期时自动重新开始，或在管理员于“设置 › AI 提供商”中调高限额后重新开始。您自己使用的聊天仍可正常使用。",
+    "body80": "在 {workspace} 中，智能体本月已用掉可通过您自有 AI 密钥花费的 {spent}。达到限额后，它们将暂停，直至 {renews} 月度续期，或直至管理员在“设置 › AI 提供商”中调高限额。",
+    "estimate": "以上金额按提供商标价估算，实际以提供商账单为准。",
+    "button": "打开 AI 提供商",
+    "footer": "您收到此邮件，是因为您是该工作区的管理员，并在聊天设置中开启了“当 Agent 需要我时通知我”。",
+    "fallbackWorkspace": "您的工作区"
+  },
+  "notifications": {
+    "change": "更改您接收的邮件",
+    "categories": {
+      "growth": "增长",
+      "protect": "防护",
+      "recover": "恢复",
+      "fix": "修复",
+      "compete": "竞争"
+    },
+    "critical": {
+      "subjectOne": "{brand}：新增一项“极高”优先级行动 {code}",
+      "subjectMany": "{brand}：{count, plural, other {新增 # 项“极高”优先级行动}}",
+      "title": "{count, plural, other {新增 # 项“极高”优先级行动}}",
+      "item": "{code} · {category}",
+      "lineOne": "{brand} 新增一项“极高”优先级行动 {item}：这是当前最重要的事项之一。",
+      "lineMany": "自昨天以来，{brand} {count, plural, other {新增了 # 项“极高”优先级行动}}：",
+      "button": "{count, plural, =1 {打开该行动} other {打开“行动”}}",
+      "why": "您收到此邮件，是因为您选择了接收新的“极高”优先级行动通知。"
+    },
+    "due": {
+      "subject": "{brand}：分配给您的 {count, plural, other {# 项行动}}{late, plural, =0 {今日到期} other {已到期或逾期}}",
+      "title": "{count, plural, other {您有 # 项行动已到期}}",
+      "line": "在 {brand} 中，分配给您的 {count, plural, other {# 项行动}}今日到期或已逾期：",
+      "item": "{code} · {category} · {late, plural, =0 {今日到期} other {{date} 到期，已逾期 # 天}}",
+      "button": "{count, plural, =1 {打开该行动} other {打开“行动”}}",
+      "why": "您收到此邮件，是因为您选择了接收分配给您的到期或逾期行动通知。"
+    },
+    "weekly": {
+      "subject": "{brand}：您在行动中心的一周",
+      "title": "{brand}：行动中心的一周",
+      "line": "过去七天，{completed, plural, other {已完成 # 项行动}}；{open, plural, other {# 项未完成}}。",
+      "next": "接下来，按优先级：",
+      "item": "{code} · {category}",
+      "button": "打开“行动”",
+      "why": "您收到此邮件，是因为您选择了“每周行动摘要”。"
+    },
+    "audits": {
+      "finishedSubject": "{brand}：{count, plural, other {# 项审核已完成}}",
+      "finishedTitle": "{count, plural, other {# 项审核已完成}}",
+      "finishedLine": "{brand}：{count, plural, other {已审核 # 个页面}}，平均 {average}：",
+      "finishedItem": "{page}：{score}",
+      "finishedWhy": "您收到此邮件，是因为您选择了在审核完成时接收通知。",
+      "droppedSubject": "{brand}：{count, plural, other {# 个页面的得分下降}}",
+      "droppedTitle": "{count, plural, other {# 个页面的得分下降}}",
+      "droppedLine": "{brand}：{count, plural, other {# 个页面}}的得分比上次审核低了 {points} 分或以上：",
+      "droppedItem": "{page}：{before} → {score}",
+      "droppedWhy": "您收到此邮件，是因为您选择了在页面得分下降时接收通知。",
+      "more": "以及另外 {count} 个",
+      "button": "{count, plural, =1 {打开该审核} other {打开网站审计}}"
+    },
+    "runs": {
+      "subjectOne": "{brand}：{agent} 运行{status}",
+      "subjectMany": "{brand}：{count, plural, other {# 次智能体运行已结束}}",
+      "title": "{count, plural, other {# 次智能体运行已结束}}",
+      "line": "在 {brand} 中，{count, plural, other {# 次代表您执行的运行已结束}}：",
+      "item": "{agent}：{status}",
+      "status": {
+        "done": "已完成",
+        "failed": "失败",
+        "stopped": "已停止"
+      },
+      "deletedAgent": "已删除的智能体",
+      "button": "{count, plural, =1 {打开运行记录} other {打开智能体}}",
+      "why": "您收到此邮件，是因为您选择了在智能体运行结束时接收通知。"
+    },
+    "usage": {
+      "subject": "您的工作区已使用每月 AI 限额的 {threshold}%",
+      "title": "已使用每月 AI 限额的 {threshold}%",
+      "line": "您的工作区已使用本月 AI 限额的 80%。限额将于 {date} 重置；在此之前，增加 AI 用量或升级到更高方案可让工作继续进行。",
+      "lineFull": "您的工作区已用尽本月的 AI 限额：除非您增加 AI 用量或升级到更高方案，否则 AI 工作将等到 {date} 重置后再进行。",
+      "button": "打开账单",
+      "why": "您收到此邮件，是因为您是该工作区的管理员。"
+    },
+    "drafts": {
+      "subject": "{brand}：{count, plural, other {# 份草稿}}等待您审阅",
+      "title": "{count, plural, other {# 份草稿等待您审阅}}",
+      "line": "{brand} 的内容库中有 {count, plural, other {# 份草稿}}处于审核中：",
+      "untitled": "无标题草稿",
+      "more": "以及另外 {count} 份",
+      "button": "打开“内容库 › 审核中”",
+      "why": "您收到此邮件，是因为您选择了接收等待您审阅的草稿通知。"
+    },
+    "summary": {
+      "subject": "您在 Ansvisor 的一周",
+      "subjectWith": "您在 Ansvisor 的一周：{title}",
+      "subjectWaiting": "您在 Ansvisor 的一周：{count, plural, other {# 项事务}}待查看",
+      "product": "Ansvisor",
+      "preheader": "{facts}。",
+      "factVisits": "{count, plural, other {# 次 AI 访问}}",
+      "factDue": "{count, plural, other {# 项行动到期}}",
+      "factDrafts": "{count, plural, other {# 份草稿待审阅}}",
+      "factDone": "{count, plural, other {# 项行动已完成}}",
+      "eyebrow": "您的一周 · {from} – {to}",
+      "titleTraffic": "{brand} 来自 AI 的访问量增长了 {pct}",
+      "titleVisibility": "{brand} 的可见度上升了 {change} 分",
+      "titleWaiting": "{count, plural, other {# 项事务等待您处理}}",
+      "titleOne": "您在 {brand} 的一周",
+      "titleMany": "您所有品牌的一周",
+      "leadOne": "这是您在 {brand} 的一周，尽在一封邮件中。",
+      "leadMany": "这是您 {count} 个品牌的一周，尽在一封邮件中。",
+      "visibility": "可见度",
+      "pointsUp": "▲ +{change}",
+      "pointsDown": "▼ −{change}",
+      "same": "与上周持平",
+      "aiVisits": "AI 访问量",
+      "pctUp": "▲ +{pct}",
+      "pctDown": "▼ −{pct}",
+      "weekBefore": "前一周为 {count}",
+      "actions": "行动",
+      "dueOrLate": "到期或逾期",
+      "drafts": "草稿",
+      "toReview": "待审阅",
+      "next": "接下来：{items}",
+      "nextDue": "{count, plural, other {# 项行动到期或逾期}}",
+      "nextDrafts": "{count, plural, other {# 份草稿等待您处理}}",
+      "open": "打开 →",
+      "week": "上周完成了 {completed, plural, other {# 项行动}}，{open} 项未完成。",
+      "nothingWaiting": "没有待处理的事项。",
+      "upNext": "接下来：{items}。",
+      "moreBrands": "本周还有 {count, plural, other {# 个品牌}}有新动态，请在 Ansvisor 中查看。",
+      "button": "打开本周概览 →",
+      "why": "每周一：可见度、AI 流量、行动、行动中心和草稿，汇总在一封摘要中。可在此开启或关闭各部分："
+    }
+  },
+  "autoAudit": {
+    "subject": "网站审计：{summary}",
+    "title": "自动审核已完成",
+    "summary": "已审核 {pages, plural, other {# 个页面}} · {issues, plural, other {# 个严重问题}}",
+    "brandLine": "{brand}：{summary}",
+    "headline": "{summary} · 下次运行：{date}",
+    "failed": "{count, plural, other {# 个页面}}无法审核，将留待下次运行。",
+    "button": "打开网站审计",
+    "footer": "您收到此邮件，是因为“网站审核设置”中已开启自动审核邮件。",
+    "change": "更改设置"
+  },
+  "goLive": {
+    "publishedSubject": "{agent} 已在 {site} 上发布“{title}”",
+    "webhookSubject": "{agent} 已将“{title}”发送到您的 webhook",
+    "draftSubject": "{agent} 已将“{title}”作为草稿发送到 {cms}",
+    "publishedBody": "{agent} 已通过 {cms} 在 {site} 上发布了{brand}的页面“{title}”，无需任何点击。管理员已允许此智能体自动发布并发送。",
+    "publishedNext": "发布前已通过“质量”检查和品牌事实核对。页面现已上线：请检查；如果它不应上线，请在聊天收件箱中该通知上使用“下线”。",
+    "webhookBody": "{agent} 已将{brand}的页面“{title}”发送到您的 webhook，无需任何点击。管理员已允许此智能体自动发布并发送。",
+    "webhookNext": "发送前已通过“质量”检查和品牌事实核对。Ansvisor 无法撤回发送到 webhook 的内容：后续如何处理由您的工作流决定。",
+    "draftBody": "{agent} 已将{brand}的页面“{title}”作为草稿发送到 {cms}，无需任何点击。管理员已允许此智能体自动发布并发送。",
+    "draftNext": "发送前已通过“质量”检查和品牌事实核对。目前尚未上线任何内容：该页面作为草稿在 {cms} 中等待。",
+    "openLive": "打开已上线页面",
+    "openPage": "打开页面",
+    "openRun": "打开运行记录",
+    "footer": "您收到此邮件，是因为您是该智能体的所有者或其通知对象之一，并在聊天设置中开启了“当 Agent 需要我时通知我”。",
+    "yourWebhook": "您的 webhook",
+    "fallbackBrand": "您",
+    "untitled": "无标题页面",
+    "offSubject": "{agent} 不再自动发布",
+    "offBody": "{agent} 已更改，因此不再自动发布。如果您仍希望它自动发布，请重新开启：由管理员在该智能体的“模式与审批”步骤中勾选“自动发布并发送”。",
+    "openAgent": "打开智能体",
+    "offFooter": "您收到此邮件，是因为您是允许该智能体的管理员或其所有者，并在聊天设置中开启了“当 Agent 需要我时通知我”。"
+  },
+  "needsYou": {
+    "subject": "{agent} 需要您处理",
+    "body": "{agent} 已暂停，以便向您提问或等待您确认某项更改。您回复后它将继续。",
+    "bodyOnBrand": "{agent} 在 {brand} 上已暂停，以便向您提问或等待您确认某项更改。您回复后它将继续。",
+    "nothingChanged": "等待期间未更改或发送任何内容。",
+    "button": "打开运行记录",
+    "footer": "您收到此邮件，是因为该智能体代表您运行，并且您在聊天设置中开启了“当 Agent 需要我时通知我”。每次运行仅发送一次。"
+  },
+  "agentPlan": {
+    "subject": "{operator}（{brand}）：{headline}",
+    "openChat": "打开其聊天",
+    "waitsLabel": "等待您处理：",
+    "waits": "{count, plural, other {# 个智能体}}。请从各自的聊天中打开。",
+    "waitsApproveAll": "{count, plural, other {# 个智能体}}。请从各自的聊天中打开，或在收件箱中一次性批准对同一草稿的更改。",
+    "openSummary": "打开摘要",
+    "approveAll": "在收件箱中全部批准",
+    "footer": "您收到此邮件，是因为该智能体代表您运行，并且您在聊天设置中开启了“当 Agent 需要我时通知我”。每个计划仅发送一次。"
+  },
+  "planSummary": {
+    "state": {
+      "done": "已完成",
+      "failed": "失败",
+      "stopped": "已停止",
+      "waiting": "等待您处理",
+      "working": "仍在运行",
+      "notStarted": "未开始"
+    },
+    "count": {
+      "drafts": "{count, plural, other {已保存 # 份草稿}}",
+      "findings": "{count, plural, other {# 项行动中心发现}}",
+      "tasks": "{count, plural, other {# 项任务待审阅}}",
+      "shipped": "{count, plural, other {已发送或发布 # 个页面}}"
+    },
+    "hiddenAgent": "您无权查看的智能体",
+    "anAgent": "一个智能体",
+    "noChanges": "无更改",
+    "usedOf": "已用其 {share} 中的 {used}",
+    "total": "AI 用量：当日 {budget} 预算中已用 {used}，包括该计划本身的运行。",
+    "noneStarted": "未启动任何智能体",
+    "headline": "{total, plural, other {# 个智能体}}中已完成 {done} 个",
+    "waiting": "{count, plural, other {# 个}}等待您处理",
+    "plan": "{operator} 为 {day} 在 {brand} 上启动的智能体",
+    "partial": "无法读取{plan}所完成的工作，因此此处仅显示每个智能体的状态。",
+    "done": "{plan}均已完成，或正在等待您处理。",
+    "deadline": "{plan}中有部分仍在运行：以下是它们当前的状态。它们会继续运行。"
+  },
+  "pulse": {
+    "titleWeek": "每周 Pulse",
+    "titleDay": "每日 Pulse",
+    "windowWeek": "过去 7 天",
+    "windowDay": "过去 24 小时",
+    "subject": "{brand} {title} — 可见度得分 {rate}/100，7 日平均 {weekRate}/100（{trend} 分）",
+    "heading": "{title} — {brand}",
+    "intro": "{window}内，您的品牌在 AI 回答中的表现。涉及其他时间段的条目会注明该时间段。",
+    "kpi": {
+      "visibility": "可见度得分",
+      "trend": "7 日平均",
+      "mentions": "提及",
+      "citations": "引用次数",
+      "sentiment": "正面情感",
+      "prompts": "有提及的 Prompt"
+    },
+    "score": "{value}/100",
+    "trendChange": "较前 7 天 {change} 分",
+    "promptsValue": "{visible}/{total}",
+    "promptsNote": "{count, plural, other {{window}内有回答的 Prompt 共 {total} 个}}",
+    "pts": "{value} 分",
+    "degraded": "今天 {platforms} 的数据采集出现降级，因此已暂停下降检测——{count, plural, other {相关平台}}的数据可能会显得偏低。",
+    "highlights": "✦ 亮点",
+    "warnings": "⚠ 需注意",
+    "highlight": {
+      "firstCitation": "{link} 首次被引用",
+      "firstCitationPrompt": "{link} 首次被引用 — “{prompt}”",
+      "promptGain": "“{prompt}”在过去 7 天的可见度得分较前 7 天提升了 {gain}",
+      "competitorOvertaken": "过去 7 天内，您在排行榜上超过了 {competitor}（可见度得分 {brandRate} 对比 {competitorRate}）",
+      "newEngine": "首次出现在 {platform} 上"
+    },
+    "warning": {
+      "sharpDrop": "可见度得分大幅下降：从前 7 天到过去 7 天变化 {change}",
+      "slipping": "可见度得分正在下滑：从前 7 天到过去 7 天变化 {change}",
+      "competitorSurge": "{competitor} 从 {from}（前 7 天）跃升至 {to}（过去 7 天）",
+      "competitorCrossed": "过去 7 天内，{competitor} 的可见度得分超过了您（{competitorRate} 对比 {brandRate}）",
+      "lostCitations": "高搜索量 Prompt“{prompt}”已连续 3 次运行未引用您"
+    },
+    "button": "打开可见度",
+    "footer": "您收到此邮件，是因为 {brand} 已开启每日 Pulse。",
+    "manage": "管理通知设置"
+  },
+  "trafficDigest": {
+    "subject": "{brand} 上周的 AI 流量：{count}{change}",
+    "visitCount": "{count, plural, other {# 次 AI 访问}}",
+    "eyebrow": "Ansvisor · AI 流量每周摘要",
+    "intro": "AI 助手对您网站的访问，{range}",
+    "aiVisits": "AI 访问量",
+    "changeOnWeekBefore": "较前一周 {arrow} {pct}",
+    "prevWeek": "前一周为 {count}",
+    "noneWeekBefore": "前一周无访问",
+    "topPlatform": "最佳平台",
+    "visits": "{count, plural, other {# 次访问}}",
+    "noAiVisits": "无 AI 访问",
+    "share": "流量占比",
+    "shareSub": "占 Analytics 中全部会话",
+    "citedNotClicked": "被引用但未被点击",
+    "citedSub": "{count, plural, other {被 AI 回答引用的页面}}",
+    "byDay": "每日 AI 访问量",
+    "byPlatform": "按平台",
+    "topChanges": "主要变化",
+    "button": "打开 AI 流量 →",
+    "footer": "您收到此邮件，是因为 {brand} 已开启 AI 流量每周摘要。",
+    "manage": "管理通知设置",
+    "summary": {
+      "none": "上周：没有来自 AI 引荐的访问。",
+      "lastWeek": "上周：{count, plural, other {# 次 AI 引荐访问}}",
+      "shareOf": "占全部流量的 {share}",
+      "up": "较前一周增长 {pct}",
+      "down": "较前一周下降 {pct}",
+      "topAndBest": "{platform} 带来的访问最多（{visits}），其访客的转化率也最高（{rate} 的访问产生了关键事件）。",
+      "top": "{platform} 带来的访问最多（{visits}）",
+      "best": "{platform} 的访客转化率最高（{rate} 的访问产生了关键事件）",
+      "cited": "{count, plural, other {# 个页面在 AI 回答中被引用，但没有获得点击。}}",
+      "untracked": "{count, plural, other {# 个有点击的 Google 查询尚未作为 Prompt 跟踪。}}"
+    },
+    "change": {
+      "broken": "{count, plural, other {AI 访客访问的 # 个页面不存在}}",
+      "brokenOnly": "{pages}。",
+      "brokenPage": "{pages}：{page}。",
+      "brokenRedirect": "{pages}：{page}，请重定向至 {target}。",
+      "platformNew": "{name} 带来了 {count, plural, other {# 次 AI 访问}}，前一周为 0。",
+      "pageNew": "{name} 获得了 {count, plural, other {# 次 AI 访问}}，前一周为 0。",
+      "platformUp": "{name} 带来了 {count, plural, other {# 次 AI 访问}}，高于此前的 {before}。",
+      "platformDown": "{name} 带来了 {count, plural, other {# 次 AI 访问}}，低于此前的 {before}。",
+      "pageUp": "{name} 获得了 {count, plural, other {# 次 AI 访问}}，高于此前的 {before}。",
+      "pageDown": "{name} 获得了 {count, plural, other {# 次 AI 访问}}，低于此前的 {before}。"
+    }
+  },
+  "schedule": {
+    "subject": "{title}：您的定时任务结果",
+    "ran": "您的定时任务已运行。以下是其发现的内容。",
+    "attached": "报告已作为 PDF 附上。",
+    "openToRead": "在 Chat 中打开即可阅读全文并下载。",
+    "openInChat": "在 Chat 中打开",
+    "pause": "暂停此任务",
+    "failedTitle": "{title} 未运行",
+    "pausedTitle": "{title} 已暂停",
+    "failedNext": "它将在下一个预定时间再次运行。如需立即尝试，请打开该任务并点击“立即运行”。",
+    "pausedNext": "在其页面上重新开启之前，它将保持关闭状态。",
+    "retry": "重试",
+    "openJob": "打开任务",
+    "footer": "您收到此邮件，是因为 {sender} 中的此定时任务会通过电子邮件发送其结果。可在其页面上暂停该任务或更改收件人。"
+  },
+  "outside": {
+    "attached": "完整报告已作为 PDF 附上。",
+    "sentBy": "由 {workspace} 的 {person} 通过 Ansvisor 发送",
+    "fallbackPerson": "一位团队成员",
+    "fallbackWorkspace": "其工作区"
+  },
+  "lifecycle": {
+    "why": "您收到此邮件，是因为您开始了 Ansvisor 免费试用。",
+    "unsubscribe": "退订",
+    "day2Ideas": {
+      "subject": "您的 {count} 个 AI Prompt 灵感已就绪",
+      "preheader": "从您的市场中挑选出 {count} 个 Prompt 灵感，这里展示其中 {shown} 个。",
+      "eyebrow": "为 {brand} 准备的 {count} 个灵感",
+      "title": "买家向 AI 提出的问题。{brand} 出现在答案中吗？",
+      "intro": "我们挑选了 {count} 个人们就与您类似的企业向 ChatGPT、Gemini 和 Google AI 提出的问题。以下是其中 {shown} 个：",
+      "tableHead": "前 {shown} 个（共 {count} 个）· 预估每月 AI 搜索量",
+      "perMonth": "/月",
+      "more": "+ 列表中还有 {more} 个等待您查看",
+      "button": "查看全部 {count} 个灵感 →",
+      "note": "一键添加您想要的问题。随时刷新列表，发现新的增长机会。"
+    },
+    "day3Competitor": {
+      "subject": "{competitor} 在 AI 回答中领先于您",
+      "preheader": "AI 推荐了 {competitor} {theirs, plural, other {# 次}}，推荐 {brand} {yours} 次。这是您的第一步。",
+      "eyebrow": "{brand} · 过去 {days} 天",
+      "title": "{competitor} 在 AI 回答中领先于您",
+      "scoreLead": "AI 可见度得分（满分 100）：",
+      "you": "{brand}（您）",
+      "platformsLead": "各品牌被推荐的次数：",
+      "versus": "对比",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "您的第一步",
+      "moveTopLine": "这是您当前优先级最高的行动。",
+      "moveGenericTitle": "找到缩小与 {competitor} 差距的举措",
+      "moveGenericLine": "行动中心按影响力排序，列出应优先处理的事项。",
+      "moveLink": "在行动中心开始 →",
+      "moveGenericLink": "打开行动中心 →",
+      "button": "查看所有竞争对手 →",
+      "addButton": "+ 添加竞争对手",
+      "addNote": "添加更多竞争对手，发现更多您可以赢得的问题。"
+    },
+    "day5AskChat": {
+      "subject": "在任何页面向 Ansvisor 提问",
+      "preheader": "每个页面都能打开 Chat：完成设置、理解数据、采取行动。",
+      "eyebrow": "提示 · 询问 Chat",
+      "title": "在任何页面向 Ansvisor 提问",
+      "intro": "Chat 会在每个页面的侧边打开。用您自己的话提问，它会根据您的数据作答。",
+      "heroAlt": "在 Prompts 页面侧边打开的“询问 Chat”",
+      "uses": {
+        "setUp": {
+          "title": "完成设置",
+          "ask": "“帮我为我的市场挑选 Prompt。”"
+        },
+        "understand": {
+          "title": "理解数据",
+          "ask": "“为什么我的可见度本周下降了？”"
+        },
+        "act": {
+          "title": "采取行动",
+          "ask": "“写一个对比页面，并把它添加到我的行动中。”"
+        }
+      },
+      "button": "询问 Chat →",
+      "chatOnlyTitle": "更喜欢只在 Chat 中工作？",
+      "chatOnlyLine": "点击左侧菜单顶部、logo 旁边的{chat}。",
+      "chatName": "聊天",
+      "chatMenuAlt": "左侧菜单顶部的“聊天”按钮",
+      "mcpTitle": "或在您自己的 AI 中使用 Ansvisor",
+      "mcpLine": "通过 MCP 连接，向 Claude、ChatGPT 等询问您的品牌。",
+      "mcpLink": "如何连接 →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "其他"
+    },
+    "day8Offer": {
+      "subject": "您的免费试用已结束，下一篇章等您出手",
+      "why": "您收到此邮件，是因为您的 Ansvisor 免费试用已结束。",
+      "used": {
+        "preheader": "您的数据已保存。首月立减 {offer}%，或按年付费节省 {yearly}%。",
+        "eyebrow": "您的免费试用已结束",
+        "title": "您的下一篇章正等您出手",
+        "intro": "您的数据和设置均已保存。立即开始您的方案，享{offer}，从上次中断的地方继续。",
+        "offer": "首月立减 {percent}%",
+        "recapLead": "您与 {brand} 的 {days} 天：",
+        "promptsTracked": "跟踪的 Prompt",
+        "visibility": "可见度",
+        "aiVisits": "AI 访问量",
+        "up": "▲ {days} 天内 +{delta}",
+        "down": "▼ {days} 天内 −{delta}"
+      },
+      "low": {
+        "preheader": "买家向 AI 提出了 {questions, plural, other {# 个问题}}。AI 提到 {competitor} {theirs, plural, other {# 次}}，提到您 {yours} 次。",
+        "eyebrow": "您的免费试用已结束 · 下一篇章等您开启",
+        "title": "AI 推荐了 {competitor} {theirs, plural, other {# 次}}。{brand}：{yours} 次。",
+        "intro": "Ansvisor 向 {platforms} 提出了您的买家会问的 {questions, plural, other {# 个问题}}。在 {answers, plural, other {# 条回答}}中被提及的次数：",
+        "ai": "AI",
+        "list": "{first} 和 {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand}（您）",
+        "missedHead": "AI 回答中未提及您的问题",
+        "missedYou": "✗ 您",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "为何重要：",
+      "need": "如今，买家会问 ChatGPT 和 Google AI 该买什么。如果 AI 没有提到您，他们就会选择别人。Ansvisor 会告诉您原因，以及应优先修复什么。",
+      "benefitsHead": "团队选择 Ansvisor 的理由",
+      "benefits": {
+        "win": {
+          "title": "从 AI 赢得客户",
+          "body": "每天在 ChatGPT、Gemini 和 Google AI 上提出您的买家会问的问题。"
+        },
+        "fix": {
+          "title": "知道先修复什么",
+          "body": "行动中心对能赢得最多回答的举措进行排序。"
+        },
+        "revenue": {
+          "title": "看到收入",
+          "body": "来自 Google Analytics 的 AI 访问量、关键事件及其落地页面。"
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "首月",
+      "yearly": "按年付费 −{percent}%",
+      "perMonth": "/月",
+      "billed": "按年计费 {amount}",
+      "button": "选择您的方案 →",
+      "offerNote": "限时优惠：月付方案首月立减 {percent}%。无需优惠码。"
+    }
+  }
+}

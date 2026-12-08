@@ -1,0 +1,484 @@
+{
+  "firstResults": {
+    "subject": "I tuoi primi risultati sono pronti: {brand}",
+    "title": "I tuoi primi risultati sono pronti",
+    "body": "Gli assistenti IA hanno risposto per la prima volta ai prompt di {brand}. Scopri come ti posizioni rispetto ai tuoi concorrenti e le prime azioni nel Centro azioni.",
+    "button": "Vedi i tuoi risultati",
+    "footer": "Te la inviamo una sola volta, quando termina il tuo primo monitoraggio."
+  },
+  "ownKey": {
+    "title": "La tua chiave IA per Ansvisor non funziona",
+    "reminderSubject": "Promemoria: la tua chiave IA per Ansvisor non funziona ancora",
+    "body": "{why} La Chat e gli agenti in {workspace} funzionano con questa chiave, quindi gli agenti che la usano sono in pausa. Nessuna delle loro esecuzioni è passata al limite IA del tuo piano.",
+    "fix": "Apri Impostazioni › Provider IA per sostituire o testare la chiave. Gli agenti messi in pausa per questo motivo ripartono da soli appena la chiave funziona.",
+    "button": "Apri Provider IA",
+    "footer": "Ricevi questa e-mail come Amministratore dello spazio di lavoro, per via dell'opzione Avvisami quando un agente richiede il mio intervento nelle tue impostazioni di Chat.",
+    "reminderFooter": "Un promemoria: la chiave non funziona da 3 giorni. Ne inviamo uno solo.",
+    "fallbackWorkspace": "questo spazio di lavoro",
+    "why": {
+      "invalid": "{provider} ha rifiutato la chiave del tuo spazio di lavoro.",
+      "noCredit": "Il credito del tuo account {provider} è esaurito.",
+      "model": "{provider} non riesce a raggiungere il modello impostato per la tua chiave.",
+      "unreadable": "La tua chiave {provider} salvata non è più leggibile.",
+      "other": "La tua chiave {provider} non funziona."
+    }
+  },
+  "ownKeyLimit": {
+    "title100": "I tuoi agenti hanno raggiunto il limite mensile sulla tua chiave IA",
+    "title80": "I tuoi agenti hanno usato l'80% del limite mensile sulla tua chiave IA",
+    "spent": "circa {used} dei {cap}",
+    "body100": "In {workspace}, gli agenti hanno usato {spent} che possono spendere sulla tua chiave IA questo mese, quindi gli agenti che la usano sono in pausa. Ripartono da soli quando il mese si rinnova, il {renews}, o quando un Amministratore aumenta il limite in Impostazioni › Provider IA. La Chat che usi personalmente continua a funzionare.",
+    "body80": "In {workspace}, gli agenti hanno usato {spent} che possono spendere sulla tua chiave IA questo mese. Al limite si mettono in pausa fino al rinnovo del mese, il {renews}, o finché un Amministratore non lo aumenta in Impostazioni › Provider IA.",
+    "estimate": "Gli importi sono una stima ai prezzi di listino dei provider. La fattura reale è quella del tuo provider.",
+    "button": "Apri Provider IA",
+    "footer": "Ricevi questa e-mail come Amministratore dello spazio di lavoro, per via dell'opzione Avvisami quando un agente richiede il mio intervento nelle tue impostazioni di Chat.",
+    "fallbackWorkspace": "questo spazio di lavoro"
+  },
+  "notifications": {
+    "change": "Modifica le tue e-mail",
+    "categories": {
+      "growth": "Crescita",
+      "protect": "Protezione",
+      "recover": "Recupero",
+      "fix": "Correzione",
+      "compete": "Competizione"
+    },
+    "critical": {
+      "subjectOne": "{brand}: una nuova azione Critica, {code}",
+      "subjectMany": "{brand}: {count, plural, one {# nuova azione Critica} many {# nuove azioni Critiche} other {# nuove azioni Critiche}}",
+      "title": "{count, plural, one {Una nuova azione Critica} many {# nuove azioni Critiche} other {# nuove azioni Critiche}}",
+      "item": "{code} · {category}",
+      "lineOne": "{brand} ha una nuova azione Critica, {item}: una delle cose più importanti da fare ora.",
+      "lineMany": "{brand} ha {count, plural, one {# nuova azione Critica} many {# nuove azioni Critiche} other {# nuove azioni Critiche}} da ieri:",
+      "button": "{count, plural, one {Apri l'azione} many {Apri Azioni} other {Apri Azioni}}",
+      "why": "Ricevi questa e-mail perché hai scelto di ricevere avvisi sulle nuove azioni Critiche."
+    },
+    "due": {
+      "subject": "{brand}: {count, plural, one {# azione assegnata a te} many {# azioni assegnate a te} other {# azioni assegnate a te}} {late, plural, =0 {in scadenza oggi} other {in scadenza o in ritardo}}",
+      "title": "{count, plural, one {Hai un'azione in scadenza} many {Hai # azioni in scadenza} other {Hai # azioni in scadenza}}",
+      "line": "Per {brand}, {count, plural, one {# azione assegnata a te è} many {# azioni assegnate a te sono} other {# azioni assegnate a te sono}} in scadenza oggi o in ritardo:",
+      "item": "{code} · {category} · {late, plural, =0 {in scadenza oggi} one {scadenza {date}, # giorno di ritardo} many {scadenza {date}, # giorni di ritardo} other {scadenza {date}, # giorni di ritardo}}",
+      "button": "{count, plural, one {Apri l'azione} many {Apri Azioni} other {Apri Azioni}}",
+      "why": "Ricevi questa e-mail perché hai scelto di ricevere avvisi sulle azioni assegnate a te in scadenza o in ritardo."
+    },
+    "weekly": {
+      "subject": "{brand}: la tua settimana nel Centro azioni",
+      "title": "{brand}: la settimana nel Centro azioni",
+      "line": "Negli ultimi sette giorni {completed, plural, one {è stata completata # azione} many {sono state completate # azioni} other {sono state completate # azioni}}; {open, plural, one {# è aperta} many {# sono aperte} other {# sono aperte}}.",
+      "next": "Le prossime, per priorità:",
+      "item": "{code} · {category}",
+      "button": "Apri Azioni",
+      "why": "Ricevi questa e-mail perché hai scelto il riepilogo settimanale delle azioni."
+    },
+    "audits": {
+      "finishedSubject": "{brand}: {count, plural, one {# audit completato} many {# audit completati} other {# audit completati}}",
+      "finishedTitle": "{count, plural, one {Un audit è stato completato} many {# audit completati} other {# audit completati}}",
+      "finishedLine": "{brand}: {count, plural, one {# pagina analizzata} many {# pagine analizzate} other {# pagine analizzate}}, {average} in media:",
+      "finishedItem": "{page}: {score}",
+      "finishedWhy": "Ricevi questa e-mail perché hai scelto di ricevere avvisi quando gli audit vengono completati.",
+      "droppedSubject": "{brand}: {count, plural, one {il punteggio di una pagina è sceso} many {il punteggio di # pagine è sceso} other {il punteggio di # pagine è sceso}}",
+      "droppedTitle": "{count, plural, one {Il punteggio di una pagina è sceso} many {Il punteggio di # pagine è sceso} other {Il punteggio di # pagine è sceso}}",
+      "droppedLine": "{brand}: {count, plural, one {# pagina ha ottenuto} many {# pagine hanno ottenuto} other {# pagine hanno ottenuto}} {points} punti o più in meno rispetto {count, plural, one {al suo} many {al loro} other {al loro}} ultimo audit:",
+      "droppedItem": "{page}: {before} → {score}",
+      "droppedWhy": "Ricevi questa e-mail perché hai scelto di ricevere avvisi quando il punteggio di una pagina scende.",
+      "more": "e altre {count}",
+      "button": "{count, plural, one {Apri l'audit} many {Apri Audit del sito} other {Apri Audit del sito}}"
+    },
+    "runs": {
+      "subjectOne": "{brand}: {agent} {status}",
+      "subjectMany": "{brand}: {count, plural, one {# esecuzione di agente terminata} many {# esecuzioni di agenti terminate} other {# esecuzioni di agenti terminate}}",
+      "title": "{count, plural, one {Un'esecuzione di agente è terminata} many {# esecuzioni di agenti terminate} other {# esecuzioni di agenti terminate}}",
+      "line": "Per {brand}, {count, plural, one {è terminata un'esecuzione che ha agito per te} many {sono terminate # esecuzioni che hanno agito per te} other {sono terminate # esecuzioni che hanno agito per te}}:",
+      "item": "{agent}: {status}",
+      "status": {
+        "done": "terminato",
+        "failed": "non riuscito",
+        "stopped": "interrotto"
+      },
+      "deletedAgent": "Un agente eliminato",
+      "button": "{count, plural, one {Apri l'esecuzione} many {Apri Agenti} other {Apri Agenti}}",
+      "why": "Ricevi questa e-mail perché hai scelto di ricevere avvisi quando le esecuzioni degli agenti terminano."
+    },
+    "usage": {
+      "subject": "Il tuo spazio di lavoro ha usato il {threshold}% del limite IA mensile",
+      "title": "Usato il {threshold}% del limite IA mensile",
+      "line": "Il tuo spazio di lavoro ha usato l'80% del limite IA di questo mese. Si ripristina il {date}; fino ad allora, più utilizzo IA o un piano superiore permettono di continuare a lavorare.",
+      "lineFull": "Il tuo spazio di lavoro ha usato tutto il limite IA di questo mese: il lavoro IA resta in attesa fino al ripristino, il {date}, a meno che tu non aggiunga utilizzo IA o passi a un piano superiore.",
+      "button": "Apri Fatturazione",
+      "why": "Ricevi questa e-mail come Amministratore dello spazio di lavoro."
+    },
+    "drafts": {
+      "subject": "{brand}: {count, plural, one {# bozza attende} many {# bozze attendono} other {# bozze attendono}} la tua revisione",
+      "title": "{count, plural, one {# bozza attende la tua revisione} many {# bozze attendono la tua revisione} other {# bozze attendono la tua revisione}}",
+      "line": "{brand} ha {count, plural, one {# bozza} many {# bozze} other {# bozze}} in revisione nella Libreria contenuti:",
+      "untitled": "Bozza senza titolo",
+      "more": "e altre {count}",
+      "button": "Apri Libreria › In revisione",
+      "why": "Ricevi questa e-mail perché hai scelto di ricevere avvisi sulle bozze in attesa della tua revisione."
+    },
+    "summary": {
+      "subject": "La tua settimana in Ansvisor",
+      "subjectWith": "La tua settimana in Ansvisor: {title}",
+      "subjectWaiting": "La tua settimana in Ansvisor: {count, plural, one {# cosa} many {# cose} other {# cose}} da vedere",
+      "product": "Ansvisor",
+      "preheader": "{facts}.",
+      "factVisits": "{count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}",
+      "factDue": "{count, plural, one {# azione in scadenza} many {# azioni in scadenza} other {# azioni in scadenza}}",
+      "factDrafts": "{count, plural, one {# bozza da rivedere} many {# bozze da rivedere} other {# bozze da rivedere}}",
+      "factDone": "{count, plural, one {# azione completata} many {# azioni completate} other {# azioni completate}}",
+      "eyebrow": "La tua settimana · {from} – {to}",
+      "titleTraffic": "{brand} ha ricevuto il {pct} di visite in più dall'IA",
+      "titleVisibility": "La visibilità di {brand} è salita di {change} punti",
+      "titleWaiting": "{count, plural, one {# cosa ti attende} many {# cose ti attendono} other {# cose ti attendono}}",
+      "titleOne": "La tua settimana con {brand}",
+      "titleMany": "La tua settimana su tutti i tuoi brand",
+      "leadOne": "Ecco la tua settimana con {brand}, in un'unica e-mail.",
+      "leadMany": "Ecco la tua settimana sui tuoi {count} brand, in un'unica e-mail.",
+      "visibility": "Visibilità",
+      "pointsUp": "▲ +{change}",
+      "pointsDown": "▼ −{change}",
+      "same": "Come la settimana scorsa",
+      "aiVisits": "Visite IA",
+      "pctUp": "▲ +{pct}",
+      "pctDown": "▼ −{pct}",
+      "weekBefore": "{count} la settimana prima",
+      "actions": "Azioni",
+      "dueOrLate": "in scadenza o in ritardo",
+      "drafts": "Bozze",
+      "toReview": "da rivedere",
+      "next": "Da fare: {items}",
+      "nextDue": "{count, plural, one {# azione in scadenza o in ritardo} many {# azioni in scadenza o in ritardo} other {# azioni in scadenza o in ritardo}}",
+      "nextDrafts": "{count, plural, one {# bozza ti attende} many {# bozze ti attendono} other {# bozze ti attendono}}",
+      "open": "Apri →",
+      "week": "{completed, plural, one {# azione completata} many {# azioni completate} other {# azioni completate}} la settimana scorsa, aperte: {open}.",
+      "nothingWaiting": "Niente in attesa.",
+      "upNext": "A seguire: {items}.",
+      "moreBrands": "E {count, plural, one {# altro brand} many {altri # brand} other {altri # brand}} con novità questa settimana, in Ansvisor.",
+      "button": "Apri questa settimana →",
+      "why": "Ogni lunedì: visibilità, traffico IA, azioni, Centro azioni e bozze in un unico riepilogo. Attiva o disattiva le sezioni in"
+    }
+  },
+  "autoAudit": {
+    "subject": "Audit del sito: {summary}",
+    "title": "Audit automatico completato",
+    "summary": "{pages, plural, one {# pagina analizzata} many {# pagine analizzate} other {# pagine analizzate}} · {issues, plural, one {# problema critico} many {# problemi critici} other {# problemi critici}}",
+    "brandLine": "{brand}: {summary}",
+    "headline": "{summary} · prossima esecuzione {date}",
+    "failed": "{count, plural, one {# pagina non è stata analizzata; verrà ripresa alla prossima esecuzione.} many {# pagine non sono state analizzate; verranno riprese alla prossima esecuzione.} other {# pagine non sono state analizzate; verranno riprese alla prossima esecuzione.}}",
+    "button": "Apri Audit del sito",
+    "footer": "Ricevi questa e-mail perché le e-mail dell'audit automatico sono attive nelle impostazioni di Audit del sito.",
+    "change": "Modificale"
+  },
+  "goLive": {
+    "publishedSubject": "{agent} ha pubblicato “{title}” su {site}",
+    "webhookSubject": "{agent} ha inviato “{title}” al tuo webhook",
+    "draftSubject": "{agent} ha inviato “{title}” a {cms} come bozza",
+    "publishedBody": "{agent} ha pubblicato la pagina “{title}” per {brand} su {site} tramite {cms}, senza alcun clic. Un Amministratore ha consentito a questo agente di pubblicare e inviare in autonomia.",
+    "publishedNext": "Prima ha superato la Qualità e i dati del tuo brand. Ora è online: controllala e, se non dovrebbe esserlo, usa Rimuovi sul suo avviso nella Posta in arrivo della Chat.",
+    "webhookBody": "{agent} ha inviato la pagina “{title}” per {brand} al tuo webhook, senza alcun clic. Un Amministratore ha consentito a questo agente di pubblicare e inviare in autonomia.",
+    "webhookNext": "Prima ha superato la Qualità e i dati del tuo brand. Ansvisor non può annullare l’invio di un webhook: è il tuo flusso di lavoro a decidere cosa accade.",
+    "draftBody": "{agent} ha inviato la pagina “{title}” per {brand} a {cms} come bozza, senza alcun clic. Un Amministratore ha consentito a questo agente di pubblicare e inviare in autonomia.",
+    "draftNext": "Prima ha superato la Qualità e i dati del tuo brand. Non è ancora online: la pagina attende in {cms} come bozza.",
+    "openLive": "Apri la pagina online",
+    "openPage": "Apri la pagina",
+    "openRun": "Apri l'esecuzione",
+    "footer": "Ricevi questa e-mail come proprietario dell'agente o come una delle persone che avvisa, per via dell'opzione Avvisami quando un agente richiede il mio intervento nelle tue impostazioni di Chat.",
+    "yourWebhook": "il tuo webhook",
+    "fallbackBrand": "il tuo brand",
+    "untitled": "Pagina senza titolo",
+    "offSubject": "{agent} non pubblica più in autonomia",
+    "offBody": "{agent} è stato modificato, quindi non pubblica più in autonomia. Riattivalo se lo vuoi ancora: un Amministratore seleziona Pubblica e invia in autonomia nel passaggio Modalità e approvazioni dell'agente.",
+    "openAgent": "Apri l'agente",
+    "offFooter": "Ricevi questa e-mail come Amministratore che ha autorizzato l'agente, o come suo proprietario, per via dell'opzione Avvisami quando un agente richiede il mio intervento nelle tue impostazioni di Chat."
+  },
+  "needsYou": {
+    "subject": "{agent} ha bisogno di te",
+    "body": "{agent} si è fermato per farti una domanda o per attendere il tuo OK su una modifica. Riprende appena rispondi.",
+    "bodyOnBrand": "{agent} si è fermato su {brand} per farti una domanda o per attendere il tuo OK su una modifica. Riprende appena rispondi.",
+    "nothingChanged": "Mentre attende, non viene modificato né inviato nulla.",
+    "button": "Apri l'esecuzione",
+    "footer": "Ricevi questa e-mail come persona per cui opera l'agente, per via dell'opzione Avvisami quando un agente richiede il mio intervento nelle tue impostazioni di Chat. Una volta per esecuzione."
+  },
+  "agentPlan": {
+    "subject": "{operator} su {brand}: {headline}",
+    "openChat": "Apri la sua chat",
+    "waitsLabel": "Ti attendono:",
+    "waits": "{count, plural, one {# agente} many {# agenti} other {# agenti}}. Apri ciascuno dalla sua chat.",
+    "waitsApproveAll": "{count, plural, one {# agente} many {# agenti} other {# agenti}}. Apri ciascuno dalla sua chat, oppure approva in una volta sola le modifiche alla stessa bozza nella Posta in arrivo.",
+    "openSummary": "Apri il riepilogo",
+    "approveAll": "Approva tutto nella Posta in arrivo",
+    "footer": "Ricevi questa e-mail come persona per cui opera l'agente, per via dell'opzione Avvisami quando un agente richiede il mio intervento nelle tue impostazioni di Chat. Una volta per piano."
+  },
+  "planSummary": {
+    "state": {
+      "done": "Completato",
+      "failed": "Non riuscito",
+      "stopped": "Interrotto",
+      "waiting": "Ti attende",
+      "working": "Ancora in corso",
+      "notStarted": "Non avviato"
+    },
+    "count": {
+      "drafts": "{count, plural, one {# bozza salvata} many {# bozze salvate} other {# bozze salvate}}",
+      "findings": "{count, plural, one {# riscontro nel Centro azioni} many {# riscontri nel Centro azioni} other {# riscontri nel Centro azioni}}",
+      "tasks": "{count, plural, one {# attività pronta per la revisione} many {# attività pronte per la revisione} other {# attività pronte per la revisione}}",
+      "shipped": "{count, plural, one {# pagina inviata o pubblicata} many {# pagine inviate o pubblicate} other {# pagine inviate o pubblicate}}"
+    },
+    "hiddenAgent": "Un agente che non puoi vedere",
+    "anAgent": "Un agente",
+    "noChanges": "Nessuna modifica",
+    "usedOf": "{used} dei suoi {share}",
+    "total": "IA usata: {used} del budget di {budget} della giornata, inclusa l’esecuzione del piano stesso.",
+    "noneStarted": "Nessun agente è stato avviato",
+    "headline": "{done} su {total, plural, one {# agente completato} many {# agenti completati} other {# agenti completati}}",
+    "waiting": "{count, plural, one {# ti attende} many {# ti attendono} other {# ti attendono}}",
+    "plan": "gli agenti che {operator} ha avviato su {brand} per {day}",
+    "partial": "Non è stato possibile leggere cosa hanno fatto {plan}, quindi qui trovi solo a che punto è ciascuno.",
+    "done": "Tutti {plan} hanno terminato o ti attendono.",
+    "deadline": "Tra {plan}, alcuni sono ancora al lavoro: ecco a che punto è ciascuno ora. Continuano a lavorare."
+  },
+  "pulse": {
+    "titleWeek": "Weekly Pulse",
+    "titleDay": "Daily Pulse",
+    "windowWeek": "negli ultimi 7 giorni",
+    "windowDay": "nelle ultime 24 ore",
+    "subject": "{brand} {title} — punteggio di visibilità {rate}/100, media a 7 giorni {weekRate}/100 ({trend} punti)",
+    "heading": "{title} — {brand}",
+    "intro": "Come è apparso il tuo brand nelle risposte IA {window}. Una riga che riguarda un altro periodo lo indica.",
+    "kpi": {
+      "visibility": "Punteggio di Visibilità",
+      "trend": "Media a 7 giorni",
+      "mentions": "Menzioni",
+      "citations": "Citazioni",
+      "sentiment": "Sentiment positivo",
+      "prompts": "Prompt con una menzione"
+    },
+    "score": "{value}/100",
+    "trendChange": "{change} punti rispetto ai 7 giorni precedenti",
+    "promptsValue": "{visible} su {total}",
+    "promptsNote": "{count, plural, one {{total} prompt} many {{total} prompt} other {{total} prompt}} con risposte {window}",
+    "pts": "{value} punti",
+    "degraded": "Oggi la raccolta dei dati su {platforms} ha avuto problemi, quindi il rilevamento dei cali è stato sospeso — i numeri per {count, plural, one {questa piattaforma} many {queste piattaforme} other {queste piattaforme}} potrebbero sembrare artificialmente bassi.",
+    "highlights": "✦ In evidenza",
+    "warnings": "⚠ Richiede attenzione",
+    "highlight": {
+      "firstCitation": "Prima citazione per {link}",
+      "firstCitationPrompt": "Prima citazione per {link} — “{prompt}”",
+      "promptGain": "“{prompt}” ha guadagnato {gain} nel punteggio di visibilità negli ultimi 7 giorni, rispetto ai 7 giorni precedenti",
+      "competitorOvertaken": "Hai superato {competitor} in classifica negli ultimi 7 giorni (punteggio di visibilità {brandRate} contro {competitorRate})",
+      "newEngine": "Prima apparizione su {platform}"
+    },
+    "warning": {
+      "sharpDrop": "Il punteggio di visibilità è calato bruscamente: {change} dai 7 giorni precedenti agli ultimi 7 giorni",
+      "slipping": "Il punteggio di visibilità è in calo: {change} dai 7 giorni precedenti agli ultimi 7 giorni",
+      "competitorSurge": "{competitor} è balzato da {from} (i 7 giorni precedenti) a {to} (gli ultimi 7 giorni)",
+      "competitorCrossed": "{competitor} ha superato il tuo punteggio di visibilità negli ultimi 7 giorni ({competitorRate} contro {brandRate})",
+      "lostCitations": "Il prompt ad alto volume “{prompt}” non ti cita più da 3 esecuzioni consecutive"
+    },
+    "button": "Apri Visibilità",
+    "footer": "Ricevi questa e-mail perché il Daily Pulse è attivo per {brand}.",
+    "manage": "Gestisci le impostazioni di notifica"
+  },
+  "trafficDigest": {
+    "subject": "Traffico IA di {brand} la settimana scorsa: {count}{change}",
+    "visitCount": "{count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}",
+    "eyebrow": "Ansvisor · Traffico IA settimanale",
+    "intro": "Visite dagli assistenti IA al tuo sito, {range}",
+    "aiVisits": "Visite IA",
+    "changeOnWeekBefore": "{arrow} {pct} rispetto alla settimana prima",
+    "prevWeek": "{count} la settimana prima",
+    "noneWeekBefore": "nessuna la settimana prima",
+    "topPlatform": "Piattaforma principale",
+    "visits": "{count, plural, one {# visita} many {# visite} other {# visite}}",
+    "noAiVisits": "nessuna visita IA",
+    "share": "Quota del traffico",
+    "shareSub": "di tutte le sessioni in Analytics",
+    "citedNotClicked": "Citata, senza clic",
+    "citedSub": "{count, plural, one {pagina citata dalle risposte IA} many {pagine citate dalle risposte IA} other {pagine citate dalle risposte IA}}",
+    "byDay": "Visite IA per giorno",
+    "byPlatform": "Per piattaforma",
+    "topChanges": "Variazioni principali",
+    "button": "Apri Traffico IA →",
+    "footer": "Ricevi questa e-mail perché il riepilogo settimanale di Traffico IA è attivo per {brand}.",
+    "manage": "Gestisci le impostazioni di notifica",
+    "summary": {
+      "none": "Settimana scorsa: nessuna visita proveniente dall'IA.",
+      "lastWeek": "Settimana scorsa: {count, plural, one {# visita proveniente dall'IA} many {# visite provenienti dall'IA} other {# visite provenienti dall'IA}}",
+      "shareOf": "pari al {share} del traffico totale",
+      "up": "in aumento del {pct} rispetto alla settimana prima",
+      "down": "in calo del {pct} rispetto alla settimana prima",
+      "topAndBest": "{platform} ne ha inviate di più ({visits}) e i suoi visitatori convertono meglio (il {rate} delle loro visite ha avuto un evento chiave).",
+      "top": "{platform} ne ha inviate di più ({visits})",
+      "best": "{platform} ha i visitatori che convertono meglio (il {rate} delle loro visite ha avuto un evento chiave)",
+      "cited": "{count, plural, one {# pagina è citata nelle risposte IA ma non riceve clic.} many {# pagine sono citate nelle risposte IA ma non ricevono clic.} other {# pagine sono citate nelle risposte IA ma non ricevono clic.}}",
+      "untracked": "{count, plural, one {# query di Google con clic non è monitorata come prompt.} many {# query di Google con clic non sono monitorate come prompt.} other {# query di Google con clic non sono monitorate come prompt.}}"
+    },
+    "change": {
+      "broken": "{count, plural, one {# pagina su cui sono arrivati visitatori IA non esiste} many {# pagine su cui sono arrivati visitatori IA non esistono} other {# pagine su cui sono arrivati visitatori IA non esistono}}",
+      "brokenOnly": "{pages}.",
+      "brokenPage": "{pages}: {page}.",
+      "brokenRedirect": "{pages}: {page}, reindirizzamento a {target}.",
+      "platformNew": "{name} ha inviato {count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}, nessuna la settimana prima.",
+      "pageNew": "{name} ha ricevuto {count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}, nessuna la settimana prima.",
+      "platformUp": "{name} ha inviato {count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}, in aumento da {before}.",
+      "platformDown": "{name} ha inviato {count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}, in calo da {before}.",
+      "pageUp": "{name} ha ricevuto {count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}, in aumento da {before}.",
+      "pageDown": "{name} ha ricevuto {count, plural, one {# visita IA} many {# visite IA} other {# visite IA}}, in calo da {before}."
+    }
+  },
+  "schedule": {
+    "subject": "{title}: i risultati pianificati",
+    "ran": "Il tuo job pianificato è stato eseguito. Ecco cosa ha trovato.",
+    "attached": "Il report è allegato in PDF.",
+    "openToRead": "Aprilo nella Chat per leggerlo per intero e scaricarlo.",
+    "openInChat": "Apri nella Chat",
+    "pause": "Metti in pausa questo job",
+    "failedTitle": "{title} non è stato eseguito",
+    "pausedTitle": "{title} è in pausa",
+    "failedNext": "Verrà eseguito di nuovo al prossimo orario previsto. Per riprovare ora, apri il job e fai clic su Esegui ora.",
+    "pausedNext": "Resta disattivato finché non viene riattivato dalla sua pagina.",
+    "retry": "Riprova",
+    "openJob": "Apri il job",
+    "footer": "Ricevi questa e-mail perché questo job pianificato in {sender} invia i risultati via e-mail. Metti in pausa il job, o cambia chi lo riceve, dalla sua pagina."
+  },
+  "outside": {
+    "attached": "Il report completo è allegato in PDF.",
+    "sentBy": "Inviato da {person} dallo spazio di lavoro {workspace} tramite Ansvisor",
+    "fallbackPerson": "Un collega",
+    "fallbackWorkspace": "del suo team"
+  },
+  "lifecycle": {
+    "why": "Ricevi questa e-mail perché hai avviato una prova gratuita di Ansvisor.",
+    "unsubscribe": "Annulla l'iscrizione",
+    "day2Ideas": {
+      "subject": "Le tue {count} idee di prompt IA sono pronte",
+      "preheader": "{shown} delle tue {count} idee di prompt, scelte in base al tuo mercato.",
+      "eyebrow": "{count} idee per {brand}",
+      "title": "Le domande che i tuoi clienti fanno all'IA. {brand} è nella risposta?",
+      "intro": "Abbiamo scelto {count} domande che le persone fanno a ChatGPT, Gemini e Google AI su aziende come la tua. Eccone {shown}:",
+      "tableHead": "Prime {shown} su {count} · ricerche IA mensili stimate",
+      "perMonth": "/mese",
+      "more": "+ altre {more} in attesa nella tua lista",
+      "button": "Vedi tutte le {count} idee →",
+      "note": "Aggiungi quelle che vuoi con un clic. Aggiorna la lista quando vuoi per trovare nuove opportunità di crescita."
+    },
+    "day3Competitor": {
+      "subject": "{competitor} è davanti a te nelle risposte IA",
+      "preheader": "L'IA ha consigliato {competitor} {theirs, plural, one {# volta} many {# volte} other {# volte}}, {brand} {yours}. Ecco la tua prima mossa.",
+      "eyebrow": "{brand} · ultimi {days} giorni",
+      "title": "{competitor} è davanti a te nelle risposte IA",
+      "scoreLead": "Punteggio di visibilità IA, su 100:",
+      "you": "{brand} (tu)",
+      "platformsLead": "Quante volte è stato consigliato ogni brand:",
+      "versus": "vs",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "La tua prima mossa",
+      "moveTopLine": "La tua azione con la priorità più alta in questo momento.",
+      "moveGenericTitle": "Trova le mosse che riducono il divario con {competitor}",
+      "moveGenericLine": "Il Centro azioni elenca cosa fare per primo, in ordine di impatto.",
+      "moveLink": "Avviala nel Centro azioni →",
+      "moveGenericLink": "Apri il Centro azioni →",
+      "button": "Vedi tutti i concorrenti →",
+      "addButton": "+ Aggiungi concorrenti",
+      "addNote": "Aggiungi altri concorrenti per trovare altre domande in cui puoi vincere."
+    },
+    "day5AskChat": {
+      "subject": "Chiedi qualsiasi cosa ad Ansvisor, in qualsiasi pagina",
+      "preheader": "La Chat si apre in ogni pagina: configura, capisci, agisci.",
+      "eyebrow": "Suggerimento · Chiedi alla Chat",
+      "title": "Chiedi qualsiasi cosa ad Ansvisor, in qualsiasi pagina",
+      "intro": "La Chat si apre sul lato di ogni pagina. Chiedi con parole tue e ti risponde a partire dai tuoi dati.",
+      "heroAlt": "La Chat aperta sul lato della pagina Prompts",
+      "uses": {
+        "setUp": {
+          "title": "Configura",
+          "ask": "“Aiutami a scegliere i prompt per il mio mercato.”"
+        },
+        "understand": {
+          "title": "Capisci",
+          "ask": "“Perché la mia visibilità è calata questa settimana?”"
+        },
+        "act": {
+          "title": "Agisci",
+          "ask": "“Scrivi una pagina di confronto e aggiungila alle mie azioni.”"
+        }
+      },
+      "button": "Chiedi alla Chat →",
+      "chatOnlyTitle": "Preferisci lavorare solo nella Chat?",
+      "chatOnlyLine": "Fai clic su {chat} accanto al logo, in cima al menu a sinistra.",
+      "chatName": "Chat",
+      "chatMenuAlt": "Il pulsante Chat in cima al menu a sinistra",
+      "mcpTitle": "Oppure usa Ansvisor dalla tua IA",
+      "mcpLine": "Collegati con MCP e fai domande sul tuo brand a Claude, ChatGPT e altri.",
+      "mcpLink": "Come collegarsi →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "Altri"
+    },
+    "day8Offer": {
+      "subject": "La tua prova gratuita è terminata. Il tuo prossimo capitolo attende la tua mossa",
+      "why": "Ricevi questa e-mail perché la tua prova gratuita di Ansvisor è terminata.",
+      "used": {
+        "preheader": "I tuoi dati sono salvati. Il primo mese al {offer}% di sconto, o risparmia il {yearly}% con il piano annuale.",
+        "eyebrow": "La tua prova gratuita è terminata",
+        "title": "Il tuo prossimo capitolo aspetta la tua mossa",
+        "intro": "I tuoi dati e le tue impostazioni sono salvati. Inizia il tuo piano con {offer} e riprendi esattamente da dove avevi lasciato.",
+        "offer": "il {percent}% di sconto sul primo mese",
+        "recapLead": "I tuoi {days} giorni con {brand}:",
+        "promptsTracked": "Prompt monitorati",
+        "visibility": "Visibilità",
+        "aiVisits": "Visite IA",
+        "up": "▲ +{delta} in {days} giorni",
+        "down": "▼ −{delta} in {days} giorni"
+      },
+      "low": {
+        "preheader": "I clienti hanno fatto all'IA {questions, plural, one {# domanda} many {# domande} other {# domande}}. Ha nominato {competitor} {theirs, plural, one {# volta} many {# volte} other {# volte}}, te {yours}.",
+        "eyebrow": "La tua prova gratuita è terminata · il tuo prossimo capitolo ti aspetta",
+        "title": "L'IA ha consigliato {competitor} {theirs, plural, one {# volta} many {# volte} other {# volte}}. {brand}: {yours}.",
+        "intro": "Ansvisor ha posto a {platforms} {questions, plural, one {# domanda} many {# domande} other {# domande}} che fanno i tuoi clienti. Menzioni su {answers, plural, one {# risposta} many {# risposte} other {# risposte}}:",
+        "ai": "un'IA",
+        "list": "{first} e {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand} (tu)",
+        "missedHead": "Domande a cui l'IA ha risposto senza di te",
+        "missedYou": "✗ tu",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "Perché è importante:",
+      "need": "Oggi i clienti chiedono a ChatGPT e a Google AI cosa comprare. Se l'IA non ti nomina, scelgono qualcun altro. Ansvisor ti mostra perché e cosa correggere per primo.",
+      "benefitsHead": "Perché i team scelgono Ansvisor",
+      "benefits": {
+        "win": {
+          "title": "Conquista clienti dall'IA",
+          "body": "Le domande dei tuoi clienti poste ogni giorno su ChatGPT, Gemini e Google AI."
+        },
+        "fix": {
+          "title": "Scopri cosa correggere per primo",
+          "body": "Il Centro azioni mette in ordine le mosse che conquistano più risposte."
+        },
+        "revenue": {
+          "title": "Guarda i ricavi",
+          "body": "Visite IA, eventi chiave e le pagine su cui arrivano, da Google Analytics."
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "Primo mese",
+      "yearly": "Annuale −{percent}%",
+      "perMonth": "/mese",
+      "billed": "fatturato {amount}/anno",
+      "button": "Scegli il tuo piano →",
+      "offerNote": "Offerta limitata: {percent}% di sconto sul primo mese dei piani mensili. Nessun codice necessario."
+    }
+  }
+}
