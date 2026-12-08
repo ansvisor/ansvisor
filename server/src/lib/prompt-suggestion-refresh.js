@@ -454,6 +454,7 @@ ${yearRule()}
 - Every suggestion must be distinct: no two may be rephrasings of the same question.
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
 - Group each prompt under a short topic label (2-4 words). Reuse existing topic labels when they fit; otherwise create a clean new one.
+- Write each new topic label and each reason in ${langName} too, like the prompt, even though these instructions are in English. Reuse an existing topic label as it is written.
 - Pick prompts where the brand could realistically appear AND where its competitors are already getting cited.
 - Volume bias: prioritize prompt ideas that resemble (in topic and intent) the HIGH-volume prompts already tracked. Avoid suggesting prompts close in topic to LOW-volume ones unless there is a strong competitor gap.
 - estVolume must be a realistic monthly AI search volume; calibrate it against the volume samples shown — do not output flat round numbers like 1000 for everything.

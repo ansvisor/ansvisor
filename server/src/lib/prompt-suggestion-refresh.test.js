@@ -191,6 +191,15 @@ describe('refreshBrandSuggestions', () => {
     expect(log.warn).toHaveBeenCalled();
   });
 
+  it('asks for the reasons and new topic labels in the language of the prompts', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, language: 'tr' });
+    for (const [{ system }] of generateObject.mock.calls) {
+      expect(system).toContain('written in Turkish');
+      // Not only the prompts: the instructions are English, so the reasons followed them.
+      expect(system).toContain('each new topic label and each reason in Turkish');
+    }
+  });
+
   it('fails when every part fails', async () => {
     generateObject.mockRejectedValue(new Error('model down'));
     await expect(
