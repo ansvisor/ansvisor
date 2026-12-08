@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "Visibilidade",
       "overview": "Visão geral",
+      "lost": "Perdido esta semana",
       "mentions": "Menções",
       "citations": "Citações",
       "products": "Produtos"
     },
     "pageName": {
       "mentions": "Visibilidade · Menções",
+      "lost": "Visibilidade · Perdido esta semana",
       "citations": "Visibilidade · Citações"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "A leitura falhou ou demorou muito. Nada foi perdido: tente novamente.",
       "retry": "Tentar novamente",
       "overview": "Não foi possível carregar a visão geral",
+      "lost": "Não foi possível carregar Perdido esta semana",
       "mentions": "Não foi possível carregar as Menções",
       "citations": "Não foi possível carregar as Citações",
       "products": "Não foi possível carregar a Visibilidade do produto",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "Perguntar o porquê ao Chat",
     "trackingStopped": "Rastreamento parado"
+  },
+  "lost": {
+    "selectBrand": "Selecione uma marca para ver o que ela perdeu esta semana.",
+    "loadError": "Não foi possível carregar Perdido esta semana",
+    "unavailable": "Perdido esta semana ainda não está disponível nesta instalação.",
+    "noData": "Ainda não há respostas. Perdido esta semana compara duas semanas de acompanhamento.",
+    "empty": "Nada perdido esta semana: todo Prompt que citou você na semana passada ainda cita, mais ou menos na mesma posição.",
+    "sectionLabel": "Perdido esta semana",
+    "summary": {
+      "lost": "Esta semana você perdeu {losses, plural, one {# lugar} other {# lugares}} nas respostas de IA, em {prompts, plural, one {# Prompt} other {# Prompts}}.",
+      "rival": "{rival} ficou com {count, plural, one {# deles} other {# deles}}.",
+      "engine": "A maioria no {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}, em comparação com os 7 dias anteriores",
+    "weekLabel": "{from} – {to}",
+    "backLine": "{regained} dos {lastWeek} lugares perdidos na semana passada voltaram",
+    "incomplete": "Alguns dias ainda estão sendo contados; a lista pode mudar após a próxima execução.",
+    "askWhyText": "Por que perdemos esses lugares esta semana? {summary}",
+    "kpi": {
+      "lost": "Lugares perdidos",
+      "lostTip": "Um lugar é um Prompt em um mecanismo. Ele é perdido quando você foi citado ali na semana passada e nesta semana não é, ou é citado 2 ou mais posições abaixo.",
+      "lostSub": "{prompts, plural, one {# Prompt} other {# Prompts}} · {lastWeek} na semana passada",
+      "rival": "Ficou com mais",
+      "rivalTip": "Onde você perdeu um lugar, o concorrente citado em mais respostas nesta semana do que na anterior. Este fez isso com mais frequência.",
+      "rivalSub": "{count, plural, one {# lugar} other {# lugares}}",
+      "back": "De volta da semana passada",
+      "backTip": "Dos lugares perdidos na semana passada, aqueles em que você é citado de novo nesta semana, mais ou menos na posição que tinha.",
+      "backValue": "{regained} de {lastWeek}",
+      "backSub": "citado de novo esta semana",
+      "backNone": "Nada perdido na semana passada"
+    },
+    "filters": {
+      "engine": "Mecanismo",
+      "allEngines": "Todos os mecanismos",
+      "rival": "Ficou com seu lugar",
+      "allRivals": "Qualquer um"
+    },
+    "table": {
+      "title": "Prompts perdidos",
+      "description": "Citado na semana passada; nesta semana não citado, ou 2 ou mais posições abaixo. Escolha uma linha para comparar as respostas.",
+      "prompt": "Prompt",
+      "engine": "Mecanismo",
+      "beforeNow": "Antes → agora",
+      "rival": "Ficou com seu lugar",
+      "named": "Citado",
+      "notNamed": "Não citado",
+      "to": "para",
+      "gone": "Saiu",
+      "dropped": "Caiu",
+      "noMatch": "Nenhum Prompt perdido corresponde a estes filtros."
+    },
+    "compare": {
+      "selected": "Selecionado · {engine}",
+      "openPrompt": "Todas as respostas",
+      "createAction": "Criar ação",
+      "askQuestion": "Por que perdemos esta semana nosso lugar na resposta do {engine} para “{prompt}”?",
+      "askQuestionRival": "{rival} ficou com nosso lugar.",
+      "before": "Semana passada · {range}",
+      "now": "Esta semana · {range}",
+      "youAt": "Você: {place}",
+      "youNotNamed": "Você: não citado",
+      "citedPages": "Páginas citadas",
+      "noCitations": "Nenhuma página citada",
+      "mark": {
+        "added": "Citada só nesta semana",
+        "removed": "Citada só na semana passada",
+        "kept": "Citada nas duas"
+      },
+      "legend": "+ citada só nesta semana · − citada só na semana passada · • citada nas duas",
+      "openAnswer": "Abrir a resposta",
+      "noAnswer": "Nenhuma resposta para mostrar nesta semana.",
+      "loadError": "Não foi possível carregar as duas respostas",
+      "actionTitle": "Reconquistar “{prompt}” no {engine}",
+      "actionWhyGone": "O {engine} nos citou em {mentions} de {answers} respostas na semana passada e em nenhuma nesta semana.",
+      "actionWhyDropped": "O {engine} nos citou em {before} na semana passada e em {now} nesta semana.",
+      "actionWhyRival": "{rival} ficou com nosso lugar."
+    },
+    "chat": {
+      "why": "Por que perdemos esses lugares esta semana?",
+      "who": "Quem está ficando com nosso lugar, e com quais páginas?",
+      "winBack": "Como reconquistamos esses Prompts?"
+    }
   },
   "actionCenter": {
     "dismissReason": {

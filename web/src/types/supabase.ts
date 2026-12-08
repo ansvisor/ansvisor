@@ -10716,6 +10716,10 @@ export type Database = {
       }
       url_decode_safe: { Args: { p_value: string }; Returns: string }
       user_brand_ids: { Args: never; Returns: string[] }
+      visibility_lost_prompts: {
+        Args: { p_brand_id: string; p_region?: string; p_topic_id?: string }
+        Returns: Json
+      }
       visibility_rate_trend: {
         Args: {
           p_brand_id: string
