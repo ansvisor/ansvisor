@@ -242,6 +242,24 @@ export const TRIAL_AI_BUDGET_USD = 2;
 export const TRIAL_DAYS = 7;
 
 /**
+ * The plans' list prices in dollars, for the e-mails that name them (the
+ * trial's day-8 offer): a copy of web/src/config/plans.ts PLANS' `pricing`,
+ * where Billing reads them. `annual` is a year paid up front. plan-prices
+ * .test.js keeps the two in step.
+ */
+export const PLAN_PRICES = Object.freeze({
+  starter: Object.freeze({ monthly: 49, annual: 470 }),
+  growth: Object.freeze({ monthly: 249, annual: 2390 }),
+});
+
+/**
+ * The first-month offer's discount on a monthly plan, in percent: a copy of
+ * web/src/config/plans.ts FIRST_MONTH_OFFER.percentOff (the Stripe code
+ * Billing applies by itself). plan-prices.test.js keeps the two in step.
+ */
+export const FIRST_MONTH_PERCENT_OFF = 50;
+
+/**
  * The free trial without a card (00582; the web's config/plans.ts
  * NO_CARD_TRIAL holds the same numbers): until a card is added it tracks
  * these prompt locations and brands at most, without the features that act

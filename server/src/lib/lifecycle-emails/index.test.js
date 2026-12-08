@@ -7,10 +7,24 @@ const db = vi.hoisted(() => ({
   suggestions: [],
   zones: new Map(),
   visibility: {},
+  ended: [],
+  admins: [],
 }));
 const claims = vi.hoisted(() => ({ rows: [], sent: [] }));
 vi.mock('./reads.js', () => ({
   trialingOrgs: async () => db.orgs,
+  endedOrgs: async (statuses, since) =>
+    db.ended.filter(
+      (org) =>
+        statuses.includes(org.subscription_status) &&
+        Date.parse(org.subscription_ends_at) >= since.getTime(),
+    ),
+  orgAdmins: async () => db.admins,
+  promptCount: async () => 0,
+  chatsStarted: async () => 0,
+  aiVisits: async () => null,
+  answersWithoutBrand: async () => [],
+  promptTexts: async () => new Map(),
   primaryBrand: async () => db.brand,
   newSuggestions: async () => db.suggestions,
   visibilityAggregates: async (_brandId, _days, platform) =>
@@ -46,7 +60,11 @@ const sendEmail = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../email.js', () => ({ sendEmail }));
 
 const {
+  AUDIENCES,
+  CARD_TRIAL_START_SLACK_DAYS,
   LIFECYCLE_MAILS,
+  audienceOf,
+  endedUnpaid,
   ONE_A_DAY_MS,
   TRIAL_TIPS_KIND,
   dueMail,
@@ -78,6 +96,8 @@ beforeEach(() => {
   db.suggestions = Array.from({ length: 100 }, (_, i) => suggestion(i));
   db.zones = new Map();
   db.visibility = {};
+  db.ended = [];
+  db.admins = [];
   audience.map = new Map([
     ['ana', 'on'],
     ['bo', 'off'],
@@ -247,15 +267,129 @@ describe('which mail is due', () => {
     expect(dueMail({ ...base, sends: [sent(first, 'ana', ONE_A_DAY_MS + 60_000)] })).toBe(second);
   });
 
-  it('lists the mails in day order: day-2 ideas, day-3 competitor, day-5 Ask Chat', () => {
+  it('lists the mails in day order: day-2 ideas, day-3 competitor, day-5 Ask Chat, day-8 offer', () => {
     expect(LIFECYCLE_MAILS.map((mail) => mail.key)).toEqual([
       'day2_ideas',
       'day3_competitor',
       'day5_ask_chat',
+      'day8_offer',
+    ]);
+    expect(LIFECYCLE_MAILS.map(audienceOf)).toEqual([
+      AUDIENCES.trialing,
+      AUDIENCES.trialing,
+      AUDIENCES.trialing,
+      AUDIENCES.endedUnpaid,
     ]);
     for (let i = 1; i < LIFECYCLE_MAILS.length; i += 1) {
       expect(LIFECYCLE_MAILS[i - 1].firstDay).toBeLessThan(LIFECYCLE_MAILS[i].firstDay);
       expect(LIFECYCLE_MAILS[i - 1].lastDay).toBeLessThan(LIFECYCLE_MAILS[i].lastDay);
     }
+  });
+});
+
+describe('a trial that ended unpaid', () => {
+  const trialEnd = new Date(START + 7 * DAY).toISOString();
+  const noCardEnded = {
+    ...noCardOrg,
+    subscription_status: 'canceled',
+    subscription_ends_at: trialEnd,
+  };
+  const cardEnded = {
+    id: 'o2',
+    subscription_status: 'canceled',
+    subscription_ends_at: trialEnd,
+    created_at: new Date(START - 2 * DAY).toISOString(),
+  };
+
+  it('is a subscription that ended with its trial, never paid', () => {
+    expect(endedUnpaid(noCardEnded)).toBe(true);
+    expect(endedUnpaid(cardEnded)).toBe(true);
+    expect(endedUnpaid({ ...cardEnded, subscription_status: 'incomplete_expired' })).toBe(true);
+    // Still in the trial, paid, or a payment being retried.
+    for (const status of ['trialing', 'active', 'past_due', 'unpaid']) {
+      expect(endedUnpaid({ ...noCardEnded, subscription_status: status }), status).toBe(false);
+    }
+    // Paid a month before it ended: its last period ends a month after the trial.
+    const paidMonth = new Date(START + 38 * DAY).toISOString();
+    expect(endedUnpaid({ ...noCardEnded, subscription_ends_at: paidMonth })).toBe(false);
+    // A card trial dated by a paid month's end: far from when the workspace was made.
+    expect(endedUnpaid({ ...cardEnded, subscription_ends_at: paidMonth })).toBe(false);
+    expect(
+      endedUnpaid({
+        ...cardEnded,
+        created_at: new Date(START - (CARD_TRIAL_START_SLACK_DAYS + 1) * DAY).toISOString(),
+      }),
+    ).toBe(false);
+    expect(endedUnpaid({ ...cardEnded, created_at: null })).toBe(false);
+    expect(endedUnpaid({ ...noCardEnded, subscription_ends_at: null })).toBe(false);
+  });
+
+  it('gets the day-8 offer on days 8 to 10, once, from the admins only', async () => {
+    db.orgs = [];
+    db.ended = [noCardEnded];
+    db.admins = ['ana'];
+    audience.map = new Map([
+      ['ana', 'on'],
+      ['cem', 'on'],
+    ]);
+    // Day 7: the trial has only just ended.
+    expect(await sendLifecycleEmails(at(7))).toBe(0);
+    claims.now = at(8).toISOString();
+    expect(await sendLifecycleEmails(at(8))).toBe(1);
+    const [message] = sendEmail.mock.calls[0];
+    expect(message.to).toEqual(['ana@example.test']);
+    expect(message.subject).toBe('Your free trial has ended. Your next chapter awaits your move');
+    expect(claims.sent).toEqual([
+      { kind: TRIAL_TIPS_KIND, userId: 'ana', subject: 'day8_offer:o1' },
+    ]);
+    expect(await sendLifecycleEmails(at(9))).toBe(0);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for an admin’s daytime up to day 10, then gives up', async () => {
+    db.orgs = [];
+    db.ended = [noCardEnded];
+    db.admins = ['ana'];
+    expect(await sendLifecycleEmails(at(10))).toBe(1);
+    claims.rows = [];
+    expect(await sendLifecycleEmails(at(11))).toBe(0);
+  });
+
+  it('never goes to an admin with Trial tips off, or to a workspace without admins on', async () => {
+    db.orgs = [];
+    db.ended = [noCardEnded];
+    db.admins = ['bo'];
+    expect(await sendLifecycleEmails(at(8))).toBe(0);
+    db.admins = [];
+    expect(await sendLifecycleEmails(at(8))).toBe(0);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('never goes to a workspace still trialing, or one that ever paid', async () => {
+    db.admins = ['ana'];
+    // Trialing past its end (the webhook not there yet): no offer, no trial mail.
+    db.orgs = [noCardOrg];
+    expect(await sendLifecycleEmails(at(8))).toBe(0);
+    db.orgs = [];
+    db.ended = [
+      { ...noCardEnded, subscription_ends_at: new Date(START + 38 * DAY).toISOString() },
+      { ...noCardEnded, id: 'o3', subscription_status: 'active' },
+    ];
+    expect(await sendLifecycleEmails(at(8))).toBe(0);
+    // Its "day 8" by the paid month's end: still none.
+    expect(await sendLifecycleEmails(new Date(START + 39 * DAY + 2 * 60 * 60 * 1000))).toBe(0);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('leaves the trial mails to trialing workspaces', async () => {
+    // An ended trial on day 2 to 5 (canceled early) gets none of them.
+    db.orgs = [];
+    db.ended = [noCardEnded];
+    db.admins = ['ana'];
+    expect(await sendLifecycleEmails(at(2))).toBe(0);
+    // A trialing workspace still gets its day-2 mail.
+    db.orgs = [noCardOrg];
+    expect(await sendLifecycleEmails(at(2, '11:05'))).toBe(1);
+    expect(claims.sent.map((send) => send.subject)).toEqual(['day2_ideas:o1']);
   });
 });
