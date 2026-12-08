@@ -3088,7 +3088,9 @@
         "domains",
         "top sources",
         "export citations",
-        "third-party sources"
+        "third-party sources",
+        "local forums",
+        "local news sites"
       ],
       "synonyms": [
         "which sites AI cites",
@@ -3099,7 +3101,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -3139,7 +3141,11 @@
         },
         {
           "heading": "Source types",
-          "text": "Ansvisor gives every cited domain one of eight types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **Editorial**: a fixed list of well-known news, tech and magazine sites.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review and rating sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+          "text": "Ansvisor gives every cited domain one of eight types:\n\n- **You**: your brand's domains and their subdomains.\n- **Competitor**: the domains of the competitors you track, and their subdomains.\n- **Editorial**: a fixed list of well-known news, tech and magazine sites.\n- **Forum**: forums and question-and-answer sites.\n- **Social**: social networks, video sites and blogging platforms.\n- **Review**: review, rating and complaint sites.\n- **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.\n- **Other**: every site that isn't on one of the lists.\n\nYou and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other."
+        },
+        {
+          "heading": "Sites from every market",
+          "text": "The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
         },
         {
           "heading": "The Source Types tab",
