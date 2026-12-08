@@ -113,14 +113,13 @@
   --gold-foreground: #8a6420;
   --gold-glow: rgb(232 201 141 / 38%);
   --gold-pulse: rgb(28 26 23 / 35%);
-  /* The Content Editor's column, on the stone ground as the Visibility page
-     is, and its agent card, white on it as that page's cards are, so the
-     writing and the agent read apart (owner's call, 2026-12-08). Only the
-     editor reads these, and they are values of their own, so a change here
-     moves no other page and a change elsewhere doesn't move the editor.
-     Muted text on the white card: 5.5:1. */
-  --editor-page: #f0eeea;
-  --editor-agent-card: #ffffff;
+  /* The Content Editor's column, white off the stone ground, and its agent
+     card, a neutral grey on it, so the writing and the agent read apart
+     (owner's call, 2026-12-08). Only the editor reads these, and they are
+     values of their own, so a change here moves no other page and a change
+     elsewhere doesn't move the editor. Muted text on the grey: 5:1. */
+  --editor-page: #ffffff;
+  --editor-agent-card: #f4f4f5;
 }
 
 .dark {
