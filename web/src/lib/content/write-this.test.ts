@@ -158,6 +158,10 @@ describe('when the page Write this works on can’t be read', () => {
     expect(pageUnreadReason('http_error', 404)).toBe('missing');
     expect(pageUnreadReason('http_error', 500)).toBe('other');
     expect(pageUnreadReason('failed')).toBe('other');
+    expect(pageUnreadReason('off_site')).toBe('offSite');
+    expect(pageUnreadReason('not_html')).toBe('notPage');
+    expect(pageUnreadReason('too_large')).toBe('tooLarge');
+    expect(pageUnreadReason('unreachable')).toBe('other');
   });
 
   it('writes the new page the opportunity would, from its brief’s title', () => {

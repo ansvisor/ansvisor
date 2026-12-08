@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [opportunity details, source data, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this, page couldn't be read]
 synonyms: [opportunity panel, opportunity page, act on an opportunity, follow an opportunity]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -54,7 +54,7 @@ You can stop it from the editor.
 
 ## When your page can't be read
 
-If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor.
+If the page you have can't be read, for example because its site turns automated reads away or answers too slowly, Write this doesn't stop: the agent writes a new version of the page from the brief, and a note says why. To have changes suggested to the live page instead, paste its text in the editor. A very long page isn't refused: its start is read, and the agent suggests changes to that part.
 
 ## The … menu
 

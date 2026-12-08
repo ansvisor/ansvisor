@@ -262,6 +262,51 @@ describe('WriteThisDialog', () => {
     expect(document.querySelector('[data-slot="write-this-similar"]')).toBeNull();
   });
 
+  it('suggests changes to the start of a long page, and says the rest is not in the draft', async () => {
+    importContentPage.mockResolvedValue({
+      page: {
+        url: 'https://acme.example/espresso',
+        title: 'Espresso',
+        html: '<h1>Espresso</h1><p>Start</p>',
+        author: null,
+        partial: true,
+      },
+    });
+    await render(
+      opportunity({
+        decision: 'optimize',
+        sourceData: {
+          targetPages: [{ url: 'https://acme.example/espresso', title: null }],
+        } as never,
+      }),
+    );
+    await click(button('Write this'));
+    expect(createContentDraft).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ method: 'optimize', sourceUrl: 'https://acme.example/espresso' }),
+    );
+    expect(toast.warning).toHaveBeenCalledWith(
+      "Only the start of /espresso was read: the page is too long. The agent suggests changes to that part. The rest of the page isn't in the draft, so keep it when you publish.",
+      expect.anything(),
+    );
+  });
+
+  it('names a page too large to read in its note', async () => {
+    importContentPage.mockResolvedValue({ error: 'too_large' });
+    await render(
+      opportunity({
+        decision: 'optimize',
+        sourceData: {
+          targetPages: [{ url: 'https://acme.example/espresso', title: null }],
+        } as never,
+      }),
+    );
+    await click(button('Write this'));
+    expect(toast.info.mock.calls[0][0]).toContain(
+      "Couldn't read /espresso: it's too large to read.",
+    );
+  });
+
   it('writes a new version from the brief when the existing page can’t be read, and says why', async () => {
     importContentPage.mockResolvedValue({ error: 'http_error', status: 403 });
     await render(

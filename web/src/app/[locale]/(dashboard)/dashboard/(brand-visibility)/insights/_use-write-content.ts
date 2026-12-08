@@ -92,7 +92,11 @@ export function useWriteTopicContent(brandId: string, { draft = false }: { draft
         if (outcome.kind === 'agentFailed') {
           return notStarted(tStart(`agentErrors.${outcome.error}`));
         }
-        const { draftId, unread } = outcome;
+        const { draftId, unread, partial } = outcome;
+        // A long page: only its start is in the draft.
+        if (partial) {
+          toast.warning(tWrite('pagePartial', { page: pagePath(partial) }), { duration: 12_000 });
+        }
         // The page couldn't be read: the agent writes a new version, and says why.
         if (unread) {
           toast.info(tWrite('pageUnread', { page: pagePath(unread.url), why: unread.reason }), {

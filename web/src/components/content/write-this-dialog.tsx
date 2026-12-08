@@ -112,6 +112,10 @@ export function WriteThisDialog({
         { duration: 12_000 },
       );
     }
+    // A long page: only its start is in the draft.
+    if (outcome.partial) {
+      toast.warning(t('pagePartial', { page: pagePath(outcome.partial) }), { duration: 12_000 });
+    }
     // As Start's Agent: the dialog stays busy until the editor shows the agent at work.
     router.push(contentEditorPath(draftId));
   };

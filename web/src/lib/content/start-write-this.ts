@@ -27,12 +27,14 @@ export type WriteThisOutcome =
   /**
    * The draft exists and the Content Agent is writing it. `unread`: the
    * existing page it was to work on couldn't be read, so the agent writes a
-   * new version of it from the brief instead, and why.
+   * new version of it from the brief instead, and why. `partial`: only the
+   * start of that page was read (a long one), and the address.
    */
   | {
       kind: 'started';
       draftId: string;
       unread?: { url: string; reason: PageUnreadReason };
+      partial?: string;
     }
   /** The draft couldn't be made. */
   | { kind: 'draftFailed'; error: unknown }
@@ -69,6 +71,7 @@ export async function startWriteThis({
   let unread: { url: string; reason: PageUnreadReason } | undefined;
   // The page's address, read or not: the draft is for it.
   let sourceUrl: string | undefined;
+  let partial: string | undefined;
   CONTENT_GENERATE.started();
   let id: string;
   let bodyHtml: string | undefined;
@@ -80,6 +83,7 @@ export async function startWriteThis({
       if ('page' in read) {
         bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
         pageAuthor = read.page.author;
+        if (read.page.partial) partial = start.page.url;
       } else {
         // Nothing to suggest changes to: a new version, from the brief.
         unread = { url: start.page.url, reason: pageUnreadReason(read.error, read.status) };
@@ -128,5 +132,5 @@ export async function startWriteThis({
     return { kind: 'agentFailed', draftId: id, error: started.error };
   }
   CONTENT_GENERATE.completed();
-  return { kind: 'started', draftId: id, ...(unread && { unread }) };
+  return { kind: 'started', draftId: id, ...(unread && { unread }), ...(partial && { partial }) };
 }
