@@ -23,6 +23,12 @@ import {
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
+import {
+  linkSuggestionsToTopic,
+  readBrandTopics,
+  topicForSuggestion,
+  type SuggestionTopic,
+} from '@/lib/topics/suggested-topics';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -365,7 +371,7 @@ async function promptTarget(
 
 /** The columns an accepted suggestion is read with: its prompt, topic and where it came from. */
 const ACCEPT_COLUMNS =
-  'id, brand_id, suggested_text, topic_name, source, source_data, generated_at';
+  'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at';
 
 /**
  * Where a prompt accepted from this row came from (prompts.source_data,
@@ -383,50 +389,19 @@ function sourceOfRow(row: {
   });
 }
 
-type TopicNames = Map<string, string>;
-
-const topicKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
-
-/** The brand's topics by name, case and spacing aside; null when they can't be read. */
-async function readTopicNames(supabase: ServerClient, brandId: string): Promise<TopicNames | null> {
-  const { data, error } = await supabase
-    .from('topics')
-    .select('name')
-    .eq('brand_id', brandId)
-    .eq('is_active', true);
-  if (error) return null;
-  return new Map((data ?? []).map((t) => [topicKey(t.name as string), t.name as string]));
-}
-
 /**
- * The topic a suggestion's prompt goes under. A ChatGPT Business Hub
- * suggestion (00527) whose discovery topic fit none of the brand's names
- * that topic, and it is made only now, as a page's prompts make theirs
- * (trackPagePrompts): addPromptToSet finds topics by name only, so it would
- * save the prompt under none. `madeTopicId` is the topic made here, to take
- * back if the prompt isn't added. Any other suggestion keeps its topic name.
+ * After a prompt is added under `topic`: a topic made for it, or one the
+ * suggestion wasn't linked to yet, gets the brand's other suggestions of its
+ * name, so Insights groups and sends them as one topic.
  */
-async function topicForRow(
+async function linkAddedTopic(
   supabase: ServerClient,
   brandId: string,
-  row: { source: unknown; topic_name: unknown },
-  topics: TopicNames | null,
-): Promise<{ category: string | undefined; madeTopicId: string | null }> {
-  const named = typeof row.topic_name === 'string' ? row.topic_name.trim() : '';
-  // A brand with no topic gets no_topics from addPromptToSet, with nothing made.
-  if (row.source !== 'business_hub' || !named || !topics || topics.size === 0) {
-    return { category: named || undefined, madeTopicId: null };
-  }
-  const existing = topics.get(topicKey(named));
-  if (existing) return { category: existing, madeTopicId: null };
-  const { data: made } = await supabase
-    .from('topics')
-    .insert({ brand_id: brandId, name: named.slice(0, 60), is_active: true })
-    .select('id, name')
-    .single();
-  if (!made) return { category: named, madeTopicId: null };
-  topics.set(topicKey(made.name as string), made.name as string);
-  return { category: made.name as string, madeTopicId: made.id as string };
+  row: { topic_id: unknown },
+  topic: SuggestionTopic,
+) {
+  if (!topic.topicId || !topic.category || row.topic_id === topic.topicId) return;
+  await linkSuggestionsToTopic(supabase, brandId, { id: topic.topicId, name: topic.category });
 }
 
 /** Marks the suggestion added on the server; a failure is logged, not returned. */
@@ -456,7 +431,7 @@ export async function acceptSuggestion(
   suggestionId: string,
   options?: { platforms?: string[]; models?: string[]; text?: string },
 ): Promise<AcceptSuggestionResult> {
-  // First: a Business Hub suggestion's topic may be made here, before the add checks too.
+  // First: the suggestion's topic may be made here, before the add checks too.
   await assertWritable();
   const edited = options?.text === undefined ? undefined : cleanPromptText(options.text);
   if (edited === null) return { error: EDITED_TEXT_ERROR };
@@ -476,20 +451,21 @@ export async function acceptSuggestion(
   const target = await promptTarget(supabase, row.brand_id, options);
   if ('error' in target) return target;
 
-  const topics =
-    row.source === 'business_hub' ? await readTopicNames(supabase, row.brand_id) : null;
-  const { category, madeTopicId } = await topicForRow(supabase, row.brand_id, row, topics);
+  // A suggestion's topic is made only now, when a prompt goes under it.
+  const topics = await readBrandTopics(supabase, row.brand_id);
+  const topic = await topicForSuggestion(supabase, row.brand_id, row, topics);
   const result = await addPromptToSet({
     ...target,
     text: edited ?? row.suggested_text,
-    category,
+    category: topic.category,
     sourceData: sourceOfRow(row),
   });
   if ('error' in result) {
     // A topic made for a prompt that wasn't added would sit empty.
-    if (madeTopicId) await supabase.from('topics').delete().eq('id', madeTopicId);
+    if (topic.madeTopicId) await supabase.from('topics').delete().eq('id', topic.madeTopicId);
     return { error: result.error, code: result.code };
   }
+  await linkAddedTopic(supabase, row.brand_id, row, topic);
 
   // A prompt saved waiting for a spot is still the suggestion's: it is added.
   await ackAccepted(session.access_token, suggestionId, result.prompt.id);
@@ -542,7 +518,7 @@ export async function trackSuggestions(
     return { trackedIds: [], skippedIds: [], error: 'Pick between 1 and 25 suggestions.' };
   }
 
-  // First: a Business Hub suggestion's topic may be made here, before each add checks too.
+  // First: a suggestion's topic may be made here, before each add checks too.
   await assertWritable();
   const edits = new Map<string, string>();
   for (const [id, value] of Object.entries(options?.texts ?? {})) {
@@ -572,28 +548,32 @@ export async function trackSuggestions(
   const target = await promptTarget(supabase, brandId);
   if ('error' in target) return { trackedIds: [], skippedIds, error: target.error };
 
-  // Read once, for ChatGPT Business Hub suggestions whose topic may need making.
-  const topics = (rows ?? []).some((r) => r.source === 'business_hub')
-    ? await readTopicNames(supabase, brandId)
-    : null;
+  // Read once: a suggestion's topic is made only when its prompt is added.
+  const topics = await readBrandTopics(supabase, brandId);
+  const linked = new Set<string>();
   const added: { id: string; promptId: string; waiting?: true }[] = [];
   let failure: { error: string; code?: PromptAddFailureCode } | undefined;
   for (const id of ids) {
     const row = byId.get(id);
     if (!row) continue;
-    const { category, madeTopicId } = await topicForRow(supabase, brandId, row, topics);
+    const topic = await topicForSuggestion(supabase, brandId, row, topics);
     const result = await addPromptToSet({
       ...target,
       text: edits.get(id) ?? (row.suggested_text as string),
-      category,
+      category: topic.category,
       sourceData: sourceOfRow(row),
     });
     if ('error' in result) {
-      if (madeTopicId) await supabase.from('topics').delete().eq('id', madeTopicId);
+      if (topic.madeTopicId) await supabase.from('topics').delete().eq('id', topic.madeTopicId);
       failure = { error: result.error, code: result.code };
       break;
     }
     added.push({ id, promptId: result.prompt.id, waiting: result.waiting });
+    // Once a topic: that links its other suggestions here too.
+    if (topic.topicId && row.topic_id !== topic.topicId && !linked.has(topic.topicId)) {
+      linked.add(topic.topicId);
+      await linkAddedTopic(supabase, brandId, row, topic);
+    }
   }
 
   await Promise.all(added.map((a) => ackAccepted(session.access_token, a.id, a.promptId)));

@@ -11514,7 +11514,6 @@
       "openSuggestions": "Abrir sugestões",
       "sendAction": "Enviar ação",
       "sendActionHint": "Abrir uma ação de Growth para {topic} na Central de ações",
-      "sendNeedsTopic": "Este tópico ainda não foi salvo. Atualize as sugestões para enviá-lo.",
       "sent": "AC-{no} enviado para a Central de ações",
       "alreadySent": "Já está na Central de ações como AC-{no}",
       "sendStale": "Estas sugestões mudaram desde o carregamento da página. Atualize para ver as mais recentes.",

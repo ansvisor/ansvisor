@@ -11457,7 +11457,6 @@
       "openSuggestions": "打开建议",
       "sendAction": "发送操作",
       "sendActionHint": "在操作中心为 {topic} 打开一个增长操作",
-      "sendNeedsTopic": "此主题尚未保存。刷新建议后即可发送。",
       "sent": "AC-{no} 已发送至操作中心",
       "alreadySent": "已作为 AC-{no} 存在于操作中心",
       "sendStale": "这些建议自页面加载后已发生变更。刷新以查看最新内容。",

@@ -454,6 +454,7 @@ ${yearRule()}
 - Every suggestion must be distinct: no two may be rephrasings of the same question.
 - Each prompt: 30-100 chars, generic, no brand names, written in ${langName}.
 - Group each prompt under a short topic label (2-4 words). Reuse existing topic labels when they fit; otherwise create a clean new one.
+- Write each new topic label and each reason in ${langName} too, like the prompt, even though these instructions are in English. Reuse an existing topic label as it is written.
 - Pick prompts where the brand could realistically appear AND where its competitors are already getting cited.
 - Volume bias: prioritize prompt ideas that resemble (in topic and intent) the HIGH-volume prompts already tracked. Avoid suggesting prompts close in topic to LOW-volume ones unless there is a strong competitor gap.
 - estVolume must be a realistic monthly AI search volume; calibrate it against the volume samples shown — do not output flat round numbers like 1000 for everything.
@@ -604,23 +605,39 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
   }
 }
 
-async function findOrCreateTopic(brandId, topicName) {
-  if (!topicName) return null;
-  const { data: existing } = await supabaseAdmin
+/** A topic's name as two are compared: case and spacing aside. */
+const topicKey = (name) =>
+  String(name ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+/** Topics read to find the one a suggestion names. */
+const BRAND_TOPICS_READ = 1000;
+
+/**
+ * The brand's topics' ids by name (topicKey), paused ones too. Read only: a
+ * suggestion naming none of them keeps its topic name alone, and that topic
+ * is made only when one of its prompts is added or its opportunity is sent
+ * to the Action Center. Making every topic a list named left brands with
+ * empty topics for suggestions nobody added. A failed read: no ids.
+ */
+async function brandTopicIds(brandId, log) {
+  const { data, error } = await supabaseAdmin
     .from('topics')
-    .select('id')
+    .select('id, name')
     .eq('brand_id', brandId)
-    .ilike('name', topicName)
-    .limit(1)
-    .maybeSingle();
-  if (existing?.id) return existing.id;
-  const { data: created, error } = await supabaseAdmin
-    .from('topics')
-    .insert({ brand_id: brandId, name: topicName, is_active: true })
-    .select('id')
-    .single();
-  if (error) return null;
-  return created?.id ?? null;
+    .limit(BRAND_TOPICS_READ);
+  if (error) {
+    log.warn({ err: error }, 'prompt-suggestions refresh: topics not read');
+    return new Map();
+  }
+  const ids = new Map();
+  for (const topic of data ?? []) {
+    const key = topicKey(topic.name);
+    if (key && !ids.has(key)) ids.set(key, topic.id);
+  }
+  return ids;
 }
 
 /**
@@ -742,11 +759,12 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan, langu
   const candidateByProduct = new Map(productCandidates.map((c) => [normalizeQuery(c.product), c]));
   // A suggestion repeating a prompt the brand has is no suggestion.
   const tracked = new Set(trackedTexts.map(promptKey));
+  const topicIds = await brandTopicIds(brandId, log);
 
   const rows = [];
   for (const s of suggestions) {
     if (tracked.has(promptKey(s.text))) continue;
-    const topicId = await findOrCreateTopic(brandId, s.topic);
+    const topicId = topicIds.get(topicKey(s.topic)) ?? null;
     const candidate = s.sourceQuery
       ? candidateByQuery.get(normalizeQuery(s.sourceQuery))
       : undefined;

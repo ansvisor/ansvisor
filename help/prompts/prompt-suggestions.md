@@ -2,7 +2,7 @@
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
 keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language]
-synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish]
+synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
 plan: all
 updated: 2026-12-08
 last_checked: 2026-12-08
@@ -45,13 +45,15 @@ Suggestions are written for a brand's topics. If the brand has none, **Generate 
 
 Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
 
+A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
+
 Suggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
 
 ## The language suggestions are written in
 
-Suggestions are written in your brand's content language. Admins and managers can pick another beside **New suggestions**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
+Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New suggestions**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
 
 ## New suggestions on their own
 
