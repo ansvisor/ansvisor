@@ -62,7 +62,7 @@ Both are **Off** until you pick them, and each audit is told once. With **Audit 
 
 ## Trial tips
 
-**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. The first comes on the trial's second day: your brand's prompt ideas, the five with the most estimated monthly AI searches first, and **See all 100 ideas** to open **Prompt Suggestions** and add the ones you want. If your list isn't ready yet, it comes when it is, up to the fourth day.
+**Trial tips**, under **Free trial**, are a few e-mails during your free trial with ideas from your own data. On day two: your brand's five prompt ideas with the most estimated monthly AI searches, and **See all 100 ideas** to open **Prompt Suggestions**. If the list isn't ready, it comes when it is, up to day four. On day three, if a competitor's AI visibility score is ahead of yours: the scores, how often each AI platform named you and them, your first move in the **Action Center**, and **See all competitors**. While you lead, it doesn't come.
 
 They come in your daytime, by the time zone in your profile, at most one a day, and each only once. Everyone who can open the brand gets them. They're on until you turn them off here; **Unsubscribe** in one of them brings you here.
 

@@ -1,5 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { BUSINESS_HUB_SOURCE } from '../business-hub/topic-prompts.js';
+import { loadCandidates, loadStartNow } from '../chat-suggestions/reads.js';
+import { rankActions } from '../chat-suggestions/rules.js';
 
 /**
  * What the trial e-mails (lifecycle-emails/index.js) read, in one place so
@@ -47,6 +49,51 @@ export async function newSuggestions(brandId) {
     .limit(500);
   if (error) throw new Error(`prompt_suggestions: ${error.message}`);
   return data ?? [];
+}
+
+/**
+ * The brand's AI Visibility aggregates over whole UTC days, as the
+ * Competitors page and Overview read them (ai_visibility_aggregates_daily,
+ * every model and region), on one platform or, with `platform` null, all.
+ * @param {string} brandId
+ * @param {{ from: string, to: string }} days 'YYYY-MM-DD', both ends included
+ * @param {string|null} [platform] prompt_results.platform, e.g. 'chatgpt-web'
+ */
+export async function visibilityAggregates(brandId, days, platform = null) {
+  const { data, error } = await supabaseAdmin.rpc('ai_visibility_aggregates_daily', {
+    p_brand_id: brandId,
+    p_platform: platform ?? undefined,
+    p_day_from: days.from,
+    p_day_to: days.to,
+  });
+  if (error) throw new Error(`ai_visibility_aggregates_daily: ${error.message}`);
+  return data ?? {};
+}
+
+/**
+ * The brand's open Action Center action ranked first for the whole team, or
+ * null: the unassigned open ones, by the ranking the Today card and the
+ * Inbox share (rankActions: Priority Score, days waiting, "Start now"), read
+ * with their kind and payload for a title.
+ * @returns {Promise<{ id: string, kind: string, payload: object } | null>}
+ */
+export async function topOpenAction(brandId, now = new Date()) {
+  const actions = await loadCandidates(supabaseAdmin, brandId, []);
+  if (actions.length === 0) return null;
+  const startNow = await loadStartNow(
+    supabaseAdmin,
+    actions.map((action) => action.id),
+  );
+  const [first] = rankActions({ actions, userId: null, startNow, now });
+  if (!first) return null;
+  const { data, error } = await supabaseAdmin
+    .from('actions')
+    .select('id, kind, payload')
+    .eq('id', first.action.id)
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (error) throw new Error(`actions: ${error.message}`);
+  return data ?? null;
 }
 
 /** The trial e-mails claimed for these people (notification_sends, 00556). */
