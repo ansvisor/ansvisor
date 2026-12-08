@@ -1,11 +1,11 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
-synonyms: [recommendations, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
+keywords: [actions, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
+synonyms: [recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -159,6 +159,14 @@ An action with no one on it belongs to **Everyone** in the workspace until someo
 **Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.
 
 Inside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history.
+
+## Copy for Jira, Linear or Notion
+
+To track an action in your team's tool, pick **Copy for Jira, Linear or Notion** in the action's **⋯** menu, or a tool at the top of **Copy Data**. It gives a title, with the action's code, and a description to paste into a new Jira issue, Linear issue or Notion page. Each has a copy button.
+
+The description holds why the action matters, its goal, priority and due date, its steps and what it's measured on, and a link back to the action. Untick **Add the steps…** or **Add why and what it's measured on** to leave them out. Jira gets the steps as a numbered list; Linear and Notion get a checklist. Skipped steps are left out.
+
+Jira's issue view, Linear and Notion format the text as you paste it. Ansvisor doesn't connect to these tools: a change there doesn't come back, so mark the action done here.
 
 ## Send work here from other pages
 

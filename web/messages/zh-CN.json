@@ -2507,6 +2507,37 @@
         "menu": "导出",
         "csv": "导出 CSV",
         "excel": "导出 Excel",
+        "ticket": {
+          "menu": "复制到 Jira、Linear 或 Notion",
+          "tabsLabel": "复制为",
+          "all": "全部详情",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "将标题和描述粘贴到 Jira 的新事务中。Jira 的事务视图会在粘贴时排版 Markdown。其状态不会同步回这里：请在 Ansvisor 中将行动标记为已完成。",
+            "linear": "将标题和描述粘贴到 Linear 的新事务中。Linear 会在粘贴时排版 Markdown。其状态不会同步回这里：请在 Ansvisor 中将行动标记为已完成。",
+            "notion": "将标题粘贴为 Notion 新页面的标题，将描述粘贴到页面中。Notion 会在粘贴时排版 Markdown。其状态不会同步回这里：请在 Ansvisor 中将行动标记为已完成。"
+          },
+          "titleField": "标题",
+          "descriptionField": "描述",
+          "copyTitle": "复制标题",
+          "copyDescription": "复制描述",
+          "titleCopied": "标题已复制",
+          "descriptionCopied": "描述已复制",
+          "steps": {
+            "jira": "以编号列表添加步骤",
+            "linear": "以清单添加步骤",
+            "notion": "以清单添加步骤"
+          },
+          "why": "添加原因和衡量对象",
+          "stepsHeading": "步骤（{done}/{total}）",
+          "measuredHeading": "衡量对象（{count}）",
+          "more": "…另有 {count} 项",
+          "trackedIn": "在 Ansvisor 中跟踪"
+        },
         "copied": "已复制操作 {ref}：{entity, select, prompts {{affected, plural, other {# 个 Prompt}}，} pages {{affected, plural, other {# 个页面}}，} other {}}{tasks, plural, other {# 个任务}}，{signals, plural, other {# 个信号}}",
         "exportFailed": "无法创建导出文件。",
         "preview": {

@@ -10,8 +10,10 @@ import {
   actionListCsv,
   actionExportFileName,
   actionMarkdown,
+  actionTicket,
   actionWorkbook,
   buildActionExport,
+  TICKET_MEASURED,
   type ExportTexts,
 } from './export';
 
@@ -167,11 +169,12 @@ describe('buildActionExport', () => {
         {
           number: 1,
           status: 'Completed',
+          state: 'done',
           // An AI answer is named, not given by its id; lines are joined.
           details:
             'Lead with the table. Then the FAQ. · ChatGPT · https://acme.example/blog/best-tools · AI answer',
         },
-        { number: 2, status: 'Skipped', details: 'Skipped: Done by hand' },
+        { number: 2, status: 'Skipped', state: 'skipped', details: 'Skipped: Done by hand' },
       ],
       signals: [
         {
@@ -253,6 +256,92 @@ describe('actionMarkdown', () => {
     const md = actionMarkdown(bare, label);
     expect(md).not.toMatch(/priority|assignee|tags|kpis|affectedHeading|historyHeading/);
     expect(md).toContain('## tasksHeading(0)');
+  });
+});
+
+describe('actionTicket (development plan, item 04)', () => {
+  // Three steps: one done, one to do and one skipped, the to-do one on a page.
+  const withSteps = {
+    ...exported,
+    tasks: [
+      exported.tasks[0],
+      { ...exported.tasks[0], number: 2, title: 'Refresh the FAQ', state: 'open' as const },
+      { ...exported.tasks[1], number: 3 },
+    ].map((task, i) => (i === 1 ? { ...task, url: 'https://acme.example/faq' } : task)),
+  };
+  const all = { steps: true, why: true };
+
+  it('gives Jira a title, and the why, numbered steps and what it is measured on', () => {
+    expect(actionTicket(withSteps, 'jira', all, label)).toEqual({
+      title: 'Recover lost citations on 7 prompts (AC-52)',
+      description: [
+        '**why:** 7 prompts lost their citations.',
+        '**goal:** Citations back on 5 of 7 prompts',
+        '**priority:** 94 (Critical)',
+        '**dueDate:** 2026-11-09',
+        '',
+        // Jira doesn't make a pasted checklist one; skipped steps are left out.
+        '## ticket.stepsHeading(1,2)',
+        '1. ✓ Add a 2026 comparison table to /blog/best-tools',
+        '2. Refresh the FAQ (https://acme.example/faq)',
+        '',
+        '## ticket.measuredHeading(1)',
+        '- Which tools track AI search?',
+        '',
+        'ticket.trackedIn: [AC-52](https://app.example/dashboard/action-center/actions?action=a1)',
+      ].join('\n'),
+    });
+  });
+
+  it.each(['linear', 'notion'] as const)('checks the steps off for %s', (tool) => {
+    const { description } = actionTicket(withSteps, tool, all, label);
+    expect(description).toContain(
+      [
+        '## ticket.stepsHeading(1,2)',
+        '- [x] Add a 2026 comparison table to /blog/best-tools',
+        '- [ ] Refresh the FAQ (https://acme.example/faq)',
+      ].join('\n'),
+    );
+    expect(description).not.toContain('HYPERLINK');
+  });
+
+  it('leaves out what is switched off, and always links back to the action', () => {
+    expect(actionTicket(withSteps, 'linear', { steps: false, why: false }, label)).toEqual({
+      title: 'Recover lost citations on 7 prompts (AC-52)',
+      description:
+        'ticket.trackedIn: [AC-52](https://app.example/dashboard/action-center/actions?action=a1)',
+    });
+    const { description } = actionTicket(withSteps, 'jira', { steps: true, why: false }, label);
+    expect(description).toMatch(/^## ticket\.stepsHeading\(1,2\)\n/);
+    expect(description).not.toMatch(/why|measuredHeading/);
+  });
+
+  it('writes no empty lines for an action with no why, goal, priority or steps', () => {
+    const bare = { ...withSteps, why: '', goal: '', priority: null, dueDate: '', tasks: [] };
+    expect(actionTicket(bare, 'notion', all, label).description).toBe(
+      [
+        '## ticket.measuredHeading(1)',
+        '- Which tools track AI search?',
+        '',
+        'ticket.trackedIn: [AC-52](https://app.example/dashboard/action-center/actions?action=a1)',
+      ].join('\n'),
+    );
+  });
+
+  it(`lists ${TICKET_MEASURED} of what it is measured on, then how many more`, () => {
+    const many = {
+      ...withSteps,
+      affected: Array.from({ length: TICKET_MEASURED + 3 }, (_, i) => ({
+        ...exported.affected[0],
+        label: `Prompt ${i + 1}`,
+      })),
+    };
+    const lines = actionTicket(many, 'jira', all, label).description.split('\n');
+    const heading = lines.indexOf('## ticket.measuredHeading(23)');
+    expect(lines.slice(heading + 1, heading + 1 + TICKET_MEASURED + 1)).toEqual([
+      ...Array.from({ length: TICKET_MEASURED }, (_, i) => `- Prompt ${i + 1}`),
+      '- ticket.more(3)',
+    ]);
   });
 });
 

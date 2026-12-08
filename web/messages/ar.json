@@ -2507,6 +2507,37 @@
         "menu": "تصدير",
         "csv": "تصدير بصيغة CSV",
         "excel": "تصدير بصيغة Excel",
+        "ticket": {
+          "menu": "نسخ لـ Jira أو Linear أو Notion",
+          "tabsLabel": "النسخ بتنسيق",
+          "all": "كل التفاصيل",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "الصق العنوان والوصف في مشكلة جديدة في Jira. يُنسّق عرض المشكلات في Jira صيغة Markdown عند اللصق. لا تعود حالتها إلى هنا: ضع علامة مكتمل على الإجراء في Ansvisor.",
+            "linear": "الصق العنوان والوصف في مشكلة جديدة في Linear. يُنسّق Linear صيغة Markdown عند اللصق. لا تعود حالتها إلى هنا: ضع علامة مكتمل على الإجراء في Ansvisor.",
+            "notion": "الصق العنوان عنوانًا لصفحة جديدة في Notion، والوصف داخل الصفحة. يُنسّق Notion صيغة Markdown عند اللصق. لا تعود حالتها إلى هنا: ضع علامة مكتمل على الإجراء في Ansvisor."
+          },
+          "titleField": "العنوان",
+          "descriptionField": "الوصف",
+          "copyTitle": "نسخ العنوان",
+          "copyDescription": "نسخ الوصف",
+          "titleCopied": "تم نسخ العنوان",
+          "descriptionCopied": "تم نسخ الوصف",
+          "steps": {
+            "jira": "إضافة الخطوات كقائمة مرقّمة",
+            "linear": "إضافة الخطوات كقائمة تحقق",
+            "notion": "إضافة الخطوات كقائمة تحقق"
+          },
+          "why": "إضافة السبب وما يُقاس عليه",
+          "stepsHeading": "الخطوات ({done}/{total})",
+          "measuredHeading": "يُقاس على ({count})",
+          "more": "…و{count} أخرى",
+          "trackedIn": "يُتابَع في Ansvisor"
+        },
         "copied": "تم نسخ الإجراء {ref}: {entity, select, prompts {{affected, plural, zero {0 Prompt} one {Prompt واحد} two {2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}، } pages {{affected, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}، } other {}}{tasks, plural, zero {0 مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}، {signals, plural, zero {0 إشارة} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}",
         "exportFailed": "تعذّر إنشاء ملف التصدير.",
         "preview": {

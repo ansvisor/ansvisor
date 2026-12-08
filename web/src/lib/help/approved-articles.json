@@ -6,6 +6,10 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "jira",
+        "linear",
+        "notion",
+        "copy as ticket",
         "today",
         "todays focus",
         "agent work",
@@ -52,6 +56,9 @@
       ],
       "synonyms": [
         "recommendations",
+        "issue tracker",
+        "create a ticket",
+        "project management tool",
         "work items",
         "to-dos",
         "action list",
@@ -65,7 +72,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -154,6 +161,10 @@
         {
           "heading": "Export actions",
           "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
+        },
+        {
+          "heading": "Copy for Jira, Linear or Notion",
+          "text": "To track an action in your team's tool, pick **Copy for Jira, Linear or Notion** in the action's **⋯** menu, or a tool at the top of **Copy Data**. It gives a title, with the action's code, and a description to paste into a new Jira issue, Linear issue or Notion page. Each has a copy button.\n\nThe description holds why the action matters, its goal, priority and due date, its steps and what it's measured on, and a link back to the action. Untick **Add the steps…** or **Add why and what it's measured on** to leave them out. Jira gets the steps as a numbered list; Linear and Notion get a checklist. Skipped steps are left out.\n\nJira's issue view, Linear and Notion format the text as you paste it. Ansvisor doesn't connect to these tools: a change there doesn't come back, so mark the action done here."
         },
         {
           "heading": "Send work here from other pages",
