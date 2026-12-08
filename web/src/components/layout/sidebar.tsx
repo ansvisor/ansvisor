@@ -39,6 +39,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
+import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { NavIcon } from '@/components/layout/nav-icon';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
@@ -427,6 +428,7 @@ export function Sidebar() {
                 }
               }}
             >
+              {!onSettings && <PortfolioNavLink compact={compact} />}
               {onSettings ? (
                 <SidebarSettingsMenu compact={compact} prefetchOnIntent={prefetchOnIntent} />
               ) : (

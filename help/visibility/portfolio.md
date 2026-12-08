@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/lib/actions/portfolio.ts]
 ---
-**Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **All brands**, at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
+**Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
 
 ## The summary cards
 

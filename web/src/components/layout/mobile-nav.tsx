@@ -7,6 +7,7 @@ import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
 import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
+import { PortfolioNavLink } from '@/components/layout/portfolio-nav-link';
 import {
   activeChildHref,
   CHAT_AGENTIC_HREF,
@@ -178,6 +179,7 @@ export function MobileNav() {
         ) : (
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="p-3">
+              <PortfolioNavLink mobile onNavigate={() => setOpen(false)} />
               {/* The brand's prompts are managed on the Prompts page, which the
                 menu's own Prompts item opens, as the sidebar has it. */}
               {shownNav.map((group, groupIndex) => (
