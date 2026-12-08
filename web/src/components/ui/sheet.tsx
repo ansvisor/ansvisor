@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog';
 
 import { cn } from '@/lib/utils';
@@ -71,6 +72,7 @@ function SheetContent({
    */
   keepMounted?: boolean;
 }) {
+  const t = useTranslations('common');
   return (
     <SheetPortal keepMounted={keepMounted}>
       <SheetOverlay />
@@ -94,7 +96,7 @@ function SheetContent({
             render={<Button variant="ghost" className="absolute top-3 end-3" size="icon-sm" />}
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('close')}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

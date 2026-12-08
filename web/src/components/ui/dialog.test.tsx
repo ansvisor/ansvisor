@@ -1,10 +1,19 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import messages from '../../../messages/en.json';
 import { Dialog, DialogContent, DialogEyebrow, DialogTitle } from './dialog';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
+
+/** The close button's hidden text comes from the messages. */
+const withIntl = (node: React.ReactNode) => (
+  <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+    {node}
+  </NextIntlClientProvider>
+);
 
 let container: HTMLDivElement;
 let root: Root;
@@ -23,12 +32,14 @@ afterEach(() => {
 async function dialog(important?: boolean) {
   await act(async () =>
     root.render(
-      <Dialog open>
-        <DialogContent important={important}>
-          <DialogEyebrow>Goes live</DialogEyebrow>
-          <DialogTitle>Mark published</DialogTitle>
-        </DialogContent>
-      </Dialog>,
+      withIntl(
+        <Dialog open>
+          <DialogContent important={important}>
+            <DialogEyebrow>Goes live</DialogEyebrow>
+            <DialogTitle>Mark published</DialogTitle>
+          </DialogContent>
+        </Dialog>,
+      ),
     ),
   );
   return document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;

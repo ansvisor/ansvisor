@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 
 import { cn } from '@/lib/utils';
@@ -47,6 +48,7 @@ function DialogContent({
   /** An important decision (publish, upgrade): a soft gold glow in the top corner. */
   important?: boolean;
 }) {
+  const t = useTranslations('common');
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -66,7 +68,7 @@ function DialogContent({
             render={<Button variant="ghost" className="absolute top-2 end-2" size="icon-sm" />}
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('close')}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
