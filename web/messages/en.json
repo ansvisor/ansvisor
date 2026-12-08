@@ -11103,6 +11103,36 @@
       "showAll": "Show all {count}",
       "showLess": "Show less"
     },
+    "funnel": {
+      "title": "Share of funnel",
+      "description": "Your share of the brand mentions at each stage, against the stage's leader.",
+      "stage": {
+        "learn": {
+          "name": "Learn",
+          "hint": "How-to, what-is and problem-solving questions"
+        },
+        "compare": {
+          "name": "Compare",
+          "hint": "Comparisons and X vs Y questions"
+        },
+        "choose": {
+          "name": "Choose",
+          "hint": "Best-of and recommendation questions"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "You",
+      "lead": "You lead",
+      "behind": "{gap} pts behind",
+      "lowSample": "Low sample",
+      "none": "No brand named",
+      "aCompetitor": "A competitor",
+      "chooseBehind": "At Choose, the stage closest to a purchase, you're {gap} points behind {leader}.",
+      "chooseLead": "You lead at Choose, the stage closest to a purchase.",
+      "unstaged": "{count, plural, one {# answered prompt has no stage yet: its intent hasn't been read.} other {# answered prompts have no stage yet: their intent hasn't been read.}}",
+      "howTitle": "How stages are assigned",
+      "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions."
+    },
     "breakdown": {
       "noData": "No data",
       "lowSample": "Low sample"

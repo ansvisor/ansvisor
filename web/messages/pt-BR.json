@@ -11466,6 +11466,36 @@
       "showAll": "Mostrar todos ({count})",
       "showLess": "Mostrar menos"
     },
+    "funnel": {
+      "title": "Participação no funil",
+      "description": "Sua participação nas menções de marcas em cada etapa, em relação ao líder da etapa.",
+      "stage": {
+        "learn": {
+          "name": "Aprender",
+          "hint": "Perguntas práticas, de definição e de solução de problemas"
+        },
+        "compare": {
+          "name": "Comparar",
+          "hint": "Comparações e perguntas \"X ou Y\""
+        },
+        "choose": {
+          "name": "Escolher",
+          "hint": "Perguntas sobre o melhor e pedidos de recomendação"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "Você",
+      "lead": "Você lidera",
+      "behind": "{gap} pts atrás",
+      "lowSample": "Amostra baixa",
+      "none": "Nenhuma marca citada",
+      "aCompetitor": "Um concorrente",
+      "chooseBehind": "Em Escolher, a etapa mais próxima da compra, você está {gap} pontos atrás de {leader}.",
+      "chooseLead": "Você lidera em Escolher, a etapa mais próxima da compra.",
+      "unstaged": "{count, plural, one {# prompt respondido ainda não tem etapa: sua intenção ainda não foi lida.} other {# prompts respondidos ainda não têm etapa: a intenção deles ainda não foi lida.}}",
+      "howTitle": "Como as etapas são atribuídas",
+      "how": "Cada prompt cai em uma etapa de acordo com sua intenção. Aprender reúne perguntas práticas, de definição e de solução de problemas. Comparar reúne comparações e perguntas \"X ou Y\". Escolher reúne perguntas sobre o melhor e pedidos de recomendação."
+    },
     "breakdown": {
       "noData": "Sem dados",
       "lowSample": "Amostra pequena"

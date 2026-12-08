@@ -11474,6 +11474,36 @@
       "showAll": "Tout afficher ({count})",
       "showLess": "Afficher moins"
     },
+    "funnel": {
+      "title": "Part du tunnel",
+      "description": "Votre part des mentions de marques à chaque étape, face au leader de l'étape.",
+      "stage": {
+        "learn": {
+          "name": "Apprendre",
+          "hint": "Questions pratiques, de définition et de résolution de problèmes"
+        },
+        "compare": {
+          "name": "Comparer",
+          "hint": "Comparaisons et questions « X ou Y »"
+        },
+        "choose": {
+          "name": "Choisir",
+          "hint": "Questions sur le meilleur choix et demandes de recommandation"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "Vous",
+      "lead": "Vous menez",
+      "behind": "{gap} pts de retard",
+      "lowSample": "Échantillon faible",
+      "none": "Aucune marque citée",
+      "aCompetitor": "Un concurrent",
+      "chooseBehind": "À l'étape Choisir, la plus proche de l'achat, vous avez {gap} points de retard sur {leader}.",
+      "chooseLead": "Vous menez à l'étape Choisir, la plus proche de l'achat.",
+      "unstaged": "{count, plural, one {# prompt avec réponse n'a pas encore d'étape : son intention n'a pas encore été lue.} other {# prompts avec réponse n'ont pas encore d'étape : leur intention n'a pas encore été lue.}}",
+      "howTitle": "Comment les étapes sont attribuées",
+      "how": "Chaque prompt est placé dans une étape selon son intention. Apprendre regroupe les questions pratiques, de définition et de résolution de problèmes. Comparer regroupe les comparaisons et les questions « X ou Y ». Choisir regroupe les questions sur le meilleur choix et les demandes de recommandation."
+    },
     "breakdown": {
       "noData": "Aucune donnée",
       "lowSample": "Échantillon faible"

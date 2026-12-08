@@ -11455,6 +11455,36 @@
       "showAll": "Pokaż wszystkie ({count})",
       "showLess": "Pokaż mniej"
     },
+    "funnel": {
+      "title": "Udział w lejku",
+      "description": "Twój udział we wzmiankach o markach na każdym etapie, na tle lidera etapu.",
+      "stage": {
+        "learn": {
+          "name": "Poznaj",
+          "hint": "Pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów"
+        },
+        "compare": {
+          "name": "Porównaj",
+          "hint": "Porównania i pytania „X czy Y”"
+        },
+        "choose": {
+          "name": "Wybierz",
+          "hint": "Pytania o najlepszą opcję i o rekomendacje"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "you": "Ty",
+      "lead": "Prowadzisz",
+      "behind": "{gap} pkt straty",
+      "lowSample": "Mała próba",
+      "none": "Brak wzmianek o markach",
+      "aCompetitor": "Konkurent",
+      "chooseBehind": "Na etapie Wybierz, najbliższym zakupu, tracisz {gap} pkt do {leader}.",
+      "chooseLead": "Prowadzisz na etapie Wybierz, najbliższym zakupu.",
+      "unstaged": "{count, plural, one {# prompt z odpowiedzią nie ma jeszcze etapu: jego intencja nie została jeszcze odczytana.} few {# prompty z odpowiedzią nie mają jeszcze etapu: ich intencja nie została jeszcze odczytana.} many {# promptów z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.} other {# promptu z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.}}",
+      "howTitle": "Jak przypisywane są etapy",
+      "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje."
+    },
     "breakdown": {
       "noData": "Brak danych",
       "lowSample": "Mała próba"

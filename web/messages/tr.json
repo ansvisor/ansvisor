@@ -11456,6 +11456,36 @@
       "showAll": "Tümünü göster ({count})",
       "showLess": "Daha az göster"
     },
+    "funnel": {
+      "title": "Huni payı",
+      "description": "Her aşamada marka bahsedilmeleri içindeki payınız, aşamanın liderine göre.",
+      "stage": {
+        "learn": {
+          "name": "Öğren",
+          "hint": "Nasıl yapılır, nedir ve sorun çözme soruları"
+        },
+        "compare": {
+          "name": "Karşılaştır",
+          "hint": "Karşılaştırmalar ve X mi Y mi soruları"
+        },
+        "choose": {
+          "name": "Seç",
+          "hint": "En iyisi hangisi ve öneri soruları"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "you": "Siz",
+      "lead": "Öndesiniz",
+      "behind": "{gap} puan geride",
+      "lowSample": "Düşük örneklem",
+      "none": "Marka bahsedilmedi",
+      "aCompetitor": "Bir rakip",
+      "chooseBehind": "Satın almaya en yakın aşama olan Seç'te {leader} markasının {gap} puan gerisindesiniz.",
+      "chooseLead": "Satın almaya en yakın aşama olan Seç'te öndesiniz.",
+      "unstaged": "{count, plural, one {Yanıt alan # prompt henüz bir aşamada değil: niyeti henüz okunmadı.} other {Yanıt alan # prompt henüz bir aşamada değil: niyetleri henüz okunmadı.}}",
+      "howTitle": "Aşamalar nasıl atanıyor?",
+      "how": "Her prompt niyetine göre bir aşamaya düşer. Öğren; nasıl yapılır, nedir ve sorun çözme sorularını içerir. Karşılaştır; karşılaştırmaları ve X mi Y mi sorularını içerir. Seç; en iyisi hangisi ve öneri sorularını içerir."
+    },
     "breakdown": {
       "noData": "Veri yok",
       "lowSample": "Düşük örneklem"

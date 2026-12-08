@@ -58,6 +58,7 @@ import {
 } from '@/lib/insights-trend';
 import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
+import { parseFunnelShare, type FunnelIntent } from '@/lib/insights-funnel';
 import type { OpportunitySuggestion } from '@/lib/insights-opportunities';
 import {
   parsePlatformRows,
@@ -811,6 +812,13 @@ export interface InsightsData {
    */
   topicCompetitors: TopicCompetitors[] | null;
   /**
+   * "Share of funnel" (development plan 03): your and each competitor's
+   * mentions by prompt intent, which the card groups into stages. Null
+   * without a whole-day window, before the backfill, or when the read
+   * failed; absent from a result cached before it was added.
+   */
+  funnelShare?: FunnelIntent[] | null;
+  /**
    * The sections whose read failed and stand in empty above (lenient mode):
    * the page says they couldn't load, with Retry, rather than showing their
    * empty shapes as "no competitors" or "no trend". Absent from a result
@@ -842,6 +850,7 @@ export type InsightsSectionFields = Pick<
   | 'whyChanged'
   | 'trendMarkers'
   | 'topicCompetitors'
+  | 'funnelShare'
 >;
 
 /** Some sections read again by themselves (getInsightsSections). */
@@ -867,7 +876,8 @@ export type InsightsSection =
   | 'platforms'
   | 'whyChanged'
   | 'trendMarkers'
-  | 'topicCompetitors';
+  | 'topicCompetitors'
+  | 'funnelShare';
 
 export interface TrackingWindow {
   /**
@@ -1016,6 +1026,7 @@ type WindowedInsights = Pick<
   | 'whyChanged'
   | 'trendMarkers'
   | 'topicCompetitors'
+  | 'funnelShare'
   | 'samePromptComparison'
   | 'failedSections'
 >;
@@ -1053,6 +1064,7 @@ const INSIGHTS_SECTIONS: readonly InsightsSection[] = [
   'whyChanged',
   'trendMarkers',
   'topicCompetitors',
+  'funnelShare',
 ];
 
 /** What each section reads, before the page's composition (platform table, Same prompts). */
@@ -1067,6 +1079,7 @@ interface SectionValues {
   whyChanged: Awaited<ReturnType<typeof getChangeDrivers>>;
   trendMarkers: TrendMarkerData | null;
   topicCompetitors: TopicCompetitors[] | null;
+  funnelShare: FunnelIntent[] | null;
 }
 
 /** What a failed section stands in as: the empty shapes the page maps to "section hidden". */
@@ -1081,6 +1094,7 @@ const SECTION_FALLBACK: { [S in InsightsSection]: SectionValues[S] } = {
   whyChanged: null,
   trendMarkers: null,
   topicCompetitors: null,
+  funnelShare: null,
 };
 
 const SECTION_LABEL: Record<InsightsSection, string> = {
@@ -1094,6 +1108,7 @@ const SECTION_LABEL: Record<InsightsSection, string> = {
   whyChanged: 'why it changed',
   trendMarkers: 'trend markers',
   topicCompetitors: 'topics vs competitors',
+  funnelShare: 'share of funnel',
 };
 
 /**
@@ -1119,6 +1134,7 @@ async function readSections(
     whyChanged: () => getChangeDrivers(brandId, filterOpts),
     trendMarkers: () => getTrendMarkers(brandId, filterOpts),
     topicCompetitors: () => getTopicCompetitors(brandId, filterOpts),
+    funnelShare: () => getFunnelShare(brandId, filterOpts),
   };
   const failedSections: InsightsSection[] = [];
   const read = async <S extends InsightsSection>(section: S): Promise<[S, SectionValues[S]]> => {
@@ -1184,6 +1200,7 @@ async function loadWindowedInsights(
     whyChanged: v.whyChanged && whyChanged(v.whyChanged, resolveProvider, { samePrompts }),
     trendMarkers: v.trendMarkers,
     topicCompetitors: v.topicCompetitors,
+    funnelShare: v.funnelShare,
     samePromptComparison: same,
     failedSections,
   };
@@ -1240,6 +1257,7 @@ async function loadInsightsSections(
   }
   if (ok('trendMarkers')) out.trendMarkers = v.trendMarkers ?? null;
   if (ok('topicCompetitors')) out.topicCompetitors = v.topicCompetitors ?? null;
+  if (ok('funnelShare')) out.funnelShare = v.funnelShare ?? null;
   return {
     sections: out,
     samePromptComparison: ok('comparison') ? (v.comparison ?? null) : null,
@@ -1340,6 +1358,32 @@ async function getKpiSeries(
   });
   if (error) throw new Error(error.message);
   return parseKpiSeries(data);
+}
+
+/**
+ * "Share of funnel" (development plan 03): your and each live competitor's
+ * mentions by prompt intent in the window, from the rollups, with the
+ * page's model, region and topic. Null without a whole-day window (the 24h
+ * view before its run is known) and before the backfill.
+ */
+async function getFunnelShare(
+  brandId: string,
+  opts?: InsightsFilterArgs,
+): Promise<FunnelIntent[] | null> {
+  if (!opts?.days) return null;
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('insights_funnel_share_daily', {
+    p_brand_id: brandId,
+    p_day_from: opts.days.dayFrom,
+    p_day_to: opts.days.dayTo,
+    p_models: modelFilterArray(opts.model),
+    p_region: opts.region ?? undefined,
+    p_topic_id: opts.topicId ?? undefined,
+  });
+  // Before 00590 is applied: no card, rather than a failed section.
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseFunnelShare(data);
 }
 
 /**

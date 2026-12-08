@@ -11471,6 +11471,36 @@
       "showAll": "Alle {count} anzeigen",
       "showLess": "Weniger anzeigen"
     },
+    "funnel": {
+      "title": "Funnel-Anteil",
+      "description": "Ihr Anteil an den Markenerwähnungen in jeder Phase, verglichen mit dem Spitzenreiter der Phase.",
+      "stage": {
+        "learn": {
+          "name": "Lernen",
+          "hint": "Anleitungs-, Definitions- und Problemlösungsfragen"
+        },
+        "compare": {
+          "name": "Vergleichen",
+          "hint": "Vergleiche und Fragen wie „X oder Y“"
+        },
+        "choose": {
+          "name": "Auswählen",
+          "hint": "Fragen nach dem Besten und nach Empfehlungen"
+        }
+      },
+      "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "you": "Sie",
+      "lead": "Sie führen",
+      "behind": "{gap} Pkt. zurück",
+      "lowSample": "Kleine Stichprobe",
+      "none": "Keine Marke erwähnt",
+      "aCompetitor": "Ein Wettbewerber",
+      "chooseBehind": "In der Phase Auswählen, die dem Kauf am nächsten ist, liegen Sie {gap} Punkte hinter {leader}.",
+      "chooseLead": "In der Phase Auswählen, die dem Kauf am nächsten ist, führen Sie.",
+      "unstaged": "{count, plural, one {# beantworteter Prompt hat noch keine Phase: Seine Absicht wurde noch nicht ermittelt.} other {# beantwortete Prompts haben noch keine Phase: Ihre Absicht wurde noch nicht ermittelt.}}",
+      "howTitle": "Wie Phasen zugeordnet werden",
+      "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen."
+    },
     "breakdown": {
       "noData": "Keine Daten",
       "lowSample": "Geringe Stichprobengröße"

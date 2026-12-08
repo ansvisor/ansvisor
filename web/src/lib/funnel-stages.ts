@@ -1,0 +1,37 @@
+/**
+ * The funnel stages a prompt falls into by its intent: Learn (how-to,
+ * what-is and problem-solving questions), Compare (comparisons and X vs Y)
+ * and Choose (best-of and recommendation questions). One grouping for the
+ * playbook recommendation (lib/playbooks/recommend.ts) and the Overview's
+ * "Share of funnel" card (lib/insights-funnel.ts).
+ */
+
+/** The intents prompt_volumes keeps (server/src/lib/intent-extraction.js). */
+export type PromptIntent =
+  | 'comparison'
+  | 'vs-review'
+  | 'best-top'
+  | 'recommendation'
+  | 'how-to'
+  | 'what-is'
+  | 'problem-solving';
+
+/** The stages, from the first question to the purchase. */
+export const FUNNEL_STAGES = ['learn', 'compare', 'choose'] as const;
+export type FunnelStage = (typeof FUNNEL_STAGES)[number];
+
+/** The intents of each stage. */
+export const STAGE_INTENTS = {
+  learn: ['how-to', 'what-is', 'problem-solving'],
+  compare: ['comparison', 'vs-review'],
+  choose: ['best-top', 'recommendation'],
+} as const satisfies Record<FunnelStage, readonly PromptIntent[]>;
+
+/** A prompt's stage by its intent; null for no intent, or one no stage holds. */
+export function stageOfIntent(intent: string | null | undefined): FunnelStage | null {
+  if (!intent) return null;
+  return (
+    FUNNEL_STAGES.find((stage) => (STAGE_INTENTS[stage] as readonly string[]).includes(intent)) ??
+    null
+  );
+}
