@@ -52,18 +52,26 @@ const action: ActionItem = {
   priorityReason: null,
 };
 
-const { getActions, getActionsAffected, role, saveBlob, toast, firstRun, closedCount } = vi.hoisted(
-  () => ({
-    getActions: vi.fn(),
-    closedCount: vi.fn(),
-    getActionsAffected: vi.fn(),
-    role: { canManage: true },
-    saveBlob: vi.fn(),
-    toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
-    // Who listens for the end of the brand's first run.
-    firstRun: { finished: new Set<(brandId: string) => void>() },
-  }),
-);
+const {
+  getActions,
+  getActionsAffected,
+  updateActionStatus,
+  role,
+  saveBlob,
+  toast,
+  firstRun,
+  closedCount,
+} = vi.hoisted(() => ({
+  getActions: vi.fn(),
+  updateActionStatus: vi.fn(async () => undefined),
+  closedCount: vi.fn(),
+  getActionsAffected: vi.fn(),
+  role: { canManage: true },
+  saveBlob: vi.fn(),
+  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }),
+  // Who listens for the end of the brand's first run.
+  firstRun: { finished: new Set<(brandId: string) => void>() },
+}));
 
 // No white label kit: downloads keep Ansvisor's names (export-name.test.ts has a kit's).
 vi.mock('@/lib/actions/white-label', () => ({
@@ -94,7 +102,11 @@ vi.mock('@/stores/use-brand-store', () => ({
       setActiveBrand,
     }),
 }));
-vi.mock('@/lib/actions/action-center', () => ({ getActions, getActionsAffected }));
+vi.mock('@/lib/actions/action-center', () => ({
+  getActions,
+  getActionsAffected,
+  updateActionStatus,
+}));
 const refreshedCount = vi.hoisted(() => vi.fn(async () => 0));
 vi.mock('@/lib/actions/action-center-counts', () => ({
   getClosedThisWeekCount: closedCount,
@@ -153,6 +165,19 @@ vi.mock('@/components/action-center/action-table', () => ({
   ActionTable: (props: NonNullable<typeof table.props>) => {
     table.props = props;
     return null;
+  },
+}));
+// The Board as the page renders it (development plan, item 02): its actions and where a move goes.
+const board = vi.hoisted(() => ({
+  props: null as {
+    actions: ActionItem[];
+    onMove: (action: ActionItem, status: string) => void;
+  } | null,
+}));
+vi.mock('@/components/action-center/action-board', () => ({
+  ActionBoard: (props: NonNullable<typeof board.props>) => {
+    board.props = props;
+    return <div data-testid="board" />;
   },
 }));
 // The drawer as the page opens it: its action, and where it reports a change.
@@ -981,5 +1006,71 @@ describe('the four summary cards', () => {
     expect(button.textContent).toBe('');
     expect(button.closest('[data-slot="header-icon-action"]')).not.toBeNull();
     expect(button.disabled).toBe(true);
+  });
+});
+
+describe('List or Board (development plan, item 02)', () => {
+  const actions: ActionItem[] = [
+    action,
+    { ...action, id: 'a2', status: 'in_progress', category: 'growth' },
+    { ...action, id: 'a3', status: 'completed' },
+    { ...action, id: 'a4', status: 'dismissed' },
+  ];
+  const viewParam = () => new URLSearchParams(window.location.search).get('view');
+  const switchTo = (view: string) =>
+    container.querySelector<HTMLButtonElement>(`[data-action="actions.view.${view}"]`)!;
+  const settle = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    table.props = null;
+    board.props = null;
+    updateActionStatus.mockClear();
+    getActions.mockResolvedValue(actions);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('opens on the List, with no view in the URL', async () => {
+    await render();
+    expect(switchTo('list').getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('[data-testid="board"]')).toBeNull();
+    expect(table.props!.actions.map((a) => a.id)).toEqual(['a1', 'a2']);
+    await settle();
+    expect(viewParam()).toBeNull();
+  });
+
+  it('shows the Board for every status, with the other filters, and no Status filter or sort', async () => {
+    window.history.replaceState(null, '', '/?view=board&status=new&category=recover');
+    await render();
+    expect(switchTo('board').getAttribute('aria-pressed')).toBe('true');
+    // The category still narrows it; the status doesn't: the columns are the statuses.
+    expect(board.props!.actions.map((a) => a.id)).toEqual(['a1', 'a3', 'a4']);
+    expect(container.textContent).not.toContain('filters.status');
+    expect(container.textContent).not.toContain('sort.label');
+    expect(container.textContent).toContain('board.hint');
+  });
+
+  it('keeps the choice in the URL, and List takes it out again', async () => {
+    await render();
+    await act(async () => switchTo('board').click());
+    await settle();
+    expect(viewParam()).toBe('board');
+    expect(container.querySelector('[data-testid="board"]')).not.toBeNull();
+    await act(async () => switchTo('list').click());
+    await settle();
+    expect(viewParam()).toBeNull();
+    expect(container.querySelector('[data-testid="board"]')).toBeNull();
+  });
+
+  it('moves a card as the row menu sets a status, then reads the list again', async () => {
+    window.history.replaceState(null, '', '/?view=board');
+    await render();
+    const reads = getActions.mock.calls.length;
+    await act(async () => board.props!.onMove(action, 'in_progress'));
+    expect(updateActionStatus).toHaveBeenCalledWith('brand-id', 'a1', 'in_progress', null);
+    expect(getActions.mock.calls.length).toBe(reads + 1);
   });
 });

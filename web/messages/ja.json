@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "可視性",
       "overview": "概要",
+      "lost": "今週失ったもの",
       "mentions": "言及",
       "citations": "引用",
       "products": "製品"
     },
     "pageName": {
       "mentions": "可視性 · 言及",
+      "lost": "可視性 · 今週失ったもの",
       "citations": "可視性 · 引用"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "読み込みに失敗したか、時間がかかりすぎました。データは失われていません。もう一度お試しください。",
       "retry": "再試行",
       "overview": "概要を読み込めませんでした",
+      "lost": "「今週失ったもの」を読み込めませんでした",
       "mentions": "言及を読み込めませんでした",
       "citations": "引用を読み込めませんでした",
       "products": "Product Visibilityを読み込めませんでした",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "理由をチャットで質問",
     "trackingStopped": "追跡を停止しました"
+  },
+  "lost": {
+    "selectBrand": "今週失ったものを見るにはブランドを選択してください。",
+    "loadError": "「今週失ったもの」を読み込めませんでした",
+    "unavailable": "このインストールでは「今週失ったもの」はまだ利用できません。",
+    "noData": "まだ回答がありません。「今週失ったもの」は2週間分のトラッキングを比較します。",
+    "empty": "今週失ったものはありません。先週あなたに言及したPromptは、今週もほぼ同じ順位で言及しています。",
+    "sectionLabel": "今週失ったもの",
+    "summary": {
+      "lost": "今週、AIの回答で{prompts, plural, other {# 件のPrompt}}にわたり{losses, plural, other {# 枠}}を失いました。",
+      "rival": "そのうち{count, plural, other {# 枠}}を{rival}が奪いました。",
+      "engine": "最も多いのは{engine}（{count}）。"
+    },
+    "weekRange": "{from} – {to}、その前の7日間と比較",
+    "weekLabel": "{from} – {to}",
+    "backLine": "先週失った{lastWeek}枠のうち{regained}枠が戻りました",
+    "incomplete": "一部の日はまだ集計中です。次回の実行後にリストが変わることがあります。",
+    "askWhyText": "今週これらの枠を失ったのはなぜですか？{summary}",
+    "kpi": {
+      "lost": "失った枠",
+      "lostTip": "枠とは、1つのエンジンにおける1つのPromptです。先週そこで言及されていたのに今週は言及されない、または2位以上下がった場合に失ったとみなします。",
+      "lostSub": "{prompts, plural, other {# 件のPrompt}} · 先週 {lastWeek}",
+      "rival": "最も多く奪った競合",
+      "rivalTip": "枠を失った場所で、先週より今週の方が多くの回答で言及された競合。最も頻繁にそうなった競合です。",
+      "rivalSub": "{count, plural, other {# 枠}}",
+      "back": "先週から戻った枠",
+      "backTip": "先週失った枠のうち、今週ふたたびほぼ以前の順位で言及されたもの。",
+      "backValue": "{lastWeek}枠中{regained}",
+      "backSub": "今週ふたたび言及",
+      "backNone": "先週失った枠はありません"
+    },
+    "filters": {
+      "engine": "エンジン",
+      "allEngines": "すべてのエンジン",
+      "rival": "あなたの枠を奪った競合",
+      "allRivals": "すべて"
+    },
+    "table": {
+      "title": "失ったPrompt",
+      "description": "先週は言及あり。今週は言及なし、または2位以上下落。行を選ぶと回答を比較できます。",
+      "prompt": "Prompt",
+      "engine": "エンジン",
+      "beforeNow": "以前 → 現在",
+      "rival": "あなたの枠を奪った競合",
+      "named": "言及あり",
+      "notNamed": "言及なし",
+      "to": "→",
+      "gone": "消えた",
+      "dropped": "下落",
+      "noMatch": "これらのフィルターに一致する失ったPromptはありません。"
+    },
+    "compare": {
+      "selected": "選択中 · {engine}",
+      "openPrompt": "すべての回答",
+      "createAction": "アクションを作成",
+      "askQuestion": "今週、「{prompt}」に対する{engine}の回答で枠を失ったのはなぜですか？",
+      "askQuestionRival": "{rival}が私たちの枠を奪いました。",
+      "before": "先週 · {range}",
+      "now": "今週 · {range}",
+      "youAt": "あなた: {place}",
+      "youNotNamed": "あなた: 言及なし",
+      "citedPages": "引用されたページ",
+      "noCitations": "引用されたページはありません",
+      "mark": {
+        "added": "今週のみ引用",
+        "removed": "先週のみ引用",
+        "kept": "両方で引用"
+      },
+      "legend": "+ 今週のみ引用 · − 先週のみ引用 · • 両方で引用",
+      "openAnswer": "回答を開く",
+      "noAnswer": "今週表示できる回答はありません。",
+      "loadError": "2つの回答を読み込めませんでした",
+      "actionTitle": "{engine}で「{prompt}」を取り戻す",
+      "actionWhyGone": "{engine}は先週{answers}件中{mentions}件の回答で私たちに言及し、今週は1件もありませんでした。",
+      "actionWhyDropped": "{engine}は先週{before}、今週{now}で私たちに言及しました。",
+      "actionWhyRival": "{rival}が私たちの枠を奪いました。"
+    },
+    "chat": {
+      "why": "今週これらの枠を失ったのはなぜですか？",
+      "who": "誰がどのページで私たちの枠を奪っていますか？",
+      "winBack": "これらのPromptをどう取り戻せますか？"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -2418,6 +2503,34 @@
         "description": "アクションを表示するブランドを選択してください。"
       },
       "updateFailed": "アクションを更新できませんでした。",
+      "board": {
+        "label": "アクションボード",
+        "viewLabel": "表示",
+        "view": {
+          "list": "リスト",
+          "board": "ボード"
+        },
+        "hint": "各列は優先度スコア順に並んでいます。カードのボタンで次の段階に進めます。",
+        "columns": {
+          "new": "まだ開始していません",
+          "in_progress": "チームの誰かまたはエージェントが対応中",
+          "on_hold": "状況が変わるまで一時停止",
+          "completed": "過去{days}日間に完了したもの。それより前は履歴にあります"
+        },
+        "empty": "ここには何もありません",
+        "more": "さらに{count}件表示",
+        "steps": "ステップ",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "レビュー中",
+        "inReviewHint": "このアクションのタスクまたは下書きが承認待ちです",
+        "move": {
+          "new": "開始：進行中に移動",
+          "in_progress": "完了にする",
+          "on_hold": "再開：進行中に移動"
+        },
+        "due": "期限 {date}",
+        "completedOn": "{date}に完了"
+      },
       "priority": {
         "label": "優先度",
         "levels": {
@@ -11447,7 +11560,9 @@
       "dailyCaveat": "日次の点は各日の回答を個別にスコア化します。日ごとの変化は、実際の変化だけでなく、プロンプトやプラットフォームの組み合わせの違いや、完了しなかった実行によるものの場合もあります。",
       "periodLine": "期間のスコア {value}",
       "goal": "目標 {value}",
-      "goalLegend": "アクションセンターの目標"
+      "goalLegend": "アクションセンターの目標",
+      "actionCompleted": "完了: {title} · {date}",
+      "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
     },
     "topicMap": {
       "title": "トピック vs 競合他社",
@@ -11460,6 +11575,36 @@
       "openTopic": "{topic}を開く",
       "showAll": "{count}件すべてを表示",
       "showLess": "折りたたむ"
+    },
+    "funnel": {
+      "title": "ファネル別シェア",
+      "description": "各ステージのブランド言及に占める自社のシェアを、そのステージの首位と比べます。",
+      "stage": {
+        "learn": {
+          "name": "学ぶ",
+          "hint": "やり方・定義・問題解決の質問"
+        },
+        "compare": {
+          "name": "比較する",
+          "hint": "比較や「XとYどちら」の質問"
+        },
+        "choose": {
+          "name": "選ぶ",
+          "hint": "おすすめ・ベストを尋ねる質問"
+        }
+      },
+      "prompts": "{count, plural, other {# 件のプロンプト}}",
+      "you": "自社",
+      "lead": "首位です",
+      "behind": "{gap} pt 差",
+      "lowSample": "サンプル数不足",
+      "none": "ブランドの言及なし",
+      "aCompetitor": "競合",
+      "chooseBehind": "購入に最も近い「選ぶ」ステージで、{leader} に {gap} ポイント差をつけられています。",
+      "chooseLead": "購入に最も近い「選ぶ」ステージで首位です。",
+      "unstaged": "{count, plural, other {回答のあるプロンプト # 件はまだステージがありません。意図がまだ読み取られていません。}}",
+      "howTitle": "ステージの決まり方",
+      "how": "各プロンプトは意図に応じてステージに振り分けられます。「学ぶ」はやり方・定義・問題解決の質問、「比較する」は比較や「XとYどちら」の質問、「選ぶ」はおすすめ・ベストを尋ねる質問です。"
     },
     "breakdown": {
       "noData": "データなし",

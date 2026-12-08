@@ -1,7 +1,7 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
+keywords: [actions, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
 synonyms: [recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-08
@@ -79,6 +79,14 @@ The list opens on **Recently updated**: the most recently changed action first, 
 Click the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.
 
 Filters and the sort are kept in the page's address, so a sorted, filtered view can be shared.
+
+## Board view
+
+**List** and **Board**, beside the category chips, switch how the **Actions** tab shows your actions. It starts on **List**; a link to the Board opens on it.
+
+The Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with what was completed in the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20.
+
+A card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Click the title to open the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's.
 
 ## Status, dismiss and delete
 

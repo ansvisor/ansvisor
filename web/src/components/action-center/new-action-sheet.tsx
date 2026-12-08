@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -107,6 +107,15 @@ function newKey() {
   return `manual-${crypto.randomUUID()}`;
 }
 
+/** What the form opens with when it is opened from a finding (Lost this week's row). */
+export interface NewActionDraft {
+  title?: string;
+  why?: string;
+  category?: ActionCategory;
+  priority?: Priority;
+  promptIds?: string[];
+}
+
 /**
  * New action (owner's mockup, 7 Dec 2026): work an admin or a manager wants
  * tracked beside the actions Ansvisor finds. Only the title is needed; the
@@ -119,12 +128,15 @@ export function NewActionSheet({
   brandId,
   members,
   onCreated,
+  initial,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   brandId: string;
   members: TeamMember[];
   onCreated: (action: { actionId: string; actionNo: number }) => void;
+  /** The form's first values, taken each time it opens; empty when not given. */
+  initial?: NewActionDraft | null;
 }) {
   const t = useTranslations('actionCenter.actionsPage.newAction');
   const tCategories = useTranslations('actionCenter.actionCategories');
@@ -147,17 +159,23 @@ export function NewActionSheet({
   const [saving, setSaving] = useState(false);
   // One per opening, so a retried send finds the action it made.
   const [key, setKey] = useState(newKey);
+  // Read when the form opens, so a new object each render doesn't empty it.
+  const initialRef = useRef(initial);
+  useEffect(() => {
+    initialRef.current = initial;
+  }, [initial]);
 
   // A fresh form each time it opens; the brand's prompts read once it does.
   useEffect(() => {
     if (!open) return;
-    setTitle('');
-    setWhy('');
-    setCategory('growth');
-    setPriority('medium');
+    const start = initialRef.current;
+    setTitle(start?.title ?? '');
+    setWhy(start?.why ?? '');
+    setCategory(start?.category ?? 'growth');
+    setPriority(start?.priority ?? 'medium');
     setTasks([]);
     setTaskDraft('');
-    setPromptIds([]);
+    setPromptIds(start?.promptIds ?? []);
     setPromptSearch('');
     setPages([]);
     setPageDraft('');

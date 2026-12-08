@@ -6,6 +6,12 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "board",
+        "board view",
+        "kanban",
+        "list view",
+        "in review",
+        "move an action",
         "jira",
         "linear",
         "notion",
@@ -113,6 +119,10 @@
         {
           "heading": "Sort the list",
           "text": "The list opens on **Recently updated**: the most recently changed action first, by the date in the **Updated** column. **Sort** also offers **Priority**, the highest Priority Score first, and **Due date**, the soonest first.\n\nClick the **Updated** column's header to sort by it, most recent first, and click it again for the oldest first. While the list is sorted by a header, each click turns it the other way round. The **Priority Score** header works the same way: highest first, then lowest. An arrow shows which way the list is sorted.\n\nFilters and the sort are kept in the page's address, so a sorted, filtered view can be shared."
+        },
+        {
+          "heading": "Board view",
+          "text": "**List** and **Board**, beside the category chips, switch how the **Actions** tab shows your actions. It starts on **List**; a link to the Board opens on it.\n\nThe Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with what was completed in the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20.\n\nA card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Click the title to open the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's."
         },
         {
           "heading": "Status, dismiss and delete",
@@ -7423,6 +7433,12 @@
         "data health",
         "missing answers",
         "topics vs competitors",
+        "completed actions on the trend",
+        "action markers",
+        "share of funnel",
+        "funnel stages",
+        "learn compare choose",
+        "lost this week tab",
         "opportunities",
         "filters",
         "run all",
@@ -7437,15 +7453,15 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
         },
         {
           "heading": "The tabs and how to reach them",
-          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
         },
         {
           "heading": "The header",
@@ -7488,6 +7504,10 @@
           "text": "The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.\n\nThe trend draws your Visibility over the date range as a bold dark line, its logo ringed in gold, next to your competitors' thin grey lines, each ending in its logo. Point at a competitor, on the chart or its chip, to bring its line forward. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set."
         },
         {
+          "heading": "Completed actions on the trend",
+          "text": "The trend also marks the latest three days on which actions were completed, each with a ✓. The list under the chart names them. Click a day with one action to open that action, or a day with several to see the completed actions. Clicking a ✓ on the chart does the same. Actions belong to the whole brand, so the topic, region and model filters don't change these marks."
+        },
+        {
           "heading": "Rolling and Daily trend",
           "text": "**Rolling**, the default, plots each day as your score over the window of the selected length ending that day, so the last point equals the headline; its tooltip names the window and its answer count. **Daily** scores each day on that day's answers alone, with the count in the tooltip; a hollow dot marks a day with fewer than 20 answers (**Low sample**). Daily moves can come from a different mix of prompts or platforms, or from runs that didn't finish, so they aren't a like-for-like change. The headline stays the score for the whole period, shown as a dotted line in Daily. Your choice is remembered in this browser."
         },
@@ -7506,6 +7526,10 @@
         {
           "heading": "Why it changed",
           "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+        },
+        {
+          "heading": "Share of funnel",
+          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn**: how-to, what-is and problem-solving questions.\n- **Compare**: comparisons and X vs Y questions.\n- **Choose**: best-of and recommendation questions, the stage closest to a purchase.\n\nFor each stage it shows your share of the brand mentions, the competitor named most there and their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages says how far you are from the leader at Choose.\n\nPrompts whose intent hasn't been read yet have no stage, and the card counts them. Without a prompt in any stage the card isn't shown."
         },
         {
           "heading": "Topics vs competitors",

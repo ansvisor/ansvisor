@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "Visibilidad",
       "overview": "Resumen",
+      "lost": "Perdido esta semana",
       "mentions": "Menciones",
       "citations": "Citas",
       "products": "Productos"
     },
     "pageName": {
       "mentions": "Visibilidad · Menciones",
+      "lost": "Visibilidad · Perdido esta semana",
       "citations": "Visibilidad · Citas"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "La lectura falló o tardó demasiado tiempo. No se ha perdido nada: inténtelo de nuevo.",
       "retry": "Reintentar",
       "overview": "No se pudo cargar el resumen",
+      "lost": "No se pudo cargar Perdido esta semana",
       "mentions": "No se pudieron cargar las menciones",
       "citations": "No se pudieron cargar las citas",
       "products": "No se pudo cargar la Visibilidad del producto",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "Preguntar por qué al Chat",
     "trackingStopped": "Seguimiento detenido"
+  },
+  "lost": {
+    "selectBrand": "Selecciona una marca para ver lo que perdió esta semana.",
+    "loadError": "No se pudo cargar Perdido esta semana",
+    "unavailable": "Perdido esta semana aún no está disponible en esta instalación.",
+    "noData": "Aún no hay respuestas. Perdido esta semana compara dos semanas de seguimiento.",
+    "empty": "Nada perdido esta semana: cada Prompt que te nombró la semana pasada aún lo hace, más o menos en el mismo puesto.",
+    "sectionLabel": "Perdido esta semana",
+    "summary": {
+      "lost": "Esta semana perdiste {losses, plural, one {# lugar} other {# lugares}} en respuestas de IA, en {prompts, plural, one {# Prompt} other {# Prompts}}.",
+      "rival": "{rival} se quedó con {count, plural, one {# de ellos} other {# de ellos}}.",
+      "engine": "La mayoría en {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}, frente a los 7 días anteriores",
+    "weekLabel": "{from} – {to}",
+    "backLine": "Han vuelto {regained} de los {lastWeek} lugares perdidos la semana pasada",
+    "incomplete": "Algunos días aún se están contando; la lista puede cambiar tras la próxima ejecución.",
+    "askWhyText": "¿Por qué perdimos estos lugares esta semana? {summary}",
+    "kpi": {
+      "lost": "Lugares perdidos",
+      "lostTip": "Un lugar es un Prompt en un motor. Se pierde cuando te nombraron allí la semana pasada y esta semana no, o te nombran 2 o más puestos más abajo.",
+      "lostSub": "{prompts, plural, one {# Prompt} other {# Prompts}} · {lastWeek} la semana pasada",
+      "rival": "Se quedó con más",
+      "rivalTip": "Donde perdiste un lugar, el competidor nombrado en más respuestas esta semana que la anterior. Este lo hizo con más frecuencia.",
+      "rivalSub": "{count, plural, one {# lugar} other {# lugares}}",
+      "back": "Recuperados de la semana pasada",
+      "backTip": "De los lugares que perdiste la semana pasada, aquellos en los que vuelves a aparecer esta semana, más o menos en el puesto que tenías.",
+      "backValue": "{regained} de {lastWeek}",
+      "backSub": "nombrado de nuevo esta semana",
+      "backNone": "Nada perdido la semana pasada"
+    },
+    "filters": {
+      "engine": "Motor",
+      "allEngines": "Todos los motores",
+      "rival": "Ocupó tu lugar",
+      "allRivals": "Cualquiera"
+    },
+    "table": {
+      "title": "Prompts perdidos",
+      "description": "Nombrado la semana pasada; esta semana no nombrado, o 2 o más puestos más abajo. Elige una fila para comparar las respuestas.",
+      "prompt": "Prompt",
+      "engine": "Motor",
+      "beforeNow": "Antes → ahora",
+      "rival": "Ocupó tu lugar",
+      "named": "Nombrado",
+      "notNamed": "No nombrado",
+      "to": "a",
+      "gone": "Desapareció",
+      "dropped": "Bajó",
+      "noMatch": "Ningún Prompt perdido coincide con estos filtros."
+    },
+    "compare": {
+      "selected": "Seleccionado · {engine}",
+      "openPrompt": "Todas las respuestas",
+      "createAction": "Crear acción",
+      "askQuestion": "¿Por qué perdimos esta semana nuestro lugar en la respuesta de {engine} a «{prompt}»?",
+      "askQuestionRival": "{rival} ocupó nuestro lugar.",
+      "before": "Semana pasada · {range}",
+      "now": "Esta semana · {range}",
+      "youAt": "Tú: {place}",
+      "youNotNamed": "Tú: no nombrado",
+      "citedPages": "Páginas citadas",
+      "noCitations": "No se citan páginas",
+      "mark": {
+        "added": "Citada solo esta semana",
+        "removed": "Citada solo la semana pasada",
+        "kept": "Citada en ambas"
+      },
+      "legend": "+ citada solo esta semana · − citada solo la semana pasada · • citada en ambas",
+      "openAnswer": "Abrir la respuesta",
+      "noAnswer": "No hay respuesta que mostrar esta semana.",
+      "loadError": "No se pudieron cargar las dos respuestas",
+      "actionTitle": "Recuperar «{prompt}» en {engine}",
+      "actionWhyGone": "{engine} nos nombró en {mentions} de {answers} respuestas la semana pasada y en ninguna esta semana.",
+      "actionWhyDropped": "{engine} nos nombró en {before} la semana pasada y en {now} esta semana.",
+      "actionWhyRival": "{rival} ocupó nuestro lugar."
+    },
+    "chat": {
+      "why": "¿Por qué perdimos estos lugares esta semana?",
+      "who": "¿Quién ocupa nuestro lugar y con qué páginas?",
+      "winBack": "¿Cómo recuperamos estos Prompts?"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -2418,6 +2503,34 @@
         "description": "Seleccione una marca para ver sus acciones."
       },
       "updateFailed": "No se pudo actualizar la acción.",
+      "board": {
+        "label": "Tablero de acciones",
+        "viewLabel": "Vista",
+        "view": {
+          "list": "Lista",
+          "board": "Tablero"
+        },
+        "hint": "Cada columna está ordenada por puntuación de prioridad. El botón de una tarjeta la hace avanzar.",
+        "columns": {
+          "new": "Aún sin empezar",
+          "in_progress": "Alguien de tu equipo o un agente se está encargando",
+          "on_hold": "En pausa hasta que algo cambie",
+          "completed": "Completadas en los últimos {days} días; las anteriores están en el Historial"
+        },
+        "empty": "No hay nada aquí",
+        "more": "Mostrar {count} más",
+        "steps": "Pasos",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "En revisión",
+        "inReviewHint": "Una tarea o un borrador de esta acción espera aprobación",
+        "move": {
+          "new": "Empezar: pasar a En curso",
+          "in_progress": "Marcar como Completada",
+          "on_hold": "Reanudar: pasar a En curso"
+        },
+        "due": "Vence el {date}",
+        "completedOn": "Completada el {date}"
+      },
       "priority": {
         "label": "Prioridad",
         "levels": {
@@ -11452,7 +11565,9 @@
       "dailyCaveat": "Los puntos diarios puntúan las respuestas de cada día por separado. Un cambio de un día a otro puede deberse a otra combinación de prompts o plataformas, o a ejecuciones que no terminaron, no solo a un cambio real.",
       "periodLine": "Puntuación del periodo {value}",
       "goal": "Objetivo: {value}",
-      "goalLegend": "Objetivo del Centro de acciones"
+      "goalLegend": "Objetivo del Centro de acciones",
+      "actionCompleted": "Completada: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# acción completada} other {# acciones completadas}} · {date}"
     },
     "topicMap": {
       "title": "Temas vs. competidores",
@@ -11465,6 +11580,36 @@
       "openTopic": "Abrir {topic}",
       "showAll": "Mostrar los {count}",
       "showLess": "Mostrar menos"
+    },
+    "funnel": {
+      "title": "Cuota del embudo",
+      "description": "Su cuota de las menciones de marcas en cada etapa, frente al líder de la etapa.",
+      "stage": {
+        "learn": {
+          "name": "Aprender",
+          "hint": "Preguntas prácticas, de definición y de resolución de problemas"
+        },
+        "compare": {
+          "name": "Comparar",
+          "hint": "Comparaciones y preguntas «X o Y»"
+        },
+        "choose": {
+          "name": "Elegir",
+          "hint": "Preguntas sobre la mejor opción y de recomendación"
+        }
+      },
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "you": "Usted",
+      "lead": "Usted lidera",
+      "behind": "{gap} pts por detrás",
+      "lowSample": "Muestra baja",
+      "none": "Ninguna marca mencionada",
+      "aCompetitor": "Un competidor",
+      "chooseBehind": "En Elegir, la etapa más cercana a la compra, está {gap} puntos por detrás de {leader}.",
+      "chooseLead": "Usted lidera en Elegir, la etapa más cercana a la compra.",
+      "unstaged": "{count, plural, one {# prompt con respuesta aún no tiene etapa: su intención aún no se ha leído.} other {# prompts con respuesta aún no tienen etapa: su intención aún no se ha leído.}}",
+      "howTitle": "Cómo se asignan las etapas",
+      "how": "Cada prompt se asigna a una etapa según su intención. Aprender reúne las preguntas prácticas, de definición y de resolución de problemas. Comparar reúne las comparaciones y las preguntas «X o Y». Elegir reúne las preguntas sobre la mejor opción y de recomendación."
     },
     "breakdown": {
       "noData": "Sin datos",

@@ -1,0 +1,142 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { dbClient } from '@/lib/supabase/scoped';
+import { mentionExcerpt } from '@/lib/mention-match';
+import {
+  lostWeeks,
+  parseLostPrompts,
+  type LostAnswer,
+  type LostAnswers,
+  type LostPrompts,
+} from '@/lib/lost-prompts';
+import type { Citation } from '@/types';
+
+/**
+ * Visibility › Lost this week (development plan, item 5). Reads only, as
+ * the caller: the list through visibility_lost_prompts (00591, which checks
+ * the brand is theirs), the answers under row-level security.
+ */
+
+export interface LostFilters {
+  region?: string | null;
+  topicId?: string | null;
+}
+
+/**
+ * The prompts lost on an engine this week. Null with no function yet
+ * (PGRST202, a build before 00591) or for a brand the caller can't see.
+ */
+export async function getLostPrompts(
+  brandId: string,
+  filters: LostFilters = {},
+): Promise<LostPrompts | null> {
+  const supabase = await dbClient();
+  const { data, error } = await supabase.rpc('visibility_lost_prompts', {
+    p_brand_id: brandId,
+    p_region: filters.region || undefined,
+    p_topic_id: filters.topicId || undefined,
+  });
+  if (error?.code === 'PGRST202') return null;
+  if (error) throw new Error(error.message);
+  return parseLostPrompts(data);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const PLATFORM = /^[a-z0-9-]{1,40}$/;
+
+export interface LostCellRef {
+  promptId: string;
+  platform: string;
+  /** The week's last day the list was read for. */
+  asOf: string;
+  region?: string | null;
+  /** The competitor that took the brand's place: this week's passage is cut around its name. */
+  rivalName?: string | null;
+}
+
+type AnswerRow = {
+  id: string;
+  response: string | null;
+  citations: unknown;
+  created_at: string;
+  mention_position: number | null;
+};
+
+const ANSWER_COLUMNS = 'id, response, citations, created_at, mention_position';
+
+async function brandTerms(brandId: string): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('brands')
+    .select('name, brand_domains(domain)')
+    .eq('id', brandId)
+    .maybeSingle();
+  const row = data as { name?: string; brand_domains?: { domain?: string }[] } | null;
+  return [row?.name ?? '', ...(row?.brand_domains ?? []).map((d) => d.domain ?? '')].filter(
+    Boolean,
+  );
+}
+
+/**
+ * A lost cell's two answers, side by side: last week's newest that named
+ * the brand, and this week's newest. Each is cut to the passage around the
+ * brand's name (this week's around the competitor's, when the brand is gone
+ * from it), with its place and cited pages. Null for a bad reference.
+ */
+export async function getLostAnswers(
+  brandId: string,
+  cell: LostCellRef,
+): Promise<LostAnswers | null> {
+  if (
+    !UUID.test(cell.promptId) ||
+    !PLATFORM.test(cell.platform) ||
+    !DAY.test(cell.asOf) ||
+    Number.isNaN(Date.parse(cell.asOf))
+  ) {
+    return null;
+  }
+  const weeks = lostWeeks(cell.asOf);
+  const supabase = await createClient();
+  const answer = (from: string, to: string, named: boolean) => {
+    let query = supabase
+      .from('prompt_results')
+      .select(ANSWER_COLUMNS)
+      .eq('brand_id', brandId)
+      .eq('prompt_id', cell.promptId)
+      .eq('platform', cell.platform)
+      .gte('created_at', `${from}T00:00:00Z`)
+      .lte('created_at', `${to}T23:59:59.999Z`);
+    if (cell.region) query = query.eq('region', cell.region);
+    if (named) query = query.gt('mention_count', 0);
+    return query.order('created_at', { ascending: false }).limit(1).maybeSingle();
+  };
+  const [before, now, terms] = await Promise.all([
+    answer(weeks.before.from, weeks.before.to, true),
+    answer(weeks.now.from, weeks.now.to, false),
+    brandTerms(brandId),
+  ]);
+  if (before.error) throw new Error(before.error.message);
+  if (now.error) throw new Error(now.error.message);
+
+  const shape = (row: AnswerRow | null, around: string[]): LostAnswer | null =>
+    row
+      ? {
+          id: row.id,
+          createdAt: row.created_at,
+          excerpt: mentionExcerpt(row.response ?? '', around),
+          position: typeof row.mention_position === 'number' ? row.mention_position : null,
+          citations: Array.isArray(row.citations) ? (row.citations as Citation[]) : [],
+        }
+      : null;
+
+  const nowRow = now.data as AnswerRow | null;
+  const brandNamed = !!nowRow && typeof nowRow.mention_position === 'number';
+  const rival = cell.rivalName?.trim();
+  return {
+    before: shape(before.data as AnswerRow | null, terms),
+    now: shape(nowRow, brandNamed || !rival ? terms : [rival]),
+    brandTerms: terms,
+  };
+}
