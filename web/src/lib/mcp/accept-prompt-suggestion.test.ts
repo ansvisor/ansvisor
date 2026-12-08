@@ -9,7 +9,11 @@ import { PLANS } from '@/config/plans';
  */
 
 /** The brand's topic, or none. */
-let topic: { id: string } | null = null;
+let topic: { id: string; name?: string } | null = null;
+/** Another suggestion's topic name than a Business Hub one, or none. */
+let topicName: string | null = null;
+/** Suggestions put under a topic made or found for them. */
+let links: string[] = [];
 /** Rows inserted, by table. */
 let inserts: string[] = [];
 /** The prompts rows inserted. */
@@ -34,13 +38,12 @@ vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
     rpc: async () => ({ data: usage, error: null }),
     from: (table: string) => {
-      let inserting = false;
+      let inserting: Record<string, unknown> | null = null;
       let deleting = false;
-      // A topic asked for by name: the Business Hub suggestion's has none yet.
-      let byName = false;
+      let updating: Record<string, unknown> | null = null;
       const row = () => {
         if (inserting) {
-          if (table === 'topics') return { id: 'made-topic' };
+          if (table === 'topics') return { id: 'made-topic', name: inserting.name };
           return table === 'prompts' ? { id: 'p1', text: 'Best GEO tools?' } : null;
         }
         switch (table) {
@@ -49,7 +52,8 @@ vi.mock('@/lib/supabase/admin', () => ({
               id: 's1',
               brand_id: 'b1',
               suggested_text: 'Best GEO tools?',
-              topic_name: hubTopic,
+              topic_id: null,
+              topic_name: hubTopic ?? topicName,
               source: hubTopic ? 'business_hub' : catalogData ? 'catalog' : 'llm',
               source_data: hubTopic
                 ? { topic: hubTopic, periodEnd: null, enteredAt: '2026-11-09T08:00:00Z' }
@@ -59,7 +63,7 @@ vi.mock('@/lib/supabase/admin', () => ({
           case 'brands':
             return { id: 'b1', organization_id: 'org-1', region: 'US', state: null };
           case 'topics':
-            return byName && hubTopic ? null : topic;
+            return topic;
           case 'prompt_sets':
             return { id: 'ps1' };
           case 'organizations':
@@ -70,26 +74,47 @@ vi.mock('@/lib/supabase/admin', () => ({
       };
       const chain = {
         select: () => chain,
-        eq: (column: string, value: string) => {
-          if (column === 'name') byName = true;
+        eq: (_column: string, value: string) => {
           if (deleting) deletes.push(value);
           return chain;
         },
+        in: () => chain,
+        is: () => chain,
         order: () => chain,
         limit: () => chain,
-        update: () => chain,
+        update: (r: Record<string, unknown>) => {
+          updating = r;
+          return chain;
+        },
         delete: () => {
           deleting = true;
           return chain;
         },
         insert: (row: Record<string, unknown>) => {
-          inserting = true;
+          inserting = row;
           inserts.push(table);
           if (table === 'prompts') promptRows.push(row);
           return chain;
         },
         maybeSingle: async () => ({ data: row(), error: null }),
         single: async () => ({ data: row(), error: null }),
+        // A list: the brand's topics, or its suggestions not under a topic yet.
+        then: (resolve: (r: unknown) => void) => {
+          if (updating && table === 'prompt_suggestions' && 'topic_id' in updating) {
+            links.push(String(updating.topic_id));
+            return resolve({ error: null });
+          }
+          const one = row();
+          const list =
+            table === 'topics'
+              ? topic
+                ? [{ id: topic.id, name: topic.name ?? 'GEO tools' }]
+                : []
+              : one
+                ? [one]
+                : [];
+          resolve({ data: list, error: null });
+        },
       };
       return chain;
     },
@@ -117,6 +142,8 @@ beforeEach(() => {
   promptRows = [];
   catalogData = null;
   hubTopic = null;
+  topicName = null;
+  links = [];
   deletes = [];
 });
 
@@ -169,6 +196,23 @@ describe('acceptPromptSuggestionFor', () => {
     expect(promptRows[0]).toMatchObject({ category: 'Decaf beans', topic_id: 'made-topic' });
     expect('source_data' in promptRows[0]).toBe(false);
     expect(deletes).toEqual([]);
+  });
+
+  it('makes the topic any suggestion names the brand lacks, only now that its prompt is added', async () => {
+    topic = { id: 't1', name: 'Coffee subscriptions' };
+    topicName = 'GEO software';
+    expect(await acceptPromptSuggestionFor(auth, 's1')).toMatchObject({ status: 'added' });
+    expect(inserts).toEqual(['topics', 'prompts']);
+    expect(promptRows[0]).toMatchObject({ category: 'GEO software', topic_id: 'made-topic' });
+    expect(links).toEqual(['made-topic']);
+  });
+
+  it("files it under the brand's topic of its name, in the brand's spelling", async () => {
+    topic = { id: 't1', name: 'GEO Software' };
+    topicName = 'geo  software';
+    await acceptPromptSuggestionFor(auth, 's1');
+    expect(inserts).toEqual(['prompts']);
+    expect(promptRows[0]).toMatchObject({ category: 'GEO Software', topic_id: 't1' });
   });
 
   it('names no source for any other suggestion', async () => {

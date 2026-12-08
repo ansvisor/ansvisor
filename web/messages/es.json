@@ -11513,7 +11513,6 @@
       "openSuggestions": "Abrir sugerencias",
       "sendAction": "Enviar acción",
       "sendActionHint": "Abrir una acción de crecimiento para {topic} en el Centro de acciones",
-      "sendNeedsTopic": "Este tema aún no se ha guardado. Actualice las sugerencias para enviarlo.",
       "sent": "AC-{no} enviado al Centro de acciones",
       "alreadySent": "Ya está en el Centro de acciones como AC-{no}",
       "sendStale": "Estas sugerencias han cambiado desde que se cargó la página. Actualice para ver las más recientes.",

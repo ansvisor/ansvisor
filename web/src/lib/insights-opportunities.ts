@@ -165,10 +165,11 @@ export function contentLeft(
 }
 
 /** Why an item's second button (Send action / Suggest content) is off; null when it can be used. */
-export type SecondaryBlock = 'needsTopic' | 'trackFirst' | 'contentLimit' | null;
+export type SecondaryBlock = 'trackFirst' | 'contentLimit' | null;
 
 export function secondaryBlock(item: Opportunity, left: number | null): SecondaryBlock {
-  if (item.kind === 'topic') return item.topicId ? null : 'needsTopic';
+  // Send action makes a topic not saved yet (a list of suggestions makes none).
+  if (item.kind === 'topic') return null;
   // Content is written from the answers of the topic's tracked prompts
   // (the server's opportunity generator), so an untracked topic has none.
   if (!item.topicId || item.standing.kind === 'notTracked') return 'trackFirst';

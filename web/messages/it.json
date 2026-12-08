@@ -11518,7 +11518,6 @@
       "openSuggestions": "Apri suggerimenti",
       "sendAction": "Invia azione",
       "sendActionHint": "Apri un'azione di crescita per {topic} nel Centro azioni",
-      "sendNeedsTopic": "Questo argomento non è ancora salvato. Aggiorna i suggerimenti per inviarlo.",
       "sent": "AC-{no} inviata al Centro azioni",
       "alreadySent": "Già presente nel Centro azioni come AC-{no}",
       "sendStale": "Questi suggerimenti sono cambiati dopo il caricamento della pagina. Aggiorna per visualizzare i più recenti.",

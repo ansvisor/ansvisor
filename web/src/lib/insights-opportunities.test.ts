@@ -223,9 +223,9 @@ describe('secondaryBlock', () => {
     ...over,
   });
 
-  it('sends a topic once it is saved', () => {
+  it('sends a topic, saved or not yet: sending makes it', () => {
     expect(secondaryBlock(item({ kind: 'topic' }), 0)).toBeNull();
-    expect(secondaryBlock(item({ kind: 'topic', topicId: null }), null)).toBe('needsTopic');
+    expect(secondaryBlock(item({ kind: 'topic', topicId: null }), null)).toBeNull();
   });
 
   it('writes content only for a topic you track, within the month’s quota', () => {

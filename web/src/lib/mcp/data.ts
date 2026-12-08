@@ -98,6 +98,11 @@ import {
   type LookupWords,
 } from './lookup';
 import { getOrgLocationUsage, placeNewPrompt, waitingPromptColumns } from '@/lib/prompt-locations';
+import {
+  linkSuggestionsToTopic,
+  readBrandTopics,
+  topicForSuggestion,
+} from '@/lib/topics/suggested-topics';
 import { NO_TOPICS, brandHasTopics } from '@/lib/topics-required';
 import {
   promptSourceData,
@@ -864,7 +869,7 @@ export async function acceptPromptSuggestionFor(
   const { data: suggestion, error: suggestionError } = await supabaseAdmin
     .from('prompt_suggestions')
     .select(
-      'id, brand_id, suggested_text, topic_name, source, source_data, generated_at, brands!inner(organization_id)',
+      'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at, brands!inner(organization_id)',
     )
     .eq('id', suggestionId)
     .eq('brands.organization_id', auth.organizationId)
@@ -944,34 +949,20 @@ export async function acceptPromptSuggestionFor(
   const candidateRegion = locationCode(country, brand.state as string | null);
   const region = isValidLocation(candidateRegion) ? candidateRegion : country;
 
-  let topicId: string | null = null;
-  // A ChatGPT Business Hub suggestion (00527) whose discovery topic fit none
-  // of the brand's names it, and it is made now, as on the dashboard; taken
-  // back below if the prompt isn't added.
-  let madeTopicId: string | null = null;
-  if (suggestion.topic_name) {
-    const { data: topic, error: topicError } = await supabaseAdmin
-      .from('topics')
-      .select('id')
-      .eq('brand_id', brand.id)
-      .eq('name', suggestion.topic_name)
-      .limit(1)
-      .maybeSingle();
-    if (topicError) throw new Error(topicError.message);
-    topicId = topic?.id ?? null;
-    if (!topicId && suggestion.source === 'business_hub') {
-      const { data: made, error: madeError } = await supabaseAdmin
-        .from('topics')
-        .insert({ brand_id: brand.id, name: suggestion.topic_name, is_active: true })
-        .select('id')
-        .single();
-      if (madeError) throw new Error(madeError.message);
-      topicId = made?.id ?? null;
-      madeTopicId = topicId;
-    }
-  }
+  // The suggestion's topic, among this brand's own (checked above against
+  // the organization): a list of suggestions makes none, so one the brand
+  // lacks is made only now, as on the dashboard; taken back below if the
+  // prompt isn't added.
+  const topic = await topicForSuggestion(
+    supabaseAdmin,
+    brand.id,
+    suggestion,
+    await readBrandTopics(supabaseAdmin, brand.id),
+  );
   const takeBackTopic = async () => {
-    if (madeTopicId) await supabaseAdmin.from('topics').delete().eq('id', madeTopicId);
+    if (topic.madeTopicId) {
+      await supabaseAdmin.from('topics').delete().eq('id', topic.madeTopicId);
+    }
   };
 
   // A catalog suggestion's prompt keeps the category or product it came
@@ -984,8 +975,8 @@ export async function acceptPromptSuggestionFor(
   const promptRow = {
     prompt_set_id: promptSet.id,
     text: suggestion.suggested_text,
-    category: suggestion.topic_name ?? null,
-    topic_id: topicId,
+    category: topic.category ?? null,
+    topic_id: topic.topicId,
     platforms,
     regions: [region],
     models: filtered.models,
@@ -1034,6 +1025,13 @@ export async function acceptPromptSuggestionFor(
     await takeBackTopic();
     if (updateError) throw new Error(updateError.message);
     return null;
+  }
+  // The brand's other suggestions of a topic made or found now go under it.
+  if (topic.topicId && topic.category && suggestion.topic_id !== topic.topicId) {
+    await linkSuggestionsToTopic(supabaseAdmin, brand.id, {
+      id: topic.topicId,
+      name: topic.category,
+    });
   }
 
   return {

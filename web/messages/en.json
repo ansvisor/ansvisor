@@ -11151,7 +11151,6 @@
       "openSuggestions": "Open suggestions",
       "sendAction": "Send action",
       "sendActionHint": "Open a Growth action for {topic} in the Action Center",
-      "sendNeedsTopic": "This topic isn't saved yet. Refresh suggestions to send it.",
       "sent": "AC-{no} sent to the Action Center",
       "alreadySent": "Already in the Action Center as AC-{no}",
       "sendStale": "These suggestions changed since the page loaded. Refresh to see the latest.",

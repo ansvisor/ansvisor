@@ -166,9 +166,13 @@ export function Opportunities({
 
   const sendAction = (item: Opportunity) =>
     run(item.key, async () => {
-      if (!item.topicId) return;
       try {
-        const result = await sendTopicOpportunityToActionCenter(item.topicId, item.suggestionIds);
+        // No topic id: its topic isn't saved yet, and sending makes it.
+        const result = await sendTopicOpportunityToActionCenter(
+          brandId,
+          item.topicId,
+          item.suggestionIds,
+        );
         if ('error' in result) {
           // The suggestions can be older than the server's: refreshed or handled since.
           if (result.code === 'stale') toast.error(t('sendStale'));
@@ -210,7 +214,6 @@ export function Opportunities({
   /** Why an item's second button is off, as its hint, or null when it can be used. */
   const secondaryBlocked = (item: Opportunity): string | null => {
     const block = secondaryBlock(item, left);
-    if (block === 'needsTopic') return t('sendNeedsTopic');
     if (block === 'trackFirst') return t('suggestTrackFirst');
     return block === 'contentLimit' ? contentFullHint : null;
   };
@@ -297,7 +300,7 @@ export function Opportunities({
         toast.info(t('alreadyHandled'));
       } else if (!error && waitingIds.length > 0) {
         showWaiting('track_n', done.length - waitingIds.length, waitingIds.length);
-      } else if (!error && item.kind === 'topic' && item.topicId) {
+      } else if (!error && item.kind === 'topic') {
         // Tracking takes the topic off the card; Send action stays one click away.
         toast.success(t('tracked', { count: done.length }), {
           duration: 10_000,

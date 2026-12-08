@@ -11509,7 +11509,6 @@
       "openSuggestions": "Suggesties openen",
       "sendAction": "Actie verzenden",
       "sendActionHint": "Open een Growth-actie voor {topic} in het Action Center",
-      "sendNeedsTopic": "Dit onderwerp is nog niet opgeslagen. Vernieuw suggesties om het te verzenden.",
       "sent": "AC-{no} verzonden naar het Action Center",
       "alreadySent": "Staat al in het Action Center als AC-{no}",
       "sendStale": "Deze suggesties zijn gewijzigd sinds het laden van de pagina. Vernieuw om de nieuwste te zien.",

@@ -620,3 +620,46 @@ describe('Opportunities asked for an item by the first moves', () => {
     expect(onHandled).toHaveBeenCalledWith(['s1', 's2']);
   });
 });
+
+/**
+ * A list of suggestions makes no topic: a topic its suggestions name that the
+ * brand doesn't have yet can still be sent, and sending makes it.
+ */
+describe('Opportunities with a topic not saved yet', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(sendTopicOpportunityToActionCenter).mockResolvedValue({
+      actionId: 'a1',
+      actionNo: 7,
+      created: true,
+    });
+  });
+
+  it('keeps Send action on, and sends it without a topic id', async () => {
+    const unsaved = (id: string, volume: number) => ({
+      ...suggestion(id, 'Espresso', volume),
+      topicId: null,
+    });
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Opportunities
+            brandId="b1"
+            suggestions={[unsaved('s1', 800), unsaved('s2', 400)]}
+            trackedTopicIds={[]}
+            topics={null}
+            entities={null}
+            contentUsage={null}
+            onTracked={() => {}}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const send = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === 'Send action',
+    );
+    expect(send?.disabled).toBe(false);
+    await act(async () => send!.click());
+    expect(sendTopicOpportunityToActionCenter).toHaveBeenCalledWith('b1', null, ['s1', 's2']);
+  });
+});

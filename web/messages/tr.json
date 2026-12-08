@@ -11504,7 +11504,6 @@
       "openSuggestions": "Önerileri aç",
       "sendAction": "Aksiyon gönder",
       "sendActionHint": "Aksiyon Merkezi'nde {topic} için bir Büyüme aksiyonu açın",
-      "sendNeedsTopic": "Bu konu henüz kaydedilmedi. Göndermek için önerileri yenileyin.",
       "sent": "AC-{no} Aksiyon Merkezi'ne gönderildi",
       "alreadySent": "Zaten AC-{no} olarak Aksiyon Merkezi'nde",
       "sendStale": "Bu öneriler sayfa yüklendiğinden beri değişti. En güncel durumu görmek için yenileyin.",
