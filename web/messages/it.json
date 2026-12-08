@@ -2418,6 +2418,34 @@
         "description": "Seleziona un brand per visualizzare le sue azioni."
       },
       "updateFailed": "Impossibile aggiornare l'azione.",
+      "board": {
+        "label": "Bacheca delle azioni",
+        "viewLabel": "Vista",
+        "view": {
+          "list": "Elenco",
+          "board": "Bacheca"
+        },
+        "hint": "Ogni colonna è ordinata per punteggio di priorità. Il pulsante su una scheda la fa avanzare.",
+        "columns": {
+          "new": "Non ancora iniziate",
+          "in_progress": "Qualcuno del tuo team o un agente ci sta lavorando",
+          "on_hold": "In pausa finché qualcosa non cambia",
+          "completed": "Completate negli ultimi {days} giorni; le più vecchie sono in Cronologia"
+        },
+        "empty": "Niente qui",
+        "more": "Mostra altre {count}",
+        "steps": "Passaggi",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "In revisione",
+        "inReviewHint": "Un’attività o una bozza di questa azione attende l’approvazione",
+        "move": {
+          "new": "Inizia: sposta in In corso",
+          "in_progress": "Segna come Completato",
+          "on_hold": "Riprendi: sposta in In corso"
+        },
+        "due": "Scadenza {date}",
+        "completedOn": "Completato il {date}"
+      },
       "priority": {
         "label": "Priorità",
         "levels": {

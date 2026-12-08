@@ -2418,6 +2418,34 @@
         "description": "Seleccione una marca para ver sus acciones."
       },
       "updateFailed": "No se pudo actualizar la acción.",
+      "board": {
+        "label": "Tablero de acciones",
+        "viewLabel": "Vista",
+        "view": {
+          "list": "Lista",
+          "board": "Tablero"
+        },
+        "hint": "Cada columna está ordenada por puntuación de prioridad. El botón de una tarjeta la hace avanzar.",
+        "columns": {
+          "new": "Aún sin empezar",
+          "in_progress": "Alguien de tu equipo o un agente se está encargando",
+          "on_hold": "En pausa hasta que algo cambie",
+          "completed": "Completadas en los últimos {days} días; las anteriores están en el Historial"
+        },
+        "empty": "No hay nada aquí",
+        "more": "Mostrar {count} más",
+        "steps": "Pasos",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "En revisión",
+        "inReviewHint": "Una tarea o un borrador de esta acción espera aprobación",
+        "move": {
+          "new": "Empezar: pasar a En curso",
+          "in_progress": "Marcar como Completada",
+          "on_hold": "Reanudar: pasar a En curso"
+        },
+        "due": "Vence el {date}",
+        "completedOn": "Completada el {date}"
+      },
       "priority": {
         "label": "Prioridad",
         "levels": {

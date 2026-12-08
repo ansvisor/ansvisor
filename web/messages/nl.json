@@ -2418,6 +2418,34 @@
         "description": "Selecteer een merk om de bijbehorende acties te bekijken."
       },
       "updateFailed": "Kon de actie niet bijwerken.",
+      "board": {
+        "label": "Actiebord",
+        "viewLabel": "Weergave",
+        "view": {
+          "list": "Lijst",
+          "board": "Bord"
+        },
+        "hint": "Elke kolom is gesorteerd op prioriteitsscore. Met de knop op een kaart zet u die een stap verder.",
+        "columns": {
+          "new": "Nog niet begonnen",
+          "in_progress": "Iemand uit uw team of een agent werkt eraan",
+          "on_hold": "Gepauzeerd tot er iets verandert",
+          "completed": "Voltooid in de afgelopen {days} dagen; oudere staan in Geschiedenis"
+        },
+        "empty": "Niets hier",
+        "more": "Nog {count} tonen",
+        "steps": "Stappen",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "Ter beoordeling",
+        "inReviewHint": "Een taak of concept van deze actie wacht op goedkeuring",
+        "move": {
+          "new": "Starten: naar In behandeling",
+          "in_progress": "Markeren als Voltooid",
+          "on_hold": "Hervatten: naar In behandeling"
+        },
+        "due": "Deadline {date}",
+        "completedOn": "Voltooid op {date}"
+      },
       "priority": {
         "label": "Prioriteit",
         "levels": {

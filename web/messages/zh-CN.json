@@ -2418,6 +2418,34 @@
         "description": "选择一个品牌以查看其行动。"
       },
       "updateFailed": "无法更新该操作。",
+      "board": {
+        "label": "行动看板",
+        "viewLabel": "视图",
+        "view": {
+          "list": "列表",
+          "board": "看板"
+        },
+        "hint": "每一列按优先级评分排序。卡片上的按钮可将其推进到下一步。",
+        "columns": {
+          "new": "尚未开始",
+          "in_progress": "团队成员或代理正在处理",
+          "on_hold": "暂停，等待情况变化",
+          "completed": "最近 {days} 天内完成；更早的在历史记录中"
+        },
+        "empty": "这里没有内容",
+        "more": "再显示 {count} 项",
+        "steps": "步骤",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "审核中",
+        "inReviewHint": "此行动的某项任务或草稿正在等待批准",
+        "move": {
+          "new": "开始：移至进行中",
+          "in_progress": "标记为已完成",
+          "on_hold": "继续：移至进行中"
+        },
+        "due": "截止 {date}",
+        "completedOn": "{date} 完成"
+      },
       "priority": {
         "label": "优先级",
         "levels": {

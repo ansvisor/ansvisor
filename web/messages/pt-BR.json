@@ -2418,6 +2418,34 @@
         "description": "Selecione uma marca para ver suas ações."
       },
       "updateFailed": "Não foi possível atualizar a ação.",
+      "board": {
+        "label": "Quadro de ações",
+        "viewLabel": "Visualização",
+        "view": {
+          "list": "Lista",
+          "board": "Quadro"
+        },
+        "hint": "Cada coluna é ordenada pela pontuação de prioridade. O botão de um cartão o leva adiante.",
+        "columns": {
+          "new": "Ainda não iniciadas",
+          "in_progress": "Alguém da sua equipe ou um agente está cuidando disso",
+          "on_hold": "Pausadas até que algo mude",
+          "completed": "Concluídas nos últimos {days} dias; as mais antigas estão no Histórico"
+        },
+        "empty": "Nada aqui",
+        "more": "Mostrar mais {count}",
+        "steps": "Etapas",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "Em revisão",
+        "inReviewHint": "Uma tarefa ou um rascunho desta ação aguarda aprovação",
+        "move": {
+          "new": "Começar: mover para Em andamento",
+          "in_progress": "Marcar como Concluído",
+          "on_hold": "Retomar: mover para Em andamento"
+        },
+        "due": "Prazo {date}",
+        "completedOn": "Concluído em {date}"
+      },
       "priority": {
         "label": "Prioridade",
         "levels": {

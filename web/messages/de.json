@@ -2418,6 +2418,34 @@
         "description": "Wählen Sie eine Marke aus, um deren Aktionen anzuzeigen."
       },
       "updateFailed": "Aktion konnte nicht aktualisiert werden.",
+      "board": {
+        "label": "Aktionsboard",
+        "viewLabel": "Ansicht",
+        "view": {
+          "list": "Liste",
+          "board": "Board"
+        },
+        "hint": "Jede Spalte ist nach Prioritätswert sortiert. Die Schaltfläche auf einer Karte schiebt sie weiter.",
+        "columns": {
+          "new": "Noch nicht begonnen",
+          "in_progress": "Jemand aus Ihrem Team oder ein Agent arbeitet daran",
+          "on_hold": "Pausiert, bis sich etwas ändert",
+          "completed": "In den letzten {days} Tagen erledigt; ältere stehen im Verlauf"
+        },
+        "empty": "Hier ist nichts",
+        "more": "{count} weitere anzeigen",
+        "steps": "Schritte",
+        "stepsValue": "{completed}/{total}",
+        "inReview": "In Prüfung",
+        "inReviewHint": "Eine Aufgabe oder ein Entwurf dieser Aktion wartet auf Freigabe",
+        "move": {
+          "new": "Starten: nach In Bearbeitung verschieben",
+          "in_progress": "Als Abgeschlossen markieren",
+          "on_hold": "Fortsetzen: nach In Bearbeitung verschieben"
+        },
+        "due": "Fällig {date}",
+        "completedOn": "Abgeschlossen am {date}"
+      },
       "priority": {
         "label": "Priorität",
         "levels": {
