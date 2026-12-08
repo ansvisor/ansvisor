@@ -1,10 +1,10 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources]
+keywords: [citations, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
 synonyms: [which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-08
 last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
@@ -89,11 +89,17 @@ Ansvisor gives every cited domain one of eight types:
 - **Editorial**: a fixed list of well-known news, tech and magazine sites.
 - **Forum**: forums and question-and-answer sites.
 - **Social**: social networks, video sites and blogging platforms.
-- **Review**: review and rating sites.
+- **Review**: review, rating and complaint sites.
 - **Institutional**: .edu, .gov and .mil addresses (country versions included), academic addresses such as .ac.uk, Wikipedia, and a list of public and international bodies.
 - **Other**: every site that isn't on one of the lists.
 
 You and Competitor come first: a tracked competitor's domain is always Competitor, even when it's also a review site. Only competitors with a domain are matched. The other lists are short, so most sites are Other.
+
+## Sites from every market
+
+The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.
+
+A portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum.
 
 ## The Source Types tab
 

@@ -2275,6 +2275,8 @@
       },
       "allActions": "الكل",
       "fromProducts": "من المنتجات",
+      "kpiFilter": "مؤشر الأداء: {kpi}",
+      "kpiFilterClear": "عرض الإجراءات لكل مؤشرات الأداء",
       "filters": {
         "priority": "الأولوية",
         "status": "الحالة",
@@ -11269,7 +11271,10 @@
       "basedOnAnswers": "{count, plural, one {استنادًا إلى إجابة واحدة} other {استنادًا إلى # إجابة}}",
       "answersNameYou": "{count, plural, one {إجابة واحدة تذكرك} other {# إجابة تذكرك}}",
       "seeAnswers": "عرض الإجابات",
-      "seeAnswersLabel": "{metric}: عرض الإجابات وراء هذا الرقم"
+      "seeAnswersLabel": "{metric}: عرض الإجابات وراء هذا الرقم",
+      "openActions": "{count, plural, one {إجراء مفتوح واحد} two {إجراءان مفتوحان} few {# إجراءات مفتوحة} many {# إجراءً مفتوحًا} other {# إجراء مفتوح}}",
+      "openActionsView": "عرض",
+      "openActionsLabel": "{metric}: {count, plural, one {عرض الإجراء المفتوح} two {عرض الإجراءين المفتوحين} few {عرض # إجراءات مفتوحة} many {عرض # إجراءً مفتوحًا} other {عرض # إجراء مفتوح}}"
     },
     "summary": {
       "label": "الملخص",

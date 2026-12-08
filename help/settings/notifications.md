@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, too many e-mails, ask chat tip, trial ended, trial offer]
+keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, too many e-mails, ask chat tip, trial ended, trial offer]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-08
@@ -37,9 +37,9 @@ Each e-mail comes once, only for brands you can open.
 
 ## One weekly summary on Mondays
 
-On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands in it, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:
+On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:
 
-- **Visibility**: the visibility score and its change. The Daily Pulse starts at **Weekly**.
+- **Visibility**: the visibility score, its change and the spots lost in AI answers. The Daily Pulse starts at **Weekly**.
 - **AI visits**: visits from AI assistants and their change.
 - **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
 - Actions done last week, how many are open and the next by priority.

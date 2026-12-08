@@ -2275,6 +2275,8 @@
       },
       "allActions": "Tümü",
       "fromProducts": "Ürünlerden",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "Tüm KPI'ların aksiyonlarını göster",
       "filters": {
         "priority": "Öncelik",
         "status": "Durum",
@@ -11279,7 +11281,10 @@
       "basedOnAnswers": "{count, plural, one {# yanıta dayalı} other {# yanıta dayalı}}",
       "answersNameYou": "{count, plural, one {# yanıt adınızı geçiriyor} other {# yanıt adınızı geçiriyor}}",
       "seeAnswers": "Yanıtları gör",
-      "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör"
+      "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör",
+      "openActions": "{count, plural, one {# açık aksiyon} other {# açık aksiyon}}",
+      "openActionsView": "Gör",
+      "openActionsLabel": "{metric}: {count, plural, one {# açık aksiyonu gör} other {# açık aksiyonu gör}}"
     },
     "summary": {
       "label": "Özet",

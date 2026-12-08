@@ -1,0 +1,499 @@
+{
+  "firstResults": {
+    "subject": "İlk sonuçlarınız hazır: {brand}",
+    "title": "İlk sonuçlarınız hazır",
+    "body": "AI asistanları {brand} için takip edilen Prompt'ları ilk kez yanıtladı. Rakiplerinize göre nerede durduğunuzu ve Aksiyon Merkezi'ndeki ilk aksiyonları görün.",
+    "button": "Sonuçlarınızı görün",
+    "footer": "Bu e-postayı yalnızca bir kez, ilk takibiniz tamamlandığında göndeririz."
+  },
+  "ownKey": {
+    "title": "Ansvisor için AI anahtarınız çalışmıyor",
+    "reminderSubject": "Hatırlatma: Ansvisor için AI anahtarınız hâlâ çalışmıyor",
+    "body": "{why} {workspace} içindeki Sohbet ve ajanlar bu anahtarla çalışır, bu yüzden onu kullanan ajanlar duraklatıldı. Çalıştırmalarının hiçbiri planınızın AI limitine aktarılmadı.",
+    "fix": "Anahtarı değiştirmek veya test etmek için Ayarlar › AI Sağlayıcıları'nı açın. Bu nedenle duraklatılan ajanlar, anahtar çalıştığında kendiliğinden yeniden başlar.",
+    "button": "AI Sağlayıcıları'nı aç",
+    "footer": "Bunu, çalışma alanının bir Admini olarak Sohbet ayarlarınızdaki Bir temsilcinin bana ihtiyacı olduğunda bildir seçeneği nedeniyle alıyorsunuz.",
+    "reminderFooter": "Hatırlatma: anahtar 3 gündür çalışmıyor. Bu hatırlatmayı yalnızca bir kez göndeririz.",
+    "fallbackWorkspace": "çalışma alanınız",
+    "why": {
+      "invalid": "{provider}, çalışma alanınızın anahtarını reddetti.",
+      "noCredit": "{provider} hesabınızda kredi kalmadı.",
+      "model": "{provider}, anahtarınız için ayarlanan modele erişemiyor.",
+      "unreadable": "Kayıtlı {provider} anahtarınız artık okunamıyor.",
+      "other": "{provider} anahtarınız çalışmıyor."
+    }
+  },
+  "ownKeyLimit": {
+    "title100": "Ajanlarınız AI anahtarınızdaki aylık limitlerine ulaştı",
+    "title80": "Ajanlarınız AI anahtarınızdaki aylık limitlerinin %80'ini kullandı",
+    "spent": "{cap} tutarın yaklaşık {used} kadarını",
+    "body100": "{workspace} içinde ajanlar, bu ay kendi AI anahtarınızda harcayabilecekleri {spent} kullandı, bu yüzden bu anahtarla çalışan ajanlar duraklatıldı. Ay {renews} tarihinde yenilendiğinde ya da bir Admin limiti Ayarlar › AI Sağlayıcıları'nda yükselttiğinde kendiliğinden yeniden başlarlar. Kendi kullandığınız Sohbet çalışmaya devam eder.",
+    "body80": "{workspace} içinde ajanlar, bu ay kendi AI anahtarınızda harcayabilecekleri {spent} kullandı. Limite ulaştıklarında, ay {renews} tarihinde yenilenene ya da bir Admin limiti Ayarlar › AI Sağlayıcıları'nda yükseltene kadar duraklarlar.",
+    "estimate": "Tutarlar, sağlayıcıların liste fiyatlarına göre yapılmış bir tahmindir. Gerçek tutar, sağlayıcınızın faturasındakidir.",
+    "button": "AI Sağlayıcıları'nı aç",
+    "footer": "Bunu, çalışma alanının bir Admini olarak Sohbet ayarlarınızdaki Bir temsilcinin bana ihtiyacı olduğunda bildir seçeneği nedeniyle alıyorsunuz.",
+    "fallbackWorkspace": "çalışma alanınız"
+  },
+  "notifications": {
+    "change": "E-postalarınızı değiştirin",
+    "categories": {
+      "growth": "Büyüme",
+      "protect": "Koruma",
+      "recover": "Kurtarma",
+      "fix": "Düzeltme",
+      "compete": "Rekabet"
+    },
+    "critical": {
+      "subjectOne": "{brand}: yeni bir kritik aksiyon, {code}",
+      "subjectMany": "{brand}: {count, plural, one {# yeni kritik aksiyon} other {# yeni kritik aksiyon}}",
+      "title": "{count, plural, one {Yeni bir kritik aksiyon} other {# yeni kritik aksiyon}}",
+      "item": "{code} · {category}",
+      "lineOne": "{brand} için yeni bir kritik aksiyon var, {item}: şu anda yapılacak en önemli işlerden biri.",
+      "lineMany": "{brand} için dünden bu yana {count, plural, one {# yeni kritik aksiyon} other {# yeni kritik aksiyon}} var:",
+      "button": "{count, plural, one {Aksiyonu aç} other {Aksiyonlar'ı aç}}",
+      "why": "Bunu, yeni kritik aksiyonlardan haberdar olmayı seçtiğiniz için alıyorsunuz."
+    },
+    "due": {
+      "subject": "{brand}: size atanan {count, plural, one {# aksiyon} other {# aksiyon}} {late, plural, =0 {bugün bitiyor} other {bitiyor veya gecikti}}",
+      "title": "{count, plural, one {Bir aksiyonunuzun süresi geldi} other {# aksiyonunuzun süresi geldi}}",
+      "line": "{brand} için size atanan {count, plural, one {# aksiyon} other {# aksiyon}} bugün bitiyor veya gecikti:",
+      "item": "{code} · {category} · {late, plural, =0 {bugün bitiyor} one {son tarih {date}, # gün gecikti} other {son tarih {date}, # gün gecikti}}",
+      "button": "{count, plural, one {Aksiyonu aç} other {Aksiyonlar'ı aç}}",
+      "why": "Bunu, size atanan ve süresi gelen veya geciken aksiyonlardan haberdar olmayı seçtiğiniz için alıyorsunuz."
+    },
+    "weekly": {
+      "subject": "{brand}: Aksiyon Merkezi'nde haftanız",
+      "title": "{brand}: Aksiyon Merkezi'nde bu hafta",
+      "line": "Son yedi günde {completed, plural, one {# aksiyon tamamlandı} other {# aksiyon tamamlandı}}; {open, plural, one {# aksiyon açık} other {# aksiyon açık}}.",
+      "next": "Sırada, önceliğe göre:",
+      "item": "{code} · {category}",
+      "button": "Aksiyonlar'ı aç",
+      "why": "Bunu, haftalık aksiyon özetini seçtiğiniz için alıyorsunuz."
+    },
+    "audits": {
+      "finishedSubject": "{brand}: {count, plural, one {# denetim tamamlandı} other {# denetim tamamlandı}}",
+      "finishedTitle": "{count, plural, one {Bir denetim tamamlandı} other {# denetim tamamlandı}}",
+      "finishedLine": "{brand}: {count, plural, one {# sayfa denetlendi} other {# sayfa denetlendi}}, ortalama {average}:",
+      "finishedItem": "{page}: {score}",
+      "finishedWhy": "Bunu, denetimler tamamlandığında haberdar olmayı seçtiğiniz için alıyorsunuz.",
+      "droppedSubject": "{brand}: {count, plural, one {bir sayfanın skoru düştü} other {# sayfanın skoru düştü}}",
+      "droppedTitle": "{count, plural, one {Bir sayfanın skoru düştü} other {# sayfanın skoru düştü}}",
+      "droppedLine": "{brand}: {count, plural, one {# sayfa} other {# sayfa}}, son denetimine göre {points} puan veya daha fazla düştü:",
+      "droppedItem": "{page}: {before} → {score}",
+      "droppedWhy": "Bunu, bir sayfanın skoru düştüğünde haberdar olmayı seçtiğiniz için alıyorsunuz.",
+      "more": "ve {count} tane daha",
+      "button": "{count, plural, one {Denetimi aç} other {Site Denetimi'ni aç}}"
+    },
+    "runs": {
+      "subjectOne": "{brand}: {agent} {status}",
+      "subjectMany": "{brand}: {count, plural, one {# ajan çalıştırması sona erdi} other {# ajan çalıştırması sona erdi}}",
+      "title": "{count, plural, one {Bir ajan çalıştırması sona erdi} other {# ajan çalıştırması sona erdi}}",
+      "line": "{brand} için sizin adınıza çalışan {count, plural, one {bir çalıştırma sona erdi} other {# çalıştırma sona erdi}}:",
+      "item": "{agent}: {status}",
+      "status": {
+        "done": "tamamlandı",
+        "failed": "başarısız oldu",
+        "stopped": "durduruldu"
+      },
+      "deletedAgent": "Silinmiş bir ajan",
+      "button": "{count, plural, one {Çalıştırmayı aç} other {Ajanlar'ı aç}}",
+      "why": "Bunu, ajan çalıştırmaları sona erdiğinde haberdar olmayı seçtiğiniz için alıyorsunuz."
+    },
+    "usage": {
+      "subject": "Çalışma alanınız aylık AI limitinin %{threshold} kadarını kullandı",
+      "title": "Aylık AI limitinin %{threshold} kadarı kullanıldı",
+      "line": "Çalışma alanınız bu ayın AI limitinin %80'ini kullandı. Limit {date} tarihinde sıfırlanır; o zamana kadar ek AI kullanımı veya daha büyük bir plan, işlerin sürmesini sağlar.",
+      "lineFull": "Çalışma alanınız bu ayın AI limitinin tamamını kullandı: AI kullanımı eklemediğiniz veya daha büyük bir plana geçmediğiniz sürece AI işleri, limit {date} tarihinde sıfırlanana kadar bekler.",
+      "button": "Faturalandırma'yı aç",
+      "why": "Bunu, çalışma alanının bir Admini olarak alıyorsunuz."
+    },
+    "drafts": {
+      "subject": "{brand}: {count, plural, one {# taslak incelemenizi bekliyor} other {# taslak incelemenizi bekliyor}}",
+      "title": "{count, plural, one {# taslak incelemenizi bekliyor} other {# taslak incelemenizi bekliyor}}",
+      "line": "{brand} için İçerik Kitaplığı'nda incelemede olan {count, plural, one {# taslak} other {# taslak}} var:",
+      "untitled": "Başlıksız taslak",
+      "more": "ve {count} tane daha",
+      "button": "Kütüphane › İncelemede bölümünü aç",
+      "why": "Bunu, incelemenizi bekleyen taslaklardan haberdar olmayı seçtiğiniz için alıyorsunuz."
+    },
+    "summary": {
+      "subject": "Ansvisor'da haftanız",
+      "subjectWith": "Ansvisor'da haftanız: {title}",
+      "subjectWaiting": "Ansvisor'da haftanız: göz atmanız gereken {count, plural, one {# şey} other {# şey}}",
+      "product": "Ansvisor",
+      "preheader": "{facts}.",
+      "factVisits": "{count, plural, one {# AI ziyareti} other {# AI ziyareti}}",
+      "factDue": "{count, plural, one {süresi gelen # aksiyon} other {süresi gelen # aksiyon}}",
+      "factDrafts": "{count, plural, one {incelenecek # taslak} other {incelenecek # taslak}}",
+      "factDone": "{count, plural, one {tamamlanan # aksiyon} other {tamamlanan # aksiyon}}",
+      "eyebrow": "Haftanız · {from} – {to}",
+      "titleTraffic": "{brand}, AI'dan {pct} daha fazla ziyaret aldı",
+      "titleVisibility": "{brand} görünürlüğü {change} puan yükseldi",
+      "titleWaiting": "{count, plural, one {# şey sizi bekliyor} other {# şey sizi bekliyor}}",
+      "titleOne": "{brand} için haftanız",
+      "titleMany": "Markalarınızda haftanız",
+      "leadOne": "{brand} için haftanız, tek bir e-postada.",
+      "leadMany": "{count} markanızdaki haftanız, tek bir e-postada.",
+      "visibility": "Görünürlük",
+      "pointsUp": "▲ +{change}",
+      "pointsDown": "▼ −{change}",
+      "same": "Geçen haftayla aynı",
+      "aiVisits": "AI ziyaretleri",
+      "pctUp": "▲ +{pct}",
+      "pctDown": "▼ −{pct}",
+      "weekBefore": "önceki hafta {count}",
+      "lost": "Önceki haftaya göre AI yanıtlarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybedildi.",
+      "lostRival": "En çoğunu {rival} aldı.",
+      "lostOpen": "Bunları görün",
+      "actions": "Aksiyonlar",
+      "dueOrLate": "süresi gelen veya geciken",
+      "drafts": "Taslaklar",
+      "toReview": "incelenecek",
+      "next": "Sırada: {items}",
+      "nextDue": "{count, plural, one {süresi gelen veya geciken # aksiyon} other {süresi gelen veya geciken # aksiyon}}",
+      "nextDrafts": "{count, plural, one {sizi bekleyen # taslak} other {sizi bekleyen # taslak}}",
+      "open": "Aç →",
+      "week": "Geçen hafta {completed, plural, one {# aksiyon} other {# aksiyon}} tamamlandı, {open} açık.",
+      "nothingWaiting": "Bekleyen bir şey yok.",
+      "upNext": "Sırada: {items}.",
+      "moreBrands": "Bu hafta haberi olan {count, plural, one {# marka daha} other {# marka daha}} Ansvisor'da.",
+      "button": "Bu haftayı aç →",
+      "why": "Her pazartesi: görünürlük, AI trafiği, aksiyonlar, Aksiyon Merkezi ve taslaklar tek bir özette. Bölümleri açmak veya kapatmak için:"
+    }
+  },
+  "autoAudit": {
+    "subject": "Site Denetimi: {summary}",
+    "title": "Otomatik denetim tamamlandı",
+    "summary": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · {issues, plural, one {# kritik sorun} other {# kritik sorun}}",
+    "brandLine": "{brand}: {summary}",
+    "headline": "{summary} · sonraki çalıştırma {date}",
+    "failed": "{count, plural, one {# sayfa} other {# sayfa}} denetlenemedi; bir sonraki çalıştırmaya bırakıldı.",
+    "button": "Site Denetimi'ni aç",
+    "footer": "Bunu, Site Denetimi ayarlarında otomatik denetim e-postaları açık olduğu için alıyorsunuz.",
+    "change": "Değiştirin"
+  },
+  "goLive": {
+    "publishedSubject": "{agent}, “{title}” sayfasını {site} üzerinde yayınladı",
+    "webhookSubject": "{agent}, “{title}” sayfasını webhook'unuza gönderdi",
+    "draftSubject": "{agent}, “{title}” sayfasını taslak olarak {cms} içine gönderdi",
+    "publishedBody": "{agent}, {brand} için “{title}” sayfasını {cms} aracılığıyla {site} üzerinde, bir tıklama gerekmeden yayınladı. Bir Admin bu ajanın kendi başına yayınlamasına ve göndermesine izin verdi.",
+    "publishedNext": "Önce Kalite'yi ve marka bilgilerinizin kontrolünü geçti. Sayfa şu anda yayında: kontrol edin; yayında olmaması gerekiyorsa Sohbet Gelen Kutusu'ndaki bildiriminde Yayından kaldır'ı kullanın.",
+    "webhookBody": "{agent}, {brand} için “{title}” sayfasını bir tıklama gerekmeden webhook'unuza gönderdi. Bir Admin bu ajanın kendi başına yayınlamasına ve göndermesine izin verdi.",
+    "webhookNext": "Önce Kalite'yi ve marka bilgilerinizin kontrolünü geçti. Ansvisor, webhook'a yapılan bir gönderimi geri alamaz: ne olacağına iş akışınız karar verir.",
+    "draftBody": "{agent}, {brand} için “{title}” sayfasını bir tıklama gerekmeden taslak olarak {cms} içine gönderdi. Bir Admin bu ajanın kendi başına yayınlamasına ve göndermesine izin verdi.",
+    "draftNext": "Önce Kalite'yi ve marka bilgilerinizin kontrolünü geçti. Henüz hiçbir şey yayında değil: sayfa {cms} içinde taslak olarak bekliyor.",
+    "openLive": "Yayındaki sayfayı aç",
+    "openPage": "Sayfayı aç",
+    "openRun": "Çalıştırmayı aç",
+    "footer": "Bunu, ajanın sahibi veya bildirim gönderdiği kişilerden biri olarak Sohbet ayarlarınızdaki Bir temsilcinin bana ihtiyacı olduğunda bildir seçeneği nedeniyle alıyorsunuz.",
+    "yourWebhook": "webhook'unuz",
+    "fallbackBrand": "markanız",
+    "untitled": "Başlıksız sayfa",
+    "offSubject": "{agent} artık kendi başına yayınlamıyor",
+    "offBody": "{agent} değiştiği için artık kendi başına yayınlamıyor. Hâlâ istiyorsanız yeniden açın: bir Admin, ajanın Mod ve onaylar adımında Kendi başına yayınla ve gönder seçeneğini işaretler.",
+    "openAgent": "Ajanı aç",
+    "offFooter": "Bunu, ajana izin veren Admin veya ajanın sahibi olarak Sohbet ayarlarınızdaki Bir temsilcinin bana ihtiyacı olduğunda bildir seçeneği nedeniyle alıyorsunuz."
+  },
+  "needsYou": {
+    "subject": "{agent} size ihtiyaç duyuyor",
+    "body": "{agent}, size bir şey sormak veya bir değişiklik için onayınızı beklemek üzere durdu. Siz yanıt verdiğinizde devam eder.",
+    "bodyOnBrand": "{agent}, {brand} üzerinde size bir şey sormak veya bir değişiklik için onayınızı beklemek üzere durdu. Siz yanıt verdiğinizde devam eder.",
+    "nothingChanged": "Beklerken hiçbir şey değiştirilmedi veya gönderilmedi.",
+    "button": "Çalıştırmayı aç",
+    "footer": "Bunu, ajanın adına çalıştığı kişi olarak Sohbet ayarlarınızdaki Bir temsilcinin bana ihtiyacı olduğunda bildir seçeneği nedeniyle alıyorsunuz. Her çalıştırmada bir kez."
+  },
+  "agentPlan": {
+    "subject": "{brand} için {operator}: {headline}",
+    "openChat": "Sohbetini aç",
+    "waitsLabel": "Sizi bekliyor:",
+    "waits": "{count, plural, one {# ajan} other {# ajan}}. Her birini kendi sohbetinden açın.",
+    "waitsApproveAll": "{count, plural, one {# ajan} other {# ajan}}. Her birini kendi sohbetinden açın veya aynı taslaktaki değişiklikleri Gelen Kutusu'nda tek seferde onaylayın.",
+    "openSummary": "Özeti aç",
+    "approveAll": "Gelen Kutusu'nda tümünü onayla",
+    "footer": "Bunu, ajanın adına çalıştığı kişi olarak Sohbet ayarlarınızdaki Bir temsilcinin bana ihtiyacı olduğunda bildir seçeneği nedeniyle alıyorsunuz. Her planda bir kez."
+  },
+  "planSummary": {
+    "state": {
+      "done": "Tamamlandı",
+      "failed": "Başarısız",
+      "stopped": "Durduruldu",
+      "waiting": "Sizi bekliyor",
+      "working": "Hâlâ çalışıyor",
+      "notStarted": "Başlamadı"
+    },
+    "count": {
+      "drafts": "{count, plural, one {# taslak kaydedildi} other {# taslak kaydedildi}}",
+      "findings": "{count, plural, one {# Aksiyon Merkezi bulgusu} other {# Aksiyon Merkezi bulgusu}}",
+      "tasks": "{count, plural, one {# görev incelemeye hazır} other {# görev incelemeye hazır}}",
+      "shipped": "{count, plural, one {# sayfa gönderildi veya yayınlandı} other {# sayfa gönderildi veya yayınlandı}}"
+    },
+    "hiddenAgent": "Göremediğiniz bir ajan",
+    "anAgent": "Bir ajan",
+    "noChanges": "Değişiklik yok",
+    "usedOf": "{share} payının {used} kadarı",
+    "total": "Kullanılan AI: günlük {budget} bütçenin {used} kadarı, planın kendi çalıştırması dahil.",
+    "noneStarted": "Hiçbir ajan başlatılmadı",
+    "headline": "{total, plural, one {# ajandan} other {# ajandan}} {done} tanesi tamamlandı",
+    "waiting": "{count, plural, one {# tanesi sizi bekliyor} other {# tanesi sizi bekliyor}}",
+    "plan": "{operator} tarafından {day} için {brand} üzerinde başlatılan ajanlar",
+    "partial": "{plan} tarafından yapılanlar okunamadı, bu yüzden burada yalnızca her birinin nerede olduğu yazıyor.",
+    "done": "{plan}: her biri tamamlandı ya da sizi bekliyor.",
+    "deadline": "{plan}: bazıları hâlâ çalışıyor, burada her birinin şu anki durumu var. Çalışmaya devam ediyorlar."
+  },
+  "pulse": {
+    "titleWeek": "Haftalık Özet",
+    "titleDay": "Günlük Özet",
+    "windowWeek": "son 7 gün",
+    "windowDay": "son 24 saat",
+    "subject": "{brand} {title} — görünürlük skoru {rate}/100, 7 günlük ortalama {weekRate}/100 ({trend} puan)",
+    "heading": "{title} — {brand}",
+    "intro": "Markanızın {window} içinde AI yanıtlarında nasıl göründüğü. Başka bir dönemi kapsayan satırlar o dönemi belirtir.",
+    "kpi": {
+      "visibility": "Görünürlük skoru",
+      "trend": "7 günlük ortalama",
+      "mentions": "Bahsedilmeler",
+      "citations": "Atıflar",
+      "sentiment": "Olumlu duygu",
+      "prompts": "Bahsedilen Prompt'lar"
+    },
+    "score": "{value}/100",
+    "trendChange": "önceki 7 güne göre {change} puan",
+    "promptsValue": "{total} içinden {visible}",
+    "promptsNote": "{window} içinde yanıt alan {count, plural, one {{total} Prompt} other {{total} Prompt}}",
+    "pts": "{value} puan",
+    "degraded": "Bugün {platforms} üzerinde veri toplama aksadı, bu yüzden düşüş tespiti duraklatıldı — {count, plural, one {bu platformun} other {bu platformların}} rakamları yapay olarak düşük görünebilir.",
+    "highlights": "✦ Öne çıkanlar",
+    "warnings": "⚠ Dikkat gerektiriyor",
+    "highlight": {
+      "firstCitation": "{link} için ilk atıf",
+      "firstCitationPrompt": "{link} için ilk atıf — “{prompt}”",
+      "promptGain": "“{prompt}”, önceki 7 güne göre son 7 günde {gain} görünürlük skoru kazandı",
+      "competitorOvertaken": "Son 7 günde liderlik tablosunda {competitor} rakibini geçtiniz (görünürlük skoru {brandRate} - {competitorRate})",
+      "newEngine": "{platform} üzerinde ilk görünüm"
+    },
+    "warning": {
+      "sharpDrop": "Görünürlük skoru keskin biçimde düştü: önceki 7 günden son 7 güne {change}",
+      "slipping": "Görünürlük skoru geriliyor: önceki 7 günden son 7 güne {change}",
+      "competitorSurge": "{competitor} hızla yükseldi: {from} (önceki 7 gün) değerinden {to} (son 7 gün) değerine",
+      "competitorCrossed": "{competitor}, son 7 günde görünürlük skorunuzun üzerine çıktı ({competitorRate} - {brandRate})",
+      "lostCitations": "Yüksek hacimli Prompt “{prompt}” art arda 3 çalıştırmadır size atıf yapmıyor"
+    },
+    "lost": {
+      "title": "↘ Bu hafta kaybedilenler",
+      "summary": "AI yanıtlarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybettiniz. Yer, önceki 7 günde sizi anan ve son 7 günde anmayan ya da sizi 2 veya daha fazla sıra aşağıda anan, tek bir AI motorundaki bir Prompt'tur.",
+      "rival": "En çoğunu {rival} aldı: {count, plural, one {# yer} other {# yer}}.",
+      "back": "Önceki hafta kaybedilen {lastWeek} yerden {regained} tanesi geri geldi.",
+      "gone": "{engine} üzerinde “{prompt}”: artık sizi anmıyor",
+      "dropped": "{engine} üzerinde “{prompt}”: #{before} sıradan #{now} sıraya",
+      "lower": "{engine} üzerinde “{prompt}”: sizi daha aşağıda anıyor",
+      "tookPlace": "Yerinizi {rival} aldı",
+      "more": "…ve {count} tane daha",
+      "open": "Kaybettiklerinizi görün"
+    },
+    "button": "Görünürlük'ü aç",
+    "footer": "Bunu, {brand} için Günlük Özet açık olduğu için alıyorsunuz.",
+    "manage": "Bildirim ayarlarını yönet"
+  },
+  "trafficDigest": {
+    "subject": "{brand} geçen haftaki AI trafiği: {count}{change}",
+    "visitCount": "{count, plural, one {# AI ziyareti} other {# AI ziyareti}}",
+    "eyebrow": "Ansvisor · AI Trafiği haftalık özeti",
+    "intro": "AI asistanlarından sitenize gelen ziyaretler, {range}",
+    "aiVisits": "AI ziyaretleri",
+    "changeOnWeekBefore": "önceki haftaya göre {arrow} {pct}",
+    "prevWeek": "önceki hafta {count}",
+    "noneWeekBefore": "önceki hafta hiç yoktu",
+    "topPlatform": "En çok ziyaret getiren platform",
+    "visits": "{count, plural, one {# ziyaret} other {# ziyaret}}",
+    "noAiVisits": "AI ziyareti yok",
+    "share": "Trafik payı",
+    "shareSub": "Analytics'teki tüm oturumların",
+    "citedNotClicked": "Atıf aldı, tıklanmadı",
+    "citedSub": "{count, plural, one {AI yanıtlarının atıf yaptığı sayfa} other {AI yanıtlarının atıf yaptığı sayfa}}",
+    "byDay": "Güne göre AI ziyaretleri",
+    "byPlatform": "Platforma göre",
+    "topChanges": "Öne çıkan değişiklikler",
+    "button": "AI Trafiği'ni aç →",
+    "footer": "Bunu, {brand} için AI Trafik haftalık özeti açık olduğu için alıyorsunuz.",
+    "manage": "Bildirim ayarlarını yönet",
+    "summary": {
+      "none": "Geçen hafta: AI kaynaklı ziyaret yok.",
+      "lastWeek": "Geçen hafta: {count, plural, one {# AI kaynaklı ziyaret} other {# AI kaynaklı ziyaret}}",
+      "shareOf": "tüm trafiğin {share} kadarı",
+      "up": "önceki haftaya göre {pct} artış",
+      "down": "önceki haftaya göre {pct} düşüş",
+      "topAndBest": "En çok ziyareti {platform} getirdi ({visits}) ve en iyi dönüşüm sağlayanlar da onun ziyaretçileri (ziyaretlerinin {rate} kadarında önemli bir etkinlik gerçekleşti).",
+      "top": "En çok ziyareti {platform} getirdi ({visits})",
+      "best": "En iyi dönüşüm sağlayanlar {platform} ziyaretçileri (ziyaretlerinin {rate} kadarında önemli bir etkinlik gerçekleşti)",
+      "cited": "{count, plural, one {# sayfa AI yanıtlarında atıf alıyor ama tıklanmıyor.} other {# sayfa AI yanıtlarında atıf alıyor ama tıklanmıyor.}}",
+      "untracked": "{count, plural, one {Tıklama alan # Google sorgusu Prompt olarak takip edilmiyor.} other {Tıklama alan # Google sorgusu Prompt olarak takip edilmiyor.}}"
+    },
+    "change": {
+      "broken": "{count, plural, one {AI ziyaretçilerinin geldiği # sayfa mevcut değil} other {AI ziyaretçilerinin geldiği # sayfa mevcut değil}}",
+      "brokenOnly": "{pages}.",
+      "brokenPage": "{pages}: {page}.",
+      "brokenRedirect": "{pages}: {page}, {target} adresine yönlendirme.",
+      "platformNew": "{name} {count, plural, one {# AI ziyareti} other {# AI ziyareti}} gönderdi, önceki hafta hiç yoktu.",
+      "pageNew": "{name} {count, plural, one {# AI ziyareti} other {# AI ziyareti}} aldı, önceki hafta hiç yoktu.",
+      "platformUp": "{name} {count, plural, one {# AI ziyareti} other {# AI ziyareti}} gönderdi; önceki hafta {before} olan bu sayı yükseldi.",
+      "platformDown": "{name} {count, plural, one {# AI ziyareti} other {# AI ziyareti}} gönderdi; önceki hafta {before} olan bu sayı düştü.",
+      "pageUp": "{name} {count, plural, one {# AI ziyareti} other {# AI ziyareti}} aldı; önceki hafta {before} olan bu sayı yükseldi.",
+      "pageDown": "{name} {count, plural, one {# AI ziyareti} other {# AI ziyareti}} aldı; önceki hafta {before} olan bu sayı düştü."
+    }
+  },
+  "schedule": {
+    "subject": "{title}: zamanlanmış sonuçlarınız",
+    "ran": "Zamanlanmış işiniz çalıştı. İşte bulduğu şeyler.",
+    "attached": "Rapor PDF olarak ekte.",
+    "openToRead": "Tamamını okumak ve indirmek için Sohbet'te açın.",
+    "openInChat": "Sohbette Aç",
+    "pause": "Bu işi duraklat",
+    "failedTitle": "{title} çalışmadı",
+    "pausedTitle": "{title} duraklatıldı",
+    "failedNext": "Bir sonraki zamanında yeniden çalışır. Şimdi denemek için işi açın ve Şimdi çalıştır'a tıklayın.",
+    "pausedNext": "Sayfasından yeniden açılana kadar kapalı kalır.",
+    "retry": "Yeniden dene",
+    "openJob": "İşi aç",
+    "footer": "Bunu, {sender} içindeki bu zamanlanmış iş sonuçlarını e-postayla gönderdiği için alıyorsunuz. İşi duraklatmak veya kimin alacağını değiştirmek için işin sayfasını kullanın."
+  },
+  "outside": {
+    "attached": "Raporun tamamı PDF olarak ekte.",
+    "sentBy": "{person} tarafından {workspace} içinden Ansvisor aracılığıyla gönderildi",
+    "fallbackPerson": "Bir ekip arkadaşı",
+    "fallbackWorkspace": "kendi çalışma alanı"
+  },
+  "lifecycle": {
+    "why": "Bunu, Ansvisor ücretsiz denemesini başlattığınız için alıyorsunuz.",
+    "unsubscribe": "Abonelikten çık",
+    "day2Ideas": {
+      "subject": "{count} AI Prompt fikriniz hazır",
+      "preheader": "Pazarınızdan seçilen {count} Prompt fikrinizden {shown} tanesi.",
+      "eyebrow": "{brand} için {count} fikir",
+      "title": "Alıcılarınızın AI'a sorduğu sorular. {brand} yanıtta yer alıyor mu?",
+      "intro": "İnsanların sizinki gibi işletmeler hakkında ChatGPT, Gemini ve Google AI'a sorduğu {count} soruyu seçtik. İşte {shown} tanesi:",
+      "tableHead": "{count} fikirden ilk {shown} · tahmini aylık AI araması",
+      "perMonth": "/ay",
+      "more": "+ listenizde bekleyen {more} fikir daha",
+      "button": "{count} fikrin tümünü görün →",
+      "note": "İstediklerinizi tek tıkla ekleyin. Yeni büyüme fırsatları bulmak için listeyi istediğiniz zaman yenileyin."
+    },
+    "day3Competitor": {
+      "subject": "{competitor}, AI yanıtlarında sizden önde",
+      "preheader": "AI, {competitor} markasını {theirs, plural, one {# kez} other {# kez}}, {brand} markasını ise {yours} kez önerdi. İşte ilk hamleniz.",
+      "eyebrow": "{brand} · son {days} gün",
+      "title": "{competitor}, AI yanıtlarında sizden önde",
+      "scoreLead": "AI görünürlük skoru, 100 üzerinden:",
+      "you": "{brand} (siz)",
+      "platformsLead": "Her markanın önerilme sayısı:",
+      "versus": "vs",
+      "platforms": {
+        "chatgpt-web": "ChatGPT",
+        "gemini-web": "Gemini",
+        "google-aio": "AI Overviews"
+      },
+      "moveHead": "İlk hamleniz",
+      "moveTopLine": "Şu anda en yüksek öncelikli aksiyonunuz.",
+      "moveGenericTitle": "{competitor} ile aradaki farkı kapatacak hamleleri bulun",
+      "moveGenericLine": "Aksiyon Merkezi, önce ne yapmanız gerektiğini etkisine göre sıralar.",
+      "moveLink": "Aksiyon Merkezi'nde başlatın →",
+      "moveGenericLink": "Aksiyon Merkezi'ni açın →",
+      "button": "Tüm rakipleri görün →",
+      "addButton": "+ Rakip ekle",
+      "addNote": "Kazanabileceğiniz daha fazla soru bulmak için daha fazla rakip ekleyin."
+    },
+    "day5AskChat": {
+      "subject": "Ansvisor'a her sayfada her şeyi sorun",
+      "preheader": "Sohbet her sayfada açılır: kurun, anlayın, harekete geçin.",
+      "eyebrow": "İpucu · Sohbete Sorun",
+      "title": "Ansvisor'a her sayfada her şeyi sorun",
+      "intro": "Sohbet her sayfanın yanında açılır. Kendi kelimelerinizle sorun, verilerinize dayanarak yanıtlasın.",
+      "heroAlt": "Prompts sayfasının yanında açık Sohbete Sorun paneli",
+      "uses": {
+        "setUp": {
+          "title": "Kurulumu yapın",
+          "ask": "“Pazarım için Prompt seçmeme yardımcı olun.”"
+        },
+        "understand": {
+          "title": "Anlayın",
+          "ask": "“Görünürlüğüm bu hafta neden düştü?”"
+        },
+        "act": {
+          "title": "Harekete geçin",
+          "ask": "“Bir karşılaştırma sayfası yazın ve aksiyonlarıma ekleyin.”"
+        }
+      },
+      "button": "Sohbete Sorun →",
+      "chatOnlyTitle": "Yalnızca Sohbet'te çalışmayı mı tercih edersiniz?",
+      "chatOnlyLine": "Sol menünün en üstünde, logonun yanındaki {chat} seçeneğine tıklayın.",
+      "chatName": "Sohbet",
+      "chatMenuAlt": "Sol menünün en üstündeki Sohbet düğmesi",
+      "mcpTitle": "Ya da Ansvisor'ı kendi AI'ınızdan kullanın",
+      "mcpLine": "MCP ile bağlanın ve markanız hakkında Claude, ChatGPT ve diğerlerine soru sorun.",
+      "mcpLink": "Nasıl bağlanılır →",
+      "claude": "Claude",
+      "chatgpt": "ChatGPT",
+      "others": "Diğerleri"
+    },
+    "day8Offer": {
+      "subject": "Ücretsiz denemeniz sona erdi. Sıradaki bölüm sizin hamlenizi bekliyor",
+      "why": "Bunu, Ansvisor ücretsiz denemeniz sona erdiği için alıyorsunuz.",
+      "used": {
+        "preheader": "Verileriniz kayıtlı. İlk ayda %{offer} indirim ya da yıllık ödemede %{yearly} tasarruf.",
+        "eyebrow": "Ücretsiz denemeniz sona erdi",
+        "title": "Sıradaki bölüm sizin hamlenizi bekliyor",
+        "intro": "Verileriniz ve ayarlarınız kayıtlı. Planınıza {offer} ile başlayın ve tam kaldığınız yerden devam edin.",
+        "offer": "ilk ayda %{percent} indirim",
+        "recapLead": "{brand} ile {days} gününüz:",
+        "promptsTracked": "Takip edilen Prompt'lar",
+        "visibility": "Görünürlük",
+        "aiVisits": "AI ziyaretleri",
+        "up": "▲ {days} günde +{delta}",
+        "down": "▼ {days} günde −{delta}"
+      },
+      "low": {
+        "preheader": "Alıcılar AI'a {questions, plural, one {# soru} other {# soru}} sordu. AI, {competitor} markasını {theirs, plural, one {# kez} other {# kez}} andı, sizi ise {yours} kez.",
+        "eyebrow": "Ücretsiz denemeniz sona erdi · sıradaki bölüm sizi bekliyor",
+        "title": "AI, {competitor} markasını {theirs, plural, one {# kez} other {# kez}} önerdi. {brand}: {yours}.",
+        "intro": "Ansvisor, alıcılarınızın sorduğu {questions, plural, one {# soruyu} other {# soruyu}} {platforms} üzerinde sordu. {answers, plural, one {# yanıt} other {# yanıt}} içinde bahsedilmeler:",
+        "ai": "AI",
+        "list": "{first} ve {last}",
+        "platforms": {
+          "chatgpt-web": "ChatGPT",
+          "gemini-web": "Gemini",
+          "google-aio": "Google AI"
+        },
+        "you": "{brand} (siz)",
+        "missedHead": "AI'ın siz olmadan yanıtladığı sorular",
+        "missedYou": "✗ siz",
+        "missedThem": "· {competitor} ✓"
+      },
+      "needLabel": "Neden önemli:",
+      "need": "Alıcılar artık ne satın alacaklarını ChatGPT ve Google AI'a soruyor. AI sizi anmazsa başka birini seçiyorlar. Ansvisor nedenini ve önce neyi düzeltmeniz gerektiğini gösterir.",
+      "benefitsHead": "Ekipler neden Ansvisor'ı seçiyor",
+      "benefits": {
+        "win": {
+          "title": "AI'dan müşteri kazanın",
+          "body": "Alıcılarınızın soruları her gün ChatGPT, Gemini ve Google AI'a sorulur."
+        },
+        "fix": {
+          "title": "Önce neyi düzelteceğinizi bilin",
+          "body": "Aksiyon Merkezi, en çok yanıt kazandıran hamleleri sıralar."
+        },
+        "revenue": {
+          "title": "Geliri görün",
+          "body": "AI ziyaretleri, önemli etkinlikler ve ziyaretçilerin geldiği sayfalar, Google Analytics'ten."
+        }
+      },
+      "plans": {
+        "starter": "Starter",
+        "growth": "Growth"
+      },
+      "firstMonth": "İlk ay",
+      "yearly": "Yıllık −%{percent}",
+      "perMonth": "/ay",
+      "billed": "yıllık {amount} faturalandırılır",
+      "button": "Planınızı seçin →",
+      "offerNote": "Sınırlı teklif: aylık planlarda ilk ayınıza %{percent} indirim. Kod gerekmez."
+    }
+  }
+}
