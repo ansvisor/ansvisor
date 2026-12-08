@@ -48,6 +48,9 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* The Content Editor's own colours (see --editor-page below). */
+  --color-editor-page: var(--editor-page);
+  --color-editor-agent-card: var(--editor-agent-card);
 }
 
 /* The light theme's tokens. `.light` also gives them to a part of a dark
@@ -110,6 +113,13 @@
   --gold-foreground: #8a6420;
   --gold-glow: rgb(232 201 141 / 38%);
   --gold-pulse: rgb(28 26 23 / 35%);
+  /* The Content Editor's column, white off the stone ground, and its agent
+     card, a neutral grey on it, so the writing and the agent read apart
+     (owner's call, 2026-12-08). Only the editor reads these, and they are
+     values of their own, so a change here moves no other page and a change
+     elsewhere doesn't move the editor. Muted text on the grey: 5:1. */
+  --editor-page: #ffffff;
+  --editor-agent-card: #f4f4f5;
 }
 
 .dark {
@@ -157,6 +167,9 @@
   --gold-foreground: #e8c98d;
   --gold-glow: rgb(242 214 168 / 22%);
   --gold-pulse: rgb(232 201 141 / 45%);
+  /* The Content Editor's, as the dark page and muted were before. */
+  --editor-page: #1c1a17;
+  --editor-agent-card: #262420;
 }
 
 @layer base {
