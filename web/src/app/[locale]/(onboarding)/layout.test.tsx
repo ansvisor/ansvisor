@@ -40,7 +40,11 @@ vi.mock('@/components/auth/onboarding-sign-out-button', () => ({
 const sendSignupEventOnce = vi.fn();
 vi.mock('@/lib/signup-event', () => ({
   sendSignupEventOnce: (u: unknown) => sendSignupEventOnce(u),
+  signupAttributionFrom: () => ({ adClick: null, gaClientId: null }),
 }));
+vi.mock('@/components/analytics/ga4-events', () => ({ Ga4Events: () => null }));
+// The sign-up's attribution is read from the request's cookies: none here.
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 
 const { default: OnboardingLayout } = await import('./layout');
 

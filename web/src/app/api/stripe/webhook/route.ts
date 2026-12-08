@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
@@ -12,6 +12,7 @@ import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
 import { ADD_CARD_METADATA_KEY, finishAddCard } from '@/lib/billing/no-card-add-card';
 import { applyTrialFirstMonthOffer } from '@/lib/billing/trial-offer';
 import { sendBillingEvent } from '@/lib/billing/trial-events';
+import { sendGa4Purchase } from '@/lib/ga4/purchase';
 import type Stripe from 'stripe';
 
 /**
@@ -300,6 +301,9 @@ export async function POST(req: NextRequest) {
             .from('organizations')
             .update({ subscription_status: 'active' })
             .eq('stripe_customer_id', customerId);
+          // GA4's purchase for the workspace's first paid invoice, after the
+          // answer: it never holds the webhook up, and never fails it.
+          after(() => sendGa4Purchase(invoice));
         }
         break;
       }

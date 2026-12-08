@@ -4,6 +4,7 @@ import { getLocale } from 'next-intl/server';
 import { localeDirection } from '@/i18n/locales';
 import { Analytics } from '@vercel/analytics/next';
 import { PostHogProvider } from '@/components/providers/posthog-provider';
+import { Ga4Script } from '@/components/analytics/ga4-script';
 import './globals.css';
 
 const geistSans = Geist({
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body suppressHydrationWarning className="font-sans antialiased">
         <PostHogProvider />
+        <Ga4Script />
         {children}
         <Analytics />
       </body>

@@ -59,7 +59,9 @@ import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
 import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
-import { sendSignupEventOnce } from '@/lib/signup-event';
+import { Ga4Events } from '@/components/analytics/ga4-events';
+import { ga4MeasurementId } from '@/lib/ga4/config';
+import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
 
 /**
  * Whether the organization's plan lapsed after a subscription (planLapsed),
@@ -105,7 +107,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // per account, from its first signed-in page: every kind of sign-up comes
   // here. In the background, and before onboarding's redirect, where a new
   // account goes.
-  if (profile) sendSignupEventOnce(user);
+  if (profile) sendSignupEventOnce(user, signupAttributionFrom(await cookies()));
 
   // Setup after purchase put off by its admin ("Manage your plan" on the
   // setup screens, for half an hour): checked against the plan and the role
@@ -353,6 +355,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         }}
       />
       <BrandLoader brands={listedBrands} />
+      {/* GA4's sign_up and trial_start, once per account (cloud with GA4 only). */}
+      {ga4MeasurementId() && <Ga4Events />}
       {/* Cloud: a browser with no theme yet keeps light, the one shown (config/theme.ts). */}
       <KeepCurrentTheme />
       <PlanProvider
