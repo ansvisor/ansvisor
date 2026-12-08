@@ -11412,7 +11412,9 @@
       "dailyCaveat": "Günlük noktalar her günün yanıtlarını kendi başına puanlar. Bir günden diğerine değişim, gerçek bir değişimin yanı sıra farklı bir prompt veya platform karışımından ya da tamamlanmamış çalıştırmalardan da kaynaklanabilir.",
       "periodLine": "Dönem puanı {value}",
       "goal": "Hedef: {value}",
-      "goalLegend": "Aksiyon Merkezi hedefi"
+      "goalLegend": "Aksiyon Merkezi hedefi",
+      "actionCompleted": "Tamamlandı: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# aksiyon} other {# aksiyon}} tamamlandı · {date}"
     },
     "topicMap": {
       "title": "Rakiplere karşı konular",

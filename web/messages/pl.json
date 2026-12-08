@@ -11411,7 +11411,9 @@
       "dailyCaveat": "Punkty dzienne oceniają odpowiedzi z każdego dnia osobno. Zmiana z dnia na dzień może wynikać z innego zestawu promptów lub platform albo z niedokończonych uruchomień, a nie tylko z rzeczywistej zmiany.",
       "periodLine": "Wynik okresu {value}",
       "goal": "Cel {value}",
-      "goalLegend": "Cel z Centrum działań"
+      "goalLegend": "Cel z Centrum działań",
+      "actionCompleted": "Ukończono: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# działanie ukończone} few {# działania ukończone} many {# działań ukończonych} other {# działania ukończonego}} · {date}"
     },
     "topicMap": {
       "title": "Tematy a konkurenci",

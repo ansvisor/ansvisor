@@ -11430,7 +11430,9 @@
       "dailyCaveat": "Les points quotidiens notent les réponses de chaque jour séparément. Une variation d'un jour à l'autre peut venir d'un autre mélange de prompts ou de plateformes, ou d'exécutions non terminées, et pas seulement d'un vrai changement.",
       "periodLine": "Score de la période {value}",
       "goal": "Objectif {value}",
-      "goalLegend": "Objectif du Centre d'actions"
+      "goalLegend": "Objectif du Centre d'actions",
+      "actionCompleted": "Terminée : {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# action terminée} other {# actions terminées}} · {date}"
     },
     "topicMap": {
       "title": "Sujets vs concurrents",

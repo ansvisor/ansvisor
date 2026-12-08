@@ -11365,7 +11365,9 @@
       "dailyCaveat": "每日的点只按各自当天的回答计分。逐日变化除了真实变化外，也可能来自提示词或平台组合的不同，或未完成的运行。",
       "periodLine": "期间得分 {value}",
       "goal": "目标 {value}",
-      "goalLegend": "Action Center 目标"
+      "goalLegend": "Action Center 目标",
+      "actionCompleted": "已完成：{title} · {date}",
+      "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
     },
     "topicMap": {
       "title": "主题对比竞争对手",

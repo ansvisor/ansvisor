@@ -11426,7 +11426,9 @@
       "dailyCaveat": "I punti giornalieri valutano le risposte di ogni giorno separatamente. Una variazione da un giorno all'altro può dipendere da un diverso mix di prompt o piattaforme, o da esecuzioni non completate, non solo da un cambiamento reale.",
       "periodLine": "Punteggio del periodo {value}",
       "goal": "Obiettivo {value}",
-      "goalLegend": "Obiettivo Centro azioni"
+      "goalLegend": "Obiettivo Centro azioni",
+      "actionCompleted": "Completata: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# azione completata} other {# azioni completate}} · {date}"
     },
     "topicMap": {
       "title": "Argomenti e concorrenti",

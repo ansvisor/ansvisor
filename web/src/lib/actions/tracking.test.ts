@@ -50,6 +50,7 @@ function fakeQueryBuilder(table: string) {
     not: record('not'),
     is: record('is'),
     gte: record('gte'),
+    lte: record('lte'),
     maybeSingle: async () => promptResultRead,
     in: record('in'),
     order: record('order'),
@@ -326,6 +327,49 @@ describe('Insights 24h rollup routing (#999)', () => {
       expect(data.sections).not.toHaveProperty('sov');
     } finally {
       error.mockRestore();
+    }
+  });
+
+  it('reads the actions completed in the window for the trend’s markers (plan 03)', async () => {
+    const before = listRows;
+    listRows = {
+      ...before,
+      actions: [
+        {
+          id: 'a1',
+          action_no: 4,
+          kind: 'content_draft',
+          payload: { title: 'Espresso guide' },
+          completed_at: '2026-10-19T00:40:00Z',
+        },
+      ],
+    };
+    listQueries = [];
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, ['trendMarkers']);
+      expect(data.sections.trendMarkers?.actionsCompleted).toEqual([
+        {
+          id: 'a1',
+          actionNo: 4,
+          kind: 'content_draft',
+          payload: { title: 'Espresso guide' },
+          day: '2026-10-19',
+        },
+      ]);
+      const read = listQueries.find((q) => q.table === 'actions')!;
+      expect(read.calls).toEqual([
+        ['select', 'id, action_no, kind, payload, completed_at'],
+        ['eq', 'brand_id', 'brand-id'],
+        ['eq', 'status', 'completed'],
+        ['not', 'completed_at', 'is', null],
+        ['gte', 'completed_at', '2026-10-18T00:00:00Z'],
+        ['lte', 'completed_at', '2026-10-19T23:59:59.999Z'],
+        ['order', 'completed_at', { ascending: false }],
+        ['limit', 30],
+      ]);
+    } finally {
+      listRows = before;
     }
   });
 

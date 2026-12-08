@@ -11427,7 +11427,9 @@
       "dailyCaveat": "Tägliche Punkte bewerten die Antworten jedes Tages für sich. Eine Veränderung von einem Tag zum nächsten kann auch an einer anderen Mischung aus Prompts oder Plattformen oder an nicht abgeschlossenen Durchläufen liegen, nicht nur an einer echten Veränderung.",
       "periodLine": "Wert des Zeitraums {value}",
       "goal": "Ziel {value}",
-      "goalLegend": "Aktionszentrum-Ziel"
+      "goalLegend": "Aktionszentrum-Ziel",
+      "actionCompleted": "Erledigt: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# Aktion} other {# Aktionen}} erledigt · {date}"
     },
     "topicMap": {
       "title": "Themen im Mitbewerbervergleich",

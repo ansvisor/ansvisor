@@ -11416,7 +11416,9 @@
       "dailyCaveat": "日次の点は各日の回答を個別にスコア化します。日ごとの変化は、実際の変化だけでなく、プロンプトやプラットフォームの組み合わせの違いや、完了しなかった実行によるものの場合もあります。",
       "periodLine": "期間のスコア {value}",
       "goal": "目標 {value}",
-      "goalLegend": "アクションセンターの目標"
+      "goalLegend": "アクションセンターの目標",
+      "actionCompleted": "完了: {title} · {date}",
+      "actionsCompleted": "{count, plural, other {# 件のアクションが完了}} · {date}"
     },
     "topicMap": {
       "title": "トピック vs 競合他社",

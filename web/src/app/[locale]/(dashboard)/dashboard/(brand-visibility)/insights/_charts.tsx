@@ -325,24 +325,34 @@ export function LogoDot(props: {
   );
 }
 
-/** A marker's badge at the foot of its dashed line: "+" prompts added, "A" action sent. */
+/**
+ * A marker's badge at the foot of its dashed line: "+" prompts added, "✓"
+ * actions completed, which opens them. Its name is the badge's tooltip; the
+ * list under the chart has the same link for the keyboard.
+ */
 function MarkerBadge({
   viewBox,
   glyph,
   title,
   stack,
+  onOpen,
 }: {
   viewBox?: { x?: number; y?: number; height?: number };
   glyph: string;
   title: string;
   /** Badges on the same day stack upwards. */
   stack: number;
+  onOpen?: () => void;
 }) {
   if (viewBox?.x == null || viewBox.y == null || viewBox.height == null) return <g />;
   const cx = viewBox.x;
   const cy = viewBox.y + viewBox.height - 9 - stack * 20;
   return (
-    <g>
+    <g
+      data-slot="trend-marker-badge"
+      className={onOpen ? 'cursor-pointer' : undefined}
+      onClick={onOpen}
+    >
       <title>{title}</title>
       <circle cx={cx} cy={cy} r={8} className="fill-background stroke-muted-foreground/50" />
       <text
@@ -378,7 +388,7 @@ function GoalLabel({ viewBox, text }: { viewBox?: { x?: number; y?: number }; te
  * The visibility trend (VIS-007): the given lines (yours and the pinned or
  * strongest competitors, colored by the caller), the Action Center goal as a
  * dashed line, and a dashed marker per day prompts were added or actions
- * sent. Hover state lives with the caller, so its chips highlight lines too.
+ * completed. Hover state lives with the caller, so its chips highlight lines too.
  */
 export function VisibilityRateTrendChart({
   data,
@@ -402,8 +412,8 @@ export function VisibilityRateTrendChart({
    */
   period?: number | null;
   lines: TrendLine<VisibilityRateTrendEntity>[];
-  /** Markers placed on a point (`date` set). */
-  markers: (TrendMarker & { date: string; glyph: string; title: string })[];
+  /** Markers placed on a point (`date` set); one with `onOpen` opens what it marks. */
+  markers: (TrendMarker & { date: string; glyph: string; title: string; onOpen?: () => void })[];
   goal: { value: number; label: string } | null;
   hoveredKey: string | null;
   onHover: (key: string | null) => void;
@@ -536,7 +546,9 @@ export function VisibilityRateTrendChart({
               x={m.date}
               className="stroke-muted-foreground/40"
               strokeDasharray="2 3"
-              label={<MarkerBadge glyph={m.glyph} title={m.title} stack={stackOf(i)} />}
+              label={
+                <MarkerBadge glyph={m.glyph} title={m.title} stack={stackOf(i)} onOpen={m.onOpen} />
+              }
             />
           ))}
           {/* Render order = z-order: lines are drawn lowest-rate first so

@@ -11422,7 +11422,9 @@
       "dailyCaveat": "Os pontos diários pontuam as respostas de cada dia separadamente. Uma mudança de um dia para o outro pode refletir outra combinação de prompts ou plataformas, ou execuções que não terminaram, e não apenas uma mudança real.",
       "periodLine": "Pontuação do período {value}",
       "goal": "Meta {value}",
-      "goalLegend": "Meta da Central de ações"
+      "goalLegend": "Meta da Central de ações",
+      "actionCompleted": "Concluída: {title} · {date}",
+      "actionsCompleted": "{count, plural, one {# ação concluída} other {# ações concluídas}} · {date}"
     },
     "topicMap": {
       "title": "Tópicos vs concorrentes",
