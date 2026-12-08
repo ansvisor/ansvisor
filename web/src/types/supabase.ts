@@ -5737,6 +5737,32 @@ export type Database = {
         }
         Relationships: []
       }
+      ga4_purchases: {
+        Row: {
+          created_at: string
+          invoice_id: string
+          organization_id: string
+        }
+        Insert: {
+          created_at?: string
+          invoice_id: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          invoice_id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ga4_purchases_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ga_ai_traffic_stats: {
         Row: {
           brand_id: string

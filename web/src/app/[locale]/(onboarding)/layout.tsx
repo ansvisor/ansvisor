@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { AuthProvider } from '@/components/providers/auth-provider';
 import { OnboardingSignOutButton } from '@/components/auth/onboarding-sign-out-button';
@@ -7,7 +8,9 @@ import { isCloud } from '@/config/plans';
 import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
 import { planLapsed } from '@/lib/onboarding/setup-after-purchase';
 import type { TeamRole } from '@/components/providers/role-provider';
-import { sendSignupEventOnce } from '@/lib/signup-event';
+import { Ga4Events } from '@/components/analytics/ga4-events';
+import { ga4MeasurementId } from '@/lib/ga4/config';
+import { sendSignupEventOnce, signupAttributionFrom } from '@/lib/signup-event';
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -22,7 +25,7 @@ export default async function OnboardingLayout({ children }: { children: React.R
   // The sign-up events, as the dashboard's layout sends them, for a new
   // account whose first page is the wizard (lib/signup-event.ts: once per
   // account).
-  sendSignupEventOnce(user);
+  sendSignupEventOnce(user, signupAttributionFrom(await cookies()));
 
   // An already-onboarded member whose org subscription has lapsed must not
   // re-enter the wizard (they could re-create the brand / competitors on the
@@ -72,6 +75,8 @@ export default async function OnboardingLayout({ children }: { children: React.R
       {/* Onboarding: also a new person signed up with Google from the
           sign-in page, or invited (config/theme.ts). */}
       <NewUserTheme />
+      {/* GA4's sign_up and trial_start, once per account (cloud with GA4 only). */}
+      {ga4MeasurementId() && <Ga4Events />}
       <OnboardingSignOutButton />
       {children}
     </>
