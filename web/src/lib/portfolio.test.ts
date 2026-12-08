@@ -1,0 +1,95 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+import {
+  hasPortfolio,
+  sortPortfolio,
+  summarizePortfolio,
+  weekWindows,
+  type PortfolioBrand,
+} from './portfolio';
+
+const brand = (name: string, over: Partial<PortfolioBrand> = {}): PortfolioBrand => ({
+  id: name.toLowerCase(),
+  name,
+  domain: `${name.toLowerCase()}.example`,
+  logoUrl: null,
+  isActive: true,
+  visibility: 40,
+  trend: [38, 39, 41, 40],
+  change: -1,
+  lostPrompts: 0,
+  openActions: 2,
+  lastReport: null,
+  failed: false,
+  ...over,
+});
+
+describe('hasPortfolio (development plan, item 06)', () => {
+  it('needs two of the account’s own brands: the demo brand isn’t one', () => {
+    expect(hasPortfolio([{ isDemo: false }])).toBe(false);
+    expect(hasPortfolio([{ isDemo: false }, { isDemo: true }])).toBe(false);
+    expect(hasPortfolio([{ isDemo: false }, { isDemo: false }])).toBe(true);
+  });
+});
+
+describe('weekWindows', () => {
+  it('gives the last four weeks of whole UTC days, oldest first, the last ending today', () => {
+    expect(weekWindows(new Date('2026-12-08T23:30:00Z'))).toEqual([
+      { dayFrom: '2026-11-11', dayTo: '2026-11-17' },
+      { dayFrom: '2026-11-18', dayTo: '2026-11-24' },
+      { dayFrom: '2026-11-25', dayTo: '2026-12-01' },
+      { dayFrom: '2026-12-02', dayTo: '2026-12-08' },
+    ]);
+  });
+});
+
+describe('sortPortfolio', () => {
+  const brands = [
+    brand('Orkide', { change: 0.6, visibility: 58.2, openActions: 4 }),
+    brand('Sedir', { change: -2.6, visibility: 46.9, openActions: 5 }),
+    brand('Kıvılcım', { change: -0.8, visibility: 38.8, openActions: 4 }),
+    brand('Yeni', { change: null, visibility: null, openActions: null }),
+  ];
+  const names = (sort: Parameters<typeof sortPortfolio>[1]) =>
+    sortPortfolio(brands, sort, 'tr').map((b) => b.name);
+
+  it('puts the biggest drop first, and a brand with no change last', () => {
+    expect(names('drops')).toEqual(['Sedir', 'Kıvılcım', 'Orkide', 'Yeni']);
+  });
+
+  it('sorts by visibility or open actions, highest first, ties by name', () => {
+    expect(names('visibility')).toEqual(['Orkide', 'Sedir', 'Kıvılcım', 'Yeni']);
+    expect(names('actions')).toEqual(['Sedir', 'Kıvılcım', 'Orkide', 'Yeni']);
+  });
+
+  it('sorts by name in the reader’s language', () => {
+    expect(names('name')).toEqual(['Kıvılcım', 'Orkide', 'Sedir', 'Yeni']);
+  });
+});
+
+describe('summarizePortfolio', () => {
+  it('averages the scores and changes the brands have, and adds up the rest', () => {
+    expect(
+      summarizePortfolio([
+        brand('A', { visibility: 46.9, change: -2.6, lostPrompts: 4, openActions: 5 }),
+        brand('B', { visibility: 58.2, change: 0.6, lostPrompts: 2, openActions: 4 }),
+        brand('C', { visibility: null, change: null, lostPrompts: null, openActions: null }),
+      ]),
+    ).toEqual({
+      brands: 3,
+      averageVisibility: 52.6,
+      averageChange: -1,
+      down: 1,
+      lostPrompts: 6,
+      openActions: 9,
+    });
+  });
+
+  it('has no average while no brand has a score', () => {
+    expect(summarizePortfolio([brand('A', { visibility: null, change: null })])).toMatchObject({
+      averageVisibility: null,
+      averageChange: null,
+      down: 0,
+    });
+  });
+});

@@ -22422,6 +22422,47 @@
       "upgrade": "Passa a un piano superiore"
     },
     "showAllBrands": "Mostra tutti i miei brand",
+    "portfolio": {
+      "title": "Portafoglio",
+      "subtitle": "Tutti i brand dell'account in un'unica schermata. La visibilità è il punteggio di visibilità nell'IA degli ultimi 7 giorni.",
+      "allBrands": "Tutti i brand",
+      "allBrandsSub": "{count, plural, one {# brand · Portafoglio} other {# brand · Portafoglio}}",
+      "cards": {
+        "brands": "Brand dell'account",
+        "brandsSub": "I brand che puoi vedere",
+        "visibility": "Visibilità media",
+        "visibilityNoChange": "Nessuna variazione da confrontare per ora",
+        "thisWeek": "questa settimana",
+        "down": "Brand in calo questa settimana",
+        "downSub": "{count, plural, one {# prompt perso in totale} other {# prompt persi in totale}}",
+        "actions": "Azioni aperte",
+        "actionsSub": "Nuove, in corso o in pausa"
+      },
+      "tableTitle": "Brand dell'account",
+      "sortLabel": "Ordina i brand",
+      "sorts": {
+        "drops": "Cali prima",
+        "visibility": "Visibilità",
+        "actions": "Azioni aperte",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Brand",
+        "visibility": "Visibilità · {weeks} settimane",
+        "change": "Variazione",
+        "lost": "Prompt persi",
+        "actions": "Azioni aperte",
+        "report": "Ultimo report"
+      },
+      "openBrand": "Apri la Visibilità di {name}",
+      "rowFailed": "Impossibile leggere i dati di questo brand",
+      "trendLabel": "Visibilità per settimana: {values}",
+      "changeLabel": "{change} punti dalla settimana scorsa",
+      "noReport": "Ancora nessun report",
+      "footer": "Fai clic su una riga per aprire la Visibilità del brand. La linea mostra la visibilità delle ultime {weeks} settimane, ogni brand sulla propria scala.",
+      "loadFailed": "Impossibile caricare il portafoglio.",
+      "retry": "Riprova"
+    },
     "visitBrandSettings": "Vai alle impostazioni del brand",
     "workspaceSettings": "Impostazioni area di lavoro",
     "editBrand": "Modifica brand",

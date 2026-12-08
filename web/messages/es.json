@@ -22417,6 +22417,47 @@
       "upgrade": "Mejorar plan"
     },
     "showAllBrands": "Mostrar todas mis marcas",
+    "portfolio": {
+      "title": "Cartera",
+      "subtitle": "Todas las marcas de la cuenta en una sola pantalla. La visibilidad es la puntuación de visibilidad en IA de los últimos 7 días.",
+      "allBrands": "Todas las marcas",
+      "allBrandsSub": "{count, plural, one {# marca · Cartera} other {# marcas · Cartera}}",
+      "cards": {
+        "brands": "Marcas de la cuenta",
+        "brandsSub": "Las marcas que puede ver",
+        "visibility": "Visibilidad media",
+        "visibilityNoChange": "Aún no hay cambios que comparar",
+        "thisWeek": "esta semana",
+        "down": "Marcas en descenso esta semana",
+        "downSub": "{count, plural, one {# prompt perdido en total} other {# prompts perdidos en total}}",
+        "actions": "Acciones abiertas",
+        "actionsSub": "Nuevas, en curso o en pausa"
+      },
+      "tableTitle": "Marcas de la cuenta",
+      "sortLabel": "Ordenar las marcas",
+      "sorts": {
+        "drops": "Descensos primero",
+        "visibility": "Visibilidad",
+        "actions": "Acciones abiertas",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marca",
+        "visibility": "Visibilidad · {weeks} semanas",
+        "change": "Cambio",
+        "lost": "Prompts perdidos",
+        "actions": "Acciones abiertas",
+        "report": "Último informe"
+      },
+      "openBrand": "Abrir la Visibilidad de {name}",
+      "rowFailed": "No se pudieron leer las cifras de esta marca",
+      "trendLabel": "Visibilidad por semana: {values}",
+      "changeLabel": "{change} puntos desde la semana pasada",
+      "noReport": "Aún no hay informe",
+      "footer": "Haga clic en una fila para abrir la Visibilidad de la marca. La línea muestra la visibilidad de las últimas {weeks} semanas, cada marca en su propia escala.",
+      "loadFailed": "No se pudo cargar la cartera.",
+      "retry": "Reintentar"
+    },
     "visitBrandSettings": "Ir a la configuración de la marca",
     "workspaceSettings": "Configuración del espacio de trabajo",
     "editBrand": "Editar marca",

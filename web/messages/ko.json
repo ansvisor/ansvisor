@@ -22388,6 +22388,47 @@
       "upgrade": "플랜 업그레이드"
     },
     "showAllBrands": "내 모든 브랜드 보기",
+    "portfolio": {
+      "title": "포트폴리오",
+      "subtitle": "계정의 모든 브랜드를 한 화면에서 봅니다. 가시성은 최근 7일의 AI 가시성 점수입니다.",
+      "allBrands": "모든 브랜드",
+      "allBrandsSub": "{count, plural, other {브랜드 #개 · 포트폴리오}}",
+      "cards": {
+        "brands": "계정 브랜드",
+        "brandsSub": "볼 수 있는 브랜드",
+        "visibility": "평균 가시성",
+        "visibilityNoChange": "아직 비교할 변화가 없습니다",
+        "thisWeek": "이번 주",
+        "down": "이번 주 하락한 브랜드",
+        "downSub": "{count, plural, other {잃은 프롬프트 총 #개}}",
+        "actions": "열린 액션",
+        "actionsSub": "새로 만듦, 진행 중 또는 보류"
+      },
+      "tableTitle": "계정 브랜드",
+      "sortLabel": "브랜드 정렬",
+      "sorts": {
+        "drops": "하락 순",
+        "visibility": "가시성",
+        "actions": "열린 액션",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "브랜드",
+        "visibility": "가시성 · {weeks}주",
+        "change": "변화",
+        "lost": "잃은 프롬프트",
+        "actions": "열린 액션",
+        "report": "최근 보고서"
+      },
+      "openBrand": "{name}의 가시성 열기",
+      "rowFailed": "이 브랜드의 수치를 읽지 못했습니다",
+      "trendLabel": "주별 가시성: {values}",
+      "changeLabel": "지난주 대비 {change}점",
+      "noReport": "아직 보고서 없음",
+      "footer": "행을 클릭하면 브랜드의 가시성이 열립니다. 선은 최근 {weeks}주의 가시성이며, 브랜드마다 자체 범위로 표시됩니다.",
+      "loadFailed": "포트폴리오를 불러오지 못했습니다.",
+      "retry": "다시 시도"
+    },
     "visitBrandSettings": "브랜드 설정으로 이동",
     "workspaceSettings": "워크스페이스 설정",
     "editBrand": "브랜드 수정",

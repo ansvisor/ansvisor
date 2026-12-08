@@ -22408,6 +22408,47 @@
       "upgrade": "Planı yükselt"
     },
     "showAllBrands": "Tüm Markalarımı Göster",
+    "portfolio": {
+      "title": "Portföy",
+      "subtitle": "Hesaptaki tüm markalar tek ekranda. Görünürlük, son 7 günün AI görünürlük puanıdır.",
+      "allBrands": "Tüm markalar",
+      "allBrandsSub": "{count, plural, one {# marka · Portföy} other {# marka · Portföy}}",
+      "cards": {
+        "brands": "Hesap markaları",
+        "brandsSub": "Görebildiğiniz markalar",
+        "visibility": "Ortalama görünürlük",
+        "visibilityNoChange": "Henüz karşılaştırılacak değişim yok",
+        "thisWeek": "bu hafta",
+        "down": "Bu hafta düşen marka",
+        "downSub": "{count, plural, one {toplam # kaybedilen prompt} other {toplam # kaybedilen prompt}}",
+        "actions": "Açık aksiyon",
+        "actionsSub": "Yeni, devam eden ya da beklemede"
+      },
+      "tableTitle": "Hesap markaları",
+      "sortLabel": "Markaları sırala",
+      "sorts": {
+        "drops": "Düşenler önce",
+        "visibility": "Görünürlük",
+        "actions": "Açık aksiyon",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marka",
+        "visibility": "Görünürlük · {weeks} hafta",
+        "change": "Değişim",
+        "lost": "Kaybedilen prompt",
+        "actions": "Açık aksiyon",
+        "report": "Son rapor"
+      },
+      "openBrand": "{name} için Görünürlük'ü aç",
+      "rowFailed": "Bu markanın rakamları okunamadı",
+      "trendLabel": "Haftalara göre görünürlük: {values}",
+      "changeLabel": "geçen haftadan bu yana {change} puan",
+      "noReport": "Henüz rapor yok",
+      "footer": "Satıra tıklayınca markanın Görünürlük sayfası açılır. Çizgi son {weeks} haftanın görünürlüğü; ölçek her markada kendi aralığına göre.",
+      "loadFailed": "Portföy yüklenemedi.",
+      "retry": "Tekrar dene"
+    },
     "visitBrandSettings": "Marka Ayarlarına Git",
     "workspaceSettings": "Çalışma Alanı Ayarları",
     "editBrand": "Markayı Düzenle",

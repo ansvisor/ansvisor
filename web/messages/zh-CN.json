@@ -22361,6 +22361,47 @@
       "upgrade": "升级套餐"
     },
     "showAllBrands": "显示我的所有品牌",
+    "portfolio": {
+      "title": "品牌组合",
+      "subtitle": "在一个页面查看账户中的所有品牌。可见度为最近 7 天的 AI 可见度得分。",
+      "allBrands": "所有品牌",
+      "allBrandsSub": "{count, plural, other {# 个品牌 · 品牌组合}}",
+      "cards": {
+        "brands": "账户品牌",
+        "brandsSub": "您可以查看的品牌",
+        "visibility": "平均可见度",
+        "visibilityNoChange": "暂无可比较的变化",
+        "thisWeek": "本周",
+        "down": "本周下降的品牌",
+        "downSub": "{count, plural, other {共失去 # 个提示词}}",
+        "actions": "未完成行动",
+        "actionsSub": "新建、进行中或暂停"
+      },
+      "tableTitle": "账户品牌",
+      "sortLabel": "品牌排序",
+      "sorts": {
+        "drops": "下降优先",
+        "visibility": "可见度",
+        "actions": "未完成行动",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "品牌",
+        "visibility": "可见度 · {weeks} 周",
+        "change": "变化",
+        "lost": "失去的提示词",
+        "actions": "未完成行动",
+        "report": "最新报告"
+      },
+      "openBrand": "打开 {name} 的可见度",
+      "rowFailed": "无法读取该品牌的数据",
+      "trendLabel": "每周可见度：{values}",
+      "changeLabel": "较上周 {change} 分",
+      "noReport": "暂无报告",
+      "footer": "点击一行即可打开该品牌的可见度。折线为最近 {weeks} 周的可见度，各品牌按自身范围缩放。",
+      "loadFailed": "无法加载品牌组合。",
+      "retry": "重试"
+    },
     "visitBrandSettings": "访问品牌设置",
     "workspaceSettings": "工作区设置",
     "editBrand": "编辑品牌",

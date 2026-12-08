@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { BRANDS_SETTINGS_PATH, brandPagePath, brandSettingsPath } from '@/lib/brand-path';
+import { PORTFOLIO_PATH, accountBrands, hasPortfolio } from '@/lib/portfolio';
 import type { Brand } from '@/types';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -47,6 +48,8 @@ interface BrandSwitcherProps {
  * hides it (after buying a plan), the menu's last item shows it again. A
  * workspace without one (set up before it, or never chose it) gets the same
  * item, which makes the demo brand and opens it.
+ * With two brands or more, All brands heads the list and opens Portfolio
+ * (development plan, item 06), and names the switcher while it's open.
  */
 export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: BrandSwitcherProps) {
   const t = useTranslations('brands');
@@ -64,6 +67,8 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
   const { canManage } = useUserRole();
 
   const activeBrand = brands.find((b) => b.id === activeBrandId) ?? null;
+  const portfolio = hasPortfolio(brands);
+  const onPortfolio = portfolio && pathname === PORTFOLIO_PATH;
 
   const go = (href: string) => {
     onNavigate?.();
@@ -133,7 +138,8 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
   // of the brand picked; elsewhere the page stays.
   const select = (brandId: string) => {
     setActiveBrand(brandId);
-    const next = brandPagePath(pathname, brandId);
+    // From Portfolio, a brand opens on its Visibility, as its row does.
+    const next = onPortfolio ? '/dashboard/insights' : brandPagePath(pathname, brandId);
     if (next) go(next);
   };
 
@@ -170,7 +176,11 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           )}
           aria-label={t('switchBrand')}
         >
-          {activeBrand ? (
+          {onPortfolio ? (
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border bg-background">
+              <LayoutGrid className="h-3.5 w-3.5" />
+            </span>
+          ) : activeBrand ? (
             <BrandAvatar
               logoUrl={activeBrand.logoUrl}
               name={activeBrand.name}
@@ -186,7 +196,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           {!collapsed && (
             <>
               <span className="flex-1 truncate text-start text-sm font-medium">
-                {activeBrand?.name ?? t('selectBrand')}
+                {onPortfolio ? t('portfolio.allBrands') : (activeBrand?.name ?? t('selectBrand'))}
               </span>
               <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             </>
@@ -201,7 +211,29 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
 
-          <BrandSwitchItems brands={brands} currentId={activeBrandId} onSelect={select} />
+          {portfolio && (
+            <DropdownMenuItem
+              data-portfolio
+              onClick={() => go(PORTFOLIO_PATH)}
+              className="flex items-center gap-2"
+            >
+              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border">
+                <LayoutGrid className="h-3 w-3" />
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <p className="truncate text-sm font-medium">{t('portfolio.allBrands')}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {t('portfolio.allBrandsSub', { count: accountBrands(brands).length })}
+                </p>
+              </div>
+              {onPortfolio && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
+            </DropdownMenuItem>
+          )}
+          <BrandSwitchItems
+            brands={brands}
+            currentId={onPortfolio ? null : activeBrandId}
+            onSelect={select}
+          />
 
           <DropdownMenuSeparator />
 
