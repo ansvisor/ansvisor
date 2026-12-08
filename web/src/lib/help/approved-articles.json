@@ -93,7 +93,7 @@
         },
         {
           "heading": "Filters",
-          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products."
+          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
         },
         {
           "heading": "New and closed actions",
@@ -7369,6 +7369,8 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "open actions on a card",
+        "kpi actions",
         "prompts with a mention or citation",
         "pin metrics",
         "named first",
@@ -7450,6 +7452,10 @@
         {
           "heading": "The answers behind a card",
           "text": "Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there."
+        },
+        {
+          "heading": "Open actions on a card",
+          "text": "**Visibility**, **Mentions**, **Citations**, **Share of voice** and **Net sentiment** each serve an Action Center KPI. When that KPI has open actions (new, in progress or on hold), the card shows **N open actions · View** at its foot. **View** opens **Actions** with only that KPI's actions listed, under a **KPI** chip. The other cards have no KPI of their own, so they show no count."
         },
         {
           "heading": "Visibility trend",

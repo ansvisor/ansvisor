@@ -2275,6 +2275,8 @@
       },
       "allActions": "全部",
       "fromProducts": "来自产品",
+      "kpiFilter": "KPI：{kpi}",
+      "kpiFilterClear": "显示所有 KPI 的行动",
       "filters": {
         "priority": "优先级",
         "status": "状态",
@@ -11232,7 +11234,10 @@
       "basedOnAnswers": "{count, plural, other {基于 # 条回答}}",
       "answersNameYou": "{count, plural, other {# 条回答提到了您}}",
       "seeAnswers": "查看回答",
-      "seeAnswersLabel": "{metric}：查看背后的回答"
+      "seeAnswersLabel": "{metric}：查看背后的回答",
+      "openActions": "{count, plural, other {# 项未处理行动}}",
+      "openActionsView": "查看",
+      "openActionsLabel": "{metric}：{count, plural, other {查看 # 项未处理行动}}"
     },
     "summary": {
       "label": "摘要",

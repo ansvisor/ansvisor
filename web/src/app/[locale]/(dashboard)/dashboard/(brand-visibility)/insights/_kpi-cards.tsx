@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
+  ArrowRight,
   ArrowUpRight,
   ChevronDown,
   Eye,
@@ -49,6 +50,11 @@ import {
   type KpiKey,
 } from '@/lib/insights-kpi-pins';
 import { readKpiPins, saveKpiPins } from '@/lib/actions/kpi-pins';
+import {
+  actionsHrefForKpi,
+  CARD_ACTION_KPI,
+  type OpenActionCounts,
+} from '@/lib/insights-kpi-actions';
 import {
   lowerIsGood,
   signedChange,
@@ -205,6 +211,11 @@ interface MetricCardProps {
   formulaLabel?: string;
   /** "Based on N answers · See answers": the answers behind the number. */
   answers?: { text: string; action: string; label: string; onSee: () => void } | null;
+  /**
+   * "N open actions · View →" at the card's foot: the Actions list on the
+   * KPI this card measures (lib/insights-kpi-actions.ts). Shown from one.
+   */
+  openActions?: { text: string; action: string; label: string; onOpen: () => void } | null;
   /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
   size?: 'default' | 'compact';
   /**
@@ -242,6 +253,7 @@ export function MetricCard({
   onFormula,
   formulaLabel,
   answers,
+  openActions,
   size = 'default',
   main = false,
   pin,
@@ -386,6 +398,31 @@ export function MetricCard({
           </button>
         </div>
       )}
+      {openActions && (
+        <button
+          type="button"
+          aria-label={openActions.label}
+          data-slot="kpi-open-actions"
+          // Inside a clickable card: open the actions, not the card's own page.
+          onClick={(e) => {
+            e.stopPropagation();
+            openActions.onOpen();
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          // Edge to edge along the card's foot, as the mockup's bar; at the foot
+          // of a card stretched to its row, so a row's bars line up.
+          className={cn(
+            '-mx-4 mt-auto flex min-w-0 items-center gap-2 rounded-b-xl border-t px-4 text-start text-xs transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            compact ? '-mb-2 py-1.5' : '-mb-2.5 py-2',
+          )}
+        >
+          <span className="truncate text-muted-foreground">{openActions.text}</span>
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
+            {openActions.action}
+            <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />
+          </span>
+        </button>
+      )}
     </Card>
   );
 }
@@ -411,6 +448,8 @@ interface KpiRowsProps {
   onNavigate: (path: string) => void;
   /** The Mentions page on the same range and filters, for the Mentions and Net sentiment cards. */
   mentionsHref?: string;
+  /** Open actions by the KPI each serves; a card shows its count from one. */
+  openActions?: OpenActionCounts | null;
 }
 
 /**
@@ -432,6 +471,7 @@ export function KpiRows({
   onBreakdown,
   onNavigate,
   mentionsHref = '/dashboard/mentions',
+  openActions = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const locale = useLocale();
@@ -483,6 +523,18 @@ export function KpiRows({
           onSee: () => onBreakdown(metric, 'answers'),
         }
       : null;
+  // "N open actions · View →" on a card with a KPI of its own and open work.
+  const actionsFor = (card: KpiKey): MetricCardProps['openActions'] => {
+    const kpi = CARD_ACTION_KPI[card];
+    const count = kpi ? (openActions?.[kpi] ?? 0) : 0;
+    if (!kpi || count === 0) return null;
+    return {
+      text: t('openActions', { count }),
+      action: t('openActionsView'),
+      label: t('openActionsLabel', { count, metric: t(card) }),
+      onOpen: () => onNavigate(actionsHrefForKpi(kpi)),
+    };
+  };
   const formulaSamples: Partial<Record<FormulaSection, RateSample>> = {
     visibility: samples.visibility,
     sentiment: samples.netSentiment,
@@ -583,7 +635,7 @@ export function KpiRows({
   // The eleven cards, by key; the row and "Show all" place them.
   const CARDS: Record<
     KpiKey,
-    (extra: Pick<MetricCardProps, 'pin' | 'size'>) => React.ReactElement
+    (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions'>) => React.ReactElement
   > = {
     visibility: (extra) => (
       <MetricCard
@@ -836,7 +888,10 @@ export function KpiRows({
       >
         {pins.map((key, index) => (
           <Fragment key={key}>
-            {CARDS[key]({ pin: pinFor(key, true, showAll ? index + 1 : undefined) })}
+            {CARDS[key]({
+              pin: pinFor(key, true, showAll ? index + 1 : undefined),
+              openActions: actionsFor(key),
+            })}
           </Fragment>
         ))}
       </div>
@@ -866,7 +921,11 @@ export function KpiRows({
           >
             {rest.map((key) => (
               <Fragment key={key}>
-                {CARDS[key]({ size: 'compact', pin: pinFor(key, false) })}
+                {CARDS[key]({
+                  size: 'compact',
+                  pin: pinFor(key, false),
+                  openActions: actionsFor(key),
+                })}
               </Fragment>
             ))}
           </div>
