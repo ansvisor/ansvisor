@@ -1,4 +1,5 @@
 import { platformLabel, signed } from '../../pulse/format.js';
+import { lostUrlOf } from '../../pulse/lost.js';
 import { clip, link, mrkdwn } from './format.js';
 
 /**
@@ -52,6 +53,45 @@ function warningLine(w) {
     default:
       return null;
   }
+}
+
+/** A lost spot's line (lib/pulse/lost.js), as the e-mail words it. */
+function lostLine(spot) {
+  const where = `“${mrkdwn(spot.text)}” on *${mrkdwn(platformLabel(spot.platform))}*`;
+  const what =
+    spot.kind === 'gone'
+      ? 'no longer names you'
+      : spot.before !== null && spot.now !== null
+        ? `from #${spot.before} to #${spot.now}`
+        : 'names you lower';
+  return `${where}: ${what}${spot.rival ? ` · *${mrkdwn(spot.rival)}* took your place` : ''}`;
+}
+
+/**
+ * Lost this week, in a weekly Pulse: the count, who took the most, how many
+ * of the week before's are back, the first spots and a link to the tab; null
+ * with nothing lost.
+ */
+function lostSection(lost, url) {
+  if (!lost?.losses) return null;
+  const spots = `${lost.losses} ${lost.losses === 1 ? 'spot' : 'spots'}`;
+  const prompts = `${lost.prompts} ${lost.prompts === 1 ? 'prompt' : 'prompts'}`;
+  const facts = [
+    `You lost ${spots} in AI answers, on ${prompts}: named in the 7 days before and, in the last 7 days, not named or named 2 or more places lower.`,
+    lost.rival
+      ? `*${mrkdwn(lost.rival.name)}* took the most: ${lost.rival.count} ${lost.rival.count === 1 ? 'spot' : 'spots'}.`
+      : null,
+    lost.lastWeekLost > 0
+      ? `${lost.regained} of the ${lost.lastWeekLost} spots lost the week before are back.`
+      : null,
+  ];
+  const lines = [facts.filter(Boolean).join(' '), ...lost.top.map((spot) => `• ${lostLine(spot)}`)];
+  if (lost.losses > lost.top.length) lines.push(`…and ${lost.losses - lost.top.length} more`);
+  lines.push(link(url, 'See what you lost'));
+  return {
+    type: 'section',
+    text: { type: 'mrkdwn', text: clip(`*Lost this week*\n${lines.join('\n')}`, MAX_SECTION) },
+  };
 }
 
 /** A titled list as one section, its first MAX_ITEMS lines and "and N more". */
@@ -116,6 +156,8 @@ export function pulseMessage({ brandName, metrics, insightsUrl, settingsUrl }) {
   if (highlightLines.length) blocks.push(listSection('Highlights', highlightLines));
   const warningLines = warnings.map(warningLine).filter(Boolean);
   if (warningLines.length) blocks.push(listSection('Needs attention', warningLines));
+  const lost = weekly ? lostSection(metrics.lost, lostUrlOf(insightsUrl)) : null;
+  if (lost) blocks.push(lost);
   blocks.push(
     {
       type: 'section',

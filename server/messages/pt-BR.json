@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} na semana anterior",
+      "lost": "{losses, plural, one {# espaço perdido} many {# espaços perdidos} other {# espaços perdidos}} nas respostas de IA, em {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}, em relação à semana anterior.",
+      "lostRival": "{rival} ficou com a maior parte.",
+      "lostOpen": "Ver quais",
       "actions": "Ações",
       "dueOrLate": "com vencimento ou atrasadas",
       "drafts": "Rascunhos",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} disparou de {from} (os 7 dias anteriores) para {to} (os últimos 7 dias)",
       "competitorCrossed": "{competitor} ultrapassou sua pontuação de visibilidade nos últimos 7 dias ({competitorRate} vs {brandRate})",
       "lostCitations": "O prompt de alto volume “{prompt}” deixou de citar você por 3 execuções seguidas"
+    },
+    "lost": {
+      "title": "↘ Perdidos nesta semana",
+      "summary": "Você perdeu {losses, plural, one {# espaço} many {# espaços} other {# espaços}} nas respostas de IA, em {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}. Um espaço é um prompt em um mecanismo de IA que mencionava você nos 7 dias anteriores e que, nos últimos 7 dias, não menciona mais ou menciona você 2 ou mais posições abaixo.",
+      "rival": "{rival} ficou com a maior parte: {count, plural, one {# espaço} many {# espaços} other {# espaços}}.",
+      "back": "{regained} dos {lastWeek} espaços perdidos na semana anterior voltaram.",
+      "gone": "“{prompt}” em {engine}: não menciona mais você",
+      "dropped": "“{prompt}” em {engine}: de #{before} para #{now}",
+      "lower": "“{prompt}” em {engine}: menciona você mais abaixo",
+      "tookPlace": "{rival} ficou com o seu lugar",
+      "more": "…e mais {count}",
+      "open": "Ver o que você perdeu"
     },
     "button": "Abrir Visibilidade",
     "footer": "Você está recebendo este e-mail porque o Daily Pulse está ativado para {brand}.",

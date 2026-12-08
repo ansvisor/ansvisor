@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "前一周为 {count}",
+      "lost": "与前一周相比，您在 AI 回答中失去了 {losses, plural, other {# 个位置}}，涉及 {prompts, plural, other {# 个 Prompt}}。",
+      "lostRival": "{rival} 夺走的最多。",
+      "lostOpen": "查看详情",
       "actions": "行动",
       "dueOrLate": "到期或逾期",
       "drafts": "草稿",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} 从 {from}（前 7 天）跃升至 {to}（过去 7 天）",
       "competitorCrossed": "过去 7 天内，{competitor} 的可见度得分超过了您（{competitorRate} 对比 {brandRate}）",
       "lostCitations": "高搜索量 Prompt“{prompt}”已连续 3 次运行未引用您"
+    },
+    "lost": {
+      "title": "↘ 本周失去的位置",
+      "summary": "您在 AI 回答中失去了 {losses, plural, other {# 个位置}}，涉及 {prompts, plural, other {# 个 Prompt}}。一个位置是指某个 Prompt 在某个 AI 引擎上，前 7 天提及了您，而在过去 7 天未提及您，或提及您的排名下降了 2 位或更多。",
+      "rival": "{rival} 夺走的最多：{count, plural, other {# 个位置}}。",
+      "back": "前一周失去的 {lastWeek} 个位置中，已有 {regained} 个恢复。",
+      "gone": "“{prompt}”（{engine}）：不再提及您",
+      "dropped": "“{prompt}”（{engine}）：从第 {before} 名降至第 {now} 名",
+      "lower": "“{prompt}”（{engine}）：提及您的排名下降",
+      "tookPlace": "{rival} 取代了您的位置",
+      "more": "…以及另外 {count} 个",
+      "open": "查看您失去的位置"
     },
     "button": "打开可见度",
     "footer": "您收到此邮件，是因为 {brand} 已开启每日 Pulse。",

@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} la semaine précédente",
+      "lost": "{losses, plural, one {# place perdue} many {# places perdues} other {# places perdues}} dans les réponses de l'IA, sur {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}, par rapport à la semaine précédente.",
+      "lostRival": "{rival} en a pris le plus.",
+      "lostOpen": "Les voir",
       "actions": "Actions",
       "dueOrLate": "à échéance ou en retard",
       "drafts": "Brouillons",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} a bondi de {from} (les 7 jours précédents) à {to} (les 7 derniers jours)",
       "competitorCrossed": "{competitor} a dépassé votre score de visibilité sur les 7 derniers jours ({competitorRate} contre {brandRate})",
       "lostCitations": "Le prompt à fort volume « {prompt} » ne vous cite plus depuis 3 exécutions consécutives"
+    },
+    "lost": {
+      "title": "↘ Perdu cette semaine",
+      "summary": "Vous avez perdu {losses, plural, one {# place} many {# places} other {# places}} dans les réponses de l'IA, sur {prompts, plural, one {# prompt} many {# prompts} other {# prompts}}. Une place est un prompt sur un moteur d'IA qui vous mentionnait au cours des 7 jours précédents et qui, sur les 7 derniers jours, ne vous mentionne plus ou vous mentionne au moins 2 rangs plus bas.",
+      "rival": "{rival} en a pris le plus : {count, plural, one {# place} many {# places} other {# places}}.",
+      "back": "{regained} des {lastWeek} places perdues la semaine précédente sont récupérées.",
+      "gone": "« {prompt} » sur {engine} : ne vous mentionne plus",
+      "dropped": "« {prompt} » sur {engine} : de #{before} à #{now}",
+      "lower": "« {prompt} » sur {engine} : vous mentionne plus bas",
+      "tookPlace": "{rival} a pris votre place",
+      "more": "…et {count} de plus",
+      "open": "Voir ce que vous avez perdu"
     },
     "button": "Ouvrir Visibilité",
     "footer": "Vous recevez cet e-mail parce que le Pulse quotidien est activé pour {brand}.",

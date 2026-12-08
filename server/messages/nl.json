@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} de week ervoor",
+      "lost": "{losses, plural, one {# plek} other {# plekken}} verloren in AI-antwoorden, op {prompts, plural, one {# prompt} other {# prompts}}, ten opzichte van de week ervoor.",
+      "lostRival": "{rival} pakte er de meeste.",
+      "lostOpen": "Bekijk ze",
       "actions": "Acties",
       "dueOrLate": "aan de beurt of te laat",
       "drafts": "Concepten",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor} steeg sterk van {from} (de 7 dagen ervoor) naar {to} (de afgelopen 7 dagen)",
       "competitorCrossed": "{competitor} is in de afgelopen 7 dagen boven uw zichtbaarheidsscore uitgekomen ({competitorRate} vs {brandRate})",
       "lostCitations": "Prompt met hoog volume “{prompt}” citeert u al 3 runs op rij niet meer"
+    },
+    "lost": {
+      "title": "↘ Deze week verloren",
+      "summary": "U verloor {losses, plural, one {# plek} other {# plekken}} in AI-antwoorden, op {prompts, plural, one {# prompt} other {# prompts}}. Een plek is een prompt op één AI-engine die u in de 7 dagen ervoor noemde en u in de afgelopen 7 dagen niet meer noemt, of 2 of meer plaatsen lager.",
+      "rival": "{rival} pakte er de meeste: {count, plural, one {# plek} other {# plekken}}.",
+      "back": "{regained} van de {lastWeek} plekken die de week ervoor verloren gingen, zijn terug.",
+      "gone": "“{prompt}” op {engine}: noemt u niet meer",
+      "dropped": "“{prompt}” op {engine}: van #{before} naar #{now}",
+      "lower": "“{prompt}” op {engine}: noemt u lager",
+      "tookPlace": "{rival} nam uw plaats in",
+      "more": "…en nog {count}",
+      "open": "Bekijk wat u verloor"
     },
     "button": "Zichtbaarheid openen",
     "footer": "U ontvangt dit omdat de Dagelijkse Pulse is ingeschakeld voor {brand}.",

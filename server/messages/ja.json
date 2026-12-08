@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "前週は{count}",
+      "lost": "前週と比べて、{prompts, plural, other {#件のPrompt}}で、AIの回答における{losses, plural, other {#件のポジション}}を失いました。",
+      "lostRival": "最も多く奪ったのは{rival}です。",
+      "lostOpen": "詳しく見る",
       "actions": "アクション",
       "dueOrLate": "期限到来・超過",
       "drafts": "下書き",
@@ -274,6 +277,18 @@
       "competitorSurge": "{competitor}が{from}（前の7日間）から{to}（過去7日間）に急上昇しました",
       "competitorCrossed": "過去7日間で、{competitor}があなたの可視性スコアを上回りました（{competitorRate} 対 {brandRate}）",
       "lostCitations": "検索ボリュームの多いPrompt「{prompt}」で、3回連続して引用されていません"
+    },
+    "lost": {
+      "title": "↘ 今週失ったポジション",
+      "summary": "{prompts, plural, other {#件のPrompt}}で、AIの回答における{losses, plural, other {#件のポジション}}を失いました。ポジションとは、1つのAIエンジン上の1件のPromptのうち、前の7日間はあなたに言及していたものの、過去7日間は言及していない、または2つ以上低い順位で言及しているものです。",
+      "rival": "最も多く奪ったのは{rival}です：{count, plural, other {#件のポジション}}。",
+      "back": "前週に失った{lastWeek}件のポジションのうち、{regained}件が戻りました。",
+      "gone": "「{prompt}」（{engine}）：言及されなくなりました",
+      "dropped": "「{prompt}」（{engine}）：{before}位から{now}位に",
+      "lower": "「{prompt}」（{engine}）：より低い順位で言及",
+      "tookPlace": "{rival}があなたのポジションを奪いました",
+      "more": "…ほか{count}件",
+      "open": "失ったポジションを見る"
     },
     "button": "可視性を開く",
     "footer": "{brand}のデイリーパルスが有効になっているため、このメールをお送りしています。",

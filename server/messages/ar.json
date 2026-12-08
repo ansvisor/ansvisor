@@ -142,6 +142,9 @@
       "pctUp": "▲ +{pct}",
       "pctDown": "▼ −{pct}",
       "weekBefore": "{count} في الأسبوع السابق",
+      "lost": "{losses, plural, zero {لم تفقد أي موضع} one {فقدت موضعًا واحدًا} two {فقدت موضعين} few {فقدت # مواضع} many {فقدت # موضعًا} other {فقدت # موضع}} في إجابات الذكاء الاصطناعي، على {prompts, plural, zero {# Prompt} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}، مقارنةً بالأسبوع السابق.",
+      "lostRival": "استحوذ {rival} على أكثرها.",
+      "lostOpen": "عرضها",
       "actions": "الإجراءات",
       "dueOrLate": "مستحقة أو متأخرة",
       "drafts": "المسودات",
@@ -274,6 +277,18 @@
       "competitorSurge": "قفز {competitor} من {from} (الأيام السبعة السابقة) إلى {to} (آخر 7 أيام)",
       "competitorCrossed": "تخطى {competitor} درجة ظهورك خلال آخر 7 أيام ({competitorRate} مقابل {brandRate})",
       "lostCitations": "توقف الـ Prompt عالي الحجم «{prompt}» عن الاستشهاد بك في 3 عمليات تشغيل متتالية"
+    },
+    "lost": {
+      "title": "↘ ما فقدته هذا الأسبوع",
+      "summary": "فقدت {losses, plural, zero {# موضع} one {موضعًا واحدًا} two {موضعين} few {# مواضع} many {# موضعًا} other {# موضع}} في إجابات الذكاء الاصطناعي، على {prompts, plural, zero {# Prompt} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}. الموضع هو Prompt على محرك ذكاء اصطناعي واحد ذكرك في الأيام السبعة السابقة، ثم لم يعد يذكرك في آخر 7 أيام أو صار يذكرك أدنى بمركزين أو أكثر.",
+      "rival": "استحوذ {rival} على أكثرها: {count, plural, zero {# موضع} one {موضع واحد} two {موضعان} few {# مواضع} many {# موضعًا} other {# موضع}}.",
+      "back": "عادت {regained} من المواضع الـ {lastWeek} التي فُقدت في الأسبوع السابق.",
+      "gone": "«{prompt}» على {engine}: لم يعد يذكرك",
+      "dropped": "«{prompt}» على {engine}: من #{before} إلى #{now}",
+      "lower": "«{prompt}» على {engine}: يذكرك في مرتبة أدنى",
+      "tookPlace": "أخذ {rival} مكانك",
+      "more": "…و{count} أخرى",
+      "open": "عرض ما فقدته"
     },
     "button": "فتح صفحة الظهور",
     "footer": "تصلك هذه الرسالة لأن النبضة اليومية مفعّلة لـ {brand}.",
