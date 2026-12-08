@@ -1,0 +1,457 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The reads: the active brands, due actions (lte), drafts in review (a plain
+// await), the week (or), the brand's Pulse settings (maybeSingle) and who got
+// the old per-brand weekly e-mail this week (notification_sends).
+const db = vi.hoisted(() => ({
+  brands: [],
+  due: [],
+  drafts: [],
+  week: [],
+  settings: null,
+  oldSends: [],
+}));
+vi.mock('../../config/supabase.js', () => ({
+  default: {
+    from: (table) => {
+      let kind =
+        table === 'content_drafts'
+          ? 'drafts'
+          : table === 'brands'
+            ? 'brands'
+            : table === 'notification_sends'
+              ? 'oldSends'
+              : 'due';
+      const rows = () => db[kind];
+      const chain = {
+        select: () => chain,
+        in: () => chain,
+        not: () => chain,
+        lte: () => chain,
+        eq: () => chain,
+        like: () => chain,
+        order: () => chain,
+        or: () => ((kind = 'week'), chain),
+        range: async (from, to) => ({ data: rows().slice(from, to + 1), error: null }),
+        maybeSingle: async () => ({ data: db.settings, error: null }),
+        then: (resolve) => resolve({ data: rows(), error: null }),
+      };
+      return chain;
+    },
+  },
+}));
+// Each brand's choices of each kind: brand → kind → (person → choice).
+const audience = vi.hoisted(() => ({ byBrand: {} }));
+vi.mock('./choices.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  brandAudience: async (_org, brand, kind) => audience.byBrand[brand]?.[kind] ?? new Map(),
+  ofActiveWorkspaces: async (groups) => groups,
+}));
+const claims = vi.hoisted(() => ({ taken: new Set(), asked: [] }));
+vi.mock('./sends.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  claimSend: async (send) => {
+    claims.asked.push(send);
+    const key = `${send.kind}|${send.userId}|${send.subject}`;
+    if (claims.taken.has(key)) return false;
+    claims.taken.add(key);
+    return true;
+  },
+  markSent: async () => undefined,
+}));
+// Each brand reader's Pulse and AI Traffic choices: brand → (person → { pulse, traffic }).
+const team = vi.hoisted(() => ({ byBrand: {} }));
+vi.mock('../pulse/audience.js', () => ({
+  emailsOf: async (ids) => ids.map((id) => `${id}@acme.test`),
+  teamChoices: async (_org, brand) => team.byBrand[brand] ?? new Map(),
+}));
+// Each brand's Pulse and AI traffic for the week.
+const reads = vi.hoisted(() => ({ metrics: {}, traffic: {}, asked: [] }));
+vi.mock('../pulse/metrics.js', () => ({
+  computePulseMetrics: async (brandId, opts) => (
+    reads.asked.push(['pulse', brandId, opts]),
+    reads.metrics[brandId] ?? { kpis: { totalResults: 0 } }
+  ),
+}));
+vi.mock('../traffic-digest/engine.js', () => ({
+  readDigestData: async (brandId) => ({ brandId }),
+  digestContent: (data) =>
+    reads.traffic[data.brandId] ?? { visits: 0, prevVisits: 0, change: null },
+}));
+vi.mock('../i18n.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  uiLanguagesOf: async (ids) => new Map(ids.map((id) => [id, 'en'])),
+}));
+const sendEmail = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('../email.js', () => ({ sendEmail }));
+
+const { BRANDS_LISTED, isoWeek, renderWeeklySummary, sendWeeklySummaries } =
+  await import('./weekly-summary.js');
+const { sendDueActions } = await import('./actions-digest.js');
+const { sendDraftsReview } = await import('./drafts-review.js');
+
+const ACME = { name: 'Acme', organization_id: 'o1' };
+const BETA = { name: 'Beta', organization_id: 'o1' };
+const action = (id, no, extra = {}) => ({
+  id,
+  brand_id: 'b1',
+  action_no: no,
+  brand_no: no,
+  category: 'fix',
+  brands: ACME,
+  ...extra,
+});
+const draft = (id, title, brand = 'b1') => ({
+  id,
+  brand_id: brand,
+  title,
+  updated_at: '',
+  brands: brand === 'b1' ? ACME : BETA,
+});
+const MONDAY = new Date('2026-11-23T07:00:00Z');
+const TUESDAY = new Date('2026-11-24T07:00:00Z');
+const range = { firstDay: '2026-11-16', lastDay: '2026-11-22' };
+const map = (entries) => new Map(entries);
+const pulse = (kpis = {}) => ({ kpis: { weekRate: 41, weekTrend: 6, totalResults: 900, ...kpis } });
+
+/** The brand names a summary shows, in order. */
+const brandNames = (html) =>
+  [
+    ...html.matchAll(/font-size:16px;font-weight:700;color:#1C1A17;margin-bottom:10px;">([^<]+)</g),
+  ].map(([, name]) => name);
+/** The tile labels a summary shows, in order. */
+const tileLabels = (html) =>
+  [...html.matchAll(/font-size:12px;color:#6E685E;margin-top:2px;">([^<]+)</g)].map(
+    ([, label]) => label,
+  );
+
+beforeEach(() => {
+  vi.stubEnv('RESEND_API_KEY', 'k');
+  vi.stubEnv('RESEND_FROM_EMAIL', 'hi@ansvisor.test');
+  vi.stubEnv('PUBLIC_APP_URL', 'https://app.ansvisor.test');
+  db.brands = [];
+  db.due = [];
+  db.drafts = [];
+  db.week = [];
+  db.settings = null;
+  db.oldSends = [];
+  audience.byBrand = {};
+  team.byBrand = {};
+  reads.metrics = {};
+  reads.traffic = {};
+  reads.asked = [];
+  claims.taken = new Set();
+  claims.asked = [];
+  sendEmail.mockClear();
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('the ISO week', () => {
+  it('names the week by its Thursday’s year', () => {
+    expect(isoWeek(MONDAY)).toBe('2026-W48');
+    expect(isoWeek(new Date('2026-12-07T05:00:00Z'))).toBe('2026-W50');
+    expect(isoWeek(new Date('2027-01-01T05:00:00Z'))).toBe('2026-W53');
+    expect(isoWeek(new Date('2025-12-29T05:00:00Z'))).toBe('2026-W01');
+  });
+});
+
+describe('the summary', () => {
+  it('shows each brand with its tiles, what waits next and the week, with the best news first', () => {
+    const { subject, html } = renderWeeklySummary(
+      {
+        range,
+        brands: [
+          {
+            brand: 'Beta',
+            visibility: pulse({ weekRate: 27, weekTrend: -2 }),
+            traffic: { visits: 34, prevVisits: 33, change: 4 },
+            week: { completed: 1, open: 0, next: [] },
+            watchesWaiting: true,
+          },
+          {
+            brand: 'Acme',
+            visibility: pulse(),
+            traffic: { visits: 128, prevVisits: 108, change: 18 },
+            due: [
+              action('a1', 5, { due_date: '2026-11-20' }),
+              action('a2', 6, { due_date: '2026-11-23' }),
+            ],
+            drafts: [draft('d1', 'Pricing FAQ')],
+            week: { completed: 5, open: 9, next: [action('a1', 5)] },
+            watchesWaiting: true,
+          },
+        ],
+      },
+      'en',
+    );
+    expect(subject).toBe('Your week in Ansvisor: 3 things to look at');
+    expect(html).toContain('YOUR WEEK · NOV 16 – NOV 22');
+    expect(html).toContain('Acme got 18% more visits from AI');
+    expect(html).toContain("Here's your week across your 2 brands, in one e-mail.");
+    expect(html).toContain('162 AI visits, 2 actions due, 1 draft to review, 6 actions done.');
+    // The brand with more waiting first.
+    expect(brandNames(html)).toEqual(['Acme', 'Beta']);
+    expect(tileLabels(html)).toEqual([
+      'Visibility',
+      'AI visits',
+      'Actions',
+      'Drafts',
+      'Visibility',
+      'AI visits',
+    ]);
+    expect(html).toContain('▲ +6');
+    expect(html).toContain('▼ −2');
+    expect(html).toContain('▲ +18%');
+    expect(html).toContain('Next: 2 actions due or late · 1 draft waits for you');
+    expect(html).toContain('href="https://app.ansvisor.test/dashboard/action-center/actions"');
+    expect(html).toContain('5 actions done last week, 9 open. Up next: AC-05 · Fix.');
+    expect(html).toContain('1 action done last week, 0 open. Nothing waiting.');
+    expect(html).toContain('>Open this week →</a>');
+    expect(html).toContain('href="https://app.ansvisor.test/dashboard/settings?tab=notifications"');
+    // Gmail shows no SVG: the summary has no image at all.
+    // Gmail drops SVG: the one image is the PNG logo.
+    expect(html).not.toMatch(/\.svg/);
+    expect(html.match(/<img /g)).toHaveLength(1);
+    expect(html).toContain('/email/logo-gold.png');
+  });
+
+  it('leaves out the parts a person doesn’t get and the brands with nothing to say', () => {
+    const { subject, html } = renderWeeklySummary(
+      {
+        range,
+        brands: [
+          { brand: 'Acme', drafts: [draft('d1', 'Pricing FAQ')] },
+          { brand: 'Beta', visibility: null, traffic: null, due: [], drafts: [], week: null },
+        ],
+      },
+      'en',
+    );
+    expect(subject).toBe('Your week in Ansvisor: 1 thing to look at');
+    expect(brandNames(html)).toEqual(['Acme']);
+    expect(tileLabels(html)).toEqual(['Drafts']);
+    expect(html).toContain("Here's your week at Acme, in one e-mail.");
+    expect(html).toContain(
+      'href="https://app.ansvisor.test/dashboard/content/library?tab=in_review"',
+    );
+    expect(html).not.toContain('Nothing waiting');
+  });
+
+  it('says the visibility rise or the week when nothing waits', () => {
+    expect(
+      renderWeeklySummary({ range, brands: [{ brand: 'Acme', visibility: pulse() }] }, 'en')
+        .subject,
+    ).toBe("Your week in Ansvisor: Acme's visibility rose 6 points");
+    const quiet = renderWeeklySummary(
+      { range, brands: [{ brand: 'Acme', week: { completed: 2, open: 5, next: [] } }] },
+      'en',
+    );
+    expect(quiet.subject).toBe('Your week in Ansvisor');
+    expect(quiet.html).toContain('Your week at Acme');
+    expect(quiet.html).toContain('2 actions done last week, 5 open.');
+  });
+
+  it('is nothing when no brand has anything to say', () => {
+    expect(renderWeeklySummary({ range, brands: [] }, 'en')).toBeNull();
+    expect(
+      renderWeeklySummary({ range, brands: [{ brand: 'Acme', due: [], drafts: [] }] }, 'en'),
+    ).toBeNull();
+  });
+
+  it('escapes every name and title', () => {
+    const { html } = renderWeeklySummary(
+      {
+        range,
+        brands: [
+          {
+            brand: '<script>x</script> & Co',
+            traffic: { visits: 3, prevVisits: 1, change: 200 },
+            drafts: [draft('d1', '<img src=x onerror=alert(1)>')],
+          },
+        ],
+      },
+      'en',
+    );
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;x&lt;/script&gt; &amp; Co');
+    expect(html).not.toContain('<img src=x');
+  });
+
+  it('counts the brands past the first ten', () => {
+    const brands = Array.from({ length: BRANDS_LISTED + 2 }, (_, i) => ({
+      brand: `Brand ${String(i).padStart(2, '0')}`,
+      week: { completed: 1, open: 1, next: [] },
+    }));
+    const { html } = renderWeeklySummary({ range, brands }, 'en');
+    expect(brandNames(html)).toHaveLength(BRANDS_LISTED);
+    expect(html).toContain('And 2 more brands with news this week, in Ansvisor.');
+  });
+});
+
+describe('sending the summaries', () => {
+  beforeEach(() => {
+    db.brands = [
+      { id: 'b1', name: 'Acme', organization_id: 'o1' },
+      { id: 'b2', name: 'Beta', organization_id: 'o1' },
+    ];
+    db.due = [
+      action('a1', 5, { due_date: '2026-11-20', assignee_id: 'ana' }),
+      action('a2', 6, { due_date: '2026-11-20', assignee_id: 'bo' }),
+    ];
+    db.drafts = [draft('d1', 'Pricing FAQ'), draft('d2', 'Beta launch', 'b2')];
+    db.week = [action('a1', 5, { status: 'new', priority_score: 10 })];
+  });
+
+  it('sends one e-mail per person on Mondays, once a week, with all their brands and only their Weekly parts', async () => {
+    audience.byBrand = {
+      b1: {
+        due_actions: map([
+          ['ana', 'weekly'],
+          ['bo', 'daily'],
+          ['cy', 'weekly'],
+        ]),
+        drafts_review: map([
+          ['ana', 'weekly'],
+          ['bo', 'weekly'],
+          ['cy', 'off'],
+        ]),
+        weekly_actions: map([
+          ['ana', 'weekly'],
+          ['bo', 'off'],
+          ['cy', 'off'],
+        ]),
+      },
+      b2: {
+        drafts_review: map([
+          ['ana', 'weekly'],
+          ['bo', 'off'],
+        ]),
+        weekly_actions: map([
+          ['ana', 'off'],
+          ['bo', 'off'],
+        ]),
+      },
+    };
+    expect(await sendWeeklySummaries(TUESDAY)).toBe(0);
+    expect(await sendWeeklySummaries(MONDAY)).toBe(2);
+    const mails = Object.fromEntries(sendEmail.mock.calls.map(([mail]) => [mail.to[0], mail]));
+    // Ana: one e-mail with both brands.
+    expect(brandNames(mails['ana@acme.test'].html)).toEqual(['Acme', 'Beta']);
+    expect(mails['ana@acme.test'].html).toContain(
+      'Next: 1 action due or late · 1 draft waits for you',
+    );
+    expect(mails['ana@acme.test'].html).toContain(
+      '0 actions done last week, 1 open. Up next: AC-05 · Fix.',
+    );
+    expect(mails['ana@acme.test'].subject).toBe('Your week in Ansvisor: 3 things to look at');
+    // Bo: Acme's drafts only (his due actions go daily, Beta's drafts are off).
+    expect(brandNames(mails['bo@acme.test'].html)).toEqual(['Acme']);
+    expect(tileLabels(mails['bo@acme.test'].html)).toEqual(['Drafts']);
+    // Cy: nothing assigned, nothing else chosen.
+    expect(mails['cy@acme.test']).toBeUndefined();
+    expect(claims.asked.map((c) => [c.kind, c.userId, c.subject])).toEqual([
+      ['weekly_summary', 'ana', '2026-W48'],
+      ['weekly_summary', 'bo', '2026-W48'],
+    ]);
+    // Once a week: a second run the same week sends nothing.
+    expect(await sendWeeklySummaries(MONDAY)).toBe(0);
+  });
+
+  it('sends nothing to someone who turned every weekly e-mail off', async () => {
+    audience.byBrand = {
+      b1: {
+        due_actions: map([['ana', 'off']]),
+        drafts_review: map([['ana', 'daily']]),
+        weekly_actions: map([['ana', 'off']]),
+      },
+    };
+    expect(await sendWeeklySummaries(MONDAY)).toBe(0);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing to someone who got this week’s per-brand weekly e-mail', async () => {
+    audience.byBrand = { b1: { weekly_actions: map([['ana', 'weekly']]) } };
+    db.oldSends = [{ user_id: 'ana' }];
+    expect(await sendWeeklySummaries(MONDAY)).toBe(0);
+  });
+
+  it('gives the Pulse and AI Traffic to those who chose them Weekly, read for last Monday to Sunday', async () => {
+    db.due = [];
+    db.drafts = [];
+    db.week = [];
+    audience.byBrand = {
+      b1: {
+        weekly_actions: map([
+          ['ana', 'off'],
+          ['bo', 'off'],
+          ['cy', 'off'],
+        ]),
+      },
+      b2: { weekly_actions: map([['ana', 'off']]) },
+    };
+    team.byBrand = {
+      b1: map([
+        ['ana', { pulse: 'weekly', traffic: 'weekly' }],
+        ['bo', { pulse: 'daily', traffic: 'weekly' }],
+        ['cy', { pulse: 'off', traffic: 'off' }],
+      ]),
+      b2: map([['ana', { pulse: 'weekly', traffic: 'weekly' }]]),
+    };
+    reads.metrics = { b1: pulse(), b2: pulse({ totalResults: 0 }) };
+    reads.traffic = { b1: { visits: 53, prevVisits: 45, change: 18 } };
+    expect(await sendWeeklySummaries(MONDAY)).toBe(2);
+    const mails = Object.fromEntries(sendEmail.mock.calls.map(([mail]) => [mail.to[0], mail.html]));
+    // Beta had no answers and no AI visits: left out.
+    expect(brandNames(mails['ana@acme.test'])).toEqual(['Acme']);
+    expect(tileLabels(mails['ana@acme.test'])).toEqual(['Visibility', 'AI visits']);
+    expect(tileLabels(mails['bo@acme.test'])).toEqual(['AI visits']);
+    expect(mails['cy@acme.test']).toBeUndefined();
+    expect(reads.asked[0]).toEqual([
+      'pulse',
+      'b1',
+      { windowDays: 7, now: new Date('2026-11-22T23:59:59.000Z') },
+    ]);
+  });
+
+  it('reads nothing nobody chose', async () => {
+    db.brands = [{ id: 'b1', name: 'Acme', organization_id: 'o1' }];
+    team.byBrand = { b1: map([['ana', { pulse: 'daily', traffic: 'off' }]]) };
+    reads.metrics = { b1: pulse() };
+    expect(await sendWeeklySummaries(MONDAY)).toBe(0);
+    expect(reads.asked).toEqual([]);
+  });
+});
+
+describe('the daily e-mails beside the summary', () => {
+  beforeEach(() => {
+    db.due = [
+      action('a1', 5, { due_date: '2026-11-20', assignee_id: 'ana' }),
+      action('a2', 6, { due_date: '2026-11-20', assignee_id: 'bo' }),
+    ];
+    db.drafts = [draft('d1', 'Pricing FAQ')];
+    audience.byBrand = {
+      b1: {
+        due_actions: map([
+          ['ana', 'daily'],
+          ['bo', 'weekly'],
+        ]),
+        drafts_review: map([
+          ['ana', 'daily'],
+          ['bo', 'weekly'],
+        ]),
+      },
+    };
+  });
+
+  it('keep going daily, and never send a Weekly choice on its own, Monday included', async () => {
+    expect(await sendDueActions(MONDAY)).toBe(1);
+    expect(await sendDraftsReview(MONDAY)).toBe(1);
+    expect(sendEmail.mock.calls.map(([mail]) => mail.to[0])).toEqual([
+      'ana@acme.test',
+      'ana@acme.test',
+    ]);
+    expect(claims.asked.map((c) => c.subject)).toEqual([
+      'daily:2026-11-23:b1',
+      'daily:2026-11-23:b1',
+    ]);
+  });
+});

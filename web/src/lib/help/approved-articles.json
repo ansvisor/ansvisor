@@ -940,7 +940,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -992,7 +992,7 @@
         },
         {
           "heading": "Weekly AI Traffic e-mail",
-          "text": "Every Monday, an e-mail about the week before goes out for each brand, if the brand had AI visits that week or the one before. It shows AI visits with the change, the top platform, the summary line, visits by day and platform, and the top changes.\n\nEach person picks **Every Monday** or **Off** for it under **Your e-mails** in **Settings › Notifications**, for all their brands or one brand apart. An Admin sets it for people outside the workspace under the brand; they don't get it while the brand's Daily Pulse is **Off**. The e-mail is on Ansvisor Cloud only."
+          "text": "Every Monday, your weekly summary shows each brand's AI visits for the week before and the change, if the brand had AI visits that week or the one before. It's one e-mail with all your brands and your other weekly e-mails.\n\nEach person picks **Every Monday** or **Off** for it under **Your e-mails** in **Settings › Notifications**, for all their brands or one brand apart. People outside the workspace get an e-mail of its own: AI visits with the change, the top platform, the summary line, visits by day and platform, and the top changes. An Admin sets it for people outside the workspace under the brand; they don't get it while the brand's Daily Pulse is **Off**. The e-mail is on Ansvisor Cloud only."
         }
       ]
     },
@@ -5650,7 +5650,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -5658,7 +5658,7 @@
         },
         {
           "heading": "Choose how often it comes",
-          "text": "Open **Settings › Notifications**. Under **Your e-mails**, **Daily Pulse** is in the **Brand Visibility** group: pick how often it comes to you, for all your brands or one brand apart, and press **Save changes**. Each teammate picks their own. The **Manage notification settings** link at the bottom of every pulse email opens this page.\n\n- **Daily**: after every scheduled daily tracking run.\n- **Weekly**: once a week on Monday (UTC), covering the last 7 days compared with the 7 days before.\n- **Only when notable** (the default): your first pulse always goes out, so you see your starting point. After that it is like Daily, but skipped when there are no highlights and no warnings.\n- **Off**: you get no pulse email."
+          "text": "Open **Settings › Notifications**. Under **Your e-mails**, **Daily Pulse** is in the **Brand Visibility** group: pick how often it comes to you, for all your brands or one brand apart, and press **Save changes**. Each teammate picks their own. The **Manage notification settings** link at the bottom of every pulse email opens this page.\n\n- **Daily**: after every scheduled daily tracking run.\n- **Weekly**: on Monday (UTC), the last 7 days' visibility score and its change, in your Monday summary with all your brands.\n- **Only when notable** (the default): your first pulse always goes out, so you see your starting point. After that it is like Daily, but skipped when there are no highlights and no warnings.\n- **Off**: you get no pulse email."
         },
         {
           "heading": "Choose who else gets it",
@@ -5666,7 +5666,7 @@
         },
         {
           "heading": "AI Traffic weekly digest",
-          "text": "The **AI Traffic weekly digest** comes every Monday: last week's AI visits in one summary line, with the top three changes. Pick **Every Monday** or **Off** for it under **Your e-mails**, in the **AI Traffic** group. For people outside the workspace, an Admin ticks or unticks it under the brand; it isn't sent to them while the brand's Daily Pulse is **Off**."
+          "text": "The **AI Traffic weekly digest** comes every Monday: last week's AI visits and their change, in your Monday summary with all your brands. Pick **Every Monday** or **Off** for it under **Your e-mails**, in the **AI Traffic** group. For people outside the workspace, an Admin ticks or unticks it under the brand; it isn't sent to them while the brand's Daily Pulse is **Off**."
         },
         {
           "heading": "When it is sent",

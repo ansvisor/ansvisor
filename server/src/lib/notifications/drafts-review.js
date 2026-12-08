@@ -12,7 +12,7 @@ import { appOrigin, notificationHtml } from './email-shell.js';
  * a brand's Content drafts in review (content_drafts.status in_review, from
  * any source, as Library › In review lists them) in one e-mail per brand,
  * every day for those who chose Daily summary. Weekly (the default) goes out
- * on Mondays as a section of the brand's one weekly e-mail (weekly-digest.js).
+ * on Mondays in the person's one weekly summary (weekly-summary.js).
  * Nothing goes when no draft waits. Each person sees only the brands they may see, and
  * gets each e-mail once (notification_sends, 00556).
  */

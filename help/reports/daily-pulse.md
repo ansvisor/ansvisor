@@ -4,7 +4,7 @@ route: /dashboard/settings/notifications
 keywords: [daily pulse, digest, notifications, email summary, highlights, warnings]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-11-20
+updated: 2026-12-08
 last_checked: 2026-11-20
 owner: Cihan
 app_version: 0.3.0
@@ -18,7 +18,7 @@ The Daily Pulse is a short digest for each brand that goes out after its schedul
 Open **Settings › Notifications**. Under **Your e-mails**, **Daily Pulse** is in the **Brand Visibility** group: pick how often it comes to you, for all your brands or one brand apart, and press **Save changes**. Each teammate picks their own. The **Manage notification settings** link at the bottom of every pulse email opens this page.
 
 - **Daily**: after every scheduled daily tracking run.
-- **Weekly**: once a week on Monday (UTC), covering the last 7 days compared with the 7 days before.
+- **Weekly**: on Monday (UTC), the last 7 days' visibility score and its change, in your Monday summary with all your brands.
 - **Only when notable** (the default): your first pulse always goes out, so you see your starting point. After that it is like Daily, but skipped when there are no highlights and no warnings.
 - **Off**: you get no pulse email.
 
@@ -28,7 +28,7 @@ Admins can add people outside the workspace, such as a client, under **Send to p
 
 ## AI Traffic weekly digest
 
-The **AI Traffic weekly digest** comes every Monday: last week's AI visits in one summary line, with the top three changes. Pick **Every Monday** or **Off** for it under **Your e-mails**, in the **AI Traffic** group. For people outside the workspace, an Admin ticks or unticks it under the brand; it isn't sent to them while the brand's Daily Pulse is **Off**.
+The **AI Traffic weekly digest** comes every Monday: last week's AI visits and their change, in your Monday summary with all your brands. Pick **Every Monday** or **Off** for it under **Your e-mails**, in the **AI Traffic** group. For people outside the workspace, an Admin ticks or unticks it under the brand; it isn't sent to them while the brand's Daily Pulse is **Off**.
 
 ## When it is sent
 

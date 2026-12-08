@@ -19964,7 +19964,7 @@
       "title": "Your e-mails",
       "description": "Pick which e-mails Ansvisor sends you and how often. These are yours only: everyone on the team sets their own.",
       "carriedOver": "These are the e-mails you get today. Save to keep them as your own choices.",
-      "weeklyTogether": "E-mails set to Weekly come together on Mondays: one e-mail per brand with a section for each.",
+      "weeklyTogether": "E-mails set to Weekly come together on Mondays in one summary, with all your brands in it.",
       "for": "For",
       "scopeAll": "All my brands ({count})",
       "deliveryHint": "Brand e-mails come one per brand, or together in one e-mail:",

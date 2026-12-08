@@ -95,7 +95,7 @@ import {
 } from './lib/notifications/critical-action.js';
 import { sendDraftsReview } from './lib/notifications/drafts-review.js';
 import { sendDueActions } from './lib/notifications/actions-digest.js';
-import { sendWeeklyDigests } from './lib/notifications/weekly-digest.js';
+import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
 import {
   sendRunAlerts,
@@ -516,9 +516,10 @@ async function runDailyTracking() {
       sendDueActions().catch((err) => {
         logger.error({ err }, '[notifications] due actions crashed');
       });
-      // Mondays: each brand's one weekly e-mail, every choice set to Weekly.
-      sendWeeklyDigests().catch((err) => {
-        logger.error({ err }, '[notifications] weekly e-mails crashed');
+      // Mondays: each person's one weekly summary, every choice set to
+      // Weekly for any of their brands.
+      sendWeeklySummaries().catch((err) => {
+        logger.error({ err }, '[notifications] weekly summaries crashed');
       });
       // The day's finished audits and dropped scores, for Daily summary.
       sendAuditSummaries().catch((err) => {

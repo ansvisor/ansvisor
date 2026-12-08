@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, your week, too many e-mails, connect ai traffic, ask chat tip, trial ended, trial offer]
+keywords: [notifications, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, too many e-mails, ask chat tip, trial ended, trial offer]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-08
@@ -25,26 +25,26 @@ Until you save for the first time, the page shows the e-mails you get today, so 
 
 **A new Critical action** tells you when an Action Center action reaches Critical priority: **Right away**, one e-mail per action within about ten minutes, or **Daily summary**, one e-mail a day per brand with the day's new ones. It names the action by its code, such as AC-12, and links to it. It's **Off** until you pick it.
 
-**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly e-mail with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
+**Drafts waiting for your review** lists a brand's Content drafts in review, up to ten, with a link to **Library › In review**. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when no draft waits.
 
 Each e-mail comes once, only for brands you can open.
 
 ## Due actions and the weekly summary
 
-**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly e-mail with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
+**Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
 
-**Weekly action summary** comes on Mondays in your weekly e-mail: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
+**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
 
-## One weekly e-mail per brand
+## One weekly summary on Mondays
 
-On Mondays, everything you set to **Weekly** for a brand comes in one e-mail, **Brand: your week**, about last week, instead of one e-mail each. A line at the top tells the week, then each part has its own section and button:
+On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands in it, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:
 
-- **Visibility in AI answers**: the visibility score with a bar per day, mentions, citations, prompts with a mention, and the wins and things to watch. The Daily Pulse starts at **Weekly**.
-- **Visitors from AI assistants**: AI visits by platform, and pages cited but not clicked. A brand that has never had AI traffic gets a card to connect it instead.
-- **Waiting for you**: your due or late actions and the drafts in review.
-- **The week in the Action Center**.
+- **Visibility**: the visibility score and its change. The Daily Pulse starts at **Weekly**.
+- **AI visits**: visits from AI assistants and their change.
+- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
+- Actions done last week, how many are open and the next by priority.
 
-A part with nothing to say is left out; with nothing at all, no e-mail comes. E-mails set to **Daily summary** still come every day.
+A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown, most waiting first. E-mails set to **Daily summary** still come every day.
 
 ## Audit finished and Score dropped
 
@@ -76,7 +76,7 @@ If your free trial ends and no plan was bought, Admins get one more Trial tip on
 
 ## Set a brand apart
 
-With more than one brand, **For** picks what your choices apply to. **All my brands** sets them for every brand you can open. Pick one brand to set it differently: the row then says it's set for that brand only, and **Use my All my brands choice** puts it back. Brand e-mails come one per brand. E-mails still to come aren't listed until they're ready.
+With more than one brand, **For** picks what your choices apply to. **All my brands** sets them for every brand you can open. Pick one brand to set it differently: the row then says it's set for that brand only, and **Use my All my brands choice** puts it back. Daily brand e-mails come one per brand; the Monday summary has all your brands. E-mails still to come aren't listed until they're ready.
 
 ## Approvals and scheduled jobs
 
@@ -88,4 +88,4 @@ Admins can send a brand's Daily Pulse and AI Traffic weekly digest to people wit
 
 ## Teammates who haven't chosen yet
 
-A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly e-mail; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks.
+A teammate who hasn't saved their own choices gets a brand's e-mails as set there: every teammate while the brand's list is empty, else only those on it. **Only when notable**, a brand's starting frequency, comes as **Weekly** in the weekly summary; **Daily** still comes every day. The brand's frequency also sets its Slack channel and webhooks.

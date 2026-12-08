@@ -152,7 +152,7 @@ const PULSE_CHOICES = ['daily', 'weekly', 'notable', 'off'];
  * and AI Traffic digest, as web's legacyChoices reads pulse_settings: an
  * empty list is everyone who can see the brand, else only the addresses on
  * it. The Pulse's "When notable", the default, counts as Weekly: it comes in
- * the brand's weekly e-mail (notifications/weekly-digest.js).
+ * the weekly summary (notifications/weekly-summary.js).
  * @returns {{ pulse: string, traffic: string }}
  */
 export function carriedOverChoices(settings, email) {
