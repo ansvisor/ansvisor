@@ -89,7 +89,7 @@ A re-audit doesn't change it, so mark a page **Done** once you've fixed it and t
 
 ## Pages as a board
 
-**List** and **Board**, at the top of the **Pages** tab, switch the tab between its table and a board. The address keeps your choice (**?view=board**), so a reload or a shared link opens the same view. Its columns sit in one row: scroll sideways when they don't fit.
+**List** and **Board**, at the top of the **Pages** tab, switch the tab between its table and a board. The address keeps your choice (**?view=board**), so a reload or shared link opens it. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
 
 The board has one column per work status: **No status**, **To do**, **In progress** and **Done**. Each column shows its count and its first 20 pages, most recently audited first; **Show more** adds the next ones. A card shows the page's score, its issues and its last audit date. Click a page to open its latest report.
 

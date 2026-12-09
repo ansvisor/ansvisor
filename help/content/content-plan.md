@@ -36,11 +36,11 @@ The row's button, **Create**, **Optimize** or **View**, opens New content on tha
 
 ## See the plan as a board
 
-The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with how many it holds. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan. Its columns sit in one row: scroll sideways when they don't fit.
+The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with its count. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
 
 A card shows the row's Priority Score, page, action and why, who is on it and its button, **Create**, **Optimize**, **View** or **Open draft**. Its **…** menu is the row menu. A card moves by itself as its draft does: send it for review and mark it ready in the Editor.
 
-The four filters, the page-type mix and the period filter the board as they do the list. The view stays in the page's address.
+The four filters, the page-type mix and the period filter the board as they do the list. The address keeps the view.
 
 ## Dots on rows
 

@@ -84,9 +84,9 @@ Filters and the sort are kept in the page's address, so a sorted, filtered view 
 
 **List** and **Board**, beside the category chips, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.
 
-The Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its columns sit in one row: scroll sideways when they don't fit.
+The Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
 
-A card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Its title opens the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's.
+A card shows the score, category, title, steps done, owner and due date. **In review** marks one awaiting approval. Its title opens the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. Other filters apply too; **Status** and **Sort** are the List's.
 
 ## Status, dismiss and delete
 

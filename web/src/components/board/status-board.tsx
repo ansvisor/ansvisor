@@ -37,7 +37,8 @@ export interface StatusBoardColumn<T> {
  * The columns sit side by side in one row, their titles level, at least
  * 13rem each: four fit at 1024 px and five at 1280 px with the menu folded. When they don't fit,
  * the board scrolls sideways, and its scrollbar stays in view (`table-scroll`)
- * so it shows there is more. The board ends at the window's bottom edge
+ * so it shows there is more. Each column's title stays in view as it
+ * scrolls down. The board ends at the window's bottom edge
  * (boardMaxHeight), so that bar is on screen from the start and never under
  * a long column: a long column scrolls inside it (owner, 10 Dec 2026:
  * columns that wrapped to a second row got lost at the bottom).
@@ -89,7 +90,9 @@ export function StatusBoard<T>({
     <div
       ref={boardRef}
       data-slot={slot}
-      className="table-scroll max-h-[calc(100dvh-12rem)] overflow-auto"
+      // The surface the board sits on, for the column titles' solid shade:
+      // a card's inside one, the page's elsewhere.
+      className="table-scroll max-h-[calc(100dvh-12rem)] overflow-auto [--board-surface:var(--background)] in-data-[slot=card]:[--board-surface:var(--card)]"
       style={maxHeight === null ? undefined : { maxHeight }}
       aria-label={label}
       role="region"
@@ -113,7 +116,14 @@ export function StatusBoard<T>({
               aria-labelledby={headingId}
               className="flex min-w-0 flex-col gap-2 rounded-xl bg-muted/50 p-3 dark:bg-muted/30"
             >
-              <header className="px-1">
+              {/* The column's title stays in view as the board scrolls down
+                  (owner, 10 Dec 2026), as Tracked Prompts' table head does. It
+                  is solid, the column's shade over the board's surface, so
+                  the cards pass under it unseen. */}
+              <header
+                data-slot="status-board-head"
+                className="sticky top-0 z-10 -mx-3 -mt-3 -mb-2 rounded-t-xl bg-[color-mix(in_srgb,var(--muted)_50%,var(--board-surface))] px-4 pt-3 pb-2 dark:bg-[color-mix(in_srgb,var(--muted)_30%,var(--board-surface))]"
+              >
                 <h3 id={headingId} className="flex items-center gap-2 text-sm font-semibold">
                   <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', column.dot)} />
                   {column.title}
