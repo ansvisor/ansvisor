@@ -4,8 +4,8 @@ route: /dashboard/competitors
 keywords: [add competitor, track competitors, suggest competitors, remove competitor, competitor domain, competitors page, competitor type]
 synonyms: [new competitor, follow a rival, competitor list, delete a competitor, where is the competitors page, find competitors, kind of competitor, competitor category, set type]
 plan: all
-updated: 2026-12-06
-last_checked: 2026-12-06
+updated: 2026-12-09
+last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -45,7 +45,7 @@ A type is only a label: it doesn't change how Ansvisor finds the competitor in a
 
 ## Suggest competitors
 
-**Suggest competitors**, the sparkle icon beside **Add** (point at it to see its name), researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.
+**Suggest competitors**, the button with the sparkle icon beside **Add**, researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.
 
 All suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first.
 
