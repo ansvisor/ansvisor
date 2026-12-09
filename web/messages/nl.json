@@ -12209,6 +12209,24 @@
         "empty": "Nog geen geciteerde pagina's met een bekend type in deze periode.",
         "covered": "De percentages dekken {pct}% van de AI-citaties in deze periode: de meest geciteerde adressen waarvan het type zichtbaar is. Forums, encyclopedieën, nieuws en de longtail van minder geciteerde pagina's zijn hierin niet opgenomen."
       },
+      "board": {
+        "view": {
+          "list": "Lijst",
+          "board": "Bord"
+        },
+        "viewLabel": "Weergave",
+        "label": "Planregels per conceptstatus",
+        "note": "Een kaart schuift mee met zijn concept: start hem hier, stuur hem daarna in de Editor ter beoordeling en markeer hem als gereed.",
+        "notStarted": "Niet gestart",
+        "columns": {
+          "not_started": "Nog geen concept",
+          "draft": "Er wordt een concept geschreven",
+          "in_review": "Concepten die op beoordeling wachten",
+          "ready": "Klaar om te publiceren"
+        },
+        "empty": "Hier staat niets",
+        "more": "Nog {count} tonen"
+      },
       "listTitle": "Prioriteitenlijst",
       "earlier": {
         "none": "Er lijkt nog geen pagina terrein te verliezen: tracking begon op {since}, dus de {days} dagen ervoor zijn niet bijgehouden om mee te vergelijken.",

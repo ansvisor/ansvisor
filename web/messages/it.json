@@ -12218,6 +12218,24 @@
         "empty": "Nessuna pagina citata con un tipo noto ancora presente in questo periodo.",
         "covered": "Le quote coprono il {pct}% delle citazioni IA del periodo: gli indirizzi più citati di cui è mostrata la tipologia. Forum, enciclopedie, notizie e la coda lunga di pagine meno citate non sono inclusi."
       },
+      "board": {
+        "view": {
+          "list": "Elenco",
+          "board": "Bacheca"
+        },
+        "viewLabel": "Vista",
+        "label": "Righe del piano per stato della bozza",
+        "note": "Una scheda avanza con la sua bozza: avviala qui, poi nell'Editor inviala in revisione e segnala come pronta.",
+        "notStarted": "Non iniziato",
+        "columns": {
+          "not_started": "Ancora nessuna bozza",
+          "draft": "Una bozza è in scrittura",
+          "in_review": "Bozze in attesa di revisione",
+          "ready": "Pronte da pubblicare"
+        },
+        "empty": "Niente qui",
+        "more": "Mostra altri {count}"
+      },
       "listTitle": "Elenco delle priorità",
       "earlier": {
         "none": "Nessuna pagina risulta ancora in calo: il monitoraggio è iniziato il {since}, quindi i {days} giorni precedenti non sono monitorati per un confronto.",

@@ -1,11 +1,11 @@
 ---
 title: Use the Content plan
 route: /dashboard/content/plan
-keywords: [content plan, priority list, priority score, create optimize protect, losing ground]
-synonyms: [what to write next, content roadmap, content priorities, editorial plan]
+keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status]
+synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-09
+last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -31,6 +31,14 @@ A page is losing ground when it is cited at least 20% less per tracked answer th
 Each row shows the **Priority Score**; the **Page**, with its title, page type and path, or **New page**; the **Action**: Create, Optimize or Protect; **Why** it's listed, tagged with where that comes from (**Opportunity**, **Citations** or **Protect**); and **Who** is on it: you, the Agent, a teammate or the person it's assigned to.
 
 The row's button, **Create**, **Optimize** or **View**, opens New content on that row, and **Open draft** opens the draft already being written. Rows marked as a priority come first, the rest by score. The list shows up to 50 rows.
+
+## See the plan as a board
+
+The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with how many it holds. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan.
+
+A card shows the row's Priority Score, page, action and why, who is on it and its button, **Create**, **Optimize**, **View** or **Open draft**. Its **…** menu is the row menu. A card moves by itself as its draft does: send it for review and mark it ready in the Editor.
+
+The four cards, the page-type mix and the period filter the board as they do the list. The view stays in the page's address.
 
 ## Dots on rows
 

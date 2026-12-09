@@ -62,7 +62,7 @@ export const PLAN_ACTION_BADGE: Record<PlanAction, string> = {
  * in review, or due by the end of this week and not started; red when its
  * latest send to the CMS failed. None for a row with no draft yet.
  */
-function planRowDot(row: PlanRow, week: string, viewer: DotViewer) {
+export function planRowDot(row: PlanRow, week: string, viewer: DotViewer) {
   const draft = row.draft;
   if (!draft?.status) return null;
   return pickDot(
@@ -165,45 +165,10 @@ export function PlanTable({
               </span>
             </TableCell>
             <TableCell className="hidden text-muted-foreground xl:table-cell">
-              {row.draft?.assignee ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <User aria-hidden className="h-3.5 w-3.5" />
-                  {row.draft.assignee.name}
-                </span>
-              ) : row.draft ? (
-                <span className="inline-flex items-center gap-1.5">
-                  {row.draft.author === 'agent' ? (
-                    <Bot aria-hidden className="h-3.5 w-3.5" />
-                  ) : (
-                    <User aria-hidden className="h-3.5 w-3.5" />
-                  )}
-                  {row.draft.author === 'agent'
-                    ? t('who.agent')
-                    : row.draft.isMine
-                      ? t('who.you')
-                      : t('who.team')}
-                </span>
-              ) : (
-                '—'
-              )}
+              <PlanRowWho row={row} />
             </TableCell>
             <TableCell className="text-end">
-              {row.draft ? (
-                <Link
-                  href={contentEditorPath(row.draft.id)}
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}
-                >
-                  {t('openDraft')}
-                </Link>
-              ) : (
-                <Button
-                  size="sm"
-                  variant={row.action === 'protect' ? 'outline' : 'default'}
-                  onClick={() => onStart(row)}
-                >
-                  {t(`start.${row.action}`)}
-                </Button>
-              )}
+              <PlanRowStart row={row} onStart={onStart} />
             </TableCell>
             <TableCell className="ps-0 pe-3">
               <RowMenu
@@ -221,7 +186,65 @@ export function PlanTable({
   );
 }
 
-function RowMenu({
+/** Who is on a row: its task's assignee, else who writes its draft; a dash before a draft. */
+export function PlanRowWho({ row }: { row: PlanRow }) {
+  const t = useTranslations('contentEditor.plan');
+  if (row.draft?.assignee) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <User aria-hidden className="h-3.5 w-3.5" />
+        {row.draft.assignee.name}
+      </span>
+    );
+  }
+  if (!row.draft) return <>—</>;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {row.draft.author === 'agent' ? (
+        <Bot aria-hidden className="h-3.5 w-3.5" />
+      ) : (
+        <User aria-hidden className="h-3.5 w-3.5" />
+      )}
+      {row.draft.author === 'agent'
+        ? t('who.agent')
+        : row.draft.isMine
+          ? t('who.you')
+          : t('who.team')}
+    </span>
+  );
+}
+
+/** A row's button: Open draft once one is being written, else the one that starts it. */
+export function PlanRowStart({
+  row,
+  onStart,
+  className,
+}: {
+  row: PlanRow;
+  onStart: (row: PlanRow) => void;
+  className?: string;
+}) {
+  const t = useTranslations('contentEditor.plan');
+  return row.draft ? (
+    <Link
+      href={contentEditorPath(row.draft.id)}
+      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), className)}
+    >
+      {t('openDraft')}
+    </Link>
+  ) : (
+    <Button
+      size="sm"
+      variant={row.action === 'protect' ? 'outline' : 'default'}
+      className={className}
+      onClick={() => onStart(row)}
+    >
+      {t(`start.${row.action}`)}
+    </Button>
+  );
+}
+
+export function RowMenu({
   row,
   canManage,
   onAssign,
@@ -271,7 +294,7 @@ function RowMenu({
  * colours but at the Plan's own cut-offs (planPriorityLevel), and on hover or
  * focus what it is made of.
  */
-function ScoreBadge({ row }: { row: PlanRow }) {
+export function ScoreBadge({ row }: { row: PlanRow }) {
   const t = useTranslations('contentEditor.plan.score');
   const score = Math.round(row.score);
   return (
@@ -335,7 +358,7 @@ function ScorePartText({ part }: { part: PlanScorePart }) {
   return t('points', { text, points: formatNumber(part.points), max: part.max });
 }
 
-function WhyText({ why }: { why: PlanWhy }) {
+export function WhyText({ why }: { why: PlanWhy }) {
   const t = useTranslations('contentEditor.plan.why');
   const format = useFormatter();
   switch (why.kind) {

@@ -12213,6 +12213,24 @@
         "empty": "Aún no hay páginas citadas con un tipo conocido en este periodo.",
         "covered": "Los porcentajes cubren el {pct}% de las Citas de IA del periodo: las direcciones más citadas cuyo tipo se muestra. Los foros, enciclopedias, noticias y la cola larga de páginas menos citadas no están incluidos."
       },
+      "board": {
+        "view": {
+          "list": "Lista",
+          "board": "Tablero"
+        },
+        "viewLabel": "Vista",
+        "label": "Filas del plan por estado del borrador",
+        "note": "Una tarjeta avanza con su borrador: empiécela aquí y luego, en el Editor, envíela a revisión y márquela como lista.",
+        "notStarted": "Sin empezar",
+        "columns": {
+          "not_started": "Aún sin borrador",
+          "draft": "Se está escribiendo un borrador",
+          "in_review": "Borradores pendientes de revisión",
+          "ready": "Listos para publicar"
+        },
+        "empty": "No hay nada aquí",
+        "more": "Mostrar {count} más"
+      },
       "listTitle": "Lista de prioridades",
       "earlier": {
         "none": "Ninguna página parece estar perdiendo terreno aún: el seguimiento comenzó el {since}, por lo que los {days} días anteriores no se han monitorizado para comparar.",

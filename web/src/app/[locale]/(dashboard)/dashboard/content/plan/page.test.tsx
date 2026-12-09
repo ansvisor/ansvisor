@@ -970,3 +970,119 @@ describe('the header', () => {
     expect(container.textContent).toContain('Select a brand to see its content plan.');
   });
 });
+
+describe('the Plan as a board (?view=board)', () => {
+  const ESPRESSO = 'page:acme.example/guides/espresso';
+  const COFFEE = 'page:acme.example/guides/coffee-subscriptions';
+  // The espresso page's draft is in review.
+  const WITH_DRAFT = {
+    ...PLAN,
+    drafts: [
+      {
+        id: 'd1',
+        author: 'user',
+        isMine: true,
+        method: 'optimize',
+        opportunityId: null,
+        sourceUrl: 'https://acme.example/guides/espresso',
+        actionId: null,
+        status: 'in_review',
+        assignee: null,
+      },
+    ],
+  };
+  const board = () => container.querySelector('[data-slot="plan-board"]');
+  const cards = (column: string) =>
+    [...board()!.querySelectorAll(`[data-column="${column}"] [data-slot="plan-card"]`)].map(
+      (card) => card.getAttribute('data-row-key'),
+    );
+  const card = (key: string) =>
+    board()!.querySelector<HTMLElement>(`[data-slot="plan-card"][data-row-key="${key}"]`)!;
+  const cardButton = (key: string, name: string) =>
+    [...card(key).querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    )!;
+
+  it('switches to the Board and keeps it in the URL, with the rows by their draft, numbered', async () => {
+    getContentPlan.mockResolvedValue(WITH_DRAFT);
+    await renderPage();
+    expect(board()).toBeNull();
+
+    await act(async () => button('Board').click());
+    expect(new URL(window.location.href).searchParams.get('view')).toBe('board');
+    expect(container.querySelector('table')).toBeNull();
+    expect([...board()!.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+      'Not started2',
+      'In progress0',
+      'In review1',
+      'Ready0',
+    ]);
+    expect(cards('not_started')).toEqual(['opportunity:o1', COFFEE]);
+    expect(cards('in_review')).toEqual([ESPRESSO]);
+    expect(card(COFFEE).textContent).toContain('#2');
+    expect(card(COFFEE).textContent).toContain('Citation rate −70%');
+    expect(card(ESPRESSO).textContent).toContain('#3');
+    expect(card(ESPRESSO).textContent).toContain('You');
+    expect(card(ESPRESSO).querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/content/editor/d1',
+    );
+
+    await act(async () => button('List').click());
+    expect(board()).toBeNull();
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(new URL(window.location.href).searchParams.get('view')).toBeNull();
+  });
+
+  it('opens from the URL, and the cards filter it as they do the list', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    getContentPlan.mockResolvedValue(WITH_DRAFT);
+    await renderPage();
+    expect(board()).not.toBeNull();
+
+    await act(async () => button('Protect').click());
+    expect(cards('not_started')).toEqual([]);
+    expect(cards('in_review')).toEqual([ESPRESSO]);
+  });
+
+  it('starts a row in New content from its card', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    await renderPage();
+    await act(async () => cardButton(COFFEE, 'Optimize').click());
+    expect(dialog.props).toMatchObject({
+      open: true,
+      preset: { kind: 'page', url: 'https://acme.example/guides/coffee-subscriptions' },
+    });
+  });
+
+  it('opens the upgrade dialog from a card on a read-only workspace, and starts nothing', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    const openUpgrade = vi.fn();
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: true, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <ContentPlanPage />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    await act(async () => cardButton(COFFEE, 'Optimize').click());
+    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Optimizing content needs a plan');
+    expect(dialog.props).toMatchObject({ open: false, preset: null });
+  });
+
+  it("gives members the card's menu with Assign only", async () => {
+    role.canManage = false;
+    window.history.replaceState(null, '', '/dashboard/content/plan?view=board');
+    await renderPage();
+    const trigger = card(ESPRESSO).querySelector<HTMLElement>(
+      '[aria-label="Actions for Espresso guide"]',
+    )!;
+    await act(async () => trigger.click());
+    expect(
+      [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent),
+    ).toEqual(['Assign to…']);
+  });
+});

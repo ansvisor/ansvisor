@@ -11840,6 +11840,24 @@
         "empty": "No cited pages with a known type in this period yet.",
         "covered": "The shares cover {pct}% of the period's AI citations: the most cited addresses whose type shows. Forums, encyclopedias, news and the long tail of less cited pages aren't in them."
       },
+      "board": {
+        "view": {
+          "list": "List",
+          "board": "Board"
+        },
+        "viewLabel": "View",
+        "label": "Plan rows by draft status",
+        "note": "A card moves as its draft does: start it here, then send it for review and mark it ready in the Editor.",
+        "notStarted": "Not started",
+        "columns": {
+          "not_started": "No draft yet",
+          "draft": "A draft is being written",
+          "in_review": "Drafts waiting for review",
+          "ready": "Ready to publish"
+        },
+        "empty": "Nothing here",
+        "more": "Show {count} more"
+      },
       "listTitle": "Priority list",
       "earlier": {
         "none": "No page reads as losing ground yet: tracking began {since}, so the {days} days before aren't tracked to compare with.",
