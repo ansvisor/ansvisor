@@ -107,9 +107,9 @@ async function chatScripts({ brandId, now }) {
   const asOf = (rows) =>
     rows.reduce((latest, r) => (r.created_at > latest ? r.created_at : latest), '');
 
+  // The latest check and the day before it (tracking runs daily).
   const last = S.runResults(results, [LATEST]);
-  const before = S.runResults(results, [LATEST - 1]);
-  const week = S.runResults(results, [LATEST - 2, LATEST - 1, LATEST]);
+  const before = S.dayOf(results, ctx.starts[LATEST], 1);
   const own = S.brandStats(last);
   const was = S.brandStats(before);
   const rivals = [...S.competitorStats(last).values()].sort(
@@ -164,6 +164,7 @@ async function chatScripts({ brandId, now }) {
     .map(([domain]) => domain);
   const askedAt = at(LATEST, 2, 40);
   const followAt = new Date(askedAt.getTime() + 4 * MINUTE_MS);
+  const week = S.lastDays(results, askedAt, 7);
   const visibility = {
     key: 'visibility',
     title: 'How visible is Brewline in AI answers this week?',
@@ -187,10 +188,10 @@ async function chatScripts({ brandId, now }) {
           }),
         ],
         answer: [
-          `**Brewline is named in ${pct(own.mentionRate)} of AI answers** in the latest check, ${trend(own.mentionRate, was.mentionRate)} ${pct(was.mentionRate)} three days before. Its AI Visibility Score is ${own.score} (${was.score} before).`,
+          `**Brewline is named in ${pct(own.mentionRate)} of AI answers** in the latest check, ${trend(own.mentionRate, was.mentionRate)} ${pct(was.mentionRate)} the day before. Its AI Visibility Score is ${own.score} (${was.score} before).`,
           '',
           table(
-            ['Platform', 'Named in', 'Check before'],
+            ['Platform', 'Named in', 'Day before'],
             byPlatform.map((p) => [p.name, pct(p.now), pct(p.then)]),
           ),
           '',
@@ -241,8 +242,9 @@ async function chatScripts({ brandId, now }) {
   };
 
   // ── 2. Which sites do AI answers cite? (asked from the Citations page's panel) ─
-  // Asked the day before the latest check: the three checks before it.
-  const prior = S.runResults(results, [LATEST - 3, LATEST - 2, LATEST - 1]);
+  // Asked two days before the latest check: the 9 days up to then.
+  const sourcesAt = at(LATEST - 1, 26, 26 * 60);
+  const prior = S.lastDays(results, sourcesAt, 9);
   const priorIds = new Set(prior.map((r) => r.id));
   const byDomain = new Map();
   for (const c of citations) {
@@ -259,7 +261,7 @@ async function chatScripts({ brandId, now }) {
     turns: [
       {
         question: 'Which sites do AI answers cite for our prompts?',
-        at: at(LATEST - 1, 26, 26 * 60),
+        at: sourcesAt,
         workingMs: 12_900,
         dataAsOf: asOf(prior),
         steps: [
@@ -270,7 +272,7 @@ async function chatScripts({ brandId, now }) {
           }),
         ],
         answer: [
-          `Over the last three checks, answers to your ${prompts.length} tracked prompts cited ${domains.length} sites. The most cited:`,
+          `Over the last 9 days, answers to your ${prompts.length} tracked prompts cited ${domains.length} sites. The most cited:`,
           '',
           table(
             ['Site', 'Citations'],
@@ -294,11 +296,14 @@ async function chatScripts({ brandId, now }) {
   };
 
   // ── 3. Compare us with the leading competitor ───────────────────────────────
-  const ownPrior = S.brandStats(prior);
-  const leaderPrior = S.competitorStats(prior).get(leader.name);
+  // Asked three days before the latest check: the 9 days up to then.
+  const compareAt = at(LATEST - 1, 3, 3 * 24 * 60);
+  const compared = S.lastDays(results, compareAt, 9);
+  const ownPrior = S.brandStats(compared);
+  const leaderPrior = S.competitorStats(compared).get(leader.name);
   const leaderTraits = COMPETITORS.find((c) => c.name === leader.name)?.traits ?? [];
   const leads = PLATFORMS.map((p) => {
-    const rows = prior.filter((r) => r.model_used === p.id);
+    const rows = compared.filter((r) => r.model_used === p.id);
     return {
       name: platformName(p.id),
       brand: S.brandStats(rows).mentionRate,
@@ -314,9 +319,9 @@ async function chatScripts({ brandId, now }) {
     turns: [
       {
         question: `Compare us with ${leader.name}`,
-        at: at(LATEST - 1, 3, 3 * 24 * 60),
+        at: compareAt,
         workingMs: 21_300,
-        dataAsOf: asOf(prior),
+        dataAsOf: asOf(compared),
         steps: [
           read('Read Competitors', {
             dateRange: 'Last 9 days',
@@ -325,12 +330,12 @@ async function chatScripts({ brandId, now }) {
           }),
           read('Read Mentions · Competitors', {
             dateRange: 'Last 9 days',
-            rows: prior.length,
+            rows: compared.length,
             tool: 'get_mention_competitors',
           }),
         ],
         answer: [
-          `Over the last three checks, **${leader.name}** is named in ${pct(leaderPrior.mentionRate)} of AI answers to your prompts, Brewline in ${pct(ownPrior.mentionRate)}.`,
+          `Over the last 9 days, **${leader.name}** is named in ${pct(leaderPrior.mentionRate)} of AI answers to your prompts, Brewline in ${pct(ownPrior.mentionRate)}.`,
           '',
           table(
             ['Platform', 'Brewline', leader.name],
@@ -347,7 +352,7 @@ async function chatScripts({ brandId, now }) {
         ].join('\n'),
         sources: [
           { label: 'Competitors', count: COMPETITORS.length },
-          { label: 'Mentions · Competitors', count: prior.length },
+          { label: 'Mentions · Competitors', count: compared.length },
         ],
       },
     ],
@@ -393,7 +398,9 @@ async function chatScripts({ brandId, now }) {
   // ── 5. Which subscription questions miss us? ───────────────────────────────
   const topic = TOPICS.find((t) => t.key === 'subscriptions');
   const topicPrompts = prompts.filter((p) => p.topic_id === demoId(brandId, `topic:${topic.key}`));
-  const earlier = S.runResults(results, [LATEST - 4, LATEST - 3, LATEST - 2]);
+  // Asked six days before the latest check: the 9 days up to then.
+  const subscriptionsAt = at(LATEST - 2, 4, 6 * 24 * 60);
+  const earlier = S.lastDays(results, subscriptionsAt, 9);
   const perPrompt = topicPrompts
     .map((p) => ({
       text: p.text,
@@ -422,7 +429,7 @@ async function chatScripts({ brandId, now }) {
     turns: [
       {
         question: 'Which subscription questions don’t name us?',
-        at: at(LATEST - 2, 4, 6 * 24 * 60),
+        at: subscriptionsAt,
         workingMs: 16_800,
         dataAsOf: asOf(earlier),
         steps: [

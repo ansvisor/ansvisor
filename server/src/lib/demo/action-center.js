@@ -73,12 +73,11 @@ const BRAND_KPI_UNITS = {
   share_of_voice: 'percent',
 };
 
-/** The latest week of answers as of one run: that run and the two before it. */
-const weekTo = (ctx, run) =>
-  S.runResults(
-    ctx.rows.results,
-    [run - 2, run - 1, run].filter((r) => r >= 0),
-  );
+/** The latest week of answers as of one run: the 7 days up to its day. */
+const weekTo = (ctx, run) => S.lastDays(ctx.rows.results, S.afterRun(ctx.starts, run, 2), 7);
+/** A run's answers, and the day's before it (tracking runs daily). */
+const runOf = (ctx, run) => S.runResults(ctx.rows.results, [run]);
+const dayBefore = (ctx, run) => S.dayOf(ctx.rows.results, ctx.starts[run], 1);
 
 /** A prompt finding's rows, as the prompts family groups them: most demand first. */
 function promptRows(ctx, keys) {
@@ -227,11 +226,11 @@ export function signalCandidates(ctx) {
   found.source = sourceSignal(latest, null);
   found.oldSource = sourceSignal(2, found.source?.candidate.payload.domain);
 
-  // Early in the month: prompts that stopped naming Brewline from one run to
+  // Early in the month: prompts that stopped naming Brewline from one day to
   // the next (prompts family), and its visibility slipping (Daily Pulse).
   {
-    const before = S.groupBy(S.runResults(ctx.rows.results, [0]), 'prompt_id');
-    const after = S.groupBy(S.runResults(ctx.rows.results, [1]), 'prompt_id');
+    const before = S.groupBy(dayBefore(ctx, 1), 'prompt_id');
+    const after = S.groupBy(runOf(ctx, 1), 'prompt_id');
     const lost = [...after]
       .filter(
         ([id, rows]) =>
@@ -251,12 +250,12 @@ export function signalCandidates(ctx) {
       ),
     };
 
-    const rate = (run) => {
-      const b = S.brandStats(S.runResults(ctx.rows.results, [run]));
+    const rate = (rows) => {
+      const b = S.brandStats(rows);
       return Math.round((b.visibleAnswers / b.answers) * 1000) / 10;
     };
-    const from = rate(0);
-    const to = rate(1);
+    const from = rate(dayBefore(ctx, 1));
+    const to = rate(runOf(ctx, 1));
     found.visibilitySlip = {
       run: 1,
       seen: 1,
@@ -285,11 +284,11 @@ export function signalCandidates(ctx) {
     ),
   };
 
-  // A prompt that came alive from one run to the next (Daily Pulse prompt_gain).
+  // A prompt that came alive from one day to the next (Daily Pulse prompt_gain).
   {
     const id = ctx.promptId('fair-trade');
-    const rateAt = (run) => {
-      const rows = S.runResults(ctx.rows.results, [run]).filter((r) => r.prompt_id === id);
+    const rateOf = (answers, promptId) => {
+      const rows = answers.filter((r) => r.prompt_id === promptId);
       return Math.round((S.brandStats(rows).mentionAnswers / rows.length) * 100);
     };
     const run = latest - 2;
@@ -303,21 +302,18 @@ export function signalCandidates(ctx) {
         payload: { promptText: ctx.promptText(id), promptId: id },
         previousValue: null,
         currentValue: null,
-        changeValue: rateAt(run) - rateAt(run - 1),
+        changeValue: rateOf(runOf(ctx, run), id) - rateOf(dayBefore(ctx, run), id),
       },
     };
 
     // The build night's good news: the prompt (another one) whose answers
-    // name Brewline most more often than on the run before.
+    // name Brewline most more often than the day before.
     const [best] = ctx.rows.prompts
       .filter((p) => p.id !== id)
-      .map((p) => {
-        const rate = (r) => {
-          const rows = S.runResults(ctx.rows.results, [r]).filter((x) => x.prompt_id === p.id);
-          return Math.round((S.brandStats(rows).mentionAnswers / rows.length) * 100);
-        };
-        return { id: p.id, gain: rate(latest) - rate(latest - 1) };
-      })
+      .map((p) => ({
+        id: p.id,
+        gain: rateOf(runOf(ctx, latest), p.id) - rateOf(dayBefore(ctx, latest), p.id),
+      }))
       .filter((p) => p.gain > 0)
       .sort((a, b) => b.gain - a.gain);
     if (best) {
