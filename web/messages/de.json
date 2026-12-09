@@ -10260,6 +10260,24 @@
       "templateFix": "Einmal beheben: <b>{gaps}</b> · gilt für {pages} Seiten",
       "otherPages": "Andere Seiten"
     },
+    "board": {
+      "label": "Seiten nach Arbeitsstatus",
+      "viewLabel": "Ansicht",
+      "view": {
+        "list": "Liste",
+        "board": "Board"
+      },
+      "columns": {
+        "none": "Seiten ohne Arbeitsstatus",
+        "todo": "Korrekturen, die noch anstehen",
+        "in_progress": "Korrekturen, die laufen",
+        "done": "Abgeschlossene Korrekturen"
+      },
+      "empty": "Hier sind keine Seiten",
+      "more": "{count} weitere anzeigen",
+      "loading": "Board wird geladen",
+      "loadFailed": "Board konnte nicht geladen werden"
+    },
     "lists": {
       "label": "Website-Audit-Listen",
       "overview": "Übersicht",

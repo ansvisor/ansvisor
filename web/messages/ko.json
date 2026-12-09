@@ -10225,6 +10225,24 @@
       "templateFix": "한 번에 해결: <b>{gaps}</b> · {pages}개 페이지에 적용됨",
       "otherPages": "기타 페이지"
     },
+    "board": {
+      "label": "작업 상태별 페이지",
+      "viewLabel": "보기",
+      "view": {
+        "list": "목록",
+        "board": "보드"
+      },
+      "columns": {
+        "none": "작업 상태가 없는 페이지",
+        "todo": "시작할 수정 작업",
+        "in_progress": "진행 중인 수정 작업",
+        "done": "완료된 수정 작업"
+      },
+      "empty": "페이지가 없습니다",
+      "more": "{count}개 더 보기",
+      "loading": "보드를 불러오는 중",
+      "loadFailed": "보드를 불러오지 못했습니다"
+    },
     "lists": {
       "label": "Site Audit 목록",
       "overview": "개요",

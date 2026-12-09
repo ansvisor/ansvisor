@@ -9886,6 +9886,24 @@
       "templateFix": "Fix once: <b>{gaps}</b> · applies to {pages} pages",
       "otherPages": "Other pages"
     },
+    "board": {
+      "label": "Pages by work status",
+      "viewLabel": "View",
+      "view": {
+        "list": "List",
+        "board": "Board"
+      },
+      "columns": {
+        "none": "Pages with no work status yet",
+        "todo": "Fixes to start",
+        "in_progress": "Fixes under way",
+        "done": "Fixes finished"
+      },
+      "empty": "No pages here",
+      "more": "Show {count} more",
+      "loading": "Loading the board",
+      "loadFailed": "Couldn't load the board"
+    },
     "lists": {
       "label": "Site Audit lists",
       "overview": "Overview",

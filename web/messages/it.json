@@ -10259,6 +10259,24 @@
       "templateFix": "Correggi una sola volta: <b>{gaps}</b> · si applica a {pages} pagine",
       "otherPages": "Altre pagine"
     },
+    "board": {
+      "label": "Pagine per stato di lavorazione",
+      "viewLabel": "Vista",
+      "view": {
+        "list": "Elenco",
+        "board": "Bacheca"
+      },
+      "columns": {
+        "none": "Pagine senza stato di lavorazione",
+        "todo": "Correzioni da iniziare",
+        "in_progress": "Correzioni in corso",
+        "done": "Correzioni completate"
+      },
+      "empty": "Nessuna pagina qui",
+      "more": "Mostra altri {count}",
+      "loading": "Caricamento della bacheca",
+      "loadFailed": "Impossibile caricare la bacheca"
+    },
     "lists": {
       "label": "Elenchi di Audit del sito",
       "overview": "Panoramica",
