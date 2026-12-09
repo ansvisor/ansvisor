@@ -15650,6 +15650,7 @@
       "viewLabel": "Ansicht",
       "label": "Chancen nach Status",
       "note": "Karten rücken von selbst weiter, wenn ihre Arbeit im Aktionszentrum oder in Ihrem Workflow vorankommt. Öffnen Sie eine Karte, um sie zu schreiben oder weiterzusenden.",
+      "noteLabel": "Wie die Karten weiterrücken",
       "columns": {
         "new": "Neue Ideen, die auf einen Blick warten",
         "reviewed": "Angesehen, noch nicht weitergesendet",

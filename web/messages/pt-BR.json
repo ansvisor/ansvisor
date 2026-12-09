@@ -15645,6 +15645,7 @@
       "viewLabel": "Visualização",
       "label": "Oportunidades por status",
       "note": "Os cartões avançam sozinhos conforme o trabalho avança na Central de ações ou no seu fluxo de trabalho. Abra um cartão para escrevê-lo ou enviá-lo.",
+      "noteLabel": "Como os cartões avançam",
       "columns": {
         "new": "Ideias novas esperando uma olhada",
         "reviewed": "Vistas, ainda não enviadas",

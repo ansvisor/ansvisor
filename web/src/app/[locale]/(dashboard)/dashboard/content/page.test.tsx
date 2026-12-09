@@ -927,6 +927,25 @@ describe('the Board (?view=board)', () => {
     expect(board()!.querySelector('[data-column="new"] h3')?.textContent).toBe('New1');
   });
 
+  it('says how the cards move behind an (i) beside the switch, on the Board only (owner, 10 Dec 2026)', async () => {
+    // Its text is the button's description: the flow tip's sits beside it.
+    const boardTip = () => {
+      const tip = container.querySelector(
+        '[data-slot="info-tip"][aria-label="How the cards move"]',
+      );
+      return tip
+        ? document.getElementById(tip.getAttribute('aria-describedby')!)?.textContent
+        : undefined;
+    };
+    await render(false);
+    expect(boardTip()).toBeUndefined();
+
+    await act(async () => buttonNamed('Board').click());
+    expect(boardTip()).toBe(
+      'Cards move on by themselves as their work moves in the Action Center or your workflow. Open a card to write it or send it on.',
+    );
+  });
+
   it('opens from the URL and reads the list without its status, which comes back on the list', async () => {
     window.history.replaceState(null, '', '/dashboard/content?view=board&status=done');
     await render(false);

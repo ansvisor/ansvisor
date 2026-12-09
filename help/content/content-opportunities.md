@@ -67,9 +67,9 @@ Admins and managers tick rows, or the box in the header for every row shown, the
 
 ## See opportunities as a board
 
-The **List | Board** switch, beside **Available**, opens **Board**: one column per status, **New**, **Reviewed**, **Sent to Workflow**, **In Progress** and **Done**, each with how many opportunities it holds. A column keeps the list's order and shows 20; **Show more** adds the next ones. Dismissed and archived ones stay in the list. Its columns sit in one row: scroll sideways when they don't fit.
+The **List | Board** switch, beside **Available**, opens **Board**: one column per status, **New**, **Reviewed**, **Sent to Workflow**, **In Progress** and **Done**, each with its count. A column keeps the list's order and shows 20; **Show more** adds the next ones. Dismissed and archived ones aren't on it. Its columns sit in one row: scroll sideways when they don't fit.
 
-A card shows the opportunity's impact, score and type. Click its title to open it in the panel, where you write it, plan it or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow.
+A card shows the opportunity's impact, score and type. Its title opens it in the panel, to write, plan or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow; the (i) beside the switch says so.
 
 Filters and order work as on the list; columns are statuses. Page numbers and ticked rows are list-only. Column titles stay in view as you scroll down. The address keeps the view.
 

@@ -194,40 +194,39 @@ export function OpportunityColumns({
     </div>
   );
 
+  // How the cards move sits behind an (i) beside the List | Board switch
+  // (content/page.tsx): over the columns it took a line (owner, 10 Dec 2026).
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">{tBoard('note')}</p>
-      <StatusBoard
-        slot="opportunity-board"
-        label={tBoard('label')}
-        idPrefix="opportunity-board"
-        pageSize={OPPORTUNITY_BOARD_CARDS}
-        columns={OPPORTUNITY_BOARD_COLUMNS.map((status) => ({
-          key: status,
-          title: t(`status.${status}`),
-          hint: tBoard(`columns.${status}`),
-          dot: DOT_CLASS[STATUS_DOT[status] ?? 'muted'],
-          items: columns?.[status].items ?? [],
-          total: columns?.[status].total ?? 0,
-          onMore: () => onMore(status),
-          loadingMore: loadingMore === status,
-          // A failed read says so in every column, even over cards read before.
-          placeholder: columns && !failed ? undefined : placeholder,
-        }))}
-        cardKey={(opportunity) => opportunity.id}
-        renderCard={(opportunity) => (
-          <OpportunityCard
-            opportunity={opportunity}
-            title={aiText(opportunity.id, 'title', opportunity.title)}
-            onOpen={onOpen}
-            onReviewed={onReviewed}
-          />
-        )}
-        emptyText={tBoard('empty')}
-        moreText={(count) => tBoard('more', { count })}
-        moreAction="content.board.more"
-      />
-    </div>
+    <StatusBoard
+      slot="opportunity-board"
+      label={tBoard('label')}
+      idPrefix="opportunity-board"
+      pageSize={OPPORTUNITY_BOARD_CARDS}
+      columns={OPPORTUNITY_BOARD_COLUMNS.map((status) => ({
+        key: status,
+        title: t(`status.${status}`),
+        hint: tBoard(`columns.${status}`),
+        dot: DOT_CLASS[STATUS_DOT[status] ?? 'muted'],
+        items: columns?.[status].items ?? [],
+        total: columns?.[status].total ?? 0,
+        onMore: () => onMore(status),
+        loadingMore: loadingMore === status,
+        // A failed read says so in every column, even over cards read before.
+        placeholder: columns && !failed ? undefined : placeholder,
+      }))}
+      cardKey={(opportunity) => opportunity.id}
+      renderCard={(opportunity) => (
+        <OpportunityCard
+          opportunity={opportunity}
+          title={aiText(opportunity.id, 'title', opportunity.title)}
+          onOpen={onOpen}
+          onReviewed={onReviewed}
+        />
+      )}
+      emptyText={tBoard('empty')}
+      moreText={(count) => tBoard('more', { count })}
+      moreAction="content.board.more"
+    />
   );
 }
 
