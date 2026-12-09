@@ -8,7 +8,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const STARTED = '2026-10-29T10:00:00.000Z';
-const db = vi.hoisted(() => ({ stampedRuns: [], stampedBeforeToday: null, pendingPolls: [] }));
+const db = vi.hoisted(() => ({
+  stampedRuns: [],
+  stampedBeforeToday: null,
+  pendingPolls: [],
+  // The organization's members and row: none, so the opportunities step is skipped.
+  profile: null,
+}));
 
 vi.mock('../config/supabase.js', () => {
   const answer = (table, ops) => {
@@ -40,6 +46,12 @@ vi.mock('../config/supabase.js', () => {
         return { data: db.pendingPolls.shift() ?? [], error: null };
       case 'prompt_results':
         return { data: [{ id: 'result-1' }], error: null };
+      case 'profiles':
+        return { data: db.profile, error: null };
+      case 'organizations':
+        return db.profile
+          ? { data: { plan: 'growth', subscription_status: 'trialing' }, error: null }
+          : { data: null, error: null };
       default:
         return { data: null, error: null };
     }
@@ -91,8 +103,11 @@ const refreshRunDays = vi.hoisted(() => vi.fn());
 vi.mock('../lib/insights-rollups.js', () => ({ refreshRunDays }));
 vi.mock('../lib/ai-tracker.js', () => ({ runPrompt: vi.fn(), analyzeSentimentAI: vi.fn() }));
 vi.mock('../lib/opportunity-generator.js', () => ({ generateContentOpportunities: vi.fn() }));
-vi.mock('../lib/prompt-clusters.js', () => ({ refreshPromptClusters: vi.fn() }));
-vi.mock('../lib/site-pages.js', () => ({ refreshSitePages: vi.fn() }));
+vi.mock('../lib/prompt-clusters.js', () => ({ refreshPromptClusters: vi.fn(async () => {}) }));
+vi.mock('../lib/site-pages.js', () => ({ refreshSitePages: vi.fn(async () => {}) }));
+const firstSuggestPrompts = vi.hoisted(() => vi.fn());
+const autoSuggestPrompts = vi.hoisted(() => vi.fn());
+vi.mock('../lib/auto-prompt-suggestions.js', () => ({ autoSuggestPrompts, firstSuggestPrompts }));
 vi.mock('../lib/target-url-stats.js', () => ({ updateTargetUrlStats: vi.fn() }));
 vi.mock('../lib/citation-rows.js', () => ({ persistCitationRows: vi.fn() }));
 
@@ -101,8 +116,8 @@ const { processTrackingJob } = await import('./tracking-worker.js');
 const pending = (...ids) => ids.map((id) => ({ task_id: id, submitted_at: STARTED }));
 
 /** A full run, its drain polled every 15 s. */
-async function fullRun() {
-  const result = processTrackingJob({ brandId: 'b1', source: 'manual', job: { progress() {} } });
+async function fullRun(source = 'manual') {
+  const result = processTrackingJob({ brandId: 'b1', source, job: { progress() {} } });
   for (let i = 0; i < 10; i++) await vi.advanceTimersByTimeAsync(15_000);
   return result;
 }
@@ -112,6 +127,9 @@ beforeEach(() => {
   vi.stubEnv('CLORO_WEBHOOK_URL', 'https://api.example/cloro/callback');
   taskIds = 0;
   db.stampedBeforeToday = null;
+  db.profile = null;
+  firstSuggestPrompts.mockReset().mockResolvedValue({ refreshed: false });
+  autoSuggestPrompts.mockReset().mockResolvedValue({ refreshed: false });
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
   refreshRunDays.mockReset().mockResolvedValue(true);
 });
@@ -163,5 +181,28 @@ describe('processTrackingJob, a brand’s first run', () => {
 
     expect(refreshRunDays).not.toHaveBeenCalled();
     expect(settleTrackingRun.mock.calls[0][1]).toBeUndefined();
+  });
+});
+
+describe('processTrackingJob, the first prompt suggestions', () => {
+  beforeEach(() => {
+    db.stampedRuns = [];
+    db.pendingPolls = [pending('t1', 't2'), []];
+    db.profile = { organization_id: 'o1' };
+  });
+
+  it("writes them once a full run's answers are in, with the plan and subscription", async () => {
+    await fullRun();
+    expect(firstSuggestPrompts).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      expect.objectContaining({ orgId: 'o1', subscriptionStatus: 'trialing' }),
+    );
+    const [, { plan }] = firstSuggestPrompts.mock.calls[0];
+    expect(plan.limits.features).toContain('prompt_suggestions');
+  });
+
+  it('leaves them to the nightly check on a cron run', async () => {
+    await fullRun('cron');
+    expect(firstSuggestPrompts).not.toHaveBeenCalled();
   });
 });

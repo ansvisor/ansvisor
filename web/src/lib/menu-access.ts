@@ -9,14 +9,31 @@ import type { UserRole } from '@/types';
  * person can do there doesn't change.
  *
  * A section is named by its route under /dashboard ('content', 'audit',
- * 'insights'…), the name the database keeps (00374).
+ * 'insights'…), the name the database keeps (00374), or for a page that is a
+ * section of its own under an area's route, by OWN_SECTION_ROUTES.
  */
 
 /** On everyone's menu, always: where the work is. */
 export const ALWAYS_ON_SECTION = 'action-center';
 
-/** The section a route belongs to: '/dashboard/content/plan' → 'content'. */
+/**
+ * Pages under an area's route that are sections of their own: Visibility's
+ * Lost this week (/dashboard/insights/lost), so a role or a person can have
+ * it off their menu apart from Overview (owner, 2026-12-09). Before, it went
+ * with Overview's section, insights.
+ */
+const OWN_SECTION_ROUTES: Record<string, string> = {
+  '/dashboard/insights/lost': 'insights-lost',
+};
+
+/**
+ * The section a route belongs to: '/dashboard/content/plan' → 'content', and
+ * '/dashboard/insights/lost' → 'insights-lost' (OWN_SECTION_ROUTES).
+ */
 export function menuSectionOf(href: string): string | null {
+  for (const [route, own] of Object.entries(OWN_SECTION_ROUTES)) {
+    if (href === route || href.startsWith(`${route}/`)) return own;
+  }
   const [, root, section] = href.split('/');
   return root === 'dashboard' && section ? section : null;
 }
@@ -28,8 +45,8 @@ export interface MenuSectionEntry {
   title: string;
   icon: NavItem['icon'];
   /**
-   * For a tab of an area with a section of its own (Visibility's Mentions,
-   * Citations and Products, the Action Center's Agents): the area's title
+   * For a tab of an area with a section of its own (Visibility's Lost this
+   * week, Mentions, Citations and Products, the Action Center's Agents): the area's title
    * and the tab's own, as its page names it.
    */
   tab?: { of: string; title: string };
@@ -149,7 +166,8 @@ export function menuSectionsFor(chatAgentic: boolean, ads = false): string[] {
  * area Chat is in, right after it; AEO/GEO & Audit, Developers and Analytics
  * have it without Chat, right after Action Center. Ads, paid and earned
  * answers side by side, is for Founders & leaders, Growth and Analytics,
- * right after AI Referral Traffic where they have it.
+ * right after AI Referral Traffic where they have it. Lost this week goes
+ * wherever Overview (insights) does, right after it.
  */
 export const WORK_AREAS = [
   {
@@ -159,6 +177,7 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
+      'insights-lost',
       'competitors',
       'mentions',
       'traffic',
@@ -181,6 +200,7 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
+      'insights-lost',
       'competitors',
       'mentions',
       'citations',
@@ -194,6 +214,7 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
+      'insights-lost',
       'competitors',
       'prompts',
       'citations',
@@ -209,6 +230,7 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
+      'insights-lost',
       'prompts',
       'mentions',
       'shopping',
@@ -222,6 +244,7 @@ export const WORK_AREAS = [
       'agent',
       'agents',
       'insights',
+      'insights-lost',
       'competitors',
       'prompts',
       'mentions',
@@ -239,6 +262,7 @@ export const WORK_AREAS = [
       'action-center',
       'agents',
       'insights',
+      'insights-lost',
       'competitors',
       'prompts',
       'mentions',

@@ -200,6 +200,7 @@ describe('the menu', () => {
         'reports',
         'prompts',
         'insights',
+        'insights-lost',
         'mentions',
         'citations',
         'shopping',

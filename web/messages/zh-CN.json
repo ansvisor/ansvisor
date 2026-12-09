@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "概览",
+    "lostThisWeek": "本周失去",
     "chat": "聊天",
     "chatSetUp": "设置",
     "actionCenter": "行动中心",
@@ -11660,6 +11661,8 @@
       "trackFailed": "无法跟踪这些建议。",
       "openPrompts": "打开",
       "empty": "暂无 Prompt 建议。生成灵感以查看接下来要跟踪的内容。",
+      "firstListTitle": "正在生成您的首批建议",
+      "firstListBody": "Ansvisor 会根据您的品牌、竞争对手和首批回答来生成。首批结果到达几分钟后，建议会自动显示在这里。",
       "unrated": "这些建议尚未评定契合度。新建议在刷新时进行评定，受您方案的每月额度限制。",
       "noneRelevant": "目前没有与您的品牌高度契合的建议。刷新以获取新灵感。",
       "allTracked": "您正在跟踪所有契合的建议。刷新建议以获取更多灵感。",

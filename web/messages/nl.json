@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "Overzicht",
+    "lostThisWeek": "Deze week verloren",
     "chat": "Chat",
     "chatSetUp": "Instellen",
     "actionCenter": "Actiecentrum",
@@ -11712,6 +11713,8 @@
       "trackFailed": "Kan de suggesties niet volgen.",
       "openPrompts": "Openen",
       "empty": "Nog geen promptsuggesties. Genereer ideeën om te zien wat u als volgende kunt volgen.",
+      "firstListTitle": "Uw eerste suggesties worden geschreven",
+      "firstListBody": "Ansvisor schrijft ze op basis van uw merk, uw concurrenten en uw eerste antwoorden. Ze verschijnen hier vanzelf, een paar minuten nadat uw eerste resultaten binnen zijn.",
       "unrated": "Deze suggesties zijn nog niet beoordeeld op relevantie. Nieuwe suggesties worden beoordeeld wanneer ze worden vernieuwd, binnen de maandelijkse limiet van uw abonnement.",
       "noneRelevant": "Geen enkele suggestie sluit momenteel goed genoeg aan bij uw merk. Vernieuw voor nieuwe ideeën.",
       "allTracked": "U volgt al elke suggestie die aansluit. Vernieuw suggesties voor meer ideeën.",

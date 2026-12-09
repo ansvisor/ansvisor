@@ -663,3 +663,47 @@ describe('Opportunities with a topic not saved yet', () => {
     expect(sendTopicOpportunityToActionCenter).toHaveBeenCalledWith('b1', null, ['s1', 's2']);
   });
 });
+
+describe("Opportunities while the brand's first suggestions are written", () => {
+  const render = (firstListPending: boolean, isLocked = false) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked, reason: 'ended', adminName: null, openUpgrade: () => {} }}
+          >
+            <Opportunities
+              brandId="b1"
+              suggestions={[]}
+              trackedTopicIds={[]}
+              topics={null}
+              entities={null}
+              contentUsage={null}
+              onTracked={() => {}}
+              firstListPending={firstListPending}
+            />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      ),
+    );
+  const status = () => container.querySelector('[role="status"]');
+
+  it('says they are being written, with no link that would write them again', async () => {
+    await render(true);
+    expect(status()?.textContent).toContain('Writing your first suggestions');
+    expect(status()?.textContent).toContain('a few minutes after your first results come in');
+    expect(container.textContent).not.toContain('No prompt suggestions yet');
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('keeps the plain empty card for a brand that had a list, and where nothing runs', async () => {
+    await render(false);
+    expect(status()).toBeNull();
+    expect(container.textContent).toContain('No prompt suggestions yet');
+    expect(container.textContent).toContain('Open suggestions');
+    // A read-only workspace or the demo brand: no list is being written.
+    await render(true, true);
+    expect(status()).toBeNull();
+    expect(container.textContent).toContain('No prompt suggestions yet');
+  });
+});

@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "Panoramica",
+    "lostThisWeek": "Perso questa settimana",
     "chat": "Chat",
     "chatSetUp": "Configura",
     "actionCenter": "Centro azioni",
@@ -11721,6 +11722,8 @@
       "trackFailed": "Impossibile monitorare i suggerimenti.",
       "openPrompts": "Apri",
       "empty": "Ancora nessun suggerimento per i prompt. Genera idee per scoprire cosa monitorare dopo.",
+      "firstListTitle": "Stiamo scrivendo i tuoi primi suggerimenti",
+      "firstListBody": "Ansvisor li scrive a partire dal tuo brand, dai tuoi concorrenti e dalle tue prime risposte. Compaiono qui da soli pochi minuti dopo l'arrivo dei tuoi primi risultati.",
       "unrated": "Questi suggerimenti non sono ancora stati valutati per pertinenza. I nuovi suggerimenti vengono valutati al loro aggiornamento, nei limiti della quota mensile del tuo piano.",
       "noneRelevant": "Nessun suggerimento è attualmente abbastanza pertinente per il tuo brand. Aggiorna per nuove idee.",
       "allTracked": "Stai monitorando tutti i suggerimenti pertinenti. Aggiorna i suggerimenti per altre idee.",

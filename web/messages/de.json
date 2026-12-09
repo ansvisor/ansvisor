@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "Übersicht",
+    "lostThisWeek": "Diese Woche verloren",
     "chat": "Chat",
     "chatSetUp": "Einrichten",
     "actionCenter": "Aktionszentrum",
@@ -11722,6 +11723,8 @@
       "trackFailed": "Vorschläge konnten nicht getrackt werden.",
       "openPrompts": "Öffnen",
       "empty": "Noch keine Prompt-Vorschläge vorhanden. Generieren Sie Ideen, um zu sehen, was als Nächstes getrackt werden soll.",
+      "firstListTitle": "Ihre ersten Vorschläge werden geschrieben",
+      "firstListBody": "Ansvisor schreibt sie aus Ihrer Marke, Ihren Wettbewerbern und Ihren ersten Antworten. Sie erscheinen hier von selbst, wenige Minuten nachdem Ihre ersten Ergebnisse eingegangen sind.",
       "unrated": "Diese Vorschläge sind noch nicht auf ihre Eignung bewertet. Neue Vorschläge werden bei ihrer Aktualisierung bewertet, im Rahmen des monatlichen Kontingents Ihres Tarifs.",
       "noneRelevant": "Aktuell passt kein Vorschlag genau genug zu Ihrer Marke. Für neue Ideen aktualisieren.",
       "allTracked": "Sie tracken jeden passenden Vorschlag. Aktualisieren Sie die Vorschläge für weitere Ideen.",

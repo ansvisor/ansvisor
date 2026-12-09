@@ -807,6 +807,7 @@
   },
   "nav": {
     "overview": "Overview",
+    "lostThisWeek": "Lost this week",
     "chat": "Chat",
     "chatSetUp": "Set up",
     "actionCenter": "Action Center",
@@ -11354,6 +11355,8 @@
       "trackFailed": "Couldn't track the suggestions.",
       "openPrompts": "Open",
       "empty": "No prompt suggestions yet. Generate ideas to see what to track next.",
+      "firstListTitle": "Writing your first suggestions",
+      "firstListBody": "Ansvisor writes them from your brand, your competitors and your first answers. They show here by themselves a few minutes after your first results come in.",
       "unrated": "These suggestions aren't rated for fit yet. New suggestions are rated when they refresh, within a monthly allowance on your plan.",
       "noneRelevant": "No suggestion fits your brand closely enough right now. Refresh for new ideas.",
       "allTracked": "You're tracking every suggestion that fits. Refresh suggestions for more ideas.",

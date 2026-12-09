@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "Vue d'ensemble",
+    "lostThisWeek": "Perdu cette semaine",
     "chat": "Chat",
     "chatSetUp": "Configurer",
     "actionCenter": "Centre d'actions",
@@ -11725,6 +11726,8 @@
       "trackFailed": "Impossible de suivre les suggestions.",
       "openPrompts": "Ouvrir",
       "empty": "Aucune suggestion de prompt pour le moment. Générez des idées pour voir quoi suivre ensuite.",
+      "firstListTitle": "Rédaction de vos premières suggestions",
+      "firstListBody": "Ansvisor les rédige à partir de votre marque, de vos concurrents et de vos premières réponses. Elles s'affichent ici d'elles-mêmes quelques minutes après l'arrivée de vos premiers résultats.",
       "unrated": "La pertinence de ces suggestions n'a pas encore été évaluée. Les nouvelles suggestions sont évaluées lors de leur actualisation, dans la limite du quota mensuel de votre forfait.",
       "noneRelevant": "Aucune suggestion ne correspond suffisamment à votre marque pour le moment. Actualisez pour obtenir de nouvelles idées.",
       "allTracked": "Vous suivez toutes les suggestions pertinentes. Actualisez les suggestions pour plus d'idées.",

@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "Resumen",
+    "lostThisWeek": "Perdido esta semana",
     "chat": "Chat",
     "chatSetUp": "Configurar",
     "actionCenter": "Centro de acciones",
@@ -11716,6 +11717,8 @@
       "trackFailed": "No se han podido monitorizar las sugerencias.",
       "openPrompts": "Abrir",
       "empty": "Aún no hay sugerencias de prompts. Genere ideas para ver qué monitorizar a continuación.",
+      "firstListTitle": "Escribiendo sus primeras sugerencias",
+      "firstListBody": "Ansvisor las escribe a partir de su marca, sus competidores y sus primeras respuestas. Aparecen aquí solas unos minutos después de que lleguen sus primeros resultados.",
       "unrated": "Estas sugerencias aún no están evaluadas para su ajuste. Las nuevas sugerencias se evalúan cuando se actualizan, dentro del límite mensual de su plan.",
       "noneRelevant": "Ninguna sugerencia se ajusta lo suficiente a su marca en este momento. Actualice para obtener nuevas ideas.",
       "allTracked": "Ya está monitorizando todas las sugerencias pertinentes. Actualice las sugerencias para ver más ideas.",

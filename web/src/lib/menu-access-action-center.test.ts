@@ -35,6 +35,8 @@ describe('the menu’s sections', () => {
     expect(MENU_SECTIONS).toEqual([
       'agent',
       'insights',
+      // Lost this week, a section of its own under Overview's address (2026-12-09).
+      'insights-lost',
       'mentions',
       'citations',
       'shopping',

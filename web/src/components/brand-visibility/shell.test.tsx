@@ -225,11 +225,16 @@ describe('Visibility’s header and tabs', () => {
     expect(
       [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
     ).toEqual(['Overview', 'Lost this week', 'Mentions']);
-    // Lost this week is under the Overview's address: hiding the Overview hides it too.
+    // Lost this week is a section of its own, though under the Overview's
+    // address: hiding one leaves the other.
     await render('/dashboard/mentions', <Tab />, ['insights']);
     expect(
       [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
-    ).toEqual(['Mentions', 'Citations']);
+    ).toEqual(['Lost this week', 'Mentions', 'Citations']);
+    await render('/dashboard/mentions', <Tab />, ['insights-lost']);
+    expect(
+      [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
+    ).toEqual(['Overview', 'Mentions', 'Citations']);
   });
 
   it('read the run line at once, beside the tab’s reads, and fill it in', async () => {

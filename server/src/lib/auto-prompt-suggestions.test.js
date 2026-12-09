@@ -28,6 +28,7 @@ const {
   AUTO_SUGGEST_EVERY_DAYS,
   autoSuggestPrompts,
   everyNeedCovered,
+  firstSuggestPrompts,
   renewalDue,
   suggestionsDue,
 } = await import('./auto-prompt-suggestions.js');
@@ -46,12 +47,17 @@ beforeEach(() => {
   db = {
     topics: [{ id: 't1' }],
     waiting: 0,
+    // Lists the brand ever had, decided or not (firstSuggestPrompts).
+    ever: 0,
     last: new Date(NOW - 8 * DAY).toISOString(),
     error: null,
     read(q) {
       if (this.error) return { data: null, error: this.error };
       if (q.table === 'topics') return { data: this.topics, error: null };
-      if (q.head) return { count: this.waiting, error: null };
+      if (q.head) {
+        const waitingOnly = q.filters.some(([, col]) => col === 'status');
+        return { count: waitingOnly ? this.waiting : this.ever, error: null };
+      }
       return { data: this.last ? [{ generated_at: this.last }] : [], error: null };
     },
   };
@@ -160,6 +166,64 @@ describe('autoSuggestPrompts', () => {
     await expect(run()).resolves.toEqual({ refreshed: false });
     db.error = new Error('read failed');
     await expect(run()).resolves.toEqual({ refreshed: false });
+    expect(log.error).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('firstSuggestPrompts', () => {
+  const first = (over = {}) => firstSuggestPrompts('b1', { orgId: 'o1', plan, log, ...over });
+
+  it('writes the first list for a brand that never had one', async () => {
+    await expect(first()).resolves.toEqual({ refreshed: true, count: 2, reason: 'first' });
+    expect(refreshBrandSuggestions).toHaveBeenCalledExactlyOnceWith('b1', {
+      orgId: 'o1',
+      log,
+      plan,
+    });
+  });
+
+  it('leaves a brand that had a list, decided or not, or has no topic, or a plan without them', async () => {
+    db.ever = 5;
+    await first();
+    db.ever = 0;
+    db.topics = [];
+    await first();
+    db.topics = [{ id: 't1' }];
+    await first({ plan: { limits: { features: ['content_optimization'] } } });
+    expect(refreshBrandSuggestions).not.toHaveBeenCalled();
+  });
+
+  it('starts no cost for a workspace without an active subscription (read-only)', async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    try {
+      await expect(first({ subscriptionStatus: 'canceled' })).resolves.toEqual({
+        refreshed: false,
+      });
+      expect(refreshBrandSuggestions).not.toHaveBeenCalled();
+      await expect(first({ subscriptionStatus: 'trialing' })).resolves.toMatchObject({
+        refreshed: true,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('writes it once when two runs finish together', async () => {
+    let finish;
+    refreshBrandSuggestions.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const one = first();
+    await expect(first()).resolves.toEqual({ refreshed: false });
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+    finish([{ id: 's1' }]);
+    await expect(one).resolves.toEqual({ refreshed: true, count: 1, reason: 'first' });
+    expect(refreshBrandSuggestions).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs a failure instead of throwing', async () => {
+    refreshBrandSuggestions.mockRejectedValue(new Error('model down'));
+    await expect(first()).resolves.toEqual({ refreshed: false });
+    db.error = new Error('read failed');
+    await expect(first()).resolves.toEqual({ refreshed: false });
     expect(log.error).toHaveBeenCalledTimes(2);
   });
 });

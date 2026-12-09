@@ -17,7 +17,7 @@ import { readBrandAliases } from '../lib/brand-aliases-read.js';
 import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.js';
 import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
-import { autoSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
+import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
@@ -1111,6 +1111,16 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
       // The suggestions' plan carries the free trial's marks (plan-guard), so
       // a trial's list is the full one (suggestionTarget).
       const suggestionPlan = org ? applyNoCardTrial(applyTrialAiBudget(plan, org), org) : plan;
+      // A brand's first list as soon as its first answers are in, beside the
+      // opportunities below; the nightly run's own check follows them.
+      if (isFullRun && source !== 'cron') {
+        firstSuggestPrompts(brandId, {
+          orgId: brand.organization_id,
+          plan: suggestionPlan,
+          subscriptionStatus: org?.subscription_status ?? null,
+          log: logger,
+        });
+      }
       if (hasFeature(plan, 'content_optimization')) {
         refreshPromptClusters(brandId)
           .catch((err) => {
