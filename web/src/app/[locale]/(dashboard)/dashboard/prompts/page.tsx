@@ -261,7 +261,7 @@ import {
   metricValue,
   type PromptLocationMatrix,
 } from '@/lib/prompt-location-matrix';
-import { readUrlChoice } from '@/lib/url-state';
+import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
 import { formatCompactNumber, formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
 import {
@@ -1315,6 +1315,22 @@ function EditPromptDialog({
   );
 }
 
+/**
+ * The Prompt Volumes card's lists: High opportunity first, All a click away
+ * (the user, 2026-12-09). Kept in the URL as ?volumes=all: ?view is the
+ * Prompts tab's own.
+ */
+const VOLUMES_VIEWS = ['opportunity', 'all'] as const;
+type VolumesView = (typeof VOLUMES_VIEWS)[number];
+
+function TabCount({ count }: { count: number }) {
+  return (
+    <span className="rounded-full bg-muted px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+      {formatNumber(count)}
+    </span>
+  );
+}
+
 function KpiCard({
   title,
   icon: Icon,
@@ -1389,6 +1405,14 @@ function volumeErrorMessage(
 
 export default function PromptsPage() {
   const [search, setSearch] = useState('');
+  const [volumesView, setVolumesView] = useState<VolumesView>('opportunity');
+  useEffect(() => {
+    setVolumesView(readUrlChoice('volumes', VOLUMES_VIEWS, 'opportunity'));
+  }, []);
+  const changeVolumesView = (next: VolumesView) => {
+    setVolumesView(next);
+    writeUrlParams({ volumes: next }, { volumes: 'opportunity' });
+  };
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
   const [visibility, setVisibility] = useState<Record<string, PromptVisibilitySummary>>({});
@@ -2105,11 +2129,14 @@ export default function PromptsPage() {
     volumes.flatMap((v) => v.keywords.map((k) => k.trim().toLowerCase())),
   ).size;
 
-  const filtered = volumes.filter(
-    (v) =>
-      v.promptText.toLowerCase().includes(search.toLowerCase()) ||
-      v.intent.toLowerCase().includes(search.toLowerCase()),
-  );
+  const matchesSearch = (v: PromptVolume) =>
+    v.promptText.toLowerCase().includes(search.toLowerCase()) ||
+    v.intent.toLowerCase().includes(search.toLowerCase());
+  const filtered = volumes.filter(matchesSearch);
+  // The search reads both lists of the Prompt Volumes card.
+  const filteredOpportunities = opportunityRows.filter(matchesSearch);
+  // With no prompt on the High opportunity list, the card shows All alone.
+  const shownVolumesView: VolumesView = opportunityRows.length > 0 ? volumesView : 'all';
 
   // Without an active plan the quota reads 0 of 0: not used up. The analyses
   // stay clickable, and open the plan dialog.
@@ -2757,9 +2784,9 @@ export default function PromptsPage() {
                 </Card>
               </div>
 
-              {/* Prompt Volume Table */}
+              {/* Prompt Volumes: High opportunity first, All a click away (the user, 2026-12-09). */}
               <Card>
-                <CardHeader className="pb-3">
+                <CardHeader className="pb-2">
                   <div className="flex items-center justify-between gap-4 flex-wrap">
                     <CardTitle className="text-sm font-medium">{tPrompts('title')}</CardTitle>
                     <div className="relative w-60">
@@ -2774,150 +2801,169 @@ export default function PromptsPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="ps-6">{tCommon('prompt')}</TableHead>
-
-                        <ColHead className="text-end" tooltip={tVolumes('googleTip')}>
-                          {tVolumes('googleColumn')}
-                        </ColHead>
-                        <ColHead className="text-end" tooltip={tVolumes('aiTip')}>
-                          {tVolumes('aiColumn')}
-                        </ColHead>
-                        <ColHead className="text-center" tooltip={tVolumes('intentTip')}>
-                          {tVolumes('intent')}
-                        </ColHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filtered.map((row) => (
-                        <TableRow key={row.id} className="hover:bg-muted/50">
-                          <TableCell className="ps-6 font-medium text-sm max-w-[280px]">
-                            <span className="line-clamp-1">{row.promptText}</span>
-                          </TableCell>
-
-                          <TableCell className="text-end tabular-nums text-sm text-muted-foreground">
-                            {formatNumber(row.totalGoogleVolume)}
-                          </TableCell>
-                          <TableCell className="text-end">
-                            <EstimateRange
-                              estimate={estimateOf(row)}
-                              handle={volumeTableNote}
-                              compact
-                              className="text-sm font-semibold"
-                            />
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                'text-xs whitespace-nowrap',
-                                INTENT_COLORS[row.intent] || '',
-                              )}
+                  <Tabs
+                    value={shownVolumesView}
+                    onValueChange={(v) => changeVolumesView(v as VolumesView)}
+                    className="gap-0"
+                  >
+                    {opportunityRows.length > 0 && (
+                      <div className="px-6 pb-2">
+                        <TabsList variant="line" aria-label={tPrompts('title')}>
+                          <TabsTrigger value="opportunity">
+                            <Eye className="size-3.5 text-emerald-500" />
+                            {tVolumes('tabOpportunity')}
+                            <TabCount count={filteredOpportunities.length} />
+                          </TabsTrigger>
+                          <TabsTrigger value="all">
+                            {tCommon('all')}
+                            <TabCount count={filtered.length} />
+                          </TabsTrigger>
+                        </TabsList>
+                      </div>
+                    )}
+                    <TabsContent value="opportunity">
+                      <p className="px-6 pb-1 text-xs text-muted-foreground">
+                        {tVolumes('opportunitySub')}
+                      </p>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="ps-6">{tCommon('prompt')}</TableHead>
+                            <ColHead
+                              className="text-end"
+                              tooltip={tVolumes('opportunityVolumeTip')}
                             >
-                              {intentLabel(row.intent)}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  <EstimateNoteTooltip handle={volumeTableNote} />
-                  {filtered.length === 0 && (
-                    <div className="py-10 text-center text-sm text-muted-foreground">
-                      {tPrompts('noSearchMatch')}
-                    </div>
-                  )}
+                              {tPrompts('similarTopics.aiTitle')}
+                            </ColHead>
+                            <ColHead className="text-center" tooltip={tVolumes('intentTipShort')}>
+                              {tVolumes('intent')}
+                            </ColHead>
+                            <ColHead
+                              className="text-end pe-6"
+                              tooltip={tVolumes('opportunityLevelTip', {
+                                high: formatCompactNumber(OPPORTUNITY_HIGH_VOLUME),
+                                min: formatCompactNumber(OPPORTUNITY_MIN_VOLUME),
+                              })}
+                            >
+                              {tVolumes('opportunity')}
+                            </ColHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredOpportunities.map((row) => (
+                            <TableRow key={row.id} className="hover:bg-muted/50">
+                              <TableCell className="ps-6 font-medium text-sm">
+                                {row.promptText}
+                              </TableCell>
+                              <TableCell className="text-end">
+                                <EstimateRange
+                                  estimate={estimateOf(row)}
+                                  handle={opportunityTableNote}
+                                  compact
+                                  className="text-sm font-semibold"
+                                />
+                              </TableCell>
+                              <TableCell className="text-center">
+                                <Badge
+                                  variant="outline"
+                                  className={cn('text-xs', INTENT_COLORS[row.intent] || '')}
+                                >
+                                  {intentLabel(row.intent)}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-end pe-6">
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    'text-xs',
+                                    opportunityLevel(
+                                      row.estAiVolume,
+                                      estimateOf(row).confidence,
+                                    ) === 'high'
+                                      ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+                                      : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
+                                  )}
+                                >
+                                  {opportunityLevel(row.estAiVolume, estimateOf(row).confidence) ===
+                                  'high'
+                                    ? tVolumes('levelHigh')
+                                    : tVolumes('levelMedium')}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      <EstimateNoteTooltip handle={opportunityTableNote} />
+                      {filteredOpportunities.length === 0 && (
+                        <div className="py-10 text-center text-sm text-muted-foreground">
+                          {tPrompts('noSearchMatch')}
+                        </div>
+                      )}
+                    </TabsContent>
+                    <TabsContent value="all">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="ps-6">{tCommon('prompt')}</TableHead>
+
+                            <ColHead className="text-end" tooltip={tVolumes('googleTip')}>
+                              {tVolumes('googleColumn')}
+                            </ColHead>
+                            <ColHead className="text-end" tooltip={tVolumes('aiTip')}>
+                              {tVolumes('aiColumn')}
+                            </ColHead>
+                            <ColHead className="text-center" tooltip={tVolumes('intentTip')}>
+                              {tVolumes('intent')}
+                            </ColHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filtered.map((row) => (
+                            <TableRow key={row.id} className="hover:bg-muted/50">
+                              <TableCell className="ps-6 font-medium text-sm max-w-[280px]">
+                                <span className="line-clamp-1">{row.promptText}</span>
+                              </TableCell>
+
+                              <TableCell className="text-end tabular-nums text-sm text-muted-foreground">
+                                {formatNumber(row.totalGoogleVolume)}
+                              </TableCell>
+                              <TableCell className="text-end">
+                                <EstimateRange
+                                  estimate={estimateOf(row)}
+                                  handle={volumeTableNote}
+                                  compact
+                                  className="text-sm font-semibold"
+                                />
+                              </TableCell>
+                              <TableCell className="text-center">
+                                <Badge
+                                  variant="outline"
+                                  className={cn(
+                                    'text-xs whitespace-nowrap',
+                                    INTENT_COLORS[row.intent] || '',
+                                  )}
+                                >
+                                  {intentLabel(row.intent)}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      <EstimateNoteTooltip handle={volumeTableNote} />
+                      {filtered.length === 0 && (
+                        <div className="py-10 text-center text-sm text-muted-foreground">
+                          {tPrompts('noSearchMatch')}
+                        </div>
+                      )}
+                    </TabsContent>
+                  </Tabs>
                   <div className="px-6 py-2 border-t">
                     <p className="text-xs text-muted-foreground">{tVolumes('footnote')}</p>
                   </div>
                 </CardContent>
               </Card>
-
-              {/* High Opportunity Prompts */}
-              {opportunityRows.length > 0 && (
-                <Card>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center gap-2">
-                      <Eye className="h-4 w-4 text-emerald-500" />
-                      <CardTitle className="text-sm font-medium">
-                        {tVolumes('opportunityTitle')}
-                      </CardTitle>
-                      <span className="text-xs text-muted-foreground ms-1">
-                        {tVolumes('opportunitySub')}
-                      </span>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-0">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead className="ps-6">{tCommon('prompt')}</TableHead>
-                          <ColHead className="text-end" tooltip={tVolumes('opportunityVolumeTip')}>
-                            {tPrompts('similarTopics.aiTitle')}
-                          </ColHead>
-                          <ColHead className="text-center" tooltip={tVolumes('intentTipShort')}>
-                            {tVolumes('intent')}
-                          </ColHead>
-                          <ColHead
-                            className="text-end pe-6"
-                            tooltip={tVolumes('opportunityLevelTip', {
-                              high: formatCompactNumber(OPPORTUNITY_HIGH_VOLUME),
-                              min: formatCompactNumber(OPPORTUNITY_MIN_VOLUME),
-                            })}
-                          >
-                            {tVolumes('opportunity')}
-                          </ColHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {opportunityRows.map((row) => (
-                          <TableRow key={row.id} className="hover:bg-muted/50">
-                            <TableCell className="ps-6 font-medium text-sm">
-                              {row.promptText}
-                            </TableCell>
-                            <TableCell className="text-end">
-                              <EstimateRange
-                                estimate={estimateOf(row)}
-                                handle={opportunityTableNote}
-                                compact
-                                className="text-sm font-semibold"
-                              />
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Badge
-                                variant="outline"
-                                className={cn('text-xs', INTENT_COLORS[row.intent] || '')}
-                              >
-                                {intentLabel(row.intent)}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-end pe-6">
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  'text-xs',
-                                  opportunityLevel(row.estAiVolume, estimateOf(row).confidence) ===
-                                    'high'
-                                    ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
-                                    : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-                                )}
-                              >
-                                {opportunityLevel(row.estAiVolume, estimateOf(row).confidence) ===
-                                'high'
-                                  ? tVolumes('levelHigh')
-                                  : tVolumes('levelMedium')}
-                              </Badge>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                    <EstimateNoteTooltip handle={opportunityTableNote} />
-                  </CardContent>
-                </Card>
-              )}
             </div>
           )}
         </TabPanel>

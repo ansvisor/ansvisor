@@ -2634,3 +2634,95 @@ describe('the Board (?layout=board)', () => {
     expect(container.querySelector('[data-action^="prompts.board.move"]')).toBeNull();
   });
 });
+
+describe('the Prompt Volumes card', () => {
+  const decaf: Prompt = { ...prompt, id: 'p2', text: 'Best decaf coffee?' };
+  // Three keywords close together: a confident estimate, on the High opportunity list.
+  const confident = (p: Prompt, estAiVolume: number) => ({
+    ...volumeOf(p, estAiVolume),
+    keywords: ['a', 'b', 'c'],
+    googleVolumes: { a: estAiVolume * 2, b: estAiVolume * 2.5, c: estAiVolume * 3 },
+  });
+  const open = async (volumes: unknown[]) => {
+    actions.getPromptsPageData.mockResolvedValue({
+      promptSets: [{ prompts: [prompt, decaf] }],
+      visibility: {},
+      positions: {},
+      improving: {},
+      volumes,
+      quota: { used: 1, limit: 10, remaining: 9 },
+    });
+    await render(false);
+  };
+  const search = () =>
+    container.querySelector<HTMLInputElement>('input[placeholder="Search prompts…"]')!;
+  const card = () => search().closest<HTMLElement>('[data-slot="card"]')!;
+  const tabs = () => [...card().querySelectorAll<HTMLElement>('[role="tab"]')];
+  const tab = (name: string) => tabs().find((t) => t.textContent?.startsWith(name))!;
+  const selected = () => tabs().find((t) => t.getAttribute('aria-selected') === 'true');
+  const rows = () => [...card().querySelectorAll('tbody tr')].map((tr) => tr.textContent ?? '');
+
+  beforeEach(() => {
+    nav.pathname = '/dashboard/prompts/insights';
+    // The Prompt Volumes chart sizes itself to its box.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('opens on High opportunity, with All a click away', async () => {
+    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
+    expect(tabs().map((t) => t.textContent)).toEqual(['High opportunity1', 'All2']);
+    expect(selected()).toBe(tab('High opportunity'));
+    expect(card().textContent).toContain('Prompts with highest estimated AI search demand');
+    // A low-confidence estimate isn't listed on its own, however large.
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toContain(prompt.text);
+    expect(rows()[0]).toContain('High');
+    // The old second card is gone: one card, one title.
+    expect(container.textContent).not.toContain('High Opportunity Prompts');
+
+    await act(async () => tab('All').click());
+    expect(selected()).toBe(tab('All'));
+    expect(rows().map((r) => r.includes(decaf.text))).toEqual([false, true]);
+    expect(window.location.search).toBe('?volumes=all');
+
+    await act(async () => tab('High opportunity').click());
+    expect(window.location.search).toBe('');
+  });
+
+  it('opens on All when the link says so', async () => {
+    window.history.replaceState(null, '', '/?volumes=all');
+    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
+    expect(selected()).toBe(tab('All'));
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('searches both lists, and their counts say what matches', async () => {
+    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(search(), 'decaf');
+      search().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(tabs().map((t) => t.textContent)).toEqual(['High opportunity0', 'All1']);
+    expect(rows()).toHaveLength(0);
+    expect(card().textContent).toContain('No prompts match your search.');
+    await act(async () => tab('All').click());
+    expect(rows()).toEqual([expect.stringContaining(decaf.text)]);
+  });
+
+  it('shows All alone, without tabs, when no prompt is on the High opportunity list', async () => {
+    window.history.replaceState(null, '', '/?volumes=opportunity');
+    await open([volumeOf(prompt, 400)]);
+    expect(card().querySelector('[role="tablist"]')).toBeNull();
+    expect(rows()).toEqual([expect.stringContaining(prompt.text)]);
+    expect(card().textContent).not.toContain('Prompts with highest estimated AI search demand');
+  });
+});

@@ -17251,8 +17251,8 @@
       "intent": "意图",
       "intentTip": "AI 分析检测到的搜索意图。不同意图反映用户提问的方式。",
       "intentTipShort": "检测到的搜索意图。",
-      "opportunityTitle": "高机会 Prompt",
       "opportunitySub": "预估 AI 搜索需求最高的 Prompt",
+      "tabOpportunity": "高机会",
       "opportunity": "机会",
       "levelHigh": "高",
       "levelMedium": "中"

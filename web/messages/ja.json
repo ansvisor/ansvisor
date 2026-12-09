@@ -17302,8 +17302,8 @@
       "intent": "インテント",
       "intentTip": "AI分析で検出された検索インテント。インテントの違いは、ユーザーが検索をどう表現するかを示します。",
       "intentTipShort": "検出された検索インテント。",
-      "opportunityTitle": "オポチュニティの高いPrompt",
       "opportunitySub": "推定AI検索需要が最も高いPrompt",
+      "tabOpportunity": "高オポチュニティ",
       "opportunity": "オポチュニティ",
       "levelHigh": "高",
       "levelMedium": "中"

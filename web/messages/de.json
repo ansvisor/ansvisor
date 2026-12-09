@@ -17313,8 +17313,8 @@
       "intent": "Intent",
       "intentTip": "Die von der KI-Analyse erkannte Suchintention. Verschiedene Intents zeigen, wie Nutzer ihre Anfragen formulieren.",
       "intentTipShort": "Die erkannte Suchintention.",
-      "opportunityTitle": "Prompts mit hohem Potenzial",
       "opportunitySub": "Prompts mit der höchsten geschätzten KI-Suchnachfrage",
+      "tabOpportunity": "Hohes Potenzial",
       "opportunity": "Potenzial",
       "levelHigh": "Hoch",
       "levelMedium": "Mittel"

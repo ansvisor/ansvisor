@@ -17307,8 +17307,8 @@
       "intent": "Intención",
       "intentTip": "La intención de búsqueda detectada por el análisis de IA. Las distintas intenciones indican cómo formulan sus consultas los usuarios.",
       "intentTipShort": "La intención de búsqueda detectada.",
-      "opportunityTitle": "Prompts de alta oportunidad",
       "opportunitySub": "Prompts con la mayor demanda de búsqueda en IA estimada",
+      "tabOpportunity": "Alta oportunidad",
       "opportunity": "Oportunidad",
       "levelHigh": "Alta",
       "levelMedium": "Media"

@@ -17298,8 +17298,8 @@
       "intent": "Niyet",
       "intentTip": "AI analizinin tespit ettiği arama niyeti. Farklı niyetler, kullanıcıların sorgularını nasıl kurduğunu gösterir.",
       "intentTipShort": "Tespit edilen arama niyeti.",
-      "opportunityTitle": "Yüksek fırsatlı Prompt'lar",
       "opportunitySub": "Tahmini AI arama talebi en yüksek Prompt'lar",
+      "tabOpportunity": "Yüksek fırsat",
       "opportunity": "Fırsat",
       "levelHigh": "Yüksek",
       "levelMedium": "Orta"

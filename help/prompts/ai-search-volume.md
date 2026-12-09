@@ -33,7 +33,7 @@ Volumes fetched over six months ago count one level less; **Refresh Volumes** on
 
 ## Low-confidence estimates
 
-A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. **High Opportunity Prompts** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume.
+A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. The **High opportunity** tab of **Prompt Volumes** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume.
 
 ## Read a range
 
