@@ -22,6 +22,7 @@ import { dayChunks, HISTORY_CHUNK_DAYS, refreshCitationsDaily } from '../citatio
 import { AI_VOLUME_MULTIPLIER } from '../intent-extraction.js';
 import { refreshInsightsDaily, utcDay } from '../insights-rollups.js';
 import { refreshMentionsDaily, refreshPerceptionSnapshots } from '../mentions-rollups.js';
+import { refreshLostSnapshot } from '../lost-snapshot.js';
 import { parseResponse } from '../response-parser.js';
 import { summarizeVolumes } from '../volume-analysis.js';
 import {
@@ -464,10 +465,10 @@ async function firstRollupDay(db, brandId) {
  * Rebuild the rollups the pages read, over the demo's whole month, with the
  * nightly run's own functions; Insights, Citations and Mentions side by side
  * (each takes its own lock), the Perception views once the Mentions rollups
- * are in. Each refresh call rewrites its days in one statement, so a page
- * read meanwhile sees the old days or the new ones, never none. Throws when
- * one fails: a demo with empty charts is rebuilt on the next visit instead
- * of shown.
+ * are in, Lost this week's view once the Insights ones are. Each refresh
+ * call rewrites its days in one statement, so a page read meanwhile sees the
+ * old days or the new ones, never none. Throws when one fails: a demo with
+ * empty charts is rebuilt on the next visit instead of shown.
  */
 async function refreshRollups(brandId, dayFrom, dayTo) {
   const citations = async () => {
@@ -484,8 +485,14 @@ async function refreshRollups(brandId, dayFrom, dayTo) {
     await refreshPerceptionSnapshots(brandId);
     return true;
   };
+  // Lost this week's stored view (00595) follows the Insights rollups.
+  const insights = async () => {
+    if (!(await refreshInsightsDaily(brandId, dayFrom, dayTo))) return false;
+    await refreshLostSnapshot(brandId);
+    return true;
+  };
   const [insightsOk, citationsOk, mentionsOk] = await Promise.all([
-    refreshInsightsDaily(brandId, dayFrom, dayTo),
+    insights(),
     citations(),
     mentions(),
   ]);
@@ -552,6 +559,7 @@ export const core = {
     'mentions_terms_daily_all', // 00536, with mentions_terms_daily
     'mentions_terms_daily_packed', // 00540, with mentions_terms_daily_all
     'mentions_perception_snapshots',
+    'visibility_lost_snapshots', // 00595, with insights_prompt_daily
     // Queued by the prompt and domain triggers while the demo is rewritten;
     // cleared once the rollups above are rebuilt.
     'insights_rollup_rebuilds',

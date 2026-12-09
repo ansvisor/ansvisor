@@ -13,7 +13,9 @@ import { weekWindows, type DayRange, type PortfolioBrand } from '@/lib/portfolio
  *
  * - visibility: the AI visibility score over a week of the daily rollups,
  *   as Visibility reads a 7-day range (ai_visibility_aggregates_daily);
- * - lost prompts: Lost this week's (visibility_lost_prompts);
+ * - lost prompts: Lost this week's (visibility_lost_prompts), read from the
+ *   view stored per brand after its rollups refresh (00595), so the page
+ *   doesn't work each brand's week out on every open;
  * - open actions: new, in progress or on hold, as the Action Center counts;
  * - the latest report's date.
  *

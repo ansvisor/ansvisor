@@ -27,8 +27,15 @@ vi.mock('./mentions-rollups.js', () => ({
   refreshPerceptionSnapshots: (...a) => refreshPerceptionSnapshots(...a),
 }));
 
+// Lost this week's stored view (00595); its own behavior is in lost-snapshot.test.js.
+const refreshLostSnapshot = vi.fn();
+vi.mock('./lost-snapshot.js', () => ({
+  refreshLostSnapshot: (...a) => refreshLostSnapshot(...a),
+}));
+
 import {
   rebuildQueuedInsightsRollups,
+  refreshBrandDays,
   refreshInsightsDaily,
   refreshForCompletedRun,
   sweepInsightsRollups,
@@ -86,6 +93,7 @@ beforeEach(() => {
   refreshMentionsDaily.mockReset().mockResolvedValue(true);
   refreshPerceptionSnapshots.mockReset().mockResolvedValue(true);
   refreshMentionTermsDaily.mockReset().mockResolvedValue(true);
+  refreshLostSnapshot.mockReset().mockResolvedValue(true);
   rebuildQueuedCitationRollups.mockReset().mockResolvedValue({ rebuilt: 0, failed: 0 });
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2026-08-21T05:30:00Z'));
@@ -188,6 +196,45 @@ describe('refreshForCompletedRun', () => {
     await refreshForCompletedRun('brand-1', '2026-08-20T23:45:00Z');
     expect(refreshPerceptionSnapshots).toHaveBeenCalledWith('brand-1');
   });
+
+  // 00595: the stamp doesn't wait for it (seconds for a large brand).
+  it('stores Lost this week’s view once the Insights rollups refreshed, without waiting', async () => {
+    rpc.mockResolvedValue({ error: null });
+    refreshLostSnapshot.mockReturnValue(new Promise(() => {}));
+    const done = await refreshForCompletedRun('brand-1', '2026-08-21T03:10:00Z');
+    expect(done).toMatchObject({ ok: true });
+    expect(refreshLostSnapshot).toHaveBeenCalledWith('brand-1');
+  });
+
+  // A failed refresh rolled back: the stored view still matches the rollups.
+  it('leaves Lost this week’s view alone when the Insights refresh failed', async () => {
+    rpc.mockResolvedValue({ error: { message: 'boom' } });
+    await refreshForCompletedRun('brand-1', '2026-08-21T03:10:00Z');
+    expect(refreshLostSnapshot).not.toHaveBeenCalled();
+  });
+});
+
+describe('refreshBrandDays', () => {
+  it('refreshes every rollup for the days, then the stored views', async () => {
+    rpc.mockResolvedValue({ error: null });
+    const done = await refreshBrandDays('brand-1', '2026-08-20', '2026-08-21');
+    expect(done).toEqual({
+      insights: true,
+      citations: true,
+      mentions: true,
+      perception: true,
+      lost: true,
+    });
+    expect(refreshPerceptionSnapshots).toHaveBeenCalledWith('brand-1');
+    expect(refreshLostSnapshot).toHaveBeenCalledWith('brand-1');
+  });
+
+  it('skips Lost this week’s view when the Insights refresh failed', async () => {
+    rpc.mockResolvedValue({ error: { message: 'boom' } });
+    const done = await refreshBrandDays('brand-1', '2026-08-20', '2026-08-21');
+    expect(done).toMatchObject({ insights: false, lost: false });
+    expect(refreshLostSnapshot).not.toHaveBeenCalled();
+  });
 });
 
 describe('sweepInsightsRollups', () => {
@@ -221,6 +268,7 @@ describe('sweepInsightsRollups', () => {
     expect(refreshCitationsDaily).toHaveBeenCalledWith('b', '2026-08-19', '2026-08-21');
     expect(refreshMentionsDaily).toHaveBeenCalledWith('b', '2026-08-19', '2026-08-21');
     expect(refreshPerceptionSnapshots.mock.calls).toEqual([['a'], ['b']]);
+    expect(refreshLostSnapshot.mock.calls).toEqual([['a'], ['b']]);
     expect(rebuildQueuedCitationRollups).toHaveBeenCalledTimes(1);
   });
 
@@ -254,6 +302,8 @@ describe('sweepInsightsRollups', () => {
 
     expect(res).toEqual({ refreshed: 2, failed: 1 });
     expect(rpc).toHaveBeenCalledTimes(3);
+    // The failed brand's rollups are as they were: its stored view still fits them.
+    expect(refreshLostSnapshot.mock.calls).toEqual([['b'], ['c']]);
   });
 
   it('gives up quietly when the brand list cannot be read', async () => {
@@ -288,6 +338,8 @@ describe('rebuildQueuedInsightsRollups (00192)', () => {
     // and so does the view precomputed from them (00241).
     expect(refreshMentionTermsDaily).toHaveBeenCalledWith('b1', '2026-06-01', '2026-08-10');
     expect(refreshPerceptionSnapshots).toHaveBeenCalledWith('b1');
+    // Lost this week's stored view no longer lists it either (00595).
+    expect(refreshLostSnapshot).toHaveBeenCalledWith('b1');
     // Only if nothing re-queued the brand meanwhile.
     expect(queueDeletes).toEqual([
       [
@@ -309,6 +361,7 @@ describe('rebuildQueuedInsightsRollups (00192)', () => {
     expect(queueDeletes[0][0]).toEqual(['eq', 'brand_id', 'b2']);
     // Nothing of b1's was rebuilt: its precomputed views aren't recomputed.
     expect(refreshPerceptionSnapshots.mock.calls).toEqual([['b2']]);
+    expect(refreshLostSnapshot.mock.calls).toEqual([['b2']]);
   });
 
   it('keeps the entry when the Perception rollups fail to rebuild', async () => {

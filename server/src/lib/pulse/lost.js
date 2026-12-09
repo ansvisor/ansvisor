@@ -9,7 +9,8 @@ import { logger } from '../logger.js';
  * brand last week and this week, with answers, names it nowhere ('gone') or
  * 2 or more places lower ('dropped').
  *
- * No AI requests: one read of the rollups per brand and week.
+ * No AI requests: one read per brand and week, of the view stored after the
+ * brand's rollups refresh (00595) when it is that week's, else of the rollups.
  */
 
 /** The lost spots an e-mail or the Slack Pulse names; the rest are counted. */
