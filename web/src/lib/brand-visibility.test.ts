@@ -201,8 +201,9 @@ describe('a tab’s link', () => {
     expect(brandVisibilityTabHref('citations', null, '?range=7d')).toBe('/dashboard/citations');
   });
 
-  it('carries only the country and topic to Lost this week and back', () => {
-    // Lost this week compares fixed weeks on every engine.
+  it('carries the country, topic and a matching period to Lost, and back', () => {
+    // Lost compares pairs of windows on every engine: no engine, and only a
+    // range with a matching period carries.
     expect(
       brandVisibilityTabHref('lost', 'overview', '?range=90d&model=chatgpt-web&topic=t1&region=de'),
     ).toBe('/dashboard/insights/lost?region=de&topic=t1');
@@ -212,8 +213,38 @@ describe('a tab’s link', () => {
     expect(brandVisibilityTabHref('lost', 'citations', '?preset=7d')).toBe(
       '/dashboard/insights/lost',
     );
-    expect(brandVisibilityTabHref('lost', 'lost', '?region=de&cell=x')).toBe(
-      '/dashboard/insights/lost?region=de&cell=x',
+    expect(brandVisibilityTabHref('lost', 'lost', '?region=de&cell=x&period=day')).toBe(
+      '/dashboard/insights/lost?region=de&cell=x&period=day',
+    );
+  });
+
+  it('opens Lost on the period a picked range matches', () => {
+    expect(brandVisibilityTabHref('lost', 'overview', '?range=30d&region=de')).toBe(
+      '/dashboard/insights/lost?period=month&region=de',
+    );
+    expect(brandVisibilityTabHref('lost', 'citations', '?preset=30d')).toBe(
+      '/dashboard/insights/lost?period=month',
+    );
+    expect(brandVisibilityTabHref('lost', 'mentions', '?range=24h')).toBe(
+      '/dashboard/insights/lost?period=day',
+    );
+    // The Overview's own 24 hours (its latest run) is no pick: Lost opens on its week.
+    expect(brandVisibilityTabHref('lost', 'overview', '?range=24h')).toBe(
+      '/dashboard/insights/lost',
+    );
+  });
+
+  it('opens the others on 30 days from Lost’s 30 days, else on their defaults', () => {
+    expect(brandVisibilityTabHref('overview', 'lost', '?period=month&topic=t1')).toBe(
+      '/dashboard/insights?range=30d&topic=t1',
+    );
+    expect(brandVisibilityTabHref('citations', 'lost', '?period=month')).toBe(
+      '/dashboard/citations?preset=30d',
+    );
+    // 30 days is Mentions' own default.
+    expect(brandVisibilityTabHref('mentions', 'lost', '?period=month')).toBe('/dashboard/mentions');
+    expect(brandVisibilityTabHref('overview', 'lost', '?period=day&region=de')).toBe(
+      '/dashboard/insights?region=de',
     );
   });
 

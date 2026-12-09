@@ -1,8 +1,8 @@
 ---
-title: Visibility’s Lost this week tab
+title: Visibility’s Lost prompts tab
 route: /dashboard/insights/lost
-keywords: [lost this week, lost prompts, lost spots, dropped out, moved down, took your place, back from last week, win back, compare answers, cited pages, weekly losses]
-synonyms: [which prompts did we lose, where did we drop, who replaced us, prompts we stopped appearing in, lost rankings, what changed this week]
+keywords: [lost prompts, lost this week, lost spots, dropped out, moved down, took your place, today vs yesterday, last 7 days, last 30 days, compare periods, win back, compare answers, cited pages, daily losses, weekly losses, monthly losses]
+synonyms: [which prompts did we lose, where did we drop, who replaced us, prompts we stopped appearing in, lost rankings, what changed this week, what changed today, what changed this month]
 plan: all
 updated: 2026-12-09
 last_checked: 2026-12-09
@@ -11,16 +11,32 @@ app_version: 0.3.0
 approved: false
 sources: [docs/guides/answer-engine-insights.mdx]
 ---
-**Lost this week** is a tab of **Visibility**, next to **Overview**. It lists the prompts where AI answers named you last week and no longer do, or name you much lower, and who took your place. Open it from the tabs under Visibility's header. It has its own line in **Settings › Menu access**, so an admin can hide it from a role's menu without hiding the **Overview**, or the other way round.
+**Lost prompts** is a tab of **Visibility**, next to **Overview**. It lists the prompts where AI answers named you in an earlier period and no longer do, or name you much lower, and who took your place. Open it from the tabs under Visibility's header. It has its own line in **Settings › Menu access**, so an admin can hide it from a role's menu without hiding the **Overview**, or the other way round.
+
+## Pick the periods to compare
+
+**Compare**, above the summary, picks the two periods set side by side:
+
+- **Today vs yesterday**: the latest day with answers against the day before. When today's run isn't in yet, the tab compares the latest day and says so. A day usually holds one answer per prompt and engine, so a day's changes are often noise.
+- **Last 7 days vs the 7 before**, the default.
+- **Last 30 days vs the 30 before**.
+
+Every line of the tab names the two periods with their dates. A 30-day range picked on the **Overview** or **Citations** opens the tab on 30 days, and its 30 days open those tabs on 30 days.
+
+## When there is too little to compare
+
+Losses need answers in the earlier period to compare with. When it has none, for example because tracking began later, the tab says so and names the day tracking began. When fewer than half of its days have answers, it says there's too little to compare and suggests a shorter period, instead of listing losses that are only gaps in tracking. When a few days are missing, a line says how many have answers.
+
+For brands with more than 1,000 prompts, 30 days are counted after each run and show the time they were counted; until the first count, the tab says they're being prepared. With a **Country** or **Topic** filter, these brands compare a day or 7 days, not 30.
 
 ## What counts as a lost spot
 
-A spot is one prompt on one AI engine. It's lost when the engine named you in at least one answer last week, and this week it answered but either:
+A spot is one prompt on one AI engine. It's lost when the engine named you in at least one answer in the earlier period, and in the later one it answered but either:
 
 - named you in none of its answers (**Dropped out**), or
 - named you 2 or more places lower, on average (**Moved down**).
 
-This week is the 7 days up to the latest day with answers, shown under the summary; last week is the 7 days before it. A prompt that got no answers in either week isn't counted. While a day is still being counted, a note says the list may change after the next run.
+A prompt that got no answers in either period isn't counted. While a day is still being counted, a note says the list may change after the next run.
 
 ## The summary and cards
 
@@ -28,21 +44,21 @@ The summary says how many spots you lost and on how many prompts, which competit
 
 Three cards follow:
 
-- **Spots lost**, with last week's count for comparison.
-- **Took the most**: where you lost a spot, the competitor named in more answers than the week before. This one did it most often.
-- **Back from last week**: of the spots lost last week, how many name you again this week at about your earlier place.
+- **Spots lost**, with the earlier period's count for comparison.
+- **Took the most**: where you lost a spot, the competitor named in more answers than in the earlier period. This one did it most often.
+- **Won back**: of the spots lost in the earlier period, how many name you again at about your earlier place.
 
 The **Country** and **Topic** filters above the summary narrow every part of the tab. They stay set when you switch to the **Overview** and back.
 
 ## The Lost prompts table
 
-Each row is one lost spot: the prompt, the engine, your place last week and this week (**Not named** when it no longer names you) and the competitor that took your place. Dropped-out rows come first. **Engine** and **Took your place** narrow the table when there is more than one to choose from.
+Each row is one lost spot: the prompt, the engine, your place in the earlier and the later period (**Not named** when it no longer names you) and the competitor that took your place. Dropped-out rows come first. **Engine** and **Took your place** narrow the table when there is more than one to choose from.
 
-Pick a row to compare its answers below the table. The first row is open when you arrive, and the open row stays in the page address, so a shared link opens on it.
+Pick a row to compare its answers below the table. The first row is open when you arrive, and the open row and the periods stay in the page address, so a shared link opens on them.
 
-## Compare last week's answer with this week's
+## Compare the two answers
 
-Two columns show the newest answer from each week: last week's newest that named you, and this week's newest. Each shows your place, a short excerpt with your brand and competitors highlighted, and the pages it cited. A **+** marks a page cited only this week, a **−** one cited only last week, and a **•** one cited in both. A new page in this week's answer is often why a competitor moved up.
+Two columns show the newest answer from each period: the earlier period's newest that named you, and the later period's newest. Each shows your place, a short excerpt with your brand and competitors highlighted, and the pages it cited. A **+** marks a page cited only in the newer answer, a **−** one cited only in the older one, and a **•** one cited in both. A new page in the newer answer is often why a competitor moved up.
 
 **Open the answer** shows a whole answer, and **All answers** opens the prompt's page.
 
@@ -50,6 +66,6 @@ Two columns show the newest answer from each week: last week's newest that named
 
 **Ask why in Chat** asks Chat why you lost your place in that engine's answer, naming the competitor that took it. Chat reads the answers and sources to explain.
 
-Admins and managers can click **Create action** to add a win-back action to the Action Center. It is filled in for you: a title naming the prompt and the engine, why it was lost, the **Recover** category, **High** priority for a spot you dropped out of and **Medium** for one you moved down in, and the prompt attached. Change anything before you save it.
+Admins and managers can click **Create action** to add a win-back action to the Action Center. It is filled in for you: a title naming the prompt and the engine, why it was lost with the periods' dates, the **Recover** category, **High** priority for a spot you dropped out of and **Medium** for one you moved down in, and the prompt attached. Change anything before you save it.
 
 The tab only reads answers you already have: it runs no prompts and makes no AI requests of its own.

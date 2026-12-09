@@ -223,7 +223,8 @@ describe('the Visibility group', () => {
     expect(getDashboardNavLabel('Overview', translateNav)).toBe('nav.overview');
     expect(messages.nav.overview).toBe('Overview');
     expect(getDashboardNavLabel('Lost this week', translateNav)).toBe('nav.lostThisWeek');
-    expect(messages.nav.lostThisWeek).toBe('Lost this week');
+    // The menu's name for Lost: it compares a day, 7 days or 30 days, not only the week.
+    expect(messages.nav.lostThisWeek).toBe('Lost prompts');
     expect(messages.nav.mentions).toBe('Mentions');
     expect(messages.nav.citations).toBe('Citations');
   });

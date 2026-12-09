@@ -75,11 +75,18 @@ const third: LostCell = {
   text: 'Is a coffee bean subscription worth it?',
 };
 const data: LostPrompts = {
+  period: 'week',
+  days: 7,
   complete: true,
   asOf: '2026-12-08',
+  latestDay: '2026-12-08',
   cells: [gone, third, dropped],
   lastWeekLost: 4,
   regained: 2,
+  coverage: { nowDays: 7, beforeDays: 7, firstDay: '2026-10-01' },
+  storedAt: null,
+  preparing: false,
+  tooLarge: false,
 };
 
 const answers: LostAnswers = {
@@ -111,7 +118,7 @@ let container: HTMLDivElement;
 let root: Root;
 const state = { engine: '', rival: '', cell: '' };
 
-async function render(over: Partial<LostPrompts> = {}) {
+async function render(over: Partial<LostPrompts> = {}, today = '2026-12-09') {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -126,6 +133,7 @@ async function render(over: Partial<LostPrompts> = {}) {
           onRival={(v) => (state.rival = v)}
           cell={state.cell}
           onCell={(v) => (state.cell = v)}
+          today={today}
         />
       </NextIntlClientProvider>,
     );
@@ -154,18 +162,20 @@ afterEach(() => {
   container.remove();
 });
 
-describe('Lost this week', () => {
-  it('sums the week up: spots, prompts, who took the most, where, and last week’s back', async () => {
+describe('Lost', () => {
+  it('sums the 7 days up: spots, prompts, who took the most, where, and the earlier’s back', async () => {
     await render();
     expect(text('[data-slot="lost-summary"]')).toContain(
-      'This week you lost 3 spots in AI answers, on 3 prompts. Northbound Roasters took 2 of them. Most on ChatGPT (2).',
+      'In the last 7 days you lost 3 spots in AI answers, on 3 prompts. Northbound Roasters took 2 of them. Most on ChatGPT (2).',
     );
+    expect(text('[data-slot="lost-range"]')).toBe('Dec 2 – Dec 8, against Nov 25 – Dec 1');
     expect(text('[data-slot="lost-summary"]')).toContain(
-      'Dec 2 – Dec 8, against the 7 days before',
+      '2 of the 4 spots lost in the 7 days before are back',
     );
-    expect(text('[data-slot="lost-summary"]')).toContain("2 of last week's 4 lost spots are back");
+    expect(text('[data-slot="lost-summary"]')).not.toContain('Counted at');
     expect(container.textContent).toContain('Spots lost');
-    expect(container.textContent).toContain('3 prompts · 4 last week');
+    expect(container.textContent).toContain('3 prompts · 4 in the 7 days before');
+    expect(container.textContent).toContain('Won back');
     expect(container.textContent).toContain('Took the most');
     expect(container.textContent).toContain('2 of 4');
   });
@@ -200,12 +210,14 @@ describe('Lost this week', () => {
       promptId: gone.promptId,
       platform: 'chatgpt-web',
       asOf: '2026-12-08',
+      days: 7,
       region: null,
       rivalName: 'Northbound Roasters',
     });
     const before = container.querySelector('[data-slot="lost-answer-before"]')!;
     const now = container.querySelector('[data-slot="lost-answer-now"]')!;
-    expect(before.textContent).toContain('Last week · Nov 25 – Dec 1 · Dec 1');
+    expect(before.textContent).toContain('7 days before · Nov 25 – Dec 1 · Dec 1');
+    expect(now.textContent).toContain('Last 7 days · Dec 2 – Dec 8');
     expect(before.textContent).toContain('You: #2');
     expect([...before.querySelectorAll('mark')].map((m) => m.textContent)).toEqual([
       'Brewline Coffee',
@@ -242,7 +254,7 @@ describe('Lost this week', () => {
     expect(container.querySelector('[data-testid="new-action-sheet"]')).not.toBeNull();
     expect(sheet.props?.initial).toEqual({
       title: `Win back “${gone.text}” on ChatGPT`,
-      why: 'ChatGPT named us in 7 of 7 answers last week and in none this week. Northbound Roasters took our place.',
+      why: 'ChatGPT named us in 7 of 7 answers in the 7 days before (Nov 25 – Dec 1) and in none in the last 7 days (Dec 2 – Dec 8). Northbound Roasters took our place.',
       category: 'recover',
       priority: 'high',
       promptIds: [gone.promptId],
@@ -261,16 +273,100 @@ describe('Lost this week', () => {
       container.querySelector<HTMLButtonElement>('[data-action="lost.askWhyRow"]')!.click();
     });
     expect(fill).toHaveBeenCalledWith(
-      `Why did we lose our place in ChatGPT's answer to “${gone.text}” this week? Northbound Roasters took our place.`,
+      `Why did we lose our place in ChatGPT's answer to “${gone.text}” in the last 7 days? Northbound Roasters took our place.`,
     );
   });
 
   it('says when nothing was lost, and when there is no data yet', async () => {
     await render({ cells: [], lastWeekLost: 0, regained: 0 });
-    expect(text('[data-slot="lost-summary"]')).toContain('Nothing lost this week');
+    expect(text('[data-slot="lost-summary"]')).toContain(
+      'Nothing lost: every prompt that named you in the 7 days before still does in the last 7 days',
+    );
     expect(container.querySelector('[data-slot="lost-table"]')).toBeNull();
-    expect(container.textContent).toContain('Nothing lost last week');
+    expect(container.textContent).toContain('Nothing lost in the 7 days before');
     await render({ asOf: null, cells: [] });
     expect(container.textContent).toContain('No answers yet.');
+  });
+});
+
+describe('Lost by period', () => {
+  const day: Partial<LostPrompts> = {
+    period: 'day',
+    days: 1,
+    asOf: '2026-12-09',
+    latestDay: '2026-12-09',
+    coverage: { nowDays: 1, beforeDays: 1, firstDay: '2026-10-01' },
+  };
+
+  it('compares today with yesterday, and the answers of those two days', async () => {
+    await render(day);
+    expect(text('[data-slot="lost-summary"]')).toContain(
+      'Today you lost 3 spots in AI answers, on 3 prompts.',
+    );
+    expect(text('[data-slot="lost-range"]')).toBe('Dec 9, against Dec 8');
+    expect(text('[data-slot="lost-summary"]')).not.toContain("Today's run isn't in yet");
+    expect(container.textContent).toContain('3 prompts · 4 yesterday');
+    await act(async () => {});
+    expect(getLostAnswers.mock.calls[0][1]).toMatchObject({ asOf: '2026-12-09', days: 1 });
+    expect(text('[data-slot="lost-answer-before"]')).toContain('Yesterday · Dec 8');
+    expect(text('[data-slot="lost-answer-now"]')).toContain('Today · Dec 9');
+  });
+
+  it('names the latest day when today’s run isn’t in yet', async () => {
+    await render({ ...day, asOf: '2026-12-08', latestDay: '2026-12-08' });
+    expect(text('[data-slot="lost-summary"]')).toContain('On Dec 8 you lost 3 spots');
+    expect(text('[data-slot="lost-summary"]')).toContain(
+      "Today's run isn't in yet: Dec 8 is the latest day tracked.",
+    );
+    expect(text('[data-slot="lost-range"]')).toBe('Dec 8, against Dec 7');
+  });
+
+  it('compares 30 days with the 30 before, and says when they were counted', async () => {
+    await render({
+      period: 'month',
+      days: 30,
+      coverage: { nowDays: 30, beforeDays: 30, firstDay: '2026-09-01' },
+      storedAt: '2026-12-09T06:00:00Z',
+    });
+    expect(text('[data-slot="lost-summary"]')).toContain(
+      'In the last 30 days you lost 3 spots in AI answers',
+    );
+    expect(text('[data-slot="lost-range"]')).toBe('Nov 9 – Dec 8, against Oct 10 – Nov 8');
+    expect(text('[data-slot="lost-summary"]')).toContain('Counted at Dec 9');
+    expect(text('[data-slot="lost-summary"]')).not.toContain('earlier days hold answers');
+  });
+
+  it('says how many earlier days hold answers when some don’t', async () => {
+    await render({ coverage: { nowDays: 7, beforeDays: 5, firstDay: '2026-11-27' } });
+    expect(text('[data-slot="lost-summary"]')).toContain('5 of the 7 earlier days hold answers.');
+    expect(container.querySelector('[data-slot="lost-table"]')).not.toBeNull();
+  });
+
+  it('lists no losses when the earlier window holds too little to compare', async () => {
+    await render({
+      period: 'month',
+      days: 30,
+      coverage: { nowDays: 30, beforeDays: 9, firstDay: '2026-10-31' },
+    });
+    expect(text('[data-slot="lost-coverage"]')).toBe(
+      'Too little to compare: only 9 of the 30 earlier days (Oct 10 – Nov 8) hold answers, as tracking began on Oct 31. Pick a shorter period.',
+    );
+    expect(container.querySelector('[data-slot="lost-table"]')).toBeNull();
+    expect(container.textContent).not.toContain('you lost');
+
+    await render({ coverage: { nowDays: 6, beforeDays: 0, firstDay: '2026-12-03' } });
+    expect(text('[data-slot="lost-coverage"]')).toBe(
+      'Nothing to compare yet: there are no answers in the 7 days before (Nov 25 – Dec 1). Tracking began on Dec 3.',
+    );
+    expect(container.querySelector('[data-slot="lost-table"]')).toBeNull();
+  });
+
+  it('says when a large brand’s 30 days are being counted, or can’t take a filter', async () => {
+    await render({ period: 'month', days: 30, asOf: null, cells: [], preparing: true });
+    expect(container.textContent).toContain('The 30 days are being counted for this brand.');
+    await render({ period: 'month', days: 30, asOf: null, cells: [], tooLarge: true });
+    expect(container.textContent).toContain(
+      'With a country or topic, 30 days are compared for brands with up to 1,000 prompts.',
+    );
   });
 });

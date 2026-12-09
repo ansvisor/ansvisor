@@ -22,6 +22,7 @@ import {
   type LostAnswer,
   type LostAnswers,
   type LostCell,
+  type LostWords,
 } from '@/lib/lost-prompts';
 import { cn } from '@/lib/utils';
 import { getLostAnswers } from '@/lib/visibility-reads';
@@ -36,8 +37,8 @@ const MARK: Record<CitedMark, { glyph: string; className: string }> = {
 };
 
 /**
- * The open row of Lost this week: the prompt on its engine, last week's
- * answer that named the brand beside this week's, each cut to the passage
+ * The open row of Lost: the prompt on its engine, the earlier window's
+ * answer that named the brand beside the latest window's, each cut to the passage
  * around the names (the brand's, and the competitor that took its place),
  * with the pages each cites marked against the other. Create action opens
  * the New action form filled in for this prompt; Ask why in Chat puts the
@@ -47,15 +48,18 @@ export function LostCompare({
   brandId,
   cell,
   asOf,
+  days,
   region,
-  labels,
+  words,
 }: {
   brandId: string;
   cell: LostCell;
   asOf: string;
+  /** The window length in days: 1, 7 or 30. */
+  days: number;
   region: string | null;
-  /** Each week's days as shown: "Nov 25 – Dec 1". */
-  labels: { before: string; now: string };
+  /** The pair compared and each window's days as shown: "Nov 25 – Dec 1". */
+  words: LostWords;
 }) {
   const t = useTranslations('lost.compare');
   const tReadOnly = useTranslations('readOnly.actions');
@@ -72,6 +76,7 @@ export function LostCompare({
       promptId: cell.promptId,
       platform: cell.platform,
       asOf,
+      days,
       region,
       rivalName: cell.rival?.name ?? null,
     })
@@ -80,7 +85,7 @@ export function LostCompare({
     return () => {
       cancelled = true;
     };
-  }, [brandId, cell, asOf, region, attempt]);
+  }, [brandId, cell, asOf, days, region, attempt]);
 
   useEffect(() => {
     if (!adding) return;
@@ -102,11 +107,17 @@ export function LostCompare({
       why: [
         cell.kind === 'gone'
           ? t('actionWhyGone', {
+              ...words,
               engine,
               mentions: cell.before.mentions,
               answers: cell.before.answers,
             })
-          : t('actionWhyDropped', { engine, before: before ?? '', now: now ?? '' }),
+          : t('actionWhyDropped', {
+              ...words,
+              engine,
+              placeBefore: before ?? '',
+              placeNow: now ?? '',
+            }),
         cell.rival ? t('actionWhyRival', { rival: cell.rival.name }) : null,
       ]
         .filter(Boolean)
@@ -115,10 +126,10 @@ export function LostCompare({
       priority: cell.kind === 'gone' ? ('high' as const) : ('medium' as const),
       promptIds: [cell.promptId],
     }),
-    [t, cell, engine, before, now],
+    [t, words, cell, engine, before, now],
   );
   const question = [
-    t('askQuestion', { engine, prompt: cell.text }),
+    t('askQuestion', { ...words, engine, prompt: cell.text }),
     cell.rival ? t('askQuestionRival', { rival: cell.rival.name }) : null,
   ]
     .filter(Boolean)
@@ -187,14 +198,14 @@ export function LostCompare({
         <>
           <div className="grid gap-3 md:grid-cols-2">
             <AnswerColumn
-              title={t('before', { range: labels.before })}
+              title={t('before', { w: words.w, range: words.before })}
               answer={answers?.before ?? null}
               pages={pages.before}
               names={names}
               side="before"
             />
             <AnswerColumn
-              title={t('now', { range: labels.now })}
+              title={t('now', { w: words.w, range: words.now })}
               answer={answers?.now ?? null}
               pages={pages.now}
               names={names}

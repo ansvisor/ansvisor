@@ -29,7 +29,7 @@
 import supabaseAdmin from '../config/supabase.js';
 import { logger } from './logger.js';
 import { rebuildQueuedCitationRollups, refreshCitationsDaily } from './citations-rollups.js';
-import { refreshLostSnapshot } from './lost-snapshot.js';
+import { refreshLostMonthSnapshot, refreshLostSnapshot } from './lost-snapshot.js';
 import {
   refreshMentionTermsDaily,
   refreshMentionsDaily,
@@ -100,8 +100,12 @@ export async function refreshForCompletedRun(brandId, runStartedAtIso) {
   // shouldn't wait on three more reads.
   const perception = Promise.resolve(refreshPerceptionSnapshots(brandId)).catch(() => false);
   // Lost this week follows the Insights rollups alone, which a failed
-  // refresh left as they were. A large brand's takes seconds: not waited for.
-  if (each.insights) void refreshLostSnapshot(brandId);
+  // refresh left as they were, then Lost's 30 days (00598), which the
+  // database stores at most once in 6 hours for the same day. A large
+  // brand's take seconds: not waited for.
+  if (each.insights) {
+    void refreshLostSnapshot(brandId).then(() => refreshLostMonthSnapshot(brandId));
+  }
   return {
     ok: each.insights,
     rollups: each.insights && each.citations && each.mentions,
@@ -251,11 +255,14 @@ export async function sweepInsightsRollups({ days = SWEEP_DAYS } = {}) {
     const ok = await refreshInsightsDaily(brand.id, dayFrom, dayTo);
     const citationsOk = await refreshCitationsDaily(brand.id, dayFrom, dayTo);
     const mentionsOk = await refreshMentionsDaily(brand.id, dayFrom, dayTo);
-    // The precomputed Perception view (00241) and Lost this week's (00595)
-    // follow the rollups as they now are; one that fails leaves its tab on the
-    // live read: logged, not counted.
+    // The precomputed Perception view (00241) and Lost's week (00595) and 30
+    // days (00598) follow the rollups as they now are; one that fails leaves
+    // its tab on the live read: logged, not counted.
     await refreshPerceptionSnapshots(brand.id);
-    if (ok) await refreshLostSnapshot(brand.id);
+    if (ok) {
+      await refreshLostSnapshot(brand.id);
+      await refreshLostMonthSnapshot(brand.id);
+    }
     if (ok && citationsOk && mentionsOk) refreshed++;
     else failed++;
   }

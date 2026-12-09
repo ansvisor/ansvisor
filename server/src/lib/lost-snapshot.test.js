@@ -8,7 +8,8 @@ vi.mock('../config/supabase.js', () => ({ default: { rpc: (...a) => rpc(...a) } 
 const log = { error: vi.fn(), warn: vi.fn(), info: vi.fn() };
 vi.mock('./logger.js', () => ({ logger: log, default: log }));
 
-const { refreshLostSnapshot, resetLostSnapshots } = await import('./lost-snapshot.js');
+const { refreshLostMonthSnapshot, refreshLostSnapshot, resetLostSnapshots } =
+  await import('./lost-snapshot.js');
 
 beforeEach(() => {
   rpc.mockReset();
@@ -62,5 +63,34 @@ describe('refreshLostSnapshot (00595)', () => {
     // Done: the next ask stores again.
     await refreshLostSnapshot('b1');
     expect(rpc).toHaveBeenCalledTimes(4);
+  });
+
+  it('stores the 30 days (00598) through its own function, queued apart from the week', async () => {
+    let release;
+    rpc.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
+    rpc.mockResolvedValue({ error: null, data: false });
+
+    const week = refreshLostSnapshot('b1');
+    const month = refreshLostMonthSnapshot('b1');
+    // The week still runs: the 30 days don't wait in its queue.
+    expect(rpc.mock.calls.map(([fn]) => fn)).toEqual([
+      'refresh_visibility_lost_snapshot',
+      'refresh_visibility_lost_month_snapshot',
+    ]);
+    expect(rpc).toHaveBeenLastCalledWith('refresh_visibility_lost_month_snapshot', {
+      p_brand_id: 'b1',
+    });
+    release({ error: null });
+    // Skipped by the database (a store from the last 6 hours) is still a success.
+    await expect(Promise.all([week, month])).resolves.toEqual([true, true]);
+  });
+
+  it('logs a failed 30-day store with its function', async () => {
+    rpc.mockResolvedValue({ error: { message: 'timeout' } });
+    await expect(refreshLostMonthSnapshot('b1')).resolves.toBe(false);
+    expect(log.error).toHaveBeenCalledWith(
+      expect.objectContaining({ fn: 'refresh_visibility_lost_month_snapshot' }),
+      '[lost-snapshot] store failed',
+    );
   });
 });

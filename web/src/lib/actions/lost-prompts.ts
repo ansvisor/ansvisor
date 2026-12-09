@@ -4,39 +4,50 @@ import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { mentionExcerpt } from '@/lib/mention-match';
 import {
-  lostWeeks,
+  LOST_PERIODS,
+  lostWindows,
   parseLostPrompts,
   type LostAnswer,
   type LostAnswers,
+  type LostPeriod,
   type LostPrompts,
 } from '@/lib/lost-prompts';
 import type { Citation } from '@/types';
 
 /**
- * Visibility › Lost this week (development plan, item 5). Reads only, as
- * the caller: the list through visibility_lost_prompts (00591, which checks
- * the brand is theirs), the answers under row-level security.
+ * Visibility › Lost (development plan, item 5). Reads only, as the caller:
+ * the list through visibility_lost_period (00598, which checks the brand is
+ * theirs), the answers under row-level security.
  */
 
 export interface LostFilters {
   region?: string | null;
   topicId?: string | null;
+  /** The pair of windows compared; the week (7 days against 7) unless given. */
+  period?: LostPeriod | null;
 }
 
 /**
- * The prompts lost on an engine this week. Null with no function yet
- * (PGRST202, a build before 00591) or for a brand the caller can't see.
+ * The prompts lost on an engine in the period. A database before 00598
+ * answers with the week whatever the period (visibility_lost_prompts). Null
+ * with neither function (PGRST202) or for a brand the caller can't see.
  */
 export async function getLostPrompts(
   brandId: string,
   filters: LostFilters = {},
 ): Promise<LostPrompts | null> {
   const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('visibility_lost_prompts', {
+  const period: LostPeriod =
+    filters.period && LOST_PERIODS.includes(filters.period) ? filters.period : 'week';
+  const args = {
     p_brand_id: brandId,
     p_region: filters.region || undefined,
     p_topic_id: filters.topicId || undefined,
-  });
+  };
+  let { data, error } = await supabase.rpc('visibility_lost_period', { ...args, p_period: period });
+  if (error?.code === 'PGRST202') {
+    ({ data, error } = await supabase.rpc('visibility_lost_prompts', args));
+  }
   if (error?.code === 'PGRST202') return null;
   if (error) throw new Error(error.message);
   return parseLostPrompts(data);
@@ -49,8 +60,10 @@ const PLATFORM = /^[a-z0-9-]{1,40}$/;
 export interface LostCellRef {
   promptId: string;
   platform: string;
-  /** The week's last day the list was read for. */
+  /** The latest window's last day the list was read for. */
   asOf: string;
+  /** The window length in days: 1, 7 (unless given) or 30. */
+  days?: number;
   region?: string | null;
   /** The competitor that took the brand's place: this week's passage is cut around its name. */
   rivalName?: string | null;
@@ -80,10 +93,11 @@ async function brandTerms(brandId: string): Promise<string[]> {
 }
 
 /**
- * A lost cell's two answers, side by side: last week's newest that named
- * the brand, and this week's newest. Each is cut to the passage around the
- * brand's name (this week's around the competitor's, when the brand is gone
- * from it), with its place and cited pages. Null for a bad reference.
+ * A lost cell's two answers, side by side: the earlier window's newest that
+ * named the brand, and the latest window's newest. Each is cut to the passage
+ * around the brand's name (the latest's around the competitor's, when the
+ * brand is gone from it), with its place and cited pages. Null for a bad
+ * reference.
  */
 export async function getLostAnswers(
   brandId: string,
@@ -93,11 +107,12 @@ export async function getLostAnswers(
     !UUID.test(cell.promptId) ||
     !PLATFORM.test(cell.platform) ||
     !DAY.test(cell.asOf) ||
-    Number.isNaN(Date.parse(cell.asOf))
+    Number.isNaN(Date.parse(cell.asOf)) ||
+    (cell.days !== undefined && ![1, 7, 30].includes(cell.days))
   ) {
     return null;
   }
-  const weeks = lostWeeks(cell.asOf);
+  const weeks = lostWindows(cell.asOf, cell.days ?? 7);
   const supabase = await createClient();
   const answer = (from: string, to: string, named: boolean) => {
     let query = supabase
