@@ -15,9 +15,13 @@ import type { Brand } from '@/types';
  * after them (menu access) stay as they are. The tabs share one layout (the
  * header, the run line and the tabs), which stays mounted while the tab
  * under it changes.
+ *
+ * Lost this week (development plan, item 5) sits beside the Overview, under
+ * its address, so a menu that hides the Overview hides it too.
  */
 export const BRAND_VISIBILITY_TABS = [
   { id: 'overview', href: '/dashboard/insights' },
+  { id: 'lost', href: '/dashboard/insights/lost' },
   { id: 'mentions', href: '/dashboard/mentions' },
   { id: 'citations', href: '/dashboard/citations' },
   { id: 'products', href: '/dashboard/shopping' },
@@ -25,8 +29,12 @@ export const BRAND_VISIBILITY_TABS = [
 
 export type BrandVisibilityTab = (typeof BRAND_VISIBILITY_TABS)[number]['id'];
 
-/** The tabs that share the date range, engine, country and topic: all but Product Visibility. */
-type FilterTab = Exclude<BrandVisibilityTab, 'products'>;
+/**
+ * The tabs that share the date range, engine, country and topic: all but
+ * Product Visibility and Lost this week, which compares fixed weeks on
+ * every engine and shares only the country and topic.
+ */
+type FilterTab = Exclude<BrandVisibilityTab, 'products' | 'lost'>;
 
 /** The tab a pathname (without its locale) is; null off the tabs' own routes. */
 export function brandVisibilityTabOf(pathname: string): BrandVisibilityTab | null {
@@ -201,5 +209,15 @@ export function brandVisibilityTabHref(
     return query ? `${href}?${query}` : href;
   }
   if (tab === 'products' || current === 'products') return href;
+  // Lost this week has no date range or engine filter: the country and topic carry.
+  if (tab === 'lost' || current === 'lost') {
+    const carried = new URLSearchParams();
+    for (const name of ['region', 'topic']) {
+      const value = params.get(name);
+      if (value) carried.set(name, value);
+    }
+    const query = carried.toString();
+    return query ? `${href}?${query}` : href;
+  }
   return `${href}${sharedFilterQuery(tab, readSharedFilters(current, params))}`;
 }

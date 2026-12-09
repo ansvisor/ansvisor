@@ -229,6 +229,77 @@ describe('renderPulseEmail', () => {
     expect(html).not.toContain('Open Insights');
     expect(html).not.toContain('Brand Visibility');
   });
+
+  const LOST = {
+    asOf: '2026-12-07',
+    losses: 5,
+    prompts: 4,
+    lastWeekLost: 3,
+    regained: 1,
+    rival: { name: 'North<bound>', count: 2 },
+    top: [
+      {
+        text: 'best <cold> brew',
+        platform: 'chatgpt-web',
+        kind: 'gone',
+        before: 2,
+        now: null,
+        rival: 'North<bound>',
+      },
+      {
+        text: 'oat latte',
+        platform: 'gemini-web',
+        kind: 'dropped',
+        before: 1,
+        now: 3,
+        rival: null,
+      },
+      {
+        text: 'decaf',
+        platform: 'perplexity-web',
+        kind: 'dropped',
+        before: null,
+        now: null,
+        rival: null,
+      },
+    ],
+  };
+
+  it('lists the week’s lost spots in a weekly pulse, with who took them and a link', () => {
+    const { html } = renderPulseEmail({
+      brandName: 'Acme',
+      metrics: { ...metrics, lost: LOST },
+      insightsUrl: 'https://app.example.com/dashboard/insights',
+      settingsUrl: 'https://example.com/settings',
+    });
+    const text = html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+
+    expect(text).toContain('↘ Lost this week');
+    expect(text).toContain('You lost 5 spots in AI answers, on 4 prompts.');
+    expect(text).toContain('North&lt;bound&gt; took the most: 2 spots.');
+    expect(text).toContain('1 of the 3 spots lost the week before are back.');
+    expect(text).toContain(
+      '“best &lt;cold&gt; brew” on ChatGPT: no longer names you · North&lt;bound&gt; took your place',
+    );
+    expect(text).toContain('“oat latte” on Gemini: from #1 to #3');
+    expect(text).toContain('“decaf” on Perplexity: names you lower');
+    expect(text).toContain('…and 2 more');
+    expect(html).toContain('href="https://app.example.com/dashboard/insights/lost"');
+    expect(html).not.toContain('<cold>');
+  });
+
+  it('leaves Lost this week out of a daily pulse, and out when nothing was lost', () => {
+    const render = (extra) =>
+      renderPulseEmail({
+        brandName: 'Acme',
+        metrics: { ...metrics, ...extra },
+        insightsUrl: 'https://app.example.com/dashboard/insights',
+        settingsUrl: 'https://example.com/settings',
+      }).html;
+    expect(render({ windowDays: 1, lost: LOST })).not.toContain('Lost this week');
+    expect(render({ lost: null })).not.toContain('Lost this week');
+    expect(render({})).not.toContain('Lost this week');
+  });
 });
 
 describe('campaign tags', () => {

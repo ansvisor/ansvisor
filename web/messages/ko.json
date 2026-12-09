@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "가시성",
       "overview": "개요",
+      "lost": "이번 주 잃은 자리",
       "mentions": "멘션",
       "citations": "인용",
       "products": "제품"
     },
     "pageName": {
       "mentions": "가시성 · 멘션",
+      "lost": "가시성 · 이번 주 잃은 자리",
       "citations": "가시성 · 인용"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "읽기에 실패했거나 시간이 너무 오래 걸렸습니다. 데이터는 안전하니 다시 시도해 주세요.",
       "retry": "다시 시도",
       "overview": "개요를 불러올 수 없습니다",
+      "lost": "이번 주 잃은 자리를 불러오지 못했습니다",
       "mentions": "언급을 불러올 수 없습니다",
       "citations": "인용을 불러올 수 없습니다",
       "products": "제품 가시성을 불러올 수 없습니다",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "Chat에 이유 문의",
     "trackingStopped": "추적 중지됨"
+  },
+  "lost": {
+    "selectBrand": "이번 주에 잃은 것을 보려면 브랜드를 선택하세요.",
+    "loadError": "이번 주 잃은 자리를 불러오지 못했습니다",
+    "unavailable": "이번 주 잃은 자리는 이 설치에서 아직 사용할 수 없습니다.",
+    "noData": "아직 답변이 없습니다. 이번 주 잃은 자리는 2주간의 추적을 비교합니다.",
+    "empty": "이번 주에 잃은 자리가 없습니다. 지난주 언급한 모든 Prompt가 여전히 비슷한 순위로 언급하고 있습니다.",
+    "sectionLabel": "이번 주 잃은 자리",
+    "summary": {
+      "lost": "이번 주 AI 답변에서 {prompts, plural, other {Prompt #개}}에 걸쳐 {losses, plural, other {#개 자리}}를 잃었습니다.",
+      "rival": "그중 {count, plural, other {#개}}를 {rival}이(가) 차지했습니다.",
+      "engine": "가장 많은 곳: {engine}({count})."
+    },
+    "weekRange": "{from} – {to}, 직전 7일과 비교",
+    "weekLabel": "{from} – {to}",
+    "backLine": "지난주 잃은 {lastWeek}개 자리 중 {regained}개가 돌아왔습니다",
+    "incomplete": "일부 날짜는 아직 집계 중입니다. 다음 실행 후 목록이 바뀔 수 있습니다.",
+    "askWhyText": "이번 주에 이 자리들을 왜 잃었나요? {summary}",
+    "kpi": {
+      "lost": "잃은 자리",
+      "lostTip": "자리는 한 엔진의 한 Prompt입니다. 지난주 그곳에서 언급됐는데 이번 주 언급되지 않거나 2단계 이상 낮게 언급되면 잃은 것으로 봅니다.",
+      "lostSub": "{prompts, plural, other {Prompt #개}} · 지난주 {lastWeek}",
+      "rival": "가장 많이 차지한 경쟁사",
+      "rivalTip": "자리를 잃은 곳에서 지난주보다 이번 주 더 많은 답변에 언급된 경쟁사입니다. 이 경쟁사가 가장 자주 그랬습니다.",
+      "rivalSub": "{count, plural, other {#개 자리}}",
+      "back": "지난주에서 돌아온 자리",
+      "backTip": "지난주 잃은 자리 중 이번 주 다시, 이전과 비슷한 순위로 언급된 자리입니다.",
+      "backValue": "{lastWeek}개 중 {regained}개",
+      "backSub": "이번 주 다시 언급됨",
+      "backNone": "지난주 잃은 자리 없음"
+    },
+    "filters": {
+      "engine": "엔진",
+      "allEngines": "모든 엔진",
+      "rival": "자리를 차지한 경쟁사",
+      "allRivals": "모두"
+    },
+    "table": {
+      "title": "잃은 Prompt",
+      "description": "지난주 언급됨, 이번 주 언급되지 않거나 2단계 이상 하락. 행을 선택해 답변을 비교하세요.",
+      "prompt": "Prompt",
+      "engine": "엔진",
+      "beforeNow": "이전 → 현재",
+      "rival": "자리를 차지한 경쟁사",
+      "named": "언급됨",
+      "notNamed": "언급 안 됨",
+      "to": "→",
+      "gone": "사라짐",
+      "dropped": "하락",
+      "noMatch": "이 필터에 맞는 잃은 Prompt가 없습니다."
+    },
+    "compare": {
+      "selected": "선택됨 · {engine}",
+      "openPrompt": "모든 답변",
+      "createAction": "액션 만들기",
+      "askQuestion": "이번 주 “{prompt}”에 대한 {engine} 답변에서 우리 자리를 왜 잃었나요?",
+      "askQuestionRival": "{rival}이(가) 우리 자리를 차지했습니다.",
+      "before": "지난주 · {range}",
+      "now": "이번 주 · {range}",
+      "youAt": "우리: {place}",
+      "youNotNamed": "우리: 언급 안 됨",
+      "citedPages": "인용된 페이지",
+      "noCitations": "인용된 페이지 없음",
+      "mark": {
+        "added": "이번 주에만 인용",
+        "removed": "지난주에만 인용",
+        "kept": "둘 다 인용"
+      },
+      "legend": "+ 이번 주에만 인용 · − 지난주에만 인용 · • 둘 다 인용",
+      "openAnswer": "답변 열기",
+      "noAnswer": "이번 주에 표시할 답변이 없습니다.",
+      "loadError": "두 답변을 불러오지 못했습니다",
+      "actionTitle": "{engine}에서 “{prompt}” 되찾기",
+      "actionWhyGone": "{engine}은(는) 지난주 답변 {answers}개 중 {mentions}개에서 우리를 언급했고, 이번 주에는 하나도 없었습니다.",
+      "actionWhyDropped": "{engine}은(는) 지난주 {before}, 이번 주 {now}(으)로 우리를 언급했습니다.",
+      "actionWhyRival": "{rival}이(가) 우리 자리를 차지했습니다."
+    },
+    "chat": {
+      "why": "이번 주에 이 자리들을 왜 잃었나요?",
+      "who": "누가 어떤 페이지로 우리 자리를 차지하고 있나요?",
+      "winBack": "이 Prompt들을 어떻게 되찾을 수 있나요?"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -2297,6 +2382,8 @@
       },
       "allActions": "전체",
       "fromProducts": "제품 기준",
+      "kpiFilter": "KPI: {kpi}",
+      "kpiFilterClear": "모든 KPI의 작업 보기",
       "filters": {
         "priority": "우선순위",
         "status": "상태",
@@ -2555,6 +2642,37 @@
         "menu": "내보내기",
         "csv": "CSV 내보내기",
         "excel": "Excel 내보내기",
+        "ticket": {
+          "menu": "Jira, Linear 또는 Notion용으로 복사",
+          "tabsLabel": "복사 형식",
+          "all": "전체 세부 정보",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "제목과 설명을 Jira의 새 이슈에 붙여 넣으세요. Jira 이슈 보기는 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요.",
+            "linear": "제목과 설명을 Linear의 새 이슈에 붙여 넣으세요. Linear는 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요.",
+            "notion": "제목은 새 Notion 페이지의 제목에, 설명은 페이지 본문에 붙여 넣으세요. Notion은 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요."
+          },
+          "titleField": "제목",
+          "descriptionField": "설명",
+          "copyTitle": "제목 복사",
+          "copyDescription": "설명 복사",
+          "titleCopied": "제목을 복사했습니다",
+          "descriptionCopied": "설명을 복사했습니다",
+          "steps": {
+            "jira": "단계를 번호 목록으로 추가",
+            "linear": "단계를 체크리스트로 추가",
+            "notion": "단계를 체크리스트로 추가"
+          },
+          "why": "이유와 측정 대상 추가",
+          "stepsHeading": "단계 ({done}/{total})",
+          "measuredHeading": "측정 대상 ({count})",
+          "more": "…외 {count}개",
+          "trackedIn": "Ansvisor에서 추적 중"
+        },
         "copied": "액션 {ref} 복사됨: {entity, select, prompts {{affected, plural, other {Prompt #개}}, } pages {{affected, plural, other {페이지 #개}}, } other {}}{tasks, plural, other {작업 #개}}, {signals, plural, other {신호 #개}}",
         "exportFailed": "내보내기를 생성할 수 없습니다.",
         "preview": {
@@ -11309,7 +11427,10 @@
       "basedOnAnswers": "{count, plural, other {답변 #개 기준}}",
       "answersNameYou": "{count, plural, other {답변 #개가 귀사를 언급}}",
       "seeAnswers": "답변 보기",
-      "seeAnswersLabel": "{metric}: 이 숫자의 근거가 된 답변 보기"
+      "seeAnswersLabel": "{metric}: 이 숫자의 근거가 된 답변 보기",
+      "openActions": "{count, plural, other {열린 작업 #개}}",
+      "openActionsView": "보기",
+      "openActionsLabel": "{metric}: {count, plural, other {열린 작업 #개 보기}}"
     },
     "summary": {
       "label": "요약",
@@ -11437,7 +11558,9 @@
       "dailyCaveat": "일별 점은 각 날의 답변만으로 점수를 매깁니다. 하루 사이의 변화는 실제 변화뿐 아니라 프롬프트나 플랫폼 구성의 차이, 또는 완료되지 않은 실행 때문일 수도 있습니다.",
       "periodLine": "기간 점수 {value}",
       "goal": "목표 {value}",
-      "goalLegend": "Action Center 목표"
+      "goalLegend": "Action Center 목표",
+      "actionCompleted": "완료: {title} · {date}",
+      "actionsCompleted": "{count, plural, other {액션 #개 완료}} · {date}"
     },
     "topicMap": {
       "title": "주제별 경쟁사 비교",
@@ -11450,6 +11573,36 @@
       "openTopic": "{topic} 열기",
       "showAll": "전체 보기 ({count}개)",
       "showLess": "간략히 보기"
+    },
+    "funnel": {
+      "title": "퍼널 점유율",
+      "description": "각 단계의 브랜드 언급 중 내 브랜드의 점유율을 해당 단계의 선두와 비교합니다.",
+      "stage": {
+        "learn": {
+          "name": "알아보기",
+          "hint": "방법, 개념, 문제 해결 질문"
+        },
+        "compare": {
+          "name": "비교하기",
+          "hint": "비교 및 'X와 Y 중 무엇' 질문"
+        },
+        "choose": {
+          "name": "선택하기",
+          "hint": "최고 제품 및 추천 질문"
+        }
+      },
+      "prompts": "{count, plural, other {프롬프트 #개}}",
+      "you": "내 브랜드",
+      "lead": "선두",
+      "behind": "{gap}점 뒤처짐",
+      "lowSample": "표본 수 부족",
+      "none": "언급된 브랜드 없음",
+      "aCompetitor": "경쟁사",
+      "chooseBehind": "구매에 가장 가까운 선택하기 단계에서 {leader}보다 {gap}점 뒤처져 있습니다.",
+      "chooseLead": "구매에 가장 가까운 선택하기 단계에서 선두입니다.",
+      "unstaged": "{count, plural, other {응답이 있는 프롬프트 #개에 아직 단계가 없습니다. 의도를 아직 읽지 못했습니다.}}",
+      "howTitle": "단계를 정하는 방법",
+      "how": "각 프롬프트는 의도에 따라 한 단계에 들어갑니다. 알아보기에는 방법, 개념, 문제 해결 질문이, 비교하기에는 비교 및 'X와 Y 중 무엇' 질문이, 선택하기에는 최고 제품 및 추천 질문이 들어갑니다."
     },
     "breakdown": {
       "noData": "데이터 없음",

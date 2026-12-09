@@ -10142,6 +10142,17 @@ export type Database = {
           regions: string[]
         }[]
       }
+      insights_funnel_share_daily: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_models?: string[]
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: Json
+      }
       insights_kpi_series: {
         Args: {
           p_brand_id: string
@@ -10716,6 +10727,10 @@ export type Database = {
       }
       url_decode_safe: { Args: { p_value: string }; Returns: string }
       user_brand_ids: { Args: never; Returns: string[] }
+      visibility_lost_prompts: {
+        Args: { p_brand_id: string; p_region?: string; p_to?: string; p_topic_id?: string }
+        Returns: Json
+      }
       visibility_rate_trend: {
         Args: {
           p_brand_id: string

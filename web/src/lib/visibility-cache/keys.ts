@@ -176,6 +176,14 @@ export function citationsFiltersKey(filters: unknown): unknown | null {
   };
 }
 
+// ─── Lost this week ──────────────────────────────────────────────────────────
+
+/** Lost this week's filters: its country and topic. */
+export function lostFiltersKey(filters: unknown): unknown {
+  const f = obj(filters);
+  return { region: scalar(f?.region), topicId: scalar(f?.topicId) };
+}
+
 // ─── The route's cached reads ────────────────────────────────────────────────
 
 /**
@@ -192,4 +200,7 @@ export const CACHED_VISIBILITY_READS: Partial<
   mentionsPerception: (args, now) => mentionsWindowKey(args[0], now),
   citationsOverview: (args) => citationsFiltersKey(args[0]),
   citationGaps: (args) => citationsFiltersKey(args[0]),
+  // Lost this week: the week ends on the brand's latest rollup day, which
+  // only a run moves, and a run bumps the data version.
+  lostPrompts: (args) => lostFiltersKey(args[0]),
 };

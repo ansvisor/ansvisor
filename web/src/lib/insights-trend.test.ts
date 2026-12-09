@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   nextPins,
+  parseCompletedActions,
   TREND_COMPETITOR_COLOR,
   TREND_OWN_COLOR,
   parseTrendMarkers,
@@ -108,6 +109,96 @@ describe('trendMarkers', () => {
     expect(
       trendMarkers({ promptsAdded: [{ day: '2026-10-05', count: 3 }], goal: null }, points),
     ).toEqual([{ kind: 'prompts', day: '2026-10-05', date: null, count: 3 }]);
+  });
+});
+
+describe('trendMarkers with completed actions (development plan 03)', () => {
+  const points = [point('2026-09-29'), point('2026-10-01'), point('2026-10-04')];
+  const done = (id: string, actionNo: number, day: string) => ({
+    id,
+    actionNo,
+    kind: 'content_draft',
+    payload: {},
+    day,
+  });
+
+  it('marks each day actions were completed, its actions in their numbers’ order', () => {
+    const markers = trendMarkers(
+      {
+        promptsAdded: [{ day: '2026-10-01', count: 4 }],
+        actionsCompleted: [
+          done('a9', 9, '2026-10-01'),
+          done('a3', 3, '2026-10-01'),
+          done('a5', 5, '2026-09-29'),
+        ],
+        goal: null,
+      },
+      points,
+    );
+    expect(markers.map((m) => [m.kind, m.day, m.date])).toEqual([
+      ['actions', '2026-09-29', '09-29'],
+      // A day's prompts come before its actions, so their badges stack the same way every time.
+      ['prompts', '2026-10-01', '10-01'],
+      ['actions', '2026-10-01', '10-01'],
+    ]);
+    const last = markers[2];
+    expect(last.kind === 'actions' && last.actions.map((a) => a.id)).toEqual(['a3', 'a9']);
+  });
+
+  it('keeps the three latest days with completed actions', () => {
+    const markers = trendMarkers(
+      {
+        promptsAdded: [],
+        actionsCompleted: [
+          done('a1', 1, '2026-09-28'),
+          done('a2', 2, '2026-09-29'),
+          done('a3', 3, '2026-10-01'),
+          done('a4', 4, '2026-10-03'),
+        ],
+        goal: null,
+      },
+      points,
+    );
+    expect(markers.map((m) => m.day)).toEqual(['2026-09-29', '2026-10-01', '2026-10-03']);
+  });
+
+  it('reads a cached read without completed actions as none', () => {
+    expect(trendMarkers({ promptsAdded: [], goal: null }, points)).toEqual([]);
+  });
+});
+
+describe('parseCompletedActions', () => {
+  it('reads the actions table’s rows, the day in UTC', () => {
+    expect(
+      parseCompletedActions([
+        {
+          id: 'a1',
+          action_no: 12,
+          kind: 'content_draft',
+          payload: { title: 'Espresso guide' },
+          completed_at: '2026-10-13T23:30:00-02:00',
+        },
+      ]),
+    ).toEqual([
+      {
+        id: 'a1',
+        actionNo: 12,
+        kind: 'content_draft',
+        payload: { title: 'Espresso guide' },
+        day: '2026-10-14',
+      },
+    ]);
+  });
+
+  it('leaves out a row without a completion time or an id, and reads a missing payload as empty', () => {
+    expect(
+      parseCompletedActions([
+        { id: 'a1', action_no: 1, kind: 'k', payload: null, completed_at: '2026-10-13T08:00:00Z' },
+        { id: 'a2', action_no: 2, kind: 'k', payload: {}, completed_at: null },
+        { action_no: 3, kind: 'k', payload: {}, completed_at: '2026-10-13T08:00:00Z' },
+      ]),
+    ).toEqual([{ id: 'a1', actionNo: 1, kind: 'k', payload: {}, day: '2026-10-13' }]);
+    expect(parseCompletedActions(null)).toEqual([]);
   });
 });
 

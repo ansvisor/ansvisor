@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "可见度",
       "overview": "概览",
+      "lost": "本周失去",
       "mentions": "提及",
       "citations": "引用",
       "products": "产品"
     },
     "pageName": {
       "mentions": "可见度 · 提及",
+      "lost": "可见度 · 本周失去",
       "citations": "可见度 · 引用"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "读取失败或超时。数据未丢失，请重试。",
       "retry": "重试",
       "overview": "无法加载概览",
+      "lost": "无法加载“本周失去”",
       "mentions": "无法加载提及",
       "citations": "无法加载引用",
       "products": "无法加载产品可见度",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "向 Chat 咨询原因",
     "trackingStopped": "追踪已停止"
+  },
+  "lost": {
+    "selectBrand": "选择一个品牌，查看它本周失去了什么。",
+    "loadError": "无法加载“本周失去”",
+    "unavailable": "此安装尚不支持“本周失去”。",
+    "noData": "还没有回答。“本周失去”会比较两周的追踪数据。",
+    "empty": "本周没有失去任何位置：上周提到你的每个 Prompt 本周仍然提到你，排名大致相同。",
+    "sectionLabel": "本周失去",
+    "summary": {
+      "lost": "本周你在 AI 回答中失去了 {losses, plural, other {# 个位置}}，涉及 {prompts, plural, other {# 个 Prompt}}。",
+      "rival": "其中 {count, plural, other {# 个}}被 {rival} 占据。",
+      "engine": "最多的是 {engine}（{count}）。"
+    },
+    "weekRange": "{from} – {to}，与之前 7 天相比",
+    "weekLabel": "{from} – {to}",
+    "backLine": "上周失去的 {lastWeek} 个位置中已有 {regained} 个回来",
+    "incomplete": "部分日期仍在统计中；下次运行后列表可能会变化。",
+    "askWhyText": "本周我们为什么失去了这些位置？{summary}",
+    "kpi": {
+      "lost": "失去的位置",
+      "lostTip": "一个位置指一个引擎上的一个 Prompt。如果上周你在那里被提到，而本周没有被提到，或排名下降 2 位或以上，就算失去。",
+      "lostSub": "{prompts, plural, other {# 个 Prompt}} · 上周 {lastWeek}",
+      "rival": "占据最多的竞争对手",
+      "rivalTip": "在你失去位置的地方，本周比上周出现在更多回答中的竞争对手。这家出现得最频繁。",
+      "rivalSub": "{count, plural, other {# 个位置}}",
+      "back": "从上周回来的位置",
+      "backTip": "上周失去的位置中，本周再次以大致原来的排名被提到的那些。",
+      "backValue": "{lastWeek} 个中的 {regained} 个",
+      "backSub": "本周再次被提到",
+      "backNone": "上周没有失去位置"
+    },
+    "filters": {
+      "engine": "引擎",
+      "allEngines": "所有引擎",
+      "rival": "占据你位置的对手",
+      "allRivals": "全部"
+    },
+    "table": {
+      "title": "失去的 Prompt",
+      "description": "上周被提到；本周未被提到，或排名下降 2 位或以上。选择一行以比较回答。",
+      "prompt": "Prompt",
+      "engine": "引擎",
+      "beforeNow": "之前 → 现在",
+      "rival": "占据你位置的对手",
+      "named": "被提到",
+      "notNamed": "未被提到",
+      "to": "→",
+      "gone": "消失",
+      "dropped": "下降",
+      "noMatch": "没有符合这些筛选条件的失去 Prompt。"
+    },
+    "compare": {
+      "selected": "已选择 · {engine}",
+      "openPrompt": "全部回答",
+      "createAction": "创建操作",
+      "askQuestion": "本周我们为什么在 {engine} 对“{prompt}”的回答中失去了位置？",
+      "askQuestionRival": "{rival} 占据了我们的位置。",
+      "before": "上周 · {range}",
+      "now": "本周 · {range}",
+      "youAt": "你：{place}",
+      "youNotNamed": "你：未被提到",
+      "citedPages": "被引用的页面",
+      "noCitations": "没有被引用的页面",
+      "mark": {
+        "added": "仅本周被引用",
+        "removed": "仅上周被引用",
+        "kept": "两周都被引用"
+      },
+      "legend": "+ 仅本周被引用 · − 仅上周被引用 · • 两周都被引用",
+      "openAnswer": "打开回答",
+      "noAnswer": "本周没有可显示的回答。",
+      "loadError": "无法加载这两个回答",
+      "actionTitle": "在 {engine} 上夺回“{prompt}”",
+      "actionWhyGone": "{engine} 上周在 {answers} 个回答中有 {mentions} 个提到我们，本周一个都没有。",
+      "actionWhyDropped": "{engine} 上周以 {before} 提到我们，本周以 {now} 提到我们。",
+      "actionWhyRival": "{rival} 占据了我们的位置。"
+    },
+    "chat": {
+      "why": "本周我们为什么失去了这些位置？",
+      "who": "谁在占据我们的位置，用的是哪些页面？",
+      "winBack": "我们如何夺回这些 Prompt？"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -2297,6 +2382,8 @@
       },
       "allActions": "全部",
       "fromProducts": "来自产品",
+      "kpiFilter": "KPI：{kpi}",
+      "kpiFilterClear": "显示所有 KPI 的行动",
       "filters": {
         "priority": "优先级",
         "status": "状态",
@@ -2555,6 +2642,37 @@
         "menu": "导出",
         "csv": "导出 CSV",
         "excel": "导出 Excel",
+        "ticket": {
+          "menu": "复制到 Jira、Linear 或 Notion",
+          "tabsLabel": "复制为",
+          "all": "全部详情",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "将标题和描述粘贴到 Jira 的新事务中。Jira 的事务视图会在粘贴时排版 Markdown。其状态不会同步回这里：请在 Ansvisor 中将行动标记为已完成。",
+            "linear": "将标题和描述粘贴到 Linear 的新事务中。Linear 会在粘贴时排版 Markdown。其状态不会同步回这里：请在 Ansvisor 中将行动标记为已完成。",
+            "notion": "将标题粘贴为 Notion 新页面的标题，将描述粘贴到页面中。Notion 会在粘贴时排版 Markdown。其状态不会同步回这里：请在 Ansvisor 中将行动标记为已完成。"
+          },
+          "titleField": "标题",
+          "descriptionField": "描述",
+          "copyTitle": "复制标题",
+          "copyDescription": "复制描述",
+          "titleCopied": "标题已复制",
+          "descriptionCopied": "描述已复制",
+          "steps": {
+            "jira": "以编号列表添加步骤",
+            "linear": "以清单添加步骤",
+            "notion": "以清单添加步骤"
+          },
+          "why": "添加原因和衡量对象",
+          "stepsHeading": "步骤（{done}/{total}）",
+          "measuredHeading": "衡量对象（{count}）",
+          "more": "…另有 {count} 项",
+          "trackedIn": "在 Ansvisor 中跟踪"
+        },
         "copied": "已复制操作 {ref}：{entity, select, prompts {{affected, plural, other {# 个 Prompt}}，} pages {{affected, plural, other {# 个页面}}，} other {}}{tasks, plural, other {# 个任务}}，{signals, plural, other {# 个信号}}",
         "exportFailed": "无法创建导出文件。",
         "preview": {
@@ -11282,7 +11400,10 @@
       "basedOnAnswers": "{count, plural, other {基于 # 条回答}}",
       "answersNameYou": "{count, plural, other {# 条回答提到了您}}",
       "seeAnswers": "查看回答",
-      "seeAnswersLabel": "{metric}：查看背后的回答"
+      "seeAnswersLabel": "{metric}：查看背后的回答",
+      "openActions": "{count, plural, other {# 项未处理行动}}",
+      "openActionsView": "查看",
+      "openActionsLabel": "{metric}：{count, plural, other {查看 # 项未处理行动}}"
     },
     "summary": {
       "label": "摘要",
@@ -11410,7 +11531,9 @@
       "dailyCaveat": "每日的点只按各自当天的回答计分。逐日变化除了真实变化外，也可能来自提示词或平台组合的不同，或未完成的运行。",
       "periodLine": "期间得分 {value}",
       "goal": "目标 {value}",
-      "goalLegend": "Action Center 目标"
+      "goalLegend": "Action Center 目标",
+      "actionCompleted": "已完成：{title} · {date}",
+      "actionsCompleted": "{count, plural, other {已完成 # 项行动}} · {date}"
     },
     "topicMap": {
       "title": "主题对比竞争对手",
@@ -11423,6 +11546,36 @@
       "openTopic": "打开 {topic}",
       "showAll": "显示全部 {count} 项",
       "showLess": "收起"
+    },
+    "funnel": {
+      "title": "漏斗份额",
+      "description": "您在每个阶段的品牌提及中所占的份额，与该阶段的领先者对比。",
+      "stage": {
+        "learn": {
+          "name": "了解",
+          "hint": "操作方法、概念和问题解决类问题"
+        },
+        "compare": {
+          "name": "比较",
+          "hint": "对比和“X 还是 Y”类问题"
+        },
+        "choose": {
+          "name": "选择",
+          "hint": "最佳推荐和求推荐类问题"
+        }
+      },
+      "prompts": "{count, plural, other {# 个提示词}}",
+      "you": "您",
+      "lead": "您领先",
+      "behind": "落后 {gap} 分",
+      "lowSample": "样本量过低",
+      "none": "没有品牌被提及",
+      "aCompetitor": "一位竞争对手",
+      "chooseBehind": "在最接近购买的“选择”阶段，您落后 {leader} {gap} 分。",
+      "chooseLead": "在最接近购买的“选择”阶段，您处于领先。",
+      "unstaged": "{count, plural, other {# 个已有回答的提示词尚无阶段：其意图尚未识别。}}",
+      "howTitle": "阶段如何划分",
+      "how": "每个提示词按其意图归入一个阶段。“了解”包含操作方法、概念和问题解决类问题；“比较”包含对比和“X 还是 Y”类问题；“选择”包含最佳推荐和求推荐类问题。"
     },
     "breakdown": {
       "noData": "暂无数据",

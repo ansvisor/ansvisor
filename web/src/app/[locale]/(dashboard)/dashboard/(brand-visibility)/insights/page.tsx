@@ -36,6 +36,8 @@ import {
   type BreakdownMetric,
   type CoverageKpi,
 } from '@/lib/actions/tracking';
+import { getOpenActionCountsByKpi } from '@/lib/actions/open-actions-by-kpi';
+import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import {
   getBrandFilterOptions,
   getInsightsData,
@@ -89,6 +91,8 @@ import { Leaderboard } from './_leaderboard';
 import { TrendCard } from './_trend-card';
 import { trendLines, type TrendMarkerData } from '@/lib/insights-trend';
 import { TopicHeatmap } from './_topic-heatmap';
+import { FunnelShareCard } from './_funnel-share';
+import { funnelShare, hasStagedPrompts, type FunnelIntent } from '@/lib/insights-funnel';
 import { Opportunities } from './_opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
@@ -429,6 +433,7 @@ export default function InsightsPage() {
   const [whyChanged, setWhyChanged] = useState<WhyChangedData | null>(null);
   const [trendMarkers, setTrendMarkers] = useState<TrendMarkerData | null>(null);
   const [topicCompetitors, setTopicCompetitors] = useState<TopicCompetitors[] | null>(null);
+  const [funnelIntents, setFunnelIntents] = useState<FunnelIntent[] | null>(null);
   const [breakdownMetric, setBreakdownMetric] = useState<BreakdownMetric | null>(null);
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab | undefined>(undefined);
   // The window and filters the cards were last loaded with (the 24h view
@@ -465,6 +470,22 @@ export default function InsightsPage() {
   const brandId = brand?.id;
   // Whether the person hid "What to do first" on this brand, read with the page's data.
   const firstMoves = useFirstMovesHidden(brandId);
+  // The brand's open actions by KPI, for the cards' "N open actions" (a
+  // failed read shows none). Read once a brand, not on every filter.
+  const [openActions, setOpenActions] = useState<{
+    brandId: string;
+    counts: OpenActionCounts;
+  } | null>(null);
+  useEffect(() => {
+    if (!brandId) return;
+    let current = true;
+    getOpenActionCountsByKpi(brandId)
+      .then((counts) => current && setOpenActions({ brandId, counts }))
+      .catch(() => current && setOpenActions(null));
+    return () => {
+      current = false;
+    };
+  }, [brandId]);
   // Another brand's last run is not this one's: forget it until the read says.
   const [runWindowBrand, setRunWindowBrand] = useState(brandId);
   if (runWindowBrand !== brandId) {
@@ -509,6 +530,7 @@ export default function InsightsPage() {
       setWhyChanged(insights.whyChanged);
       setTrendMarkers(insights.trendMarkers);
       setTopicCompetitors(insights.topicCompetitors);
+      setFunnelIntents(insights.funnelShare ?? null);
       setHasAnyData(insights.hasAnyData);
       shown();
     },
@@ -706,6 +728,21 @@ export default function InsightsPage() {
     [filterOptions],
   );
   const availableTopics = useMemo<Topic[]>(() => topics ?? [], [topics]);
+  // Share of funnel: its stages, with the competitors' names the leaderboard shows.
+  const funnel = useMemo(() => {
+    if (!funnelIntents) return null;
+    const share = funnelShare(funnelIntents);
+    return hasStagedPrompts(share) ? share : null;
+  }, [funnelIntents]);
+  const competitorNames = useMemo(
+    () =>
+      Object.fromEntries(
+        (competitorData?.brands ?? []).flatMap((b) =>
+          b.competitorId ? [[b.competitorId, b.name] as const] : [],
+        ),
+      ),
+    [competitorData],
+  );
 
   // A brand switch clears the brand-specific filters. Not on the first brand,
   // so filters linked in the URL survive the initial load.
@@ -984,6 +1021,14 @@ export default function InsightsPage() {
   const trendPending = retrying && failedSections.includes('trend');
   const otherSectionsFailed =
     !retrying && failedSections.some((section) => section !== 'competitors' && section !== 'trend');
+  // Topics vs competitors' columns: the trend's lines, so it needs the trend's points.
+  const heatmapColumns =
+    rateTrend && rateTrend.points.length > 0 && topicCompetitors && topicCompetitors.length > 0
+      ? trendLines(rateTrend.entities, rateTrend.points, rateTrend.pinned).map((line) => ({
+          key: line.key,
+          name: line.name,
+        }))
+      : null;
 
   return (
     <div className="space-y-6">
@@ -1081,6 +1126,7 @@ export default function InsightsPage() {
                     region: filters.region,
                     topic: filters.topic,
                   })}
+                  openActions={openActions?.brandId === brand.id ? openActions.counts : null}
                 />
               </div>
 
@@ -1180,19 +1226,25 @@ export default function InsightsPage() {
                   over the page's window, region and topic. Its own read. */}
               <DataHealthCard key={brand.id} brandId={brand.id} filters={filters} run={runWindow} />
 
-              {/* Topics vs competitors (VIS-010): the trend's brands, topic by topic. */}
-              {/* Its columns are the trend's lines, so it needs the trend's points. */}
-              {rateTrend &&
-                rateTrend.points.length > 0 &&
-                topicCompetitors &&
-                topicCompetitors.length > 0 && (
-                  <TopicHeatmap
-                    topics={topicCompetitors}
-                    columns={trendLines(rateTrend.entities, rateTrend.points, rateTrend.pinned).map(
-                      (line) => ({ key: line.key, name: line.name }),
-                    )}
-                  />
-                )}
+              {/* Share of funnel (plan 03) beside Topics vs competitors (VIS-010). */}
+              {(funnel || heatmapColumns) && (
+                <div className="flex flex-wrap items-start gap-4">
+                  {funnel && (
+                    <FunnelShareCard
+                      className="min-w-0 flex-[1_1_340px] lg:max-w-md"
+                      share={funnel}
+                      names={competitorNames}
+                    />
+                  )}
+                  {heatmapColumns && topicCompetitors && (
+                    <TopicHeatmap
+                      className="min-w-0 flex-[2_1_560px]"
+                      topics={topicCompetitors}
+                      columns={heatmapColumns}
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Opportunities (VIS-011), under the map: stored suggestions, not period-scoped. */}
               {opportunities && (

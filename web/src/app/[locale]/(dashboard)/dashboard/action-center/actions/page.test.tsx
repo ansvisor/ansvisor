@@ -312,6 +312,39 @@ describe('the Open status (AC-01)', () => {
   });
 });
 
+describe('the KPI chip (?kpi=, from a Visibility card’s "N open actions")', () => {
+  const chip = () => container.querySelector<HTMLElement>('[data-slot="actions-kpi-filter"]');
+  const visibilityWork: ActionItem = { ...action, id: 'a2', kpiKeys: ['ai_visibility'] };
+  const citationsWork: ActionItem = { ...action, id: 'a3', kpiKeys: ['citations'] };
+
+  it('lists only the KPI’s actions, and its × lets it go', async () => {
+    window.history.replaceState(null, '', '/?kpi=ai_visibility');
+    getActions.mockResolvedValue([action, visibilityWork, citationsWork]);
+    getActionsAffected.mockResolvedValue({});
+    await render();
+    expect(chip()!.textContent).toBe('kpiFilter1');
+    await act(async () => exportButton().click());
+    expect(getActionsAffected).toHaveBeenLastCalledWith('brand-id', ['a2']);
+
+    await act(async () =>
+      chip()!.querySelector<HTMLButtonElement>('button[aria-label="kpiFilterClear"]')!.click(),
+    );
+    expect(chip()).toBeNull();
+    await act(async () => exportButton().click());
+    expect(getActionsAffected.mock.lastCall![1]).toHaveLength(3);
+  });
+
+  it('ignores a KPI it does not know', async () => {
+    window.history.replaceState(null, '', '/?kpi=not_a_kpi');
+    getActions.mockResolvedValue([action, visibilityWork]);
+    getActionsAffected.mockResolvedValue({});
+    await render();
+    expect(chip()).toBeNull();
+    await act(async () => exportButton().click());
+    expect(getActionsAffected.mock.lastCall![1]).toHaveLength(2);
+  });
+});
+
 describe('the From Products chip (ECOM-013)', () => {
   const chip = () =>
     [...container.querySelectorAll('button')].find((b) =>
