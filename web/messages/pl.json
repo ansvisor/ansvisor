@@ -10244,6 +10244,24 @@
       "templateFix": "Napraw raz: <b>{gaps}</b> · dotyczy {pages} stron",
       "otherPages": "Inne strony"
     },
+    "board": {
+      "label": "Strony według statusu pracy",
+      "viewLabel": "Widok",
+      "view": {
+        "list": "Lista",
+        "board": "Tablica"
+      },
+      "columns": {
+        "none": "Strony bez statusu pracy",
+        "todo": "Poprawki do rozpoczęcia",
+        "in_progress": "Poprawki w toku",
+        "done": "Zakończone poprawki"
+      },
+      "empty": "Brak stron",
+      "more": "Pokaż jeszcze {count}",
+      "loading": "Wczytywanie tablicy",
+      "loadFailed": "Nie udało się wczytać tablicy"
+    },
     "lists": {
       "label": "Listy audytu witryny",
       "overview": "Przegląd",

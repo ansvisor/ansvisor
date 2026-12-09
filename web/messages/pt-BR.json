@@ -10255,6 +10255,24 @@
       "templateFix": "Corrija uma vez: <b>{gaps}</b> · aplica-se a {pages} páginas",
       "otherPages": "Outras páginas"
     },
+    "board": {
+      "label": "Páginas por status de trabalho",
+      "viewLabel": "Visualização",
+      "view": {
+        "list": "Lista",
+        "board": "Quadro"
+      },
+      "columns": {
+        "none": "Páginas sem status de trabalho",
+        "todo": "Correções a começar",
+        "in_progress": "Correções em andamento",
+        "done": "Correções concluídas"
+      },
+      "empty": "Nenhuma página aqui",
+      "more": "Mostrar mais {count}",
+      "loading": "Carregando o quadro",
+      "loadFailed": "Não foi possível carregar o quadro"
+    },
     "lists": {
       "label": "Listas de Auditoria do site",
       "overview": "Visão geral",

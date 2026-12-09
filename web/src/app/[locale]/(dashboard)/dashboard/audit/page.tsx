@@ -65,6 +65,10 @@ import { frictionFlow } from '@/lib/friction-events';
 import { SiteTrustCard } from './_site-trust-card';
 import { ScoreTrendChart } from './_charts';
 import { AuditPagesTable } from './_pages-table';
+import { AuditPageBoard } from './_page-board';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { parseAuditPageView, type AuditPageView } from '@/lib/audit/page-board';
+import { writeUrlParams } from '@/lib/url-state';
 import { mergePages, pruneSelection } from '@/lib/audit/merge-pages';
 import { AuditBulkBar, ExportMenu } from './_bulk-bar';
 import { AuditOverviewCards } from './_overview-cards';
@@ -229,6 +233,16 @@ export default function SiteAuditPage() {
   const [tab, setTab] = useState<AuditTab>(
     () => parseAuditTab(searchParams.get('tab')) ?? 'overview',
   );
+  // The Pages tab's list, or its Board (?view=board): one column per work status.
+  const [pageView, setPageView] = useState<AuditPageView>(() =>
+    parseAuditPageView(searchParams.get('view')),
+  );
+  const showPageView = (next: AuditPageView) => {
+    setPageView(next);
+    writeUrlParams({ view: next }, { view: 'list' });
+  };
+  // Goes up with each read of the Pages list, for the Board to read again.
+  const [pagesRead, setPagesRead] = useState(0);
 
   const refetch = () => setRefreshKey((k: number) => k + 1);
 
@@ -501,6 +515,7 @@ export default function SiteAuditPage() {
       setPages(res.pages);
       setPagesTotal(res.total);
       setPrimaryHost(res.primaryHost);
+      setPagesRead((n) => n + 1);
       applyRunning(res.running);
       if (on) showTab('pages');
     } catch (err) {
@@ -563,6 +578,7 @@ export default function SiteAuditPage() {
     setPages((current) => mergePages(current, fresh, complete));
     setPagesTotal(data.total);
     setPrimaryHost(data.primaryHost);
+    setPagesRead((n) => n + 1);
     applyRunning(data.running);
     setQuota(hub.quota);
     setTrend(hub.trend);
@@ -590,10 +606,11 @@ export default function SiteAuditPage() {
     }
   };
 
-  // A page's work status shows at once, and goes back if it isn't saved.
+  // A page's work status shows at once, in the list and on the Board, and
+  // goes back if it isn't saved; whether it was is returned for the Board.
   const handleWorkStatus = guard(
-    async (page: AuditedPage, workStatus: AuditPageWorkStatus | null) => {
-      if (!activeBrandId) return;
+    async (page: AuditedPage, workStatus: AuditPageWorkStatus | null): Promise<boolean> => {
+      if (!activeBrandId) return false;
       const show = (status: AuditPageWorkStatus | null) =>
         setPages((current) =>
           current.map((p) => (p.key === page.key ? { ...p, workStatus: status } : p)),
@@ -601,9 +618,11 @@ export default function SiteAuditPage() {
       show(workStatus);
       try {
         await setAuditPageWorkStatus(activeBrandId, [page.url], workStatus);
+        return true;
       } catch (err) {
         show(page.workStatus ?? null);
         toast.error(serverError(err, tWork('updateFailed')));
+        return false;
       }
     },
     { action: tActions('setWorkStatus') },
@@ -620,6 +639,18 @@ export default function SiteAuditPage() {
     });
 
   const selectedPages = pages.filter((p) => selected.has(p.key));
+
+  // The Board follows the list's This batch filter.
+  const listSince = thisBatchOnly && batch ? batch.since : undefined;
+  const pageViewToggle = (
+    <BoardViewToggle
+      view={pageView}
+      onChange={showPageView}
+      label={t('board.viewLabel')}
+      labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+      actionPrefix="audit.view"
+    />
+  );
 
   // Start audits of the pages, BULK_REQUEST_MAX a request (a template's
   // pages can pass one request's limit). Pages audited minutes ago aren't
@@ -1260,6 +1291,23 @@ export default function SiteAuditPage() {
                   {t('lists.noPages')}
                 </CardContent>
               </Card>
+            ) : pageView === 'board' && activeBrandId ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="ms-auto flex items-center gap-2">
+                    {pageViewToggle}
+                    <ExportMenu busy={exporting} onExport={exportAll} />
+                  </div>
+                </div>
+                <AuditPageBoard
+                  key={`${activeBrandId}|${listSince ?? ''}`}
+                  brandId={activeBrandId}
+                  since={listSince}
+                  version={pagesRead}
+                  primaryHost={primaryHost}
+                  onStatusChange={canManage ? handleWorkStatus : undefined}
+                />
+              </div>
             ) : (
               <AuditPagesTable
                 showTitle={false}
@@ -1275,6 +1323,7 @@ export default function SiteAuditPage() {
                 templates={groupByTemplate ? templates : null}
                 headerAction={
                   <div className="flex items-center gap-2">
+                    {pageViewToggle}
                     <Button
                       variant={groupByTemplate ? 'secondary' : 'ghost'}
                       size="sm"

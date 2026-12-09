@@ -10263,6 +10263,24 @@
       "templateFix": "Corriger une fois : <b>{gaps}</b> · s'applique à {pages} pages",
       "otherPages": "Autres pages"
     },
+    "board": {
+      "label": "Pages par statut de travail",
+      "viewLabel": "Affichage",
+      "view": {
+        "list": "Liste",
+        "board": "Tableau"
+      },
+      "columns": {
+        "none": "Pages sans statut de travail",
+        "todo": "Corrections à commencer",
+        "in_progress": "Corrections en cours",
+        "done": "Corrections terminées"
+      },
+      "empty": "Aucune page ici",
+      "more": "Afficher {count} de plus",
+      "loading": "Chargement du tableau",
+      "loadFailed": "Impossible de charger le tableau"
+    },
     "lists": {
       "label": "Listes de l'Audit du site",
       "overview": "Aperçu",

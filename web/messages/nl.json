@@ -10250,6 +10250,24 @@
       "templateFix": "Eenmalig oplossen: <b>{gaps}</b> · van toepassing op {pages} pagina's",
       "otherPages": "Overige pagina's"
     },
+    "board": {
+      "label": "Pagina's per werkstatus",
+      "viewLabel": "Weergave",
+      "view": {
+        "list": "Lijst",
+        "board": "Bord"
+      },
+      "columns": {
+        "none": "Pagina's zonder werkstatus",
+        "todo": "Verbeteringen die nog moeten beginnen",
+        "in_progress": "Verbeteringen die lopen",
+        "done": "Afgeronde verbeteringen"
+      },
+      "empty": "Geen pagina's hier",
+      "more": "Nog {count} tonen",
+      "loading": "Bord laden",
+      "loadFailed": "Laden van het bord mislukt"
+    },
     "lists": {
       "label": "Site Audit-lijsten",
       "overview": "Overzicht",

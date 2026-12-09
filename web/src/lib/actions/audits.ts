@@ -856,16 +856,22 @@ export interface AuditedPages {
   running: { count: number; since: string | null };
 }
 
+/** The Pages list's work status filter: a status, or `none` for the pages without one. */
+export type AuditPageWorkFilter = AuditPageWorkStatus | 'none';
+
 /**
  * List a page of the brand's audited pages, most recently audited first.
  * With `since` (an ISO time), only the pages audited at or after it: a bulk
- * batch's pages, from the time its first audit started.
+ * batch's pages, from the time its first audit started. With `workStatus`,
+ * only the pages with that work status (`none`: with none), as the Board's
+ * columns read them.
  */
 export async function getAuditPages(
   brandId: string,
   offset = 0,
   limit = 50,
   since?: string,
+  workStatus?: AuditPageWorkFilter,
 ): Promise<AuditedPages> {
   const session = await getSession();
 
@@ -875,6 +881,7 @@ export async function getAuditPages(
     offset: String(offset),
   });
   if (since) params.set('since', since);
+  if (workStatus) params.set('workStatus', workStatus);
   const res = await fetch(`${AEO_SERVER_URL}/api/audits/pages?${params}`, {
     headers: { Authorization: `Bearer ${session.access_token}` },
   });
@@ -906,6 +913,24 @@ export interface AuditHub {
    * here, with the page, so its notice shows in place from the start.
    */
   latestRun: AutoAuditRun | null;
+}
+
+/**
+ * The Pages tab's Board: each work status's first pages and its count, read
+ * side by side in one call, since a page's server actions run one at a time.
+ * `since` is the list's This batch filter.
+ */
+export async function getAuditPageColumns(
+  brandId: string,
+  columns: { workStatus: AuditPageWorkFilter; limit: number }[],
+  since?: string,
+): Promise<{ workStatus: AuditPageWorkFilter; pages: AuditedPage[]; total: number }[]> {
+  return Promise.all(
+    columns.map(async ({ workStatus, limit }) => {
+      const data = await getAuditPages(brandId, 0, limit, since, workStatus);
+      return { workStatus, pages: data.pages, total: data.total };
+    }),
+  );
 }
 
 /**

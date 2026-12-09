@@ -10242,6 +10242,24 @@
       "templateFix": "Bir kez düzeltin: <b>{gaps}</b> · {pages} sayfa için geçerlidir",
       "otherPages": "Diğer sayfalar"
     },
+    "board": {
+      "label": "Çalışma durumuna göre sayfalar",
+      "viewLabel": "Görünüm",
+      "view": {
+        "list": "Liste",
+        "board": "Pano"
+      },
+      "columns": {
+        "none": "Henüz çalışma durumu olmayan sayfalar",
+        "todo": "Başlanacak düzeltmeler",
+        "in_progress": "Süren düzeltmeler",
+        "done": "Biten düzeltmeler"
+      },
+      "empty": "Burada sayfa yok",
+      "more": "{count} tane daha göster",
+      "loading": "Pano yükleniyor",
+      "loadFailed": "Pano yüklenemedi"
+    },
     "lists": {
       "label": "Site Denetimi listeleri",
       "overview": "Genel bakış",

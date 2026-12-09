@@ -10198,6 +10198,24 @@
       "templateFix": "一次修复：<b>{gaps}</b> · 适用于 {pages} 个页面",
       "otherPages": "其他页面"
     },
+    "board": {
+      "label": "按工作状态查看页面",
+      "viewLabel": "视图",
+      "view": {
+        "list": "列表",
+        "board": "看板"
+      },
+      "columns": {
+        "none": "尚无工作状态的页面",
+        "todo": "待开始的修复",
+        "in_progress": "进行中的修复",
+        "done": "已完成的修复"
+      },
+      "empty": "这里没有页面",
+      "more": "再显示 {count} 项",
+      "loading": "正在加载看板",
+      "loadFailed": "无法加载看板"
+    },
     "lists": {
       "label": "网站审计列表",
       "overview": "概览",
