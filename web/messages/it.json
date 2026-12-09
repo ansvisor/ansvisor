@@ -10236,6 +10236,7 @@
       "sinceFirstTip": "Variazione rispetto al primo audit del {date}",
       "issues": "Problemi",
       "status": "Stato",
+      "work": "Lavoro",
       "lastAudit": "Ultimo audit",
       "auto": "Auto",
       "autoTitle": "Sottoposto ad audit da un'esecuzione automatica",

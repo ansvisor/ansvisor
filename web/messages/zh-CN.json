@@ -10175,6 +10175,7 @@
       "sinceFirstTip": "自 {date} 首次审计以来的变化",
       "issues": "问题",
       "status": "状态",
+      "work": "工作",
       "lastAudit": "上次审计",
       "auto": "自动",
       "autoTitle": "由自动审计任务审计",

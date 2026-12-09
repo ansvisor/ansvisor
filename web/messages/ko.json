@@ -10202,6 +10202,7 @@
       "sinceFirstTip": "{date} 첫 감사 이후 변동 사항",
       "issues": "문제",
       "status": "상태",
+      "work": "작업",
       "lastAudit": "최근 감사",
       "auto": "자동",
       "autoTitle": "자동 감사 실행으로 감사됨",

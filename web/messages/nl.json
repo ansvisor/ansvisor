@@ -10227,6 +10227,7 @@
       "sinceFirstTip": "Verandering sinds de eerste audit op {date}",
       "issues": "Problemen",
       "status": "Status",
+      "work": "Werk",
       "lastAudit": "Laatste audit",
       "auto": "Automatisch",
       "autoTitle": "Gecontroleerd via een automatische audit",

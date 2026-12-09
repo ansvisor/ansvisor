@@ -242,7 +242,12 @@ export interface AuditedPage {
   runCount: number;
   /** The page's template on the primary domain ("/blog/*"), for Group by template (SA-007). */
   template?: string | null;
+  /** Where the team is with fixing the page (00597): null until someone sets it. */
+  workStatus?: AuditPageWorkStatus | null;
 }
+
+/** A page's work status in the Pages list, as Tracked Prompts has for prompts. */
+export type AuditPageWorkStatus = 'todo' | 'in_progress' | 'done';
 
 async function getSession() {
   const supabase = await createClient();
@@ -744,6 +749,33 @@ export async function setOpportunityPrefs(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ brandId, urls, state }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.message || `Server error: ${res.status}`);
+  }
+}
+
+/**
+ * Set or (null) clear the work status of pages of the Pages list. Admins and
+ * managers only: the API refuses the rest.
+ */
+export async function setAuditPageWorkStatus(
+  brandId: string,
+  urls: string[],
+  workStatus: AuditPageWorkStatus | null,
+): Promise<void> {
+  await assertWritable({ brandId });
+  const session = await getSession();
+
+  const res = await fetch(`${AEO_SERVER_URL}/api/audits/pages/work-status`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ brandId, urls, workStatus }),
   });
 
   if (!res.ok) {

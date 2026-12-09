@@ -30,7 +30,14 @@ import { pct, scoreColor } from '@/components/audit/audit-report';
 import { ScoreRangeMark } from '@/components/audit/score-range';
 import { scoreRange } from '@/lib/audit/score-range';
 import { signedValue, TONE_TEXT } from '../(brand-visibility)/insights/kpi-format';
-import type { AuditedPage, AuditedPageStatus, AuditRun, AuditTemplate } from '@/lib/actions/audits';
+import { WorkStatusBadge } from '@/components/prompts/work-status';
+import type {
+  AuditedPage,
+  AuditedPageStatus,
+  AuditPageWorkStatus,
+  AuditRun,
+  AuditTemplate,
+} from '@/lib/actions/audits';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -211,7 +218,8 @@ function HistoryRun({ run, onDelete }: { run: AuditRun; onDelete?: (id: string) 
 /**
  * The audited pages, one row per page: the row opens its latest report and
  * the arrow lists its earlier audits underneath. Pages not being audited can
- * be selected for the bulk bar (`toolbar`, shown above the rows).
+ * be selected for the bulk bar (`toolbar`, shown above the rows). Each page
+ * has the team's work status, which admins and managers set on the row.
  */
 export function AuditPagesTable({
   pages,
@@ -220,6 +228,7 @@ export function AuditPagesTable({
   loadingMore,
   onLoadMore,
   onDeleteRun,
+  onWorkStatus,
   selected,
   onSelect,
   headerAction,
@@ -234,6 +243,8 @@ export function AuditPagesTable({
   onLoadMore: () => void;
   /** Deleting an earlier audit: admins and managers only, else none. */
   onDeleteRun?: (id: string) => void;
+  /** Setting a page's work status: admins and managers only, else it is shown read-only. */
+  onWorkStatus?: (page: AuditedPage, status: AuditPageWorkStatus | null) => void;
   /** Keys of the selected pages. */
   selected: Set<string>;
   onSelect: (keys: string[], on: boolean) => void;
@@ -297,6 +308,7 @@ export function AuditPagesTable({
               <TableHead>{t('pages.currentScore')}</TableHead>
               <TableHead className="text-end">{t('pages.issues')}</TableHead>
               <TableHead>{t('pages.status')}</TableHead>
+              <TableHead>{t('pages.work')}</TableHead>
               <TableHead>{t('pages.lastAudit')}</TableHead>
             </TableRow>
           </TableHeader>
@@ -310,7 +322,7 @@ export function AuditPagesTable({
               >
                 {group.template !== undefined && (
                   <TableRow className="bg-muted/40 hover:bg-muted/40">
-                    <TableCell colSpan={8} className="py-2 text-xs whitespace-normal">
+                    <TableCell colSpan={9} className="py-2 text-xs whitespace-normal">
                       <TemplateHeader template={group.template} />
                     </TableCell>
                   </TableRow>
@@ -392,6 +404,17 @@ export function AuditPagesTable({
                         <TableCell>
                           <StatusPill status={page.status} />
                         </TableCell>
+                        <TableCell data-slot="page-work-status">
+                          {/* Its picker's clicks (its menu's too) don't open the report. */}
+                          <span className="inline-flex" onClick={(e) => e.stopPropagation()}>
+                            <WorkStatusBadge
+                              status={page.workStatus ?? null}
+                              onChange={
+                                onWorkStatus ? (status) => onWorkStatus(page, status) : undefined
+                              }
+                            />
+                          </span>
+                        </TableCell>
                         <TableCell className="text-muted-foreground">
                           {formatDate(page.lastAuditedAt)}
                           {page.lastAuditSource === 'auto' && (
@@ -408,7 +431,7 @@ export function AuditPagesTable({
                       {expanded && (
                         <TableRow id={historyId} className="hover:bg-transparent">
                           <TableCell colSpan={2} />
-                          <TableCell colSpan={6} className="pt-0 whitespace-normal">
+                          <TableCell colSpan={7} className="pt-0 whitespace-normal">
                             <ul className="divide-y rounded-md border">
                               {page.runs.map((run) => (
                                 <HistoryRun key={run.id} run={run} onDelete={onDeleteRun} />

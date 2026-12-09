@@ -168,6 +168,32 @@ function readBrandAudits(brandId) {
   );
 }
 
+/** The work statuses a page of the Pages list can have (00597); no row is none. */
+const PAGE_WORK_STATUSES = ['todo', 'in_progress', 'done'];
+
+/** The Pages list's work filter: one status, or the pages without one. */
+const PAGE_WORK_FILTERS = [...PAGE_WORK_STATUSES, 'none'];
+
+/**
+ * The page's key in site_audit_page_work: its Pages list key lowercased, as
+ * opportunityKey makes it from any of the page's URLs.
+ */
+const workKeyOf = (page) => page.key.toLowerCase();
+
+/** The brand's pages' work statuses by page key, read past PostgREST's 1000-row page. */
+async function readPageWork(brandId) {
+  const { data, error } = await readAllRpcRows('site_audit_page_work', (from, to) =>
+    supabaseAdmin
+      .from('site_audit_page_work')
+      .select('page_key, work_status')
+      .eq('brand_id', brandId)
+      .order('page_key')
+      .range(from, to),
+  );
+  if (error) throw error;
+  return new Map((data ?? []).map((row) => [row.page_key, row.work_status]));
+}
+
 /** Rows for the given audit ids, read a chunk of ids at a time by `query`. */
 async function readByAuditIds(ids, chunkSize, query) {
   const chunks = [];
@@ -860,28 +886,40 @@ router.get('/trend', async (req, res) => {
 // open issues and its runs. `total` is the number of pages, for paging.
 // `running` says how many pages have an audit running and when the oldest
 // started (a bulk batch's start); `since=<ISO time>` lists only the pages
-// whose latest audit started at or after it, which is a batch's pages.
+// whose latest audit started at or after it, which is a batch's pages. Each
+// page has its work status (00597, null for none); `workStatus=todo|
+// in_progress|done|none` lists only the pages with that one.
 // Registered before /:id so "pages" isn't matched as an audit id.
 router.get('/pages', async (req, res) => {
   const userId = req.user?.id;
-  const { brandId } = req.query;
+  const { brandId, workStatus } = req.query;
   const { limit, offset } = parseListPage(req.query);
   if (!brandId) {
     return res.status(400).json({ success: false, message: 'brandId is required' });
+  }
+  if (workStatus !== undefined && !PAGE_WORK_FILTERS.includes(workStatus)) {
+    return res.status(400).json({
+      success: false,
+      message: `workStatus must be one of ${PAGE_WORK_FILTERS.join(', ')}`,
+    });
   }
 
   try {
     await assertBrandAccess(brandId, userId);
 
-    const [primary, { data: rows, error }] = await Promise.all([
+    const [primary, { data: rows, error }, work] = await Promise.all([
       primaryDomainOf(brandId),
       readBrandAudits(brandId),
+      readPageWork(brandId),
     ]);
     if (error) throw error;
 
+    const workOf = (page) => work.get(workKeyOf(page)) ?? null;
     const everyPage = buildAuditPages(rows);
     const sinceMs = parseSince(req.query.since);
-    const all = sinceMs === null ? everyPage : pagesSince(everyPage, sinceMs);
+    const dated = sinceMs === null ? everyPage : pagesSince(everyPage, sinceMs);
+    const all =
+      workStatus === undefined ? dated : dated.filter((p) => (workOf(p) ?? 'none') === workStatus);
     const pages = all.slice(offset, offset + limit);
     const issues = await countIssues(pages.filter((p) => p.score !== null).map((p) => p.auditId));
     const primaryHost = normStoredDomain(primary);
@@ -891,6 +929,7 @@ router.get('/pages', async (req, res) => {
       pages: pages.map((p) => ({
         ...p,
         issues: p.score === null ? null : (issues.get(p.auditId) ?? 0),
+        workStatus: workOf(p),
         // The page's template on the primary domain, for Group by template (SA-007).
         template: p.host === primaryHost ? templateOf(p.path) : null,
       })),
@@ -1255,8 +1294,8 @@ router.get('/opportunities', async (req, res) => {
 });
 
 /**
- * Roles that may change Site Audit settings and the brand's pinned and
- * excluded pages, as for Daily Pulse's.
+ * Roles that may change Site Audit settings, the brand's pinned and
+ * excluded pages and its pages' work status, as for Daily Pulse's.
  */
 const SETTINGS_ROLES = ['admin', 'manager'];
 
@@ -1331,6 +1370,71 @@ router.put('/opportunities/prefs', async (req, res) => {
       return res.status(err.status).json({ success: false, message: err.message });
     }
     req.log.error({ err }, 'audit opportunity prefs failed');
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+const workStatusSchema = z.object({
+  brandId: z.guid(),
+  urls: z
+    .array(z.string().trim().min(1).max(2048))
+    .min(1)
+    .max(BULK_AUDIT_MAX)
+    .refine((urls) => urls.every((url) => opportunityKey(url)), 'Every URL must be a full URL'),
+  // null clears the pages' status.
+  workStatus: z.enum(PAGE_WORK_STATUSES).nullable(),
+});
+
+// PUT /api/audits/pages/work-status — set or (null) clear the work status of
+// pages of the Pages list ({ brandId, urls, workStatus }, 00597): to do, in
+// progress or done. It holds for the whole team, so admins and managers
+// only, as for Tracked Prompts' work status.
+router.put('/pages/work-status', async (req, res) => {
+  const userId = req.user?.id;
+  const parsed = workStatusSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      message: parsed.error.issues[0]?.message ?? 'Invalid request',
+    });
+  }
+  const { brandId, urls, workStatus } = parsed.data;
+
+  try {
+    await assertBrandAccess(brandId, userId);
+    if (!(await canChangeSettings(userId))) {
+      return res.status(403).json({
+        success: false,
+        message: "Only admins and managers can set a page's work status.",
+      });
+    }
+
+    const keys = [...new Set(urls.map((url) => opportunityKey(url)))];
+    const { error } =
+      workStatus === null
+        ? await supabaseAdmin
+            .from('site_audit_page_work')
+            .delete()
+            .eq('brand_id', brandId)
+            .in('page_key', keys)
+        : await supabaseAdmin.from('site_audit_page_work').upsert(
+            keys.map((key) => ({
+              brand_id: brandId,
+              page_key: key,
+              work_status: workStatus,
+              updated_by: userId ?? null,
+              updated_at: new Date().toISOString(),
+            })),
+            { onConflict: 'brand_id,page_key' },
+          );
+    if (error) throw error;
+
+    return res.json({ success: true, pages: keys.length, workStatus });
+  } catch (err) {
+    if (err.status) {
+      return res.status(err.status).json({ success: false, message: err.message });
+    }
+    req.log.error({ err }, 'audit page work status failed');
     return res.status(500).json({ success: false, message: err.message });
   }
 });

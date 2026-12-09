@@ -9863,6 +9863,7 @@
       "sinceFirstTip": "Change since the first audit on {date}",
       "issues": "Issues",
       "status": "Status",
+      "work": "Work",
       "lastAudit": "Last audit",
       "auto": "Auto",
       "autoTitle": "Audited by an auto-audit run",

@@ -10237,6 +10237,7 @@
       "sinceFirstTip": "Änderung seit dem ersten Audit am {date}",
       "issues": "Probleme",
       "status": "Status",
+      "work": "Arbeit",
       "lastAudit": "Letztes Audit",
       "auto": "Auto",
       "autoTitle": "Durch einen automatischen Audit-Lauf geprüft",
