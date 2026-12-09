@@ -14,6 +14,7 @@ import {
   lostWindows,
   placeLabel,
   summarizeLost,
+  trackingStartExplains,
   utcToday,
   windowWord,
   type LostCell,
@@ -107,16 +108,24 @@ export function LostView({
   };
   const level = coverageLevel(data);
   const covered = data.coverage?.beforeDays ?? 0;
-  const first = data.coverage?.firstDay ? day(data.coverage.firstDay) : '—';
 
-  // Nothing, or under half the earlier window's days, to compare with: no losses to list.
+  // Nothing, or under half the earlier window's days, to compare with: no
+  // losses to list. Tracking's start is the reason only when it explains it.
   if (level === 'none' || level === 'thin') {
+    const first = data.coverage?.firstDay ? day(data.coverage.firstDay) : null;
+    const counts = { covered, total: data.days };
+    const note =
+      first && trackingStartExplains(data)
+        ? level === 'none'
+          ? t('none', { ...words, first })
+          : t('thin', { ...words, ...counts, first })
+        : level === 'none'
+          ? t('noneGaps', words)
+          : t('thinGaps', { ...words, ...counts });
     return (
       <Card className="flex flex-col gap-1.5 rounded-xl px-4 py-3" data-slot="lost-summary">
         <p className="text-sm font-medium" data-slot="lost-coverage">
-          {level === 'none'
-            ? t('none', { ...words, first })
-            : t('thin', { ...words, first, covered, total: data.days })}
+          {note}
         </p>
         <p className="text-xs text-muted-foreground">{t('range', words)}</p>
       </Card>

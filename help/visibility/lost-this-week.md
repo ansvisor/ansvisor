@@ -4,8 +4,8 @@ route: /dashboard/insights/lost
 keywords: [lost prompts, lost this week, lost spots, dropped out, moved down, took your place, today vs yesterday, last 7 days, last 30 days, compare periods, win back, compare answers, cited pages, daily losses, weekly losses, monthly losses]
 synonyms: [which prompts did we lose, where did we drop, who replaced us, prompts we stopped appearing in, lost rankings, what changed this week, what changed today, what changed this month]
 plan: all
-updated: 2026-12-09
-last_checked: 2026-12-09
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -25,7 +25,7 @@ Every line of the tab names the two periods with their dates. A 30-day range pic
 
 ## When there is too little to compare
 
-Losses need answers in the earlier period to compare with. When it has none, for example because tracking began later, the tab says so and names the day tracking began. When fewer than half of its days have answers, it says there's too little to compare and suggests a shorter period, instead of listing losses that are only gaps in tracking. When a few days are missing, a line says how many have answers.
+Losses need answers in the earlier period to compare with. When it has none, the tab says so. When fewer than half of its days have answers, it says there's too little to compare, instead of listing losses that are only gaps in tracking. If tracking began during or after the earlier period, the note names the day it began, and for too little data it suggests a shorter period. If tracking began before it, the missing days are days without answers, and the note just counts them. When a few days are missing, a line says how many have answers.
 
 For brands with more than 1,000 prompts, 30 days are counted after each run and show the time they were counted; until the first count, the tab says they're being prepared. With a **Country** or **Topic** filter, these brands compare a day or 7 days, not 30.
 

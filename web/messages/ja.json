@@ -1117,6 +1117,8 @@
     "partial": "前の{total}日間のうち{covered}日に回答があります。",
     "none": "まだ比較できません。{w, select, today {昨日（{before}）} day {{before}} week {その前の7日間（{before}）} other {その前の30日間（{before}）}}の回答がありません。トラッキングは{first}に始まりました。",
     "thin": "比較するにはデータが少なすぎます。トラッキングが{first}に始まったため、前の{total}日間（{before}）のうち回答があるのは{covered}日だけです。より短い期間を選んでください。",
+    "noneGaps": "まだ比較できません。{w, select, today {昨日（{before}）} day {{before}} week {その前の7日間（{before}）} other {その前の30日間（{before}）}}の回答がありません。",
+    "thinGaps": "比較するにはデータが少なすぎます。前の{total}日間（{before}）のうち回答があるのは{covered}日だけです。",
     "storedAt": "{time}時点で集計",
     "preparing": "このブランドの30日分を集計しています。次回の実行後に表示されます。",
     "tooLarge": "国やトピックで絞り込む場合、30日間の比較はPromptが1,000件以下のブランドに限られます。フィルターを解除するか、7日間を選んでください。",

@@ -1118,6 +1118,8 @@
     "partial": "{covered} of the {total} earlier days hold answers.",
     "none": "Nothing to compare yet: there are no answers {w, select, today {yesterday ({before})} day {on {before}} week {in the 7 days before ({before})} other {in the 30 days before ({before})}}. Tracking began on {first}.",
     "thin": "Too little to compare: only {covered} of the {total} earlier days ({before}) hold answers, as tracking began on {first}. Pick a shorter period.",
+    "noneGaps": "Nothing to compare yet: there are no answers {w, select, today {yesterday ({before})} day {on {before}} week {in the 7 days before ({before})} other {in the 30 days before ({before})}}.",
+    "thinGaps": "Too little to compare: only {covered} of the {total} earlier days ({before}) hold answers.",
     "storedAt": "Counted at {time}",
     "preparing": "The 30 days are being counted for this brand. They'll be here after its next run.",
     "tooLarge": "With a country or topic, 30 days are compared for brands with up to 1,000 prompts. Clear the filter, or pick 7 days.",

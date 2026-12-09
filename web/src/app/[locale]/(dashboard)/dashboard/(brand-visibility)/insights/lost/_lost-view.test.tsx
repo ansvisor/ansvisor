@@ -361,6 +361,37 @@ describe('Lost by period', () => {
     expect(container.querySelector('[data-slot="lost-table"]')).toBeNull();
   });
 
+  it('gives no reason for earlier days without answers when tracking began before them', async () => {
+    await render({ coverage: { nowDays: 3, beforeDays: 2, firstDay: '2026-11-12' } });
+    expect(text('[data-slot="lost-coverage"]')).toBe(
+      'Too little to compare: only 2 of the 7 earlier days (Nov 25 – Dec 1) hold answers.',
+    );
+    expect(container.querySelector('[data-slot="lost-table"]')).toBeNull();
+
+    // Tracking began on the earlier window's first day: its other days are gaps too.
+    await render({ coverage: { nowDays: 7, beforeDays: 3, firstDay: '2026-11-25' } });
+    expect(text('[data-slot="lost-coverage"]')).toBe(
+      'Too little to compare: only 3 of the 7 earlier days (Nov 25 – Dec 1) hold answers.',
+    );
+
+    await render({
+      period: 'day',
+      days: 1,
+      asOf: '2026-12-09',
+      latestDay: '2026-12-09',
+      coverage: { nowDays: 1, beforeDays: 0, firstDay: '2026-11-12' },
+    });
+    expect(text('[data-slot="lost-coverage"]')).toBe(
+      'Nothing to compare yet: there are no answers yesterday (Dec 8).',
+    );
+
+    // No first day known: no reason either, rather than a dash.
+    await render({ coverage: { nowDays: 7, beforeDays: 0, firstDay: null } });
+    expect(text('[data-slot="lost-coverage"]')).toBe(
+      'Nothing to compare yet: there are no answers in the 7 days before (Nov 25 – Dec 1).',
+    );
+  });
+
   it('says when a large brand’s 30 days are being counted, or can’t take a filter', async () => {
     await render({ period: 'month', days: 30, asOf: null, cells: [], preparing: true });
     expect(container.textContent).toContain('The 30 days are being counted for this brand.');
