@@ -141,6 +141,39 @@ describe('OpportunityBoard', () => {
     expect(onReviewed).toHaveBeenCalledExactlyOnceWith('n0');
   });
 
+  it('moves a card marked reviewed at once, before the save is back', async () => {
+    let save!: (ok: boolean) => void;
+    onReviewed.mockReturnValueOnce(new Promise<boolean>((resolve) => (save = resolve)));
+    await render();
+    const reads = content.getOpportunityColumns.mock.calls.length;
+    await act(async () =>
+      column('new').querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    expect(column('new').querySelector('h3')!.textContent).toBe('New44');
+    expect(column('reviewed').querySelector('h3')!.textContent).toBe('Reviewed2');
+    expect(cards('reviewed')[0].getAttribute('data-opportunity-id')).toBe('n0');
+    await act(async () => save(true));
+    expect(content.getOpportunityColumns.mock.calls.length).toBe(reads);
+  });
+
+  it('reads the board again when the review is not saved, and moves nothing while read-only', async () => {
+    onReviewed.mockResolvedValueOnce(false);
+    await render();
+    const reads = content.getOpportunityColumns.mock.calls.length;
+    await act(async () =>
+      column('new').querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    await act(async () => {});
+    expect(content.getOpportunityColumns.mock.calls.length).toBe(reads + 1);
+    expect(cards('new')[0].getAttribute('data-opportunity-id')).toBe('n0');
+
+    onReviewed.mockReturnValueOnce(undefined);
+    await act(async () =>
+      column('new').querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    expect(column('reviewed').querySelector('h3')!.textContent).toBe('Reviewed1');
+  });
+
   it('reads the next 20 of a column from the server, then the last 5', async () => {
     await render();
     expect(more('new')?.textContent).toBe('Show 20 more');

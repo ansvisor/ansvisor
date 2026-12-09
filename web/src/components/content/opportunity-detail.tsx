@@ -345,12 +345,17 @@ export function OpportunityDetail({
     }
   };
 
+  // Reviewed shows at once; the saved copy the server sends back replaces it
+  // (no second read), and the panel goes back if it isn't saved.
   const handleReviewed = async () => {
+    const before = opportunity;
+    if (!before) return;
+    setOpportunity({ ...before, status: 'reviewed' });
     try {
-      await updateOpportunityStatus(id, 'reviewed');
-      setOpportunity(await getOpportunity(id));
+      setOpportunity(await updateOpportunityStatus(id, 'reviewed'));
       onChanged?.();
     } catch (err) {
+      setOpportunity(before);
       toast.error(serverError(err, t('reviewedError')));
     }
   };

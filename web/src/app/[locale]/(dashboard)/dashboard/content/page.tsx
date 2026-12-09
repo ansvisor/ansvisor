@@ -1234,15 +1234,19 @@ export default function ContentPage() {
     }
   };
 
-  // The Board's Mark as reviewed, as the panel's: for anyone, on a plan.
+  // The Board's Mark as reviewed, as the panel's: for anyone, on a plan. The
+  // card has moved already; whether it was saved is returned for the Board,
+  // and the counts and cards are read again without holding it up.
   const handleBoardReviewed = guard(
-    async (id: string) => {
+    async (id: string): Promise<boolean> => {
       try {
         await updateOpportunityStatus(id, 'reviewed');
-        await loadData(true);
       } catch (err) {
         toast.error(serverError(err, t('reviewedError')));
+        return false;
       }
+      void loadData(true);
+      return true;
     },
     { action: tActions('markOpportunityReviewed') },
   );

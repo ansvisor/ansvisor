@@ -19,6 +19,7 @@ import {
   appendOpportunityPage,
   boardFilters,
   boardRereadLimit,
+  markReviewedOnBoard,
   type OpportunityBoardColumn,
 } from '@/lib/content/opportunity-board';
 import type { ContentOpportunity } from '@/types';
@@ -52,8 +53,11 @@ export function OpportunityBoard({
   /** Goes up with each read of the list. */
   version: number;
   onOpen: (id: string) => void;
-  /** Marks a new opportunity reviewed. */
-  onReviewed: (id: string) => void;
+  /**
+   * Marks a new opportunity reviewed: whether it was saved, or undefined when
+   * it didn't run (read-only: the upgrade dialog opened instead).
+   */
+  onReviewed: (id: string) => Promise<boolean> | undefined;
 }) {
   const t = useTranslations('content');
   const serverError = useServerErrorText();
@@ -123,6 +127,14 @@ export function OpportunityBoard({
     }
   };
 
+  // The card moves to Reviewed at once; one that isn't saved reads the board again.
+  const markReviewed = async (id: string) => {
+    const saving = onReviewed(id);
+    if (!saving) return;
+    setColumns((prev) => prev && markReviewedOnBoard(prev, id));
+    if (!(await saving)) setAttempt((n) => n + 1);
+  };
+
   return (
     <OpportunityColumns
       columns={columns}
@@ -131,7 +143,7 @@ export function OpportunityBoard({
       onMore={(status) => void showMore(status)}
       onRetry={() => setAttempt((n) => n + 1)}
       onOpen={onOpen}
-      onReviewed={onReviewed}
+      onReviewed={(id) => void markReviewed(id)}
     />
   );
 }
