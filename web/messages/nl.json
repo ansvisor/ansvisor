@@ -11599,6 +11599,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Funnelfase",
       "you": "U",
       "lead": "U staat voor",
       "behind": "{gap} ptn achter",

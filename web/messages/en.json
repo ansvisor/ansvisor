@@ -11241,6 +11241,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Funnel stage",
       "you": "You",
       "lead": "You lead",
       "behind": "{gap} pts behind",

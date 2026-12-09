@@ -11574,6 +11574,7 @@
       },
       "prompts": "{count, plural, other {프롬프트 #개}}",
       "stageLabel": "{name} · {code}",
+      "filter": "퍼널 단계",
       "you": "내 브랜드",
       "lead": "선두",
       "behind": "{gap}점 뒤처짐",

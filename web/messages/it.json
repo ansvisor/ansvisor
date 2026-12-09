@@ -11608,6 +11608,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompt}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Fase del funnel",
       "you": "Tu",
       "lead": "Sei in testa",
       "behind": "{gap} pt indietro",
