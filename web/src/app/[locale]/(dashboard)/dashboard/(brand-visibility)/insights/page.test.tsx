@@ -389,6 +389,63 @@ describe('the Overview’s filters', () => {
     expect(trigger('Region')!.textContent).toMatch(/^Region:.*United States/);
   });
 
+  // Development plan 03: a page-wide funnel stage, named as Share of funnel names it.
+  it('narrow every card to a funnel stage, kept in the address and told to Chat', async () => {
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    const group = container.querySelector<HTMLElement>(
+      '[role="group"][aria-label="Funnel stage"]',
+    )!;
+    expect(group).not.toBeNull();
+    const buttons = [...group.querySelectorAll('button')];
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      'All',
+      'Learn · TOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+    ]);
+    expect(group.querySelector('[aria-pressed="true"]')!.textContent).toBe('All');
+    expect(actions.getInsightsData.mock.calls[0][1]).not.toHaveProperty('stage', expect.anything());
+    // Before the selects: the order the mockup draws.
+    expect(
+      group.compareDocumentPosition(
+        container.querySelector('[role="combobox"][aria-label="Region"]')!,
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await act(async () => buttons[3].click());
+    expect(window.location.search).toBe('?stage=choose');
+    expect(actions.getInsightsData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ stage: 'choose', checkUnfiltered: true }),
+    );
+    expect(group.querySelector('[aria-pressed="true"]')!.textContent).toBe('Choose · BOFU');
+    expect(chatPage.last).toMatchObject({
+      filters: expect.arrayContaining([{ key: 'stage', label: 'Choose · BOFU', value: 'choose' }]),
+    });
+
+    await act(async () => buttons[0].click());
+    expect(window.location.search).toBe('');
+    expect(actions.getInsightsData.mock.lastCall![1]).toMatchObject({ stage: undefined });
+  });
+
+  it('open on the stage in the address, and on all for one they don’t know', async () => {
+    window.history.replaceState(null, '', '/dashboard/insights?stage=compare');
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({ stage: 'compare' });
+    expect(
+      container.querySelector('[data-slot="stage-filter"] [aria-pressed="true"]')!.textContent,
+    ).toBe('Compare · MOFU');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    actions.getInsightsData.mockClear();
+    window.history.replaceState(null, '', '/dashboard/insights?stage=buy');
+    await render();
+    expect(actions.getInsightsData.mock.calls[0][1]).toMatchObject({ stage: undefined });
+  });
+
   it('put the date range on Visibility’s tabs row, with no label, and keep it working', async () => {
     const slot = document.createElement('div');
     document.body.appendChild(slot);

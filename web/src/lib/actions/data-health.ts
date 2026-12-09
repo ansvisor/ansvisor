@@ -5,12 +5,13 @@ import { CITIES } from '@/config/cities';
 import { dbClient } from '@/lib/supabase/scoped';
 import { cityCode } from '@/lib/region';
 import { PLATFORM_MODELS } from '@/lib/tracking-countries';
+import { FUNNEL_STAGES, stageIntents } from '@/lib/funnel-stages';
 import { parseDataHealth, type DataHealth, type DataHealthArgs } from '@/lib/data-health';
 
 /**
  * Data health on Insights (00568): per AI platform, expected answers,
  * answers received, missing and the last answer, over the page's window,
- * region and topic. A read through the member's session: RLS on the prompts
+ * region, topic and funnel stage. A read through the member's session: RLS on the prompts
  * and the rollup decides whose brand this is, as for the other Insights
  * reads, so it takes no subscription check.
  *
@@ -29,6 +30,7 @@ const args = z.object({
   askedBefore: z.iso.datetime({ offset: true }).optional(),
   region: z.string().min(1).max(64).optional(),
   topicId: z.guid().optional(),
+  stage: z.enum(FUNNEL_STAGES).optional(),
 });
 
 export async function getDataHealth(
@@ -37,7 +39,7 @@ export async function getDataHealth(
 ): Promise<DataHealth> {
   const parsed = args.safeParse(opts);
   if (!z.guid().safeParse(brandId).success || !parsed.success) throw new Error('invalid');
-  const { dayFrom, dayTo, completeTo, askedBefore, region, topicId } = parsed.data;
+  const { dayFrom, dayTo, completeTo, askedBefore, region, topicId, stage } = parsed.data;
   const supabase = await dbClient();
   const { data, error } = await supabase.rpc('brand_data_health', {
     p_brand_id: brandId,
@@ -49,6 +51,7 @@ export async function getDataHealth(
     p_known_cities: CITIES.map((c) => cityCode(c.country, c.id)),
     p_complete_to: completeTo,
     p_asked_before: askedBefore,
+    p_intents: stageIntents(stage),
   });
   if (error) throw new Error(error.message);
   return parseDataHealth(data);

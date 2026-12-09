@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { FUNNEL_STAGES, STAGE_INTENTS, stageOfIntent } from './funnel-stages';
+import {
+  FUNNEL_STAGES,
+  STAGE_INTENTS,
+  parseFunnelStage,
+  stageIntents,
+  stageOfIntent,
+} from './funnel-stages';
 import { OPTION_INTENTS } from './playbooks/recommend';
 
 describe('the funnel stages', () => {
@@ -34,6 +40,22 @@ describe('the funnel stages', () => {
     expect(stageOfIntent(undefined)).toBeNull();
     expect(stageOfIntent('')).toBeNull();
     expect(stageOfIntent('navigational')).toBeNull();
+  });
+
+  it('read a stage from the address, and nothing else', () => {
+    expect(parseFunnelStage('compare')).toBe('compare');
+    expect(parseFunnelStage('Compare')).toBeUndefined();
+    expect(parseFunnelStage('')).toBeUndefined();
+    expect(parseFunnelStage(null)).toBeUndefined();
+    expect(parseFunnelStage('toString')).toBeUndefined();
+  });
+
+  it("send a stage's intents to the reads, and none without a stage", () => {
+    expect(stageIntents('choose')).toEqual(['best-top', 'recommendation']);
+    expect(stageIntents(undefined)).toBeUndefined();
+    expect(stageIntents(null)).toBeUndefined();
+    // A copy: the reads can't change the grouping.
+    expect(stageIntents('learn')).not.toBe(STAGE_INTENTS.learn);
   });
 
   it('are the grouping the playbook recommendation reads', () => {

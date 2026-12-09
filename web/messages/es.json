@@ -11609,18 +11609,23 @@
       "stage": {
         "learn": {
           "name": "Aprender",
+          "code": "TOFU",
           "hint": "Preguntas prácticas, de definición y de resolución de problemas"
         },
         "compare": {
           "name": "Comparar",
+          "code": "MOFU",
           "hint": "Comparaciones y preguntas «X o Y»"
         },
         "choose": {
           "name": "Elegir",
+          "code": "BOFU",
           "hint": "Preguntas sobre la mejor opción y de recomendación"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Etapa del embudo",
       "you": "Usted",
       "lead": "Usted lidera",
       "behind": "{gap} pts por detrás",
@@ -11631,7 +11636,7 @@
       "chooseLead": "Usted lidera en Elegir, la etapa más cercana a la compra.",
       "unstaged": "{count, plural, one {# prompt con respuesta aún no tiene etapa: su intención aún no se ha leído.} other {# prompts con respuesta aún no tienen etapa: su intención aún no se ha leído.}}",
       "howTitle": "Cómo se asignan las etapas",
-      "how": "Cada prompt se asigna a una etapa según su intención. Aprender reúne las preguntas prácticas, de definición y de resolución de problemas. Comparar reúne las comparaciones y las preguntas «X o Y». Elegir reúne las preguntas sobre la mejor opción y de recomendación."
+      "how": "Cada prompt se asigna a una etapa según su intención. Aprender reúne las preguntas prácticas, de definición y de resolución de problemas. Comparar reúne las comparaciones y las preguntas «X o Y». Elegir reúne las preguntas sobre la mejor opción y de recomendación. Aprender es la parte alta del embudo (TOFU), Comparar la parte media (MOFU) y Elegir la parte baja (BOFU)."
     },
     "breakdown": {
       "noData": "Sin datos",
