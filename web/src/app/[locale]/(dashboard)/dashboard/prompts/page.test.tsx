@@ -2726,6 +2726,25 @@ describe('the Prompt Volumes card', () => {
     expect(rows()).toEqual([expect.stringContaining(decaf.text)]);
   });
 
+  it('cuts a long prompt on All to one line with "…", and shows it in full on hover', async () => {
+    window.history.replaceState(null, '', '/?volumes=all');
+    await open([confident(prompt, 4000), volumeOf(decaf, 5000)]);
+    const text = card().querySelector<HTMLElement>('tbody tr td span')!;
+    expect(text.className).toContain('truncate');
+    expect(text.textContent).toBe(prompt.text);
+    // jsdom lays nothing out: the cell cut the text short.
+    Object.defineProperty(text, 'scrollWidth', { configurable: true, value: 420 });
+    Object.defineProperty(text, 'clientWidth', { configurable: true, value: 280 });
+    // jsdom has no PointerEvent; React and the tooltip read the event type.
+    act(() => {
+      for (const type of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove']) {
+        text.dispatchEvent(new MouseEvent(type, { bubbles: !type.endsWith('enter') }));
+      }
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(prompt.text);
+  });
+
   it('shows All alone, without tabs, when no prompt is on the High opportunity list', async () => {
     window.history.replaceState(null, '', '/?volumes=opportunity');
     await open([volumeOf(prompt, 400)]);
