@@ -30,13 +30,8 @@ export const NO_CARD_METADATA_KEY = 'no_card_trial';
 /** The plan the visitor clicked, kept for when the card is added. */
 export const INTENDED_PLAN_METADATA_KEY = 'intended_plan';
 
-/** Whether the plan step offers the no-card trial: NO_CARD_TRIAL=on|off, else the config. */
-export function noCardTrialOn(env: Record<string, string | undefined> = process.env): boolean {
-  const value = env.NO_CARD_TRIAL?.trim().toLowerCase();
-  if (value === 'on') return true;
-  if (value === 'off') return false;
-  return NO_CARD_TRIAL.enabled;
-}
+// In its own module so the public plan facts read it without this one's imports.
+export { noCardTrialOn } from './no-card-trial-on';
 
 /** The most no-card trials a UTC day starts: NO_CARD_TRIAL_DAILY_CAP, else the config. */
 export function noCardTrialDailyCap(env: Record<string, string | undefined> = process.env): number {

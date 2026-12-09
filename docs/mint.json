@@ -135,7 +135,8 @@
         "api-reference/brands",
         "api-reference/tracking",
         "api-reference/webhooks",
-        "api-reference/report-card"
+        "api-reference/report-card",
+        "api-reference/public-plans"
       ]
     },
     {
