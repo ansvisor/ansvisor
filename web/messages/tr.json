@@ -12421,12 +12421,10 @@
           "none": "Yok"
         },
         "empty": "Burada listelenen hiçbir sayfa böyle bir alışveriş yoluna sahip değil.",
-        "none": "Yok",
-        "unchecked": "Henüz kontrol edilmedi",
-        "uncheckedHint": "Bağlantıları, sonraki katalog senkronizasyonundan sonra kataloğunuza göre kontrol edilir.",
         "ok": "Sorun yok",
         "soldOut": "{count} tükendi",
         "notForSale": "{count} satılık değil",
+        "mark": "Alışveriş yolu: {state}",
         "linked": "Alışveriş yolunda {categories, plural, one {# kategori sayfasından} other {# kategori sayfasından}} {categoriesLinked} tanesini ve {products, plural, one {# üründen} other {# üründen}} {productsLinked} tanesini bağlar.",
         "states": {
           "sold_out": "{title}: tükendi",
@@ -12453,12 +12451,10 @@
         "type": "Tür",
         "method": "Yöntem",
         "by": "Yazan",
-        "madeIn": "Yapıldığı yer",
         "status": "Durum",
-        "created": "Oluşturuldu",
         "updated": "Güncellendi",
-        "menu": "Satır işlemleri",
-        "shopping": "Alışveriş yolu"
+        "datesTip": "Oluşturuldu: {created} · Güncellendi: {updated}",
+        "menu": "Satır işlemleri"
       },
       "madeIn": {
         "label": "Oluşturulduğu yer",

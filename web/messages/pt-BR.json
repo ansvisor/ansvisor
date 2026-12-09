@@ -12431,12 +12431,10 @@
           "none": "Nenhum"
         },
         "empty": "Nenhuma página listada aqui possui um caminho de compra como este.",
-        "none": "Nenhum",
-        "unchecked": "Ainda não verificado",
-        "uncheckedHint": "Os links são verificados em relação ao seu catálogo após a próxima sincronização do catálogo.",
         "ok": "OK",
         "soldOut": "{count} esgotados",
         "notForSale": "{count} indisponíveis para venda",
+        "mark": "Jornada de compra: {state}",
         "linked": "Vincula {categoriesLinked} de {categories, plural, one {# página de categoria} other {# páginas de categoria}} e {productsLinked} de {products, plural, one {# produto} other {# produtos}} em seu caminho de compra.",
         "states": {
           "sold_out": "{title}: esgotado",
@@ -12463,12 +12461,10 @@
         "type": "Tipo",
         "method": "Método",
         "by": "Por",
-        "madeIn": "Criado em",
         "status": "Status",
-        "created": "Criado em",
         "updated": "Atualizado em",
-        "menu": "Ações da linha",
-        "shopping": "Jornada de compra"
+        "datesTip": "Criado em {created} · Atualizado em {updated}",
+        "menu": "Ações da linha"
       },
       "madeIn": {
         "label": "Criado em",

@@ -34,9 +34,13 @@ A dot beside a page's title says what needs a look. Its status stays as it was.
 
 Red and yellow are for admins and managers. Point at a dot to read why.
 
-## Columns and filters
+## Columns
 
-The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Made in (Content Editor, Chat, Action Center, Agent or MCP), Status, Created and Updated. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run. The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published.
+The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Status and Updated. Point at a date to see the day the draft was created too. A draft made outside the Content Editor says where under By: in Chat, Action Center, Agent or MCP. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run.
+
+## Filters
+
+The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published.
 
 ## A table wider than your screen
 
@@ -69,6 +73,6 @@ Send to CMS, archiving and deleting are for admins and managers.
 
 ## Shopping path check for online shops
 
-For an online shop, the **Shopping path** column shows what the last check found for each draft with a shopping path. After each catalog sync, every such draft is read again. A draft needs attention when it links a product that is sold out, refused by Merchant Center or gone from your catalog; hover the mark to see the products. The **Shopping path** filter lists the drafts that need attention, are fine, or have none.
+For an online shop, a mark with a cart under a draft's status shows what the last check of its shopping path found: **OK**, or how many linked products no longer sell. A draft with no shopping path, or not checked yet, has no mark. After each catalog sync, every such draft is read again. A draft needs attention when it links a product that is sold out, refused by Merchant Center or gone from your catalog; hover the mark to see the products. The **Shopping path** filter lists the drafts that need attention, are fine, or have none.
 
 When a published page links a product that no longer sells, a **Fix** action opens in the Action Center, and **Swap in the editor** opens the draft.
