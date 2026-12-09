@@ -212,6 +212,35 @@
   }
 }
 
+/* A table that scrolls sideways (Table's scrollHint): a thin scrollbar that
+   stays in view, as macOS hides its own until you scroll. Chrome, Edge and
+   Safari draw a styled ::-webkit-scrollbar always, but only while the
+   standard properties are auto (a Chat page above sets them, and they're
+   inherited); other browsers get their thin one. 6px: the fades stop above it. */
+@utility table-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--foreground) 38%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+  }
+}
+
 @utility container {
   margin-inline: auto;
   padding-inline: 1.5rem;
