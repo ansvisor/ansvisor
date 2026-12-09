@@ -10,6 +10,8 @@ const content = vi.hoisted(() => ({
   getOpportunityColumns: vi.fn(),
 }));
 vi.mock('@/lib/actions/content', () => content);
+// The board reads through a route (content-reads.ts): the same mocks answer.
+vi.mock('@/lib/content-reads', () => content);
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 

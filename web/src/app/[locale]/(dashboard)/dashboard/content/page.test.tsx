@@ -32,14 +32,25 @@ const content = vi.hoisted(() => ({
   testWebhook: vi.fn(),
 }));
 vi.mock('@/lib/actions/content', () => content);
-vi.mock('@/lib/actions/content-drafts', () => ({
-  getOpportunityDrafts: vi.fn(async () => ({})),
-}));
+const drafts = vi.hoisted(() => ({ getOpportunityDrafts: vi.fn(async () => ({})) }));
+vi.mock('@/lib/actions/content-drafts', () => drafts);
 const plan = vi.hoisted(() => ({
   getPlanPriorities: vi.fn(async () => []),
   setPlanRowPriority: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/actions/content-plan', () => plan);
+// The page's reads go through a route (content-reads.ts): the same mocks answer them.
+vi.mock('@/lib/content-reads', () => ({
+  getContentUsage: content.getContentUsage,
+  getOpportunities: content.getOpportunities,
+  getOpportunityAvailability: content.getOpportunityAvailability,
+  getOpportunityColumns: content.getOpportunityColumns,
+  getOpportunityDrafts: drafts.getOpportunityDrafts,
+  getOpportunityPrompts: content.getOpportunityPrompts,
+  getOpportunityTopics: content.getOpportunityTopics,
+  getPlanPriorities: plan.getPlanPriorities,
+  getWorkflowDestination: content.getWorkflowDestination,
+}));
 // An admin or a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({
@@ -233,21 +244,27 @@ const flowTip = () =>
     .querySelector('[data-slot="info-tip"][aria-label="How new opportunities arrive"]')
     ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
 
-describe('Content Opportunities loading order (Content test 2026-11-19, item 9)', () => {
-  it('reads the list before the filters’ options and the usage card', async () => {
+describe('Content Opportunities loading order (owner, 10 Dec 2026)', () => {
+  // The reads go side by side through a route; they ran one at a time as
+  // server actions, so the page took their sum (about 9 s on a big brand).
+  it('reads the filters’ options beside the list, and the usage card and what is left after it', async () => {
+    let release = () => {};
+    const list = await content.getOpportunities();
+    content.getOpportunities.mockImplementation(
+      () => new Promise((resolve) => (release = () => resolve(list))),
+    );
     await render(false);
-    const first = (fn: { mock: { invocationCallOrder: number[] } }) =>
-      fn.mock.invocationCallOrder[0] ?? Infinity;
-    const list = first(content.getOpportunities);
-    expect(list).toBeLessThan(Infinity);
-    for (const later of [
-      content.getOpportunityPrompts,
-      content.getOpportunityTopics,
-      content.getContentUsage,
-      content.getOpportunityAvailability,
-    ]) {
-      expect(first(later)).toBeGreaterThan(list);
-    }
+    expect(content.getOpportunities).toHaveBeenCalled();
+    expect(content.getOpportunityPrompts).toHaveBeenCalledWith('b1');
+    expect(content.getOpportunityTopics).toHaveBeenCalledWith('b1');
+    // Read again when the list's size changes, so they wait for its first read.
+    expect(content.getContentUsage).not.toHaveBeenCalled();
+    expect(content.getOpportunityAvailability).not.toHaveBeenCalled();
+
+    await act(async () => release());
+    await act(async () => {});
+    expect(content.getContentUsage).toHaveBeenCalledWith('b1');
+    expect(content.getOpportunityAvailability).toHaveBeenCalledWith('b1');
   });
 });
 

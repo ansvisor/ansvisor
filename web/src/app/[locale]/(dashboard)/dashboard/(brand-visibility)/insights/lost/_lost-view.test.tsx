@@ -216,8 +216,9 @@ describe('Lost', () => {
     });
     const before = container.querySelector('[data-slot="lost-answer-before"]')!;
     const now = container.querySelector('[data-slot="lost-answer-now"]')!;
-    expect(before.textContent).toContain('7 days before · Nov 25 – Dec 1 · Dec 1');
-    expect(now.textContent).toContain('Last 7 days · Dec 2 – Dec 8');
+    // Each header names its window, then the day of the answer shown.
+    expect(before.querySelector('p')?.textContent).toBe('7 days before · Nov 25 – Dec 1 · Dec 1');
+    expect(now.querySelector('p')?.textContent).toBe('Last 7 days · Dec 2 – Dec 8 · Dec 8');
     expect(before.textContent).toContain('You: #2');
     expect([...before.querySelectorAll('mark')].map((m) => m.textContent)).toEqual([
       'Brewline Coffee',
@@ -308,8 +309,11 @@ describe('Lost by period', () => {
     expect(container.textContent).toContain('3 prompts · 4 yesterday');
     await act(async () => {});
     expect(getLostAnswers.mock.calls[0][1]).toMatchObject({ asOf: '2026-12-09', days: 1 });
-    expect(text('[data-slot="lost-answer-before"]')).toContain('Yesterday · Dec 8');
-    expect(text('[data-slot="lost-answer-now"]')).toContain('Today · Dec 9');
+    // A day's header names the day once: the answer is from that day.
+    const header = (side: string) =>
+      container.querySelector(`[data-slot="lost-answer-${side}"] p`)?.textContent;
+    expect(header('before')).toBe('Yesterday · Dec 8');
+    expect(header('now')).toBe('Today · Dec 9');
   });
 
   it('names the latest day when today’s run isn’t in yet', async () => {

@@ -169,6 +169,7 @@ const OPEN_ROUTES: Record<string, string> = {
   'stripe/subscription:DELETE': 'billing: canceling the plan',
   'stripe/trial:POST': 'billing: starting the free trial without a card',
   'stripe/webhook:POST': "Stripe's own calls",
+  'content/read:POST': 'reads only',
   'traffic/read:POST': 'reads only',
   'visibility/read:POST': 'reads only',
   'prompts/read:POST': 'reads only (Tracked Prompts: the table and its volumes)',

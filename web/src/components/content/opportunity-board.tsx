@@ -12,7 +12,8 @@ import { StatusBoard } from '@/components/board/status-board';
 import { IMPACT_DOT, STATUS_DOT } from '@/components/content/opportunity-badges';
 import { useAiText } from '@/hooks/use-ai-text';
 import { useServerErrorText } from '@/hooks/use-server-error';
-import { getOpportunities, getOpportunityColumns } from '@/lib/actions/content';
+// Side by side with the page's other reads (content-reads.ts).
+import { getOpportunities, getOpportunityColumns } from '@/lib/content-reads';
 import {
   OPPORTUNITY_BOARD_CARDS,
   OPPORTUNITY_BOARD_COLUMNS,
