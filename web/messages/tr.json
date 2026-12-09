@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "Görünürlük",
       "overview": "Genel Bakış",
+      "lost": "Kaybedilenler",
       "mentions": "Bahsedilmeler",
       "citations": "Atıflar",
       "products": "Ürünler"
     },
     "pageName": {
       "mentions": "Görünürlük · Bahsedilmeler",
+      "lost": "Görünürlük · Kaybedilenler",
       "citations": "Görünürlük · Atıflar"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "Okuma başarısız oldu veya çok uzun sürdü. Hiçbir veri kaybolmadı: tekrar deneyin.",
       "retry": "Tekrar dene",
       "overview": "Genel bakış yüklenemedi",
+      "lost": "Kaybedilenler yüklenemedi",
       "mentions": "Bahsedilmeler yüklenemedi",
       "citations": "Atıflar yüklenemedi",
       "products": "Ürün Görünürlüğü yüklenemedi",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "Nedenini Chat'e sor",
     "trackingStopped": "Takip durduruldu"
+  },
+  "lost": {
+    "selectBrand": "Bu hafta neyi kaybettiğini görmek için bir marka seçin.",
+    "loadError": "Kaybedilenler yüklenemedi",
+    "unavailable": "Kaybedilenler bu kurulumda henüz kullanılamıyor.",
+    "noData": "Henüz cevap yok. Kaybedilenler iki haftalık takibi karşılaştırır.",
+    "empty": "Bu hafta kayıp yok: geçen hafta sizi anan her Prompt, sizi hâlâ aşağı yukarı aynı sırada anıyor.",
+    "sectionLabel": "Bu hafta kaybedilenler",
+    "summary": {
+      "lost": "Bu hafta AI cevaplarında {prompts, plural, one {# Prompt'ta} other {# Prompt'ta}} {losses, plural, one {# yer} other {# yer}} kaybettiniz.",
+      "rival": "{rival} bunlardan {count, plural, one {# tanesini} other {# tanesini}} aldı.",
+      "engine": "En çok kayıp: {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}, önceki 7 günle",
+    "weekLabel": "{from} – {to}",
+    "backLine": "Geçen hafta kaybedilen {lastWeek} yerden {regained} tanesi geri geldi",
+    "incomplete": "Bazı günler hâlâ hesaplanıyor; liste bir sonraki çalışmadan sonra değişebilir.",
+    "askWhyText": "Bu hafta bu yerleri neden kaybettik? {summary}",
+    "kpi": {
+      "lost": "Kaybedilen yer",
+      "lostTip": "Bir yer, bir motordaki bir Prompt'tur. Geçen hafta orada anıldığınız hâlde bu hafta anılmıyorsanız ya da 2 veya daha fazla sıra aşağıda anılıyorsanız kaybedilmiş sayılır.",
+      "lostSub": "{prompts, plural, one {# Prompt} other {# Prompt}} · geçen hafta {lastWeek}",
+      "rival": "En çok yerinizi alan",
+      "rivalTip": "Yer kaybettiğiniz yerde, bu hafta geçen haftadan daha çok cevapta anılan rakip. Bunu en sık yapan bu.",
+      "rivalSub": "{count, plural, one {# yer} other {# yer}}",
+      "back": "Geçen haftadan geri gelen",
+      "backTip": "Geçen hafta kaybettiğiniz yerlerden, bu hafta yeniden ve aşağı yukarı önceki sıranızda anıldıklarınız.",
+      "backValue": "{lastWeek} yerden {regained}",
+      "backSub": "bu hafta yeniden anıldı",
+      "backNone": "Geçen hafta kayıp yok"
+    },
+    "filters": {
+      "engine": "Motor",
+      "allEngines": "Tüm motorlar",
+      "rival": "Yerinizi alan",
+      "allRivals": "Herkes"
+    },
+    "table": {
+      "title": "Kaybedilen Prompt'lar",
+      "description": "Geçen hafta anıldınız; bu hafta anılmıyorsunuz ya da 2 veya daha fazla sıra aşağıdasınız. Cevapları karşılaştırmak için bir satır seçin.",
+      "prompt": "Prompt",
+      "engine": "Motor",
+      "beforeNow": "Önce → şimdi",
+      "rival": "Yerinizi alan",
+      "named": "Anıldı",
+      "notNamed": "Anılmadı",
+      "to": "→",
+      "gone": "Düştü",
+      "dropped": "Geriledi",
+      "noMatch": "Bu filtrelere uyan kaybedilen Prompt yok."
+    },
+    "compare": {
+      "selected": "Seçili · {engine}",
+      "openPrompt": "Tüm cevaplar",
+      "createAction": "Aksiyon oluştur",
+      "askQuestion": "Bu hafta {engine} cevabında “{prompt}” için yerimizi neden kaybettik?",
+      "askQuestionRival": "Yerimizi {rival} aldı.",
+      "before": "Geçen hafta · {range}",
+      "now": "Bu hafta · {range}",
+      "youAt": "Siz: {place}",
+      "youNotNamed": "Siz: anılmadınız",
+      "citedPages": "Atıf yapılan sayfalar",
+      "noCitations": "Atıf yapılan sayfa yok",
+      "mark": {
+        "added": "Yalnızca bu hafta atıf yapıldı",
+        "removed": "Yalnızca geçen hafta atıf yapıldı",
+        "kept": "İkisinde de atıf yapıldı"
+      },
+      "legend": "+ yalnızca bu hafta atıf · − yalnızca geçen hafta atıf · • ikisinde de atıf",
+      "openAnswer": "Cevabı aç",
+      "noAnswer": "Bu hafta için gösterilecek cevap yok.",
+      "loadError": "İki cevap yüklenemedi",
+      "actionTitle": "“{prompt}” Prompt'unu {engine} cevaplarında geri kazan",
+      "actionWhyGone": "{engine} geçen hafta {answers} cevaptan {mentions} tanesinde bizi andı, bu hafta hiçbirinde anmadı.",
+      "actionWhyDropped": "{engine} geçen hafta bizi {before} sırada, bu hafta {now} sırada andı.",
+      "actionWhyRival": "Yerimizi {rival} aldı."
+    },
+    "chat": {
+      "why": "Bu hafta bu yerleri neden kaybettik?",
+      "who": "Yerimizi kim alıyor, hangi sayfalarla?",
+      "winBack": "Bu Prompt'ları nasıl geri kazanırız?"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -1132,6 +1217,28 @@
       "backToToday": "Bugün'e Geri Dön",
       "updated": "AI yanıtları {ago} güncellendi",
       "noAnswersYet": "henüz AI yanıtı yok",
+      "queue": {
+        "chipsLabel": "Aksiyonları kaynağına göre göster",
+        "all": "Tümü",
+        "sources": {
+          "lost": "Kaybedilenler",
+          "content_plan": "İçerik Planı",
+          "opportunities": "Fırsatlar",
+          "site_audit": "Site Denetimi",
+          "daily": "Günlük öneri"
+        },
+        "sourceHint": {
+          "lost": "Bir Kurtarma aksiyonu: kaybettiğiniz görünürlük, atıflar ya da trafik",
+          "content_plan": "İçerik Düzenleyici'deki bir taslaktan gönderildi",
+          "opportunities": "İçerik › Fırsatlar'dan ya da bir Görünürlük fırsatından gönderildi",
+          "site_audit": "Bir Site Denetimi raporundan gönderildi",
+          "daily": "Chat Gelen Kutusu'nda bugün size önerilen aksiyon"
+        },
+        "upNext": "Sırada · {count}",
+        "score": "Öncelik Skoru: {score}",
+        "later": "Sonra: {count} aksiyon daha · Panoda göster",
+        "noneInChip": "Odağınızda ya da sırada {source} kaynaklı bir aksiyon yok."
+      },
       "loop": {
         "label": "Döngünüz",
         "step": "{number} · {name}",
@@ -2535,6 +2642,37 @@
         "menu": "Dışa Aktar",
         "csv": "CSV Olarak Dışa Aktar",
         "excel": "Excel Olarak Dışa Aktar",
+        "ticket": {
+          "menu": "Jira, Linear ya da Notion için kopyala",
+          "tabsLabel": "Şu biçimde kopyala",
+          "all": "Tüm ayrıntılar",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Başlığı ve açıklamayı Jira'da yeni bir kayda yapıştırın. Jira'nın kayıt görünümü Markdown'u yapıştırırken biçimlendirir. Kaydın durumu buraya geri gelmez: aksiyonu Ansvisor'da tamamlandı olarak işaretleyin.",
+            "linear": "Başlığı ve açıklamayı Linear'da yeni bir kayda yapıştırın. Linear, Markdown'u yapıştırırken biçimlendirir. Kaydın durumu buraya geri gelmez: aksiyonu Ansvisor'da tamamlandı olarak işaretleyin.",
+            "notion": "Başlığı yeni bir Notion sayfasının başlığına, açıklamayı da sayfaya yapıştırın. Notion, Markdown'u yapıştırırken biçimlendirir. Sayfanın durumu buraya geri gelmez: aksiyonu Ansvisor'da tamamlandı olarak işaretleyin."
+          },
+          "titleField": "Başlık",
+          "descriptionField": "Açıklama",
+          "copyTitle": "Başlığı kopyala",
+          "copyDescription": "Açıklamayı kopyala",
+          "titleCopied": "Başlık kopyalandı",
+          "descriptionCopied": "Açıklama kopyalandı",
+          "steps": {
+            "jira": "Adımları numaralı liste olarak ekle",
+            "linear": "Adımları yapılacaklar listesi olarak ekle",
+            "notion": "Adımları yapılacaklar listesi olarak ekle"
+          },
+          "why": "Nedeni ve neyle ölçüldüğünü ekle",
+          "stepsHeading": "Adımlar ({done}/{total})",
+          "measuredHeading": "Ölçüldüğü yerler ({count})",
+          "more": "…ve {count} tane daha",
+          "trackedIn": "Ansvisor'da takip ediliyor"
+        },
         "copied": "{ref} eylemi kopyalandı: {entity, select, prompts {{affected, plural, other {# Prompt}}, } pages {{affected, plural, other {# sayfa}}, } other {}}{tasks, plural, other {# görev}}, {signals, plural, other {# sinyal}}",
         "exportFailed": "Dışa aktarma oluşturulamadı.",
         "preview": {

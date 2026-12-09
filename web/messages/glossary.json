@@ -38,7 +38,10 @@
     "Framer",
     "Wix",
     "PostHog",
-    "OpenRouter"
+    "OpenRouter",
+    "Jira",
+    "Linear",
+    "Notion"
   ],
   "enforceKeep": ["Ansvisor"],
   "terms": {
@@ -147,6 +150,20 @@
       "zh-CN": "成员",
       "ko": "멤버",
       "ar": "عضو"
+    },
+    "Lost this week": {
+      "tr": "Kaybedilenler",
+      "de": "Diese Woche verloren",
+      "fr": "Perdu cette semaine",
+      "es": "Perdido esta semana",
+      "it": "Perso questa settimana",
+      "pt-BR": "Perdido esta semana",
+      "nl": "Deze week verloren",
+      "pl": "Stracone w tym tygodniu",
+      "ja": "今週失ったもの",
+      "ko": "이번 주 잃은 자리",
+      "zh-CN": "本周失去",
+      "ar": "ما فُقد هذا الأسبوع"
     },
     "Learn (funnel stage)": {
       "tr": "Öğren",
@@ -273,6 +290,20 @@
       "zh-CN": "差距",
       "ko": "격차",
       "ar": "الفجوة"
+    },
+    "Up next": {
+      "tr": "Sırada",
+      "de": "Als Nächstes",
+      "fr": "Ensuite",
+      "es": "A continuación",
+      "it": "A seguire",
+      "pt-BR": "A seguir",
+      "nl": "Hierna",
+      "ja": "次に",
+      "pl": "Następne",
+      "zh-CN": "接下来",
+      "ko": "다음",
+      "ar": "التالي"
     }
   }
 }

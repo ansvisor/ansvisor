@@ -1,10 +1,10 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full]
+keywords: [today, action center, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-08
 last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
@@ -38,6 +38,20 @@ Both run across the page, under the two cards.
 
 - **Since yesterday**: up to 5 rows of the biggest changes since your last visit, marked **Up**, **Down** or **Rival**; click a row to open its action. Changes of one kind share a row ("5 rivals are mentioned far more than you · 1 action"); **Show all** lists each. Low-impact ones are in **All signals**. On a Monday it reads "Since Friday". A quiet day says so.
 - **Today's focus**: your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
+
+## Up next, Later and the source chips
+
+Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.
+
+Each action is tagged with where it came from, and the chips above the focus show only those:
+
+- **Lost**: a Recover action, about visibility, citations or traffic you lost.
+- **Content Plan**: sent from a draft in the Content Editor.
+- **Opportunities**: sent from **Content › Opportunities** or a Visibility opportunity.
+- **Site Audit**: sent from a Site Audit report.
+- **Daily suggestion**: today's suggestion for you in the Chat Inbox.
+
+A chip shows only when an action has that source. Actions the nightly check raised on its own are under **All**. The chips don't change the order.
 
 ## Your playbook
 

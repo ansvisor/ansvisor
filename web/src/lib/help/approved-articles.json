@@ -12,6 +12,10 @@
         "list view",
         "in review",
         "move an action",
+        "jira",
+        "linear",
+        "notion",
+        "copy as ticket",
         "today",
         "todays focus",
         "agent work",
@@ -58,6 +62,9 @@
       ],
       "synonyms": [
         "recommendations",
+        "issue tracker",
+        "create a ticket",
+        "project management tool",
         "work items",
         "to-dos",
         "action list",
@@ -164,6 +171,10 @@
         {
           "heading": "Export actions",
           "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
+        },
+        {
+          "heading": "Copy for Jira, Linear or Notion",
+          "text": "To track an action in your team's tool, pick **Copy for Jira, Linear or Notion** in the action's **⋯** menu, or a tool at the top of **Copy Data**. It gives a title, with the action's code, and a description to paste into a new Jira issue, Linear issue or Notion page. Each has a copy button.\n\nThe description holds why the action matters, its goal, priority and due date, its steps and what it's measured on, and a link back to the action. Untick **Add the steps…** or **Add why and what it's measured on** to leave them out. Jira gets the steps as a numbered list; Linear and Notion get a checklist. Skipped steps are left out.\n\nJira's issue view, Linear and Notion format the text as you paste it. Ansvisor doesn't connect to these tools: a change there doesn't come back, so mark the action done here."
         },
         {
           "heading": "Send work here from other pages",
@@ -769,7 +780,12 @@
         "primary rivals",
         "visibility score",
         "new area to track",
-        "waiting because the plan is full"
+        "waiting because the plan is full",
+        "up next",
+        "later",
+        "source chips",
+        "daily suggestion",
+        "where an action came from"
       ],
       "synonyms": [
         "start page",
@@ -779,7 +795,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -800,6 +816,10 @@
         {
           "heading": "Since yesterday and Today's focus",
           "text": "Both run across the page, under the two cards.\n\n- **Since yesterday**: up to 5 rows of the biggest changes since your last visit, marked **Up**, **Down** or **Rival**; click a row to open its action. Changes of one kind share a row (\"5 rivals are mentioned far more than you · 1 action\"); **Show all** lists each. Low-impact ones are in **All signals**. On a Monday it reads \"Since Friday\". A quiet day says so.\n- **Today's focus**: your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**."
+        },
+        {
+          "heading": "Up next, Later and the source chips",
+          "text": "Under **Today's focus**, **Up next** lists the next 7 actions by the same ranking, each with its Priority Score, where it came from and the steps done. **Start** or **Continue** opens one. **Later** says how many more there are and opens the **Board**.\n\nEach action is tagged with where it came from, and the chips above the focus show only those:\n\n- **Lost**: a Recover action, about visibility, citations or traffic you lost.\n- **Content Plan**: sent from a draft in the Content Editor.\n- **Opportunities**: sent from **Content › Opportunities** or a Visibility opportunity.\n- **Site Audit**: sent from a Site Audit report.\n- **Daily suggestion**: today's suggestion for you in the Chat Inbox.\n\nA chip shows only when an action has that source. Actions the nightly check raised on its own are under **All**. The chips don't change the order."
         },
         {
           "heading": "Your playbook",
@@ -7441,6 +7461,7 @@
         "share of funnel",
         "funnel stages",
         "learn compare choose",
+        "lost this week tab",
         "opportunities",
         "filters",
         "run all",
@@ -7459,11 +7480,11 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has four tabs, **Overview**, **Lost this week**, **Mentions** and **Citations**, and a fifth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
         },
         {
           "heading": "The tabs and how to reach them",
-          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
         },
         {
           "heading": "The header",

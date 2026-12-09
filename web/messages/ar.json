@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "الظهور",
       "overview": "نظرة عامة",
+      "lost": "ما فُقد هذا الأسبوع",
       "mentions": "الإشارات",
       "citations": "الإحالات",
       "products": "المنتجات"
     },
     "pageName": {
       "mentions": "الظهور · الإشارات",
+      "lost": "الظهور · ما فُقد هذا الأسبوع",
       "citations": "الظهور · الإحالات"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "فشلت القراءة أو استغرقت وقتًا أطول من اللازم. لم يُفقد أي شيء: حاول مجددًا.",
       "retry": "إعادة المحاولة",
       "overview": "تعذر تحميل النظرة العامة",
+      "lost": "تعذّر تحميل «ما فُقد هذا الأسبوع»",
       "mentions": "تعذر تحميل الإشارات",
       "citations": "تعذر تحميل الاستشهادات",
       "products": "تعذر تحميل Product Visibility",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "اسأل Chat عن السبب",
     "trackingStopped": "توقف التتبع"
+  },
+  "lost": {
+    "selectBrand": "اختر علامة تجارية لترى ما فقدته هذا الأسبوع.",
+    "loadError": "تعذّر تحميل «ما فُقد هذا الأسبوع»",
+    "unavailable": "«ما فُقد هذا الأسبوع» غير متاح بعد في هذا التثبيت.",
+    "noData": "لا توجد إجابات بعد. يقارن «ما فُقد هذا الأسبوع» أسبوعين من التتبع.",
+    "empty": "لم يُفقد شيء هذا الأسبوع: كل Prompt ذكرك الأسبوع الماضي ما زال يذكرك، في المرتبة نفسها تقريبًا.",
+    "sectionLabel": "ما فُقد هذا الأسبوع",
+    "summary": {
+      "lost": "هذا الأسبوع فقدتَ {losses, plural, zero {# موضع} one {موضعًا واحدًا} two {موضعين} few {# مواضع} many {# موضعًا} other {# موضع}} في إجابات الذكاء الاصطناعي، على {prompts, plural, zero {# Prompts} one {Prompt واحد} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}.",
+      "rival": "أخذ {rival} {count, plural, zero {# منها} one {واحدًا منها} two {اثنين منها} few {# منها} many {# منها} other {# منها}}.",
+      "engine": "أكثرها على {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}، مقارنةً بالأيام السبعة السابقة",
+    "weekLabel": "{from} – {to}",
+    "backLine": "عاد {regained} من {lastWeek} مواضع فُقدت الأسبوع الماضي",
+    "incomplete": "ما زالت بعض الأيام قيد الحساب؛ قد تتغير القائمة بعد التشغيل التالي.",
+    "askWhyText": "لماذا فقدنا هذه المواضع هذا الأسبوع؟ {summary}",
+    "kpi": {
+      "lost": "المواضع المفقودة",
+      "lostTip": "الموضع هو Prompt واحد على محرك واحد. يُعدّ مفقودًا إذا ذُكرتَ فيه الأسبوع الماضي ولم تُذكر هذا الأسبوع، أو ذُكرتَ أدنى بمرتبتين أو أكثر.",
+      "lostSub": "{prompts, plural, zero {# Prompts} one {Prompt واحد} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} · الأسبوع الماضي {lastWeek}",
+      "rival": "الأكثر أخذًا",
+      "rivalTip": "حيث فقدتَ موضعًا: المنافس الذي ذُكر هذا الأسبوع في إجابات أكثر من الأسبوع الماضي. هذا فعل ذلك أكثر من غيره.",
+      "rivalSub": "{count, plural, zero {# موضع} one {موضع واحد} two {موضعان} few {# مواضع} many {# موضعًا} other {# موضع}}",
+      "back": "عاد من الأسبوع الماضي",
+      "backTip": "من المواضع التي فقدتها الأسبوع الماضي، تلك التي ذُكرتَ فيها مجددًا هذا الأسبوع، في مرتبتك السابقة تقريبًا.",
+      "backValue": "{regained} من {lastWeek}",
+      "backSub": "ذُكر مجددًا هذا الأسبوع",
+      "backNone": "لم يُفقد شيء الأسبوع الماضي"
+    },
+    "filters": {
+      "engine": "المحرك",
+      "allEngines": "كل المحركات",
+      "rival": "أخذ موضعك",
+      "allRivals": "أي منافس"
+    },
+    "table": {
+      "title": "Prompts المفقودة",
+      "description": "ذُكرتَ الأسبوع الماضي؛ وهذا الأسبوع لم تُذكر، أو ذُكرتَ أدنى بمرتبتين أو أكثر. اختر صفًا لمقارنة الإجابات.",
+      "prompt": "Prompt",
+      "engine": "المحرك",
+      "beforeNow": "قبل ← الآن",
+      "rival": "أخذ موضعك",
+      "named": "مذكور",
+      "notNamed": "غير مذكور",
+      "to": "إلى",
+      "gone": "خرج",
+      "dropped": "تراجع",
+      "noMatch": "لا توجد Prompts مفقودة تطابق هذه الفلاتر."
+    },
+    "compare": {
+      "selected": "المحدد · {engine}",
+      "openPrompt": "كل الإجابات",
+      "createAction": "إنشاء إجراء",
+      "askQuestion": "لماذا فقدنا هذا الأسبوع موضعنا في إجابة {engine} عن «{prompt}»؟",
+      "askQuestionRival": "أخذ {rival} موضعنا.",
+      "before": "الأسبوع الماضي · {range}",
+      "now": "هذا الأسبوع · {range}",
+      "youAt": "أنت: {place}",
+      "youNotNamed": "أنت: غير مذكور",
+      "citedPages": "الصفحات المستشهد بها",
+      "noCitations": "لا صفحات مستشهد بها",
+      "mark": {
+        "added": "استُشهد بها هذا الأسبوع فقط",
+        "removed": "استُشهد بها الأسبوع الماضي فقط",
+        "kept": "استُشهد بها في الأسبوعين"
+      },
+      "legend": "+ استُشهد بها هذا الأسبوع فقط · − استُشهد بها الأسبوع الماضي فقط · • استُشهد بها في الأسبوعين",
+      "openAnswer": "فتح الإجابة",
+      "noAnswer": "لا توجد إجابة لعرضها لهذا الأسبوع.",
+      "loadError": "تعذّر تحميل الإجابتين",
+      "actionTitle": "استعادة «{prompt}» على {engine}",
+      "actionWhyGone": "ذكرنا {engine} الأسبوع الماضي في {mentions} من {answers} إجابات، ولم يذكرنا في أي منها هذا الأسبوع.",
+      "actionWhyDropped": "ذكرنا {engine} الأسبوع الماضي في المرتبة {before}، وهذا الأسبوع في المرتبة {now}.",
+      "actionWhyRival": "أخذ {rival} موضعنا."
+    },
+    "chat": {
+      "why": "لماذا فقدنا هذه المواضع هذا الأسبوع؟",
+      "who": "من يأخذ موضعنا، وبأي صفحات؟",
+      "winBack": "كيف نستعيد هذه الـ Prompts؟"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -1132,6 +1217,28 @@
       "backToToday": "الرجوع إلى اليوم",
       "updated": "تم تحديث إجابات الذكاء الاصطناعي {ago}",
       "noAnswersYet": "لا توجد إجابات ذكاء اصطناعي بعد",
+      "queue": {
+        "chipsLabel": "عرض الإجراءات من",
+        "all": "الكل",
+        "sources": {
+          "lost": "ما فُقد",
+          "content_plan": "خطة المحتوى",
+          "opportunities": "الفرص",
+          "site_audit": "تدقيق الموقع",
+          "daily": "اقتراح يومي"
+        },
+        "sourceHint": {
+          "lost": "إجراء استعادة: ظهور أو استشهادات أو زيارات فقدتها",
+          "content_plan": "أُرسل من مسودة في محرر المحتوى",
+          "opportunities": "أُرسل من المحتوى › الفرص أو من فرصة في الظهور",
+          "site_audit": "أُرسل من تقرير تدقيق الموقع",
+          "daily": "اقتراحك اليومي لهذا اليوم في صندوق الوارد في الدردشة"
+        },
+        "upNext": "التالي · {count}",
+        "score": "درجة الأولوية: {score}",
+        "later": "لاحقًا: {count} أخرى · اعرضها على اللوحة",
+        "noneInChip": "لا يوجد شيء من {source} في تركيزك أو في التالي."
+      },
       "loop": {
         "label": "دورتك",
         "step": "{number} · {name}",
@@ -2535,6 +2642,37 @@
         "menu": "تصدير",
         "csv": "تصدير بصيغة CSV",
         "excel": "تصدير بصيغة Excel",
+        "ticket": {
+          "menu": "نسخ لـ Jira أو Linear أو Notion",
+          "tabsLabel": "النسخ بتنسيق",
+          "all": "كل التفاصيل",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "الصق العنوان والوصف في مشكلة جديدة في Jira. يُنسّق عرض المشكلات في Jira صيغة Markdown عند اللصق. لا تعود حالتها إلى هنا: ضع علامة مكتمل على الإجراء في Ansvisor.",
+            "linear": "الصق العنوان والوصف في مشكلة جديدة في Linear. يُنسّق Linear صيغة Markdown عند اللصق. لا تعود حالتها إلى هنا: ضع علامة مكتمل على الإجراء في Ansvisor.",
+            "notion": "الصق العنوان عنوانًا لصفحة جديدة في Notion، والوصف داخل الصفحة. يُنسّق Notion صيغة Markdown عند اللصق. لا تعود حالتها إلى هنا: ضع علامة مكتمل على الإجراء في Ansvisor."
+          },
+          "titleField": "العنوان",
+          "descriptionField": "الوصف",
+          "copyTitle": "نسخ العنوان",
+          "copyDescription": "نسخ الوصف",
+          "titleCopied": "تم نسخ العنوان",
+          "descriptionCopied": "تم نسخ الوصف",
+          "steps": {
+            "jira": "إضافة الخطوات كقائمة مرقّمة",
+            "linear": "إضافة الخطوات كقائمة تحقق",
+            "notion": "إضافة الخطوات كقائمة تحقق"
+          },
+          "why": "إضافة السبب وما يُقاس عليه",
+          "stepsHeading": "الخطوات ({done}/{total})",
+          "measuredHeading": "يُقاس على ({count})",
+          "more": "…و{count} أخرى",
+          "trackedIn": "يُتابَع في Ansvisor"
+        },
         "copied": "تم نسخ الإجراء {ref}: {entity, select, prompts {{affected, plural, zero {0 Prompt} one {Prompt واحد} two {2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}، } pages {{affected, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}، } other {}}{tasks, plural, zero {0 مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}، {signals, plural, zero {0 إشارة} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}",
         "exportFailed": "تعذّر إنشاء ملف التصدير.",
         "preview": {

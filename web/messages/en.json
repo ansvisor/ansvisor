@@ -1048,12 +1048,14 @@
     "tabs": {
       "label": "Visibility",
       "overview": "Overview",
+      "lost": "Lost this week",
       "mentions": "Mentions",
       "citations": "Citations",
       "products": "Products"
     },
     "pageName": {
       "mentions": "Visibility · Mentions",
+      "lost": "Visibility · Lost this week",
       "citations": "Visibility · Citations"
     },
     "actions": {
@@ -1077,6 +1079,7 @@
       "body": "The read failed or took too long. Nothing is lost: try again.",
       "retry": "Retry",
       "overview": "Couldn't load the overview",
+      "lost": "Couldn't load Lost this week",
       "mentions": "Couldn't load the mentions",
       "citations": "Couldn't load the citations",
       "products": "Couldn't load Product Visibility",
@@ -1087,6 +1090,88 @@
     },
     "askWhy": "Ask why in Chat",
     "trackingStopped": "Tracking stopped"
+  },
+  "lost": {
+    "selectBrand": "Select a brand to see what it lost this week.",
+    "loadError": "Couldn't load Lost this week",
+    "unavailable": "Lost this week isn't available on this install yet.",
+    "noData": "No answers yet. Lost this week compares two weeks of tracking.",
+    "empty": "Nothing lost this week: every prompt that named you last week still does, at about the same place.",
+    "sectionLabel": "Lost this week",
+    "summary": {
+      "lost": "This week you lost {losses, plural, one {# spot} other {# spots}} in AI answers, on {prompts, plural, one {# prompt} other {# prompts}}.",
+      "rival": "{rival} took {count, plural, one {# of them} other {# of them}}.",
+      "engine": "Most on {engine} ({count})."
+    },
+    "weekRange": "{from} – {to}, against the 7 days before",
+    "weekLabel": "{from} – {to}",
+    "backLine": "{regained} of last week's {lastWeek} lost spots are back",
+    "incomplete": "Some days are still being counted; the list may change after the next run.",
+    "askWhyText": "Why did we lose these spots this week? {summary}",
+    "kpi": {
+      "lost": "Spots lost",
+      "lostTip": "A spot is one prompt on one engine. It's lost when you were named there last week and this week you aren't, or are named 2 or more places lower.",
+      "lostSub": "{prompts, plural, one {# prompt} other {# prompts}} · {lastWeek} last week",
+      "rival": "Took the most",
+      "rivalTip": "Where you lost a spot, the competitor named in more of this week's answers than last week's. This one did it most often.",
+      "rivalSub": "{count, plural, one {# spot} other {# spots}}",
+      "back": "Back from last week",
+      "backTip": "Of the spots you lost last week, those where you're named again this week, at about the place you had before.",
+      "backValue": "{regained} of {lastWeek}",
+      "backSub": "named again this week",
+      "backNone": "Nothing lost last week"
+    },
+    "filters": {
+      "engine": "Engine",
+      "allEngines": "All engines",
+      "rival": "Took your place",
+      "allRivals": "Anyone"
+    },
+    "table": {
+      "title": "Lost prompts",
+      "description": "Named last week; this week not named, or 2 or more places lower. Pick a row to compare the answers.",
+      "prompt": "Prompt",
+      "engine": "Engine",
+      "beforeNow": "Before → now",
+      "rival": "Took your place",
+      "named": "Named",
+      "notNamed": "Not named",
+      "to": "to",
+      "gone": "Dropped out",
+      "dropped": "Moved down",
+      "noMatch": "No lost prompts match these filters."
+    },
+    "compare": {
+      "selected": "Selected · {engine}",
+      "openPrompt": "All answers",
+      "createAction": "Create action",
+      "askQuestion": "Why did we lose our place in {engine}'s answer to “{prompt}” this week?",
+      "askQuestionRival": "{rival} took our place.",
+      "before": "Last week · {range}",
+      "now": "This week · {range}",
+      "youAt": "You: {place}",
+      "youNotNamed": "You: not named",
+      "citedPages": "Cited pages",
+      "noCitations": "No pages cited",
+      "mark": {
+        "added": "Cited only this week",
+        "removed": "Cited only last week",
+        "kept": "Cited in both"
+      },
+      "legend": "+ cited only this week · − cited only last week · • cited in both",
+      "openAnswer": "Open the answer",
+      "noAnswer": "No answer to show for this week.",
+      "loadError": "Couldn't load the two answers",
+      "actionTitle": "Win back “{prompt}” on {engine}",
+      "actionWhyGone": "{engine} named us in {mentions} of {answers} answers last week and in none this week.",
+      "actionWhyDropped": "{engine} named us at {before} last week and at {now} this week.",
+      "actionWhyRival": "{rival} took our place."
+    },
+    "chat": {
+      "why": "Why did we lose these spots this week?",
+      "who": "Who is taking our place, and with which pages?",
+      "winBack": "How do we win these prompts back?"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -1133,6 +1218,28 @@
       "backToToday": "Back to Today",
       "updated": "AI answers updated {ago}",
       "noAnswersYet": "no AI answers yet",
+      "queue": {
+        "chipsLabel": "Show the actions from",
+        "all": "All",
+        "sources": {
+          "lost": "Lost",
+          "content_plan": "Content Plan",
+          "opportunities": "Opportunities",
+          "site_audit": "Site Audit",
+          "daily": "Daily suggestion"
+        },
+        "sourceHint": {
+          "lost": "A Recover action: visibility, citations or traffic you lost",
+          "content_plan": "Sent from a draft in the Content Editor",
+          "opportunities": "Sent from Content › Opportunities or a Visibility opportunity",
+          "site_audit": "Sent from a Site Audit report",
+          "daily": "Today's daily suggestion for you in the Chat Inbox"
+        },
+        "upNext": "Up next · {count}",
+        "score": "Priority Score: {score}",
+        "later": "Later: {count} more · Show on the Board",
+        "noneInChip": "Nothing from {source} in your focus or up next."
+      },
       "loop": {
         "label": "Your loop",
         "step": "{number} · {name}",
@@ -2536,6 +2643,37 @@
         "menu": "Export",
         "csv": "Export CSV",
         "excel": "Export Excel",
+        "ticket": {
+          "menu": "Copy for Jira, Linear or Notion",
+          "tabsLabel": "Copy as",
+          "all": "All details",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Paste the title and the description into a new Jira issue. Jira's issue view formats the Markdown as you paste it. Its status doesn't come back here: mark the action done in Ansvisor.",
+            "linear": "Paste the title and the description into a new Linear issue. Linear formats the Markdown as you paste it. Its status doesn't come back here: mark the action done in Ansvisor.",
+            "notion": "Paste the title as a new Notion page's title, and the description into the page. Notion formats the Markdown as you paste it. Its status doesn't come back here: mark the action done in Ansvisor."
+          },
+          "titleField": "Title",
+          "descriptionField": "Description",
+          "copyTitle": "Copy the title",
+          "copyDescription": "Copy the description",
+          "titleCopied": "Title copied",
+          "descriptionCopied": "Description copied",
+          "steps": {
+            "jira": "Add the steps as a numbered list",
+            "linear": "Add the steps as a checklist",
+            "notion": "Add the steps as a checklist"
+          },
+          "why": "Add why and what it's measured on",
+          "stepsHeading": "Steps ({done}/{total})",
+          "measuredHeading": "Measured on ({count})",
+          "more": "…and {count} more",
+          "trackedIn": "Tracked in Ansvisor"
+        },
         "copied": "Action {ref} copied: {entity, select, prompts {{affected, plural, one {# prompt} other {# prompts}}, } pages {{affected, plural, one {# page} other {# pages}}, } other {}}{tasks, plural, one {# task} other {# tasks}}, {signals, plural, one {# signal} other {# signals}}",
         "exportFailed": "Couldn't create the export.",
         "preview": {

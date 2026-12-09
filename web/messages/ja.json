@@ -1047,12 +1047,14 @@
     "tabs": {
       "label": "可視性",
       "overview": "概要",
+      "lost": "今週失ったもの",
       "mentions": "言及",
       "citations": "引用",
       "products": "製品"
     },
     "pageName": {
       "mentions": "可視性 · 言及",
+      "lost": "可視性 · 今週失ったもの",
       "citations": "可視性 · 引用"
     },
     "actions": {
@@ -1076,6 +1078,7 @@
       "body": "読み込みに失敗したか、時間がかかりすぎました。データは失われていません。もう一度お試しください。",
       "retry": "再試行",
       "overview": "概要を読み込めませんでした",
+      "lost": "「今週失ったもの」を読み込めませんでした",
       "mentions": "言及を読み込めませんでした",
       "citations": "引用を読み込めませんでした",
       "products": "Product Visibilityを読み込めませんでした",
@@ -1086,6 +1089,88 @@
     },
     "askWhy": "理由をチャットで質問",
     "trackingStopped": "追跡を停止しました"
+  },
+  "lost": {
+    "selectBrand": "今週失ったものを見るにはブランドを選択してください。",
+    "loadError": "「今週失ったもの」を読み込めませんでした",
+    "unavailable": "このインストールでは「今週失ったもの」はまだ利用できません。",
+    "noData": "まだ回答がありません。「今週失ったもの」は2週間分のトラッキングを比較します。",
+    "empty": "今週失ったものはありません。先週あなたに言及したPromptは、今週もほぼ同じ順位で言及しています。",
+    "sectionLabel": "今週失ったもの",
+    "summary": {
+      "lost": "今週、AIの回答で{prompts, plural, other {# 件のPrompt}}にわたり{losses, plural, other {# 枠}}を失いました。",
+      "rival": "そのうち{count, plural, other {# 枠}}を{rival}が奪いました。",
+      "engine": "最も多いのは{engine}（{count}）。"
+    },
+    "weekRange": "{from} – {to}、その前の7日間と比較",
+    "weekLabel": "{from} – {to}",
+    "backLine": "先週失った{lastWeek}枠のうち{regained}枠が戻りました",
+    "incomplete": "一部の日はまだ集計中です。次回の実行後にリストが変わることがあります。",
+    "askWhyText": "今週これらの枠を失ったのはなぜですか？{summary}",
+    "kpi": {
+      "lost": "失った枠",
+      "lostTip": "枠とは、1つのエンジンにおける1つのPromptです。先週そこで言及されていたのに今週は言及されない、または2位以上下がった場合に失ったとみなします。",
+      "lostSub": "{prompts, plural, other {# 件のPrompt}} · 先週 {lastWeek}",
+      "rival": "最も多く奪った競合",
+      "rivalTip": "枠を失った場所で、先週より今週の方が多くの回答で言及された競合。最も頻繁にそうなった競合です。",
+      "rivalSub": "{count, plural, other {# 枠}}",
+      "back": "先週から戻った枠",
+      "backTip": "先週失った枠のうち、今週ふたたびほぼ以前の順位で言及されたもの。",
+      "backValue": "{lastWeek}枠中{regained}",
+      "backSub": "今週ふたたび言及",
+      "backNone": "先週失った枠はありません"
+    },
+    "filters": {
+      "engine": "エンジン",
+      "allEngines": "すべてのエンジン",
+      "rival": "あなたの枠を奪った競合",
+      "allRivals": "すべて"
+    },
+    "table": {
+      "title": "失ったPrompt",
+      "description": "先週は言及あり。今週は言及なし、または2位以上下落。行を選ぶと回答を比較できます。",
+      "prompt": "Prompt",
+      "engine": "エンジン",
+      "beforeNow": "以前 → 現在",
+      "rival": "あなたの枠を奪った競合",
+      "named": "言及あり",
+      "notNamed": "言及なし",
+      "to": "→",
+      "gone": "消えた",
+      "dropped": "下落",
+      "noMatch": "これらのフィルターに一致する失ったPromptはありません。"
+    },
+    "compare": {
+      "selected": "選択中 · {engine}",
+      "openPrompt": "すべての回答",
+      "createAction": "アクションを作成",
+      "askQuestion": "今週、「{prompt}」に対する{engine}の回答で枠を失ったのはなぜですか？",
+      "askQuestionRival": "{rival}が私たちの枠を奪いました。",
+      "before": "先週 · {range}",
+      "now": "今週 · {range}",
+      "youAt": "あなた: {place}",
+      "youNotNamed": "あなた: 言及なし",
+      "citedPages": "引用されたページ",
+      "noCitations": "引用されたページはありません",
+      "mark": {
+        "added": "今週のみ引用",
+        "removed": "先週のみ引用",
+        "kept": "両方で引用"
+      },
+      "legend": "+ 今週のみ引用 · − 先週のみ引用 · • 両方で引用",
+      "openAnswer": "回答を開く",
+      "noAnswer": "今週表示できる回答はありません。",
+      "loadError": "2つの回答を読み込めませんでした",
+      "actionTitle": "{engine}で「{prompt}」を取り戻す",
+      "actionWhyGone": "{engine}は先週{answers}件中{mentions}件の回答で私たちに言及し、今週は1件もありませんでした。",
+      "actionWhyDropped": "{engine}は先週{before}、今週{now}で私たちに言及しました。",
+      "actionWhyRival": "{rival}が私たちの枠を奪いました。"
+    },
+    "chat": {
+      "why": "今週これらの枠を失ったのはなぜですか？",
+      "who": "誰がどのページで私たちの枠を奪っていますか？",
+      "winBack": "これらのPromptをどう取り戻せますか？"
+    }
   },
   "actionCenter": {
     "dismissReason": {
@@ -1132,6 +1217,28 @@
       "backToToday": "「今日」に戻る",
       "updated": "AIの回答を{ago}に更新",
       "noAnswersYet": "AIの回答はまだありません",
+      "queue": {
+        "chipsLabel": "ソース別にアクションを表示",
+        "all": "すべて",
+        "sources": {
+          "lost": "失ったもの",
+          "content_plan": "コンテンツプラン",
+          "opportunities": "オポチュニティ",
+          "site_audit": "サイト監査",
+          "daily": "今日のおすすめ"
+        },
+        "sourceHint": {
+          "lost": "回復アクション：失った可視性・引用・トラフィック",
+          "content_plan": "コンテンツエディターの下書きから送信",
+          "opportunities": "コンテンツ › オポチュニティ、または視認性のオポチュニティから送信",
+          "site_audit": "サイト監査レポートから送信",
+          "daily": "チャットの受信トレイにある今日のおすすめ"
+        },
+        "upNext": "次に · {count}件",
+        "score": "優先度スコア：{score}",
+        "later": "あとで：ほかに{count}件 · ボードで表示",
+        "noneInChip": "フォーカスにも次にも{source}からのアクションはありません。"
+      },
       "loop": {
         "label": "現在のループ",
         "step": "{number} · {name}",
@@ -2535,6 +2642,37 @@
         "menu": "エクスポート",
         "csv": "CSVをエクスポート",
         "excel": "Excelをエクスポート",
+        "ticket": {
+          "menu": "Jira・Linear・Notion用にコピー",
+          "tabsLabel": "コピー形式",
+          "all": "すべての詳細",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "タイトルと説明をJiraの新しい課題に貼り付けます。Jiraの課題ビューは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。",
+            "linear": "タイトルと説明をLinearの新しいイシューに貼り付けます。Linearは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。",
+            "notion": "タイトルをNotionの新しいページのタイトルに、説明をページ本文に貼り付けます。Notionは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。"
+          },
+          "titleField": "タイトル",
+          "descriptionField": "説明",
+          "copyTitle": "タイトルをコピー",
+          "copyDescription": "説明をコピー",
+          "titleCopied": "タイトルをコピーしました",
+          "descriptionCopied": "説明をコピーしました",
+          "steps": {
+            "jira": "ステップを番号付きリストで追加",
+            "linear": "ステップをチェックリストで追加",
+            "notion": "ステップをチェックリストで追加"
+          },
+          "why": "理由と測定対象を追加",
+          "stepsHeading": "ステップ（{done}/{total}）",
+          "measuredHeading": "測定対象（{count}）",
+          "more": "…ほか{count}件",
+          "trackedIn": "Ansvisorで追跡中"
+        },
         "copied": "アクション「{ref}」をコピーしました: {entity, select, prompts {{affected, plural, other {#件のPrompt}}、} pages {{affected, plural, other {#件のページ}}、} other {}}{tasks, plural, other {#件のタスク}}、{signals, plural, other {#件のシグナル}}",
         "exportFailed": "エクスポートを作成できませんでした。",
         "preview": {

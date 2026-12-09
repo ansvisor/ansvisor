@@ -86,6 +86,8 @@ export interface ExportTask {
   number: number;
   title: string;
   status: string;
+  /** Whether it is still to do, done or skipped: a ticket's checklist reads it. */
+  state: 'open' | 'done' | 'skipped';
   /** "Content", "Outreach"…; empty when the task has none (AC-004). */
   type: string;
   /** The exact page (AC-010). */
@@ -224,6 +226,8 @@ export function buildActionExport(
         number: i + 1,
         title: texts.taskTitle(task),
         status: texts.taskStatus(task.status),
+        state:
+          task.status === 'completed' ? 'done' : task.status === 'skipped' ? 'skipped' : 'open',
         type: d?.type ? texts.taskType(d.type) : '',
         url: oneLine(d?.url),
         where: oneLine(d?.where),
@@ -356,6 +360,76 @@ export function actionMarkdown(a: ActionExport, label: Labels): string {
   }
 
   return lines.join('\n');
+}
+
+/** The tools an action is copied for as a ticket (development plan, item 04). */
+export const TICKET_TOOLS = ['jira', 'linear', 'notion'] as const;
+export type TicketTool = (typeof TICKET_TOOLS)[number];
+
+/** What a ticket's description holds besides the link back. */
+export interface TicketOptions {
+  /** The steps: a numbered list for Jira, a checklist for Linear and Notion. */
+  steps: boolean;
+  /** Why, the goal and the priority, and what the action is measured on. */
+  why: boolean;
+}
+
+/** How many of what it is measured on a ticket lists before "…and N more". */
+export const TICKET_MEASURED = 20;
+
+/**
+ * The action as a ticket to paste into Jira, Linear or Notion, with no
+ * connection to them: a title, and a description in Markdown, which Jira's
+ * issue view, Linear and Notion each format as it is pasted. Jira doesn't
+ * turn a pasted checklist into one, so its steps are numbered, a done one
+ * marked ✓; Linear's and Notion's are checked off as the action's are. Skipped steps are left out.
+ * The ticket's status doesn't come back: it links to the action instead.
+ */
+export function actionTicket(
+  a: ActionExport,
+  tool: TicketTool,
+  options: TicketOptions,
+  label: Labels,
+): { title: string; description: string } {
+  const parts: string[] = [];
+  const why = options.why
+    ? [
+        a.why ? `**${label('why')}:** ${oneLine(a.why)}` : '',
+        a.goal ? `**${label('goal')}:** ${oneLine(a.goal)}` : '',
+        a.priority ? `**${label('priority')}:** ${a.priority.label}` : '',
+        a.dueDate ? `**${label('dueDate')}:** ${a.dueDate}` : '',
+      ].filter(Boolean)
+    : [];
+  if (why.length > 0) parts.push(why.join('\n'));
+  const steps = a.tasks.filter((task) => task.state !== 'skipped');
+  if (options.steps && steps.length > 0) {
+    const done = steps.filter((task) => task.state === 'done').length;
+    parts.push(
+      [
+        `## ${label('ticket.stepsHeading', { done, total: steps.length })}`,
+        ...steps.map((task, i) => {
+          const text = task.url ? `${oneLine(task.title)} (${task.url})` : oneLine(task.title);
+          if (tool === 'jira') return `${i + 1}. ${task.state === 'done' ? '✓ ' : ''}${text}`;
+          return `- [${task.state === 'done' ? 'x' : ' '}] ${text}`;
+        }),
+      ].join('\n'),
+    );
+  }
+  if (options.why && a.affected.length > 0) {
+    const shown = a.affected.slice(0, TICKET_MEASURED);
+    const rest = a.affected.length - shown.length;
+    parts.push(
+      [
+        `## ${label('ticket.measuredHeading', { count: a.affected.length })}`,
+        ...shown.map((item) => `- ${oneLine(item.label)}`),
+        rest > 0 ? `- ${label('ticket.more', { count: rest })}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    );
+  }
+  parts.push(`${label('ticket.trackedIn')}: [${a.ref}](${a.link})`);
+  return { title: `${oneLine(a.title)} (${a.ref})`, description: parts.join('\n\n') };
 }
 
 /**
