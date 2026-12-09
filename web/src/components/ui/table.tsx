@@ -19,8 +19,8 @@ interface TableProps extends React.ComponentProps<'table'> {
 }
 
 /**
- * The sides of a sideways scroller with content out of view. In a
- * right-to-left page scrollLeft runs from 0 down, so its size is what's
+ * The sides of a sideways scroller with content out of view. In an RTL
+ * (Arabic) page scrollLeft runs from 0 down, so its size is what's
  * scrolled; a pixel of slack, as a zoomed page scrolls by fractions.
  */
 export function scrollEdges({
