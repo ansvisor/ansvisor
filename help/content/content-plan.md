@@ -4,8 +4,8 @@ route: /dashboard/content/plan
 keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters]
 synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
-updated: 2026-12-09
-last_checked: 2026-12-09
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -36,7 +36,7 @@ The row's button, **Create**, **Optimize** or **View**, opens New content on tha
 
 ## See the plan as a board
 
-The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with how many it holds. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan.
+The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with how many it holds. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan. Its columns sit in one row: scroll sideways when they don't fit.
 
 A card shows the row's Priority Score, page, action and why, who is on it and its button, **Create**, **Optimize**, **View** or **Open draft**. Its **…** menu is the row menu. A card moves by itself as its draft does: send it for review and mark it ready in the Editor.
 

@@ -4,8 +4,8 @@ route: /dashboard/action-center/actions
 keywords: [actions, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
 synonyms: [recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-12-08
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -82,11 +82,11 @@ Filters and the sort are kept in the page's address, so a sorted, filtered view 
 
 ## Board view
 
-**List** and **Board**, beside the category chips, switch how the **Actions** tab shows your actions. It starts on **List**; a link to the Board opens on it.
+**List** and **Board**, beside the category chips, switch the **Actions** tab's view. It starts on **List**; a Board link opens on it.
 
-The Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with what was completed in the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20.
+The Board has a column for each status: **New**, **In Progress**, **On Hold** and **Completed**, the last with the past 30 days (older ones are on **History**). Dismissed actions aren't shown. Each column is ordered by Priority Score and shows 20 cards; **Show more** adds 20. Its columns sit in one row: scroll sideways when they don't fit.
 
-A card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Click the title to open the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's.
+A card shows the score, category, title, steps done, who has it and its due date. **In review** marks one with a task or draft waiting for approval. Its title opens the action. The button on a card moves it on: **New** to **In Progress**, **In Progress** to **Completed**, **On Hold** back to **In Progress**. The other filters apply to the Board too; **Status** and **Sort** are the List's.
 
 ## Status, dismiss and delete
 
