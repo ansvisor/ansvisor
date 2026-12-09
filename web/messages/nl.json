@@ -15640,6 +15640,7 @@
       "viewLabel": "Weergave",
       "label": "Kansen per status",
       "note": "Kaarten schuiven vanzelf door naarmate hun werk vordert in het Actiecentrum of uw workflow. Open een kaart om hem te schrijven of door te sturen.",
+      "noteLabel": "Hoe de kaarten doorschuiven",
       "columns": {
         "new": "Nieuwe ideeën die op een blik wachten",
         "reviewed": "Bekeken, nog niet doorgestuurd",

@@ -15635,6 +15635,7 @@
       "viewLabel": "Görünüm",
       "label": "Duruma göre fırsatlar",
       "note": "Kartlar, işleri Aksiyon Merkezi'nde ya da iş akışınızda ilerledikçe kendiliğinden ilerler. Yazmak ya da göndermek için bir kartı açın.",
+      "noteLabel": "Kartlar nasıl ilerler",
       "columns": {
         "new": "Bakılmayı bekleyen yeni fikirler",
         "reviewed": "Bakıldı, henüz gönderilmedi",

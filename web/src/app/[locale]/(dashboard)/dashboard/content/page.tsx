@@ -135,6 +135,7 @@ import {
 import { OpportunityDetail } from '@/components/content/opportunity-detail';
 import { ContentUsageCard } from '@/components/content/content-usage-card';
 import { OpportunityFlowTip } from '@/components/content/opportunity-flow-tip';
+import { InfoTip } from '@/components/settings/info-tip';
 import { opportunityFlowState } from '@/lib/opportunity-flow';
 import { hasContentQuota, onDemandMax, type ContentUsage } from '@/lib/content-usage';
 import { isNoPlan } from '@/lib/billing/no-plan';
@@ -1424,6 +1425,9 @@ export default function ContentPage() {
                       labels={{ list: t('board.view.list'), board: t('board.view.board') }}
                       actionPrefix="content.view"
                     />
+                    {/* How the Board's cards move, behind an (i) on the Board
+                        only: over the columns it took a line (owner, 10 Dec 2026). */}
+                    {board && <InfoTip label={t('board.noteLabel')} text={t('board.note')} />}
                   </div>
                   <div className="relative w-full max-w-80">
                     <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />

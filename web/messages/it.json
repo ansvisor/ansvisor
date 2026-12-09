@@ -15649,6 +15649,7 @@
       "viewLabel": "Vista",
       "label": "Opportunità per stato",
       "note": "Le schede avanzano da sole man mano che il loro lavoro avanza nel Centro azioni o nel tuo flusso di lavoro. Apri una scheda per scriverla o inviarla.",
+      "noteLabel": "Come avanzano le schede",
       "columns": {
         "new": "Nuove idee da guardare",
         "reviewed": "Viste, non ancora inviate",

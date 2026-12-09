@@ -119,7 +119,8 @@ describe('OpportunityBoard', () => {
     expect(headings).toEqual(['New45', 'Reviewed1', 'Sent to Workflow1', 'In Progress1', 'Done0']);
     expect(cards('new')).toHaveLength(20);
     expect(column('done').textContent).toContain('No opportunities here');
-    expect(container.textContent).toContain('Cards move on by themselves');
+    // How the cards move is behind the page's (i), not a line over the columns.
+    expect(container.textContent).not.toContain('Cards move on by themselves');
   });
 
   it("shows a card's impact, score and type; its title opens it", async () => {

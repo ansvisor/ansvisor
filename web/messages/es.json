@@ -15644,6 +15644,7 @@
       "viewLabel": "Vista",
       "label": "Oportunidades por estado",
       "note": "Las tarjetas avanzan solas a medida que su trabajo avanza en el Centro de acciones o en su flujo de trabajo. Abra una tarjeta para redactarla o enviarla.",
+      "noteLabel": "Cómo avanzan las tarjetas",
       "columns": {
         "new": "Ideas nuevas que esperan un vistazo",
         "reviewed": "Revisadas, aún sin enviar",
