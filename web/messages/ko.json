@@ -2620,6 +2620,37 @@
         "menu": "내보내기",
         "csv": "CSV 내보내기",
         "excel": "Excel 내보내기",
+        "ticket": {
+          "menu": "Jira, Linear 또는 Notion용으로 복사",
+          "tabsLabel": "복사 형식",
+          "all": "전체 세부 정보",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "제목과 설명을 Jira의 새 이슈에 붙여 넣으세요. Jira 이슈 보기는 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요.",
+            "linear": "제목과 설명을 Linear의 새 이슈에 붙여 넣으세요. Linear는 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요.",
+            "notion": "제목은 새 Notion 페이지의 제목에, 설명은 페이지 본문에 붙여 넣으세요. Notion은 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요."
+          },
+          "titleField": "제목",
+          "descriptionField": "설명",
+          "copyTitle": "제목 복사",
+          "copyDescription": "설명 복사",
+          "titleCopied": "제목을 복사했습니다",
+          "descriptionCopied": "설명을 복사했습니다",
+          "steps": {
+            "jira": "단계를 번호 목록으로 추가",
+            "linear": "단계를 체크리스트로 추가",
+            "notion": "단계를 체크리스트로 추가"
+          },
+          "why": "이유와 측정 대상 추가",
+          "stepsHeading": "단계 ({done}/{total})",
+          "measuredHeading": "측정 대상 ({count})",
+          "more": "…외 {count}개",
+          "trackedIn": "Ansvisor에서 추적 중"
+        },
         "copied": "액션 {ref} 복사됨: {entity, select, prompts {{affected, plural, other {Prompt #개}}, } pages {{affected, plural, other {페이지 #개}}, } other {}}{tasks, plural, other {작업 #개}}, {signals, plural, other {신호 #개}}",
         "exportFailed": "내보내기를 생성할 수 없습니다.",
         "preview": {

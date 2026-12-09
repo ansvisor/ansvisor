@@ -18,6 +18,7 @@ import {
   MoreHorizontal,
   Paperclip,
   Plus,
+  Ticket,
   Trash2,
   Bot,
   UserRound,
@@ -1569,6 +1570,14 @@ function ActionMoreMenu({
           <DropdownMenuItem disabled={exports.disabled} onClick={exports.copyData}>
             <Copy className="me-2 h-4 w-4" aria-hidden />
             {tExport('copyAll')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-action="actionCenter.copyTicket"
+            disabled={exports.disabled}
+            onClick={exports.copyTicket}
+          >
+            <Ticket className="me-2 h-4 w-4" aria-hidden />
+            {tExport('ticket.menu')}
           </DropdownMenuItem>
           <DropdownMenuItem disabled={exports.disabled} onClick={exports.downloadCsv}>
             <Download className="me-2 h-4 w-4" aria-hidden />

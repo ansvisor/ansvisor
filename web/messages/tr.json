@@ -2620,6 +2620,37 @@
         "menu": "Dışa Aktar",
         "csv": "CSV Olarak Dışa Aktar",
         "excel": "Excel Olarak Dışa Aktar",
+        "ticket": {
+          "menu": "Jira, Linear ya da Notion için kopyala",
+          "tabsLabel": "Şu biçimde kopyala",
+          "all": "Tüm ayrıntılar",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Başlığı ve açıklamayı Jira'da yeni bir kayda yapıştırın. Jira'nın kayıt görünümü Markdown'u yapıştırırken biçimlendirir. Kaydın durumu buraya geri gelmez: aksiyonu Ansvisor'da tamamlandı olarak işaretleyin.",
+            "linear": "Başlığı ve açıklamayı Linear'da yeni bir kayda yapıştırın. Linear, Markdown'u yapıştırırken biçimlendirir. Kaydın durumu buraya geri gelmez: aksiyonu Ansvisor'da tamamlandı olarak işaretleyin.",
+            "notion": "Başlığı yeni bir Notion sayfasının başlığına, açıklamayı da sayfaya yapıştırın. Notion, Markdown'u yapıştırırken biçimlendirir. Sayfanın durumu buraya geri gelmez: aksiyonu Ansvisor'da tamamlandı olarak işaretleyin."
+          },
+          "titleField": "Başlık",
+          "descriptionField": "Açıklama",
+          "copyTitle": "Başlığı kopyala",
+          "copyDescription": "Açıklamayı kopyala",
+          "titleCopied": "Başlık kopyalandı",
+          "descriptionCopied": "Açıklama kopyalandı",
+          "steps": {
+            "jira": "Adımları numaralı liste olarak ekle",
+            "linear": "Adımları yapılacaklar listesi olarak ekle",
+            "notion": "Adımları yapılacaklar listesi olarak ekle"
+          },
+          "why": "Nedeni ve neyle ölçüldüğünü ekle",
+          "stepsHeading": "Adımlar ({done}/{total})",
+          "measuredHeading": "Ölçüldüğü yerler ({count})",
+          "more": "…ve {count} tane daha",
+          "trackedIn": "Ansvisor'da takip ediliyor"
+        },
         "copied": "{ref} eylemi kopyalandı: {entity, select, prompts {{affected, plural, other {# Prompt}}, } pages {{affected, plural, other {# sayfa}}, } other {}}{tasks, plural, other {# görev}}, {signals, plural, other {# sinyal}}",
         "exportFailed": "Dışa aktarma oluşturulamadı.",
         "preview": {
