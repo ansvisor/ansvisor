@@ -11630,6 +11630,8 @@
       "aCompetitor": "Een concurrent",
       "chooseBehind": "Bij Kiezen, de fase die het dichtst bij een aankoop ligt, staat u {gap} punten achter {leader}.",
       "chooseLead": "U staat voor bij Kiezen, de fase die het dichtst bij een aankoop ligt.",
+      "change": "{value} ptn",
+      "changeNote": "Naast uw aandeel: de verandering in punten ten opzichte van de vorige periode.",
       "unstaged": "{count, plural, one {# beantwoorde prompt heeft nog geen fase: de intentie ervan is nog niet gelezen.} other {# beantwoorde prompts hebben nog geen fase: hun intentie is nog niet gelezen.}}",
       "howTitle": "Hoe fasen worden toegewezen",
       "how": "Elke prompt valt op basis van zijn intentie in een fase. Leren bevat hoe-, wat-is- en probleemoplossende vragen. Vergelijken bevat vergelijkingen en vragen als 'X of Y'. Kiezen bevat vragen naar de beste en naar aanbevelingen. Leren is de bovenkant van de funnel (TOFU), Vergelijken het midden (MOFU) en Kiezen de onderkant (BOFU)."

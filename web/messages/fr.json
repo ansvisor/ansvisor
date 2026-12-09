@@ -11643,6 +11643,8 @@
       "aCompetitor": "Un concurrent",
       "chooseBehind": "À l'étape Choisir, la plus proche de l'achat, vous avez {gap} points de retard sur {leader}.",
       "chooseLead": "Vous menez à l'étape Choisir, la plus proche de l'achat.",
+      "change": "{value} pts",
+      "changeNote": "À côté de votre part : son évolution en points par rapport à la période précédente.",
       "unstaged": "{count, plural, one {# prompt avec réponse n'a pas encore d'étape : son intention n'a pas encore été lue.} other {# prompts avec réponse n'ont pas encore d'étape : leur intention n'a pas encore été lue.}}",
       "howTitle": "Comment les étapes sont attribuées",
       "how": "Chaque prompt est placé dans une étape selon son intention. Apprendre regroupe les questions pratiques, de définition et de résolution de problèmes. Comparer regroupe les comparaisons et les questions « X ou Y ». Choisir regroupe les questions sur le meilleur choix et les demandes de recommandation. Apprendre est le haut du tunnel (TOFU), Comparer le milieu (MOFU) et Choisir le bas (BOFU)."

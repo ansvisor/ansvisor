@@ -11624,6 +11624,8 @@
       "aCompetitor": "Konkurent",
       "chooseBehind": "Na etapie Wybierz, najbliższym zakupu, tracisz {gap} pkt do {leader}.",
       "chooseLead": "Prowadzisz na etapie Wybierz, najbliższym zakupu.",
+      "change": "{value} pkt",
+      "changeNote": "Obok Twojego udziału: jego zmiana w punktach w porównaniu z poprzednim okresem.",
       "unstaged": "{count, plural, one {# prompt z odpowiedzią nie ma jeszcze etapu: jego intencja nie została jeszcze odczytana.} few {# prompty z odpowiedzią nie mają jeszcze etapu: ich intencja nie została jeszcze odczytana.} many {# promptów z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.} other {# promptu z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.}}",
       "howTitle": "Jak przypisywane są etapy",
       "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje. Poznaj to góra lejka (TOFU), Porównaj – jego środek (MOFU), a Wybierz – dół (BOFU)."

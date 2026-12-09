@@ -5,13 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
 import type { FunnelShare, FunnelStageShare } from '@/lib/insights-funnel';
-import { TONE_TEXT } from './kpi-format';
+import { TONE_TEXT, type Change } from './kpi-format';
 
 /**
  * "Share of funnel" (development plan 03), as in the mockup: Learn, Compare
  * and Choose, each with your share of the brand mentions and the stage's
  * leader's, the gap to the leader, a line on Choose (the stage closest to a
- * purchase), and the prompts with no stage yet.
+ * purchase), and the prompts with no stage yet. Beside your share, its
+ * change in points against the previous period, when both can be compared.
  */
 export function FunnelShareCard({
   share,
@@ -27,6 +28,16 @@ export function FunnelShareCard({
   const f = numberFormat(useLocale());
   const nameOf = (id: string) => names[id] ?? t('aCompetitor');
   const choose = share.stages.find((s) => s.stage === 'choose');
+  // A column for the change on every bar when any stage has one, so the bars line up.
+  const withChange = share.stages.some((s) => s.change !== null);
+  // One decimal, as the shares and the gap are written.
+  const changeOf = (change: number | null): Change | null =>
+    change === null
+      ? null
+      : {
+          text: t('change', { value: change === 0 ? '±0' : f.signed(change, 1) }),
+          tone: change > 0 ? 'good' : change < 0 ? 'bad' : 'neutral',
+        };
 
   const status = (s: FunnelStageShare) => {
     switch (s.status) {
@@ -87,12 +98,19 @@ export function FunnelShareCard({
                       s.status === 'lowSample' && 'opacity-50',
                     )}
                   >
-                    <ShareBar label={t('you')} share={s.you} text={f.percent(s.you, 1)} own />
+                    <ShareBar
+                      label={t('you')}
+                      share={s.you}
+                      text={f.percent(s.you, 1)}
+                      own
+                      change={withChange ? changeOf(s.change) : undefined}
+                    />
                     {s.leader && (
                       <ShareBar
                         label={nameOf(s.leader.competitorId)}
                         share={s.leader.share}
                         text={f.percent(s.leader.share, 1)}
+                        change={withChange ? null : undefined}
                       />
                     )}
                   </div>
@@ -110,6 +128,7 @@ export function FunnelShareCard({
           </p>
         )}
         {choose?.status === 'lead' && <p className="text-sm">{t('chooseLead')}</p>}
+        {withChange && <p className="text-xs text-muted-foreground">{t('changeNote')}</p>}
         {share.unstagedPrompts > 0 && (
           <p className="text-xs text-muted-foreground">
             {t('unstaged', { count: share.unstagedPrompts })}
@@ -126,17 +145,23 @@ export function FunnelShareCard({
   );
 }
 
-/** One brand's share at a stage: its name, a bar and the share. */
+/**
+ * One brand's share at a stage: its name, a bar and the share, then the
+ * change column when the card has one (`change` undefined: no column; null:
+ * an empty one).
+ */
 function ShareBar({
   label,
   share,
   text,
   own = false,
+  change,
 }: {
   label: string;
   share: number;
   text: string;
   own?: boolean;
+  change?: Change | null;
 }) {
   return (
     <div className="flex items-center gap-2 text-xs" data-slot="funnel-bar">
@@ -153,6 +178,14 @@ function ShareBar({
         />
       </span>
       <span className="w-12 shrink-0 text-end font-semibold tabular-nums">{text}</span>
+      {change !== undefined && (
+        <span
+          data-slot="funnel-change"
+          className={cn('w-16 shrink-0 text-end tabular-nums', change && TONE_TEXT[change.tone])}
+        >
+          {change?.text}
+        </span>
+      )}
     </div>
   );
 }
