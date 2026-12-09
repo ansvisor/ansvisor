@@ -1117,6 +1117,8 @@
     "partial": "{covered} van de {total} eerdere dagen bevatten antwoorden.",
     "none": "Nog niets te vergelijken: er zijn geen antwoorden {w, select, today {van gisteren ({before})} day {van {before}} week {uit de 7 dagen daarvoor ({before})} other {uit de 30 dagen daarvoor ({before})}}. De tracking begon op {first}.",
     "thin": "Te weinig om te vergelijken: maar {covered} van de {total} eerdere dagen ({before}) bevatten antwoorden, omdat de tracking op {first} begon. Kies een kortere periode.",
+    "noneGaps": "Nog niets te vergelijken: er zijn geen antwoorden {w, select, today {van gisteren ({before})} day {van {before}} week {uit de 7 dagen daarvoor ({before})} other {uit de 30 dagen daarvoor ({before})}}.",
+    "thinGaps": "Te weinig om te vergelijken: maar {covered} van de {total} eerdere dagen ({before}) bevatten antwoorden.",
     "storedAt": "Berekend op {time}",
     "preparing": "De 30 dagen worden voor dit merk berekend. Ze staan hier na de volgende run.",
     "tooLarge": "Met een land of onderwerp worden 30 dagen alleen vergeleken voor merken met maximaal 1.000 Prompts. Wis het filter of kies 7 dagen.",

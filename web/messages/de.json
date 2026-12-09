@@ -1117,6 +1117,8 @@
     "partial": "{covered} der {total} früheren Tage enthalten Antworten.",
     "none": "Noch nichts zu vergleichen: {w, select, today {Für gestern ({before})} day {Für den {before}} week {Für die 7 Tage davor ({before})} other {Für die 30 Tage davor ({before})}} gibt es keine Antworten. Das Tracking begann am {first}.",
     "thin": "Zu wenig zum Vergleichen: Nur {covered} der {total} früheren Tage ({before}) enthalten Antworten, da das Tracking am {first} begann. Wählen Sie einen kürzeren Zeitraum.",
+    "noneGaps": "Noch nichts zu vergleichen: {w, select, today {Für gestern ({before})} day {Für den {before}} week {Für die 7 Tage davor ({before})} other {Für die 30 Tage davor ({before})}} gibt es keine Antworten.",
+    "thinGaps": "Zu wenig zum Vergleichen: Nur {covered} der {total} früheren Tage ({before}) enthalten Antworten.",
     "storedAt": "Stand: {time}",
     "preparing": "Die 30 Tage werden für diese Marke gerade berechnet. Sie erscheinen hier nach ihrem nächsten Lauf.",
     "tooLarge": "Mit einem Land oder Thema werden 30 Tage nur bei Marken mit bis zu 1.000 Prompts verglichen. Entfernen Sie den Filter oder wählen Sie 7 Tage.",

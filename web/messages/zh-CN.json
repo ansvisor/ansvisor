@@ -1117,6 +1117,8 @@
     "partial": "之前 {total} 天中有 {covered} 天有回答。",
     "none": "暂时没有可比较的数据：{w, select, today {昨天（{before}）} day {{before}} week {之前 7 天（{before}）} other {之前 30 天（{before}）}}没有回答。追踪从 {first} 开始。",
     "thin": "可比较的数据太少：由于追踪从 {first} 开始，之前 {total} 天（{before}）中只有 {covered} 天有回答。请选择更短的时段。",
+    "noneGaps": "暂时没有可比较的数据：{w, select, today {昨天（{before}）} day {{before}} week {之前 7 天（{before}）} other {之前 30 天（{before}）}}没有回答。",
+    "thinGaps": "可比较的数据太少：之前 {total} 天（{before}）中只有 {covered} 天有回答。",
     "storedAt": "统计于 {time}",
     "preparing": "正在为该品牌统计 30 天的数据，下次运行后会显示在这里。",
     "tooLarge": "选择国家/地区或主题时，只有 Prompt 不超过 1,000 个的品牌才能比较 30 天。请清除筛选，或选择 7 天。",

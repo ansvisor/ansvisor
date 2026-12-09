@@ -246,6 +246,19 @@ export function coverageLevel(data: Pick<LostPrompts, 'coverage' | 'days'>): Los
   return beforeDays < data.days ? 'partial' : 'full';
 }
 
+/**
+ * Whether tracking began after the earlier window's first day, so its start
+ * explains (some of) the window's days without answers. When it began
+ * before, those days are gaps in tracking and the note gives no reason.
+ */
+export function trackingStartExplains(
+  data: Pick<LostPrompts, 'asOf' | 'coverage' | 'days'>,
+): boolean {
+  const first = data.coverage?.firstDay;
+  if (!first || !data.asOf) return false;
+  return first > lostWindows(data.asOf, data.days).before.from;
+}
+
 export interface LostSummary {
   /** Lost cells (a prompt on one engine), and the prompts among them. */
   losses: number;

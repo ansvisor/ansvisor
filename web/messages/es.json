@@ -1117,6 +1117,8 @@
     "partial": "{covered} de los {total} días anteriores tienen respuestas.",
     "none": "Aún no hay nada que comparar: no hay respuestas {w, select, today {ayer ({before})} day {el {before}} week {en los 7 días anteriores ({before})} other {en los 30 días anteriores ({before})}}. El seguimiento empezó el {first}.",
     "thin": "Hay muy poco para comparar: solo {covered} de los {total} días anteriores ({before}) tienen respuestas, ya que el seguimiento empezó el {first}. Elige un periodo más corto.",
+    "noneGaps": "Aún no hay nada que comparar: no hay respuestas {w, select, today {ayer ({before})} day {el {before}} week {en los 7 días anteriores ({before})} other {en los 30 días anteriores ({before})}}.",
+    "thinGaps": "Hay muy poco para comparar: solo {covered} de los {total} días anteriores ({before}) tienen respuestas.",
     "storedAt": "Calculado el {time}",
     "preparing": "Se están calculando los 30 días de esta marca. Estarán aquí tras su próxima ejecución.",
     "tooLarge": "Con un país o tema, los 30 días solo se comparan en marcas con hasta 1.000 Prompts. Quita el filtro o elige 7 días.",

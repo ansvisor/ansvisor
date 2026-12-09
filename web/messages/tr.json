@@ -1117,6 +1117,8 @@
     "partial": "Önceki {total} günün {covered} gününde cevap var.",
     "none": "Henüz karşılaştıracak bir şey yok: {w, select, today {dün ({before})} day {{before} tarihinde} week {önceki 7 günde ({before})} other {önceki 30 günde ({before})}} cevap yok. Takip {first} tarihinde başladı.",
     "thin": "Karşılaştırmak için veri az: önceki {total} günün ({before}) yalnızca {covered} gününde cevap var, çünkü takip {first} tarihinde başladı. Daha kısa bir dönem seçin.",
+    "noneGaps": "Henüz karşılaştıracak bir şey yok: {w, select, today {dün ({before})} day {{before} tarihinde} week {önceki 7 günde ({before})} other {önceki 30 günde ({before})}} cevap yok.",
+    "thinGaps": "Karşılaştırmak için veri az: önceki {total} günün ({before}) yalnızca {covered} gününde cevap var.",
     "storedAt": "{time} itibarıyla hesaplandı",
     "preparing": "Bu markanın 30 günü hesaplanıyor. Bir sonraki taramasından sonra burada olacak.",
     "tooLarge": "Ülke ya da konu seçildiğinde 30 gün, en fazla 1.000 Prompt'u olan markalarda karşılaştırılır. Filtreyi kaldırın ya da 7 gün seçin.",

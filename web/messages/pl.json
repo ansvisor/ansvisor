@@ -1117,6 +1117,8 @@
     "partial": "Odpowiedzi są w {covered} z {total} wcześniejszych dni.",
     "none": "Na razie nie ma czego porównać: brak odpowiedzi {w, select, today {z wczorajszego dnia ({before})} day {z dnia {before}} week {z poprzednich 7 dni ({before})} other {z poprzednich 30 dni ({before})}}. Śledzenie rozpoczęto w dniu {first}.",
     "thin": "Za mało danych do porównania: odpowiedzi są tylko w {covered} z {total} wcześniejszych dni ({before}), bo śledzenie rozpoczęto w dniu {first}. Wybierz krótszy okres.",
+    "noneGaps": "Na razie nie ma czego porównać: brak odpowiedzi {w, select, today {z wczorajszego dnia ({before})} day {z dnia {before}} week {z poprzednich 7 dni ({before})} other {z poprzednich 30 dni ({before})}}.",
+    "thinGaps": "Za mało danych do porównania: odpowiedzi są tylko w {covered} z {total} wcześniejszych dni ({before}).",
     "storedAt": "Policzono: {time}",
     "preparing": "Trwa liczenie 30 dni dla tej marki. Pojawią się tu po jej następnym uruchomieniu.",
     "tooLarge": "Przy wybranym kraju lub temacie 30 dni porównujemy tylko dla marek mających do 1000 Promptów. Wyczyść filtr albo wybierz 7 dni.",

@@ -10,6 +10,7 @@ import {
   periodForRange,
   placeLabel,
   summarizeLost,
+  trackingStartExplains,
   windowWord,
   type LostCell,
 } from './lost-prompts';
@@ -187,6 +188,25 @@ describe('coverageLevel', () => {
 
   it('is full when the database gave no coverage (before 00598)', () => {
     expect(coverageLevel({ days: 7, coverage: null })).toBe('full');
+  });
+});
+
+describe('trackingStartExplains', () => {
+  // 7 days to Dec 9: the earlier window is Nov 26 – Dec 2.
+  const at = (firstDay: string | null, asOf: string | null = '2026-12-09') =>
+    trackingStartExplains({ asOf, days: 7, coverage: { nowDays: 7, beforeDays: 2, firstDay } });
+
+  it('is true only when tracking began after the earlier window’s first day', () => {
+    expect(at('2026-11-12')).toBe(false);
+    expect(at('2026-11-26')).toBe(false);
+    expect(at('2026-11-27')).toBe(true);
+    expect(at('2026-12-05')).toBe(true);
+  });
+
+  it('is false without a first day, a latest day or coverage', () => {
+    expect(at(null)).toBe(false);
+    expect(at('2026-12-05', null)).toBe(false);
+    expect(trackingStartExplains({ asOf: '2026-12-09', days: 7, coverage: null })).toBe(false);
   });
 });
 

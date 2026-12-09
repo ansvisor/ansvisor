@@ -1117,6 +1117,8 @@
     "partial": "이전 {total}일 중 {covered}일에 답변이 있습니다.",
     "none": "아직 비교할 데이터가 없습니다. {w, select, today {어제({before})에는} day {{before}에는} week {이전 7일({before}) 동안에는} other {이전 30일({before}) 동안에는}} 답변이 없습니다. 추적은 {first}에 시작되었습니다.",
     "thin": "비교하기에 데이터가 너무 적습니다. 추적이 {first}에 시작되어 이전 {total}일({before}) 중 {covered}일에만 답변이 있습니다. 더 짧은 기간을 선택하세요.",
+    "noneGaps": "아직 비교할 데이터가 없습니다. {w, select, today {어제({before})에는} day {{before}에는} week {이전 7일({before}) 동안에는} other {이전 30일({before}) 동안에는}} 답변이 없습니다.",
+    "thinGaps": "비교하기에 데이터가 너무 적습니다. 이전 {total}일({before}) 중 {covered}일에만 답변이 있습니다.",
     "storedAt": "{time} 기준 집계",
     "preparing": "이 브랜드의 30일 데이터를 집계하고 있습니다. 다음 실행 후에 표시됩니다.",
     "tooLarge": "국가나 주제를 선택하면 Prompt가 1,000개 이하인 브랜드만 30일을 비교합니다. 필터를 지우거나 7일을 선택하세요.",
