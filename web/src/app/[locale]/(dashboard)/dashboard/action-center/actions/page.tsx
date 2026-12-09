@@ -4,17 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import {
-  AlertCircle,
-  Download,
-  LayoutList,
-  ListChecks,
-  Loader2,
-  Plus,
-  Search,
-  SquareKanban,
-  X,
-} from 'lucide-react';
+import { AlertCircle, Download, ListChecks, Loader2, Plus, Search, X } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -83,6 +73,7 @@ import { ActionCenterTabs } from '@/components/action-center/action-center-tabs'
 import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionBoard } from '@/components/action-center/action-board';
+import { BoardViewToggle } from '@/components/board/view-toggle';
 import { ACTION_VIEWS, DEFAULT_ACTION_VIEW, type ActionView } from '@/lib/action-center/board';
 import { ActionDrawer } from '@/components/action-center/action-drawer';
 import { useStartNow } from '@/components/action-center/start-now';
@@ -885,7 +876,13 @@ function ActionsContent({ brand }: { brand: Brand }) {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ViewToggle view={view} onChange={setView} />
+          <BoardViewToggle
+            view={view}
+            onChange={setView}
+            label={t('board.viewLabel')}
+            labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+            actionPrefix="actions.view"
+          />
           {/* One choice per column; a header click turns it the other way round, and
             the trigger names that too ("Least recently updated"). The Board orders
             each column by the Priority Score. */}
@@ -1037,48 +1034,6 @@ function ActionsContent({ brand }: { brand: Brand }) {
       />
     </div>,
     exportAction,
-  );
-}
-
-/** List or Board: two buttons, the one showing pressed. */
-function ViewToggle({
-  view,
-  onChange,
-}: {
-  view: ActionView;
-  onChange: (view: ActionView) => void;
-}) {
-  const t = useTranslations('actionCenter.actionsPage');
-  const icons = { list: LayoutList, board: SquareKanban } as const;
-  return (
-    <div
-      role="group"
-      aria-label={t('board.viewLabel')}
-      className="flex h-8 items-center rounded-md border bg-muted/40 p-0.5"
-    >
-      {ACTION_VIEWS.map((key) => {
-        const Icon = icons[key];
-        const active = view === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={active}
-            data-action={`actions.view.${key}`}
-            onClick={() => onChange(key)}
-            className={cn(
-              'flex h-full items-center gap-1.5 rounded-[5px] px-2.5 text-xs font-medium transition-colors',
-              active
-                ? 'bg-background text-foreground shadow-xs'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {t(`board.view.${key}`)}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 

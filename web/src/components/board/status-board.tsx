@@ -14,13 +14,25 @@ export interface StatusBoardColumn<T> {
   /** The column's dot: the colour its status has in the list. */
   dot: string;
   items: readonly T[];
+  /**
+   * For a column read from the server a page at a time: how many cards it
+   * holds in all (its count), and what reads the next ones. Without them the
+   * column holds every card and shows more of them itself.
+   */
+  total?: number;
+  onMore?: () => void;
+  /** The next cards are being read: "Show more" waits. */
+  loadingMore?: boolean;
+  /** Shown instead of the cards, such as while the column is read or after it failed. */
+  placeholder?: ReactNode;
 }
 
 /**
- * Cards in one column per status, as Action Center's Board shows actions and
- * Tracked Prompts' Board shows prompts. Each column shows its first
- * `pageSize` cards, then "Show more" for the next ones. The page decides the
- * columns, the cards' order and what a card shows.
+ * Cards in one column per status, as Action Center's Board shows actions,
+ * Tracked Prompts' Board prompts and Content's Board opportunities. Each
+ * column shows its first `pageSize` cards, then "Show more" for the next
+ * ones (read from the server for a column with `onMore`). The page decides
+ * the columns, the cards' order and what a card shows.
  */
 export function StatusBoard<T>({
   slot,
@@ -33,6 +45,7 @@ export function StatusBoard<T>({
   emptyText,
   moreText,
   moreAction,
+  gridClassName = 'md:grid-cols-2 xl:grid-cols-4',
 }: {
   /** The board's `data-slot`. */
   slot: string;
@@ -50,6 +63,8 @@ export function StatusBoard<T>({
   moreText: (count: number) => string;
   /** "Show more"'s `data-action`. */
   moreAction: string;
+  /** The grid's columns by width; four side by side on a wide screen by default. */
+  gridClassName?: string;
 }) {
   // Each column's "Show more": how many cards it shows past the first ones.
   const [shown, setShown] = useState<Record<string, number>>({});
@@ -57,13 +72,17 @@ export function StatusBoard<T>({
   return (
     <div
       data-slot={slot}
-      className="grid gap-3 md:grid-cols-2 xl:grid-cols-4"
+      className={cn('grid gap-3', gridClassName)}
       aria-label={label}
       role="region"
     >
       {columns.map((column) => {
         const cards = column.items;
-        const limit = shown[column.key] ?? pageSize;
+        const fromServer = column.onMore !== undefined;
+        // A column read from the server shows every card it has read so far.
+        const limit = fromServer ? cards.length : (shown[column.key] ?? pageSize);
+        const count = column.total ?? cards.length;
+        const left = fromServer ? count - cards.length : cards.length - limit;
         const headingId = `${idPrefix}-${column.key}`;
         return (
           <section
@@ -77,12 +96,14 @@ export function StatusBoard<T>({
                 <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', column.dot)} />
                 {column.title}
                 <span className="rounded-full bg-background px-1.5 text-xs font-medium tabular-nums text-muted-foreground">
-                  {cards.length}
+                  {count}
                 </span>
               </h3>
               <p className="mt-0.5 text-xs text-muted-foreground">{column.hint}</p>
             </header>
-            {cards.length === 0 ? (
+            {column.placeholder ? (
+              column.placeholder
+            ) : cards.length === 0 ? (
               <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
                 {emptyText}
               </p>
@@ -93,16 +114,21 @@ export function StatusBoard<T>({
                 ))}
               </ul>
             )}
-            {cards.length > limit && (
+            {!column.placeholder && left > 0 && (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 className="text-xs"
                 data-action={moreAction}
-                onClick={() => setShown((prev) => ({ ...prev, [column.key]: limit + pageSize }))}
+                disabled={column.loadingMore}
+                onClick={() =>
+                  column.onMore
+                    ? column.onMore()
+                    : setShown((prev) => ({ ...prev, [column.key]: limit + pageSize }))
+                }
               >
-                {moreText(Math.min(pageSize, cards.length - limit))}
+                {moreText(Math.min(pageSize, left))}
               </Button>
             )}
           </section>
