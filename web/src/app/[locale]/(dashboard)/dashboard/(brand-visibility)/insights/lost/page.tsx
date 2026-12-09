@@ -9,8 +9,8 @@ import { useBrandRead, useBrandVisibilityShell } from '@/components/brand-visibi
 import { MentionsSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { formatRegionDisplay } from '@/lib/region';
-import type { LostPrompts } from '@/lib/lost-prompts';
-import { readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { LOST_PERIODS, type LostPeriod, type LostPrompts } from '@/lib/lost-prompts';
+import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { getBrandFilterOptions, getLostPrompts, getTopics } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { Topic } from '@/types';
@@ -23,11 +23,12 @@ type Loaded =
   | { brandId: string; key: string; status: 'error' };
 
 /**
- * Visibility › Lost this week (development plan, item 5): the prompts the
- * brand lost on an engine this week against the week before, who took its
+ * Visibility › Lost (development plan, item 5): the prompts the brand lost on
+ * an engine in the period picked (today against yesterday, the last 7 days
+ * against the 7 before, or the last 30 against the 30 before), who took its
  * place, and the two answers side by side. Read from the daily rollups and
- * the stored answers, so opening it never calls an LLM. The country and
- * topic live in the URL (and carry from the other tabs), and so do the
+ * the stored answers, so opening it never calls an LLM. The period, country
+ * and topic live in the URL (and carry from the other tabs), and so do the
  * engine, the competitor and the row open.
  */
 export default function LostPage() {
@@ -39,6 +40,7 @@ export default function LostPage() {
   const { cache, shown, refreshes } = useBrandVisibilityShell();
 
   const [filters, setFilters] = useState<Filters>({ region: '', topic: '' });
+  const [period, setPeriod] = useState<LostPeriod>('week');
   const [engine, setEngine] = useState('');
   const [rival, setRival] = useState('');
   const [cell, setCell] = useState('');
@@ -46,14 +48,15 @@ export default function LostPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
     setFilters({ region: readUrlParam('region'), topic: readUrlParam('topic') });
+    setPeriod(readUrlChoice('period', LOST_PERIODS, 'week'));
     setEngine(readUrlParam('engine'));
     setRival(readUrlParam('rival'));
     setCell(readUrlParam('cell'));
     setUrlRead(true);
   }, []);
   useEffect(() => {
-    if (urlRead) writeUrlParams({ ...filters, engine, rival, cell });
-  }, [urlRead, filters, engine, rival, cell]);
+    if (urlRead) writeUrlParams({ ...filters, period, engine, rival, cell }, { period: 'week' });
+  }, [urlRead, filters, period, engine, rival, cell]);
 
   const readFor = urlRead ? brandId : null;
   const filterOptions = useBrandRead('filterOptions', readFor, getBrandFilterOptions);
@@ -64,13 +67,17 @@ export default function LostPage() {
   );
   const topics = useMemo<Topic[]>(() => keptTopics ?? [], [keptTopics]);
 
-  const key = brandId && urlRead ? readKey('lostPrompts', brandId, filters) : null;
+  const key = brandId && urlRead ? readKey('lostPrompts', brandId, filters, period) : null;
   const [read, setRead] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!key || !brandId) return;
     let cancelled = false;
-    getLostPrompts(brandId, { region: filters.region || null, topicId: filters.topic || null })
+    getLostPrompts(brandId, {
+      region: filters.region || null,
+      topicId: filters.topic || null,
+      period,
+    })
       .then((data) => {
         cache.set(key, data);
         if (!cancelled) setRead({ brandId, key, status: 'ok', data });
@@ -81,7 +88,7 @@ export default function LostPage() {
     return () => {
       cancelled = true;
     };
-  }, [brandId, key, filters, attempt, refreshes, cache]);
+  }, [brandId, key, filters, period, attempt, refreshes, cache]);
 
   // This read's list; until it is back, the one kept for these filters.
   const fresh = read?.key === key && read.status === 'ok';
@@ -99,6 +106,7 @@ export default function LostPage() {
       ? {
           pageName: tBrandVisibility('pageName.lost'),
           filters: [
+            { key: 'period', label: t(`period.${period}`), value: period },
             ...(filters.region
               ? [
                   {
@@ -127,6 +135,17 @@ export default function LostPage() {
 
   const filterBar = (
     <div className="flex flex-wrap items-end gap-2">
+      <FilterSelect
+        label={t('period.label')}
+        value={period}
+        className="max-w-none"
+        options={LOST_PERIODS.map((value) => ({ value, label: t(`period.${value}`) }))}
+        onChange={(value) => {
+          setPeriod(value as LostPeriod);
+          // The row open belongs to the period it was picked in.
+          setCell('');
+        }}
+      />
       {regions.length > 1 && (
         <FilterSelect
           label={tFilters('country')}

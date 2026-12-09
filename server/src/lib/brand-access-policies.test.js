@@ -84,7 +84,9 @@ const SERVER_ONLY = [
   // The Topics tab's summed rollups (00536), as their sources.
   'topics_competitor_daily',
   'topics_prompt_daily',
-  // Lost this week's view per brand (00595), read through visibility_lost_prompts.
+  // Lost's stored views per brand: the week (00595) and 30 days (00598), read
+  // through visibility_lost_prompts and visibility_lost_period.
+  'visibility_lost_month_snapshots',
   'visibility_lost_snapshots',
 ];
 

@@ -1,20 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * Lost this week's reads: the list through visibility_lost_prompts, and a
- * row's two answers under row-level security, each query kept to the brand,
- * the prompt, the engine and its week.
+ * Lost's reads: the list through visibility_lost_period (the week through
+ * visibility_lost_prompts on a database before it), and a row's two answers
+ * under row-level security, each query kept to the brand, the prompt, the
+ * engine and its window.
  */
 
 type Row = Record<string, unknown> | null;
-let rpc: { data: unknown; error: { code?: string; message: string } | null };
+type RpcAnswer = { data: unknown; error: { code?: string; message: string } | null };
+let rpc: RpcAnswer;
+/** A function's own answer, else `rpc`. */
+let rpcBy: Record<string, RpcAnswer>;
 let answerRows: { before: Row; now: Row };
 let queries: [string, ...unknown[]][][];
 let rpcCalls: unknown[][];
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
-    rpc: (...args: unknown[]) => (rpcCalls.push(args), Promise.resolve(rpc)),
+    rpc: (...args: unknown[]) => (
+      rpcCalls.push(args),
+      Promise.resolve(rpcBy[args[0] as string] ?? rpc)
+    ),
     from: (table: string) => {
       const calls: [string, ...unknown[]][] = [['from', table]];
       queries.push(calls);
@@ -43,6 +50,7 @@ const PROMPT = '11111111-1111-4111-8111-111111111111';
 
 beforeEach(() => {
   rpc = { data: { complete: true, as_of: '2026-12-08', cells: [] }, error: null };
+  rpcBy = {};
   queries = [];
   rpcCalls = [];
   answerRows = {
@@ -64,16 +72,47 @@ beforeEach(() => {
 });
 
 describe('getLostPrompts', () => {
-  it('reads the function with the country and topic, none when not set', async () => {
-    expect((await getLostPrompts('b1', { region: 'de', topicId: 't1' }))?.asOf).toBe('2026-12-08');
+  it('reads the period with the country and topic, the week and none when not set', async () => {
+    expect(
+      (await getLostPrompts('b1', { region: 'de', topicId: 't1', period: 'month' }))?.asOf,
+    ).toBe('2026-12-08');
     await getLostPrompts('b1');
+    await getLostPrompts('b1', { period: 'day' });
     expect(rpcCalls).toEqual([
-      ['visibility_lost_prompts', { p_brand_id: 'b1', p_region: 'de', p_topic_id: 't1' }],
-      ['visibility_lost_prompts', { p_brand_id: 'b1', p_region: undefined, p_topic_id: undefined }],
+      [
+        'visibility_lost_period',
+        { p_brand_id: 'b1', p_region: 'de', p_topic_id: 't1', p_period: 'month' },
+      ],
+      [
+        'visibility_lost_period',
+        { p_brand_id: 'b1', p_region: undefined, p_topic_id: undefined, p_period: 'week' },
+      ],
+      [
+        'visibility_lost_period',
+        { p_brand_id: 'b1', p_region: undefined, p_topic_id: undefined, p_period: 'day' },
+      ],
     ]);
   });
 
-  it('is null before the function exists, and throws on any other failure', async () => {
+  it('sends only a period it knows', async () => {
+    await getLostPrompts('b1', { period: 'year' as never });
+    expect(rpcCalls[0][1]).toMatchObject({ p_period: 'week' });
+  });
+
+  it('reads the week from a database before 00598', async () => {
+    rpcBy = {
+      visibility_lost_period: { data: null, error: { code: 'PGRST202', message: 'not found' } },
+    };
+    const data = await getLostPrompts('b1', { region: 'de', period: 'month' });
+    expect(data).toMatchObject({ period: 'week', days: 7, asOf: '2026-12-08' });
+    expect(rpcCalls.map(([name]) => name)).toEqual([
+      'visibility_lost_period',
+      'visibility_lost_prompts',
+    ]);
+    expect(rpcCalls[1][1]).toEqual({ p_brand_id: 'b1', p_region: 'de', p_topic_id: undefined });
+  });
+
+  it('is null before either function exists, and throws on any other failure', async () => {
     rpc = { data: null, error: { code: 'PGRST202', message: 'not found' } };
     expect(await getLostPrompts('b1')).toBeNull();
     rpc = { data: null, error: { code: '57014', message: 'timeout' } };
@@ -134,19 +173,39 @@ describe('getLostAnswers', () => {
     });
   });
 
+  it('reads a day’s answers on that day and the one before, 30 days’ over theirs', async () => {
+    const bounds = () =>
+      queries
+        .filter((q) => q[0][1] === 'prompt_results')
+        .map((q) => q.filter(([m]) => m === 'gte' || m === 'lte').map(([, , v]) => v));
+    await getLostAnswers('b1', { ...ref, days: 1 });
+    expect(bounds()).toEqual([
+      ['2026-12-07T00:00:00Z', '2026-12-07T23:59:59.999Z'],
+      ['2026-12-08T00:00:00Z', '2026-12-08T23:59:59.999Z'],
+    ]);
+    queries = [];
+    await getLostAnswers('b1', { ...ref, days: 30 });
+    expect(bounds()).toEqual([
+      ['2026-10-10T00:00:00Z', '2026-11-08T23:59:59.999Z'],
+      ['2026-11-09T00:00:00Z', '2026-12-08T23:59:59.999Z'],
+    ]);
+  });
+
   it('is null for a reference it can’t trust, and reads nothing', async () => {
     for (const bad of [
       { ...ref, promptId: 'p1' },
       { ...ref, platform: 'ChatGPT web; drop' },
       { ...ref, asOf: 'yesterday' },
       { ...ref, asOf: '2026-13-45' },
+      { ...ref, days: 14 },
+      { ...ref, days: 0 },
     ]) {
       expect(await getLostAnswers('b1', bad)).toBeNull();
     }
     expect(queries).toEqual([]);
   });
 
-  it('shows no answer for a week without one', async () => {
+  it('shows no answer for a window without one', async () => {
     answerRows = { before: null, now: null };
     expect(await getLostAnswers('b1', ref)).toMatchObject({ before: null, now: null });
   });

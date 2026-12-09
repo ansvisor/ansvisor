@@ -9,22 +9,28 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
   cellKey,
+  coverageLevel,
   engineName,
-  lostWeeks,
+  lostWindows,
   placeLabel,
   summarizeLost,
+  utcToday,
+  windowWord,
   type LostCell,
   type LostPrompts,
+  type LostWords,
 } from '@/lib/lost-prompts';
 import { cn } from '@/lib/utils';
 import { MetricCard } from '../_kpi-cards';
 import { LostCompare } from './_compare';
 
 /**
- * Lost this week's figures and list: the summary strip (with Ask why in
- * Chat), three cards (lost this week, who took your place most, back from
- * last week), the lost prompts with their engine and competitor filters,
- * and the open row's two answers side by side.
+ * Lost's figures and list for the period picked: the summary strip (with Ask
+ * why in Chat), three cards (spots lost, who took your place most, back from
+ * the earlier window), the lost prompts with their engine and competitor
+ * filters, and the open row's two answers side by side. Every line names the
+ * pair compared, with its dates. When the earlier window holds no answers, or
+ * answers on under half its days, it says so instead of listing losses.
  */
 export function LostView({
   brandId,
@@ -37,6 +43,7 @@ export function LostView({
   onRival,
   cell,
   onCell,
+  today = utcToday(),
 }: {
   brandId: string;
   data: LostPrompts;
@@ -49,6 +56,8 @@ export function LostView({
   onRival: (rival: string) => void;
   cell: string;
   onCell: (cell: string) => void;
+  /** Today, `YYYY-MM-DD` (UTC, as the rollup days): a day's pair says "today" when it ends on it. */
+  today?: string;
 }) {
   const t = useTranslations('lost');
   const format = useFormatter();
@@ -75,20 +84,47 @@ export function LostView({
   // The open row: the one in the URL while it is listed, else the first.
   const open = rows.find((c) => cellKey(c) === cell) ?? rows[0] ?? null;
 
-  if (!data.asOf) {
-    return <p className="py-10 text-center text-sm text-muted-foreground">{t('noData')}</p>;
-  }
+  const notice = (message: string) => (
+    <p className="py-10 text-center text-sm text-muted-foreground">{message}</p>
+  );
+  if (data.preparing) return notice(t('preparing'));
+  if (data.tooLarge) return notice(t('tooLarge'));
+  if (!data.asOf) return notice(t('noData'));
 
-  const weeks = lostWeeks(data.asOf);
+  const windows = lostWindows(data.asOf, data.days);
   const day = (value: string) =>
     format.dateTime(new Date(`${value}T00:00:00Z`), {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',
     });
+  const shown = (win: { from: string; to: string }) =>
+    data.days === 1 ? day(win.to) : t('rangeLabel', { from: day(win.from), to: day(win.to) });
+  const words: LostWords = {
+    w: windowWord(data.period, data.asOf, today),
+    now: shown(windows.now),
+    before: shown(windows.before),
+  };
+  const level = coverageLevel(data);
+  const covered = data.coverage?.beforeDays ?? 0;
+  const first = data.coverage?.firstDay ? day(data.coverage.firstDay) : '—';
+
+  // Nothing, or under half the earlier window's days, to compare with: no losses to list.
+  if (level === 'none' || level === 'thin') {
+    return (
+      <Card className="flex flex-col gap-1.5 rounded-xl px-4 py-3" data-slot="lost-summary">
+        <p className="text-sm font-medium" data-slot="lost-coverage">
+          {level === 'none'
+            ? t('none', { ...words, first })
+            : t('thin', { ...words, first, covered, total: data.days })}
+        </p>
+        <p className="text-xs text-muted-foreground">{t('range', words)}</p>
+      </Card>
+    );
+  }
 
   const headline = [
-    t('summary.lost', { losses: summary.losses, prompts: summary.prompts }),
+    t('summary.lost', { ...words, losses: summary.losses, prompts: summary.prompts }),
     summary.topRival
       ? t('summary.rival', { rival: summary.topRival.name, count: summary.topRival.count })
       : null,
@@ -109,11 +145,27 @@ export function LostView({
       className={cn('flex flex-col gap-4 transition-opacity', stale && 'opacity-60')}
     >
       <Card className="flex flex-col gap-1.5 rounded-xl px-4 py-3" data-slot="lost-summary">
-        <p className="text-sm font-medium">{summary.losses > 0 ? headline : t('empty')}</p>
+        <p className="text-sm font-medium">{summary.losses > 0 ? headline : t('empty', words)}</p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span>{t('weekRange', { from: day(weeks.now.from), to: day(weeks.now.to) })}</span>
+          <span data-slot="lost-range">{t('range', words)}</span>
+          {words.w === 'day' && <span>{t('notToday', words)}</span>}
+          {level === 'partial' && <span>{t('partial', { covered, total: data.days })}</span>}
           {data.lastWeekLost > 0 && (
-            <span>{t('backLine', { regained: data.regained, lastWeek: data.lastWeekLost })}</span>
+            <span>
+              {t('backLine', { ...words, regained: data.regained, lastWeek: data.lastWeekLost })}
+            </span>
+          )}
+          {data.storedAt && (
+            <span>
+              {t('storedAt', {
+                time: format.dateTime(new Date(data.storedAt), {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }),
+              })}
+            </span>
           )}
           {!data.complete && <span>{t('incomplete')}</span>}
           {summary.losses > 0 && (
@@ -126,28 +178,32 @@ export function LostView({
         <MetricCard
           main
           label={t('kpi.lost')}
-          tooltip={t('kpi.lostTip')}
+          tooltip={t('kpi.lostTip', words)}
           icon={TrendingDown}
           value={format.number(summary.losses)}
-          sub={t('kpi.lostSub', { prompts: summary.prompts, lastWeek: data.lastWeekLost })}
+          sub={t('kpi.lostSub', {
+            ...words,
+            prompts: summary.prompts,
+            lastWeek: data.lastWeekLost,
+          })}
         />
         <MetricCard
           label={t('kpi.rival')}
-          tooltip={t('kpi.rivalTip')}
+          tooltip={t('kpi.rivalTip', words)}
           icon={Swords}
           value={summary.topRival?.name ?? '—'}
           sub={summary.topRival ? t('kpi.rivalSub', { count: summary.topRival.count }) : null}
         />
         <MetricCard
           label={t('kpi.back')}
-          tooltip={t('kpi.backTip')}
+          tooltip={t('kpi.backTip', words)}
           icon={RotateCcw}
           value={
             data.lastWeekLost > 0
               ? t('kpi.backValue', { regained: data.regained, lastWeek: data.lastWeekLost })
               : '—'
           }
-          sub={data.lastWeekLost > 0 ? t('kpi.backSub') : t('kpi.backNone')}
+          sub={data.lastWeekLost > 0 ? t('kpi.backSub', words) : t('kpi.backNone', words)}
         />
       </div>
 
@@ -156,7 +212,7 @@ export function LostView({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <div>
               <h2 className="text-sm font-semibold">{t('table.title')}</h2>
-              <p className="text-xs text-muted-foreground">{t('table.description')}</p>
+              <p className="text-xs text-muted-foreground">{t('table.description', words)}</p>
             </div>
             <div className="flex flex-wrap items-end gap-2">
               {engines.length > 1 && (
@@ -248,11 +304,9 @@ export function LostView({
           brandId={brandId}
           cell={open}
           asOf={data.asOf}
+          days={data.days}
           region={region}
-          labels={{
-            before: t('weekLabel', { from: day(weeks.before.from), to: day(weeks.before.to) }),
-            now: t('weekLabel', { from: day(weeks.now.from), to: day(weeks.now.to) }),
-          }}
+          words={words}
         />
       )}
     </section>

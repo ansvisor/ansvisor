@@ -188,7 +188,7 @@ describe('Visibility’s header and tabs', () => {
       ]),
     ).toEqual([
       ['Overview', null],
-      ['Lost this week', null],
+      ['Lost prompts', null],
       ['Mentions', 'page'],
       ['Citations', null],
     ]);
@@ -206,7 +206,7 @@ describe('Visibility’s header and tabs', () => {
   it('mark the tab shown as current, on each tab', async () => {
     for (const [path, tab] of [
       ['/dashboard/insights', 'Overview'],
-      ['/dashboard/insights/lost', 'Lost this week'],
+      ['/dashboard/insights/lost', 'Lost prompts'],
       ['/dashboard/mentions', 'Mentions'],
       ['/dashboard/citations', 'Citations'],
     ] as const) {
@@ -224,13 +224,13 @@ describe('Visibility’s header and tabs', () => {
     await render('/dashboard/mentions', <Tab />, ['citations']);
     expect(
       [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
-    ).toEqual(['Overview', 'Lost this week', 'Mentions']);
+    ).toEqual(['Overview', 'Lost prompts', 'Mentions']);
     // Lost this week is a section of its own, though under the Overview's
     // address: hiding one leaves the other.
     await render('/dashboard/mentions', <Tab />, ['insights']);
     expect(
       [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
-    ).toEqual(['Lost this week', 'Mentions', 'Citations']);
+    ).toEqual(['Lost prompts', 'Mentions', 'Citations']);
     await render('/dashboard/mentions', <Tab />, ['insights-lost']);
     expect(
       [...container.querySelectorAll('nav[aria-label="Visibility"] a')].map((a) => a.textContent),
@@ -528,7 +528,7 @@ describe('Product Visibility, the fourth tab', () => {
     await withBrand({ shoppingModeEnabled: true });
     expect(tabs()).toEqual([
       ['Overview', '/dashboard/insights', 'page'],
-      ['Lost this week', '/dashboard/insights/lost', null],
+      ['Lost prompts', '/dashboard/insights/lost', null],
       ['Mentions', '/dashboard/mentions', null],
       ['Citations', '/dashboard/citations', null],
       // Named Products on the tab (the redesign), as the menu's entry.
@@ -545,7 +545,7 @@ describe('Product Visibility, the fourth tab', () => {
     await withBrand({ shoppingModeEnabled: true }, 'growth', '/dashboard/insights', ['shopping']);
     expect(tabs().map(([name]) => name)).toEqual([
       'Overview',
-      'Lost this week',
+      'Lost prompts',
       'Mentions',
       'Citations',
     ]);
@@ -555,14 +555,14 @@ describe('Product Visibility, the fourth tab', () => {
     await withBrand({ shoppingModeEnabled: false, siteType: 'b2b' });
     expect(tabs().map(([name]) => name)).toEqual([
       'Overview',
-      'Lost this week',
+      'Lost prompts',
       'Mentions',
       'Citations',
     ]);
     await withBrand({ shoppingModeEnabled: true }, 'starter');
     expect(tabs().map(([name]) => name)).toEqual([
       'Overview',
-      'Lost this week',
+      'Lost prompts',
       'Mentions',
       'Citations',
     ]);
@@ -572,7 +572,7 @@ describe('Product Visibility, the fourth tab', () => {
     await withBrand({ shoppingModeEnabled: true }, 'growth', '/dashboard/shopping?tab=readiness');
     expect(tabs()).toEqual([
       ['Overview', '/dashboard/insights', null],
-      ['Lost this week', '/dashboard/insights/lost', null],
+      ['Lost prompts', '/dashboard/insights/lost', null],
       ['Mentions', '/dashboard/mentions', null],
       ['Citations', '/dashboard/citations', null],
       ['Products', '/dashboard/shopping?tab=readiness', 'page'],
