@@ -87,7 +87,7 @@ Your columns are saved for you on this brand. Admins and managers can tick **Sha
 
 ## See prompts as a board
 
-The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with how many prompts it holds. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Its columns sit in one row: scroll sideways when they don't fit.
+The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with its count. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones. Its columns sit in one row, their titles in view as you scroll down; scroll sideways when they don't fit.
 
 A card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers move a card on with its button: no status to **To do**, **To do** to **In progress**, **In progress** to **Done**. Its **Work** chip sets any status, or clears it.
 

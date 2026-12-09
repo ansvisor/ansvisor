@@ -84,6 +84,23 @@ describe('StatusBoard', () => {
     expect(board.style.maxHeight).toBe(`${boardMaxHeight(0, window.innerHeight)}px`);
   });
 
+  it('keeps each column’s title in view as the board scrolls down, solid over the cards (owner, 10 Dec 2026)', () => {
+    const board = render([column('new', ['a']), column('done', [])]);
+    const heads = [...board.querySelectorAll<HTMLElement>('[data-slot="status-board-head"]')];
+    expect(heads).toHaveLength(2);
+    for (const head of heads) {
+      expect(head.className.split(' ')).toEqual(
+        expect.arrayContaining(['sticky', 'top-0', 'z-10']),
+      );
+      // The column's shade over the board's surface, not see-through.
+      expect(head.className).toContain('var(--board-surface)');
+      expect(head.querySelector('h3')).not.toBeNull();
+    }
+    // A card's inside a card, the page's elsewhere.
+    expect(board.className).toContain('[--board-surface:var(--background)]');
+    expect(board.className).toContain('in-data-[slot=card]:[--board-surface:var(--card)]');
+  });
+
   it('still shows each column’s count, cards and empty note', () => {
     const board = render([column('new', ['first card']), column('done', [])]);
     const [full, empty] = board.querySelectorAll('section');

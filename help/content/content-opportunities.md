@@ -71,7 +71,7 @@ The **List | Board** switch, beside **Available**, opens **Board**: one column p
 
 A card shows the opportunity's impact, score and type. Click its title to open it in the panel, where you write it, plan it or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow.
 
-The filters and the order work as on the list, apart from status: the columns are the statuses. Page numbers and the ticked-rows bar belong to the list. The address keeps the view.
+Filters and order work as on the list; columns are statuses. Page numbers and ticked rows are list-only. Column titles stay in view as you scroll down. The address keeps the view.
 
 ## Ask for new opportunities
 
