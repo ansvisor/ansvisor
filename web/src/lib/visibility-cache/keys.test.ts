@@ -154,7 +154,7 @@ describe('insightsWindowKey', () => {
 });
 
 describe('the cached reads', () => {
-  it('are the Mentions, Citations and Lost this week reads and the filters', () => {
+  it('are the Mentions, Citations and Lost reads and the filters', () => {
     expect(Object.keys(CACHED_VISIBILITY_READS).sort()).toEqual([
       'citationGaps',
       'citationsOverview',
@@ -166,12 +166,26 @@ describe('the cached reads', () => {
     ]);
   });
 
-  it('keys Lost this week by its country and topic alone', () => {
+  it('keys Lost by its period, country and topic alone', () => {
     const key = CACHED_VISIBILITY_READS.lostPrompts!;
     const now = at('2026-12-08T12:00:00Z');
-    expect(key([{ region: 'de', topicId: 't1' }], now)).toEqual({ region: 'de', topicId: 't1' });
+    expect(key([{ region: 'de', topicId: 't1', period: 'month' }], now)).toEqual({
+      period: 'month',
+      region: 'de',
+      topicId: 't1',
+    });
     // Empty and absent are the same "no filter".
     expect(key([{ region: '', topicId: null }], now)).toEqual(key([undefined], now));
+  });
+
+  it('keeps each period of Lost apart, an unknown or absent one with the week', () => {
+    const key = CACHED_VISIBILITY_READS.lostPrompts!;
+    const now = at('2026-12-08T12:00:00Z');
+    const of = (period?: unknown) => key([{ region: 'de', period }], now);
+    expect(of('day')).not.toEqual(of('week'));
+    expect(of('month')).not.toEqual(of('week'));
+    expect(of('day')).not.toEqual(of('month'));
+    for (const same of [undefined, null, '', 'year', 7]) expect(of(same)).toEqual(of('week'));
   });
 
   it('keys a Mentions table page by its window, table state and page', () => {
