@@ -161,11 +161,12 @@ describe('the reads', () => {
       fileURLToPath(new URL('../../../supabase/schema.sql', import.meta.url)),
       'utf8',
     ).toLowerCase();
-    // 00592 (the funnel stage filter) gives the reads a last argument, p_intents.
+    // 00592 (the funnel stage filter) gives the reads a last argument,
+    // p_intents; 00593 rewrites some of their day bounds.
     const later: Record<string, RegExp> = {
-      insights_aggregates_daily: /^00592_/,
+      insights_aggregates_daily: /^0059[23]_/,
       insights_aggregates: /^00592_/,
-      insights_kpi_series: /^00592_/,
+      insights_kpi_series: /^0059[23]_/,
       insights_same_prompt_compare: /^00592_/,
       insights_same_prompt_compare_daily: /^00592_/,
     };
