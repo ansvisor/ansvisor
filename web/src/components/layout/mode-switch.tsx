@@ -10,8 +10,9 @@ import { NAV_ACTIVE_FILL } from './nav-item-classes';
 
 /**
  * Workspace and Chat, the two modes (the redesign): two icons, each named on
- * hover. Workspace comes first, as it is where Ansvisor opens unless the
- * person picks Chat (Open Ansvisor in, DEFAULT_OPEN_IN). Workspace opens the
+ * hover. Workspace comes first, as it is where Ansvisor first opens: Last
+ * used (Open Ansvisor in, DEFAULT_OPEN_IN) opens it until the person has been
+ * in Chat, and a pick of Workspace always does. Workspace opens the
  * person's home among the areas; Chat opens Chat Home. On Settings neither is
  * shown as current: Settings' menu is in their place.
  */
