@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { InfoTip } from '@/components/settings/info-tip';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import {
@@ -47,7 +49,7 @@ import { AssignDialog } from './_assign-dialog';
 import { AiResultsStrip, PageTypeMix } from './_plan-insights';
 import { PlanBoard, type PlanRowHandlers } from './_plan-board';
 import { PlanTable } from './_plan-table';
-import { ShoppingOpportunities } from './_shopping-opportunities';
+import { ShoppingOpportunitiesView, useShoppingOpportunities } from './_shopping-opportunities';
 import { ContentHeader } from '@/components/content/content-header';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
@@ -100,10 +102,16 @@ function presetFor(row: PlanRow): DialogPreset {
  * Board (?view=board) shows the same rows by the step of their draft. The
  * period and the view live in the URL (?days=7). Getting started's content steps open
  * the Plan on its top Create or Optimize row (?start=create, 00234). A shop
- * with a catalog sees its Shopping opportunities above the list.
+ * with a catalog sees its Shopping opportunities in a second tab beside the
+ * list (?tab=shopping), the Priority list first.
  */
+// The list's tabs: the Priority list, and a shop's Shopping opportunities.
+const PLAN_TABS = ['priority', 'shopping'] as const;
+type PlanTab = (typeof PLAN_TABS)[number];
+
 export default function ContentPlanPage() {
   const t = useTranslations('contentEditor.plan');
+  const tShopping = useTranslations('contentEditor.plan.shopping');
   const tNav = useTranslations('nav');
   const format = useFormatter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
@@ -114,6 +122,7 @@ export default function ContentPlanPage() {
   const [card, setCard] = useState<PlanCard | null>(null);
   // The list, or the Board (?view=board): one column per step of a row's draft.
   const [view, setView] = useState<PlanView>('list');
+  const [tab, setTab] = useState<PlanTab>('priority');
   const [mixType, setMixType] = useState<PageType | null>(null);
   const [insights, setInsights] = useState<InsightsRead | null>(null);
   const [read, setRead] = useState<PlanRead | null>(null);
@@ -140,6 +149,10 @@ export default function ContentPlanPage() {
     setMixType(null);
   }
 
+  // A shop's Shopping opportunities, read on their own: no tab without them.
+  const shopping = useShoppingOpportunities(siteType === 'ecommerce' ? activeBrandId : null);
+  const listTab: PlanTab = tab === 'shopping' && shopping.read ? 'shopping' : 'priority';
+
   // Getting started's create or optimize step: start the top row of that action once the plan is in.
   const [startFrom, setStartFrom] = useState<Extract<PlanAction, 'create' | 'optimize'> | null>(
     null,
@@ -150,6 +163,7 @@ export default function ContentPlanPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
     setDays(Number(readUrlChoice('days', ['7', '30', '90'], '30')) as PlanPeriod);
     setView(readUrlChoice('view', PLAN_VIEWS, 'list'));
+    setTab(readUrlChoice('tab', PLAN_TABS, 'priority'));
     const start = readUrlParam('start');
     if (start === 'create' || start === 'optimize') {
       setStartFrom(start);
@@ -221,6 +235,15 @@ export default function ContentPlanPage() {
   const changeView = (next: PlanView) => {
     setView(next);
     writeUrlParams({ view: next }, { view: 'list' });
+  };
+
+  const changeTab = (next: PlanTab) => {
+    setTab(next);
+    writeUrlParams({ tab: next }, { tab: 'priority' });
+  };
+  // A page type picked filters the Priority list, so it shows.
+  const showPriority = () => {
+    if (listTab !== 'priority') changeTab('priority');
   };
 
   const startRow = (row: PlanRow) => {
@@ -430,31 +453,6 @@ export default function ContentPlanPage() {
         onSent={() => setAttempt((n) => n + 1)}
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {PLAN_CARDS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={card === value}
-            disabled={!plan}
-            onClick={() => setCard((c) => (c === value ? null : value))}
-            className={cn(
-              'rounded-xl border bg-card p-4 text-start transition-colors hover:bg-muted/40 disabled:cursor-default disabled:hover:bg-card',
-              card === value && 'border-foreground ring-1 ring-inset ring-foreground',
-            )}
-          >
-            <span className="flex items-center gap-2 text-sm font-medium">
-              <span aria-hidden className={cn('h-2 w-2 rounded-full', CARD_DOT[value])} />
-              {t(`cards.${value}.title`)}
-            </span>
-            <span className="mt-2 block text-2xl font-semibold tabular-nums">
-              {plan ? formatNumber(plan.counts[value]) : '—'}
-            </span>
-            <span className="block text-xs text-muted-foreground">{t(`cards.${value}.hint`)}</span>
-          </button>
-        ))}
-      </div>
-
       {loading ? (
         <div className="flex items-center justify-center py-16" aria-busy="true">
           <LoadingDots size="md" className="text-muted-foreground" />
@@ -473,122 +471,202 @@ export default function ContentPlanPage() {
               rows={mix.rows}
               covered={mix.covered}
               selected={typeFilter}
-              onSelect={setMixType}
+              onSelect={(type) => {
+                setMixType(type);
+                showPriority();
+              }}
             />
           )}
         </>
       )}
-      {/* Its own read, of the catalog: kept through another period's read,
-          hidden while that loads, so the page still opens in its final layout. */}
-      {siteType === 'ecommerce' && (
-        <ShoppingOpportunities brandId={activeBrandId} hidden={loading} />
-      )}
       {!loading && (
         <>
           <div className="space-y-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <h2 className="text-sm font-medium">{t('listTitle')}</h2>
-                <BoardViewToggle
-                  view={view}
-                  onChange={changeView}
-                  label={t('board.viewLabel')}
-                  labels={{ list: t('board.view.list'), board: t('board.view.board') }}
-                  actionPrefix="plan.view"
-                />
+                {/* A shop's Shopping opportunities are a second tab; without
+                    them the Priority list is the only list, with its title. */}
+                {shopping.read ? (
+                  <Tabs value={listTab} onValueChange={(v) => changeTab(v as PlanTab)}>
+                    <TabsList variant="line" aria-label={tNav('contentPlan')}>
+                      <TabsTrigger value="priority" data-action="plan.tab.priority">
+                        {t('listTitle')}
+                      </TabsTrigger>
+                      <TabsTrigger value="shopping" data-action="plan.tab.shopping">
+                        {tShopping('title')}
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                ) : (
+                  <h2 className="text-sm font-medium">{t('listTitle')}</h2>
+                )}
+                {listTab === 'priority' ? (
+                  <BoardViewToggle
+                    view={view}
+                    onChange={changeView}
+                    label={t('board.viewLabel')}
+                    labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+                    actionPrefix="plan.view"
+                  />
+                ) : (
+                  <InfoTip label={tShopping('title')} text={tShopping('lead')} />
+                )}
               </div>
               <p className="text-xs text-muted-foreground">
-                {filtered ? t('filtered') : t('ranked')}
+                {shopping.read && listTab === 'shopping'
+                  ? tShopping('catalog', {
+                      products: shopping.read.products,
+                      categories: shopping.read.categories,
+                    })
+                  : filtered
+                    ? t('filtered')
+                    : t('ranked')}
               </p>
             </div>
-            {current?.data && earlier !== 'full' && earlier !== null && (
-              <p className="text-xs text-muted-foreground">
-                {t(earlier === 'none' ? 'earlier.none' : 'earlier.partial', {
-                  days: current.days,
-                  since: current.data.tracking.trackedSince
-                    ? format.dateTime(new Date(`${current.data.tracking.trackedSince}T00:00:00Z`), {
-                        month: 'short',
-                        day: 'numeric',
-                        timeZone: 'UTC',
-                      })
-                    : '—',
-                })}
-              </p>
-            )}
-            <Card className="py-0">
-              <CardContent className="px-0">
-                {current?.failed ? (
-                  <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-                    <p className="text-sm text-muted-foreground">{t('loadError')}</p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setRead(null);
-                        setAttempt((n) => n + 1);
-                      }}
-                    >
-                      {t('retry')}
-                    </Button>
-                  </div>
-                ) : !plan ? (
-                  <div className="flex items-center justify-center py-12" aria-busy="true">
-                    <LoadingDots size="md" className="text-muted-foreground" />
-                  </div>
-                ) : rows.length === 0 ? (
-                  <p className="px-6 py-12 text-center text-sm text-muted-foreground">
-                    {filtered ? t('emptyFiltered') : t('empty')}
-                  </p>
-                ) : view === 'board' ? (
-                  <div className="p-4">
-                    <PlanBoard rows={rows} canManage={canManage} {...rowHandlers} />
-                  </div>
-                ) : (
-                  <PlanTable
-                    rows={rows}
-                    days={current?.days ?? 30}
-                    canManage={canManage}
-                    {...rowHandlers}
-                  />
-                )}
-              </CardContent>
-            </Card>
-            {plan && plan.hidden.length > 0 && (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  aria-expanded={showHidden}
-                  onClick={() => setShowHidden((v) => !v)}
-                  className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            {shopping.read && listTab === 'shopping' ? (
+              <ShoppingOpportunitiesView
+                rows={shopping.read.rows}
+                creating={shopping.creating}
+                onCreate={(row) => void shopping.create(row)}
+              />
+            ) : (
+              <>
+                {/* What to do, as filters with their counts: small, so the list
+                comes first; what each means is behind the (i). */}
+                <div
+                  role="group"
+                  aria-label={t('cardsLabel')}
+                  className="flex flex-wrap items-center gap-2"
                 >
-                  {t('hidden.toggle', { count: plan.hidden.length, open: String(showHidden) })}
-                </button>
-                {showHidden && (
-                  <ul className="divide-y rounded-xl border">
-                    {plan.hidden.map((row) => (
-                      <li
-                        key={row.key}
-                        className="flex items-center justify-between gap-3 px-4 py-2 text-sm"
-                      >
-                        <span className="min-w-0 truncate text-muted-foreground" title={row.title}>
-                          {row.title}
-                        </span>
-                        {canManage && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={guard(() => void showRow(row), {
-                              action: tActions('showPlanRows'),
-                            })}
-                          >
-                            {t('hidden.show')}
-                          </Button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                  {PLAN_CARDS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={card === value}
+                      disabled={!plan}
+                      data-action={`plan.card.${value}`}
+                      onClick={() => setCard((c) => (c === value ? null : value))}
+                      className={cn(
+                        'inline-flex h-8 items-center gap-2 rounded-full border px-3 text-sm transition-colors disabled:cursor-default',
+                        card === value
+                          ? SEGMENT_ON +
+                              ' border-transparent font-medium dark:border-foreground/30 dark:bg-muted'
+                          : SEGMENT_OFF,
+                      )}
+                    >
+                      <span aria-hidden className={cn('h-2 w-2 rounded-full', CARD_DOT[value])} />
+                      {t(`cards.${value}.title`)}
+                      <span className="tabular-nums text-muted-foreground">
+                        {plan ? formatNumber(plan.counts[value]) : '—'}
+                      </span>
+                    </button>
+                  ))}
+                  <InfoTip
+                    label={t('cardsLabel')}
+                    text={PLAN_CARDS.map((value) =>
+                      t('cardTip', {
+                        title: t(`cards.${value}.title`),
+                        hint: t(`cards.${value}.hint`),
+                      }),
+                    )}
+                  />
+                </div>
+                {current?.data && earlier !== 'full' && earlier !== null && (
+                  <p className="text-xs text-muted-foreground">
+                    {t(earlier === 'none' ? 'earlier.none' : 'earlier.partial', {
+                      days: current.days,
+                      since: current.data.tracking.trackedSince
+                        ? format.dateTime(
+                            new Date(`${current.data.tracking.trackedSince}T00:00:00Z`),
+                            {
+                              month: 'short',
+                              day: 'numeric',
+                              timeZone: 'UTC',
+                            },
+                          )
+                        : '—',
+                    })}
+                  </p>
                 )}
-              </div>
+                <Card className="py-0">
+                  <CardContent className="px-0">
+                    {current?.failed ? (
+                      <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+                        <p className="text-sm text-muted-foreground">{t('loadError')}</p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setRead(null);
+                            setAttempt((n) => n + 1);
+                          }}
+                        >
+                          {t('retry')}
+                        </Button>
+                      </div>
+                    ) : !plan ? (
+                      <div className="flex items-center justify-center py-12" aria-busy="true">
+                        <LoadingDots size="md" className="text-muted-foreground" />
+                      </div>
+                    ) : rows.length === 0 ? (
+                      <p className="px-6 py-12 text-center text-sm text-muted-foreground">
+                        {filtered ? t('emptyFiltered') : t('empty')}
+                      </p>
+                    ) : view === 'board' ? (
+                      <div className="p-4">
+                        <PlanBoard rows={rows} canManage={canManage} {...rowHandlers} />
+                      </div>
+                    ) : (
+                      <PlanTable
+                        rows={rows}
+                        days={current?.days ?? 30}
+                        canManage={canManage}
+                        {...rowHandlers}
+                      />
+                    )}
+                  </CardContent>
+                </Card>
+                {plan && plan.hidden.length > 0 && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      aria-expanded={showHidden}
+                      onClick={() => setShowHidden((v) => !v)}
+                      className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                    >
+                      {t('hidden.toggle', { count: plan.hidden.length, open: String(showHidden) })}
+                    </button>
+                    {showHidden && (
+                      <ul className="divide-y rounded-xl border">
+                        {plan.hidden.map((row) => (
+                          <li
+                            key={row.key}
+                            className="flex items-center justify-between gap-3 px-4 py-2 text-sm"
+                          >
+                            <span
+                              className="min-w-0 truncate text-muted-foreground"
+                              title={row.title}
+                            >
+                              {row.title}
+                            </span>
+                            {canManage && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={guard(() => void showRow(row), {
+                                  action: tActions('showPlanRows'),
+                                })}
+                              >
+                                {t('hidden.show')}
+                              </Button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </>
             )}
           </div>
         </>

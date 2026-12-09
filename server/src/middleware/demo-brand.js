@@ -120,6 +120,7 @@ export const DEMO_GUARDED = [
   guard('POST /audits', brandIn('body')),
   guard('POST /audits/bulk', brandIn('body')),
   guard('PUT /audits/opportunities/prefs', brandIn('body')),
+  guard('PUT /audits/pages/work-status', brandIn('body')),
   guard('PUT /audits/settings', brandIn('body')),
   guard('DELETE /audits/:id', rowIn('site_audits', 'path')),
   // Mark fixed on a Google eligibility check: re-reads the page and saves the group.

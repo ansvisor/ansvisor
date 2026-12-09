@@ -473,3 +473,43 @@ describe("its own page (the owner's plan, step 9's detail pages)", () => {
     expect(onOpportunity).toHaveBeenLastCalledWith(OPPORTUNITY);
   });
 });
+
+describe("the panel's Mark as reviewed", () => {
+  const menuItems = async () => {
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
+    );
+    const items = [...document.body.querySelectorAll('[role="menuitem"]')].map(
+      (el) => el.textContent,
+    );
+    await act(async () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    return items;
+  };
+
+  it('shows Reviewed at once and keeps the copy the server saved, with no second read', async () => {
+    let save!: (saved: ContentOpportunity) => void;
+    content.updateOpportunityStatus.mockReturnValueOnce(
+      new Promise<ContentOpportunity>((resolve) => (save = resolve)),
+    );
+    const onChanged = vi.fn();
+    await render(false, { onChanged });
+    const reads = content.getOpportunity.mock.calls.length;
+    await moreItem('Mark as reviewed');
+
+    expect(content.updateOpportunityStatus).toHaveBeenCalledExactlyOnceWith('o1', 'reviewed');
+    expect(await menuItems()).not.toContain('Mark as reviewed');
+    await act(async () => save({ ...OPPORTUNITY, status: 'reviewed' }));
+    expect(onChanged).toHaveBeenCalledOnce();
+    expect(content.getOpportunity.mock.calls.length).toBe(reads);
+  });
+
+  it('goes back to New when the review is not saved', async () => {
+    content.updateOpportunityStatus.mockRejectedValueOnce(new Error('down'));
+    await render(false);
+    await moreItem('Mark as reviewed');
+    await act(async () => {});
+    expect(await menuItems()).toContain('Mark as reviewed');
+  });
+});

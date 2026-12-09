@@ -69,6 +69,7 @@ const onLoadMore = vi.fn();
 const onDeleteRun = vi.fn();
 const onSelect = vi.fn();
 const openUpgrade = vi.fn();
+const onWorkStatus = vi.fn();
 
 function render(
   pages: AuditedPage[],
@@ -78,6 +79,7 @@ function render(
     toolbar = null as React.ReactNode,
     templates = null as AuditTemplate[] | null,
     isLocked = false,
+    canSetWork = false,
   } = {},
 ) {
   act(() => {
@@ -93,6 +95,7 @@ function render(
             loadingMore={false}
             onLoadMore={onLoadMore}
             onDeleteRun={onDeleteRun}
+            onWorkStatus={canSetWork ? onWorkStatus : undefined}
             selected={selected}
             onSelect={onSelect}
             headerAction={<button type="button">Export all</button>}
@@ -149,6 +152,7 @@ describe('AuditPagesTable', () => {
       'Current score',
       'Issues',
       'Status',
+      'Work',
       'Last audit',
     ]);
     // Audited once, a page shows no change: its first score is its current one.
@@ -161,9 +165,10 @@ describe('AuditPagesTable', () => {
         '63+5 since the first audit on Oct 1, 2026',
         '14',
         'Improving',
+        '—',
         'Oct 14, 2026',
       ],
-      ['', '', '/blog', '74', '74', '7', 'Good', 'Oct 2, 2026'],
+      ['', '', '/blog', '74', '74', '7', 'Good', '—', 'Oct 2, 2026'],
     ]);
     // The score alone: no trend line next to it.
     expect(container.querySelectorAll('tbody svg[role=img]')).toHaveLength(0);
@@ -299,7 +304,7 @@ describe('AuditPagesTable', () => {
     ]);
 
     expect(rows().map(cells)).toEqual([
-      ['', '', '/broken', '—', '—', '—', 'Failed', 'Oct 14, 2026'],
+      ['', '', '/broken', '—', '—', '—', 'Failed', '—', 'Oct 14, 2026'],
       [
         '',
         '',
@@ -308,10 +313,44 @@ describe('AuditPagesTable', () => {
         '63+5 since the first audit on Oct 1, 2026',
         '14',
         'Running',
+        '—',
         'Oct 14, 2026',
       ],
     ]);
     expect(rows()[1].querySelector('.animate-spin')).not.toBeNull();
+  });
+
+  it("shows each page's work status, without its menu for someone who can't set it", () => {
+    render([page({ workStatus: 'in_progress' }), page({ key: 'acme.com/blog', path: '/blog' })]);
+
+    const work = [...container.querySelectorAll('[data-slot="page-work-status"]')];
+    expect(work.map((cell) => cell.textContent)).toEqual(['In progress', '—']);
+    expect(work.some((cell) => cell.querySelector('button'))).toBe(false);
+  });
+
+  it("sets a page's work status from its row, without opening the report", async () => {
+    const shown = page({ workStatus: 'todo' });
+    render([shown, page({ key: 'acme.com/blog', path: '/blog' })], 2, { canSetWork: true });
+
+    const pickers = [
+      ...container.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="page-work-status"] button[aria-label="Set work status"]',
+      ),
+    ];
+    expect(pickers.map((b) => b.textContent)).toEqual(['To do', 'Set status']);
+
+    await act(async () => pickers[0].click());
+    const items = [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(items.map((item) => item.textContent)).toEqual([
+      'To do',
+      'In progress',
+      'Done',
+      'No status',
+    ]);
+    await act(async () => items[2].click());
+
+    expect(onWorkStatus).toHaveBeenCalledWith(shown, 'done');
+    expect(push).not.toHaveBeenCalled();
   });
 
   it('loads more pages while some are left', () => {

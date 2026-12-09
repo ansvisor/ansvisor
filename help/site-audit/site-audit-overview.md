@@ -1,10 +1,10 @@
 ---
 title: Site Audit scores, opportunities and pages
 route: /dashboard/audit
-keywords: [site trust, author pages, about page, contact page, editorial policy, site score, pages audited, audit opportunities, audit issues, issues tab, overview tab, audited pages, score over time, category breakdown, critical issues, first score, current score, not audited, audit coverage, score range]
-synonyms: [audit overview, audit history, which pages to audit, audit priority]
+keywords: [site trust, author pages, about page, contact page, editorial policy, site score, pages audited, audit opportunities, audit issues, issues tab, overview tab, audited pages, score over time, category breakdown, critical issues, first score, current score, not audited, audit coverage, score range, work status, page work status, to do, in progress, done, pages board, board view, kanban]
+synonyms: [audit overview, audit history, which pages to audit, audit priority, mark page fixed, track page fixes, audit board, pages by status]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-09
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -75,6 +75,22 @@ Pins and exclusions hold for the whole brand, so only admins and managers see **
 
 ## The Pages tab
 
-**Pages** lists every page you audited, one row per page, most recent first, with its **First score**, **Current score**, **Issues** (signals that failed or warned), **Status** and **Last audit**. The current score shows its range, such as **± 2**, from three audits, and its change since the first from two: green up, red down. Status is **Good** (70 or more), **Improving** (below 70 but up from the previous audit), **Needs work**, **Running** or **Failed**. **Auto** marks an auto-audit's audit.
+**Pages** lists every page you audited, one row per page, most recent first, with its **First score**, **Current score**, **Issues** (signals that failed or warned), **Status**, **Work** and **Last audit**. The current score shows its range, such as **± 2**, from three audits, and its change since the first from two: green up, red down. Status is **Good** (70 or more), **Improving** (below 70 but up from the previous audit), **Needs work**, **Running** or **Failed**. **Auto** marks an auto-audit's audit.
 
 Click a row to open its latest report. The arrow beside a page lists its earlier audits, each with **View report** and, for admins and managers, a delete icon. **Group by template** groups the rows under their template. **Export** downloads the list as CSV or Excel, first scores and ranges included; select pages to **Re-audit** them or export only those.
+
+## Work status of a page
+
+The **Work** column shows where your team is with fixing each page: **To do**, **In progress** or **Done**. A page starts with no status, shown as a dash.
+
+Admins and managers set it on the row: click **Set status**, or the status the page has, and pick one, or **No status** to clear it. It saves at once and holds for everyone working on the brand; others see it without the menu.
+
+A re-audit doesn't change it, so mark a page **Done** once you've fixed it and the new audit shows the gain. A workspace without an active plan sees the statuses but can't change them.
+
+## Pages as a board
+
+**List** and **Board**, at the top of the **Pages** tab, switch the tab between its table and a board. The address keeps your choice (**?view=board**), so a reload or a shared link opens the same view.
+
+The board has one column per work status: **No status**, **To do**, **In progress** and **Done**. Each column shows its count and its first 20 pages, most recently audited first; **Show more** adds the next ones. A card shows the page's score, its issues and its last audit date. Click a page to open its latest report.
+
+Admins and managers move a card with its button, from no status to **To do**, then **In progress**, then **Done**, or pick any status on its chip. With **This batch** on, the board shows that batch's pages only.

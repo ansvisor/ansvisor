@@ -49,6 +49,33 @@ export function appendOpportunityPage(
   return [...read, ...next.filter((o) => !seen.has(o.id))];
 }
 
+/** Each column's cards read so far, and how many it holds in all. */
+type ColumnsRead = Record<OpportunityBoardColumn, { items: ContentOpportunity[]; total: number }>;
+
+/**
+ * The columns with a new card marked reviewed before the server says so: out
+ * of New, first in Reviewed, both counts following. The read after the save
+ * puts it where the list's sort places it.
+ */
+export function markReviewedOnBoard<T extends ColumnsRead>(columns: T, id: string): T {
+  const card = columns.new.items.find((o) => o.id === id);
+  if (!card) return columns;
+  return {
+    ...columns,
+    new: {
+      items: columns.new.items.filter((o) => o.id !== id),
+      total: Math.max(0, columns.new.total - 1),
+    },
+    reviewed: {
+      items: [
+        { ...card, status: 'reviewed' },
+        ...columns.reviewed.items.filter((o) => o.id !== id),
+      ],
+      total: columns.reviewed.total + 1,
+    },
+  };
+}
+
 /** The list's filters for the Board: every column has its own status. */
 export function boardFilters(filters: Record<string, string>): Record<string, string> {
   const rest = { ...filters };

@@ -1850,6 +1850,22 @@ describe('the Library’s Shopping path column (00352)', () => {
   });
 });
 
+describe('the Library table wider than its card', () => {
+  it('shows it scrolls sideways: a scrollbar that stays and a fade over hidden columns', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    await renderPage();
+    const frame = container.querySelector('[data-slot="table-frame"]')!;
+    expect(frame.querySelector('[data-slot="table-container"]')?.className).toContain(
+      'table-scroll',
+    );
+    expect(
+      [...frame.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')].map(
+        (fade) => fade.dataset.edge,
+      ),
+    ).toEqual(['start', 'end']);
+  });
+});
+
 describe('the Library’s Made in column and filter (00463, W4-10)', () => {
   const CHAT = 'cccccccc-0000-4000-8000-000000000001';
   const madeIn = () =>

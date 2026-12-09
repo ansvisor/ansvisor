@@ -13,8 +13,9 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
  * list and action they had. On a read-only workspace (plan not active) Run
  * audit, by its button or Enter in the address, opens the upgrade dialog
  * instead of starting an audit. Pin, Exclude and Restore in the Issues list
- * (the Opportunities inbox) are for admins and managers. The first render
- * reads no more than it did before the redesign.
+ * (the Opportunities inbox), and a page's work status in Pages, are for
+ * admins and managers. The first render reads no more than it did before the
+ * redesign.
  */
 
 const audits = vi.hoisted(() => ({
@@ -24,6 +25,7 @@ const audits = vi.hoisted(() => ({
   getAuditHub: vi.fn(),
   getAuditHubExtras: vi.fn(),
   setOpportunityPrefs: vi.fn(),
+  setAuditPageWorkStatus: vi.fn(),
   getAuditSettings: vi.fn(),
   getAuditTemplates: vi.fn(),
   saveAuditSettings: vi.fn(),
@@ -72,10 +74,11 @@ vi.mock('./_site-trust-card', async () => {
 vi.mock('./_charts', () => ({ ScoreTrendChart: () => <div data-testid="score-chart" /> }));
 const pagesTable = vi.hoisted(() => ({
   props: null as null | {
-    pages: { key: string }[];
+    pages: { key: string; url: string; workStatus?: string | null }[];
     total: number;
     onLoadMore: () => void;
     onDeleteRun?: (id: string) => void;
+    onWorkStatus?: (page: { key: string; url: string }, status: string | null) => void;
     onSelect: (keys: string[], on: boolean) => void;
     headerAction?: ReactNode;
     toolbar?: ReactNode;
@@ -90,6 +93,24 @@ vi.mock('./_pages-table', () => ({
         {props.toolbar}
       </div>
     );
+  },
+}));
+// The Board has tests of its own: here, what the page hands it.
+const pageBoard = vi.hoisted(() => ({
+  props: null as null | {
+    brandId: string;
+    since?: string;
+    version: number;
+    onStatusChange?: (
+      page: { key: string; url: string; workStatus?: string | null },
+      status: string | null,
+    ) => Promise<boolean> | undefined;
+  },
+}));
+vi.mock('./_page-board', () => ({
+  AuditPageBoard: (props: NonNullable<typeof pageBoard.props>) => {
+    pageBoard.props = props;
+    return <div data-testid="page-board" />;
   },
 }));
 // The bulk bar shows only the buttons the page puts in it.
@@ -241,6 +262,7 @@ beforeEach(() => {
   role.canManage = true;
   inbox.props = null;
   pagesTable.props = null;
+  pageBoard.props = null;
   cards.props = null;
   strip.props = null;
   settings.open = false;
@@ -839,7 +861,7 @@ describe('SiteAuditPage Pages tab', () => {
     expect(document.querySelector('[role=dialog]')!.textContent).toContain('Audit 1 page');
   });
 
-  it('gives other members no delete', async () => {
+  it('gives other members no delete, and no work status to set', async () => {
     role.canManage = false;
     audits.getAuditHub.mockResolvedValue(
       hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
@@ -847,6 +869,116 @@ describe('SiteAuditPage Pages tab', () => {
     await render(false);
     await openTab('pages');
     expect(pagesTable.props!.onDeleteRun).toBeUndefined();
+    expect(pagesTable.props!.onWorkStatus).toBeUndefined();
+  });
+
+  it("shows a page's new work status at once, and the old one again when it isn't saved", async () => {
+    audits.getAuditHub.mockResolvedValue(
+      hub({
+        pages: {
+          pages: [{ ...row('one'), workStatus: 'todo' }, row('two')],
+          total: 2,
+          primaryHost: 'acme.com',
+        },
+      }),
+    );
+    let save!: () => void;
+    audits.setAuditPageWorkStatus.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        save = resolve;
+      }),
+    );
+    await render(false);
+    await openTab('pages');
+    const status = () => pagesTable.props!.pages.map((p) => p.workStatus ?? null);
+
+    await act(async () => {
+      void pagesTable.props!.onWorkStatus!(pagesTable.props!.pages[0], 'in_progress');
+    });
+    expect(audits.setAuditPageWorkStatus).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      ['https://acme.com/one'],
+      'in_progress',
+    );
+    expect(status()).toEqual(['in_progress', null]);
+    await act(async () => save());
+    expect(status()).toEqual(['in_progress', null]);
+
+    audits.setAuditPageWorkStatus.mockRejectedValueOnce(new Error('down'));
+    await act(async () => pagesTable.props!.onWorkStatus!(pagesTable.props!.pages[1], 'done'));
+    expect(status()).toEqual(['in_progress', null]);
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith('Failed to update status');
+  });
+
+  it('sets no work status on a read-only workspace: the upgrade dialog opens', async () => {
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
+    );
+    await render(true);
+    await openTab('pages');
+    await act(async () => pagesTable.props!.onWorkStatus!(pagesTable.props!.pages[0], 'done'));
+    expect(openUpgrade).toHaveBeenCalledWith('Setting a work status needs a plan');
+    expect(audits.setAuditPageWorkStatus).not.toHaveBeenCalled();
+  });
+
+  it('switches the Pages tab to its Board and back, keeping the view in the address', async () => {
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
+    );
+    await render(false);
+    await openTab('pages');
+    const toggle = (view: string) =>
+      container.querySelector<HTMLButtonElement>(`[data-action="audit.view.${view}"]`)!;
+    expect(toggle('list').getAttribute('aria-pressed')).toBe('true');
+
+    await act(async () => toggle('board').click());
+    expect(container.querySelector('[data-testid="pages-table"]')).toBeNull();
+    expect(container.querySelector('[data-testid="page-board"]')).not.toBeNull();
+    expect(pageBoard.props).toMatchObject({ brandId: 'b1', since: undefined });
+    expect(pageBoard.props!.onStatusChange).toBeTypeOf('function');
+    expect(new URLSearchParams(window.location.search).get('view')).toBe('board');
+    expect(toggle('board').getAttribute('aria-pressed')).toBe('true');
+
+    await act(async () => toggle('list').click());
+    expect(container.querySelector('[data-testid="pages-table"]')).not.toBeNull();
+    expect(new URLSearchParams(window.location.search).get('view')).toBeNull();
+  });
+
+  it('opens the Board from the address, with no status to set for other members', async () => {
+    role.canManage = false;
+    address.query = 'tab=pages&view=board';
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
+    );
+    await render(false);
+    await settle();
+    expect(container.querySelector('[data-testid="page-board"]')).not.toBeNull();
+    expect(pageBoard.props!.onStatusChange).toBeUndefined();
+  });
+
+  it("tells the Board whether a page's status was saved, and runs none while read-only", async () => {
+    address.query = 'tab=pages&view=board';
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
+    );
+    await render(false);
+    await settle();
+    const page = { ...row('one'), workStatus: null };
+
+    audits.setAuditPageWorkStatus.mockResolvedValueOnce(undefined);
+    await act(async () => {
+      await expect(pageBoard.props!.onStatusChange!(page, 'todo')).resolves.toBe(true);
+    });
+    audits.setAuditPageWorkStatus.mockRejectedValueOnce(new Error('down'));
+    await act(async () => {
+      await expect(pageBoard.props!.onStatusChange!(page, 'done')).resolves.toBe(false);
+    });
+    expect(toast.error).toHaveBeenCalledWith('Failed to update status');
+
+    await render(true);
+    expect(pageBoard.props!.onStatusChange!(page, 'done')).toBeUndefined();
+    expect(openUpgrade).toHaveBeenCalledWith('Setting a work status needs a plan');
+    expect(audits.setAuditPageWorkStatus).toHaveBeenCalledTimes(2);
   });
 
   it('says no pages are audited yet on an empty list', async () => {

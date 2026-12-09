@@ -3845,7 +3845,9 @@
         "open chat",
         "from chat",
         "first ai crawl",
-        "ai bot visit after publish"
+        "ai bot visit after publish",
+        "scroll sideways",
+        "hidden columns"
       ],
       "synonyms": [
         "content list",
@@ -3854,7 +3856,7 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -3871,6 +3873,10 @@
         {
           "heading": "Columns and filters",
           "text": "The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Made in (Content Editor, Chat, Action Center, Agent or MCP), Status, Created and Updated. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run. The **Created** filter narrows the list to the last 7, 30 or 90 days, and **Made in** to one place, once drafts come from more than one. Once a page has been sent to your CMS, the **Last send** filter lists the pages by how their last send went: never sent, sending, sent, failed or published."
+        },
+        {
+          "heading": "A table wider than your screen",
+          "text": "On a narrower screen, such as a laptop, the table is wider than its box and scrolls sideways. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Updated and the row menu. Scroll or swipe sideways to see them. Once you do, the fade shows on the left, and it goes from the right at the table's end."
         },
         {
           "heading": "When AI bots first visit a page",
@@ -3908,7 +3914,9 @@
         "filter opportunities",
         "bulk actions",
         "board view",
-        "opportunity status"
+        "opportunity status",
+        "no new opportunities",
+        "allowance used up"
       ],
       "synonyms": [
         "content optimization",
@@ -3930,11 +3938,11 @@
         },
         {
           "heading": "What the counts count",
-          "text": "With **All Statuses**, the cards above the list count done and dismissed opportunities too, and say so. The **Available** count beside **Opportunities** counts only the ones still to do. Pick a status to count that status alone."
+          "text": "The **Available** count beside **Opportunities** counts only the ones still to do, whatever the list shows. The pager under the list, such as **1–25 of 265**, counts the status you pick: with **All Statuses**, done and dismissed opportunities too."
         },
         {
           "heading": "What each row shows",
-          "text": "- the action to take, with what it was built for: a topic and its number of prompts, **Single prompt**, or the Action Center action it came from;\n- when it was **Suggested**, with a dot on the rows suggested since your last visit;\n- its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;\n- its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;\n- its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.\n\nAbove the list, cards count the **Total Opportunities** and the **High Impact** ones, and give the **Avg. Score**. On plans with monthly limits, **This billing period** shows how many new opportunities and content briefs are left, and when they reset."
+          "text": "- the action to take, with what it was built for: a topic and its number of prompts, **Single prompt**, or the Action Center action it came from;\n- when it was **Suggested**, with a dot on the rows suggested since your last visit;\n- its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;\n- its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;\n- its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.\n\nThe page opens on the list itself. On plans with monthly limits, **This billing period** above it shows how many new opportunities and content briefs are left, and when they reset."
         },
         {
           "heading": "In your language",
@@ -3990,7 +3998,7 @@
         },
         {
           "heading": "Automatic suggestions",
-          "text": "After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:\n\n- **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.\n- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.\n\nWhen none can be added, a note above the list says why: every group has an opportunity, or the month's allowance is used up. Then Ansvisor also refreshes your prompt suggestions, at most weekly, so new prompts can open new groups."
+          "text": "After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:\n\n- **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.\n- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.\n\nWhen none can be added, the **(i)** beside **Available** says why: every group has an opportunity, or the month's allowance is used up (amber). Ansvisor then refreshes your prompt suggestions, at most weekly, so new prompts open new groups."
         },
         {
           "heading": "While the first tracking runs",
@@ -4017,7 +4025,9 @@
         "create optimize protect",
         "losing ground",
         "board view",
-        "draft status"
+        "draft status",
+        "shopping opportunities tab",
+        "filters"
       ],
       "synonyms": [
         "what to write next",
@@ -4034,8 +4044,8 @@
           "text": "The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the right of Content's tabs, beside **New content**."
         },
         {
-          "heading": "The four cards",
-          "text": "- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick a card to filter the list to it, and click it again to clear the filter."
+          "heading": "Filter by what to do",
+          "text": "Above the list, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter."
         },
         {
           "heading": "When a page is losing ground",
@@ -4047,7 +4057,7 @@
         },
         {
           "heading": "See the plan as a board",
-          "text": "The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with how many it holds. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan.\n\nA card shows the row's Priority Score, page, action and why, who is on it and its button, **Create**, **Optimize**, **View** or **Open draft**. Its **…** menu is the row menu. A card moves by itself as its draft does: send it for review and mark it ready in the Editor.\n\nThe four cards, the page-type mix and the period filter the board as they do the list. The view stays in the page's address."
+          "text": "The **List | Board** switch, beside **Priority list**, opens **Board**: the same rows in one column per step of their draft, **Not started**, **In progress**, **In review** and **Ready**, each with how many it holds. A column keeps the list's order and number and shows 20 rows; **Show more** adds the next ones. A published draft leaves the plan.\n\nA card shows the row's Priority Score, page, action and why, who is on it and its button, **Create**, **Optimize**, **View** or **Open draft**. Its **…** menu is the row menu. A card moves by itself as its draft does: send it for review and mark it ready in the Editor.\n\nThe four filters, the page-type mix and the period filter the board as they do the list. The view stays in the page's address."
         },
         {
           "heading": "Dots on rows",
@@ -4067,7 +4077,7 @@
         },
         {
           "heading": "Shopping opportunities",
-          "text": "For an online shop whose product catalog, in **Settings › Integrations**, has categories, **Shopping opportunities** above the list shows two kinds of rows:\n\n- **Buying guide · New**: a category with at least three products in stock that no page of yours guides shoppers to yet. **Create** starts a buying guide draft and opens it in the editor.\n- **Existing post · Fix**: a published post that links a product that no longer sells, or misses some of its category pages. **Optimize** opens it in the editor."
+          "text": "For an online shop whose product catalog, in **Settings › Integrations**, has categories, a **Shopping opportunities** tab sits beside **Priority list**, which opens first. Its **(i)** says what it holds, and the catalog's size shows at the right. It lists two kinds of rows:\n\n- **Buying guide · New**: a category with at least three products in stock that no page of yours guides shoppers to yet. **Create** starts a buying guide draft and opens it in the editor.\n- **Existing post · Fix**: a published post that links a product that no longer sells, or misses some of its category pages. **Optimize** opens it in the editor."
         }
       ]
     },
@@ -5096,6 +5106,8 @@
         "estimate",
         "confidence",
         "volume range",
+        "short numbers",
+        "79k",
         "estimate badge",
         "head terms",
         "opportunity volume"
@@ -5107,7 +5119,7 @@
         "est. ai volume"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -5127,11 +5139,11 @@
         },
         {
           "heading": "Low-confidence estimates",
-          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. the **High opportunity** tab of **Prompt Volumes** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume."
+          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. The **High opportunity** tab of **Prompt Volumes** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume."
         },
         {
           "heading": "Read a range",
-          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
+          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nOn **Prompts › Volumes**, the cards, the chart and the tables write ranges short, as the chart's axis does: 79k–212.3k, or 79 B–212,3 B in Turkish (B for bin). Elsewhere, ranges under a million are written in full, such as 1,600–6,200.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
         },
         {
           "heading": "Totals, single keywords and AI guesses",
@@ -7394,16 +7406,28 @@
         "current score",
         "not audited",
         "audit coverage",
-        "score range"
+        "score range",
+        "work status",
+        "page work status",
+        "to do",
+        "in progress",
+        "done",
+        "pages board",
+        "board view",
+        "kanban"
       ],
       "synonyms": [
         "audit overview",
         "audit history",
         "which pages to audit",
-        "audit priority"
+        "audit priority",
+        "mark page fixed",
+        "track page fixes",
+        "audit board",
+        "pages by status"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -7443,7 +7467,15 @@
         },
         {
           "heading": "The Pages tab",
-          "text": "**Pages** lists every page you audited, one row per page, most recent first, with its **First score**, **Current score**, **Issues** (signals that failed or warned), **Status** and **Last audit**. The current score shows its range, such as **± 2**, from three audits, and its change since the first from two: green up, red down. Status is **Good** (70 or more), **Improving** (below 70 but up from the previous audit), **Needs work**, **Running** or **Failed**. **Auto** marks an auto-audit's audit.\n\nClick a row to open its latest report. The arrow beside a page lists its earlier audits, each with **View report** and, for admins and managers, a delete icon. **Group by template** groups the rows under their template. **Export** downloads the list as CSV or Excel, first scores and ranges included; select pages to **Re-audit** them or export only those."
+          "text": "**Pages** lists every page you audited, one row per page, most recent first, with its **First score**, **Current score**, **Issues** (signals that failed or warned), **Status**, **Work** and **Last audit**. The current score shows its range, such as **± 2**, from three audits, and its change since the first from two: green up, red down. Status is **Good** (70 or more), **Improving** (below 70 but up from the previous audit), **Needs work**, **Running** or **Failed**. **Auto** marks an auto-audit's audit.\n\nClick a row to open its latest report. The arrow beside a page lists its earlier audits, each with **View report** and, for admins and managers, a delete icon. **Group by template** groups the rows under their template. **Export** downloads the list as CSV or Excel, first scores and ranges included; select pages to **Re-audit** them or export only those."
+        },
+        {
+          "heading": "Work status of a page",
+          "text": "The **Work** column shows where your team is with fixing each page: **To do**, **In progress** or **Done**. A page starts with no status, shown as a dash.\n\nAdmins and managers set it on the row: click **Set status**, or the status the page has, and pick one, or **No status** to clear it. It saves at once and holds for everyone working on the brand; others see it without the menu.\n\nA re-audit doesn't change it, so mark a page **Done** once you've fixed it and the new audit shows the gain. A workspace without an active plan sees the statuses but can't change them."
+        },
+        {
+          "heading": "Pages as a board",
+          "text": "**List** and **Board**, at the top of the **Pages** tab, switch the tab between its table and a board. The address keeps your choice (**?view=board**), so a reload or a shared link opens the same view.\n\nThe board has one column per work status: **No status**, **To do**, **In progress** and **Done**. Each column shows its count and its first 20 pages, most recently audited first; **Show more** adds the next ones. A card shows the page's score, its issues and its last audit date. Click a page to open its latest report.\n\nAdmins and managers move a card with its button, from no status to **To do**, then **In progress**, then **Done**, or pick any status on its chip. With **This batch** on, the board shows that batch's pages only."
         }
       ]
     },

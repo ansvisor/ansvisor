@@ -211,6 +211,7 @@ describe('site.build', () => {
       'site_trust',
       'site_audit_brand_settings',
       'site_audit_page_prefs',
+      'site_audit_page_work',
       'brand_fact_pages',
       'brand_facts',
       'audit_signal_results',

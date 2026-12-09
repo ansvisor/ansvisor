@@ -60,11 +60,9 @@ import {
 } from '@/components/ui/table';
 import {
   Lightbulb,
-  Zap,
   Send,
   PlugZap,
   Check,
-  BarChart3,
   Search,
   X,
   Settings2,
@@ -132,7 +130,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { OpportunityDetail } from '@/components/content/opportunity-detail';
 import { ContentUsageCard } from '@/components/content/content-usage-card';
-import { OpportunityFlowNote } from '@/components/content/opportunity-flow-note';
+import { OpportunityFlowTip } from '@/components/content/opportunity-flow-tip';
 import { opportunityFlowState } from '@/lib/opportunity-flow';
 import { hasContentQuota, onDemandMax, type ContentUsage } from '@/lib/content-usage';
 import { isNoPlan } from '@/lib/billing/no-plan';
@@ -265,36 +263,6 @@ function clearGenerationJob() {
   try {
     localStorage.removeItem(GENERATION_STORAGE_KEY);
   } catch {}
-}
-
-function KpiCard({
-  title,
-  icon: Icon,
-  value,
-  sub,
-  className,
-}: {
-  title: string;
-  icon: React.ElementType;
-  value: React.ReactNode;
-  sub: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    // The same build as the other pages' number cards (MetricCard, the
-    // owner's mockup idea 6): small capital label, the number in ink, a line.
-    <Card className={cn('flex min-w-0 flex-col gap-1.5 rounded-xl px-4 pt-3.5 pb-3', className)}>
-      <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-        <span className="truncate">{title}</span>
-        <span className="flex-1" />
-        <Icon className="h-3.5 w-3.5" />
-      </div>
-      <div className="text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
-        {value}
-      </div>
-      <p className="truncate text-xs text-muted-foreground">{sub}</p>
-    </Card>
-  );
 }
 
 /** When it was suggested, relative for a week, with the full date on hover. */
@@ -555,12 +523,6 @@ export default function ContentPage() {
   const retryRef = useRef<(() => void) | null>(null);
   const pollRef = useRef(false);
   const [debouncedSearch, setDebouncedSearch] = useState(search);
-  const [aggregates, setAggregates] = useState({
-    avgScore: 0,
-    highImpactCount: 0,
-    sentCount: 0,
-    signalCount: 0,
-  });
 
   // Server-side paging (#610) — the list can hold far more than one page's
   // worth of opportunities, so `total` (the exact server count) drives the
@@ -619,12 +581,6 @@ export default function ContentPage() {
         setOpportunities([]);
         setTotal(0);
         setOpenCount(0);
-        setAggregates({
-          avgScore: 0,
-          highImpactCount: 0,
-          sentCount: 0,
-          signalCount: 0,
-        });
         setLoading(false);
         return;
       }
@@ -642,14 +598,6 @@ export default function ContentPage() {
         setTotal(data.total);
         setOpenCount(data.open ?? data.total);
         setListRead((read) => ({ filters: listFilters, version: read.version + 1 }));
-        setAggregates(
-          data.aggregates ?? {
-            avgScore: 0,
-            highImpactCount: 0,
-            sentCount: 0,
-            signalCount: 0,
-          },
-        );
         return data.total;
       } catch (err) {
         console.error('Failed to load opportunities:', err);
@@ -1234,15 +1182,19 @@ export default function ContentPage() {
     }
   };
 
-  // The Board's Mark as reviewed, as the panel's: for anyone, on a plan.
+  // The Board's Mark as reviewed, as the panel's: for anyone, on a plan. The
+  // card has moved already; whether it was saved is returned for the Board,
+  // and the counts and cards are read again without holding it up.
   const handleBoardReviewed = guard(
-    async (id: string) => {
+    async (id: string): Promise<boolean> => {
       try {
         await updateOpportunityStatus(id, 'reviewed');
-        await loadData(true);
       } catch (err) {
         toast.error(serverError(err, t('reviewedError')));
+        return false;
       }
+      void loadData(true);
+      return true;
     },
     { action: tActions('markOpportunityReviewed') },
   );
@@ -1434,45 +1386,9 @@ export default function ContentPage() {
         </Card>
       ) : (
         <>
-          {flowState && (
-            <OpportunityFlowNote state={flowState} resetsOn={resetsOn} canManage={canManage} />
-          )}
-          <div
-            className={cn(
-              'grid grid-cols-2 gap-4 sm:grid-cols-3',
-              hasContentQuota(contentUsage) && 'xl:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]',
-            )}
-          >
-            <ContentUsageCard
-              usage={contentUsage}
-              className="col-span-2 sm:col-span-3 xl:col-span-1"
-            />
-            <KpiCard
-              title={t('kpi.total')}
-              icon={Lightbulb}
-              value={total}
-              sub={
-                aggregates.signalCount > 0
-                  ? t('kpi.fromSignals', { count: aggregates.signalCount })
-                  : t('kpi.shown', { count: filtered.length })
-              }
-            />
-            <KpiCard
-              title={t('kpi.highImpact')}
-              icon={Zap}
-              value={aggregates.highImpactCount}
-              // All statuses: said, as "Available" counts the open ones only.
-              sub={listStatus === 'all' ? t('kpi.opportunitiesAll') : t('kpi.opportunities')}
-            />
-            {/* Two to a row on a phone: the third takes the row's width. */}
-            <KpiCard
-              title={t('kpi.avgScore')}
-              icon={BarChart3}
-              value={aggregates.avgScore}
-              sub={listStatus === 'all' ? t('kpi.outOf100All') : t('kpi.outOf100')}
-              className="col-span-2 sm:col-span-1"
-            />
-          </div>
+          {/* No number cards: the page opens on the opportunities (owner,
+              9 Dec 2026). The plan's monthly allowance stays, where it has one. */}
+          <ContentUsageCard usage={contentUsage} className="sm:max-w-md" />
 
           <Card data-tour="content">
             <CardHeader className="pb-3">
@@ -1488,6 +1404,13 @@ export default function ContentPage() {
                     >
                       {t('available', { count: openCount })}
                     </Badge>
+                    {/* Why no new ones arrive, behind an (i) that is always there:
+                        its reads come in after the list's, and move nothing. */}
+                    <OpportunityFlowTip
+                      state={flowState}
+                      resetsOn={resetsOn}
+                      canManage={canManage}
+                    />
                     <BoardViewToggle
                       view={view}
                       onChange={setView}

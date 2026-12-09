@@ -227,6 +227,12 @@ afterEach(() => {
   container.remove();
 });
 
+/** The text of the (i) beside the list's Available count. */
+const flowTip = () =>
+  document
+    .querySelector('[data-slot="info-tip"][aria-label="How new opportunities arrive"]')
+    ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
+
 describe('Content Opportunities loading order (Content test 2026-11-19, item 9)', () => {
   it('reads the list before the filters’ options and the usage card', async () => {
     await render(false);
@@ -246,7 +252,7 @@ describe('Content Opportunities loading order (Content test 2026-11-19, item 9)'
 });
 
 describe('Content Opportunities counters (Content test 2026-11-19, item 10)', () => {
-  it('counts the open ones as Available, and says the cards hold every status', async () => {
+  it('counts the open ones as Available, and opens on the list without number cards', async () => {
     content.getOpportunities.mockResolvedValue({
       opportunities: [OPPORTUNITY],
       total: 265,
@@ -256,8 +262,10 @@ describe('Content Opportunities counters (Content test 2026-11-19, item 10)', ()
     await render(false);
     expect(container.textContent).toContain('60 Available');
     expect(container.textContent).not.toContain('265 Available');
-    expect(container.textContent).toContain('all statuses, done ones too');
-    expect(container.textContent).toContain('out of 100 · all statuses');
+    // Total, High impact and Avg. score are gone (owner, 9 Dec 2026).
+    expect(container.textContent).not.toContain('Total Opportunities');
+    expect(container.textContent).not.toContain('High Impact');
+    expect(container.textContent).not.toContain('Avg. Score');
   });
 });
 
@@ -462,15 +470,15 @@ describe('the usage card and New without an active plan', () => {
       "Unused allowance doesn't carry over. Both reset on Nov 1, when your subscription renews.",
     );
     expect(buttonNamed('New opportunities').disabled).toBe(true);
-    // The note says nightly runs stop too, until the renewal.
-    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+    // The (i) beside Available says nightly runs stop too, until the renewal.
+    expect(flowTip()).toBe(
       "This month's new opportunities are used up. Nightly runs add more again from Nov 1.",
     );
   });
 });
 
-describe('Content Opportunities note on why none arrive overnight', () => {
-  it('says every need has an opportunity once none is left open', async () => {
+describe('Content Opportunities (i) on why none arrive overnight', () => {
+  it('says every need has an opportunity once none is left open, with no note above the list', async () => {
     content.getOpportunityAvailability.mockResolvedValue({
       needs: 3,
       open: 0,
@@ -481,14 +489,16 @@ describe('Content Opportunities note on why none arrive overnight', () => {
       promptOpportunity: {},
     });
     await render(false);
-    const note = container.querySelector('[role="status"]');
-    expect(note?.textContent).toContain('Every need you track already has an opportunity');
-    expect(note?.querySelector('a')?.getAttribute('href')).toBe('/dashboard/prompts');
+    expect(flowTip()).toContain('Every need you track already has an opportunity');
+    // Nothing pops in above the cards once the reads come in.
+    expect(container.querySelector('[role="status"]')).toBeNull();
   });
 
-  it('shows no note while needs are still open', async () => {
+  it('says how opportunities arrive while needs are still open', async () => {
     await render(false);
-    expect(container.textContent).not.toContain('already has an opportunity');
+    expect(flowTip()).toBe(
+      'Opportunities are generated automatically as your tracking data comes in.',
+    );
   });
 });
 
