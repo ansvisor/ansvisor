@@ -19107,6 +19107,40 @@
     "competitorsOnly": "仅竞争对手",
     "noBrandTitle": "未选择品牌",
     "noBrandDescription": "选择或创建品牌，即可查看 AI 平台在回答相关内容时引用的来源。",
+    "classes": {
+      "title": "来源类别",
+      "description": "每个来源都回答一个问题：AI 信任的这个网站是否在为您带来价值？点击一个类别即可列出其网站。",
+      "total": "{citations, plural, other {# 次引用}} · {domains, plural, other {# 个域名}}",
+      "barLabel": "各来源类别的引用占比",
+      "segment": "{name}：占引用的 {pct}",
+      "counts": "{domains, plural, other {# 个域名}} · {citations, plural, other {# 次引用}}",
+      "names": {
+        "yours": "自有",
+        "earned": "赢得",
+        "social": "社交",
+        "competitor": "竞争对手",
+        "gap": "差距"
+      },
+      "about": {
+        "yours": "您自己的网站及其子域名。",
+        "earned": "独立媒体、评测网站、机构及其他网站。",
+        "social": "论坛、社区和社交网络上的讨论。",
+        "competitor": "竞争对手自己的网站。",
+        "gap": "引用了竞争对手却从未引用您的网站。从这里开始。"
+      },
+      "showing": "类别：{name}",
+      "clear": "清除类别筛选：{name}",
+      "gapsFailed": "无法读取各类别所需的竞品差距。",
+      "retry": "重试",
+      "ugc": {
+        "title": "您所在市场的用户内容",
+        "description": "您跟踪的市场中的主要论坛和评测网站，以及 AI 在此期间引用它们的次数。",
+        "forum": "论坛",
+        "review": "评测网站",
+        "cited": "{count, plural, other {# 次引用}}",
+        "notCited": "未被引用"
+      }
+    },
     "addCompetitor": {
       "added": "已将 {domain} 添加为竞争对手",
       "failed": "无法将此域名添加为竞争对手。请重试。",

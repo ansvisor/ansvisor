@@ -3112,6 +3112,11 @@
       "route": "/dashboard/citations",
       "keywords": [
         "citations",
+        "source classes",
+        "earned media",
+        "gap sites",
+        "user content",
+        "forums in your markets",
         "cited sources",
         "cited URLs",
         "source types",
@@ -3123,6 +3128,7 @@
         "local news sites"
       ],
       "synonyms": [
+        "owned earned social sources",
         "which sites AI cites",
         "AI sources",
         "links in AI answers",
@@ -3148,6 +3154,14 @@
         {
           "heading": "Summary cards",
           "text": "Three cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer."
+        },
+        {
+          "heading": "Source classes",
+          "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: Editorial, Review, Institutional and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+        },
+        {
+          "heading": "User content in your markets",
+          "text": "This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet."
         },
         {
           "heading": "Top Sources and the source choice",

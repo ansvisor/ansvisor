@@ -18772,6 +18772,40 @@
     "competitorsOnly": "Competitors only",
     "noBrandTitle": "No brand selected",
     "noBrandDescription": "Select or create a brand to see the citations AI platforms use when answering about it.",
+    "classes": {
+      "title": "Source classes",
+      "description": "Each source answers one question: does this site AI trusts work for you? Click a class to list its sites.",
+      "total": "{citations, plural, one {# citation} other {# citations}} · {domains, plural, one {# domain} other {# domains}}",
+      "barLabel": "Share of citations by source class",
+      "segment": "{name}: {pct} of citations",
+      "counts": "{domains, plural, one {# domain} other {# domains}} · {citations, plural, one {# citation} other {# citations}}",
+      "names": {
+        "yours": "Yours",
+        "earned": "Earned",
+        "social": "Social",
+        "competitor": "Competitor",
+        "gap": "Gap"
+      },
+      "about": {
+        "yours": "Your own site and its subdomains.",
+        "earned": "Independent publications, review sites, institutions and other sites.",
+        "social": "Conversations on forums, communities and social networks.",
+        "competitor": "Your competitors' own sites.",
+        "gap": "Sites that cite your competitors and never you. Start here."
+      },
+      "showing": "Class: {name}",
+      "clear": "Clear the class filter: {name}",
+      "gapsFailed": "Couldn't read the competitor gaps the classes need.",
+      "retry": "Try again",
+      "ugc": {
+        "title": "User content in your markets",
+        "description": "The main forums and review sites of the markets you track, and how often AI cited them in this period.",
+        "forum": "Forum",
+        "review": "Review site",
+        "cited": "{count, plural, one {# citation} other {# citations}}",
+        "notCited": "Not cited"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} added as competitor",
       "failed": "Could not add this domain as a competitor. Please try again.",

@@ -19153,6 +19153,40 @@
     "competitorsOnly": "Tylko konkurenci",
     "noBrandTitle": "Nie wybrano marki",
     "noBrandDescription": "Wybierz lub utwórz markę, aby zobaczyć cytowania używane przez platformy AI w odpowiedziach na jej temat.",
+    "classes": {
+      "title": "Klasy źródeł",
+      "description": "Każde źródło odpowiada na jedno pytanie: czy ta witryna, której ufa AI, pracuje na Twoją korzyść? Kliknij klasę, aby zobaczyć jej witryny.",
+      "total": "{citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}} · {domains, plural, one {# domena} few {# domeny} many {# domen} other {# domeny}}",
+      "barLabel": "Udział w cytowaniach według klasy źródła",
+      "segment": "{name}: {pct} cytowań",
+      "counts": "{domains, plural, one {# domena} few {# domeny} many {# domen} other {# domeny}} · {citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
+      "names": {
+        "yours": "Twoje",
+        "earned": "Zdobyte",
+        "social": "Społecznościowe",
+        "competitor": "Konkurencja",
+        "gap": "Luka"
+      },
+      "about": {
+        "yours": "Twoja własna witryna i jej subdomeny.",
+        "earned": "Niezależne media, serwisy z opiniami, instytucje i inne witryny.",
+        "social": "Rozmowy na forach, w społecznościach i sieciach społecznościowych.",
+        "competitor": "Własne witryny Twoich konkurentów.",
+        "gap": "Witryny, które cytują Twoich konkurentów, a Ciebie nigdy. Zacznij tutaj."
+      },
+      "showing": "Klasa: {name}",
+      "clear": "Wyczyść filtr klasy: {name}",
+      "gapsFailed": "Nie udało się odczytać luk konkurencji potrzebnych klasom.",
+      "retry": "Spróbuj ponownie",
+      "ugc": {
+        "title": "Treści użytkowników na Twoich rynkach",
+        "description": "Główne fora i serwisy z opiniami na rynkach, które śledzisz, oraz to, ile razy AI cytowała je w tym okresie.",
+        "forum": "Forum",
+        "review": "Serwis z opiniami",
+        "cited": "{count, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
+        "notCited": "Brak cytowań"
+      }
+    },
     "addCompetitor": {
       "added": "Dodano {domain} jako konkurenta",
       "failed": "Nie udało się dodać tej domeny jako konkurenta. Spróbuj ponownie.",

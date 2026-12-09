@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
-synonyms: [which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
+keywords: [citations, source classes, earned media, gap sites, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
+synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
 updated: 2026-12-08
-last_checked: 2026-12-04
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -35,6 +35,22 @@ Three cards sit at the top of the tab:
 - **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.
 - **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.
 - **Avg citations per result**: the number of links per AI answer.
+
+## Source classes
+
+Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:
+
+- **Yours**: your own domains (You).
+- **Earned**: Editorial, Review, Institutional and Other sites.
+- **Social**: Forum and Social sites.
+- **Competitor**: your competitors' domains.
+- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.
+
+A bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**.
+
+## User content in your markets
+
+This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet.
 
 ## Top Sources and the source choice
 
