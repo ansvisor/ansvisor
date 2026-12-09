@@ -12058,12 +12058,10 @@
           "none": "None"
         },
         "empty": "No page listed here has a shopping path like this.",
-        "none": "None",
-        "unchecked": "Not checked yet",
-        "uncheckedHint": "Its links are checked against your catalog after the next catalog sync.",
         "ok": "OK",
         "soldOut": "{count} sold out",
         "notForSale": "{count} not for sale",
+        "mark": "Shopping path: {state}",
         "linked": "Links {categoriesLinked} of {categories, plural, one {# category page} other {# category pages}} and {productsLinked} of {products, plural, one {# product} other {# products}} in its shopping path.",
         "states": {
           "sold_out": "{title}: sold out",
@@ -12090,12 +12088,10 @@
         "type": "Type",
         "method": "Method",
         "by": "By",
-        "madeIn": "Made in",
         "status": "Status",
-        "created": "Created",
         "updated": "Updated",
-        "menu": "Row actions",
-        "shopping": "Shopping path"
+        "datesTip": "Created {created} · Updated {updated}",
+        "menu": "Row actions"
       },
       "madeIn": {
         "label": "Made in",
@@ -16929,8 +16925,8 @@
       "intent": "Intent",
       "intentTip": "The search intent detected by AI analysis. Different intents indicate how users frame their queries.",
       "intentTipShort": "The detected search intent.",
-      "opportunityTitle": "High Opportunity Prompts",
       "opportunitySub": "Prompts with highest estimated AI search demand",
+      "tabOpportunity": "High opportunity",
       "opportunity": "Opportunity",
       "levelHigh": "High",
       "levelMedium": "Medium"

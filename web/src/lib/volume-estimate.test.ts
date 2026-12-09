@@ -163,3 +163,37 @@ describe('formatEstimateRange in full numbers', () => {
     expect(formatEstimateRange({ low: 1_200_000, high: 2_500_000 })).toMatch(/Mn|Mio|milyon/i);
   });
 });
+
+describe('formatEstimateRange, compact (Prompts › Volumes)', () => {
+  afterEach(() => setFormatLocale('en'));
+
+  it('writes both ends short, each with its unit, as the chart axis does', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 78_967, high: 212_346 }, { compact: true })).toBe(
+      '79k–212.3k',
+    );
+    expect(formatEstimateRange({ low: 1_300, high: 3_600 }, { compact: true })).toBe('1.3k–3.6k');
+    expect(formatEstimateRange({ low: 640, high: 1_300 }, { compact: true })).toBe('640–1.3k');
+    expect(formatEstimateRange({ low: 800_000, high: 1_200_000 }, { compact: true })).toBe(
+      '800k–1.2M',
+    );
+  });
+
+  it('uses the language’s own short form: "B" for bin in Turkish', () => {
+    setFormatLocale('tr');
+    expect(formatEstimateRange({ low: 78_967, high: 212_346 }, { compact: true })).toMatch(
+      /^79\sB–212,3\sB$/,
+    );
+  });
+
+  it('writes one number when both ends read the same, and 0 for nothing', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 1_010, high: 1_040 }, { compact: true })).toBe('1k');
+    expect(formatEstimateRange({ low: 0, high: 0 }, { compact: true })).toBe('0');
+  });
+
+  it('leaves the default in full numbers', () => {
+    setFormatLocale('en');
+    expect(formatEstimateRange({ low: 78_967, high: 212_346 })).toBe('78,967–212,346');
+  });
+});

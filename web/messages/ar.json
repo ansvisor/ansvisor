@@ -12424,12 +12424,10 @@
           "none": "بلا"
         },
         "empty": "لا توجد صفحة معروضة هنا تملك مسار تسوق كهذا.",
-        "none": "بلا",
-        "unchecked": "لم يتم الفحص بعد",
-        "uncheckedHint": "يتم فحص روابطها ومطابقتها مع كتالوجك بعد المزامنة القادمة للكتالوج.",
         "ok": "سليم",
         "soldOut": "{count} نفدت كميته",
         "notForSale": "{count} غير متاح للبيع",
+        "mark": "مسار التسوق: {state}",
         "linked": "يربط {categoriesLinked} من {categories, plural, zero {صفحات الفئات} one {صفحة فئة واحدة} two {صفحتي فئات} few {# صفحات فئات} many {# صفحة فئات} other {# صفحة فئات}} و {productsLinked} من {products, plural, zero {المنتجات} one {منتج واحد} two {منتجين} few {# منتجات} many {# منتجًا} other {# منتج}} في مسار التسوق الخاص به.",
         "states": {
           "sold_out": "{title}: نفدت الكمية",
@@ -12456,12 +12454,10 @@
         "type": "النوع",
         "method": "الطريقة",
         "by": "بواسطة",
-        "madeIn": "تم الإنشاء في",
         "status": "الحالة",
-        "created": "تاريخ الإنشاء",
         "updated": "تاريخ التحديث",
-        "menu": "إجراءات الصف",
-        "shopping": "مسار التسوق"
+        "datesTip": "تاريخ الإنشاء {created} · تاريخ التحديث {updated}",
+        "menu": "إجراءات الصف"
       },
       "madeIn": {
         "label": "تم الإنشاء في",
@@ -17301,8 +17297,8 @@
       "intent": "النية",
       "intentTip": "نية البحث التي كشفها تحليل الذكاء الاصطناعي. تشير النوايا المختلفة إلى كيفية صياغة المستخدمين لاستعلاماتهم.",
       "intentTipShort": "نية البحث المكتشفة.",
-      "opportunityTitle": "Prompts عالية الفرصة",
       "opportunitySub": "Prompts ذات أعلى طلب مقدّر على البحث بالذكاء الاصطناعي",
+      "tabOpportunity": "فرصة عالية",
       "opportunity": "الفرصة",
       "levelHigh": "مرتفعة",
       "levelMedium": "متوسطة"

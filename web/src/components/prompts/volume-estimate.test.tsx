@@ -100,6 +100,18 @@ describe('EstimateRange', () => {
     expect(note).toContain('Low confidence: shown in grey, and not used to rank on its own.');
   });
 
+  it('writes the range short when asked, as Prompts › Volumes does', () => {
+    const total = sumEstimates([
+      promptVolumeEstimate(row({ a: 60_000, b: 120_000, c: 400_000 }, 90_000), NOW),
+      medium,
+    ]);
+    render(<EstimateRange estimate={total} kind="total" compact />);
+    const trigger = container.querySelector('button')!;
+    expect(trigger.textContent).toMatch(/^[\d.]+k–[\d.]+k$/);
+    // The label says what the screen shows.
+    expect(trigger.getAttribute('aria-label')).toContain(trigger.textContent!);
+  });
+
   it('describes a total by its prompts and their confidence', async () => {
     const total = sumEstimates([medium, low]);
     render(<EstimateRange estimate={total} kind="total" />);

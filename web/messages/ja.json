@@ -12438,12 +12438,10 @@
           "none": "なし"
         },
         "empty": "このショッピング経路を持つページはここにありません。",
-        "none": "なし",
-        "unchecked": "未確認",
-        "uncheckedHint": "リンクは次回のカタログ同期後にカタログと照合されます。",
         "ok": "問題なし",
         "soldOut": "{count}件売り切れ",
         "notForSale": "{count}件非売品",
+        "mark": "ショッピング経路: {state}",
         "linked": "ショッピング経路内の{categories, plural, other {#件のカテゴリページ}}中{categoriesLinked}件、{products, plural, other {#件の商品}}中{productsLinked}件をリンクしています。",
         "states": {
           "sold_out": "{title}：売り切れ",
@@ -12470,12 +12468,10 @@
         "type": "タイプ",
         "method": "作成方法",
         "by": "作成者",
-        "madeIn": "作成場所",
         "status": "ステータス",
-        "created": "作成日",
         "updated": "更新日",
-        "menu": "行のアクション",
-        "shopping": "ショッピング経路"
+        "datesTip": "作成日 {created} · 更新日 {updated}",
+        "menu": "行のアクション"
       },
       "madeIn": {
         "label": "作成場所",
@@ -17315,8 +17311,8 @@
       "intent": "インテント",
       "intentTip": "AI分析で検出された検索インテント。インテントの違いは、ユーザーが検索をどう表現するかを示します。",
       "intentTipShort": "検出された検索インテント。",
-      "opportunityTitle": "オポチュニティの高いPrompt",
       "opportunitySub": "推定AI検索需要が最も高いPrompt",
+      "tabOpportunity": "高オポチュニティ",
       "opportunity": "オポチュニティ",
       "levelHigh": "高",
       "levelMedium": "中"

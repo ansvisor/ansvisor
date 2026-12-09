@@ -202,6 +202,7 @@ export function EstimateRange({
   kind = 'prompt',
   handle,
   perMonth = false,
+  compact = false,
   className,
 }: {
   estimate: Estimate;
@@ -210,10 +211,12 @@ export function EstimateRange({
   handle?: EstimateNoteHandle;
   /** Adds "/mo" after the range, where nothing else says it is monthly. */
   perMonth?: boolean;
+  /** Both ends short, "79k–212.3k" (formatEstimateRange's `compact`). */
+  compact?: boolean;
   className?: string;
 }) {
   const t = useTranslations('volumeEstimate');
-  const range = formatEstimateRange(estimate);
+  const range = formatEstimateRange(estimate, { compact });
   return (
     <WithNote
       estimate={estimate}

@@ -281,9 +281,21 @@ export function scaleEstimate(
  * "640–1,300", "71–190", "1.2–4.5M"; "0" when there's nothing to estimate.
  * Below a million both ends are written out in full: a compact "B" is "bin"
  * (thousand) in Turkish but reads as a billion everywhere else.
+ *
+ * `compact`: both ends short, each with its unit, as the chart axis writes
+ * them: "79k–212.3k", in Turkish "79 B–212,3 B". Prompts › Volumes, whose
+ * cards and tables read better that way (the user, 2026-12-09).
  */
-export function formatEstimateRange(estimate: Pick<VolumeEstimate, 'low' | 'high'>): string {
+export function formatEstimateRange(
+  estimate: Pick<VolumeEstimate, 'low' | 'high'>,
+  { compact = false }: { compact?: boolean } = {},
+): string {
   if (estimate.high <= 0) return '0';
+  if (compact) {
+    const low = formatCompactNumber(Math.round(estimate.low));
+    const high = formatCompactNumber(Math.round(estimate.high));
+    return low === high ? high : `${low}–${high}`;
+  }
   if (estimate.high < 1_000_000) {
     const low = formatNumber(Math.round(estimate.low));
     const high = formatNumber(Math.round(estimate.high));

@@ -1,10 +1,10 @@
 ---
 title: How estimated AI search volume works
 route: /dashboard/prompts/insights
-keywords: [ai search volume, estimate, confidence, volume range, estimate badge, head terms, opportunity volume]
+keywords: [ai search volume, estimate, confidence, volume range, short numbers, 79k, estimate badge, head terms, opportunity volume]
 synonyms: [how many people ask, monthly AI searches, AI volume, est. ai volume]
 plan: all
-updated: 2026-11-30
+updated: 2026-12-09
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -33,11 +33,13 @@ Volumes fetched over six months ago count one level less; **Refresh Volumes** on
 
 ## Low-confidence estimates
 
-A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. **High Opportunity Prompts** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume.
+A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. The **High opportunity** tab of **Prompt Volumes** leaves it out, and sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume.
 
 ## Read a range
 
 Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.
+
+On **Prompts › Volumes**, the cards, the chart and the tables write ranges short, as the chart's axis does: 79k–212.3k, or 79 B–212,3 B in Turkish (B for bin). Elsewhere, ranges under a million are written in full, such as 1,600–6,200.
 
 Measured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated.
 

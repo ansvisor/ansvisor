@@ -12449,12 +12449,10 @@
           "none": "Keine"
         },
         "empty": "Keine der hier aufgeführten Seiten hat einen solchen Shopping-Pfad.",
-        "none": "Keine",
-        "unchecked": "Noch nicht geprüft",
-        "uncheckedHint": "Die Links werden nach der nächsten Katalogsynchronisierung mit Ihrem Katalog abgeglichen.",
         "ok": "OK",
         "soldOut": "{count} ausverkauft",
         "notForSale": "{count} nicht zum Verkauf",
+        "mark": "Pfad zum Einkauf: {state}",
         "linked": "Verlinkt {categoriesLinked} von {categories, plural, one {# Kategorieseite} other {# Kategorieseiten}} und {productsLinked} von {products, plural, one {# Produkt} other {# Produkten}} in seinem Shopping-Pfad.",
         "states": {
           "sold_out": "{title}: ausverkauft",
@@ -12481,12 +12479,10 @@
         "type": "Typ",
         "method": "Methode",
         "by": "Von",
-        "madeIn": "Erstellt in",
         "status": "Status",
-        "created": "Erstellt",
         "updated": "Aktualisiert",
-        "menu": "Zeilenaktionen",
-        "shopping": "Pfad zum Einkauf"
+        "datesTip": "Erstellt am {created} · Aktualisiert am {updated}",
+        "menu": "Zeilenaktionen"
       },
       "madeIn": {
         "label": "Erstellt in",
@@ -17326,8 +17322,8 @@
       "intent": "Intent",
       "intentTip": "Die von der KI-Analyse erkannte Suchintention. Verschiedene Intents zeigen, wie Nutzer ihre Anfragen formulieren.",
       "intentTipShort": "Die erkannte Suchintention.",
-      "opportunityTitle": "Prompts mit hohem Potenzial",
       "opportunitySub": "Prompts mit der höchsten geschätzten KI-Suchnachfrage",
+      "tabOpportunity": "Hohes Potenzial",
       "opportunity": "Potenzial",
       "levelHigh": "Hoch",
       "levelMedium": "Mittel"

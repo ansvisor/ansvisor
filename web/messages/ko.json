@@ -12414,12 +12414,10 @@
           "none": "없음"
         },
         "empty": "여기에 나열된 페이지 중 이러한 쇼핑 경로를 가진 페이지가 없습니다.",
-        "none": "없음",
-        "unchecked": "아직 확인되지 않음",
-        "uncheckedHint": "다음 카탈로그 동기화 후에 링크가 카탈로그와 대조되어 확인됩니다.",
         "ok": "정상",
         "soldOut": "품절 {count}개",
         "notForSale": "판매 불가 {count}개",
+        "mark": "쇼핑 경로: {state}",
         "linked": "구매 경로에서 {categories, plural, other {#개 카테고리 페이지}} 중 {categoriesLinked}개와 {products, plural, other {#개 제품}} 중 {productsLinked}개를 연결합니다.",
         "states": {
           "sold_out": "{title}: 품절",
@@ -12446,12 +12444,10 @@
         "type": "유형",
         "method": "방법",
         "by": "작성자",
-        "madeIn": "생성 위치",
         "status": "상태",
-        "created": "생성일",
         "updated": "수정일",
-        "menu": "행 작업",
-        "shopping": "쇼핑 경로"
+        "datesTip": "생성일 {created} · 수정일 {updated}",
+        "menu": "행 작업"
       },
       "madeIn": {
         "label": "생성 위치",
@@ -17291,8 +17287,8 @@
       "intent": "의도",
       "intentTip": "AI 분석으로 감지한 검색 의도입니다. 의도에 따라 사용자가 질문을 표현하는 방식이 다릅니다.",
       "intentTipShort": "감지된 검색 의도.",
-      "opportunityTitle": "기회가 큰 Prompt",
       "opportunitySub": "예상 AI 검색 수요가 가장 높은 Prompt",
+      "tabOpportunity": "큰 기회",
       "opportunity": "기회",
       "levelHigh": "높음",
       "levelMedium": "중간"
