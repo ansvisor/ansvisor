@@ -15593,6 +15593,26 @@
     "sentToActionCenter": "Verzonden naar het Actiecentrum",
     "alreadyInActionCenter": "Staat al in het Actiecentrum",
     "sendToActionCenterError": "Versturen naar het Actiecentrum is mislukt",
+    "board": {
+      "view": {
+        "list": "Lijst",
+        "board": "Bord"
+      },
+      "viewLabel": "Weergave",
+      "label": "Kansen per status",
+      "note": "Kaarten schuiven vanzelf door naarmate hun werk vordert in het Actiecentrum of uw workflow. Open een kaart om hem te schrijven of door te sturen.",
+      "columns": {
+        "new": "Nieuwe ideeën die op een blik wachten",
+        "reviewed": "Bekeken, nog niet doorgestuurd",
+        "sent": "Doorgestuurd, werk nog niet begonnen",
+        "in_progress": "Het werk is begonnen",
+        "done": "Het werk is klaar"
+      },
+      "empty": "Geen kansen hier",
+      "more": "Nog {count} tonen",
+      "score": "Score",
+      "loading": "Bord laden"
+    },
     "markReviewed": "Markeren als beoordeeld",
     "reviewedError": "Markeren als beoordeeld is mislukt",
     "duplicatesMerged": "{count, plural, one {1 vergelijkbare suggestie is hierin samengevoegd.} other {# vergelijkbare suggesties zijn hierin samengevoegd.}}",

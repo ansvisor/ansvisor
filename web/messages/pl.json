@@ -15587,6 +15587,26 @@
     "sentToActionCenter": "Wysłano do Action Center",
     "alreadyInActionCenter": "Już znajduje się w Action Center",
     "sendToActionCenterError": "Nie udało się wysłać do Action Center",
+    "board": {
+      "view": {
+        "list": "Lista",
+        "board": "Tablica"
+      },
+      "viewLabel": "Widok",
+      "label": "Szanse według statusu",
+      "note": "Karty przesuwają się same, gdy ich praca postępuje w Centrum działań lub w Twoim przepływie pracy. Otwórz kartę, aby ją napisać lub wysłać dalej.",
+      "columns": {
+        "new": "Nowe pomysły czekające na przejrzenie",
+        "reviewed": "Przejrzane, jeszcze niewysłane",
+        "sent": "Wysłane, praca jeszcze nierozpoczęta",
+        "in_progress": "Praca nad nią się zaczęła",
+        "done": "Praca jest zakończona"
+      },
+      "empty": "Brak szans",
+      "more": "Pokaż jeszcze {count}",
+      "score": "Wynik",
+      "loading": "Wczytywanie tablicy"
+    },
     "markReviewed": "Oznacz jako przejrzane",
     "reviewedError": "Nie udało się oznaczyć jako przejrzane",
     "duplicatesMerged": "{count, plural, one {1 podobna sugestia została połączona z tą.} few {# podobne sugestie zostały połączone z tą.} many {# podobnych sugestii zostało połączonych z tą.} other {# podobnej sugestii zostało połączonych z tą.}}",

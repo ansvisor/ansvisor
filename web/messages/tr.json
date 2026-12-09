@@ -15588,6 +15588,26 @@
     "sentToActionCenter": "Aksiyon Merkezi'ne gönderildi",
     "alreadyInActionCenter": "Zaten Aksiyon Merkezi'nde",
     "sendToActionCenterError": "Aksiyon Merkezi'ne gönderilemedi",
+    "board": {
+      "view": {
+        "list": "Liste",
+        "board": "Pano"
+      },
+      "viewLabel": "Görünüm",
+      "label": "Duruma göre fırsatlar",
+      "note": "Kartlar, işleri Aksiyon Merkezi'nde ya da iş akışınızda ilerledikçe kendiliğinden ilerler. Yazmak ya da göndermek için bir kartı açın.",
+      "columns": {
+        "new": "Bakılmayı bekleyen yeni fikirler",
+        "reviewed": "Bakıldı, henüz gönderilmedi",
+        "sent": "Gönderildi, iş henüz başlamadı",
+        "in_progress": "Üzerindeki iş başladı",
+        "done": "İşi bitti"
+      },
+      "empty": "Burada fırsat yok",
+      "more": "{count} tane daha göster",
+      "score": "Puan",
+      "loading": "Pano yükleniyor"
+    },
     "markReviewed": "İncelendi olarak işaretle",
     "reviewedError": "İncelendi olarak işaretlenemedi",
     "duplicatesMerged": "{count, plural, one {1 benzer öneri bununla birleştirildi.} other {# benzer öneri bununla birleştirildi.}}",

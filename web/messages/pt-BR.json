@@ -15598,6 +15598,26 @@
     "sentToActionCenter": "Enviado para a Central de ações",
     "alreadyInActionCenter": "Já está na Central de ações",
     "sendToActionCenterError": "Falha ao enviar para a Central de ações",
+    "board": {
+      "view": {
+        "list": "Lista",
+        "board": "Quadro"
+      },
+      "viewLabel": "Visualização",
+      "label": "Oportunidades por status",
+      "note": "Os cartões avançam sozinhos conforme o trabalho avança na Central de ações ou no seu fluxo de trabalho. Abra um cartão para escrevê-lo ou enviá-lo.",
+      "columns": {
+        "new": "Ideias novas esperando uma olhada",
+        "reviewed": "Vistas, ainda não enviadas",
+        "sent": "Enviadas, trabalho ainda não iniciado",
+        "in_progress": "O trabalho começou",
+        "done": "O trabalho está concluído"
+      },
+      "empty": "Nenhuma oportunidade aqui",
+      "more": "Mostrar mais {count}",
+      "score": "Pontuação",
+      "loading": "Carregando o quadro"
+    },
     "markReviewed": "Marcar como revisado",
     "reviewedError": "Falha ao marcar como revisado",
     "duplicatesMerged": "{count, plural, one {1 sugestão semelhante foi mesclada nesta.} other {# sugestões semelhantes foram mescladas nesta.}}",

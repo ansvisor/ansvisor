@@ -15603,6 +15603,26 @@
     "sentToActionCenter": "An das Aktionszentrum gesendet",
     "alreadyInActionCenter": "Bereits im Aktionszentrum",
     "sendToActionCenterError": "Konnte nicht an das Aktionszentrum gesendet werden",
+    "board": {
+      "view": {
+        "list": "Liste",
+        "board": "Board"
+      },
+      "viewLabel": "Ansicht",
+      "label": "Chancen nach Status",
+      "note": "Karten rücken von selbst weiter, wenn ihre Arbeit im Aktionszentrum oder in Ihrem Workflow vorankommt. Öffnen Sie eine Karte, um sie zu schreiben oder weiterzusenden.",
+      "columns": {
+        "new": "Neue Ideen, die auf einen Blick warten",
+        "reviewed": "Angesehen, noch nicht weitergesendet",
+        "sent": "Weitergesendet, Arbeit noch nicht begonnen",
+        "in_progress": "Die Arbeit daran hat begonnen",
+        "done": "Die Arbeit ist erledigt"
+      },
+      "empty": "Hier sind keine Chancen",
+      "more": "{count} weitere anzeigen",
+      "score": "Score",
+      "loading": "Board wird geladen"
+    },
     "markReviewed": "Als geprüft markieren",
     "reviewedError": "Konnte nicht als geprüft markiert werden",
     "duplicatesMerged": "{count, plural, one {1 ähnlicher Vorschlag wurde mit diesem zusammengeführt.} other {# ähnliche Vorschläge wurden mit diesem zusammengeführt.}}",

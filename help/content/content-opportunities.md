@@ -1,11 +1,11 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions]
-synonyms: [content optimization, content gaps, what to write, content suggestions]
+keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status]
+synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-04
+updated: 2026-12-09
+last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -64,6 +64,14 @@ Admins and managers tick rows, or the box in the header for every row shown, the
 - **Done**, **Dismiss** and **Delete** change the ticked ones at once. Dismiss shows how many it dismisses, for example **Dismiss 3**.
 
 **Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead: pick **Dismissed** in the status filter, open one and **Restore** it to bring it back as New.
+
+## See opportunities as a board
+
+The **List | Board** switch, beside **Available**, opens **Board**: one column per status, **New**, **Reviewed**, **Sent to Workflow**, **In Progress** and **Done**, each with how many opportunities it holds. A column keeps the list's order and shows 20; **Show more** adds the next ones. Dismissed and archived opportunities stay in the list.
+
+A card shows the opportunity's impact, score and type. Click its title to open it in the panel, where you write it, plan it or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow.
+
+The filters and the order work as on the list, apart from status: the columns are the statuses. The page numbers and the bar for ticked rows belong to the list. The view stays in the page's address too.
 
 ## Ask for new opportunities
 

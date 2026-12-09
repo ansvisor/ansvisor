@@ -15606,6 +15606,26 @@
     "sentToActionCenter": "Envoyé au Centre d'actions",
     "alreadyInActionCenter": "Déjà dans le Centre d'actions",
     "sendToActionCenterError": "Échec de l'envoi vers le Centre d'actions",
+    "board": {
+      "view": {
+        "list": "Liste",
+        "board": "Tableau"
+      },
+      "viewLabel": "Affichage",
+      "label": "Opportunités par statut",
+      "note": "Les cartes avancent d'elles-mêmes à mesure que leur travail avance dans le Centre d'actions ou votre workflow. Ouvrez une carte pour la rédiger ou l'envoyer.",
+      "columns": {
+        "new": "Nouvelles idées à examiner",
+        "reviewed": "Examinées, pas encore envoyées",
+        "sent": "Envoyées, travail pas encore commencé",
+        "in_progress": "Le travail a commencé",
+        "done": "Le travail est terminé"
+      },
+      "empty": "Aucune opportunité ici",
+      "more": "Afficher {count} de plus",
+      "score": "Score",
+      "loading": "Chargement du tableau"
+    },
     "markReviewed": "Marquer comme examiné",
     "reviewedError": "Échec du marquage comme examiné",
     "duplicatesMerged": "{count, plural, one {1 suggestion similaire a été fusionnée avec celle-ci.} other {# suggestions similaires ont été fusionnées avec celle-ci.}}",

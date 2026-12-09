@@ -15602,6 +15602,26 @@
     "sentToActionCenter": "Inviato al Centro azioni",
     "alreadyInActionCenter": "Già presente nel Centro azioni",
     "sendToActionCenterError": "Impossibile inviare al Centro azioni",
+    "board": {
+      "view": {
+        "list": "Elenco",
+        "board": "Bacheca"
+      },
+      "viewLabel": "Vista",
+      "label": "Opportunità per stato",
+      "note": "Le schede avanzano da sole man mano che il loro lavoro avanza nel Centro azioni o nel tuo flusso di lavoro. Apri una scheda per scriverla o inviarla.",
+      "columns": {
+        "new": "Nuove idee da guardare",
+        "reviewed": "Viste, non ancora inviate",
+        "sent": "Inviate, lavoro non ancora iniziato",
+        "in_progress": "Il lavoro è iniziato",
+        "done": "Il lavoro è completato"
+      },
+      "empty": "Nessuna opportunità qui",
+      "more": "Mostra altri {count}",
+      "score": "Punteggio",
+      "loading": "Caricamento della bacheca"
+    },
     "markReviewed": "Segna come esaminato",
     "reviewedError": "Impossibile contrassegnare come esaminato",
     "duplicatesMerged": "{count, plural, one {1 suggerimento simile è stato unito a questo.} other {# suggerimenti simili sono stati uniti a questo.}}",

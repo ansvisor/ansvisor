@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils';
 /** What a badge's dot says. Gold marks what waits for you; red only what is urgent. */
 export type DotTone = 'gold' | 'red' | 'amber' | 'green' | 'blue' | 'muted';
 
-const DOT: Record<DotTone, string> = {
+/** Each tone's dot, for a dot shown on its own (a board column's heading). */
+export const DOT_CLASS: Record<DotTone, string> = {
   gold: 'bg-gold shadow-[0_0_6px_rgb(227_182_106/70%)]',
   red: 'bg-red-500',
   amber: 'bg-amber-500',
@@ -35,7 +36,7 @@ export function DotBadge({
       )}
       {...props}
     >
-      <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT[tone])} />
+      <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', DOT_CLASS[tone])} />
       {children}
     </span>
   );
