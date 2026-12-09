@@ -11546,18 +11546,22 @@
       "stage": {
         "learn": {
           "name": "Poznaj",
+          "code": "TOFU",
           "hint": "Pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów"
         },
         "compare": {
           "name": "Porównaj",
+          "code": "MOFU",
           "hint": "Porównania i pytania „X czy Y”"
         },
         "choose": {
           "name": "Wybierz",
+          "code": "BOFU",
           "hint": "Pytania o najlepszą opcję i o rekomendacje"
         }
       },
       "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "stageLabel": "{name} · {code}",
       "you": "Ty",
       "lead": "Prowadzisz",
       "behind": "{gap} pkt straty",
@@ -11568,7 +11572,7 @@
       "chooseLead": "Prowadzisz na etapie Wybierz, najbliższym zakupu.",
       "unstaged": "{count, plural, one {# prompt z odpowiedzią nie ma jeszcze etapu: jego intencja nie została jeszcze odczytana.} few {# prompty z odpowiedzią nie mają jeszcze etapu: ich intencja nie została jeszcze odczytana.} many {# promptów z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.} other {# promptu z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.}}",
       "howTitle": "Jak przypisywane są etapy",
-      "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje."
+      "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje. Poznaj to góra lejka (TOFU), Porównaj – jego środek (MOFU), a Wybierz – dół (BOFU)."
     },
     "breakdown": {
       "noData": "Brak danych",

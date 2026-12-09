@@ -11562,18 +11562,22 @@
       "stage": {
         "learn": {
           "name": "Lernen",
+          "code": "TOFU",
           "hint": "Anleitungs-, Definitions- und Problemlösungsfragen"
         },
         "compare": {
           "name": "Vergleichen",
+          "code": "MOFU",
           "hint": "Vergleiche und Fragen wie „X oder Y“"
         },
         "choose": {
           "name": "Auswählen",
+          "code": "BOFU",
           "hint": "Fragen nach dem Besten und nach Empfehlungen"
         }
       },
       "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "stageLabel": "{name} · {code}",
       "you": "Sie",
       "lead": "Sie führen",
       "behind": "{gap} Pkt. zurück",
@@ -11584,7 +11588,7 @@
       "chooseLead": "In der Phase Auswählen, die dem Kauf am nächsten ist, führen Sie.",
       "unstaged": "{count, plural, one {# beantworteter Prompt hat noch keine Phase: Seine Absicht wurde noch nicht ermittelt.} other {# beantwortete Prompts haben noch keine Phase: Ihre Absicht wurde noch nicht ermittelt.}}",
       "howTitle": "Wie Phasen zugeordnet werden",
-      "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen."
+      "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen. Lernen ist der obere Teil des Funnels (TOFU), Vergleichen die Mitte (MOFU) und Auswählen der untere Teil (BOFU)."
     },
     "breakdown": {
       "noData": "Keine Daten",

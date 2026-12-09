@@ -11557,18 +11557,22 @@
       "stage": {
         "learn": {
           "name": "Aprender",
+          "code": "TOFU",
           "hint": "Perguntas práticas, de definição e de solução de problemas"
         },
         "compare": {
           "name": "Comparar",
+          "code": "MOFU",
           "hint": "Comparações e perguntas \"X ou Y\""
         },
         "choose": {
           "name": "Escolher",
+          "code": "BOFU",
           "hint": "Perguntas sobre o melhor e pedidos de recomendação"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
       "you": "Você",
       "lead": "Você lidera",
       "behind": "{gap} pts atrás",
@@ -11579,7 +11583,7 @@
       "chooseLead": "Você lidera em Escolher, a etapa mais próxima da compra.",
       "unstaged": "{count, plural, one {# prompt respondido ainda não tem etapa: sua intenção ainda não foi lida.} other {# prompts respondidos ainda não têm etapa: a intenção deles ainda não foi lida.}}",
       "howTitle": "Como as etapas são atribuídas",
-      "how": "Cada prompt cai em uma etapa de acordo com sua intenção. Aprender reúne perguntas práticas, de definição e de solução de problemas. Comparar reúne comparações e perguntas \"X ou Y\". Escolher reúne perguntas sobre o melhor e pedidos de recomendação."
+      "how": "Cada prompt cai em uma etapa de acordo com sua intenção. Aprender reúne perguntas práticas, de definição e de solução de problemas. Comparar reúne comparações e perguntas \"X ou Y\". Escolher reúne perguntas sobre o melhor e pedidos de recomendação. Aprender é o topo do funil (TOFU), Comparar é o meio (MOFU) e Escolher é o fundo (BOFU)."
     },
     "breakdown": {
       "noData": "Sem dados",

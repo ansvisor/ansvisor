@@ -38,7 +38,10 @@
     "Framer",
     "Wix",
     "PostHog",
-    "OpenRouter"
+    "OpenRouter",
+    "TOFU",
+    "MOFU",
+    "BOFU"
   ],
   "enforceKeep": ["Ansvisor"],
   "terms": {
