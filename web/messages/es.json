@@ -1217,6 +1217,28 @@
       "backToToday": "Volver a Hoy",
       "updated": "Respuestas de IA actualizadas {ago}",
       "noAnswersYet": "aún no hay respuestas de IA",
+      "queue": {
+        "chipsLabel": "Mostrar las acciones de",
+        "all": "Todas",
+        "sources": {
+          "lost": "Perdido",
+          "content_plan": "Plan de contenido",
+          "opportunities": "Oportunidades",
+          "site_audit": "Auditoría del sitio",
+          "daily": "Sugerencia diaria"
+        },
+        "sourceHint": {
+          "lost": "Una acción Recuperar: visibilidad, citas o tráfico que perdió",
+          "content_plan": "Enviada desde un borrador del Editor de Contenido",
+          "opportunities": "Enviada desde Contenido › Oportunidades o una oportunidad de Visibilidad",
+          "site_audit": "Enviada desde un informe de Auditoría del sitio",
+          "daily": "Su sugerencia diaria de hoy en la Bandeja de entrada del Chat"
+        },
+        "upNext": "A continuación · {count}",
+        "score": "Puntuación de prioridad: {score}",
+        "later": "Más tarde: {count} más · Mostrar en el Tablero",
+        "noneInChip": "Nada de {source} en su foco ni a continuación."
+      },
       "loop": {
         "label": "Su ciclo",
         "step": "{number} · {name}",
@@ -2620,6 +2642,37 @@
         "menu": "Exportar",
         "csv": "Exportar CSV",
         "excel": "Exportar Excel",
+        "ticket": {
+          "menu": "Copiar para Jira, Linear o Notion",
+          "tabsLabel": "Copiar como",
+          "all": "Todos los detalles",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Pegue el título y la descripción en una nueva incidencia de Jira. La vista de incidencias de Jira da formato al Markdown al pegarlo. Su estado no vuelve aquí: marque la acción como completada en Ansvisor.",
+            "linear": "Pegue el título y la descripción en una nueva incidencia de Linear. Linear da formato al Markdown al pegarlo. Su estado no vuelve aquí: marque la acción como completada en Ansvisor.",
+            "notion": "Pegue el título como título de una nueva página de Notion, y la descripción en la página. Notion da formato al Markdown al pegarlo. Su estado no vuelve aquí: marque la acción como completada en Ansvisor."
+          },
+          "titleField": "Título",
+          "descriptionField": "Descripción",
+          "copyTitle": "Copiar el título",
+          "copyDescription": "Copiar la descripción",
+          "titleCopied": "Título copiado",
+          "descriptionCopied": "Descripción copiada",
+          "steps": {
+            "jira": "Añadir los pasos como lista numerada",
+            "linear": "Añadir los pasos como lista de verificación",
+            "notion": "Añadir los pasos como lista de verificación"
+          },
+          "why": "Añadir el porqué y en qué se mide",
+          "stepsHeading": "Pasos ({done}/{total})",
+          "measuredHeading": "Se mide en ({count})",
+          "more": "…y {count} más",
+          "trackedIn": "Seguimiento en Ansvisor"
+        },
         "copied": "Acción {ref} copiada: {entity, select, prompts {{affected, plural, one {# prompt} other {# prompts}}, } pages {{affected, plural, one {# página} other {# páginas}}, } other {}}{tasks, plural, one {# tarea} other {# tareas}}, {signals, plural, one {# señal} other {# señales}}",
         "exportFailed": "No se pudo crear la exportación.",
         "preview": {

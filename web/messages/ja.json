@@ -1217,6 +1217,28 @@
       "backToToday": "「今日」に戻る",
       "updated": "AIの回答を{ago}に更新",
       "noAnswersYet": "AIの回答はまだありません",
+      "queue": {
+        "chipsLabel": "ソース別にアクションを表示",
+        "all": "すべて",
+        "sources": {
+          "lost": "失ったもの",
+          "content_plan": "コンテンツプラン",
+          "opportunities": "オポチュニティ",
+          "site_audit": "サイト監査",
+          "daily": "今日のおすすめ"
+        },
+        "sourceHint": {
+          "lost": "回復アクション：失った可視性・引用・トラフィック",
+          "content_plan": "コンテンツエディターの下書きから送信",
+          "opportunities": "コンテンツ › オポチュニティ、または視認性のオポチュニティから送信",
+          "site_audit": "サイト監査レポートから送信",
+          "daily": "チャットの受信トレイにある今日のおすすめ"
+        },
+        "upNext": "次に · {count}件",
+        "score": "優先度スコア：{score}",
+        "later": "あとで：ほかに{count}件 · ボードで表示",
+        "noneInChip": "フォーカスにも次にも{source}からのアクションはありません。"
+      },
       "loop": {
         "label": "現在のループ",
         "step": "{number} · {name}",
@@ -2620,6 +2642,37 @@
         "menu": "エクスポート",
         "csv": "CSVをエクスポート",
         "excel": "Excelをエクスポート",
+        "ticket": {
+          "menu": "Jira・Linear・Notion用にコピー",
+          "tabsLabel": "コピー形式",
+          "all": "すべての詳細",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "タイトルと説明をJiraの新しい課題に貼り付けます。Jiraの課題ビューは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。",
+            "linear": "タイトルと説明をLinearの新しいイシューに貼り付けます。Linearは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。",
+            "notion": "タイトルをNotionの新しいページのタイトルに、説明をページ本文に貼り付けます。Notionは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。"
+          },
+          "titleField": "タイトル",
+          "descriptionField": "説明",
+          "copyTitle": "タイトルをコピー",
+          "copyDescription": "説明をコピー",
+          "titleCopied": "タイトルをコピーしました",
+          "descriptionCopied": "説明をコピーしました",
+          "steps": {
+            "jira": "ステップを番号付きリストで追加",
+            "linear": "ステップをチェックリストで追加",
+            "notion": "ステップをチェックリストで追加"
+          },
+          "why": "理由と測定対象を追加",
+          "stepsHeading": "ステップ（{done}/{total}）",
+          "measuredHeading": "測定対象（{count}）",
+          "more": "…ほか{count}件",
+          "trackedIn": "Ansvisorで追跡中"
+        },
         "copied": "アクション「{ref}」をコピーしました: {entity, select, prompts {{affected, plural, other {#件のPrompt}}、} pages {{affected, plural, other {#件のページ}}、} other {}}{tasks, plural, other {#件のタスク}}、{signals, plural, other {#件のシグナル}}",
         "exportFailed": "エクスポートを作成できませんでした。",
         "preview": {

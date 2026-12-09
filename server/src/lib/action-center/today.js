@@ -60,17 +60,19 @@ export async function todaysSuggestion(db, { orgId, brandId, userId, now }) {
 /**
  * Today's actions for a person on a brand, best first: TODAY_ITEMS for the
  * card, then the NEXT_ITEMS after them. `suggested` marks the Inbox's pick.
+ * `more` counts the ranked actions after those, for Today's "Later" line
+ * (development plan, item 02).
  * The Inbox is read only where Chat is on (CHAT_AGENTIC): elsewhere nothing
  * writes it.
  *
  * @param {object} db the service-role client; the caller checked brand access
  * @param {{ orgId: string, brandId: string, userId: string, now?: Date }} input
  * @returns {Promise<{ today: Array<{ id: string, suggested: boolean }>,
- *   next: Array<{ id: string }> }>}
+ *   next: Array<{ id: string }>, more: number }>}
  */
 export async function readToday(db, { orgId, brandId, userId, now = new Date() }) {
   const actions = await loadCandidates(db, brandId, [userId]);
-  if (actions.length === 0) return { today: [], next: [] };
+  if (actions.length === 0) return { today: [], next: [], more: 0 };
   const [startNow, suggested] = await Promise.all([
     loadStartNow(
       db,
@@ -89,5 +91,6 @@ export async function readToday(db, { orgId, brandId, userId, now = new Date() }
     next: order.slice(TODAY_ITEMS, TODAY_ITEMS + NEXT_ITEMS).map(({ action }) => ({
       id: action.id,
     })),
+    more: Math.max(0, order.length - TODAY_ITEMS - NEXT_ITEMS),
   };
 }

@@ -1217,6 +1217,28 @@
       "backToToday": "Terug naar Vandaag",
       "updated": "AI-antwoorden {ago} bijgewerkt",
       "noAnswersYet": "nog geen AI-antwoorden",
+      "queue": {
+        "chipsLabel": "Toon de acties uit",
+        "all": "Alle",
+        "sources": {
+          "lost": "Verloren",
+          "content_plan": "Contentplanning",
+          "opportunities": "Kansen",
+          "site_audit": "Site-audit",
+          "daily": "Dagelijkse suggestie"
+        },
+        "sourceHint": {
+          "lost": "Een Herstellen-actie: zichtbaarheid, citaten of verkeer dat u kwijt bent",
+          "content_plan": "Verstuurd vanuit een concept in de Content-editor",
+          "opportunities": "Verstuurd vanuit Content › Kansen of een Zichtbaarheid-kans",
+          "site_audit": "Verstuurd vanuit een Site-audit-rapport",
+          "daily": "Uw dagelijkse suggestie van vandaag in de Chat-inbox"
+        },
+        "upNext": "Hierna · {count}",
+        "score": "Prioriteitsscore: {score}",
+        "later": "Later: nog {count} · Toon op het Bord",
+        "noneInChip": "Niets uit {source} in uw focus of hierna."
+      },
       "loop": {
         "label": "Uw cyclus",
         "step": "{number} · {name}",
@@ -2620,6 +2642,37 @@
         "menu": "Exporteren",
         "csv": "CSV exporteren",
         "excel": "Excel exporteren",
+        "ticket": {
+          "menu": "Kopiëren voor Jira, Linear of Notion",
+          "tabsLabel": "Kopiëren als",
+          "all": "Alle details",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Plak de titel en de beschrijving in een nieuw Jira-issue. De issueweergave van Jira maakt de Markdown op terwijl u plakt. De status komt niet hierheen terug: markeer de actie in Ansvisor als voltooid.",
+            "linear": "Plak de titel en de beschrijving in een nieuw Linear-issue. Linear maakt de Markdown op terwijl u plakt. De status komt niet hierheen terug: markeer de actie in Ansvisor als voltooid.",
+            "notion": "Plak de titel als titel van een nieuwe Notion-pagina, en de beschrijving in de pagina. Notion maakt de Markdown op terwijl u plakt. De status komt niet hierheen terug: markeer de actie in Ansvisor als voltooid."
+          },
+          "titleField": "Titel",
+          "descriptionField": "Beschrijving",
+          "copyTitle": "Titel kopiëren",
+          "copyDescription": "Beschrijving kopiëren",
+          "titleCopied": "Titel gekopieerd",
+          "descriptionCopied": "Beschrijving gekopieerd",
+          "steps": {
+            "jira": "Stappen toevoegen als genummerde lijst",
+            "linear": "Stappen toevoegen als checklist",
+            "notion": "Stappen toevoegen als checklist"
+          },
+          "why": "Waarom en waarop het gemeten wordt toevoegen",
+          "stepsHeading": "Stappen ({done}/{total})",
+          "measuredHeading": "Gemeten op ({count})",
+          "more": "…en nog {count}",
+          "trackedIn": "Gevolgd in Ansvisor"
+        },
         "copied": "Actie {ref} gekopieerd: {entity, select, prompts {{affected, plural, one {# prompt} other {# prompts}}, } pages {{affected, plural, one {# pagina} other {# pagina's}}, } other {}}{tasks, plural, one {# taak} other {# taken}}, {signals, plural, one {# signaal} other {# signalen}}",
         "exportFailed": "Kan de export niet maken.",
         "preview": {

@@ -1217,6 +1217,28 @@
       "backToToday": "오늘로 돌아가기",
       "updated": "AI 답변 업데이트됨({ago})",
       "noAnswersYet": "아직 AI 답변이 없습니다",
+      "queue": {
+        "chipsLabel": "출처별로 작업 보기",
+        "all": "전체",
+        "sources": {
+          "lost": "잃은 자리",
+          "content_plan": "콘텐츠 플랜",
+          "opportunities": "기회",
+          "site_audit": "사이트 감사",
+          "daily": "일일 제안"
+        },
+        "sourceHint": {
+          "lost": "복구 작업: 잃은 가시성, 인용 또는 트래픽",
+          "content_plan": "콘텐츠 편집기의 초안에서 보냄",
+          "opportunities": "콘텐츠 › 기회 또는 가시성의 기회에서 보냄",
+          "site_audit": "사이트 감사 보고서에서 보냄",
+          "daily": "채팅 받은 편지함의 오늘 일일 제안"
+        },
+        "upNext": "다음 · {count}개",
+        "score": "우선순위 점수: {score}",
+        "later": "나중에: {count}개 더 · 보드에서 보기",
+        "noneInChip": "집중 과제와 다음 작업에 {source}에서 온 작업이 없습니다."
+      },
       "loop": {
         "label": "내 루프",
         "step": "{number}단계 · {name}",
@@ -2620,6 +2642,37 @@
         "menu": "내보내기",
         "csv": "CSV 내보내기",
         "excel": "Excel 내보내기",
+        "ticket": {
+          "menu": "Jira, Linear 또는 Notion용으로 복사",
+          "tabsLabel": "복사 형식",
+          "all": "전체 세부 정보",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "제목과 설명을 Jira의 새 이슈에 붙여 넣으세요. Jira 이슈 보기는 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요.",
+            "linear": "제목과 설명을 Linear의 새 이슈에 붙여 넣으세요. Linear는 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요.",
+            "notion": "제목은 새 Notion 페이지의 제목에, 설명은 페이지 본문에 붙여 넣으세요. Notion은 붙여 넣을 때 Markdown 서식을 적용합니다. 상태는 여기로 돌아오지 않으니 Ansvisor에서 작업을 완료로 표시하세요."
+          },
+          "titleField": "제목",
+          "descriptionField": "설명",
+          "copyTitle": "제목 복사",
+          "copyDescription": "설명 복사",
+          "titleCopied": "제목을 복사했습니다",
+          "descriptionCopied": "설명을 복사했습니다",
+          "steps": {
+            "jira": "단계를 번호 목록으로 추가",
+            "linear": "단계를 체크리스트로 추가",
+            "notion": "단계를 체크리스트로 추가"
+          },
+          "why": "이유와 측정 대상 추가",
+          "stepsHeading": "단계 ({done}/{total})",
+          "measuredHeading": "측정 대상 ({count})",
+          "more": "…외 {count}개",
+          "trackedIn": "Ansvisor에서 추적 중"
+        },
         "copied": "액션 {ref} 복사됨: {entity, select, prompts {{affected, plural, other {Prompt #개}}, } pages {{affected, plural, other {페이지 #개}}, } other {}}{tasks, plural, other {작업 #개}}, {signals, plural, other {신호 #개}}",
         "exportFailed": "내보내기를 생성할 수 없습니다.",
         "preview": {

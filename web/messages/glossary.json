@@ -38,7 +38,10 @@
     "Framer",
     "Wix",
     "PostHog",
-    "OpenRouter"
+    "OpenRouter",
+    "Jira",
+    "Linear",
+    "Notion"
   ],
   "enforceKeep": ["Ansvisor"],
   "terms": {
@@ -245,6 +248,20 @@
       "zh-CN": "品牌组合",
       "ko": "포트폴리오",
       "ar": "المحفظة"
+    },
+    "Up next": {
+      "tr": "Sırada",
+      "de": "Als Nächstes",
+      "fr": "Ensuite",
+      "es": "A continuación",
+      "it": "A seguire",
+      "pt-BR": "A seguir",
+      "nl": "Hierna",
+      "ja": "次に",
+      "pl": "Następne",
+      "zh-CN": "接下来",
+      "ko": "다음",
+      "ar": "التالي"
     }
   }
 }

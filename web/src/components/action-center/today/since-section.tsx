@@ -21,7 +21,7 @@ import {
 } from '@/lib/action-center/since';
 import type { TodayChanges } from '@/lib/actions/today-changes';
 import { Skeleton } from '@/components/ui/skeleton';
-import { actionHref } from './focus-section';
+import { actionHref } from '@/lib/action-center/queue';
 import { TodaySection, useScore } from './today-parts';
 import { useTodayPart, type TodayLoad, type TodayVisit } from './use-today';
 

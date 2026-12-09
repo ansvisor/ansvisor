@@ -1217,6 +1217,28 @@
       "backToToday": "Retour à Aujourd'hui",
       "updated": "Réponses de l'IA mises à jour {ago}",
       "noAnswersYet": "aucune réponse de l'IA pour le moment",
+      "queue": {
+        "chipsLabel": "Afficher les actions de",
+        "all": "Toutes",
+        "sources": {
+          "lost": "Perdu",
+          "content_plan": "Planning de contenu",
+          "opportunities": "Opportunités",
+          "site_audit": "Audit du site",
+          "daily": "Suggestion quotidienne"
+        },
+        "sourceHint": {
+          "lost": "Une action Récupérer : visibilité, citations ou trafic perdus",
+          "content_plan": "Envoyée depuis un brouillon de l'Éditeur de Contenu",
+          "opportunities": "Envoyée depuis Contenu › Opportunités ou une opportunité de Visibilité",
+          "site_audit": "Envoyée depuis un rapport d'Audit du site",
+          "daily": "Votre suggestion quotidienne du jour dans la Boîte de réception du Chat"
+        },
+        "upNext": "Ensuite · {count}",
+        "score": "Score de priorité : {score}",
+        "later": "Plus tard : {count} de plus · Afficher sur le Tableau",
+        "noneInChip": "Rien de {source} dans vos priorités ou ensuite."
+      },
       "loop": {
         "label": "Votre boucle",
         "step": "{number} · {name}",
@@ -2620,6 +2642,37 @@
         "menu": "Exporter",
         "csv": "Exporter en CSV",
         "excel": "Exporter en Excel",
+        "ticket": {
+          "menu": "Copier pour Jira, Linear ou Notion",
+          "tabsLabel": "Copier en tant que",
+          "all": "Tous les détails",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Collez le titre et la description dans un nouveau ticket Jira. La vue des tickets de Jira met en forme le Markdown au moment du collage. Son statut ne revient pas ici : marquez l'action comme terminée dans Ansvisor.",
+            "linear": "Collez le titre et la description dans un nouveau ticket Linear. Linear met en forme le Markdown au moment du collage. Son statut ne revient pas ici : marquez l'action comme terminée dans Ansvisor.",
+            "notion": "Collez le titre comme titre d'une nouvelle page Notion, et la description dans la page. Notion met en forme le Markdown au moment du collage. Son statut ne revient pas ici : marquez l'action comme terminée dans Ansvisor."
+          },
+          "titleField": "Titre",
+          "descriptionField": "Description",
+          "copyTitle": "Copier le titre",
+          "copyDescription": "Copier la description",
+          "titleCopied": "Titre copié",
+          "descriptionCopied": "Description copiée",
+          "steps": {
+            "jira": "Ajouter les étapes en liste numérotée",
+            "linear": "Ajouter les étapes en liste de cases à cocher",
+            "notion": "Ajouter les étapes en liste de cases à cocher"
+          },
+          "why": "Ajouter le pourquoi et ce sur quoi elle est mesurée",
+          "stepsHeading": "Étapes ({done}/{total})",
+          "measuredHeading": "Mesurée sur ({count})",
+          "more": "…et {count} de plus",
+          "trackedIn": "Suivie dans Ansvisor"
+        },
         "copied": "Action {ref} copiée : {entity, select, prompts {{affected, plural, one {# Prompt} other {# Prompts}}, } pages {{affected, plural, one {# page} other {# pages}}, } other {}}{tasks, plural, one {# tâche} other {# tâches}}, {signals, plural, one {# signal} other {# signaux}}",
         "exportFailed": "Impossible de créer l'exportation.",
         "preview": {

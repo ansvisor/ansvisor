@@ -9,6 +9,16 @@ import { actionTexts, taskText } from '@/lib/action-center/display';
 import { priorityReasonText } from '@/lib/action-center/priority';
 import { shownPastResult } from '@/components/action-center/past-result-tag';
 import { getTodayFocus, skipTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
+import { getTodayQueue, type TodayQueueRead } from '@/lib/actions/today-queue';
+import {
+  actionHref,
+  actionSources,
+  chipCounts,
+  inChip,
+  shownChips,
+  type QueueChip,
+  type QueueSource,
+} from '@/lib/action-center/queue';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { AgentWorkGear } from '@/components/action-center/agent-work-gear';
 import { buttonVariants } from '@/components/ui/button';
@@ -17,10 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { TodaySection } from './today-parts';
 import { useTodayPart, type TodayVisit } from './use-today';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
-
-/** Where a focus card's button goes: its action, open in the Actions list's drawer. */
-export const actionHref = (id: string) =>
-  `/dashboard/action-center/actions?action=${encodeURIComponent(id)}`;
+import { LaterLink, QueueChips, SourceTags, UpNextList } from './queue-parts';
 
 /**
  * Today's focus: the person's 3 actions, held until they
@@ -29,6 +36,12 @@ export const actionHref = (id: string) =>
  * first step. "Skip for now" takes it out of this person's focus for 7
  * days. Read with Today's other parts from the person's last visit (for
  * New), again after a skip, and stays away when the read fails.
+ *
+ * Under the focus, Today's queue (development plan, item 02): Up next, the
+ * ranking's next actions, and Later, how many more are on the Board. Chips
+ * show only the actions from one source, each card tagged with its own.
+ * The queue is read after the focus, stays away when its read fails, and
+ * isn't shown while the workspace is read-only.
  */
 export function FocusSection({
   brandId,
@@ -56,6 +69,7 @@ export function FocusSection({
 }) {
   const t = useTranslations('actionCenter.today.focus');
   const tToday = useTranslations('actionCenter.today');
+  const tQueue = useTranslations('actionCenter.today.queue');
   const chatOn = useChatAgentic();
   const [version, setVersion] = useState(0);
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -73,9 +87,24 @@ export function FocusSection({
     if (asRead) onCards?.(asRead);
   }, [asRead, onCards]);
 
-  if (load.status === 'failed') return null;
+  const focusIds = asRead && !onUpgrade ? asRead.map((card) => card.id).join(',') : null;
+  const queue = useTodayQueue(brandId, focusIds);
+  const [chip, setChip] = useState<QueueChip>('all');
+
   const cards =
     load.status === 'ready' ? load.data.filter((card) => !skipped.includes(card.id)) : [];
+  const sourcesOf = (action: FocusCard['action']): QueueSource[] =>
+    actionSources(action, queue !== null && action.id === queue.suggestedId);
+  const focusQueue = cards.map((card) => ({ card, sources: sourcesOf(card.action) }));
+  const upNext = (queue?.upNext ?? []).map((item) => ({ item, sources: sourcesOf(item.action) }));
+  const counts = chipCounts([...focusQueue, ...upNext]);
+  const chips = queue ? shownChips(counts) : [];
+  // A chip whose actions are gone (finished, skipped) gives way to All.
+  const shown: QueueChip = chips.includes(chip) ? chip : 'all';
+  const focusShown = focusQueue.filter(({ sources }) => inChip(sources, shown));
+  const upNextShown = upNext.filter(({ sources }) => inChip(sources, shown));
+
+  if (load.status === 'failed') return null;
 
   const skip = async (card: FocusCard) => {
     setSkipped((ids) => [...ids, card.id]);
@@ -102,22 +131,36 @@ export function FocusSection({
       }
       aside={chatOn && !onUpgrade ? <AgentWorkGear /> : null}
     >
+      {chips.length > 0 && (
+        <QueueChips chips={chips} counts={counts} chip={shown} onChange={setChip} />
+      )}
       {load.status === 'loading' ? (
         <FocusSkeleton />
       ) : cards.length === 0 ? (
         <p className="border-t pt-3 text-sm text-muted-foreground">{t('empty')}</p>
+      ) : focusShown.length === 0 && upNextShown.length === 0 ? (
+        <p className="border-t pt-3 text-sm text-muted-foreground">
+          {tQueue('noneInChip', { source: tQueue(`sources.${shown}`) })}
+        </p>
       ) : (
         <ul>
-          {cards.map((card, index) => (
+          {focusShown.map(({ card, sources }) => (
             <FocusRow
               key={card.id}
               card={card}
-              position={index + 1}
+              sources={sources}
+              position={cards.indexOf(card) + 1}
               onSkip={() => void skip(card)}
               onUpgrade={onUpgrade}
             />
           ))}
         </ul>
+      )}
+      {queue && (
+        <>
+          <UpNextList items={upNextShown} />
+          {shown === 'all' && <LaterLink count={queue.more} />}
+        </>
       )}
     </TodaySection>
   );
@@ -144,11 +187,14 @@ export function FocusSkeleton() {
 
 function FocusRow({
   card,
+  sources = [],
   position,
   onSkip,
   onUpgrade,
 }: {
   card: FocusCard;
+  /** Where it came from (Today's queue); none while the queue reads. */
+  sources?: readonly QueueSource[];
   position: number;
   onSkip: () => void;
   onUpgrade?: () => void;
@@ -186,6 +232,7 @@ function FocusRow({
       <div className="min-w-0 flex-[999_1_360px] space-y-1">
         <p className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{texts.title}</span>
+          <SourceTags sources={sources} />
           {card.isNew && (
             <span className="inline-flex h-5 items-center rounded-full border px-1.5 text-[11px] font-semibold">
               {t('new')}
@@ -234,4 +281,28 @@ function FocusRow({
       </div>
     </li>
   );
+}
+
+/**
+ * Today's queue after the focus, read once the focus is (its ids, joined;
+ * null before, or while read-only) and again when they change, as after a
+ * skip. Null while it reads or when the read fails: the focus then shows
+ * on its own.
+ */
+function useTodayQueue(brandId: string, focusIds: string | null): TodayQueueRead | null {
+  const [read, setRead] = useState<{ key: string; data: TodayQueueRead } | null>(null);
+  const key = focusIds === null ? null : `${brandId}|${focusIds}`;
+  useEffect(() => {
+    if (key === null || focusIds === null) return;
+    let live = true;
+    getTodayQueue(brandId, focusIds ? focusIds.split(',') : [])
+      .then((data) => {
+        if (live) setRead({ key, data });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [brandId, focusIds, key]);
+  return read && read.key === key ? read.data : null;
 }
