@@ -82,11 +82,6 @@ import { useAssetTypeLabel } from '@/hooks/use-asset-type-label';
 import {
   generateOpportunitiesOnDemand,
   getGenerationJobStatus,
-  getContentUsage,
-  getOpportunities,
-  getOpportunityAvailability,
-  getOpportunityPrompts,
-  getOpportunityTopics,
   type OpportunityPrompt,
   type OpportunityTopic,
   updateOpportunityStatus,
@@ -99,8 +94,17 @@ import type { ContentOpportunity, ContentOpportunityStatus } from '@/types';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
-import { getOpportunityDrafts } from '@/lib/actions/content-drafts';
-import { getPlanPriorities, setPlanRowPriority } from '@/lib/actions/content-plan';
+import { setPlanRowPriority } from '@/lib/actions/content-plan';
+// The page's reads go side by side through a route (see content-reads.ts).
+import {
+  getContentUsage,
+  getOpportunities,
+  getOpportunityAvailability,
+  getOpportunityDrafts,
+  getOpportunityPrompts,
+  getOpportunityTopics,
+  getPlanPriorities,
+} from '@/lib/content-reads';
 import { OpportunityRowMenu } from '@/components/content/opportunity-row-menu';
 import { WriteThisDialog } from '@/components/content/write-this-dialog';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -563,9 +567,11 @@ export default function ContentPage() {
     sortOrder,
   ]);
 
-  // The brand whose list has been read once (Content test 2026-11-19, item
-  // 9): Next runs a page's server actions one at a time, so the filters'
-  // options and the usage card are read after the list, never ahead of it.
+  // The brand whose list has been read once. The usage card and what is left
+  // to suggest wait for it, as each is read again when the list's size
+  // changes; the filters' options don't. The reads run side by side
+  // (content-reads.ts), where server actions ran one at a time (owner,
+  // 10 Dec 2026).
   const [listReadFor, setListReadFor] = useState<string | null>(null);
   const listReady = !!activeBrandId && listReadFor === activeBrandId;
   // Each read of the list and its filters: the Board reads its columns again then.
@@ -782,12 +788,12 @@ export default function ContentPage() {
   useEffect(() => {
     let cancelled = false;
     setPromptOptions(null);
-    // After the list: see listReadFor.
-    if (listReady) loadPromptOptions(() => cancelled);
+    // Beside the list, not after it: see listReadFor.
+    loadPromptOptions(() => cancelled);
     return () => {
       cancelled = true;
     };
-  }, [loadPromptOptions, listReady]);
+  }, [loadPromptOptions]);
 
   useEffect(() => {
     setTopicFilter('');
@@ -796,7 +802,7 @@ export default function ContentPage() {
 
   useEffect(() => {
     let cancelled = false;
-    if (!activeBrandId || !listReady) return;
+    if (!activeBrandId) return;
     getOpportunityTopics(activeBrandId)
       .then((options) => !cancelled && setTopicOptions(options))
       // Like the prompt filter, it just stays hidden without its options.
@@ -804,7 +810,7 @@ export default function ContentPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeBrandId, listReady]);
+  }, [activeBrandId]);
 
   // A prompt id from another brand, or one whose prompt was deleted, would
   // filter to nothing while the picker shows "All prompts". Drop it.
@@ -828,8 +834,8 @@ export default function ContentPage() {
   useEffect(() => {
     let cancelled = false;
     // After the list: see listReadFor.
-    if (!listReady) return;
-    getContentUsage().then(
+    if (!activeBrandId || !listReady) return;
+    getContentUsage(activeBrandId).then(
       (usage) => !cancelled && setContentUsage(usage),
       () => !cancelled && setContentUsage(null),
     );

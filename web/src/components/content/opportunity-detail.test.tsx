@@ -29,6 +29,8 @@ const content = vi.hoisted(() => ({
   getGenerationJobStatus: vi.fn(),
 }));
 vi.mock('@/lib/actions/content', () => content);
+// The workflow's read goes through a route (content-reads.ts): the same mock answers.
+vi.mock('@/lib/content-reads', () => ({ getWorkflowDestination: content.getWorkflowDestination }));
 vi.mock('@/lib/actions/fanout', () => ({
   getPromptFanout: vi.fn(async () => ({ subQueries: [] })),
 }));
