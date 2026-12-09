@@ -21,6 +21,13 @@ export function readUrlParam(name: string): string {
 }
 
 /**
+ * The event writeUrlParams fires on window when it changes the address:
+ * replaceState fires none of its own, and the Visibility shell keeps the
+ * address it leaves on (lib/visibility-address).
+ */
+export const URL_PARAMS_EVENT = 'ansvisor:url-params';
+
+/**
  * Merge `updates` into the current query string. A value equal to its entry
  * in `defaults`, an empty string or null removes the param, so a page in its
  * default state has a clean URL. Params not named in `updates` are kept.
@@ -36,5 +43,6 @@ export function writeUrlParams(
   }
   if (url.href !== window.location.href) {
     window.history.replaceState(window.history.state, '', url);
+    window.dispatchEvent(new Event(URL_PARAMS_EVENT));
   }
 }

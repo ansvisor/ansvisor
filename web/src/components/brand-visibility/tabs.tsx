@@ -18,6 +18,7 @@ import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useExtensionLinkTabs } from '@/components/extensions/extension-slot';
+import { rememberedVisibilityAddress } from '@/lib/visibility-address';
 
 /** Whether the active brand has Product Visibility as Visibility's fourth tab (hasProductVisibilityTab). */
 export function useProductVisibilityTab(): boolean {
@@ -31,7 +32,10 @@ export function useProductVisibilityTab(): boolean {
  * share (brandVisibilityTabHref). The tabs write their filters into the
  * address as they change, without telling the router, so the address is
  * read when the link is pointed at, focused or followed, not only when it
- * was drawn. The tab bar and the menu's Brand Visibility entries use it.
+ * was drawn. Off Visibility (Prompts, Content) it starts from the tab left
+ * last in this browser tab, so Visibility opens again on the range and
+ * filters it was left on. The tab bar and the menu's Brand Visibility
+ * entries use it.
  */
 export function BrandVisibilityTabLink({
   tab,
@@ -43,13 +47,24 @@ export function BrandVisibilityTabLink({
   const pathname = usePathname();
   const router = useRouter();
   const current = brandVisibilityTabOf(pathname);
-  const [search, setSearch] = useState('');
-  const read = () => setSearch(window.location.search);
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  // Where the link starts from: the tab open now and its address, or off
+  // Visibility, the tab left last and its address (lib/visibility-address).
+  const from = () =>
+    current
+      ? { tab: current, search: window.location.search }
+      : (rememberedVisibilityAddress(brandId) ?? { tab: null, search: '' });
+  const [start, setStart] = useState<{ tab: BrandVisibilityTab | null; search: string }>({
+    tab: current,
+    search: '',
+  });
+  const read = () => setStart(from());
+  // The address after each page change, and the brand's (another brand carries less).
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address after each page change
-    setSearch(window.location.search);
-  }, [pathname]);
-  const href = brandVisibilityTabHref(tab, current, search);
+    setStart(from());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- from() reads the address and the brand
+  }, [pathname, brandId]);
+  const href = brandVisibilityTabHref(tab, start.tab, start.search);
 
   const follow = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -57,7 +72,8 @@ export function BrandVisibilityTabLink({
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
       return;
     }
-    const now = brandVisibilityTabHref(tab, current, window.location.search);
+    const at = from();
+    const now = brandVisibilityTabHref(tab, at.tab, at.search);
     if (now !== href) {
       e.preventDefault();
       router.push(now);

@@ -7428,6 +7428,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "coming back to visibility",
+        "keep date range",
+        "remember filters",
         "open actions on a card",
         "kpi actions",
         "prompts with a mention or citation",
@@ -7491,6 +7494,10 @@
         {
           "heading": "The tabs and how to reach them",
           "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+        },
+        {
+          "heading": "Coming back to Visibility",
+          "text": "Leave Visibility for another page, such as **Prompts**, and come back with **Visibility** in the menu: the Overview opens on the date range, funnel stage and filters you left it on, in the same browser tab. With another brand active, only the date range and funnel stage carry over. Figures you already opened show at once, then refresh in the background. A new browser tab starts from the defaults."
         },
         {
           "heading": "The header",
