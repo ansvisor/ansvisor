@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-09
@@ -128,7 +128,7 @@ The **Share of funnel** card splits your prompts into three stages by their inte
 - **Compare · MOFU**, the middle: comparisons and X vs Y questions.
 - **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.
 
-Each stage shows your share of the brand mentions, the competitor named most there with their share, and your gap in points. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters except **Funnel stage**, and a line under the stages gives your gap to the leader at Choose.
+Each stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.
 
 Prompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown.
 

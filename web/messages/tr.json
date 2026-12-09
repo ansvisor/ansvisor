@@ -11625,6 +11625,8 @@
       "aCompetitor": "Bir rakip",
       "chooseBehind": "Satın almaya en yakın aşama olan Seç'te {leader} markasının {gap} puan gerisindesiniz.",
       "chooseLead": "Satın almaya en yakın aşama olan Seç'te öndesiniz.",
+      "change": "{value} puan",
+      "changeNote": "Payınızın yanında: önceki döneme göre puan olarak değişimi.",
       "unstaged": "{count, plural, one {Yanıt alan # prompt henüz bir aşamada değil: niyeti henüz okunmadı.} other {Yanıt alan # prompt henüz bir aşamada değil: niyetleri henüz okunmadı.}}",
       "howTitle": "Aşamalar nasıl atanıyor?",
       "how": "Her prompt niyetine göre bir aşamaya düşer. Öğren; nasıl yapılır, nedir ve sorun çözme sorularını içerir. Karşılaştır; karşılaştırmaları ve X mi Y mi sorularını içerir. Seç; en iyisi hangisi ve öneri sorularını içerir. Öğren hunin üst aşaması (TOFU), Karşılaştır orta aşaması (MOFU), Seç ise alt aşamasıdır (BOFU)."

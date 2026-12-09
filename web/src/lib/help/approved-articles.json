@@ -7459,6 +7459,7 @@
         "completed actions on the trend",
         "action markers",
         "share of funnel",
+        "funnel share change",
         "funnel stages",
         "funnel stage filter",
         "learn compare choose",
@@ -7557,7 +7558,7 @@
         },
         {
           "heading": "Share of funnel",
-          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions, the competitor named most there with their share, and your gap in points. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters except **Funnel stage**, and a line under the stages gives your gap to the leader at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
+          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
         },
         {
           "heading": "Topics vs competitors",

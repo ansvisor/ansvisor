@@ -30,11 +30,15 @@ const intents: FunnelIntent[] = [
   { intent: null, prompts: 3, answers: 30, mentions: 2, competitors: {} },
 ];
 
-function render(rows: FunnelIntent[], names: Record<string, string> = { c1: 'Northbound' }) {
+function render(
+  rows: FunnelIntent[],
+  names: Record<string, string> = { c1: 'Northbound' },
+  previous?: FunnelIntent[],
+) {
   act(() =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <FunnelShareCard share={funnelShare(rows)} names={names} />
+        <FunnelShareCard share={funnelShare(rows, previous)} names={names} />
       </NextIntlClientProvider>,
     ),
   );
@@ -111,5 +115,34 @@ describe('FunnelShareCard', () => {
     const learn = stage('learn');
     expect(learn.querySelector('[data-slot="funnel-status"]')!.textContent).toBe('Low sample');
     expect(learn.querySelector('.opacity-50')).not.toBeNull();
+  });
+
+  it('shows your share’s change against the previous period beside it, in its tone', () => {
+    render(intents, undefined, [
+      { intent: 'how-to', prompts: 20, answers: 280, mentions: 50, competitors: { c1: 50 } },
+      { intent: 'comparison', prompts: 9, answers: 100, mentions: 10, competitors: { c2: 10 } },
+      { intent: 'best-top', prompts: 14, answers: 190, mentions: 20, competitors: { c1: 20 } },
+    ]);
+    const changes = (name: string) =>
+      [...stage(name).querySelectorAll('[data-slot="funnel-change"]')].map((c) => c.textContent);
+    // Learn 60% (50% before), Compare 50% (50%), Choose 30% (50%); the leader's column is empty.
+    expect(changes('learn')).toEqual(['+10.0 pts', '']);
+    expect(changes('compare')).toEqual(['±0 pts', '']);
+    expect(changes('choose')).toEqual(['−20.0 pts', '']);
+    expect(stage('learn').querySelector('[data-slot="funnel-change"]')!.className).toContain(
+      'text-emerald-600',
+    );
+    expect(stage('choose').querySelector('[data-slot="funnel-change"]')!.className).toContain(
+      'text-red-600',
+    );
+    expect(container.textContent).toContain(
+      'Beside your share: its change in points against the previous period.',
+    );
+  });
+
+  it('has no change column without a previous period', () => {
+    render(intents);
+    expect(container.querySelectorAll('[data-slot="funnel-change"]')).toHaveLength(0);
+    expect(container.textContent).not.toContain('against the previous period');
   });
 });

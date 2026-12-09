@@ -831,6 +831,12 @@ export interface InsightsData {
    */
   funnelShare?: FunnelIntent[] | null;
   /**
+   * The same sums over the previous period, for each stage's change. Null
+   * without a previous period (All time) or before the backfill; absent
+   * from a result cached before it was added, which shows no change.
+   */
+  funnelSharePrevious?: FunnelIntent[] | null;
+  /**
    * The sections whose read failed and stand in empty above (lenient mode):
    * the page says they couldn't load, with Retry, rather than showing their
    * empty shapes as "no competitors" or "no trend". Absent from a result
@@ -863,6 +869,7 @@ export type InsightsSectionFields = Pick<
   | 'trendMarkers'
   | 'topicCompetitors'
   | 'funnelShare'
+  | 'funnelSharePrevious'
 >;
 
 /** Some sections read again by themselves (getInsightsSections). */
@@ -1039,6 +1046,7 @@ type WindowedInsights = Pick<
   | 'trendMarkers'
   | 'topicCompetitors'
   | 'funnelShare'
+  | 'funnelSharePrevious'
   | 'samePromptComparison'
   | 'failedSections'
 >;
@@ -1093,7 +1101,7 @@ interface SectionValues {
   whyChanged: Awaited<ReturnType<typeof getChangeDrivers>>;
   trendMarkers: TrendMarkerData | null;
   topicCompetitors: TopicCompetitors[] | null;
-  funnelShare: FunnelIntent[] | null;
+  funnelShare: FunnelShareRead | null;
 }
 
 /** What a failed section stands in as: the empty shapes the page maps to "section hidden". */
@@ -1214,7 +1222,8 @@ async function loadWindowedInsights(
     whyChanged: v.whyChanged && whyChanged(v.whyChanged, resolveProvider, { samePrompts }),
     trendMarkers: v.trendMarkers,
     topicCompetitors: v.topicCompetitors,
-    funnelShare: v.funnelShare,
+    funnelShare: v.funnelShare?.current ?? null,
+    funnelSharePrevious: v.funnelShare?.previous ?? null,
     samePromptComparison: same,
     failedSections,
   };
@@ -1271,7 +1280,10 @@ async function loadInsightsSections(
   }
   if (ok('trendMarkers')) out.trendMarkers = v.trendMarkers ?? null;
   if (ok('topicCompetitors')) out.topicCompetitors = v.topicCompetitors ?? null;
-  if (ok('funnelShare')) out.funnelShare = v.funnelShare ?? null;
+  if (ok('funnelShare')) {
+    out.funnelShare = v.funnelShare?.current ?? null;
+    out.funnelSharePrevious = v.funnelShare?.previous ?? null;
+  }
   return {
     sections: out,
     samePromptComparison: ok('comparison') ? (v.comparison ?? null) : null,
@@ -1377,32 +1389,50 @@ async function getKpiSeries(
   return parseKpiSeries(data);
 }
 
+/** Share of funnel's sums in the window and, when there is one, the previous period. */
+interface FunnelShareRead {
+  current: FunnelIntent[] | null;
+  previous: FunnelIntent[] | null;
+}
+
 /**
  * "Share of funnel" (development plan 03): your and each live competitor's
  * mentions by prompt intent in the window, from the rollups, with the
  * page's model, region and topic. Not the stage filter: the card compares
  * the stages, so it shows all three whichever one the page is narrowed to.
- * Null without a whole-day window (the 24h view before its run is known) and
+ * The previous period (comparisonWindows, as the KPI cards' changes use it)
+ * is read alongside, for each stage's change. Null without a whole-day
+ * window (the 24h view before its run is known); a period's sums are null
  * before the backfill.
  */
 async function getFunnelShare(
   brandId: string,
   opts?: InsightsFilterArgs,
-): Promise<FunnelIntent[] | null> {
+): Promise<FunnelShareRead | null> {
   if (!opts?.days) return null;
   const supabase = await dbClient();
-  const { data, error } = await supabase.rpc('insights_funnel_share_daily', {
-    p_brand_id: brandId,
-    p_day_from: opts.days.dayFrom,
-    p_day_to: opts.days.dayTo,
-    p_models: modelFilterArray(opts.model),
-    p_region: opts.region ?? undefined,
-    p_topic_id: opts.topicId ?? undefined,
-  });
+  const prev = comparisonWindows(opts).prev;
+  const read = (days: DayWindow) =>
+    supabase.rpc('insights_funnel_share_daily', {
+      p_brand_id: brandId,
+      p_day_from: days.dayFrom,
+      p_day_to: days.dayTo,
+      p_models: modelFilterArray(opts.model),
+      p_region: opts.region ?? undefined,
+      p_topic_id: opts.topicId ?? undefined,
+    });
+  const [now, before] = await Promise.all([
+    read(opts.days),
+    prev?.kind === 'days' ? read(prev.days) : null,
+  ]);
   // Before 00590 is applied: no card, rather than a failed section.
-  if (error?.code === 'PGRST202') return null;
-  if (error) throw new Error(error.message);
-  return parseFunnelShare(data);
+  if (now.error?.code === 'PGRST202') return null;
+  if (now.error) throw new Error(now.error.message);
+  if (before?.error) throw new Error(before.error.message);
+  return {
+    current: parseFunnelShare(now.data),
+    previous: before ? parseFunnelShare(before.data) : null,
+  };
 }
 
 /**

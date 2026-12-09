@@ -11272,6 +11272,8 @@
       "aCompetitor": "A competitor",
       "chooseBehind": "At Choose, the stage closest to a purchase, you're {gap} points behind {leader}.",
       "chooseLead": "You lead at Choose, the stage closest to a purchase.",
+      "change": "{value} pts",
+      "changeNote": "Beside your share: its change in points against the previous period.",
       "unstaged": "{count, plural, one {# answered prompt has no stage yet: its intent hasn't been read.} other {# answered prompts have no stage yet: their intent hasn't been read.}}",
       "howTitle": "How stages are assigned",
       "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions. Learn is the top of the funnel (TOFU), Compare the middle (MOFU) and Choose the bottom (BOFU)."

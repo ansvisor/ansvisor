@@ -112,3 +112,54 @@ describe('funnelShare', () => {
     expect(hasStagedPrompts(funnelShare([]))).toBe(false);
   });
 });
+
+describe('funnelShare against the previous period', () => {
+  const now = [
+    row({ intent: 'how-to', mentions: 6, competitors: { c1: 4 } }),
+    row({ intent: 'comparison', mentions: 1, competitors: { c2: 3 } }),
+    row({ intent: 'best-top', answers: 5, mentions: 1, competitors: { c1: 1 } }),
+  ];
+
+  it('gives each stage your share’s change in points', () => {
+    const [learn, compare] = funnelShare(now, [
+      row({ intent: 'what-is', mentions: 5, competitors: { c1: 5 } }),
+      row({ intent: 'vs-review', mentions: 1, competitors: { c2: 1 } }),
+    ]).stages;
+    // Learn: 60% now, 50% before; Compare: 25% now, 50% before.
+    expect(learn).toMatchObject({ you: 60, change: 10 });
+    expect(compare).toMatchObject({ you: 25, change: -25 });
+  });
+
+  it('rounds the change to one decimal, and keeps no change as 0', () => {
+    const [learn, compare] = funnelShare(now, [
+      row({ intent: 'how-to', mentions: 2, competitors: { c1: 1 } }),
+      row({ intent: 'comparison', mentions: 1, competitors: { c2: 3 } }),
+    ]).stages;
+    // 60 − 66.7.
+    expect(learn.change).toBe(-6.7);
+    expect(compare.change).toBe(0);
+  });
+
+  it('gives no change without a previous period', () => {
+    expect(funnelShare(now).stages.map((s) => s.change)).toEqual([null, null, null]);
+    expect(funnelShare(now, null).stages.map((s) => s.change)).toEqual([null, null, null]);
+  });
+
+  it('gives no change where either period has too few answers or no brand named', () => {
+    const [learn, compare, choose] = funnelShare(now, [
+      row({ intent: 'how-to', answers: 10, mentions: 1, competitors: { c1: 1 } }),
+      row({ intent: 'comparison', mentions: 0, competitors: {} }),
+      row({ intent: 'best-top', mentions: 1, competitors: { c1: 1 } }),
+    ]).stages;
+    // Learn: too few answers before. Compare: nobody named before.
+    expect(learn.change).toBeNull();
+    expect(compare.change).toBeNull();
+    // Choose: too few answers now.
+    expect(choose).toMatchObject({ status: 'lowSample', change: null });
+  });
+
+  it('gives no change to a stage the previous period had no prompt at', () => {
+    const [, compare] = funnelShare(now, [row({ intent: 'how-to', mentions: 1 })]).stages;
+    expect(compare.change).toBeNull();
+  });
+});

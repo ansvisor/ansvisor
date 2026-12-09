@@ -11635,6 +11635,8 @@
       "aCompetitor": "Um concorrente",
       "chooseBehind": "Em Escolher, a etapa mais próxima da compra, você está {gap} pontos atrás de {leader}.",
       "chooseLead": "Você lidera em Escolher, a etapa mais próxima da compra.",
+      "change": "{value} pts",
+      "changeNote": "Ao lado da sua participação: a variação em pontos em relação ao período anterior.",
       "unstaged": "{count, plural, one {# prompt respondido ainda não tem etapa: sua intenção ainda não foi lida.} other {# prompts respondidos ainda não têm etapa: a intenção deles ainda não foi lida.}}",
       "howTitle": "Como as etapas são atribuídas",
       "how": "Cada prompt cai em uma etapa de acordo com sua intenção. Aprender reúne perguntas práticas, de definição e de solução de problemas. Comparar reúne comparações e perguntas \"X ou Y\". Escolher reúne perguntas sobre o melhor e pedidos de recomendação. Aprender é o topo do funil (TOFU), Comparar é o meio (MOFU) e Escolher é o fundo (BOFU)."

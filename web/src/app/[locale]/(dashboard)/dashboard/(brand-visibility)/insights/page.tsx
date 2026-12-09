@@ -444,6 +444,7 @@ export default function InsightsPage() {
   const [trendMarkers, setTrendMarkers] = useState<TrendMarkerData | null>(null);
   const [topicCompetitors, setTopicCompetitors] = useState<TopicCompetitors[] | null>(null);
   const [funnelIntents, setFunnelIntents] = useState<FunnelIntent[] | null>(null);
+  const [funnelPrevious, setFunnelPrevious] = useState<FunnelIntent[] | null>(null);
   const [breakdownMetric, setBreakdownMetric] = useState<BreakdownMetric | null>(null);
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab | undefined>(undefined);
   // The window and filters the cards were last loaded with (the 24h view
@@ -541,6 +542,7 @@ export default function InsightsPage() {
       setTrendMarkers(insights.trendMarkers);
       setTopicCompetitors(insights.topicCompetitors);
       setFunnelIntents(insights.funnelShare ?? null);
+      setFunnelPrevious(insights.funnelSharePrevious ?? null);
       setHasAnyData(insights.hasAnyData);
       shown();
     },
@@ -741,12 +743,12 @@ export default function InsightsPage() {
     [filterOptions],
   );
   const availableTopics = useMemo<Topic[]>(() => topics ?? [], [topics]);
-  // Share of funnel: its stages, with the competitors' names the leaderboard shows.
+  // Share of funnel: its stages and their change, with the competitors' names the leaderboard shows.
   const funnel = useMemo(() => {
     if (!funnelIntents) return null;
-    const share = funnelShare(funnelIntents);
+    const share = funnelShare(funnelIntents, funnelPrevious);
     return hasStagedPrompts(share) ? share : null;
-  }, [funnelIntents]);
+  }, [funnelIntents, funnelPrevious]);
   const competitorNames = useMemo(
     () =>
       Object.fromEntries(

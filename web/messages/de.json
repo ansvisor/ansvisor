@@ -11640,6 +11640,8 @@
       "aCompetitor": "Ein Wettbewerber",
       "chooseBehind": "In der Phase Auswählen, die dem Kauf am nächsten ist, liegen Sie {gap} Punkte hinter {leader}.",
       "chooseLead": "In der Phase Auswählen, die dem Kauf am nächsten ist, führen Sie.",
+      "change": "{value} Pkt.",
+      "changeNote": "Neben Ihrem Anteil: seine Veränderung in Punkten gegenüber dem vorherigen Zeitraum.",
       "unstaged": "{count, plural, one {# beantworteter Prompt hat noch keine Phase: Seine Absicht wurde noch nicht ermittelt.} other {# beantwortete Prompts haben noch keine Phase: Ihre Absicht wurde noch nicht ermittelt.}}",
       "howTitle": "Wie Phasen zugeordnet werden",
       "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen. Lernen ist der obere Teil des Funnels (TOFU), Vergleichen die Mitte (MOFU) und Auswählen der untere Teil (BOFU)."
