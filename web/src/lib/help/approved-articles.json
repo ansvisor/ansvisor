@@ -3914,7 +3914,9 @@
         "filter opportunities",
         "bulk actions",
         "board view",
-        "opportunity status"
+        "opportunity status",
+        "no new opportunities",
+        "allowance used up"
       ],
       "synonyms": [
         "content optimization",
@@ -3936,11 +3938,11 @@
         },
         {
           "heading": "What the counts count",
-          "text": "With **All Statuses**, the cards above the list count done and dismissed opportunities too, and say so. The **Available** count beside **Opportunities** counts only the ones still to do. Pick a status to count that status alone."
+          "text": "The **Available** count beside **Opportunities** counts only the ones still to do, whatever the list shows. The pager under the list, such as **1–25 of 265**, counts the status you pick: with **All Statuses**, done and dismissed opportunities too."
         },
         {
           "heading": "What each row shows",
-          "text": "- the action to take, with what it was built for: a topic and its number of prompts, **Single prompt**, or the Action Center action it came from;\n- when it was **Suggested**, with a dot on the rows suggested since your last visit;\n- its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;\n- its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;\n- its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.\n\nAbove the list, cards count the **Total Opportunities** and the **High Impact** ones, and give the **Avg. Score**. On plans with monthly limits, **This billing period** shows how many new opportunities and content briefs are left, and when they reset."
+          "text": "- the action to take, with what it was built for: a topic and its number of prompts, **Single prompt**, or the Action Center action it came from;\n- when it was **Suggested**, with a dot on the rows suggested since your last visit;\n- its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;\n- its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;\n- its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.\n\nThe page opens on the list itself. On plans with monthly limits, **This billing period** above it shows how many new opportunities and content briefs are left, and when they reset."
         },
         {
           "heading": "In your language",
@@ -3996,7 +3998,7 @@
         },
         {
           "heading": "Automatic suggestions",
-          "text": "After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:\n\n- **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.\n- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.\n\nWhen none can be added, a note above the list says why: every group has an opportunity, or the month's allowance is used up. Then Ansvisor also refreshes your prompt suggestions, at most weekly, so new prompts can open new groups."
+          "text": "After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:\n\n- **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.\n- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.\n\nWhen none can be added, the **(i)** beside **Available** says why: every group has an opportunity, or the month's allowance is used up (amber). Ansvisor then refreshes your prompt suggestions, at most weekly, so new prompts open new groups."
         },
         {
           "heading": "While the first tracking runs",

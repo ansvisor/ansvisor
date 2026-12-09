@@ -1,7 +1,7 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status]
+keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
 updated: 2026-12-09
@@ -19,7 +19,7 @@ Each Content page has the **Content** title, with the page's own line under it. 
 
 ## What the counts count
 
-With **All Statuses**, the cards above the list count done and dismissed opportunities too, and say so. The **Available** count beside **Opportunities** counts only the ones still to do. Pick a status to count that status alone.
+The **Available** count beside **Opportunities** counts only the ones still to do, whatever the list shows. The pager under the list, such as **1–25 of 265**, counts the status you pick: with **All Statuses**, done and dismissed opportunities too.
 
 ## What each row shows
 
@@ -29,7 +29,7 @@ With **All Statuses**, the cards above the list count done and dismissed opportu
 - its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;
 - its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.
 
-Above the list, cards count the **Total Opportunities** and the **High Impact** ones, and give the **Avg. Score**. On plans with monthly limits, **This billing period** shows how many new opportunities and content briefs are left, and when they reset.
+The page opens on the list itself. On plans with monthly limits, **This billing period** above it shows how many new opportunities and content briefs are left, and when they reset.
 
 ## In your language
 
@@ -126,7 +126,7 @@ After each day's tracking run, Ansvisor writes new opportunities by itself, on a
 - **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.
 - **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.
 
-When none can be added, a note above the list says why: every group has an opportunity, or the month's allowance is used up. Then Ansvisor also refreshes your prompt suggestions, at most weekly, so new prompts can open new groups.
+When none can be added, the **(i)** beside **Available** says why: every group has an opportunity, or the month's allowance is used up (amber). Ansvisor then refreshes your prompt suggestions, at most weekly, so new prompts open new groups.
 
 ## While the first tracking runs
 
