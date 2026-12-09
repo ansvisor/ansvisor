@@ -55,6 +55,7 @@ import {
   firstMonthOfferOn,
   isCloud,
   isSubscriptionActive,
+  NO_CARD_TRIAL,
   SUBSCRIBABLE_PLANS,
   getPlan,
   toPlanId,
@@ -1442,7 +1443,7 @@ export default function OnboardingPage() {
       setAutoStart('off');
       return;
     }
-    const planId: PlanId = 'growth';
+    const planId: PlanId = NO_CARD_TRIAL.startPlan;
     const chosen = {
       choice: startChoiceName('trial'),
       entry: 'auto',

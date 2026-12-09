@@ -182,6 +182,11 @@ export const NO_CARD_TRIAL = {
    * AI Overviews, a reason to try Growth (owner, 2026-12-04).
    */
   growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'] as readonly string[],
+  /**
+   * The plan the trial that starts by itself after sign-up is of (the
+   * onboarding's plan step); the public plan facts give its terms.
+   */
+  startPlan: 'growth' as 'starter' | 'growth',
 } as const;
 
 const isTrialOrActive = (status: unknown) => status === 'trialing' || status === 'active';
