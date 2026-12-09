@@ -150,7 +150,7 @@ describe('AppearanceSection', () => {
       [...card.querySelectorAll('input[name="appearance-open-in"]')].map(
         (input) => input.parentElement?.textContent,
       ),
-    ).toEqual(['Chat', 'Workspace', 'Last used']);
+    ).toEqual(['Last used', 'Workspace', 'Chat']);
     expect(checked('appearance-open-in')).toBe('workspace');
     await click(radio('appearance-open-in', 'chat'));
     expect(prefs.saveOpenIn).toHaveBeenCalledWith('chat');
