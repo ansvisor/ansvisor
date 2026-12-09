@@ -1,3 +1,4 @@
+import { LOST_PERIODS } from '@/lib/lost-prompts';
 import type { VisibilityRead } from '@/lib/visibility-reads';
 
 /**
@@ -179,12 +180,16 @@ export function citationsFiltersKey(filters: unknown): unknown | null {
   };
 }
 
-// ─── Lost this week ──────────────────────────────────────────────────────────
+// ─── Lost ────────────────────────────────────────────────────────────────────
 
-/** Lost this week's filters: its country and topic. */
+/**
+ * Lost's filters: its period, country and topic. A period getLostPrompts
+ * doesn't know reads the week, so it shares the week's entry.
+ */
 export function lostFiltersKey(filters: unknown): unknown {
   const f = obj(filters);
-  return { region: scalar(f?.region), topicId: scalar(f?.topicId) };
+  const period = (LOST_PERIODS as readonly unknown[]).includes(f?.period) ? f?.period : 'week';
+  return { period, region: scalar(f?.region), topicId: scalar(f?.topicId) };
 }
 
 // ─── The route's cached reads ────────────────────────────────────────────────
@@ -203,7 +208,8 @@ export const CACHED_VISIBILITY_READS: Partial<
   mentionsPerception: (args, now) => mentionsWindowKey(args[0], now),
   citationsOverview: (args) => citationsFiltersKey(args[0]),
   citationGaps: (args) => citationsFiltersKey(args[0]),
-  // Lost this week: the week ends on the brand's latest rollup day, which
-  // only a run moves, and a run bumps the data version.
+  // Lost: each period ends on the brand's latest rollup day, which only a
+  // run moves, and a run bumps the data version. The stored 30 days are
+  // stored right after the run, while the brand is still settling.
   lostPrompts: (args) => lostFiltersKey(args[0]),
 };
