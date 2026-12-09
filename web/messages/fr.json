@@ -10240,6 +10240,7 @@
       "sinceFirstTip": "Évolution depuis le premier audit du {date}",
       "issues": "Problèmes",
       "status": "Statut",
+      "work": "Travail",
       "lastAudit": "Dernier audit",
       "auto": "Auto",
       "autoTitle": "Audité par un audit automatique",

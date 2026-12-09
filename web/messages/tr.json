@@ -10219,6 +10219,7 @@
       "sinceFirstTip": "{date} tarihindeki ilk denetimden bu yana değişim",
       "issues": "Sorunlar",
       "status": "Durum",
+      "work": "Çalışma",
       "lastAudit": "Son denetim",
       "auto": "Otomatik",
       "autoTitle": "Otomatik denetim çalıştırmasıyla denetlendi",

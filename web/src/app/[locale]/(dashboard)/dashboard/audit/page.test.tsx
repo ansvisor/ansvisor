@@ -13,8 +13,9 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
  * list and action they had. On a read-only workspace (plan not active) Run
  * audit, by its button or Enter in the address, opens the upgrade dialog
  * instead of starting an audit. Pin, Exclude and Restore in the Issues list
- * (the Opportunities inbox) are for admins and managers. The first render
- * reads no more than it did before the redesign.
+ * (the Opportunities inbox), and a page's work status in Pages, are for
+ * admins and managers. The first render reads no more than it did before the
+ * redesign.
  */
 
 const audits = vi.hoisted(() => ({
@@ -24,6 +25,7 @@ const audits = vi.hoisted(() => ({
   getAuditHub: vi.fn(),
   getAuditHubExtras: vi.fn(),
   setOpportunityPrefs: vi.fn(),
+  setAuditPageWorkStatus: vi.fn(),
   getAuditSettings: vi.fn(),
   getAuditTemplates: vi.fn(),
   saveAuditSettings: vi.fn(),
@@ -72,10 +74,11 @@ vi.mock('./_site-trust-card', async () => {
 vi.mock('./_charts', () => ({ ScoreTrendChart: () => <div data-testid="score-chart" /> }));
 const pagesTable = vi.hoisted(() => ({
   props: null as null | {
-    pages: { key: string }[];
+    pages: { key: string; url: string; workStatus?: string | null }[];
     total: number;
     onLoadMore: () => void;
     onDeleteRun?: (id: string) => void;
+    onWorkStatus?: (page: { key: string; url: string }, status: string | null) => void;
     onSelect: (keys: string[], on: boolean) => void;
     headerAction?: ReactNode;
     toolbar?: ReactNode;
@@ -839,7 +842,7 @@ describe('SiteAuditPage Pages tab', () => {
     expect(document.querySelector('[role=dialog]')!.textContent).toContain('Audit 1 page');
   });
 
-  it('gives other members no delete', async () => {
+  it('gives other members no delete, and no work status to set', async () => {
     role.canManage = false;
     audits.getAuditHub.mockResolvedValue(
       hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
@@ -847,6 +850,56 @@ describe('SiteAuditPage Pages tab', () => {
     await render(false);
     await openTab('pages');
     expect(pagesTable.props!.onDeleteRun).toBeUndefined();
+    expect(pagesTable.props!.onWorkStatus).toBeUndefined();
+  });
+
+  it("shows a page's new work status at once, and the old one again when it isn't saved", async () => {
+    audits.getAuditHub.mockResolvedValue(
+      hub({
+        pages: {
+          pages: [{ ...row('one'), workStatus: 'todo' }, row('two')],
+          total: 2,
+          primaryHost: 'acme.com',
+        },
+      }),
+    );
+    let save!: () => void;
+    audits.setAuditPageWorkStatus.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        save = resolve;
+      }),
+    );
+    await render(false);
+    await openTab('pages');
+    const status = () => pagesTable.props!.pages.map((p) => p.workStatus ?? null);
+
+    await act(async () => {
+      void pagesTable.props!.onWorkStatus!(pagesTable.props!.pages[0], 'in_progress');
+    });
+    expect(audits.setAuditPageWorkStatus).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      ['https://acme.com/one'],
+      'in_progress',
+    );
+    expect(status()).toEqual(['in_progress', null]);
+    await act(async () => save());
+    expect(status()).toEqual(['in_progress', null]);
+
+    audits.setAuditPageWorkStatus.mockRejectedValueOnce(new Error('down'));
+    await act(async () => pagesTable.props!.onWorkStatus!(pagesTable.props!.pages[1], 'done'));
+    expect(status()).toEqual(['in_progress', null]);
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith('Failed to update status');
+  });
+
+  it('sets no work status on a read-only workspace: the upgrade dialog opens', async () => {
+    audits.getAuditHub.mockResolvedValue(
+      hub({ pages: { pages: [row('one')], total: 1, primaryHost: 'acme.com' } }),
+    );
+    await render(true);
+    await openTab('pages');
+    await act(async () => pagesTable.props!.onWorkStatus!(pagesTable.props!.pages[0], 'done'));
+    expect(openUpgrade).toHaveBeenCalledWith('Setting a work status needs a plan');
+    expect(audits.setAuditPageWorkStatus).not.toHaveBeenCalled();
   });
 
   it('says no pages are audited yet on an empty list', async () => {

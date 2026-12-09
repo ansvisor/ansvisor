@@ -43,6 +43,7 @@ import {
   getAuditHub,
   getAuditHubExtras,
   setOpportunityPrefs,
+  setAuditPageWorkStatus,
   getAuditSettings,
   getAuditTemplates,
   saveAuditSettings,
@@ -50,6 +51,7 @@ import {
   type AutoAuditRun,
   type AuditTemplate,
   type AuditedPage,
+  type AuditPageWorkStatus,
   type RecentAudit,
   type AuditOverview,
   type AuditOpportunities,
@@ -161,6 +163,7 @@ export default function SiteAuditPage() {
   // instead; the settings open to read, and their Save asks too.
   const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tWork = useTranslations('prompts.workStatus');
   const caughtError = useCaughtErrorText();
   const serverError = useServerErrorText();
 
@@ -586,6 +589,25 @@ export default function SiteAuditPage() {
       toast.error(caughtError(err, t('failed')));
     }
   };
+
+  // A page's work status shows at once, and goes back if it isn't saved.
+  const handleWorkStatus = guard(
+    async (page: AuditedPage, workStatus: AuditPageWorkStatus | null) => {
+      if (!activeBrandId) return;
+      const show = (status: AuditPageWorkStatus | null) =>
+        setPages((current) =>
+          current.map((p) => (p.key === page.key ? { ...p, workStatus: status } : p)),
+        );
+      show(workStatus);
+      try {
+        await setAuditPageWorkStatus(activeBrandId, [page.url], workStatus);
+      } catch (err) {
+        show(page.workStatus ?? null);
+        toast.error(serverError(err, tWork('updateFailed')));
+      }
+    },
+    { action: tActions('setWorkStatus') },
+  );
 
   const handleSelect = (keys: string[], on: boolean) =>
     setSelected((prev) => {
@@ -1247,6 +1269,7 @@ export default function SiteAuditPage() {
                 loadingMore={loadingMore}
                 onLoadMore={handleLoadMore}
                 onDeleteRun={canManage ? handleDelete : undefined}
+                onWorkStatus={canManage ? handleWorkStatus : undefined}
                 selected={selected}
                 onSelect={handleSelect}
                 templates={groupByTemplate ? templates : null}

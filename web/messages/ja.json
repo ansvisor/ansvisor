@@ -10226,6 +10226,7 @@
       "sinceFirstTip": "{date}の初回監査からの変化",
       "issues": "問題",
       "status": "ステータス",
+      "work": "作業",
       "lastAudit": "前回の監査",
       "auto": "自動",
       "autoTitle": "自動監査の実行によって監査済み",
