@@ -17293,8 +17293,8 @@
       "intent": "Intentie",
       "intentTip": "De zoekintentie die door AI-analyse is gedetecteerd. Verschillende intenties laten zien hoe gebruikers hun vragen formuleren.",
       "intentTipShort": "De gedetecteerde zoekintentie.",
-      "opportunityTitle": "Prompts met hoge kans",
       "opportunitySub": "Prompts met de hoogste geschatte vraag naar AI-zoekopdrachten",
+      "tabOpportunity": "Hoge kans",
       "opportunity": "Kans",
       "levelHigh": "Hoog",
       "levelMedium": "Gemiddeld"

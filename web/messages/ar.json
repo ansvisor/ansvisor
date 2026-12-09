@@ -17278,8 +17278,8 @@
       "intent": "النية",
       "intentTip": "نية البحث التي كشفها تحليل الذكاء الاصطناعي. تشير النوايا المختلفة إلى كيفية صياغة المستخدمين لاستعلاماتهم.",
       "intentTipShort": "نية البحث المكتشفة.",
-      "opportunityTitle": "Prompts عالية الفرصة",
       "opportunitySub": "Prompts ذات أعلى طلب مقدّر على البحث بالذكاء الاصطناعي",
+      "tabOpportunity": "فرصة عالية",
       "opportunity": "الفرصة",
       "levelHigh": "مرتفعة",
       "levelMedium": "متوسطة"

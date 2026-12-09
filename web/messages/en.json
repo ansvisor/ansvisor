@@ -16906,8 +16906,8 @@
       "intent": "Intent",
       "intentTip": "The search intent detected by AI analysis. Different intents indicate how users frame their queries.",
       "intentTipShort": "The detected search intent.",
-      "opportunityTitle": "High Opportunity Prompts",
       "opportunitySub": "Prompts with highest estimated AI search demand",
+      "tabOpportunity": "High opportunity",
       "opportunity": "Opportunity",
       "levelHigh": "High",
       "levelMedium": "Medium"

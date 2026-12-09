@@ -17306,8 +17306,8 @@
       "intent": "Intention",
       "intentTip": "L'intention de recherche détectée par l'analyse IA. Des intentions différentes montrent comment les utilisateurs formulent leurs requêtes.",
       "intentTipShort": "L'intention de recherche détectée.",
-      "opportunityTitle": "Prompts à fort potentiel",
       "opportunitySub": "Prompts avec la demande de recherche IA estimée la plus élevée",
+      "tabOpportunity": "Fort potentiel",
       "opportunity": "Potentiel",
       "levelHigh": "Élevé",
       "levelMedium": "Moyen"

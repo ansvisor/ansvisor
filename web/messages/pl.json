@@ -17287,8 +17287,8 @@
       "intent": "Intencja",
       "intentTip": "Intencja wyszukiwania wykryta przez analizę AI. Różne intencje pokazują, jak użytkownicy formułują zapytania.",
       "intentTipShort": "Wykryta intencja wyszukiwania.",
-      "opportunityTitle": "Prompty o dużej szansie",
       "opportunitySub": "Prompty o najwyższym szacowanym popycie na wyszukiwanie AI",
+      "tabOpportunity": "Duża szansa",
       "opportunity": "Szansa",
       "levelHigh": "Wysoka",
       "levelMedium": "Średnia"
