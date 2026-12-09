@@ -22515,6 +22515,47 @@
       "upgrade": "Tarif upgraden"
     },
     "showAllBrands": "Alle meine Marken anzeigen",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Alle Marken des Kontos auf einem Bildschirm. Die Sichtbarkeit ist der KI-Sichtbarkeitswert der letzten 7 Tage.",
+      "allBrands": "Alle Marken",
+      "allBrandsSub": "{count, plural, one {# Marke · Portfolio} other {# Marken · Portfolio}}",
+      "cards": {
+        "brands": "Marken des Kontos",
+        "brandsSub": "Die Marken, die Sie sehen können",
+        "visibility": "Durchschnittliche Sichtbarkeit",
+        "visibilityNoChange": "Noch keine Veränderung zum Vergleichen",
+        "thisWeek": "diese Woche",
+        "down": "Marken im Minus diese Woche",
+        "downSub": "{count, plural, one {# verlorener Prompt insgesamt} other {# verlorene Prompts insgesamt}}",
+        "actions": "Offene Aktionen",
+        "actionsSub": "Neu, in Bearbeitung oder pausiert"
+      },
+      "tableTitle": "Marken des Kontos",
+      "sortLabel": "Marken sortieren",
+      "sorts": {
+        "drops": "Verluste zuerst",
+        "visibility": "Sichtbarkeit",
+        "actions": "Offene Aktionen",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marke",
+        "visibility": "Sichtbarkeit · {weeks} Wochen",
+        "change": "Veränderung",
+        "lost": "Verlorene Prompts",
+        "actions": "Offene Aktionen",
+        "report": "Letzter Bericht"
+      },
+      "openBrand": "Sichtbarkeit für {name} öffnen",
+      "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",
+      "trendLabel": "Sichtbarkeit nach Woche: {values}",
+      "changeLabel": "{change} Punkte seit letzter Woche",
+      "noReport": "Noch kein Bericht",
+      "footer": "Klicken Sie auf eine Zeile, um die Sichtbarkeit der Marke zu öffnen. Die Linie zeigt die Sichtbarkeit der letzten {weeks} Wochen, jede Marke auf ihrer eigenen Skala.",
+      "loadFailed": "Das Portfolio konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    },
     "visitBrandSettings": "Markeneinstellungen aufrufen",
     "workspaceSettings": "Workspace-Einstellungen",
     "editBrand": "Marke bearbeiten",

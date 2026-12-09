@@ -1,5 +1,5 @@
 {
-  "_note": "Given to every translation call. keepInEnglish terms stay as written (they may take local suffixes, e.g. Turkish Prompt'lar). terms: usage-checked choices per locale, from LOC spec 8.2; add the source of each choice when a term is verified. Admin, Manager and Member are the workspace's role names (with their plurals): always the term given here, and Admin and Manager never as the same word.",
+  "_note": "Given to every translation call. keepInEnglish terms stay as written (they may take local suffixes, e.g. Turkish Prompt'lar). terms: usage-checked choices per locale, from LOC spec 8.2; add the source of each choice when a term is verified. Admin, Manager and Member are the workspace's role names (with their plurals): always the term given here, and Admin and Manager never as the same word. Portfolio and the account's brands: an agency or a company with several brands may use it, so never say client, customer or agency (the account's brands, all brands, add a brand), in any language.",
   "keepInEnglish": [
     "slot",
     "Playbook",
@@ -237,6 +237,20 @@
       "zh-CN": "审核中",
       "ko": "검토 중",
       "ar": "قيد المراجعة"
+    },
+    "Portfolio": {
+      "tr": "Portföy",
+      "de": "Portfolio",
+      "fr": "Portefeuille",
+      "es": "Cartera",
+      "it": "Portafoglio",
+      "pt-BR": "Portfólio",
+      "nl": "Portfolio",
+      "pl": "Portfolio",
+      "ja": "ポートフォリオ",
+      "zh-CN": "品牌组合",
+      "ko": "포트폴리오",
+      "ar": "المحفظة"
     },
     "Source classes": {
       "tr": "Kaynak sınıfları",

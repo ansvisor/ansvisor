@@ -22510,6 +22510,47 @@
       "upgrade": "Fazer upgrade do plano"
     },
     "showAllBrands": "Mostrar todas as minhas marcas",
+    "portfolio": {
+      "title": "Portfólio",
+      "subtitle": "Todas as marcas da conta em uma só tela. A visibilidade é a pontuação de visibilidade em IA dos últimos 7 dias.",
+      "allBrands": "Todas as marcas",
+      "allBrandsSub": "{count, plural, one {# marca · Portfólio} other {# marcas · Portfólio}}",
+      "cards": {
+        "brands": "Marcas da conta",
+        "brandsSub": "As marcas que você pode ver",
+        "visibility": "Visibilidade média",
+        "visibilityNoChange": "Ainda não há variação para comparar",
+        "thisWeek": "nesta semana",
+        "down": "Marcas em queda nesta semana",
+        "downSub": "{count, plural, one {# prompt perdido no total} other {# prompts perdidos no total}}",
+        "actions": "Ações abertas",
+        "actionsSub": "Novas, em andamento ou em espera"
+      },
+      "tableTitle": "Marcas da conta",
+      "sortLabel": "Ordenar as marcas",
+      "sorts": {
+        "drops": "Quedas primeiro",
+        "visibility": "Visibilidade",
+        "actions": "Ações abertas",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marca",
+        "visibility": "Visibilidade · {weeks} semanas",
+        "change": "Variação",
+        "lost": "Prompts perdidos",
+        "actions": "Ações abertas",
+        "report": "Último relatório"
+      },
+      "openBrand": "Abrir a Visibilidade de {name}",
+      "rowFailed": "Não foi possível ler os números desta marca",
+      "trendLabel": "Visibilidade por semana: {values}",
+      "changeLabel": "{change} pontos desde a semana passada",
+      "noReport": "Ainda sem relatório",
+      "footer": "Clique em uma linha para abrir a Visibilidade da marca. A linha mostra a visibilidade das últimas {weeks} semanas, cada marca na sua própria escala.",
+      "loadFailed": "Não foi possível carregar o portfólio.",
+      "retry": "Tentar novamente"
+    },
     "visitBrandSettings": "Acessar configurações da marca",
     "workspaceSettings": "Configurações do espaço de trabalho",
     "editBrand": "Editar marca",

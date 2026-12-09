@@ -4,14 +4,14 @@ route: /dashboard/settings/brands
 keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand]
 synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [web/src/components/settings/brands-section.tsx, web/src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx]
 ---
-Your brands and their settings are in **Settings › Brands**, the first section under **Brand & data**. You get there three ways: **Brands** in the Settings menu, the gear beside the brand at the top of the left menu, or **Show My All Brands** in the brand menu. Older links to the brands page still open here.
+Your brands and their settings are in **Settings › Brands**, the first section under **Brand & data**. You get there three ways: **Brands** in the Settings menu, the gear beside the brand at the top of the left menu, or **Show My All Brands** in the brand menu. Older links to the brands page still open here. **All brands**, at the top of the brand menu when you can see two brands or more, opens **Portfolio** instead: your brands' figures side by side.
 
 ## The brands list
 

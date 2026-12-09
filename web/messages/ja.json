@@ -22504,6 +22504,47 @@
       "upgrade": "プランをアップグレード"
     },
     "showAllBrands": "すべてのブランドを表示",
+    "portfolio": {
+      "title": "ポートフォリオ",
+      "subtitle": "アカウントのすべてのブランドを1画面で。視認性は直近7日間のAI視認性スコアです。",
+      "allBrands": "すべてのブランド",
+      "allBrandsSub": "{count, plural, other {#ブランド · ポートフォリオ}}",
+      "cards": {
+        "brands": "アカウントのブランド",
+        "brandsSub": "閲覧できるブランド",
+        "visibility": "平均視認性",
+        "visibilityNoChange": "比較できる変化はまだありません",
+        "thisWeek": "今週",
+        "down": "今週下がったブランド",
+        "downSub": "{count, plural, other {失ったプロンプト 合計#件}}",
+        "actions": "未完了のアクション",
+        "actionsSub": "新規、進行中、保留中"
+      },
+      "tableTitle": "アカウントのブランド",
+      "sortLabel": "ブランドを並べ替え",
+      "sorts": {
+        "drops": "下落順",
+        "visibility": "視認性",
+        "actions": "未完了のアクション",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "ブランド",
+        "visibility": "視認性 · {weeks}週間",
+        "change": "変化",
+        "lost": "失ったプロンプト",
+        "actions": "未完了のアクション",
+        "report": "最新のレポート"
+      },
+      "openBrand": "{name}の視認性を開く",
+      "rowFailed": "このブランドの数値を読み込めませんでした",
+      "trendLabel": "週ごとの視認性：{values}",
+      "changeLabel": "先週から{change}ポイント",
+      "noReport": "レポートはまだありません",
+      "footer": "行をクリックするとブランドの視認性が開きます。線は直近{weeks}週間の視認性で、ブランドごとに目盛りが異なります。",
+      "loadFailed": "ポートフォリオを読み込めませんでした。",
+      "retry": "再試行"
+    },
     "visitBrandSettings": "ブランド設定に移動",
     "workspaceSettings": "ワークスペース設定",
     "editBrand": "ブランドを編集",

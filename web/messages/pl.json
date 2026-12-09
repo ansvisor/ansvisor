@@ -22499,6 +22499,47 @@
       "upgrade": "Zmień plan"
     },
     "showAllBrands": "Pokaż wszystkie moje marki",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Wszystkie marki konta na jednym ekranie. Widoczność to wynik widoczności w AI z ostatnich 7 dni.",
+      "allBrands": "Wszystkie marki",
+      "allBrandsSub": "{count, plural, one {# marka · Portfolio} few {# marki · Portfolio} many {# marek · Portfolio} other {# marki · Portfolio}}",
+      "cards": {
+        "brands": "Marki konta",
+        "brandsSub": "Marki, które widzisz",
+        "visibility": "Średnia widoczność",
+        "visibilityNoChange": "Brak jeszcze zmiany do porównania",
+        "thisWeek": "w tym tygodniu",
+        "down": "Marki ze spadkiem w tym tygodniu",
+        "downSub": "{count, plural, one {łącznie # utracony prompt} few {łącznie # utracone prompty} many {łącznie # utraconych promptów} other {łącznie # utraconego promptu}}",
+        "actions": "Otwarte działania",
+        "actionsSub": "Nowe, w toku lub wstrzymane"
+      },
+      "tableTitle": "Marki konta",
+      "sortLabel": "Sortuj marki",
+      "sorts": {
+        "drops": "Najpierw spadki",
+        "visibility": "Widoczność",
+        "actions": "Otwarte działania",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marka",
+        "visibility": "Widoczność · {weeks} tyg.",
+        "change": "Zmiana",
+        "lost": "Utracone prompty",
+        "actions": "Otwarte działania",
+        "report": "Ostatni raport"
+      },
+      "openBrand": "Otwórz Widoczność marki {name}",
+      "rowFailed": "Nie udało się odczytać danych tej marki",
+      "trendLabel": "Widoczność według tygodni: {values}",
+      "changeLabel": "{change} pkt od zeszłego tygodnia",
+      "noReport": "Brak raportu",
+      "footer": "Kliknij wiersz, aby otworzyć Widoczność marki. Linia pokazuje widoczność z ostatnich {weeks} tygodni, każda marka we własnej skali.",
+      "loadFailed": "Nie udało się wczytać portfolio.",
+      "retry": "Spróbuj ponownie"
+    },
     "visitBrandSettings": "Przejdź do ustawień marki",
     "workspaceSettings": "Ustawienia przestrzeni roboczej",
     "editBrand": "Edytuj markę",

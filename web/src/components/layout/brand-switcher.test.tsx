@@ -145,18 +145,19 @@ describe('BrandSwitcher', () => {
     expect(onNavigate).toHaveBeenCalled();
   });
 
-  it('lists the brands, then all brands, a new one and the demo brand', async () => {
+  it('lists all brands (Portfolio), the brands, then all brands, a new one and the demo brand', async () => {
     await render();
     const items = await openMenu();
-    expect(items).toHaveLength(5);
-    expect(items[0].textContent).toContain('acme.example');
-    expect(items[1].textContent).toContain('globex.example');
-    expect(items.slice(2).map((i) => i.textContent?.trim())).toEqual([
+    expect(items).toHaveLength(6);
+    expect(items[0].textContent).toBe('All brands2 brands · Portfolio');
+    expect(items[1].textContent).toContain('acme.example');
+    expect(items[2].textContent).toContain('globex.example');
+    expect(items.slice(3).map((i) => i.textContent?.trim())).toEqual([
       'Show My All Brands',
       'Add Brand',
       'Show the demo brand',
     ]);
-    await act(async () => items[2].click());
+    await act(async () => items[3].click());
     expect(push).toHaveBeenCalledWith('/dashboard/settings/brands');
     expect(onNavigate).toHaveBeenCalled();
   });
@@ -164,7 +165,7 @@ describe('BrandSwitcher', () => {
   it("switches brands in place, or to the same page of a brand's own pages", async () => {
     await render();
     let items = await openMenu();
-    await act(async () => items[1].click());
+    await act(async () => items[2].click());
     expect(store.setActiveBrand).toHaveBeenCalledWith('b2');
     expect(push).not.toHaveBeenCalled();
 
@@ -174,14 +175,14 @@ describe('BrandSwitcher', () => {
     nav.pathname = '/dashboard/settings/brands/b1';
     await render();
     items = await openMenu();
-    await act(async () => items[1].click());
+    await act(async () => items[2].click());
     expect(push).toHaveBeenCalledWith('/dashboard/settings/brands/b2');
   });
 
   it('adds a brand on its own page', async () => {
     await render();
     const items = await openMenu();
-    await act(async () => items[3].click());
+    await act(async () => items[4].click());
     expect(push).toHaveBeenCalledWith('/dashboard/brands/new');
   });
 
@@ -193,7 +194,7 @@ describe('BrandSwitcher', () => {
       upgrade: 'billing',
     });
     await render();
-    await act(async () => (await openMenu())[3].click());
+    await act(async () => (await openMenu())[4].click());
     expect(getBrandRoom).toHaveBeenCalledOnce();
     expect(push).not.toHaveBeenCalled();
     const dialog = document.querySelector('[role="dialog"]')!;
@@ -206,7 +207,7 @@ describe('BrandSwitcher', () => {
   it('offers Growth a brand added to its plan, and opens the form when the check fails', async () => {
     getBrandRoom.mockResolvedValue({ full: true, max: 4, planName: 'Growth', upgrade: 'add_on' });
     await render();
-    await act(async () => (await openMenu())[3].click());
+    await act(async () => (await openMenu())[4].click());
     const dialog = document.querySelector('[role="dialog"]')!;
     expect(dialog.textContent).toContain('Your Growth plan includes 4 brands');
     const addOn = [...dialog.querySelectorAll('a')].find(
@@ -220,14 +221,14 @@ describe('BrandSwitcher', () => {
     root = createRoot(container);
     getBrandRoom.mockRejectedValue(new Error('offline'));
     await render();
-    await act(async () => (await openMenu())[3].click());
+    await act(async () => (await openMenu())[4].click());
     expect(push).toHaveBeenCalledWith('/dashboard/brands/new');
   });
 
   it('adds no brand on a read-only workspace: Add Brand opens the upgrade dialog', async () => {
     await render(false, true);
     const items = await openMenu();
-    await act(async () => items[3].click());
+    await act(async () => items[4].click());
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Adding brands needs a plan');
     expect(push).not.toHaveBeenCalled();
     // The mobile menu closes first, so the dialog isn't left behind it.
@@ -236,7 +237,7 @@ describe('BrandSwitcher', () => {
       openUpgrade.mock.invocationCallOrder[0],
     );
     // All brands is reading: it stays open.
-    await act(async () => (await openMenu())[2].click());
+    await act(async () => (await openMenu())[3].click());
     expect(push).toHaveBeenCalledWith('/dashboard/settings/brands');
 
     // With no brand yet, the menu is the Add Brand button.
@@ -258,7 +259,7 @@ describe('BrandSwitcher', () => {
     role.canManage = false;
     await render();
     const items = await openMenu();
-    expect(items.map((i) => i.textContent?.trim()).slice(2)).toEqual(['Show My All Brands']);
+    expect(items.map((i) => i.textContent?.trim()).slice(3)).toEqual(['Show My All Brands']);
 
     act(() => root.unmount());
     document.body.replaceChildren(container);
@@ -274,6 +275,34 @@ describe('BrandSwitcher', () => {
     store.loaded = false;
     await render();
     expect(container.textContent).toBe('');
+  });
+
+  // Development plan, item 06: Portfolio, for an account with two brands or more.
+  it('opens Portfolio from All brands', async () => {
+    await render();
+    await act(async () => (await openMenu())[0].click());
+    expect(push).toHaveBeenCalledWith('/dashboard/portfolio');
+    expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it('is named All brands on Portfolio, and opens a brand picked there on its Visibility', async () => {
+    nav.pathname = '/dashboard/portfolio';
+    await render();
+    expect(trigger().textContent).toBe('All brands');
+    const items = await openMenu();
+    // All brands is the one checked, not the brand selected before.
+    expect(items[0].querySelector('svg.text-primary')).not.toBeNull();
+    expect(items[1].querySelector('svg.text-primary')).toBeNull();
+    await act(async () => items[2].click());
+    expect(store.setActiveBrand).toHaveBeenCalledWith('b2');
+    expect(push).toHaveBeenCalledWith('/dashboard/insights');
+  });
+
+  it('offers no All brands with one brand of its own: the demo brand is not one', async () => {
+    store.brands = [brand('b1', 'Acme'), brand('demo', 'Brewline Coffee', true)];
+    await render();
+    const items = await openMenu();
+    expect(items.some((i) => i.textContent?.startsWith('All brands'))).toBe(false);
   });
 
   it('has no room for the settings link when the sidebar is collapsed', async () => {

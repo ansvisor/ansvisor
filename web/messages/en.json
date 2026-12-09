@@ -22123,6 +22123,47 @@
       "upgrade": "Upgrade plan"
     },
     "showAllBrands": "Show My All Brands",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Every brand in the account on one screen. Visibility is the AI visibility score of the last 7 days.",
+      "allBrands": "All brands",
+      "allBrandsSub": "{count, plural, one {# brand · Portfolio} other {# brands · Portfolio}}",
+      "cards": {
+        "brands": "Account brands",
+        "brandsSub": "The brands you can see",
+        "visibility": "Average visibility",
+        "visibilityNoChange": "No change to compare yet",
+        "thisWeek": "this week",
+        "down": "Brands down this week",
+        "downSub": "{count, plural, one {# lost prompt in all} other {# lost prompts in all}}",
+        "actions": "Open actions",
+        "actionsSub": "New, in progress or on hold"
+      },
+      "tableTitle": "Account brands",
+      "sortLabel": "Sort the brands",
+      "sorts": {
+        "drops": "Drops first",
+        "visibility": "Visibility",
+        "actions": "Open actions",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Brand",
+        "visibility": "Visibility · {weeks} weeks",
+        "change": "Change",
+        "lost": "Lost prompts",
+        "actions": "Open actions",
+        "report": "Last report"
+      },
+      "openBrand": "Open Visibility for {name}",
+      "rowFailed": "Couldn't read this brand's figures",
+      "trendLabel": "Visibility by week: {values}",
+      "changeLabel": "{change} points since last week",
+      "noReport": "No report yet",
+      "footer": "Click a row to open the brand's Visibility. The line is the last {weeks} weeks' visibility, each brand on its own scale.",
+      "loadFailed": "Couldn't load the portfolio.",
+      "retry": "Try again"
+    },
     "visitBrandSettings": "Visit Brand Setting",
     "workspaceSettings": "Workspace Settings",
     "editBrand": "Edit Brand",

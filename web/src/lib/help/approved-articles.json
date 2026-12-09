@@ -6541,7 +6541,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -6573,7 +6573,7 @@
         },
         {
           "heading": "How a menu is worked out",
-          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it."
+          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it. **Portfolio**, first in the menu for anyone who can see two brands or more, isn't a section: menus and work areas don't hide it."
         }
       ]
     },

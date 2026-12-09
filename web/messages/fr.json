@@ -22518,6 +22518,47 @@
       "upgrade": "Changer de forfait"
     },
     "showAllBrands": "Afficher toutes mes marques",
+    "portfolio": {
+      "title": "Portefeuille",
+      "subtitle": "Toutes les marques du compte sur un seul écran. La visibilité est le score de visibilité IA des 7 derniers jours.",
+      "allBrands": "Toutes les marques",
+      "allBrandsSub": "{count, plural, one {# marque · Portefeuille} other {# marques · Portefeuille}}",
+      "cards": {
+        "brands": "Marques du compte",
+        "brandsSub": "Les marques que vous pouvez voir",
+        "visibility": "Visibilité moyenne",
+        "visibilityNoChange": "Pas encore d'évolution à comparer",
+        "thisWeek": "cette semaine",
+        "down": "Marques en baisse cette semaine",
+        "downSub": "{count, plural, one {# prompt perdu au total} other {# prompts perdus au total}}",
+        "actions": "Actions ouvertes",
+        "actionsSub": "Nouvelles, en cours ou en pause"
+      },
+      "tableTitle": "Marques du compte",
+      "sortLabel": "Trier les marques",
+      "sorts": {
+        "drops": "Baisses d'abord",
+        "visibility": "Visibilité",
+        "actions": "Actions ouvertes",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marque",
+        "visibility": "Visibilité · {weeks} semaines",
+        "change": "Évolution",
+        "lost": "Prompts perdus",
+        "actions": "Actions ouvertes",
+        "report": "Dernier rapport"
+      },
+      "openBrand": "Ouvrir la Visibilité de {name}",
+      "rowFailed": "Impossible de lire les chiffres de cette marque",
+      "trendLabel": "Visibilité par semaine : {values}",
+      "changeLabel": "{change} points depuis la semaine dernière",
+      "noReport": "Pas encore de rapport",
+      "footer": "Cliquez sur une ligne pour ouvrir la Visibilité de la marque. La courbe montre la visibilité des {weeks} dernières semaines, chaque marque sur sa propre échelle.",
+      "loadFailed": "Impossible de charger le portefeuille.",
+      "retry": "Réessayer"
+    },
     "visitBrandSettings": "Accéder aux paramètres de la marque",
     "workspaceSettings": "Paramètres de l'espace de travail",
     "editBrand": "Modifier la marque",

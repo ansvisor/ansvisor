@@ -4,8 +4,8 @@ route: /dashboard/settings/menu-access
 keywords: [menu access, hide menu sections, role menu, customize menu, sidebar sections, page tabs, menu preview, connect ai apps, mcp button]
 synonyms: [hide pages from users, left menu per role, restrict menu, simplify sidebar, hide the mcp button]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-06
+updated: 2026-12-08
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -55,4 +55,4 @@ Only admins choose who changes menus. A manager who becomes another role stops c
 
 A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.
 
-**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it.
+**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it. **Portfolio**, first in the menu for anyone who can see two brands or more, isn't a section: menus and work areas don't hide it.
