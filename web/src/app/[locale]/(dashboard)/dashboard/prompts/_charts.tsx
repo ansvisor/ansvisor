@@ -109,7 +109,9 @@ export function PlatformVolumeChart({
                   <p className="text-muted-foreground">
                     {t('estQueries')}{' '}
                     <span className="font-medium text-foreground">
-                      {formatEstimateRange(scaleEstimate(totalRange, row.share))}
+                      {formatEstimateRange(scaleEstimate(totalRange, row.share), {
+                        compact: true,
+                      })}
                     </span>
                   </p>
                   <p className="text-muted-foreground">

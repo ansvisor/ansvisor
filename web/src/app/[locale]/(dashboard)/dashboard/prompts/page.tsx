@@ -2679,7 +2679,12 @@ export default function PromptsPage() {
                   value={
                     // The range, then its Estimate badge beneath (PROMPT-013 mockup).
                     <span className="flex flex-col items-start gap-1">
-                      <EstimateRange estimate={totalEstimate} kind="total" className="text-2xl" />
+                      <EstimateRange
+                        estimate={totalEstimate}
+                        kind="total"
+                        compact
+                        className="text-2xl"
+                      />
                       <EstimateBadge estimate={totalEstimate} kind="total" />
                     </span>
                   }
@@ -2699,6 +2704,7 @@ export default function PromptsPage() {
                       <EstimateRange
                         estimate={averagePerPrompt}
                         kind="average"
+                        compact
                         className="text-2xl"
                       />
                       <EstimateBadge estimate={averagePerPrompt} kind="average" />
@@ -2798,6 +2804,7 @@ export default function PromptsPage() {
                             <EstimateRange
                               estimate={estimateOf(row)}
                               handle={volumeTableNote}
+                              compact
                               className="text-sm font-semibold"
                             />
                           </TableCell>
@@ -2874,6 +2881,7 @@ export default function PromptsPage() {
                               <EstimateRange
                                 estimate={estimateOf(row)}
                                 handle={opportunityTableNote}
+                                compact
                                 className="text-sm font-semibold"
                               />
                             </TableCell>
