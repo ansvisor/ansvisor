@@ -163,12 +163,13 @@ describe('the reads', () => {
     ).toLowerCase();
     // 00592 (the funnel stage filter) gives the reads a last argument,
     // p_intents; 00593 rewrites some of their day bounds; 00595 has the
-    // refresh set Lost this week's stored view aside.
+    // refresh set Lost this week's stored view aside; 00596 reads the KPI
+    // series' competitor mentions faster.
     const later: Record<string, RegExp> = {
       refresh_insights_daily: /^00595_/,
       insights_aggregates_daily: /^0059[23]_/,
       insights_aggregates: /^00592_/,
-      insights_kpi_series: /^0059[23]_/,
+      insights_kpi_series: /^0059[236]_/,
       insights_same_prompt_compare: /^00592_/,
       insights_same_prompt_compare_daily: /^00592_/,
     };
