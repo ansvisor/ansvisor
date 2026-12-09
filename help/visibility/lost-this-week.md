@@ -4,14 +4,14 @@ route: /dashboard/insights/lost
 keywords: [lost this week, lost prompts, lost spots, dropped out, moved down, took your place, back from last week, win back, compare answers, cited pages, weekly losses]
 synonyms: [which prompts did we lose, where did we drop, who replaced us, prompts we stopped appearing in, lost rankings, what changed this week]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-12-08
+updated: 2026-12-09
+last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [docs/guides/answer-engine-insights.mdx]
 ---
-**Lost this week** is a tab of **Visibility**, next to **Overview**. It lists the prompts where AI answers named you last week and no longer do, or name you much lower, and who took your place. Open it from the tabs under Visibility's header. If the **Overview** is hidden from your menu, this tab is hidden too.
+**Lost this week** is a tab of **Visibility**, next to **Overview**. It lists the prompts where AI answers named you last week and no longer do, or name you much lower, and who took your place. Open it from the tabs under Visibility's header. It has its own line in **Settings › Menu access**, so an admin can hide it from a role's menu without hiding the **Overview**, or the other way round.
 
 ## What counts as a lost spot
 

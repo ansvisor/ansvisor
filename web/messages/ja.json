@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "概要",
+    "lostThisWeek": "今週失ったもの",
     "chat": "チャット",
     "chatSetUp": "設定",
     "actionCenter": "アクションセンター",
