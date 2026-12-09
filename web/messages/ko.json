@@ -18162,6 +18162,24 @@
       "nextRun": "다음 추적 실행 때 반영됩니다.",
       "failed": "가져오기에 실패했습니다. 다시 시도해 주세요."
     },
+    "board": {
+      "layout": "보드",
+      "label": "작업 상태별 Prompt",
+      "columns": {
+        "none": "작업 상태가 없는 Prompt",
+        "todo": "시작할 콘텐츠 작업",
+        "in_progress": "진행 중인 콘텐츠 작업",
+        "done": "완료된 콘텐츠 작업"
+      },
+      "empty": "Prompt가 없습니다",
+      "more": "{count}개 더 보기",
+      "visibility": "가시성",
+      "move": {
+        "none": "할 일에 추가",
+        "todo": "시작: 진행 중으로 이동",
+        "in_progress": "완료로 표시"
+      }
+    },
     "workStatus": {
       "todo": "할 일",
       "in_progress": "진행 중",

@@ -1,11 +1,11 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
+keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-09
+last_checked: 2026-12-09
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -82,6 +82,14 @@ Prompts show in full, wrapping onto as many lines as they need, in the table and
 **Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
+
+## See prompts as a board
+
+The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with how many prompts it holds. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones.
+
+A card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers move a card on with its button: no status to **To do**, **To do** to **In progress**, **In progress** to **Done**. Its **Work** chip sets any status, or clears it.
+
+The filters work as on the table, apart from **Work**: the columns are the work statuses. **Columns**, the page numbers and the bar for selected prompts belong to the table.
 
 ## Get prompt suggestions
 

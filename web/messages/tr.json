@@ -18182,6 +18182,24 @@
       "nextRun": "Bir sonraki takip çalıştırmasında işleme alınacaklar.",
       "failed": "İçe aktarma başarısız oldu. Lütfen tekrar deneyin."
     },
+    "board": {
+      "layout": "Pano",
+      "label": "Çalışma durumuna göre Prompt'lar",
+      "columns": {
+        "none": "Henüz çalışma durumu olmayan Prompt'lar",
+        "todo": "Başlanacak içerik işleri",
+        "in_progress": "Süren içerik işleri",
+        "done": "Biten içerik işleri"
+      },
+      "empty": "Burada Prompt yok",
+      "more": "{count} tane daha göster",
+      "visibility": "Görünürlük",
+      "move": {
+        "none": "Yapılacak'a ekle",
+        "todo": "Başla: Devam ediyor'a taşı",
+        "in_progress": "Tamamlandı olarak işaretle"
+      }
+    },
     "workStatus": {
       "todo": "Yapılacak",
       "in_progress": "Devam ediyor",

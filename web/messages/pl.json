@@ -18181,6 +18181,24 @@
       "nextRun": "Zostaną uwzględnione w następnym przebiegu śledzenia.",
       "failed": "Import nie powiódł się. Spróbuj ponownie."
     },
+    "board": {
+      "layout": "Tablica",
+      "label": "Prompty według statusu pracy",
+      "columns": {
+        "none": "Prompty bez statusu pracy",
+        "todo": "Praca nad treścią do rozpoczęcia",
+        "in_progress": "Praca nad treścią w toku",
+        "done": "Zakończona praca nad treścią"
+      },
+      "empty": "Brak Promptów",
+      "more": "Pokaż jeszcze {count}",
+      "visibility": "Widoczność",
+      "move": {
+        "none": "Dodaj do Do zrobienia",
+        "todo": "Rozpocznij: przenieś do W toku",
+        "in_progress": "Oznacz jako Gotowe"
+      }
+    },
     "workStatus": {
       "todo": "Do zrobienia",
       "in_progress": "W toku",

@@ -18200,6 +18200,24 @@
       "nextRun": "Ils seront pris en compte lors de la prochaine exécution de suivi.",
       "failed": "Échec de l'import. Veuillez réessayer."
     },
+    "board": {
+      "layout": "Kanban",
+      "label": "Prompts par statut de travail",
+      "columns": {
+        "none": "Prompts sans statut de travail",
+        "todo": "Travail de contenu à commencer",
+        "in_progress": "Travail de contenu en cours",
+        "done": "Travail de contenu terminé"
+      },
+      "empty": "Aucun Prompt ici",
+      "more": "Afficher {count} de plus",
+      "visibility": "Visibilité",
+      "move": {
+        "none": "Ajouter à À faire",
+        "todo": "Commencer : passer à En cours",
+        "in_progress": "Marquer comme Terminé"
+      }
+    },
     "workStatus": {
       "todo": "À faire",
       "in_progress": "En cours",

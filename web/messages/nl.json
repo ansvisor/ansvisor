@@ -18187,6 +18187,24 @@
       "nextRun": "Ze worden meegenomen in de volgende trackingrun.",
       "failed": "Importeren mislukt. Probeer het opnieuw."
     },
+    "board": {
+      "layout": "Bord",
+      "label": "Prompts per werkstatus",
+      "columns": {
+        "none": "Prompts zonder werkstatus",
+        "todo": "Contentwerk dat nog moet beginnen",
+        "in_progress": "Contentwerk dat loopt",
+        "done": "Afgerond contentwerk"
+      },
+      "empty": "Geen Prompts hier",
+      "more": "Nog {count} tonen",
+      "visibility": "Zichtbaarheid",
+      "move": {
+        "none": "Toevoegen aan Te doen",
+        "todo": "Starten: naar In uitvoering",
+        "in_progress": "Markeren als Klaar"
+      }
+    },
     "workStatus": {
       "todo": "Te doen",
       "in_progress": "In uitvoering",

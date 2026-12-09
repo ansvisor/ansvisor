@@ -5291,7 +5291,7 @@
         "stop tracking a location"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -5299,7 +5299,7 @@
         },
         {
           "heading": "The Locations view",
-          "text": "The **Table | Locations** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.\n\nAn **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table."
+          "text": "The **Table | Locations | Board** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.\n\nAn **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table."
         },
         {
           "heading": "A location as a table column",
@@ -5589,7 +5589,12 @@
         "bulk resume",
         "resume prompts",
         "skip a guide step",
-        "finish the guide"
+        "finish the guide",
+        "board",
+        "board view",
+        "kanban",
+        "prompts by work status",
+        "move a prompt to in progress"
       ],
       "synonyms": [
         "prompt list",
@@ -5598,7 +5603,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -5643,6 +5648,10 @@
         {
           "heading": "Choose your columns",
           "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "See prompts as a board",
+          "text": "The **Table | Locations | Board** switch, above the table, opens **Board**: one column per work status, **No status**, **To do**, **In progress** and **Done**, each with how many prompts it holds. A column keeps the table's order and shows 20 prompts; **Show more** adds the next ones.\n\nA card shows the prompt's **Visibility**, its performance (**Best**, **Good**, **Late** or **Missing**) and its topic; click the prompt to open it. Admins and managers move a card on with its button: no status to **To do**, **To do** to **In progress**, **In progress** to **Done**. Its **Work** chip sets any status, or clears it.\n\nThe filters work as on the table, apart from **Work**: the columns are the work statuses. **Columns**, the page numbers and the bar for selected prompts belong to the table."
         },
         {
           "heading": "Get prompt suggestions",
