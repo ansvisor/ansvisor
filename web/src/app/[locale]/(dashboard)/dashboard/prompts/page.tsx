@@ -1463,6 +1463,8 @@ export default function PromptsPage() {
   // One method note per table: these tables list every analyzed prompt.
   const volumeTableNote = useMemo(() => createEstimateNoteHandle(), []);
   const opportunityTableNote = useMemo(() => createEstimateNoteHandle(), []);
+  // The All tab cuts long prompts to one line, with "…": one tooltip shows them in full.
+  const volumePromptText = useMemo(() => createClampedTextHandle(), []);
   const activeBrand = useBrandStore(
     (s) => s.brands.find((brand) => brand.id === s.activeBrandId) ?? null,
   );
@@ -2922,7 +2924,11 @@ export default function PromptsPage() {
                           {filtered.map((row) => (
                             <TableRow key={row.id} className="hover:bg-muted/50">
                               <TableCell className="ps-6 font-medium text-sm max-w-[280px]">
-                                <span className="line-clamp-1">{row.promptText}</span>
+                                <ClampedText
+                                  handle={volumePromptText}
+                                  text={row.promptText}
+                                  render={<span className="block truncate" />}
+                                />
                               </TableCell>
 
                               <TableCell className="text-end tabular-nums text-sm text-muted-foreground">
@@ -2952,6 +2958,7 @@ export default function PromptsPage() {
                         </TableBody>
                       </Table>
                       <EstimateNoteTooltip handle={volumeTableNote} />
+                      <ClampedTextTooltip handle={volumePromptText} />
                       {filtered.length === 0 && (
                         <div className="py-10 text-center text-sm text-muted-foreground">
                           {tPrompts('noSearchMatch')}

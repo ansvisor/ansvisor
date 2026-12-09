@@ -5282,7 +5282,7 @@
         "insights tab"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -5294,7 +5294,7 @@
         },
         {
           "heading": "What the tab shows",
-          "text": "For analyzed prompts you see:\n\n- **Prompts Analyzed**, with how many keywords they cover, and **Total Est. AI Volume** and **Avg. AI Volume** across your prompts.\n- Two **Prompt Volumes** cards: a chart of the total by answer engine, and a table with two tabs, which its search box searches both of:\n  - **High opportunity**, open first: the prompts with the most estimated AI searches, each marked High or Medium. A low-confidence estimate isn't listed there on its own. With none on it, the table shows **All** alone.\n  - **All**: every analyzed prompt with its **Google Vol. (head terms)** and **Est. AI Vol.**\n- Each prompt's **Intent**: Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other.\n- **Similar Topics**: the most-searched keyword clusters across your prompts. **See all** opens its own page.\n- **AI Adoption Rate**: the share of Google searches that get an AI answer, used in every estimate."
+          "text": "For analyzed prompts you see:\n\n- **Prompts Analyzed**, with how many keywords they cover, and **Total Est. AI Volume** and **Avg. AI Volume** across your prompts.\n- Two **Prompt Volumes** cards: a chart of the total by answer engine, and a table with two tabs, both searchable:\n  - **High opportunity**, open first: the prompts with the most estimated AI searches, marked High or Medium; low-confidence estimates aren't listed on their own. With none, the table shows **All** alone.\n  - **All**: every analyzed prompt with its **Google Vol. (head terms)** and **Est. AI Vol.** Hover a cut prompt (…) to read it in full.\n- Each prompt's **Intent**: Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other.\n- **Similar Topics**: the most-searched keyword clusters across your prompts. **See all** opens its own page.\n- **AI Adoption Rate**: the share of Google searches that get an AI answer, used in every estimate."
         },
         {
           "heading": "Where else estimated volumes show",
