@@ -2620,6 +2620,37 @@
         "menu": "Esporta",
         "csv": "Esporta CSV",
         "excel": "Esporta Excel",
+        "ticket": {
+          "menu": "Copia per Jira, Linear o Notion",
+          "tabsLabel": "Copia come",
+          "all": "Tutti i dettagli",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Incolla il titolo e la descrizione in una nuova issue di Jira. La vista delle issue di Jira formatta il Markdown mentre lo incolli. Il suo stato non torna qui: segna l'azione come completata in Ansvisor.",
+            "linear": "Incolla il titolo e la descrizione in una nuova issue di Linear. Linear formatta il Markdown mentre lo incolli. Il suo stato non torna qui: segna l'azione come completata in Ansvisor.",
+            "notion": "Incolla il titolo come titolo di una nuova pagina Notion e la descrizione nella pagina. Notion formatta il Markdown mentre lo incolli. Il suo stato non torna qui: segna l'azione come completata in Ansvisor."
+          },
+          "titleField": "Titolo",
+          "descriptionField": "Descrizione",
+          "copyTitle": "Copia il titolo",
+          "copyDescription": "Copia la descrizione",
+          "titleCopied": "Titolo copiato",
+          "descriptionCopied": "Descrizione copiata",
+          "steps": {
+            "jira": "Aggiungi i passaggi come elenco numerato",
+            "linear": "Aggiungi i passaggi come checklist",
+            "notion": "Aggiungi i passaggi come checklist"
+          },
+          "why": "Aggiungi il perché e su cosa si misura",
+          "stepsHeading": "Passaggi ({done}/{total})",
+          "measuredHeading": "Misurata su ({count})",
+          "more": "…e altri {count}",
+          "trackedIn": "Monitorata in Ansvisor"
+        },
         "copied": "Azione {ref} copiata: {entity, select, prompts {{affected, plural, one {# prompt} other {# prompt}}, } pages {{affected, plural, one {# pagina} other {# pagine}}, } other {}}{tasks, plural, one {# attività} other {# attività}}, {signals, plural, one {# segnale} other {# segnali}}",
         "exportFailed": "Impossibile creare l'esportazione.",
         "preview": {

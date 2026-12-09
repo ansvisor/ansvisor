@@ -38,7 +38,10 @@
     "Framer",
     "Wix",
     "PostHog",
-    "OpenRouter"
+    "OpenRouter",
+    "Jira",
+    "Linear",
+    "Notion"
   ],
   "enforceKeep": ["Ansvisor"],
   "terms": {

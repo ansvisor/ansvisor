@@ -2621,6 +2621,37 @@
         "menu": "Export",
         "csv": "Export CSV",
         "excel": "Export Excel",
+        "ticket": {
+          "menu": "Copy for Jira, Linear or Notion",
+          "tabsLabel": "Copy as",
+          "all": "All details",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Paste the title and the description into a new Jira issue. Jira's issue view formats the Markdown as you paste it. Its status doesn't come back here: mark the action done in Ansvisor.",
+            "linear": "Paste the title and the description into a new Linear issue. Linear formats the Markdown as you paste it. Its status doesn't come back here: mark the action done in Ansvisor.",
+            "notion": "Paste the title as a new Notion page's title, and the description into the page. Notion formats the Markdown as you paste it. Its status doesn't come back here: mark the action done in Ansvisor."
+          },
+          "titleField": "Title",
+          "descriptionField": "Description",
+          "copyTitle": "Copy the title",
+          "copyDescription": "Copy the description",
+          "titleCopied": "Title copied",
+          "descriptionCopied": "Description copied",
+          "steps": {
+            "jira": "Add the steps as a numbered list",
+            "linear": "Add the steps as a checklist",
+            "notion": "Add the steps as a checklist"
+          },
+          "why": "Add why and what it's measured on",
+          "stepsHeading": "Steps ({done}/{total})",
+          "measuredHeading": "Measured on ({count})",
+          "more": "…and {count} more",
+          "trackedIn": "Tracked in Ansvisor"
+        },
         "copied": "Action {ref} copied: {entity, select, prompts {{affected, plural, one {# prompt} other {# prompts}}, } pages {{affected, plural, one {# page} other {# pages}}, } other {}}{tasks, plural, one {# task} other {# tasks}}, {signals, plural, one {# signal} other {# signals}}",
         "exportFailed": "Couldn't create the export.",
         "preview": {

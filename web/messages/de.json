@@ -2620,6 +2620,37 @@
         "menu": "Exportieren",
         "csv": "CSV exportieren",
         "excel": "Excel exportieren",
+        "ticket": {
+          "menu": "Für Jira, Linear oder Notion kopieren",
+          "tabsLabel": "Kopieren als",
+          "all": "Alle Details",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Fügen Sie Titel und Beschreibung in ein neues Jira-Issue ein. Die Issue-Ansicht von Jira formatiert das Markdown beim Einfügen. Der Status kommt nicht hierher zurück: Markieren Sie die Aktion in Ansvisor als erledigt.",
+            "linear": "Fügen Sie Titel und Beschreibung in ein neues Linear-Issue ein. Linear formatiert das Markdown beim Einfügen. Der Status kommt nicht hierher zurück: Markieren Sie die Aktion in Ansvisor als erledigt.",
+            "notion": "Fügen Sie den Titel als Titel einer neuen Notion-Seite ein und die Beschreibung in die Seite. Notion formatiert das Markdown beim Einfügen. Der Status kommt nicht hierher zurück: Markieren Sie die Aktion in Ansvisor als erledigt."
+          },
+          "titleField": "Titel",
+          "descriptionField": "Beschreibung",
+          "copyTitle": "Titel kopieren",
+          "copyDescription": "Beschreibung kopieren",
+          "titleCopied": "Titel kopiert",
+          "descriptionCopied": "Beschreibung kopiert",
+          "steps": {
+            "jira": "Schritte als nummerierte Liste hinzufügen",
+            "linear": "Schritte als Checkliste hinzufügen",
+            "notion": "Schritte als Checkliste hinzufügen"
+          },
+          "why": "Warum und Messgrundlage hinzufügen",
+          "stepsHeading": "Schritte ({done}/{total})",
+          "measuredHeading": "Gemessen an ({count})",
+          "more": "…und {count} weitere",
+          "trackedIn": "Verfolgt in Ansvisor"
+        },
         "copied": "Aktion {ref} kopiert: {entity, select, prompts {{affected, plural, one {# Prompt} other {# Prompts}}, } pages {{affected, plural, one {# Seite} other {# Seiten}}, } other {}}{tasks, plural, one {# Aufgabe} other {# Aufgaben}}, {signals, plural, one {# Signal} other {# Signale}}",
         "exportFailed": "Export konnte nicht erstellt werden.",
         "preview": {

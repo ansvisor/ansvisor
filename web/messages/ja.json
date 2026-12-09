@@ -2620,6 +2620,37 @@
         "menu": "エクスポート",
         "csv": "CSVをエクスポート",
         "excel": "Excelをエクスポート",
+        "ticket": {
+          "menu": "Jira・Linear・Notion用にコピー",
+          "tabsLabel": "コピー形式",
+          "all": "すべての詳細",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "タイトルと説明をJiraの新しい課題に貼り付けます。Jiraの課題ビューは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。",
+            "linear": "タイトルと説明をLinearの新しいイシューに貼り付けます。Linearは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。",
+            "notion": "タイトルをNotionの新しいページのタイトルに、説明をページ本文に貼り付けます。Notionは貼り付け時にMarkdownを整形します。ステータスはここに戻りません。Ansvisorでアクションを完了にしてください。"
+          },
+          "titleField": "タイトル",
+          "descriptionField": "説明",
+          "copyTitle": "タイトルをコピー",
+          "copyDescription": "説明をコピー",
+          "titleCopied": "タイトルをコピーしました",
+          "descriptionCopied": "説明をコピーしました",
+          "steps": {
+            "jira": "ステップを番号付きリストで追加",
+            "linear": "ステップをチェックリストで追加",
+            "notion": "ステップをチェックリストで追加"
+          },
+          "why": "理由と測定対象を追加",
+          "stepsHeading": "ステップ（{done}/{total}）",
+          "measuredHeading": "測定対象（{count}）",
+          "more": "…ほか{count}件",
+          "trackedIn": "Ansvisorで追跡中"
+        },
         "copied": "アクション「{ref}」をコピーしました: {entity, select, prompts {{affected, plural, other {#件のPrompt}}、} pages {{affected, plural, other {#件のページ}}、} other {}}{tasks, plural, other {#件のタスク}}、{signals, plural, other {#件のシグナル}}",
         "exportFailed": "エクスポートを作成できませんでした。",
         "preview": {

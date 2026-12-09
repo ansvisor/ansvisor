@@ -2620,6 +2620,37 @@
         "menu": "Eksportuj",
         "csv": "Eksportuj CSV",
         "excel": "Eksportuj Excel",
+        "ticket": {
+          "menu": "Kopiuj dla Jira, Linear lub Notion",
+          "tabsLabel": "Kopiuj jako",
+          "all": "Wszystkie szczegóły",
+          "tools": {
+            "jira": "Jira",
+            "linear": "Linear",
+            "notion": "Notion"
+          },
+          "intro": {
+            "jira": "Wklej tytuł i opis do nowego zgłoszenia w Jira. Widok zgłoszeń Jira formatuje Markdown podczas wklejania. Jego status nie wraca tutaj: oznacz działanie jako ukończone w Ansvisor.",
+            "linear": "Wklej tytuł i opis do nowego zgłoszenia w Linear. Linear formatuje Markdown podczas wklejania. Jego status nie wraca tutaj: oznacz działanie jako ukończone w Ansvisor.",
+            "notion": "Wklej tytuł jako tytuł nowej strony w Notion, a opis na stronę. Notion formatuje Markdown podczas wklejania. Jej status nie wraca tutaj: oznacz działanie jako ukończone w Ansvisor."
+          },
+          "titleField": "Tytuł",
+          "descriptionField": "Opis",
+          "copyTitle": "Kopiuj tytuł",
+          "copyDescription": "Kopiuj opis",
+          "titleCopied": "Skopiowano tytuł",
+          "descriptionCopied": "Skopiowano opis",
+          "steps": {
+            "jira": "Dodaj kroki jako listę numerowaną",
+            "linear": "Dodaj kroki jako listę kontrolną",
+            "notion": "Dodaj kroki jako listę kontrolną"
+          },
+          "why": "Dodaj powód i to, na czym jest mierzone",
+          "stepsHeading": "Kroki ({done}/{total})",
+          "measuredHeading": "Mierzone na ({count})",
+          "more": "…i jeszcze {count}",
+          "trackedIn": "Śledzone w Ansvisor"
+        },
         "copied": "Skopiowano działanie {ref}: {entity, select, prompts {{affected, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}, } pages {{affected, plural, one {# strona} few {# strony} many {# stron} other {# strony}}, } other {}}{tasks, plural, one {# zadanie} few {# zadania} many {# zadań} other {# zadania}}, {signals, plural, one {# sygnał} few {# sygnały} many {# sygnałów} other {# sygnału}}",
         "exportFailed": "Nie udało się wyeksportować danych.",
         "preview": {
