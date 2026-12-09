@@ -5106,6 +5106,8 @@
         "estimate",
         "confidence",
         "volume range",
+        "short numbers",
+        "79k",
         "estimate badge",
         "head terms",
         "opportunity volume"
@@ -5117,7 +5119,7 @@
         "est. ai volume"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -5141,7 +5143,7 @@
         },
         {
           "heading": "Read a range",
-          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
+          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nOn **Prompts › Volumes**, the cards, the chart and the tables write ranges short, as the chart's axis does: 79k–212.3k, or 79 B–212,3 B in Turkish (B for bin). Elsewhere, ranges under a million are written in full, such as 1,600–6,200.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
         },
         {
           "heading": "Totals, single keywords and AI guesses",
