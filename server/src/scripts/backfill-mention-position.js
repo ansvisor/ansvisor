@@ -22,6 +22,7 @@
  */
 import 'dotenv/config';
 import supabaseAdmin from '../config/supabase.js';
+import { brandsOfPayingOrgs } from '../lib/paying-org-brands.js';
 import { computeMentionPosition } from '../lib/response-parser.js';
 
 const BATCH_SIZE = 250;
@@ -49,24 +50,8 @@ const brandArg = args.includes('--brand') ? args[args.indexOf('--brand') + 1] : 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function eligibleBrands() {
-  const { data: orgs, error: orgErr } = await supabaseAdmin
-    .from('organizations')
-    .select('id')
-    .in('subscription_status', ['active', 'trialing']);
-  if (orgErr) throw new Error(orgErr.message);
-
-  let query = supabaseAdmin
-    .from('brands')
-    .select('id, name, organization_id')
-    .in(
-      'organization_id',
-      (orgs ?? []).map((o) => o.id),
-    );
-  if (brandArg) query = query.eq('id', brandArg);
-
-  const { data: brands, error } = await query;
-  if (error) throw new Error(error.message);
-  return brands ?? [];
+  const brands = await brandsOfPayingOrgs(supabaseAdmin, 'id, name, organization_id');
+  return brandArg ? brands.filter((b) => b.id === brandArg) : brands;
 }
 
 async function brandContext(brand) {

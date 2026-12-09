@@ -1,0 +1,196 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../../../messages/en.json';
+import type { PortfolioBrand } from '@/lib/portfolio';
+
+/**
+ * Portfolio (development plan, item 06): every brand of the account on one
+ * screen, for an account with two brands or more, and nothing for one.
+ */
+
+const { getPortfolio, push, replace, store } = vi.hoisted(() => ({
+  getPortfolio: vi.fn(),
+  push: vi.fn(),
+  replace: vi.fn(),
+  store: {
+    brands: [] as { id: string; isDemo: boolean }[],
+    loaded: true,
+    setActiveBrand: vi.fn(),
+  },
+}));
+vi.mock('@/lib/actions/portfolio', () => ({ getPortfolio }));
+vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => store }));
+vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push, replace }) }));
+
+const { default: PortfolioPage } = await import('./page');
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const row = (name: string, over: Partial<PortfolioBrand> = {}): PortfolioBrand => ({
+  id: name.toLowerCase(),
+  name,
+  domain: `${name.toLowerCase()}.example`,
+  logoUrl: null,
+  isActive: true,
+  visibility: 40,
+  trend: [38, 39, 41, 40],
+  change: -1,
+  lostPrompts: 0,
+  openActions: 2,
+  lastReport: null,
+  failed: false,
+  ...over,
+});
+
+const BRANDS = [
+  row('Orkide', { visibility: 58.2, change: 0.6, lostPrompts: 2, openActions: 4 }),
+  row('Sedir', {
+    visibility: 46.9,
+    trend: [50, 49.5, 49.5, 46.9],
+    change: -2.6,
+    lostPrompts: 4,
+    openActions: 5,
+    lastReport: '2026-12-08T10:00:00Z',
+  }),
+  row('Kivilcim', { visibility: 38.8, change: -0.8, lostPrompts: 2, openActions: 4 }),
+];
+
+let container: HTMLDivElement;
+let root: Root;
+
+async function render() {
+  await act(async () =>
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <PortfolioPage />
+      </NextIntlClientProvider>,
+    ),
+  );
+}
+
+const names = () =>
+  [...container.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('p span')?.textContent);
+const cards = () =>
+  [...container.querySelectorAll('[data-slot="portfolio-card"]')].map((c) => c.textContent);
+
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  store.brands = [
+    { id: 'orkide', isDemo: false },
+    { id: 'sedir', isDemo: false },
+    { id: 'demo', isDemo: true },
+  ];
+  store.loaded = true;
+  store.setActiveBrand.mockReset();
+  getPortfolio.mockReset().mockResolvedValue(BRANDS);
+  push.mockReset();
+  replace.mockReset();
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('PortfolioPage', () => {
+  it('sums the account up, and lists its brands with the biggest drop first', async () => {
+    await render();
+    expect(container.querySelector('h1')?.textContent).toBe('Portfolio');
+    expect(cards()).toEqual([
+      'Account brands3The brands you can see',
+      'Average visibility48.0-0.9this week',
+      'Brands down this week28 lost prompts in all',
+      'Open actions13New, in progress or on hold',
+    ]);
+    expect(names()).toEqual(['Sedir', 'Kivilcim', 'Orkide']);
+    const sedir = container.querySelector('tr[data-brand="sedir"]')!;
+    expect(sedir.textContent).toContain('46.9');
+    expect(sedir.querySelector('[data-change]')?.getAttribute('aria-label')).toBe(
+      '-2.6 points since last week',
+    );
+    expect(sedir.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe(
+      'Visibility by week: 50.0, 49.5, 49.5, 46.9',
+    );
+    expect(sedir.textContent).toContain('Dec 8');
+    expect(container.querySelector('tr[data-brand="orkide"]')?.textContent).toContain(
+      'No report yet',
+    );
+  });
+
+  it('sorts by visibility, open actions or name', async () => {
+    await render();
+    const sortBy = async (key: string) =>
+      act(async () => container.querySelector<HTMLButtonElement>(`[data-sort="${key}"]`)!.click());
+    await sortBy('visibility');
+    expect(names()).toEqual(['Orkide', 'Sedir', 'Kivilcim']);
+    await sortBy('actions');
+    expect(names()).toEqual(['Sedir', 'Kivilcim', 'Orkide']);
+    await sortBy('name');
+    expect(names()).toEqual(['Kivilcim', 'Orkide', 'Sedir']);
+    expect(container.querySelector('[data-sort="name"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+
+  it("opens a brand's Visibility from its row, by click or Enter", async () => {
+    await render();
+    const orkide = container.querySelector<HTMLElement>('tr[data-brand="orkide"]')!;
+    await act(async () => orkide.click());
+    expect(store.setActiveBrand).toHaveBeenCalledWith('orkide');
+    expect(push).toHaveBeenCalledWith('/dashboard/insights');
+
+    const sedir = container.querySelector<HTMLElement>('tr[data-brand="sedir"]')!;
+    await act(async () =>
+      sedir.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
+    );
+    expect(store.setActiveBrand).toHaveBeenLastCalledWith('sedir');
+  });
+
+  it("says when a brand's figures couldn't be read, beside the others", async () => {
+    getPortfolio.mockResolvedValue([
+      ...BRANDS,
+      row('Toprak', {
+        failed: true,
+        visibility: null,
+        trend: [null, null, null, null],
+        change: null,
+        lostPrompts: null,
+        openActions: null,
+      }),
+    ]);
+    await render();
+    const toprak = container.querySelector('tr[data-brand="toprak"]')!;
+    expect(toprak.textContent).toContain("Couldn't read this brand's figures");
+    expect(names()).toHaveLength(4);
+  });
+
+  it('says when the portfolio could not be read, and reads it again', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getPortfolio.mockRejectedValueOnce(new Error('offline'));
+    await render();
+    expect(container.textContent).toContain("Couldn't load the portfolio.");
+    const again = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Try again',
+    )!;
+    await act(async () => again.click());
+    spy.mockRestore();
+    expect(getPortfolio).toHaveBeenCalledTimes(2);
+    expect(names()).toHaveLength(3);
+  });
+
+  it('shows nothing to an account with one brand of its own, and opens Visibility', async () => {
+    store.brands = [
+      { id: 'orkide', isDemo: false },
+      { id: 'demo', isDemo: true },
+    ];
+    await render();
+    expect(container.textContent).toBe('');
+    expect(getPortfolio).not.toHaveBeenCalled();
+    expect(replace).toHaveBeenCalledWith('/dashboard/insights');
+  });
+});

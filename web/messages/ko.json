@@ -11580,18 +11580,23 @@
       "stage": {
         "learn": {
           "name": "알아보기",
+          "code": "TOFU",
           "hint": "방법, 개념, 문제 해결 질문"
         },
         "compare": {
           "name": "비교하기",
+          "code": "MOFU",
           "hint": "비교 및 'X와 Y 중 무엇' 질문"
         },
         "choose": {
           "name": "선택하기",
+          "code": "BOFU",
           "hint": "최고 제품 및 추천 질문"
         }
       },
       "prompts": "{count, plural, other {프롬프트 #개}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "퍼널 단계",
       "you": "내 브랜드",
       "lead": "선두",
       "behind": "{gap}점 뒤처짐",
@@ -11600,9 +11605,11 @@
       "aCompetitor": "경쟁사",
       "chooseBehind": "구매에 가장 가까운 선택하기 단계에서 {leader}보다 {gap}점 뒤처져 있습니다.",
       "chooseLead": "구매에 가장 가까운 선택하기 단계에서 선두입니다.",
+      "change": "{value}점",
+      "changeNote": "내 브랜드 점유율 옆의 숫자는 이전 기간 대비 변화(점)입니다.",
       "unstaged": "{count, plural, other {응답이 있는 프롬프트 #개에 아직 단계가 없습니다. 의도를 아직 읽지 못했습니다.}}",
       "howTitle": "단계를 정하는 방법",
-      "how": "각 프롬프트는 의도에 따라 한 단계에 들어갑니다. 알아보기에는 방법, 개념, 문제 해결 질문이, 비교하기에는 비교 및 'X와 Y 중 무엇' 질문이, 선택하기에는 최고 제품 및 추천 질문이 들어갑니다."
+      "how": "각 프롬프트는 의도에 따라 한 단계에 들어갑니다. 알아보기에는 방법, 개념, 문제 해결 질문이, 비교하기에는 비교 및 'X와 Y 중 무엇' 질문이, 선택하기에는 최고 제품 및 추천 질문이 들어갑니다. 알아보기는 퍼널 상단(TOFU), 비교하기는 중단(MOFU), 선택하기는 하단(BOFU)입니다."
     },
     "breakdown": {
       "noData": "데이터 없음",
@@ -19129,6 +19136,40 @@
     "competitorsOnly": "경쟁사만 보기",
     "noBrandTitle": "선택된 브랜드 없음",
     "noBrandDescription": "브랜드를 선택하거나 생성하여 해당 브랜드에 대해 답변할 때 AI 플랫폼이 사용하는 인용 출처를 확인하세요.",
+    "classes": {
+      "title": "출처 분류",
+      "description": "각 출처는 한 가지 질문으로 분류됩니다. AI가 신뢰하는 이 사이트가 내 브랜드에 도움이 되고 있나요? 분류를 클릭하면 해당 사이트가 표시됩니다.",
+      "total": "{citations, plural, other {인용 #회}} · {domains, plural, other {도메인 #개}}",
+      "barLabel": "출처 분류별 인용 점유율",
+      "segment": "{name}: 인용의 {pct}",
+      "counts": "{domains, plural, other {도메인 #개}} · {citations, plural, other {인용 #회}}",
+      "names": {
+        "yours": "내 사이트",
+        "earned": "획득",
+        "social": "소셜",
+        "competitor": "경쟁사",
+        "gap": "격차"
+      },
+      "about": {
+        "yours": "내 사이트와 그 하위 도메인.",
+        "earned": "독립 매체, 리뷰 사이트, 기관 및 기타 사이트.",
+        "social": "포럼, 커뮤니티, 소셜 네트워크의 대화.",
+        "competitor": "경쟁사의 자체 사이트.",
+        "gap": "경쟁사는 인용하지만 내 브랜드는 한 번도 인용하지 않은 사이트. 여기서 시작하세요."
+      },
+      "showing": "분류: {name}",
+      "clear": "분류 필터 지우기: {name}",
+      "gapsFailed": "분류에 필요한 경쟁사 격차를 읽지 못했습니다.",
+      "retry": "다시 시도",
+      "ugc": {
+        "title": "내 시장의 사용자 콘텐츠",
+        "description": "추적 중인 시장의 주요 포럼과 리뷰 사이트, 그리고 이 기간에 AI가 이를 인용한 횟수.",
+        "forum": "포럼",
+        "review": "리뷰 사이트",
+        "cited": "{count, plural, other {인용 #회}}",
+        "notCited": "인용 없음"
+      }
+    },
     "addCompetitor": {
       "added": "{domain}을(를) 경쟁사로 추가했습니다",
       "failed": "이 도메인을 경쟁사로 추가하지 못했습니다. 다시 시도해 주세요.",
@@ -22441,6 +22482,47 @@
       "upgrade": "플랜 업그레이드"
     },
     "showAllBrands": "내 모든 브랜드 보기",
+    "portfolio": {
+      "title": "포트폴리오",
+      "subtitle": "계정의 모든 브랜드를 한 화면에서 봅니다. 가시성은 최근 7일의 AI 가시성 점수입니다.",
+      "allBrands": "모든 브랜드",
+      "allBrandsSub": "{count, plural, other {브랜드 #개 · 포트폴리오}}",
+      "cards": {
+        "brands": "계정 브랜드",
+        "brandsSub": "볼 수 있는 브랜드",
+        "visibility": "평균 가시성",
+        "visibilityNoChange": "아직 비교할 변화가 없습니다",
+        "thisWeek": "이번 주",
+        "down": "이번 주 하락한 브랜드",
+        "downSub": "{count, plural, other {잃은 프롬프트 총 #개}}",
+        "actions": "열린 액션",
+        "actionsSub": "새로 만듦, 진행 중 또는 보류"
+      },
+      "tableTitle": "계정 브랜드",
+      "sortLabel": "브랜드 정렬",
+      "sorts": {
+        "drops": "하락 순",
+        "visibility": "가시성",
+        "actions": "열린 액션",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "브랜드",
+        "visibility": "가시성 · {weeks}주",
+        "change": "변화",
+        "lost": "잃은 프롬프트",
+        "actions": "열린 액션",
+        "report": "최근 보고서"
+      },
+      "openBrand": "{name}의 가시성 열기",
+      "rowFailed": "이 브랜드의 수치를 읽지 못했습니다",
+      "trendLabel": "주별 가시성: {values}",
+      "changeLabel": "지난주 대비 {change}점",
+      "noReport": "아직 보고서 없음",
+      "footer": "행을 클릭하면 브랜드의 가시성이 열립니다. 선은 최근 {weeks}주의 가시성이며, 브랜드마다 자체 범위로 표시됩니다.",
+      "loadFailed": "포트폴리오를 불러오지 못했습니다.",
+      "retry": "다시 시도"
+    },
     "visitBrandSettings": "브랜드 설정으로 이동",
     "workspaceSettings": "워크스페이스 설정",
     "editBrand": "브랜드 수정",

@@ -286,6 +286,42 @@ describe('Insights 24h rollup routing (#999)', () => {
     expect(rpcCalls.some((call) => call.name === 'ai_visibility_aggregates')).toBe(false);
   });
 
+  it('narrows every read to the funnel stage’s prompts, Share of funnel aside', async () => {
+    const { getInsightsData } = await import('./tracking');
+    await getInsightsData('brand-id', { anchor24h: true, stage: 'compare' });
+
+    const filtered = rpcCalls.filter(
+      (call) => 'p_topic_id' in call.args || call.name === 'insights_topic_competitors_daily',
+    );
+    expect(filtered.map((call) => call.name)).toEqual(
+      expect.arrayContaining([
+        'insights_aggregates_daily',
+        'competitor_aggregates_daily',
+        'share_of_voice_aggregates_daily',
+        'visibility_rate_trend_daily',
+        'insights_topic_competitors_daily',
+        'insights_funnel_share_daily',
+      ]),
+    );
+    for (const call of filtered) {
+      // The card compares the stages, so it reads them all.
+      const intents =
+        call.name === 'insights_funnel_share_daily' ? undefined : ['comparison', 'vs-review'];
+      expect({ name: call.name, intents: call.args.p_intents }).toEqual({
+        name: call.name,
+        intents,
+      });
+    }
+  });
+
+  it('sends no stage without one, so the reads run as they did', async () => {
+    const { getInsightsData } = await import('./tracking');
+    await getInsightsData('brand-id', { anchor24h: true, topicId: 'topic-1' });
+
+    expect(rpcCalls.length).toBeGreaterThan(0);
+    expect(rpcCalls.filter((call) => call.args.p_intents !== undefined)).toEqual([]);
+  });
+
   it('reads only the sections asked for again, with the same 24h window', async () => {
     const { getInsightsSections } = await import('./tracking');
     const data = await getInsightsSections('brand-id', { anchor24h: true }, ['trend']);
@@ -354,6 +390,19 @@ describe('Insights 24h rollup routing (#999)', () => {
     });
   });
 
+  it('reads Share of funnel over the previous period too, for each stage’s change', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const data = await getInsightsSections('brand-id', { anchor24h: true }, ['funnelShare']);
+    expect(data.failedSections).toEqual([]);
+    const reads = rpcCalls.filter((c) => c.name === 'insights_funnel_share_daily');
+    expect(reads).toHaveLength(2);
+    const [now, before] = reads.map((c) => c.args as { p_day_from: string; p_day_to: string });
+    expect(now).toMatchObject({ p_day_from: '2026-10-18', p_day_to: '2026-10-19' });
+    // The KPI cards' previous period: it ends before this one starts.
+    expect(before.p_day_to < now.p_day_from).toBe(true);
+    expect('funnelSharePrevious' in data.sections).toBe(true);
+  });
+
   it('shows no Share of funnel, rather than a failed section, before its function is deployed', async () => {
     rpcErrors = { insights_funnel_share_daily: 'Could not find the function' };
     rpcErrorCodes = { insights_funnel_share_daily: 'PGRST202' };
@@ -361,7 +410,7 @@ describe('Insights 24h rollup routing (#999)', () => {
       const { getInsightsSections } = await import('./tracking');
       const data = await getInsightsSections('brand-id', { anchor24h: true }, ['funnelShare']);
       expect(data.failedSections).toEqual([]);
-      expect(data.sections).toEqual({ funnelShare: null });
+      expect(data.sections).toEqual({ funnelShare: null, funnelSharePrevious: null });
     } finally {
       rpcErrors = {};
       rpcErrorCodes = {};

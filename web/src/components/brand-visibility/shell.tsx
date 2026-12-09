@@ -38,11 +38,12 @@ import {
 } from '@/lib/tracking-job-store';
 import type { ArrivingRun } from '@/components/first-run/first-run-empty-state';
 import { etaParts, minutesLeft, withSample, type ProgressSample } from '@/lib/tracking-eta';
-import { writeUrlParams } from '@/lib/url-state';
+import { URL_PARAMS_EVENT, writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
+import { rememberVisibilityAddress, visibilityTabOfLocation } from '@/lib/visibility-address';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { createReadCache } from './read-cache';
+import { pageReadCache } from './read-cache';
 import { RunAllDialog } from './run-all-dialog';
 import { RunLine } from './run-line';
 import { RunSinglePromptDialog, ServerRunBanner, TrackingProgressBanner } from './run-controls';
@@ -175,7 +176,22 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   }, []);
 
   // ── What the tabs read, and the tabs ahead ────────────────────────────────
-  const [cache] = useState(createReadCache);
+  // The page's one cache: Visibility left for another page and opened again
+  // shows what it read at once too (pageReadCache).
+  const [cache] = useState(pageReadCache);
+
+  // The address of the tab open now, as its filters change, for the menu's
+  // Visibility links on other pages (lib/visibility-address). Only once the
+  // browser's address is this tab's: a tab change has moved it by then.
+  useEffect(() => {
+    if (!tab) return;
+    const keep = () => {
+      if (visibilityTabOfLocation() === tab) rememberVisibilityAddress(brandId);
+    };
+    keep();
+    window.addEventListener(URL_PARAMS_EVENT, keep);
+    return () => window.removeEventListener(URL_PARAMS_EVENT, keep);
+  }, [tab, brandId]);
   // Once the open tab's figures are on screen, the other tabs are prefetched,
   // so a switch has nothing to wait for but its own reads.
   const [warm, setWarm] = useState(false);

@@ -48,6 +48,18 @@ vi.stubGlobal('localStorage', {
   removeItem: (key: string) => void stored.delete(key),
 });
 
+// Where Visibility was left last is kept here (lib/visibility-address).
+const session = new Map<string, string>();
+Object.defineProperty(window, 'sessionStorage', {
+  configurable: true,
+  value: {
+    getItem: (key: string) => session.get(key) ?? null,
+    setItem: (key: string, value: string) => void session.set(key, String(value)),
+    removeItem: (key: string) => void session.delete(key),
+    clear: () => session.clear(),
+  },
+});
+
 const { Sidebar } = await import('./sidebar');
 const { MobileNav } = await import('./mobile-nav');
 const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
@@ -88,6 +100,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   useSidebarStore.setState({ isCollapsed: false });
   stored.clear();
+  session.clear();
   nav.push.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -105,6 +118,23 @@ describe('the Visibility item', () => {
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights');
     expect(visibility()?.textContent).toBe('Visibility');
     expect(hrefs().indexOf('/dashboard/prompts')).toBe(hrefs().indexOf('/dashboard/insights') + 1);
+  });
+
+  it('opens Visibility again from another page where it was left in this browser tab', async () => {
+    session.set(
+      'ansvisor.visibility-address',
+      JSON.stringify({ tab: 'overview', search: '?range=90d&stage=choose', brandId: null }),
+    );
+    await render('/dashboard/prompts');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=90d&stage=choose');
+
+    // Left on Mentions: the Overview opens on the range it had there.
+    session.set(
+      'ansvisor.visibility-address',
+      JSON.stringify({ tab: 'mentions', search: '?range=7d', brandId: null }),
+    );
+    await render('/dashboard/content');
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights?range=7d');
   });
 
   it('has no entries for Mentions or Citations: they are tabs on its page', async () => {

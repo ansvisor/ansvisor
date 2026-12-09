@@ -68,6 +68,7 @@ export function insightsWindowKey(
     model?: string;
     region?: string;
     topicId?: string;
+    stage?: string;
     dateFrom?: string;
     dateTo?: string;
     days?: { dayFrom?: string; dayTo?: string };
@@ -81,6 +82,8 @@ export function insightsWindowKey(
     model: scalar(filters.model),
     region: scalar(filters.region),
     topicId: scalar(filters.topicId),
+    // The funnel stage only when there is one, so the keys without stay as they were.
+    ...(filters.stage ? { stage: filters.stage } : {}),
     dateFrom: scalar(filters.dateFrom),
     dateTo: scalar(filters.dateTo),
     days: dayWindow(filters.days),

@@ -11599,18 +11599,23 @@
       "stage": {
         "learn": {
           "name": "Poznaj",
+          "code": "TOFU",
           "hint": "Pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów"
         },
         "compare": {
           "name": "Porównaj",
+          "code": "MOFU",
           "hint": "Porównania i pytania „X czy Y”"
         },
         "choose": {
           "name": "Wybierz",
+          "code": "BOFU",
           "hint": "Pytania o najlepszą opcję i o rekomendacje"
         }
       },
       "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Etap lejka",
       "you": "Ty",
       "lead": "Prowadzisz",
       "behind": "{gap} pkt straty",
@@ -11619,9 +11624,11 @@
       "aCompetitor": "Konkurent",
       "chooseBehind": "Na etapie Wybierz, najbliższym zakupu, tracisz {gap} pkt do {leader}.",
       "chooseLead": "Prowadzisz na etapie Wybierz, najbliższym zakupu.",
+      "change": "{value} pkt",
+      "changeNote": "Obok Twojego udziału: jego zmiana w punktach w porównaniu z poprzednim okresem.",
       "unstaged": "{count, plural, one {# prompt z odpowiedzią nie ma jeszcze etapu: jego intencja nie została jeszcze odczytana.} few {# prompty z odpowiedzią nie mają jeszcze etapu: ich intencja nie została jeszcze odczytana.} many {# promptów z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.} other {# promptu z odpowiedzią nie ma jeszcze etapu: ich intencja nie została jeszcze odczytana.}}",
       "howTitle": "Jak przypisywane są etapy",
-      "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje."
+      "how": "Każdy prompt trafia do etapu według swojej intencji. Poznaj obejmuje pytania „jak to zrobić”, „co to jest” i o rozwiązywanie problemów. Porównaj obejmuje porównania i pytania „X czy Y”. Wybierz obejmuje pytania o najlepszą opcję i o rekomendacje. Poznaj to góra lejka (TOFU), Porównaj – jego środek (MOFU), a Wybierz – dół (BOFU)."
     },
     "breakdown": {
       "noData": "Brak danych",
@@ -19148,6 +19155,40 @@
     "competitorsOnly": "Tylko konkurenci",
     "noBrandTitle": "Nie wybrano marki",
     "noBrandDescription": "Wybierz lub utwórz markę, aby zobaczyć cytowania używane przez platformy AI w odpowiedziach na jej temat.",
+    "classes": {
+      "title": "Klasy źródeł",
+      "description": "Każde źródło odpowiada na jedno pytanie: czy ta witryna, której ufa AI, pracuje na Twoją korzyść? Kliknij klasę, aby zobaczyć jej witryny.",
+      "total": "{citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}} · {domains, plural, one {# domena} few {# domeny} many {# domen} other {# domeny}}",
+      "barLabel": "Udział w cytowaniach według klasy źródła",
+      "segment": "{name}: {pct} cytowań",
+      "counts": "{domains, plural, one {# domena} few {# domeny} many {# domen} other {# domeny}} · {citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
+      "names": {
+        "yours": "Twoje",
+        "earned": "Zdobyte",
+        "social": "Społecznościowe",
+        "competitor": "Konkurencja",
+        "gap": "Luka"
+      },
+      "about": {
+        "yours": "Twoja własna witryna i jej subdomeny.",
+        "earned": "Niezależne media, serwisy z opiniami, instytucje i inne witryny.",
+        "social": "Rozmowy na forach, w społecznościach i sieciach społecznościowych.",
+        "competitor": "Własne witryny Twoich konkurentów.",
+        "gap": "Witryny, które cytują Twoich konkurentów, a Ciebie nigdy. Zacznij tutaj."
+      },
+      "showing": "Klasa: {name}",
+      "clear": "Wyczyść filtr klasy: {name}",
+      "gapsFailed": "Nie udało się odczytać luk konkurencji potrzebnych klasom.",
+      "retry": "Spróbuj ponownie",
+      "ugc": {
+        "title": "Treści użytkowników na Twoich rynkach",
+        "description": "Główne fora i serwisy z opiniami na rynkach, które śledzisz, oraz to, ile razy AI cytowała je w tym okresie.",
+        "forum": "Forum",
+        "review": "Serwis z opiniami",
+        "cited": "{count, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
+        "notCited": "Brak cytowań"
+      }
+    },
     "addCompetitor": {
       "added": "Dodano {domain} jako konkurenta",
       "failed": "Nie udało się dodać tej domeny jako konkurenta. Spróbuj ponownie.",
@@ -22460,6 +22501,47 @@
       "upgrade": "Zmień plan"
     },
     "showAllBrands": "Pokaż wszystkie moje marki",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Wszystkie marki konta na jednym ekranie. Widoczność to wynik widoczności w AI z ostatnich 7 dni.",
+      "allBrands": "Wszystkie marki",
+      "allBrandsSub": "{count, plural, one {# marka · Portfolio} few {# marki · Portfolio} many {# marek · Portfolio} other {# marki · Portfolio}}",
+      "cards": {
+        "brands": "Marki konta",
+        "brandsSub": "Marki, które widzisz",
+        "visibility": "Średnia widoczność",
+        "visibilityNoChange": "Brak jeszcze zmiany do porównania",
+        "thisWeek": "w tym tygodniu",
+        "down": "Marki ze spadkiem w tym tygodniu",
+        "downSub": "{count, plural, one {łącznie # utracony prompt} few {łącznie # utracone prompty} many {łącznie # utraconych promptów} other {łącznie # utraconego promptu}}",
+        "actions": "Otwarte działania",
+        "actionsSub": "Nowe, w toku lub wstrzymane"
+      },
+      "tableTitle": "Marki konta",
+      "sortLabel": "Sortuj marki",
+      "sorts": {
+        "drops": "Najpierw spadki",
+        "visibility": "Widoczność",
+        "actions": "Otwarte działania",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marka",
+        "visibility": "Widoczność · {weeks} tyg.",
+        "change": "Zmiana",
+        "lost": "Utracone prompty",
+        "actions": "Otwarte działania",
+        "report": "Ostatni raport"
+      },
+      "openBrand": "Otwórz Widoczność marki {name}",
+      "rowFailed": "Nie udało się odczytać danych tej marki",
+      "trendLabel": "Widoczność według tygodni: {values}",
+      "changeLabel": "{change} pkt od zeszłego tygodnia",
+      "noReport": "Brak raportu",
+      "footer": "Kliknij wiersz, aby otworzyć Widoczność marki. Linia pokazuje widoczność z ostatnich {weeks} tygodni, każda marka we własnej skali.",
+      "loadFailed": "Nie udało się wczytać portfolio.",
+      "retry": "Spróbuj ponownie"
+    },
     "visitBrandSettings": "Przejdź do ustawień marki",
     "workspaceSettings": "Ustawienia przestrzeni roboczej",
     "editBrand": "Edytuj markę",

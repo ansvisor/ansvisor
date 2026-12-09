@@ -1,0 +1,195 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * Portfolio's read (development plan, item 06): the person's organization's
+ * brands, the demo brand left out, each with its week scores, lost prompts,
+ * open actions and latest report, read as the person.
+ */
+
+type Query = [string, ...unknown[]][];
+let queries: Query[];
+let rpcCalls: [string, Record<string, unknown>][];
+let failBrand: string | null;
+
+const BRANDS = [
+  {
+    id: 'b-sedir',
+    name: 'Sedir Sigorta',
+    logo_url: null,
+    is_active: true,
+    is_demo: false,
+    brand_domains: [
+      { domain: 'blog.sedir.example', is_primary: false },
+      { domain: 'sedir.example', is_primary: true },
+    ],
+  },
+  {
+    id: 'b-demo',
+    name: 'Brewline Coffee',
+    logo_url: null,
+    is_active: true,
+    is_demo: true,
+    brand_domains: [],
+  },
+  {
+    id: 'b-orkide',
+    name: 'Orkide Mobilya',
+    logo_url: 'https://cdn.example/orkide.png',
+    is_active: false,
+    is_demo: false,
+    brand_domains: [{ domain: 'orkide.example', is_primary: true }],
+  },
+];
+
+// Each week's answers, oldest first: Sedir falls, Orkide has no answers before this week.
+const WEEKS: Record<string, { answers: number; mention_answers: number }[]> = {
+  'b-sedir': [
+    { answers: 100, mention_answers: 60 },
+    { answers: 100, mention_answers: 60 },
+    { answers: 100, mention_answers: 60 },
+    { answers: 100, mention_answers: 40 },
+  ],
+  'b-orkide': [
+    { answers: 0, mention_answers: 0 },
+    { answers: 0, mention_answers: 0 },
+    { answers: 0, mention_answers: 0 },
+    { answers: 50, mention_answers: 25 },
+  ],
+};
+
+vi.mock('@/lib/supabase/scoped', () => ({
+  dbClient: vi.fn(async () => ({
+    rpc: (name: string, args: Record<string, unknown>) => {
+      rpcCalls.push([name, args]);
+      const brandId = args.p_brand_id as string;
+      if (brandId === failBrand) {
+        return Promise.resolve({ data: null, error: { message: 'statement timeout' } });
+      }
+      if (name === 'visibility_lost_prompts') {
+        return Promise.resolve({ data: { lost: brandId }, error: null });
+      }
+      const week = rpcCalls.filter(([n, a]) => n === name && a.p_brand_id === brandId).length - 1;
+      return Promise.resolve({
+        data: { ...WEEKS[brandId][week], citation_answers: 0, position_factor: null },
+        error: null,
+      });
+    },
+    from: (table: string) => {
+      const calls: Query = [['from', table]];
+      queries.push(calls);
+      const chain: Record<string, unknown> = {};
+      for (const method of ['select', 'eq', 'in', 'is', 'order', 'limit']) {
+        chain[method] = (...args: unknown[]) => (calls.push([method, ...args]), chain);
+      }
+      const brandId = () => calls.find(([m, column]) => m === 'eq' && column === 'brand_id')?.[2];
+      chain.single = () => Promise.resolve({ data: { organization_id: 'org-1' }, error: null });
+      chain.then = (resolve: (value: unknown) => void) => {
+        if (table === 'brands') return resolve({ data: BRANDS, error: null });
+        if (table === 'actions') {
+          return resolve({ count: brandId() === 'b-sedir' ? 5 : 0, error: null });
+        }
+        return resolve({
+          data: brandId() === 'b-sedir' ? [{ created_at: '2026-12-08T10:00:00Z' }] : [],
+          error: null,
+        });
+      };
+      return chain;
+    },
+  })),
+}));
+
+// Two cells of one prompt and one of another: two prompts lost.
+vi.mock('@/lib/lost-prompts', async (load) => ({
+  ...(await load<typeof import('@/lib/lost-prompts')>()),
+  parseLostPrompts: (raw: { lost: string }) =>
+    raw.lost === 'b-sedir'
+      ? {
+          complete: true,
+          asOf: '2026-12-08',
+          cells: [{ promptId: 'p1' }, { promptId: 'p1' }, { promptId: 'p2' }],
+          lastWeekLost: 0,
+          regained: 0,
+        }
+      : null,
+}));
+
+const { getPortfolio } = await import('./portfolio');
+
+beforeEach(() => {
+  queries = [];
+  rpcCalls = [];
+  failBrand = null;
+  vi.useFakeTimers({ now: new Date('2026-12-08T12:00:00Z'), toFake: ['Date'] });
+});
+
+describe('getPortfolio', () => {
+  it("reads the organization's brands, not the demo brand, each with its own figures", async () => {
+    const brands = await getPortfolio();
+    expect(queries[1]).toEqual(
+      expect.arrayContaining([
+        ['from', 'brands'],
+        ['eq', 'organization_id', 'org-1'],
+      ]),
+    );
+    expect(brands.map((b) => b.name)).toEqual(['Sedir Sigorta', 'Orkide Mobilya']);
+    expect(brands[0]).toEqual({
+      id: 'b-sedir',
+      name: 'Sedir Sigorta',
+      domain: 'sedir.example',
+      logoUrl: null,
+      isActive: true,
+      visibility: 24,
+      trend: [36, 36, 36, 24],
+      change: -12,
+      lostPrompts: 2,
+      openActions: 5,
+      lastReport: '2026-12-08T10:00:00Z',
+      failed: false,
+    });
+    expect(brands[1]).toMatchObject({
+      isActive: false,
+      visibility: 30,
+      trend: [null, null, null, 30],
+      // No answers last week: nothing to compare with.
+      change: null,
+      lostPrompts: null,
+      openActions: 0,
+      lastReport: null,
+    });
+  });
+
+  it('reads each week as Visibility reads a 7-day range: the daily rollups', async () => {
+    await getPortfolio();
+    expect(
+      rpcCalls
+        .filter(
+          ([name, args]) =>
+            name === 'ai_visibility_aggregates_daily' && args.p_brand_id === 'b-sedir',
+        )
+        .map(([, args]) => [args.p_day_from, args.p_day_to]),
+    ).toEqual([
+      ['2026-11-11', '2026-11-17'],
+      ['2026-11-18', '2026-11-24'],
+      ['2026-11-25', '2026-12-01'],
+      ['2026-12-02', '2026-12-08'],
+    ]);
+    expect(rpcCalls.some(([, args]) => args.p_brand_id === 'b-demo')).toBe(false);
+    // Open actions: new, in progress or on hold, not deleted.
+    const actions = queries.find((q) => q[0][1] === 'actions')!;
+    expect(actions).toEqual(
+      expect.arrayContaining([
+        ['in', 'status', ['new', 'in_progress', 'on_hold']],
+        ['is', 'deleted_at', null],
+      ]),
+    );
+  });
+
+  it("marks a brand whose figures can't be read, and still shows the others", async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    failBrand = 'b-sedir';
+    const brands = await getPortfolio();
+    spy.mockRestore();
+    expect(brands[0]).toMatchObject({ id: 'b-sedir', failed: true, visibility: null });
+    expect(brands[1]).toMatchObject({ id: 'b-orkide', failed: false, visibility: 30 });
+  });
+});

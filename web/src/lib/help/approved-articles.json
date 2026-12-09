@@ -3112,6 +3112,11 @@
       "route": "/dashboard/citations",
       "keywords": [
         "citations",
+        "source classes",
+        "earned media",
+        "gap sites",
+        "user content",
+        "forums in your markets",
         "cited sources",
         "cited URLs",
         "source types",
@@ -3123,6 +3128,7 @@
         "local news sites"
       ],
       "synonyms": [
+        "owned earned social sources",
         "which sites AI cites",
         "AI sources",
         "links in AI answers",
@@ -3148,6 +3154,14 @@
         {
           "heading": "Summary cards",
           "text": "Three cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer."
+        },
+        {
+          "heading": "Source classes",
+          "text": "Under the summary cards, **Source classes** sorts every citation in the window into five classes, built on the source types:\n\n- **Yours**: your own domains (You).\n- **Earned**: Editorial, Review, Institutional and Other sites.\n- **Social**: Forum and Social sites.\n- **Competitor**: your competitors' domains.\n- **Gap**: sites on **Competitor Gaps**, which cite your competitors and never you. A gap site counts here whatever its type.\n\nA bar shows each class's share of the citations. Each class's card adds its domains and citations. Click a class to list its sites on **Domains**. The chip beside the search box clears it. **Gap** opens **Competitor Gaps**."
+        },
+        {
+          "heading": "User content in your markets",
+          "text": "This card lists the main forums and review sites of each market your answers were tracked in, with how often AI cited them in the window. For example, Türkiye shows Ekşi Sözlük and Şikayetvar. Arabic markets have no list yet."
         },
         {
           "heading": "Top Sources and the source choice",
@@ -6527,7 +6541,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sections": [
         {
           "heading": null,
@@ -6559,7 +6573,7 @@
         },
         {
           "heading": "How a menu is worked out",
-          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it."
+          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it. **Portfolio**, first in the menu for anyone who can see two brands or more, isn't a section: menus and work areas don't hide it."
         }
       ]
     },
@@ -7414,6 +7428,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "coming back to visibility",
+        "keep date range",
+        "remember filters",
         "open actions on a card",
         "kpi actions",
         "prompts with a mention or citation",
@@ -7445,8 +7462,14 @@
         "completed actions on the trend",
         "action markers",
         "share of funnel",
+        "funnel share change",
         "funnel stages",
+        "funnel stage filter",
         "learn compare choose",
+        "tofu",
+        "mofu",
+        "bofu",
+        "top of the funnel",
         "lost this week tab",
         "opportunities",
         "filters",
@@ -7462,7 +7485,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -7471,6 +7494,10 @@
         {
           "heading": "The tabs and how to reach them",
           "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+        },
+        {
+          "heading": "Coming back to Visibility",
+          "text": "Leave Visibility for another page, such as **Prompts**, and come back with **Visibility** in the menu: the Overview opens on the date range, funnel stage and filters you left it on, in the same browser tab. With another brand active, only the date range and funnel stage carry over. Figures you already opened show at once, then refresh in the background. A new browser tab starts from the defaults."
         },
         {
           "heading": "The header",
@@ -7538,7 +7565,7 @@
         },
         {
           "heading": "Share of funnel",
-          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn**: how-to, what-is and problem-solving questions.\n- **Compare**: comparisons and X vs Y questions.\n- **Choose**: best-of and recommendation questions, the stage closest to a purchase.\n\nFor each stage it shows your share of the brand mentions, the competitor named most there and their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages says how far you are from the leader at Choose.\n\nPrompts whose intent hasn't been read yet have no stage, and the card counts them. Without a prompt in any stage the card isn't shown."
+          "text": "The **Share of funnel** card splits your prompts into three stages by their intent:\n\n- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**, the middle: comparisons and X vs Y questions.\n- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.\n\nEach stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.\n\nPrompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown."
         },
         {
           "heading": "Topics vs competitors",
@@ -7559,6 +7586,10 @@
         {
           "heading": "Filters and date range",
           "text": "The date range sits at the right of the tabs: **24h** (default: latest run + **Track now**), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.\n\nUnder the tabs, each filter is a button showing its choice, such as **Region: All**:\n\n- **Topic**: one topic, shown when the brand has topics.\n- **Region**: one region your prompts run in.\n- **AI Model**: one AI platform; versions of the same engine count as one.\n\nThe filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs."
+        },
+        {
+          "heading": "Funnel stage",
+          "text": "**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.\n\nThe stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs."
         },
         {
           "heading": "A weekly review",

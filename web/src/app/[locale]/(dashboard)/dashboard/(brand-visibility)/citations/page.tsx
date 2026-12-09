@@ -23,6 +23,7 @@ import {
   Download,
   RotateCw,
   Search,
+  X,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -70,6 +71,7 @@ import { toCsv } from '@/lib/csv';
 import type { Topic } from '@/types';
 import { type SourceCategory } from '@/lib/citations/classify';
 import { inSourceScope } from '@/lib/citations/scope';
+import { classShares, marketUgc, sourceClass, type SourceClass } from '@/lib/citations/classes';
 import {
   CategoryBadge,
   DomainFavicon,
@@ -111,6 +113,7 @@ import {
 } from '@/components/brand-visibility/shell-context';
 import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { CitationsSummaryLine } from './_summary-line';
+import { MarketUgcCard, SourceClassesCard } from './_source-classes';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -962,10 +965,23 @@ export default function CitationsPage() {
   const scopedDomainRows = (data?.rows ?? []).filter((row) =>
     inSourceScope(row.category, filters.sourceScope),
   );
+  // Competitor Gaps, read with the overview: Source classes needs them for
+  // its Gap class, and the Domains table to tell a gap from an earned site.
+  const [gaps, setGaps] = useState<CitationGaps | null>(null);
+  const [gapsLoading, setGapsLoading] = useState(false);
+  const [gapsFailed, setGapsFailed] = useState(false);
+  // Retry on Competitor Gaps or Source classes reads them again.
+  const [gapsAttempt, setGapsAttempt] = useState(0);
+  const gapSet = useMemo(() => new Set((gaps?.gapDomains ?? []).map((gap) => gap.domain)), [gaps]);
+  // The source class picked on Source classes (plan item 05): narrows the
+  // Domains table, as the search does, and not the cards above it.
+  const [classFilter, setClassFilter] = useState<SourceClass | null>(null);
   const needle = query.trim().toLowerCase();
-  const filteredDomainRows = needle
-    ? scopedDomainRows.filter((row) => row.domain.toLowerCase().includes(needle))
-    : scopedDomainRows;
+  const filteredDomainRows = scopedDomainRows.filter(
+    (row) =>
+      (!needle || row.domain.toLowerCase().includes(needle)) &&
+      (!classFilter || sourceClass(row.category, gapSet.has(row.domain)) === classFilter),
+  );
 
   // The server already scoped these (#745). This is kept for the moment
   // between picking a scope and the refetch landing, when `data` still holds
@@ -980,7 +996,7 @@ export default function CitationsPage() {
   );
 
   // Pagination — resets to page 0 whenever any filter or the search changes
-  const filterKey = JSON.stringify({ ...filters, q: needle });
+  const filterKey = JSON.stringify({ ...filters, q: needle, sourceClass: classFilter });
   const domainPager = usePagination(filteredDomainRows.length, filterKey);
   const urlPager = usePagination(filteredUrlRows.length, filterKey);
   const [isLoading, setIsLoading] = useState(true);
@@ -1026,11 +1042,6 @@ export default function CitationsPage() {
 
   // The pages AI cites first: the URLs say more at a glance than their domains.
   const [sourceTab, setSourceTab] = useState<'domains' | 'urls' | 'gaps' | 'types'>('urls');
-  const [gaps, setGaps] = useState<CitationGaps | null>(null);
-  const [gapsLoading, setGapsLoading] = useState(false);
-  const [gapsFailed, setGapsFailed] = useState(false);
-  // Retry on Competitor Gaps reads them again.
-  const [gapsAttempt, setGapsAttempt] = useState(0);
 
   // Shared scoping filters (date / platform / region / topic / prompt). The
   // domain-list flags below don't apply to Competitor Gaps, so keeping them out
@@ -1207,11 +1218,12 @@ export default function CitationsPage() {
     }
   }, [loadData, checkFailed]);
 
-  // Lazy-load Competitor Gaps only when its tab is active; re-fetch when the
-  // shared scoping filters change while it's open. Uses `gapFilters` (not
-  // `apiFilters`) so the domain-list flags don't trigger a no-op refetch.
+  // Competitor Gaps, read beside the overview (Source classes shows their
+  // share), and again when the shared scoping filters change. Uses
+  // `gapFilters` (not `apiFilters`) so the domain-list flags don't trigger a
+  // no-op refetch.
   useEffect(() => {
-    if (sourceTab !== 'gaps' || !activeBrandId || !urlRead) return;
+    if (!activeBrandId || !urlRead) return;
     let cancelled = false;
     setGapsLoading(true);
     setGapsFailed(false);
@@ -1229,9 +1241,44 @@ export default function CitationsPage() {
     return () => {
       cancelled = true;
     };
-  }, [sourceTab, activeBrandId, gapFilters, urlRead, gapsAttempt]);
+  }, [activeBrandId, gapFilters, urlRead, gapsAttempt]);
 
   const totals = data?.totals;
+  // Source classes (plan item 05): over every cited domain, whatever the
+  // scope, once the gaps their Gap class needs are read for these filters.
+  const shares = useMemo(
+    () => (data && gaps && !gapsLoading ? classShares(data.rows, gapSet) : null),
+    [data, gaps, gapsLoading, gapSet],
+  );
+  // The forums and review sites of the markets answered from, or the brand's own.
+  const markets = useMemo(
+    () =>
+      marketUgc(
+        [...new Set([...availableRegions, ...(brand?.region ? [brand.region] : [])])],
+        data?.rows ?? [],
+      ),
+    [availableRegions, brand?.region, data],
+  );
+  // A class lists its sites on Domains, in a scope that holds them; Gap opens
+  // Competitor Gaps, which lists them with the competitors they cite.
+  const pickClass = (picked: SourceClass) => {
+    if (picked === 'gap') {
+      setClassFilter(null);
+      setSourceTab('gaps');
+      return;
+    }
+    if (classFilter === picked) {
+      setClassFilter(null);
+      return;
+    }
+    setClassFilter(picked);
+    setSourceTab('domains');
+    const fits =
+      picked === 'yours' ? 'own' : picked === 'competitor' ? 'competitors' : 'third_party';
+    if (filters.sourceScope !== 'all' && filters.sourceScope !== fits) {
+      setFilters((f) => ({ ...f, sourceScope: 'all' }));
+    }
+  };
   // Within the selected scope, as the URL count under it; the search doesn't change it.
   const domainsInScope = scopedDomainRows.length;
   const kpis = useMemo(
@@ -1521,6 +1568,16 @@ export default function CitationsPage() {
               ))}
             </div>
 
+            {totals && totals.citations > 0 && (
+              <SourceClassesCard
+                shares={shares}
+                failed={gapsFailed}
+                onRetry={() => setGapsAttempt((n) => n + 1)}
+                selected={classFilter}
+                onSelect={pickClass}
+              />
+            )}
+
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-1">
@@ -1541,6 +1598,21 @@ export default function CitationsPage() {
                       value={filters.sourceScope}
                       onChange={(sourceScope) => setFilters((f) => ({ ...f, sourceScope }))}
                     />
+                    {sourceTab === 'domains' && classFilter && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        data-class-filter={classFilter}
+                        className="h-9 gap-1.5"
+                        aria-label={t('classes.clear', {
+                          name: t(`classes.names.${classFilter}`),
+                        })}
+                        onClick={() => setClassFilter(null)}
+                      >
+                        {t('classes.showing', { name: t(`classes.names.${classFilter}`) })}
+                        <X className="h-3.5 w-3.5" aria-hidden />
+                      </Button>
+                    )}
                     <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
                       <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
@@ -1572,7 +1644,8 @@ export default function CitationsPage() {
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
-                    Competitor Gaps stays lazy — it fetches on activation. */}
+                    Competitor Gaps mounts when opened; its rows are read with
+                    the overview, for Source classes. */}
                   <TabsContent value="domains" keepMounted className="mt-4">
                     {needle && filteredDomainRows.length === 0 ? (
                       <NoSearchMatch query={query.trim()} onClear={() => setQuery('')} />
@@ -1632,6 +1705,8 @@ export default function CitationsPage() {
                 </Tabs>
               </CardContent>
             </Card>
+
+            {markets.length > 0 && <MarketUgcCard markets={markets} />}
           </div>
         </div>
       )}

@@ -11615,18 +11615,23 @@
       "stage": {
         "learn": {
           "name": "Lernen",
+          "code": "TOFU",
           "hint": "Anleitungs-, Definitions- und Problemlösungsfragen"
         },
         "compare": {
           "name": "Vergleichen",
+          "code": "MOFU",
           "hint": "Vergleiche und Fragen wie „X oder Y“"
         },
         "choose": {
           "name": "Auswählen",
+          "code": "BOFU",
           "hint": "Fragen nach dem Besten und nach Empfehlungen"
         }
       },
       "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Funnel-Phase",
       "you": "Sie",
       "lead": "Sie führen",
       "behind": "{gap} Pkt. zurück",
@@ -11635,9 +11640,11 @@
       "aCompetitor": "Ein Wettbewerber",
       "chooseBehind": "In der Phase Auswählen, die dem Kauf am nächsten ist, liegen Sie {gap} Punkte hinter {leader}.",
       "chooseLead": "In der Phase Auswählen, die dem Kauf am nächsten ist, führen Sie.",
+      "change": "{value} Pkt.",
+      "changeNote": "Neben Ihrem Anteil: seine Veränderung in Punkten gegenüber dem vorherigen Zeitraum.",
       "unstaged": "{count, plural, one {# beantworteter Prompt hat noch keine Phase: Seine Absicht wurde noch nicht ermittelt.} other {# beantwortete Prompts haben noch keine Phase: Ihre Absicht wurde noch nicht ermittelt.}}",
       "howTitle": "Wie Phasen zugeordnet werden",
-      "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen."
+      "how": "Jeder Prompt fällt nach seiner Absicht in eine Phase. Lernen umfasst Anleitungs-, Definitions- und Problemlösungsfragen. Vergleichen umfasst Vergleiche und Fragen wie „X oder Y“. Auswählen umfasst Fragen nach dem Besten und nach Empfehlungen. Lernen ist der obere Teil des Funnels (TOFU), Vergleichen die Mitte (MOFU) und Auswählen der untere Teil (BOFU)."
     },
     "breakdown": {
       "noData": "Keine Daten",
@@ -19164,6 +19171,40 @@
     "competitorsOnly": "Nur Mitbewerber",
     "noBrandTitle": "Keine Marke ausgewählt",
     "noBrandDescription": "Wählen oder erstellen Sie eine Marke, um die Zitierungen zu sehen, die KI-Plattformen bei Antworten über sie verwenden.",
+    "classes": {
+      "title": "Quellenklassen",
+      "description": "Jede Quelle beantwortet eine Frage: Arbeitet diese Website, der die KI vertraut, für Sie? Klicken Sie auf eine Klasse, um ihre Websites aufzulisten.",
+      "total": "{citations, plural, one {# Zitierung} other {# Zitierungen}} · {domains, plural, one {# Domain} other {# Domains}}",
+      "barLabel": "Anteil der Zitierungen nach Quellenklasse",
+      "segment": "{name}: {pct} der Zitierungen",
+      "counts": "{domains, plural, one {# Domain} other {# Domains}} · {citations, plural, one {# Zitierung} other {# Zitierungen}}",
+      "names": {
+        "yours": "Ihre",
+        "earned": "Verdient",
+        "social": "Social",
+        "competitor": "Wettbewerber",
+        "gap": "Lücke"
+      },
+      "about": {
+        "yours": "Ihre eigene Website und ihre Subdomains.",
+        "earned": "Unabhängige Medien, Bewertungsportale, Institutionen und sonstige Websites.",
+        "social": "Gespräche in Foren, Communitys und sozialen Netzwerken.",
+        "competitor": "Die eigenen Websites Ihrer Wettbewerber.",
+        "gap": "Websites, die Ihre Wettbewerber zitieren und Sie nie. Beginnen Sie hier."
+      },
+      "showing": "Klasse: {name}",
+      "clear": "Klassenfilter entfernen: {name}",
+      "gapsFailed": "Die Wettbewerber-Lücken, die die Klassen brauchen, konnten nicht gelesen werden.",
+      "retry": "Erneut versuchen",
+      "ugc": {
+        "title": "Nutzerinhalte in Ihren Märkten",
+        "description": "Die wichtigsten Foren und Bewertungsportale der Märkte, die Sie verfolgen, und wie oft die KI sie in diesem Zeitraum zitiert hat.",
+        "forum": "Forum",
+        "review": "Bewertungsportal",
+        "cited": "{count, plural, one {# Zitierung} other {# Zitierungen}}",
+        "notCited": "Nicht zitiert"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} als Wettbewerber hinzugefügt",
       "failed": "Diese Domain konnte nicht als Wettbewerber hinzugefügt werden. Bitte versuchen Sie es erneut.",
@@ -22476,6 +22517,47 @@
       "upgrade": "Tarif upgraden"
     },
     "showAllBrands": "Alle meine Marken anzeigen",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Alle Marken des Kontos auf einem Bildschirm. Die Sichtbarkeit ist der KI-Sichtbarkeitswert der letzten 7 Tage.",
+      "allBrands": "Alle Marken",
+      "allBrandsSub": "{count, plural, one {# Marke · Portfolio} other {# Marken · Portfolio}}",
+      "cards": {
+        "brands": "Marken des Kontos",
+        "brandsSub": "Die Marken, die Sie sehen können",
+        "visibility": "Durchschnittliche Sichtbarkeit",
+        "visibilityNoChange": "Noch keine Veränderung zum Vergleichen",
+        "thisWeek": "diese Woche",
+        "down": "Marken im Minus diese Woche",
+        "downSub": "{count, plural, one {# verlorener Prompt insgesamt} other {# verlorene Prompts insgesamt}}",
+        "actions": "Offene Aktionen",
+        "actionsSub": "Neu, in Bearbeitung oder pausiert"
+      },
+      "tableTitle": "Marken des Kontos",
+      "sortLabel": "Marken sortieren",
+      "sorts": {
+        "drops": "Verluste zuerst",
+        "visibility": "Sichtbarkeit",
+        "actions": "Offene Aktionen",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marke",
+        "visibility": "Sichtbarkeit · {weeks} Wochen",
+        "change": "Veränderung",
+        "lost": "Verlorene Prompts",
+        "actions": "Offene Aktionen",
+        "report": "Letzter Bericht"
+      },
+      "openBrand": "Sichtbarkeit für {name} öffnen",
+      "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",
+      "trendLabel": "Sichtbarkeit nach Woche: {values}",
+      "changeLabel": "{change} Punkte seit letzter Woche",
+      "noReport": "Noch kein Bericht",
+      "footer": "Klicken Sie auf eine Zeile, um die Sichtbarkeit der Marke zu öffnen. Die Linie zeigt die Sichtbarkeit der letzten {weeks} Wochen, jede Marke auf ihrer eigenen Skala.",
+      "loadFailed": "Das Portfolio konnte nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    },
     "visitBrandSettings": "Markeneinstellungen aufrufen",
     "workspaceSettings": "Workspace-Einstellungen",
     "editBrand": "Marke bearbeiten",

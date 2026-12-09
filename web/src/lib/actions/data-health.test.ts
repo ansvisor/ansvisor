@@ -60,6 +60,15 @@ describe('getDataHealth', () => {
     );
   });
 
+  it("passes a funnel stage as its intents, and refuses one it doesn't know", async () => {
+    await getDataHealth(BRAND, { stage: 'compare' });
+    expect(db.rpc).toHaveBeenCalledWith(
+      'brand_data_health',
+      expect.objectContaining({ p_intents: ['comparison', 'vs-review'] }),
+    );
+    await expect(getDataHealth(BRAND, { stage: 'buy' as never })).rejects.toThrow('invalid');
+  });
+
   it('refuses a run end that is not a time', async () => {
     await expect(getDataHealth(BRAND, { askedBefore: 'yesterday' })).rejects.toThrow('invalid');
   });

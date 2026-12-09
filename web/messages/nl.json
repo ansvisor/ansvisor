@@ -11605,18 +11605,23 @@
       "stage": {
         "learn": {
           "name": "Leren",
+          "code": "TOFU",
           "hint": "Hoe-, wat-is- en probleemoplossende vragen"
         },
         "compare": {
           "name": "Vergelijken",
+          "code": "MOFU",
           "hint": "Vergelijkingen en vragen als 'X of Y'"
         },
         "choose": {
           "name": "Kiezen",
+          "code": "BOFU",
           "hint": "Vragen naar de beste en naar aanbevelingen"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Funnelfase",
       "you": "U",
       "lead": "U staat voor",
       "behind": "{gap} ptn achter",
@@ -11625,9 +11630,11 @@
       "aCompetitor": "Een concurrent",
       "chooseBehind": "Bij Kiezen, de fase die het dichtst bij een aankoop ligt, staat u {gap} punten achter {leader}.",
       "chooseLead": "U staat voor bij Kiezen, de fase die het dichtst bij een aankoop ligt.",
+      "change": "{value} ptn",
+      "changeNote": "Naast uw aandeel: de verandering in punten ten opzichte van de vorige periode.",
       "unstaged": "{count, plural, one {# beantwoorde prompt heeft nog geen fase: de intentie ervan is nog niet gelezen.} other {# beantwoorde prompts hebben nog geen fase: hun intentie is nog niet gelezen.}}",
       "howTitle": "Hoe fasen worden toegewezen",
-      "how": "Elke prompt valt op basis van zijn intentie in een fase. Leren bevat hoe-, wat-is- en probleemoplossende vragen. Vergelijken bevat vergelijkingen en vragen als 'X of Y'. Kiezen bevat vragen naar de beste en naar aanbevelingen."
+      "how": "Elke prompt valt op basis van zijn intentie in een fase. Leren bevat hoe-, wat-is- en probleemoplossende vragen. Vergelijken bevat vergelijkingen en vragen als 'X of Y'. Kiezen bevat vragen naar de beste en naar aanbevelingen. Leren is de bovenkant van de funnel (TOFU), Vergelijken het midden (MOFU) en Kiezen de onderkant (BOFU)."
     },
     "breakdown": {
       "noData": "Geen gegevens",
@@ -19154,6 +19161,40 @@
     "competitorsOnly": "Alleen concurrenten",
     "noBrandTitle": "Geen merk geselecteerd",
     "noBrandDescription": "Selecteer of maak een merk aan om te zien welke citaten AI-platforms gebruiken bij antwoorden erover.",
+    "classes": {
+      "title": "Bronklassen",
+      "description": "Elke bron beantwoordt één vraag: werkt deze site die AI vertrouwt voor u? Klik op een klasse om de sites ervan te zien.",
+      "total": "{citations, plural, one {# citaat} other {# citaten}} · {domains, plural, one {# domein} other {# domeinen}}",
+      "barLabel": "Aandeel citaten per bronklasse",
+      "segment": "{name}: {pct} van de citaten",
+      "counts": "{domains, plural, one {# domein} other {# domeinen}} · {citations, plural, one {# citaat} other {# citaten}}",
+      "names": {
+        "yours": "Eigen",
+        "earned": "Verdiend",
+        "social": "Social",
+        "competitor": "Concurrent",
+        "gap": "Kloof"
+      },
+      "about": {
+        "yours": "Uw eigen site en de subdomeinen ervan.",
+        "earned": "Onafhankelijke media, reviewsites, instellingen en andere sites.",
+        "social": "Gesprekken op forums, community's en sociale netwerken.",
+        "competitor": "De eigen sites van uw concurrenten.",
+        "gap": "Sites die uw concurrenten citeren en u nooit. Begin hier."
+      },
+      "showing": "Klasse: {name}",
+      "clear": "Klassefilter wissen: {name}",
+      "gapsFailed": "De concurrentiekloven die de klassen nodig hebben, konden niet worden gelezen.",
+      "retry": "Opnieuw proberen",
+      "ugc": {
+        "title": "Gebruikerscontent in uw markten",
+        "description": "De belangrijkste forums en reviewsites van de markten die u volgt, en hoe vaak AI ze in deze periode citeerde.",
+        "forum": "Forum",
+        "review": "Reviewsite",
+        "cited": "{count, plural, one {# citaat} other {# citaten}}",
+        "notCited": "Niet geciteerd"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} toegevoegd als concurrent",
       "failed": "Dit domein kon niet als concurrent worden toegevoegd. Probeer het opnieuw.",
@@ -22466,6 +22507,47 @@
       "upgrade": "Abonnement upgraden"
     },
     "showAllBrands": "Al mijn merken tonen",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Alle merken van het account op één scherm. Zichtbaarheid is de AI-zichtbaarheidsscore van de afgelopen 7 dagen.",
+      "allBrands": "Alle merken",
+      "allBrandsSub": "{count, plural, one {# merk · Portfolio} other {# merken · Portfolio}}",
+      "cards": {
+        "brands": "Merken van het account",
+        "brandsSub": "De merken die u kunt zien",
+        "visibility": "Gemiddelde zichtbaarheid",
+        "visibilityNoChange": "Nog geen verandering om te vergelijken",
+        "thisWeek": "deze week",
+        "down": "Merken gedaald deze week",
+        "downSub": "{count, plural, one {# verloren prompt in totaal} other {# verloren prompts in totaal}}",
+        "actions": "Open acties",
+        "actionsSub": "Nieuw, bezig of in de wacht"
+      },
+      "tableTitle": "Merken van het account",
+      "sortLabel": "Merken sorteren",
+      "sorts": {
+        "drops": "Dalers eerst",
+        "visibility": "Zichtbaarheid",
+        "actions": "Open acties",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Merk",
+        "visibility": "Zichtbaarheid · {weeks} weken",
+        "change": "Verandering",
+        "lost": "Verloren prompts",
+        "actions": "Open acties",
+        "report": "Laatste rapport"
+      },
+      "openBrand": "Zichtbaarheid van {name} openen",
+      "rowFailed": "De cijfers van dit merk konden niet worden gelezen",
+      "trendLabel": "Zichtbaarheid per week: {values}",
+      "changeLabel": "{change} punten sinds vorige week",
+      "noReport": "Nog geen rapport",
+      "footer": "Klik op een rij om de Zichtbaarheid van het merk te openen. De lijn toont de zichtbaarheid van de afgelopen {weeks} weken, elk merk op zijn eigen schaal.",
+      "loadFailed": "Het portfolio kon niet worden geladen.",
+      "retry": "Opnieuw proberen"
+    },
     "visitBrandSettings": "Merkinstellingen openen",
     "workspaceSettings": "Werkruimte-instellingen",
     "editBrand": "Merk bewerken",

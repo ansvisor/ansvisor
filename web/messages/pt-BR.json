@@ -11610,18 +11610,23 @@
       "stage": {
         "learn": {
           "name": "Aprender",
+          "code": "TOFU",
           "hint": "Perguntas práticas, de definição e de solução de problemas"
         },
         "compare": {
           "name": "Comparar",
+          "code": "MOFU",
           "hint": "Comparações e perguntas \"X ou Y\""
         },
         "choose": {
           "name": "Escolher",
+          "code": "BOFU",
           "hint": "Perguntas sobre o melhor e pedidos de recomendação"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Etapa do funil",
       "you": "Você",
       "lead": "Você lidera",
       "behind": "{gap} pts atrás",
@@ -11630,9 +11635,11 @@
       "aCompetitor": "Um concorrente",
       "chooseBehind": "Em Escolher, a etapa mais próxima da compra, você está {gap} pontos atrás de {leader}.",
       "chooseLead": "Você lidera em Escolher, a etapa mais próxima da compra.",
+      "change": "{value} pts",
+      "changeNote": "Ao lado da sua participação: a variação em pontos em relação ao período anterior.",
       "unstaged": "{count, plural, one {# prompt respondido ainda não tem etapa: sua intenção ainda não foi lida.} other {# prompts respondidos ainda não têm etapa: a intenção deles ainda não foi lida.}}",
       "howTitle": "Como as etapas são atribuídas",
-      "how": "Cada prompt cai em uma etapa de acordo com sua intenção. Aprender reúne perguntas práticas, de definição e de solução de problemas. Comparar reúne comparações e perguntas \"X ou Y\". Escolher reúne perguntas sobre o melhor e pedidos de recomendação."
+      "how": "Cada prompt cai em uma etapa de acordo com sua intenção. Aprender reúne perguntas práticas, de definição e de solução de problemas. Comparar reúne comparações e perguntas \"X ou Y\". Escolher reúne perguntas sobre o melhor e pedidos de recomendação. Aprender é o topo do funil (TOFU), Comparar é o meio (MOFU) e Escolher é o fundo (BOFU)."
     },
     "breakdown": {
       "noData": "Sem dados",
@@ -19159,6 +19166,40 @@
     "competitorsOnly": "Apenas concorrentes",
     "noBrandTitle": "Nenhuma marca selecionada",
     "noBrandDescription": "Selecione ou crie uma marca para ver as citações que as plataformas de IA usam ao responder sobre ela.",
+    "classes": {
+      "title": "Classes de fontes",
+      "description": "Cada fonte responde a uma pergunta: este site em que a IA confia trabalha a seu favor? Clique em uma classe para listar os sites dela.",
+      "total": "{citations, plural, one {# citação} other {# citações}} · {domains, plural, one {# domínio} other {# domínios}}",
+      "barLabel": "Participação nas citações por classe de fonte",
+      "segment": "{name}: {pct} das citações",
+      "counts": "{domains, plural, one {# domínio} other {# domínios}} · {citations, plural, one {# citação} other {# citações}}",
+      "names": {
+        "yours": "Suas",
+        "earned": "Conquistadas",
+        "social": "Social",
+        "competitor": "Concorrente",
+        "gap": "Lacuna"
+      },
+      "about": {
+        "yours": "Seu próprio site e os subdomínios dele.",
+        "earned": "Veículos independentes, sites de avaliação, instituições e outros sites.",
+        "social": "Conversas em fóruns, comunidades e redes sociais.",
+        "competitor": "Os sites dos seus concorrentes.",
+        "gap": "Sites que citam seus concorrentes e nunca você. Comece por aqui."
+      },
+      "showing": "Classe: {name}",
+      "clear": "Remover o filtro de classe: {name}",
+      "gapsFailed": "Não foi possível ler as lacunas de concorrentes de que as classes precisam.",
+      "retry": "Tentar novamente",
+      "ugc": {
+        "title": "Conteúdo de usuários nos seus mercados",
+        "description": "Os principais fóruns e sites de avaliação dos mercados que você acompanha, e quantas vezes a IA os citou neste período.",
+        "forum": "Fórum",
+        "review": "Site de avaliação",
+        "cited": "{count, plural, one {# citação} other {# citações}}",
+        "notCited": "Não citado"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} adicionado como concorrente",
       "failed": "Não foi possível adicionar este domínio como concorrente. Tente novamente.",
@@ -22471,6 +22512,47 @@
       "upgrade": "Fazer upgrade do plano"
     },
     "showAllBrands": "Mostrar todas as minhas marcas",
+    "portfolio": {
+      "title": "Portfólio",
+      "subtitle": "Todas as marcas da conta em uma só tela. A visibilidade é a pontuação de visibilidade em IA dos últimos 7 dias.",
+      "allBrands": "Todas as marcas",
+      "allBrandsSub": "{count, plural, one {# marca · Portfólio} other {# marcas · Portfólio}}",
+      "cards": {
+        "brands": "Marcas da conta",
+        "brandsSub": "As marcas que você pode ver",
+        "visibility": "Visibilidade média",
+        "visibilityNoChange": "Ainda não há variação para comparar",
+        "thisWeek": "nesta semana",
+        "down": "Marcas em queda nesta semana",
+        "downSub": "{count, plural, one {# prompt perdido no total} other {# prompts perdidos no total}}",
+        "actions": "Ações abertas",
+        "actionsSub": "Novas, em andamento ou em espera"
+      },
+      "tableTitle": "Marcas da conta",
+      "sortLabel": "Ordenar as marcas",
+      "sorts": {
+        "drops": "Quedas primeiro",
+        "visibility": "Visibilidade",
+        "actions": "Ações abertas",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marca",
+        "visibility": "Visibilidade · {weeks} semanas",
+        "change": "Variação",
+        "lost": "Prompts perdidos",
+        "actions": "Ações abertas",
+        "report": "Último relatório"
+      },
+      "openBrand": "Abrir a Visibilidade de {name}",
+      "rowFailed": "Não foi possível ler os números desta marca",
+      "trendLabel": "Visibilidade por semana: {values}",
+      "changeLabel": "{change} pontos desde a semana passada",
+      "noReport": "Ainda sem relatório",
+      "footer": "Clique em uma linha para abrir a Visibilidade da marca. A linha mostra a visibilidade das últimas {weeks} semanas, cada marca na sua própria escala.",
+      "loadFailed": "Não foi possível carregar o portfólio.",
+      "retry": "Tentar novamente"
+    },
     "visitBrandSettings": "Acessar configurações da marca",
     "workspaceSettings": "Configurações do espaço de trabalho",
     "editBrand": "Editar marca",

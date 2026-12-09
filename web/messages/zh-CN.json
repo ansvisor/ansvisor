@@ -11553,18 +11553,23 @@
       "stage": {
         "learn": {
           "name": "了解",
+          "code": "TOFU",
           "hint": "操作方法、概念和问题解决类问题"
         },
         "compare": {
           "name": "比较",
+          "code": "MOFU",
           "hint": "对比和“X 还是 Y”类问题"
         },
         "choose": {
           "name": "选择",
+          "code": "BOFU",
           "hint": "最佳推荐和求推荐类问题"
         }
       },
       "prompts": "{count, plural, other {# 个提示词}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "漏斗阶段",
       "you": "您",
       "lead": "您领先",
       "behind": "落后 {gap} 分",
@@ -11573,9 +11578,11 @@
       "aCompetitor": "一位竞争对手",
       "chooseBehind": "在最接近购买的“选择”阶段，您落后 {leader} {gap} 分。",
       "chooseLead": "在最接近购买的“选择”阶段，您处于领先。",
+      "change": "{value} 分",
+      "changeNote": "您的份额旁显示其相对上一周期的变化（分）。",
       "unstaged": "{count, plural, other {# 个已有回答的提示词尚无阶段：其意图尚未识别。}}",
       "howTitle": "阶段如何划分",
-      "how": "每个提示词按其意图归入一个阶段。“了解”包含操作方法、概念和问题解决类问题；“比较”包含对比和“X 还是 Y”类问题；“选择”包含最佳推荐和求推荐类问题。"
+      "how": "每个提示词按其意图归入一个阶段。“了解”包含操作方法、概念和问题解决类问题；“比较”包含对比和“X 还是 Y”类问题；“选择”包含最佳推荐和求推荐类问题。“了解”是漏斗的顶部（TOFU），“比较”是中部（MOFU），“选择”是底部（BOFU）。"
     },
     "breakdown": {
       "noData": "暂无数据",
@@ -19102,6 +19109,40 @@
     "competitorsOnly": "仅竞争对手",
     "noBrandTitle": "未选择品牌",
     "noBrandDescription": "选择或创建品牌，即可查看 AI 平台在回答相关内容时引用的来源。",
+    "classes": {
+      "title": "来源类别",
+      "description": "每个来源都回答一个问题：AI 信任的这个网站是否在为您带来价值？点击一个类别即可列出其网站。",
+      "total": "{citations, plural, other {# 次引用}} · {domains, plural, other {# 个域名}}",
+      "barLabel": "各来源类别的引用占比",
+      "segment": "{name}：占引用的 {pct}",
+      "counts": "{domains, plural, other {# 个域名}} · {citations, plural, other {# 次引用}}",
+      "names": {
+        "yours": "自有",
+        "earned": "赢得",
+        "social": "社交",
+        "competitor": "竞争对手",
+        "gap": "差距"
+      },
+      "about": {
+        "yours": "您自己的网站及其子域名。",
+        "earned": "独立媒体、评测网站、机构及其他网站。",
+        "social": "论坛、社区和社交网络上的讨论。",
+        "competitor": "竞争对手自己的网站。",
+        "gap": "引用了竞争对手却从未引用您的网站。从这里开始。"
+      },
+      "showing": "类别：{name}",
+      "clear": "清除类别筛选：{name}",
+      "gapsFailed": "无法读取各类别所需的竞品差距。",
+      "retry": "重试",
+      "ugc": {
+        "title": "您所在市场的用户内容",
+        "description": "您跟踪的市场中的主要论坛和评测网站，以及 AI 在此期间引用它们的次数。",
+        "forum": "论坛",
+        "review": "评测网站",
+        "cited": "{count, plural, other {# 次引用}}",
+        "notCited": "未被引用"
+      }
+    },
     "addCompetitor": {
       "added": "已将 {domain} 添加为竞争对手",
       "failed": "无法将此域名添加为竞争对手。请重试。",
@@ -22414,6 +22455,47 @@
       "upgrade": "升级套餐"
     },
     "showAllBrands": "显示我的所有品牌",
+    "portfolio": {
+      "title": "品牌组合",
+      "subtitle": "在一个页面查看账户中的所有品牌。可见度为最近 7 天的 AI 可见度得分。",
+      "allBrands": "所有品牌",
+      "allBrandsSub": "{count, plural, other {# 个品牌 · 品牌组合}}",
+      "cards": {
+        "brands": "账户品牌",
+        "brandsSub": "您可以查看的品牌",
+        "visibility": "平均可见度",
+        "visibilityNoChange": "暂无可比较的变化",
+        "thisWeek": "本周",
+        "down": "本周下降的品牌",
+        "downSub": "{count, plural, other {共失去 # 个提示词}}",
+        "actions": "未完成行动",
+        "actionsSub": "新建、进行中或暂停"
+      },
+      "tableTitle": "账户品牌",
+      "sortLabel": "品牌排序",
+      "sorts": {
+        "drops": "下降优先",
+        "visibility": "可见度",
+        "actions": "未完成行动",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "品牌",
+        "visibility": "可见度 · {weeks} 周",
+        "change": "变化",
+        "lost": "失去的提示词",
+        "actions": "未完成行动",
+        "report": "最新报告"
+      },
+      "openBrand": "打开 {name} 的可见度",
+      "rowFailed": "无法读取该品牌的数据",
+      "trendLabel": "每周可见度：{values}",
+      "changeLabel": "较上周 {change} 分",
+      "noReport": "暂无报告",
+      "footer": "点击一行即可打开该品牌的可见度。折线为最近 {weeks} 周的可见度，各品牌按自身范围缩放。",
+      "loadFailed": "无法加载品牌组合。",
+      "retry": "重试"
+    },
     "visitBrandSettings": "访问品牌设置",
     "workspaceSettings": "工作区设置",
     "editBrand": "编辑品牌",

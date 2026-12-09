@@ -1,5 +1,5 @@
 {
-  "_note": "Given to every translation call. keepInEnglish terms stay as written (they may take local suffixes, e.g. Turkish Prompt'lar). terms: usage-checked choices per locale, from LOC spec 8.2; add the source of each choice when a term is verified. Admin, Manager and Member are the workspace's role names (with their plurals): always the term given here, and Admin and Manager never as the same word.",
+  "_note": "Given to every translation call. keepInEnglish terms stay as written (they may take local suffixes, e.g. Turkish Prompt'lar). terms: usage-checked choices per locale, from LOC spec 8.2; add the source of each choice when a term is verified. Admin, Manager and Member are the workspace's role names (with their plurals): always the term given here, and Admin and Manager never as the same word. Portfolio and the account's brands: an agency or a company with several brands may use it, so never say client, customer or agency (the account's brands, all brands, add a brand), in any language.",
   "keepInEnglish": [
     "slot",
     "Playbook",
@@ -41,7 +41,10 @@
     "OpenRouter",
     "Jira",
     "Linear",
-    "Notion"
+    "Notion",
+    "TOFU",
+    "MOFU",
+    "BOFU"
   ],
   "enforceKeep": ["Ansvisor"],
   "terms": {
@@ -234,6 +237,76 @@
       "zh-CN": "审核中",
       "ko": "검토 중",
       "ar": "قيد المراجعة"
+    },
+    "Portfolio": {
+      "tr": "Portföy",
+      "de": "Portfolio",
+      "fr": "Portefeuille",
+      "es": "Cartera",
+      "it": "Portafoglio",
+      "pt-BR": "Portfólio",
+      "nl": "Portfolio",
+      "pl": "Portfolio",
+      "ja": "ポートフォリオ",
+      "zh-CN": "品牌组合",
+      "ko": "포트폴리오",
+      "ar": "المحفظة"
+    },
+    "Source classes": {
+      "tr": "Kaynak sınıfları",
+      "de": "Quellenklassen",
+      "fr": "Classes de sources",
+      "es": "Clases de fuentes",
+      "it": "Classi di fonti",
+      "pt-BR": "Classes de fontes",
+      "nl": "Bronklassen",
+      "pl": "Klasy źródeł",
+      "ja": "参照元の分類",
+      "zh-CN": "来源类别",
+      "ko": "출처 분류",
+      "ar": "فئات المصادر"
+    },
+    "Yours (source class)": {
+      "tr": "Sizin",
+      "de": "Ihre",
+      "fr": "Les vôtres",
+      "es": "Propias",
+      "it": "Tue",
+      "pt-BR": "Suas",
+      "nl": "Eigen",
+      "pl": "Twoje",
+      "ja": "自社",
+      "zh-CN": "自有",
+      "ko": "내 사이트",
+      "ar": "مواقعك"
+    },
+    "Earned (source class)": {
+      "tr": "Kazanılmış",
+      "de": "Verdient",
+      "fr": "Acquises",
+      "es": "Ganadas",
+      "it": "Guadagnate",
+      "pt-BR": "Conquistadas",
+      "nl": "Verdiend",
+      "pl": "Zdobyte",
+      "ja": "獲得",
+      "zh-CN": "赢得",
+      "ko": "획득",
+      "ar": "المكتسبة"
+    },
+    "Gap (source class)": {
+      "tr": "Boşluk",
+      "de": "Lücke",
+      "fr": "Écart",
+      "es": "Brecha",
+      "it": "Gap",
+      "pt-BR": "Lacuna",
+      "nl": "Kloof",
+      "pl": "Luka",
+      "ja": "ギャップ",
+      "zh-CN": "差距",
+      "ko": "격차",
+      "ar": "الفجوة"
     },
     "Up next": {
       "tr": "Sırada",

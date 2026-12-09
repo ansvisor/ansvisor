@@ -11618,18 +11618,23 @@
       "stage": {
         "learn": {
           "name": "Apprendre",
+          "code": "TOFU",
           "hint": "Questions pratiques, de définition et de résolution de problèmes"
         },
         "compare": {
           "name": "Comparer",
+          "code": "MOFU",
           "hint": "Comparaisons et questions « X ou Y »"
         },
         "choose": {
           "name": "Choisir",
+          "code": "BOFU",
           "hint": "Questions sur le meilleur choix et demandes de recommandation"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Étape du tunnel",
       "you": "Vous",
       "lead": "Vous menez",
       "behind": "{gap} pts de retard",
@@ -11638,9 +11643,11 @@
       "aCompetitor": "Un concurrent",
       "chooseBehind": "À l'étape Choisir, la plus proche de l'achat, vous avez {gap} points de retard sur {leader}.",
       "chooseLead": "Vous menez à l'étape Choisir, la plus proche de l'achat.",
+      "change": "{value} pts",
+      "changeNote": "À côté de votre part : son évolution en points par rapport à la période précédente.",
       "unstaged": "{count, plural, one {# prompt avec réponse n'a pas encore d'étape : son intention n'a pas encore été lue.} other {# prompts avec réponse n'ont pas encore d'étape : leur intention n'a pas encore été lue.}}",
       "howTitle": "Comment les étapes sont attribuées",
-      "how": "Chaque prompt est placé dans une étape selon son intention. Apprendre regroupe les questions pratiques, de définition et de résolution de problèmes. Comparer regroupe les comparaisons et les questions « X ou Y ». Choisir regroupe les questions sur le meilleur choix et les demandes de recommandation."
+      "how": "Chaque prompt est placé dans une étape selon son intention. Apprendre regroupe les questions pratiques, de définition et de résolution de problèmes. Comparer regroupe les comparaisons et les questions « X ou Y ». Choisir regroupe les questions sur le meilleur choix et les demandes de recommandation. Apprendre est le haut du tunnel (TOFU), Comparer le milieu (MOFU) et Choisir le bas (BOFU)."
     },
     "breakdown": {
       "noData": "Aucune donnée",
@@ -19167,6 +19174,40 @@
     "competitorsOnly": "Concurrents uniquement",
     "noBrandTitle": "Aucune marque sélectionnée",
     "noBrandDescription": "Sélectionnez ou créez une marque pour voir les citations que les plateformes d'IA utilisent lorsqu'elles répondent à son sujet.",
+    "classes": {
+      "title": "Classes de sources",
+      "description": "Chaque source répond à une question : ce site auquel l'IA se fie travaille-t-il pour vous ? Cliquez sur une classe pour lister ses sites.",
+      "total": "{citations, plural, one {# citation} other {# citations}} · {domains, plural, one {# domaine} other {# domaines}}",
+      "barLabel": "Part des citations par classe de source",
+      "segment": "{name} : {pct} des citations",
+      "counts": "{domains, plural, one {# domaine} other {# domaines}} · {citations, plural, one {# citation} other {# citations}}",
+      "names": {
+        "yours": "Les vôtres",
+        "earned": "Acquises",
+        "social": "Social",
+        "competitor": "Concurrent",
+        "gap": "Écart"
+      },
+      "about": {
+        "yours": "Votre propre site et ses sous-domaines.",
+        "earned": "Médias indépendants, sites d'avis, institutions et autres sites.",
+        "social": "Conversations sur les forums, communautés et réseaux sociaux.",
+        "competitor": "Les sites de vos concurrents.",
+        "gap": "Des sites qui citent vos concurrents et jamais vous. Commencez ici."
+      },
+      "showing": "Classe : {name}",
+      "clear": "Retirer le filtre de classe : {name}",
+      "gapsFailed": "Impossible de lire les écarts concurrents dont les classes ont besoin.",
+      "retry": "Réessayer",
+      "ugc": {
+        "title": "Contenu utilisateur sur vos marchés",
+        "description": "Les principaux forums et sites d'avis des marchés que vous suivez, et combien de fois l'IA les a cités sur cette période.",
+        "forum": "Forum",
+        "review": "Site d'avis",
+        "cited": "{count, plural, one {# citation} other {# citations}}",
+        "notCited": "Pas cité"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} ajouté comme concurrent",
       "failed": "Impossible d'ajouter ce domaine comme concurrent. Veuillez réessayer.",
@@ -22479,6 +22520,47 @@
       "upgrade": "Changer de forfait"
     },
     "showAllBrands": "Afficher toutes mes marques",
+    "portfolio": {
+      "title": "Portefeuille",
+      "subtitle": "Toutes les marques du compte sur un seul écran. La visibilité est le score de visibilité IA des 7 derniers jours.",
+      "allBrands": "Toutes les marques",
+      "allBrandsSub": "{count, plural, one {# marque · Portefeuille} other {# marques · Portefeuille}}",
+      "cards": {
+        "brands": "Marques du compte",
+        "brandsSub": "Les marques que vous pouvez voir",
+        "visibility": "Visibilité moyenne",
+        "visibilityNoChange": "Pas encore d'évolution à comparer",
+        "thisWeek": "cette semaine",
+        "down": "Marques en baisse cette semaine",
+        "downSub": "{count, plural, one {# prompt perdu au total} other {# prompts perdus au total}}",
+        "actions": "Actions ouvertes",
+        "actionsSub": "Nouvelles, en cours ou en pause"
+      },
+      "tableTitle": "Marques du compte",
+      "sortLabel": "Trier les marques",
+      "sorts": {
+        "drops": "Baisses d'abord",
+        "visibility": "Visibilité",
+        "actions": "Actions ouvertes",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marque",
+        "visibility": "Visibilité · {weeks} semaines",
+        "change": "Évolution",
+        "lost": "Prompts perdus",
+        "actions": "Actions ouvertes",
+        "report": "Dernier rapport"
+      },
+      "openBrand": "Ouvrir la Visibilité de {name}",
+      "rowFailed": "Impossible de lire les chiffres de cette marque",
+      "trendLabel": "Visibilité par semaine : {values}",
+      "changeLabel": "{change} points depuis la semaine dernière",
+      "noReport": "Pas encore de rapport",
+      "footer": "Cliquez sur une ligne pour ouvrir la Visibilité de la marque. La courbe montre la visibilité des {weeks} dernières semaines, chaque marque sur sa propre échelle.",
+      "loadFailed": "Impossible de charger le portefeuille.",
+      "retry": "Réessayer"
+    },
     "visitBrandSettings": "Accéder aux paramètres de la marque",
     "workspaceSettings": "Paramètres de l'espace de travail",
     "editBrand": "Modifier la marque",

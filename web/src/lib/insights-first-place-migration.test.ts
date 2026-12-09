@@ -156,11 +156,20 @@ describe('the reads', () => {
     );
   });
 
-  it('are still the last definitions in schema.sql', () => {
+  it('are still the last definitions in schema.sql, or later ones that keep the fields', () => {
     const schema = readFileSync(
       fileURLToPath(new URL('../../../supabase/schema.sql', import.meta.url)),
       'utf8',
     ).toLowerCase();
+    // 00592 (the funnel stage filter) gives the reads a last argument,
+    // p_intents; 00593 rewrites some of their day bounds.
+    const later: Record<string, RegExp> = {
+      insights_aggregates_daily: /^0059[23]_/,
+      insights_aggregates: /^00592_/,
+      insights_kpi_series: /^0059[23]_/,
+      insights_same_prompt_compare: /^00592_/,
+      insights_same_prompt_compare_daily: /^00592_/,
+    };
     for (const name of [
       'refresh_insights_daily',
       'insights_aggregates_daily',
@@ -171,7 +180,12 @@ describe('the reads', () => {
     ]) {
       const at = schema.lastIndexOf(`create or replace function public.${name}(`);
       const marker = [...schema.slice(0, at).matchAll(/^-- migrations\/(\S+\.sql)$/gm)].pop()?.[1];
-      expect(marker, name).toMatch(/^00587_/);
+      expect(marker, name).toMatch(later[name] ?? /^00587_/);
+      if (!later[name]) continue;
+      const next = schema.indexOf('\ncreate or replace function ', at + 1);
+      const last = schema.slice(at, next < 0 ? undefined : next);
+      expect(last, name).toContain('first_place_answers');
+      expect(last, name).toContain('citation_links');
     }
   });
 });

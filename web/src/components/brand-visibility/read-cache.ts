@@ -1,6 +1,6 @@
 /**
- * What the Visibility tabs last read, kept by the shared layout while the
- * page is open (it stays mounted from tab to tab): a tab opened again shows
+ * What the Visibility tabs last read, kept while the app is open
+ * (pageReadCache), from tab to tab and across other pages: a tab opened again shows
  * its figures for the same brand and filters at once, and reads them again
  * quietly. Each key names the read, the brand and the filters, so another
  * brand's or another range's figures never show under these.
@@ -58,6 +58,21 @@ export function createReadCache(limit: number = READ_CACHE_LIMIT): ReadCache {
       return promise;
     },
   };
+}
+
+let pageCache: ReadCache | null = null;
+
+/**
+ * The cache the Visibility layout keeps its tabs' reads in: one for the page
+ * while the app is open, so Visibility left for another page (Prompts,
+ * Content) and opened again shows what it read at once, and reads it again
+ * quietly, as a tab change does. A full load starts a new one (signing out
+ * is one). On the server, where a module is shared by every request, each
+ * call has its own.
+ */
+export function pageReadCache(): ReadCache {
+  if (typeof window === 'undefined') return createReadCache();
+  return (pageCache ??= createReadCache());
 }
 
 /** Outside Visibility (a tab rendered on its own): nothing is kept, every read is its own. */

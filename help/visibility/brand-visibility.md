@@ -1,11 +1,11 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel stages, learn compare choose, lost this week tab, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-12-07
+updated: 2026-12-09
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -19,6 +19,10 @@ sources: [docs/guides/answer-engine-insights.mdx, docs/guides/competitors.mdx, d
 The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.
 
 Each tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters; **Lost this week** keeps only the country and topic. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working.
+
+## Coming back to Visibility
+
+Leave Visibility for another page, such as **Prompts**, and come back with **Visibility** in the menu: the Overview opens on the date range, funnel stage and filters you left it on, in the same browser tab. With another brand active, only the date range and funnel stage carry over. Figures you already opened show at once, then refresh in the background. A new browser tab starts from the defaults.
 
 ## The header
 
@@ -124,13 +128,13 @@ Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
 The **Share of funnel** card splits your prompts into three stages by their intent:
 
-- **Learn**: how-to, what-is and problem-solving questions.
-- **Compare**: comparisons and X vs Y questions.
-- **Choose**: best-of and recommendation questions, the stage closest to a purchase.
+- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.
+- **Compare · MOFU**, the middle: comparisons and X vs Y questions.
+- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.
 
-For each stage it shows your share of the brand mentions, the competitor named most there and their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages says how far you are from the leader at Choose.
+Each stage shows your share of the brand mentions (the Share of voice card's), the competitor named most there, and your gap in points. Beside your share is its change in points against the previous period: green up, red down. A stage under 20 answers says **Low sample**, with no gap or change. The card follows the page's filters except **Funnel stage**; a line under it gives your gap at Choose.
 
-Prompts whose intent hasn't been read yet have no stage, and the card counts them. Without a prompt in any stage the card isn't shown.
+Prompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown.
 
 ## Topics vs competitors
 
@@ -166,6 +170,12 @@ Under the tabs, each filter is a button showing its choice, such as **Region: Al
 - **AI Model**: one AI platform; versions of the same engine count as one.
 
 The filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs.
+
+## Funnel stage
+
+**Funnel stage**, before the other filters, narrows the tab to one stage of the **Share of funnel** card: **All**, **Learn · TOFU**, **Compare · MOFU** or **Choose · BOFU**. Every card, **Data health**, the answers in a card's breakdown and the CSV export then count only that stage's prompts. Prompts with no stage yet, whose intent hasn't been read, are left out. **Share of funnel** keeps all three stages: it compares them.
+
+The stage is kept in the page's address, so a link you share opens on it. It stays when you switch brands, and it doesn't carry over to the other tabs.
 
 ## A weekly review
 

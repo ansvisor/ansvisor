@@ -56,6 +56,12 @@ export interface FunnelStageShare {
   status: 'lead' | 'behind' | 'lowSample' | 'none';
   /** Points behind the leader, one decimal, when behind. */
   gap: number | null;
+  /**
+   * Your share's change in points against the previous period, one decimal.
+   * Null without a previous period, or when either period has too few
+   * answers (or no brand named) to compare.
+   */
+  change: number | null;
 }
 
 export interface FunnelShare {
@@ -67,8 +73,40 @@ export interface FunnelShare {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** The stages' shares, from the read's intents. */
-export function funnelShare(intents: readonly FunnelIntent[]): FunnelShare {
+/**
+ * The stages' shares, from the read's intents, and, with the previous
+ * period's intents, each stage's change in your share.
+ */
+export function funnelShare(
+  intents: readonly FunnelIntent[],
+  previous?: readonly FunnelIntent[] | null,
+): FunnelShare {
+  const { stages, unstagedPrompts } = stageShares(intents);
+  const before = previous ? stageShares(previous).stages : null;
+  return {
+    stages: stages.map((s, i) => ({ ...s, change: shareChange(s, before?.[i]) })),
+    unstagedPrompts,
+  };
+}
+
+/** Whether a stage has enough answers, and a brand named, to compare. */
+const comparable = (s: Omit<FunnelStageShare, 'change'>): s is typeof s & { you: number } =>
+  s.status === 'lead' || s.status === 'behind';
+
+/** Your share's change at a stage, in points; null when either period can't be compared. */
+function shareChange(
+  now: Omit<FunnelStageShare, 'change'>,
+  before: Omit<FunnelStageShare, 'change'> | undefined,
+): number | null {
+  if (!before || !comparable(now) || !comparable(before)) return null;
+  return round1(now.you - before.you);
+}
+
+/** Each stage's shares, before any comparison. */
+function stageShares(intents: readonly FunnelIntent[]): {
+  stages: Omit<FunnelStageShare, 'change'>[];
+  unstagedPrompts: number;
+} {
   const sums = new Map<
     FunnelStage,
     { prompts: number; answers: number; mentions: number; competitors: Map<string, number> }
@@ -94,7 +132,7 @@ export function funnelShare(intents: readonly FunnelIntent[]): FunnelShare {
     }
   }
 
-  const stages = FUNNEL_STAGES.map((stage): FunnelStageShare => {
+  const stages = FUNNEL_STAGES.map((stage): Omit<FunnelStageShare, 'change'> => {
     const sum = sums.get(stage)!;
     const competitorMentions = [...sum.competitors.values()].reduce((a, b) => a + b, 0);
     const total = sum.mentions + competitorMentions;

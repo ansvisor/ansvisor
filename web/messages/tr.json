@@ -11600,18 +11600,23 @@
       "stage": {
         "learn": {
           "name": "Öğren",
+          "code": "TOFU",
           "hint": "Nasıl yapılır, nedir ve sorun çözme soruları"
         },
         "compare": {
           "name": "Karşılaştır",
+          "code": "MOFU",
           "hint": "Karşılaştırmalar ve X mi Y mi soruları"
         },
         "choose": {
           "name": "Seç",
+          "code": "BOFU",
           "hint": "En iyisi hangisi ve öneri soruları"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Huni aşaması",
       "you": "Siz",
       "lead": "Öndesiniz",
       "behind": "{gap} puan geride",
@@ -11620,9 +11625,11 @@
       "aCompetitor": "Bir rakip",
       "chooseBehind": "Satın almaya en yakın aşama olan Seç'te {leader} markasının {gap} puan gerisindesiniz.",
       "chooseLead": "Satın almaya en yakın aşama olan Seç'te öndesiniz.",
+      "change": "{value} puan",
+      "changeNote": "Payınızın yanında: önceki döneme göre puan olarak değişimi.",
       "unstaged": "{count, plural, one {Yanıt alan # prompt henüz bir aşamada değil: niyeti henüz okunmadı.} other {Yanıt alan # prompt henüz bir aşamada değil: niyetleri henüz okunmadı.}}",
       "howTitle": "Aşamalar nasıl atanıyor?",
-      "how": "Her prompt niyetine göre bir aşamaya düşer. Öğren; nasıl yapılır, nedir ve sorun çözme sorularını içerir. Karşılaştır; karşılaştırmaları ve X mi Y mi sorularını içerir. Seç; en iyisi hangisi ve öneri sorularını içerir."
+      "how": "Her prompt niyetine göre bir aşamaya düşer. Öğren; nasıl yapılır, nedir ve sorun çözme sorularını içerir. Karşılaştır; karşılaştırmaları ve X mi Y mi sorularını içerir. Seç; en iyisi hangisi ve öneri sorularını içerir. Öğren hunin üst aşaması (TOFU), Karşılaştır orta aşaması (MOFU), Seç ise alt aşamasıdır (BOFU)."
     },
     "breakdown": {
       "noData": "Veri yok",
@@ -19149,6 +19156,40 @@
     "competitorsOnly": "Yalnızca rakipler",
     "noBrandTitle": "Marka seçilmedi",
     "noBrandDescription": "AI platformlarının hakkında yanıt verirken kullandığı Atıflar'ı görmek için bir marka seçin veya oluşturun.",
+    "classes": {
+      "title": "Kaynak sınıfları",
+      "description": "Her kaynak tek soruya göre sınıflanır: AI'ın güvendiği bu site sizin için çalışıyor mu? Sitelerini görmek için bir sınıfa tıklayın.",
+      "total": "{citations, plural, one {# atıf} other {# atıf}} · {domains, plural, one {# alan adı} other {# alan adı}}",
+      "barLabel": "Kaynak sınıfına göre atıf payı",
+      "segment": "{name}: atıflarda {pct} pay",
+      "counts": "{domains, plural, one {# alan adı} other {# alan adı}} · {citations, plural, one {# atıf} other {# atıf}}",
+      "names": {
+        "yours": "Sizin",
+        "earned": "Kazanılmış",
+        "social": "Sosyal",
+        "competitor": "Rakip",
+        "gap": "Boşluk"
+      },
+      "about": {
+        "yours": "Kendi siteniz ve alt alan adları.",
+        "earned": "Bağımsız yayınlar, inceleme siteleri, kurumlar ve diğer siteler.",
+        "social": "Forum, topluluk ve sosyal ağlardaki konuşmalar.",
+        "competitor": "Rakiplerinizin kendi siteleri.",
+        "gap": "Rakiplerinize atıf yapıp size hiç yapmayan siteler. Buradan başlayın."
+      },
+      "showing": "Sınıf: {name}",
+      "clear": "Sınıf süzgecini kaldır: {name}",
+      "gapsFailed": "Sınıfların ihtiyaç duyduğu rakip boşlukları okunamadı.",
+      "retry": "Tekrar dene",
+      "ugc": {
+        "title": "Pazarlarınızdaki kullanıcı içeriği",
+        "description": "Takip ettiğiniz pazarların büyük forum ve inceleme siteleri ile AI'ın bu dönemde onlara kaç kez atıf yaptığı.",
+        "forum": "Forum",
+        "review": "İnceleme sitesi",
+        "cited": "{count, plural, one {# atıf} other {# atıf}}",
+        "notCited": "Atıf yok"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} rakip olarak eklendi",
       "failed": "Bu alan adı rakip olarak eklenemedi. Lütfen tekrar deneyin.",
@@ -22461,6 +22502,47 @@
       "upgrade": "Planı yükselt"
     },
     "showAllBrands": "Tüm Markalarımı Göster",
+    "portfolio": {
+      "title": "Portföy",
+      "subtitle": "Hesaptaki tüm markalar tek ekranda. Görünürlük, son 7 günün AI görünürlük puanıdır.",
+      "allBrands": "Tüm markalar",
+      "allBrandsSub": "{count, plural, one {# marka · Portföy} other {# marka · Portföy}}",
+      "cards": {
+        "brands": "Hesap markaları",
+        "brandsSub": "Görebildiğiniz markalar",
+        "visibility": "Ortalama görünürlük",
+        "visibilityNoChange": "Henüz karşılaştırılacak değişim yok",
+        "thisWeek": "bu hafta",
+        "down": "Bu hafta düşen marka",
+        "downSub": "{count, plural, one {toplam # kaybedilen prompt} other {toplam # kaybedilen prompt}}",
+        "actions": "Açık aksiyon",
+        "actionsSub": "Yeni, devam eden ya da beklemede"
+      },
+      "tableTitle": "Hesap markaları",
+      "sortLabel": "Markaları sırala",
+      "sorts": {
+        "drops": "Düşenler önce",
+        "visibility": "Görünürlük",
+        "actions": "Açık aksiyon",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Marka",
+        "visibility": "Görünürlük · {weeks} hafta",
+        "change": "Değişim",
+        "lost": "Kaybedilen prompt",
+        "actions": "Açık aksiyon",
+        "report": "Son rapor"
+      },
+      "openBrand": "{name} için Görünürlük'ü aç",
+      "rowFailed": "Bu markanın rakamları okunamadı",
+      "trendLabel": "Haftalara göre görünürlük: {values}",
+      "changeLabel": "geçen haftadan bu yana {change} puan",
+      "noReport": "Henüz rapor yok",
+      "footer": "Satıra tıklayınca markanın Görünürlük sayfası açılır. Çizgi son {weeks} haftanın görünürlüğü; ölçek her markada kendi aralığına göre.",
+      "loadFailed": "Portföy yüklenemedi.",
+      "retry": "Tekrar dene"
+    },
     "visitBrandSettings": "Marka Ayarlarına Git",
     "workspaceSettings": "Çalışma Alanı Ayarları",
     "editBrand": "Markayı Düzenle",

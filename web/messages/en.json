@@ -11247,18 +11247,23 @@
       "stage": {
         "learn": {
           "name": "Learn",
+          "code": "TOFU",
           "hint": "How-to, what-is and problem-solving questions"
         },
         "compare": {
           "name": "Compare",
+          "code": "MOFU",
           "hint": "Comparisons and X vs Y questions"
         },
         "choose": {
           "name": "Choose",
+          "code": "BOFU",
           "hint": "Best-of and recommendation questions"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
+      "filter": "Funnel stage",
       "you": "You",
       "lead": "You lead",
       "behind": "{gap} pts behind",
@@ -11267,9 +11272,11 @@
       "aCompetitor": "A competitor",
       "chooseBehind": "At Choose, the stage closest to a purchase, you're {gap} points behind {leader}.",
       "chooseLead": "You lead at Choose, the stage closest to a purchase.",
+      "change": "{value} pts",
+      "changeNote": "Beside your share: its change in points against the previous period.",
       "unstaged": "{count, plural, one {# answered prompt has no stage yet: its intent hasn't been read.} other {# answered prompts have no stage yet: their intent hasn't been read.}}",
       "howTitle": "How stages are assigned",
-      "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions."
+      "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions. Learn is the top of the funnel (TOFU), Compare the middle (MOFU) and Choose the bottom (BOFU)."
     },
     "breakdown": {
       "noData": "No data",
@@ -18767,6 +18774,40 @@
     "competitorsOnly": "Competitors only",
     "noBrandTitle": "No brand selected",
     "noBrandDescription": "Select or create a brand to see the citations AI platforms use when answering about it.",
+    "classes": {
+      "title": "Source classes",
+      "description": "Each source answers one question: does this site AI trusts work for you? Click a class to list its sites.",
+      "total": "{citations, plural, one {# citation} other {# citations}} · {domains, plural, one {# domain} other {# domains}}",
+      "barLabel": "Share of citations by source class",
+      "segment": "{name}: {pct} of citations",
+      "counts": "{domains, plural, one {# domain} other {# domains}} · {citations, plural, one {# citation} other {# citations}}",
+      "names": {
+        "yours": "Yours",
+        "earned": "Earned",
+        "social": "Social",
+        "competitor": "Competitor",
+        "gap": "Gap"
+      },
+      "about": {
+        "yours": "Your own site and its subdomains.",
+        "earned": "Independent publications, review sites, institutions and other sites.",
+        "social": "Conversations on forums, communities and social networks.",
+        "competitor": "Your competitors' own sites.",
+        "gap": "Sites that cite your competitors and never you. Start here."
+      },
+      "showing": "Class: {name}",
+      "clear": "Clear the class filter: {name}",
+      "gapsFailed": "Couldn't read the competitor gaps the classes need.",
+      "retry": "Try again",
+      "ugc": {
+        "title": "User content in your markets",
+        "description": "The main forums and review sites of the markets you track, and how often AI cited them in this period.",
+        "forum": "Forum",
+        "review": "Review site",
+        "cited": "{count, plural, one {# citation} other {# citations}}",
+        "notCited": "Not cited"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} added as competitor",
       "failed": "Could not add this domain as a competitor. Please try again.",
@@ -22084,6 +22125,47 @@
       "upgrade": "Upgrade plan"
     },
     "showAllBrands": "Show My All Brands",
+    "portfolio": {
+      "title": "Portfolio",
+      "subtitle": "Every brand in the account on one screen. Visibility is the AI visibility score of the last 7 days.",
+      "allBrands": "All brands",
+      "allBrandsSub": "{count, plural, one {# brand · Portfolio} other {# brands · Portfolio}}",
+      "cards": {
+        "brands": "Account brands",
+        "brandsSub": "The brands you can see",
+        "visibility": "Average visibility",
+        "visibilityNoChange": "No change to compare yet",
+        "thisWeek": "this week",
+        "down": "Brands down this week",
+        "downSub": "{count, plural, one {# lost prompt in all} other {# lost prompts in all}}",
+        "actions": "Open actions",
+        "actionsSub": "New, in progress or on hold"
+      },
+      "tableTitle": "Account brands",
+      "sortLabel": "Sort the brands",
+      "sorts": {
+        "drops": "Drops first",
+        "visibility": "Visibility",
+        "actions": "Open actions",
+        "name": "A–Z"
+      },
+      "columns": {
+        "brand": "Brand",
+        "visibility": "Visibility · {weeks} weeks",
+        "change": "Change",
+        "lost": "Lost prompts",
+        "actions": "Open actions",
+        "report": "Last report"
+      },
+      "openBrand": "Open Visibility for {name}",
+      "rowFailed": "Couldn't read this brand's figures",
+      "trendLabel": "Visibility by week: {values}",
+      "changeLabel": "{change} points since last week",
+      "noReport": "No report yet",
+      "footer": "Click a row to open the brand's Visibility. The line is the last {weeks} weeks' visibility, each brand on its own scale.",
+      "loadFailed": "Couldn't load the portfolio.",
+      "retry": "Try again"
+    },
     "visitBrandSettings": "Visit Brand Setting",
     "workspaceSettings": "Workspace Settings",
     "editBrand": "Edit Brand",
