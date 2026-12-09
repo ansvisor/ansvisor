@@ -15634,6 +15634,7 @@
       "viewLabel": "Widok",
       "label": "Szanse według statusu",
       "note": "Karty przesuwają się same, gdy ich praca postępuje w Centrum działań lub w Twoim przepływie pracy. Otwórz kartę, aby ją napisać lub wysłać dalej.",
+      "noteLabel": "Jak przesuwają się karty",
       "columns": {
         "new": "Nowe pomysły czekające na przejrzenie",
         "reviewed": "Przejrzane, jeszcze niewysłane",

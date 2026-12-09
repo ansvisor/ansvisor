@@ -15259,6 +15259,7 @@
       "viewLabel": "View",
       "label": "Opportunities by status",
       "note": "Cards move on by themselves as their work moves in the Action Center or your workflow. Open a card to write it or send it on.",
+      "noteLabel": "How the cards move",
       "columns": {
         "new": "New ideas waiting for a look",
         "reviewed": "Looked at, not sent on yet",
