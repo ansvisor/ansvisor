@@ -11616,6 +11616,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompt}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Huni aşaması",
       "you": "Siz",
       "lead": "Öndesiniz",
       "behind": "{gap} puan geride",

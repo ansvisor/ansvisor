@@ -11626,6 +11626,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Etapa do funil",
       "you": "Você",
       "lead": "Você lidera",
       "behind": "{gap} pts atrás",

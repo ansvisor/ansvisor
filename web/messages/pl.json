@@ -11615,6 +11615,7 @@
       },
       "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Etap lejka",
       "you": "Ty",
       "lead": "Prowadzisz",
       "behind": "{gap} pkt straty",

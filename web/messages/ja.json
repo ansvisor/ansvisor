@@ -11620,6 +11620,7 @@
       },
       "prompts": "{count, plural, other {# 件のプロンプト}}",
       "stageLabel": "{name} · {code}",
+      "filter": "ファネルのステージ",
       "you": "自社",
       "lead": "首位です",
       "behind": "{gap} pt 差",

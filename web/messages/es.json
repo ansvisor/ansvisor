@@ -11625,6 +11625,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Etapa del embudo",
       "you": "Usted",
       "lead": "Usted lidera",
       "behind": "{gap} pts por detrás",

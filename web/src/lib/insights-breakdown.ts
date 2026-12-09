@@ -2,6 +2,7 @@ import { computeAiVisibilityScore } from '@/lib/visibility-score';
 import { percentageChange } from '@/lib/metrics';
 import type { DayWindow } from '@/lib/insights-windows';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
+import type { FunnelStage } from '@/lib/funnel-stages';
 
 /**
  * The Insights "View breakdown" panel (VIS-001): which prompts, platforms and
@@ -18,6 +19,8 @@ export interface BreakdownFilters {
   model?: string;
   region?: string;
   topicId?: string;
+  /** The funnel stage filter: only the prompts of the stage's intents. */
+  stage?: FunnelStage;
   dateFrom?: string;
   dateTo?: string;
   days?: DayWindow;

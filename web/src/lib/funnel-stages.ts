@@ -27,6 +27,19 @@ export const STAGE_INTENTS = {
   choose: ['best-top', 'recommendation'],
 } as const satisfies Record<FunnelStage, readonly PromptIntent[]>;
 
+/** A stage from untrusted text (a URL param, a cache key); undefined for anything else. */
+export function parseFunnelStage(value: string | null | undefined): FunnelStage | undefined {
+  return FUNNEL_STAGES.find((stage) => stage === value);
+}
+
+/**
+ * The p_intents a read sends for a stage filter: the stage's intents, or
+ * undefined for no stage, so the read runs as it did before the filter.
+ */
+export function stageIntents(stage: FunnelStage | null | undefined): string[] | undefined {
+  return stage ? [...STAGE_INTENTS[stage]] : undefined;
+}
+
 /** A prompt's stage by its intent; null for no intent, or one no stage holds. */
 export function stageOfIntent(intent: string | null | undefined): FunnelStage | null {
   if (!intent) return null;

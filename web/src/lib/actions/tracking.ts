@@ -59,6 +59,8 @@ import {
 import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
 import { parseFunnelShare, type FunnelIntent } from '@/lib/insights-funnel';
+import { stageIntents, type FunnelStage } from '@/lib/funnel-stages';
+import { chunkIds, newestFirst } from '@/lib/insights-answers';
 import type { OpportunitySuggestion } from '@/lib/insights-opportunities';
 import {
   parsePlatformRows,
@@ -376,6 +378,8 @@ async function buildResultsQuery(
     dateTo?: string;
     promptId?: string;
     topicId?: string;
+    /** Only these prompts' results: already narrowed to the topic, which is not applied again. */
+    promptIds?: string[];
   },
   selectOpts?: { count?: 'exact' },
 ) {
@@ -402,7 +406,9 @@ async function buildResultsQuery(
   if (expandedDateTo) query = query.lte('created_at', expandedDateTo);
   if (opts?.promptId) query = query.eq('prompt_id', opts.promptId);
 
-  if (opts?.topicId) {
+  if (opts?.promptIds) {
+    query = query.in('prompt_id', opts.promptIds);
+  } else if (opts?.topicId) {
     const { data: topicPrompts } = await supabase
       .from('prompts')
       .select('id')
@@ -535,6 +541,7 @@ export async function getVisibilityRateKpi(
     dateFrom?: string;
     dateTo?: string;
     topicId?: string;
+    stage?: FunnelStage;
     days?: DayWindow;
   },
 ): Promise<VisibilityRateKpi> {
@@ -550,6 +557,7 @@ export async function getVisibilityRateKpi(
         p_day_from: daily.dayFrom,
         p_day_to: daily.dayTo,
         p_topic_id: opts?.topicId ?? undefined,
+        p_intents: stageIntents(opts?.stage),
       })
     : await supabase.rpc('visible_prompt_stats', {
         p_brand_id: brandId,
@@ -559,6 +567,7 @@ export async function getVisibilityRateKpi(
         p_date_from: opts?.dateFrom ?? undefined,
         p_date_to: expandDateToEndOfDay(opts?.dateTo) ?? undefined,
         p_topic_id: opts?.topicId ?? undefined,
+        p_intents: stageIntents(opts?.stage),
       });
   if (error) throw new Error(error.message);
 
@@ -595,6 +604,7 @@ export async function getTrackedPromptsKpi(
     dateFrom?: string;
     dateTo?: string;
     topicId?: string;
+    stage?: FunnelStage;
     days?: DayWindow;
   },
 ): Promise<TrackedPromptsKpi> {
@@ -624,6 +634,7 @@ export async function getTrackedPromptsKpi(
           p_day_from: daily.dayFrom,
           p_day_to: daily.dayTo,
           p_topic_id: opts?.topicId ?? undefined,
+          p_intents: stageIntents(opts?.stage),
         })
       : supabase.rpc('tracked_prompt_count', {
           p_brand_id: brandId,
@@ -633,6 +644,7 @@ export async function getTrackedPromptsKpi(
           p_date_from: opts?.dateFrom ?? undefined,
           p_date_to: expandDateToEndOfDay(opts?.dateTo) ?? undefined,
           p_topic_id: opts?.topicId ?? undefined,
+          p_intents: stageIntents(opts?.stage),
         }),
     orgId ? getOrgPlan(orgId) : Promise.resolve(null),
     countOrgLocations(),
@@ -1035,6 +1047,8 @@ type InsightsFilterArgs = {
   model?: string;
   region?: string;
   topicId?: string;
+  /** The funnel stage filter: only the prompts of the stage's intents. */
+  stage?: FunnelStage;
   dateFrom?: string;
   dateTo?: string;
   days?: DayWindow;
@@ -1299,6 +1313,7 @@ async function getCoverageKpi(brandId: string, opts?: InsightsFilterArgs): Promi
         p_day_from: win.days.dayFrom,
         p_day_to: win.days.dayTo,
         p_topic_id: opts?.topicId ?? undefined,
+        p_intents: stageIntents(opts?.stage),
       };
       [visible, active] = await Promise.all([
         supabase.rpc('visible_prompt_stats_daily', days),
@@ -1310,6 +1325,7 @@ async function getCoverageKpi(brandId: string, opts?: InsightsFilterArgs): Promi
         p_date_from: win.from,
         p_date_to: win.to,
         p_topic_id: opts?.topicId ?? undefined,
+        p_intents: stageIntents(opts?.stage),
       };
       [visible, active] = await Promise.all([
         supabase.rpc('visible_prompt_stats', range),
@@ -1355,6 +1371,7 @@ async function getKpiSeries(
     p_models: modelFilterArray(opts.model),
     p_region: opts.region ?? undefined,
     p_topic_id: opts.topicId ?? undefined,
+    p_intents: stageIntents(opts.stage),
   });
   if (error) throw new Error(error.message);
   return parseKpiSeries(data);
@@ -1363,8 +1380,10 @@ async function getKpiSeries(
 /**
  * "Share of funnel" (development plan 03): your and each live competitor's
  * mentions by prompt intent in the window, from the rollups, with the
- * page's model, region and topic. Null without a whole-day window (the 24h
- * view before its run is known) and before the backfill.
+ * page's model, region and topic. Not the stage filter: the card compares
+ * the stages, so it shows all three whichever one the page is narrowed to.
+ * Null without a whole-day window (the 24h view before its run is known) and
+ * before the backfill.
  */
 async function getFunnelShare(
   brandId: string,
@@ -1389,7 +1408,8 @@ async function getFunnelShare(
 /**
  * "Topics vs competitors" (VIS-010): per active topic, the brand's and each
  * competitor's Visibility components in the window, from the rollups. Null
- * on the 24h view and when a topic is selected (one row isn't a map).
+ * on the 24h view and when a topic is selected (one row isn't a map); with a
+ * funnel stage, each topic counts only the stage's prompts.
  */
 async function getTopicCompetitors(
   brandId: string,
@@ -1403,6 +1423,7 @@ async function getTopicCompetitors(
     p_day_to: opts.days.dayTo,
     p_models: modelFilterArray(opts.model),
     p_region: opts.region ?? undefined,
+    p_intents: stageIntents(opts.stage),
   });
   if (error) throw new Error(error.message);
   return parseTopicCompetitors(data);
@@ -1439,6 +1460,7 @@ async function getTrendMarkers(
       p_from: from,
       p_to: to,
       p_topic_id: opts.topicId ?? undefined,
+      p_intents: stageIntents(opts.stage),
     }),
     supabase
       .from('kpi_definitions')
@@ -1488,6 +1510,7 @@ async function getChangeDrivers(
       p_prev_from: prev.dayFrom,
       p_prev_to: prev.dayTo,
       p_topic_id: opts?.topicId ?? undefined,
+      p_intents: stageIntents(opts?.stage),
     });
   } else {
     const cur = windowBounds(windows.cur);
@@ -1499,6 +1522,7 @@ async function getChangeDrivers(
       p_prev_from: prev.from,
       p_prev_to: prev.to,
       p_topic_id: opts?.topicId ?? undefined,
+      p_intents: stageIntents(opts?.stage),
     });
   }
   if (res.error) throw new Error(res.error.message);
@@ -1538,6 +1562,7 @@ async function getPlatformData(
             p_prev_from: prev?.from,
             p_prev_to: prev?.to,
             p_topic_id: opts?.topicId ?? undefined,
+            p_intents: stageIntents(opts?.stage),
           })
         : await supabase.rpc('insights_platform_compare', {
             ...base,
@@ -1547,6 +1572,7 @@ async function getPlatformData(
             p_prev_from: prev?.from,
             p_prev_to: prev?.to,
             p_topic_id: opts?.topicId ?? undefined,
+            p_intents: stageIntents(opts?.stage),
           });
     if (res.error) throw new Error(res.error.message);
     return parsePlatformRows(res.data);
@@ -1593,6 +1619,7 @@ async function getSamePromptComparison(
       p_prev_from: prev.dayFrom,
       p_prev_to: prev.dayTo,
       p_topic_id: opts?.topicId ?? undefined,
+      p_intents: stageIntents(opts?.stage),
     });
   } else {
     const cur = windowBounds(windows.cur);
@@ -1604,6 +1631,7 @@ async function getSamePromptComparison(
       p_prev_from: prev.from,
       p_prev_to: prev.to,
       p_topic_id: opts?.topicId ?? undefined,
+      p_intents: stageIntents(opts?.stage),
     });
   }
   const { data, error } = res;
@@ -1650,6 +1678,8 @@ async function cachedAnchoredInsights(
       filterOpts.region ?? '',
       filterOpts.topicId ?? '',
       filterOpts.samePrompts === false ? 'all-prompts' : 'same-prompts',
+      // Only with a stage, so the keys without one stay as they were.
+      ...(filterOpts.stage ? [`stage:${filterOpts.stage}`] : []),
     ],
     { revalidate: 2 * 24 * 60 * 60, tags: [`insights:${brandId}`] },
   );
@@ -1661,6 +1691,7 @@ interface InsightsReadOpts {
   model?: string;
   region?: string;
   topicId?: string;
+  stage?: FunnelStage;
   dateFrom?: string;
   dateTo?: string;
   days?: DayWindow;
@@ -1688,6 +1719,7 @@ async function resolveInsightsWindow(brandId: string, opts: InsightsReadOpts) {
     model: opts.model,
     region: opts.region,
     topicId: opts.topicId,
+    stage: opts.stage,
     dateFrom: rollup24h ? undefined : (anchored?.dateFrom ?? opts.dateFrom),
     dateTo: rollup24h ? undefined : (anchored?.dateTo ?? opts.dateTo),
     days: rollup24h ? (trackingWindow?.runDays ?? undefined) : opts.days,
@@ -1796,7 +1828,9 @@ export async function getInsightsSections(
 
 /**
  * Fetch all prompt results for export, bypassing the default 1000 limit by paginating.
- * Applies a hard ceiling to prevent OOM errors on massive datasets.
+ * Applies a hard ceiling to prevent OOM errors on massive datasets. A funnel
+ * stage is its prompts (insights_prompt_filter, 00592), read a few hundred
+ * prompts at a time, as the ids go into the URL, and merged newest first.
  */
 export async function exportPromptResults(
   brandId: string,
@@ -1808,33 +1842,56 @@ export async function exportPromptResults(
     dateTo?: string;
     promptId?: string;
     topicId?: string;
+    stage?: FunnelStage;
   },
 ): Promise<{ results: PromptResultWithText[]; isCapped: boolean }> {
   const allRows: Record<string, unknown>[] = [];
   const pageSize = 1000;
   const hardCeiling = 50000;
   let isCapped = false;
-  let offset = 0;
 
-  while (true) {
-    const { query } = await buildResultsQuery(brandId, opts);
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .range(offset, offset + pageSize - 1);
-
+  let parts: (string[] | undefined)[] = [undefined];
+  if (opts?.stage) {
+    const { data: ids, error } = await (
+      await dbClient()
+    ).rpc('insights_prompt_filter', {
+      p_brand_id: brandId,
+      p_topic_id: opts.topicId ?? undefined,
+      p_intents: stageIntents(opts.stage),
+    });
     if (error) throw new Error(error.message);
-    const rows = (data ?? []) as Record<string, unknown>[];
-    allRows.push(...rows);
+    parts = chunkIds((ids ?? []) as string[]);
+    if (parts.length === 0) return { results: [], isCapped: false };
+  }
 
-    if (rows.length < pageSize) {
-      break; // Reached the end
-    }
+  for (const promptIds of parts) {
+    let offset = 0;
+    while (true) {
+      const { query } = await buildResultsQuery(brandId, { ...opts, promptIds });
+      const { data, error } = await query
+        .order('created_at', { ascending: false })
+        .range(offset, offset + pageSize - 1);
 
-    offset += pageSize;
-    if (offset >= hardCeiling) {
-      isCapped = true;
-      break;
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      allRows.push(...rows);
+
+      if (rows.length < pageSize) {
+        break; // Reached the end
+      }
+
+      offset += pageSize;
+      if (allRows.length >= hardCeiling) {
+        isCapped = true;
+        break;
+      }
     }
+    if (isCapped) break;
+  }
+  if (parts.length > 1) {
+    allRows.sort((a, b) =>
+      newestFirst(a as { created_at: string; id: string }, b as { created_at: string; id: string }),
+    );
   }
 
   const { supabase } = await buildResultsQuery(brandId, opts);
@@ -2192,6 +2249,7 @@ export async function getInsightsSummary(
     dateFrom?: string;
     dateTo?: string;
     topicId?: string;
+    stage?: FunnelStage;
     days?: DayWindow;
     previousDays?: DayWindow;
   },
@@ -2210,6 +2268,7 @@ export async function getInsightsSummary(
     p_region: opts?.region ?? undefined,
     p_prompt_id: undefined as string | undefined,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   };
   const dailyArgs = {
     p_brand_id: brandId,
@@ -2217,6 +2276,7 @@ export async function getInsightsSummary(
     p_models,
     p_region: opts?.region ?? undefined,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   };
 
   // The previous-period windows the changes compare (see below).
@@ -2920,7 +2980,7 @@ function foldAiVisibility(raw: unknown): AiVisibilityWindow {
 function aiVisibilityWindow(
   supabase: Awaited<ReturnType<typeof dbClient>>,
   brandId: string,
-  opts: { model?: string; region?: string; topicId?: string } | undefined,
+  opts: { model?: string; region?: string; topicId?: string; stage?: FunnelStage } | undefined,
   win: MetricWindow,
 ) {
   const base = {
@@ -2935,12 +2995,14 @@ function aiVisibilityWindow(
         p_day_from: win.days.dayFrom,
         p_day_to: win.days.dayTo,
         p_topic_id: opts?.topicId ?? undefined,
+        p_intents: stageIntents(opts?.stage),
       })
     : supabase.rpc('ai_visibility_aggregates', {
         ...base,
         p_date_from: win.from,
         p_date_to: win.to,
         p_topic_id: opts?.topicId ?? undefined,
+        p_intents: stageIntents(opts?.stage),
       });
 }
 
@@ -3048,6 +3110,7 @@ export async function getCompetitorComparison(
     dateFrom?: string;
     dateTo?: string;
     topicId?: string;
+    stage?: FunnelStage;
     days?: DayWindow;
     previousDays?: DayWindow;
   },
@@ -3063,6 +3126,7 @@ export async function getCompetitorComparison(
     p_region: opts?.region ?? undefined,
     p_prompt_id: undefined as string | undefined,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   };
   const dailyArgs = {
     p_brand_id: brandId,
@@ -3070,6 +3134,7 @@ export async function getCompetitorComparison(
     p_models,
     p_region: opts?.region ?? undefined,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   };
 
   // The heaviest reads on the page: competitor_aggregates over the raw rows
@@ -3355,6 +3420,7 @@ export async function getShareOfVoiceData(
     dateFrom?: string;
     dateTo?: string;
     topicId?: string;
+    stage?: FunnelStage;
     days?: DayWindow;
     previousDays?: DayWindow;
   },
@@ -3370,6 +3436,7 @@ export async function getShareOfVoiceData(
     p_region: opts?.region ?? undefined,
     p_prompt_id: undefined as string | undefined,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   };
   const sovRpc = (win: { dayFrom?: string; dayTo?: string } | null, from?: string, to?: string) =>
     win
@@ -3381,6 +3448,7 @@ export async function getShareOfVoiceData(
           p_day_from: win.dayFrom,
           p_day_to: win.dayTo,
           p_topic_id: opts?.topicId ?? undefined,
+          p_intents: stageIntents(opts?.stage),
         })
       : supabase.rpc('share_of_voice_aggregates', {
           ...baseArgs,
@@ -3602,6 +3670,7 @@ export async function getVisibilityRateTrend(
     dateFrom?: string;
     dateTo?: string;
     topicId?: string;
+    stage?: FunnelStage;
     days?: DayWindow;
     previousDays?: DayWindow;
   },
@@ -3638,6 +3707,7 @@ export async function getVisibilityRateTrend(
     p_date_from: from,
     p_date_to: to,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   });
   const dayArgs = (dayFrom: string | undefined, dayTo: string | undefined) => ({
     p_brand_id: brandId,
@@ -3647,6 +3717,7 @@ export async function getVisibilityRateTrend(
     p_day_from: dayFrom,
     p_day_to: dayTo,
     p_topic_id: opts?.topicId ?? undefined,
+    p_intents: stageIntents(opts?.stage),
   });
   // The chart's warm-up range on the rollup path starts at the previous
   // window's first day.
@@ -3960,6 +4031,7 @@ export async function getInsightsBreakdown(
       p_models,
       p_region,
       p_topic_id: opts?.topicId ?? undefined,
+      p_intents: stageIntents(opts?.stage),
       ...(win.kind === 'days'
         ? { p_day_from: win.days.dayFrom, p_day_to: win.days.dayTo }
         : { p_date_from: win.from, p_date_to: win.to }),
@@ -3981,6 +4053,7 @@ export async function getInsightsBreakdown(
             p_day_from: win.days.dayFrom,
             p_day_to: win.days.dayTo,
             p_topic_id: opts?.topicId ?? undefined,
+            p_intents: stageIntents(opts?.stage),
           })
         : await supabase.rpc('insights_aggregates', {
             p_brand_id: brandId,
@@ -3991,6 +4064,7 @@ export async function getInsightsBreakdown(
             p_date_to: win.to,
             p_prompt_id: undefined,
             p_topic_id: opts?.topicId ?? undefined,
+            p_intents: stageIntents(opts?.stage),
           });
     if (error) throw new Error(error.message);
     // Null for a window with no answers: the Mentions card shows no change

@@ -11569,6 +11569,7 @@
       },
       "prompts": "{count, plural, other {# 个提示词}}",
       "stageLabel": "{name} · {code}",
+      "filter": "漏斗阶段",
       "you": "您",
       "lead": "您领先",
       "behind": "落后 {gap} 分",

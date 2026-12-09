@@ -11631,6 +11631,7 @@
       },
       "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Funnel-Phase",
       "you": "Sie",
       "lead": "Sie führen",
       "behind": "{gap} Pkt. zurück",

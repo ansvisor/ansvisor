@@ -9358,6 +9358,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -9371,6 +9372,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -9407,6 +9409,7 @@ export type Database = {
           p_complete_to?: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_known_cities?: string[]
           p_platform_models?: Json
           p_region?: string
@@ -9760,6 +9763,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -9773,6 +9777,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10074,6 +10079,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -10087,6 +10093,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10101,6 +10108,7 @@ export type Database = {
           p_date_to?: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_region?: string
           p_topic_id?: string
@@ -10112,6 +10120,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -10126,6 +10135,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -10158,6 +10168,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_region?: string
           p_topic_id?: string
@@ -10169,6 +10180,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from?: string
           p_cur_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from?: string
           p_prev_to?: string
@@ -10183,6 +10195,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from?: string
           p_cur_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from?: string
           p_prev_to?: string
@@ -10192,11 +10205,20 @@ export type Database = {
         }
         Returns: Json
       }
+      insights_prompt_filter: {
+        Args: {
+          p_brand_id: string
+          p_intents?: string[]
+          p_topic_id?: string
+        }
+        Returns: string[]
+      }
       insights_same_prompt_compare: {
         Args: {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -10210,6 +10232,7 @@ export type Database = {
           p_brand_id: string
           p_cur_from: string
           p_cur_to: string
+          p_intents?: string[]
           p_models?: string[]
           p_prev_from: string
           p_prev_to: string
@@ -10223,6 +10246,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_region?: string
         }
@@ -10232,6 +10256,7 @@ export type Database = {
         Args: {
           p_brand_id: string
           p_from?: string
+          p_intents?: string[]
           p_to?: string
           p_topic_id?: string
         }
@@ -10529,6 +10554,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_prompt_id?: string
@@ -10542,6 +10568,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10706,6 +10733,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10718,6 +10746,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10736,6 +10765,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10748,6 +10778,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10772,6 +10803,7 @@ export type Database = {
           p_brand_id: string
           p_date_from?: string
           p_date_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string
@@ -10784,6 +10816,7 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_intents?: string[]
           p_models?: string[]
           p_platform?: string
           p_region?: string

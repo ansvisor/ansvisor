@@ -56,6 +56,8 @@ import type { Topic } from '@/types';
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
+import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
+import { StageFilter } from './_stage-filter';
 import { getDateRange } from '@/lib/date-range';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -112,6 +114,8 @@ interface InsightsFilters {
   region: string;
   model: string;
   topic: string;
+  /** The funnel stage; empty for all. */
+  stage: FunnelStage | '';
 }
 
 const DEFAULT_FILTERS: InsightsFilters = {
@@ -123,12 +127,13 @@ const DEFAULT_FILTERS: InsightsFilters = {
   region: '',
   model: '',
   topic: '',
+  stage: '',
 };
 
 /**
  * The filters as kept in the URL (#917): ?range=, plus ?from=/&to= for a
- * custom range, ?region=, ?model= and ?topic=. Defaults are left out, and an
- * unknown range falls back to the default.
+ * custom range, ?region=, ?model=, ?topic= and ?stage=. Defaults are left
+ * out, and an unknown range falls back to the default, an unknown stage to all.
  */
 function filtersFromUrl(): InsightsFilters {
   const datePreset = readUrlChoice<DatePreset>(
@@ -143,6 +148,7 @@ function filtersFromUrl(): InsightsFilters {
     region: readUrlParam('region'),
     model: readUrlParam('model'),
     topic: readUrlParam('topic'),
+    stage: parseFunnelStage(readUrlParam('stage')) ?? '',
   };
 }
 
@@ -156,6 +162,7 @@ function writeFiltersToUrl(f: InsightsFilters) {
       region: f.region,
       model: f.model,
       topic: f.topic,
+      stage: f.stage,
       // Dropped from links made while "Same prompts" could be turned off.
       compare: null,
     },
@@ -202,8 +209,8 @@ function modelName(value: string): string {
 
 /**
  * The Overview's filters (the redesign): the date range on Visibility's tabs
- * row (TabDateRange), a custom range's dates and the compact Topic, Region
- * and AI model buttons here, under the tabs.
+ * row (TabDateRange), a custom range's dates, the funnel stage and the
+ * compact Topic, Region and AI model buttons here, under the tabs.
  */
 function FilterBar({
   filters,
@@ -233,6 +240,8 @@ function FilterBar({
         onFromChange={(dateFrom) => set({ dateFrom })}
         onToChange={(dateTo) => set({ dateTo })}
       />
+
+      <StageFilter value={filters.stage} onChange={(stage) => set({ stage })} />
 
       {/* Topic filter */}
       {availableTopics.length > 0 && (
@@ -381,6 +390,7 @@ export default function InsightsPage() {
   const tChatRange = useTranslations('chatPanel.range');
   const tPlatforms = useTranslations('insights.platforms');
   const tLeaderboard = useTranslations('insights.leaderboard');
+  const tFunnel = useTranslations('insights.funnel');
   const caughtError = useCaughtErrorText();
   const serverError = useServerErrorText();
   const router = useRouter();
@@ -584,6 +594,7 @@ export default function InsightsPage() {
           model: f.model || undefined,
           region: f.region || undefined,
           topicId: f.topic || undefined,
+          stage: f.stage || undefined,
           dateFrom,
           dateTo,
           // Whole-day window → the aggregate actions answer from the daily
@@ -595,7 +606,9 @@ export default function InsightsPage() {
           samePrompts: true,
         };
 
-        const hasFilters = Boolean(f.datePreset !== 'all' || f.model || f.region || f.topic);
+        const hasFilters = Boolean(
+          f.datePreset !== 'all' || f.model || f.region || f.topic || f.stage,
+        );
 
         // The same brand and filters read before (this tab opened again, or
         // a range picked again): on screen at once, read again quietly.
@@ -744,8 +757,9 @@ export default function InsightsPage() {
     [competitorData],
   );
 
-  // A brand switch clears the brand-specific filters. Not on the first brand,
-  // so filters linked in the URL survive the initial load.
+  // A brand switch clears the brand-specific filters (not the funnel stage,
+  // the same for every brand). Not on the first brand, so filters linked in
+  // the URL survive the initial load.
   const filteredBrandRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (!brand?.id) return;
@@ -793,6 +807,7 @@ export default function InsightsPage() {
         model: f.model || undefined,
         region: f.region || undefined,
         topicId: f.topic || undefined,
+        stage: f.stage || undefined,
         dateFrom,
         dateTo,
       };
@@ -886,6 +901,18 @@ export default function InsightsPage() {
               : []),
             ...(filters.topic && topicName
               ? [{ key: 'topic', label: topicName, value: filters.topic }]
+              : []),
+            ...(filters.stage
+              ? [
+                  {
+                    key: 'stage',
+                    label: tFunnel('stageLabel', {
+                      name: tFunnel(`stage.${filters.stage}.name`),
+                      code: tFunnel(`stage.${filters.stage}.code`),
+                    }),
+                    value: filters.stage,
+                  },
+                ]
               : []),
           ],
           suggestions: [
@@ -1086,7 +1113,9 @@ export default function InsightsPage() {
                 brandId={brand.id}
                 period={sincePeriod(filters.datePreset)}
                 rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
-                filtered={Boolean(filters.topic || filters.region || filters.model)}
+                filtered={Boolean(
+                  filters.topic || filters.region || filters.model || filters.stage,
+                )}
                 trend={rateTrend}
                 competitors={competitorData}
                 comparison={comparison}

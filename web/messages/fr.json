@@ -11634,6 +11634,7 @@
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
       "stageLabel": "{name} · {code}",
+      "filter": "Étape du tunnel",
       "you": "Vous",
       "lead": "Vous menez",
       "behind": "{gap} pts de retard",
