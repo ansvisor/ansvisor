@@ -68,6 +68,7 @@ export function Opportunities({
   onTracked,
   onHandled,
   openRequest,
+  firstListPending = false,
   className,
 }: {
   brandId: string;
@@ -84,12 +85,14 @@ export function Opportunities({
   onHandled?: (ids: string[]) => void;
   /** An item asked for by its key; a new `n` asks again. */
   openRequest?: { key: string; n: number } | null;
+  /** The brand never had a list: the server is writing its first (InsightsOpportunities). */
+  firstListPending?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.opportunities');
   // A read-only workspace (plan not active): Track, Send action and Suggest
   // content open the upgrade dialog instead.
-  const { guard } = useUpgradeGate();
+  const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   // Tracking adds prompts and suggesting content costs AI: admins and
   // managers do both; anyone else reads the list and sends a topic's action.
@@ -628,6 +631,18 @@ export function Opportunities({
               </p>
             )}
           </>
+        ) : result.status === 'empty' && firstListPending && !isLocked ? (
+          // Written by the server once the first answers are in; the page
+          // reads the card again until they show. Read-only workspaces and the
+          // demo brand start nothing, so they keep the plain empty state.
+          <div
+            className="flex flex-col items-center justify-center gap-2 py-6 text-center"
+            role="status"
+          >
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden />
+            <p className="text-sm font-medium">{t('firstListTitle')}</p>
+            <p className="max-w-sm text-xs text-muted-foreground">{t('firstListBody')}</p>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 py-6 text-center">
             <p className="max-w-xs text-xs text-muted-foreground">

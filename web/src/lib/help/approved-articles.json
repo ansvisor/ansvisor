@@ -5337,6 +5337,7 @@
       "route": "/dashboard/prompts/suggestions",
       "keywords": [
         "prompt suggestions",
+        "first suggestions",
         "add all",
         "clear all",
         "suggested prompts",
@@ -5360,11 +5361,11 @@
         "empty topics from suggestions"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
-          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first visit to **Suggestions** writes the first list by itself."
+          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it."
         },
         {
           "heading": "Where suggestions come from",
@@ -5392,7 +5393,7 @@
         },
         {
           "heading": "New suggestions on their own",
-          "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.\n\nA full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting."
+          "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.\n\nA full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting.\n\nA new brand doesn't wait for the night: its first list comes a few minutes after its first results, and shows under **Opportunities** on **Visibility** too."
         },
         {
           "heading": "Edit a suggestion before adding it",
@@ -7472,6 +7473,8 @@
         "top of the funnel",
         "lost this week tab",
         "opportunities",
+        "first suggestions",
+        "writing your first suggestions",
         "filters",
         "run all",
         "run every prompt"
@@ -7574,6 +7577,10 @@
         {
           "heading": "Opportunities",
           "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit show **Waiting · plan full**. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
+        },
+        {
+          "heading": "Your first suggestions",
+          "text": "You don't need to ask for them. A few minutes after your brand's first results come in, Ansvisor writes its first prompt suggestions by itself. Until they're ready, **Opportunities** says **Writing your first suggestions**, and they show on the card without reloading the page. A read-only workspace and the demo brand don't write any."
         },
         {
           "heading": "Volumes on Opportunities",

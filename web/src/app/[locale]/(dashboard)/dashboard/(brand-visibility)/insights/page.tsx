@@ -41,7 +41,6 @@ import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
 import {
   getBrandFilterOptions,
   getInsightsData,
-  getInsightsOpportunities,
   getInsightsSections,
   getTopics,
 } from '@/lib/visibility-reads';
@@ -96,6 +95,7 @@ import { TopicHeatmap } from './_topic-heatmap';
 import { FunnelShareCard } from './_funnel-share';
 import { funnelShare, hasStagedPrompts, type FunnelIntent } from '@/lib/insights-funnel';
 import { Opportunities } from './_opportunities';
+import { useOpportunities } from './_use-opportunities';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { WhyChanged } from './_why-changed';
 import { BusinessHubCard } from './_business-hub-card';
@@ -726,11 +726,12 @@ export default function InsightsPage() {
   // The brand's filter choices, topics and Opportunities card: their own
   // reads, sent beside the figures' and kept for the brand, so a filter
   // change doesn't ask for them again. The choices are read again as a run
-  // brings answers in (a new engine or country shows up).
+  // brings answers in (a new engine or country shows up); the card while the
+  // brand's first suggestions are being written.
   const readFor = urlRead ? brandId : null;
   const filterOptions = useBrandRead('filterOptions', readFor, getBrandFilterOptions, refreshes);
   const topics = useBrandRead('topics', readFor, getTopics);
-  const opportunities = useBrandRead('opportunities', readFor, getInsightsOpportunities);
+  const opportunities = useOpportunities(readFor);
   const availableRegions = useMemo(
     () => [...(filterOptions?.regions ?? [])].sort((a, b) => a.localeCompare(b)),
     [filterOptions],
@@ -1295,6 +1296,7 @@ export default function InsightsPage() {
                     setHandledSuggestions((handled) => new Set([...handled, ...ids]))
                   }
                   openRequest={reviewRequest}
+                  firstListPending={opportunities.firstListPending}
                 />
               )}
             </>

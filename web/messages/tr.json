@@ -11707,6 +11707,8 @@
       "trackFailed": "Öneriler takip edilemedi.",
       "openPrompts": "Aç",
       "empty": "Henüz Prompt önerisi yok. Sırada neyi takip edeceğinizi görmek için fikirler üretin.",
+      "firstListTitle": "İlk önerileriniz yazılıyor",
+      "firstListBody": "Ansvisor bunları markanızdan, rakiplerinizden ve ilk yanıtlarınızdan yazar. İlk sonuçlarınız geldikten birkaç dakika sonra burada kendiliğinden görünür.",
       "unrated": "Bu öneriler henüz uygunluk açısından puanlanmadı. Yeni öneriler, planınızdaki aylık hak dahilinde yenilendiklerinde puanlanır.",
       "noneRelevant": "Şu anda markanıza yeterince uyan bir öneri yok. Yeni fikirler için yenileyin.",
       "allTracked": "Uygun olan tüm önerileri takip ediyorsunuz. Daha fazla fikir için önerileri yenileyin.",

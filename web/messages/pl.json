@@ -11706,6 +11706,8 @@
       "trackFailed": "Nie udało się dodać sugestii do śledzonych.",
       "openPrompts": "Otwórz",
       "empty": "Brak sugestii promptów. Wygeneruj pomysły, aby zobaczyć, co śledzić dalej.",
+      "firstListTitle": "Piszemy Twoje pierwsze sugestie",
+      "firstListBody": "Ansvisor pisze je na podstawie Twojej marki, konkurentów i pierwszych odpowiedzi. Pojawią się tu same kilka minut po nadejściu pierwszych wyników.",
       "unrated": "Te sugestie nie zostały jeszcze ocenione pod kątem dopasowania. Nowe sugestie są oceniane podczas odświeżania, w ramach miesięcznego limitu w Twoim planie.",
       "noneRelevant": "Żadna sugestia nie pasuje obecnie wystarczająco do Twojej marki. Odśwież, aby uzyskać nowe pomysły.",
       "allTracked": "Śledzisz każdą pasującą sugestię. Odśwież sugestie, aby uzyskać więcej pomysłów.",
