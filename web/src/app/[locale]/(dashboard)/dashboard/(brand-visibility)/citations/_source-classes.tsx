@@ -1,0 +1,189 @@
+'use client';
+
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { MarketUgc, SourceClass, SourceClassShare } from '@/lib/citations/classes';
+import { regionLabel } from '@/lib/region';
+import { cn } from '@/lib/utils';
+
+/**
+ * The classes' colours: the first five categorical slots, in the classes'
+ * order, checked for colour-blind separation on the light and dark cards.
+ * Each part of the bar has its name and share written under it.
+ */
+export const CLASS_COLORS: Record<SourceClass, string> = {
+  yours: 'bg-[#257de0] dark:bg-[#338ced]',
+  earned: 'bg-[#f47230] dark:bg-[#e76624]',
+  social: 'bg-[#00b894] dark:bg-[#00a888]',
+  competitor: 'bg-[#f2a600] dark:bg-[#d28e05]',
+  gap: 'bg-[#ee7fac] dark:bg-[#e24d8b]',
+};
+
+/**
+ * Source classes (development plan, item 05): the share of the period's
+ * citations each of the five classes holds, as a bar and a card each.
+ * Clicking a class lists its sites on Domains; Gap opens Competitor Gaps.
+ */
+export function SourceClassesCard({
+  shares,
+  failed,
+  onRetry,
+  selected,
+  onSelect,
+}: {
+  /** Null while the competitor gaps the Gap class needs are read. */
+  shares: SourceClassShare[] | null;
+  failed: boolean;
+  onRetry: () => void;
+  selected: SourceClass | null;
+  onSelect: (sourceClass: SourceClass) => void;
+}) {
+  const t = useTranslations('citations.classes');
+  const format = useFormatter();
+  const percent = (pct: number) =>
+    format.number(pct / 100, { style: 'percent', maximumFractionDigits: 0 });
+  const citations = shares?.reduce((sum, s) => sum + s.citations, 0) ?? 0;
+  const domains = shares?.reduce((sum, s) => sum + s.domains, 0) ?? 0;
+
+  return (
+    <Card data-slot="source-classes">
+      <CardHeader className="space-y-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <CardTitle className="text-base">{t('title')}</CardTitle>
+          {shares && (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {t('total', { citations, domains })}
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">{t('description')}</p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {failed ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            {t('gapsFailed')}
+            <Button variant="outline" size="sm" onClick={onRetry}>
+              {t('retry')}
+            </Button>
+          </div>
+        ) : !shares ? (
+          <div className="space-y-4" data-testid="source-classes-loading">
+            <Skeleton className="h-2 w-full" />
+            <div className="grid gap-3 sm:grid-cols-5">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} className="h-28" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div
+              role="img"
+              aria-label={t('barLabel')}
+              className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-muted"
+            >
+              {shares
+                .filter((share) => share.citations > 0)
+                .map((share) => (
+                  <div
+                    key={share.sourceClass}
+                    title={t('segment', {
+                      name: t(`names.${share.sourceClass}`),
+                      pct: percent(share.pct),
+                    })}
+                    className={cn(
+                      'h-full first:rounded-s-full last:rounded-e-full',
+                      CLASS_COLORS[share.sourceClass],
+                    )}
+                    style={{ width: `${share.pct}%`, minWidth: '0.25rem' }}
+                  />
+                ))}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-5">
+              {shares.map((share) => (
+                <button
+                  key={share.sourceClass}
+                  type="button"
+                  data-source-class={share.sourceClass}
+                  aria-pressed={selected === share.sourceClass}
+                  disabled={share.domains === 0}
+                  onClick={() => onSelect(share.sourceClass)}
+                  className={cn(
+                    'rounded-lg border p-3 text-start transition-colors enabled:hover:bg-muted/50 disabled:opacity-60',
+                    selected === share.sourceClass && 'border-foreground ring-1 ring-foreground',
+                  )}
+                >
+                  <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide">
+                    <span
+                      aria-hidden
+                      className={cn('h-2.5 w-2.5 rounded-sm', CLASS_COLORS[share.sourceClass])}
+                    />
+                    {t(`names.${share.sourceClass}`)}
+                  </span>
+                  <span className="mt-1 block text-2xl font-bold tabular-nums">
+                    {percent(share.pct)}
+                  </span>
+                  <span className="block text-xs text-muted-foreground tabular-nums">
+                    {t('counts', { domains: share.domains, citations: share.citations })}
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {t(`about.${share.sourceClass}`)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * User content in your markets: the main forums and review sites of every
+ * market the brand is tracked in, and how often AI cited each in the period.
+ */
+export function MarketUgcCard({ markets }: { markets: MarketUgc[] }) {
+  const t = useTranslations('citations.classes.ugc');
+  const locale = useLocale();
+  return (
+    <Card data-slot="market-ugc">
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-base">{t('title')}</CardTitle>
+        <p className="text-sm text-muted-foreground">{t('description')}</p>
+      </CardHeader>
+      <CardContent className="grid gap-6 md:grid-cols-2">
+        {markets.map((market) => (
+          <section key={market.market} data-market={market.market} className="space-y-2">
+            <h3 className="text-sm font-medium">
+              {market.countries.map((country) => regionLabel(country, locale)).join(', ')}
+            </h3>
+            <ul className="divide-y rounded-md border">
+              {market.sites.map((site) => (
+                <li
+                  key={site.domain}
+                  className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{site.domain}</span>
+                    <span className="block text-xs text-muted-foreground">{t(site.kind)}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 text-xs tabular-nums',
+                      site.citations > 0 ? 'text-foreground' : 'text-muted-foreground',
+                    )}
+                  >
+                    {site.citations > 0 ? t('cited', { count: site.citations }) : t('notCited')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}

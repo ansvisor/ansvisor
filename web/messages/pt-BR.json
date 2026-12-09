@@ -19164,6 +19164,40 @@
     "competitorsOnly": "Apenas concorrentes",
     "noBrandTitle": "Nenhuma marca selecionada",
     "noBrandDescription": "Selecione ou crie uma marca para ver as citações que as plataformas de IA usam ao responder sobre ela.",
+    "classes": {
+      "title": "Classes de fontes",
+      "description": "Cada fonte responde a uma pergunta: este site em que a IA confia trabalha a seu favor? Clique em uma classe para listar os sites dela.",
+      "total": "{citations, plural, one {# citação} other {# citações}} · {domains, plural, one {# domínio} other {# domínios}}",
+      "barLabel": "Participação nas citações por classe de fonte",
+      "segment": "{name}: {pct} das citações",
+      "counts": "{domains, plural, one {# domínio} other {# domínios}} · {citations, plural, one {# citação} other {# citações}}",
+      "names": {
+        "yours": "Suas",
+        "earned": "Conquistadas",
+        "social": "Social",
+        "competitor": "Concorrente",
+        "gap": "Lacuna"
+      },
+      "about": {
+        "yours": "Seu próprio site e os subdomínios dele.",
+        "earned": "Veículos independentes, sites de avaliação, instituições e outros sites.",
+        "social": "Conversas em fóruns, comunidades e redes sociais.",
+        "competitor": "Os sites dos seus concorrentes.",
+        "gap": "Sites que citam seus concorrentes e nunca você. Comece por aqui."
+      },
+      "showing": "Classe: {name}",
+      "clear": "Remover o filtro de classe: {name}",
+      "gapsFailed": "Não foi possível ler as lacunas de concorrentes de que as classes precisam.",
+      "retry": "Tentar novamente",
+      "ugc": {
+        "title": "Conteúdo de usuários nos seus mercados",
+        "description": "Os principais fóruns e sites de avaliação dos mercados que você acompanha, e quantas vezes a IA os citou neste período.",
+        "forum": "Fórum",
+        "review": "Site de avaliação",
+        "cited": "{count, plural, one {# citação} other {# citações}}",
+        "notCited": "Não citado"
+      }
+    },
     "addCompetitor": {
       "added": "{domain} adicionado como concorrente",
       "failed": "Não foi possível adicionar este domínio como concorrente. Tente novamente.",
