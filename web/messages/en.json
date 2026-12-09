@@ -11247,18 +11247,22 @@
       "stage": {
         "learn": {
           "name": "Learn",
+          "code": "TOFU",
           "hint": "How-to, what-is and problem-solving questions"
         },
         "compare": {
           "name": "Compare",
+          "code": "MOFU",
           "hint": "Comparisons and X vs Y questions"
         },
         "choose": {
           "name": "Choose",
+          "code": "BOFU",
           "hint": "Best-of and recommendation questions"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "stageLabel": "{name} · {code}",
       "you": "You",
       "lead": "You lead",
       "behind": "{gap} pts behind",
@@ -11269,7 +11273,7 @@
       "chooseLead": "You lead at Choose, the stage closest to a purchase.",
       "unstaged": "{count, plural, one {# answered prompt has no stage yet: its intent hasn't been read.} other {# answered prompts have no stage yet: their intent hasn't been read.}}",
       "howTitle": "How stages are assigned",
-      "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions."
+      "how": "Each prompt falls into a stage by its intent. Learn holds how-to, what-is and problem-solving questions. Compare holds comparisons and X vs Y questions. Choose holds best-of and recommendation questions. Learn is the top of the funnel (TOFU), Compare the middle (MOFU) and Choose the bottom (BOFU)."
     },
     "breakdown": {
       "noData": "No data",

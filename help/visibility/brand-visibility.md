@@ -1,11 +1,11 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel stages, learn compare choose, lost this week tab, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel stages, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-08
-last_checked: 2026-12-07
+last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -124,13 +124,13 @@ Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
 The **Share of funnel** card splits your prompts into three stages by their intent:
 
-- **Learn**: how-to, what-is and problem-solving questions.
-- **Compare**: comparisons and X vs Y questions.
-- **Choose**: best-of and recommendation questions, the stage closest to a purchase.
+- **Learn · TOFU**, the top of the funnel: how-to, what-is and problem-solving questions.
+- **Compare · MOFU**, the middle: comparisons and X vs Y questions.
+- **Choose · BOFU**, the bottom: best-of and recommendation questions, closest to a purchase.
 
-For each stage it shows your share of the brand mentions, the competitor named most there and their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages says how far you are from the leader at Choose.
+Each stage shows your share of the brand mentions, the competitor named most there with their share, and how many points you're ahead or behind. The share is the Share of voice card's: your mentions over yours and every tracked competitor's. A stage with fewer than 20 answers says **Low sample** and shows no gap. The card follows the page's filters, and a line under the stages gives your gap to the leader at Choose.
 
-Prompts whose intent hasn't been read yet have no stage, and the card counts them. Without a prompt in any stage the card isn't shown.
+Prompts whose intent hasn't been read yet have no stage; the card counts them. With no staged prompt, the card isn't shown.
 
 ## Topics vs competitors
 

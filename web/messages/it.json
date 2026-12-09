@@ -11614,18 +11614,22 @@
       "stage": {
         "learn": {
           "name": "Imparare",
+          "code": "TOFU",
           "hint": "Domande pratiche, di definizione e di risoluzione dei problemi"
         },
         "compare": {
           "name": "Confrontare",
+          "code": "MOFU",
           "hint": "Confronti e domande «X o Y»"
         },
         "choose": {
           "name": "Scegliere",
+          "code": "BOFU",
           "hint": "Domande sul migliore e richieste di consigli"
         }
       },
       "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "stageLabel": "{name} · {code}",
       "you": "Tu",
       "lead": "Sei in testa",
       "behind": "{gap} pt indietro",
@@ -11636,7 +11640,7 @@
       "chooseLead": "Sei in testa in Scegliere, la fase più vicina all'acquisto.",
       "unstaged": "{count, plural, one {# prompt con risposta non ha ancora una fase: il suo intento non è ancora stato letto.} other {# prompt con risposta non hanno ancora una fase: il loro intento non è ancora stato letto.}}",
       "howTitle": "Come vengono assegnate le fasi",
-      "how": "Ogni prompt rientra in una fase in base al suo intento. Imparare raccoglie le domande pratiche, di definizione e di risoluzione dei problemi. Confrontare raccoglie i confronti e le domande «X o Y». Scegliere raccoglie le domande sul migliore e le richieste di consigli."
+      "how": "Ogni prompt rientra in una fase in base al suo intento. Imparare raccoglie le domande pratiche, di definizione e di risoluzione dei problemi. Confrontare raccoglie i confronti e le domande «X o Y». Scegliere raccoglie le domande sul migliore e le richieste di consigli. Imparare è la parte alta del funnel (TOFU), Confrontare la parte centrale (MOFU) e Scegliere la parte bassa (BOFU)."
     },
     "breakdown": {
       "noData": "Nessun dato",
