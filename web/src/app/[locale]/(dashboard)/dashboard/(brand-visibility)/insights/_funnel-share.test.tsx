@@ -47,7 +47,7 @@ describe('FunnelShareCard', () => {
     render(intents);
     expect(container.textContent).toContain('Share of funnel');
     const learn = stage('learn');
-    expect(learn.textContent).toContain('Learn');
+    expect(learn.textContent).toContain('Learn · TOFU');
     expect(learn.textContent).toContain('22 prompts');
     expect(learn.textContent).toContain('You lead');
     const bars = [...learn.querySelectorAll('[data-slot="funnel-bar"]')].map((b) => b.textContent);
@@ -87,6 +87,16 @@ describe('FunnelShareCard', () => {
       "3 answered prompts have no stage yet: their intent hasn't been read.",
     );
     expect(container.querySelector('details summary')!.textContent).toBe('How stages are assigned');
+  });
+
+  it('names each stage with its place in the funnel: TOFU, MOFU and BOFU', () => {
+    render(intents);
+    expect(stage('learn').textContent).toContain('Learn · TOFU');
+    expect(stage('compare').textContent).toContain('Compare · MOFU');
+    expect(stage('choose').textContent).toContain('Choose · BOFU');
+    expect(container.querySelector('details')!.textContent).toContain(
+      'Learn is the top of the funnel (TOFU), Compare the middle (MOFU) and Choose the bottom (BOFU).',
+    );
   });
 
   it('marks a stage nobody was named at, and draws no bars there', () => {

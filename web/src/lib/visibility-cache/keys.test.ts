@@ -143,6 +143,14 @@ describe('insightsWindowKey', () => {
       insightsWindowKey(base, false),
     );
   });
+
+  it('keeps each funnel stage apart, and the key without one as it was', () => {
+    const base = { days: { dayFrom: '2026-11-14', dayTo: '2026-11-20' } };
+    const learn = insightsWindowKey({ ...base, stage: 'learn' }, false);
+    expect(learn).not.toEqual(insightsWindowKey(base, false));
+    expect(learn).not.toEqual(insightsWindowKey({ ...base, stage: 'choose' }, false));
+    expect(insightsWindowKey(base, false)).not.toHaveProperty('stage');
+  });
 });
 
 describe('the cached reads', () => {

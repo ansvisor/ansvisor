@@ -37,8 +37,8 @@ function timeLabel(iso: string, locale: string): string {
 
 /**
  * Data health (00568), under "By AI platform": per platform, the answers
- * the tracked prompts should have brought in over the page's window, region
- * and topic, how many came in, how many are missing and the last answer.
+ * the tracked prompts should have brought in over the page's window, region,
+ * topic and funnel stage, how many came in, how many are missing and the last answer.
  * It shows buyers the data is complete, and says a day with no answer is a
  * day not tracked, never a day the brand wasn't named. Its own read, so a
  * failed one shows Retry here and never hides the page. On the 24-hour view
@@ -70,7 +70,7 @@ export function DataHealthCard({
     failed: boolean;
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const { datePreset, dateFrom, dateTo, region, topic } = filters;
+  const { datePreset, dateFrom, dateTo, region, topic, stage } = filters;
   // The 24-hour view counts the last run: no read until the page knows it.
   const waiting = datePreset === '24h' && run === undefined;
   const runFrom = run?.runDays?.dayFrom;
@@ -78,11 +78,11 @@ export function DataHealthCard({
   const lastRunAt = run?.lastRunAt ?? null;
   const args = useMemo(
     () =>
-      dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic }, new Date(), {
+      dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic, stage }, new Date(), {
         runDays: runFrom && runTo ? { dayFrom: runFrom, dayTo: runTo } : null,
         lastRunAt,
       }),
-    [datePreset, dateFrom, dateTo, region, topic, runFrom, runTo, lastRunAt],
+    [datePreset, dateFrom, dateTo, region, topic, stage, runFrom, runTo, lastRunAt],
   );
   const key = `${brandId}|${JSON.stringify(args)}|${attempt}`;
 

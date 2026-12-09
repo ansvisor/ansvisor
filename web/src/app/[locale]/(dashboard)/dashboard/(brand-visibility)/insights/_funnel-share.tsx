@@ -59,7 +59,12 @@ export function FunnelShareCard({
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0">
-                    <span className="text-sm font-medium">{t(`stage.${s.stage}.name`)}</span>
+                    <span className="text-sm font-medium">
+                      {t('stageLabel', {
+                        name: t(`stage.${s.stage}.name`),
+                        code: t(`stage.${s.stage}.code`),
+                      })}
+                    </span>
                     <span className="ms-1.5 text-xs text-muted-foreground">
                       {t('prompts', { count: s.prompts })}
                     </span>

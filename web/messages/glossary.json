@@ -41,7 +41,10 @@
     "OpenRouter",
     "Jira",
     "Linear",
-    "Notion"
+    "Notion",
+    "TOFU",
+    "MOFU",
+    "BOFU"
   ],
   "enforceKeep": ["Ansvisor"],
   "terms": {

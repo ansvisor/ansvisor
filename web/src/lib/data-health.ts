@@ -1,5 +1,6 @@
 import type { DateRangePreset } from '@/components/filters/date-range-filter';
 import { getDateRange } from '@/lib/date-range';
+import type { FunnelStage } from '@/lib/funnel-stages';
 
 /**
  * Data health on Insights (00568): per AI platform, the answers the brand's
@@ -12,16 +13,18 @@ import { getDateRange } from '@/lib/date-range';
  * out of the 'use server' module that reads it.
  */
 
-/** The page's filters the card follows: the window, the region and the topic. */
+/** The page's filters the card follows: the window, the region, the topic and the funnel stage. */
 export interface DataHealthFilters {
   datePreset: DateRangePreset;
   dateFrom: string;
   dateTo: string;
   region: string;
   topic: string;
+  /** '' or absent: every stage. */
+  stage?: FunnelStage | '';
 }
 
-/** What the read takes: whole UTC days (absent = open), the region and the topic. */
+/** What the read takes: whole UTC days (absent = open), the region, the topic and the stage. */
 export interface DataHealthArgs {
   dayFrom?: string;
   dayTo?: string;
@@ -31,6 +34,7 @@ export interface DataHealthArgs {
   askedBefore?: string;
   region?: string;
   topicId?: string;
+  stage?: FunnelStage;
 }
 
 /**
@@ -106,6 +110,7 @@ export function dataHealthArgs(
       askedBefore: run.lastRunAt,
       region: f.region || undefined,
       topicId: f.topic || undefined,
+      ...(f.stage ? { stage: f.stage } : {}),
     };
   }
   if (f.datePreset === '24h') {
@@ -124,6 +129,7 @@ export function dataHealthArgs(
     dayTo,
     region: f.region || undefined,
     topicId: f.topic || undefined,
+    ...(f.stage ? { stage: f.stage } : {}),
   };
 }
 
