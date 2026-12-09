@@ -1,5 +1,5 @@
 /**
- * A menu's page you're on, lifted off the stone menu like a white card
+ * A menu's page you're on, lifted off the menu like a white card
  * (owner, 6 Dec 2026): a soft shadow, no gold edge and no dot, so it never
  * reads as one of the menu's dots. Light mode only; dark mode has no shadow.
  */
@@ -18,13 +18,15 @@ export const NAV_ACTIVE_FILL = `${MENU_LIFT} font-semibold text-foreground [&_sv
 
 export const NAV_ACTIVE = NAV_ACTIVE_FILL;
 
-/** A hover is a lighter cream than the page you're on, so the two never mix. */
-export const NAV_HOVER =
-  'hover:bg-sidebar-accent/55 hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent';
+/**
+ * A hover is a flat cream (the menu's --sidebar-hover, `menu-surface`), never
+ * the lifted white card of the page you're on, so the two never mix.
+ */
+export const NAV_HOVER = 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
 
 /**
  * A menu group's title (ANALYTICS, EXECUTION): near-black and semibold in
- * light mode, so the sections read at a glance on the stone menu (owner,
+ * light mode, so the sections read at a glance on the menu (owner,
  * 7 Dec 2026, option D); its hint line stays grey. Dark mode keeps it grey.
  */
 export const NAV_GROUP_TITLE =

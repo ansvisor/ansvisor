@@ -559,6 +559,8 @@ describe('Sidebar', () => {
       ).toBeNull();
       expect(container.querySelector('[data-slot="sidebar-chat-menu"]')).toBeNull();
       expect(container.querySelector('aside')?.className).toContain('w-60');
+      // Its hovers use the menu's own cream (globals.css, `menu-surface`).
+      expect(container.querySelector('aside')?.className).toContain('menu-surface');
     });
 
     it('is locked as Chat is, on a plan without Chat', async () => {
