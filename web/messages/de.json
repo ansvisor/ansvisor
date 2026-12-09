@@ -12219,6 +12219,24 @@
         "empty": "Noch keine zitierten Seiten mit bekanntem Typ in diesem Zeitraum.",
         "covered": "Die Anteile decken {pct} % der KI-Zitierungen des Zeitraums ab: die am häufigsten zitierten Adressen, deren Typ angezeigt wird. Foren, Enzyklopädien, Nachrichten und der Long Tail weniger zitierter Seiten sind nicht enthalten."
       },
+      "board": {
+        "view": {
+          "list": "Liste",
+          "board": "Board"
+        },
+        "viewLabel": "Ansicht",
+        "label": "Plan-Zeilen nach Entwurfsstatus",
+        "note": "Eine Karte rückt mit ihrem Entwurf weiter: Starten Sie sie hier, senden Sie sie dann im Editor zur Prüfung und markieren Sie sie als bereit.",
+        "notStarted": "Nicht begonnen",
+        "columns": {
+          "not_started": "Noch kein Entwurf",
+          "draft": "Ein Entwurf wird geschrieben",
+          "in_review": "Entwürfe, die auf Prüfung warten",
+          "ready": "Bereit zur Veröffentlichung"
+        },
+        "empty": "Hier ist nichts",
+        "more": "{count} weitere anzeigen"
+      },
       "listTitle": "Prioritätenliste",
       "earlier": {
         "none": "Bisher verliert keine Seite an Boden: Das Tracking begann am {since}, sodass die {days} Tage davor nicht für einen Vergleich erfasst wurden.",

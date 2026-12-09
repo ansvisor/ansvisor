@@ -12203,6 +12203,24 @@
         "empty": "Brak cytowanych stron o znanym typie w tym okresie.",
         "covered": "Udziały obejmują {pct}% cytowań AI w tym okresie: najczęściej cytowane adresy o znanym typie. Fora, encyklopedie, serwisy informacyjne i długi ogon rzadziej cytowanych stron nie są w nich uwzględnione."
       },
+      "board": {
+        "view": {
+          "list": "Lista",
+          "board": "Tablica"
+        },
+        "viewLabel": "Widok",
+        "label": "Wiersze planu według statusu szkicu",
+        "note": "Karta przesuwa się razem ze swoim szkicem: rozpocznij ją tutaj, a potem w Edytorze wyślij do weryfikacji i oznacz jako gotową.",
+        "notStarted": "Nie rozpoczęto",
+        "columns": {
+          "not_started": "Jeszcze bez szkicu",
+          "draft": "Szkic jest pisany",
+          "in_review": "Szkice czekające na weryfikację",
+          "ready": "Gotowe do publikacji"
+        },
+        "empty": "Nic tu nie ma",
+        "more": "Pokaż jeszcze {count}"
+      },
       "listTitle": "Lista priorytetów",
       "earlier": {
         "none": "Żadna strona nie traci jeszcze pozycji: śledzenie rozpoczęło się {since}, więc poprzednie {days} dni nie jest śledzone do porównania.",

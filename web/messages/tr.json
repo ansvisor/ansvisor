@@ -12204,6 +12204,24 @@
         "empty": "Bu dönemde henüz bilinen bir türe sahip atıf yapılan sayfa yok.",
         "covered": "Paylar, dönemin AI atıflarının %{pct}'sini kapsar: türü gösterilen en çok atıf alan adresler. Forumlar, ansiklopediler, haberler ve daha az atıf alan sayfaların uzun kuyruğu buraya dahil değildir."
       },
+      "board": {
+        "view": {
+          "list": "Liste",
+          "board": "Pano"
+        },
+        "viewLabel": "Görünüm",
+        "label": "Taslak durumuna göre Plan satırları",
+        "note": "Kart, taslağıyla birlikte ilerler: burada başlatın, sonra Düzenleyici'de incelemeye gönderip hazır olarak işaretleyin.",
+        "notStarted": "Başlanmadı",
+        "columns": {
+          "not_started": "Henüz taslak yok",
+          "draft": "Taslak yazılıyor",
+          "in_review": "İncelenmeyi bekleyen taslaklar",
+          "ready": "Yayına hazır"
+        },
+        "empty": "Burada bir şey yok",
+        "more": "{count} tane daha göster"
+      },
       "listTitle": "Öncelik listesi",
       "earlier": {
         "none": "Henüz kan kaybeden bir sayfa görünmüyor: izleme {since} tarihinde başladı, bu nedenle karşılaştırma yapılacak önceki {days} gün izlenmedi.",

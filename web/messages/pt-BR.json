@@ -12214,6 +12214,24 @@
         "empty": "Ainda não há páginas citadas com um tipo conhecido neste período.",
         "covered": "As fatias cobrem {pct}% das citações de IA no período: os endereços mais citados cujo tipo é exibido. Fóruns, enciclopédias, notícias e a cauda longa de páginas menos citadas não estão incluídos."
       },
+      "board": {
+        "view": {
+          "list": "Lista",
+          "board": "Quadro"
+        },
+        "viewLabel": "Visualização",
+        "label": "Linhas do plano por status do rascunho",
+        "note": "Um cartão avança com o rascunho: comece aqui e depois, no Editor, envie para revisão e marque como pronto.",
+        "notStarted": "Não iniciado",
+        "columns": {
+          "not_started": "Ainda sem rascunho",
+          "draft": "Um rascunho está sendo escrito",
+          "in_review": "Rascunhos aguardando revisão",
+          "ready": "Prontos para publicar"
+        },
+        "empty": "Nada aqui",
+        "more": "Mostrar mais {count}"
+      },
       "listTitle": "Lista de prioridades",
       "earlier": {
         "none": "Nenhuma página aparenta estar perdendo espaço ainda: o monitoramento começou em {since}, portanto os {days} dias anteriores não foram monitorados para comparação.",

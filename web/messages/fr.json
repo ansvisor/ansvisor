@@ -12222,6 +12222,24 @@
         "empty": "Aucune page citée avec un type connu sur cette période pour le moment.",
         "covered": "Ces parts représentent {pct}% des Citations IA de la période : les adresses les plus citées dont le type s'affiche. Les forums, encyclopédies, sites d'actualités et la longue traîne des pages moins citées n'y figurent pas."
       },
+      "board": {
+        "view": {
+          "list": "Liste",
+          "board": "Tableau"
+        },
+        "viewLabel": "Affichage",
+        "label": "Lignes du plan par statut du brouillon",
+        "note": "Une carte avance avec son brouillon : lancez-la ici, puis envoyez-la en révision et marquez-la prête dans l'Éditeur.",
+        "notStarted": "Pas commencé",
+        "columns": {
+          "not_started": "Pas encore de brouillon",
+          "draft": "Un brouillon est en cours de rédaction",
+          "in_review": "Brouillons en attente de révision",
+          "ready": "Prêts à publier"
+        },
+        "empty": "Rien ici",
+        "more": "Afficher {count} de plus"
+      },
       "listTitle": "Liste des priorités",
       "earlier": {
         "none": "Aucune page ne semble perdre du terrain pour le moment : le suivi a débuté le {since}, les {days} jours précédents ne sont donc pas suivis pour comparaison.",

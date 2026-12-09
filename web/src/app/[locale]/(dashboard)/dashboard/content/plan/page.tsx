@@ -35,7 +35,9 @@ import {
   type PlanRow,
 } from '@/lib/content/plan';
 import { formatNumber } from '@/lib/format';
+import { PLAN_VIEWS, type PlanView } from '@/lib/content/plan-board';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
+import { BoardViewToggle } from '@/components/board/view-toggle';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -43,6 +45,7 @@ import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { AssignDialog } from './_assign-dialog';
 import { AiResultsStrip, PageTypeMix } from './_plan-insights';
+import { PlanBoard, type PlanRowHandlers } from './_plan-board';
 import { PlanTable } from './_plan-table';
 import { ShoppingOpportunities } from './_shopping-opportunities';
 import { ContentHeader } from '@/components/content/content-header';
@@ -94,7 +97,8 @@ function presetFor(row: PlanRow): DialogPreset {
  * to optimize) or opens the draft already being written. A row's menu
  * assigns it to a teammate, and lets admins and managers mark it as a
  * priority or hide it; hidden rows can be shown again below the list. The
- * period lives in the URL (?days=7). Getting started's content steps open
+ * Board (?view=board) shows the same rows by the step of their draft. The
+ * period and the view live in the URL (?days=7). Getting started's content steps open
  * the Plan on its top Create or Optimize row (?start=create, 00234). A shop
  * with a catalog sees its Shopping opportunities above the list.
  */
@@ -108,6 +112,8 @@ export default function ContentPlanPage() {
   // Null until the URL is read, so ?days=7 reads 7 days once, not 30 first.
   const [days, setDays] = useState<PlanPeriod | null>(null);
   const [card, setCard] = useState<PlanCard | null>(null);
+  // The list, or the Board (?view=board): one column per step of a row's draft.
+  const [view, setView] = useState<PlanView>('list');
   const [mixType, setMixType] = useState<PageType | null>(null);
   const [insights, setInsights] = useState<InsightsRead | null>(null);
   const [read, setRead] = useState<PlanRead | null>(null);
@@ -143,6 +149,7 @@ export default function ContentPlanPage() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
     setDays(Number(readUrlChoice('days', ['7', '30', '90'], '30')) as PlanPeriod);
+    setView(readUrlChoice('view', PLAN_VIEWS, 'list'));
     const start = readUrlParam('start');
     if (start === 'create' || start === 'optimize') {
       setStartFrom(start);
@@ -209,6 +216,11 @@ export default function ContentPlanPage() {
   const changeDays = (next: PlanPeriod) => {
     setDays(next);
     writeUrlParams({ days: String(next) }, { days: '30' });
+  };
+
+  const changeView = (next: PlanView) => {
+    setView(next);
+    writeUrlParams({ view: next }, { view: 'list' });
   };
 
   const startRow = (row: PlanRow) => {
@@ -345,6 +357,20 @@ export default function ContentPlanPage() {
   }
 
   const rows = plan ? rowsFor(plan.rows, card, typeFilter) : [];
+  // What a row does, on the list or the Board: guarded on a read-only workspace.
+  const rowHandlers: PlanRowHandlers = {
+    onStart: (row) =>
+      guard(startRow, {
+        action: tActions(row.action === 'create' ? 'createContent' : 'optimizeContent'),
+      })(row),
+    onAssign: guard(assignRow, { action: tActions('assignContent') }),
+    onPriority: guard((row: PlanRow, priority: boolean) => void markRow(row, priority), {
+      action: tActions('prioritizeContent'),
+    }),
+    onHide: guard((row: PlanRow) => void hideRow(row), {
+      action: tActions('hidePlanRows'),
+    }),
+  };
   const filtered = card !== null || typeFilter !== null;
 
   return (
@@ -461,7 +487,16 @@ export default function ContentPlanPage() {
         <>
           <div className="space-y-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-sm font-medium">{t('listTitle')}</h2>
+              <div className="flex items-center gap-3">
+                <h2 className="text-sm font-medium">{t('listTitle')}</h2>
+                <BoardViewToggle
+                  view={view}
+                  onChange={changeView}
+                  label={t('board.viewLabel')}
+                  labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+                  actionPrefix="plan.view"
+                />
+              </div>
               <p className="text-xs text-muted-foreground">
                 {filtered ? t('filtered') : t('ranked')}
               </p>
@@ -504,26 +539,16 @@ export default function ContentPlanPage() {
                   <p className="px-6 py-12 text-center text-sm text-muted-foreground">
                     {filtered ? t('emptyFiltered') : t('empty')}
                   </p>
+                ) : view === 'board' ? (
+                  <div className="p-4">
+                    <PlanBoard rows={rows} canManage={canManage} {...rowHandlers} />
+                  </div>
                 ) : (
                   <PlanTable
                     rows={rows}
                     days={current?.days ?? 30}
                     canManage={canManage}
-                    onStart={(row) =>
-                      guard(startRow, {
-                        action: tActions(
-                          row.action === 'create' ? 'createContent' : 'optimizeContent',
-                        ),
-                      })(row)
-                    }
-                    onAssign={guard(assignRow, { action: tActions('assignContent') })}
-                    onPriority={guard(
-                      (row: PlanRow, priority: boolean) => void markRow(row, priority),
-                      { action: tActions('prioritizeContent') },
-                    )}
-                    onHide={guard((row: PlanRow) => void hideRow(row), {
-                      action: tActions('hidePlanRows'),
-                    })}
+                    {...rowHandlers}
                   />
                 )}
               </CardContent>
