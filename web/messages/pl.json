@@ -1217,6 +1217,28 @@
       "backToToday": "Wróć do: Dzisiaj",
       "updated": "Odpowiedzi AI zaktualizowano {ago}",
       "noAnswersYet": "brak jeszcze odpowiedzi AI",
+      "queue": {
+        "chipsLabel": "Pokaż działania ze źródła",
+        "all": "Wszystkie",
+        "sources": {
+          "lost": "Stracone",
+          "content_plan": "Plan treści",
+          "opportunities": "Szanse",
+          "site_audit": "Audyt witryny",
+          "daily": "Codzienna sugestia"
+        },
+        "sourceHint": {
+          "lost": "Działanie typu Odzyskiwanie: utracona widoczność, cytowania lub ruch",
+          "content_plan": "Wysłane z wersji roboczej w Edytorze treści",
+          "opportunities": "Wysłane z Treści › Szanse lub z szansy w Widoczności",
+          "site_audit": "Wysłane z raportu Audytu witryny",
+          "daily": "Dzisiejsza codzienna sugestia dla Ciebie w Skrzynce odbiorczej Czatu"
+        },
+        "upNext": "Następne · {count}",
+        "score": "Wynik priorytetu: {score}",
+        "later": "Później: jeszcze {count} · Pokaż na Tablicy",
+        "noneInChip": "Brak działań ze źródła {source} w priorytetach ani w następnych."
+      },
       "loop": {
         "label": "Twoja pętla",
         "step": "{number} · {name}",

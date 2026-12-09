@@ -1217,6 +1217,28 @@
       "backToToday": "Terug naar Vandaag",
       "updated": "AI-antwoorden {ago} bijgewerkt",
       "noAnswersYet": "nog geen AI-antwoorden",
+      "queue": {
+        "chipsLabel": "Toon de acties uit",
+        "all": "Alle",
+        "sources": {
+          "lost": "Verloren",
+          "content_plan": "Contentplanning",
+          "opportunities": "Kansen",
+          "site_audit": "Site-audit",
+          "daily": "Dagelijkse suggestie"
+        },
+        "sourceHint": {
+          "lost": "Een Herstellen-actie: zichtbaarheid, citaten of verkeer dat u kwijt bent",
+          "content_plan": "Verstuurd vanuit een concept in de Content-editor",
+          "opportunities": "Verstuurd vanuit Content › Kansen of een Zichtbaarheid-kans",
+          "site_audit": "Verstuurd vanuit een Site-audit-rapport",
+          "daily": "Uw dagelijkse suggestie van vandaag in de Chat-inbox"
+        },
+        "upNext": "Hierna · {count}",
+        "score": "Prioriteitsscore: {score}",
+        "later": "Later: nog {count} · Toon op het Bord",
+        "noneInChip": "Niets uit {source} in uw focus of hierna."
+      },
       "loop": {
         "label": "Uw cyclus",
         "step": "{number} · {name}",

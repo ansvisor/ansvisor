@@ -234,6 +234,20 @@
       "zh-CN": "审核中",
       "ko": "검토 중",
       "ar": "قيد المراجعة"
+    },
+    "Up next": {
+      "tr": "Sırada",
+      "de": "Als Nächstes",
+      "fr": "Ensuite",
+      "es": "A continuación",
+      "it": "A seguire",
+      "pt-BR": "A seguir",
+      "nl": "Hierna",
+      "ja": "次に",
+      "pl": "Następne",
+      "zh-CN": "接下来",
+      "ko": "다음",
+      "ar": "التالي"
     }
   }
 }

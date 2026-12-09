@@ -98,6 +98,7 @@ const reads = vi.hoisted(() => ({
   getTodayStanding: vi.fn(),
   getTodayFocus: vi.fn(),
   skipTodayFocus: vi.fn(),
+  getTodayQueue: vi.fn(),
   readUserBrandState: vi.fn(),
   markSeen: vi.fn(async () => ({ ok: true })),
   getTodayChanges: vi.fn(),
@@ -162,6 +163,7 @@ vi.mock('@/lib/actions/today-focus', () => ({
   getTodayFocus: reads.getTodayFocus,
   skipTodayFocus: reads.skipTodayFocus,
 }));
+vi.mock('@/lib/actions/today-queue', () => ({ getTodayQueue: reads.getTodayQueue }));
 vi.mock('@/lib/actions/user-brand-state', () => ({
   readUserBrandState: reads.readUserBrandState,
   markSeen: reads.markSeen,
@@ -339,6 +341,7 @@ beforeEach(() => {
     card('a3', { action: action('a3', { taskCompleted: 2 }) }),
   ]);
   reads.skipTodayFocus.mockResolvedValue({ ok: true });
+  reads.getTodayQueue.mockResolvedValue({ upNext: [], suggestedId: null, more: 0 });
   reads.getTodayChanges.mockResolvedValue(changes);
   reads.getTodayWaiting.mockResolvedValue(waiting);
   reads.getGettingStarted.mockResolvedValue(setUp({ records: { ga: 'skipped' } }));
@@ -717,6 +720,110 @@ describe('Action Center › Today', () => {
     chatOn = false;
     await draw();
     expect(container.querySelector('[data-testid="gear"]')).toBeNull();
+  });
+
+  describe("Today's queue (development plan, item 02)", () => {
+    const queued = () => ({
+      upNext: [
+        {
+          id: 'n1',
+          action: action('n1', {
+            category: 'growth',
+            kind: 'content_opportunity',
+            payload: { title: 'Answer the decaf thread' },
+            priorityScore: 74,
+            taskTotal: 3,
+            taskCompleted: 1,
+          }),
+        },
+        {
+          id: 'n2',
+          action: action('n2', { category: 'fix', kind: 'audit_page', priorityScore: 63 }),
+        },
+      ],
+      suggestedId: 'a2',
+      more: 5,
+    });
+    const chips = () =>
+      [...container.querySelectorAll('[data-chip]')].map(
+        (chip) => `${chip.getAttribute('data-chip')} ${chip.lastElementChild?.textContent}`,
+      );
+    const focusIds = () =>
+      [...container.querySelectorAll('[data-focus-id]')].map((row) =>
+        row.getAttribute('data-focus-id'),
+      );
+    const upNextIds = () =>
+      [...container.querySelectorAll('[data-up-next-id]')].map((row) =>
+        row.getAttribute('data-up-next-id'),
+      );
+
+    it('reads what is up next after the focus, tags each action with its source, and counts the chips', async () => {
+      reads.getTodayQueue.mockResolvedValue(queued());
+      await draw();
+      expect(reads.getTodayQueue).toHaveBeenCalledWith('b1', ['a1', 'a2', 'a3']);
+      // All, then each source with an action: no Content Plan chip without one.
+      expect(chips()).toEqual(['all 5', 'lost 3', 'opportunities 1', 'site_audit 1', 'daily 1']);
+      expect(focusIds()).toEqual(['a1', 'a2', 'a3']);
+      const tags = (selector: string) =>
+        [...container.querySelectorAll(`${selector} [data-source]`)].map((tag) => tag.textContent);
+      expect(tags('[data-focus-id="a2"]')).toEqual(['Lost', 'Daily suggestion']);
+      expect(upNextIds()).toEqual(['n1', 'n2']);
+      const next = container.querySelector('[data-slot="today-up-next"]');
+      expect(next?.textContent).toContain('Up next · 2');
+      const first = container.querySelector('[data-up-next-id="n1"]');
+      expect(first?.textContent).toContain('74');
+      expect(first?.textContent).toContain('Opportunities');
+      expect(first?.textContent).toContain('1 of 3 steps done');
+      expect(first?.querySelector('a')?.textContent).toBe('Continue');
+      expect(first?.querySelector('a')?.getAttribute('href')).toBe(
+        '/dashboard/action-center/actions?action=n1',
+      );
+      expect(tags('[data-up-next-id="n2"]')).toEqual(['Site Audit']);
+      const later = container.querySelector('[data-slot="today-later"]');
+      expect(later?.textContent).toBe('Later: 5 more · Show on the Board');
+      expect(later?.getAttribute('href')).toBe('/dashboard/action-center/actions?view=board');
+    });
+
+    it('shows only the actions from a chip’s source, in the same order, and All again', async () => {
+      reads.getTodayQueue.mockResolvedValue(queued());
+      await draw();
+      const chip = (key: string) =>
+        container.querySelector<HTMLButtonElement>(`[data-chip="${key}"]`);
+      await act(async () => chip('site_audit')?.click());
+      expect(track).toHaveBeenCalledWith('today_queue_chip', { chip: 'site_audit' });
+      expect(chip('site_audit')?.getAttribute('aria-pressed')).toBe('true');
+      expect(focusIds()).toEqual([]);
+      expect(upNextIds()).toEqual(['n2']);
+      expect(container.querySelector('[data-slot="today-later"]')).toBeNull();
+
+      await act(async () => chip('daily')?.click());
+      expect(focusIds()).toEqual(['a2']);
+      expect(upNextIds()).toEqual([]);
+
+      await act(async () => chip('all')?.click());
+      expect(focusIds()).toEqual(['a1', 'a2', 'a3']);
+      expect(upNextIds()).toEqual(['n1', 'n2']);
+    });
+
+    it('shows the focus on its own when the queue can’t be read, or has nothing after it', async () => {
+      reads.getTodayQueue.mockRejectedValue(new Error('down'));
+      await draw();
+      expect(focusIds()).toEqual(['a1', 'a2', 'a3']);
+      expect(container.querySelector('[data-chip]')).toBeNull();
+      expect(container.querySelector('[data-slot="today-up-next"]')).toBeNull();
+
+      act(() => root.unmount());
+      root = createRoot(container);
+      reads.getTodayQueue.mockResolvedValue({ upNext: [], suggestedId: null, more: 0 });
+      reads.getTodayFocus.mockResolvedValue([
+        card('a1', { action: action('a1', { category: 'growth', kind: 'close_citation_gap' }) }),
+      ]);
+      await draw();
+      // No action from a source: no chips, and nothing for Later.
+      expect(focusIds()).toEqual(['a1']);
+      expect(container.querySelector('[data-chip]')).toBeNull();
+      expect(container.querySelector('[data-slot="today-later"]')).toBeNull();
+    });
   });
 
   describe('the summary row', () => {
@@ -1483,6 +1590,9 @@ describe('Action Center › Today', () => {
       );
       // The focus is read-only: no Skip, no Start; "Needs a plan" opens the upgrade dialog.
       expect(button('Skip for now')).toBeUndefined();
+      // Nor Today's queue: no chips, Up next or Later while read-only.
+      expect(reads.getTodayQueue).not.toHaveBeenCalled();
+      expect(container.querySelector('[data-chip]')).toBeNull();
       await act(async () => button('Needs a plan')?.click());
       expect(openUpgrade).toHaveBeenCalledTimes(1);
       await act(async () =>

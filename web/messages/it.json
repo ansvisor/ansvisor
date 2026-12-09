@@ -1217,6 +1217,28 @@
       "backToToday": "Torna a Oggi",
       "updated": "Risposte dell'IA aggiornate {ago}",
       "noAnswersYet": "nessuna risposta dell'IA finora",
+      "queue": {
+        "chipsLabel": "Mostra le azioni da",
+        "all": "Tutte",
+        "sources": {
+          "lost": "Perso",
+          "content_plan": "Piano dei contenuti",
+          "opportunities": "Opportunità",
+          "site_audit": "Audit del sito",
+          "daily": "Suggerimento giornaliero"
+        },
+        "sourceHint": {
+          "lost": "Un'azione di Recupero: visibilità, citazioni o traffico persi",
+          "content_plan": "Inviata da una bozza nell'Editor di contenuti",
+          "opportunities": "Inviata da Contenuti › Opportunità o da un'opportunità di Visibilità",
+          "site_audit": "Inviata da un report di Audit del sito",
+          "daily": "Il suggerimento giornaliero di oggi per te nella Posta in arrivo della Chat"
+        },
+        "upNext": "A seguire · {count}",
+        "score": "Punteggio di priorità: {score}",
+        "later": "Più tardi: altre {count} · Mostra nella Bacheca",
+        "noneInChip": "Niente da {source} tra le azioni in evidenza o a seguire."
+      },
       "loop": {
         "label": "Il tuo ciclo",
         "step": "{number} · {name}",
