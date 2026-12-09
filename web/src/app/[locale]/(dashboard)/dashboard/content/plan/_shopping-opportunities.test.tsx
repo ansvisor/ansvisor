@@ -27,7 +27,27 @@ vi.mock('@/lib/catalog-client', () => ({ listCategoryPages }));
 vi.mock('@/lib/actions/shopping-plan', () => ({ getShoppingPlan }));
 vi.mock('@/lib/actions/content-drafts', () => ({ createContentDraft }));
 
-const { ShoppingOpportunities } = await import('./_shopping-opportunities');
+const { ShoppingOpportunitiesView, useShoppingOpportunities } =
+  await import('./_shopping-opportunities');
+
+// The Plan's Shopping opportunities tab, as the page lays it out: the
+// catalog's size, then the table; nothing without a read.
+function ShoppingTab({ brandId }: { brandId: string | null }) {
+  const { read, creating, create } = useShoppingOpportunities(brandId);
+  if (!read) return null;
+  return (
+    <>
+      <p data-testid="catalog">
+        {read.products} products in {read.categories} categories
+      </p>
+      <ShoppingOpportunitiesView
+        rows={read.rows}
+        creating={creating}
+        onCreate={(row) => void create(row)}
+      />
+    </>
+  );
+}
 
 (
   globalThis as typeof globalThis & {
@@ -69,11 +89,11 @@ const published = (id: string, over: Partial<ShoppingPlanDraft> = {}): ShoppingP
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(hidden = false) {
+async function render(brandId: string | null = BRAND) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <ShoppingOpportunities brandId={BRAND} hidden={hidden} />
+        <ShoppingTab brandId={brandId} />
       </NextIntlClientProvider>,
     );
   });
@@ -112,11 +132,12 @@ afterEach(() => {
   container.remove();
 });
 
-describe('ShoppingOpportunities', () => {
+describe('Shopping opportunities', () => {
   it('lists the guides its categories miss and the posts to fix, ranked, with why and the stock', async () => {
     await render();
-    expect(container.textContent).toContain('Shopping opportunities');
-    expect(container.textContent).toContain('Catalog: 1,240 products in 3 categories');
+    expect(container.querySelector('[data-testid="catalog"]')?.textContent).toBe(
+      '1240 products in 3 categories',
+    );
     const rows = [...container.querySelectorAll('tbody tr')].map((r) => r.textContent);
     // The post linking two sold-out products first, then the guides by their prompts and stock.
     expect(rows).toHaveLength(3);
@@ -173,7 +194,7 @@ describe('ShoppingOpportunities', () => {
     expect(container.textContent).toContain('A draft for it is being written.');
   });
 
-  it('says when there is nothing to do, and stays hidden without catalog categories', async () => {
+  it('says when there is nothing to do, and reads as none without catalog categories', async () => {
     listCategoryPages.mockResolvedValue({ ok: true, value: [category('Socks', 1)] });
     getShoppingPlan.mockResolvedValue({ drafts: [], prompts: [], products: 1 });
     await render();
@@ -193,12 +214,13 @@ describe('ShoppingOpportunities', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('keeps what it read while hidden, and shows it again without reading it anew', async () => {
-    await render(true);
+  it('reads nothing for no brand, and a brand once however often it shows', async () => {
+    await render(null);
     expect(container.textContent).toBe('');
-    expect(getShoppingPlan).toHaveBeenCalledOnce();
-    await render(false);
-    expect(container.textContent).toContain('Shopping opportunities');
+    expect(getShoppingPlan).not.toHaveBeenCalled();
+    await render();
+    await render();
+    expect(container.textContent).toContain('How to choose hiking boots');
     expect(getShoppingPlan).toHaveBeenCalledOnce();
     expect(listCategoryPages).toHaveBeenCalledOnce();
   });

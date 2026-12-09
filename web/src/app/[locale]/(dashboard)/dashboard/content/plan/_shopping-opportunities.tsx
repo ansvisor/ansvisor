@@ -29,8 +29,8 @@ import { categoryLeaf, shoppingOpportunities, type ShoppingRow } from '@/lib/con
 import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-type Read = {
-  brandId: string;
+/** The shopping opportunities as read: the rows and the catalog's size. */
+export type ShoppingRead = {
   rows: ShoppingRow[];
   products: number;
   categories: number;
@@ -42,24 +42,19 @@ type Read = {
  * missing and the published posts whose shopping links need fixing
  * (lib/content/shopping-plan.ts), ranked on the Plan's scale. Create starts
  * the guide as a draft in the editor; a row with a draft opens it. Read on
- * its own: when it can't be, or the catalog has no categories, the section
- * stays hidden and the Plan works as before. `hidden` keeps what it read
- * while the Plan's list loads another period.
+ * its own, for the brand given (null: none, as for a site that isn't a
+ * shop): `read` stays null when it can't be read or the catalog has no
+ * categories, and the Plan shows no Shopping opportunities tab.
  */
-export function ShoppingOpportunities({
-  brandId,
-  hidden = false,
-}: {
-  brandId: string;
-  hidden?: boolean;
-}) {
+export function useShoppingOpportunities(brandId: string | null) {
   const t = useTranslations('contentEditor.plan.shopping');
   const serverError = useServerErrorText();
   const router = useRouter();
-  const [read, setRead] = useState<Read | null>(null);
+  const [read, setRead] = useState<(ShoppingRead & { brandId: string }) | null>(null);
   const [creating, setCreating] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!brandId) return;
     let cancelled = false;
     Promise.all([listCategoryPages(brandId), getShoppingPlan(brandId)])
       .then(([categories, plan]) => {
@@ -81,10 +76,11 @@ export function ShoppingOpportunities({
     };
   }, [brandId]);
 
-  const current = read?.brandId === brandId ? read : null;
-  if (hidden || !current || current.categories === 0) return null;
+  const current: ShoppingRead | null =
+    brandId && read?.brandId === brandId && read.categories > 0 ? read : null;
 
   const create = async (row: Extract<ShoppingRow, { kind: 'guide' }>) => {
+    if (!brandId) return;
     setCreating(row.key);
     try {
       const id = await createContentDraft(brandId, {
@@ -103,123 +99,99 @@ export function ShoppingOpportunities({
     }
   };
 
-  return (
-    <ShoppingOpportunitiesView
-      rows={current.rows}
-      products={current.products}
-      categories={current.categories}
-      creating={creating}
-      onCreate={(row) => void create(row)}
-    />
-  );
+  return { read: current, creating, create };
 }
 
-/** The section as read: the catalog's line, the rows, and each row's button. */
+/** The Shopping opportunities tab's table: the rows, and each row's button. */
 export function ShoppingOpportunitiesView({
   rows,
-  products,
-  categories,
   creating,
   onCreate,
 }: {
   rows: ShoppingRow[];
-  products: number;
-  categories: number;
   /** The guide being started, by its row's key: every Create waits for it. */
   creating: string | null;
   onCreate: (row: Extract<ShoppingRow, { kind: 'guide' }>) => void;
 }) {
   const t = useTranslations('contentEditor.plan.shopping');
   return (
-    <section aria-labelledby="shopping-opportunities" className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h2 id="shopping-opportunities" className="text-sm font-medium">
-            {t('title')}
-          </h2>
-          <p className="text-xs text-muted-foreground">{t('lead')}</p>
-        </div>
-        <p className="text-xs text-muted-foreground">{t('catalog', { products, categories })}</p>
-      </div>
-      <Card className="py-0">
-        <CardContent className="px-0">
-          {rows.length === 0 ? (
-            <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t('empty')}</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="ps-6">{t('columns.page')}</TableHead>
-                  <TableHead>{t('columns.why')}</TableHead>
-                  <TableHead>{t('columns.category')}</TableHead>
-                  <TableHead>{t('columns.score')}</TableHead>
-                  <TableHead className="pe-6 text-end">{t('columns.action')}</TableHead>
+    <Card className="py-0" data-slot="shopping-opportunities">
+      <CardContent className="px-0">
+        {rows.length === 0 ? (
+          <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t('empty')}</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="ps-6">{t('columns.page')}</TableHead>
+                <TableHead>{t('columns.why')}</TableHead>
+                <TableHead>{t('columns.category')}</TableHead>
+                <TableHead>{t('columns.score')}</TableHead>
+                <TableHead className="pe-6 text-end">{t('columns.action')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.key}>
+                  <TableCell className="min-w-[160px] max-w-[200px] whitespace-normal ps-6 xl:max-w-[260px]">
+                    <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                      {t(`kinds.${row.kind}`)}
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          'shrink-0',
+                          row.kind === 'fix'
+                            ? DRAFT_METHOD_BADGE.optimize
+                            : row.draft
+                              ? 'font-normal'
+                              : DRAFT_METHOD_BADGE.create,
+                        )}
+                      >
+                        {t(`badges.${row.kind === 'fix' ? 'fix' : row.draft ? 'draft' : 'new'}`)}
+                      </Badge>
+                    </p>
+                    <RowTitle row={row} title={t('guideTitle', { category: guideName(row) })} />
+                  </TableCell>
+                  <TableCell className="min-w-[220px] max-w-[360px] whitespace-normal text-sm text-muted-foreground">
+                    <WhyText row={row} />
+                  </TableCell>
+                  <TableCell className="max-w-[160px] xl:max-w-[200px]">
+                    <CategoryCell row={row} />
+                  </TableCell>
+                  <TableCell>
+                    <PriorityBadge
+                      score={Math.round(row.score)}
+                      level={planPriorityLevel(row.score)}
+                      levelClassName="hidden xl:inline"
+                    />
+                  </TableCell>
+                  <TableCell className="pe-6 text-end">
+                    {row.draft ? (
+                      <Link
+                        href={contentEditorPath(row.draft.id)}
+                        className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      >
+                        {row.kind === 'fix' ? t('optimize') : t('open')}
+                      </Link>
+                    ) : row.kind === 'guide' ? (
+                      <Button
+                        size="sm"
+                        disabled={creating !== null}
+                        onClick={() => onCreate(row)}
+                        className="gap-1.5"
+                      >
+                        {creating === row.key && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                        {t('create')}
+                      </Button>
+                    ) : null}
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.key}>
-                    <TableCell className="min-w-[160px] max-w-[200px] whitespace-normal ps-6 xl:max-w-[260px]">
-                      <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                        {t(`kinds.${row.kind}`)}
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            'shrink-0',
-                            row.kind === 'fix'
-                              ? DRAFT_METHOD_BADGE.optimize
-                              : row.draft
-                                ? 'font-normal'
-                                : DRAFT_METHOD_BADGE.create,
-                          )}
-                        >
-                          {t(`badges.${row.kind === 'fix' ? 'fix' : row.draft ? 'draft' : 'new'}`)}
-                        </Badge>
-                      </p>
-                      <RowTitle row={row} title={t('guideTitle', { category: guideName(row) })} />
-                    </TableCell>
-                    <TableCell className="min-w-[220px] max-w-[360px] whitespace-normal text-sm text-muted-foreground">
-                      <WhyText row={row} />
-                    </TableCell>
-                    <TableCell className="max-w-[160px] xl:max-w-[200px]">
-                      <CategoryCell row={row} />
-                    </TableCell>
-                    <TableCell>
-                      <PriorityBadge
-                        score={Math.round(row.score)}
-                        level={planPriorityLevel(row.score)}
-                        levelClassName="hidden xl:inline"
-                      />
-                    </TableCell>
-                    <TableCell className="pe-6 text-end">
-                      {row.draft ? (
-                        <Link
-                          href={contentEditorPath(row.draft.id)}
-                          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                        >
-                          {row.kind === 'fix' ? t('optimize') : t('open')}
-                        </Link>
-                      ) : row.kind === 'guide' ? (
-                        <Button
-                          size="sm"
-                          disabled={creating !== null}
-                          onClick={() => onCreate(row)}
-                          className="gap-1.5"
-                        >
-                          {creating === row.key && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                          {t('create')}
-                        </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-      <p className="text-xs text-muted-foreground">{t('note')}</p>
-    </section>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

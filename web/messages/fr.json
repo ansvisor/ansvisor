@@ -12179,6 +12179,8 @@
           "hint": "Marqué par votre équipe"
         }
       },
+      "cardsLabel": "Que faire",
+      "cardTip": "{title} : {hint}",
       "results": {
         "label": "Issu des visites IA · {days} jours complets jusqu'à hier (UTC) :",
         "visits": "{count, plural, one {{value} visite} other {{value} visites}}",
@@ -12365,8 +12367,7 @@
         "create": "Créer",
         "open": "Ouvrir le brouillon",
         "optimize": "Optimiser",
-        "createFailed": "Impossible de démarrer le guide. Réessayez.",
-        "note": "Les opportunités d'achat s'affichent pour les boutiques disposant d'un catalogue de produits. Les autres lignes du plan restent ci-dessous."
+        "createFailed": "Impossible de démarrer le guide. Réessayez."
       },
       "assign": {
         "title": "Attribuer « {title} »",

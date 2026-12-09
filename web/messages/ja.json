@@ -12165,6 +12165,8 @@
           "hint": "チームによってマークされた項目"
         }
       },
+      "cardsLabel": "やること",
+      "cardTip": "{title}：{hint}",
       "results": {
         "label": "AIからの訪問 · 昨日までの過去{days}日間（UTC）:",
         "visits": "{count, plural, other {{value}回の訪問}}",
@@ -12351,8 +12353,7 @@
         "create": "作成",
         "open": "下書きを開く",
         "optimize": "最適化",
-        "createFailed": "ガイドを開始できませんでした。もう一度お試しください。",
-        "note": "商品カタログを持つショップ向けにショッピングの機会が表示されます。プランのその他の行は下に表示されます。"
+        "createFailed": "ガイドを開始できませんでした。もう一度お試しください。"
       },
       "assign": {
         "title": "「{title}」を割り当て",

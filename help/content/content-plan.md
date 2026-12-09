@@ -1,7 +1,7 @@
 ---
 title: Use the Content plan
 route: /dashboard/content/plan
-keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status]
+keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters]
 synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
 updated: 2026-12-09
@@ -13,14 +13,16 @@ sources: [docs/guides/content-editor.mdx]
 ---
 The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the right of Content's tabs, beside **New content**.
 
-## The four cards
+## Filter by what to do
+
+Above the list, four small filters show how many rows each holds. The **(i)** beside them says what each means:
 
 - **Create**: new pages AI needs, that is open opportunities with no page on your site yet.
 - **Optimize**: pages losing ground, and opportunities to improve a page you already have.
 - **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.
 - **Priority**: rows your team marked as a priority.
 
-Click a card to filter the list to it, and click it again to clear the filter.
+Click one to filter the list to it, and click it again to clear the filter.
 
 ## When a page is losing ground
 
@@ -38,7 +40,7 @@ The **List | Board** switch, beside **Priority list**, opens **Board**: the same
 
 A card shows the row's Priority Score, page, action and why, who is on it and its button, **Create**, **Optimize**, **View** or **Open draft**. Its **…** menu is the row menu. A card moves by itself as its draft does: send it for review and mark it ready in the Editor.
 
-The four cards, the page-type mix and the period filter the board as they do the list. The view stays in the page's address.
+The four filters, the page-type mix and the period filter the board as they do the list. The view stays in the page's address.
 
 ## Dots on rows
 
@@ -77,7 +79,7 @@ Under **What AI cites in your topics**, click **Show**. For each page type, it c
 
 ## Shopping opportunities
 
-For an online shop whose product catalog, in **Settings › Integrations**, has categories, **Shopping opportunities** above the list shows two kinds of rows:
+For an online shop whose product catalog, in **Settings › Integrations**, has categories, a **Shopping opportunities** tab sits beside **Priority list**, which opens first. Its **(i)** says what it holds, and the catalog's size shows at the right. It lists two kinds of rows:
 
 - **Buying guide · New**: a category with at least three products in stock that no page of yours guides shoppers to yet. **Create** starts a buying guide draft and opens it in the editor.
 - **Existing post · Fix**: a published post that links a product that no longer sells, or misses some of its category pages. **Optimize** opens it in the editor.

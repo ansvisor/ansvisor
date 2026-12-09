@@ -11797,6 +11797,8 @@
         "protect": { "title": "Protect", "hint": "Top pages · edit with care" },
         "priority": { "title": "Priority", "hint": "Marked by your team" }
       },
+      "cardsLabel": "What to do",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "From AI visits · {days} full days to yesterday (UTC):",
         "visits": "{count, plural, one {{value} visit} other {{value} visits}}",
@@ -11971,8 +11973,7 @@
         "create": "Create",
         "open": "Open draft",
         "optimize": "Optimize",
-        "createFailed": "Couldn't start the guide. Try again.",
-        "note": "Shopping opportunities show for shops with a product catalog. The Plan's other rows stay below."
+        "createFailed": "Couldn't start the guide. Try again."
       },
       "assign": {
         "title": "Assign “{title}”",

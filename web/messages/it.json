@@ -12175,6 +12175,8 @@
           "hint": "Contrassegnate dal tuo team"
         }
       },
+      "cardsLabel": "Cosa fare",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "Dalle visite IA · {days} giorni completi fino a ieri (UTC):",
         "visits": "{count, plural, one {{value} visita} other {{value} visite}}",
@@ -12361,8 +12363,7 @@
         "create": "Crea",
         "open": "Apri bozza",
         "optimize": "Ottimizza",
-        "createFailed": "Impossibile avviare la guida. Riprova.",
-        "note": "Le opportunità di shopping vengono mostrate per i negozi con un catalogo prodotti. Le altre righe del Piano rimangono sotto."
+        "createFailed": "Impossibile avviare la guida. Riprova."
       },
       "assign": {
         "title": "Assegna \"{title}\"",

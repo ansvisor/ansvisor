@@ -12141,6 +12141,8 @@
           "hint": "팀에서 지정함"
         }
       },
+      "cardsLabel": "할 일",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "AI 방문 기준 · 어제까지 {days}일 전체 (UTC):",
         "visits": "{count, plural, other {방문 {value}회}}",
@@ -12327,8 +12329,7 @@
         "create": "만들기",
         "open": "초안 열기",
         "optimize": "최적화",
-        "createFailed": "가이드를 시작할 수 없습니다. 다시 시도해 주세요.",
-        "note": "쇼핑 기회는 제품 카탈로그가 있는 상점에만 표시됩니다. 플랜의 다른 행은 아래에 유지됩니다."
+        "createFailed": "가이드를 시작할 수 없습니다. 다시 시도해 주세요."
       },
       "assign": {
         "title": "“{title}” 배정",

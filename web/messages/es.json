@@ -12170,6 +12170,8 @@
           "hint": "Marcado por su equipo"
         }
       },
+      "cardsLabel": "Qué hacer",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "De visitas de IA · {days} días completos hasta ayer (UTC):",
         "visits": "{count, plural, one {{value} visita} other {{value} visitas}}",
@@ -12356,8 +12358,7 @@
         "create": "Crear",
         "open": "Abrir borrador",
         "optimize": "Optimizar",
-        "createFailed": "No se pudo iniciar la guía. Inténtelo de nuevo.",
-        "note": "Las oportunidades de compra se muestran para tiendas con un catálogo de productos. Las demás filas del Plan permanecen debajo."
+        "createFailed": "No se pudo iniciar la guía. Inténtelo de nuevo."
       },
       "assign": {
         "title": "Asignar «{title}»",

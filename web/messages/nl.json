@@ -12166,6 +12166,8 @@
           "hint": "Gemarkeerd door uw team"
         }
       },
+      "cardsLabel": "Wat te doen",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "Uit AI-bezoeken · {days} volledige dagen tot gisteren (UTC):",
         "visits": "{count, plural, one {{value} bezoek} other {{value} bezoeken}}",
@@ -12352,8 +12354,7 @@
         "create": "Maken",
         "open": "Concept openen",
         "optimize": "Optimaliseren",
-        "createFailed": "Kon de gids niet starten. Probeer het opnieuw.",
-        "note": "Shopping-kansen worden getoond voor winkels met een productcatalogus. De overige rijen van het Plan blijven hieronder staan."
+        "createFailed": "Kon de gids niet starten. Probeer het opnieuw."
       },
       "assign": {
         "title": "“{title}” toewijzen",
