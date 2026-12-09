@@ -34,19 +34,19 @@ vi.mock('./_assign-dialog', () => ({
     row ? <div data-testid="assign-dialog">{row.title}</div> : null,
 }));
 // Shopping opportunities are _shopping-opportunities.test.tsx's; here, for
-// which brands, and that a new period's read keeps them (each mount reads).
-const shopping = vi.hoisted(() => ({ mounts: 0 }));
-vi.mock('./_shopping-opportunities', async () => {
-  const { useEffect } = await import('react');
-  return {
-    ShoppingOpportunities: ({ brandId, hidden }: { brandId: string; hidden?: boolean }) => {
-      useEffect(() => {
-        shopping.mounts += 1;
-      }, []);
-      return hidden ? null : <div data-testid="shopping-opportunities">{brandId}</div>;
-    },
-  };
-});
+// which brands they're read, and the tab they get: the shop has them.
+const shopping = vi.hoisted(() => ({ brands: [] as (string | null)[] }));
+vi.mock('./_shopping-opportunities', () => ({
+  useShoppingOpportunities: (brandId: string | null) => {
+    shopping.brands.push(brandId);
+    return {
+      read: brandId === 'shop-1' ? { rows: [], products: 120, categories: 4 } : null,
+      creating: null,
+      create: () => {},
+    };
+  },
+  ShoppingOpportunitiesView: () => <div data-testid="shopping-opportunities" />,
+}));
 const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
@@ -174,6 +174,12 @@ const button = (name: string) =>
   [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
     b.textContent?.startsWith(name),
   )!;
+const tabs = () => [...container.querySelectorAll<HTMLElement>('[role="tab"]')];
+/** The text behind an (i), by its label. */
+const infoTip = (label: string) =>
+  container
+    .querySelector(`[data-slot="info-tip"][aria-label="${label}"]`)
+    ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
 /** A row's Start button: past the Priority Score, which is a button too. */
 const START = 'td:nth-child(n+3) button';
 // The page, the action and why: after the rank and the Priority Score.
@@ -210,10 +216,14 @@ describe('the Content plan', () => {
   it('counts the work and ranks it, with why for the period', async () => {
     await renderPage();
     expect(getContentPlan).toHaveBeenCalledWith('brand-1', 30);
-    expect(button('Create').textContent).toBe('Create1New pages AI needs');
-    expect(button('Optimize').textContent).toBe('Optimize1Pages losing ground');
-    expect(button('Protect').textContent).toBe('Protect1Top pages · edit with care');
-    expect(button('Priority').textContent).toBe('Priority0Marked by your team');
+    expect(button('Create').textContent).toBe('Create1');
+    expect(button('Optimize').textContent).toBe('Optimize1');
+    expect(button('Protect').textContent).toBe('Protect1');
+    expect(button('Priority').textContent).toBe('Priority0');
+    // What each means is behind the (i), not under it.
+    expect(infoTip('What to do')).toBe(
+      'Create: New pages AI needs Optimize: Pages losing ground Protect: Top pages · edit with care Priority: Marked by your team',
+    );
     // Pages cited for the same prompts are no warning: no Overlaps card.
     expect(button('Overlaps')).toBeUndefined();
 
@@ -585,37 +595,59 @@ describe('the Content plan', () => {
     expect(getContentPlanInsights).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a shop its Shopping opportunities above the list, and no other brand (shopping path, part 7)', async () => {
+  it('gives a shop its Shopping opportunities as a tab after the Priority list, and no other brand (shopping path, part 7)', async () => {
     await renderPage();
-    expect(container.querySelector('[data-testid="shopping-opportunities"]')).toBeNull();
+    expect(shopping.brands.at(-1)).toBeNull();
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toContain(
+      'Priority list',
+    );
+
     act(() => root.unmount());
     root = createRoot(container);
     brandState.activeBrandId = 'shop-1';
     await renderPage();
-    const section = container.querySelector('[data-testid="shopping-opportunities"]');
-    expect(section?.textContent).toBe('shop-1');
-    // Above the ranked list.
-    const list = [...container.querySelectorAll('h2')].find(
-      (h) => h.textContent === 'Priority list',
+    expect(shopping.brands.at(-1)).toBe('shop-1');
+    expect(tabs().map((tab) => tab.textContent)).toEqual([
+      'Priority list',
+      'Shopping opportunities',
+    ]);
+    // The Priority list first, with its view toggle and its rows.
+    expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).toBeNull();
+    expect(container.querySelector('[data-action="plan.view.board"]')).not.toBeNull();
+
+    await act(async () => tabs()[1].click());
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).not.toBeNull();
+    expect(container.textContent).toContain('Catalog: 120 products in 4 categories');
+    expect(container.querySelector('[data-action="plan.view.board"]')).toBeNull();
+    // Its line is behind the (i), not under the title.
+    expect(infoTip('Shopping opportunities')).toBe(
+      'Pages that lead readers, and AI answers, to your category pages and products',
     );
-    expect(section!.compareDocumentPosition(list!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(new URL(window.location.href).searchParams.get('tab')).toBe('shopping');
+
+    // The filters are the Priority list's: back on it, they show again.
+    expect(button('Create')).toBeUndefined();
+    await act(async () => tabs()[0].click());
+    expect(button('Create').getAttribute('aria-pressed')).toBe('false');
+    expect(new URL(window.location.href).searchParams.get('tab')).toBeNull();
   });
 
-  it('keeps the Shopping opportunities through another period’s read, hidden while it loads', async () => {
+  it('opens the Shopping tab from the URL, and the Priority list for a brand without one', async () => {
+    window.history.replaceState(null, '', '/dashboard/content/plan?tab=shopping');
     brandState.activeBrandId = 'shop-1';
     await renderPage();
-    const section = () => container.querySelector('[data-testid="shopping-opportunities"]');
-    expect(section()).not.toBeNull();
-    const mounts = shopping.mounts;
-    let resolve: (plan: typeof PLAN) => void = () => {};
-    getContentPlan.mockReturnValueOnce(new Promise((r) => (resolve = r)));
-    await act(async () => button('7 days').click());
-    // The list loads: one spinner, the section kept but not shown.
-    expect(section()).toBeNull();
-    await act(async () => resolve(PLAN));
-    expect(section()?.textContent).toBe('shop-1');
-    // Not read again: the same section, never mounted anew.
-    expect(shopping.mounts).toBe(mounts);
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).not.toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    brandState.activeBrandId = 'brand-1';
+    await renderPage();
+    expect(container.querySelector('[data-testid="shopping-opportunities"]')).toBeNull();
+    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toContain(
+      'Priority list',
+    );
   });
 
   it('says so when the plan can’t be read, and tries again', async () => {
@@ -652,7 +684,7 @@ describe('a Plan row’s menu', () => {
       'Office coffee subscriptionsNew page',
       'Coffee subscriptionsHow-to guide/guides/coffee-subscriptions',
     ]);
-    expect(button('Priority').textContent).toBe('Priority1Marked by your team');
+    expect(button('Priority').textContent).toBe('Priority1');
 
     await act(async () => button('Priority').click());
     expect(rowTexts().map((r) => r[1])).toEqual(['Protect']);
@@ -691,7 +723,7 @@ describe('a Plan row’s menu', () => {
     });
     await act(async () => button('7 days').click());
     expect(rowTexts()).toHaveLength(2);
-    expect(button('Create').textContent).toBe('Create0New pages AI needs');
+    expect(button('Create').textContent).toBe('Create0');
     expect(container.textContent).not.toContain('Show again');
 
     await act(async () => button('1 hidden row · Show').click());

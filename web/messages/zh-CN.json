@@ -12133,6 +12133,8 @@
           "hint": "由您的团队标记"
         }
       },
+      "cardsLabel": "要做的事",
+      "cardTip": "{title}：{hint}",
       "results": {
         "label": "来自 AI 访问量 · 截至昨天的完整 {days} 天（UTC）：",
         "visits": "{count, plural, other {{value} 次访问}}",
@@ -12319,8 +12321,7 @@
         "create": "创建",
         "open": "打开草稿",
         "optimize": "优化",
-        "createFailed": "无法启动指南。请重试。",
-        "note": "购物机会仅对包含产品目录的店铺显示。计划中的其他行保留在下方。"
+        "createFailed": "无法启动指南。请重试。"
       },
       "assign": {
         "title": "指派“{title}”",

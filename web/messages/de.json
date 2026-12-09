@@ -12195,6 +12195,8 @@
           "hint": "Von Ihrem Team markiert"
         }
       },
+      "cardsLabel": "Was zu tun ist",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "Aus KI-Besuchen · {days} volle Tage bis gestern (UTC):",
         "visits": "{count, plural, one {{value} Besuch} other {{value} Besuche}}",
@@ -12381,8 +12383,7 @@
         "create": "Erstellen",
         "open": "Entwurf öffnen",
         "optimize": "Optimieren",
-        "createFailed": "Der Leitfaden konnte nicht gestartet werden. Versuchen Sie es erneut.",
-        "note": "Shopping-Chancen werden für Shops mit Produktkatalog angezeigt. Die weiteren Zeilen des Plans bleiben unten."
+        "createFailed": "Der Leitfaden konnte nicht gestartet werden. Versuchen Sie es erneut."
       },
       "assign": {
         "title": "„{title}“ zuweisen",

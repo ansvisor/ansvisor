@@ -12180,6 +12180,8 @@
           "hint": "Ekibiniz tarafından işaretlendi"
         }
       },
+      "cardsLabel": "Ne yapılacak",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "AI ziyaretlerinden · Düne kadar {days} tam gün (UTC):",
         "visits": "{count, plural, one {{value} ziyaret} other {{value} ziyaret}}",
@@ -12366,8 +12368,7 @@
         "create": "Oluştur",
         "open": "Taslağı aç",
         "optimize": "Optimize et",
-        "createFailed": "Kılavuz başlatılamadı. Tekrar deneyin.",
-        "note": "Alışveriş fırsatları ürün kataloğu bulunan mağazalar için gösterilir. Plan'ın diğer satırları aşağıda yer alır."
+        "createFailed": "Kılavuz başlatılamadı. Tekrar deneyin."
       },
       "assign": {
         "title": "“{title}” görevini ata",

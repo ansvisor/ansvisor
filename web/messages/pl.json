@@ -12179,6 +12179,8 @@
           "hint": "Oznaczone przez Twój zespół"
         }
       },
+      "cardsLabel": "Co zrobić",
+      "cardTip": "{title}: {hint}",
       "results": {
         "label": "Z wizyt AI · pełne {days} dni do wczoraj (UTC):",
         "visits": "{count, plural, one {{value} wizyta} few {{value} wizyty} many {{value} wizyt} other {{value} wizyt}}",
@@ -12365,8 +12367,7 @@
         "create": "Utwórz",
         "open": "Otwórz wersję roboczą",
         "optimize": "Optymalizuj",
-        "createFailed": "Nie udało się rozpocząć przewodnika. Spróbuj ponownie.",
-        "note": "Możliwości zakupowe są widoczne dla sklepów z katalogiem produktów. Pozostałe wiersze Planu znajdują się poniżej."
+        "createFailed": "Nie udało się rozpocząć przewodnika. Spróbuj ponownie."
       },
       "assign": {
         "title": "Przypisz „{title}”",
