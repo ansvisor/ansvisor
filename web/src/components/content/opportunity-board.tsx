@@ -202,7 +202,6 @@ export function OpportunityColumns({
         label={tBoard('label')}
         idPrefix="opportunity-board"
         pageSize={OPPORTUNITY_BOARD_CARDS}
-        gridClassName="md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5"
         columns={OPPORTUNITY_BOARD_COLUMNS.map((status) => ({
           key: status,
           title: t(`status.${status}`),

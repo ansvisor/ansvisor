@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [site trust, author pages, about page, contact page, editorial policy, site score, pages audited, audit opportunities, audit issues, issues tab, overview tab, audited pages, score over time, category breakdown, critical issues, first score, current score, not audited, audit coverage, score range, work status, page work status, to do, in progress, done, pages board, board view, kanban]
 synonyms: [audit overview, audit history, which pages to audit, audit priority, mark page fixed, track page fixes, audit board, pages by status]
 plan: all
-updated: 2026-12-09
-last_checked: 2026-12-01
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -89,7 +89,7 @@ A re-audit doesn't change it, so mark a page **Done** once you've fixed it and t
 
 ## Pages as a board
 
-**List** and **Board**, at the top of the **Pages** tab, switch the tab between its table and a board. The address keeps your choice (**?view=board**), so a reload or a shared link opens the same view.
+**List** and **Board**, at the top of the **Pages** tab, switch the tab between its table and a board. The address keeps your choice (**?view=board**), so a reload or a shared link opens the same view. Its columns sit in one row: scroll sideways when they don't fit.
 
 The board has one column per work status: **No status**, **To do**, **In progress** and **Done**. Each column shows its count and its first 20 pages, most recently audited first; **Show more** adds the next ones. A card shows the page's score, its issues and its last audit date. Click a page to open its latest report.
 
