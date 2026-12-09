@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createReadCache, NO_READ_CACHE, readKey } from './read-cache';
+import { createReadCache, NO_READ_CACHE, pageReadCache, readKey } from './read-cache';
 
 /**
  * What the Visibility tabs last read, kept by their shared layout: keyed by
@@ -66,5 +66,16 @@ describe('the tabs’ read cache', () => {
     expect(NO_READ_CACHE.get('a')).toBeUndefined();
     await Promise.all([NO_READ_CACHE.read('a', read), NO_READ_CACHE.read('a', read)]);
     expect(read).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the page’s read cache', () => {
+  it('is the same one each time in the browser, so leaving Visibility keeps it', () => {
+    const cache = pageReadCache();
+    cache.set(readKey('overview', 'b1', { range: '90d' }), { answers: 12 });
+    expect(pageReadCache()).toBe(cache);
+    expect(pageReadCache().get(readKey('overview', 'b1', { range: '90d' }))).toEqual({
+      answers: 12,
+    });
   });
 });

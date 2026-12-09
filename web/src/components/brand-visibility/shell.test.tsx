@@ -75,6 +75,17 @@ vi.hoisted(() => {
       clear: () => memory.clear(),
     },
   });
+  // Where the tab left last is kept (lib/visibility-address).
+  const session = new Map<string, string>();
+  Object.defineProperty(window, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => session.get(key) ?? null,
+      setItem: (key: string, value: string) => session.set(key, String(value)),
+      removeItem: (key: string) => session.delete(key),
+      clear: () => session.clear(),
+    },
+  });
 });
 
 const { BrandVisibilityShellView } = await import('./shell');
@@ -652,6 +663,46 @@ describe('what a tab read', () => {
       <Reading read={() => Promise.reject(new Error('offline'))} />,
     );
     expect(kept()).toBe('Espresso');
+  });
+});
+
+describe('Visibility left for another page', () => {
+  function Reading({ read }: { read: (brandId: string) => Promise<string> }) {
+    const value = useBrandRead('topics', 'b1', read);
+    return <p data-testid="kept">{value ?? 'LOADING'}</p>;
+  }
+  const kept = () => container.querySelector('[data-testid="kept"]')?.textContent;
+
+  it('shows what it read at once when opened again, and reads it again quietly', async () => {
+    await render('/dashboard/insights', <Reading read={async () => 'Espresso, Filter'} />);
+    expect(kept()).toBe('Espresso, Filter');
+
+    // Prompts: the layout is gone, and with it the tabs.
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    let answer: (value: string) => void = () => {};
+    const again = vi.fn(() => new Promise<string>((resolve) => (answer = resolve)));
+    await render('/dashboard/insights', <Reading read={again} />);
+    expect(kept()).toBe('Espresso, Filter');
+    expect(again).toHaveBeenCalledWith('b1');
+    await act(async () => answer('Espresso, Filter, Cold brew'));
+    expect(kept()).toBe('Espresso, Filter, Cold brew');
+  });
+
+  it('keeps the address the tab was left on, as its filters change', async () => {
+    window.sessionStorage.clear();
+    await render('/dashboard/insights');
+    const { rememberedVisibilityAddress } = await import('@/lib/visibility-address');
+    expect(rememberedVisibilityAddress('b1')).toEqual({ tab: 'overview', search: '' });
+
+    // The tab writes its filters into the address (url-state.ts).
+    const { writeUrlParams } = await import('@/lib/url-state');
+    act(() => writeUrlParams({ range: '90d', stage: 'choose' }));
+    expect(rememberedVisibilityAddress('b1')).toEqual({
+      tab: 'overview',
+      search: '?range=90d&stage=choose',
+    });
   });
 });
 
