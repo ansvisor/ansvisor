@@ -9,6 +9,30 @@ interface TableProps extends React.ComponentProps<'table'> {
   stickyHeader?: boolean;
   /** Pin the first column while the table scrolls sideways. */
   stickyFirstColumn?: boolean;
+  /**
+   * Show that the table scrolls sideways: a thin scrollbar that stays in view
+   * (macOS hides its own until you scroll) and a fade on each side with
+   * columns out of view. For a table inside a card: the fade is the card's
+   * colour.
+   */
+  scrollHint?: boolean;
+}
+
+/**
+ * The sides of a sideways scroller with content out of view. In an RTL
+ * (Arabic) page scrollLeft runs from 0 down, so its size is what's
+ * scrolled; a pixel of slack, as a zoomed page scrolls by fractions.
+ */
+export function scrollEdges({
+  scrollLeft,
+  scrollWidth,
+  clientWidth,
+}: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'clientWidth'>): {
+  start: boolean;
+  end: boolean;
+} {
+  const scrolled = Math.abs(scrollLeft);
+  return { start: scrolled > 1, end: scrolled + clientWidth < scrollWidth - 1 };
 }
 
 /**
@@ -37,21 +61,33 @@ export function stickyTableClasses({
   };
 }
 
-function Table({ className, stickyHeader, stickyFirstColumn, ...props }: TableProps) {
+function Table({
+  className,
+  stickyHeader,
+  stickyFirstColumn,
+  scrollHint = false,
+  ...props
+}: TableProps) {
   const classes = stickyTableClasses({ stickyHeader, stickyFirstColumn });
   // Only shows the edge shadows once the table has actually scrolled.
   const [scrolled, setScrolled] = React.useState({ y: false, x: false });
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+  const edges = useScrollEdges(scrollerRef, scrollHint);
 
-  return (
+  const container = (
     <div
+      ref={scrollerRef}
       data-slot="table-container"
-      className={cn('relative w-full', classes.container)}
+      className={cn('relative w-full', classes.container, scrollHint && 'table-scroll')}
       onScroll={
-        classes.sticky
+        classes.sticky || scrollHint
           ? (e) => {
-              const y = e.currentTarget.scrollTop > 0;
-              const x = e.currentTarget.scrollLeft > 0;
-              setScrolled((s) => (s.y === y && s.x === x ? s : { y, x }));
+              if (classes.sticky) {
+                const y = e.currentTarget.scrollTop > 0;
+                const x = e.currentTarget.scrollLeft > 0;
+                setScrolled((s) => (s.y === y && s.x === x ? s : { y, x }));
+              }
+              if (scrollHint) edges.measure();
             }
           : undefined
       }
@@ -64,6 +100,65 @@ function Table({ className, stickyHeader, stickyFirstColumn, ...props }: TablePr
         {...props}
       />
     </div>
+  );
+  if (!scrollHint) return container;
+
+  return (
+    <div data-slot="table-frame" className="relative">
+      {container}
+      <TableScrollFade edge="start" shown={edges.start} />
+      <TableScrollFade edge="end" shown={edges.end} />
+    </div>
+  );
+}
+
+/**
+ * Which sides of the table's container have columns out of view, read on
+ * scroll and whenever the container or the table changes size (a narrower
+ * window, more rows). Off, it reads nothing.
+ */
+function useScrollEdges(ref: React.RefObject<HTMLElement | null>, on: boolean) {
+  const [edges, setEdges] = React.useState({ start: false, end: false });
+  const measure = React.useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const next = scrollEdges(el);
+    setEdges((e) => (e.start === next.start && e.end === next.end ? e : next));
+  }, [ref]);
+
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return;
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [ref, on, measure]);
+
+  return { measure, ...edges };
+}
+
+/**
+ * The fade over one side of a table that scrolls sideways, while columns are
+ * out of view there. It stops above the scrollbar (`table-scroll`'s 6px) and
+ * lets clicks through.
+ */
+function TableScrollFade({ edge, shown }: { edge: 'start' | 'end'; shown: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="table-scroll-fade"
+      data-edge={edge}
+      data-shown={shown || undefined}
+      className={cn(
+        'pointer-events-none absolute top-0 bottom-1.5 w-10 from-card to-transparent opacity-0 transition-opacity duration-200 data-shown:opacity-100',
+        edge === 'start'
+          ? 'start-0 bg-gradient-to-r rtl:bg-gradient-to-l'
+          : 'end-0 bg-gradient-to-l rtl:bg-gradient-to-r',
+      )}
+    />
   );
 }
 

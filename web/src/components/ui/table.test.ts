@@ -1,11 +1,40 @@
 /**
  * table.test.ts
  *
- * Tests the sticky header / first column classes exported from table.tsx.
+ * Tests the sticky header / first column classes and scrollEdges, exported
+ * from table.tsx.
  */
 
 import { describe, expect, test } from 'vitest';
-import { stickyTableClasses } from './table';
+import { scrollEdges, stickyTableClasses } from './table';
+
+describe('scrollEdges', () => {
+  const at = (scrollLeft: number) =>
+    scrollEdges({ scrollLeft, scrollWidth: 900, clientWidth: 600 });
+
+  test('a table that fits has nothing out of view', () => {
+    expect(scrollEdges({ scrollLeft: 0, scrollWidth: 600, clientWidth: 600 })).toEqual({
+      start: false,
+      end: false,
+    });
+  });
+
+  test('a wider one has columns at the end, then on both sides, then at the start', () => {
+    expect(at(0)).toEqual({ start: false, end: true });
+    expect(at(150)).toEqual({ start: true, end: true });
+    expect(at(300)).toEqual({ start: true, end: false });
+  });
+
+  test('allows a pixel, as a zoomed page scrolls by fractions', () => {
+    expect(at(0.5)).toEqual({ start: false, end: true });
+    expect(at(299.5)).toEqual({ start: true, end: false });
+  });
+
+  test("reads a right-to-left page's scroll, which runs below 0", () => {
+    expect(at(-150)).toEqual({ start: true, end: true });
+    expect(at(-300)).toEqual({ start: true, end: false });
+  });
+});
 
 describe('stickyTableClasses', () => {
   test('a plain table only scrolls sideways and adds no sticky classes', () => {

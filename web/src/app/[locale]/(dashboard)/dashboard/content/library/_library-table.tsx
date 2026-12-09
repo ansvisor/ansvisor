@@ -139,7 +139,9 @@ export function LibraryTable({
   const ids = drafts.map((draft) => draft.id);
   const picked = selection ? ids.filter((id) => selection.selected.has(id)).length : 0;
   return (
-    <Table>
+    // Wider than its card on a laptop: a fade and a scrollbar that stays say
+    // more columns are to the side.
+    <Table scrollHint>
       <TableHeader>
         <TableRow>
           {selection && (
