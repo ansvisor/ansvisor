@@ -12420,12 +12420,10 @@
           "none": "Brak"
         },
         "empty": "Żadna z wymienionych stron nie ma takiej ścieżki zakupowej.",
-        "none": "Brak",
-        "unchecked": "Jeszcze nie sprawdzono",
-        "uncheckedHint": "Linki zostaną porównane z Twoim katalogiem po kolejnej synchronizacji katalogu.",
         "ok": "OK",
         "soldOut": "{count} wyprzedano",
         "notForSale": "{count} niedostępne w sprzedaży",
+        "mark": "Ścieżka zakupowa: {state}",
         "linked": "Zawiera linki do {categoriesLinked} z {categories, plural, one {# strony kategorii} few {# stron kategorii} many {# stron kategorii} other {# stron kategorii}} oraz {productsLinked} z {products, plural, one {# produktu} few {# produktów} many {# produktów} other {# produktów}} na swojej ścieżce zakupowej.",
         "states": {
           "sold_out": "{title}: wyprzedano",
@@ -12452,12 +12450,10 @@
         "type": "Typ",
         "method": "Metoda",
         "by": "Przez",
-        "madeIn": "Utworzono w",
         "status": "Status",
-        "created": "Utworzono",
         "updated": "Zaktualizowano",
-        "menu": "Działania dla wiersza",
-        "shopping": "Ścieżka zakupowa"
+        "datesTip": "Utworzono {created} · Zaktualizowano {updated}",
+        "menu": "Działania dla wiersza"
       },
       "madeIn": {
         "label": "Utworzono w",

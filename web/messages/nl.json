@@ -12426,12 +12426,10 @@
           "none": "Geen"
         },
         "empty": "Geen enkele pagina hier heeft zo'n shopping-pad.",
-        "none": "Geen",
-        "unchecked": "Nog niet gecontroleerd",
-        "uncheckedHint": "De links worden vergeleken met uw catalogus na de volgende catalogussynchronisatie.",
         "ok": "OK",
         "soldOut": "{count} uitverkocht",
         "notForSale": "{count} niet te koop",
+        "mark": "Aankooppad: {state}",
         "linked": "Linkt {categoriesLinked} van {categories, plural, one {# categoriepagina} other {# categoriepagina's}} en {productsLinked} van {products, plural, one {# product} other {# producten}} in het shopping-pad.",
         "states": {
           "sold_out": "{title}: uitverkocht",
@@ -12458,12 +12456,10 @@
         "type": "Type",
         "method": "Methode",
         "by": "Door",
-        "madeIn": "Gemaakt in",
         "status": "Status",
-        "created": "Aangemaakt",
         "updated": "Bijgewerkt",
-        "menu": "Rijacties",
-        "shopping": "Aankooppad"
+        "datesTip": "Aangemaakt op {created} · Bijgewerkt op {updated}",
+        "menu": "Rijacties"
       },
       "madeIn": {
         "label": "Gemaakt in",

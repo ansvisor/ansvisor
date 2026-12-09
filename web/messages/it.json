@@ -12435,12 +12435,10 @@
           "none": "Nessuno"
         },
         "empty": "Nessuna pagina elencata qui ha un percorso di acquisto di questo tipo.",
-        "none": "Nessuno",
-        "unchecked": "Non ancora verificato",
-        "uncheckedHint": "I link vengono verificati rispetto al catalogo dopo la sincronizzazione successiva del catalogo.",
         "ok": "OK",
         "soldOut": "{count} esauriti",
         "notForSale": "{count} non in vendita",
+        "mark": "Percorso di acquisto: {state}",
         "linked": "Collega {categoriesLinked} di {categories, plural, one {# pagina di categoria} other {# pagine di categoria}} e {productsLinked} di {products, plural, one {# prodotto} other {# prodotti}} nel suo percorso di acquisto.",
         "states": {
           "sold_out": "{title}: esaurito",
@@ -12467,12 +12465,10 @@
         "type": "Tipo",
         "method": "Metodo",
         "by": "Di",
-        "madeIn": "Creato in",
         "status": "Stato",
-        "created": "Creato",
         "updated": "Aggiornato",
-        "menu": "Azioni riga",
-        "shopping": "Percorso di acquisto"
+        "datesTip": "Creato il {created} · Aggiornato il {updated}",
+        "menu": "Azioni riga"
       },
       "madeIn": {
         "label": "Creato in",
