@@ -199,6 +199,7 @@ export function LostCompare({
           <div className="grid gap-3 md:grid-cols-2">
             <AnswerColumn
               title={t('before', { w: words.w, range: words.before })}
+              dated={days > 1}
               answer={answers?.before ?? null}
               pages={pages.before}
               names={names}
@@ -206,6 +207,7 @@ export function LostCompare({
             />
             <AnswerColumn
               title={t('now', { w: words.w, range: words.now })}
+              dated={days > 1}
               answer={answers?.now ?? null}
               pages={pages.now}
               names={names}
@@ -232,12 +234,15 @@ export function LostCompare({
 
 function AnswerColumn({
   title,
+  dated,
   answer,
   pages,
   names,
   side,
 }: {
   title: string;
+  /** Whether to add the answer's day: not for a one-day window, whose title names it. */
+  dated: boolean;
   answer: LostAnswer | null;
   pages: CitedPage[];
   names: MentionNames;
@@ -249,7 +254,7 @@ function AnswerColumn({
     <div className="flex flex-col gap-3 rounded-lg border p-3" data-slot={`lost-answer-${side}`}>
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground">
-          {answer
+          {answer && dated
             ? `${title} · ${format.dateTime(new Date(answer.createdAt), {
                 month: 'short',
                 day: 'numeric',
