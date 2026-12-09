@@ -3327,7 +3327,7 @@
         "set type"
       ],
       "plan": "all",
-      "updated": "2026-12-06",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -3347,7 +3347,7 @@
         },
         {
           "heading": "Suggest competitors",
-          "text": "**Suggest competitors**, the sparkle icon beside **Add** (point at it to see its name), researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.\n\nAll suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first."
+          "text": "**Suggest competitors**, the button with the sparkle icon beside **Add**, researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.\n\nAll suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first."
         },
         {
           "heading": "Add a competitor from Citations",

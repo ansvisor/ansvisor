@@ -799,7 +799,7 @@ describe('the header’s buttons (the redesign’s header)', () => {
     return name;
   };
 
-  it('puts Suggest as an icon and Add as the one word button at the date range row’s right', async () => {
+  it('puts Suggest with its icon and name, as Ask Chat, and Add at the date range row’s right', async () => {
     await render(false);
     const actions = container.querySelector('[data-slot="competitors-actions"]')!;
     // Beside the date range, not in the title's row.
@@ -807,10 +807,14 @@ describe('the header’s buttons (the redesign’s header)', () => {
       actions.parentElement!.contains(container.querySelector('[data-slot="competitors-filters"]')),
     ).toBe(true);
     expect(container.querySelector('h1')!.parentElement!.contains(actions)).toBe(false);
+    // Wrapped under it by a long name, still at the right.
+    expect(actions.className).toContain('ms-auto');
     const [suggest, add] = [...actions.querySelectorAll<HTMLButtonElement>('button')];
-    expect(suggest.getAttribute('aria-label')).toBe('Suggest competitors');
-    expect(suggest.textContent).toBe('');
-    expect(await hoverName(suggest)).toBe('Suggest competitors');
+    // Named on the button, not only on hover: outlined, with its icon, as Ask Chat.
+    expect(suggest.textContent).toBe('Suggest competitors');
+    expect(suggest.querySelector('svg')).not.toBeNull();
+    expect(suggest.className).toContain('border-border');
+    expect(suggest.closest('[data-slot="header-icon-action"]')).toBeNull();
     // "Add" on the button, its full name for screen readers.
     expect(add.textContent).toBe('Add');
     expect(add.getAttribute('aria-label')).toBe('Add Competitor');

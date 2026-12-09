@@ -2479,8 +2479,8 @@ export default function CompetitorsPage() {
     <div className="space-y-6">
       {/* Header as on Visibility (UX audit CP-11): the title, the meter and Ask Chat
           at its end. Under it the date range, and at that row's right the page's
-          buttons (the redesign's header): Suggest as an icon named on hover, Add
-          the one word button. */}
+          buttons: Suggest with its icon and name, as Ask Chat is (the user, 9 Dec
+          2026), and Add the one word button. */}
       <HeaderWithAiUsage>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
@@ -2522,18 +2522,13 @@ export default function CompetitorsPage() {
           </Link>
         </div>
         {canManage && (
-          <div data-slot="competitors-actions" className="flex shrink-0 items-center gap-1">
-            <HeaderIconAction label={t('suggestCompetitors')}>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('suggestCompetitors')}
-                className="text-muted-foreground"
-                onClick={openSuggest}
-              >
-                <Sparkles className="h-4 w-4" />
-              </Button>
-            </HeaderIconAction>
+          // ms-auto: where a long name wraps them under the date range (English or
+          // German at 1024px), they stay at the right, under Ask Chat.
+          <div data-slot="competitors-actions" className="ms-auto flex shrink-0 items-center gap-1">
+            <Button variant="outline" onClick={openSuggest}>
+              <Sparkles aria-hidden />
+              {t('suggestCompetitors')}
+            </Button>
             {/* "Add" on the button; its full name for screen readers. */}
             <Button className="ms-1 gap-2" aria-label={t('addCompetitor')} onClick={openAdd}>
               <Plus className="h-4 w-4" />
