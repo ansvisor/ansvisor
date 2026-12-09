@@ -1,10 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Check, CirclePlay, Hourglass, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StatusBoard } from '@/components/board/status-board';
 import { PageDot } from '@/components/layout/page-dot';
 import { useDotViewer } from '@/components/layout/menu-dot';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -66,82 +67,39 @@ export function ActionBoard({
   // Read once for the whole board, as the list does: titles in the person's language.
   const shownAction = useActionAiText(actions);
   const columns = useMemo(() => boardColumns(actions), [actions]);
-  // Each column's "Show more": how many cards it shows past the first ones.
-  const [shown, setShown] = useState<Partial<Record<BoardColumn, number>>>({});
 
   return (
-    <div
-      data-slot="action-board"
-      className="grid gap-3 md:grid-cols-2 xl:grid-cols-4"
-      aria-label={t('board.label')}
-      role="region"
-    >
-      {BOARD_COLUMNS.map((column) => {
-        const cards = columns[column];
-        const limit = shown[column] ?? BOARD_COLUMN_CARDS;
-        return (
-          <section
-            key={column}
-            data-column={column}
-            aria-labelledby={`board-${column}`}
-            className="flex min-w-0 flex-col gap-2 rounded-xl bg-muted/50 p-3 dark:bg-muted/30"
-          >
-            <header className="px-1">
-              <h3 id={`board-${column}`} className="flex items-center gap-2 text-sm font-semibold">
-                <span
-                  aria-hidden="true"
-                  className={cn('h-2 w-2 rounded-full', COLUMN_DOT[column])}
-                />
-                {t(`status.${column}`)}
-                <span className="rounded-full bg-background px-1.5 text-xs font-medium tabular-nums text-muted-foreground">
-                  {cards.length}
-                </span>
-              </h3>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {column === 'completed'
-                  ? t('board.columns.completed', { days: BOARD_COMPLETED_DAYS })
-                  : t(`board.columns.${column}`)}
-              </p>
-            </header>
-            {cards.length === 0 ? (
-              <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
-                {t('board.empty')}
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {cards.slice(0, limit).map((action) => (
-                  <li key={action.id}>
-                    <BoardCard
-                      action={action}
-                      title={actionTexts(shownAction(action), tTexts).title}
-                      isNew={newIds?.has(action.id) ?? false}
-                      busy={busyIds?.has(action.id) ?? false}
-                      canMove={canMove}
-                      onSelect={onSelect}
-                      onMove={onMove}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {cards.length > limit && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-xs"
-                data-action="actions.board.more"
-                onClick={() =>
-                  setShown((prev) => ({ ...prev, [column]: limit + BOARD_COLUMN_CARDS }))
-                }
-              >
-                {t('board.more', { count: Math.min(BOARD_COLUMN_CARDS, cards.length - limit) })}
-              </Button>
-            )}
-          </section>
-        );
-      })}
-    </div>
+    <StatusBoard
+      slot="action-board"
+      label={t('board.label')}
+      idPrefix="board"
+      pageSize={BOARD_COLUMN_CARDS}
+      columns={BOARD_COLUMNS.map((column) => ({
+        key: column,
+        title: t(`status.${column}`),
+        hint:
+          column === 'completed'
+            ? t('board.columns.completed', { days: BOARD_COMPLETED_DAYS })
+            : t(`board.columns.${column}`),
+        dot: COLUMN_DOT[column],
+        items: columns[column],
+      }))}
+      cardKey={(action) => action.id}
+      renderCard={(action) => (
+        <BoardCard
+          action={action}
+          title={actionTexts(shownAction(action), tTexts).title}
+          isNew={newIds?.has(action.id) ?? false}
+          busy={busyIds?.has(action.id) ?? false}
+          canMove={canMove}
+          onSelect={onSelect}
+          onMove={onMove}
+        />
+      )}
+      emptyText={t('board.empty')}
+      moreText={(count) => t('board.more', { count })}
+      moreAction="actions.board.more"
+    />
   );
 }
 

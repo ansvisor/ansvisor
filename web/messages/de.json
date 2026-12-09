@@ -18197,6 +18197,24 @@
       "nextRun": "Sie werden beim nächsten Tracking-Lauf berücksichtigt.",
       "failed": "Import fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
+    "board": {
+      "layout": "Board",
+      "label": "Prompts nach Arbeitsstatus",
+      "columns": {
+        "none": "Prompts ohne Arbeitsstatus",
+        "todo": "Inhaltsarbeit, die noch ansteht",
+        "in_progress": "Inhaltsarbeit, die läuft",
+        "done": "Abgeschlossene Inhaltsarbeit"
+      },
+      "empty": "Hier sind keine Prompts",
+      "more": "{count} weitere anzeigen",
+      "visibility": "Sichtbarkeit",
+      "move": {
+        "none": "Zu „Zu erledigen“ hinzufügen",
+        "todo": "Starten: nach In Bearbeitung verschieben",
+        "in_progress": "Als Erledigt markieren"
+      }
+    },
     "workStatus": {
       "todo": "Zu erledigen",
       "in_progress": "In Bearbeitung",

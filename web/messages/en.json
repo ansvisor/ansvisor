@@ -17800,6 +17800,24 @@
       "nextRun": "They will be picked up by the next tracking run.",
       "failed": "Import failed. Please try again."
     },
+    "board": {
+      "layout": "Board",
+      "label": "Prompts by work status",
+      "columns": {
+        "none": "Prompts with no work status yet",
+        "todo": "Content work to start",
+        "in_progress": "Content work under way",
+        "done": "Content work finished"
+      },
+      "empty": "No prompts here",
+      "more": "Show {count} more",
+      "visibility": "Visibility",
+      "move": {
+        "none": "Add to To do",
+        "todo": "Start: move to In progress",
+        "in_progress": "Mark as Done"
+      }
+    },
     "workStatus": {
       "todo": "To do",
       "in_progress": "In progress",

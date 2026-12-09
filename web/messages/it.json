@@ -18196,6 +18196,24 @@
       "nextRun": "Verranno acquisiti dalla prossima esecuzione di monitoraggio.",
       "failed": "Importazione non riuscita. Riprova."
     },
+    "board": {
+      "layout": "Bacheca",
+      "label": "Prompt per stato di lavorazione",
+      "columns": {
+        "none": "Prompt senza stato di lavorazione",
+        "todo": "Lavoro sui contenuti da iniziare",
+        "in_progress": "Lavoro sui contenuti in corso",
+        "done": "Lavoro sui contenuti completato"
+      },
+      "empty": "Nessun Prompt qui",
+      "more": "Mostra altri {count}",
+      "visibility": "Visibilità",
+      "move": {
+        "none": "Aggiungi a Da fare",
+        "todo": "Inizia: sposta in In corso",
+        "in_progress": "Segna come Completato"
+      }
+    },
     "workStatus": {
       "todo": "Da fare",
       "in_progress": "In corso",

@@ -18135,6 +18135,24 @@
       "nextRun": "它们将在下一次追踪运行时被处理。",
       "failed": "导入失败,请重试。"
     },
+    "board": {
+      "layout": "看板",
+      "label": "按工作状态分组的 Prompt",
+      "columns": {
+        "none": "尚无工作状态的 Prompt",
+        "todo": "待开始的内容工作",
+        "in_progress": "进行中的内容工作",
+        "done": "已完成的内容工作"
+      },
+      "empty": "这里没有 Prompt",
+      "more": "再显示 {count} 项",
+      "visibility": "可见度",
+      "move": {
+        "none": "加入待办",
+        "todo": "开始：移至进行中",
+        "in_progress": "标记为已完成"
+      }
+    },
     "workStatus": {
       "todo": "待办",
       "in_progress": "进行中",

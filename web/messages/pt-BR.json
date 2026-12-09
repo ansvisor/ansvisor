@@ -18192,6 +18192,24 @@
       "nextRun": "Eles serão incluídos na próxima execução de monitoramento.",
       "failed": "Falha na importação. Tente novamente."
     },
+    "board": {
+      "layout": "Quadro",
+      "label": "Prompts por status de trabalho",
+      "columns": {
+        "none": "Prompts sem status de trabalho",
+        "todo": "Trabalho de conteúdo a começar",
+        "in_progress": "Trabalho de conteúdo em andamento",
+        "done": "Trabalho de conteúdo concluído"
+      },
+      "empty": "Nenhum Prompt aqui",
+      "more": "Mostrar mais {count}",
+      "visibility": "Visibilidade",
+      "move": {
+        "none": "Adicionar a A fazer",
+        "todo": "Começar: mover para Em andamento",
+        "in_progress": "Marcar como Concluído"
+      }
+    },
     "workStatus": {
       "todo": "A fazer",
       "in_progress": "Em andamento",
