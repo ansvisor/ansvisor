@@ -13,7 +13,8 @@ interface TableProps extends React.ComponentProps<'table'> {
    * Show that the table scrolls sideways: a thin scrollbar that stays in view
    * (macOS hides its own until you scroll) and a fade on each side with
    * columns out of view. For a table inside a card: the fade is the card's
-   * colour.
+   * colour. With a pinned first column only the end side fades: the pinned
+   * column stays clear, and its edge line shows what scrolled under it.
    */
   scrollHint?: boolean;
 }
@@ -106,8 +107,8 @@ function Table({
   return (
     <div data-slot="table-frame" className="relative">
       {container}
-      <TableScrollFade edge="start" shown={edges.start} />
-      <TableScrollFade edge="end" shown={edges.end} />
+      {!stickyFirstColumn && <TableScrollFade edge="start" shown={edges.start} />}
+      <TableScrollFade edge="end" shown={edges.end} bar={edges.bar} />
     </div>
   );
 }
@@ -115,15 +116,19 @@ function Table({
 /**
  * Which sides of the table's container have columns out of view, read on
  * scroll and whenever the container or the table changes size (a narrower
- * window, more rows). Off, it reads nothing.
+ * window, more rows), and how wide its up-and-down scrollbar is (`bar`: a
+ * pinned header's table scrolls down inside its own height). Off, it reads
+ * nothing.
  */
 function useScrollEdges(ref: React.RefObject<HTMLElement | null>, on: boolean) {
-  const [edges, setEdges] = React.useState({ start: false, end: false });
+  const [edges, setEdges] = React.useState({ start: false, end: false, bar: 0 });
   const measure = React.useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    const next = scrollEdges(el);
-    setEdges((e) => (e.start === next.start && e.end === next.end ? e : next));
+    const next = { ...scrollEdges(el), bar: Math.max(0, el.offsetWidth - el.clientWidth) };
+    setEdges((e) =>
+      e.start === next.start && e.end === next.end && e.bar === next.bar ? e : next,
+    );
   }, [ref]);
 
   React.useLayoutEffect(() => {
@@ -142,16 +147,26 @@ function useScrollEdges(ref: React.RefObject<HTMLElement | null>, on: boolean) {
 
 /**
  * The fade over one side of a table that scrolls sideways, while columns are
- * out of view there. It stops above the scrollbar (`table-scroll`'s 6px) and
- * lets clicks through.
+ * out of view there. It stops above the scrollbar (`table-scroll`'s 6px),
+ * the end one also short of an up-and-down scrollbar (`bar` px) so that one
+ * stays in view, and it lets clicks through.
  */
-function TableScrollFade({ edge, shown }: { edge: 'start' | 'end'; shown: boolean }) {
+function TableScrollFade({
+  edge,
+  shown,
+  bar = 0,
+}: {
+  edge: 'start' | 'end';
+  shown: boolean;
+  bar?: number;
+}) {
   return (
     <div
       aria-hidden="true"
       data-slot="table-scroll-fade"
       data-edge={edge}
       data-shown={shown || undefined}
+      style={bar > 0 ? { insetInlineEnd: bar } : undefined}
       className={cn(
         'pointer-events-none absolute top-0 bottom-1.5 w-10 from-card to-transparent opacity-0 transition-opacity duration-200 data-shown:opacity-100',
         edge === 'start'

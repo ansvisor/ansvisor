@@ -2508,6 +2508,14 @@ describe('the Prompt column: always readable, in full', () => {
     expect(head.querySelector('[role="checkbox"]')).not.toBeNull();
   });
 
+  it('shows that the table scrolls sideways: a scrollbar in view and a fade on the end side only', async () => {
+    await render(false);
+    const scroller = container.querySelector('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('table-scroll');
+    const fades = [...container.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')];
+    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['end']);
+  });
+
   it('marks a ticked row as selected, so its pinned cell takes the selected tint', async () => {
     await render(false);
     const row = promptCell().parentElement!;
