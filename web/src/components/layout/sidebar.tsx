@@ -356,7 +356,7 @@ export function Sidebar() {
         // Icons alone: an icon's motion waits until the menu has opened (globals.css).
         data-icons-only={compact || undefined}
         className={cn(
-          'absolute inset-y-0 start-0 z-40 flex flex-col border-e bg-sidebar transition-[width] duration-200',
+          'menu-surface absolute inset-y-0 start-0 z-40 flex flex-col border-e bg-sidebar transition-[width] duration-200',
           // Chat's menu is as wide as it was as a column of its own.
           compact ? 'w-16' : onChat ? 'w-64' : 'w-60',
           isCollapsed && !compact && 'shadow-xl',

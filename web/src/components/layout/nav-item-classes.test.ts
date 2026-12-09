@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MENU_ACTIVE_ROW, NAV_ACTIVE, NAV_HOVER } from './nav-item-classes';
 
 describe('the page you are on in the menu', () => {
-  it('is a white card lifted off the stone menu, with no gold edge or dot (owner, 6 Dec 2026)', () => {
+  it('is a white card lifted off the menu, with no gold edge or dot (owner, 6 Dec 2026)', () => {
     expect(NAV_ACTIVE.split(' ')).toContain('bg-card');
     expect(NAV_ACTIVE).toMatch(/(^|\s)shadow-\[/);
     expect(NAV_ACTIVE).not.toMatch(/border-|before:|after:|bg-gold/);
@@ -20,7 +20,8 @@ describe('the page you are on in the menu', () => {
     expect(MENU_ACTIVE_ROW).toContain('dark:shadow-none');
   });
 
-  it('is never the same as a hover', () => {
-    expect(NAV_HOVER).toContain('hover:bg-sidebar-accent/55');
+  it('is never the same as a hover: a flat cream, the menu’s own (owner, 10 Dec 2026)', () => {
+    expect(NAV_HOVER.split(' ')).toContain('hover:bg-sidebar-accent');
+    expect(NAV_HOVER).not.toMatch(/bg-card|shadow-|\/55/);
   });
 });

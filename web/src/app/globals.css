@@ -93,16 +93,19 @@
   --chart-competitor-4: #ef4444;
   --chart-competitor-5: #0d9488;
   --radius: 0.625rem;
-  /* The stone of the site's "Improve Your AI Visibility" panel, a step
-     deeper than the page (owner's call, 6 Dec 2026). A hover is the light
-     cream; the page you're on is a white card lifted off it (NAV_ACTIVE). */
-  --sidebar: #e9e4dc;
+  /* The menu is an off-white a step lighter than the stone page, so it reads
+     light in screenshots too (owner's call, 10 Dec 2026; before: the stone
+     #e9e4dc). The page you're on is a white card lifted off it (NAV_ACTIVE);
+     a hover inside it is --sidebar-hover, a cream deep enough to show on
+     the off-white (`menu-surface`). */
+  --sidebar: #f8f6f2;
   --sidebar-foreground: #1c1a17;
   --sidebar-primary: #1c1a17;
   --sidebar-primary-foreground: #faf8f4;
   --sidebar-accent: #f2efe9;
   --sidebar-accent-foreground: #1c1a17;
-  --sidebar-border: #ddd8d1;
+  --sidebar-border: #e6e1d9;
+  --sidebar-hover: #eeeae3;
   --sidebar-ring: #e3b66a;
   /* The landing's warm light (ansvisor.com): one accent for what is yours,
      live or next. `--gold` fills (a dot, a ring, a bar): the gold of the
@@ -161,6 +164,7 @@
   --sidebar-primary-foreground: #f4f1ea;
   --sidebar-accent: #2e2b26;
   --sidebar-accent-foreground: #f4f1ea;
+  --sidebar-hover: #2e2b26;
   --sidebar-border: rgb(244 241 234 / 10%);
   --sidebar-ring: #e3b66a;
   --gold: #e3b66a;
@@ -210,6 +214,13 @@
   &::-webkit-scrollbar-thumb:hover {
     background: color-mix(in oklab, var(--foreground) 30%, transparent);
   }
+}
+
+/* The left menu's surface: inside it the cream of a hover, an open menu
+   and initials is --sidebar-hover, a step deeper than elsewhere, so it shows
+   on the off-white menu. Dark mode's is its usual accent. */
+@utility menu-surface {
+  --sidebar-accent: var(--sidebar-hover);
 }
 
 /* A table that scrolls sideways (Table's scrollHint): a thin scrollbar that

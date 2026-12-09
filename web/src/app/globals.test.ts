@@ -10,14 +10,20 @@ describe('globals.css', () => {
 });
 
 describe('the light theme’s menu', () => {
-  it('is the site’s stone, a step deeper than the stone page, with the light cream on a hover (owner, 6 Dec 2026)', () => {
-    const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
-    const light = css.slice(css.indexOf('.light {')).split('}')[0];
+  const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
+  const light = css.slice(css.indexOf('.light {')).split('}')[0];
+
+  it('is an off-white a step lighter than the stone page, which stays (owner, 10 Dec 2026)', () => {
     expect(light).toContain('--background: #f0eeea;');
-    expect(light).toContain('--sidebar: #e9e4dc;');
-    expect(light).toContain('--sidebar-border: #ddd8d1;');
-    expect(light).toContain('--sidebar-accent: #f2efe9;');
+    expect(light).toContain('--sidebar: #f8f6f2;');
+    expect(light).toContain('--sidebar-border: #e6e1d9;');
     expect(light).toContain('--card: oklch(1 0 0);');
+  });
+
+  it('shows a hover in a cream deep enough for the off-white, and keeps the light cream elsewhere', () => {
+    expect(light).toContain('--sidebar-hover: #eeeae3;');
+    expect(light).toContain('--sidebar-accent: #f2efe9;');
+    expect(css).toMatch(/@utility menu-surface \{\s*--sidebar-accent: var\(--sidebar-hover\);/);
   });
 });
 
@@ -37,6 +43,11 @@ describe('dark mode B: the work area sits darker (owner, 5 Dec 2026)', () => {
     expect(dark).toContain('--background: #1c1a17;');
     expect(dark).toContain('--sidebar: #1c1a17;');
     expect(dark).toContain('--card: #13120f;');
+  });
+
+  it('keeps the menu’s hover its usual accent', () => {
+    expect(dark).toContain('--sidebar-accent: #2e2b26;');
+    expect(dark).toContain('--sidebar-hover: #2e2b26;');
   });
 
   it('keeps menus that float a shade lighter than the page', () => {
