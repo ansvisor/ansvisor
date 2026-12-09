@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress]
+keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-09
@@ -74,6 +74,8 @@ A new prompt has no results until it's first asked. Until then, for its first tw
 ## Read each prompt in full
 
 The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.
+
+On a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Volume or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.
 
 Prompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view.
 

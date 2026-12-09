@@ -26,10 +26,13 @@ afterEach(() => {
   container.remove();
 });
 
-function render(scrollHint?: boolean) {
+function render(
+  scrollHint?: boolean,
+  pinned?: { stickyHeader?: boolean; stickyFirstColumn?: boolean },
+) {
   act(() =>
     root.render(
-      <Table scrollHint={scrollHint}>
+      <Table scrollHint={scrollHint} {...pinned}>
         <TableBody>
           <TableRow>
             <TableCell>A wide row</TableCell>
@@ -46,9 +49,13 @@ const shown = () =>
     .filter((fade) => fade.hasAttribute('data-shown'))
     .map((fade) => fade.dataset.edge);
 
-/** Sizes the container 600px wide over a 900px table, scrolled `left`, and scrolls it. */
-function scrollTo(left: number) {
+/**
+ * Sizes the container 600px wide over a 900px table, scrolled `left`, with an
+ * up-and-down scrollbar `bar` px wide, and scrolls it.
+ */
+function scrollTo(left: number, bar = 0) {
   const el = scroller();
+  Object.defineProperty(el, 'offsetWidth', { configurable: true, value: 600 + bar });
   Object.defineProperty(el, 'clientWidth', { configurable: true, value: 600 });
   Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 900 });
   Object.defineProperty(el, 'scrollLeft', { configurable: true, value: left });
@@ -81,6 +88,25 @@ describe('a table with scrollHint', () => {
     expect(shown()).toEqual(['start', 'end']);
     scrollTo(300);
     expect(shown()).toEqual(['start']);
+  });
+
+  it('keeps a pinned first column clear: only the end fades', () => {
+    render(true, { stickyHeader: true, stickyFirstColumn: true });
+    const fades = [...container.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')];
+    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['end']);
+    scrollTo(150);
+    expect(shown()).toEqual(['end']);
+    scrollTo(300);
+    expect(shown()).toEqual([]);
+  });
+
+  it('stops the end fade short of an up-and-down scrollbar, so it stays in view', () => {
+    render(true, { stickyHeader: true, stickyFirstColumn: true });
+    const end = () => container.querySelector<HTMLElement>('[data-edge="end"]')!;
+    scrollTo(0);
+    expect(end().style.insetInlineEnd).toBe('');
+    scrollTo(0, 6);
+    expect(end().style.insetInlineEnd).toBe('6px');
   });
 
   it('reads a right-to-left page, whose scroll runs below 0', () => {

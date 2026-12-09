@@ -431,7 +431,7 @@ export function LocationMatrix({
         )}
       </div>
 
-      <Table stickyHeader stickyFirstColumn>
+      <Table stickyHeader stickyFirstColumn scrollHint>
         <TableHeader>
           <TableRow>
             <TableHead className="ps-6">{t('prompt')}</TableHead>

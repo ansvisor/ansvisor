@@ -1,7 +1,7 @@
 ---
 title: Track prompts in more locations
 route: /dashboard/prompts/tracked
-keywords: [locations, add location, remove location, locations view, countries, us states, cities]
+keywords: [locations, add location, remove location, locations view, countries, us states, cities, scroll sideways]
 synonyms: [track in another country, regional tracking, geo tracking, stop tracking a location]
 plan: all
 updated: 2026-12-09
@@ -17,7 +17,7 @@ A prompt can be tracked in several locations (countries, US states or cities), w
 
 The **Table | Locations | Board** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.
 
-An **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table.
+An **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table. With many locations the view is wider than its box: the scrollbar under it stays in view and the right edge fades while more columns are there, and the prompt column stays put as you scroll.
 
 ## A location as a table column
 

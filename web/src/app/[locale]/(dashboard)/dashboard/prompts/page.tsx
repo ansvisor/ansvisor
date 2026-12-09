@@ -4779,7 +4779,7 @@ function AllPromptsTab({
             </div>
           )
         ) : (
-          <Table stickyHeader stickyFirstColumn>
+          <Table stickyHeader stickyFirstColumn scrollHint>
             {latenessOrder && (
               <TableCaption className="sr-only">{tPerformance('order')}</TableCaption>
             )}

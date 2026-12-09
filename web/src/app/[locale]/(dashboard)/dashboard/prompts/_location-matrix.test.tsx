@@ -137,6 +137,14 @@ describe('LocationMatrix', () => {
     expect(text).toContain('Biggest gap between locations');
   });
 
+  it('shows that it scrolls sideways, past the pinned prompt column', async () => {
+    await render();
+    const scroller = container.querySelector('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('table-scroll');
+    const fades = [...container.querySelectorAll<HTMLElement>('[data-slot="table-scroll-fade"]')];
+    expect(fades.map((fade) => fade.dataset.edge)).toEqual(['end']);
+  });
+
   it('marks a city column with the engines that answer from it (PROMPT-015d)', async () => {
     rows[0] = prompt('p1', 'best specialty coffee subscription', ['US', 'TR', 'TR~ISTANBUL']);
     getPromptLocationMatrix.mockResolvedValue({

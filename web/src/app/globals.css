@@ -216,13 +216,19 @@
    stays in view, as macOS hides its own until you scroll. Chrome, Edge and
    Safari draw a styled ::-webkit-scrollbar always, but only while the
    standard properties are auto (a Chat page above sets them, and they're
-   inherited); other browsers get their thin one. 6px: the fades stop above it. */
+   inherited); other browsers get their thin one. 6px: the fades stop above it.
+   A pinned header's table also scrolls down inside its own height: that
+   scrollbar is as thin, and the corner between the two stays clear. */
 @utility table-scroll {
   scrollbar-width: auto;
   scrollbar-color: auto;
 
   &::-webkit-scrollbar {
     height: 6px;
+    width: 6px;
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
   }
   &::-webkit-scrollbar-track {
     background: color-mix(in oklab, var(--foreground) 6%, transparent);

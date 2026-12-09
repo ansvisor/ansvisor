@@ -5313,7 +5313,8 @@
         "locations view",
         "countries",
         "us states",
-        "cities"
+        "cities",
+        "scroll sideways"
       ],
       "synonyms": [
         "track in another country",
@@ -5330,7 +5331,7 @@
         },
         {
           "heading": "The Locations view",
-          "text": "The **Table | Locations | Board** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.\n\nAn **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table."
+          "text": "The **Table | Locations | Board** switch, above the table, opens **Locations**: one row per prompt and one column per location your prompts track, the most-tracked first (12 at most). Pick **Visibility**, **Position**, **Mentions** or **Citations**; cells are shaded light to dark, and for Position, named earlier is darker.\n\nAn **All prompts · average** row and a **Gap** column (the best location minus the worst) sit beside three cards: **Weakest location**, **Strongest location** and **Biggest gap between locations**. Click a cell to open the prompt's Positions panel for that location. The date range and filters work as in the table. With many locations the view is wider than its box: the scrollbar under it stays in view and the right edge fades while more columns are there, and the prompt column stays put as you scroll."
         },
         {
           "heading": "A location as a table column",
@@ -5625,7 +5626,9 @@
         "board view",
         "kanban",
         "prompts by work status",
-        "move a prompt to in progress"
+        "move a prompt to in progress",
+        "scroll sideways",
+        "hidden columns"
       ],
       "synonyms": [
         "prompt list",
@@ -5674,7 +5677,7 @@
         },
         {
           "heading": "Read each prompt in full",
-          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
+          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Volume or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
         },
         {
           "heading": "Choose your columns",
