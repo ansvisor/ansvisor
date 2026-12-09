@@ -162,8 +162,10 @@ describe('the reads', () => {
       'utf8',
     ).toLowerCase();
     // 00592 (the funnel stage filter) gives the reads a last argument,
-    // p_intents; 00593 rewrites some of their day bounds.
+    // p_intents; 00593 rewrites some of their day bounds; 00595 has the
+    // refresh set Lost this week's stored view aside.
     const later: Record<string, RegExp> = {
+      refresh_insights_daily: /^00595_/,
       insights_aggregates_daily: /^0059[23]_/,
       insights_aggregates: /^00592_/,
       insights_kpi_series: /^0059[23]_/,

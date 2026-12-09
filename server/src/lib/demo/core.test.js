@@ -6,11 +6,13 @@ const rollups = vi.hoisted(() => ({
   refreshCitationsDaily: vi.fn(async () => true),
   refreshMentionsDaily: vi.fn(async () => true),
   refreshPerceptionSnapshots: vi.fn(async () => {}),
+  refreshLostSnapshot: vi.fn(async () => true),
 }));
 vi.mock('../insights-rollups.js', async (importOriginal) => ({
   ...(await importOriginal()),
   refreshInsightsDaily: rollups.refreshInsightsDaily,
 }));
+vi.mock('../lost-snapshot.js', () => ({ refreshLostSnapshot: rollups.refreshLostSnapshot }));
 vi.mock('../citations-rollups.js', async (importOriginal) => ({
   ...(await importOriginal()),
   refreshCitationsDaily: rollups.refreshCitationsDaily,
@@ -306,6 +308,8 @@ describe('core.refresh', () => {
       together: true,
     });
     expect(rollups.refreshPerceptionSnapshots).toHaveBeenCalledWith(BRAND_ID);
+    // And Lost this week's view, from the Insights rollups (00595).
+    expect(rollups.refreshLostSnapshot).toHaveBeenCalledWith(BRAND_ID);
     // A first build reads nothing back.
     expect(db.calls.some((c) => c.op === 'select')).toBe(false);
 

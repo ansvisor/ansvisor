@@ -29,6 +29,7 @@ import { recountRow } from './mention-recount.js';
 import { addDays, dayChunks, refreshCitationsDaily } from './citations-rollups.js';
 import { refreshInsightsDaily, utcDay } from './insights-rollups.js';
 import { refreshMentionsDaily, refreshPerceptionSnapshots } from './mentions-rollups.js';
+import { refreshLostSnapshot } from './lost-snapshot.js';
 import { requestVisibilityCacheDrop } from './visibility-prewarm.js';
 
 /** How many days of answers are counted again, today included. */
@@ -129,8 +130,8 @@ async function recountDay(brandId, day, { brandInfo, competitors }, tally, pause
 /**
  * The rollups every Visibility page reads, for the days given, a few days per
  * call: Insights (and the Topics sums kept with them, 00536), Citations,
- * Mentions (and their terms), then the Perception views. Resolves to whether
- * all of them refreshed; never throws.
+ * Mentions (and their terms), then the Perception views and Lost this week's
+ * stored view (00595). Resolves to whether all of them refreshed; never throws.
  */
 async function refreshRecountedDays(brandId, dayFrom, dayTo) {
   let ok = true;
@@ -140,6 +141,7 @@ async function refreshRecountedDays(brandId, dayFrom, dayTo) {
     ok = (await refreshMentionsDaily(brandId, from, to)) && ok;
   }
   await refreshPerceptionSnapshots(brandId);
+  await refreshLostSnapshot(brandId);
   return ok;
 }
 

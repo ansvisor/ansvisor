@@ -136,7 +136,8 @@ describe('processTrackingJob, Track now', () => {
     expect(result.resultCount).toBe(2);
     expect(settleTrackingRun).not.toHaveBeenCalled();
     // Insights (and the Topics sums), Citations, Mentions and their terms,
-    // then Perception's 7, 30 and 90-day views: each once, for today.
+    // then Perception's 7, 30 and 90-day views and Lost this week's view
+    // (00595): each once, for today.
     expect(db.rpc).toEqual([
       ['refresh_insights_daily', today, today],
       ['refresh_citations_daily', today, today],
@@ -145,6 +146,7 @@ describe('processTrackingJob, Track now', () => {
       ['refresh_mentions_perception_snapshot', null, null],
       ['refresh_mentions_perception_snapshot', null, null],
       ['refresh_mentions_perception_snapshot', null, null],
+      ['refresh_visibility_lost_snapshot', null, null],
     ]);
   });
 
