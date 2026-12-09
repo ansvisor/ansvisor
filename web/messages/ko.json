@@ -15568,6 +15568,26 @@
     "sentToActionCenter": "Action Center로 보냈습니다",
     "alreadyInActionCenter": "이미 Action Center에 있습니다",
     "sendToActionCenterError": "Action Center로 보내지 못했습니다",
+    "board": {
+      "view": {
+        "list": "목록",
+        "board": "보드"
+      },
+      "viewLabel": "보기",
+      "label": "상태별 기회",
+      "note": "카드는 Action Center나 워크플로에서 작업이 진행되면 자동으로 이동합니다. 카드를 열어 작성하거나 전송하세요.",
+      "columns": {
+        "new": "검토를 기다리는 새 아이디어",
+        "reviewed": "검토했지만 아직 전송하지 않음",
+        "sent": "전송됨, 작업은 아직 시작 전",
+        "in_progress": "작업이 시작됨",
+        "done": "작업이 완료됨"
+      },
+      "empty": "기회가 없습니다",
+      "more": "{count}개 더 보기",
+      "score": "점수",
+      "loading": "보드를 불러오는 중"
+    },
     "markReviewed": "검토 완료로 표시",
     "reviewedError": "검토 완료로 표시하지 못했습니다",
     "duplicatesMerged": "{count, plural, other {유사한 제안 #개가 여기에 통합되었습니다.}}",

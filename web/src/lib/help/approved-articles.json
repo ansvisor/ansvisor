@@ -3906,16 +3906,19 @@
         "content ideas",
         "export csv",
         "filter opportunities",
-        "bulk actions"
+        "bulk actions",
+        "board view",
+        "opportunity status"
       ],
       "synonyms": [
         "content optimization",
         "content gaps",
         "what to write",
-        "content suggestions"
+        "content suggestions",
+        "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-09",
       "sections": [
         {
           "heading": null,
@@ -3948,6 +3951,10 @@
         {
           "heading": "Work on many at once",
           "text": "Admins and managers tick rows, or the box in the header for every row shown, then:\n\n- **Send N to Workflow** sends each one to your workflow tool, which suits kicking off a content sprint. It asks first, with how many and the webhook's site, such as hooks.zapier.com. Without a webhook set up for opportunities, **Connect a workflow** takes its place.\n- **Done**, **Dismiss** and **Delete** change the ticked ones at once. Dismiss shows how many it dismisses, for example **Dismiss 3**.\n\n**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead: pick **Dismissed** in the status filter, open one and **Restore** it to bring it back as New."
+        },
+        {
+          "heading": "See opportunities as a board",
+          "text": "The **List | Board** switch, beside **Available**, opens **Board**: one column per status, **New**, **Reviewed**, **Sent to Workflow**, **In Progress** and **Done**, each with how many opportunities it holds. A column keeps the list's order and shows 20; **Show more** adds the next ones. Dismissed and archived opportunities stay in the list.\n\nA card shows the opportunity's impact, score and type. Click its title to open it in the panel, where you write it, plan it or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow.\n\nThe filters and the order work as on the list, apart from status: the columns are the statuses. The page numbers and the bar for ticked rows belong to the list. The view stays in the page's address too."
         },
         {
           "heading": "Ask for new opportunities",

@@ -222,6 +222,24 @@ export async function getOpportunities(
   return res.json();
 }
 
+/**
+ * Content's Board (?view=board): each status's first opportunities and its
+ * count, read side by side in one call, since a page's server actions run
+ * one at a time. The filters are the list's, without its status.
+ */
+export async function getOpportunityColumns(
+  brandId: string,
+  filters: Omit<NonNullable<Parameters<typeof getOpportunities>[1]>, 'status' | 'offset' | 'limit'>,
+  columns: { status: string; limit: number }[],
+): Promise<{ status: string; opportunities: ContentOpportunity[]; total: number }[]> {
+  return Promise.all(
+    columns.map(async ({ status, limit }) => {
+      const data = await getOpportunities(brandId, { ...filters, status, limit });
+      return { status, opportunities: data.opportunities, total: data.total };
+    }),
+  );
+}
+
 export interface OpportunityPrompt {
   promptId: string;
   text: string;

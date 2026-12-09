@@ -17,6 +17,7 @@ const content = vi.hoisted(() => ({
   getGenerationJobStatus: vi.fn(),
   getContentUsage: vi.fn(),
   getOpportunities: vi.fn(),
+  getOpportunityColumns: vi.fn(),
   getOpportunityAvailability: vi.fn(),
   getOpportunityPrompts: vi.fn(),
   getOpportunityTopics: vi.fn(),
@@ -187,6 +188,15 @@ beforeEach(() => {
     total: 1,
     aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
   });
+  content.getOpportunityColumns.mockImplementation(
+    async (_brandId: string, _filters: unknown, columns: { status: string }[]) =>
+      columns.map(({ status }) => ({
+        status,
+        opportunities: status === 'new' ? [OPPORTUNITY] : [],
+        total: status === 'new' ? 1 : 0,
+      })),
+  );
+  content.updateOpportunityStatus.mockResolvedValue(undefined);
   content.getOpportunityPrompts.mockResolvedValue([]);
   content.getOpportunityTopics.mockResolvedValue([]);
   content.getContentUsage.mockResolvedValue(null);
@@ -858,5 +868,76 @@ describe('Content Opportunities hide topics my site has (item 10)', () => {
     window.history.replaceState(null, '', '/dashboard/content?onSite=hide');
     await render(false);
     expect(lastFilters().hideOnSite).toBe('1');
+  });
+});
+
+describe('the Board (?view=board)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const board = () => container.querySelector('[data-slot="opportunity-board"]');
+  // The trigger's text ends with its chevron.
+  const hasStatusFilter = () =>
+    [...container.querySelectorAll('[data-slot="select-trigger"]')].some((el) =>
+      el.textContent?.startsWith('All Statuses'),
+    );
+
+  it('switches to the Board and keeps it in the URL, without the status filter or the pager', async () => {
+    await render(false);
+    expect(board()).toBeNull();
+    expect(hasStatusFilter()).toBe(true);
+
+    await act(async () => buttonNamed('Board').click());
+    expect(new URL(window.location.href).searchParams.get('view')).toBe('board');
+    expect(board()).not.toBeNull();
+    expect(hasStatusFilter()).toBe(false);
+    expect(container.querySelector('table')).toBeNull();
+    // Each column read side by side, with the list's filters and no status.
+    const [brandId, filters, columns] = content.getOpportunityColumns.mock.lastCall!;
+    expect(brandId).toBe('b1');
+    expect(filters).not.toHaveProperty('status');
+    expect(columns).toEqual(
+      ['new', 'reviewed', 'sent', 'in_progress', 'done'].map((status) => ({ status, limit: 20 })),
+    );
+    expect(board()!.querySelector('[data-column="new"] h3')?.textContent).toBe('New1');
+  });
+
+  it('opens from the URL and reads the list without its status, which comes back on the list', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board&status=done');
+    await render(false);
+    expect(board()).not.toBeNull();
+    expect(lastFilters().status).toBeUndefined();
+
+    await act(async () => buttonNamed('List').click());
+    expect(board()).toBeNull();
+    expect(lastFilters().status).toBe('done');
+    expect(new URL(window.location.href).searchParams.get('view')).toBeNull();
+  });
+
+  it('opens a card in the panel, and marks a new one reviewed, then reads again', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board');
+    await render(false);
+    const card = board()!.querySelector('[data-opportunity-id="o1"]')!;
+    await act(async () =>
+      card.querySelector<HTMLElement>('[data-action="content.board.open"]')!.click(),
+    );
+    expect(detail.id).toBe('o1');
+
+    const reads = content.getOpportunityColumns.mock.calls.length;
+    await act(async () =>
+      card.querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    expect(content.updateOpportunityStatus).toHaveBeenCalledExactlyOnceWith('o1', 'reviewed');
+    expect(content.getOpportunityColumns.mock.calls.length).toBeGreaterThan(reads);
+  });
+
+  it('opens the upgrade dialog from Mark as reviewed on a read-only workspace', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board');
+    await render(true);
+    await act(async () =>
+      board()!.querySelector<HTMLElement>('[data-action="content.board.reviewed"]')!.click(),
+    );
+    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith(
+      'Marking an opportunity reviewed needs a plan',
+    );
+    expect(content.updateOpportunityStatus).not.toHaveBeenCalled();
   });
 });

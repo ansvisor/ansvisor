@@ -15597,6 +15597,26 @@
     "sentToActionCenter": "Enviado al Centro de acciones",
     "alreadyInActionCenter": "Ya está en el Centro de acciones",
     "sendToActionCenterError": "No se pudo enviar al Centro de acciones",
+    "board": {
+      "view": {
+        "list": "Lista",
+        "board": "Tablero"
+      },
+      "viewLabel": "Vista",
+      "label": "Oportunidades por estado",
+      "note": "Las tarjetas avanzan solas a medida que su trabajo avanza en el Centro de acciones o en su flujo de trabajo. Abra una tarjeta para redactarla o enviarla.",
+      "columns": {
+        "new": "Ideas nuevas que esperan un vistazo",
+        "reviewed": "Revisadas, aún sin enviar",
+        "sent": "Enviadas, trabajo aún sin empezar",
+        "in_progress": "El trabajo ha empezado",
+        "done": "El trabajo está terminado"
+      },
+      "empty": "No hay oportunidades aquí",
+      "more": "Mostrar {count} más",
+      "score": "Puntuación",
+      "loading": "Cargando el tablero"
+    },
     "markReviewed": "Marcar como revisado",
     "reviewedError": "No se pudo marcar como revisado",
     "duplicatesMerged": "{count, plural, one {Se fusionó 1 sugerencia similar con esta.} other {Se fusionaron # sugerencias similares con esta.}}",

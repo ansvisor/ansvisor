@@ -150,6 +150,9 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { PAGE_SIZE, TablePager, usePagination } from '@/components/table-pager';
+import { BoardViewToggle } from '@/components/board/view-toggle';
+import { OpportunityBoard } from '@/components/content/opportunity-board';
+import { OPPORTUNITY_VIEWS, type OpportunityView } from '@/lib/content/opportunity-board';
 import { toCsv } from '@/lib/csv';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -186,6 +189,7 @@ const URL_DEFAULTS = {
   from: '',
   to: '',
   sort: DEFAULT_OPPORTUNITY_SORT,
+  view: 'list',
 };
 
 /** When the list was last opened, per brand: rows suggested since get a dot. */
@@ -495,6 +499,11 @@ export default function ContentPage() {
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  // The list, or the Board (?view=board): one column per status, so the
+  // status filter steps aside there and the list is read without it.
+  const [view, setView] = useState<OpportunityView>('list');
+  const board = view === 'board';
+  const listStatus = board ? 'all' : statusFilter;
   const [impactFilter, setImpactFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
@@ -558,13 +567,13 @@ export default function ContentPage() {
   // pager instead of the length of whatever page happens to be loaded.
   const pager = usePagination(
     total,
-    `${statusFilter}|${impactFilter}|${typeFilter}|${sourceFilter}|${hideOnSite}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
+    `${listStatus}|${impactFilter}|${typeFilter}|${sourceFilter}|${hideOnSite}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
   );
 
   // The list's filters and search, shared by the page load and the CSV export.
   const listFilters = useMemo(() => {
     const filters: Record<string, string> = {};
-    if (statusFilter !== 'all') filters.status = statusFilter;
+    if (listStatus !== 'all') filters.status = listStatus;
     if (impactFilter !== 'all') filters.impact = impactFilter;
     if (typeFilter !== 'all') filters.type = typeFilter;
     if (sourceFilter !== 'all') filters.source = sourceFilter;
@@ -578,7 +587,7 @@ export default function ContentPage() {
     filters.sort = sortOrder;
     return filters;
   }, [
-    statusFilter,
+    listStatus,
     impactFilter,
     typeFilter,
     sourceFilter,
@@ -597,6 +606,11 @@ export default function ContentPage() {
   // options and the usage card are read after the list, never ahead of it.
   const [listReadFor, setListReadFor] = useState<string | null>(null);
   const listReady = !!activeBrandId && listReadFor === activeBrandId;
+  // Each read of the list and its filters: the Board reads its columns again then.
+  const [listRead, setListRead] = useState<{ filters: Record<string, string>; version: number }>({
+    filters: {},
+    version: 0,
+  });
 
   const loadData = useCallback(
     async (silent = false, isCancelled?: () => boolean) => {
@@ -627,6 +641,7 @@ export default function ContentPage() {
         setOpportunities(data.opportunities);
         setTotal(data.total);
         setOpenCount(data.open ?? data.total);
+        setListRead((read) => ({ filters: listFilters, version: read.version + 1 }));
         setAggregates(
           data.aggregates ?? {
             avgScore: 0,
@@ -734,6 +749,7 @@ export default function ContentPage() {
     setPromptFilter(params.get('prompt') ?? '');
     setOpenOpportunityId(params.get('opportunity'));
     setStatusFilter(readUrlChoice('status', STATUS_VALUES, 'all'));
+    setView(readUrlChoice('view', OPPORTUNITY_VIEWS, 'list'));
     setImpactFilter(readUrlChoice('impact', IMPACT_VALUES, 'all'));
     setTypeFilter(readUrlChoice('type', TYPE_VALUES, 'all'));
     setSourceFilter(readUrlChoice('source', SOURCE_VALUES, 'all'));
@@ -760,11 +776,13 @@ export default function ContentPage() {
         from: suggestedRange === 'custom' ? customFrom : '',
         to: suggestedRange === 'custom' ? customTo : '',
         sort: sortOrder,
+        view,
       },
       URL_DEFAULTS,
     );
   }, [
     urlRead,
+    view,
     statusFilter,
     impactFilter,
     typeFilter,
@@ -1216,6 +1234,19 @@ export default function ContentPage() {
     }
   };
 
+  // The Board's Mark as reviewed, as the panel's: for anyone, on a plan.
+  const handleBoardReviewed = guard(
+    async (id: string) => {
+      try {
+        await updateOpportunityStatus(id, 'reviewed');
+        await loadData(true);
+      } catch (err) {
+        toast.error(serverError(err, t('reviewedError')));
+      }
+    },
+    { action: tActions('markOpportunityReviewed') },
+  );
+
   // The rows' titles and reasons in the person's interface language (LOC-010).
   const aiText = useAiText(
     'opportunity',
@@ -1257,7 +1288,7 @@ export default function ContentPage() {
   // (#660). The unfiltered view is the only one whose emptiness means the
   // brand truly has no opportunities.
   const hasActiveFilters =
-    statusFilter !== 'all' ||
+    listStatus !== 'all' ||
     impactFilter !== 'all' ||
     typeFilter !== 'all' ||
     sourceFilter !== 'all' ||
@@ -1290,8 +1321,8 @@ export default function ContentPage() {
   if (impactFilter !== 'all') {
     pageFilters.push({ key: 'impact', label: t(`impact.${impactFilter}`), value: impactFilter });
   }
-  if (statusFilter !== 'all') {
-    pageFilters.push({ key: 'status', label: t(`status.${statusFilter}`), value: statusFilter });
+  if (listStatus !== 'all') {
+    pageFilters.push({ key: 'status', label: t(`status.${listStatus}`), value: listStatus });
   }
   const topOpportunity = opportunities.find((o) => o.impact === 'high');
   useChatPageContext(
@@ -1431,14 +1462,14 @@ export default function ContentPage() {
               icon={Zap}
               value={aggregates.highImpactCount}
               // All statuses: said, as "Available" counts the open ones only.
-              sub={statusFilter === 'all' ? t('kpi.opportunitiesAll') : t('kpi.opportunities')}
+              sub={listStatus === 'all' ? t('kpi.opportunitiesAll') : t('kpi.opportunities')}
             />
             {/* Two to a row on a phone: the third takes the row's width. */}
             <KpiCard
               title={t('kpi.avgScore')}
               icon={BarChart3}
               value={aggregates.avgScore}
-              sub={statusFilter === 'all' ? t('kpi.outOf100All') : t('kpi.outOf100')}
+              sub={listStatus === 'all' ? t('kpi.outOf100All') : t('kpi.outOf100')}
               className="col-span-2 sm:col-span-1"
             />
           </div>
@@ -1457,6 +1488,13 @@ export default function ContentPage() {
                     >
                       {t('available', { count: openCount })}
                     </Badge>
+                    <BoardViewToggle
+                      view={view}
+                      onChange={setView}
+                      label={t('board.viewLabel')}
+                      labels={{ list: t('board.view.list'), board: t('board.view.board') }}
+                      actionPrefix="content.view"
+                    />
                   </div>
                   <div className="relative w-full max-w-80">
                     <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -1685,25 +1723,27 @@ export default function ContentPage() {
                       />
                     </span>
                   )}
-                  <Select value={statusFilter} onValueChange={(v) => v && setStatusFilter(v)}>
-                    <SelectTrigger className="h-8 w-[130px] text-xs">
-                      <SelectValue>
-                        {(value) =>
-                          value === 'all' ? t('filters.allStatuses') : t(`status.${value}`)
-                        }
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">{t('filters.allStatuses')}</SelectItem>
-                      <SelectItem value="new">{t('status.new')}</SelectItem>
-                      <SelectItem value="reviewed">{t('status.reviewed')}</SelectItem>
-                      <SelectItem value="sent">{t('status.sent')}</SelectItem>
-                      <SelectItem value="in_progress">{t('status.in_progress')}</SelectItem>
-                      <SelectItem value="done">{t('status.done')}</SelectItem>
-                      <SelectItem value="dismissed">{t('status.dismissed')}</SelectItem>
-                      <SelectItem value="archived">{t('status.archived')}</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  {!board && (
+                    <Select value={statusFilter} onValueChange={(v) => v && setStatusFilter(v)}>
+                      <SelectTrigger className="h-8 w-[130px] text-xs">
+                        <SelectValue>
+                          {(value) =>
+                            value === 'all' ? t('filters.allStatuses') : t(`status.${value}`)
+                          }
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">{t('filters.allStatuses')}</SelectItem>
+                        <SelectItem value="new">{t('status.new')}</SelectItem>
+                        <SelectItem value="reviewed">{t('status.reviewed')}</SelectItem>
+                        <SelectItem value="sent">{t('status.sent')}</SelectItem>
+                        <SelectItem value="in_progress">{t('status.in_progress')}</SelectItem>
+                        <SelectItem value="done">{t('status.done')}</SelectItem>
+                        <SelectItem value="dismissed">{t('status.dismissed')}</SelectItem>
+                        <SelectItem value="archived">{t('status.archived')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
                   <label
                     className="flex h-8 items-center gap-1.5 text-xs text-muted-foreground"
                     title={t('filters.hideOnSiteHint')}
@@ -1717,7 +1757,7 @@ export default function ContentPage() {
                 </div>
               </div>
             </CardHeader>
-            {selectedIds.size > 0 && (
+            {selectedIds.size > 0 && !board && (
               <div className="flex items-center gap-2 border-b bg-muted/50 px-4 py-2">
                 <span className="text-xs text-muted-foreground">
                   {t('bulk.selected', { count: selectedIds.size })}
@@ -1847,215 +1887,235 @@ export default function ContentPage() {
               </div>
             )}
             <CardContent className="p-0">
-              {/* Below this width the table scrolls sideways rather than
-                  squeezing the action titles out of sight; 1024px still fits
-                  it with the sidebar open. */}
-              <Table className="min-w-[720px] table-fixed">
-                <TableHeader>
-                  <TableRow>
-                    {/* Every bulk action is for admins and managers, so the others
-                        get no boxes to tick; the column stays for the layout. */}
-                    <TableHead className="w-10 ps-4">
-                      {canManage && (
-                        <Checkbox
-                          checked={filtered.length > 0 && selectedIds.size === filtered.length}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              setSelectedIds(new Set(filtered.map((o) => o.id)));
-                            } else {
-                              setSelectedIds(new Set());
-                            }
-                          }}
-                        />
-                      )}
-                    </TableHead>
-                    {/* The other columns are sized to fit their badges and buttons;
-                        the action takes what is left, so nothing spills into its
-                        neighbour on narrower screens. */}
-                    <TableHead className="ps-6">{t('table.action')}</TableHead>
-                    {/* Hidden on narrower screens, where the action column needs the room. */}
-                    <TableHead className="hidden w-[112px] whitespace-nowrap xl:table-cell">
-                      {t('table.suggested')}
-                    </TableHead>
-                    <TableHead className="w-[96px] text-center">{t('table.type')}</TableHead>
-                    <TableHead className="w-[88px] text-center">{t('table.impact')}</TableHead>
-                    <TableHead className="w-[72px] text-center">{t('table.score')}</TableHead>
-                    <TableHead className="w-[136px] text-center">{t('table.status')}</TableHead>
-                    <TableHead className="w-[96px] text-end pe-6">{t('table.actions')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {Array.from({ length: pendingCount }, (_, i) => (
-                    <TableRow key={`pending-${i}`} aria-busy="true">
-                      <TableCell className="w-10 ps-4" />
-                      <TableCell className="ps-6">
-                        <Skeleton className="h-4 w-4/5" />
-                        <Skeleton className="mt-1.5 h-3 w-3/5" />
-                      </TableCell>
-                      <TableCell className="hidden xl:table-cell">
-                        <Skeleton className="h-3 w-12" />
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Skeleton className="mx-auto h-5 w-14" />
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Skeleton className="mx-auto h-5 w-14" />
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Skeleton className="mx-auto h-4 w-6" />
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="outline" className="text-xs text-muted-foreground">
-                          {t('generatingRow')}
-                        </Badge>
-                      </TableCell>
-                      <TableCell />
-                    </TableRow>
-                  ))}
-                  {filtered.map((opp) => (
-                    <TableRow key={opp.id} className="hover:bg-muted/50">
-                      <TableCell className="w-10 ps-4">
-                        {canManage && (
-                          <Checkbox
-                            checked={selectedIds.has(opp.id)}
-                            onCheckedChange={(checked) => {
-                              const next = new Set(selectedIds);
-                              if (checked) next.add(opp.id);
-                              else next.delete(opp.id);
-                              setSelectedIds(next);
-                            }}
-                          />
-                        )}
-                      </TableCell>
-                      <TableCell className="ps-6 max-w-0">
-                        <OpportunityTextCell
-                          opp={shownText(opp)}
-                          handle={fullText}
-                          onOpen={() => selectOpportunity(opp.id)}
-                        />
-                      </TableCell>
-                      <TableCell className="hidden whitespace-nowrap text-xs text-muted-foreground xl:table-cell">
-                        <SuggestedCell
-                          createdAt={opp.createdAt}
-                          locale={locale}
-                          isNew={lastVisit !== null && Date.parse(opp.createdAt) > lastVisit}
-                          newLabel={t('newSinceVisit')}
-                        />
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <div className="flex flex-col items-center gap-1">
-                          <Badge
-                            variant="outline"
-                            className="text-xs"
-                            title={t(
-                              `typeHint.${opp.type}` as 'typeHint.owned' | 'typeHint.earned',
-                            )}
-                          >
-                            {t(`type.${opp.type}` as 'type.owned' | 'type.earned')}
-                          </Badge>
-                          {opp.decision && (
-                            <Badge variant="secondary" className="text-[10px]">
-                              {t(`decision.${opp.decision}`)}
-                            </Badge>
-                          )}
-                          {assetTypeLabel(opp.sourceData?.assets?.[0]?.type) && (
-                            <span className="text-[11px] leading-tight text-muted-foreground">
-                              {assetTypeLabel(opp.sourceData?.assets?.[0]?.type)}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <DotBadge tone={IMPACT_DOT[opp.impact] ?? 'muted'}>
-                          {t(
-                            `impact.${opp.impact}` as
-                              | 'impact.high'
-                              | 'impact.medium'
-                              | 'impact.low',
-                          )}
-                        </DotBadge>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <span className="tabular-nums font-semibold text-sm">
-                          {Math.round(opp.opportunityScore)}
-                        </span>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <DotBadge tone={STATUS_DOT[opp.status] ?? 'muted'}>
-                          {t(`status.${opp.status}` as `status.${ContentOpportunityStatus}`)}
-                        </DotBadge>
-                      </TableCell>
-                      <TableCell className="text-end pe-6">
-                        <OpportunityRowMenu
-                          title={opp.title}
-                          extension={{
-                            brandId: opp.brandId,
-                            opportunityId: opp.id,
-                            title: opp.title,
-                            type: opp.type,
-                            status: opp.status,
-                            promptId: opp.promptId ?? null,
-                            topicName: opp.sourceData?.topicName ?? null,
-                          }}
-                          editor={{
-                            draftId:
-                              draftsShown && !draftsShown.failed
-                                ? (draftsShown.byOpportunity[opp.id] ?? null)
-                                : undefined,
-                            lookupFailed: draftsShown?.failed ?? false,
-                            onRetry: retryDrafts,
-                            canStart: canWriteOpportunity(opp),
-                            onStart: guard(() => setContentPreset(opportunityStart(opp)), {
-                              action: tActions('createContent'),
-                            }),
-                            onWriteThis: guard(() => setWriteThis(opp), {
-                              action: tActions('createContent'),
-                            }),
-                            onOpenDraft: (draftId) => router.push(contentEditorPath(draftId)),
-                          }}
-                          // The Plan lists owned work still open; its marks are
-                          // for admins and managers.
-                          plan={
-                            canManage && canWriteOpportunity(opp)
-                              ? {
-                                  prioritized: prioritiesShown
-                                    ? prioritiesShown.includes(opp.id)
-                                    : undefined,
-                                  onSend: guard(() => void handleSendToPlan(opp.id), {
-                                    action: tActions('prioritizeContent'),
-                                  }),
-                                  onOpen: () => router.push('/dashboard/content/plan'),
+              {board ? (
+                opportunities.length > 0 &&
+                activeBrandId && (
+                  <div className="px-4 pb-4 pt-1 sm:px-6">
+                    <OpportunityBoard
+                      key={activeBrandId}
+                      brandId={activeBrandId}
+                      filters={listRead.filters}
+                      version={listRead.version}
+                      onOpen={selectOpportunity}
+                      onReviewed={handleBoardReviewed}
+                    />
+                  </div>
+                )
+              ) : (
+                <>
+                  {/* Below this width the table scrolls sideways rather than
+                      squeezing the action titles out of sight; 1024px still fits
+                      it with the sidebar open. */}
+                  <Table className="min-w-[720px] table-fixed">
+                    <TableHeader>
+                      <TableRow>
+                        {/* Every bulk action is for admins and managers, so the others
+                            get no boxes to tick; the column stays for the layout. */}
+                        <TableHead className="w-10 ps-4">
+                          {canManage && (
+                            <Checkbox
+                              checked={filtered.length > 0 && selectedIds.size === filtered.length}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setSelectedIds(new Set(filtered.map((o) => o.id)));
+                                } else {
+                                  setSelectedIds(new Set());
                                 }
-                              : null
-                          }
-                          workflow={
-                            canManage && opp.status === 'new' && destination !== null
-                              ? workflowMissing
-                                ? { onConnect: () => setWebhookOpen(true) }
-                                : {
-                                    sending: sendingId === opp.id,
-                                    onSend: guard(() => setSendConfirm({ id: opp.id }), {
-                                      action: tActions('sendToWorkflow'),
-                                    }),
-                                  }
-                              : null
-                          }
-                          pageHref={`/dashboard/content/${opp.id}`}
-                          onDismiss={
-                            canManage && opp.status === 'new'
-                              ? guard(() => void handleDismiss(opp.id), {
-                                  action: tActions('dismissOpportunities'),
-                                })
-                              : undefined
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <ClampedTextTooltip handle={fullText} />
-              {filtered.length === 0 && (
+                              }}
+                            />
+                          )}
+                        </TableHead>
+                        {/* The other columns are sized to fit their badges and buttons;
+                            the action takes what is left, so nothing spills into its
+                            neighbour on narrower screens. */}
+                        <TableHead className="ps-6">{t('table.action')}</TableHead>
+                        {/* Hidden on narrower screens, where the action column needs the room. */}
+                        <TableHead className="hidden w-[112px] whitespace-nowrap xl:table-cell">
+                          {t('table.suggested')}
+                        </TableHead>
+                        <TableHead className="w-[96px] text-center">{t('table.type')}</TableHead>
+                        <TableHead className="w-[88px] text-center">{t('table.impact')}</TableHead>
+                        <TableHead className="w-[72px] text-center">{t('table.score')}</TableHead>
+                        <TableHead className="w-[136px] text-center">{t('table.status')}</TableHead>
+                        <TableHead className="w-[96px] text-end pe-6">
+                          {t('table.actions')}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {Array.from({ length: pendingCount }, (_, i) => (
+                        <TableRow key={`pending-${i}`} aria-busy="true">
+                          <TableCell className="w-10 ps-4" />
+                          <TableCell className="ps-6">
+                            <Skeleton className="h-4 w-4/5" />
+                            <Skeleton className="mt-1.5 h-3 w-3/5" />
+                          </TableCell>
+                          <TableCell className="hidden xl:table-cell">
+                            <Skeleton className="h-3 w-12" />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Skeleton className="mx-auto h-5 w-14" />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Skeleton className="mx-auto h-5 w-14" />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Skeleton className="mx-auto h-4 w-6" />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <Badge variant="outline" className="text-xs text-muted-foreground">
+                              {t('generatingRow')}
+                            </Badge>
+                          </TableCell>
+                          <TableCell />
+                        </TableRow>
+                      ))}
+                      {filtered.map((opp) => (
+                        <TableRow key={opp.id} className="hover:bg-muted/50">
+                          <TableCell className="w-10 ps-4">
+                            {canManage && (
+                              <Checkbox
+                                checked={selectedIds.has(opp.id)}
+                                onCheckedChange={(checked) => {
+                                  const next = new Set(selectedIds);
+                                  if (checked) next.add(opp.id);
+                                  else next.delete(opp.id);
+                                  setSelectedIds(next);
+                                }}
+                              />
+                            )}
+                          </TableCell>
+                          <TableCell className="ps-6 max-w-0">
+                            <OpportunityTextCell
+                              opp={shownText(opp)}
+                              handle={fullText}
+                              onOpen={() => selectOpportunity(opp.id)}
+                            />
+                          </TableCell>
+                          <TableCell className="hidden whitespace-nowrap text-xs text-muted-foreground xl:table-cell">
+                            <SuggestedCell
+                              createdAt={opp.createdAt}
+                              locale={locale}
+                              isNew={lastVisit !== null && Date.parse(opp.createdAt) > lastVisit}
+                              newLabel={t('newSinceVisit')}
+                            />
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <div className="flex flex-col items-center gap-1">
+                              <Badge
+                                variant="outline"
+                                className="text-xs"
+                                title={t(
+                                  `typeHint.${opp.type}` as 'typeHint.owned' | 'typeHint.earned',
+                                )}
+                              >
+                                {t(`type.${opp.type}` as 'type.owned' | 'type.earned')}
+                              </Badge>
+                              {opp.decision && (
+                                <Badge variant="secondary" className="text-[10px]">
+                                  {t(`decision.${opp.decision}`)}
+                                </Badge>
+                              )}
+                              {assetTypeLabel(opp.sourceData?.assets?.[0]?.type) && (
+                                <span className="text-[11px] leading-tight text-muted-foreground">
+                                  {assetTypeLabel(opp.sourceData?.assets?.[0]?.type)}
+                                </span>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <DotBadge tone={IMPACT_DOT[opp.impact] ?? 'muted'}>
+                              {t(
+                                `impact.${opp.impact}` as
+                                  | 'impact.high'
+                                  | 'impact.medium'
+                                  | 'impact.low',
+                              )}
+                            </DotBadge>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <span className="tabular-nums font-semibold text-sm">
+                              {Math.round(opp.opportunityScore)}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <DotBadge tone={STATUS_DOT[opp.status] ?? 'muted'}>
+                              {t(`status.${opp.status}` as `status.${ContentOpportunityStatus}`)}
+                            </DotBadge>
+                          </TableCell>
+                          <TableCell className="text-end pe-6">
+                            <OpportunityRowMenu
+                              title={opp.title}
+                              extension={{
+                                brandId: opp.brandId,
+                                opportunityId: opp.id,
+                                title: opp.title,
+                                type: opp.type,
+                                status: opp.status,
+                                promptId: opp.promptId ?? null,
+                                topicName: opp.sourceData?.topicName ?? null,
+                              }}
+                              editor={{
+                                draftId:
+                                  draftsShown && !draftsShown.failed
+                                    ? (draftsShown.byOpportunity[opp.id] ?? null)
+                                    : undefined,
+                                lookupFailed: draftsShown?.failed ?? false,
+                                onRetry: retryDrafts,
+                                canStart: canWriteOpportunity(opp),
+                                onStart: guard(() => setContentPreset(opportunityStart(opp)), {
+                                  action: tActions('createContent'),
+                                }),
+                                onWriteThis: guard(() => setWriteThis(opp), {
+                                  action: tActions('createContent'),
+                                }),
+                                onOpenDraft: (draftId) => router.push(contentEditorPath(draftId)),
+                              }}
+                              // The Plan lists owned work still open; its marks are
+                              // for admins and managers.
+                              plan={
+                                canManage && canWriteOpportunity(opp)
+                                  ? {
+                                      prioritized: prioritiesShown
+                                        ? prioritiesShown.includes(opp.id)
+                                        : undefined,
+                                      onSend: guard(() => void handleSendToPlan(opp.id), {
+                                        action: tActions('prioritizeContent'),
+                                      }),
+                                      onOpen: () => router.push('/dashboard/content/plan'),
+                                    }
+                                  : null
+                              }
+                              workflow={
+                                canManage && opp.status === 'new' && destination !== null
+                                  ? workflowMissing
+                                    ? { onConnect: () => setWebhookOpen(true) }
+                                    : {
+                                        sending: sendingId === opp.id,
+                                        onSend: guard(() => setSendConfirm({ id: opp.id }), {
+                                          action: tActions('sendToWorkflow'),
+                                        }),
+                                      }
+                                  : null
+                              }
+                              pageHref={`/dashboard/content/${opp.id}`}
+                              onDismiss={
+                                canManage && opp.status === 'new'
+                                  ? guard(() => void handleDismiss(opp.id), {
+                                      action: tActions('dismissOpportunities'),
+                                    })
+                                  : undefined
+                              }
+                            />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                  <ClampedTextTooltip handle={fullText} />
+                </>
+              )}
+              {(board ? opportunities.length === 0 : filtered.length === 0) && (
                 <div className="flex flex-col items-center gap-3 py-10 text-center">
                   <p className="text-sm text-muted-foreground">{t('noResults')}</p>
                   {hasActiveFilters && (
@@ -2066,14 +2126,16 @@ export default function ContentPage() {
                   )}
                 </div>
               )}
-              <TablePager
-                page={pager.page}
-                totalPages={pager.totalPages}
-                total={total}
-                start={pager.start}
-                end={pager.end}
-                onPage={pager.setPage}
-              />
+              {!board && (
+                <TablePager
+                  page={pager.page}
+                  totalPages={pager.totalPages}
+                  total={total}
+                  start={pager.start}
+                  end={pager.end}
+                  onPage={pager.setPage}
+                />
+              )}
             </CardContent>
           </Card>
         </>

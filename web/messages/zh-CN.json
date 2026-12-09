@@ -15541,6 +15541,26 @@
     "sentToActionCenter": "已发送至行动中心",
     "alreadyInActionCenter": "已存在于行动中心中",
     "sendToActionCenterError": "发送至行动中心失败",
+    "board": {
+      "view": {
+        "list": "列表",
+        "board": "看板"
+      },
+      "viewLabel": "视图",
+      "label": "按状态分组的机会",
+      "note": "卡片会随着其工作在行动中心或您的工作流中推进而自动移动。打开卡片即可撰写或发送。",
+      "columns": {
+        "new": "等待查看的新想法",
+        "reviewed": "已查看，尚未发送",
+        "sent": "已发送，工作尚未开始",
+        "in_progress": "工作已开始",
+        "done": "工作已完成"
+      },
+      "empty": "这里没有机会",
+      "more": "再显示 {count} 项",
+      "score": "得分",
+      "loading": "正在加载看板"
+    },
     "markReviewed": "标记为已复核",
     "reviewedError": "标记为已复核失败",
     "duplicatesMerged": "{count, plural, other {已将 # 条相似建议合并到此项中。}}",

@@ -15212,6 +15212,26 @@
     "sentToActionCenter": "Sent to the Action Center",
     "alreadyInActionCenter": "Already in the Action Center",
     "sendToActionCenterError": "Failed to send to the Action Center",
+    "board": {
+      "view": {
+        "list": "List",
+        "board": "Board"
+      },
+      "viewLabel": "View",
+      "label": "Opportunities by status",
+      "note": "Cards move on by themselves as their work moves in the Action Center or your workflow. Open a card to write it or send it on.",
+      "columns": {
+        "new": "New ideas waiting for a look",
+        "reviewed": "Looked at, not sent on yet",
+        "sent": "Sent on, work not started yet",
+        "in_progress": "Work on it has started",
+        "done": "Its work is finished"
+      },
+      "empty": "No opportunities here",
+      "more": "Show {count} more",
+      "score": "Score",
+      "loading": "Loading the board"
+    },
     "markReviewed": "Mark as reviewed",
     "reviewedError": "Failed to mark as reviewed",
     "duplicatesMerged": "{count, plural, one {1 similar suggestion was merged into this one.} other {# similar suggestions were merged into this one.}}",
