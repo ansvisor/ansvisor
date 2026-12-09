@@ -2536,3 +2536,101 @@ describe('the Prompt column: always readable, in full', () => {
     expect(promptCell().querySelector('.min-w-\\[320px\\]')).not.toBeNull();
   });
 });
+
+describe('the Board (?layout=board)', () => {
+  const todo: Prompt = {
+    ...prompt,
+    id: 'p2',
+    text: 'Coffee beans every week?',
+    workStatus: 'todo',
+  };
+
+  beforeEach(async () => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, todo] }],
+      visibility: {},
+      positions: {},
+    });
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    vi.mocked(workflow.setPromptWorkStatus).mockResolvedValue(undefined);
+  });
+  // The view is kept in the URL: the next tests start on the table.
+  afterEach(() => window.history.replaceState(null, '', window.location.pathname));
+
+  const board = () => container.querySelector<HTMLElement>('[data-slot="prompt-board"]');
+  const cardsIn = (column: string) =>
+    [
+      ...container.querySelectorAll<HTMLElement>(
+        `section[data-column="${column}"] [data-slot="prompt-card"]`,
+      ),
+    ].map((card) => card.dataset.promptId);
+  const hasWorkFilter = () =>
+    [...container.querySelectorAll('[data-filter-row] *')].some(
+      (el) => el.textContent?.trim() === 'All work',
+    );
+  const showBoard = async () => {
+    await act(async () => button('Board')!.click());
+    await act(async () => {});
+  };
+
+  it('opens from the Table | Locations | Board switch, kept in the URL, with no Work filter', async () => {
+    await render(false);
+    expect(board()).toBeNull();
+    expect(hasWorkFilter()).toBe(true);
+
+    await showBoard();
+    expect(board()).not.toBeNull();
+    expect(container.querySelector('table')).toBeNull();
+    expect(cardsIn('none')).toEqual(['p1']);
+    expect(cardsIn('todo')).toEqual(['p2']);
+    expect(new URLSearchParams(window.location.search).get('layout')).toBe('board');
+    // Its columns are the work statuses.
+    expect(hasWorkFilter()).toBe(false);
+
+    await act(async () => button('Table')!.click());
+    expect(board()).toBeNull();
+    expect(container.querySelector('table')).not.toBeNull();
+    expect(new URLSearchParams(window.location.search).get('layout')).toBeNull();
+  });
+
+  it('opens on the Board from the URL', async () => {
+    window.history.replaceState(null, '', `${window.location.pathname}?layout=board`);
+    await render(false);
+    expect(board()).not.toBeNull();
+  });
+
+  it('moves a card on to To do, at once', async () => {
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    await render(false);
+    await showBoard();
+    const move = container.querySelector<HTMLButtonElement>(
+      '[data-prompt-id="p1"] [data-action="prompts.board.move.none"]',
+    )!;
+    await act(async () => move.click());
+    expect(workflow.setPromptWorkStatus).toHaveBeenCalledWith('p1', 'todo');
+    expect(cardsIn('none')).toEqual([]);
+    expect(cardsIn('todo')).toEqual(['p1', 'p2']);
+  });
+
+  it('opens the upgrade dialog instead on a read-only workspace', async () => {
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    await render(true);
+    await showBoard();
+    const move = container.querySelector<HTMLButtonElement>(
+      '[data-prompt-id="p2"] [data-action="prompts.board.move.todo"]',
+    )!;
+    await act(async () => move.click());
+    expect(openUpgrade).toHaveBeenLastCalledWith('Setting a work status needs a plan');
+    expect(workflow.setPromptWorkStatus).not.toHaveBeenCalled();
+  });
+
+  it('shows members the statuses, without the buttons that change them', async () => {
+    role.canManage = false;
+    await render(false);
+    await showBoard();
+    expect(cardsIn('todo')).toEqual(['p2']);
+    expect(container.querySelector('[data-action^="prompts.board.move"]')).toBeNull();
+  });
+});

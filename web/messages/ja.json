@@ -18186,6 +18186,24 @@
       "nextRun": "次回のトラッキング実行時に処理されます。",
       "failed": "インポートに失敗しました。もう一度お試しください。"
     },
+    "board": {
+      "layout": "ボード",
+      "label": "作業ステータス別のPrompt",
+      "columns": {
+        "none": "作業ステータスのないPrompt",
+        "todo": "これから始めるコンテンツ作業",
+        "in_progress": "進行中のコンテンツ作業",
+        "done": "完了したコンテンツ作業"
+      },
+      "empty": "Promptはありません",
+      "more": "さらに{count}件表示",
+      "visibility": "可視性",
+      "move": {
+        "none": "未着手に追加",
+        "todo": "開始：進行中に移動",
+        "in_progress": "完了にする"
+      }
+    },
     "workStatus": {
       "todo": "未着手",
       "in_progress": "進行中",

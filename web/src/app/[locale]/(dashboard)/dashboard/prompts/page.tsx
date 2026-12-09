@@ -81,6 +81,8 @@ import {
 } from '@/components/ui/select';
 import { CompetitionBars } from '@/components/ui/competition-bars';
 import { WorkStatusBadge } from '@/components/prompts/work-status';
+import { PromptBoard } from '@/components/prompts/prompt-board';
+import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
@@ -127,6 +129,7 @@ import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
+import { visibilityBarClass, visibilityColorClass } from '@/lib/visibility-tone';
 import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
   compareLateness,
@@ -488,18 +491,6 @@ function TabPanel({
 
 const PROMPT_VIEWS = ['tracked', 'suggestions'] as const;
 type PromptsView = (typeof PROMPT_VIEWS)[number];
-
-function visibilityColorClass(score: number): string {
-  if (score >= 70) return 'text-emerald-600 dark:text-emerald-400';
-  if (score >= 40) return 'text-amber-600 dark:text-amber-400';
-  return 'text-red-600 dark:text-red-400';
-}
-
-function visibilityBarClass(score: number): string {
-  if (score >= 70) return 'bg-emerald-500';
-  if (score >= 40) return 'bg-amber-500';
-  return 'bg-red-500';
-}
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -3453,11 +3444,13 @@ function AllPromptsTab({
   // opens on them.
   const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand));
   const tLocations = useTranslations('prompts.locations');
+  const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
-  // Table, or the Locations view (PROMPT-015b), kept in the URL (?layout=locations).
-  const [layout, setLayout] = useState<'table' | 'locations'>('table');
+  // Table, the Locations view (PROMPT-015b) or the Board (one column per work
+  // status), kept in the URL (?layout=locations, ?layout=board).
+  const [layout, setLayout] = useState<PromptLayout>('table');
   useEffect(() => {
-    setLayout(readUrlChoice('layout', ['table', 'locations'] as const, 'table'));
+    setLayout(readUrlChoice('layout', PROMPT_LAYOUTS, 'table'));
   }, []);
   const prefetchLocations = () => {
     const regions = matrixLocations(filtered);
@@ -3465,7 +3458,7 @@ function AllPromptsTab({
       loadLocationMatrix(activeBrandId, positionsWindow, regions).catch(() => {});
     }
   };
-  const changeLayout = (next: 'table' | 'locations') => {
+  const changeLayout = (next: PromptLayout) => {
     setLayout(next);
     const params = new URLSearchParams(window.location.search);
     if (next === 'table') params.delete('layout');
@@ -4069,7 +4062,8 @@ function AllPromptsTab({
   }, []);
 
   // Search, prompt status and work status first: the Performance counts are
-  // out of these.
+  // out of these. The Board has no Work filter: its columns are the statuses.
+  const board = layout === 'board';
   const searched = useMemo(() => {
     const q = search.trim().toLowerCase();
     let list = [...prompts];
@@ -4079,7 +4073,7 @@ function AllPromptsTab({
       );
     }
     list = list.filter((p) => matchesStatusFilter(p, statusFilter, now));
-    if (workFilter !== 'all') {
+    if (workFilter !== 'all' && !board) {
       list = list.filter((p) =>
         workFilter === 'none' ? statusOf(p) === null : statusOf(p) === workFilter,
       );
@@ -4092,7 +4086,7 @@ function AllPromptsTab({
       );
     }
     return list;
-  }, [prompts, search, statusFilter, workFilter, tagFilter, tagMatch, statusOf, now]);
+  }, [prompts, search, statusFilter, workFilter, board, tagFilter, tagMatch, statusOf, now]);
   const tagOptions = useMemo(
     () => [...new Set(prompts.flatMap((p) => p.tags ?? []))].sort(),
     [prompts],
@@ -4446,7 +4440,7 @@ function AllPromptsTab({
             aria-label={tLocations('view')}
             className="inline-flex gap-0.5 rounded-full p-0.5 bg-transparent dark:bg-muted/40"
           >
-            {(['table', 'locations'] as const).map((l) => (
+            {PROMPT_LAYOUTS.map((l) => (
               <button
                 key={l}
                 type="button"
@@ -4460,7 +4454,7 @@ function AllPromptsTab({
                   layout === l ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
                 )}
               >
-                {tLocations(l)}
+                {l === 'board' ? tBoard('layout') : tLocations(l)}
               </button>
             ))}
           </div>
@@ -4484,25 +4478,28 @@ function AllPromptsTab({
               ))}
             </SelectContent>
           </Select>
-          <Select
-            value={workFilter}
-            onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
-          >
-            <SelectTrigger className="h-8 w-32 text-xs">
-              <SelectValue placeholder={tPrompts('workFilter.all')}>
-                {(value) =>
-                  tPrompts(WORK_FILTER_LABELS[(value as string) ?? 'all'] ?? 'workFilter.all')
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(WORK_FILTER_LABELS).map(([value, key]) => (
-                <SelectItem key={value} value={value}>
-                  {tPrompts(key)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {/* The Board has no Work filter: its columns are the work statuses. */}
+          {!board && (
+            <Select
+              value={workFilter}
+              onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
+            >
+              <SelectTrigger className="h-8 w-32 text-xs">
+                <SelectValue placeholder={tPrompts('workFilter.all')}>
+                  {(value) =>
+                    tPrompts(WORK_FILTER_LABELS[(value as string) ?? 'all'] ?? 'workFilter.all')
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {Object.entries(WORK_FILTER_LABELS).map(([value, key]) => (
+                  <SelectItem key={value} value={value}>
+                    {tPrompts(key)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           {locationFilter}
           <TagFilter
             tagOptions={tagOptions}
@@ -4599,7 +4596,7 @@ function AllPromptsTab({
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        {onEditPrompt && (selectedPrompts.length > 0 || showDeleteProgress) && (
+        {onEditPrompt && !board && (selectedPrompts.length > 0 || showDeleteProgress) && (
           <BulkActionBar
             count={selectedPrompts.length}
             activeCount={selectedPrompts.filter((p) => p.isActive).length}
@@ -4707,6 +4704,26 @@ function AllPromptsTab({
                 : undefined
             }
           />
+        ) : board ? (
+          filtered.length > 0 && (
+            <div className="px-4 pb-4 pt-1 sm:px-6">
+              <PromptBoard
+                prompts={filtered}
+                statusOf={statusOf}
+                visibility={visibility}
+                positions={positions}
+                onStatusChange={
+                  onEditPrompt
+                    ? guard(
+                        (prompt: Prompt, status: PromptWorkStatus | null) =>
+                          handleStatusChange(prompt, status),
+                        { action: tActions('setWorkStatus') },
+                      )
+                    : undefined
+                }
+              />
+            </div>
+          )
         ) : (
           <Table stickyHeader stickyFirstColumn>
             {latenessOrder && (
@@ -5134,14 +5151,16 @@ function AllPromptsTab({
         )}
         <ClampedTextTooltip handle={fullText} />
         <EstimateNoteTooltip handle={volumeNote} />
-        <TablePager
-          page={promptsPager.page}
-          totalPages={promptsPager.totalPages}
-          total={filtered.length}
-          start={promptsPager.start}
-          end={promptsPager.end}
-          onPage={promptsPager.setPage}
-        />
+        {!board && (
+          <TablePager
+            page={promptsPager.page}
+            totalPages={promptsPager.totalPages}
+            total={filtered.length}
+            start={promptsPager.start}
+            end={promptsPager.end}
+            onPage={promptsPager.setPage}
+          />
+        )}
         {filtered.length === 0 &&
           (performanceFilter !== 'all' && searched.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
