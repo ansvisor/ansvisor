@@ -16,6 +16,7 @@ import {
   FileText,
   MoreHorizontal,
   Send,
+  ShoppingCart,
   Trash2,
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -96,11 +97,13 @@ export interface LibrarySelection {
 /**
  * The Library's list (CE-002): one row per draft, the latest changed first.
  * Columns: Content · Type · Method (Create / Optimize) · By (a person or the
- * Content Agent) · Status · Created · Updated. A row opens the draft in the
- * editor; its menu sets the status and, for admins and managers, sends it
- * to the CMS (#1331), archives or deletes it (00233). Beside its status, its
- * last send to the CMS; with a selection, a box to pick rows to send together.
- * An online shop's Library has a Shopping path column too (00352).
+ * Content Agent) · Status · Updated, few enough to fit a laptop. A row opens
+ * the draft in the editor; its menu sets the status and, for admins and
+ * managers, sends it to the CMS (#1331), archives or deletes it (00233).
+ * Under By, where a draft made outside the editor was made (W4-10); beside
+ * its status, its last send to the CMS, and under it, on an online shop, its
+ * checked shopping path (00352); Updated's tip has the day it was created.
+ * With a selection, a box to pick rows to send together.
  */
 export function LibraryTable({
   drafts,
@@ -116,7 +119,7 @@ export function LibraryTable({
   /** Each draft's last send to the CMS; none for a draft never sent. */
   cms: ReadonlyMap<string, CmsStatus>;
   selection?: LibrarySelection;
-  /** Whether to show the Shopping path column: the brand sells online. */
+  /** Whether to show each draft's shopping path: the brand sells online. */
   shopping?: boolean;
 }) {
   const t = useTranslations('contentEditor.library');
@@ -157,11 +160,7 @@ export function LibraryTable({
           <TableHead>{t('columns.type')}</TableHead>
           <TableHead>{t('columns.method')}</TableHead>
           <TableHead>{t('columns.by')}</TableHead>
-          {/* Its own column where it fits; under By below xl, so 1024px keeps its columns. */}
-          <TableHead className="hidden xl:table-cell">{t('columns.madeIn')}</TableHead>
           <TableHead>{t('columns.status')}</TableHead>
-          {shopping && <TableHead>{t('columns.shopping')}</TableHead>}
-          <TableHead>{t('columns.created')}</TableHead>
           <TableHead>{t('columns.updated')}</TableHead>
           <TableHead className="w-8 ps-0 pe-4">
             <span className="sr-only">{t('columns.menu')}</span>
@@ -183,7 +182,7 @@ export function LibraryTable({
                 </TableCell>
               )}
               <TableCell
-                className={`max-w-[180px] xl:max-w-[320px] ${selection ? 'ps-2' : 'ps-6'}`}
+                className={`max-w-[180px] xl:max-w-[400px] ${selection ? 'ps-2' : 'ps-6'}`}
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <Link
@@ -218,14 +217,12 @@ export function LibraryTable({
               </TableCell>
               <TableCell>
                 <DraftAuthorCell draft={draft} />
+                {/* Most drafts are made in the editor: only the others say where. */}
                 {draft.origin !== 'editor' && (
-                  <span className="mt-0.5 block xl:hidden">
-                    <MadeInCell draft={draft} chatOn={chatOn} compact />
+                  <span className="mt-0.5 block">
+                    <MadeInLine draft={draft} chatOn={chatOn} />
                   </span>
                 )}
-              </TableCell>
-              <TableCell className="hidden xl:table-cell">
-                <MadeInCell draft={draft} chatOn={chatOn} />
               </TableCell>
               <TableCell>
                 {/* The agent works on drafts only: its state says more than "Draft".
@@ -244,19 +241,16 @@ export function LibraryTable({
                   )}
                   {sent && <CmsStatusMark status={sent} />}
                 </span>
-              </TableCell>
-              {shopping && (
-                <TableCell>
-                  <ShoppingPathMark shopping={draft.shopping} />
-                </TableCell>
-              )}
-              <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                <time dateTime={draft.createdAt} title={formatDate(draft.createdAt)}>
-                  {tableDate(draft.createdAt)}
-                </time>
+                {shopping && <ShoppingPathMark shopping={draft.shopping} />}
               </TableCell>
               <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                <time dateTime={draft.updatedAt} title={formatDate(draft.updatedAt)}>
+                <time
+                  dateTime={draft.updatedAt}
+                  title={t('columns.datesTip', {
+                    created: formatDate(draft.createdAt),
+                    updated: formatDate(draft.updatedAt),
+                  })}
+                >
                   {tableDate(draft.updatedAt)}
                 </time>
               </TableCell>
@@ -370,75 +364,66 @@ const SHOPPING_BADGE = {
 } as const;
 
 /**
- * A draft's shopping path (00352): OK, or how many of the products it links
- * no longer sell; its tip says what it links, which ones and why, and where
- * and when it was checked. None, or not checked yet, in grey.
+ * A draft's checked shopping path (00352), on a line under its status: OK, or
+ * how many of the products it links no longer sell, by a cart so it reads
+ * as the shopping path. Its tip says what it links, which ones and why, and
+ * where and when it was checked. Nothing for a page with no shopping links
+ * or not checked yet: the Shopping path filter still finds them.
  */
 function ShoppingPathMark({ shopping }: { shopping: DraftShopping | undefined }) {
   const t = useTranslations('contentEditor.library.shopping');
   const format = useFormatter();
-  if (!shopping || shopping.state === 'none') {
-    return <span className="text-xs text-muted-foreground">{t('none')}</span>;
-  }
+  if (!shopping || shopping.state === 'none' || shopping.state === 'unchecked') return null;
   const label =
-    shopping.state === 'unchecked'
-      ? t('unchecked')
-      : shopping.state === 'ok'
-        ? t('ok')
-        : shopping.bad.every((link) => link.state === 'sold_out')
-          ? t('soldOut', { count: shopping.bad.length })
-          : t('notForSale', { count: shopping.bad.length });
+    shopping.state === 'ok'
+      ? t('ok')
+      : shopping.bad.every((link) => link.state === 'sold_out')
+        ? t('soldOut', { count: shopping.bad.length })
+        : t('notForSale', { count: shopping.bad.length });
   return (
-    <Tooltip>
-      <TooltipTrigger
-        delay={300}
-        closeDelay={0}
-        render={
-          <button
-            type="button"
-            className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            aria-label={label}
-          />
-        }
-      >
-        {shopping.state === 'unchecked' ? (
-          <span className="text-xs text-muted-foreground">{label}</span>
-        ) : (
+    <span data-slot="shopping-path" className="mt-1 flex">
+      <Tooltip>
+        <TooltipTrigger
+          delay={300}
+          closeDelay={0}
+          render={
+            <button
+              type="button"
+              className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              aria-label={t('mark', { state: label })}
+            />
+          }
+        >
           <Badge
             variant="outline"
-            className={`whitespace-nowrap ${SHOPPING_BADGE[shopping.state]}`}
+            className={`gap-1 whitespace-nowrap ${SHOPPING_BADGE[shopping.state]}`}
           >
+            <ShoppingCart aria-hidden="true" className="h-3 w-3" />
             {label}
           </Badge>
-        )}
-      </TooltipTrigger>
-      <TooltipContent className="max-w-72 space-y-1">
-        {shopping.state === 'unchecked' ? (
-          <p>{t('uncheckedHint')}</p>
-        ) : (
-          <>
-            <p>
-              {t('linked', {
-                categoriesLinked: shopping.categoriesLinked,
-                categories: shopping.categories,
-                productsLinked: shopping.productsLinked,
-                products: shopping.products,
-              })}
+        </TooltipTrigger>
+        <TooltipContent className="max-w-72 space-y-1">
+          <p>
+            {t('linked', {
+              categoriesLinked: shopping.categoriesLinked,
+              categories: shopping.categories,
+              productsLinked: shopping.productsLinked,
+              products: shopping.products,
+            })}
+          </p>
+          {shopping.bad.map((link) => (
+            <p key={link.id} className="[overflow-wrap:anywhere]">
+              {t(`states.${link.state}`, { title: link.title })}
             </p>
-            {shopping.bad.map((link) => (
-              <p key={link.id} className="[overflow-wrap:anywhere]">
-                {t(`states.${link.state}`, { title: link.title })}
-              </p>
-            ))}
-            <p className="opacity-80">
-              {t(shopping.readFrom === 'page' ? 'checkedPage' : 'checkedDraft', {
-                when: format.dateTime(new Date(shopping.checkedAt), { dateStyle: 'medium' }),
-              })}
-            </p>
-          </>
-        )}
-      </TooltipContent>
-    </Tooltip>
+          ))}
+          <p className="opacity-80">
+            {t(shopping.readFrom === 'page' ? 'checkedPage' : 'checkedDraft', {
+              when: format.dateTime(new Date(shopping.checkedAt), { dateStyle: 'medium' }),
+            })}
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    </span>
   );
 }
 
@@ -553,29 +538,18 @@ function CmsStatusMark({ status }: { status: CmsStatus }) {
 
 /** Who wrote it: the Content Agent, "You", or the member by name. */
 /**
- * Where the draft was made (00463, W4-10): the Content Editor, Chat, an
- * Action Center task, an agent or an MCP client. One made in a chat the
- * member may open has Open chat, with the new Chat on. `compact`: the line
- * under By below xl, "in Chat · Open chat".
+ * Where a draft made outside the editor was made (00463, W4-10), on a line
+ * under By: "in Chat", "in Action Center"… One made in a chat the member may
+ * open has Open chat, with the new Chat on.
  */
-function MadeInCell({
-  draft,
-  chatOn,
-  compact = false,
-}: {
-  draft: ContentDraftListItem;
-  chatOn: boolean;
-  compact?: boolean;
-}) {
+function MadeInLine({ draft, chatOn }: { draft: ContentDraftListItem; chatOn: boolean }) {
   const t = useTranslations('contentEditor.library.madeIn');
   return (
-    <span
-      className={`flex whitespace-nowrap text-xs text-muted-foreground ${compact ? 'items-center gap-1' : 'flex-col'}`}
-    >
-      <span data-slot={compact ? 'made-in-short' : 'made-in'} data-origin={draft.origin}>
-        {compact ? t('in', { place: t(draft.origin) }) : t(draft.origin)}
+    <span className="flex items-center gap-1 whitespace-nowrap text-xs text-muted-foreground">
+      <span data-slot="made-in" data-origin={draft.origin}>
+        {t('in', { place: t(draft.origin) })}
       </span>
-      {chatOn && draft.origin !== 'editor' && draft.conversation && (
+      {chatOn && draft.conversation && (
         <Link
           href={`/dashboard/chat/${draft.conversation.id}`}
           data-action="library.openChat"

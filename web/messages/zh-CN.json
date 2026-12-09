@@ -12374,12 +12374,10 @@
           "none": "无"
         },
         "empty": "此处列出的页面均无此类购物路径。",
-        "none": "无",
-        "unchecked": "尚未检查",
-        "uncheckedHint": "其链接将在下次目录同步后与您的目录进行比对核对。",
         "ok": "正常",
         "soldOut": "{count} 件售罄",
         "notForSale": "{count} 件非在售",
+        "mark": "购物路径: {state}",
         "linked": "在购物路径中链接了 {categories, plural, other {# 个品类页面}}中的 {categoriesLinked} 个，以及 {products, plural, other {# 个商品}}中的 {productsLinked} 个。",
         "states": {
           "sold_out": "{title}：已售罄",
@@ -12406,12 +12404,10 @@
         "type": "类型",
         "method": "方式",
         "by": "创建者",
-        "madeIn": "生成位置",
         "status": "状态",
-        "created": "创建时间",
         "updated": "更新时间",
-        "menu": "行操作",
-        "shopping": "购物路径"
+        "datesTip": "创建时间 {created} · 更新时间 {updated}",
+        "menu": "行操作"
       },
       "madeIn": {
         "label": "生成位置",

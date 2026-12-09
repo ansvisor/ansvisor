@@ -12430,12 +12430,10 @@
           "none": "Ninguno"
         },
         "empty": "Ninguna página indicada aquí tiene una ruta de compra como esta.",
-        "none": "Ninguno",
-        "unchecked": "Aún no comprobado",
-        "uncheckedHint": "Sus enlaces se compararán con su catálogo tras la próxima sincronización del catálogo.",
         "ok": "Correcto",
         "soldOut": "{count} agotados",
         "notForSale": "{count} no a la venta",
+        "mark": "Ruta de compra: {state}",
         "linked": "Enlaza {categoriesLinked} de {categories, plural, one {# página de categoría} other {# páginas de categoría}} y {productsLinked} de {products, plural, one {# producto} other {# productos}} en su ruta de compra.",
         "states": {
           "sold_out": "{title}: agotado",
@@ -12462,12 +12460,10 @@
         "type": "Tipo",
         "method": "Método",
         "by": "Por",
-        "madeIn": "Creado en",
         "status": "Estado",
-        "created": "Creado",
         "updated": "Actualizado",
-        "menu": "Acciones de fila",
-        "shopping": "Ruta de compra"
+        "datesTip": "Creado el {created} · Actualizado el {updated}",
+        "menu": "Acciones de fila"
       },
       "madeIn": {
         "label": "Creado en",

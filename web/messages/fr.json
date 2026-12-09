@@ -12439,12 +12439,10 @@
           "none": "Aucun"
         },
         "empty": "Aucune page listée ici n'a un tel parcours d'achat.",
-        "none": "Aucun",
-        "unchecked": "Pas encore vérifié",
-        "uncheckedHint": "Ses liens seront vérifiés par rapport à votre catalogue après la prochaine synchronisation.",
         "ok": "OK",
         "soldOut": "{count} épuisé",
         "notForSale": "{count} non disponible à la vente",
+        "mark": "Parcours d'achat : {state}",
         "linked": "Associe {categoriesLinked} sur {categories, plural, one {# page de catégorie} other {# pages de catégorie}} et {productsLinked} sur {products, plural, one {# produit} other {# produits}} dans son parcours d'achat.",
         "states": {
           "sold_out": "{title} : épuisé",
@@ -12471,12 +12469,10 @@
         "type": "Type",
         "method": "Méthode",
         "by": "Par",
-        "madeIn": "Créé dans",
         "status": "Statut",
-        "created": "Créé le",
         "updated": "Mis à jour",
-        "menu": "Actions de ligne",
-        "shopping": "Parcours d'achat"
+        "datesTip": "Créé le {created} · Mis à jour le {updated}",
+        "menu": "Actions de ligne"
       },
       "madeIn": {
         "label": "Créé dans",
