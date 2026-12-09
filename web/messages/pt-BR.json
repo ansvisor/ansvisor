@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "Visão geral",
+    "lostThisWeek": "Perdido esta semana",
     "chat": "Chat",
     "chatSetUp": "Configurar",
     "actionCenter": "Central de ações",

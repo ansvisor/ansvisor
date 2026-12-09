@@ -159,12 +159,20 @@ describe('the Visibility item', () => {
     }
   });
 
-  it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all three off', async () => {
-    await render('/dashboard/citations', ['insights', 'mentions']);
+  it('links to the first of its pages the viewer’s menu keeps (menu access), and goes with all four off', async () => {
+    await render('/dashboard/citations', ['insights', 'insights-lost', 'mentions']);
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/citations');
     expect(visibility()?.getAttribute('aria-current')).toBe('page');
+    // With the Overview off, Lost this week is its first page.
+    await render('/dashboard/citations', ['insights']);
+    expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights/lost');
 
-    await render('/dashboard/action-center', ['insights', 'mentions', 'citations']);
+    await render('/dashboard/action-center', [
+      'insights',
+      'insights-lost',
+      'mentions',
+      'citations',
+    ]);
     expect(visibility()).toBeNull();
     expect(container.textContent).not.toContain('Visibility');
   });

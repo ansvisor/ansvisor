@@ -12,6 +12,7 @@ import {
   ShoppingBag,
   Sparkles,
   Target,
+  TrendingDown,
   Users,
 } from 'lucide-react';
 import type { Feature } from '@/config/plans';
@@ -142,7 +143,8 @@ export const dashboardNav: NavGroup[] = [
       // group like Prompts and Content. Each tab keeps its page's address
       // (Mentions & Sentiment, Citations and Product Visibility were items
       // of their own), so every link to them still opens them and each
-      // stays a menu section of its own (menu access). Products is Product
+      // stays a menu section of its own (menu access), as Lost this week is
+      // (owner, 2026-12-09), though its address is under Overview's. Products is Product
       // Visibility (ECOM-spec), for brands that sell online on a plan with
       // it (owner, 2026-11-06), as its tab.
       {
@@ -152,6 +154,7 @@ export const dashboardNav: NavGroup[] = [
         requiredFeature: 'basic_insights',
         children: [
           { title: 'Overview', href: '/dashboard/insights' },
+          { title: 'Lost this week', href: '/dashboard/insights/lost', icon: TrendingDown },
           { title: 'Mentions', href: '/dashboard/mentions', icon: MessageCircleMore },
           { title: 'Citations', href: '/dashboard/citations', icon: Quote },
           {

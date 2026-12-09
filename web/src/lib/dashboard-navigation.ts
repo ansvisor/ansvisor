@@ -12,6 +12,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Action Center': 'actionCenter',
   Visibility: 'insights',
   Overview: 'overview',
+  'Lost this week': 'lostThisWeek',
   Competitors: 'competitors',
   'AI Referral Traffic': 'traffic',
   Ads: 'ads',

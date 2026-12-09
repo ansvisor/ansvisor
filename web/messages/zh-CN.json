@@ -806,6 +806,7 @@
   },
   "nav": {
     "overview": "概览",
+    "lostThisWeek": "本周失去",
     "chat": "聊天",
     "chatSetUp": "设置",
     "actionCenter": "行动中心",
