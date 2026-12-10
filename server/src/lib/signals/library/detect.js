@@ -45,6 +45,8 @@ const DAY_MS = 86_400_000;
 const BRIDGE_PAGES_LIMIT = 1000;
 /** Days of shopping cards, AI visits and sales the product pages are chosen on. */
 const PRODUCT_PAGES_DAYS = 30;
+/** Prompts a product page's target names it is asked in, by text (AC queue 2). */
+const PRODUCT_ASKED_IN = 3;
 
 const AI = ['ai_results'];
 const GSC = ['gsc'];
@@ -926,8 +928,9 @@ const FAMILIES = [
         p_from: since,
       });
       if (!candidates?.length) return [];
-      const [prompts, drafts] = await Promise.all([
+      const [prompts, texts, drafts] = await Promise.all([
         ctx.prompts(),
+        ctx.promptTexts(),
         selectAll(() =>
           supabaseAdmin
             .from('content_drafts')
@@ -951,8 +954,17 @@ const FAMILIES = [
           'product_pages_to_optimize',
           'pages',
           products,
-          // The score only orders them.
-          ({ url, title, score: _score, ...figures }) => ({ id: url, label: title, ...figures }),
+          // The score only orders them. The prompts it is asked in most, by
+          // text, for the action's steps to name (AC queue 2).
+          ({ url, title, score: _score, promptIds, ...figures }) => ({
+            id: url,
+            label: title,
+            ...figures,
+            askedIn: promptIds
+              .map((id) => String(texts.get(id) ?? '').slice(0, 160))
+              .filter(Boolean)
+              .slice(0, PRODUCT_ASKED_IN),
+          }),
           AI,
         ),
       ];

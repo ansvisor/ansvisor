@@ -21,6 +21,7 @@ import { taskLocale } from './language.js';
 import { COPY } from './concrete-copy/index.js';
 import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 import { pageFacts, robotsTxtOf } from './page-facts.js';
+import { trafficFacts } from './traffic-facts.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -71,6 +72,8 @@ const LISTED_PAGES = 3;
 export function actionFacts(payload = {}, signals = [], work = null) {
   const evidence = buildEvidence(list(signals));
   const entity = str(payload.targetEntity);
+  // An AI traffic action's visits, platforms and prompts (traffic-facts.js).
+  const traffic = trafficFacts(payload, signals);
   const labels = list(payload.targets).map(targetLabel).filter(Boolean);
   const named = (kind) => (entity === kind ? labels : []);
 
@@ -79,11 +82,18 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     ...evidence.prompts.map((p) => p.text),
     ...named('prompts'),
     str(payload.promptText),
+    // The prompts naming an AI traffic action's pages as their target URL.
+    ...list(traffic?.citable).map((p) => p.text),
+    // The prompts a product page group's products are asked in (G21).
+    ...list(payload.products)
+      .filter((product) => list(payload.pages).includes(product?.url))
+      .flatMap((product) => list(product.askedIn).map(str)),
     ...list(work?.prompts).map((p) => str(p?.text)),
   ]);
   const promptCount = Math.max(
     prompts.length,
     entity === 'prompts' ? Number(payload.targetCount) || 0 : 0,
+    traffic?.citableTotal ?? 0,
   );
   const competitors = unique([
     ...list(payload.competitorNames).map(str),
@@ -118,6 +128,7 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     assetType: str(payload.play?.assetType) || null,
     // A page action's pages and what the audit found on them (page-facts.js).
     tech: pageFacts(payload),
+    traffic,
     site: work
       ? {
           type: str(work.siteType) || null,
@@ -226,8 +237,17 @@ const BUILDERS = {
     };
   },
   optimize_content: (f, s, ctx) => {
-    if (!s && !f.page) return null;
     const { t } = ctx;
+    // Several pages and no prompt to answer on them (AC queue 2).
+    if (!s && !f.page && f.tech) {
+      return {
+        title: t('pages.title'),
+        where: f.tech.pages[0],
+        how: [t('pages.how.first'), t('pageOnly.how.faq'), t('pages.how.others')],
+        doneWhen: t('pages.doneWhen'),
+      };
+    }
+    if (!s && !f.page) return null;
     if (!s) {
       return {
         title: t('pageOnly.title'),
@@ -481,8 +501,9 @@ const BUILDERS = {
   },
   identify_target_pages: (f, s, ctx) => {
     const { t } = ctx;
-    // A page action, with no prompt or topic: the pages it names (AC queue 1).
-    if (!s && f.tech) {
+    // A page action, with no prompt or topic or several pages: the pages it
+    // names (AC queue 1, 2).
+    if (f.tech && (!s || f.tech.total > 1)) {
       return {
         title: t('pages.title'),
         where: f.tech.pages[0],
@@ -689,6 +710,103 @@ const BUILDERS = {
       doneWhen: t('doneWhen'),
     };
   },
+
+  // The AI traffic tasks (AC queue 2, 12-10): the pages, their AI visits and
+  // platforms, and what those visitors do, from the traffic signals.
+  analyze_ai_traffic: (f, s, ctx) => {
+    if (!f.tech || !f.traffic) return null;
+    const { t } = ctx;
+    const visits = f.traffic.visits;
+    const trend =
+      visits?.now === null || visits?.now === undefined
+        ? null
+        : visits.before !== null && visits.before > visits.now
+          ? t('how.fell')
+          : visits.before !== null && visits.before < visits.now
+            ? t('how.rose')
+            : t('how.visits', { n: visits.now });
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [
+        trend,
+        f.traffic.platforms.length ? t('how.sources') : null,
+        f.tech.total > 1 ? t('how.others') : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  analyze_ga4_outcomes: (f, s, ctx) => {
+    if (!f.tech || !f.traffic) return null;
+    const { t } = ctx;
+    const { engaged, siteEngaged, keyEvents, keyRate, siteKeyRate } = f.traffic;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [
+        engaged !== null && siteEngaged !== null ? t('how.engaged') : null,
+        keyEvents !== null && keyRate !== null && siteKeyRate !== null
+          ? t('how.key', { n: keyEvents })
+          : null,
+        t('how.path'),
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  improve_cta_path: (f, s, ctx) => {
+    if (!f.tech || !f.traffic) return null;
+    const { t } = ctx;
+    const { keyRate, siteKeyRate } = f.traffic;
+    return {
+      title: t('title'),
+      where: f.tech.pages[0],
+      how: [
+        t('how.top'),
+        keyRate !== null && siteKeyRate !== null && keyRate < siteKeyRate ? t('how.rate') : null,
+        f.tech.total > 1 ? t('how.others') : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_ai_traffic: (f, s, ctx) => {
+    if (!f.tech || !f.traffic) return null;
+    const { t } = ctx;
+    const now = f.traffic.visits?.now;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [now !== null && now !== undefined ? t('how.compare', { n: now }) : null, t('how.wait')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_ga4: (f, s, ctx) => {
+    if (!f.tech || !f.traffic) return null;
+    const { t } = ctx;
+    const { keyEvents } = f.traffic;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [keyEvents !== null ? t('how.compare', { n: keyEvents }) : null, t('how.wait')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  review_link_plan: (f, s, ctx) => {
+    const link = f.traffic?.links[0];
+    if (!link) return null;
+    const { t } = ctx;
+    const reasons = ['sells', 'converts', 'sales_page', 'new_page'];
+    return {
+      title: t('title'),
+      where: link.from,
+      how: [
+        t('how.pair'),
+        link.anchor ? t('how.anchor') : null,
+        reasons.includes(link.reason) ? t(`how.reason.${link.reason}`) : null,
+        f.traffic.links.length > 1 ? t('how.others', { n: f.traffic.links.length - 1 }) : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
 };
 
 /** The tasks this module can make concrete, for the tests. */
@@ -799,6 +917,27 @@ export function concreteTask(taskKey, facts, language = 'en') {
     values.bots = words.and(tech.bots);
     values.firewall = words.and(tech.firewall);
     values.types = words.and(tech.types.slice(0, 4));
+  }
+
+  // An AI traffic action's figures (AC queue 2): shares as percentages, key
+  // events per 100 AI visits, in the locale's digits.
+  const traffic = facts.traffic ?? null;
+  if (traffic) {
+    const digits = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    const per100 = (rate) => (rate === null ? null : digits.format(Math.round(rate * 1000) / 10));
+    values.now = traffic.visits?.now ?? null;
+    values.before = traffic.visits?.before ?? null;
+    values.sources = words.and(traffic.platforms);
+    values.engaged = per100(traffic.engaged);
+    values.siteEngaged = per100(traffic.siteEngaged);
+    values.keyRate = per100(traffic.keyRate);
+    values.siteKeyRate = per100(traffic.siteKeyRate);
+    const link = traffic.links[0];
+    if (link) {
+      values.linkSource = pageName(link.from);
+      values.linkTarget = pageName(link.to);
+      values.anchor = link.anchor ? words.quote(link.anchor) : null;
+    }
   }
 
   // A page to write: its suggested address and why it's new (new-page.js).

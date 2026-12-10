@@ -39,8 +39,9 @@ export function productInStock(availabilities) {
  *   optimized?: Set<string> }} input - `candidates`: product_page_candidates'
  *   rows; `volumes`: each prompt's monthly volume, by its id; `optimized`:
  *   the page keys (audit/history.js pageKey) of pages optimized lately
- * @returns {object[]} each { productId, title, url, prompts, volume,
- *   aiVisits, orders, revenue, currency, itemRevenue, score }
+ * @returns {object[]} each { productId, title, url, prompts, promptIds, volume,
+ *   aiVisits, orders, revenue, currency, itemRevenue, score }; `promptIds`
+ *   the prompts it is asked in, the most demand first
  */
 export function chooseProductPages({
   candidates = [],
@@ -73,6 +74,9 @@ export function chooseProductPages({
       title: String(row.title ?? '').slice(0, 300),
       url,
       prompts: promptIds.length,
+      promptIds: [...promptIds].sort(
+        (a, b) => number(volumes.get(b)) - number(volumes.get(a)) || (a < b ? -1 : 1),
+      ),
       volume,
       aiVisits,
       orders,

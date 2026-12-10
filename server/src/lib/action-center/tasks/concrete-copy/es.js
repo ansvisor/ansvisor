@@ -67,6 +67,14 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Publicar el cambio',
   'optimize_content.pageOnly.doneWhen':
     '{page} empieza con una respuesta directa y sus preguntas frecuentes están publicadas.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'Actualizar {pages} para que la IA pueda citarlas',
+  'optimize_content.pages.how.first':
+    'Abrir {first} y responder en sus dos primeras frases a la pregunta que trata',
+  'optimize_content.pages.how.others':
+    'Hacer lo mismo en las demás páginas y luego publicar los cambios',
+  'optimize_content.pages.doneWhen':
+    'Cada una de las páginas {pages} empieza con una respuesta directa y tiene preguntas frecuentes.',
   'optimize_content.title.page': 'Actualizar {page} para responder a {subject}',
   'optimize_content.title': 'Actualizar la página que debe responder a {subject}',
   'optimize_content.how.answer':
@@ -441,4 +449,75 @@ export default {
     'Cuando los cambios estén publicados, volver a auditar cada página',
   'validate_technical_fix.how.checks': 'Comprobar que ahora se superan: {checks}',
   'validate_technical_fix.doneWhen': 'Lo que fallaba ya no falla en {pages}.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': 'Revisar las visitas de IA a {pages}',
+  'analyze_ai_traffic.where': 'Tráfico de referencia de IA',
+  'analyze_ai_traffic.how.fell': 'Las visitas de IA a {first} bajaron de {before} a {now}',
+  'analyze_ai_traffic.how.rose': 'Las visitas de IA a {first} subieron de {before} a {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} recibió {n} visita de IA en las últimas dos semanas',
+    other: '{first} recibió {n} visitas de IA en las últimas dos semanas',
+  },
+  'analyze_ai_traffic.how.sources': 'La mayoría llegó desde {sources}',
+  'analyze_ai_traffic.how.others': 'Comprobar si las demás páginas cambiaron de la misma forma',
+  'analyze_ai_traffic.doneWhen':
+    'Sabe cómo han cambiado las visitas de IA a {pages} y de dónde vienen.',
+
+  'analyze_ga4_outcomes.title': 'Ver qué hacen los visitantes de IA en {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    'El {engaged}% de las visitas de IA a {first} fueron sesiones con interacción, frente al {siteEngaged}% de todo el sitio',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} tuvo {n} evento clave de visitas de IA: {keyRate} por cada 100 visitas, frente a {siteKeyRate} en todo el sitio',
+    other:
+      '{first} tuvo {n} eventos clave de visitas de IA: {keyRate} por cada 100 visitas, frente a {siteKeyRate} en todo el sitio',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'Anotar dónde abandonan los visitantes de IA y en qué hacen clic primero',
+  'analyze_ga4_outcomes.doneWhen': 'Sabe dónde se detienen los visitantes de IA de {pages}.',
+
+  'improve_cta_path.title': 'Dar a los visitantes de IA de {pages} un siguiente paso claro',
+  'improve_cta_path.how.top':
+    'Cerca del principio de {first}, enlazar al siguiente paso de un visitante, como un producto, los precios o un registro',
+  'improve_cta_path.how.rate':
+    'Aspirar a la tasa del sitio, {siteKeyRate} eventos clave por cada 100 visitas: {first} tiene {keyRate}',
+  'improve_cta_path.how.others': 'Hacer lo mismo en las demás páginas',
+  'improve_cta_path.doneWhen':
+    'Cada una de las páginas {pages} muestra a los visitantes de IA adónde ir después.',
+
+  'validate_ai_traffic.title': 'Volver a revisar las visitas de IA a {pages}',
+  'validate_ai_traffic.where': 'Tráfico de referencia de IA',
+  'validate_ai_traffic.how.compare': {
+    one: 'Comparar con {n} visita de IA, la cifra actual de {first}',
+    other: 'Comparar con {n} visitas de IA, la cifra actual de {first}',
+  },
+  'validate_ai_traffic.how.wait': 'Esperar dos semanas después de que los cambios estén publicados',
+  'validate_ai_traffic.doneWhen': 'Las visitas de IA a {pages} superan la cifra actual.',
+
+  'validate_ga4.title': 'Volver a revisar los eventos clave de las visitas de IA a {pages}',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Comparar con {n} evento clave, la cifra actual de {first}',
+    other: 'Comparar con {n} eventos clave, la cifra actual de {first}',
+  },
+  'validate_ga4.how.wait': 'Esperar dos semanas después de que los cambios estén publicados',
+  'validate_ga4.doneWhen':
+    'Los eventos clave de las visitas de IA a {pages} superan la cifra actual.',
+
+  'review_link_plan.title': 'Revisar los enlaces sugeridos, empezando por {linkSource}',
+  'review_link_plan.how.pair': 'En {linkSource}, añadir un enlace a {linkTarget}',
+  'review_link_plan.how.anchor': 'Usar un texto de enlace como {anchor}',
+  'review_link_plan.how.reason.sells': '{linkTarget} es donde se producen sus ventas',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} convierte las visitas en eventos clave mejor que la mayoría de sus páginas',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} es una página que vende, como la de precios',
+  'review_link_plan.how.reason.new_page': '{linkTarget} es nueva y la IA aún no le envía visitas',
+  'review_link_plan.how.others': {
+    one: 'Revisar del mismo modo el otro enlace sugerido y descartarlo si no encaja',
+    other: 'Revisar del mismo modo los otros {n} enlaces sugeridos y descartar los que no encajen',
+  },
+  'review_link_plan.doneWhen':
+    'Ha conservado los enlaces sugeridos que encajan y descartado el resto.',
 };
