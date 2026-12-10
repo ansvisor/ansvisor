@@ -94,6 +94,12 @@ The **Outreach list** tab turns the gap sites into a work list. It lists the sam
 
 It follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses.
 
+## Stores left out of the Outreach list
+
+The Outreach list leaves out stores, marketplaces and companies' own sites. They sell their own products and won't feature another brand's, so they aren't sites to reach out to. Ansvisor knows them from the site's type, or from its cited pages: product and category pages, or titles such as "Buy online". It reads nothing new to tell.
+
+**Stores and company sites left out**, above the table, counts them, and its (i) says why. To track one that competes with you, add it on the **Competitors** page.
+
 ## Search domains and URLs
 
 Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again.
