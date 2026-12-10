@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [tracking snippet, connect google analytics, connect search console, data sources, install snippet, check again, tracking code not detected]
 synonyms: [set up ai traffic, add tracking code, link analytics, ga4, gsc, send the snippet to my developer]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -26,7 +26,7 @@ Until the snippet is seen on your site, the **Overview** tab opens with **Tracki
 
 Add it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.
 
-On the cloud, the same snippet is offered at the end of brand setup, on **Connect your site**. Until its first visit, it's also the first step of **Finish setting up** on the Action Center's **Today** tab.
+Brand setup doesn't ask for the snippet: add it when you're ready. The same snippet is also in **Settings › Brands**, on your brand's **Tracking** tab.
 
 ## Check that the snippet works
 

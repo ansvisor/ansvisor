@@ -607,7 +607,8 @@
         "hide setup",
         "show setup again",
         "product feed",
-        "product catalog"
+        "product catalog",
+        "tracking snippet optional"
       ],
       "synonyms": [
         "first steps",
@@ -618,23 +619,23 @@
         "reopen setup card"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
-          "text": "These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done."
+          "text": "These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab (the AI Traffic snippet waits in its **Grow and measure** phase), where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done."
         },
         {
           "heading": "The 7 steps",
-          "text": "- Add the AI Traffic snippet.\n- Set your KPIs.\n- Add at least 3 competitors.\n- Add at least 3 topics.\n- Add 3 prompts per topic.\n- Connect Google Search Console.\n- Connect Google Analytics.\n\nThe snippet comes first, because AI Traffic shows no AI visits, conversions or revenue without it. It's done when its first visit arrives.\n\nEach step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day."
+          "text": "- Set your KPIs.\n- Add at least 3 competitors.\n- Add at least 3 topics.\n- Add 3 prompts per topic.\n- Connect Google Search Console.\n- Connect Google Analytics.\n- Add the AI Traffic snippet.\n\nThe snippet comes last and is optional: add it once you've seen your first results. Without it, AI Traffic shows no AI visits, conversions or revenue. It's done when its first visit arrives.\n\nEach step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day."
         },
         {
           "heading": "Online stores: add your product feed",
-          "text": "A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step right after the snippet: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step."
+          "text": "A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step, first in the list: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step."
         },
         {
-          "heading": "Search Console and Analytics",
-          "text": "**Connect Google Search Console** and **Connect Google Analytics** are optional. A skipped one counts as done, and you can still connect later from Settings. Without either one, prompt and content suggestions are less accurate."
+          "heading": "Optional steps",
+          "text": "**Connect Google Search Console**, **Connect Google Analytics** and **Add the AI Traffic snippet** are optional. A skipped one counts as done, and you can still add it later: Google from Settings, the snippet from **AI Referral Traffic**. Without Search Console or Analytics, prompt and content suggestions are less accurate."
         },
         {
           "heading": "Hide the card",
@@ -863,7 +864,7 @@
         },
         {
           "heading": "Finish setting up",
-          "text": "The set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back."
+          "text": "The set-up steps (KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, and the optional AI traffic snippet waits in its **Grow and measure** phase, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back."
         },
         {
           "heading": "Prompts waiting · plan full",
@@ -1235,7 +1236,7 @@
         "send the snippet to my developer"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -1247,7 +1248,7 @@
         },
         {
           "heading": "Add the tracking snippet",
-          "text": "Until the snippet is seen on your site, the **Overview** tab opens with **Tracking code not detected on** your domain, the steps to add it and the snippet itself. **Install** in the Data sources strip opens it too; once the snippet is seen, the button reads **Code**. The page fills in your own address and tracking code, so copy it rather than typing it.\n\nAdd it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.\n\nOn the cloud, the same snippet is offered at the end of brand setup, on **Connect your site**. Until its first visit, it's also the first step of **Finish setting up** on the Action Center's **Today** tab."
+          "text": "Until the snippet is seen on your site, the **Overview** tab opens with **Tracking code not detected on** your domain, the steps to add it and the snippet itself. **Install** in the Data sources strip opens it too; once the snippet is seen, the button reads **Code**. The page fills in your own address and tracking code, so copy it rather than typing it.\n\nAdd it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.\n\nBrand setup doesn't ask for the snippet: add it when you're ready. The same snippet is also in **Settings › Brands**, on your brand's **Tracking** tab."
         },
         {
           "heading": "Check that the snippet works",
@@ -4572,7 +4573,7 @@
         "plan already active",
         "how do you want to start",
         "sample brand",
-        "connect your site",
+        "tracking snippet after setup",
         "trial starts by itself"
       ],
       "synonyms": [
@@ -4584,17 +4585,17 @@
         "set up a brand after buying",
         "start the free trial",
         "explore the demo",
-        "add the tracking snippet during setup",
-        "send the snippet to my developer",
+        "does setup ask for the tracking code",
+        "connect your site",
         "brand limit",
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-07",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
-          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, then on the cloud an optional last screen, **Connect your site**. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
+          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
         },
         {
           "heading": "On the cloud: the trial starts by itself",
@@ -4645,12 +4646,12 @@
           "text": "When you add a brand with **Add Brand** and its site looks like an online store, an optional step, **Your product feed**, follows the competitors; the competitors step's button says **Continue** instead.\n\nPaste your product feed's URL, such as a Google product feed (XML) or your store's CSV export, and select **Add feed & start tracking**. The feed is added to the brand's product catalog and read right away, then every day, so your prices, stock and products can show in AI shopping answers from the first run. **Skip & start tracking** finishes without one; you can add it later in **Settings › Integrations › Product catalog**."
         },
         {
-          "heading": "Last, optional: Connect your site",
-          "text": "On the cloud, once **Start tracking with N competitors** has started your brand's first run, **Connect your site** shows your brand's AI Traffic snippet: one line for your site's head. Without it, AI Traffic shows no AI visits, conversions or revenue.\n\n1. Copy the snippet with the copy button.\n2. Paste it just before the head closes on every page of your site, then publish.\n3. Click **Check again** to see whether your home page has it.\n\nSomeone else edits your site? **Email this to my developer** opens your email app with the snippet and these steps; **Copy message** copies the same text.\n\n**Done, go to my dashboard** and **I'll do it later** both open **Prompts › Tracked Prompts** while the first run goes on, with its progress above the table. If you skip it, the snippet stays first in **Finish setting up** on the Action Center's **Today** tab."
+          "heading": "The AI Traffic snippet comes later",
+          "text": "Setup never asks you to add code to your site. Once you've seen your first results and want to measure the visits AI assistants send you, add your brand's AI Traffic snippet: one line for your site's head. Without it, AI Traffic shows no AI visits, conversions or revenue; everything else works.\n\nYou'll find it on **AI Referral Traffic** in the sidebar, and in **Settings › Brands**, on your brand's **Tracking** tab. Someone else edits your site? **Email this to my developer** on **AI Referral Traffic** opens your email app with the snippet and the steps."
         },
         {
           "heading": "Set up your brand with a plan active",
-          "text": "Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once; **Connect your site** follows. If you leave part-way, you pick up where you stopped. Admins who want to change or cancel the plan first can use **Manage your plan** under the steps: it opens Billing, and setup waits for half an hour. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing."
+          "text": "Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. Admins who want to change or cancel the plan first use **Manage your plan** under the steps: it opens Billing, and setup waits for half an hour. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing."
         },
         {
           "heading": "A brand set up before choosing a plan",
@@ -4754,7 +4755,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -4774,7 +4775,7 @@
         },
         {
           "heading": "Add the tracking snippet",
-          "text": "The optional tracking snippet fills **AI Referral Traffic**: real visits that arrive on your site from AI answer engines. On the cloud, setup ends with **Connect your site**, which offers it. Skipped it? It's the first step of **Finish setting up** on **Today**. You can also add it yourself:\n\n1. Pick **AI Referral Traffic** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.\n2. Copy the snippet.\n3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.\n\nOnce the snippet sends a visit, **Tracking snippet** in the **Data sources** strip shows it as active, with the time of the last visit."
+          "text": "The optional tracking snippet fills **AI Referral Traffic**: real visits that arrive on your site from AI answer engines. Setup doesn't ask for it: add it whenever you're ready, once you've seen your first results. To add it:\n\n1. Pick **AI Referral Traffic** in the sidebar. Until the snippet sends its first visit, the code is shown at the top of the page. After that, **Code** beside **Tracking snippet** in the **Data sources** strip shows it again.\n2. Copy the snippet.\n3. Paste it into the head section of your site's pages, just before the head closes. On WordPress, use a header injection plugin; on a static site, edit your template.\n\nOnce the snippet sends a visit, **Tracking snippet** in the **Data sources** strip shows it as active, with the time of the last visit."
         },
         {
           "heading": "While the first tracking runs",

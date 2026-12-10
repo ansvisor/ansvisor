@@ -601,16 +601,6 @@
       "workspaceFailed": "Çalışma alanınız kurulamadı. Lütfen tekrar deneyin.",
       "startingTitle": "Ücretsiz denemeniz başlıyor…",
       "startingText": "{days} gün, kart gerekmez. Birkaç saniye sürer."
-    },
-    "connectSite": {
-      "trackingStarted": "İlk takip işleminiz başladı.",
-      "title": "Sitenizi bağlayın",
-      "intro": "Sitenizin head etiketindeki tek bir satır; ChatGPT, Gemini, Perplexity ve diğer AI asistanlarından gelen ziyaretleri ve ulaştıkları sayfaları sayar. Bu olmadan AI Trafik boş kalır. İsteğe bağlıdır: daha sonra da ekleyebilirsiniz.",
-      "found": "{domain} üzerinde bulundu. AI ziyaretleri geldikçe AI Trafik bölümünde gösterilir.",
-      "tagManager": "Etiket yöneticisi mi kullanıyorsunuz? Oraya ekleyin: ilk AI ziyaretinden sonra AI Trafik bölümünde gösterilir.",
-      "done": "Bitti, kontrol panelime git",
-      "later": "Daha sonra yapacağım",
-      "laterNote": "Aksiyon Merkezi'nin Bugün sekmesindeki Kurulumu tamamla alanında ilk sırada kalır."
     }
   },
   "planOffer": {

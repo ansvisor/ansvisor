@@ -601,16 +601,6 @@
       "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw.",
       "startingTitle": "Je gratis proefperiode wordt gestart…",
       "startingText": "{days} dagen, geen kaart nodig. Dit duurt een paar seconden."
-    },
-    "connectSite": {
-      "trackingStarted": "Uw eerste trackingronde is gestart.",
-      "title": "Koppel uw site",
-      "intro": "Eén regel in de head van uw site telt bezoeken via ChatGPT, Gemini, Perplexity en andere AI-assistenten, plus de pagina's waarop ze binnenkomen. Zonder deze regel blijft AI Traffic leeg. Dit is optioneel: u kunt het later toevoegen.",
-      "found": "Gevonden op {domain}. AI-bezoeken verschijnen in AI Traffic zodra ze binnenkomen.",
-      "tagManager": "Gebruikt u een tagmanager? Voeg het daar toe: AI Traffic toont het na het eerste AI-bezoek.",
-      "done": "Klaar, ga naar mijn dashboard",
-      "later": "Ik doe dit later",
-      "laterNote": "Dit blijft bovenaan staan bij Afronden van configuratie, op het tabblad Vandaag van het Action Center."
     }
   },
   "planOffer": {
