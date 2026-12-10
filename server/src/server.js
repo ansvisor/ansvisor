@@ -1078,14 +1078,15 @@ server.listen(PORT, async () => {
     startDailySuggestions();
     // Chat's agents (W2-16): every minute the web fires due schedules and sweeps.
     startChatAgentTicks();
-    // The impact ledger (CHAT-22 §2): each shipped change measured at 7,
-    // 14, 30 and 90 days against a control set, nightly, from the Insights
-    // rollups only (no engine query, no model call).
-    startImpactLedger();
     // Follow-up checks (CHAT-20 §13): hourly, from scheduled tracking data and the
     // impact ledger only (no engine query, no model call).
     startFollowUpChecks();
   }
+
+  // The impact ledger (CHAT-22 §2): each shipped change measured at 7, 14,
+  // 30 and 90 days against a control set, nightly, from the Insights rollups
+  // only (no engine query, no model call). Every workspace, Chat on or not.
+  startImpactLedger();
 
   // The free report cards from www.ansvisor.com's form (lib/report-card):
   // Ansvisor's own marketing, so the cloud server's only. Every minute the

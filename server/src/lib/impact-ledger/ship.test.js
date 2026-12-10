@@ -410,18 +410,18 @@ describe('shipCmsPublish', () => {
     expect(db.tables.impact_measurements).toHaveLength(1);
   });
 
-  it('reads and writes nothing with CHAT_AGENTIC off', async () => {
+  it('writes the ship event with CHAT_AGENTIC off, and for a workspace CHAT_AGENTIC_ORGS doesn’t list', async () => {
     delete process.env.CHAT_AGENTIC;
-    const db = useDb(world());
-    expect(await record(db)).toBeNull();
-    expect(db.calls).toEqual([]);
-  });
+    const off = useDb(world());
+    expect(await record(off)).not.toBeNull();
+    expect(off.tables.ship_events).toHaveLength(1);
+    expect(off.tables.impact_measurements).toHaveLength(1);
 
-  it('writes nothing for a workspace CHAT_AGENTIC_ORGS doesn’t list', async () => {
+    process.env.CHAT_AGENTIC = 'true';
     process.env.CHAT_AGENTIC_ORGS = '22222222-2222-2222-2222-222222222222';
-    const db = useDb(world());
-    expect(await record(db)).toBeNull();
-    expect(db.calls.filter((c) => c.op !== 'select')).toEqual([]);
+    const unlisted = useDb(world());
+    expect(await record(unlisted)).not.toBeNull();
+    expect(unlisted.tables.ship_events).toHaveLength(1);
   });
 
   it('never throws: a failed write is logged by code and the page stays published', async () => {
