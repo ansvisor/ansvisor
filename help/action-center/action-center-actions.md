@@ -1,7 +1,7 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
+keywords: [actions, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, start here, open actions, at risk, opportunities]
 synonyms: [recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-10
@@ -9,7 +9,7 @@ last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
@@ -68,6 +68,17 @@ The **Open actions** card reads like "55 open actions", "3 new since your last v
 - **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.
 
 Actions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**.
+
+## When a finding becomes an action
+
+The nightly run opens an action only when it can say four things:
+
+- **What it is about**: the prompts, pages, topics, competitors, sites or search queries, by name. "Your visibility fell" alone names nothing.
+- **Where**: a page's address, a suggested new page, the site to be mentioned on, or the AI answers of the prompts it names.
+- **Done when**: how you, or Ansvisor, know the work is finished.
+- **Evidence**: the signals it was found from.
+
+A finding that can't say all four stays a signal on the **Signals** tab, and the next finding in line takes its place that night. It is checked again each night as more data arrives. A drop across your brand names the prompts that fell most, so its action says which answers to win back.
 
 ## Action codes
 
