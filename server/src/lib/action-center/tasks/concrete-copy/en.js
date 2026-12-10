@@ -216,4 +216,99 @@ export default {
   'analyze_winning_pages.how.note':
     'Note what they share: a direct answer, a list, a table, a date',
   'analyze_winning_pages.doneWhen': 'You have the two or three things the cited pages share.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2). list: the first prompts quoted, and how many more;
+  // topic: the topic quoted; path: a new page's suggested address; closest:
+  // the closest page the site has, by its path (closestUrl: its address);
+  // folder: the folder the site keeps such pages in.
+  'prompts.more': {
+    one: '{list} and {n} more',
+    other: '{list} and {n} more',
+  },
+  'path.guides': 'guides',
+  'path.compare': 'compare',
+  'path.glossary': 'glossary',
+  'path.help': 'help',
+  'path.resources': 'resources',
+  'newPage.where': 'New page · suggested address {path}',
+  'newPage.why': 'None of your pages answers these prompts yet.',
+  'newPage.why.closest':
+    'None of your pages answers these prompts yet. The closest is {closest}: check it first.',
+  'newPage.why.folder': 'Your site keeps pages like this under {folder}.',
+
+  'analyze_topic_gap.title': 'See which prompts in {topic} leave you out',
+  'analyze_topic_gap.where': 'This action’s Affected tab, under {topic}',
+  'analyze_topic_gap.how.open': 'Read each prompt’s days seen on each platform',
+  'analyze_topic_gap.how.cited': 'Note the sites cited in your place',
+  'analyze_topic_gap.how.mark': 'Mark the prompts where you’re never seen',
+  'analyze_topic_gap.doneWhen':
+    'You know which prompts in {topic} leave you out, and who is cited instead.',
+
+  'cluster_prompts.title': 'Group {subject} by the question they ask',
+  'cluster_prompts.how.group': 'Put together the prompts one answer covers: {list}',
+  'cluster_prompts.how.heading': 'Give each group one heading on the page',
+  'cluster_prompts.doneWhen': {
+    one: 'The prompt sits under a heading.',
+    other: 'Each of the {n} prompts sits under one heading.',
+  },
+
+  'identify_new_content_need.title': 'Confirm no page of yours answers {subject}',
+  'identify_new_content_need.how.closest':
+    'Open {closestUrl}, the closest page you have, and check whether it answers {q}',
+  'identify_new_content_need.how.search': 'Search your site for a page that answers {q}',
+  'identify_new_content_need.how.instead': 'If one does, update it instead of writing a new page',
+  'identify_new_content_need.doneWhen.path':
+    'A new page at {path} is confirmed, or an existing page chosen instead.',
+  'identify_new_content_need.doneWhen':
+    'A new page is confirmed, or an existing page chosen instead.',
+
+  'create_content_brief.title.newPage': 'Brief the new page {path} for {subject}',
+  'create_content_brief.how.headings': 'Make each prompt a heading: {list}',
+  'create_content_brief.how.structure.comparison':
+    'Plan a table comparing the options these prompts ask about',
+  'create_content_brief.how.structure.best_of':
+    'Plan a ranked list, with a one-line reason for each pick',
+  'create_content_brief.how.structure.guide': 'Plan the steps in order, one heading each',
+  'create_content_brief.how.structure.definition':
+    'Open with a two-sentence definition, then the details',
+  'create_content_brief.how.structure.buying_guide':
+    'Plan how to choose, criterion by criterion, with the products that fit each',
+
+  'create_content_draft.how.answerEach':
+    'Under each heading, answer its prompt in the first 40–60 words',
+  'create_content_draft.how.proof.ecommerce':
+    'Show the products that fit each prompt, with price and the feature that decides it',
+  'create_content_draft.how.proof.b2b':
+    'Say who each answer is for, what it costs and one customer example',
+  'create_content_draft.how.proof.b2c':
+    'Say what it costs, where it’s available and how to book or sign up',
+  'create_content_draft.how.proof.app': 'Show each step in your app, with a screenshot',
+  'create_content_draft.how.proof.none': 'Back each answer with a fact, a number or an example',
+  'create_content_draft.doneWhen.newPage':
+    'The draft for {path} answers {list}, each under its own heading.',
+  'create_content_draft.doneWhen.list':
+    'A draft answers {list}, each under its own heading, and is ready to publish.',
+
+  'add_internal_links.newPage.title': 'Link {closest} to the new page {path}',
+  'add_internal_links.newPage.how.open': 'Open {closestUrl}',
+  'add_internal_links.newPage.how.link': 'Add a link to {path} on words that name {topic}',
+  'add_internal_links.newPage.doneWhen': '{closest} links to {path}.',
+
+  'publish_content.title.newPage': 'Publish {path}',
+  'publish_content.how.track': {
+    one: 'Keep its prompt tracked',
+    other: 'Keep its {n} prompts tracked',
+  },
+  'publish_content.doneWhen.newPage': '{path} is live and answers {list}.',
+
+  'optimize_content.how.answerEach':
+    'Answer each of {list} under its own heading, in its first sentences',
+
+  'validate_topic_sov.title': 'Check the prompts in {topic} again after the change',
+  'validate_topic_sov.where': 'This action’s Affected tab, under {topic}',
+  'validate_topic_sov.how.wait': 'Wait for two weeks of runs after the page is live',
+  'validate_topic_sov.how.compare': 'Compare each prompt’s days seen on each platform with today',
+  'validate_topic_sov.doneWhen':
+    'You’re seen more often on the prompts in {topic} than when the action opened.',
 };

@@ -46,6 +46,8 @@ function mockDb({
   brand = null,
   // Someone acted on the stale action before tonight's pass replaced it.
   staleKept = false,
+  // Any other table's rows, or `{ error }` for a failed read.
+  tables = {},
 } = {}) {
   // `log` keeps the order of the writes across tables.
   const writes = { inserted: [], updated: [], upserted: [], log: [] };
@@ -111,6 +113,8 @@ function mockDb({
       }
       if (table === 'action_candidates') return { data: candidates, error: null };
       if (table === 'prompt_volumes') return { data: promptVolumes, error: null };
+      if (tables[table]?.error) return { data: null, error: tables[table].error };
+      if (tables[table]) return { data: tables[table], error: null };
       return { data: [], error: null };
     }
 
@@ -963,6 +967,63 @@ describe('the task plan the action is created with', () => {
         sources: new Set([...ALL_SOURCES, 'topics']),
       });
       expect(categoryPageFor).not.toHaveBeenCalled();
+    });
+
+    /** Its prompts by name, a new page's address and the proof a store needs (AC maturity PR 2). */
+    const PROMPTS = [
+      {
+        id: '44444444-4444-4444-8444-444444444441',
+        text: 'how to make cold brew',
+        is_active: true,
+      },
+      { id: '44444444-4444-4444-8444-444444444442', text: 'cold brew ratio', is_active: true },
+    ];
+    const task = (writes, key) =>
+      writes.inserted
+        .find((w) => w.table === 'action_tasks')
+        .rows.find((row) => row.task_key === key);
+
+    it("names its prompts and the new page's address in its tasks", async () => {
+      const writes = mockDb({
+        signals: [topicSignal()],
+        brand: { site_type: 'ecommerce' },
+        tables: {
+          prompts: PROMPTS,
+          site_pages: [{ url: 'https://shop.example/journal/espresso-guide', title: 'Espresso' }],
+        },
+      });
+      await generateActionsForBrand(BRAND, {
+        now: NOW,
+        sources: new Set([...ALL_SOURCES, 'topics']),
+      });
+      const brief = task(writes, 'create_content_brief');
+      expect(brief.details.where).toBe('New page · suggested address /guides/cold-brew');
+      expect(brief.details.how).toContain(
+        'Make each prompt a heading: “how to make cold brew” and “cold brew ratio”',
+      );
+      expect(task(writes, 'create_content_draft').details.how).toContain(
+        'Show the products that fit each prompt, with price and the feature that decides it',
+      );
+    });
+
+    it('plans its tasks as before when they cannot be read', async () => {
+      const { logger } = await import('../logger.js');
+      logger.warn.mockClear();
+      const writes = mockDb({
+        signals: [topicSignal()],
+        brand: { site_type: 'ecommerce' },
+        tables: { prompts: PROMPTS, site_pages: { error: { message: 'timeout' } } },
+      });
+      await generateActionsForBrand(BRAND, {
+        now: NOW,
+        sources: new Set([...ALL_SOURCES, 'topics']),
+      });
+      expect(taskRows(writes)).toContain('create_content_brief');
+      expect(task(writes, 'create_content_brief').details.where).not.toContain('suggested address');
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.objectContaining({ err: 'site_pages read: timeout' }),
+        "[actions] tasks' prompts and pages not read",
+      );
     });
   });
 

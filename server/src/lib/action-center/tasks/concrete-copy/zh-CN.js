@@ -181,4 +181,73 @@ export default {
   'analyze_winning_pages.how.open': '打开 {subject} 的回答中被引用的页面',
   'analyze_winning_pages.how.note': '记下它们的共同点：直接回答、列表、表格、日期',
   'analyze_winning_pages.doneWhen': '您已找出被引用页面共有的两三个特点。',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2); en.js describes the values.
+  'prompts.more': { other: '{list} 及另外 {n} 个' },
+  'path.guides': 'guides',
+  'path.compare': 'compare',
+  'path.glossary': 'glossary',
+  'path.help': 'help',
+  'path.resources': 'resources',
+  'newPage.where': '新页面 · 建议地址 {path}',
+  'newPage.why': '您还没有页面回答这些 Prompt。',
+  'newPage.why.closest': '您还没有页面回答这些 Prompt。最接近的是 {closest}：请先检查它。',
+  'newPage.why.folder': '您的网站将此类页面放在 {folder} 下。',
+
+  'analyze_topic_gap.title': '查看 {topic} 中哪些 Prompt 没有提及您',
+  'analyze_topic_gap.where': '此行动的“受影响项”标签页中的 {topic}',
+  'analyze_topic_gap.how.open': '查看您在每个 Prompt、每个平台上出现的天数',
+  'analyze_topic_gap.how.cited': '记下取代您被引用的网站',
+  'analyze_topic_gap.how.mark': '标记您从未出现过的 Prompt',
+  'analyze_topic_gap.doneWhen':
+    '您清楚 {topic} 中哪些 Prompt 没有提及您，以及取而代之被引用的是谁。',
+
+  'cluster_prompts.title': '按所问的问题对 {subject} 分组',
+  'cluster_prompts.how.group': '把一个回答就能覆盖的 Prompt 放在一起：{list}',
+  'cluster_prompts.how.heading': '在页面上为每组设一个标题',
+  'cluster_prompts.doneWhen': { other: '{n} 个 Prompt 都已各自归入一个标题下。' },
+
+  'identify_new_content_need.title': '确认您没有页面回答 {subject}',
+  'identify_new_content_need.how.closest': '打开您最接近的页面 {closestUrl}，检查它是否回答了 {q}',
+  'identify_new_content_need.how.search': '在您的网站上搜索回答 {q} 的页面',
+  'identify_new_content_need.how.instead': '如果有，就更新该页面，而不是新写一个页面',
+  'identify_new_content_need.doneWhen.path': '已确认在 {path} 新建页面，或已改选一个现有页面。',
+  'identify_new_content_need.doneWhen': '已确认要新建页面，或已改选一个现有页面。',
+
+  'create_content_brief.title.newPage': '为回答 {subject} 的新页面 {path} 撰写简报',
+  'create_content_brief.how.headings': '把每个 Prompt 设为一个标题：{list}',
+  'create_content_brief.how.structure.comparison': '规划一张表格，对比这些 Prompt 所问的选项',
+  'create_content_brief.how.structure.best_of': '规划一个排名列表，每项附一句入选理由',
+  'create_content_brief.how.structure.guide': '按顺序规划步骤，每步一个标题',
+  'create_content_brief.how.structure.definition': '以两句话的定义开头，再展开细节',
+  'create_content_brief.how.structure.buying_guide':
+    '按标准逐条规划如何选择，并列出符合每条标准的产品',
+
+  'create_content_draft.how.answerEach': '在每个标题下，用开头 60–100 字回答对应的 Prompt',
+  'create_content_draft.how.proof.ecommerce':
+    '展示符合每个 Prompt 的产品，附上价格和起决定作用的特点',
+  'create_content_draft.how.proof.b2b': '说明每个回答适合谁、费用多少，并给出一个客户案例',
+  'create_content_draft.how.proof.b2c': '说明费用、适用地区，以及如何预约或注册',
+  'create_content_draft.how.proof.app': '用截图展示您应用中的每个步骤',
+  'create_content_draft.how.proof.none': '用事实、数字或示例支撑每个回答',
+  'create_content_draft.doneWhen.newPage': '{path} 的草稿回答了 {list}，每个都在各自的标题下。',
+  'create_content_draft.doneWhen.list': '草稿回答了 {list}，每个都在各自的标题下，且已可发布。',
+
+  'add_internal_links.newPage.title': '从 {closest} 链接到新页面 {path}',
+  'add_internal_links.newPage.how.open': '打开 {closestUrl}',
+  'add_internal_links.newPage.how.link': '在指代 {topic} 的文字上添加指向 {path} 的链接',
+  'add_internal_links.newPage.doneWhen': '{closest} 已链接到 {path}。',
+
+  'publish_content.title.newPage': '发布 {path}',
+  'publish_content.how.track': { other: '继续跟踪它的 {n} 个 Prompt' },
+  'publish_content.doneWhen.newPage': '{path} 已上线，并回答了 {list}。',
+
+  'optimize_content.how.answerEach': '为 {list} 各设一个标题，并在其开头几句中作答',
+
+  'validate_topic_sov.title': '更改后再次检查 {topic} 中的 Prompt',
+  'validate_topic_sov.where': '此行动的“受影响项”标签页中的 {topic}',
+  'validate_topic_sov.how.wait': '页面上线后，等待两周的运行数据',
+  'validate_topic_sov.how.compare': '将您在每个 Prompt、每个平台上出现的天数与今天对比',
+  'validate_topic_sov.doneWhen': '您在 {topic} 中的 Prompt 上出现的频率高于行动开启时。',
 };

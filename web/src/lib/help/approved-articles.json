@@ -469,7 +469,11 @@
         "re-plan",
         "task language",
         "tasks in english",
-        "brand language"
+        "brand language",
+        "suggested address",
+        "new page address",
+        "topic prompts",
+        "closest page"
       ],
       "synonyms": [
         "steps",
@@ -487,6 +491,10 @@
         {
           "heading": "What a task tells you",
           "text": "Open a task to see:\n\n- **What**, **URL** (the exact page), **Where** and **Why**;\n- **Change**: the text before and after, or the text to add;\n- **How**: one step per line;\n- **Done when** and **How we check**;\n- **Type** (Content, On-page, Technical, Outreach, PR or Product), **Effort** and **Role**.\n\nClick **Edit** to change any of them."
+        },
+        {
+          "heading": "Tasks for a topic",
+          "text": "A topic action's tasks name its prompts: the first three, and how many more. A page to write gets **Where** \"New page · suggested address\", such as /guides/cold-brew. **Why** says no page on your site is linked to those prompts yet and, when one of your pages comes close, names it so you can check it first. A task links that page to the new one.\n\nThe address uses the folder your site keeps such pages in, such as /blog, else one that fits the page and the **Site type** in the brand settings. The brief plans its shape, such as a comparison table or steps in order. The draft asks for the proof your kind of site needs: products and prices for a store, who it's for and a customer example for B2B, price, where it's available and how to book for a B2C service, screenshots for an app."
         },
         {
           "heading": "The language tasks are written in",

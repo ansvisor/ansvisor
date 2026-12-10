@@ -69,6 +69,7 @@ import { orderByPriority, scoreCandidate } from './candidates.js';
 import { priorityColumns, promptIdsOf, scorePriority } from './priority.js';
 import { kindTrackOrNone, loadPromptDemand } from './priority-data.js';
 import { withWorkScope } from './work-scope.js';
+import { readWorkContext } from './tasks/work-context.js';
 import { PLAY_DEFINITIONS, categoryPagePlay, choosePlay } from './playbooks.js';
 import { categoryPageFor } from './category-play.js';
 import { siteTypeOf } from '../content-page-types.js';
@@ -308,6 +309,23 @@ async function playedPayload(brandId, definitionId, payload) {
   }
 }
 
+/**
+ * What the tasks can name beyond the payload (tasks/work-context.js): its
+ * prompts' texts, the brand's kind of site and, for a page to write, the
+ * brand's pages. Best effort: a failed read plans the tasks as before.
+ */
+async function workContext(brandId, definitionId, payload) {
+  try {
+    return await readWorkContext(brandId, payload);
+  } catch (err) {
+    logger.warn(
+      { brandId, definitionId, err: err.message },
+      "[actions] tasks' prompts and pages not read",
+    );
+    return null;
+  }
+}
+
 async function openCycle({
   brandId,
   definition,
@@ -347,7 +365,8 @@ async function openCycle({
   // — not from the kind alone (#818 phase 5). Two brands with the same
   // problem and different integrations get different lists here. Its tasks
   // are written in the brand's language.
-  const plan = planTasks(definition, { sources: available, payload, signals, language });
+  const work = await workContext(brandId, definition.id, payload);
+  const plan = planTasks(definition, { sources: available, payload, signals, language, work });
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
       action_id: inserted.id,

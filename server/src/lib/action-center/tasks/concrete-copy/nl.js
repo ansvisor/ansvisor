@@ -231,4 +231,100 @@ export default {
     'Noteer wat ze delen: een direct antwoord, een lijst, een tabel, een datum',
   'analyze_winning_pages.doneWhen':
     'U hebt de twee of drie dingen die de geciteerde pagina’s gemeen hebben.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC maturity plan, PR 2).
+  'prompts.more': {
+    one: '{list} en nog {n}',
+    other: '{list} en nog {n}',
+  },
+  'path.guides': 'gidsen',
+  'path.compare': 'vergelijken',
+  'path.glossary': 'woordenlijst',
+  'path.help': 'help',
+  'path.resources': 'bronnen',
+  'newPage.where': 'Nieuwe pagina · voorgesteld adres {path}',
+  'newPage.why': 'Nog geen van uw pagina’s beantwoordt deze prompts.',
+  'newPage.why.closest':
+    'Nog geen van uw pagina’s beantwoordt deze prompts. De dichtstbijzijnde is {closest}: controleer die eerst.',
+  'newPage.why.folder': 'Uw site plaatst pagina’s zoals deze onder {folder}.',
+
+  'analyze_topic_gap.title': 'Bekijk bij welke prompts in {topic} u ontbreekt',
+  'analyze_topic_gap.where': 'Tabblad Betroffen van deze actie, onder {topic}',
+  'analyze_topic_gap.how.open': 'Lees per prompt op hoeveel dagen u op elk platform wordt gezien',
+  'analyze_topic_gap.how.cited': 'Noteer de sites die in uw plaats worden geciteerd',
+  'analyze_topic_gap.how.mark': 'Markeer de prompts waarbij u nooit wordt gezien',
+  'analyze_topic_gap.doneWhen':
+    'U weet bij welke prompts in {topic} u ontbreekt en wie in uw plaats wordt geciteerd.',
+
+  'cluster_prompts.title': 'Groepeer {subject} op de vraag die ze stellen',
+  'cluster_prompts.how.group': 'Zet de prompts samen die één antwoord kan dekken: {list}',
+  'cluster_prompts.how.heading': 'Geef elke groep één kop op de pagina',
+  'cluster_prompts.doneWhen': {
+    one: 'De prompt staat onder een kop.',
+    other: 'Elk van de {n} prompts staat onder één kop.',
+  },
+
+  'identify_new_content_need.title': 'Bevestig dat geen van uw pagina’s {subject} beantwoordt',
+  'identify_new_content_need.how.closest':
+    'Open {closestUrl}, de dichtstbijzijnde pagina die u hebt, en controleer of die {q} beantwoordt',
+  'identify_new_content_need.how.search': 'Zoek op uw site naar een pagina die {q} beantwoordt',
+  'identify_new_content_need.how.instead':
+    'Als er een is, werk die dan bij in plaats van een nieuwe pagina te schrijven',
+  'identify_new_content_need.doneWhen.path':
+    'Een nieuwe pagina op {path} is bevestigd, of er is in plaats daarvan een bestaande pagina gekozen.',
+  'identify_new_content_need.doneWhen':
+    'Een nieuwe pagina is bevestigd, of er is in plaats daarvan een bestaande pagina gekozen.',
+
+  'create_content_brief.title.newPage':
+    'Stel de briefing op voor de nieuwe pagina {path}, die {subject} beantwoordt',
+  'create_content_brief.how.headings': 'Maak van elke prompt een kop: {list}',
+  'create_content_brief.how.structure.comparison':
+    'Plan een tabel die de opties vergelijkt waarnaar deze prompts vragen',
+  'create_content_brief.how.structure.best_of':
+    'Plan een gerangschikte lijst, met een reden van één regel per keuze',
+  'create_content_brief.how.structure.guide': 'Plan de stappen op volgorde, elk met een eigen kop',
+  'create_content_brief.how.structure.definition':
+    'Begin met een definitie van twee zinnen, daarna de details',
+  'create_content_brief.how.structure.buying_guide':
+    'Plan de keuze criterium voor criterium, met de producten die bij elk criterium passen',
+
+  'create_content_draft.how.answerEach':
+    'Beantwoord onder elke kop de bijbehorende prompt in de eerste 40–60 woorden',
+  'create_content_draft.how.proof.ecommerce':
+    'Toon de producten die bij elke prompt passen, met de prijs en de doorslaggevende eigenschap',
+  'create_content_draft.how.proof.b2b':
+    'Zeg voor wie elk antwoord is en wat het kost, en geef één klantvoorbeeld',
+  'create_content_draft.how.proof.b2c':
+    'Zeg wat het kost, waar het beschikbaar is en hoe klanten kunnen boeken of zich aanmelden',
+  'create_content_draft.how.proof.app': 'Toon elke stap in uw app, met een screenshot',
+  'create_content_draft.how.proof.none':
+    'Onderbouw elk antwoord met een feit, een getal of een voorbeeld',
+  'create_content_draft.doneWhen.newPage':
+    'Het concept voor {path} beantwoordt {list}, elk onder een eigen kop.',
+  'create_content_draft.doneWhen.list':
+    'Een concept beantwoordt {list}, elk onder een eigen kop, en is klaar om te publiceren.',
+
+  'add_internal_links.newPage.title': 'Link vanaf {closest} naar de nieuwe pagina {path}',
+  'add_internal_links.newPage.how.open': 'Open {closestUrl}',
+  'add_internal_links.newPage.how.link':
+    'Voeg een link naar {path} toe op woorden die {topic} noemen',
+  'add_internal_links.newPage.doneWhen': '{closest} linkt naar {path}.',
+
+  'publish_content.title.newPage': 'Publiceer {path}',
+  'publish_content.how.track': {
+    one: 'Blijf de prompt van de pagina volgen',
+    other: 'Blijf de {n} prompts van de pagina volgen',
+  },
+  'publish_content.doneWhen.newPage': '{path} staat live en beantwoordt {list}.',
+
+  'optimize_content.how.answerEach':
+    'Beantwoord {list}, elk onder een eigen kop, in de eerste zinnen daaronder',
+
+  'validate_topic_sov.title': 'Controleer de prompts in {topic} opnieuw na de wijziging',
+  'validate_topic_sov.where': 'Tabblad Betroffen van deze actie, onder {topic}',
+  'validate_topic_sov.how.wait': 'Wacht twee weken aan runs af nadat de pagina live staat',
+  'validate_topic_sov.how.compare':
+    'Vergelijk per prompt het aantal dagen dat u op elk platform wordt gezien met vandaag',
+  'validate_topic_sov.doneWhen':
+    'U wordt vaker gezien bij de prompts in {topic} dan toen de actie werd geopend.',
 };

@@ -1,7 +1,7 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
 updated: 2026-12-10
@@ -24,6 +24,12 @@ Open a task to see:
 - **Type** (Content, On-page, Technical, Outreach, PR or Product), **Effort** and **Role**.
 
 Click **Edit** to change any of them.
+
+## Tasks for a topic
+
+A topic action's tasks name its prompts: the first three, and how many more. A page to write gets **Where** "New page · suggested address", such as /guides/cold-brew. **Why** says no page on your site is linked to those prompts yet and, when one of your pages comes close, names it so you can check it first. A task links that page to the new one.
+
+The address uses the folder your site keeps such pages in, such as /blog, else one that fits the page and the **Site type** in the brand settings. The brief plans its shape, such as a comparison table or steps in order. The draft asks for the proof your kind of site needs: products and prices for a store, who it's for and a customer example for B2B, price, where it's available and how to book for a B2C service, screenshots for an app.
 
 ## The language tasks are written in
 

@@ -245,4 +245,98 @@ export default {
     'Ortak yönlerini not edin: doğrudan bir yanıt, bir liste, bir tablo, bir tarih',
   'analyze_winning_pages.doneWhen':
     'Kaynak gösterilen sayfaların paylaştığı iki ya da üç özellik elinizde.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2; en.js explains the values).
+  'prompts.more': { other: '{list} ve {n} Prompt daha' },
+  'path.guides': 'rehber',
+  'path.compare': 'karsilastirma',
+  'path.glossary': 'sozluk',
+  'path.help': 'yardim',
+  'path.resources': 'kaynaklar',
+  'newPage.where': 'Yeni sayfa · önerilen adres {path}',
+  'newPage.why': "Sayfalarınızın hiçbiri henüz bu Prompt'lara yanıt vermiyor.",
+  'newPage.why.closest':
+    "Sayfalarınızın hiçbiri henüz bu Prompt'lara yanıt vermiyor. En yakını {closest} sayfası: önce onu kontrol edin.",
+  'newPage.why.folder': 'Siteniz bu tür sayfaları {folder} klasöründe tutuyor.',
+
+  'analyze_topic_gap.title': "{topic} konusunda hangi Prompt'ların sizi dışarıda bıraktığını görün",
+  'analyze_topic_gap.where': 'Bu aksiyonun Etkilenen sekmesi, {topic} konusu altında',
+  'analyze_topic_gap.how.open': 'Her Prompt için her platformda kaç gün göründüğünüzü okuyun',
+  'analyze_topic_gap.how.cited': 'Sizin yerinize kaynak gösterilen siteleri not edin',
+  'analyze_topic_gap.how.mark': "Hiç görünmediğiniz Prompt'ları işaretleyin",
+  'analyze_topic_gap.doneWhen':
+    "{topic} konusunda hangi Prompt'ların sizi dışarıda bıraktığını ve sizin yerinize kimin kaynak gösterildiğini biliyorsunuz.",
+
+  'cluster_prompts.title': "Prompt'ları sordukları soruya göre gruplayın: {subject}",
+  'cluster_prompts.how.group': "Tek bir yanıtın karşıladığı Prompt'ları bir araya getirin: {list}",
+  'cluster_prompts.how.heading': 'Sayfada her gruba tek bir başlık verin',
+  'cluster_prompts.doneWhen': { other: "{n} Prompt'un her biri tek bir başlığın altında." },
+
+  'identify_new_content_need.title':
+    '{subject} için yanıt veren bir sayfanız olmadığını doğrulayın',
+  'identify_new_content_need.how.closest':
+    'Elinizdeki en yakın sayfa olan {closestUrl} adresini açın ve {q} için yanıt verip vermediğini kontrol edin',
+  'identify_new_content_need.how.search': 'Sitenizde {q} için yanıt veren bir sayfa arayın',
+  'identify_new_content_need.how.instead':
+    'Varsa, yeni bir sayfa yazmak yerine o sayfayı güncelleyin',
+  'identify_new_content_need.doneWhen.path':
+    '{path} adresindeki yeni sayfa onaylandı ya da onun yerine mevcut bir sayfa seçildi.',
+  'identify_new_content_need.doneWhen':
+    'Yeni bir sayfa onaylandı ya da onun yerine mevcut bir sayfa seçildi.',
+
+  'create_content_brief.title.newPage':
+    '{subject} için {path} adresindeki yeni sayfanın brief’ini hazırlayın',
+  'create_content_brief.how.headings': "Her Prompt'u bir başlık yapın: {list}",
+  'create_content_brief.how.structure.comparison':
+    "Bu Prompt'ların sorduğu seçenekleri karşılaştıran bir tablo planlayın",
+  'create_content_brief.how.structure.best_of':
+    'Her seçim için tek satırlık bir gerekçe içeren sıralı bir liste planlayın',
+  'create_content_brief.how.structure.guide':
+    'Adımları sırasıyla, her birine bir başlık vererek planlayın',
+  'create_content_brief.how.structure.definition':
+    'İki cümlelik bir tanımla başlayın, ardından ayrıntılara geçin',
+  'create_content_brief.how.structure.buying_guide':
+    'Nasıl seçim yapılacağını ölçüt ölçüt, her birine uyan ürünlerle planlayın',
+
+  'create_content_draft.how.answerEach':
+    "Her başlığın altında, o başlığın Prompt'una ilk 40–60 kelimede yanıt verin",
+  'create_content_draft.how.proof.ecommerce':
+    "Her Prompt'a uyan ürünleri fiyatıyla ve seçimi belirleyen özelliğiyle gösterin",
+  'create_content_draft.how.proof.b2b':
+    'Her yanıtın kimin için olduğunu, maliyetini ve bir müşteri örneğini yazın',
+  'create_content_draft.how.proof.b2c':
+    'Fiyatını, nerede sunulduğunu ve nasıl rezervasyon ya da kayıt yapılacağını yazın',
+  'create_content_draft.how.proof.app': 'Her adımı uygulamanızda, bir ekran görüntüsüyle gösterin',
+  'create_content_draft.how.proof.none':
+    'Her yanıtı bir bilgi, bir rakam ya da bir örnekle destekleyin',
+  'create_content_draft.doneWhen.newPage':
+    '{path} adresindeki taslak {list} için, her birine kendi başlığı altında yanıt veriyor.',
+  'create_content_draft.doneWhen.list':
+    'Bir taslak {list} için, her birine kendi başlığı altında yanıt veriyor ve yayınlanmaya hazır.',
+
+  'add_internal_links.newPage.title':
+    '{closest} sayfasından {path} adresindeki yeni sayfaya bağlantı verin',
+  'add_internal_links.newPage.how.open': '{closestUrl} adresini açın',
+  'add_internal_links.newPage.how.link':
+    '{topic} konusunu anan sözcüklere {path} adresine giden bir bağlantı ekleyin',
+  'add_internal_links.newPage.doneWhen': '{closest} sayfası {path} adresine bağlantı veriyor.',
+
+  'publish_content.title.newPage': '{path} adresindeki sayfayı yayınlayın',
+  'publish_content.how.track': { other: "Sayfanın {n} Prompt'unu takip etmeye devam edin" },
+  'publish_content.doneWhen.newPage':
+    '{path} adresindeki sayfa yayında ve {list} için yanıt veriyor.',
+
+  'optimize_content.how.answerEach':
+    'Şunların her birine kendi başlığı altında, ilk cümlelerde yanıt verin: {list}',
+
+  'validate_topic_sov.title':
+    "Değişiklikten sonra {topic} konusundaki Prompt'ları yeniden kontrol edin",
+  'validate_topic_sov.where': 'Bu aksiyonun Etkilenen sekmesi, {topic} konusu altında',
+  'validate_topic_sov.how.wait':
+    'Sayfa yayına girdikten sonra iki haftalık çalıştırmaları bekleyin',
+  'validate_topic_sov.how.compare':
+    'Her Prompt için her platformda kaç gün göründüğünüzü bugünküyle karşılaştırın',
+  'validate_topic_sov.doneWhen':
+    "{topic} konusundaki Prompt'larda aksiyon açıldığındakinden daha sık görünüyorsunuz.",
 };

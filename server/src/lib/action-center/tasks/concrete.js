@@ -19,6 +19,7 @@ import { buildEvidence, platformLabel } from '../task-writer/evidence.js';
 import { onePage } from './templates.js';
 import { taskLocale } from './language.js';
 import { COPY } from './concrete-copy/index.js';
+import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -51,12 +52,19 @@ export function pageName(url) {
 const targetLabel = (target) =>
   typeof target === 'string' ? str(target) : str(target?.label) || str(target?.text);
 
+/** Prompts a step lists by name before "and N more". */
+const LISTED_PROMPTS = 3;
+
 /**
- * What an action's tasks can name: its prompts (the first, and how many
- * more), competitor, platforms, page, topic and the domains cited, from its
- * payload and its signals' evidence.
+ * What an action's tasks can name: its prompts (the first, how many more,
+ * and their texts), competitor, platforms, page, topic and the domains
+ * cited, from its payload and its signals' evidence. With `work`
+ * (work-context.js, read as a nightly action opens): its kept prompts'
+ * texts, which a topic action names only by id, and `site`, the brand's
+ * kind of site and pages, which a step's proof and a new page's address
+ * follow (AC maturity plan, PR 2).
  */
-export function actionFacts(payload = {}, signals = []) {
+export function actionFacts(payload = {}, signals = [], work = null) {
   const evidence = buildEvidence(list(signals));
   const entity = str(payload.targetEntity);
   const labels = list(payload.targets).map(targetLabel).filter(Boolean);
@@ -67,6 +75,7 @@ export function actionFacts(payload = {}, signals = []) {
     ...evidence.prompts.map((p) => p.text),
     ...named('prompts'),
     str(payload.promptText),
+    ...list(work?.prompts).map((p) => str(p?.text)),
   ]);
   const promptCount = Math.max(
     prompts.length,
@@ -89,9 +98,7 @@ export function actionFacts(payload = {}, signals = []) {
   );
   const rival = evidence.competitors[0];
   const rivalPage = rival ? ([...rival.pageEvents.values()][0]?.url ?? null) : null;
-  const creates =
-    payload.contentExists === false ||
-    list(payload.assets).some((asset) => asset?.decision === 'create');
+  const creates = writesNewPage(payload);
   return {
     prompt: prompts[0] ?? null,
     more: Math.max(0, promptCount - 1),
@@ -103,6 +110,15 @@ export function actionFacts(payload = {}, signals = []) {
     domains: evidence.domains.map((d) => d.domain).slice(0, 3),
     creates,
     work: payload.source === 'content_opportunity' ? str(payload.title) || null : null,
+    prompts,
+    assetType: str(payload.play?.assetType) || null,
+    site: work
+      ? {
+          type: str(work.siteType) || null,
+          pages: list(work.pages),
+          writesPage: creates,
+        }
+      : null,
   };
 }
 
@@ -223,7 +239,12 @@ const BUILDERS = {
     return {
       title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
-      how: [t('how.answer'), t('how.faq'), ...vs, t('how.publish')],
+      how: [
+        ctx.count > 1 ? t('how.answerEach') : t('how.answer'),
+        t('how.faq'),
+        ...vs,
+        t('how.publish'),
+      ],
       doneWhen: f.page ? t('doneWhen.page') : t('doneWhen'),
     };
   },
@@ -246,11 +267,18 @@ const BUILDERS = {
     if (!s && !f.work) return null;
     const { t } = ctx;
     const q = ctx.quote(f.prompt ?? f.topic ?? f.work);
+    const path = !f.work ? ctx.newPage?.path : null;
+    // The page's shape follows the play its prompts picked (playbooks.js).
+    const structure = STRUCTURE_PLAYS.includes(f.assetType)
+      ? t(`how.structure.${f.assetType}`)
+      : null;
     return {
-      title: f.work ? t('title.work') : t('title'),
-      where: s ?? f.work,
+      title: f.work ? t('title.work') : path ? t('title.newPage') : t('title'),
+      where: path ? ctx.newPageWhere : (s ?? f.work),
+      why: !f.work ? ctx.newPageWhy : null,
       how: [
-        t('how.prompt', { q }),
+        structure,
+        ctx.count > 1 ? t('how.headings') : t('how.prompt', { q }),
         t('how.questions'),
         f.competitor ? t('how.competitor') : t('how.beat'),
       ],
@@ -261,11 +289,25 @@ const BUILDERS = {
     if (!s && !f.work) return null;
     const { t } = ctx;
     const q = ctx.quote(f.prompt ?? f.topic ?? f.work);
+    const path = !f.work ? ctx.newPage?.path : null;
+    // The proof a page needs follows the kind of site; neutral without one.
+    const proof = f.site
+      ? t(`how.proof.${PROOF_SITE_TYPES.includes(f.site.type) ? f.site.type : 'none'}`)
+      : null;
     return {
       title: f.work ? t('title.work') : t('title'),
-      where: s ?? f.work,
-      how: [t('how.brief'), t('how.answer', { q }), t('how.faq')],
-      doneWhen: t('doneWhen', { q }),
+      where: path ? ctx.newPageWhere : (s ?? f.work),
+      how: [
+        t('how.brief'),
+        ctx.count > 1 ? t('how.answerEach') : t('how.answer', { q }),
+        proof,
+        t('how.faq'),
+      ],
+      doneWhen: path
+        ? t('doneWhen.newPage')
+        : ctx.count > 1
+          ? t('doneWhen.list')
+          : t('doneWhen', { q }),
     };
   },
   strengthen_entity_content: (f, s, ctx) => {
@@ -279,8 +321,17 @@ const BUILDERS = {
     };
   },
   add_internal_links: (f, s, ctx) => {
-    if (!f.page) return null;
     const { t } = ctx;
+    // A new page: linked from the closest page the site has (new-page.js).
+    if (!f.page && ctx.newPage?.path && ctx.newPage.closest) {
+      return {
+        title: t('newPage.title'),
+        where: ctx.newPage.closest,
+        how: [t('newPage.how.open'), t('newPage.how.link')],
+        doneWhen: t('newPage.doneWhen'),
+      };
+    }
+    if (!f.page) return null;
     return {
       title: t('title'),
       where: f.page,
@@ -291,6 +342,18 @@ const BUILDERS = {
   publish_content: (f, s, ctx) => {
     if (!f.page && !f.work && !s) return null;
     const { t } = ctx;
+    if (!f.page && !f.work && ctx.newPage?.path) {
+      return {
+        title: t('title.newPage'),
+        where: ctx.newPage.path,
+        how: [
+          t('how.publish'),
+          t('how.check'),
+          ctx.count ? t('how.track', { n: ctx.count }) : null,
+        ],
+        doneWhen: t('doneWhen.newPage'),
+      };
+    }
     return {
       title: f.page ? t('title.page') : f.work ? t('title.work') : t('title'),
       where: f.page ?? s ?? f.work,
@@ -420,6 +483,47 @@ const BUILDERS = {
       doneWhen: t('doneWhen'),
     };
   },
+  analyze_topic_gap: (f, s, ctx) => {
+    if (!f.topic) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.open'), t('how.cited'), t('how.mark')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  cluster_prompts: (f, s, ctx) => {
+    if (ctx.count < 2) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: s,
+      how: [t('how.group'), t('how.heading')],
+      doneWhen: t('doneWhen', { n: ctx.count }),
+    };
+  },
+  identify_new_content_need: (f, s, ctx) => {
+    if (!s) return null;
+    const { t } = ctx;
+    const closest = ctx.newPage?.closest;
+    return {
+      title: t('title'),
+      where: closest ?? s,
+      how: [closest ? t('how.closest') : t('how.search'), t('how.instead')],
+      doneWhen: ctx.newPage?.path ? t('doneWhen.path') : t('doneWhen'),
+    };
+  },
+  validate_topic_sov: (f, s, ctx) => {
+    if (!f.topic) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.wait'), t('how.compare')],
+      doneWhen: t('doneWhen'),
+    };
+  },
   analyze_winning_pages: (f, s, ctx) => {
     if (!s) return null;
     const { t } = ctx;
@@ -435,6 +539,59 @@ const BUILDERS = {
 /** The tasks this module can make concrete, for the tests. */
 export const CONCRETE_TASKS = Object.freeze(Object.keys(BUILDERS));
 
+/** The plays whose page has a shape of its own (playbooks.js), for a brief's first step. */
+export const STRUCTURE_PLAYS = Object.freeze([
+  'comparison',
+  'best_of',
+  'guide',
+  'definition',
+  'buying_guide',
+]);
+
+/** The kinds of site a draft's proof step follows; any other, or none, reads neutral. */
+export const PROOF_SITE_TYPES = Object.freeze(['ecommerce', 'b2b', 'b2c', 'app']);
+
+/** Sentences one after another: a space between them, none after a CJK full stop. */
+function sentences(parts) {
+  return parts
+    .filter(Boolean)
+    .reduce(
+      (text, part) => (!text ? part : /[。！？]$/.test(text) ? text + part : `${text} ${part}`),
+      '',
+    );
+}
+
+/** Each action's new page, per language: worked out once for all its tasks. */
+const NEW_PAGES = new WeakMap();
+
+function newPageFor(facts, prompts, words, locale) {
+  if (!facts.site?.writesPage) return null;
+  const byLanguage = NEW_PAGES.get(facts) ?? new Map();
+  NEW_PAGES.set(facts, byLanguage);
+  if (!byLanguage.has(locale)) {
+    byLanguage.set(
+      locale,
+      suggestNewPage({
+        siteType: facts.site.type,
+        assetType: facts.assetType,
+        topic: facts.topic,
+        prompts,
+        pages: facts.site.pages,
+        folders: foldersFor(words),
+      }),
+    );
+  }
+  return byLanguage.get(locale);
+}
+
+/** Each folder kind's name in the language, as an address writes it (new-page.js). */
+function foldersFor(words) {
+  const kinds = ['guides', 'compare', 'glossary', 'help', 'resources'];
+  return Object.fromEntries(
+    kinds.map((kind) => [kind, slugOf(words.t(`path.${kind}`)) || slugOf(COPY.en[`path.${kind}`])]),
+  );
+}
+
 /**
  * One library task, concrete: `{ title, where, how, doneWhen }`, or null
  * when the action names nothing it can be about. Written in `language`, the
@@ -443,7 +600,8 @@ export const CONCRETE_TASKS = Object.freeze(Object.keys(BUILDERS));
 export function concreteTask(taskKey, facts, language = 'en') {
   const build = BUILDERS[taskKey];
   if (!build || !facts) return null;
-  const words = wordsFor(taskLocale(language));
+  const locale = taskLocale(language);
+  const words = wordsFor(locale);
   const subject = subjectOf(facts, words);
   const platforms = facts.platforms.slice(0, 2);
   const on = platforms.length ? words.t('on', { platforms: words.and(platforms) }) : '';
@@ -459,17 +617,47 @@ export function concreteTask(taskKey, facts, language = 'en') {
     url: facts.page,
     work: facts.work ? words.quote(facts.work) : null,
   };
+  // The prompts by name, the first few, and how many more: "“a”, “b” and “c” and 4 more".
+  const prompts = Array.isArray(facts.prompts) ? facts.prompts : facts.prompt ? [facts.prompt] : [];
+  const quoted = prompts.slice(0, LISTED_PROMPTS).map(words.quote);
+  const rest = prompts.length - LISTED_PROMPTS;
+  values.list =
+    rest > 0
+      ? words.t('prompts.more', { list: quoted.join(words.t('list.separator')), n: rest })
+      : words.and(quoted) || q;
+  values.topic = facts.topic ? words.quote(facts.topic) : q;
+
+  // A page to write: its suggested address and why it's new (new-page.js).
+  const newPage = newPageFor(facts, prompts, words, locale);
+  values.path = newPage?.path ?? null;
+  values.closest = newPage?.closest ? pageName(newPage.closest) : null;
+  values.closestUrl = newPage?.closest ?? null;
+  const newPageWhy = newPage
+    ? sentences([
+        newPage.closest ? words.t('newPage.why.closest', values) : words.t('newPage.why', values),
+        newPage.fromSite && newPage.path
+          ? words.t('newPage.why.folder', { folder: `/${newPage.folder}` })
+          : null,
+      ])
+    : null;
+
   const ctx = {
     t: (key, more = {}) => words.t(`${taskKey}.${key}`, { ...values, ...more }),
     quote: words.quote,
     and: words.and,
     answers: facts.prompt ? words.t('answers', { q: words.quote(facts.prompt), on }) : null,
+    /** How many prompts it is about, by name. */
+    count: prompts.length,
+    newPage,
+    newPageWhere: newPage?.path ? words.t('newPage.where', values) : null,
+    newPageWhy,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;
   return {
     title: task.title,
     where: task.where ?? null,
+    ...(task.why ? { why: task.why } : {}),
     how: task.how.filter(Boolean),
     doneWhen: task.doneWhen ?? null,
   };

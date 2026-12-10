@@ -197,4 +197,92 @@ export default {
   'analyze_winning_pages.how.open': 'افتح الصفحات المستشهد بها في الإجابات عن {subject}',
   'analyze_winning_pages.how.note': 'دوّن ما تشترك فيه: إجابة مباشرة، قائمة، جدول، تاريخ',
   'analyze_winning_pages.doneWhen': 'لديك أمران أو ثلاثة تشترك فيها الصفحات المستشهد بها.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2); en.js describes the values.
+  'prompts.more': {
+    one: '{list} و{n} آخر',
+    other: '{list} و{n} أخرى',
+  },
+  'path.guides': 'guides',
+  'path.compare': 'compare',
+  'path.glossary': 'glossary',
+  'path.help': 'help',
+  'path.resources': 'resources',
+  'newPage.where': 'صفحة جديدة · العنوان المقترح {path}',
+  'newPage.why': 'لا توجد بعد أي صفحة من صفحاتك تجيب عن هذه الـ Prompts.',
+  'newPage.why.closest':
+    'لا توجد بعد أي صفحة من صفحاتك تجيب عن هذه الـ Prompts. أقرب صفحة هي {closest}: تحقق منها أولًا.',
+  'newPage.why.folder': 'يضع موقعك الصفحات المماثلة ضمن {folder}.',
+
+  'analyze_topic_gap.title': 'معرفة الـ Prompts في {topic} التي لا تذكرك',
+  'analyze_topic_gap.where': 'علامة التبويب «المتأثر» في هذا الإجراء، ضمن {topic}',
+  'analyze_topic_gap.how.open': 'اقرأ عدد الأيام التي ظهرت فيها في كل Prompt على كل منصة',
+  'analyze_topic_gap.how.cited': 'دوّن المواقع المستشهد بها بدلًا منك',
+  'analyze_topic_gap.how.mark': 'ضع علامة على الـ Prompts التي لا تظهر فيها أبدًا',
+  'analyze_topic_gap.doneWhen':
+    'تعرف أي الـ Prompts في {topic} لا تذكرك، ومن يُستشهد به بدلًا منك.',
+
+  'cluster_prompts.title': 'تجميع {subject} حسب السؤال الذي تطرحه',
+  'cluster_prompts.how.group': 'اجمع الـ Prompts التي تغطيها إجابة واحدة: {list}',
+  'cluster_prompts.how.heading': 'خصّص لكل مجموعة عنوانًا واحدًا في الصفحة',
+  'cluster_prompts.doneWhen': {
+    one: 'يقع الـ Prompt تحت عنوان.',
+    other: 'يقع كل واحد من الـ Prompts البالغ عددها {n} تحت عنوان واحد.',
+  },
+
+  'identify_new_content_need.title': 'التأكد من عدم وجود صفحة لديك تجيب عن {subject}',
+  'identify_new_content_need.how.closest':
+    'افتح {closestUrl}، أقرب صفحة لديك، وتحقق مما إذا كانت تجيب عن {q}',
+  'identify_new_content_need.how.search': 'ابحث في موقعك عن صفحة تجيب عن {q}',
+  'identify_new_content_need.how.instead': 'إن وُجدت، فحدّثها بدلًا من كتابة صفحة جديدة',
+  'identify_new_content_need.doneWhen.path':
+    'تم تأكيد صفحة جديدة على {path}، أو اختيار صفحة موجودة بدلًا منها.',
+  'identify_new_content_need.doneWhen': 'تم تأكيد صفحة جديدة، أو اختيار صفحة موجودة بدلًا منها.',
+
+  'create_content_brief.title.newPage': 'إعداد موجز للصفحة الجديدة {path} من أجل {subject}',
+  'create_content_brief.how.headings': 'اجعل كل Prompt عنوانًا: {list}',
+  'create_content_brief.how.structure.comparison':
+    'خطّط لجدول يقارن الخيارات التي تسأل عنها هذه الـ Prompts',
+  'create_content_brief.how.structure.best_of': 'خطّط لقائمة مرتبة، مع سبب من سطر واحد لكل اختيار',
+  'create_content_brief.how.structure.guide': 'خطّط للخطوات بالترتيب، لكل خطوة عنوان',
+  'create_content_brief.how.structure.definition': 'ابدأ بتعريف من جملتين، ثم التفاصيل',
+  'create_content_brief.how.structure.buying_guide':
+    'خطّط لطريقة الاختيار معيارًا تلو الآخر، مع المنتجات التي تناسب كل معيار',
+
+  'create_content_draft.how.answerEach':
+    'تحت كل عنوان، أجب عن الـ Prompt الخاص به في أول 40–60 كلمة',
+  'create_content_draft.how.proof.ecommerce':
+    'اعرض المنتجات التي تناسب كل Prompt، مع السعر والميزة التي تحسم الاختيار',
+  'create_content_draft.how.proof.b2b':
+    'وضّح لمن كل إجابة، وكم تكلف، وأضف مثالًا واحدًا من أحد العملاء',
+  'create_content_draft.how.proof.b2c':
+    'وضّح التكلفة، وأين يتوفر ما تقدمه، وطريقة الحجز أو التسجيل',
+  'create_content_draft.how.proof.app': 'اعرض كل خطوة في تطبيقك، مع لقطة شاشة',
+  'create_content_draft.how.proof.none': 'ادعم كل إجابة بحقيقة أو رقم أو مثال',
+  'create_content_draft.doneWhen.newPage': 'تجيب مسودة {path} عن {list}، كلٌّ تحت عنوانه الخاص.',
+  'create_content_draft.doneWhen.list':
+    'تجيب مسودة عن {list}، كلٌّ تحت عنوانه الخاص، وهي جاهزة للنشر.',
+
+  'add_internal_links.newPage.title': 'إضافة رابط من {closest} إلى الصفحة الجديدة {path}',
+  'add_internal_links.newPage.how.open': 'افتح {closestUrl}',
+  'add_internal_links.newPage.how.link': 'أضف رابطًا إلى {path} على كلمات تشير إلى {topic}',
+  'add_internal_links.newPage.doneWhen': 'تحتوي {closest} على رابط إلى {path}.',
+
+  'publish_content.title.newPage': 'نشر {path}',
+  'publish_content.how.track': {
+    one: 'أبقِ الـ Prompt الخاص بها قيد التتبع',
+    other: 'أبقِ الـ Prompts الخاصة بها، وعددها {n}، قيد التتبع',
+  },
+  'publish_content.doneWhen.newPage': 'الصفحة {path} منشورة وتجيب عن {list}.',
+
+  'optimize_content.how.answerEach': 'أجب عن كلٍّ من {list} تحت عنوانه الخاص، في جمله الأولى',
+
+  'validate_topic_sov.title': 'التحقق مجددًا من الـ Prompts في {topic} بعد التغيير',
+  'validate_topic_sov.where': 'علامة التبويب «المتأثر» في هذا الإجراء، ضمن {topic}',
+  'validate_topic_sov.how.wait': 'انتظر أسبوعين من عمليات التشغيل بعد نشر الصفحة',
+  'validate_topic_sov.how.compare':
+    'قارن عدد الأيام التي ظهرت فيها في كل Prompt على كل منصة بما هو عليه اليوم',
+  'validate_topic_sov.doneWhen':
+    'تظهر في الـ Prompts ضمن {topic} أكثر مما كنت تظهر عند فتح الإجراء.',
 };

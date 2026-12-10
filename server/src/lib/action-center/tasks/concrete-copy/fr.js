@@ -234,4 +234,105 @@ export default {
   'analyze_winning_pages.how.note':
     'Noter ce qu’elles partagent : une réponse directe, une liste, un tableau, une date',
   'analyze_winning_pages.doneWhen': 'Vous avez les deux ou trois points communs des pages citées.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2; en.js explains the values).
+  'prompts.more': {
+    one: '{list} et {n} autre',
+    other: '{list} et {n} autres',
+  },
+  'path.guides': 'guides',
+  'path.compare': 'comparatif',
+  'path.glossary': 'glossaire',
+  'path.help': 'aide',
+  'path.resources': 'ressources',
+  'newPage.where': 'Nouvelle page · adresse suggérée {path}',
+  'newPage.why': 'Aucune de vos pages ne répond encore à ces Prompts.',
+  'newPage.why.closest':
+    'Aucune de vos pages ne répond encore à ces Prompts. La plus proche est {closest} : vérifiez-la d’abord.',
+  'newPage.why.folder': 'Votre site range ce type de pages sous {folder}.',
+
+  'analyze_topic_gap.title': 'Voir quels Prompts de {topic} vous laissent de côté',
+  'analyze_topic_gap.where': 'L’onglet Affecté de cette action, sous {topic}',
+  'analyze_topic_gap.how.open':
+    'Lire, pour chaque Prompt, le nombre de jours où vous êtes vu sur chaque plateforme',
+  'analyze_topic_gap.how.cited': 'Noter les sites cités à votre place',
+  'analyze_topic_gap.how.mark': 'Marquer les Prompts où vous n’êtes jamais vu',
+  'analyze_topic_gap.doneWhen':
+    'Vous savez quels Prompts de {topic} vous laissent de côté, et qui est cité à votre place.',
+
+  'cluster_prompts.title': 'Regrouper {subject} selon la question qu’ils posent',
+  'cluster_prompts.how.group': 'Rassembler les Prompts qu’une seule réponse couvre : {list}',
+  'cluster_prompts.how.heading': 'Donner à chaque groupe un titre sur la page',
+  'cluster_prompts.doneWhen': {
+    one: 'Le Prompt figure sous un titre.',
+    other: 'Chacun des {n} Prompts figure sous un titre.',
+  },
+
+  'identify_new_content_need.title': 'Confirmer qu’aucune de vos pages ne répond à {subject}',
+  'identify_new_content_need.how.closest':
+    'Ouvrir {closestUrl}, votre page la plus proche, et vérifier si elle répond à {q}',
+  'identify_new_content_need.how.search': 'Chercher sur votre site une page qui répond à {q}',
+  'identify_new_content_need.how.instead':
+    'Si c’est le cas, la mettre à jour plutôt que d’écrire une nouvelle page',
+  'identify_new_content_need.doneWhen.path':
+    'Une nouvelle page à l’adresse {path} est confirmée, ou une page existante est choisie à la place.',
+  'identify_new_content_need.doneWhen':
+    'Une nouvelle page est confirmée, ou une page existante est choisie à la place.',
+
+  'create_content_brief.title.newPage':
+    'Rédiger le brief de la nouvelle page {path} pour {subject}',
+  'create_content_brief.how.headings': 'Faire de chaque Prompt un titre : {list}',
+  'create_content_brief.how.structure.comparison':
+    'Prévoir un tableau qui compare les options sur lesquelles portent ces Prompts',
+  'create_content_brief.how.structure.best_of':
+    'Prévoir une liste classée, avec une raison d’une ligne pour chaque choix',
+  'create_content_brief.how.structure.guide':
+    'Prévoir les étapes dans l’ordre, avec un titre pour chacune',
+  'create_content_brief.how.structure.definition':
+    'Commencer par une définition en deux phrases, puis les détails',
+  'create_content_brief.how.structure.buying_guide':
+    'Prévoir comment choisir, critère par critère, avec les produits adaptés à chacun',
+
+  'create_content_draft.how.answerEach':
+    'Sous chaque titre, répondre à son Prompt dans les 40–60 premiers mots',
+  'create_content_draft.how.proof.ecommerce':
+    'Montrer les produits adaptés à chaque Prompt, avec le prix et la caractéristique décisive',
+  'create_content_draft.how.proof.b2b':
+    'Dire à qui s’adresse chaque réponse, ce qu’elle coûte, et donner un exemple client',
+  'create_content_draft.how.proof.b2c':
+    'Dire ce que cela coûte, où c’est disponible et comment réserver ou s’inscrire',
+  'create_content_draft.how.proof.app':
+    'Montrer chaque étape dans votre application, avec une capture d’écran',
+  'create_content_draft.how.proof.none':
+    'Appuyer chaque réponse sur un fait, un chiffre ou un exemple',
+  'create_content_draft.doneWhen.newPage':
+    'Le brouillon de {path} répond à {list}, chacun sous son propre titre.',
+  'create_content_draft.doneWhen.list':
+    'Un brouillon répond à {list}, chacun sous son propre titre, et est prêt à être publié.',
+
+  'add_internal_links.newPage.title': 'Créer un lien de {closest} vers la nouvelle page {path}',
+  'add_internal_links.newPage.how.open': 'Ouvrir {closestUrl}',
+  'add_internal_links.newPage.how.link':
+    'Ajouter un lien vers {path} sur des mots qui désignent {topic}',
+  'add_internal_links.newPage.doneWhen': '{closest} renvoie vers {path}.',
+
+  'publish_content.title.newPage': 'Publier {path}',
+  'publish_content.how.track': {
+    one: 'Continuer à suivre son Prompt',
+    other: 'Continuer à suivre ses {n} Prompts',
+  },
+  'publish_content.doneWhen.newPage': '{path} est en ligne et répond à {list}.',
+
+  'optimize_content.how.answerEach':
+    'Répondre à {list}, chacun sous son propre titre, dès les premières phrases',
+
+  'validate_topic_sov.title': 'Vérifier à nouveau les Prompts de {topic} après la modification',
+  'validate_topic_sov.where': 'L’onglet Affecté de cette action, sous {topic}',
+  'validate_topic_sov.how.wait':
+    'Attendre deux semaines d’exécutions après la mise en ligne de la page',
+  'validate_topic_sov.how.compare':
+    'Comparer avec aujourd’hui, pour chaque Prompt, le nombre de jours où vous êtes vu sur chaque plateforme',
+  'validate_topic_sov.doneWhen':
+    'Vous êtes vu plus souvent sur les Prompts de {topic} qu’à l’ouverture de l’action.',
 };
