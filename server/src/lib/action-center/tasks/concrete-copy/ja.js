@@ -54,6 +54,15 @@ export default {
   'identify_content_gaps.how.list': 'サイト内のどのページもまだ答えていないものを書き出す',
   'identify_content_gaps.doneWhen':
     '{q}に含まれる疑問のうち、サイトが答えていないものの短いリストがある。',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': '{pages}で答えられていない疑問を見つける',
+  'identify_content_gaps.pages.how.checks':
+    '{first}のサイト監査結果で、次のチェックが見つけた内容を読む：{checks}',
+  'identify_content_gaps.pages.how.audit':
+    '{first}のサイト監査結果で、コンテンツのチェックが見つけた内容を読む',
+  'identify_content_gaps.pages.how.list':
+    '各ページが答えるべきなのに答えていない疑問を書き出し、他のページにも同じ対応をする',
+  'identify_content_gaps.pages.doneWhen': '{pages}のそれぞれで答えるべき疑問がわかっている。',
 
   'optimize_content.pageOnly.title': 'AIが引用できるように{page}を更新する',
   'optimize_content.pageOnly.how.open': '{url}を開く',
@@ -115,6 +124,13 @@ export default {
   'add_internal_links.how.link':
     'それぞれに、何に答えるページかがわかる言葉で{page}へのリンクを追加する',
   'add_internal_links.doneWhen': '少なくとも2つの関連ページが{page}にリンクしている。',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': '同じテーマの自社ページから始める：{from}',
+  'add_internal_links.pages.title': '関連ページから{pages}へリンクする',
+  'add_internal_links.pages.how.find': '{first}と同じテーマの自社ページを2〜3件見つける',
+  'add_internal_links.pages.how.each': '他の各ページにも同じ対応をする',
+  'add_internal_links.pages.doneWhen':
+    '{pages}のそれぞれに、少なくとも2つの関連ページがリンクしている。',
 
   'publish_content.title.page': '{page}の更新を公開する',
   'publish_content.title.work': '{work}を公開する',
@@ -375,6 +391,8 @@ export default {
   'analyze_internal_links.title': '他の自社ページから{pages}へのリンク数を数える',
   'analyze_internal_links.how.count': { other: '{first}の内部リンクは{n}件' },
   'analyze_internal_links.how.find': 'まだこれらのページにリンクしていない関連ページを見つける',
+  'analyze_internal_links.how.from':
+    '同じテーマの自社ページが{first}にリンクしているかを確認する：{from}',
   'analyze_internal_links.doneWhen': '{pages}のそれぞれにリンクすべきページがわかっている。',
 
   'validate_technical_fix.title': '{pages}でサイト監査を再実行する',

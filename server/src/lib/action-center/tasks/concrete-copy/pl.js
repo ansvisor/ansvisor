@@ -67,6 +67,16 @@ export default {
     'Wypisz te, na które nie odpowiada jeszcze żadna strona w Twojej witrynie',
   'identify_content_gaps.doneWhen':
     'Masz krótką listę pytań z {q}, na które Twoja witryna nie odpowiada.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Znajdź pytania, na które nie odpowiadają strony {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'W wynikach Audytu witryny dla strony {first} przeczytaj, co wykazały te testy: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'W wynikach Audytu witryny dla strony {first} przeczytaj, co wykazały testy treści',
+  'identify_content_gaps.pages.how.list':
+    'Wypisz pytania, na które każda strona powinna odpowiadać, a nie odpowiada, potem zrób to samo z pozostałymi',
+  'identify_content_gaps.pages.doneWhen':
+    'Masz pytania, na które trzeba odpowiedzieć na każdej ze stron {pages}.',
 
   'optimize_content.pageOnly.title': 'Zaktualizuj stronę {page}, by AI mogła ją cytować',
   'optimize_content.pageOnly.how.open': 'Otwórz {url}',
@@ -137,6 +147,14 @@ export default {
   'add_internal_links.how.link':
     'Dodaj na każdej link do strony {page} ze słowami, które mówią, na co odpowiada',
   'add_internal_links.doneWhen': 'Co najmniej dwie powiązane strony linkują do strony {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Zacznij od swoich stron na ten sam temat: {from}',
+  'add_internal_links.pages.title': 'Dodaj linki do stron {pages} z powiązanych stron',
+  'add_internal_links.pages.how.find':
+    'Znajdź dwie lub trzy swoje strony na ten sam temat co strona {first}',
+  'add_internal_links.pages.how.each': 'Zrób to samo dla każdej z pozostałych stron',
+  'add_internal_links.pages.doneWhen':
+    'Do każdej ze stron {pages} linkują co najmniej dwie powiązane strony.',
 
   'publish_content.title.page': 'Opublikuj aktualizację strony {page}',
   'publish_content.title.work': 'Opublikuj treść {work}',
@@ -454,6 +472,8 @@ export default {
     other: 'Strona {first} ma {n} linków wewnętrznych',
   },
   'analyze_internal_links.how.find': 'Znajdź powiązane strony, które jeszcze do nich nie linkują',
+  'analyze_internal_links.how.from':
+    'Sprawdź, czy Twoje strony na ten sam temat linkują do strony {first}: {from}',
   'analyze_internal_links.doneWhen':
     'Wiesz, które strony powinny linkować do każdej ze stron {pages}.',
 

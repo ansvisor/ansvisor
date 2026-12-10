@@ -64,6 +64,16 @@ export default {
   'identify_content_gaps.how.list': 'List the ones nobody on your site answers yet',
   'identify_content_gaps.doneWhen':
     'You have a short list of the questions in {q} your site does not answer.',
+  // AC queue 1b: a page action with no prompt mapped to its pages. checks:
+  // the failing checks, as Site Audit names them.
+  'identify_content_gaps.pages.title': 'Find the questions {pages} leave unanswered',
+  'identify_content_gaps.pages.how.checks':
+    'In the Site Audit results for {first}, read what these found: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'In the Site Audit results for {first}, read what the content checks found',
+  'identify_content_gaps.pages.how.list':
+    'List the questions each page should answer and doesn’t, then do the same for the others',
+  'identify_content_gaps.pages.doneWhen': 'You have the questions to answer on each of {pages}.',
 
   'optimize_content.pageOnly.title': 'Update {page} so AI can quote it',
   'optimize_content.pageOnly.how.open': 'Open {url}',
@@ -127,6 +137,14 @@ export default {
   'add_internal_links.how.link':
     'Add a link to {page} on each, with words that say what it answers',
   'add_internal_links.doneWhen': 'At least two related pages link to {page}.',
+  // AC queue 1b. from: your pages on the same subject, by path; first: the
+  // first page's path; pages: the pages, the first few and how many more.
+  'add_internal_links.how.from': 'Start with your pages on the same subject: {from}',
+  'add_internal_links.pages.title': 'Link to {pages} from related pages',
+  'add_internal_links.pages.how.find':
+    'Find two or three of your pages on the same subject as {first}',
+  'add_internal_links.pages.how.each': 'Do the same for each of the other pages',
+  'add_internal_links.pages.doneWhen': 'At least two related pages link to each of {pages}.',
 
   'publish_content.title.page': 'Publish the update to {page}',
   'publish_content.title.work': 'Publish {work}',
@@ -409,6 +427,8 @@ export default {
     other: '{first} has {n} internal links',
   },
   'analyze_internal_links.how.find': 'Find related pages that don’t link to them yet',
+  'analyze_internal_links.how.from':
+    'Check whether your pages on the same subject link to {first}: {from}',
   'analyze_internal_links.doneWhen': 'You have the pages that should link to each of {pages}.',
 
   'validate_technical_fix.title': 'Run Site Audit on {pages} again',

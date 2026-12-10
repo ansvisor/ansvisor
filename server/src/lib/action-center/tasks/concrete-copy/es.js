@@ -57,6 +57,17 @@ export default {
   'identify_content_gaps.how.list': 'Enumerar las que aún no responde ninguna página de su sitio',
   'identify_content_gaps.doneWhen':
     'Tiene una lista breve de las preguntas de {q} que su sitio no responde.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title':
+    'Encontrar las preguntas que quedan sin responder en {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'En los resultados de la Auditoría del sitio para {first}, leer lo que encontraron estas comprobaciones: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'En los resultados de la Auditoría del sitio para {first}, leer lo que encontraron las comprobaciones de contenido',
+  'identify_content_gaps.pages.how.list':
+    'Enumerar las preguntas que cada página debería responder y no responde, y luego hacer lo mismo con las demás',
+  'identify_content_gaps.pages.doneWhen':
+    'Tiene las preguntas que responder en cada una de las páginas {pages}.',
 
   'optimize_content.pageOnly.title': 'Actualizar {page} para que la IA pueda citarla',
   'optimize_content.pageOnly.how.open': 'Abrir {url}',
@@ -127,6 +138,14 @@ export default {
   'add_internal_links.how.link':
     'Añadir en cada una un enlace a {page}, con palabras que digan qué responde',
   'add_internal_links.doneWhen': 'Al menos dos páginas relacionadas enlazan a {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Empezar por sus páginas sobre el mismo tema: {from}',
+  'add_internal_links.pages.title': 'Enlazar a {pages} desde páginas relacionadas',
+  'add_internal_links.pages.how.find':
+    'Encontrar dos o tres de sus páginas sobre el mismo tema que {first}',
+  'add_internal_links.pages.how.each': 'Hacer lo mismo con cada una de las demás páginas',
+  'add_internal_links.pages.doneWhen':
+    'Al menos dos páginas relacionadas enlazan a cada una de las páginas {pages}.',
 
   'publish_content.title.page': 'Publicar la actualización de {page}',
   'publish_content.title.work': 'Publicar {work}',
@@ -432,6 +451,8 @@ export default {
     other: '{first} tiene {n} enlaces internos',
   },
   'analyze_internal_links.how.find': 'Encontrar páginas relacionadas que aún no enlazan a ellas',
+  'analyze_internal_links.how.from':
+    'Comprobar si sus páginas sobre el mismo tema enlazan a {first}: {from}',
   'analyze_internal_links.doneWhen':
     'Sabe qué páginas deberían enlazar a cada una de las páginas {pages}.',
 

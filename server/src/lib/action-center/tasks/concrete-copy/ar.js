@@ -49,6 +49,16 @@ export default {
   'identify_content_gaps.how.check': 'تحقق من الأسئلة التي تجيب عنها صفحاتك',
   'identify_content_gaps.how.list': 'اذكر الأسئلة التي لا تجيب عنها أي صفحة في موقعك بعد',
   'identify_content_gaps.doneWhen': 'لديك قائمة قصيرة بأسئلة {q} التي لا يجيب عنها موقعك.',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': 'معرفة الأسئلة التي لا تجيب عنها {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'في نتائج تدقيق الموقع لـ {first}، اقرأ ما وجدته هذه الفحوصات: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'في نتائج تدقيق الموقع لـ {first}، اقرأ ما وجدته فحوصات المحتوى',
+  'identify_content_gaps.pages.how.list':
+    'اذكر الأسئلة التي ينبغي أن تجيب عنها كل صفحة ولا تجيب، ثم افعل الشيء نفسه مع الصفحات الأخرى',
+  'identify_content_gaps.pages.doneWhen':
+    'لديك الأسئلة التي ينبغي الإجابة عنها في كل صفحة من {pages}.',
 
   'optimize_content.pageOnly.title': 'تحديث {page} ليتمكن الذكاء الاصطناعي من الاقتباس منها',
   'optimize_content.pageOnly.how.open': 'افتح {url}',
@@ -109,6 +119,13 @@ export default {
   'add_internal_links.how.find': 'ابحث عن صفحتين أو ثلاث من صفحاتك عن الموضوع نفسه',
   'add_internal_links.how.link': 'أضف في كل منها رابطًا إلى {page} بكلمات توضح ما تجيب عنه',
   'add_internal_links.doneWhen': 'ترتبط صفحتان ذاتا صلة على الأقل بـ {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': 'ابدأ بصفحاتك عن الموضوع نفسه: {from}',
+  'add_internal_links.pages.title': 'إضافة روابط إلى {pages} من الصفحات ذات الصلة',
+  'add_internal_links.pages.how.find':
+    'ابحث عن صفحتين أو ثلاث من صفحاتك عن الموضوع نفسه الذي تتناوله {first}',
+  'add_internal_links.pages.how.each': 'افعل الشيء نفسه مع كل صفحة من الصفحات الأخرى',
+  'add_internal_links.pages.doneWhen': 'ترتبط صفحتان ذاتا صلة على الأقل بكل صفحة من {pages}.',
 
   'publish_content.title.page': 'نشر التحديث على {page}',
   'publish_content.title.work': 'نشر {work}',
@@ -378,6 +395,8 @@ export default {
     other: 'عدد الروابط الداخلية لـ {first}: {n}',
   },
   'analyze_internal_links.how.find': 'ابحث عن الصفحات ذات الصلة التي لا ترتبط بها بعد',
+  'analyze_internal_links.how.from':
+    'تحقق مما إذا كانت صفحاتك عن الموضوع نفسه ترتبط بـ {first}: {from}',
   'analyze_internal_links.doneWhen': 'لديك الصفحات التي ينبغي أن ترتبط بكل صفحة من {pages}.',
 
   'validate_technical_fix.title': 'تشغيل تدقيق الموقع مجددًا على {pages}',

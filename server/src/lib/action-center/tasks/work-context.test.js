@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../config/supabase.js', () => ({ default: { from: vi.fn(), rpc: vi.fn() } }));
 
-import { MAX_WORK_PROMPTS, readWorkContext, workPromptIds } from './work-context.js';
+import {
+  MAX_LINK_FROM,
+  MAX_WORK_PROMPTS,
+  addressForms,
+  linkFromPages,
+  readWorkContext,
+  workPromptIds,
+} from './work-context.js';
 
 /**
  * What an action's tasks can name beyond its payload (AC maturity plan,
@@ -122,5 +129,121 @@ describe('readWorkContext', () => {
     await expect(readWorkContext(BRAND, { contentExists: false }, { db })).rejects.toThrow(
       'site_pages read: boom',
     );
+  });
+});
+
+/** AC queue 1b: what a page action's signals don't keep about its pages. */
+describe('readWorkContext for a page action', () => {
+  const pages = (...paths) => ({
+    targetEntity: 'pages',
+    targetCount: paths.length,
+    targets: paths.map((path) => ({
+      id: `https://site.example${path}`,
+      label: `https://site.example${path}`,
+    })),
+  });
+
+  it("names F01's failing checks from each page's latest audit, the brand's own", async () => {
+    rows.site_audits = [
+      { id: 'old', url: 'https://site.example/a', final_url: null, completed_at: '2026-11-01' },
+      { id: 'new', url: 'https://site.example/a/', final_url: null, completed_at: '2026-12-01' },
+      { id: 'b', url: 'https://site.example/b', final_url: null, completed_at: '2026-12-02' },
+    ];
+    rows.audit_signal_results = [
+      { audit_id: 'new', signal_key: 'faq-schema' },
+      { audit_id: 'b', signal_key: 'faq-schema' },
+      { audit_id: 'b', signal_key: 'freshness' },
+    ];
+
+    const out = await readWorkContext(BRAND, pages('/a', '/b'), { db, kind: 'fix_low_scores' });
+
+    // Every site_audits read is the brand's, and the results are read only
+    // for its pages' latest audits.
+    const audits = queries.filter((q) => q.table === 'site_audits');
+    expect(audits).toHaveLength(2);
+    for (const q of audits) expect(q.calls).toContainEqual(['eq', 'brand_id', BRAND]);
+    expect(callsOf('audit_signal_results', 'in')[0][2].sort()).toEqual(['b', 'new']);
+    expect(callsOf('audit_signal_results', 'eq')).toEqual([['eq', 'status', 'fail']]);
+    // The check two pages fail first.
+    expect(out.checks).toHaveLength(2);
+    expect(out.checks[0]).not.toBe('faq-schema');
+    expect(out.checks[0]).toMatch(/faq/i);
+    expect(out).toMatchObject({ linkFrom: [], pages: [] });
+  });
+
+  it("reads F04's mapped prompts back as the brand's own, in the pages' order", async () => {
+    rows.prompt_target_urls = [
+      { prompt_id: P2, url: 'https://site.example/b' },
+      { prompt_id: P1, url: 'https://site.example/a/' },
+      { prompt_id: 'not-a-prompt', url: 'https://site.example/a' },
+    ];
+
+    const out = await readWorkContext(BRAND, pages('/a', '/b'), { db, kind: 'fix_content_gaps' });
+
+    expect(callsOf('prompt_target_urls', 'in')[0][2]).toEqual(
+      addressForms(['https://site.example/a', 'https://site.example/b']),
+    );
+    expect(callsOf('prompts', 'eq')).toEqual([['eq', 'prompt_sets.brand_id', BRAND]]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P1, P2]]]);
+    expect(out.prompts.map((p) => p.id)).toEqual([P1, P2]);
+  });
+
+  it('keeps the prompts an action already names, over the mapped ones', async () => {
+    const payload = { ...pages('/a'), promptIds: [P3] };
+    await readWorkContext(BRAND, payload, { db, kind: 'fix_content_gaps' });
+    expect(queries.some((q) => q.table === 'prompt_target_urls')).toBe(false);
+  });
+
+  it("names F10's pages to link from, the brand's pages on the same subject", async () => {
+    rows.site_pages = [
+      { url: 'https://site.example/guides/crm-pricing', title: 'CRM pricing explained' },
+      { url: 'https://site.example/blog/crm-pricing-tips', title: 'Tips on CRM pricing plans' },
+      { url: 'https://site.example/careers', title: 'Careers at Example' },
+    ];
+
+    const out = await readWorkContext(BRAND, pages('/guides/crm-pricing'), {
+      db,
+      kind: 'fix_internal_connectivity',
+    });
+
+    expect(callsOf('site_pages', 'eq')).toEqual([['eq', 'brand_id', BRAND]]);
+    expect(out.linkFrom).toEqual(['https://site.example/blog/crm-pricing-tips']);
+    // A page to link from isn't a new page's: the pages stay unread for that.
+    expect(out.pages).toEqual([]);
+  });
+
+  it('reads none of them for another kind, or an action not about pages', async () => {
+    const out = await readWorkContext(BRAND, pages('/a'), { db, kind: 'fix_canonical_tags' });
+    expect(out).toMatchObject({ checks: [], linkFrom: [] });
+    await readWorkContext(BRAND, { promptIds: [P1] }, { db, kind: 'fix_low_scores' });
+    const tables = new Set(queries.map((q) => q.table));
+    for (const table of [
+      'site_audits',
+      'audit_signal_results',
+      'prompt_target_urls',
+      'site_pages',
+    ]) {
+      expect(tables.has(table)).toBe(false);
+    }
+  });
+
+  it('throws on a failed read, so the tasks are planned without it', async () => {
+    errors.site_audits = { message: 'boom' };
+    await expect(
+      readWorkContext(BRAND, pages('/a'), { db, kind: 'fix_low_scores' }),
+    ).rejects.toThrow('site_audits read: boom');
+  });
+});
+
+describe('linkFromPages', () => {
+  it('leaves out the action’s own pages, and keeps the closest few', () => {
+    const site = Array.from({ length: 6 }, (_, i) => ({
+      url: `https://site.example/crm-pricing-${i}`,
+      title: `CRM pricing ${i}`,
+    }));
+    const from = linkFromPages('https://site.example/crm-pricing-0', [site[1].url], site);
+    expect(from).not.toContain(site[0].url);
+    expect(from).not.toContain(site[1].url);
+    expect(from).toHaveLength(MAX_LINK_FROM);
   });
 });
