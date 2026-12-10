@@ -237,7 +237,7 @@
   "pausedBrand": {
     "banner": "{brand} için takip duraklatıldı. Yeni AI yanıtı gelmiyor; rakamlar duraklatıldığı yerde kalıyor.",
     "resume": "Takibi sürdür",
-    "askAdmin": "Sürdürmek için çalışma alanınızın bir yöneticisine başvurun."
+    "askAdmin": "Sürdürmek için çalışma alanınızın bir Admin'ine başvurun."
   },
   "noCardTrial": {
     "banner": "Ücretsiz deneme · {days, plural, one {# gün} other {# gün}} kaldı · {engines, select, aio {ChatGPT, Gemini ve Google AI Overviews} other {ChatGPT ve Gemini}} üzerinde {prompts} Prompt takip ediliyor.",
