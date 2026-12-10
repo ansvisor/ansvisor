@@ -20391,6 +20391,7 @@
       "executive_summary": "Executive",
       "competitor_benchmark": "Wettbewerber",
       "citation_sources": "Zitierungen",
+      "board_report": "Vorstand",
       "custom": "Benutzerdefiniert"
     },
     "scheduled": {
@@ -20454,6 +20455,10 @@
       "citation_sources": {
         "name": "Bericht zu Zitierungen & Quellen",
         "description": "Welche Domains und Quellentypen KI-Engines zu Ihrer Marke zitieren."
+      },
+      "board_report": {
+        "name": "Vorstandsbericht",
+        "description": "Eine Seite für Ihren Vorstand: KPIs, Trend, Share of Voice, KI-Traffic und KI-Umsatz."
       }
     },
     "sections": {
@@ -20465,6 +20470,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "KI-Traffic",
+      "aiRevenue": "KI-Umsatz",
       "aiPipeline": "KI-generierte Pipeline",
       "shoppingVisibility": "Produkt-Sichtbarkeit",
       "auditScore": "Audit-Score",
@@ -20524,6 +20530,11 @@
     "aiTrafficNew": "neu",
     "aiTrafficLowSample": "Geringe Stichprobe",
     "aiTrafficLowSampleHint": "Weniger als 30 Besuche in diesem Zeitraum oder dem vorherigen, daher wäre eine prozentuale Änderung irreführend.",
+    "aiRevenue": {
+      "title": "KI-Umsatz",
+      "from": "Aus Google Analytics",
+      "line": "Was {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}} gekauft haben, in der Währung der Analytics-Property · {before} im Zeitraum davor"
+    },
     "shoppingVisibility": "Produkt-Sichtbarkeit",
     "auditScore": "Website-Audit-Score",
     "auditedOn": "Geprüft am",

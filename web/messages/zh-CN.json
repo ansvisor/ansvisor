@@ -20329,6 +20329,7 @@
       "executive_summary": "高管",
       "competitor_benchmark": "竞争对手",
       "citation_sources": "引用",
+      "board_report": "董事会",
       "custom": "自定义"
     },
     "scheduled": {
@@ -20392,6 +20393,10 @@
       "citation_sources": {
         "name": "引用与来源报告",
         "description": "AI 引擎围绕您的品牌引用了哪些域名和来源类型。"
+      },
+      "board_report": {
+        "name": "董事会报告",
+        "description": "为董事会准备的一页：KPI、趋势、声量份额、AI 流量和 AI 收入。"
       }
     },
     "sections": {
@@ -20403,6 +20408,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "fan-out",
       "aiTraffic": "AI 流量",
+      "aiRevenue": "AI 收入",
       "aiPipeline": "来自 AI 的商机",
       "shoppingVisibility": "产品可见度",
       "auditScore": "审计评分",
@@ -20462,6 +20468,11 @@
     "aiTrafficNew": "新",
     "aiTrafficLowSample": "样本量过低",
     "aiTrafficLowSampleHint": "当前周期或上一周期的访问量少于 30 次，因此百分比变化可能产生误导。",
+    "aiRevenue": {
+      "title": "AI 收入",
+      "from": "来自 Google Analytics",
+      "line": "{sessions, plural, other {# 个 AI 会话}}产生的购买金额（Analytics 媒体资源的货币）· 上一期间 {before}"
+    },
     "shoppingVisibility": "产品可见度",
     "auditScore": "网站审计得分",
     "auditedOn": "审计时间",

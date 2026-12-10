@@ -20375,6 +20375,7 @@
       "executive_summary": "Zarządczy",
       "competitor_benchmark": "Konkurencja",
       "citation_sources": "Cytowania",
+      "board_report": "Zarząd",
       "custom": "Niestandardowy"
     },
     "scheduled": {
@@ -20438,6 +20439,10 @@
       "citation_sources": {
         "name": "Raport cytowań i źródeł",
         "description": "Domeny i typy źródeł cytowane przez silniki AI w kontekście Twojej marki."
+      },
+      "board_report": {
+        "name": "Raport dla zarządu",
+        "description": "Jedna strona dla zarządu: KPI, trend, udział w głosie, ruch z AI i przychód z AI."
       }
     },
     "sections": {
@@ -20449,6 +20454,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Ruch z AI",
+      "aiRevenue": "Przychód z AI",
       "aiPipeline": "Pipeline z AI",
       "shoppingVisibility": "Widoczność produktów",
       "auditScore": "Wynik audytu",
@@ -20508,6 +20514,11 @@
     "aiTrafficNew": "nowy",
     "aiTrafficLowSample": "Mała próba",
     "aiTrafficLowSampleHint": "Mniej niż 30 wizyt w tym lub poprzednim okresie, więc zmiana procentowa wprowadzałaby w błąd.",
+    "aiRevenue": {
+      "title": "Przychód z AI",
+      "from": "Z Google Analytics",
+      "line": "Co kupiły {sessions, plural, one {# sesja AI} few {# sesje AI} many {# sesji AI} other {# sesji AI}}, w walucie usługi Analytics · {before} w poprzednim okresie"
+    },
     "shoppingVisibility": "Widoczność produktów",
     "auditScore": "Wynik audytu witryny",
     "auditedOn": "Zaudytowano",

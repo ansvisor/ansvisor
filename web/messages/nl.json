@@ -20381,6 +20381,7 @@
       "executive_summary": "Directie",
       "competitor_benchmark": "Concurrenten",
       "citation_sources": "Citaties",
+      "board_report": "Bestuur",
       "custom": "Aangepast"
     },
     "scheduled": {
@@ -20444,6 +20445,10 @@
       "citation_sources": {
         "name": "Citatie- en bronnenrapport",
         "description": "Welke domeinen en brontypen AI-engines citeren rond uw merk."
+      },
+      "board_report": {
+        "name": "Bestuursrapport",
+        "description": "Eén pagina voor uw bestuur: KPI's, trend, share of voice, AI-verkeer en AI-omzet."
       }
     },
     "sections": {
@@ -20455,6 +20460,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "AI-verkeer",
+      "aiRevenue": "AI-omzet",
       "aiPipeline": "AI-gegenereerde pipeline",
       "shoppingVisibility": "Productzichtbaarheid",
       "auditScore": "Auditscore",
@@ -20514,6 +20520,11 @@
     "aiTrafficNew": "nieuw",
     "aiTrafficLowSample": "Kleine steekproef",
     "aiTrafficLowSampleHint": "Minder dan 30 bezoeken in deze periode of de vorige, waardoor een procentuele verandering een vertekend beeld zou geven.",
+    "aiRevenue": {
+      "title": "AI-omzet",
+      "from": "Uit Google Analytics",
+      "line": "Wat {sessions, plural, one {# AI-sessie} other {# AI-sessies}} kochten, in de valuta van de Analytics-property · {before} in de periode ervoor"
+    },
     "shoppingVisibility": "Productzichtbaarheid",
     "auditScore": "Site-auditscore",
     "auditedOn": "Gecontroleerd op",

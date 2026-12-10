@@ -20385,6 +20385,7 @@
       "executive_summary": "Ejecutivo",
       "competitor_benchmark": "Competidores",
       "citation_sources": "Citas",
+      "board_report": "Consejo",
       "custom": "Personalizado"
     },
     "scheduled": {
@@ -20448,6 +20449,10 @@
       "citation_sources": {
         "name": "Informe de citas y fuentes",
         "description": "Qué dominios y tipos de fuentes citan los motores de IA sobre su marca."
+      },
+      "board_report": {
+        "name": "Informe para el consejo",
+        "description": "Una página para tu consejo: KPI, tendencia, cuota de voz, tráfico de IA e ingresos de IA."
       }
     },
     "sections": {
@@ -20459,6 +20464,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Tráfico de IA",
+      "aiRevenue": "Ingresos de IA",
       "aiPipeline": "Oportunidades generadas por IA",
       "shoppingVisibility": "Visibilidad del producto",
       "auditScore": "Puntuación de la Auditoría",
@@ -20518,6 +20524,11 @@
     "aiTrafficNew": "nuevo",
     "aiTrafficLowSample": "Muestra baja",
     "aiTrafficLowSampleHint": "Menos de 30 visitas en este periodo o en el anterior, por lo que un cambio porcentual resultaría engañoso.",
+    "aiRevenue": {
+      "title": "Ingresos de IA",
+      "from": "Desde Google Analytics",
+      "line": "Lo que compraron {sessions, plural, one {# sesión de IA} other {# sesiones de IA}}, en la moneda de la propiedad de Analytics · {before} el periodo anterior"
+    },
     "shoppingVisibility": "Visibilidad del producto",
     "auditScore": "Puntuación de Auditoría del sitio",
     "auditedOn": "Auditado el",

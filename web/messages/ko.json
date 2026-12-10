@@ -20356,6 +20356,7 @@
       "executive_summary": "임원용",
       "competitor_benchmark": "경쟁사",
       "citation_sources": "인용",
+      "board_report": "이사회",
       "custom": "사용자 지정"
     },
     "scheduled": {
@@ -20419,6 +20420,10 @@
       "citation_sources": {
         "name": "인용 및 출처 보고서",
         "description": "AI 엔진이 브랜드와 관련하여 인용하는 도메인 및 출처 유형입니다."
+      },
+      "board_report": {
+        "name": "이사회 보고서",
+        "description": "이사회를 위한 한 페이지: KPI, 추이, 점유율, AI 트래픽, AI 매출."
       }
     },
     "sections": {
@@ -20430,6 +20435,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "fan-out",
       "aiTraffic": "AI 트래픽",
+      "aiRevenue": "AI 매출",
       "aiPipeline": "AI 유입 파이프라인",
       "shoppingVisibility": "제품 가시성",
       "auditScore": "감사 점수",
@@ -20489,6 +20495,11 @@
     "aiTrafficNew": "신규",
     "aiTrafficLowSample": "표본 부족",
     "aiTrafficLowSampleHint": "이번 기간 또는 이전 기간의 방문 수가 30회 미만이므로 % 변화율이 왜곡될 수 있습니다.",
+    "aiRevenue": {
+      "title": "AI 매출",
+      "from": "Google Analytics 기준",
+      "line": "{sessions, plural, other {AI 세션 #건}}의 구매 금액(Analytics 속성 통화) · 이전 기간 {before}"
+    },
     "shoppingVisibility": "제품 가시성",
     "auditScore": "사이트 감사 점수",
     "auditedOn": "감사 일시:",

@@ -1,8 +1,8 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link]
-synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board]
+keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link, board report, AI revenue]
+synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board, investor report, one-page report, report for the board, revenue from AI]
 plan: all
 updated: 2026-12-10
 last_checked: 2026-12-10
@@ -11,6 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/reports.mdx]
 ---
+
 The **Reports** page makes point-in-time snapshots of your brand's AI visibility. Unlike the live dashboards, a report never changes: its numbers are captured when it is generated and stay the same as new tracking results arrive. That makes it the right tool for a monthly review, a client deliverable, or a before-and-after comparison around a campaign.
 
 ## Generate a report
@@ -21,11 +22,11 @@ When the brand already has a report of the same template and days, **Generate Re
 
 ## Start from a template card
 
-Above the list, three cards start the most used templates in one click: **Weekly Visibility Summary** over the last 7 days, and **Monthly Executive Report** and **Citation & Sources Report** over the last 30 days. **Generate** on a card makes the report for the brand you have open, with the template's period and sections, then opens it. When the brand already has a report of the same template and days, the **Generate Report** window opens on that template and asks first: **Open it** or **Generate anyway**. **Competitor Benchmark**, and another period, brand, set of sections or title, are in **Generate Report**.
+Above the list, four cards start the most used templates in one click: **Weekly Visibility Summary** over the last 7 days, and **Monthly Executive Report**, **Citation & Sources Report** and **Board Report** over the last 30 days. **Generate** on a card makes the report for the brand you have open, with the template's period and sections, then opens it. When the brand already has a report of the same template and days, the **Generate Report** window opens on that template and asks first: **Open it** or **Generate anyway**. **Competitor Benchmark**, and another period, brand, set of sections or title, are in **Generate Report**.
 
 ## The list
 
-Each row shows the report's **Title**, its **Type** (Weekly, Executive, Competitors or Citations, from its template, or Custom), its **Period**, such as Aug 14 — Aug 21, 2026, and when it was **Created**, in your interface language. Older reports whose names end in their dates show without them, since **Period** says it; the saved name doesn't change. **View** opens a report, and its **⋯** menu holds the rest.
+Each row shows the report's **Title**, its **Type** (Weekly, Executive, Competitors, Citations or Board, from its template, or Custom), its **Period**, such as Aug 14 — Aug 21, 2026, and when it was **Created**, in your interface language. Older reports whose names end in their dates show without them, since **Period** says it; the saved name doesn't change. **View** opens a report, and its **⋯** menu holds the rest.
 
 ## Scheduled reports
 
@@ -49,10 +50,11 @@ Admins and Managers can send a report to a client or a board without giving them
 - **Monthly Executive Report**: every section, over the last 30 days.
 - **Competitor Benchmark**: KPIs, Share of Voice, Competitors and Topics, over the last 30 days.
 - **Citation & Sources Report**: Citations and Citation Evidence, over the last 30 days.
+- **Board Report**: KPIs, Trend, Share of Voice, AI Traffic and AI Revenue on one page, over the last 30 days.
 
 ## Sections
 
-The full picker offers KPIs, Trend, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out.
+The full picker offers KPIs, Trend, Share of Voice, Competitors, Topics, Prompts, Mention Evidence, Fan-out, AI Traffic, AI Revenue, AI-sourced pipeline, Product Visibility, Audit Score, Citations and Citation Evidence. **Product Visibility** appears only for brands with Shopping mode on. **AI-sourced pipeline** comes with the Growth plan and above. The AI executive summary is always included: it isn't a section you pick. If it can't be written, the report is saved with its figures and no summary. A section that can't be gathered is tried once more; if it still fails, the report is saved without it and doesn't mention it, so nothing in it tells a client data is missing. Admins see a short note about it above the report, which the PDF leaves out.
 
 ## Read a report
 
@@ -71,6 +73,14 @@ Mention Evidence lists the answers that mentioned you most in the period, newest
 The KPI row leads with your **Visibility score**, out of 100, such as **15.5/100**, never with a % sign. It blends how often AI answers mention you, how often they cite your site and how early they name you. Next to it, **Prompts with a mention** is the share of the period's answered prompts whose answers named or cited you, with the counts under it, such as **112 of 308 prompts**. **Mentions**, **Brand Citations** and **Positive Sentiment** follow. The older **Avg. Score** is no longer shown.
 
 In the **Competitor Leaderboard**, the **Visibility score** column shows each brand's score with its prompts with a mention under it, and **Change** is the score's change in points. A report saved before a figure existed shows only the figures it has.
+
+## Board report
+
+**Board Report** is one page for a board or investors. Its summary is at most three short sentences: the outcome, what drove it and the next goal. To keep it to one page, it lists only the five platforms with the largest share of voice and the three that sent the most AI visits, without top pages. Every total stays. Its page and its PDF show the same short version. Share it with a read-only link, or download the PDF.
+
+## AI revenue
+
+**AI Revenue** shows what visits from AI assistants bought in the period, as Google Analytics records purchases, with the change against the previous period of equal length and the AI sessions behind it. The amount is in your Analytics property's currency, shown without a symbol, because Analytics doesn't tell Ansvisor which currency it is. A report includes it only for a brand that connected Google Analytics in **Settings › Integrations** and has purchases from AI visits in the period or the one before.
 
 ## AI-sourced pipeline
 

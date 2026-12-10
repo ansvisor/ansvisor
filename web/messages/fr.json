@@ -20394,6 +20394,7 @@
       "executive_summary": "Exécutif",
       "competitor_benchmark": "Concurrents",
       "citation_sources": "Citations",
+      "board_report": "Conseil",
       "custom": "Personnalisé"
     },
     "scheduled": {
@@ -20457,6 +20458,10 @@
       "citation_sources": {
         "name": "Rapport sur les citations et sources",
         "description": "Les domaines et types de sources que les moteurs d'IA citent autour de votre marque."
+      },
+      "board_report": {
+        "name": "Rapport pour le conseil",
+        "description": "Une page pour votre conseil d'administration : KPI, tendance, part de voix, trafic IA et revenu IA."
       }
     },
     "sections": {
@@ -20468,6 +20473,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Trafic IA",
+      "aiRevenue": "Revenu IA",
       "aiPipeline": "Pipeline issu de l'IA",
       "shoppingVisibility": "Visibilité des produits",
       "auditScore": "Score de l'Audit",
@@ -20527,6 +20533,11 @@
     "aiTrafficNew": "nouveau",
     "aiTrafficLowSample": "Échantillon faible",
     "aiTrafficLowSampleHint": "Moins de 30 visites sur cette période ou la précédente, un % d'évolution serait donc trompeur.",
+    "aiRevenue": {
+      "title": "Revenu IA",
+      "from": "Depuis Google Analytics",
+      "line": "Ce qu'ont acheté {sessions, plural, one {# session IA} other {# sessions IA}}, dans la devise de la propriété Analytics · {before} la période précédente"
+    },
     "shoppingVisibility": "Visibilité des produits",
     "auditScore": "Score de l'Audit du site",
     "auditedOn": "Audité le",
