@@ -1206,6 +1206,35 @@
       },
       "skip": "Ohne Angabe von Gründen verwerfen"
     },
+    "wentLive": {
+      "title": "Wann ging die Änderung live?",
+      "description": "Wir vergleichen die 14 Tage vor diesem Tag mit den Tagen danach, gemessen an ähnlichen Prompts, die nicht verändert wurden. Eine erste Richtung kommt an Tag 7, ein Ergebnis an Tag 14. Es nutzt Ihre Tracking-Daten und kostet nichts extra.",
+      "day": "Live seit",
+      "kind": "Was sich geändert hat",
+      "kinds": {
+        "content": "Inhalte",
+        "technical": "Technisch",
+        "outreach": "Outreach"
+      },
+      "page": "Seite (optional)",
+      "badUrl": "Geben Sie die vollständige Adresse ein, beginnend mit https://.",
+      "prompts": "{count, plural, one {# Ziel-Prompt wird} other {# Ziel-Prompts werden}} gemessen.",
+      "fewPrompts": "{count, plural, =0 {Diese Aktion hat keine Ziel-Prompts} one {Diese Aktion hat # Ziel-Prompt} other {Diese Aktion hat # Ziel-Prompts}}: Ein Ergebnis braucht mindestens {needed}, daher kann es Nicht messbar ausfallen.",
+      "skip": "Ich habe nichts geändert, nur abschließen",
+      "start": "Messung starten",
+      "started": "Messung gestartet: eine erste Richtung an Tag 7, ein Ergebnis an Tag 14.",
+      "startedFew": "Als live markiert. Mit {count, plural, =0 {keinen Ziel-Prompts} one {# Ziel-Prompt} other {# Ziel-Prompts}} gibt es kein Ergebnis (nötig sind {needed}): Fügen Sie Prompts zu diesem Thema hinzu, damit Ihre nächste Änderung gemessen werden kann.",
+      "already": "Die Änderung dieser Aktion wird bereits gemessen, seit {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Wählen Sie heute oder einen Tag in den letzten {days} Tagen.",
+        "invalid_url": "Geben Sie die Seite als vollständige Adresse ein, beginnend mit https://.",
+        "invalid_change_type": "Wählen Sie, was sich geändert hat.",
+        "not_found": "Diese Aktion gibt es nicht mehr.",
+        "demo": "Die Demo-Marke misst keine Änderungen.",
+        "session": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+        "failed": "Die Messung konnte nicht gestartet werden, die Aktion wurde nicht geändert. Bitte versuchen Sie es erneut."
+      }
+    },
     "tabs": {
       "playbookDone": "Alle Schritte erledigt",
       "label": "Bereiche des Aktionszentrums",
@@ -3033,7 +3062,8 @@
           "chat_started": "Chat zu dieser Aktion gestartet",
           "agent_went_live": "{named, select, yes {{agent}} other {Ein Agent}} hat „{title}“ eigenständig an {to} gesendet",
           "agent_published": "{named, select, yes {{agent}} other {Ein Agent}} hat „{title}“ eigenständig auf {to} veröffentlicht",
-          "still_relevant": "Als weiterhin relevant beibehalten: nicht mehr veraltet"
+          "still_relevant": "Als weiterhin relevant beibehalten: nicht mehr veraltet",
+          "went_live": "Als live markiert: an Tag 7, 14, 30 und 90 mit ähnlichen, unveränderten Prompts verglichen"
         },
         "eventParts": {
           "note": "Hinweis: {note}",

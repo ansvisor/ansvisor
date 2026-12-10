@@ -1206,6 +1206,35 @@
       },
       "skip": "Neden belirtmeden yoksay"
     },
+    "wentLive": {
+      "title": "Değişiklik ne zaman yayına girdi?",
+      "description": "O günden önceki 14 günü sonrasıyla, dokunulmamış benzer prompt'larla karşılaştırırız. İlk yön 7. günde, karar 14. günde gelir. İzleme verinizi kullanır, ek maliyeti yoktur.",
+      "day": "Yayın tarihi",
+      "kind": "Ne değişti",
+      "kinds": {
+        "content": "İçerik",
+        "technical": "Teknik",
+        "outreach": "Erişim"
+      },
+      "page": "Sayfa (isteğe bağlı)",
+      "badUrl": "Adresin tamamını https:// ile başlayarak girin.",
+      "prompts": "{count, plural, one {# hedef prompt} other {# hedef prompt}} ölçülecek.",
+      "fewPrompts": "{count, plural, =0 {Bu aksiyonun hedef prompt'u yok} one {Bu aksiyonun # hedef prompt'u var} other {Bu aksiyonun # hedef prompt'u var}}: karar için en az {needed} gerekir, bu yüzden sonucu Ölçülemez çıkabilir.",
+      "skip": "Değişiklik yapmadım, sadece tamamla",
+      "start": "Ölçmeye başla",
+      "started": "Ölçüm başladı: ilk yön 7. günde, karar 14. günde.",
+      "startedFew": "Yayında olarak işaretlendi. {count, plural, =0 {Hedef prompt olmadan} one {# hedef prompt'la} other {# hedef prompt'la}} karar çıkamaz (en az {needed} gerekir): bir sonraki değişikliğiniz ölçülsün diye bu konuya prompt ekleyin.",
+      "already": "Bu aksiyonun değişikliği zaten ölçülüyor, {date, date, medium} tarihinden beri.",
+      "failure": {
+        "invalid_day": "Bugünü ya da son {days} gün içinden bir günü seçin.",
+        "invalid_url": "Sayfayı https:// ile başlayan tam adresiyle girin.",
+        "invalid_change_type": "Neyin değiştiğini seçin.",
+        "not_found": "Bu aksiyon artık yok.",
+        "demo": "Demo marka değişiklikleri ölçmez.",
+        "session": "Oturumunuz sona erdi. Lütfen yeniden giriş yapın.",
+        "failed": "Ölçüm başlatılamadı, aksiyon da değişmedi. Lütfen tekrar deneyin."
+      }
+    },
     "tabs": {
       "playbookDone": "Tüm adımlar tamamlandı",
       "label": "Aksiyon Merkezi bölümleri",
@@ -3033,7 +3062,8 @@
           "chat_started": "Bu aksiyon üzerinde sohbet başlatıldı",
           "agent_went_live": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} hedefine kendi kendine gönderdi",
           "agent_published": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} üzerinde kendi kendine yayımladı",
-          "still_relevant": "Hâlâ geçerli olarak tutuldu: artık eski değil"
+          "still_relevant": "Hâlâ geçerli olarak tutuldu: artık eski değil",
+          "went_live": "Yayında olarak işaretlendi: 7, 14, 30 ve 90. günlerde dokunulmamış benzer prompt'larla karşılaştırılır"
         },
         "eventParts": {
           "note": "Not: {note}",

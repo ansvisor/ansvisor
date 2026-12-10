@@ -1206,6 +1206,35 @@
       },
       "skip": "Afwijzen zonder reden"
     },
+    "wentLive": {
+      "title": "Wanneer ging de wijziging live?",
+      "description": "We vergelijken de 14 dagen vóór die dag met de dagen erna, ten opzichte van vergelijkbare prompts waar niets aan veranderd is. Een eerste richting komt op dag 7, een uitkomst op dag 14. Het gebruikt je trackinggegevens en kost niets extra.",
+      "day": "Live sinds",
+      "kind": "Wat er veranderde",
+      "kinds": {
+        "content": "Content",
+        "technical": "Technisch",
+        "outreach": "Outreach"
+      },
+      "page": "Pagina (optioneel)",
+      "badUrl": "Vul het volledige adres in, beginnend met https://.",
+      "prompts": "{count, plural, one {# doelprompt wordt} other {# doelprompts worden}} gemeten.",
+      "fewPrompts": "{count, plural, =0 {Deze actie heeft geen doelprompts} one {Deze actie heeft # doelprompt} other {Deze actie heeft # doelprompts}}: een uitkomst vraagt er minstens {needed}, dus het resultaat kan Niet meetbaar zijn.",
+      "skip": "Ik heb niets veranderd, alleen afronden",
+      "start": "Meten starten",
+      "started": "Meting gestart: een eerste richting op dag 7, een uitkomst op dag 14.",
+      "startedFew": "Gemarkeerd als live. Met {count, plural, =0 {geen doelprompts} one {# doelprompt} other {# doelprompts}} komt er geen uitkomst (er zijn er {needed} nodig): voeg prompts over dit onderwerp toe, zodat je volgende wijziging wel gemeten kan worden.",
+      "already": "De wijziging van deze actie wordt al gemeten, sinds {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Kies vandaag of een dag in de afgelopen {days} dagen.",
+        "invalid_url": "Vul de pagina in als volledig adres, beginnend met https://.",
+        "invalid_change_type": "Kies wat er veranderde.",
+        "not_found": "Deze actie bestaat niet meer.",
+        "demo": "Het demomerk meet geen wijzigingen.",
+        "session": "Je sessie is verlopen. Log opnieuw in.",
+        "failed": "Meten kon niet starten en de actie is niet gewijzigd. Probeer het opnieuw."
+      }
+    },
     "tabs": {
       "playbookDone": "Alle stappen gedaan",
       "label": "Secties van Action Center",
@@ -3033,7 +3062,8 @@
           "chat_started": "Chat gestart over deze actie",
           "agent_went_live": "{named, select, yes {{agent}} other {Een agent}} heeft “{title}” zelfstandig naar {to} verzonden",
           "agent_published": "{named, select, yes {{agent}} other {Een agent}} heeft “{title}” zelfstandig gepubliceerd op {to}",
-          "still_relevant": "Behouden als nog relevant: niet langer verouderd"
+          "still_relevant": "Behouden als nog relevant: niet langer verouderd",
+          "went_live": "Gemarkeerd als live: vergeleken met vergelijkbare ongewijzigde prompts op dag 7, 14, 30 en 90"
         },
         "eventParts": {
           "note": "Notitie: {note}",

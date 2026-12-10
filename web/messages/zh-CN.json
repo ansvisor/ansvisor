@@ -1206,6 +1206,35 @@
       },
       "skip": "直接忽略，不填写原因"
     },
+    "wentLive": {
+      "title": "这项更改是什么时候上线的？",
+      "description": "我们会把这一天之前的 14 天与之后的日子进行比较，并以未做任何改动的类似 Prompt 作为对照。第 7 天给出初步趋势，第 14 天给出结论。它使用你的跟踪数据，不产生额外费用。",
+      "day": "上线日期",
+      "kind": "更改类型",
+      "kinds": {
+        "content": "内容",
+        "technical": "技术",
+        "outreach": "外联"
+      },
+      "page": "页面（可选）",
+      "badUrl": "请输入以 https:// 开头的完整地址。",
+      "prompts": "将测量 {count} 个目标 Prompt。",
+      "fewPrompts": "{count, plural, =0 {此操作没有目标 Prompt} other {此操作有 # 个目标 Prompt}}：得出结论至少需要 {needed} 个，因此结果可能为“不可测量”。",
+      "skip": "我没有做任何更改，直接完成",
+      "start": "开始测量",
+      "started": "已开始测量：第 7 天给出初步趋势，第 14 天给出结论。",
+      "startedFew": "已标记为上线。只有 {count} 个目标 Prompt 无法得出结论（需要 {needed} 个）：请为这个主题添加 Prompt，以便下一次更改可以得出结论。",
+      "already": "此操作的更改已在测量中，自 {date, date, medium} 起。",
+      "failure": {
+        "invalid_day": "请选择今天或最近 {days} 天内的某一天。",
+        "invalid_url": "请输入页面的完整地址，以 https:// 开头。",
+        "invalid_change_type": "请选择更改类型。",
+        "not_found": "此操作已不存在。",
+        "demo": "演示品牌不测量更改。",
+        "session": "你的会话已过期，请重新登录。",
+        "failed": "无法开始测量，操作也未更改。请重试。"
+      }
+    },
     "tabs": {
       "playbookDone": "所有步骤已完成",
       "label": "行动中心板块",
@@ -3033,7 +3062,8 @@
           "chat_started": "已就此行动开始对话",
           "agent_went_live": "{named, select, yes {{agent}} other {智能体}}已自动将“{title}”发送至 {to}",
           "agent_published": "{named, select, yes {{agent}} other {智能体}}已自动在 {to} 上发布“{title}”",
-          "still_relevant": "保留为仍然相关：不再过时"
+          "still_relevant": "保留为仍然相关：不再过时",
+          "went_live": "已标记为上线：在第 7、14、30 和 90 天与未改动的类似 Prompt 对比"
         },
         "eventParts": {
           "note": "备注：{note}",

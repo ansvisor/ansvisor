@@ -24,10 +24,16 @@ const server = vi.hoisted(() => ({
   getPromptDemand: vi.fn(),
   setActionDueDate: vi.fn(),
   updateActionStatus: vi.fn(),
+  markActionLive: vi.fn(),
   updateTaskStatus: vi.fn(),
   updateTaskTitle: vi.fn(),
 }));
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() }));
+const toast = vi.hoisted(() => ({
+  success: vi.fn(),
+  error: vi.fn(),
+  warning: vi.fn(),
+  info: vi.fn(),
+}));
 const push = vi.hoisted(() => vi.fn());
 const drafts = vi.hoisted(() => ({ getActionDrafts: vi.fn(), startDraftFromAction: vi.fn() }));
 const taskCheck = vi.hoisted(() => ({ checkActionTask: vi.fn() }));
@@ -983,5 +989,91 @@ describe("a topic action's prompts and pages", () => {
     await renderDrawer();
     expect(targetsServer.getActionTargets).not.toHaveBeenCalled();
     expect(dialog().textContent).not.toContain('Prompts and pages');
+  });
+});
+
+describe('completing: when did the change go live (Proof Engine PR 2)', () => {
+  const press = async (el: Element | undefined) => {
+    await act(async () => {
+      el!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      (el as HTMLElement).click();
+    });
+  };
+  const chooseCompleted = async () => {
+    await press(document.getElementById('action-drawer-status')!);
+    const completed = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (o) => o.textContent === 'Completed',
+    )!;
+    await act(async () => {
+      completed.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await press(completed);
+  };
+  const liveDialog = () => document.querySelector<HTMLElement>('[data-dialog="went-live"]');
+  const liveButton = (action: string) =>
+    liveDialog()!.querySelector<HTMLElement>(`[data-action="actionCenter.wentLive.${action}"]`)!;
+
+  beforeEach(() => {
+    server.updateActionStatus.mockResolvedValue(undefined);
+    server.markActionLive.mockResolvedValue({
+      ok: true,
+      created: true,
+      shippedAt: '2026-12-10T10:00:00.000Z',
+      targetPrompts: 4,
+    });
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      entities: [
+        { type: 'prompts', key: 'p1', label: 'A', removed: false },
+        { type: 'prompts', key: 'p2', label: 'B', removed: false },
+        { type: 'pages', key: 'https://acme.example/pricing', label: null, removed: false },
+      ],
+    });
+  });
+
+  it('asks before completing, with the action’s page and how many prompts it has', async () => {
+    await renderDrawer();
+    await chooseCompleted();
+    expect(liveDialog()).not.toBeNull();
+    expect(server.updateActionStatus).not.toHaveBeenCalled();
+    expect(liveDialog()!.querySelector<HTMLInputElement>('#went-live-url')!.value).toBe(
+      'https://acme.example/pricing',
+    );
+    // Two prompts: too few for a verdict, and it says so.
+    expect(liveDialog()!.textContent).toContain('This action has 2 target prompts');
+  });
+
+  it('marks the change live, then completes the action', async () => {
+    await renderDrawer();
+    await chooseCompleted();
+    await press(liveButton('start'));
+    expect(server.markActionLive).toHaveBeenCalledWith('b1', 'a1', {
+      day: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      changeType: 'content',
+      url: 'https://acme.example/pricing',
+    });
+    expect(server.updateActionStatus).toHaveBeenCalledWith('b1', 'a1', 'completed');
+    expect(toast.success).toHaveBeenCalledWith(
+      'Measuring started: an early direction at day 7, a verdict at day 14.',
+    );
+    expect(liveDialog()).toBeNull();
+  });
+
+  it('leaves the action as it was when marking fails, and says why', async () => {
+    server.markActionLive.mockResolvedValue({ ok: false, failure: 'invalid_day' });
+    await renderDrawer();
+    await chooseCompleted();
+    await press(liveButton('start'));
+    expect(server.updateActionStatus).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Pick today or a day in the last 30 days.');
+    expect(liveDialog()).not.toBeNull();
+  });
+
+  it('only completes on “I made no change”, measuring nothing', async () => {
+    await renderDrawer();
+    await chooseCompleted();
+    await press(liveButton('skip'));
+    expect(server.markActionLive).not.toHaveBeenCalled();
+    expect(server.updateActionStatus).toHaveBeenCalledWith('b1', 'a1', 'completed');
   });
 });

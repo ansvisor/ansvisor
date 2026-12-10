@@ -75,6 +75,7 @@ export const DEMO_GUARDED = [
   guard('POST /action-center/signals/:id/rescore', rowIn('signals', 'path')),
   guard('POST /action-center/actions/:id/tasks/regenerate', rowIn('actions', 'path')),
   guard('DELETE /action-center/actions/:id', rowIn('actions', 'path')),
+  guard('POST /action-center/actions/:id/went-live', rowIn('actions', 'path')),
   guard('POST /action-center/tasks/:id/send', rowIn('action_tasks', 'path')),
   guard('POST /action-center/tasks/:id/check', rowIn('action_tasks', 'path')),
   guard('POST /action-center/pages', brandIn('body')),

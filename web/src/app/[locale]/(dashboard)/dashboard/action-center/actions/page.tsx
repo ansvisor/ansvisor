@@ -76,6 +76,7 @@ import { ActionBoard } from '@/components/action-center/action-board';
 import { BoardViewToggle } from '@/components/board/view-toggle';
 import { ACTION_VIEWS, DEFAULT_ACTION_VIEW, type ActionView } from '@/lib/action-center/board';
 import { ActionDrawer } from '@/components/action-center/action-drawer';
+import { WentLiveDialog, useMarkLive } from '@/components/action-center/went-live-dialog';
 import { useStartNow } from '@/components/action-center/start-now';
 import { getStartNowWork } from '@/lib/actions/content-drafts';
 import {
@@ -231,6 +232,10 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const tRegistry = useTranslations('actionCenter.registry');
   // Rows with a menu change in flight.
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
+  // The action being completed: when did its change go live (Proof Engine PR 2)?
+  const [goingLive, setGoingLive] = useState<ActionItem | null>(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const markLive = useMarkLive(brand.id);
   // The rows ticked for Dismiss or Delete together (admins and managers), and
   // whether that change is on its way.
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
@@ -407,11 +412,15 @@ function ActionsContent({ brand }: { brand: Brand }) {
 
   // The row menu: set a status or delete, without the drawer, then read the
   // list again.
-  const runRowChange = async (action: ActionItem, change: () => Promise<void>, done: string) => {
+  const runRowChange = async (
+    action: ActionItem,
+    change: () => Promise<void>,
+    done: string | null,
+  ) => {
     setBusyIds((prev) => new Set(prev).add(action.id));
     try {
       await change();
-      toast.success(done);
+      if (done) toast.success(done);
     } catch (err) {
       toast.error(serverError(err, t('updateFailed')));
     } finally {
@@ -427,11 +436,23 @@ function ActionsContent({ brand }: { brand: Brand }) {
     action: ActionItem,
     next: ActionStatus,
     reason: ActionDismissReason | null = null,
-  ) =>
+  ) => {
+    // Completing asks when its change went live, so it can be measured (Proof Engine PR 2).
+    if (next === 'completed' && action.status !== 'completed') {
+      setGoingLive(action);
+      return;
+    }
     void runRowChange(
       action,
       () => updateActionStatus(brand.id, action.id, next, reason),
       t('rowMenu.statusChanged', { status: t(`status.${next}`) }),
+    );
+  };
+  const completeAction = (action: ActionItem, toastDone: boolean) =>
+    void runRowChange(
+      action,
+      () => updateActionStatus(brand.id, action.id, 'completed'),
+      toastDone ? t('rowMenu.statusChanged', { status: t('status.completed') }) : null,
     );
   const keepAction = (action: ActionItem) =>
     void runRowChange(action, () => keepActionRelevant(brand.id, action.id), t('stale.kept'));
@@ -1022,6 +1043,29 @@ function ActionsContent({ brand }: { brand: Brand }) {
         </div>
       )}
 
+      {/* From a row's menu or the board: the list has no tasks or kept
+          prompts read, so it opens with content and no page. */}
+      <WentLiveDialog
+        open={goingLive !== null}
+        onOpenChange={(open) => !open && setGoingLive(null)}
+        busy={liveBusy}
+        defaults={{ changeType: 'content', url: '', targetPrompts: null }}
+        onSkip={() => {
+          const action = goingLive;
+          setGoingLive(null);
+          if (action) completeAction(action, true);
+        }}
+        onStart={async (input) => {
+          const action = goingLive;
+          if (!action) return;
+          setLiveBusy(true);
+          const measured = await markLive(action.id, input);
+          setLiveBusy(false);
+          if (!measured) return;
+          setGoingLive(null);
+          completeAction(action, false);
+        }}
+      />
       <ActionDrawer
         brandId={brand.id}
         action={selected}

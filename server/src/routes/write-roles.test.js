@@ -31,6 +31,8 @@ const OPEN = {
   'POST /api/action-center/audits': 'Send to Action Center from Site Audit.',
   'POST /api/action-center/content-drafts': 'Send to Action Center from a draft.',
   'POST /api/action-center/products': 'Send to Action Center from Product Visibility.',
+  'POST /api/action-center/actions/:id/went-live':
+    "Marks an action's change live as it is completed: measured, no model.",
   'POST /api/content/:id/action': 'Send an opportunity to the Action Center.',
   'POST /api/mentions/action': 'Send mentions to the Action Center.',
   'POST /api/topics/:id/gap-action': "Send a topic's biggest gap to the Action Center.",

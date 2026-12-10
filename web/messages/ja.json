@@ -1206,6 +1206,35 @@
       },
       "skip": "理由を指定せずに却下"
     },
+    "wentLive": {
+      "title": "変更はいつ公開されましたか？",
+      "description": "その日より前の14日間と後の日々を、何も変更していない類似のPromptと比べて比較します。最初の傾向は7日目、判定は14日目に出ます。トラッキングデータを使うため、追加費用はかかりません。",
+      "day": "公開日",
+      "kind": "変更の種類",
+      "kinds": {
+        "content": "コンテンツ",
+        "technical": "テクニカル",
+        "outreach": "アウトリーチ"
+      },
+      "page": "ページ（任意）",
+      "badUrl": "https:// から始まる完全なアドレスを入力してください。",
+      "prompts": "対象Prompt {count} 件を測定します。",
+      "fewPrompts": "{count, plural, =0 {このアクションには対象Promptがありません} other {このアクションの対象Promptは # 件です}}。判定には {needed} 件以上必要なため、結果が「測定不可」になる場合があります。",
+      "skip": "変更はしていない。完了にするだけ",
+      "start": "測定を開始",
+      "started": "測定を開始しました。7日目に最初の傾向、14日目に判定が出ます。",
+      "startedFew": "公開済みにしました。対象Promptが {count} 件では判定できません（{needed} 件必要）。次の変更を測定できるよう、このトピックにPromptを追加してください。",
+      "already": "このアクションの変更は {date, date, medium} からすでに測定中です。",
+      "failure": {
+        "invalid_day": "今日、または過去 {days} 日以内の日を選んでください。",
+        "invalid_url": "ページは https:// から始まる完全なアドレスで入力してください。",
+        "invalid_change_type": "変更の種類を選んでください。",
+        "not_found": "このアクションはもうありません。",
+        "demo": "デモブランドでは変更を測定しません。",
+        "session": "セッションの有効期限が切れました。もう一度サインインしてください。",
+        "failed": "測定を開始できず、アクションも変更されていません。もう一度お試しください。"
+      }
+    },
     "tabs": {
       "playbookDone": "すべてのステップが完了",
       "label": "アクションセンターのセクション",
@@ -3033,7 +3062,8 @@
           "chat_started": "このアクションに関するチャットが開始されました",
           "agent_went_live": "{named, select, yes {{agent}} other {エージェント}}が独自に「{title}」を{to}に送信しました",
           "agent_published": "{named, select, yes {{agent}} other {エージェント}}が独自に「{title}」を{to}に公開しました",
-          "still_relevant": "依然として関連性ありとして保持（ステール状態を解除）"
+          "still_relevant": "依然として関連性ありとして保持（ステール状態を解除）",
+          "went_live": "公開済みにしました：7・14・30・90日目に、変更していない類似のPromptと比較します"
         },
         "eventParts": {
           "note": "メモ: {note}",
