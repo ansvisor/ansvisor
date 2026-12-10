@@ -20,7 +20,11 @@ Google Ads learns which ad click became a customer from GA4 conversions. On the 
 
 ## Where the ad click comes from
 
-- **The ad click:** www adds `ft_gclid`, `ft_src`, `ft_med`, `ft_cmp` and `ft_lp` to sign-up links. The sign-up page keeps them in the `ans_ad_click` cookie after checking each value's characters and length.
+- **The ad click:** www adds `ft_gclid`, `ft_src`, `ft_med`, `ft_cmp` and `ft_lp` to sign-up links. The sign-up and sign-in pages keep them in the `ans_ad_click` cookie after checking each value's characters and length.
+  - Without `ft_*`, those pages read an ad's own `gclid` (or `gbraid` / `wbraid`) and `utm_*`, with the page as the landing page.
+  - A kept click with a click id is never replaced by one without.
+  - The app's address (`/`) keeps its query on the way to sign-in.
+  - An e-mail sign-up also sends the click with the account (`user_metadata.signup_ad_click`), for a confirmation link opened in another browser. It is checked again when read.
 - **What the first signed-in page does with it:**
   - stores the ad click in the account's `app_metadata` (`ad_click`), together with the GA client id from `_ga` (`ga_client_id`);
   - adds the ad click to PostHog's `signed_up` as `ft_*` properties.

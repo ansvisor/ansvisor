@@ -6,6 +6,8 @@ import { Link2, MailCheck } from 'lucide-react';
 import { mcpOAuthEnabled } from '@/lib/mcp-oauth/config';
 import { appForSignIn, type ConsentApp } from '@/lib/mcp-oauth/consent';
 import { getSignUpLanguageState } from '@/lib/i18n/sign-up-language';
+import { isCloud } from '@/config/plans';
+import { AdClickCapture } from '@/components/analytics/ad-click-capture';
 
 export default async function SignInPage({
   searchParams,
@@ -25,6 +27,7 @@ export default async function SignInPage({
       showVerificationBanner={showVerificationBanner}
       connecting={connecting}
       languages={languages}
+      captureAdClick={isCloud()}
     />
   );
 }
@@ -33,10 +36,12 @@ function SignInView({
   showVerificationBanner,
   connecting,
   languages,
+  captureAdClick,
 }: {
   showVerificationBanner: boolean;
   connecting: ConsentApp | null;
   languages: Awaited<ReturnType<typeof getSignUpLanguageState>>;
+  captureAdClick: boolean;
 }) {
   const t = useTranslations('auth');
 
@@ -45,6 +50,8 @@ function SignInView({
       {/* Before the page: a browser with no theme yet starts on light
           (config/theme.ts). New and returning people look the same here. */}
       <NewUserTheme />
+      {/* An ad click that lands here, where Google can make a new account (cloud only). */}
+      {captureAdClick && <AdClickCapture />}
       <AuthShell
         title={t('logInTitle')}
         subtitle={t.rich('noAccountLine', {

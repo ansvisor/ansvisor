@@ -10,6 +10,7 @@ import {
   AD_CLICK_KEY,
   GA_CLIENT_ID_KEY,
   GA_COOKIE,
+  SIGNUP_AD_CLICK_KEY,
   adClickFromCookie,
   adClickProperties,
   gaClientIdFromCookie,
@@ -134,6 +135,12 @@ export function signupAttributionFrom(jar: {
 }
 
 const NO_ATTRIBUTION: SignupAttribution = { adClick: null, gaClientId: null };
+
+/** The ad click an e-mail sign-up sent with the account, checked as the cookie is. */
+function signupAdClickOf(user: Pick<User, 'user_metadata'>): AdClick | null {
+  const value = user.user_metadata?.[SIGNUP_AD_CLICK_KEY];
+  return typeof value === 'string' ? adClickFromCookie(value) : null;
+}
 type Meta = Record<string, unknown>;
 type Reason = string;
 
@@ -307,9 +314,12 @@ async function claimAndSend(id: string, attribution: SignupAttribution): Promise
     const at = new Date(now).toISOString();
     const claimId = randomUUID();
     const meta = metaOf(current);
-    // The sign-up's attribution, kept with its first claim (never replaced).
+    // The sign-up's attribution, kept with its first claim (never replaced):
+    // this browser's cookie, else what the e-mail sign-up sent with the
+    // account (a confirmation link opened in another browser), checked again.
     const keep: Meta = {};
-    if (attribution.adClick && !meta[AD_CLICK_KEY]) keep[AD_CLICK_KEY] = attribution.adClick;
+    const adClick = attribution.adClick ?? signupAdClickOf(current);
+    if (adClick && !meta[AD_CLICK_KEY]) keep[AD_CLICK_KEY] = adClick;
     if (attribution.gaClientId && !meta[GA_CLIENT_ID_KEY]) {
       keep[GA_CLIENT_ID_KEY] = attribution.gaClientId;
     }
