@@ -553,4 +553,120 @@ export default {
   'strengthen_reference_asset.doneWhen.page': '{page}に、情報源が{q}について引用できる事実がある。',
   'strengthen_reference_asset.doneWhen':
     '自社のページの1つに、情報源が{q}について引用できる事実がある。',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    other:
+      '{site}は自社のPromptに対するAIの回答{n}件で引用されているが、自社を挙げている回答はない',
+  },
+  'source.figure.rival': {
+    other:
+      '{site}は自社のPromptに対するAIの回答{n}件で引用されているが、自社を挙げている回答はなく、{rivalOnly}件では競合が挙げられている',
+  },
+  'source.figure.rare': {
+    other:
+      '{site}は自社のPromptに対するAIの回答{n}件で引用されており、そのうち自社が挙げられているのは{withBrand}件',
+  },
+  'source.rival': {
+    other: '{site}を引用している最新の回答{read}件のうち、{n}件で{competitor}が挙げられている',
+  },
+  'source.pages': { other: 'AIがこのサイトで最も多く引用しているページ：{sitePages}' },
+
+  'analyze_third_party_sources.title': 'AIの回答が{site}をどう使っているかを確認する',
+  'analyze_third_party_sources.how.prompts':
+    '{list}に対する回答のうち、このサイトを引用しているものを読む',
+  'analyze_third_party_sources.how.read':
+    'このサイトを引用している回答と、そこから引用されている内容を読む',
+  'analyze_third_party_sources.how.others': {
+    other: '続いて、残り{n}件のサイトでも同じことをする',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'AIが{site}のどのページを引用し、そこに何が書かれているかを把握している。',
+
+  'identify_inclusion_path.title': '{site}に掲載される正当な方法を見つける',
+  'identify_inclusion_path.how.role.publication':
+    'サイト自身の窓口を探す：寄稿・ゲスト投稿のページ、専門家コメントの募集、訂正フォームなど',
+  'identify_inclusion_path.how.role.community':
+    '回答が引用しているスレッドと、ブランドが自社名で回答できる場所を見つける',
+  'identify_inclusion_path.how.role.social':
+    'AIがそこで引用している投稿とクリエイター、そして同じテーマで自社が投稿できる内容を見つける',
+  'identify_inclusion_path.how.role.review':
+    '{site}に自社の掲載ページがあるか確認する：あれば管理権を申請し、なければ作成して、サイトが認める方法で顧客にレビューを依頼する',
+  'identify_inclusion_path.how.role.reference':
+    '掲載の基準を読む：自社で追加することはできないが、自社に関する独立した情報源が役に立つ',
+  'identify_inclusion_path.how.role.any':
+    'ブランドが掲載される方法を探す：掲載ページ、寄稿ページ、選択肢を比較するページなど',
+  'identify_inclusion_path.how.rules': '始める前に、ブランドと自己宣伝に関するサイトのルールを読む',
+  'identify_inclusion_path.doneWhen':
+    '自社のようなブランドが{site}に掲載される方法と、そのルールを把握している。',
+
+  'prepare_contribution.title': '{site}に追加する内容を準備する',
+  'prepare_contribution.how.role.publication':
+    '自社だけが持つ事実を使って、専門家コメントや企画提案の下書きを作る',
+  'prepare_contribution.how.role.community':
+    '最も重要なスレッドへの役立つ回答の下書きを、自社名を明かして作る',
+  'prepare_contribution.how.role.social':
+    'まず役に立ち、自社ブランド名をはっきり示す投稿の下書きを作る',
+  'prepare_contribution.how.role.review':
+    '掲載ページの内容を準備する：事業内容、対象顧客、価格、スクリーンショット',
+  'prepare_contribution.how.role.reference':
+    '自社ブランドを取り上げた独立した記事やレビューを集める',
+  'prepare_contribution.how.role.any':
+    '追加する内容の下書きを作る：自社に触れる前に、まず読者の役に立つものにする',
+  'prepare_contribution.how.prompt': '{q}に答える内容にする',
+  'prepare_contribution.how.page': '自社のページ{page}で裏付ける',
+  'prepare_contribution.doneWhen': '{site}向けの下書きが準備できている。',
+
+  'prepare_outreach.title': '{site}への依頼を準備する',
+  'prepare_outreach.how.what': '何を追加したいのか、それが読者にどう役立つのかを書く',
+  'prepare_outreach.how.page': '掲載先として合うページを示す：{sitePage}',
+  'prepare_outreach.how.channel':
+    'サイト自身の投稿フォームまたは問い合わせページから送る準備をする',
+  'prepare_outreach.doneWhen': '{site}への依頼を送る準備ができている。',
+
+  'execute_outreach.title': '{site}に依頼を送る',
+  'execute_outreach.how.channel': 'サイト自身の投稿フォームまたは問い合わせページから送る',
+  'execute_outreach.how.note': '送った日付と内容をメモする',
+  'execute_outreach.doneWhen': '{site}への依頼を送った。',
+
+  'track_third_party_status.title': '{site}への依頼の状況を確認する',
+  'track_third_party_status.how.wait': '2週間後にもう一度確認する',
+  'track_third_party_status.how.note': '掲載されたか、断られたか、追加情報を求められたかをメモする',
+  'track_third_party_status.doneWhen': '{site}への依頼がどうなっているかを把握している。',
+
+  'validate_third_party_presence.title':
+    '{site}を引用する回答で自社が挙げられるようになったか確認する',
+  'validate_third_party_presence.where': '引用',
+  'validate_third_party_presence.how.wait': '{site}に掲載されてから2週間待つ',
+  'validate_third_party_presence.how.compare': 'アクション開始時と比較する：{figure}',
+  'validate_third_party_presence.doneWhen':
+    '{site}を引用するAIの回答の少なくとも1件で自社が挙げられている。',
+
+  'validate_third_party_citation.title':
+    '{site}を引用する回答で自社が挙げられる件数が増えたか確認する',
+  'validate_third_party_citation.where': '引用',
+  'validate_third_party_citation.how.wait': '{site}での変更から2週間待つ',
+  'validate_third_party_citation.how.compare': 'アクション開始時と比較する：{figure}',
+  'validate_third_party_citation.doneWhen':
+    '{site}を引用するAIの回答で自社が挙げられる件数が増えている。',
+  'validate_third_party_citation.doneWhen.more': {
+    other: '{site}を引用するAIの回答のうち、自社が挙げられているものが{n}件を超えている。',
+  },
+
+  'identify_target_sources.site.title': '最初に取り組むサイトを選ぶ：{site}',
+  'analyze_competitor_content.site.title': '{site}が{competitor}について何を書いているかを確認する',
+  'analyze_competitor_content.site.how.openPage':
+    '{sitePage}を開き、{competitor}が挙げられている箇所を見つける',
+  'analyze_competitor_content.site.how.open': '{site}で{competitor}を挙げているページを見つける',
+  'analyze_competitor_content.site.how.list':
+    'それらが{competitor}について書いていることを一覧にする：事実、比較、価格、レビュー',
+  'analyze_competitor_content.site.how.keep': 'そこで自社も同じように示せるポイントを3つ選ぶ',
+  'analyze_competitor_content.site.doneWhen':
+    '{site}が{competitor}について書いていて、自社については書いていない3つのポイントを把握している。',
+  'identify_citation_gaps.site.title': '{site}で自社を取り上げていないページを見つける',
+  'identify_citation_gaps.site.how.each':
+    '各ページで、どのブランドが挙げられ、それぞれについて何が書かれているかをメモする',
+  'identify_citation_gaps.site.doneWhen':
+    'AIが引用している{site}のページのうち、自社を挙げていないものと、代わりに挙げられているブランドを把握している。',
+  'strengthen_reference_asset.how.site': '{site}が引用できる事実、数値、比較を追加する',
 };

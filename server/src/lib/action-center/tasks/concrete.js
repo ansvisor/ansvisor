@@ -23,6 +23,7 @@ import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 import { pageFacts, robotsTxtOf } from './page-facts.js';
 import { trafficFacts } from './traffic-facts.js';
 import { competitorFacts } from './competitor-facts.js';
+import { sourceFacts } from './source-facts.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -78,6 +79,7 @@ export function actionFacts(payload = {}, signals = [], work = null) {
   const labels = list(payload.targets).map(targetLabel).filter(Boolean);
   const named = (kind) => (entity === kind ? labels : []);
 
+  const site = sourceFacts(payload, signals, work);
   const prompts = unique([
     str(payload.leadPrompt?.text),
     ...evidence.prompts.map((p) => p.text),
@@ -89,6 +91,8 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     ...list(payload.products)
       .filter((product) => list(payload.pages).includes(product?.url))
       .flatMap((product) => list(product.askedIn).map(str)),
+    // The prompts whose answers cite a third-party source's site (AC queue 4).
+    ...list(site?.prompts).map((p) => p.text),
     ...list(work?.prompts).map((p) => str(p?.text)),
   ]);
   const promptCount = Math.max(
@@ -103,6 +107,7 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     ...named('competitors'),
     ...evidence.competitors.map((c) => c.name),
     str(ahead?.name),
+    str(site?.rival?.name),
   ]);
   const platforms = unique(
     [
@@ -139,6 +144,8 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     traffic,
     // A competitor action's figures, lead, sources and page events (competitor-facts.js).
     rival: ahead,
+    // A third-party source action's site, role, figures, pages and prompts (source-facts.js).
+    source: site,
     site: work
       ? {
           type: str(work.siteType) || null,
@@ -224,6 +231,19 @@ const BUILDERS = {
   analyze_competitor_content: (f, s, ctx) => {
     if (!f.competitor) return null;
     const { t } = ctx;
+    // A third-party source action (AC queue 4): what the site says about the competitor.
+    if (f.source) {
+      return {
+        title: t('site.title'),
+        where: f.source.pages[0]?.url ?? `https://${f.source.domain}`,
+        how: [
+          f.source.pages[0] ? t('site.how.openPage') : t('site.how.open'),
+          t('site.how.list'),
+          t('site.how.keep'),
+        ],
+        doneWhen: t('site.doneWhen'),
+      };
+    }
     const { cited, changed } = ctx.rival;
     const rivalPage = f.rivalPage ? pageName(f.rivalPage) : null;
     let title;
@@ -658,8 +678,17 @@ const BUILDERS = {
     };
   },
   identify_citation_gaps: (f, s, ctx) => {
-    if (!f.competitor) return null;
     const { t } = ctx;
+    // A third-party source action (AC queue 4): its pages AI cites without naming you.
+    if (f.source) {
+      return {
+        title: t('site.title'),
+        where: f.source.pages[0]?.url ?? `https://${f.source.domain}`,
+        how: [ctx.source.pages, t('site.how.each')],
+        doneWhen: t('site.doneWhen'),
+      };
+    }
+    if (!f.competitor) return null;
     const named = list(f.rival?.sources).length > 0;
     return {
       title: named ? t('title.sources') : t('title'),
@@ -669,9 +698,18 @@ const BUILDERS = {
     };
   },
   identify_target_sources: (f, s, ctx) => {
+    const { t } = ctx;
+    // A third-party source action's sites (AC queue 4): its first, then the others.
+    if (f.source && f.source.others.length) {
+      return {
+        title: t('site.title'),
+        where: `https://${f.source.domain}`,
+        how: [ctx.source.figure, t('how.others', { others: ctx.and(f.source.others) })],
+        doneWhen: t('doneWhen'),
+      };
+    }
     const sources = list(f.rival?.sources);
     if (!f.competitor || sources.length === 0) return null;
-    const { t } = ctx;
     const [top, ...others] = sources;
     return {
       title: t('title'),
@@ -690,11 +728,112 @@ const BUILDERS = {
     if (!s) return null;
     const { t } = ctx;
     const cite = f.competitor && list(f.rival?.sources).length > 0;
+    let facts = t('how.facts');
+    if (f.source) facts = t('how.site');
+    else if (cite) facts = t('how.sources');
     return {
       title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
-      how: [cite ? t('how.sources') : t('how.facts'), t('how.public')],
+      how: [facts, t('how.public')],
       doneWhen: f.page ? t('doneWhen.page') : t('doneWhen'),
+    };
+  },
+
+  // The third-party source tasks (AC queue 4, 12-10): the site, its role,
+  // how many answers cite it and name the brand, and its cited pages. Never
+  // a contact's details: requests go through the site's own pages.
+  analyze_third_party_sources: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    const { figure, rival, pages } = ctx.source;
+    return {
+      title: t('title'),
+      where: f.source.pages[0]?.url ?? `https://${f.source.domain}`,
+      how: [
+        figure,
+        rival,
+        pages,
+        f.prompt ? t('how.prompts') : t('how.read'),
+        f.source.total > 1 ? t('how.others', { n: f.source.total - 1 }) : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  identify_inclusion_path: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: `https://${f.source.domain}`,
+      how: [t(`how.role.${f.source.role ?? 'any'}`), t('how.rules')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  prepare_contribution: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: f.source.pages[0]?.url ?? `https://${f.source.domain}`,
+      how: [
+        t(`how.role.${f.source.role ?? 'any'}`),
+        f.prompt ? t('how.prompt') : null,
+        f.page ? t('how.page') : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  prepare_outreach: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: `https://${f.source.domain}`,
+      how: [t('how.what'), f.source.pages[0] ? t('how.page') : null, t('how.channel')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  execute_outreach: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: `https://${f.source.domain}`,
+      how: [t('how.channel'), t('how.note')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  track_third_party_status: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: `https://${f.source.domain}`,
+      how: [t('how.wait'), t('how.note')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_third_party_presence: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    const { figure } = ctx.source;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.wait'), figure ? t('how.compare', { figure }) : null],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_third_party_citation: (f, s, ctx) => {
+    if (!f.source) return null;
+    const { t } = ctx;
+    const { figure } = ctx.source;
+    const before = f.source.withBrand;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.wait'), figure ? t('how.compare', { figure }) : null],
+      doneWhen: before ? t('doneWhen.more', { n: before }) : t('doneWhen'),
     };
   },
 
@@ -1000,6 +1139,62 @@ function foldersFor(words) {
   );
 }
 
+/** A third-party page as a step names it: its site and path, no scheme. */
+const sitePageName = (url) =>
+  str(url)
+    .replace(/^https?:\/\/(www\.)?/i, '')
+    .replace(/\/$/, '');
+
+/**
+ * A third-party source action's lines, written once for every task that
+ * shows them: how many answers to the brand's prompts cite the site and how
+ * many name the brand, the competitor named there most, and its cited pages.
+ * Fills `values` with the site (`site`) and its first page (`sitePage`).
+ */
+function sourceLines(source, values, words) {
+  const none = { figure: null, rival: null, pages: null };
+  if (!source) return none;
+  values.site = source.domain;
+  values.sitePage = source.pages[0] ? sitePageName(source.pages[0].url) : null;
+  let figure = null;
+  if (source.answers !== null) {
+    const n = source.answers;
+    if (source.kind === 'absent') {
+      figure = words.t('source.figure.absent', { site: source.domain, n });
+    } else if (source.kind === 'rival') {
+      figure =
+        source.rivalOnly !== null
+          ? words.t('source.figure.rival', { site: source.domain, n, rivalOnly: source.rivalOnly })
+          : words.t('source.figure.absent', { site: source.domain, n });
+    } else if (source.withBrand !== null) {
+      figure = words.t('source.figure.rare', {
+        site: source.domain,
+        n,
+        withBrand: source.withBrand,
+      });
+    }
+  }
+  const rival = source.rival;
+  return {
+    figure,
+    rival:
+      rival && rival.answers !== null && rival.read !== null
+        ? words.t('source.rival', {
+            site: source.domain,
+            competitor: rival.name,
+            n: rival.answers,
+            read: rival.read,
+          })
+        : null,
+    pages: source.pages.length
+      ? words.t('source.pages', {
+          n: source.pages.length,
+          sitePages: words.and(source.pages.map((page) => sitePageName(page.url))),
+        })
+      : null,
+  };
+}
+
 /**
  * A competitor action's lines, written once for every task that shows them:
  * how far ahead the competitor is, the prompt it leads most on, the sources
@@ -1164,6 +1359,8 @@ export function concreteTask(taskKey, facts, language = 'en') {
 
   // A competitor action's figures, lead, sources and page events (AC queue 3).
   const rival = rivalLines(facts.rival, values, words, locale);
+  // A third-party source action's site, figures and pages (AC queue 4).
+  const source = sourceLines(facts.source, values, words);
 
   // A page to write: its suggested address and why it's new (new-page.js).
   const newPage = newPageFor(facts, prompts, words, locale);
@@ -1190,6 +1387,7 @@ export function concreteTask(taskKey, facts, language = 'en') {
     newPageWhere: newPage?.path ? words.t('newPage.where', values) : null,
     newPageWhy,
     rival,
+    source,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;

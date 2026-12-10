@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { resolve } from '../../../config/action-engine.js';
 
 vi.mock('../../../config/supabase.js', () => ({ default: { from: vi.fn(), rpc: vi.fn() } }));
 
@@ -7,6 +8,7 @@ import {
   MAX_WORK_PROMPTS,
   addressForms,
   linkFromPages,
+  SOURCE_ANSWERS_READ,
   readWorkContext,
   signalPromptIds,
   workPromptIds,
@@ -33,7 +35,7 @@ const db = {
     const query = { table, calls: [] };
     queries.push(query);
     const chain = {};
-    for (const method of ['select', 'eq', 'in', 'order', 'limit']) {
+    for (const method of ['select', 'eq', 'neq', 'in', 'gte', 'order', 'limit']) {
       chain[method] = (...args) => {
         query.calls.push([method, ...args]);
         return chain;
@@ -326,5 +328,103 @@ describe('readWorkContext for a competitor action', () => {
         signals: leads(P1),
       }),
     ).rejects.toThrow('prompt_target_urls read: boom');
+  });
+});
+
+describe('readWorkContext for a third-party source action', () => {
+  const NOW = new Date('2026-12-10T03:00:00Z');
+  const sources = {
+    targetEntity: 'sources',
+    targets: [{ id: 'reviews.example', label: 'reviews.example' }],
+  };
+  const winning = (examplePrompts = [{ id: P1 }, { id: 'nope' }, { id: P2 }]) => [
+    {
+      kind: 'competitor_winning_source',
+      payload: { domain: 'www.Reviews.example', examplePrompts },
+    },
+  ];
+  const answer = (urls, ...named) => ({
+    citations: urls.map((url) => ({ url })),
+    competitor_mentions: named.map(([competitor_id, mention_count]) => ({
+      competitor_id,
+      mention_count,
+    })),
+  });
+
+  it("names the competitor its citing answers name most, from the brand's own answers", async () => {
+    rows.prompt_results = [
+      answer(['https://reviews.example/a'], ['c1', 1], ['c2', 1]),
+      answer(['https://www.reviews.example/b', 'https://reviews.example/c'], ['c2', 3]),
+      answer(['https://blog.reviews.example/d'], ['c2', 1], ['c1', 0]),
+      answer(['https://notreviews.example/e'], ['c1', 4]),
+      answer(['https://reviews.example/f']),
+    ];
+    rows.competitors = [{ id: 'c2', name: ' Rival Two ' }];
+    const out = await readWorkContext(BRAND, sources, {
+      db,
+      kind: 'earn_third_party_presence',
+      signals: winning(),
+      now: NOW,
+    });
+    expect(out.sourceRival).toEqual({ name: 'Rival Two', answers: 3, read: 4 });
+    const since = new Date(
+      NOW.getTime() - resolve().detection.windowDays * 86_400_000,
+    ).toISOString();
+    expect(callsOf('prompt_results', 'eq')).toEqual([
+      ['eq', 'brand_id', BRAND],
+      ['eq', 'mention_count', 0],
+    ]);
+    expect(callsOf('prompt_results', 'in')).toEqual([['in', 'prompt_id', [P1, P2]]]);
+    expect(callsOf('prompt_results', 'gte')).toEqual([['gte', 'created_at', since]]);
+    expect(callsOf('prompt_results', 'limit')).toEqual([['limit', SOURCE_ANSWERS_READ]]);
+    expect(callsOf('competitors', 'eq')).toEqual([
+      ['eq', 'brand_id', BRAND],
+      ['eq', 'id', 'c2'],
+    ]);
+  });
+
+  it('names none when no citing answer names a competitor', async () => {
+    rows.prompt_results = [
+      answer(['https://reviews.example/a']),
+      answer(['https://x.example'], ['c1', 1]),
+    ];
+    const out = await readWorkContext(BRAND, sources, {
+      db,
+      kind: 'earn_third_party_presence',
+      signals: winning(),
+    });
+    expect(out.sourceRival).toBeNull();
+    expect(queries.some((q) => q.table === 'competitors')).toBe(false);
+  });
+
+  it('reads no answers for another kind, a site the brand is named on, or no prompts', async () => {
+    const other = await readWorkContext(BRAND, sources, {
+      db,
+      kind: 'earn_third_party_citations',
+      signals: winning(),
+    });
+    expect(other.sourceRival).toBeNull();
+    await readWorkContext(BRAND, sources, {
+      db,
+      kind: 'earn_third_party_presence',
+      signals: [{ kind: 'third_party_presence_gap', payload: { domain: 'reviews.example' } }],
+    });
+    await readWorkContext(BRAND, sources, {
+      db,
+      kind: 'earn_third_party_presence',
+      signals: winning([{ id: 'nope' }]),
+    });
+    expect(queries.some((q) => q.table === 'prompt_results')).toBe(false);
+  });
+
+  it('throws on a failed read, so the tasks are planned without it', async () => {
+    errors.prompt_results = { message: 'boom' };
+    await expect(
+      readWorkContext(BRAND, sources, {
+        db,
+        kind: 'earn_third_party_presence',
+        signals: winning(),
+      }),
+    ).rejects.toThrow('prompt_results read: boom');
   });
 });

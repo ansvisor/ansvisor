@@ -649,4 +649,131 @@ export default {
     '{page} bevat feiten die een bron over {q} kan citeren.',
   'strengthen_reference_asset.doneWhen':
     'Een van uw pagina’s bevat feiten die een bron over {q} kan citeren.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: '{site} wordt geciteerd in {n} AI-antwoord op uw prompts, en dat antwoord noemt u niet',
+    other: '{site} wordt geciteerd in {n} AI-antwoorden op uw prompts, en geen ervan noemt u',
+  },
+  'source.figure.rival': {
+    one: '{site} wordt geciteerd in {n} AI-antwoord op uw prompts: dat noemt een concurrent, niet u',
+    other:
+      '{site} wordt geciteerd in {n} AI-antwoorden op uw prompts: geen ervan noemt u, en {rivalOnly} noemen een concurrent',
+  },
+  'source.figure.rare': {
+    one: '{site} wordt geciteerd in {n} AI-antwoord op uw prompts, en u wordt genoemd in {withBrand}',
+    other:
+      '{site} wordt geciteerd in {n} AI-antwoorden op uw prompts, en u wordt genoemd in {withBrand} ervan',
+  },
+  'source.rival': {
+    one: '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden die {site} citeren',
+    other:
+      '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden die {site} citeren',
+  },
+  'source.pages': {
+    one: 'De pagina die AI daar citeert: {sitePages}',
+    other: 'De pagina’s die AI daar het vaakst citeert: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Bekijk hoe AI-antwoorden {site} gebruiken',
+  'analyze_third_party_sources.how.prompts': 'Lees de antwoorden op {list} die deze site citeren',
+  'analyze_third_party_sources.how.read':
+    'Lees de antwoorden die deze site citeren, en wat ze eruit overnemen',
+  'analyze_third_party_sources.how.others': {
+    one: 'Doe daarna hetzelfde voor de andere site',
+    other: 'Doe daarna hetzelfde voor de {n} andere sites',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'U weet welke pagina’s van {site} AI citeert, en wat erop staat.',
+
+  'identify_inclusion_path.title': 'Vind een legitieme manier om op {site} te komen',
+  'identify_inclusion_path.how.role.publication':
+    'Zoek naar de eigen ingangen: een pagina voor gastauteurs of gastbijdragen, een oproep voor expertcommentaar of een correctieformulier',
+  'identify_inclusion_path.how.role.community':
+    'Zoek de threads die de antwoorden citeren, en waar een merk onder eigen naam mag reageren',
+  'identify_inclusion_path.how.role.social':
+    'Zoek de posts en makers die AI daar citeert, en wat u over dezelfde onderwerpen zou kunnen posten',
+  'identify_inclusion_path.how.role.review':
+    'Controleer of u een profiel op {site} hebt: claim het of maak het aan, en vraag klanten om reviews op de manier die de site toestaat',
+  'identify_inclusion_path.how.role.reference':
+    'Lees hoe de site bepaalt wat erin komt: u kunt uzelf niet toevoegen, maar onafhankelijke bronnen over u helpen',
+  'identify_inclusion_path.how.role.any':
+    'Zoek uit hoe een merk erop komt: via een profiel, een pagina voor gastauteurs of een pagina die opties vergelijkt',
+  'identify_inclusion_path.how.rules':
+    'Lees de regels van de site over merken en zelfpromotie voordat u begint',
+  'identify_inclusion_path.doneWhen':
+    'U weet hoe een merk als het uwe op {site} komt, en welke regels er gelden.',
+
+  'prepare_contribution.title': 'Bereid voor wat u aan {site} zou toevoegen',
+  'prepare_contribution.how.role.publication':
+    'Schrijf een concept voor een expertcommentaar of een pitch, met feiten die alleen u hebt',
+  'prepare_contribution.how.role.community':
+    'Schrijf een concept voor een behulpzaam antwoord op de belangrijkste thread, en zeg wie u bent',
+  'prepare_contribution.how.role.social':
+    'Schrijf een concept voor een post die eerst helpt en uw merk duidelijk noemt',
+  'prepare_contribution.how.role.review':
+    'Bereid uw profiel voor: wat u doet, voor wie het is, prijzen en screenshots',
+  'prepare_contribution.how.role.reference':
+    'Verzamel de onafhankelijke artikelen en reviews over uw merk',
+  'prepare_contribution.how.role.any':
+    'Schrijf een concept van wat u zou toevoegen, nuttig voor de lezers nog voordat het u noemt',
+  'prepare_contribution.how.prompt': 'Zorg dat het {q} beantwoordt',
+  'prepare_contribution.how.page': 'Onderbouw het met uw pagina {page}',
+  'prepare_contribution.doneWhen': 'U hebt een concept klaar voor {site}.',
+
+  'prepare_outreach.title': 'Bereid uw verzoek aan {site} voor',
+  'prepare_outreach.how.what': 'Zeg wat u zou toevoegen en hoe het de lezers helpt',
+  'prepare_outreach.how.page': 'Noem de pagina waar het zou passen: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Plan om het te versturen via de eigen inzend- of contactpagina van de site',
+  'prepare_outreach.doneWhen': 'Uw verzoek aan {site} is klaar om te versturen.',
+
+  'execute_outreach.title': 'Verstuur uw verzoek aan {site}',
+  'execute_outreach.how.channel': 'Verstuur het via de eigen inzend- of contactpagina van de site',
+  'execute_outreach.how.note': 'Noteer de datum en wat u hebt verstuurd',
+  'execute_outreach.doneWhen': 'Uw verzoek aan {site} is verstuurd.',
+
+  'track_third_party_status.title': 'Volg uw verzoek aan {site} op',
+  'track_third_party_status.how.wait': 'Kijk na twee weken opnieuw',
+  'track_third_party_status.how.note':
+    'Noteer of u bent toegevoegd of afgewezen, of dat er om meer informatie is gevraagd',
+  'track_third_party_status.doneWhen': 'U weet hoe het met uw verzoek aan {site} staat.',
+
+  'validate_third_party_presence.title': 'Controleer of antwoorden die {site} citeren u nu noemen',
+  'validate_third_party_presence.where': 'Citaten',
+  'validate_third_party_presence.how.wait': 'Wacht twee weken nadat u op {site} staat',
+  'validate_third_party_presence.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_third_party_presence.doneWhen': 'Minstens één AI-antwoord dat {site} citeert, noemt u.',
+
+  'validate_third_party_citation.title':
+    'Controleer of meer antwoorden die {site} citeren u noemen',
+  'validate_third_party_citation.where': 'Citaten',
+  'validate_third_party_citation.how.wait': 'Wacht twee weken na uw wijzigingen op {site}',
+  'validate_third_party_citation.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_third_party_citation.doneWhen': 'Meer AI-antwoorden die {site} citeren, noemen u.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Meer dan {n} AI-antwoord dat {site} citeert, noemt u.',
+    other: 'Meer dan {n} AI-antwoorden die {site} citeren, noemen u.',
+  },
+
+  'identify_target_sources.site.title': 'Kies de site om mee te beginnen: {site}',
+  'analyze_competitor_content.site.title': 'Bekijk wat {site} over {competitor} zegt',
+  'analyze_competitor_content.site.how.openPage':
+    'Open {sitePage} en zoek waar {competitor} wordt genoemd',
+  'analyze_competitor_content.site.how.open': 'Zoek op {site} de pagina’s die {competitor} noemen',
+  'analyze_competitor_content.site.how.list':
+    'Noteer wat ze over {competitor} zeggen: feiten, vergelijkingen, prijzen, reviews',
+  'analyze_competitor_content.site.how.keep':
+    'Kies de drie punten waarop u daar gelijk zou kunnen trekken',
+  'analyze_competitor_content.site.doneWhen':
+    'U hebt drie punten die {site} over {competitor} geeft en niet over u.',
+  'identify_citation_gaps.site.title': 'Zoek de pagina’s op {site} die u overslaan',
+  'identify_citation_gaps.site.how.each':
+    'Noteer per pagina welke merken ze noemt en wat ze over die merken zegt',
+  'identify_citation_gaps.site.doneWhen':
+    'U weet welke pagina’s van {site} AI citeert zonder u te noemen, en wie ze in plaats daarvan noemen.',
+  'strengthen_reference_asset.how.site':
+    'Voeg feiten, cijfers en vergelijkingen toe die {site} zou kunnen citeren',
 };

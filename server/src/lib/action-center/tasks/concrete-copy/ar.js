@@ -576,4 +576,125 @@ export default {
   'strengthen_reference_asset.how.public': 'اجعلها عامة وحديثة وسهلة الاقتباس، ثم انشرها',
   'strengthen_reference_asset.doneWhen.page': 'تحتوي {page} على حقائق يمكن لمصدر اقتباسها في {q}.',
   'strengthen_reference_asset.doneWhen': 'تحتوي إحدى صفحاتك على حقائق يمكن لمصدر اقتباسها في {q}.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: 'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وهي لا تذكرك',
+    other:
+      'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، ولا تذكرك أي منها',
+  },
+  'source.figure.rival': {
+    one: 'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وهي تذكر منافسًا ولا تذكرك',
+    other:
+      'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك: لا تذكرك أي منها، ويُذكر منافس في {rivalOnly} منها',
+  },
+  'source.figure.rare': {
+    one: 'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وتُذكر أنت في {withBrand}',
+    other:
+      'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وتُذكر أنت في {withBrand} منها',
+  },
+  'source.rival': {
+    one: 'يُذكر {competitor} في {n} من أحدث الإجابات التي تستشهد بـ {site}، وعددها {read}',
+    other: 'يُذكر {competitor} في {n} من أحدث الإجابات التي تستشهد بـ {site}، وعددها {read}',
+  },
+  'source.pages': {
+    one: 'الصفحة التي يستشهد بها الذكاء الاصطناعي هناك: {sitePages}',
+    other: 'الصفحات التي يستشهد بها الذكاء الاصطناعي هناك أكثر من غيرها: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'معرفة كيف تستخدم إجابات الذكاء الاصطناعي {site}',
+  'analyze_third_party_sources.how.prompts': 'اقرأ الإجابات عن {list} التي تستشهد بهذا الموقع',
+  'analyze_third_party_sources.how.read': 'اقرأ الإجابات التي تستشهد بهذا الموقع، وما تقتبسه منه',
+  'analyze_third_party_sources.how.others': {
+    one: 'ثم افعل الشيء نفسه مع الموقع الآخر',
+    other: 'ثم افعل الشيء نفسه مع المواقع الأخرى، وعددها {n}',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'تعرف أي صفحات {site} يستشهد بها الذكاء الاصطناعي، وماذا تقول.',
+
+  'identify_inclusion_path.title': 'إيجاد طريقة مشروعة للظهور على {site}',
+  'identify_inclusion_path.how.role.publication':
+    'ابحث عن قنواته الخاصة: صفحة للكتّاب المساهمين أو المقالات الضيفة، أو دعوة لتعليقات الخبراء، أو نموذج تصحيح',
+  'identify_inclusion_path.how.role.community':
+    'اعثر على المواضيع التي تستشهد بها الإجابات، وعلى الأماكن التي يمكن لعلامة تجارية أن تجيب فيها باسمها',
+  'identify_inclusion_path.how.role.social':
+    'اعثر على المنشورات وصنّاع المحتوى الذين يستشهد بهم الذكاء الاصطناعي هناك، وما يمكنك نشره في الموضوعات نفسها',
+  'identify_inclusion_path.how.role.review':
+    'تحقق مما إذا كانت لديك صفحة على {site}: اطلب ملكيتها أو أنشئها، واطلب من عملائك تقييمات بالطريقة التي يسمح بها الموقع',
+  'identify_inclusion_path.how.role.reference':
+    'اقرأ كيف يقرر ما يُدرج فيه: لا يمكنك إضافة نفسك، لكن المصادر المستقلة التي تتناولك تساعد',
+  'identify_inclusion_path.how.role.any':
+    'ابحث عن طريقة ظهور العلامات التجارية عليه: صفحة تعريفية، أو صفحة للمساهمين، أو صفحة تقارن بين الخيارات',
+  'identify_inclusion_path.how.rules':
+    'اقرأ قواعده بشأن العلامات التجارية والترويج الذاتي قبل أن تبدأ',
+  'identify_inclusion_path.doneWhen':
+    'تعرف كيف تظهر علامة تجارية مثل علامتك على {site}، وما قواعده.',
+
+  'prepare_contribution.title': 'إعداد ما ستضيفه إلى {site}',
+  'prepare_contribution.how.role.publication':
+    'اكتب مسودة تعليق خبير أو مقترح موضوع، بحقائق لا يملكها غيرك',
+  'prepare_contribution.how.role.community':
+    'اكتب مسودة إجابة مفيدة على الموضوع الأبرز، مع التعريف بنفسك',
+  'prepare_contribution.how.role.social': 'اكتب مسودة منشور يفيد أولًا ويذكر علامتك التجارية بوضوح',
+  'prepare_contribution.how.role.review': 'جهّز صفحتك: ما تقدمه، ولمن، والأسعار، ولقطات الشاشة',
+  'prepare_contribution.how.role.reference':
+    'اجمع المقالات والمراجعات المستقلة التي تتناول علامتك التجارية',
+  'prepare_contribution.how.role.any': 'اكتب مسودة ما ستضيفه، بحيث يفيد القرّاء قبل أن يذكرك',
+  'prepare_contribution.how.prompt': 'اجعله يجيب عن {q}',
+  'prepare_contribution.how.page': 'ادعمه بصفحتك {page}',
+  'prepare_contribution.doneWhen': 'لديك مسودة جاهزة لـ {site}.',
+
+  'prepare_outreach.title': 'إعداد طلبك إلى {site}',
+  'prepare_outreach.how.what': 'اذكر ما ستضيفه، وكيف يفيد قرّاءه',
+  'prepare_outreach.how.page': 'حدّد الصفحة التي يناسبها: {sitePage}',
+  'prepare_outreach.how.channel':
+    'خطّط لإرساله عبر صفحة الإرسال أو صفحة التواصل الخاصة بالموقع نفسه',
+  'prepare_outreach.doneWhen': 'طلبك إلى {site} جاهز للإرسال.',
+
+  'execute_outreach.title': 'إرسال طلبك إلى {site}',
+  'execute_outreach.how.channel': 'أرسله عبر صفحة الإرسال أو صفحة التواصل الخاصة بالموقع نفسه',
+  'execute_outreach.how.note': 'دوّن التاريخ وما أرسلته',
+  'execute_outreach.doneWhen': 'تم إرسال طلبك إلى {site}.',
+
+  'track_third_party_status.title': 'متابعة طلبك إلى {site}',
+  'track_third_party_status.how.wait': 'عُد للتحقق بعد أسبوعين',
+  'track_third_party_status.how.note':
+    'دوّن ما إذا أُضفت، أو رُفض طلبك، أو طُلب منك المزيد من المعلومات',
+  'track_third_party_status.doneWhen': 'تعرف ما آل إليه طلبك إلى {site}.',
+
+  'validate_third_party_presence.title': 'التحقق من أن الإجابات التي تستشهد بـ {site} تذكرك الآن',
+  'validate_third_party_presence.where': 'الاستشهادات',
+  'validate_third_party_presence.how.wait': 'انتظر أسبوعين بعد ظهورك على {site}',
+  'validate_third_party_presence.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_third_party_presence.doneWhen':
+    'تذكرك إجابة واحدة على الأقل من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+
+  'validate_third_party_citation.title':
+    'التحقق من أن عددًا أكبر من الإجابات التي تستشهد بـ {site} يذكرك',
+  'validate_third_party_citation.where': 'الاستشهادات',
+  'validate_third_party_citation.how.wait': 'انتظر أسبوعين بعد تغييراتك على {site}',
+  'validate_third_party_citation.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_third_party_citation.doneWhen':
+    'يذكرك عدد أكبر من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'يذكرك أكثر من {n} من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+    other: 'يذكرك أكثر من {n} من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+  },
+
+  'identify_target_sources.site.title': 'اختيار الموقع الذي تبدأ به: {site}',
+  'analyze_competitor_content.site.title': 'معرفة ما يقوله {site} عن {competitor}',
+  'analyze_competitor_content.site.how.openPage':
+    'افتح {sitePage} وابحث عن المواضع التي يُذكر فيها {competitor}',
+  'analyze_competitor_content.site.how.open': 'ابحث في {site} عن الصفحات التي تذكر {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'دوّن ما تقوله عن {competitor}: حقائق، ومقارنات، وأسعار، ومراجعات',
+  'analyze_competitor_content.site.how.keep': 'احتفظ بالنقاط الثلاث التي يمكنك أن تضاهيه فيها هناك',
+  'analyze_competitor_content.site.doneWhen':
+    'لديك ثلاث نقاط يذكرها {site} عن {competitor} ولا يذكرها عنك.',
+  'identify_citation_gaps.site.title': 'العثور على صفحات {site} التي تتجاهلك',
+  'identify_citation_gaps.site.how.each':
+    'في كل صفحة، دوّن العلامات التجارية التي تذكرها وما تقوله عنها',
+  'identify_citation_gaps.site.doneWhen':
+    'تعرف أي صفحات {site} يستشهد بها الذكاء الاصطناعي دون أن تذكرك، ومن تذكر بدلًا منك.',
+  'strengthen_reference_asset.how.site': 'أضف حقائق وأرقامًا ومقارنات يمكن لـ {site} اقتباسها',
 };
