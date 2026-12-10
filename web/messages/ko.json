@@ -20193,6 +20193,7 @@
         "improved": "개선됨",
         "improvedValue": "{judged, number}개 중 {improved, number}개",
         "improvedSub": "14일 차 판정 · {pending, number}개 대기 중",
+        "improvedSubAverage": "변경하지 않은 Prompt 대비 평균 +{value, number}pt · {pending, number}개 대기 중",
         "traffic": "변경된 페이지로의 AI 트래픽",
         "trafficSub": "Google Analytics · {month} 대비",
         "trafficNew": "신규",

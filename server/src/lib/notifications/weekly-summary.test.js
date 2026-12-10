@@ -90,6 +90,14 @@ vi.mock('../i18n.js', async (importOriginal) => ({
   ...(await importOriginal()),
   uiLanguagesOf: async (ids) => new Map(ids.map((id) => [id, 'en'])),
 }));
+// Each brand's change first proven last week (proven-week.js).
+const proven = vi.hoisted(() => ({ byBrand: {}, asked: [] }));
+vi.mock('./proven-week.js', () => ({
+  readProvenWeek: async (brandId, since, until) => (
+    proven.asked.push([brandId, since, until]),
+    proven.byBrand[brandId] ?? null
+  ),
+}));
 const sendEmail = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('../email.js', () => ({ sendEmail }));
 
@@ -150,6 +158,8 @@ beforeEach(() => {
   reads.asked = [];
   lost.byBrand = {};
   lost.asked = [];
+  proven.byBrand = {};
+  proven.asked = [];
   claims.taken = new Set();
   claims.asked = [];
   sendEmail.mockClear();
@@ -315,6 +325,46 @@ describe('the summary', () => {
     expect(html).not.toContain('<img src=x');
   });
 
+  it('names the change first proven last week, its range and how many more (Proof Engine PR 5)', () => {
+    const proof = {
+      count: 3,
+      title: 'Pricing guide <v2>',
+      actionId: 'a9',
+      metric: 'visibility',
+      effect: 6.24,
+      low: 3.1,
+      high: 9,
+    };
+    const { html } = renderWeeklySummary(
+      { range, brands: [{ brand: 'Acme', proven: proof }] },
+      'en',
+    );
+    expect(html).toContain(
+      'Proven this week: “Pricing guide &lt;v2&gt;” raised visibility by 6.2 points against untouched prompts. (90% range +3.1 to +9) 2 more changes were proven too.',
+    );
+    expect(html).toContain('dashboard/action-center/actions?action=a9');
+    expect(html).toContain('See the proof');
+    // Citations, one change, no range, no action: Reports instead.
+    const { html: one } = renderWeeklySummary(
+      {
+        range,
+        brands: [
+          {
+            brand: 'Acme',
+            proven: { ...proof, count: 1, metric: 'citations', actionId: null, low: null },
+          },
+        ],
+      },
+      'tr',
+    );
+    expect(one).toContain(
+      "Bu hafta kanıtlandı: “Pricing guide &lt;v2&gt;” atıfları dokunulmamış Prompt'lara göre 6,2 puan artırdı.",
+    );
+    expect(one).not.toContain('%90 aralık');
+    expect(one).not.toContain('daha kanıtlandı');
+    expect(one).toContain('dashboard/reports/impact');
+  });
+
   it('counts the brands past the first ten', () => {
     const brands = Array.from({ length: BRANDS_LISTED + 2 }, (_, i) => ({
       brand: `Brand ${String(i).padStart(2, '0')}`,
@@ -394,6 +444,40 @@ describe('sending the summaries', () => {
     ]);
     // Once a week: a second run the same week sends nothing.
     expect(await sendWeeklySummaries(MONDAY)).toBe(0);
+  });
+
+  it('adds the week’s proof for those who get the brand’s week, read once for last week', async () => {
+    db.due = [];
+    db.drafts = [];
+    db.week = [];
+    audience.byBrand = {
+      b1: {
+        weekly_actions: map([
+          ['ana', 'weekly'],
+          ['bo', 'off'],
+        ]),
+        drafts_review: map([['bo', 'weekly']]),
+      },
+      b2: { weekly_actions: map([['ana', 'off']]) },
+    };
+    proven.byBrand = {
+      b1: {
+        count: 1,
+        title: 'Pricing FAQ',
+        actionId: 'a1',
+        metric: 'visibility',
+        effect: 4,
+        low: 1.2,
+        high: 6.8,
+      },
+    };
+    // A proof alone is news: Ana gets an e-mail with nothing else in it.
+    expect(await sendWeeklySummaries(MONDAY)).toBe(1);
+    const [[mail]] = sendEmail.mock.calls;
+    expect(mail.to).toEqual(['ana@acme.test']);
+    expect(mail.html).toContain('Proven this week: “Pricing FAQ” raised visibility by 4 points');
+    // Read for Acme only (nobody gets Beta's week), Monday to Monday.
+    expect(proven.asked).toEqual([['b1', '2026-11-16T07:00:00.000Z', '2026-11-23T07:00:00.000Z']]);
   });
 
   it('sends nothing to someone who turned every weekly e-mail off', async () => {

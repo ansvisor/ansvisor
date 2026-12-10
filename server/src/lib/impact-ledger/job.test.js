@@ -153,7 +153,8 @@ describe('the flag', () => {
     process.env.CHAT_AGENTIC_ORGS = OTHER_ORG;
     const db = fakeDb(world());
     await runImpactLedger({ db, now: D14 });
-    expect(db.calls.filter((c) => c.op !== 'select')).toEqual([]);
+    // Reads only: the proven-case count included.
+    expect(db.calls.filter((c) => c.op !== 'select' && c.op !== 'count')).toEqual([]);
     expect(db.calls.map((c) => c.table)).not.toContain('insights_prompt_daily');
     expect(db.tables.impact_measurements[0].checkpoints_json).toEqual([]);
   });
@@ -209,7 +210,8 @@ describe('checkpoints', () => {
   it('shows day 7 as Pending with a direction only, and comes back at day 14', async () => {
     const db = fakeDb(world({ postDays: 7 }));
     const stats = await runImpactLedger({ db, now: D7 });
-    expect(stats).toMatchObject({ measured: 1, checkpoints: 1, failed: 0 });
+    // Day 7 proves nothing yet.
+    expect(stats).toMatchObject({ measured: 1, checkpoints: 1, failed: 0, provenCases: 0 });
     const row = db.tables.impact_measurements[0];
     expect(row).toMatchObject({
       outcome: 'pending',
@@ -250,7 +252,14 @@ describe('checkpoints', () => {
   it('gives the first verdict at day 14, each checkpoint kept, and the agent run’s outcome', async () => {
     const db = fakeDb(world());
     const stats = await runImpactLedger({ db, now: D14 });
-    expect(stats).toMatchObject({ measured: 1, checkpoints: 2, runsUpdated: 1, failed: 0 });
+    // The proven cases so far, counted after the run's verdicts (Proof Engine PR 5).
+    expect(stats).toMatchObject({
+      measured: 1,
+      checkpoints: 2,
+      runsUpdated: 1,
+      failed: 0,
+      provenCases: 1,
+    });
     const row = db.tables.impact_measurements[0];
     expect(row).toMatchObject({
       outcome: 'improved',
@@ -295,6 +304,13 @@ describe('checkpoints', () => {
       outcome: 'improved',
       outcome_confidence: 'high',
     });
+  });
+
+  it('leaves the proven cases uncounted, and the run not failed, when the count fails', async () => {
+    const db = fakeDb(world());
+    db.fail = (table, op) => table === 'impact_measurements' && op === 'count';
+    const stats = await runImpactLedger({ db, now: D14 });
+    expect(stats).toMatchObject({ measured: 1, failed: 0, provenCases: null });
   });
 
   it('gives No meaningful change when targets and controls rise equally', async () => {

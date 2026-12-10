@@ -20212,6 +20212,7 @@
         "improved": "Poprawione",
         "improvedValue": "{improved, number} z {judged, number}",
         "improvedSub": "ocena po 14 dniach · oczekujące: {pending, number}",
+        "improvedSubAverage": "średnio +{value, number} pkt względem niezmienionych promptów · oczekujące: {pending, number}",
         "traffic": "Ruch z AI do zmienionych stron",
         "trafficSub": "Google Analytics · w porównaniu z {month}",
         "trafficNew": "Nowy",

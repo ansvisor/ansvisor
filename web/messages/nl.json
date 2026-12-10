@@ -20218,6 +20218,7 @@
         "improved": "Verbeterd",
         "improvedValue": "{improved, number} van {judged, number}",
         "improvedSub": "oordeel na 14 dagen · {pending, number} in behandeling",
+        "improvedSubAverage": "gemiddeld +{value, number} ptn t.o.v. ongewijzigde prompts · {pending, number} in behandeling",
         "traffic": "AI-verkeer naar gewijzigde pagina's",
         "trafficSub": "Google Analytics · vergeleken met {month}",
         "trafficNew": "Nieuw",

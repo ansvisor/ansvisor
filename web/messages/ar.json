@@ -20203,6 +20203,7 @@
         "improved": "تم التحسين",
         "improvedValue": "{improved, number} من {judged, number}",
         "improvedSub": "الحكم بعد 14 يومًا · {pending, number} معلق",
+        "improvedSubAverage": "+{value, number} نقطة في المتوسط مقابل Prompts لم تتغير · {pending, number} معلق",
         "traffic": "حركة زيارات الذكاء الاصطناعي إلى الصفحات المعدلة",
         "trafficSub": "Google Analytics · مقارنةً بـ {month}",
         "trafficNew": "جديد",
