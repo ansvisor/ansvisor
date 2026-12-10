@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// loadDefinitions reaches sources.js, which imports the admin client.
+vi.mock('../../../config/supabase.js', () => ({ default: { from: vi.fn(), rpc: vi.fn() } }));
+
 import { loadDefinitions } from '../definitions/index.js';
 import { actionFacts, concreteTask } from './concrete.js';
 
