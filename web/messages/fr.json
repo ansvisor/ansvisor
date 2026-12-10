@@ -234,6 +234,11 @@
     "close": "Fermer",
     "failed": "Impossible de conserver le forfait. Réessayez depuis Paramètres › Facturation."
   },
+  "pausedBrand": {
+    "banner": "Le suivi de {brand} est en pause. Aucune nouvelle réponse d'IA n'arrive : les chiffres s'arrêtent au début de la pause.",
+    "resume": "Reprendre le suivi",
+    "askAdmin": "Pour le reprendre, demandez à un Administrateur de votre espace de travail."
+  },
   "noCardTrial": {
     "banner": "Essai gratuit · {days, plural, one {# jour restant} other {# jours restants}} · suivi de {prompts} Prompts sur {engines, select, aio {ChatGPT, Gemini et Google AI Overviews} other {ChatGPT et Gemini}}.",
     "bannerWarn": "Votre essai gratuit se termine dans {days, plural, one {# jour} other {# jours}} ({date}). Démarrez votre forfait pour continuer le suivi.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} suivis",
+        "paused": "En pause",
         "updatedToday": "Mis à jour aujourd'hui",
         "updatedAgo": "Mis à jour {ago}",
         "answersIn": "{current} sur {total} reçues",
@@ -11548,6 +11554,7 @@
       "lastAnswer": "Dernière réponse",
       "none": "Aucune pour l'instant",
       "empty": "Aucun Prompt suivi sur une plateforme d'IA pour cette période.",
+      "emptyPaused": "Le suivi de cette marque est en pause : aucune réponse n'est attendue pour cette période.",
       "loadFailed": "Impossible de charger la santé des données",
       "footnote": "Attendues = Prompts suivis aujourd'hui × emplacements × jours depuis l'ajout de chaque Prompt. Un jour sans réponse compte comme non suivi, jamais comme non mentionné.",
       "pausedNote": "Un Prompt mis en pause pendant un temps peut apparaître comme manquant ces jours-là. Les réponses du jour comptent à leur arrivée, jamais comme manquantes.",

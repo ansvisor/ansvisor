@@ -234,6 +234,11 @@
     "close": "Sluiten",
     "failed": "Kon het abonnement niet behouden. Probeer het opnieuw via Instellingen › Facturering."
   },
+  "pausedBrand": {
+    "banner": "Tracking voor {brand} is gepauzeerd. Er komen geen nieuwe AI-antwoorden binnen, dus de cijfers stoppen waar de pauze begon.",
+    "resume": "Tracking hervatten",
+    "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
+  },
   "noCardTrial": {
     "banner": "Gratis proefperiode · nog {days, plural, one {# dag} other {# dagen}} · {prompts} Prompts gevolgd op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}.",
     "bannerWarn": "Uw gratis proefperiode eindigt over {days, plural, one {# dag} other {# dagen}} ({date}). Start uw abonnement om te blijven volgen.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} gevolgd",
+        "paused": "Gepauzeerd",
         "updatedToday": "Vandaag bijgewerkt",
         "updatedAgo": "{ago} bijgewerkt",
         "answersIn": "{current} van {total} binnen",
@@ -11535,6 +11541,7 @@
       "lastAnswer": "Laatste antwoord",
       "none": "Nog geen",
       "empty": "Nog geen gevolgde Prompts op een AI-platform in deze periode.",
+      "emptyPaused": "Tracking voor dit merk is gepauzeerd, dus in deze periode worden geen antwoorden verwacht.",
       "loadFailed": "Gegevensgezondheid kon niet worden geladen",
       "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
       "pausedNote": "Een Prompt die een tijd gepauzeerd was, kan op die dagen als ontbrekend verschijnen. De antwoorden van vandaag tellen zodra ze binnenkomen, nooit als ontbrekend.",

@@ -234,6 +234,11 @@
     "close": "Zamknij",
     "failed": "Nie udało się zachować planu. Spróbuj ponownie w Ustawienia › Rozliczenia."
   },
+  "pausedBrand": {
+    "banner": "Śledzenie marki {brand} jest wstrzymane. Nie napływają nowe odpowiedzi AI, więc liczby kończą się w chwili wstrzymania.",
+    "resume": "Wznów śledzenie",
+    "askAdmin": "Aby je wznowić, poproś Administratora swojego obszaru roboczego."
+  },
   "noCardTrial": {
     "banner": "Bezpłatny okres próbny · {days, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}} · śledzenie {prompts} Promptów w {engines, select, aio {ChatGPT, Gemini i Google AI Overviews} other {ChatGPT i Gemini}}.",
     "bannerWarn": "Twój bezpłatny okres próbny kończy się za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} ({date}). Uruchom swój plan, aby nadal śledzić.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "Śledzone: {count}",
+        "paused": "Wstrzymano",
         "updatedToday": "Zaktualizowano dzisiaj",
         "updatedAgo": "Zaktualizowano {ago}",
         "answersIn": "{current} z {total} zebranych",
@@ -11529,6 +11535,7 @@
       "lastAnswer": "Ostatnia odpowiedź",
       "none": "Jeszcze brak",
       "empty": "W tym okresie nie ma jeszcze śledzonych Promptów na żadnej platformie AI.",
+      "emptyPaused": "Śledzenie tej marki jest wstrzymane, więc w tym okresie nie oczekuje się odpowiedzi.",
       "loadFailed": "Nie udało się wczytać kondycji danych",
       "footnote": "Oczekiwane = dzisiaj śledzone Prompty × lokalizacje × dni od dodania każdego Promptu. Dzień bez odpowiedzi liczy się jako nieśledzony, nigdy jako bez wzmianki.",
       "pausedNote": "Prompt wstrzymany na jakiś czas może w te dni pokazywać się jako brakujący. Dzisiejsze odpowiedzi liczą się w miarę napływania, nigdy jako brakujące.",

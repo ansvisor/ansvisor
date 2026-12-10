@@ -234,6 +234,11 @@
     "close": "Close",
     "failed": "Couldn't keep the plan. Try again from Settings › Billing."
   },
+  "pausedBrand": {
+    "banner": "Tracking is paused for {brand}. No new AI answers come in, so the numbers stop where the pause began.",
+    "resume": "Resume tracking",
+    "askAdmin": "To resume it, ask an admin of your workspace."
+  },
   "noCardTrial": {
     "banner": "Free trial · {days, plural, one {# day} other {# days}} left · tracking {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}.",
     "bannerWarn": "Your free trial ends in {days, plural, one {# day} other {# days}} ({date}). Start your plan to keep tracking.",
@@ -1269,6 +1274,7 @@
         },
         "none": "—",
         "tracked": "{count} tracked",
+        "paused": "Paused",
         "updatedToday": "Updated today",
         "updatedAgo": "Updated {ago}",
         "answersIn": "{current} of {total} in",
@@ -11177,6 +11183,7 @@
       "lastAnswer": "Last answer",
       "none": "None yet",
       "empty": "No tracked Prompts on any AI platform in this window yet.",
+      "emptyPaused": "Tracking is paused for this brand, so no answers are expected in this window.",
       "loadFailed": "Couldn't load data health",
       "footnote": "Expected = today's tracked prompts × locations × days since each prompt was added. A day with no answer counts as not tracked, never as not mentioned.",
       "pausedNote": "A prompt paused for a while can show as missing on those days. Today's answers count as they arrive, never as missing.",
