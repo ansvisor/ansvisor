@@ -9193,6 +9193,11 @@
       "fit": {
         "siteType": "Pour votre type de site",
         "role": "Pour votre rôle"
+      },
+      "startHere": {
+        "title": "Commencer ici",
+        "tipLabel": "Pourquoi ces agents",
+        "tip": "Choisis pour votre type de site, {type} : trois agents pour commencer, aucun ne demande de connexion. Tous les agents sont dans la liste ci-dessous."
       }
     },
     "presets": {
