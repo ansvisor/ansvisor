@@ -547,4 +547,251 @@ export default {
   },
   'review_link_plan.doneWhen':
     'Sie haben die passenden vorgeschlagenen Links behalten und den Rest verworfen.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} hat {them} Erwähnung in KI-Antworten, Sie haben {you}',
+    other: '{competitor} hat {them} Erwähnungen in KI-Antworten, Sie haben {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} wird in {them} Antwort zitiert, Sie in {you}',
+    other: '{competitor} wird in {them} Antworten zitiert, Sie in {you}',
+  },
+  'rival.figure.rose': {
+    one: 'Die Erwähnungen von {competitor} sind von {before} auf {now} gestiegen',
+    other: 'Die Erwähnungen von {competitor} sind von {before} auf {now} gestiegen',
+  },
+  'rival.figure.surge':
+    'Der Sichtbarkeitswert von {competitor} ist in einer Woche von {before} auf {now} gestiegen',
+  'rival.figure.crossed':
+    'Der Sichtbarkeitswert von {competitor} liegt bei {them} und damit über Ihrem Wert von {you}',
+  'rival.lead':
+    'In den Antworten auf {leadQ}{leadOn} wird {competitor} im Schnitt an Position {them} genannt, Sie an Position {you}',
+  'rival.lead.absent':
+    'In den Antworten auf {leadQ}{leadOn} wird {competitor} im Schnitt an Position {them} genannt, Sie werden nicht genannt',
+  'rival.sources': {
+    one: '{sources} wird in den Antworten, die {competitor} nennen und Sie nicht, am häufigsten zitiert',
+    other:
+      '{sources} werden in den Antworten, die {competitor} nennen und Sie nicht, am häufigsten zitiert',
+  },
+  'rival.cited':
+    'Die Seite {rivalPage} von {competitor} wurde am {day} erstmals in den Antworten auf Ihre Prompts zitiert',
+  'rival.changed': '{competitor} hat {rivalPage} am {day} geändert',
+  'rival.changed.checks':
+    '{competitor} hat {rivalPage} am {day} geändert und Folgendes ergänzt: {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'Prüfen, wo {competitor} vor Ihnen genannt wird',
+  'analyze_competitor_visibility.where': 'Mitbewerber',
+  'analyze_competitor_visibility.how.prompts':
+    'Die Prompts öffnen, in denen {competitor} genannt wird und Sie nicht',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Sie können die Prompts auflisten, in denen {competitor} genannt wird und Sie nicht.',
+
+  'analyze_competitor_content.title.rival': 'Die Seiten lesen, die KI für {competitor} zitiert',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Die zitierte Seite {rivalPage} von {competitor} lesen',
+  'analyze_competitor_content.where': 'Mitbewerber',
+  'analyze_competitor_content.how.openRival': 'Die Seiten öffnen, die KI für {competitor} zitiert',
+
+  'validate_competitive_gap.title.rival': 'Den Abstand zu {competitor} erneut prüfen',
+  'validate_competitive_gap.where': 'Mitbewerber',
+  'validate_competitive_gap.how.wait': 'Zwei Wochen warten, nachdem Ihre Änderungen live sind',
+  'validate_competitive_gap.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    'Sie werden mindestens so oft genannt wie {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Mit {leadQ} beginnen, wo {competitor} den größten Vorsprung hat',
+  'prioritize_targets.rival.where': 'Mitbewerber',
+  'prioritize_targets.rival.how.others': {
+    one: 'Danach den anderen Prompt, in dem dieser Mitbewerber vorne liegt',
+    other:
+      'Danach die {n} anderen Prompts, in denen dieser Mitbewerber vorne liegt, den größten Vorsprung zuerst',
+  },
+  'prioritize_targets.rival.doneWhen':
+    'Sie haben die Reihenfolge, in der Sie die Prompts bearbeiten.',
+
+  'analyze_competitor_citations.title':
+    'Prüfen, welche Quellen {competitor} zitieren und Sie nicht',
+  'analyze_competitor_citations.where': 'Zitierungen',
+  'analyze_competitor_citations.how.open':
+    'Die Antworten auf {q}{on} öffnen, die {competitor} nennen und Sie nicht',
+  'analyze_competitor_citations.how.openRival':
+    'Die Antworten öffnen, die {competitor} nennen und Sie nicht',
+  'analyze_competitor_citations.how.note':
+    'Notieren, wessen Seiten sie zitieren: eine Publikation, ein Bewertungsportal, ein Forum oder die eigenen Seiten von {competitor}',
+  'analyze_competitor_citations.doneWhen':
+    'Sie wissen, welche Quellen {competitor} zitieren und Sie nicht.',
+
+  'identify_citation_gaps.title.sources':
+    'Herausfinden, was in {sources} über {competitor} steht und über Sie nicht',
+  'identify_citation_gaps.title': 'Die Quellen finden, die {competitor} zitieren und Sie nie',
+  'identify_citation_gaps.where': 'Zitierungen',
+  'identify_citation_gaps.how.each': 'In jeder Quelle die Seiten finden, die {competitor} nennen',
+  'identify_citation_gaps.how.missing':
+    'Notieren, was dort über {competitor} steht und über Sie nicht',
+  'identify_citation_gaps.doneWhen':
+    'Sie haben für jede Quelle die Seite, die {competitor} nennt, und was sie sagt.',
+
+  'identify_target_sources.title':
+    'Die Quellen wählen, die Sie zuerst gewinnen wollen, beginnend mit {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} wird in {n} der {read} Antworten zitiert, die {competitor} nennen und Sie nicht',
+    other:
+      '{source} wird in {n} der {read} Antworten zitiert, die {competitor} nennen und Sie nicht',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} wird in den Antworten, die {competitor} nennen und Sie nicht, am häufigsten zitiert',
+  'identify_target_sources.how.others': 'Danach {others}',
+  'identify_target_sources.how.kind':
+    'Notieren, welche Art von Website jede Quelle ist: eine Publikation, ein Bewertungsportal, ein Forum oder ein Nachschlagewerk',
+  'identify_target_sources.doneWhen':
+    'Sie haben die Reihenfolge, in der Sie die Quellen bearbeiten.',
+
+  'strengthen_reference_asset.title.page':
+    '{page} zur Seite machen, die Quellen zu {q} zitieren können',
+  'strengthen_reference_asset.title': 'Eine Seite schaffen, die Quellen zu {q} zitieren können',
+  'strengthen_reference_asset.how.sources':
+    'Die Fakten und Vergleiche ergänzen, für die {competitor} in {sources} zitiert wird',
+  'strengthen_reference_asset.how.facts':
+    'Fakten, Zahlen und Vergleiche ergänzen, die andere zitieren können',
+  'strengthen_reference_asset.how.public':
+    'Die Seite öffentlich, aktuell und leicht zitierbar halten, dann veröffentlichen',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} enthält Fakten, die eine Quelle zu {q} zitieren kann.',
+  'strengthen_reference_asset.doneWhen':
+    'Eine Ihrer Seiten enthält Fakten, die eine Quelle zu {q} zitieren kann.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: '{site} wird in {n} KI-Antwort auf Ihre Prompts zitiert, und diese Antwort nennt Sie nicht',
+    other: '{site} wird in {n} KI-Antworten auf Ihre Prompts zitiert, und keine davon nennt Sie',
+  },
+  'source.figure.rival': {
+    one: '{site} wird in {n} KI-Antwort auf Ihre Prompts zitiert; diese Antwort nennt einen Mitbewerber, nicht Sie',
+    other:
+      '{site} wird in {n} KI-Antworten auf Ihre Prompts zitiert; keine nennt Sie, und {rivalOnly} nennen einen Mitbewerber',
+  },
+  'source.figure.rare': {
+    one: '{site} wird in {n} KI-Antwort auf Ihre Prompts zitiert, und Sie werden in {withBrand} genannt',
+    other:
+      '{site} wird in {n} KI-Antworten auf Ihre Prompts zitiert, und Sie werden in {withBrand} davon genannt',
+  },
+  'source.rival': {
+    one: '{competitor} wird in {n} der {read} neuesten Antworten genannt, die {site} zitieren',
+    other: '{competitor} wird in {n} der {read} neuesten Antworten genannt, die {site} zitieren',
+  },
+  'source.pages': {
+    one: 'Die Seite, die KI dort zitiert: {sitePages}',
+    other: 'Die Seiten, die KI dort am häufigsten zitiert: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Prüfen, wie KI-Antworten {site} nutzen',
+  'analyze_third_party_sources.how.prompts':
+    'Die Antworten auf {list} lesen, die diese Website zitieren',
+  'analyze_third_party_sources.how.read':
+    'Die Antworten lesen, die diese Website zitieren, und was sie daraus übernehmen',
+  'analyze_third_party_sources.how.others': {
+    one: 'Danach dasselbe für die andere Website tun',
+    other: 'Danach dasselbe für die {n} anderen Websites tun',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'Sie wissen, welche Seiten von {site} KI zitiert und was dort steht.',
+
+  'identify_inclusion_path.title': 'Einen legitimen Weg auf {site} finden',
+  'identify_inclusion_path.how.role.publication':
+    'Nach den eigenen Zugängen suchen: eine Seite für Gastbeiträge oder Gastautoren, einen Aufruf zu Expertenkommentaren oder ein Korrekturformular',
+  'identify_inclusion_path.how.role.community':
+    'Die Threads finden, die die Antworten zitieren, und wo eine Marke unter eigenem Namen antworten darf',
+  'identify_inclusion_path.how.role.social':
+    'Die Beiträge und Creator finden, die KI dort zitiert, und was Sie zu denselben Themen posten könnten',
+  'identify_inclusion_path.how.role.review':
+    'Prüfen, ob Sie ein Profil auf {site} haben: es beanspruchen oder anlegen und Kunden so um Bewertungen bitten, wie die Website es erlaubt',
+  'identify_inclusion_path.how.role.reference':
+    'Lesen, wie dort über die Aufnahme entschieden wird: Sie können sich nicht selbst eintragen, aber unabhängige Quellen über Sie helfen',
+  'identify_inclusion_path.how.role.any':
+    'Herausfinden, wie eine Marke dorthin kommt: über ein Profil, eine Autorenseite oder eine Seite, die Optionen vergleicht',
+  'identify_inclusion_path.how.rules':
+    'Vor dem Start die Regeln der Website zu Marken und Eigenwerbung lesen',
+  'identify_inclusion_path.doneWhen':
+    'Sie wissen, wie eine Marke wie Ihre auf {site} kommt und welche Regeln dort gelten.',
+
+  'prepare_contribution.title': 'Vorbereiten, was Sie zu {site} beitragen würden',
+  'prepare_contribution.how.role.publication':
+    'Einen Expertenkommentar oder einen Themenvorschlag entwerfen, mit Fakten, die nur Sie haben',
+  'prepare_contribution.how.role.community':
+    'Eine hilfreiche Antwort auf den wichtigsten Thread entwerfen und dabei sagen, wer Sie sind',
+  'prepare_contribution.how.role.social':
+    'Einen Beitrag entwerfen, der zuerst hilft und Ihre Marke klar nennt',
+  'prepare_contribution.how.role.review':
+    'Ihr Profil vorbereiten: was Sie tun, für wen es ist, Preise und Screenshots',
+  'prepare_contribution.how.role.reference':
+    'Die unabhängigen Artikel und Testberichte sammeln, die über Ihre Marke berichten',
+  'prepare_contribution.how.role.any':
+    'Entwerfen, was Sie beitragen würden: nützlich für die Leser, noch bevor es Sie erwähnt',
+  'prepare_contribution.how.prompt': 'Dafür sorgen, dass der Entwurf {q} beantwortet',
+  'prepare_contribution.how.page': 'Ihn mit Ihrer Seite {page} untermauern',
+  'prepare_contribution.doneWhen': 'Sie haben einen fertigen Entwurf für {site}.',
+
+  'prepare_outreach.title': 'Ihre Anfrage an {site} vorbereiten',
+  'prepare_outreach.how.what': 'Sagen, was Sie beitragen würden und wie es den Lesern hilft',
+  'prepare_outreach.how.page': 'Die Seite nennen, auf die es passen würde: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Planen, die Anfrage über die eigene Einreichungs- oder Kontaktseite der Website zu senden',
+  'prepare_outreach.doneWhen': 'Ihre Anfrage an {site} ist bereit zum Senden.',
+
+  'execute_outreach.title': 'Ihre Anfrage an {site} senden',
+  'execute_outreach.how.channel':
+    'Die Anfrage über die eigene Einreichungs- oder Kontaktseite der Website senden',
+  'execute_outreach.how.note': 'Datum und Inhalt der Anfrage notieren',
+  'execute_outreach.doneWhen': 'Ihre Anfrage an {site} ist gesendet.',
+
+  'track_third_party_status.title': 'Bei {site} zu Ihrer Anfrage nachhaken',
+  'track_third_party_status.how.wait': 'Nach zwei Wochen erneut nachsehen',
+  'track_third_party_status.how.note':
+    'Notieren, ob Sie aufgenommen oder abgelehnt wurden oder ob weitere Angaben gewünscht sind',
+  'track_third_party_status.doneWhen': 'Sie wissen, wo Ihre Anfrage an {site} steht.',
+
+  'validate_third_party_presence.title':
+    'Prüfen, ob Antworten, die {site} zitieren, Sie jetzt nennen',
+  'validate_third_party_presence.where': 'Zitierungen',
+  'validate_third_party_presence.how.wait':
+    'Zwei Wochen warten, nachdem Sie auf {site} präsent sind',
+  'validate_third_party_presence.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_third_party_presence.doneWhen':
+    'Mindestens eine KI-Antwort, die {site} zitiert, nennt Sie.',
+
+  'validate_third_party_citation.title':
+    'Prüfen, ob mehr Antworten, die {site} zitieren, Sie nennen',
+  'validate_third_party_citation.where': 'Zitierungen',
+  'validate_third_party_citation.how.wait': 'Zwei Wochen nach Ihren Änderungen auf {site} warten',
+  'validate_third_party_citation.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_third_party_citation.doneWhen': 'Mehr KI-Antworten, die {site} zitieren, nennen Sie.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Mehr als {n} KI-Antwort, die {site} zitiert, nennt Sie.',
+    other: 'Mehr als {n} KI-Antworten, die {site} zitieren, nennen Sie.',
+  },
+
+  'identify_target_sources.site.title': 'Die Website wählen, mit der Sie beginnen: {site}',
+  'analyze_competitor_content.site.title': 'Prüfen, was {site} über {competitor} sagt',
+  'analyze_competitor_content.site.how.openPage':
+    '{sitePage} öffnen und die Stellen finden, an denen {competitor} genannt wird',
+  'analyze_competitor_content.site.how.open':
+    'Auf {site} die Seiten finden, die {competitor} nennen',
+  'analyze_competitor_content.site.how.list':
+    'Auflisten, was dort über {competitor} steht: Fakten, Vergleiche, Preise, Bewertungen',
+  'analyze_competitor_content.site.how.keep':
+    'Die drei Punkte festhalten, bei denen Sie dort gleichziehen könnten',
+  'analyze_competitor_content.site.doneWhen':
+    'Sie haben drei Punkte, die {site} über {competitor} sagt und über Sie nicht.',
+  'identify_citation_gaps.site.title': 'Die Seiten auf {site} finden, die Sie auslassen',
+  'identify_citation_gaps.site.how.each':
+    'Bei jeder notieren, welche Marken sie nennt und was sie über diese Marken sagt',
+  'identify_citation_gaps.site.doneWhen':
+    'Sie wissen, welche Seiten von {site} KI zitiert, ohne dass sie Sie nennen, und wen sie stattdessen nennen.',
+  'strengthen_reference_asset.how.site':
+    'Fakten, Zahlen und Vergleiche ergänzen, die {site} zitieren könnte',
 };
