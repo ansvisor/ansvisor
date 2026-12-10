@@ -234,6 +234,11 @@
     "close": "Chiudi",
     "failed": "Impossibile mantenere il piano. Riprova da Impostazioni › Fatturazione."
   },
+  "pausedBrand": {
+    "banner": "Il tracciamento di {brand} è in pausa. Non arrivano nuove risposte IA, quindi i numeri si fermano all'inizio della pausa.",
+    "resume": "Riprendi il tracciamento",
+    "askAdmin": "Per riprenderlo, chiedi a un Amministratore del tuo spazio di lavoro."
+  },
   "noCardTrial": {
     "banner": "Prova gratuita · {days, plural, one {# giorno rimanente} other {# giorni rimanenti}} · monitoraggio di {prompts} Prompt su {engines, select, aio {ChatGPT, Gemini e Google AI Overviews} other {ChatGPT e Gemini}}.",
     "bannerWarn": "La tua prova gratuita termina tra {days, plural, one {# giorno} other {# giorni}} ({date}). Avvia il tuo piano per continuare il monitoraggio.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} monitorati",
+        "paused": "In pausa",
         "updatedToday": "Aggiornato oggi",
         "updatedAgo": "Aggiornato {ago}",
         "answersIn": "{current} su {total} ricevute",
@@ -3010,6 +3016,13 @@
             "no_title": "L'attività richiede del testo prima di poter essere inviata.",
             "no_webhook": "Questo brand non ha webhook attivi. Impostane uno in Contenuti → Impostazioni webhook.",
             "webhook_failed": "Il webhook non ha accettato l'attività. Verifica le impostazioni e riprova."
+          },
+          "confirm": {
+            "title": "Inviare questa attività al tuo workflow?",
+            "body": "Va al tuo webhook su {host}, e il tuo workflow può usarla subito. Ansvisor non può annullare l'invio.",
+            "bodyNoHost": "Va al tuo webhook collegato, e il tuo workflow può usarla subito. Ansvisor non può annullare l'invio.",
+            "cancel": "Annulla",
+            "send": "Invia"
           }
         },
         "regenerate": {
@@ -8609,7 +8622,13 @@
       "usageCap": "Consuma l'utilizzo IA del tuo piano: al massimo il {cap} del limite mensile IA per esecuzione.",
       "usageAverage": "Le sue esecuzioni hanno usato circa il {average} ciascuna negli ultimi 30 giorni.",
       "ownKey": "Fatturato sulla tua chiave {provider}, non sull'utilizzo IA del piano.",
-      "cancel": "Annulla"
+      "cancel": "Annulla",
+      "estimate": "Stima: circa il {estimate} del limite mensile IA",
+      "estimateLabel": "Come viene calcolata la stima",
+      "estimateTip": "{runs, plural, one {Esegui ora avvia un'esecuzione.} other {Esegui ora avvia # esecuzioni, una per brand.}} Un'esecuzione può usare più o meno della media.",
+      "noEstimate": "Ancora nessuna stima: non ha esecuzioni negli ultimi 30 giorni su cui basarsi.",
+      "left": "Resta il {left} del limite mensile IA.",
+      "leftShort": "Resta solo il {left} del limite mensile IA, meno della stima."
     },
     "skills": {
       "winback": "Recupera le citazioni perse",
@@ -9175,6 +9194,12 @@
       "fit": {
         "siteType": "Per il tuo tipo di sito",
         "role": "Per il tuo ruolo"
+      },
+      "startHere": {
+        "title": "Inizia da qui",
+        "tipLabel": "Perché questi agenti",
+        "tip": "Scelti per il tuo tipo di sito, {type}: tre agenti per iniziare, nessuno richiede una connessione. Tutti gli agenti sono nell'elenco qui sotto.",
+        "use": "Usa"
       }
     },
     "presets": {
@@ -10470,6 +10495,8 @@
       "nextRun": "prossima esecuzione {date}",
       "nextRunSoon": "prossima esecuzione entro un giorno",
       "failed": "Impossibile analizzare {count, plural, one {# pagina} other {# pagine}}",
+      "noneAudited": "{count, plural, one {Impossibile analizzare la pagina} other {Impossibile analizzare tutte le # pagine}}: il tuo sito non ha risposto o ha respinto il nostro lettore",
+      "letIn": "Come consentire l'accesso ad Ansvisor",
       "viewPages": "Visualizza pagine",
       "viewIssues": "Visualizza problemi →",
       "setUp": "Configura",
@@ -10556,6 +10583,8 @@
       "missingLabel": "mancante",
       "notAnswered": "Il tuo sito non ha risposto; nuovo controllo tra pochi minuti.",
       "notAnsweredLabel": "non letto",
+      "walled": "La protezione anti-bot del tuo sito ha respinto il nostro lettore, quindi questo non è stato letto. <link>Consenti AnsvisorBot</link>",
+      "walledLabel": "bloccato",
       "notCountedLabel": "non conteggiato",
       "open": "Apri",
       "openLabel": "Apri {name} (nuova scheda)",
@@ -10596,6 +10625,26 @@
     "noBrand": "Seleziona prima un brand.",
     "urlRequired": "Inserisci un URL per l'Audit.",
     "failed": "Audit non riuscito. Riprova.",
+    "failure": {
+      "blocked": {
+        "title": "Il tuo sito ha respinto il nostro lettore",
+        "body": "Un firewall o una protezione anti-bot sul tuo sito ha bloccato la lettura, quindi la pagina non è stata valutata. I crawler IA potrebbero essere bloccati allo stesso modo."
+      },
+      "notFound": {
+        "title": "Questa pagina non esiste",
+        "body": "Il tuo sito ha risposto che la pagina non esiste. Controlla l'indirizzo, poi analizza quella giusta."
+      },
+      "noAnswer": {
+        "title": "Il tuo sito non ha risposto",
+        "body": "Non ha risposto in tempo o ha restituito un errore del server, quindi la pagina non è stata valutata. Riprova tra qualche minuto."
+      },
+      "other": {
+        "title": "Non è stato possibile completare l'audit",
+        "body": "Riprova tra qualche minuto."
+      },
+      "notCharged": "Questo audit non è stato scalato dagli audit del tuo piano.",
+      "guide": "Come consentire l'accesso ad Ansvisor"
+    },
     "takingLongerThanExpected": "Questo Audit sta richiedendo più tempo del previsto.",
     "checkAgain": "Verifica di nuovo",
     "scoreChange": "{change} dal {date}",
@@ -11544,6 +11593,7 @@
       "lastAnswer": "Ultima risposta",
       "none": "Nessuna per ora",
       "empty": "Ancora nessun Prompt monitorato su una piattaforma di IA in questo periodo.",
+      "emptyPaused": "Il tracciamento di questo brand è in pausa, quindi non sono attese risposte in questo periodo.",
       "loadFailed": "Impossibile caricare lo stato dei dati",
       "footnote": "Attese = Prompt monitorati oggi × località × giorni dall'aggiunta di ciascun Prompt. Un giorno senza risposta conta come non monitorato, mai come non menzionato.",
       "pausedNote": "Un Prompt messo in pausa per un periodo può risultare mancante in quei giorni. Le risposte di oggi contano man mano che arrivano, mai come mancanti.",
@@ -15197,8 +15247,8 @@
     "connectWorkflow": "Collega un workflow",
     "sendConfirm": {
       "title": "Inviare {count, plural, one {questa opportunità} other {# opportunità}} al tuo workflow?",
-      "body": "{count, plural, one {Va} other {Vanno}} al tuo webhook su {host}, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito.",
-      "bodyNoHost": "{count, plural, one {Va} other {Vanno}} al tuo webhook collegato, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito.",
+      "body": "{count, plural, one {Va} other {Vanno}} al tuo webhook su {host}, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito. Ansvisor non può annullare l'invio.",
+      "bodyNoHost": "{count, plural, one {Va} other {Vanno}} al tuo webhook collegato, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito. Ansvisor non può annullare l'invio.",
       "send": "Invia"
     },
     "generateBrief": "Crea brief",
@@ -19987,7 +20037,11 @@
         "trafficSub": "Google Analytics · rispetto a {month}",
         "trafficNew": "Nuovo",
         "trafficConnect": "Collega Google Analytics per visualizzarlo",
-        "trafficConnectLink": "Collega"
+        "trafficConnectLink": "Collega",
+        "revenue": "Ricavi da IA dalle pagine modificate",
+        "revenueSub": "{purchases, plural, one {# acquisto} other {# acquisti}} · {month}: {before}",
+        "revenueAbout": "Informazioni sui ricavi da IA",
+        "revenueTip": "Acquisti e ricavi da acquisti delle visite da IA arrivate sulle pagine modificate questo mese, da Google Analytics. Nella valuta della tua proprietà Analytics, senza correzioni per altre modifiche."
       },
       "method": {
         "baseline": "Baseline: 14 giorni prima dell'implementazione",
@@ -21294,7 +21348,7 @@
         "customStart": "1 brand e 3.000 Prompt per iniziare, di più su contratto",
         "allEngines": "Tutti i motori di risposta, Claude su contratto",
         "unlimitedContent": "Brief di contenuti, opportunità e audit del sito illimitati",
-        "ssoSupport": "SSO / SAML, supporto prioritario e SLA",
+        "ssoSupport": "SSO / SAML su richiesta, supporto prioritario e SLA",
         "invoiceApi": "Pagamento su fattura e accesso API",
         "ownKeys": "Le tue chiavi IA: OpenAI, Anthropic, Google, Azure o OpenRouter"
       },
@@ -23078,7 +23132,7 @@
       "custom_reports": "Report personalizzati",
       "api_access": "Accesso API",
       "white_label": "White label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (su richiesta)"
     }
   },
   "marketing": {

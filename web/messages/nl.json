@@ -234,6 +234,11 @@
     "close": "Sluiten",
     "failed": "Kon het abonnement niet behouden. Probeer het opnieuw via Instellingen › Facturering."
   },
+  "pausedBrand": {
+    "banner": "Tracking voor {brand} is gepauzeerd. Er komen geen nieuwe AI-antwoorden binnen, dus de cijfers stoppen waar de pauze begon.",
+    "resume": "Tracking hervatten",
+    "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
+  },
   "noCardTrial": {
     "banner": "Gratis proefperiode · nog {days, plural, one {# dag} other {# dagen}} · {prompts} Prompts gevolgd op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}.",
     "bannerWarn": "Uw gratis proefperiode eindigt over {days, plural, one {# dag} other {# dagen}} ({date}). Start uw abonnement om te blijven volgen.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} gevolgd",
+        "paused": "Gepauzeerd",
         "updatedToday": "Vandaag bijgewerkt",
         "updatedAgo": "{ago} bijgewerkt",
         "answersIn": "{current} van {total} binnen",
@@ -3010,6 +3016,13 @@
             "no_title": "De taak heeft tekst nodig voordat deze kan worden verzonden.",
             "no_webhook": "Dit merk heeft geen actieve webhook. Stel er een in via Content → Webhook-instellingen.",
             "webhook_failed": "De webhook heeft de taak niet geaccepteerd. Controleer de instellingen en probeer het opnieuw."
+          },
+          "confirm": {
+            "title": "Deze taak naar uw workflow versturen?",
+            "body": "De taak gaat naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
+            "bodyNoHost": "De taak gaat naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
+            "cancel": "Annuleren",
+            "send": "Versturen"
           }
         },
         "regenerate": {
@@ -8600,7 +8613,13 @@
       "usageCap": "Verbruikt het AI-gebruik van uw abonnement: hoogstens {cap} van uw maandelijkse AI-limiet per uitvoering.",
       "usageAverage": "Zijn uitvoeringen gebruikten de afgelopen 30 dagen elk ongeveer {average}.",
       "ownKey": "Gefactureerd via uw {provider}-sleutel, niet via het AI-gebruik van uw abonnement.",
-      "cancel": "Annuleren"
+      "cancel": "Annuleren",
+      "estimate": "Schatting: ongeveer {estimate} van uw maandelijkse AI-limiet",
+      "estimateLabel": "Hoe de schatting tot stand komt",
+      "estimateTip": "{runs, plural, one {Nu uitvoeren start één uitvoering.} other {Nu uitvoeren start # uitvoeringen, één per merk.}} Een uitvoering kan meer of minder dan het gemiddelde gebruiken.",
+      "noEstimate": "Nog geen schatting: er zijn geen uitvoeringen uit de afgelopen 30 dagen om op te baseren.",
+      "left": "Er is nog {left} van uw maandelijkse AI-limiet over.",
+      "leftShort": "Er is nog maar {left} van uw maandelijkse AI-limiet over, minder dan de schatting."
     },
     "skills": {
       "winback": "Verloren citaten herwinnen",
@@ -9166,6 +9185,12 @@
       "fit": {
         "siteType": "Voor uw sitetype",
         "role": "Voor uw rol"
+      },
+      "startHere": {
+        "title": "Begin hier",
+        "tipLabel": "Waarom deze agents",
+        "tip": "Gekozen voor uw type site, {type}: drie agents om mee te beginnen, geen enkele heeft een koppeling nodig. Alle agents staan in de lijst hieronder.",
+        "use": "Gebruiken"
       }
     },
     "presets": {
@@ -10461,6 +10486,8 @@
       "nextRun": "volgende audit {date}",
       "nextRunSoon": "volgende audit binnen een dag",
       "failed": "{count, plural, one {# pagina} other {# pagina's}} kon niet worden gecontroleerd",
+      "noneAudited": "{count, plural, one {De pagina kon niet worden gecontroleerd} other {Geen van de # pagina's kon worden gecontroleerd}}: uw site antwoordde niet of weigerde onze lezer",
+      "letIn": "Zo laat u Ansvisor toe",
       "viewPages": "Pagina's bekijken",
       "viewIssues": "Problemen bekijken →",
       "setUp": "Instellen",
@@ -10547,6 +10574,8 @@
       "missingLabel": "ontbreekt",
       "notAnswered": "Uw site antwoordde niet; over een paar minuten wordt het opnieuw gecontroleerd.",
       "notAnsweredLabel": "niet gelezen",
+      "walled": "De botbeveiliging van uw site heeft onze lezer geweigerd, dus dit is niet gelezen. <link>AnsvisorBot toelaten</link>",
+      "walledLabel": "geblokkeerd",
       "notCountedLabel": "telt niet mee",
       "open": "Openen",
       "openLabel": "Open de {name} (nieuw tabblad)",
@@ -10587,6 +10616,26 @@
     "noBrand": "Selecteer eerst een merk.",
     "urlRequired": "Voer een URL in om te auditen.",
     "failed": "Audit mislukt. Probeer het opnieuw.",
+    "failure": {
+      "blocked": {
+        "title": "Uw site heeft onze lezer geweigerd",
+        "body": "Een firewall of botbeveiliging op uw site heeft het lezen gestopt, dus de pagina is niet gescoord. AI-crawlers worden mogelijk op dezelfde manier gestopt."
+      },
+      "notFound": {
+        "title": "Deze pagina bestaat niet",
+        "body": "Uw site antwoordde dat de pagina niet bestaat. Controleer het adres en controleer daarna de juiste pagina."
+      },
+      "noAnswer": {
+        "title": "Uw site antwoordde niet",
+        "body": "Hij reageerde niet op tijd of gaf een serverfout, dus de pagina is niet gescoord. Probeer het over een paar minuten opnieuw."
+      },
+      "other": {
+        "title": "De audit kon niet worden voltooid",
+        "body": "Probeer het over een paar minuten opnieuw."
+      },
+      "notCharged": "Deze audit is niet afgetrokken van de audits in uw abonnement.",
+      "guide": "Zo laat u Ansvisor toe"
+    },
     "takingLongerThanExpected": "Deze audit duurt langer dan verwacht.",
     "checkAgain": "Opnieuw controleren",
     "scoreChange": "{change} sinds {date}",
@@ -11535,6 +11584,7 @@
       "lastAnswer": "Laatste antwoord",
       "none": "Nog geen",
       "empty": "Nog geen gevolgde Prompts op een AI-platform in deze periode.",
+      "emptyPaused": "Tracking voor dit merk is gepauzeerd, dus in deze periode worden geen antwoorden verwacht.",
       "loadFailed": "Gegevensgezondheid kon niet worden geladen",
       "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
       "pausedNote": "Een Prompt die een tijd gepauzeerd was, kan op die dagen als ontbrekend verschijnen. De antwoorden van vandaag tellen zodra ze binnenkomen, nooit als ontbrekend.",
@@ -15188,8 +15238,8 @@
     "connectWorkflow": "Workflow koppelen",
     "sendConfirm": {
       "title": "{count, plural, one {Deze kans} other {# kansen}} naar uw workflow versturen?",
-      "body": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag.",
-      "bodyNoHost": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag.",
+      "body": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
+      "bodyNoHost": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
       "send": "Versturen"
     },
     "generateBrief": "Brief opstellen",
@@ -19978,7 +20028,11 @@
         "trafficSub": "Google Analytics · vergeleken met {month}",
         "trafficNew": "Nieuw",
         "trafficConnect": "Koppel Google Analytics om dit te zien",
-        "trafficConnectLink": "Koppelen"
+        "trafficConnectLink": "Koppelen",
+        "revenue": "AI-omzet via gewijzigde pagina's",
+        "revenueSub": "{purchases, plural, one {# aankoop} other {# aankopen}} · {month}: {before}",
+        "revenueAbout": "Over AI-omzet",
+        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen."
       },
       "method": {
         "baseline": "Nulmeting: 14 dagen voor uitvoering",
@@ -21285,7 +21339,7 @@
         "customStart": "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
         "allEngines": "Elke antwoord-engine, Claude via contract",
         "unlimitedContent": "Onbeperkte contentbriefings, kansen en site-audits",
-        "ssoSupport": "SSO / SAML, prioriteitsondersteuning en een SLA",
+        "ssoSupport": "SSO / SAML op aanvraag, prioriteitsondersteuning en een SLA",
         "invoiceApi": "Betalen op factuur en API-toegang",
         "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
       },
@@ -23069,7 +23123,7 @@
       "custom_reports": "Aangepaste rapporten",
       "api_access": "API-toegang",
       "white_label": "White label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (op aanvraag)"
     }
   },
   "marketing": {

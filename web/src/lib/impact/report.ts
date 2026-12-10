@@ -97,6 +97,22 @@ export interface ChangedPagesTraffic {
   current: number;
   previous: number;
   pages: number;
+  /**
+   * What those AI sessions bought (Google Analytics' purchases and purchase
+   * revenue, in the property's currency: the sync keeps no currency code).
+   * All zero when the property reports no purchases.
+   */
+  revenue: { current: number; previous: number };
+  purchases: { current: number; previous: number };
+}
+
+/** Whether the property reports purchases for the changed pages: the revenue card shows only then. */
+export function reportsRevenue(traffic: ChangedPagesTraffic | null): boolean {
+  if (!traffic) return false;
+  const { revenue, purchases } = traffic;
+  return (
+    revenue.current > 0 || revenue.previous > 0 || purchases.current > 0 || purchases.previous > 0
+  );
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

@@ -190,6 +190,27 @@ describe('AutoRunNotice, the Overview’s status strip', () => {
     expect(line()).toBe('Auto-audit off');
   });
 
+  it('says a run that read no page couldn’t audit any, with the guide, never 0 pages', () => {
+    render({
+      run: run({ pages: 5, completed: 0, criticalIssues: 0 }),
+      dot: { colour: 'red', reason: 'auditUnreachable' },
+    });
+    expect(line()).toContain(
+      'None of the 5 pages could be audited: your site didn’t answer or turned our reader away',
+    );
+    expect(line()).not.toContain('0 pages');
+    expect(line()).not.toContain('critical');
+    expect(line()).not.toContain('couldn’t reach your site');
+    expect(
+      container.querySelector<HTMLAnchorElement>('[data-action="audit.letAnsvisorIn"]')?.href,
+    ).toBe('https://docs.ansvisor.com/guides/ansvisor-bot#when-site-audit-is-blocked');
+
+    // Some pages audited: the count of the rest, and no guide.
+    render({ run: run({ pages: 5, completed: 2 }) });
+    expect(line()).toContain("3 pages couldn't be audited");
+    expect(container.querySelector('[data-action="audit.letAnsvisorIn"]')).toBeNull();
+  });
+
   it('shows nothing with nothing to say', () => {
     render({ auto: null });
     expect(container.textContent).toBe('');

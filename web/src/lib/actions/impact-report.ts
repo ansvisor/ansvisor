@@ -253,8 +253,10 @@ export async function readImpactReport(
 /**
  * AI traffic to the month's changed pages (item 5: Google Analytics only,
  * not adjusted for other changes): the AI sessions their landing pages had
- * this month and the month before. Null without any Google Analytics data
- * for the brand, or when it can't be read: the card asks to connect it.
+ * this month and the month before, and what those sessions bought (purchases
+ * and purchase revenue, the growth plan's item 11). Null without any Google
+ * Analytics data for the brand, or when it can't be read: the card asks to
+ * connect it.
  */
 async function changedPagesTraffic(
   supabase: Supabase,
@@ -275,12 +277,15 @@ async function changedPagesTraffic(
   const keys = new Set(
     rows.flatMap((row) => row.pages.map(pageKey)).filter((key): key is string => !!key),
   );
-  if (keys.size === 0) return { current: 0, previous: 0, pages: 0 };
+  const none = { current: 0, previous: 0 };
+  if (keys.size === 0) {
+    return { current: 0, previous: 0, pages: 0, revenue: { ...none }, purchases: { ...none } };
+  }
   // Each path as Analytics may keep it: with and without its trailing slash.
   const variants = [...keys].flatMap((key) => (key === '/' ? ['/', ''] : [key, `${key}/`]));
   const { data, error } = await supabase
     .from('ga_ai_traffic_stats')
-    .select('date, landing_page, sessions')
+    .select('date, landing_page, sessions, transactions, purchase_revenue')
     .eq('brand_id', brandId)
     .gte('date', days.previousFrom)
     .lt('date', days.to)
@@ -290,12 +295,32 @@ async function changedPagesTraffic(
     logFailure('read AI traffic to the changed pages', error);
     return null;
   }
-  let current = 0;
-  let previous = 0;
-  for (const row of (data ?? []) as { date: string; landing_page: string; sessions: number }[]) {
+  const sessions = { ...none };
+  const revenue = { ...none };
+  const purchases = { ...none };
+  for (const row of (data ?? []) as {
+    date: string;
+    landing_page: string;
+    sessions: number | null;
+    transactions: number | null;
+    purchase_revenue: number | null;
+  }[]) {
     if (!keys.has(pageKey(row.landing_page || '/') ?? '')) continue;
-    if (row.date >= days.from) current += row.sessions ?? 0;
-    else previous += row.sessions ?? 0;
+    const period = row.date >= days.from ? 'current' : 'previous';
+    sessions[period] += Number(row.sessions) || 0;
+    purchases[period] += Number(row.transactions) || 0;
+    revenue[period] += Number(row.purchase_revenue) || 0;
   }
-  return { current, previous, pages: keys.size };
+  return {
+    current: sessions.current,
+    previous: sessions.previous,
+    pages: keys.size,
+    // Cents at most: summed floats can carry noise past them.
+    revenue: { current: round2(revenue.current), previous: round2(revenue.previous) },
+    purchases,
+  };
+}
+
+function round2(value: number): number {
+  return Math.round(value * 100) / 100;
 }
