@@ -83,6 +83,15 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Değişikliği yayınlayın',
   'optimize_content.pageOnly.doneWhen':
     '{page} sayfası doğrudan bir yanıtla açılıyor ve SSS bölümü yayında.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title':
+    'Şu sayfaları AI tarafından alıntılanabilecek şekilde güncelleyin: {pages}',
+  'optimize_content.pages.how.first':
+    '{first} sayfasını açın ve ele aldığı soruyu ilk iki cümlesinde yanıtlayın',
+  'optimize_content.pages.how.others':
+    'Diğer sayfalarda da aynısını yapın, ardından değişiklikleri yayınlayın',
+  'optimize_content.pages.doneWhen':
+    '{pages} için her sayfa doğrudan bir yanıtla açılıyor ve bir SSS bölümü içeriyor.',
   'optimize_content.title.page':
     '{page} sayfasını {subject} için yanıt verecek şekilde güncelleyin',
   'optimize_content.title': '{subject} için yanıt vermesi gereken sayfayı güncelleyin',
@@ -468,6 +477,78 @@ export default {
     'Değişiklikler yayına girdikten sonra her sayfayı yeniden denetleyin',
   'validate_technical_fix.how.checks': 'Şunların artık geçtiğini kontrol edin: {checks}',
   'validate_technical_fix.doneWhen': '{pages} üzerinde başarısız olan kontroller artık geçiyor.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': '{pages} için AI ziyaretlerini inceleyin',
+  'analyze_ai_traffic.where': 'AI Yönlendirme Trafiği',
+  'analyze_ai_traffic.how.fell':
+    '{first} sayfasına gelen AI ziyaretleri {before} iken {now} seviyesine düştü',
+  'analyze_ai_traffic.how.rose':
+    '{first} sayfasına gelen AI ziyaretleri {before} iken {now} seviyesine çıktı',
+  'analyze_ai_traffic.how.visits': {
+    other: '{first} sayfası son iki haftada {n} AI ziyareti aldı',
+  },
+  'analyze_ai_traffic.how.sources': 'Ziyaretlerin çoğu {sources} üzerinden geldi',
+  'analyze_ai_traffic.how.others':
+    'Diğer sayfaların da aynı yönde değişip değişmediğini kontrol edin',
+  'analyze_ai_traffic.doneWhen':
+    '{pages} için AI ziyaretlerinin nasıl değiştiğini ve nereden geldiğini biliyorsunuz.',
+
+  'analyze_ga4_outcomes.title': '{pages} üzerinde AI ziyaretçilerinin ne yaptığını görün',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{first} sayfasına gelen AI ziyaretlerinin %{engaged} kadarı etkileşimliydi, site genelinde ise %{siteEngaged}',
+  'analyze_ga4_outcomes.how.key': {
+    other:
+      'AI ziyaretleri {first} sayfasında {n} önemli etkinlik oluşturdu: 100 ziyarette {keyRate}, site genelinde ise {siteKeyRate}',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'AI ziyaretçilerinin nerede ayrıldığını ve ilk olarak neye tıkladığını not edin',
+  'analyze_ga4_outcomes.doneWhen':
+    '{pages} üzerinde AI ziyaretçilerinin nerede ilerlemeyi bıraktığını biliyorsunuz.',
+
+  'improve_cta_path.title': '{pages} üzerindeki AI ziyaretçilerine net bir sonraki adım sunun',
+  'improve_cta_path.how.top':
+    '{first} sayfasının üst kısmına, ziyaretçinin atacağı sonraki adıma giden bir bağlantı ekleyin, örneğin bir ürün, fiyatlandırma ya da kayıt sayfası',
+  'improve_cta_path.how.rate':
+    'Site genelindeki 100 ziyarette {siteKeyRate} önemli etkinlik oranını hedefleyin: {first} sayfasında bu oran {keyRate}',
+  'improve_cta_path.how.others': 'Diğer sayfalarda da aynısını yapın',
+  'improve_cta_path.doneWhen':
+    '{pages} için her sayfa AI ziyaretçilerine sonra nereye gideceklerini gösteriyor.',
+
+  'validate_ai_traffic.title': '{pages} için AI ziyaretlerini yeniden kontrol edin',
+  'validate_ai_traffic.where': 'AI Yönlendirme Trafiği',
+  'validate_ai_traffic.how.compare': {
+    other: '{first} sayfasının şu anki {n} AI ziyaretiyle karşılaştırın',
+  },
+  'validate_ai_traffic.how.wait': 'Değişiklikler yayına girdikten sonra iki hafta bekleyin',
+  'validate_ai_traffic.doneWhen': '{pages} için AI ziyaretleri şimdikinden fazla.',
+
+  'validate_ga4.title':
+    '{pages} için AI ziyaretlerinden gelen önemli etkinlikleri yeniden kontrol edin',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    other: '{first} sayfasının şu anki {n} önemli etkinliğiyle karşılaştırın',
+  },
+  'validate_ga4.how.wait': 'Değişiklikler yayına girdikten sonra iki hafta bekleyin',
+  'validate_ga4.doneWhen':
+    '{pages} için AI ziyaretlerinden gelen önemli etkinlikler şimdikinden fazla.',
+
+  'review_link_plan.title':
+    '{linkSource} sayfasından başlayarak önerilen bağlantıları gözden geçirin',
+  'review_link_plan.how.pair': '{linkSource} sayfasından {linkTarget} sayfasına bir bağlantı verin',
+  'review_link_plan.how.anchor': '{anchor} gibi bir bağlantı metni kullanın',
+  'review_link_plan.how.reason.sells': '{linkTarget} sayfası satışlarınızın gerçekleştiği yer',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} sayfası ziyaretleri, sayfalarınızın çoğundan daha iyi önemli etkinliğe dönüştürüyor',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} sayfası satış yapan bir sayfa, örneğin fiyatlandırma',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} sayfası yeni ve AI henüz bu sayfaya ziyaret göndermiyor',
+  'review_link_plan.how.others': {
+    other: 'Önerilen diğer {n} bağlantıyı da aynı şekilde kontrol edin, uymayanları çıkarın',
+  },
+  'review_link_plan.doneWhen': 'Önerilen bağlantılardan uyanları tuttunuz ve gerisini çıkardınız.',
 
   // The competitor tasks (AC queue 3; en.js explains the values).
   'rival.figure.mentions': {

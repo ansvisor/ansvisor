@@ -82,6 +82,13 @@ export default {
   'optimize_content.pageOnly.how.faq': 'Add a short FAQ with the questions buyers ask about it',
   'optimize_content.pageOnly.how.publish': 'Publish the change',
   'optimize_content.pageOnly.doneWhen': '{page} opens with a direct answer and its FAQ is live.',
+  // AC queue 2: several pages and no prompt. pages, first: as for the
+  // technical tasks.
+  'optimize_content.pages.title': 'Update {pages} so AI can quote them',
+  'optimize_content.pages.how.first':
+    'Open {first} and answer the question it is about in its first two sentences',
+  'optimize_content.pages.how.others': 'Do the same on the other pages, then publish the changes',
+  'optimize_content.pages.doneWhen': 'Each of {pages} opens with a direct answer and has an FAQ.',
   'optimize_content.title.page': 'Update {page} to answer {subject}',
   'optimize_content.title': 'Update the page that should answer {subject}',
   'optimize_content.how.answer': 'Add a direct answer to {q} in the page’s first paragraph',
@@ -436,6 +443,79 @@ export default {
   'validate_technical_fix.how.wait': 'Once the changes are live, audit each page again',
   'validate_technical_fix.how.checks': 'Check that these now pass: {checks}',
   'validate_technical_fix.doneWhen': 'What failed now passes on {pages}.',
+
+  // The AI traffic tasks (AC queue 2). pages, first, firstUrl: as for the
+  // technical tasks; now, before: the first page's AI visits in the last two
+  // weeks and the two before; sources: the AI platforms sending them;
+  // engaged, siteEngaged: the share of AI visits that engaged, on the page
+  // and across the site (Google Analytics), as a percentage; keyRate,
+  // siteKeyRate: key events per 100 AI visits, the same way; linkSource,
+  // linkTarget: a suggested link's page and the page it links to; anchor:
+  // its suggested link text, quoted; n: a count.
+  'analyze_ai_traffic.title': 'Read the AI visits to {pages}',
+  'analyze_ai_traffic.where': 'AI Referral Traffic',
+  'analyze_ai_traffic.how.fell': 'AI visits to {first} fell from {before} to {now}',
+  'analyze_ai_traffic.how.rose': 'AI visits to {first} rose from {before} to {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} had {n} AI visit in the last two weeks',
+    other: '{first} had {n} AI visits in the last two weeks',
+  },
+  'analyze_ai_traffic.how.sources': 'Most came from {sources}',
+  'analyze_ai_traffic.how.others': 'Check whether the other pages moved the same way',
+  'analyze_ai_traffic.doneWhen': 'You know how AI visits to {pages} changed, and from where.',
+
+  'analyze_ga4_outcomes.title': 'See what AI visitors do on {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{engaged}% of AI visits to {first} engaged, against {siteEngaged}% across the site',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} had {n} key event from AI visits: {keyRate} per 100 visits, against {siteKeyRate} across the site',
+    other:
+      '{first} had {n} key events from AI visits: {keyRate} per 100 visits, against {siteKeyRate} across the site',
+  },
+  'analyze_ga4_outcomes.how.path': 'Note where AI visitors leave, and what they click first',
+  'analyze_ga4_outcomes.doneWhen': 'You know where AI visitors to {pages} stop.',
+
+  'improve_cta_path.title': 'Give AI visitors on {pages} a clear next step',
+  'improve_cta_path.how.top':
+    'Near the top of {first}, link to the next step a visitor takes, such as a product, pricing or a sign-up',
+  'improve_cta_path.how.rate':
+    'Aim for the site’s {siteKeyRate} key events per 100 visits: {first} has {keyRate}',
+  'improve_cta_path.how.others': 'Do the same on the other pages',
+  'improve_cta_path.doneWhen': 'Each of {pages} shows AI visitors where to go next.',
+
+  'validate_ai_traffic.title': 'Check the AI visits to {pages} again',
+  'validate_ai_traffic.where': 'AI Referral Traffic',
+  'validate_ai_traffic.how.compare': {
+    one: 'Compare with the {n} AI visit {first} has now',
+    other: 'Compare with the {n} AI visits {first} has now',
+  },
+  'validate_ai_traffic.how.wait': 'Give it two weeks after the changes go live',
+  'validate_ai_traffic.doneWhen': 'AI visits to {pages} are up on now.',
+
+  'validate_ga4.title': 'Check the key events from AI visits to {pages} again',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Compare with the {n} key event {first} has now',
+    other: 'Compare with the {n} key events {first} has now',
+  },
+  'validate_ga4.how.wait': 'Give it two weeks after the changes go live',
+  'validate_ga4.doneWhen': 'Key events from AI visits to {pages} are up on now.',
+
+  'review_link_plan.title': 'Review the suggested links, starting on {linkSource}',
+  'review_link_plan.how.pair': 'On {linkSource}, add a link to {linkTarget}',
+  'review_link_plan.how.anchor': 'Use link text such as {anchor}',
+  'review_link_plan.how.reason.sells': '{linkTarget} is where your sales happen',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} turns visits into key events better than most of your pages',
+  'review_link_plan.how.reason.sales_page': '{linkTarget} is a page that sells, such as pricing',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} is new, and AI doesn’t send visits to it yet',
+  'review_link_plan.how.others': {
+    one: 'Check the other suggested link the same way, and drop it if it doesn’t fit',
+    other: 'Check the other {n} suggested links the same way, and drop any that don’t fit',
+  },
+  'review_link_plan.doneWhen': 'You have kept the suggested links that fit, and dropped the rest.',
 
   // The competitor tasks (AC queue 3). The shared lines (rival.*): figures
   // from the competitor's signal (them/you: its figure and the brand's;

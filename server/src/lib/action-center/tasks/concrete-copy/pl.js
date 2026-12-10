@@ -87,6 +87,14 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Opublikuj zmianę',
   'optimize_content.pageOnly.doneWhen':
     'Strona {page} zaczyna się od bezpośredniej odpowiedzi, a jej FAQ jest opublikowane.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'Zaktualizuj strony {pages}, by AI mogła je cytować',
+  'optimize_content.pages.how.first':
+    'Otwórz stronę {first} i w pierwszych dwóch zdaniach odpowiedz na pytanie, którego dotyczy',
+  'optimize_content.pages.how.others':
+    'Zrób to samo na pozostałych stronach, a potem opublikuj zmiany',
+  'optimize_content.pages.doneWhen':
+    'Każda ze stron {pages} zaczyna się od bezpośredniej odpowiedzi i ma FAQ.',
   'optimize_content.title.page': 'Zaktualizuj stronę {page}, by odpowiadała na {subject}',
   'optimize_content.title': 'Zaktualizuj stronę, która powinna odpowiadać na {subject}',
   'optimize_content.how.answer': 'Dodaj w pierwszym akapicie strony bezpośrednią odpowiedź na {q}',
@@ -484,6 +492,88 @@ export default {
   'validate_technical_fix.how.checks': 'Sprawdź, czy te testy teraz przechodzą: {checks}',
   'validate_technical_fix.doneWhen':
     'To, co nie przechodziło, przechodzi teraz na stronach {pages}.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': 'Przeanalizuj wizyty z AI na stronach {pages}',
+  'analyze_ai_traffic.where': 'Ruch polecający z AI',
+  'analyze_ai_traffic.how.fell': 'Wizyty z AI na stronie {first} spadły z {before} do {now}',
+  'analyze_ai_traffic.how.rose': 'Wizyty z AI na stronie {first} wzrosły z {before} do {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: 'Strona {first} miała w ostatnich dwóch tygodniach {n} wizytę z AI',
+    few: 'Strona {first} miała w ostatnich dwóch tygodniach {n} wizyty z AI',
+    many: 'Strona {first} miała w ostatnich dwóch tygodniach {n} wizyt z AI',
+    other: 'Strona {first} miała w ostatnich dwóch tygodniach {n} wizyt z AI',
+  },
+  'analyze_ai_traffic.how.sources': 'Większość wizyt przyszła z {sources}',
+  'analyze_ai_traffic.how.others': 'Sprawdź, czy pozostałe strony zmieniły się tak samo',
+  'analyze_ai_traffic.doneWhen':
+    'Wiesz, jak zmieniły się wizyty z AI na stronach {pages} i skąd pochodzą.',
+
+  'analyze_ga4_outcomes.title': 'Zobacz, co odwiedzający z AI robią na stronach {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{engaged}% wizyt z AI na stronie {first} to sesje z zaangażowaniem, wobec {siteEngaged}% w całej witrynie',
+  'analyze_ga4_outcomes.how.key': {
+    one: 'Wizyty z AI przyniosły na stronie {first} {n} kluczowe zdarzenie: {keyRate} na 100 wizyt, wobec {siteKeyRate} w całej witrynie',
+    few: 'Wizyty z AI przyniosły na stronie {first} {n} kluczowe zdarzenia: {keyRate} na 100 wizyt, wobec {siteKeyRate} w całej witrynie',
+    many: 'Wizyty z AI przyniosły na stronie {first} {n} kluczowych zdarzeń: {keyRate} na 100 wizyt, wobec {siteKeyRate} w całej witrynie',
+    other:
+      'Wizyty z AI przyniosły na stronie {first} {n} kluczowych zdarzeń: {keyRate} na 100 wizyt, wobec {siteKeyRate} w całej witrynie',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'Zanotuj, gdzie odwiedzający z AI wychodzą i co klikają najpierw',
+  'analyze_ga4_outcomes.doneWhen':
+    'Wiesz, gdzie odwiedzający z AI zatrzymują się na stronach {pages}.',
+
+  'improve_cta_path.title': 'Pokaż odwiedzającym z AI na stronach {pages} jasny następny krok',
+  'improve_cta_path.how.top':
+    'U góry strony {first} dodaj link do następnego kroku odwiedzającego, np. produktu, cennika lub rejestracji',
+  'improve_cta_path.how.rate':
+    'Celuj w średnią kluczowych zdarzeń w witrynie, {siteKeyRate} na 100 wizyt: strona {first} ma {keyRate}',
+  'improve_cta_path.how.others': 'Zrób to samo na pozostałych stronach',
+  'improve_cta_path.doneWhen':
+    'Każda ze stron {pages} pokazuje odwiedzającym z AI, dokąd iść dalej.',
+
+  'validate_ai_traffic.title': 'Ponownie sprawdź wizyty z AI na stronach {pages}',
+  'validate_ai_traffic.where': 'Ruch polecający z AI',
+  'validate_ai_traffic.how.compare': {
+    one: 'Porównaj z {n} wizytą z AI, którą strona {first} ma teraz',
+    few: 'Porównaj z {n} wizytami z AI, które strona {first} ma teraz',
+    many: 'Porównaj z {n} wizytami z AI, które strona {first} ma teraz',
+    other: 'Porównaj z {n} wizytami z AI, które strona {first} ma teraz',
+  },
+  'validate_ai_traffic.how.wait': 'Odczekaj dwa tygodnie od opublikowania zmian',
+  'validate_ai_traffic.doneWhen': 'Wizyt z AI na stronach {pages} jest więcej niż teraz.',
+
+  'validate_ga4.title': 'Ponownie sprawdź kluczowe zdarzenia z wizyt z AI na stronach {pages}',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Porównaj z {n} kluczowym zdarzeniem, które strona {first} ma teraz',
+    few: 'Porównaj z {n} kluczowymi zdarzeniami, które strona {first} ma teraz',
+    many: 'Porównaj z {n} kluczowymi zdarzeniami, które strona {first} ma teraz',
+    other: 'Porównaj z {n} kluczowymi zdarzeniami, które strona {first} ma teraz',
+  },
+  'validate_ga4.how.wait': 'Odczekaj dwa tygodnie od opublikowania zmian',
+  'validate_ga4.doneWhen':
+    'Kluczowych zdarzeń z wizyt z AI na stronach {pages} jest więcej niż teraz.',
+
+  'review_link_plan.title': 'Przejrzyj sugerowane linki, zaczynając od strony {linkSource}',
+  'review_link_plan.how.pair': 'Na stronie {linkSource} dodaj link do strony {linkTarget}',
+  'review_link_plan.how.anchor': 'Użyj tekstu linku takiego jak {anchor}',
+  'review_link_plan.how.reason.sells': 'Na stronie {linkTarget} odbywa się Twoja sprzedaż',
+  'review_link_plan.how.reason.converts':
+    'Strona {linkTarget} zamienia wizyty w kluczowe zdarzenia lepiej niż większość Twoich stron',
+  'review_link_plan.how.reason.sales_page': 'Strona {linkTarget} sprzedaje, jak np. cennik',
+  'review_link_plan.how.reason.new_page':
+    'Strona {linkTarget} jest nowa i AI nie kieruje na nią jeszcze ruchu',
+  'review_link_plan.how.others': {
+    one: 'Sprawdź w ten sam sposób pozostały sugerowany link i pomiń go, jeśli nie pasuje',
+    few: 'Sprawdź w ten sam sposób {n} pozostałe sugerowane linki i pomiń te, które nie pasują',
+    many: 'Sprawdź w ten sam sposób {n} pozostałych sugerowanych linków i pomiń te, które nie pasują',
+    other:
+      'Sprawdź w ten sam sposób {n} pozostałych sugerowanych linków i pomiń te, które nie pasują',
+  },
+  'review_link_plan.doneWhen': 'Pasujące sugerowane linki zostały, a resztę pominięto.',
 
   // The competitor tasks (AC queue 3; en.js explains the values).
   'rival.figure.mentions': {

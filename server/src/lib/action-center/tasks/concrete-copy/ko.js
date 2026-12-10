@@ -77,6 +77,13 @@ export default {
   'optimize_content.pageOnly.how.publish': '변경 사항을 게시하세요',
   'optimize_content.pageOnly.doneWhen':
     '{page} 페이지가 직접적인 답변으로 시작하고 FAQ가 게시되어 있습니다.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'AI가 인용할 수 있도록 {pages} 페이지 업데이트하기',
+  'optimize_content.pages.how.first':
+    '{first} 페이지를 열고 첫 두 문장에서 페이지가 다루는 질문에 답하세요',
+  'optimize_content.pages.how.others': '다른 페이지에도 같은 작업을 한 뒤 변경 사항을 게시하세요',
+  'optimize_content.pages.doneWhen':
+    '{pages} 페이지가 각각 직접적인 답변으로 시작하고 FAQ가 있습니다.',
   'optimize_content.title.page': '{subject}에 답하도록 {page} 페이지 업데이트하기',
   'optimize_content.title': '{subject}에 답해야 할 페이지 업데이트하기',
   'optimize_content.how.answer': '페이지 첫 단락에 {q}에 대한 직접적인 답변을 추가하세요',
@@ -428,6 +435,64 @@ export default {
   'validate_technical_fix.how.wait': '변경 사항이 게시되면 각 페이지를 다시 감사하세요',
   'validate_technical_fix.how.checks': '다음 검사를 이제 통과하는지 확인하세요: {checks}',
   'validate_technical_fix.doneWhen': '{pages} 페이지에서 실패했던 항목이 이제 통과합니다.',
+
+  // The AI traffic tasks (AC queue 2); en.js describes the values.
+  'analyze_ai_traffic.title': '{pages} 페이지의 AI 방문 살펴보기',
+  'analyze_ai_traffic.where': 'AI 추천 트래픽',
+  'analyze_ai_traffic.how.fell': '{first} 페이지의 AI 방문이 {before}회에서 {now}회로 줄었습니다',
+  'analyze_ai_traffic.how.rose': '{first} 페이지의 AI 방문이 {before}회에서 {now}회로 늘었습니다',
+  'analyze_ai_traffic.how.visits': { other: '{first} 페이지의 최근 2주 AI 방문은 {n}회입니다' },
+  'analyze_ai_traffic.how.sources': '대부분 {sources} 플랫폼에서 왔습니다',
+  'analyze_ai_traffic.how.others': '다른 페이지도 같은 방향으로 움직였는지 확인하세요',
+  'analyze_ai_traffic.doneWhen':
+    '{pages} 페이지의 AI 방문이 어떻게 바뀌었고 어디서 왔는지 알고 있습니다.',
+
+  'analyze_ga4_outcomes.title': 'AI 방문자가 {pages} 페이지에서 무엇을 하는지 확인하기',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{first} 페이지의 AI 방문 중 참여 세션 비율은 {engaged}%이고, 사이트 전체는 {siteEngaged}%입니다',
+  'analyze_ga4_outcomes.how.key': {
+    other:
+      '{first} 페이지의 AI 방문에서 주요 이벤트가 {n}개 발생했습니다: 방문 100회당 {keyRate}개, 사이트 전체는 {siteKeyRate}개',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'AI 방문자가 어디서 떠나는지, 처음에 무엇을 클릭하는지 기록하세요',
+  'analyze_ga4_outcomes.doneWhen': '{pages} 페이지에서 AI 방문자가 어디서 멈추는지 알고 있습니다.',
+
+  'improve_cta_path.title': '{pages} 페이지의 AI 방문자에게 분명한 다음 단계 제시하기',
+  'improve_cta_path.how.top':
+    '{first} 페이지 상단에 방문자가 다음에 밟을 단계(예: 제품, 가격, 가입)로 가는 링크를 넣으세요',
+  'improve_cta_path.how.rate':
+    '사이트 전체 수준인 방문 100회당 주요 이벤트 {siteKeyRate}개를 목표로 하세요: {first} 페이지는 {keyRate}개입니다',
+  'improve_cta_path.how.others': '다른 페이지에도 같은 작업을 하세요',
+  'improve_cta_path.doneWhen': '{pages} 페이지가 각각 AI 방문자에게 다음에 갈 곳을 보여 줍니다.',
+
+  'validate_ai_traffic.title': '{pages} 페이지의 AI 방문 다시 확인하기',
+  'validate_ai_traffic.where': 'AI 추천 트래픽',
+  'validate_ai_traffic.how.compare': { other: '{first} 페이지의 현재 AI 방문 {n}회와 비교하세요' },
+  'validate_ai_traffic.how.wait': '변경 사항이 게시된 뒤 2주를 기다리세요',
+  'validate_ai_traffic.doneWhen': '{pages} 페이지의 AI 방문이 지금보다 많습니다.',
+
+  'validate_ga4.title': '{pages} 페이지의 AI 방문에서 발생한 주요 이벤트 다시 확인하기',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': { other: '{first} 페이지의 현재 주요 이벤트 {n}개와 비교하세요' },
+  'validate_ga4.how.wait': '변경 사항이 게시된 뒤 2주를 기다리세요',
+  'validate_ga4.doneWhen': '{pages} 페이지의 AI 방문에서 발생한 주요 이벤트가 지금보다 많습니다.',
+
+  'review_link_plan.title': '{linkSource} 페이지부터 제안된 링크 검토하기',
+  'review_link_plan.how.pair': '{linkSource} 페이지에 {linkTarget} 페이지로 가는 링크를 추가하세요',
+  'review_link_plan.how.anchor': '{anchor} 같은 링크 텍스트를 사용하세요',
+  'review_link_plan.how.reason.sells': '{linkTarget} 페이지에서 판매가 이루어집니다',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} 페이지는 대부분의 다른 페이지보다 방문을 주요 이벤트로 더 잘 전환합니다',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} 페이지는 가격 페이지처럼 판매하는 페이지입니다',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} 페이지는 새 페이지라 아직 AI 방문이 없습니다',
+  'review_link_plan.how.others': {
+    other: '제안된 나머지 링크 {n}개도 같은 방식으로 확인하고 맞지 않는 링크는 빼세요',
+  },
+  'review_link_plan.doneWhen': '제안된 링크 중 맞는 링크는 남기고 나머지는 뺐습니다.',
 
   // The competitor tasks (AC queue 3; en.js explains the values).
   'rival.figure.mentions': {

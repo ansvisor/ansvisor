@@ -40,11 +40,13 @@ export const NET_ACTION_PARTS = Object.freeze([
 /**
  * The kinds held when no working step names their target: those whose steps
  * do (AC queue 1, 12-10: the technical and Site Audit fixes; 1b adds the
- * content gap, outdated content and internal link fixes; queue 3 the
- * competitor ones).
+ * content gap, outdated content and internal link fixes; queue 2 the AI
+ * traffic and Google Analytics ones; queue 3 the competitor ones).
  */
 export const STEPS_REQUIRED = Object.freeze(
   new Set([
+    'bridge_links',
+    'capture_ai_traffic',
     'close_citation_gap',
     'close_competitor_gap',
     'compete_on_high_value_prompts',
@@ -57,8 +59,14 @@ export const STEPS_REQUIRED = Object.freeze(
     'fix_low_scores',
     'fix_outdated_content',
     'fix_structured_data',
+    'fix_underperforming_ai_landing_pages',
+    'product_pages_optimize',
+    'protect_ai_traffic_pages',
+    'protect_converting_ai_pages',
     'recover_after_competitor_gains',
+    'recover_ai_traffic',
     'respond_to_competitor_momentum',
+    'scale_ai_landing_pages',
   ]),
 );
 
