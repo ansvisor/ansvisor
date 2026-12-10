@@ -234,6 +234,11 @@
     "close": "閉じる",
     "failed": "プランを継続できませんでした。「設定」›「請求」からもう一度お試しください。"
   },
+  "pausedBrand": {
+    "banner": "{brand} のトラッキングは一時停止中です。新しいAI回答は届かないため、数値は一時停止した時点で止まります。",
+    "resume": "トラッキングを再開",
+    "askAdmin": "再開するには、ワークスペースの管理者にお問い合わせください。"
+  },
   "noCardTrial": {
     "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
     "bannerWarn": "無料トライアルはあと{days, plural, other {#日}}（{date}）で終了します。追跡を続けるにはプランを開始してください。",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count}件追跡中",
+        "paused": "一時停止中",
         "updatedToday": "本日更新",
         "updatedAgo": "{ago}に更新",
         "answersIn": "{current} / {total}件完了",
@@ -11553,6 +11559,7 @@
       "lastAnswer": "最新の回答",
       "none": "まだありません",
       "empty": "この期間、どのAIプラットフォームでもトラッキング中のPromptはまだありません。",
+      "emptyPaused": "このブランドのトラッキングは一時停止中のため、この期間に回答は想定されていません。",
       "loadFailed": "データの健全性を読み込めませんでした",
       "footnote": "想定 = 現在トラッキング中のPrompt × ロケーション × 各Promptを追加してからの日数。回答のない日は「トラッキングなし」として数え、「言及なし」とは数えません。",
       "pausedNote": "しばらく一時停止していたPromptは、その期間が不足として表示されることがあります。今日の回答は届き次第数え、不足とは数えません。",

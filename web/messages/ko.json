@@ -234,6 +234,11 @@
     "close": "닫기",
     "failed": "플랜을 유지할 수 없습니다. 설정 › 결제에서 다시 시도해 주세요."
   },
+  "pausedBrand": {
+    "banner": "{brand}의 트래킹이 일시중지되었습니다. 새 AI 답변이 들어오지 않으므로 수치는 일시중지된 시점에서 멈춥니다.",
+    "resume": "트래킹 재개",
+    "askAdmin": "재개하려면 워크스페이스 관리자에게 문의하세요."
+  },
   "noCardTrial": {
     "banner": "무료 체험 · {days, plural, other {#일}} 남음 · {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개 추적 중",
     "bannerWarn": "무료 체험이 {days, plural, other {#일}} 후({date})에 종료됩니다. 계속 추적하려면 플랜을 시작하세요.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count}개 추적 중",
+        "paused": "일시중지됨",
         "updatedToday": "오늘 업데이트됨",
         "updatedAgo": "업데이트됨({ago})",
         "answersIn": "{total}개 중 {current}개 완료",
@@ -11529,6 +11535,7 @@
       "lastAnswer": "마지막 답변",
       "none": "아직 없음",
       "empty": "이 기간에 추적 중인 Prompt가 어떤 AI 플랫폼에도 아직 없습니다.",
+      "emptyPaused": "이 브랜드의 트래킹이 일시중지되어 이 기간에는 답변이 예상되지 않습니다.",
       "loadFailed": "데이터 상태를 불러오지 못했습니다",
       "footnote": "예상 = 현재 추적 중인 Prompt × 위치 × 각 Prompt를 추가한 후의 일수. 답변이 없는 날은 '추적 안 됨'으로 계산되며, '언급 없음'으로 계산되지 않습니다.",
       "pausedNote": "한동안 일시 중지된 Prompt는 그 기간 동안 누락으로 표시될 수 있습니다. 오늘의 답변은 도착하는 대로 계산되며, 누락으로 계산되지 않습니다.",

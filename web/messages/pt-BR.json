@@ -234,6 +234,11 @@
     "close": "Fechar",
     "failed": "Não foi possível manter o plano. Tente novamente em Configurações › Faturamento."
   },
+  "pausedBrand": {
+    "banner": "O rastreamento de {brand} está pausado. Nenhuma nova resposta de IA chega, então os números param onde a pausa começou.",
+    "resume": "Retomar rastreamento",
+    "askAdmin": "Para retomá-lo, solicite a um Administrador do seu espaço de trabalho."
+  },
   "noCardTrial": {
     "banner": "Teste grátis · {days, plural, one {# dia restante} other {# dias restantes}} · monitorando {prompts} Prompts em {engines, select, aio {ChatGPT, Gemini e Google AI Overviews} other {ChatGPT e Gemini}}.",
     "bannerWarn": "Seu teste grátis termina em {days, plural, one {# dia} other {# dias}} ({date}). Inicie seu plano para continuar monitorando.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} monitorados",
+        "paused": "Pausado",
         "updatedToday": "Atualizado hoje",
         "updatedAgo": "Atualizado {ago}",
         "answersIn": "{current} de {total} recebidas",
@@ -11559,6 +11565,7 @@
       "lastAnswer": "Última resposta",
       "none": "Nenhuma ainda",
       "empty": "Ainda não há Prompts monitorados em nenhuma plataforma de IA neste período.",
+      "emptyPaused": "O rastreamento desta marca está pausado, então nenhuma resposta é esperada neste período.",
       "loadFailed": "Não foi possível carregar a saúde dos dados",
       "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
       "pausedNote": "Um Prompt pausado por um tempo pode aparecer como faltando nesses dias. As respostas de hoje contam conforme chegam, nunca como faltando.",

@@ -234,6 +234,11 @@
     "close": "Kapat",
     "failed": "Plan korunamadı. Ayarlar › Faturalandırma bölümünden tekrar deneyin."
   },
+  "pausedBrand": {
+    "banner": "{brand} için takip duraklatıldı. Yeni AI yanıtı gelmiyor; rakamlar duraklatıldığı yerde kalıyor.",
+    "resume": "Takibi sürdür",
+    "askAdmin": "Sürdürmek için çalışma alanınızın bir Admin'ine başvurun."
+  },
   "noCardTrial": {
     "banner": "Ücretsiz deneme · {days, plural, one {# gün} other {# gün}} kaldı · {engines, select, aio {ChatGPT, Gemini ve Google AI Overviews} other {ChatGPT ve Gemini}} üzerinde {prompts} Prompt takip ediliyor.",
     "bannerWarn": "Ücretsiz denemeniz {days, plural, one {# gün} other {# gün}} içinde ({date}) sona eriyor. Takibe devam etmek için planınızı başlatın.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} takip ediliyor",
+        "paused": "Duraklatıldı",
         "updatedToday": "Bugün güncellendi",
         "updatedAgo": "{ago} güncellendi",
         "answersIn": "{current} / {total} hazır",
@@ -11549,6 +11555,7 @@
       "lastAnswer": "Son yanıt",
       "none": "Henüz yok",
       "empty": "Bu aralıkta hiçbir AI platformunda takip edilen Prompt yok.",
+      "emptyPaused": "Bu markanın takibi duraklatıldı; bu aralıkta yanıt beklenmiyor.",
       "loadFailed": "Veri sağlığı yüklenemedi",
       "footnote": "Beklenen = bugün takip edilen Prompt'lar × konumlar × her Prompt eklendiğinden beri geçen günler. Yanıt gelmeyen bir gün \"takip edilmedi\" sayılır, asla \"bahsedilmedi\" sayılmaz.",
       "pausedNote": "Bir süre duraklatılan bir Prompt o günlerde eksik görünebilir. Bugünün yanıtları geldikçe sayılır, asla eksik sayılmaz.",

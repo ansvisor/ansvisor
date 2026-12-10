@@ -113,6 +113,9 @@ export function TodayPage() {
   const t = useTranslations('actionCenter.today');
   const brandId = useBrandStore((s) => s.activeBrandId);
   const brandName = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId)?.name);
+  const brandPaused = useBrandStore(
+    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
+  );
   const firstRun = useFirstRun();
   const upgrade = useUpgradeDialog();
   const ended = Boolean(upgrade?.isLocked && upgrade.reason === 'ended' && !upgrade.isDemo);
@@ -250,7 +253,10 @@ export function TodayPage() {
   const count = (value: number | null | undefined, key: 'tracked' | 'open' | 'doneWeek') =>
     value === null || value === undefined ? null : tLoop(key, { count: value });
 
-  const prompts: LoopCell = { value: count(ready?.trackedPrompts, 'tracked') };
+  // A paused brand tracks nothing: "Paused", not "0 tracked" (the band above says why).
+  const prompts: LoopCell = {
+    value: brandPaused ? tLoop('paused') : count(ready?.trackedPrompts, 'tracked'),
+  };
   const day1 = mode === 'day1';
   const cells: Record<'prompts' | 'answers' | 'actions' | 'done' | 'results', LoopCell> =
     mode === 'ended'
