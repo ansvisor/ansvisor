@@ -1235,6 +1235,33 @@
         "failed": "تعذّر بدء القياس، ولم يتغير الإجراء. يُرجى المحاولة مرة أخرى."
       }
     },
+    "proof": {
+      "title": "الدليل",
+      "shipped": "نُشر في {date, date, medium}",
+      "interval": "فترة 90%: من {low} إلى {high} نقطة",
+      "line": {
+        "improved": "رفع هذا التغيير {metric, select, citations {الاستشهادات} other {الظهور}} بمقدار {points, number} نقطة.",
+        "declined": "انخفض {metric, select, citations {عدد الاستشهادات} other {الظهور}} بمقدار {points, number} نقطة بعد هذا التغيير.",
+        "flat": "لا يوجد تغيير ملموس في {metric, select, citations {الاستشهادات} other {الظهور}} حتى الآن.",
+        "early": "{direction}. يصدر الحكم في {date, date, medium}.",
+        "waiting": "جارٍ القياس: الاتجاه الأول في {early, date, medium}، والحكم في {verdict, date, medium}."
+      },
+      "targets": "Prompts المستهدفة",
+      "control": "Prompts مشابهة لم تتغير",
+      "net": "الأثر الصافي",
+      "prompts": "{count, plural, zero {لا Prompts} one {Prompt واحد} two {Promptان} few {# Prompts} many {# Prompt} other {# Prompt}}",
+      "hint": {
+        "highNeeds": "تتطلب الثقة العالية {needed} Prompts مستهدفة على الأقل.",
+        "morePrompts": "{count, plural, =0 {أضف Prompts حول هذا الموضوع} one {أضف Prompt واحدًا آخر حول هذا الموضوع} two {أضف Promptين آخرين حول هذا الموضوع} other {أضف # Prompts أخرى حول هذا الموضوع}} حتى يمكن قياس تغييرك التالي: يحتاج الحكم إلى {needed} على الأقل.",
+        "fix": {
+          "too_few_controls": "تتبّع مزيدًا من Prompts هذه العلامة التي لا يمسّها أي تغيير: فهي ما تتم المقارنة به.",
+          "too_few_runs": "يلزم 3 أيام تتبع على الأقل قبل التغيير وبعده: واصل تتبع هذه Prompts.",
+          "overlapping_change": "خصّص لكل تغيير Prompts خاصة به، أو باعد بين التغييرات على Prompts نفسها."
+        }
+      },
+      "promptIdeas": "أفكار Prompts",
+      "inReports": "عرض في التقارير"
+    },
     "tabs": {
       "playbookDone": "اكتملت كل الخطوات",
       "label": "أقسام مركز الإجراءات",
@@ -1302,6 +1329,7 @@
         "open": "{count} مفتوح",
         "openBreakdown": "{onHold} معلّق · {mine} لك",
         "doneWeek": "{count} هذا الأسبوع",
+        "measuring": "{count, plural, zero {لا تغييرات قيد القياس} one {تغيير واحد قيد القياس} two {تغييران قيد القياس} few {# تغييرات قيد القياس} many {# تغييرًا قيد القياس} other {# تغيير قيد القياس}}",
         "noChange": "لا يوجد تغيير",
         "tomorrow": "غداً"
       },
@@ -2586,6 +2614,12 @@
         "inProgress": "{count} قيد التنفيذ",
         "inProgressHint": "إجراءات يعمل عليها أحد. انقر لعرضها.",
         "bar": "{atRisk} معرّضة للخطر، {opportunities} فرص، {other} أخرى"
+      },
+      "proofTag": {
+        "proven": "مُثبت {value} نقطة",
+        "provenHint": "قيس مقابل Prompts مشابهة لم تتغير، بثقة متوسطة أو عالية.",
+        "measuring": "جارٍ القياس",
+        "measuringHint": "التغيير منشور: يصدر الحكم في اليوم 14."
       },
       "newMark": {
         "label": "جديد",

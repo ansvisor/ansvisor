@@ -20,9 +20,11 @@ import {
   getActions,
   getActionsAffected,
   keepActionRelevant,
+  getActionProofTags,
   updateActionStatus,
   type ActionItem,
 } from '@/lib/actions/action-center';
+import type { ProofTag } from '@/lib/impact/proof';
 import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
 import {
   getClosedThisWeekCount,
@@ -548,6 +550,32 @@ function ActionsContent({ brand }: { brand: Brand }) {
   );
   const board = view === 'board';
 
+  // Each listed action's proof tag (Proof Engine PR 3), read beside the list:
+  // again only when the actions in view change, not their order.
+  const proofIds = useMemo(
+    () =>
+      board
+        ? ''
+        : visible
+            .map((action) => action.id)
+            .sort()
+            .join(','),
+    [board, visible],
+  );
+  const [proofs, setProofs] = useState<{ ids: string; tags: Record<string, ProofTag> } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!proofIds) return;
+    let live = true;
+    void getActionProofTags(brand.id, proofIds.split(',')).then((tags) => {
+      if (live) setProofs({ ids: proofIds, tags });
+    });
+    return () => {
+      live = false;
+    };
+  }, [brand.id, proofIds]);
+
   const handleExportCsv = useCallback(async () => {
     if (visible.length === 0) return;
 
@@ -1005,6 +1033,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
             onSortChange={setSort}
             checkedIds={canManage ? checked : undefined}
             onCheckedChange={canManage ? toggleChecked : undefined}
+            proofs={proofs?.ids === proofIds ? proofs.tags : undefined}
           />
           <ActionBulkBar
             titles={picked.map((action) => actionTexts(action, tTexts).title)}

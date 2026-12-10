@@ -6,6 +6,7 @@ import type { ActionItem } from '@/lib/actions/action-center';
 import type { Signal } from '@/lib/signals/map';
 import { parseTaskDetails } from '@/lib/action-center/task-details';
 import { promptVolumeEstimate } from '@/lib/volume-estimate';
+import { proofOf } from '@/lib/impact/proof';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleContext, type TeamRole } from '@/components/providers/role-provider';
@@ -1075,5 +1076,104 @@ describe('completing: when did the change go live (Proof Engine PR 2)', () => {
     await press(liveButton('skip'));
     expect(server.markActionLive).not.toHaveBeenCalled();
     expect(server.updateActionStatus).toHaveBeenCalledWith('b1', 'a1', 'completed');
+  });
+});
+
+describe('the Proof card (Proof Engine PR 3)', () => {
+  const card = () => document.querySelector<HTMLElement>('[data-slot="action-proof"]');
+  const prompts = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ type: 'prompt', id: `p${i}`, label: `P${i}` }));
+  const proof = (measurement: Record<string, unknown>) =>
+    proofOf({
+      key: 's1',
+      title: 'Pricing page',
+      kind: 'manual',
+      source: 'action_center',
+      shipped_at: '2026-12-01T12:00:00.000Z',
+      shipped_by: 'u1',
+      execution_mode: 'manual',
+      url: null,
+      actionNo: 7,
+      measurement,
+    });
+
+  it('leads the Overview with what the change did, and the numbers behind it', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proof({
+        targets: prompts(6),
+        outcome: 'improved',
+        confidence: 'medium',
+        checkpoint: 'd14',
+        metrics: [
+          {
+            metric: 'visibility',
+            before: 18,
+            after: 26,
+            control_before: 21,
+            control_after: 23,
+            effect: 6.2,
+            interval_low: 3.1,
+            interval_high: 9,
+            control_prompts: 34,
+          },
+        ],
+        checkpoints_json: [{ checkpoint: 'd14', outcome: 'improved', effect: 6.2 }],
+      }),
+    });
+    await renderDrawer();
+    const text = card()!.textContent ?? '';
+    expect(text).toContain('Improved · Medium confidence');
+    expect(text).toContain('This change raised visibility by 6.2 points.');
+    expect(text).toContain('90% interval: +3.1 to +9 pts');
+    expect(text).toContain('18% → 26%');
+    expect(text).toContain('6 prompts');
+    expect(text).toContain('21% → 23%');
+    expect(text).toContain('34 prompts');
+    expect(text).toContain('+6.2 pts');
+    expect(text).toContain('High confidence needs at least 10 target prompts.');
+    expect(card()!.querySelector('a[href$="/concepts/measuring-impact"]')).not.toBeNull();
+    expect(card()!.querySelector('a[href="/dashboard/reports/impact"]')).not.toBeNull();
+    // The card comes first on Overview.
+    const overview = card()!.parentElement!;
+    expect(overview.firstElementChild).toBe(card());
+  });
+
+  it('says why a change couldn’t be measured, and how the next one can', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proof({
+        targets: prompts(2),
+        outcome: 'not_measurable',
+        checkpoint: 'd14',
+        not_measurable_reason: 'too_few_prompts',
+      }),
+    });
+    await renderDrawer();
+    const text = card()!.textContent ?? '';
+    expect(text).toContain('Not measurable');
+    expect(text).toContain('Too few target prompts for a verdict.');
+    expect(text).toContain(
+      'Add 1 more prompt on this topic so your next change can be measured: a verdict needs at least 3.',
+    );
+    expect(card()!.querySelector('a[href="/dashboard/prompts/suggestions"]')?.textContent).toBe(
+      'Prompt ideas',
+    );
+  });
+
+  it('says when the direction and verdict come while it is measured', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proof({ targets: prompts(4), outcome: 'pending' }),
+    });
+    await renderDrawer();
+    expect(card()!.textContent).toContain(
+      'Measuring: an early direction on Dec 8, 2026, a verdict on Dec 15, 2026.',
+    );
+  });
+
+  it('isn’t there for an action that shipped nothing', async () => {
+    await renderDrawer();
+    expect(card()).toBeNull();
   });
 });

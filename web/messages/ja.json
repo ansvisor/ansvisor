@@ -1235,6 +1235,33 @@
         "failed": "測定を開始できず、アクションも変更されていません。もう一度お試しください。"
       }
     },
+    "proof": {
+      "title": "根拠",
+      "shipped": "{date, date, medium} に公開",
+      "interval": "90%区間：{low}〜{high} ポイント",
+      "line": {
+        "improved": "この変更で{metric, select, citations {引用} other {可視性}}が {points, number} ポイント上がりました。",
+        "declined": "この変更の後、{metric, select, citations {引用} other {可視性}}が {points, number} ポイント下がりました。",
+        "flat": "今のところ{metric, select, citations {引用} other {可視性}}に意味のある変化はありません。",
+        "early": "{direction}。判定は {date, date, medium} に出ます。",
+        "waiting": "測定中：最初の傾向は {early, date, medium}、判定は {verdict, date, medium} に出ます。"
+      },
+      "targets": "対象Prompt",
+      "control": "変更していない類似のPrompt",
+      "net": "正味の効果",
+      "prompts": "{count} 件のPrompt",
+      "hint": {
+        "highNeeds": "高い信頼度には対象Promptが {needed} 件以上必要です。",
+        "morePrompts": "次の変更を測定できるよう、{count, plural, =0 {このトピックにPromptを追加してください} other {このトピックにPromptをあと # 件追加してください}}。判定には {needed} 件以上必要です。",
+        "fix": {
+          "too_few_controls": "どの変更も関わっていない、このブランドのPromptをもっとトラッキングしてください。比較の対象になります。",
+          "too_few_runs": "変更の前後にそれぞれ3日以上のトラッキングが必要です。これらのPromptのトラッキングを続けてください。",
+          "overlapping_change": "変更ごとに別のPromptを割り当てるか、同じPromptへの変更の間隔をあけてください。"
+        }
+      },
+      "promptIdeas": "Promptのアイデア",
+      "inReports": "レポートで見る"
+    },
     "tabs": {
       "playbookDone": "すべてのステップが完了",
       "label": "アクションセンターのセクション",
@@ -1302,6 +1329,7 @@
         "open": "未対応 {count}件",
         "openBreakdown": "保留中 {onHold}件 · あなたの担当 {mine}件",
         "doneWeek": "今週 {count}件",
+        "measuring": "{count} 件の変更を測定中",
         "noChange": "変動なし",
         "tomorrow": "明日"
       },
@@ -2586,6 +2614,12 @@
         "inProgress": "進行中 {count}件",
         "inProgressHint": "誰かが取り組み中のアクション。クリックで一覧表示。",
         "bar": "リスク {atRisk}、オポチュニティ {opportunities}、その他 {other}"
+      },
+      "proofTag": {
+        "proven": "実証済み {value} pt",
+        "provenHint": "変更していない類似のPromptと比較し、中または高の信頼度で測定しました。",
+        "measuring": "測定中",
+        "measuringHint": "変更は公開済みです。判定は14日目に出ます。"
       },
       "newMark": {
         "label": "新規",

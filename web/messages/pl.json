@@ -1235,6 +1235,33 @@
         "failed": "Nie udało się rozpocząć pomiaru, a akcja się nie zmieniła. Spróbuj ponownie."
       }
     },
+    "proof": {
+      "title": "Dowód",
+      "shipped": "Na stronie od {date, date, medium}",
+      "interval": "Przedział 90%: od {low} do {high} pkt",
+      "line": {
+        "improved": "Ta zmiana zwiększyła {metric, select, citations {liczbę cytowań} other {widoczność}} o {points, number} pkt.",
+        "declined": "{metric, select, citations {Cytowania spadły} other {Widoczność spadła}} o {points, number} pkt po tej zmianie.",
+        "flat": "Na razie brak istotnej zmiany {metric, select, citations {cytowań} other {widoczności}}.",
+        "early": "{direction}. Werdykt pojawi się {date, date, medium}.",
+        "waiting": "Trwa pomiar: pierwszy kierunek {early, date, medium}, werdykt {verdict, date, medium}."
+      },
+      "targets": "Prompty docelowe",
+      "control": "Podobne niezmienione prompty",
+      "net": "Efekt netto",
+      "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "hint": {
+        "highNeeds": "Wysoka pewność wymaga co najmniej {needed} promptów docelowych.",
+        "morePrompts": "{count, plural, =0 {Dodaj prompty w tym temacie} one {Dodaj # prompt więcej w tym temacie} few {Dodaj # prompty więcej w tym temacie} many {Dodaj # promptów więcej w tym temacie} other {Dodaj # promptu więcej w tym temacie}}, aby następną zmianę dało się zmierzyć: werdykt wymaga co najmniej {needed}.",
+        "fix": {
+          "too_few_controls": "Śledź więcej promptów tej marki, których nie dotyka żadna zmiana: to z nimi się porównuje.",
+          "too_few_runs": "Potrzeba co najmniej 3 śledzonych dni przed zmianą i po niej: śledź dalej te prompty.",
+          "overlapping_change": "Daj każdej zmianie własne prompty albo rozłóż w czasie zmiany dotyczące tych samych promptów."
+        }
+      },
+      "promptIdeas": "Pomysły na prompty",
+      "inReports": "Zobacz w raportach"
+    },
     "tabs": {
       "playbookDone": "Wszystkie kroki wykonane",
       "label": "Sekcje Action Center",
@@ -1302,6 +1329,7 @@
         "open": "Otwarte: {count}",
         "openBreakdown": "{onHold} wstrzymanych · {mine} Twoich",
         "doneWeek": "W tym tygodniu: {count}",
+        "measuring": "{count, plural, one {# zmiana w pomiarze} few {# zmiany w pomiarze} many {# zmian w pomiarze} other {# zmiany w pomiarze}}",
         "noChange": "bez zmian",
         "tomorrow": "Jutro"
       },
@@ -2586,6 +2614,12 @@
         "inProgress": "{count} w toku",
         "inProgressHint": "Działania, nad którymi ktoś pracuje. Kliknij, aby je wyświetlić.",
         "bar": "{atRisk} zagrożone, {opportunities} szans, {other} inne"
+      },
+      "proofTag": {
+        "proven": "Udowodnione {value} pkt",
+        "provenHint": "Zmierzone na tle podobnych niezmienionych promptów, ze średnią lub wysoką pewnością.",
+        "measuring": "Trwa pomiar",
+        "measuringHint": "Zmiana jest opublikowana: werdykt pojawi się 14. dnia."
       },
       "newMark": {
         "label": "Nowe",

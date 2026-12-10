@@ -1236,6 +1236,33 @@
         "failed": "Couldn't start measuring, and the action wasn't changed. Please try again."
       }
     },
+    "proof": {
+      "title": "Proof",
+      "shipped": "Went live on {date, date, medium}",
+      "interval": "90% interval: {low} to {high} pts",
+      "line": {
+        "improved": "This change raised {metric, select, citations {citations} other {visibility}} by {points, number} points.",
+        "declined": "{metric, select, citations {Citations} other {Visibility}} fell {points, number} points after this change.",
+        "flat": "No meaningful change in {metric, select, citations {citations} other {visibility}} so far.",
+        "early": "{direction}. The verdict comes on {date, date, medium}.",
+        "waiting": "Measuring: an early direction on {early, date, medium}, a verdict on {verdict, date, medium}."
+      },
+      "targets": "Target prompts",
+      "control": "Similar untouched prompts",
+      "net": "Net effect",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "hint": {
+        "highNeeds": "High confidence needs at least {needed} target prompts.",
+        "morePrompts": "{count, plural, =0 {Add prompts on this topic} one {Add # more prompt on this topic} other {Add # more prompts on this topic}} so your next change can be measured: a verdict needs at least {needed}.",
+        "fix": {
+          "too_few_controls": "Track more of this brand's prompts that no change touches: they are what it's compared with.",
+          "too_few_runs": "It needs at least 3 tracked days before and after the change: keep these prompts tracked.",
+          "overlapping_change": "Give each change its own prompts, or space out changes on the same prompts."
+        }
+      },
+      "promptIdeas": "Prompt ideas",
+      "inReports": "See in Reports"
+    },
     "tabs": {
       "playbookDone": "Every step is done",
       "label": "Action Center sections",
@@ -1303,6 +1330,7 @@
         "open": "{count} open",
         "openBreakdown": "{onHold} on hold · {mine} yours",
         "doneWeek": "{count} this week",
+        "measuring": "{count, plural, one {# change being measured} other {# changes being measured}}",
         "noChange": "no change",
         "tomorrow": "Tomorrow"
       },
@@ -2587,6 +2615,12 @@
         "inProgress": "{count} in progress",
         "inProgressHint": "Actions someone is working on. Click to list them.",
         "bar": "{atRisk} at risk, {opportunities} opportunities, {other} other"
+      },
+      "proofTag": {
+        "proven": "Proven {value} pts",
+        "provenHint": "Measured against similar untouched prompts, with Medium or High confidence.",
+        "measuring": "Measuring",
+        "measuringHint": "Its change went live: the verdict comes at day 14."
       },
       "newMark": {
         "label": "New",

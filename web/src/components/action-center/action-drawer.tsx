@@ -107,6 +107,7 @@ import { DoItForMeButton } from './do-it-for-me';
 import { SupportingSignals } from './supporting-signals';
 import { AffectedTab } from './affected-tab';
 import { TopicTargetsSummary, useActionTargets } from './topic-targets';
+import { ProofCard } from './proof-card';
 import { affectedCounts, affectedTotal, type Affected } from '@/lib/action-center/affected';
 import { useActionStory } from './use-action-story';
 import { goalDatePassed, type ActionStory } from '@/lib/action-center/story';
@@ -964,6 +965,13 @@ export function ActionDrawer({
               </div>
             ) : tab === 'overview' || (tab === 'tasks' && tasksBeside) ? (
               <>
+                {/* What its shipped change did (Proof Engine PR 3): the outcome first. */}
+                {detail.proof && (
+                  <>
+                    <ProofCard proof={detail.proof} />
+                    <Separator />
+                  </>
+                )}
                 {(play || startNow) && (
                   <>
                     {play ? <PlaySection play={play}>{startNowBlock}</PlaySection> : startNowBlock}
