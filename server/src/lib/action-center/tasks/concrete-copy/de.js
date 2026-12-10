@@ -335,4 +335,115 @@ export default {
     'Für jeden Prompt die Tage, an denen Sie auf jeder Plattform gesehen wurden, mit heute vergleichen',
   'validate_topic_sov.doneWhen':
     'Sie werden bei den Prompts in {topic} häufiger gesehen als beim Öffnen der Aktion.',
+
+  // The technical and Site Audit tasks (AC queue 1; en.js explains the values).
+  'pages.more': {
+    one: '{list} und {n} weitere',
+    other: '{list} und {n} weitere',
+  },
+  'identify_target_pages.pages.title': 'Die zu bearbeitenden Seiten bestätigen: {pages}',
+  'identify_target_pages.pages.how.open': '{pages} öffnen',
+  'identify_target_pages.pages.how.age': {
+    one: 'Die älteste wurde zuletzt vor {n} Tag aktualisiert',
+    other: 'Die älteste wurde zuletzt vor {n} Tagen aktualisiert',
+  },
+  'identify_target_pages.pages.how.drop':
+    'Seiten weglassen, die es nicht mehr gibt oder die keine Rolle mehr spielen',
+  'identify_target_pages.pages.doneWhen': 'Sie haben die Liste der zu ändernden Seiten.',
+
+  'analyze_site_audit.title': 'Die Website-Audit-Ergebnisse für {pages} öffnen',
+  'analyze_site_audit.where': 'Website-Audit, Seite für Seite',
+  'analyze_site_audit.how.open':
+    'Das letzte Audit von {first} öffnen, dann das jeder weiteren Seite',
+  'analyze_site_audit.how.checks': 'Notieren, wo jede dieser Prüfungen fehlschlägt: {checks}',
+  'analyze_site_audit.how.list':
+    'Jede fehlgeschlagene Prüfung und die Seite notieren, auf der sie fehlschlägt',
+  'analyze_site_audit.doneWhen': 'Sie wissen, was auf {pages} jeweils fehlschlägt.',
+
+  'prioritize_targets.pages.title': '{pages} nach Wichtigkeit ordnen, die wichtigste zuerst',
+  'prioritize_targets.pages.how.visits':
+    'Mit den Seiten beginnen, die KI-Antworten zitieren oder auf die sie Besuche lenken',
+  'prioritize_targets.pages.how.checks':
+    'Dann die Seiten, die die meisten Prüfungen nicht bestehen',
+  'prioritize_targets.pages.doneWhen': 'Sie haben die Reihenfolge, in der Sie {pages} bearbeiten.',
+
+  'fix_technical_issue.title': 'Die fehlgeschlagenen Prüfungen auf {pages} beheben',
+  'fix_technical_issue.how.checks': '{checks} beheben, beginnend mit {first}',
+  'fix_technical_issue.how.each':
+    'Das Audit jeder Seite öffnen und beheben, was fehlschlägt, beginnend mit {first}',
+  'fix_technical_issue.how.live': 'Die Änderungen veröffentlichen',
+  'fix_technical_issue.doneWhen': 'Die Korrekturen sind auf {pages} live.',
+
+  'fix_crawler_access.title.bots': '{bots} das Crawlen von {pages} erlauben',
+  'fix_crawler_access.title': 'KI-Crawlern den Zugriff auf {pages} ermöglichen',
+  'fix_crawler_access.how.robots': 'In {robots} die Disallow-Regeln für {bots} entfernen',
+  'fix_crawler_access.how.robotsAny': '{robots} auf Regeln prüfen, die KI-Crawler aussperren',
+  'fix_crawler_access.how.firewall':
+    'Die Verantwortlichen für Ihre Firewall oder Ihr CDN bitten, {firewall} durchzulassen',
+  'fix_crawler_access.how.check': '{first} ohne Anmeldung öffnen und prüfen, ob die Seite lädt',
+  'fix_crawler_access.doneWhen.bots': 'Für {bots} ist das Crawlen von {pages} möglich.',
+  'fix_crawler_access.doneWhen': 'KI-Crawler können {pages} erreichen.',
+
+  'fix_structured_data.title': 'Die strukturierten Daten auf {pages} korrigieren',
+  'fix_structured_data.how.types':
+    'Das vorhandene Markup für {types} auf den Seiten behalten und gültig machen',
+  'fix_structured_data.how.add':
+    'JSON-LD hinzufügen, das sagt, was jede Seite ist, etwa Organization, Product, Article oder FAQPage',
+  'fix_structured_data.how.checks': 'Beheben, was das Website-Audit meldet: {checks}',
+  'fix_structured_data.how.test': '{first} mit Googles Rich-Results-Test prüfen',
+  'fix_structured_data.doneWhen': 'Jede der Seiten {pages} hat gültige strukturierte Daten.',
+
+  'fix_canonical.title': 'Das Canonical-Tag auf {pages} korrigieren',
+  'fix_canonical.how.missing':
+    'Auf {first} ein Canonical-Tag einfügen, das auf {firstUrl} verweist',
+  'fix_canonical.how.invalid':
+    'Das Canonical-Tag auf {first} ist fehlerhaft: es auf {firstUrl} setzen',
+  'fix_canonical.how.other_host':
+    'Das Canonical-Tag auf {first} verweist auf {canonical}, eine andere Website: es auf {firstUrl} setzen',
+  'fix_canonical.how.redirect.to':
+    'Das Canonical-Tag auf {first} verweist auf eine Weiterleitung: es auf {to} setzen, wo sie endet',
+  'fix_canonical.how.redirect':
+    'Das Canonical-Tag auf {first} verweist auf eine Weiterleitung: es auf die Seite setzen, auf der sie endet',
+  'fix_canonical.how.noindex':
+    'Das Canonical-Tag auf {first} verweist auf {canonical}, eine noindex-Seite: es auf {firstUrl} setzen',
+  'fix_canonical.how.not_found':
+    'Das Canonical-Tag auf {first} verweist auf {canonical}, eine Adresse, die es nicht gibt: es auf {firstUrl} setzen',
+  'fix_canonical.how.error_status':
+    'Das Canonical-Tag auf {first} verweist auf {canonical}, eine Adresse, die einen Fehler liefert: es auf {firstUrl} setzen',
+  'fix_canonical.how.point': 'Das Canonical-Tag auf {first} auf {firstUrl} setzen',
+  'fix_canonical.how.others': 'Das Canonical-Tag auf den anderen Seiten genauso prüfen',
+  'fix_canonical.doneWhen':
+    'Jede der Seiten {pages} nennt sich selbst oder die Live-Seite, zu der sie gehört, als Canonical.',
+
+  'fix_broken_target.title': 'Die zitierten Seiten reparieren, die nicht laden: {pages}',
+  'fix_broken_target.how.status': 'KI-Besucher von {first} erhalten den Status {status}',
+  'fix_broken_target.how.redirect':
+    '{first} auf {redirect} weiterleiten, die nächstliegende funktionierende Seite',
+  'fix_broken_target.how.restore':
+    '{first} wiederherstellen oder auf die nächstliegende funktionierende Seite weiterleiten',
+  'fix_broken_target.how.others': 'Mit den anderen Seiten genauso verfahren',
+  'fix_broken_target.doneWhen':
+    'Jede der Seiten {pages} lädt oder leitet auf eine funktionierende Seite weiter.',
+
+  'analyze_entity_signals.title': 'Prüfen, wie Ihre Marke auf {pages} beschrieben wird',
+  'analyze_entity_signals.how.open': '{first} öffnen und lesen, was dort über Ihre Marke steht',
+  'analyze_entity_signals.how.compare':
+    'Name, Beschreibung und Links mit Ihrer Über-uns-Seite vergleichen',
+  'analyze_entity_signals.how.note': 'Notieren, was fehlt oder etwas anderes aussagt',
+  'analyze_entity_signals.doneWhen': 'Sie haben eine Liste dessen, was auf {pages} zu ändern ist.',
+
+  'analyze_internal_links.title': 'Die Links von Ihren anderen Seiten auf {pages} zählen',
+  'analyze_internal_links.how.count': {
+    one: '{first} hat {n} internen Link',
+    other: '{first} hat {n} interne Links',
+  },
+  'analyze_internal_links.how.find': 'Verwandte Seiten finden, die noch nicht auf sie verlinken',
+  'analyze_internal_links.doneWhen':
+    'Sie wissen, welche Seiten auf {pages} jeweils verlinken sollten.',
+
+  'validate_technical_fix.title': 'Das Website-Audit für {pages} erneut ausführen',
+  'validate_technical_fix.where': 'Website-Audit',
+  'validate_technical_fix.how.wait': 'Sobald die Änderungen live sind, jede Seite erneut prüfen',
+  'validate_technical_fix.how.checks': 'Prüfen, ob diese jetzt bestanden werden: {checks}',
+  'validate_technical_fix.doneWhen': 'Was fehlgeschlagen ist, ist auf {pages} jetzt erfolgreich.',
 };

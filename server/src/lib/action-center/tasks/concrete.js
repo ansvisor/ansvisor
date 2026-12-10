@@ -20,6 +20,7 @@ import { onePage } from './templates.js';
 import { taskLocale } from './language.js';
 import { COPY } from './concrete-copy/index.js';
 import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
+import { pageFacts, robotsTxtOf } from './page-facts.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -54,6 +55,9 @@ const targetLabel = (target) =>
 
 /** Prompts a step lists by name before "and N more". */
 const LISTED_PROMPTS = 3;
+
+/** Pages a step lists by path before "and N more" (AC queue 1). */
+const LISTED_PAGES = 3;
 
 /**
  * What an action's tasks can name: its prompts (the first, how many more,
@@ -112,6 +116,8 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     work: payload.source === 'content_opportunity' ? str(payload.title) || null : null,
     prompts,
     assetType: str(payload.play?.assetType) || null,
+    // A page action's pages and what the audit found on them (page-facts.js).
+    tech: pageFacts(payload),
     site: work
       ? {
           type: str(work.siteType) || null,
@@ -474,8 +480,21 @@ const BUILDERS = {
     };
   },
   identify_target_pages: (f, s, ctx) => {
-    if (!s) return null;
     const { t } = ctx;
+    // A page action, with no prompt or topic: the pages it names (AC queue 1).
+    if (!s && f.tech) {
+      return {
+        title: t('pages.title'),
+        where: f.tech.pages[0],
+        how: [
+          t('pages.how.open'),
+          f.tech.ageDays !== null ? t('pages.how.age', { n: f.tech.ageDays }) : null,
+          t('pages.how.drop'),
+        ],
+        doneWhen: t('pages.doneWhen'),
+      };
+    }
+    if (!s) return null;
     return {
       title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
@@ -531,6 +550,142 @@ const BUILDERS = {
       title: t('title'),
       where: s,
       how: [t('how.open'), t('how.note')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+
+  // The technical and Site Audit tasks (AC queue 1, 12-10): the pages by
+  // path, and what the audit or the nightly checks found on them.
+  analyze_site_audit: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.open'), f.tech.issues.length ? t('how.checks') : t('how.list')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  prioritize_targets: (f, s, ctx) => {
+    if (!f.tech || f.tech.total < 2) return null;
+    const { t } = ctx;
+    return {
+      title: t('pages.title'),
+      where: f.tech.pages[0],
+      how: [t('pages.how.visits'), t('pages.how.checks')],
+      doneWhen: t('pages.doneWhen'),
+    };
+  },
+  fix_technical_issue: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: f.tech.pages[0],
+      how: [f.tech.issues.length ? t('how.checks') : t('how.each'), t('how.live')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  fix_crawler_access: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    const robots = robotsTxtOf(f.tech.pages[0]);
+    const bots = f.tech.bots.length > 0;
+    return {
+      title: bots ? t('title.bots') : t('title'),
+      where: robots ?? f.tech.pages[0],
+      how: [
+        bots && robots ? t('how.robots') : null,
+        !bots && robots ? t('how.robotsAny') : null,
+        f.tech.firewall.length ? t('how.firewall') : null,
+        t('how.check'),
+      ],
+      doneWhen: bots ? t('doneWhen.bots') : t('doneWhen'),
+    };
+  },
+  fix_structured_data: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: f.tech.pages[0],
+      how: [
+        f.tech.types.length ? t('how.types') : t('how.add'),
+        f.tech.issues.length ? t('how.checks') : null,
+        t('how.test'),
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  fix_canonical: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    const found = f.tech.canonical;
+    // The first page with a problem, by what its tag does wrong.
+    const on = found ? { first: pageName(found.url), firstUrl: found.url } : {};
+    const needs = { other_host: 'canonical', noindex: 'canonical', not_found: 'canonical' };
+    let first = null;
+    if (found?.issue === 'redirect') {
+      first = found.to ? t('how.redirect.to', { ...on, to: found.to }) : t('how.redirect', on);
+    } else if (found?.issue === 'error_status') {
+      first = found.canonical ? t('how.error_status', { ...on, canonical: found.canonical }) : null;
+    } else if (found && ['missing', 'invalid'].includes(found.issue)) {
+      first = t(`how.${found.issue}`, on);
+    } else if (found && needs[found.issue] && found.canonical) {
+      first = t(`how.${found.issue}`, { ...on, canonical: found.canonical });
+    }
+    return {
+      title: t('title'),
+      where: found?.url ?? f.tech.pages[0],
+      how: [first ?? t('how.point', on), f.tech.total > 1 ? t('how.others') : null],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  fix_broken_target: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    const found = f.tech.broken;
+    const on = found ? { first: pageName(found.url) } : {};
+    return {
+      title: t('title'),
+      where: found?.url ?? f.tech.pages[0],
+      how: [
+        found?.status ? t('how.status', { ...on, status: found.status }) : null,
+        found?.redirectTo
+          ? t('how.redirect', { ...on, redirect: found.redirectTo })
+          : t('how.restore', on),
+        f.tech.total > 1 ? t('how.others') : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  analyze_entity_signals: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: f.tech.pages[0],
+      how: [t('how.open'), t('how.compare'), t('how.note')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  analyze_internal_links: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: f.tech.pages[0],
+      how: [f.tech.links !== null ? t('how.count', { n: f.tech.links }) : null, t('how.find')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_technical_fix: (f, s, ctx) => {
+    if (!f.tech) return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.wait'), f.tech.issues.length ? t('how.checks') : null],
       doneWhen: t('doneWhen'),
     };
   },
@@ -626,6 +781,25 @@ export function concreteTask(taskKey, facts, language = 'en') {
       ? words.t('prompts.more', { list: quoted.join(words.t('list.separator')), n: rest })
       : words.and(quoted) || q;
   values.topic = facts.topic ? words.quote(facts.topic) : q;
+
+  // A page action's pages by path, the first few and how many more, and
+  // what was found on them (AC queue 1): "/pricing, /guides/crm and 4 more".
+  const tech = facts.tech ?? null;
+  if (tech) {
+    const shown = tech.pages.slice(0, LISTED_PAGES).map(pageName);
+    const restPages = tech.total - shown.length;
+    values.pages =
+      restPages > 0
+        ? words.t('pages.more', { list: shown.join(words.t('list.separator')), n: restPages })
+        : words.and(shown);
+    values.first = pageName(tech.pages[0]);
+    values.firstUrl = tech.pages[0];
+    values.robots = robotsTxtOf(tech.pages[0]);
+    values.checks = words.and(tech.issues.slice(0, 3));
+    values.bots = words.and(tech.bots);
+    values.firewall = words.and(tech.firewall);
+    values.types = words.and(tech.types.slice(0, 4));
+  }
 
   // A page to write: its suggested address and why it's new (new-page.js).
   const newPage = newPageFor(facts, prompts, words, locale);

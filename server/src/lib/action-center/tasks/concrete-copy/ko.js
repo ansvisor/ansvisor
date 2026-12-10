@@ -309,4 +309,104 @@ export default {
     '각 Prompt에서 우리 브랜드가 플랫폼별로 노출된 일수를 오늘과 비교하세요',
   'validate_topic_sov.doneWhen':
     '{topic}의 Prompt에서 우리 브랜드가 액션을 시작했을 때보다 더 자주 노출됩니다.',
+
+  // The technical and Site Audit tasks (AC queue 1); en.js describes the values.
+  'pages.more': { other: '{list} 외 {n}개 페이지' },
+  'identify_target_pages.pages.title': '작업할 페이지 확정하기: {pages}',
+  'identify_target_pages.pages.how.open': '{pages} 페이지를 여세요',
+  'identify_target_pages.pages.how.age': {
+    other: '가장 오래된 페이지의 마지막 업데이트는 {n}일 전입니다',
+  },
+  'identify_target_pages.pages.how.drop': '더 이상 없거나 중요하지 않은 페이지는 제외하세요',
+  'identify_target_pages.pages.doneWhen': '변경할 페이지 목록이 정리되어 있습니다.',
+
+  'analyze_site_audit.title': '{pages} 페이지의 사이트 감사 결과 열기',
+  'analyze_site_audit.where': '사이트 감사, 페이지별',
+  'analyze_site_audit.how.open':
+    '{first} 페이지의 최신 감사를 연 다음, 나머지 페이지의 감사도 각각 여세요',
+  'analyze_site_audit.how.checks': '다음 검사가 각각 어디에서 실패하는지 기록하세요: {checks}',
+  'analyze_site_audit.how.list': '실패한 각 검사와 해당 검사가 실패한 페이지를 기록하세요',
+  'analyze_site_audit.doneWhen': '{pages} 페이지 각각에서 무엇이 실패하는지 알고 있습니다.',
+
+  'prioritize_targets.pages.title': '{pages} 페이지를 중요한 순서대로 정렬하기',
+  'prioritize_targets.pages.how.visits': 'AI 답변이 인용하거나 방문을 보내는 페이지부터 시작하세요',
+  'prioritize_targets.pages.how.checks': '그다음 실패한 검사가 가장 많은 페이지를 다루세요',
+  'prioritize_targets.pages.doneWhen': '{pages} 페이지를 작업할 순서가 정해져 있습니다.',
+
+  'fix_technical_issue.title': '{pages} 페이지에서 실패한 검사 수정하기',
+  'fix_technical_issue.how.checks': '{first} 페이지부터 시작해 다음 항목을 수정하세요: {checks}',
+  'fix_technical_issue.how.each':
+    '{first} 페이지부터 시작해 각 페이지의 감사를 열고 실패한 항목을 수정하세요',
+  'fix_technical_issue.how.live': '변경 사항을 게시하세요',
+  'fix_technical_issue.doneWhen': '{pages} 페이지에 수정 사항이 게시되어 있습니다.',
+
+  'fix_crawler_access.title.bots': '{bots} 봇이 {pages} 페이지를 크롤링할 수 있게 하기',
+  'fix_crawler_access.title': 'AI 크롤러가 {pages} 페이지에 접근할 수 있게 하기',
+  'fix_crawler_access.how.robots': '{robots} 파일에서 {bots} 봇에 대한 Disallow 규칙을 삭제하세요',
+  'fix_crawler_access.how.robotsAny': '{robots} 파일에 AI 크롤러를 막는 규칙이 있는지 확인하세요',
+  'fix_crawler_access.how.firewall':
+    '방화벽 또는 CDN 담당자에게 {firewall} 봇을 허용해 달라고 요청하세요',
+  'fix_crawler_access.how.check':
+    '로그인하지 않은 상태로 {first} 페이지를 열어 로드되는지 확인하세요',
+  'fix_crawler_access.doneWhen.bots': '{bots} 봇이 {pages} 페이지를 크롤링할 수 있습니다.',
+  'fix_crawler_access.doneWhen': 'AI 크롤러가 {pages} 페이지에 접근할 수 있습니다.',
+
+  'fix_structured_data.title': '{pages} 페이지의 구조화된 데이터 수정하기',
+  'fix_structured_data.how.types': '페이지에 있는 {types} 마크업은 유지하고 유효하게 만드세요',
+  'fix_structured_data.how.add':
+    '각 페이지가 무엇인지 알려 주는 JSON-LD를 추가하세요(예: Organization, Product, Article, FAQPage)',
+  'fix_structured_data.how.checks': '사이트 감사에서 지적한 항목을 수정하세요: {checks}',
+  'fix_structured_data.how.test': 'Google의 Rich Results Test로 {first} 페이지를 테스트하세요',
+  'fix_structured_data.doneWhen': '{pages} 페이지 모두에 유효한 구조화된 데이터가 있습니다.',
+
+  'fix_canonical.title': '{pages} 페이지의 canonical 태그 수정하기',
+  'fix_canonical.how.missing':
+    '{first} 페이지에 {firstUrl} 주소를 가리키는 canonical 태그를 추가하세요',
+  'fix_canonical.how.invalid':
+    '{first} 페이지의 canonical 태그 형식이 잘못되었으니 {firstUrl} 주소를 가리키도록 고치세요',
+  'fix_canonical.how.other_host':
+    '{first} 페이지의 canonical 태그가 다른 사이트의 {canonical} 주소를 가리키고 있으니 {firstUrl} 주소를 가리키도록 고치세요',
+  'fix_canonical.how.redirect.to':
+    '{first} 페이지의 canonical 태그가 리디렉션을 가리키고 있으니 리디렉션이 끝나는 {to} 주소를 가리키도록 고치세요',
+  'fix_canonical.how.redirect':
+    '{first} 페이지의 canonical 태그가 리디렉션을 가리키고 있으니 리디렉션이 끝나는 페이지를 가리키도록 고치세요',
+  'fix_canonical.how.noindex':
+    '{first} 페이지의 canonical 태그가 noindex 페이지인 {canonical} 주소를 가리키고 있으니 {firstUrl} 주소를 가리키도록 고치세요',
+  'fix_canonical.how.not_found':
+    '{first} 페이지의 canonical 태그가 존재하지 않는 {canonical} 주소를 가리키고 있으니 {firstUrl} 주소를 가리키도록 고치세요',
+  'fix_canonical.how.error_status':
+    '{first} 페이지의 canonical 태그가 오류를 반환하는 {canonical} 주소를 가리키고 있으니 {firstUrl} 주소를 가리키도록 고치세요',
+  'fix_canonical.how.point':
+    '{first} 페이지의 canonical 태그가 {firstUrl} 주소를 가리키도록 하세요',
+  'fix_canonical.how.others': '다른 페이지의 canonical 태그도 같은 방식으로 확인하세요',
+  'fix_canonical.doneWhen':
+    '{pages} 페이지가 각각 자기 자신 또는 자신이 속한 게시된 페이지를 canonical로 지정하고 있습니다.',
+
+  'fix_broken_target.title': '로드되지 않는 인용 페이지 수정하기: {pages}',
+  'fix_broken_target.how.status':
+    '{first} 페이지를 방문한 AI 방문자는 {status} 상태 코드를 받습니다',
+  'fix_broken_target.how.redirect':
+    '{first} 페이지를 가장 가까운 정상 페이지인 {redirect} 주소로 리디렉션하세요',
+  'fix_broken_target.how.restore':
+    '{first} 페이지를 복구하거나 가장 가까운 정상 페이지로 리디렉션하세요',
+  'fix_broken_target.how.others': '다른 페이지도 같은 방식으로 처리하세요',
+  'fix_broken_target.doneWhen': '{pages} 페이지가 각각 로드되거나 정상 페이지로 리디렉션됩니다.',
+
+  'analyze_entity_signals.title': '{pages} 페이지가 우리 브랜드를 어떻게 설명하는지 확인하기',
+  'analyze_entity_signals.how.open':
+    '{first} 페이지를 열고 우리 브랜드에 대해 무엇을 말하는지 읽으세요',
+  'analyze_entity_signals.how.compare': '브랜드 이름, 설명, 링크를 회사 소개 페이지와 비교하세요',
+  'analyze_entity_signals.how.note': '빠진 내용이나 다르게 말하는 내용을 기록하세요',
+  'analyze_entity_signals.doneWhen': '{pages} 페이지에서 바꿀 내용의 목록이 있습니다.',
+
+  'analyze_internal_links.title': '다른 페이지에서 {pages} 페이지로 연결되는 링크 수 세기',
+  'analyze_internal_links.how.count': { other: '{first} 페이지의 내부 링크는 {n}개입니다' },
+  'analyze_internal_links.how.find': '아직 이 페이지들로 링크하지 않는 관련 페이지를 찾으세요',
+  'analyze_internal_links.doneWhen': '{pages} 페이지 각각으로 링크해야 할 페이지를 알고 있습니다.',
+
+  'validate_technical_fix.title': '{pages} 페이지에 사이트 감사 다시 실행하기',
+  'validate_technical_fix.where': '사이트 감사',
+  'validate_technical_fix.how.wait': '변경 사항이 게시되면 각 페이지를 다시 감사하세요',
+  'validate_technical_fix.how.checks': '다음 검사를 이제 통과하는지 확인하세요: {checks}',
+  'validate_technical_fix.doneWhen': '{pages} 페이지에서 실패했던 항목이 이제 통과합니다.',
 };
