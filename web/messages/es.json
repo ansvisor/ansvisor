@@ -21339,7 +21339,7 @@
         "customStart": "1 marca y 3000 Prompts para empezar, más por contrato",
         "allEngines": "Todos los motores de respuesta, Claude por contrato",
         "unlimitedContent": "Briefs de contenido, oportunidades y auditorías de sitio ilimitados",
-        "ssoSupport": "SSO / SAML, soporte prioritario y un SLA",
+        "ssoSupport": "SSO / SAML bajo petición, soporte prioritario y un SLA",
         "invoiceApi": "Pago por factura y acceso a la API",
         "ownKeys": "Sus propias claves de IA: OpenAI, Anthropic, Google, Azure u OpenRouter"
       },
@@ -23123,7 +23123,7 @@
       "custom_reports": "Informes personalizados",
       "api_access": "Acceso a la API",
       "white_label": "Marca blanca",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (bajo petición)"
     }
   },
   "marketing": {

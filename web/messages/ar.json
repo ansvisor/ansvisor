@@ -21320,7 +21320,7 @@
         "customStart": "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
         "allEngines": "جميع محركات الإجابة، وClaude بموجب عقد",
         "unlimitedContent": "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
-        "ssoSupport": "SSO / SAML ودعم ذو أولوية وSLA",
+        "ssoSupport": "SSO / SAML عند الطلب، ودعم ذو أولوية وSLA",
         "invoiceApi": "الدفع بالفاتورة والوصول إلى API",
         "ownKeys": "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
       },
@@ -23104,7 +23104,7 @@
       "custom_reports": "تقارير مخصصة",
       "api_access": "الوصول إلى API",
       "white_label": "علامة بيضاء (White Label)",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (عند الطلب)"
     }
   },
   "marketing": {

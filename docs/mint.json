@@ -141,7 +141,7 @@
     },
     {
       "group": "Help",
-      "pages": ["faq"]
+      "pages": ["faq", "security"]
     }
   ],
   "footerSocials": {

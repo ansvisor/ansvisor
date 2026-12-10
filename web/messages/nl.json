@@ -21335,7 +21335,7 @@
         "customStart": "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
         "allEngines": "Elke antwoord-engine, Claude via contract",
         "unlimitedContent": "Onbeperkte contentbriefings, kansen en site-audits",
-        "ssoSupport": "SSO / SAML, prioriteitsondersteuning en een SLA",
+        "ssoSupport": "SSO / SAML op aanvraag, prioriteitsondersteuning en een SLA",
         "invoiceApi": "Betalen op factuur en API-toegang",
         "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
       },
@@ -23119,7 +23119,7 @@
       "custom_reports": "Aangepaste rapporten",
       "api_access": "API-toegang",
       "white_label": "White label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (op aanvraag)"
     }
   },
   "marketing": {

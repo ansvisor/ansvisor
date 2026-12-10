@@ -21334,7 +21334,7 @@
         "customStart": "最初は1ブランドと3,000 Prompts、追加は契約により対応",
         "allEngines": "すべての回答エンジンに対応、Claudeは契約により対応",
         "unlimitedContent": "コンテンツブリーフ、機会、サイト監査が無制限",
-        "ssoSupport": "SSO / SAML、優先サポート、SLA",
+        "ssoSupport": "SSO / SAML（ご要望に応じて）、優先サポート、SLA",
         "invoiceApi": "請求書払いとAPIアクセス",
         "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter"
       },
@@ -23118,7 +23118,7 @@
       "custom_reports": "カスタムレポート",
       "api_access": "APIアクセス",
       "white_label": "ホワイトレーベル",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML（ご要望に応じて）"
     }
   },
   "marketing": {
