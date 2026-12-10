@@ -20903,7 +20903,7 @@
         "customStart": "1 brand and 3,000 prompts to start, more by contract",
         "allEngines": "Every answer engine, Claude by contract",
         "unlimitedContent": "Unlimited content briefs, opportunities and site audits",
-        "ssoSupport": "SSO / SAML, priority support and an SLA",
+        "ssoSupport": "SSO / SAML on request, priority support and an SLA",
         "invoiceApi": "Invoice billing and API access",
         "ownKeys": "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
       },
@@ -22687,7 +22687,7 @@
       "custom_reports": "Custom Reports",
       "api_access": "API Access",
       "white_label": "White Label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (on request)"
     }
   },
   "marketing": {

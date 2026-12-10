@@ -21260,7 +21260,7 @@
         "customStart": "시작 시 브랜드 1개와 Prompts 3,000개, 계약에 따라 추가 가능",
         "allEngines": "모든 답변 엔진 지원, Claude는 계약에 따라 제공",
         "unlimitedContent": "콘텐츠 브리프, 기회 분석, 사이트 감사 무제한",
-        "ssoSupport": "SSO / SAML, 우선 지원 및 SLA",
+        "ssoSupport": "요청 시 SSO / SAML, 우선 지원 및 SLA",
         "invoiceApi": "인보이스 결제 및 API 액세스",
         "ownKeys": "자체 AI 키 사용: OpenAI, Anthropic, Google, Azure 또는 OpenRouter"
       },
@@ -23044,7 +23044,7 @@
       "custom_reports": "맞춤형 보고서",
       "api_access": "API 접근",
       "white_label": "화이트 라벨",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (요청 시)"
     }
   },
   "marketing": {

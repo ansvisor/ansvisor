@@ -21233,7 +21233,7 @@
         "customStart": "起步包含 1 个品牌和 3,000 个 Prompts，更多可通过合同约定",
         "allEngines": "所有答案引擎，Claude 需通过合同约定",
         "unlimitedContent": "不限量的内容简报、优化机会和网站审核",
-        "ssoSupport": "SSO / SAML、优先支持和 SLA",
+        "ssoSupport": "按需提供 SSO / SAML、优先支持和 SLA",
         "invoiceApi": "发票结算和 API 访问",
         "ownKeys": "使用您自己的 AI 密钥：OpenAI、Anthropic、Google、Azure 或 OpenRouter"
       },
@@ -23017,7 +23017,7 @@
       "custom_reports": "自定义报告",
       "api_access": "API 访问权限",
       "white_label": "白标支持",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML（按需提供）"
     }
   },
   "marketing": {

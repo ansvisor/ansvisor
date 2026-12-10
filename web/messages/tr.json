@@ -21280,7 +21280,7 @@
         "customStart": "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
         "allEngines": "Tüm yanıt motorları, Claude sözleşmeyle",
         "unlimitedContent": "Sınırsız içerik brief'i, fırsat ve site denetimi",
-        "ssoSupport": "SSO / SAML, öncelikli destek ve SLA",
+        "ssoSupport": "Talep üzerine SSO / SAML, öncelikli destek ve SLA",
         "invoiceApi": "Faturayla ödeme ve API erişimi",
         "ownKeys": "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
       },
@@ -23064,7 +23064,7 @@
       "custom_reports": "Özel Raporlar",
       "api_access": "API Erişimi",
       "white_label": "White Label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (talep üzerine)"
     }
   },
   "marketing": {
