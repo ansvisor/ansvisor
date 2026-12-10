@@ -33,6 +33,36 @@ function fakeQueryBuilder(table: string) {
   return builder;
 }
 
+// The roles Action Center's source signals read (source_site_roles, 00579).
+let siteRoles: Array<{ host: string; role: string }> = [];
+let roleReads: string[][] = [];
+let roleError: { message: string } | null = null;
+
+vi.mock('@/lib/supabase/admin', () => ({
+  supabaseAdmin: {
+    from: (table: string) => {
+      let hosts: string[] = [];
+      const builder = {
+        select: () => builder,
+        in: (_column: string, values: string[]) => {
+          hosts = values;
+          roleReads.push(values);
+          return builder;
+        },
+        gte: () => builder,
+        then: (onFulfilled: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) => {
+          const data =
+            table === 'source_site_roles' ? siteRoles.filter((r) => hosts.includes(r.host)) : [];
+          return Promise.resolve(
+            roleError ? { data: null, error: roleError } : { data, error: null },
+          ).then(onFulfilled, onRejected);
+        },
+      };
+      return builder;
+    },
+  },
+}));
+
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     from: (table: string) => fakeQueryBuilder(table),
@@ -65,6 +95,9 @@ const ROW = {
 };
 
 beforeEach(() => {
+  siteRoles = [];
+  roleReads = [];
+  roleError = null;
   rpcCalls = [];
   latestRun = null;
   rpcResponse = { data: [ROW], error: null };
@@ -170,7 +203,102 @@ describe('getCitationOutreach', () => {
 
   it('answers an empty list with a zero total', async () => {
     rpcResponse = { data: [], error: null };
-    expect(await getCitationOutreach('b1', { datePreset: '30d' })).toEqual({ rows: [], total: 0 });
+    expect(await getCitationOutreach('b1', { datePreset: '30d' })).toEqual({
+      rows: [],
+      total: 0,
+      stores: 0,
+    });
+  });
+
+  it('leaves out the sites the source signals read as stores, and counts them', async () => {
+    rpcResponse = {
+      data: [
+        ROW,
+        { ...ROW, domain: 'shop.example' },
+        { ...ROW, domain: 'news.example', pages: [{ url: 'https://news.example/urun/a' }] },
+      ],
+      error: null,
+    };
+    siteRoles = [
+      { host: 'shop.example', role: 'commerce' },
+      // Another role wins over the pages.
+      { host: 'news.example', role: 'publication' },
+    ];
+
+    const outreach = await getCitationOutreach('b1', { datePreset: '30d' });
+
+    expect(outreach.rows.map((r) => r.domain)).toEqual(['reviews.example', 'news.example']);
+    expect(outreach.stores).toBe(1);
+    // The stores among the sites read come off the total.
+    expect(outreach.total).toBe(36);
+    expect(roleReads).toEqual([['reviews.example', 'shop.example', 'news.example']]);
+  });
+
+  it("leaves out a site without a role whose cited pages read as a store's", async () => {
+    const pages = (domain: string, titles: string[]) =>
+      titles.map((title, i) => ({ url: `https://${domain}/page-${i}`, title, answers: 1 }));
+    rpcResponse = {
+      data: [
+        {
+          ...ROW,
+          domain: 'shoes.example',
+          pages: pages('shoes.example', [
+            'Erkek Spor Ayakkabı Modelleri ve Fiyatları | Shoes',
+            'Kadın Bot Modelleri ve Fiyatları | Shoes',
+          ]),
+        },
+        {
+          ...ROW,
+          domain: 'mall.example',
+          pages: [{ url: 'https://mall.example/urun/stroller-1', title: 'Stroller', answers: 2 }],
+        },
+        {
+          ...ROW,
+          domain: 'guides.example',
+          pages: pages('guides.example', ['Bebek arabası satın alma rehberi']),
+        },
+      ],
+      error: null,
+    };
+    siteRoles = [{ host: 'mall.example', role: 'unknown' }];
+
+    const outreach = await getCitationOutreach('b1', { datePreset: '30d' });
+
+    expect(outreach.rows.map((r) => r.domain)).toEqual(['guides.example']);
+    expect(outreach.stores).toBe(2);
+  });
+
+  it('never asks the role of a site the domain lists know, nor leaves it out', async () => {
+    rpcResponse = {
+      data: [{ ...ROW, domain: 'reddit.com', pages: [{ url: 'https://reddit.com/urun/x' }] }],
+      error: null,
+    };
+    siteRoles = [{ host: 'reddit.com', role: 'commerce' }];
+
+    const outreach = await getCitationOutreach('b1', { datePreset: '30d' });
+
+    expect(outreach.rows.map((r) => r.domain)).toEqual(['reddit.com']);
+    expect(roleReads).toEqual([]);
+  });
+
+  it("still lists the sites when the roles can't be read, reading their pages", async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    rpcResponse = {
+      data: [
+        { ...ROW, domain: 'shop.example' },
+        { ...ROW, domain: 'mall.example', pages: [{ url: 'https://mall.example/urun/a' }] },
+      ],
+      error: null,
+    };
+    siteRoles = [{ host: 'shop.example', role: 'commerce' }];
+    roleError = { message: 'permission denied' };
+
+    const outreach = await getCitationOutreach('b1', { datePreset: '30d' });
+
+    expect(outreach.rows.map((r) => r.domain)).toEqual(['shop.example']);
+    expect(outreach.stores).toBe(1);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it('throws when the read fails, so the tab shows its error with Retry', async () => {

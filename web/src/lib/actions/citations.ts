@@ -12,6 +12,8 @@ import {
 } from '@/lib/citations/classify';
 import { readCitationList } from '@/lib/citations/aggregate-reads';
 import { classifyArticleType } from '@/lib/citations/article-type';
+import { readSiteRoles } from '@/lib/citations/site-roles';
+import { isStoreSite } from '@/lib/citations/stores';
 import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scope';
 import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/normalize';
 import { rollupDayWindow, runDayWindow, type DayWindow } from '@/lib/citations/rollup-window';
@@ -689,8 +691,10 @@ export interface CitationOutreachRow {
 
 export interface CitationOutreach {
   rows: CitationOutreachRow[];
-  /** Sites that qualify in all; the list stops at OUTREACH_MAX_ROWS. */
+  /** Sites that qualify in all, stores left out; the list stops at OUTREACH_MAX_ROWS. */
   total: number;
+  /** Stores, marketplaces and companies' own sites left out of the list (stores.ts). */
+  stores: number;
 }
 
 const OUTREACH_MAX_ROWS = 200;
@@ -789,7 +793,7 @@ export async function getCitationOutreach(
 
   const dbRows = (data as OutreachDbRow[] | null) ?? [];
   const classifyCtx = { brandDomains, competitorDomains };
-  const rows: CitationOutreachRow[] = dbRows.map((row) => ({
+  const listed: CitationOutreachRow[] = dbRows.map((row) => ({
     domain: row.domain,
     category: classifyDomain(row.domain, classifyCtx),
     answers: Number(row.answers),
@@ -801,7 +805,21 @@ export async function getCitationOutreach(
     promptCount: Number(row.prompt_count),
   }));
 
-  return { rows, total: Number(dbRows[0]?.total_domains ?? 0) };
+  // Stores, marketplaces and companies' own sites won't list the brand: not
+  // sites to reach out to (stores.ts). Known from the roles the source
+  // signals already read, or the pages cited: nothing new is read or paid for.
+  const roles = await readSiteRoles(
+    listed.filter((row) => row.category === 'other').map((row) => row.domain),
+  );
+  const rows = listed.filter(
+    (row) =>
+      !isStoreSite({ category: row.category, role: roles.get(row.domain), pages: row.pages }),
+  );
+  const stores = listed.length - rows.length;
+  // Only the sites read can be checked: the total leaves out the stores among them.
+  const total = Math.max(rows.length, Number(dbRows[0]?.total_domains ?? 0) - stores);
+
+  return { rows, total, stores };
 }
 
 // ─── Existence check (#485) ───────────────────────────────────────────────────

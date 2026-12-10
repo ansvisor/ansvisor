@@ -3202,6 +3202,10 @@
           "text": "The **Outreach list** tab turns the gap sites into a work list. It lists the same sites as **Competitor Gaps**: third-party sites cited in at least two answers that name a competitor and not you, and never in an answer where you appear. It shows up to 200 sites, most cited first, with these columns:\n\n- **Site**: the domain, its source type and a link that opens it.\n- **Pages cited**: the site's pages those answers cite, most cited first.\n- **Prompts**: the tracked prompts those answers came from.\n- **Competitors named**: the competitors those answers name.\n- **Answers · last cited**: how many answers cite the site, and when it was last cited.\n\nIt follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses."
         },
         {
+          "heading": "Stores left out of the Outreach list",
+          "text": "The Outreach list leaves out stores, marketplaces and companies' own sites. They sell their own products and won't feature another brand's, so they aren't sites to reach out to. Ansvisor knows them from the site's type, or from its cited pages: product and category pages, or titles such as \"Buy online\". It reads nothing new to tell.\n\n**Stores and company sites left out**, above the table, counts them, and its (i) says why. To track one that competes with you, add it on the **Competitors** page."
+        },
+        {
           "heading": "Search domains and URLs",
           "text": "Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again."
         },

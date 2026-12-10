@@ -84,7 +84,7 @@ afterEach(() => {
 
 describe('OutreachListTab', () => {
   it('lists each site with its pages, prompts and competitors, the rest counted', async () => {
-    await render({ outreach: { rows: [site()], total: 1 } });
+    await render({ outreach: { rows: [site()], total: 1, stores: 0 } });
 
     const headers = [...container.querySelectorAll('th')].map((th) => th.textContent);
     expect(headers).toEqual([
@@ -130,6 +130,7 @@ describe('OutreachListTab', () => {
           }),
         ],
         total: 1,
+        stores: 0,
       },
     });
     expect(row('reviews.example')!.textContent).not.toContain('more');
@@ -137,14 +138,30 @@ describe('OutreachListTab', () => {
   });
 
   it('says when it shows the top sites of more', async () => {
-    await render({ outreach: { rows: [site()], total: 340 } });
+    await render({ outreach: { rows: [site()], total: 340, stores: 0 } });
     expect(container.textContent).toContain('Top 1 of 340 sites');
   });
 
   it('says when no site is left for the filters', async () => {
-    await render({ outreach: { rows: [], total: 0 } });
+    await render({ outreach: { rows: [], total: 0, stores: 0 } });
     expect(container.textContent).toContain('No outreach sites for these filters');
     expect(container.querySelector('table')).toBeNull();
+  });
+
+  it('says how many stores and company sites it left out, why behind an (i)', async () => {
+    await render({ outreach: { rows: [site()], total: 1, stores: 4 } });
+    const note = container.querySelector('[data-outreach-stores]')!;
+    expect(note.textContent).toMatch(/^Stores and company sites left out: 4Stores, marketplaces/);
+    expect(note.querySelector('button')!.getAttribute('aria-label')).toBe("Why they're left out");
+
+    // Said with an empty list too: every site may have been a store.
+    await render({ outreach: { rows: [], total: 0, stores: 2 } });
+    expect(container.querySelector('[data-outreach-stores]')!.textContent).toMatch(
+      /^Stores and company sites left out: 2/,
+    );
+
+    await render({ outreach: { rows: [site()], total: 1, stores: 0 } });
+    expect(container.querySelector('[data-outreach-stores]')).toBeNull();
   });
 
   it('spins while it reads, and says a failed read with Retry', async () => {
