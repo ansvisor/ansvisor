@@ -462,4 +462,113 @@ export default {
     'Cuando los cambios estén publicados, volver a auditar cada página',
   'validate_technical_fix.how.checks': 'Comprobar que ahora se superan: {checks}',
   'validate_technical_fix.doneWhen': 'Lo que fallaba ya no falla en {pages}.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} tiene {them} mención en respuestas de IA; usted, {you}',
+    other: '{competitor} tiene {them} menciones en respuestas de IA; usted, {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} se cita en {them} respuesta; usted, en {you}',
+    other: '{competitor} se cita en {them} respuestas; usted, en {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor} pasó de {before} a {now} mención',
+    other: '{competitor} pasó de {before} a {now} menciones',
+  },
+  'rival.figure.surge':
+    '{competitor} subió su puntuación de visibilidad de {before} a {now} en una semana',
+  'rival.figure.crossed':
+    '{competitor} tiene una puntuación de visibilidad de {them}, por encima de la suya ({you})',
+  'rival.lead':
+    'En las respuestas a {leadQ}{leadOn}, se menciona a {competitor} en la posición {them} de media, y a usted en la {you}',
+  'rival.lead.absent':
+    'En las respuestas a {leadQ}{leadOn}, se menciona a {competitor} en la posición {them} de media, y a usted no se le menciona',
+  'rival.sources': {
+    one: '{sources} es la fuente más citada en las respuestas que mencionan a {competitor} y no a usted',
+    other:
+      '{sources} son las fuentes más citadas en las respuestas que mencionan a {competitor} y no a usted',
+  },
+  'rival.cited':
+    'La página {rivalPage} de {competitor} se citó por primera vez en las respuestas a sus Prompts el {day}',
+  'rival.changed': '{competitor} cambió {rivalPage} el {day}',
+  'rival.changed.checks': '{competitor} cambió {rivalPage} el {day} y añadió {checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    'Ver dónde se menciona a {competitor} antes que a usted',
+  'analyze_competitor_visibility.where': 'Competidores',
+  'analyze_competitor_visibility.how.prompts':
+    'Abrir los Prompts en los que se menciona a {competitor} y no a usted',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Puede enumerar los Prompts en los que se menciona a {competitor} y no a usted.',
+
+  'analyze_competitor_content.title.rival': 'Leer las páginas que la IA cita para {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Leer la página citada de {competitor}, {rivalPage}',
+  'analyze_competitor_content.where': 'Competidores',
+  'analyze_competitor_content.how.openRival': 'Abrir las páginas que la IA cita para {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Volver a comprobar la diferencia con {competitor}',
+  'validate_competitive_gap.where': 'Competidores',
+  'validate_competitive_gap.how.wait': 'Esperar dos semanas después de publicar los cambios',
+  'validate_competitive_gap.how.compare':
+    'Comparar con el momento en que se abrió la acción: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    'Se le menciona al menos tantas veces como a {competitor}.',
+
+  'prioritize_targets.rival.title': 'Empezar por {leadQ}, donde {competitor} tiene más ventaja',
+  'prioritize_targets.rival.where': 'Competidores',
+  'prioritize_targets.rival.how.others': {
+    one: 'Después, el otro Prompt en el que va por delante',
+    other:
+      'Después, los otros {n} Prompts en los que va por delante, empezando por la mayor ventaja',
+  },
+  'prioritize_targets.rival.doneWhen': 'Tiene el orden en el que abordar los Prompts.',
+
+  'analyze_competitor_citations.title': 'Ver qué fuentes citan a {competitor} y no a usted',
+  'analyze_competitor_citations.where': 'Citas',
+  'analyze_competitor_citations.how.open':
+    'Abrir las respuestas a {q}{on} que mencionan a {competitor} y no a usted',
+  'analyze_competitor_citations.how.openRival':
+    'Abrir las respuestas que mencionan a {competitor} y no a usted',
+  'analyze_competitor_citations.how.note':
+    'Anotar de quién son las páginas que citan: una publicación, un sitio de reseñas, un foro o el propio {competitor}',
+  'analyze_competitor_citations.doneWhen': 'Sabe qué fuentes citan a {competitor} y no a usted.',
+
+  'identify_citation_gaps.title.sources':
+    'Averiguar qué se dice en {sources} sobre {competitor} y no sobre usted',
+  'identify_citation_gaps.title': 'Encontrar las fuentes que citan a {competitor} y nunca a usted',
+  'identify_citation_gaps.where': 'Citas',
+  'identify_citation_gaps.how.each':
+    'En cada una, encontrar las páginas que mencionan a {competitor}',
+  'identify_citation_gaps.how.missing': 'Anotar lo que dicen de {competitor} y no dicen de usted',
+  'identify_citation_gaps.doneWhen':
+    'Tiene, para cada fuente, la página que menciona a {competitor} y lo que dice.',
+
+  'identify_target_sources.title': 'Elegir las fuentes que ganar primero, empezando por {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} se cita en {n} de las {read} respuestas que mencionan a {competitor} y no a usted',
+    other:
+      '{source} se cita en {n} de las {read} respuestas que mencionan a {competitor} y no a usted',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} es la fuente más citada en las respuestas que mencionan a {competitor} y no a usted',
+  'identify_target_sources.how.others': 'Después, {others}',
+  'identify_target_sources.how.kind':
+    'Anotar qué tipo de sitio es cada una: una publicación, un sitio de reseñas, un foro o una obra de referencia',
+  'identify_target_sources.doneWhen': 'Tiene las fuentes que abordar, en orden.',
+
+  'strengthen_reference_asset.title.page':
+    'Convertir {page} en la página que las fuentes puedan citar sobre {q}',
+  'strengthen_reference_asset.title': 'Crear una página que las fuentes puedan citar sobre {q}',
+  'strengthen_reference_asset.how.sources':
+    'Añadir los datos y comparaciones por los que se cita a {competitor} en {sources}',
+  'strengthen_reference_asset.how.facts':
+    'Añadir datos, cifras y comparaciones que otros puedan citar',
+  'strengthen_reference_asset.how.public':
+    'Mantenerla pública, actualizada y fácil de citar, y publicarla',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} tiene datos que una fuente puede citar sobre {q}.',
+  'strengthen_reference_asset.doneWhen':
+    'Una de sus páginas tiene datos que una fuente puede citar sobre {q}.',
 };

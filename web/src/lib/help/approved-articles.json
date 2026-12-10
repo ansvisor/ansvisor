@@ -499,7 +499,13 @@
         "internal links",
         "failing checks",
         "target urls",
-        "link from"
+        "link from",
+        "competitor",
+        "competitor ahead",
+        "competitor sources",
+        "cited sources",
+        "target url",
+        "visibility score"
       ],
       "synonyms": [
         "steps",
@@ -529,6 +535,10 @@
         {
           "heading": "What a technical fix reads from your data",
           "text": "Some technical fixes also read your own data in Ansvisor, so their tasks can say more:\n\n- **Low AI-readiness pages**: the checks each page fails on its latest Site Audit, the most common first.\n- **Content gaps**: the prompts whose **Target URLs** include the pages, so the tasks open those prompts' AI answers. With none, a task asks what Site Audit found the pages leave unanswered.\n- **Internal links**: up to three of your pages on the same subject to link from. They're matched on the words in their titles and addresses, so check that each fits.\n\nThese are read when the action opens. Nothing is fetched and no AI is used."
+        },
+        {
+          "heading": "Tasks for a competitor action",
+          "text": "An action about a competitor names the competitor, even with no prompt to name, and what the night measured about it:\n\n- **How far ahead it is**: its mentions or citations against yours, or its visibility score this week and last.\n- **Where it leads most**: the prompt and platform, and where each of you is named there, such as \"position 1.5 on average, and you aren't named\".\n- **Sources**: the sites cited most in the answers that name it and not you, and in how many of them.\n- **Its pages**: a page of its that your answers started citing lately, or one it changed, with the Site Audit checks it gained.\n- **Your page**: the prompt's **Target URL**, when you set one.\n\nThese come from what tracking already recorded: nothing is fetched again, and no contact details are collected."
         },
         {
           "heading": "The language tasks are written in",

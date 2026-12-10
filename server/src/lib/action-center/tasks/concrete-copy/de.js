@@ -466,4 +466,119 @@ export default {
   'validate_technical_fix.how.wait': 'Sobald die Änderungen live sind, jede Seite erneut prüfen',
   'validate_technical_fix.how.checks': 'Prüfen, ob diese jetzt bestanden werden: {checks}',
   'validate_technical_fix.doneWhen': 'Was fehlgeschlagen ist, ist auf {pages} jetzt erfolgreich.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} hat {them} Erwähnung in KI-Antworten, Sie haben {you}',
+    other: '{competitor} hat {them} Erwähnungen in KI-Antworten, Sie haben {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} wird in {them} Antwort zitiert, Sie in {you}',
+    other: '{competitor} wird in {them} Antworten zitiert, Sie in {you}',
+  },
+  'rival.figure.rose': {
+    one: 'Die Erwähnungen von {competitor} sind von {before} auf {now} gestiegen',
+    other: 'Die Erwähnungen von {competitor} sind von {before} auf {now} gestiegen',
+  },
+  'rival.figure.surge':
+    'Der Sichtbarkeitswert von {competitor} ist in einer Woche von {before} auf {now} gestiegen',
+  'rival.figure.crossed':
+    'Der Sichtbarkeitswert von {competitor} liegt bei {them} und damit über Ihrem Wert von {you}',
+  'rival.lead':
+    'In den Antworten auf {leadQ}{leadOn} wird {competitor} im Schnitt an Position {them} genannt, Sie an Position {you}',
+  'rival.lead.absent':
+    'In den Antworten auf {leadQ}{leadOn} wird {competitor} im Schnitt an Position {them} genannt, Sie werden nicht genannt',
+  'rival.sources': {
+    one: '{sources} wird in den Antworten, die {competitor} nennen und Sie nicht, am häufigsten zitiert',
+    other:
+      '{sources} werden in den Antworten, die {competitor} nennen und Sie nicht, am häufigsten zitiert',
+  },
+  'rival.cited':
+    'Die Seite {rivalPage} von {competitor} wurde am {day} erstmals in den Antworten auf Ihre Prompts zitiert',
+  'rival.changed': '{competitor} hat {rivalPage} am {day} geändert',
+  'rival.changed.checks':
+    '{competitor} hat {rivalPage} am {day} geändert und Folgendes ergänzt: {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'Prüfen, wo {competitor} vor Ihnen genannt wird',
+  'analyze_competitor_visibility.where': 'Mitbewerber',
+  'analyze_competitor_visibility.how.prompts':
+    'Die Prompts öffnen, in denen {competitor} genannt wird und Sie nicht',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Sie können die Prompts auflisten, in denen {competitor} genannt wird und Sie nicht.',
+
+  'analyze_competitor_content.title.rival': 'Die Seiten lesen, die KI für {competitor} zitiert',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Die zitierte Seite {rivalPage} von {competitor} lesen',
+  'analyze_competitor_content.where': 'Mitbewerber',
+  'analyze_competitor_content.how.openRival': 'Die Seiten öffnen, die KI für {competitor} zitiert',
+
+  'validate_competitive_gap.title.rival': 'Den Abstand zu {competitor} erneut prüfen',
+  'validate_competitive_gap.where': 'Mitbewerber',
+  'validate_competitive_gap.how.wait': 'Zwei Wochen warten, nachdem Ihre Änderungen live sind',
+  'validate_competitive_gap.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    'Sie werden mindestens so oft genannt wie {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Mit {leadQ} beginnen, wo {competitor} den größten Vorsprung hat',
+  'prioritize_targets.rival.where': 'Mitbewerber',
+  'prioritize_targets.rival.how.others': {
+    one: 'Danach den anderen Prompt, in dem dieser Mitbewerber vorne liegt',
+    other:
+      'Danach die {n} anderen Prompts, in denen dieser Mitbewerber vorne liegt, den größten Vorsprung zuerst',
+  },
+  'prioritize_targets.rival.doneWhen':
+    'Sie haben die Reihenfolge, in der Sie die Prompts bearbeiten.',
+
+  'analyze_competitor_citations.title':
+    'Prüfen, welche Quellen {competitor} zitieren und Sie nicht',
+  'analyze_competitor_citations.where': 'Zitierungen',
+  'analyze_competitor_citations.how.open':
+    'Die Antworten auf {q}{on} öffnen, die {competitor} nennen und Sie nicht',
+  'analyze_competitor_citations.how.openRival':
+    'Die Antworten öffnen, die {competitor} nennen und Sie nicht',
+  'analyze_competitor_citations.how.note':
+    'Notieren, wessen Seiten sie zitieren: eine Publikation, ein Bewertungsportal, ein Forum oder die eigenen Seiten von {competitor}',
+  'analyze_competitor_citations.doneWhen':
+    'Sie wissen, welche Quellen {competitor} zitieren und Sie nicht.',
+
+  'identify_citation_gaps.title.sources':
+    'Herausfinden, was in {sources} über {competitor} steht und über Sie nicht',
+  'identify_citation_gaps.title': 'Die Quellen finden, die {competitor} zitieren und Sie nie',
+  'identify_citation_gaps.where': 'Zitierungen',
+  'identify_citation_gaps.how.each': 'In jeder Quelle die Seiten finden, die {competitor} nennen',
+  'identify_citation_gaps.how.missing':
+    'Notieren, was dort über {competitor} steht und über Sie nicht',
+  'identify_citation_gaps.doneWhen':
+    'Sie haben für jede Quelle die Seite, die {competitor} nennt, und was sie sagt.',
+
+  'identify_target_sources.title':
+    'Die Quellen wählen, die Sie zuerst gewinnen wollen, beginnend mit {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} wird in {n} der {read} Antworten zitiert, die {competitor} nennen und Sie nicht',
+    other:
+      '{source} wird in {n} der {read} Antworten zitiert, die {competitor} nennen und Sie nicht',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} wird in den Antworten, die {competitor} nennen und Sie nicht, am häufigsten zitiert',
+  'identify_target_sources.how.others': 'Danach {others}',
+  'identify_target_sources.how.kind':
+    'Notieren, welche Art von Website jede Quelle ist: eine Publikation, ein Bewertungsportal, ein Forum oder ein Nachschlagewerk',
+  'identify_target_sources.doneWhen':
+    'Sie haben die Reihenfolge, in der Sie die Quellen bearbeiten.',
+
+  'strengthen_reference_asset.title.page':
+    '{page} zur Seite machen, die Quellen zu {q} zitieren können',
+  'strengthen_reference_asset.title': 'Eine Seite schaffen, die Quellen zu {q} zitieren können',
+  'strengthen_reference_asset.how.sources':
+    'Die Fakten und Vergleiche ergänzen, für die {competitor} in {sources} zitiert wird',
+  'strengthen_reference_asset.how.facts':
+    'Fakten, Zahlen und Vergleiche ergänzen, die andere zitieren können',
+  'strengthen_reference_asset.how.public':
+    'Die Seite öffentlich, aktuell und leicht zitierbar halten, dann veröffentlichen',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} enthält Fakten, die eine Quelle zu {q} zitieren kann.',
+  'strengthen_reference_asset.doneWhen':
+    'Eine Ihrer Seiten enthält Fakten, die eine Quelle zu {q} zitieren kann.',
 };

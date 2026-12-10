@@ -22,6 +22,10 @@
  *  - F10: the pages to link to its first page from, its own pages on the
  *    same subject (site_pages, matched on words: no link graph is kept).
  *
+ * For a competitor action (AC queue 3, 12-10): the prompts its signals
+ * name where the competitor leads, read back as the brand's own, and each
+ * one's Target URL (prompt_target_urls), the brand's page for that prompt.
+ *
  * Reads only the brand's own rows; no AI call and no fetch. Throws on a
  * failed read: the caller plans the tasks without it rather than not at all.
  */
@@ -47,6 +51,16 @@ export const AUDIT_CHECK_KINDS = Object.freeze(new Set(['fix_low_scores']));
 export const MAPPED_PROMPT_KINDS = Object.freeze(new Set(['fix_content_gaps']));
 /** The kinds whose tasks name the pages to link from (F10). */
 export const LINK_FROM_KINDS = Object.freeze(new Set(['fix_internal_connectivity']));
+/** The kinds whose tasks name the brand's page for their prompt (AC queue 3). */
+export const TARGET_PAGE_KINDS = Object.freeze(
+  new Set([
+    'close_citation_gap',
+    'close_competitor_gap',
+    'compete_on_high_value_prompts',
+    'recover_after_competitor_gains',
+    'respond_to_competitor_momentum',
+  ]),
+);
 /** Pages a task suggests linking from. */
 export const MAX_LINK_FROM = 3;
 /** A page action's pages read: as many as its tasks could name. */
@@ -72,6 +86,42 @@ export function workPromptIds(payload = {}) {
     0,
     MAX_WORK_PROMPTS,
   );
+}
+
+/**
+ * The prompt ids a competitor signal's positions name, the widest lead
+ * first (competitor-evidence.js). Not yet the brand's: read back as its own.
+ */
+export function signalPromptIds(signals = []) {
+  const ids = (Array.isArray(signals) ? signals : []).flatMap((signal) =>
+    (Array.isArray(signal?.payload?.positions) ? signal.payload.positions : []).map(
+      (row) => row?.promptId,
+    ),
+  );
+  return [...new Set(ids.filter((id) => typeof id === 'string' && UUID.test(id)))].slice(
+    0,
+    MAX_WORK_PROMPTS,
+  );
+}
+
+/**
+ * Each prompt's Target URL, the first one set, by prompt id. The ids are the
+ * brand's own already (read back through its prompt sets).
+ */
+async function targetUrls(db, ids) {
+  if (!ids.length) return new Map();
+  const { data, error } = await db
+    .from('prompt_target_urls')
+    .select('prompt_id, url, created_at')
+    .in('prompt_id', ids)
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(`prompt_target_urls read: ${error.message}`);
+  const urls = new Map();
+  for (const row of data ?? []) {
+    const url = typeof row.url === 'string' ? row.url.trim() : '';
+    if (/^https?:\/\//i.test(url) && !urls.has(row.prompt_id)) urls.set(row.prompt_id, url);
+  }
+  return urls;
 }
 
 /**
@@ -166,22 +216,24 @@ export function linkFromPages(url, targets, pages) {
 /**
  * @param {string} brandId
  * @param {Record<string, unknown>} payload
- * @param {{ db?: object, kind?: string }} [options] `kind`: the action's
- *   definition id, for what its page tasks name (above)
+ * @param {{ db?: object, kind?: string, signals?: object[] }} [options] `kind`:
+ *   the action's definition id, for what its page tasks name (above);
+ *   `signals`: its signals, whose positions name a competitor action's prompts
  * @returns {Promise<{ prompts: {id: string, text: string}[], siteType: string|null,
  *   pages: {url: string, title: string|null, h1: string|null, description: string|null}[],
- *   checks: string[], linkFrom: string[] }>}
+ *   checks: string[], linkFrom: string[], targetPages: {prompt: string, url: string}[] }>}
  */
 export async function readWorkContext(
   brandId,
   payload = {},
-  { db = supabaseAdmin, kind = null } = {},
+  { db = supabaseAdmin, kind = null, signals = [] } = {},
 ) {
   const urls = (pageFacts(payload)?.pages ?? [])
     .filter((url) => /^https?:\/\//i.test(url))
     .slice(0, MAX_WORK_TARGETS);
   let ids = workPromptIds(payload);
   if (!ids.length && MAPPED_PROMPT_KINDS.has(kind)) ids = await mappedPromptIds(db, urls);
+  if (!ids.length && TARGET_PAGE_KINDS.has(kind)) ids = signalPromptIds(signals);
   const linking = LINK_FROM_KINDS.has(kind) && urls.length > 0;
   const [promptsRes, brandRes, pagesRes, checks] = await Promise.all([
     ids.length
@@ -216,8 +268,10 @@ export async function readWorkContext(
       .filter((row) => typeof row.text === 'string' && row.text.trim())
       .map((row) => [row.id, row.text.trim()]),
   );
+  const kept = ids.filter((id) => texts.has(id));
+  const targets = TARGET_PAGE_KINDS.has(kind) ? await targetUrls(db, kept) : new Map();
   return {
-    prompts: ids.filter((id) => texts.has(id)).map((id) => ({ id, text: texts.get(id) })),
+    prompts: kept.map((id) => ({ id, text: texts.get(id) })),
     siteType: statedSiteTypeOf({
       siteType: brandRes.data?.site_type,
       industry: brandRes.data?.industry,
@@ -227,5 +281,9 @@ export async function readWorkContext(
     pages: writesNewPage(payload) ? sitePages : [],
     checks,
     linkFrom: linking ? linkFromPages(urls[0], urls, sitePages) : [],
+    // A competitor action's prompts' pages, in its prompts' order (AC queue 3).
+    targetPages: kept
+      .filter((id) => targets.has(id))
+      .map((id) => ({ prompt: texts.get(id), url: targets.get(id) })),
   };
 }

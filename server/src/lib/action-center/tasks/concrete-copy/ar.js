@@ -404,4 +404,102 @@ export default {
   'validate_technical_fix.how.wait': 'بعد نشر التغييرات، دقّق كل صفحة مجددًا',
   'validate_technical_fix.how.checks': 'تحقق من أن هذه الفحوصات تنجح الآن: {checks}',
   'validate_technical_fix.doneWhen': 'ما كان يفشل ينجح الآن في {pages}.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: 'عدد الإشارات إلى {competitor} في إجابات الذكاء الاصطناعي {them}، وعدد الإشارات إليك {you}',
+    other:
+      'عدد الإشارات إلى {competitor} في إجابات الذكاء الاصطناعي {them}، وعدد الإشارات إليك {you}',
+  },
+  'rival.figure.cited': {
+    one: 'عدد الإجابات التي يُستشهد فيها بـ {competitor}: {them}، وبك: {you}',
+    other: 'عدد الإجابات التي يُستشهد فيها بـ {competitor}: {them}، وبك: {you}',
+  },
+  'rival.figure.rose': {
+    one: 'ارتفع عدد الإشارات إلى {competitor} من {before} إلى {now}',
+    other: 'ارتفع عدد الإشارات إلى {competitor} من {before} إلى {now}',
+  },
+  'rival.figure.surge': 'ارتفعت درجة الظهور لـ {competitor} من {before} إلى {now} خلال أسبوع',
+  'rival.figure.crossed': 'درجة الظهور لـ {competitor} هي {them}، وهي أعلى من درجتك البالغة {you}',
+  'rival.lead':
+    'في الإجابات عن {leadQ}{leadOn}، متوسط ترتيب {competitor} هو {them}، ومتوسط ترتيبك {you}',
+  'rival.lead.absent':
+    'في الإجابات عن {leadQ}{leadOn}، متوسط ترتيب {competitor} هو {them}، ولا تُذكر أنت',
+  'rival.sources': {
+    one: 'المصدر الأكثر استشهادًا به في الإجابات التي تذكر {competitor} ولا تذكرك هو {sources}',
+    other: 'المصادر الأكثر استشهادًا بها في الإجابات التي تذكر {competitor} ولا تذكرك هي {sources}',
+  },
+  'rival.cited':
+    'استُشهد بالصفحة {rivalPage} من موقع {competitor} لأول مرة في الإجابات عن الـ Prompts الخاصة بك في {day}',
+  'rival.changed': 'غيّر {competitor} الصفحة {rivalPage} في {day}',
+  'rival.changed.checks': 'غيّر {competitor} الصفحة {rivalPage} في {day}، وأضاف: {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'معرفة أين يُذكر {competitor} قبلك',
+  'analyze_competitor_visibility.where': 'المنافسون',
+  'analyze_competitor_visibility.how.prompts':
+    'افتح الـ Prompts التي يُذكر فيها {competitor} ولا تُذكر فيها أنت',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'يمكنك سرد الـ Prompts التي يُذكر فيها {competitor} ولا تُذكر فيها أنت.',
+
+  'analyze_competitor_content.title.rival':
+    'قراءة الصفحات التي يستشهد بها الذكاء الاصطناعي لـ {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'قراءة صفحة {competitor} المستشهد بها {rivalPage}',
+  'analyze_competitor_content.where': 'المنافسون',
+  'analyze_competitor_content.how.openRival':
+    'افتح الصفحات التي يستشهد بها الذكاء الاصطناعي لـ {competitor}',
+
+  'validate_competitive_gap.title.rival': 'التحقق من الفجوة مع {competitor} مجددًا',
+  'validate_competitive_gap.where': 'المنافسون',
+  'validate_competitive_gap.how.wait': 'انتظر أسبوعين بعد نشر تغييراتك',
+  'validate_competitive_gap.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'تُذكر على الأقل بقدر ما يُذكر {competitor}.',
+
+  'prioritize_targets.rival.title': 'البدء بـ {leadQ}، حيث يتقدم {competitor} بأكبر فارق',
+  'prioritize_targets.rival.where': 'المنافسون',
+  'prioritize_targets.rival.how.others': {
+    one: 'ثم الـ Prompt الآخر الذي يتقدم فيه',
+    other: 'ثم الـ Prompts الأخرى التي يتقدم فيها، وعددها {n}، بدءًا من أكبر فارق',
+  },
+  'prioritize_targets.rival.doneWhen': 'لديك الـ Prompts التي ستعمل عليها مرتبة.',
+
+  'analyze_competitor_citations.title': 'معرفة المصادر التي تستشهد بـ {competitor} ولا تستشهد بك',
+  'analyze_competitor_citations.where': 'الاستشهادات',
+  'analyze_competitor_citations.how.open':
+    'افتح الإجابات عن {q}{on} التي تذكر {competitor} ولا تذكرك',
+  'analyze_competitor_citations.how.openRival': 'افتح الإجابات التي تذكر {competitor} ولا تذكرك',
+  'analyze_competitor_citations.how.note':
+    'دوّن لمن تعود الصفحات التي تستشهد بها: منشور إعلامي، أو موقع مراجعات، أو منتدى، أو {competitor} نفسه',
+  'analyze_competitor_citations.doneWhen':
+    'تعرف المصادر التي تستشهد بـ {competitor} ولا تستشهد بك.',
+
+  'identify_citation_gaps.title.sources': 'معرفة ما تقوله {sources} عن {competitor} ولا تقوله عنك',
+  'identify_citation_gaps.title':
+    'العثور على المصادر التي تستشهد بـ {competitor} ولا تستشهد بك أبدًا',
+  'identify_citation_gaps.where': 'الاستشهادات',
+  'identify_citation_gaps.how.each': 'في كل مصدر، ابحث عن الصفحات التي تذكر {competitor}',
+  'identify_citation_gaps.how.missing': 'دوّن ما تقوله هذه الصفحات عن {competitor} ولا تقوله عنك',
+  'identify_citation_gaps.doneWhen': 'لديك لكل مصدر الصفحة التي تذكر {competitor} وما تقوله.',
+
+  'identify_target_sources.title': 'اختيار المصادر التي ستكسبها أولًا، بدءًا من {source}',
+  'identify_target_sources.how.first': {
+    one: 'يُستشهد بـ {source} في {n} من الإجابات التي تذكر {competitor} ولا تذكرك، وعددها {read}',
+    other: 'يُستشهد بـ {source} في {n} من الإجابات التي تذكر {competitor} ولا تذكرك، وعددها {read}',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} هو المصدر الأكثر استشهادًا به في الإجابات التي تذكر {competitor} ولا تذكرك',
+  'identify_target_sources.how.others': 'ثم {others}',
+  'identify_target_sources.how.kind':
+    'دوّن نوع كل موقع: منشور إعلامي، أو موقع مراجعات، أو منتدى، أو مرجع',
+  'identify_target_sources.doneWhen': 'لديك المصادر التي ستعمل عليها مرتبة.',
+
+  'strengthen_reference_asset.title.page':
+    'جعل {page} الصفحة التي يمكن للمصادر الاستشهاد بها في {q}',
+  'strengthen_reference_asset.title': 'إنشاء صفحة يمكن للمصادر الاستشهاد بها في {q}',
+  'strengthen_reference_asset.how.sources':
+    'أضف الحقائق والمقارنات التي يُستشهد فيها بـ {competitor} على {sources}',
+  'strengthen_reference_asset.how.facts': 'أضف حقائق وأرقامًا ومقارنات يمكن للآخرين اقتباسها',
+  'strengthen_reference_asset.how.public': 'اجعلها عامة وحديثة وسهلة الاقتباس، ثم انشرها',
+  'strengthen_reference_asset.doneWhen.page': 'تحتوي {page} على حقائق يمكن لمصدر اقتباسها في {q}.',
+  'strengthen_reference_asset.doneWhen': 'تحتوي إحدى صفحاتك على حقائق يمكن لمصدر اقتباسها في {q}.',
 };

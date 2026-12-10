@@ -8,6 +8,7 @@ import {
   addressForms,
   linkFromPages,
   readWorkContext,
+  signalPromptIds,
   workPromptIds,
 } from './work-context.js';
 
@@ -245,5 +246,85 @@ describe('linkFromPages', () => {
     expect(from).not.toContain(site[0].url);
     expect(from).not.toContain(site[1].url);
     expect(from).toHaveLength(MAX_LINK_FROM);
+  });
+});
+
+/** AC queue 3: a competitor action's prompts, and the brand's page for each. */
+describe('readWorkContext for a competitor action', () => {
+  const leads = (...ids) => [
+    {
+      kind: 'competitor_leads',
+      payload: { positions: ids.map((promptId) => ({ promptId, promptText: 'from the signal' })) },
+    },
+  ];
+  const competitors = { targetEntity: 'competitors', targets: [{ id: 'c1', label: 'Rival One' }] };
+
+  it('takes the prompt ids its signals name, valid and once each', () => {
+    expect(signalPromptIds([...leads(P2, 'nope', P1, P2), { payload: {} }, null])).toEqual([
+      P2,
+      P1,
+    ]);
+    expect(signalPromptIds()).toEqual([]);
+  });
+
+  it("reads them back as the brand's own, and each one's first Target URL", async () => {
+    rows.prompts = [
+      { id: P1, text: 'First prompt' },
+      { id: P2, text: 'Second prompt' },
+    ];
+    rows.prompt_target_urls = [
+      { prompt_id: P2, url: 'https://site.example/second', created_at: '2026-12-01' },
+      { prompt_id: P2, url: 'https://site.example/later', created_at: '2026-12-02' },
+      { prompt_id: P1, url: '/not-an-address', created_at: '2026-12-01' },
+    ];
+    const out = await readWorkContext(BRAND, competitors, {
+      db,
+      kind: 'close_competitor_gap',
+      signals: leads(P2, P3, P1),
+    });
+    expect(callsOf('prompts', 'eq')).toContainEqual(['eq', 'prompt_sets.brand_id', BRAND]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2, P3, P1]]]);
+    // P3 isn't the brand's: its Target URLs are never read.
+    expect(callsOf('prompt_target_urls', 'in')).toEqual([['in', 'prompt_id', [P2, P1]]]);
+    expect(out.prompts).toEqual([
+      { id: P2, text: 'Second prompt' },
+      { id: P1, text: 'First prompt' },
+    ]);
+    expect(out.targetPages).toEqual([
+      { prompt: 'Second prompt', url: 'https://site.example/second' },
+    ]);
+  });
+
+  it('keeps the prompts the action already names (C05)', async () => {
+    await readWorkContext(
+      BRAND,
+      { promptIds: [P1] },
+      { db, kind: 'compete_on_high_value_prompts', signals: leads(P2) },
+    );
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P1]]]);
+    expect(callsOf('prompt_target_urls', 'in')).toEqual([['in', 'prompt_id', [P1]]]);
+  });
+
+  it('reads no Target URLs for another kind, or with no prompts', async () => {
+    const other = await readWorkContext(
+      BRAND,
+      { promptIds: [P1] },
+      { db, kind: 'improve_prompt_visibility', signals: leads(P2) },
+    );
+    expect(other.targetPages).toEqual([]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P1]]]);
+    await readWorkContext(BRAND, competitors, { db, kind: 'close_competitor_gap' });
+    expect(queries.some((q) => q.table === 'prompt_target_urls')).toBe(false);
+  });
+
+  it('throws on a failed read, so the tasks are planned without it', async () => {
+    errors.prompt_target_urls = { message: 'boom' };
+    await expect(
+      readWorkContext(BRAND, competitors, {
+        db,
+        kind: 'close_citation_gap',
+        signals: leads(P1),
+      }),
+    ).rejects.toThrow('prompt_target_urls read: boom');
   });
 });

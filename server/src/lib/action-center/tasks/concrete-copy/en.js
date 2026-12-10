@@ -436,4 +436,102 @@ export default {
   'validate_technical_fix.how.wait': 'Once the changes are live, audit each page again',
   'validate_technical_fix.how.checks': 'Check that these now pass: {checks}',
   'validate_technical_fix.doneWhen': 'What failed now passes on {pages}.',
+
+  // The competitor tasks (AC queue 3). The shared lines (rival.*): figures
+  // from the competitor's signal (them/you: its figure and the brand's;
+  // before/now: its own two weeks), its lead prompt (leadQ, quoted; leadOn,
+  // " on ChatGPT" or ""; them/you: where each is named, 1 first), the sources
+  // cited in the answers it wins, and its pages' events (day, as "3 Dec").
+  'rival.figure.mentions': {
+    one: '{competitor} has {them} mention in AI answers, you have {you}',
+    other: '{competitor} has {them} mentions in AI answers, you have {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} is cited in {them} answer, you in {you}',
+    other: '{competitor} is cited in {them} answers, you in {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor}’s mentions rose from {before} to {now}',
+    other: '{competitor}’s mentions rose from {before} to {now}',
+  },
+  'rival.figure.surge': '{competitor}’s visibility score rose from {before} to {now} in a week',
+  'rival.figure.crossed': '{competitor}’s visibility score is {them}, above your {you}',
+  'rival.lead':
+    'In the answers to {leadQ}{leadOn}, {competitor} is named at position {them} on average, you at {you}',
+  'rival.lead.absent':
+    'In the answers to {leadQ}{leadOn}, {competitor} is named at position {them} on average, and you aren’t named',
+  'rival.sources': {
+    one: '{sources} is cited most in the answers that name {competitor} and not you',
+    other: '{sources} are cited most in the answers that name {competitor} and not you',
+  },
+  'rival.cited': '{competitor}’s page {rivalPage} was first cited in your answers on {day}',
+  'rival.changed': '{competitor} changed {rivalPage} on {day}',
+  'rival.changed.checks': '{competitor} changed {rivalPage} on {day}, adding {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'See where {competitor} is named ahead of you',
+  'analyze_competitor_visibility.where': 'Competitors',
+  'analyze_competitor_visibility.how.prompts':
+    'Open the prompts where {competitor} is named and you aren’t',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'You can list the prompts where {competitor} is named and you aren’t.',
+
+  'analyze_competitor_content.title.rival': 'Read the pages AI cites for {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly': 'Read {competitor}’s cited page {rivalPage}',
+  'analyze_competitor_content.where': 'Competitors',
+  'analyze_competitor_content.how.openRival': 'Open the pages AI cites for {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Check the gap with {competitor} again',
+  'validate_competitive_gap.where': 'Competitors',
+  'validate_competitive_gap.how.wait': 'Wait two weeks after your changes are live',
+  'validate_competitive_gap.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'You are named at least as often as {competitor}.',
+
+  'prioritize_targets.rival.title': 'Start with {leadQ}, where {competitor} leads most',
+  'prioritize_targets.rival.where': 'Competitors',
+  'prioritize_targets.rival.how.others': {
+    one: 'Then the other prompt where it leads',
+    other: 'Then the {n} other prompts where it leads, the widest lead first',
+  },
+  'prioritize_targets.rival.doneWhen': 'You have the prompts to work on, in order.',
+
+  'analyze_competitor_citations.title': 'See which sources cite {competitor} and not you',
+  'analyze_competitor_citations.where': 'Citations',
+  'analyze_competitor_citations.how.open':
+    'Open the answers to {q}{on} that name {competitor} and not you',
+  'analyze_competitor_citations.how.openRival':
+    'Open the answers that name {competitor} and not you',
+  'analyze_competitor_citations.how.note':
+    'Note whose pages they cite: a publication, a review site, a forum or {competitor}’s own',
+  'analyze_competitor_citations.doneWhen': 'You know which sources cite {competitor} and not you.',
+
+  'identify_citation_gaps.title.sources': 'Find what {sources} say about {competitor} and not you',
+  'identify_citation_gaps.title': 'Find the sources that cite {competitor} and never you',
+  'identify_citation_gaps.where': 'Citations',
+  'identify_citation_gaps.how.each': 'On each, find the pages that name {competitor}',
+  'identify_citation_gaps.how.missing':
+    'Note what they say about {competitor} that they don’t say about you',
+  'identify_citation_gaps.doneWhen':
+    'You have, for each source, the page that names {competitor} and what it says.',
+
+  'identify_target_sources.title': 'Pick the sources to win first, starting with {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} is cited in {n} of the {read} answers that name {competitor} and not you',
+    other: '{source} is cited in {n} of the {read} answers that name {competitor} and not you',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} is cited most in the answers that name {competitor} and not you',
+  'identify_target_sources.how.others': 'Then {others}',
+  'identify_target_sources.how.kind':
+    'Note what kind of site each is: a publication, a review site, a forum or a reference',
+  'identify_target_sources.doneWhen': 'You have the sources to work on, in order.',
+
+  'strengthen_reference_asset.title.page': 'Make {page} the page sources can cite on {q}',
+  'strengthen_reference_asset.title': 'Make one page sources can cite on {q}',
+  'strengthen_reference_asset.how.sources':
+    'Add the facts and comparisons {sources} cite {competitor} for',
+  'strengthen_reference_asset.how.facts': 'Add facts, figures and comparisons others can quote',
+  'strengthen_reference_asset.how.public':
+    'Keep it public, current and easy to quote, then publish it',
+  'strengthen_reference_asset.doneWhen.page': '{page} has facts a source can quote on {q}.',
+  'strengthen_reference_asset.doneWhen': 'One page of yours has facts a source can quote on {q}.',
 };

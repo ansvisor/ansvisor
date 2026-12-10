@@ -451,4 +451,109 @@ export default {
     'Quando le modifiche sono online, esegui di nuovo l’audit di ogni pagina',
   'validate_technical_fix.how.checks': 'Verifica che ora vengano superati: {checks}',
   'validate_technical_fix.doneWhen': 'I controlli che fallivano ora sono superati su {pages}.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} ha {them} menzione nelle risposte dell’IA, tu {you}',
+    other: '{competitor} ha {them} menzioni nelle risposte dell’IA, tu {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} è usato come fonte in {them} risposta, tu in {you}',
+    other: '{competitor} è usato come fonte in {them} risposte, tu in {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor} è passato da {before} a {now} menzione',
+    other: '{competitor} è passato da {before} a {now} menzioni',
+  },
+  'rival.figure.surge':
+    '{competitor} ha visto il suo punteggio di visibilità passare da {before} a {now} in una settimana',
+  'rival.figure.crossed':
+    '{competitor} ha un punteggio di visibilità di {them}, sopra il tuo ({you})',
+  'rival.lead':
+    'Nelle risposte a {leadQ}{leadOn}, {competitor} è citato in media in posizione {them}, tu in posizione {you}',
+  'rival.lead.absent':
+    'Nelle risposte a {leadQ}{leadOn}, {competitor} è citato in media in posizione {them}, e tu non sei citato',
+  'rival.sources': {
+    one: '{sources} è la fonte più usata nelle risposte che citano {competitor} e non te',
+    other: '{sources} sono le fonti più usate nelle risposte che citano {competitor} e non te',
+  },
+  'rival.cited':
+    'La pagina {rivalPage} di {competitor} è stata usata come fonte per la prima volta nelle risposte ai tuoi prompt il {day}',
+  'rival.changed': '{competitor} ha modificato {rivalPage} il {day}',
+  'rival.changed.checks': '{competitor} ha modificato {rivalPage} il {day}, aggiungendo {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'Scopri dove {competitor} viene citato prima di te',
+  'analyze_competitor_visibility.where': 'Concorrenti',
+  'analyze_competitor_visibility.how.prompts':
+    'Apri i prompt in cui viene citato {competitor} e non tu',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Sai elencare i prompt in cui viene citato {competitor} e non tu.',
+
+  'analyze_competitor_content.title.rival': 'Leggi le pagine che l’IA cita per {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Leggi la pagina citata di {competitor}, {rivalPage}',
+  'analyze_competitor_content.where': 'Concorrenti',
+  'analyze_competitor_content.how.openRival': 'Apri le pagine che l’IA cita per {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Verifica di nuovo il divario con {competitor}',
+  'validate_competitive_gap.where': 'Concorrenti',
+  'validate_competitive_gap.how.wait': 'Attendi due settimane dopo che le modifiche sono online',
+  'validate_competitive_gap.how.compare':
+    'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'Vieni citato almeno quanto {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Parti da {leadQ}, dove il vantaggio di {competitor} è maggiore',
+  'prioritize_targets.rival.where': 'Concorrenti',
+  'prioritize_targets.rival.how.others': {
+    one: 'Poi l’altro prompt in cui è in vantaggio',
+    other: 'Poi gli altri {n} prompt in cui è in vantaggio, partendo dal vantaggio più ampio',
+  },
+  'prioritize_targets.rival.doneWhen': 'Hai i prompt su cui lavorare, in ordine.',
+
+  'analyze_competitor_citations.title': 'Scopri quali fonti citano {competitor} e non te',
+  'analyze_competitor_citations.where': 'Citazioni',
+  'analyze_competitor_citations.how.open':
+    'Apri le risposte a {q}{on} che citano {competitor} e non te',
+  'analyze_competitor_citations.how.openRival': 'Apri le risposte che citano {competitor} e non te',
+  'analyze_competitor_citations.how.note':
+    'Annota di chi sono le pagine usate come fonte: una testata, un sito di recensioni, un forum o {competitor} stesso',
+  'analyze_competitor_citations.doneWhen': 'Sai quali fonti citano {competitor} e non te.',
+
+  'identify_citation_gaps.title.sources':
+    'Trova cosa scrivono di {competitor} e non di te su {sources}',
+  'identify_citation_gaps.title': 'Trova le fonti che citano {competitor} e mai te',
+  'identify_citation_gaps.where': 'Citazioni',
+  'identify_citation_gaps.how.each': 'Su ciascuna, trova le pagine che citano {competitor}',
+  'identify_citation_gaps.how.missing': 'Annota cosa dicono di {competitor} che non dicono di te',
+  'identify_citation_gaps.doneWhen':
+    'Hai, per ogni fonte, la pagina che cita {competitor} e cosa dice.',
+
+  'identify_target_sources.title':
+    'Scegli le fonti da conquistare per prime, a partire da {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} è usato come fonte in {n} delle {read} risposte che citano {competitor} e non te',
+    other:
+      '{source} è usato come fonte in {n} delle {read} risposte che citano {competitor} e non te',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} è la fonte più usata nelle risposte che citano {competitor} e non te',
+  'identify_target_sources.how.others': 'Poi {others}',
+  'identify_target_sources.how.kind':
+    'Annota che tipo di sito è ciascuna: una testata, un sito di recensioni, un forum o un sito di riferimento',
+  'identify_target_sources.doneWhen': 'Hai le fonti su cui lavorare, in ordine.',
+
+  'strengthen_reference_asset.title.page':
+    'Rendi {page} la pagina che le fonti possono citare su {q}',
+  'strengthen_reference_asset.title': 'Crea una pagina che le fonti possano citare su {q}',
+  'strengthen_reference_asset.how.sources':
+    'Aggiungi i fatti e i confronti per cui {competitor} viene citato su {sources}',
+  'strengthen_reference_asset.how.facts':
+    'Aggiungi fatti, dati e confronti che altri possano citare',
+  'strengthen_reference_asset.how.public':
+    'Mantienila pubblica, aggiornata e facile da citare, poi pubblicala',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} contiene fatti che una fonte può citare su {q}.',
+  'strengthen_reference_asset.doneWhen':
+    'Una tua pagina contiene fatti che una fonte può citare su {q}.',
 };

@@ -92,17 +92,13 @@ function actionFor(definition, { count, siteType, work }) {
 const STEPS_NOT_NAMED_YET = [
   'align_search_and_ai_content',
   'capture_fanout_opportunities',
-  'close_citation_gap',
-  'close_competitor_gap',
   'convert_search_demand',
   'earn_third_party_citations',
   'earn_third_party_presence',
   'expand_country_visibility',
   'improve_low_ctr_pages',
   'protect_organic_on_ai_pages',
-  'recover_after_competitor_gains',
   'recover_search_performance',
-  'respond_to_competitor_momentum',
   'review_paid_overlap',
 ];
 

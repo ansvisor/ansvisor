@@ -484,4 +484,132 @@ export default {
   'validate_technical_fix.how.checks': 'Sprawdź, czy te testy teraz przechodzą: {checks}',
   'validate_technical_fix.doneWhen':
     'To, co nie przechodziło, przechodzi teraz na stronach {pages}.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: 'Marka {competitor} ma {them} wzmiankę w odpowiedziach AI, Ty masz {you}',
+    few: 'Marka {competitor} ma {them} wzmianki w odpowiedziach AI, Ty masz {you}',
+    many: 'Marka {competitor} ma {them} wzmianek w odpowiedziach AI, Ty masz {you}',
+    other: 'Marka {competitor} ma {them} wzmianki w odpowiedziach AI, Ty masz {you}',
+  },
+  'rival.figure.cited': {
+    one: 'Marka {competitor} jest cytowana w {them} odpowiedzi, Ty w {you}',
+    few: 'Marka {competitor} jest cytowana w {them} odpowiedziach, Ty w {you}',
+    many: 'Marka {competitor} jest cytowana w {them} odpowiedziach, Ty w {you}',
+    other: 'Marka {competitor} jest cytowana w {them} odpowiedzi, Ty w {you}',
+  },
+  'rival.figure.rose': {
+    one: 'Liczba wzmianek o marce {competitor} wzrosła z {before} do {now}',
+    few: 'Liczba wzmianek o marce {competitor} wzrosła z {before} do {now}',
+    many: 'Liczba wzmianek o marce {competitor} wzrosła z {before} do {now}',
+    other: 'Liczba wzmianek o marce {competitor} wzrosła z {before} do {now}',
+  },
+  'rival.figure.surge':
+    'Wynik widoczności marki {competitor} wzrósł w ciągu tygodnia z {before} do {now}',
+  'rival.figure.crossed':
+    'Wynik widoczności marki {competitor} wynosi {them} i jest wyższy niż Twój ({you})',
+  'rival.lead':
+    'W odpowiedziach na {leadQ}{leadOn} marka {competitor} jest wymieniana średnio na pozycji {them}, Ty na pozycji {you}',
+  'rival.lead.absent':
+    'W odpowiedziach na {leadQ}{leadOn} marka {competitor} jest wymieniana średnio na pozycji {them}, a Ty nie jesteś wymieniany',
+  'rival.sources': {
+    one: 'Witryna {sources} jest najczęściej cytowana w odpowiedziach, które wymieniają markę {competitor}, a nie Ciebie',
+    few: 'Witryny {sources} są najczęściej cytowane w odpowiedziach, które wymieniają markę {competitor}, a nie Ciebie',
+    many: 'Witryny {sources} są najczęściej cytowane w odpowiedziach, które wymieniają markę {competitor}, a nie Ciebie',
+    other:
+      'Witryny {sources} są najczęściej cytowane w odpowiedziach, które wymieniają markę {competitor}, a nie Ciebie',
+  },
+  'rival.cited':
+    'Strona {rivalPage} marki {competitor} została po raz pierwszy zacytowana w odpowiedziach na Twoje Prompty dnia {day}',
+  'rival.changed': 'Marka {competitor} zmieniła stronę {rivalPage} dnia {day}',
+  'rival.changed.checks':
+    'Marka {competitor} zmieniła stronę {rivalPage} dnia {day}, dodając: {checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    'Sprawdź, gdzie marka {competitor} pojawia się przed Tobą',
+  'analyze_competitor_visibility.where': 'Konkurencja',
+  'analyze_competitor_visibility.how.prompts':
+    'Otwórz Prompty, w których marka {competitor} jest wymieniana, a Ty nie',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Potrafisz wskazać Prompty, w których marka {competitor} jest wymieniana, a Ty nie.',
+
+  'analyze_competitor_content.title.rival':
+    'Przeczytaj strony marki {competitor} cytowane przez AI',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Przeczytaj cytowaną stronę {rivalPage} marki {competitor}',
+  'analyze_competitor_content.where': 'Konkurencja',
+  'analyze_competitor_content.how.openRival': 'Otwórz strony marki {competitor} cytowane przez AI',
+
+  'validate_competitive_gap.title.rival': 'Ponownie sprawdź dystans do marki {competitor}',
+  'validate_competitive_gap.where': 'Konkurencja',
+  'validate_competitive_gap.how.wait': 'Poczekaj dwa tygodnie od opublikowania zmian',
+  'validate_competitive_gap.how.compare':
+    'Porównaj z sytuacją w chwili otwarcia działania: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    'Jesteś wymieniany co najmniej tak często jak marka {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Zacznij od Promptu {leadQ}, w którym przewaga marki {competitor} jest największa',
+  'prioritize_targets.rival.where': 'Konkurencja',
+  'prioritize_targets.rival.how.others': {
+    one: 'Potem zajmij się pozostałym Promptem, w którym ta marka prowadzi',
+    few: 'Potem zajmij się pozostałymi {n} Promptami, w których ta marka prowadzi, zaczynając od największej przewagi',
+    many: 'Potem zajmij się pozostałymi {n} Promptami, w których ta marka prowadzi, zaczynając od największej przewagi',
+    other:
+      'Potem zajmij się pozostałymi {n} Promptami, w których ta marka prowadzi, zaczynając od największej przewagi',
+  },
+  'prioritize_targets.rival.doneWhen': 'Masz kolejność, w jakiej zajmiesz się Promptami.',
+
+  'analyze_competitor_citations.title':
+    'Sprawdź, które źródła cytują markę {competitor}, a nie Ciebie',
+  'analyze_competitor_citations.where': 'Cytowania',
+  'analyze_competitor_citations.how.open':
+    'Otwórz odpowiedzi na {q}{on}, które wymieniają markę {competitor}, a nie Ciebie',
+  'analyze_competitor_citations.how.openRival':
+    'Otwórz odpowiedzi, które wymieniają markę {competitor}, a nie Ciebie',
+  'analyze_competitor_citations.how.note':
+    'Zanotuj, do kogo należą cytowane w nich strony: do serwisu informacyjnego, serwisu z recenzjami, forum czy samej marki {competitor}',
+  'analyze_competitor_citations.doneWhen':
+    'Wiesz, które źródła cytują markę {competitor}, a nie Ciebie.',
+
+  'identify_citation_gaps.title.sources':
+    'Sprawdź, co na stronach {sources} pisze się o marce {competitor}, a nie o Tobie',
+  'identify_citation_gaps.title': 'Znajdź źródła, które cytują markę {competitor}, a nigdy Ciebie',
+  'identify_citation_gaps.where': 'Cytowania',
+  'identify_citation_gaps.how.each':
+    'W każdym z nich znajdź strony, które wymieniają markę {competitor}',
+  'identify_citation_gaps.how.missing':
+    'Zanotuj, co piszą o marce {competitor}, a czego nie piszą o Tobie',
+  'identify_citation_gaps.doneWhen':
+    'Masz dla każdego źródła stronę, która wymienia markę {competitor}, i wiesz, co na niej jest.',
+
+  'identify_target_sources.title':
+    'Wybierz źródła, które chcesz zdobyć najpierw, zaczynając od witryny {source}',
+  'identify_target_sources.how.first': {
+    one: 'Witryna {source} jest cytowana w {n} z {read} odpowiedzi, które wymieniają markę {competitor}, a nie Ciebie',
+    few: 'Witryna {source} jest cytowana w {n} z {read} odpowiedzi, które wymieniają markę {competitor}, a nie Ciebie',
+    many: 'Witryna {source} jest cytowana w {n} z {read} odpowiedzi, które wymieniają markę {competitor}, a nie Ciebie',
+    other:
+      'Witryna {source} jest cytowana w {n} z {read} odpowiedzi, które wymieniają markę {competitor}, a nie Ciebie',
+  },
+  'identify_target_sources.how.firstAny':
+    'Witryna {source} jest najczęściej cytowana w odpowiedziach, które wymieniają markę {competitor}, a nie Ciebie',
+  'identify_target_sources.how.others': 'Potem: {others}',
+  'identify_target_sources.how.kind':
+    'Zanotuj, jakiego rodzaju witryną jest każde z nich: serwisem informacyjnym, serwisem z recenzjami, forum czy źródłem referencyjnym',
+  'identify_target_sources.doneWhen': 'Masz źródła, którymi się zajmiesz, w ustalonej kolejności.',
+
+  'strengthen_reference_asset.title.page':
+    'Zrób ze strony {page} stronę, którą źródła piszące o {q} mogą cytować',
+  'strengthen_reference_asset.title': 'Przygotuj stronę, którą źródła piszące o {q} mogą cytować',
+  'strengthen_reference_asset.how.sources':
+    'Dodaj fakty i porównania, dla których marka {competitor} jest cytowana na stronach {sources}',
+  'strengthen_reference_asset.how.facts':
+    'Dodaj fakty, liczby i porównania, które inni mogą cytować',
+  'strengthen_reference_asset.how.public':
+    'Zadbaj, by była publiczna, aktualna i łatwa do cytowania, a potem ją opublikuj',
+  'strengthen_reference_asset.doneWhen.page':
+    'Strona {page} zawiera fakty, które źródło piszące o {q} może zacytować.',
+  'strengthen_reference_asset.doneWhen':
+    'Jedna z Twoich stron zawiera fakty, które źródło piszące o {q} może zacytować.',
 };

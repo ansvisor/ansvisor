@@ -428,4 +428,109 @@ export default {
   'validate_technical_fix.how.wait': '변경 사항이 게시되면 각 페이지를 다시 감사하세요',
   'validate_technical_fix.how.checks': '다음 검사를 이제 통과하는지 확인하세요: {checks}',
   'validate_technical_fix.doneWhen': '{pages} 페이지에서 실패했던 항목이 이제 통과합니다.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    other: 'AI 답변에서 {competitor} 브랜드의 언급 횟수는 {them}회, 우리 브랜드는 {you}회입니다',
+  },
+  'rival.figure.cited': {
+    other: '{competitor} 브랜드는 답변 {them}개에서 인용되고, 우리 브랜드는 {you}개에서 인용됩니다',
+  },
+  'rival.figure.rose': {
+    other: '{competitor} 브랜드의 언급 횟수가 {before}회에서 {now}회로 늘었습니다',
+  },
+  'rival.figure.surge':
+    '{competitor} 브랜드의 가시성 점수가 1주일 만에 {before}점에서 {now}점으로 올랐습니다',
+  'rival.figure.crossed':
+    '{competitor} 브랜드의 가시성 점수는 {them}점으로, 우리 브랜드의 {you}점보다 높습니다',
+  'rival.lead':
+    '{leadQ}에 대한 답변{leadOn}에서 {competitor} 브랜드의 평균 순위는 {them}위, 우리 브랜드는 {you}위입니다',
+  'rival.lead.absent':
+    '{leadQ}에 대한 답변{leadOn}에서 {competitor} 브랜드의 평균 순위는 {them}위이며, 우리 브랜드는 언급되지 않습니다',
+  'rival.sources': {
+    other:
+      '{competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변에서 가장 많이 인용된 사이트는 {sources}입니다',
+  },
+  'rival.cited':
+    '{competitor} 브랜드의 {rivalPage} 페이지가 {day}에 우리 Prompt의 답변에서 처음 인용되었습니다',
+  'rival.changed': '{competitor} 브랜드가 {day}에 {rivalPage} 페이지를 변경했습니다',
+  'rival.changed.checks':
+    '{competitor} 브랜드가 {day}에 {rivalPage} 페이지를 변경하고 다음 항목을 추가했습니다: {checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    '{competitor} 브랜드가 우리보다 먼저 언급되는 곳 확인하기',
+  'analyze_competitor_visibility.where': '경쟁사',
+  'analyze_competitor_visibility.how.prompts':
+    '{competitor} 브랜드는 언급되고 우리 브랜드는 언급되지 않는 Prompt를 여세요',
+  'analyze_competitor_visibility.doneWhen.rival':
+    '{competitor} 브랜드는 언급되고 우리 브랜드는 언급되지 않는 Prompt를 나열할 수 있습니다.',
+
+  'analyze_competitor_content.title.rival': 'AI가 인용한 {competitor} 브랜드의 페이지 읽기',
+  'analyze_competitor_content.title.rivalPageOnly':
+    '인용된 {competitor} 브랜드의 페이지({rivalPage}) 읽기',
+  'analyze_competitor_content.where': '경쟁사',
+  'analyze_competitor_content.how.openRival': 'AI가 인용한 {competitor} 브랜드의 페이지를 여세요',
+
+  'validate_competitive_gap.title.rival': '{competitor} 브랜드와의 격차 다시 확인하기',
+  'validate_competitive_gap.where': '경쟁사',
+  'validate_competitive_gap.how.wait': '변경 사항이 게시된 후 2주를 기다리세요',
+  'validate_competitive_gap.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    '우리 브랜드가 적어도 {competitor} 브랜드만큼 자주 언급됩니다.',
+
+  'prioritize_targets.rival.title': '{competitor} 브랜드가 가장 크게 앞서는 {leadQ}부터 시작하기',
+  'prioritize_targets.rival.where': '경쟁사',
+  'prioritize_targets.rival.how.others': {
+    other: '그다음 이 브랜드가 앞서는 나머지 Prompt {n}개를 격차가 큰 순서대로 다루세요',
+  },
+  'prioritize_targets.rival.doneWhen': '작업할 Prompt의 순서가 정해져 있습니다.',
+
+  'analyze_competitor_citations.title':
+    '{competitor} 브랜드는 인용하고 우리 브랜드는 인용하지 않는 출처 확인하기',
+  'analyze_competitor_citations.where': '인용',
+  'analyze_competitor_citations.how.open':
+    '{q}에 대한 답변{on} 중 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변을 여세요',
+  'analyze_competitor_citations.how.openRival':
+    '{competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변을 여세요',
+  'analyze_competitor_citations.how.note':
+    '인용된 페이지가 누구의 것인지 기록하세요: 언론 매체, 리뷰 사이트, 포럼 또는 {competitor} 브랜드 자체',
+  'analyze_competitor_citations.doneWhen':
+    '{competitor} 브랜드는 인용하고 우리 브랜드는 인용하지 않는 출처를 알고 있습니다.',
+
+  'identify_citation_gaps.title.sources':
+    '{sources} 사이트가 {competitor} 브랜드에 대해서는 말하고 우리 브랜드에 대해서는 말하지 않는 내용 찾기',
+  'identify_citation_gaps.title':
+    '{competitor} 브랜드는 인용하고 우리 브랜드는 한 번도 인용하지 않는 출처 찾기',
+  'identify_citation_gaps.where': '인용',
+  'identify_citation_gaps.how.each': '각 출처에서 {competitor} 브랜드를 언급하는 페이지를 찾으세요',
+  'identify_citation_gaps.how.missing':
+    '그 페이지가 {competitor} 브랜드에 대해서는 말하고 우리 브랜드에 대해서는 말하지 않는 내용을 기록하세요',
+  'identify_citation_gaps.doneWhen':
+    '출처별로 {competitor} 브랜드를 언급하는 페이지와 그 내용을 알고 있습니다.',
+
+  'identify_target_sources.title': '{source} 사이트부터 시작해 먼저 확보할 출처 고르기',
+  'identify_target_sources.how.first': {
+    other:
+      '{source} 사이트는 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변 {read}개 중 {n}개에서 인용됩니다',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} 사이트는 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변에서 가장 많이 인용됩니다',
+  'identify_target_sources.how.others': '그다음: {others}',
+  'identify_target_sources.how.kind':
+    '각 사이트의 유형을 기록하세요: 언론 매체, 리뷰 사이트, 포럼 또는 참고 자료',
+  'identify_target_sources.doneWhen': '작업할 출처의 순서가 정해져 있습니다.',
+
+  'strengthen_reference_asset.title.page':
+    '{page} 페이지를 출처가 {q}에 대해 인용할 수 있는 페이지로 만들기',
+  'strengthen_reference_asset.title': '출처가 {q}에 대해 인용할 수 있는 페이지 하나 만들기',
+  'strengthen_reference_asset.how.sources':
+    '{sources} 사이트가 {competitor} 브랜드를 인용하는 근거가 되는 사실과 비교를 추가하세요',
+  'strengthen_reference_asset.how.facts':
+    '다른 사이트가 인용할 수 있는 사실, 수치, 비교를 추가하세요',
+  'strengthen_reference_asset.how.public':
+    '누구나 볼 수 있고 최신이며 인용하기 쉬운 상태로 유지한 다음 게시하세요',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} 페이지에 출처가 {q}에 대해 인용할 수 있는 사실이 있습니다.',
+  'strengthen_reference_asset.doneWhen':
+    '우리 페이지 중 하나에 출처가 {q}에 대해 인용할 수 있는 사실이 있습니다.',
 };

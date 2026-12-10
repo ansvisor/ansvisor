@@ -1905,3 +1905,55 @@ describe('steps that name their targets', () => {
     expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
   });
 });
+
+/** AC queue 3: a competitor action's steps name its lead, and the brand's page for it. */
+describe('competitor steps that name their targets', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes where the competitor leads, and the page the prompt targets', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'lead',
+          kind: 'competitor_leads',
+          impact: 'medium',
+          previous_value: 40,
+          current_value: 95,
+          payload: {
+            competitorName: 'Rival One',
+            competitorId: 'c1',
+            entity: 'competitors',
+            targets: [{ id: 'c1', label: 'Rival One' }],
+            positions: [
+              {
+                promptId: P1,
+                promptText: 'best crm for agencies',
+                platform: 'chatgpt-web',
+                competitor: { now: 1.5, before: 2 },
+                you: { now: null, before: 4 },
+              },
+            ],
+            winningSources: [{ domain: 'reviews.example', answers: 7, answersRead: 12 }],
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        prompt_target_urls: [
+          { prompt_id: P1, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const visibility = tasks.find((row) => row.task_key === 'analyze_competitor_visibility');
+    expect(JSON.stringify(visibility.details)).toContain(
+      'Rival One has 95 mentions in AI answers, you have 40',
+    );
+    const optimize = tasks.find((row) => row.task_key === 'optimize_content');
+    expect(optimize.title).toBe('Update /guides/crm to answer “best crm for agencies”');
+  });
+});
