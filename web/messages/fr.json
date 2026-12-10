@@ -9196,7 +9196,8 @@
       "startHere": {
         "title": "Commencer ici",
         "tipLabel": "Pourquoi ces agents",
-        "tip": "Choisis pour votre type de site, {type} : trois agents pour commencer, aucun ne demande de connexion. Tous les agents sont dans la liste ci-dessous."
+        "tip": "Choisis pour votre type de site, {type} : trois agents pour commencer, aucun ne demande de connexion. Tous les agents sont dans la liste ci-dessous.",
+        "use": "Utiliser"
       }
     },
     "presets": {

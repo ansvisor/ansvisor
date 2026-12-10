@@ -7,13 +7,14 @@ import { InfoTip } from '@/components/settings/info-tip';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Link } from '@/i18n/navigation';
 import { presetAnchor, type AgentPreset } from '@/lib/chat/agents/catalog';
+import { cn } from '@/lib/utils';
 
 /**
  * Ready to use's "Start here" row (start-here.ts): three agents for the
  * brand on screen's site type, above the filters and the full list, which
  * stay as they are. A card's name opens its full card in the list below,
- * which says what a plan's lock means; Use this agent opens New agent filled
- * with it, for Admins and Managers, as the full card does. Why these three
+ * which says what it does and what a plan's lock means; Use opens New agent
+ * filled with it, for Admins and Managers, as the full card does. Why these three
  * sits behind the (i). While the brands load, the row keeps its place, so
  * the list doesn't move when it comes.
  */
@@ -71,25 +72,24 @@ export function StartHere({
                   className="flex h-16 min-w-0 items-center gap-2.5 rounded-[12px] border bg-card px-3"
                 >
                   <AgentAvatar tone="muted" decorative />
+                  {/* The name gets the room: up to two lines, so a long name reads
+                      in full. What the agent does is on its full card below. */}
                   <a
                     href={`#${presetAnchor(preset.id)}`}
                     data-action="agents.startHereOpen"
                     title={description}
-                    className="min-w-0 flex-1 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="line-clamp-2 min-w-0 flex-1 rounded-sm text-sm leading-5 font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
-                    <span className="block truncate text-sm font-semibold">{name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {description}
-                    </span>
+                    {name}
                   </a>
                   {writer && (
                     <Link
                       href={`/dashboard/agents/new?preset=${preset.id}`}
                       data-action="agents.startHereUse"
                       aria-label={t('useLabel', { name })}
-                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                      className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}
                     >
-                      {t('use')}
+                      {t('startHere.use')}
                     </Link>
                   )}
                 </div>

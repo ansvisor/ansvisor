@@ -587,15 +587,20 @@ describe('Ready to use › Start here', () => {
       'competitor-watch',
     ]);
     const first = start('alternatives-comparison-pages');
-    expect(first.textContent).toContain(
-      messages.chatAgents.presets['alternatives-comparison-pages'].name,
-    );
-    expect(first.querySelector('[data-action="agents.startHereOpen"]')?.getAttribute('href')).toBe(
-      '#preset-alternatives-comparison-pages',
-    );
-    expect(first.querySelector('[data-action="agents.startHereUse"]')?.getAttribute('href')).toBe(
+    const preset = messages.chatAgents.presets['alternatives-comparison-pages'];
+    // The name gets the card's room; what the agent does is on its full card.
+    const open = first.querySelector<HTMLElement>('[data-action="agents.startHereOpen"]')!;
+    expect(open.textContent).toBe(preset.name);
+    expect(open.getAttribute('href')).toBe('#preset-alternatives-comparison-pages');
+    expect(open.getAttribute('title')).toBe(preset.description);
+    expect(open.className).toContain('line-clamp-2');
+    // A short label, so it doesn't take the name's room; its full name for screen readers.
+    const use = first.querySelector<HTMLElement>('[data-action="agents.startHereUse"]')!;
+    expect(use.getAttribute('href')).toBe(
       '/dashboard/agents/new?preset=alternatives-comparison-pages',
     );
+    expect(use.textContent).toBe('Use');
+    expect(use.getAttribute('aria-label')).toBe(`Use this agent: ${preset.name}`);
     // Why these three, behind the (i).
     expect(row()?.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
       'Why these agents',
