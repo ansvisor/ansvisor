@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * Portfolio's read (development plan, item 06): the person's organization's
  * brands, the demo brand left out, each with its week scores, lost prompts,
- * open actions and latest report, read as the person.
+ * open actions, latest report and AI revenue (growth plan item 12), read as
+ * the person.
  */
 
 type Query = [string, ...unknown[]][];
 let queries: Query[];
 let rpcCalls: [string, Record<string, unknown>][];
 let failBrand: string | null;
+let failRevenue: boolean;
 
 const BRANDS = [
   {
@@ -59,19 +61,40 @@ const WEEKS: Record<string, { answers: number; mention_answers: number }[]> = {
   ],
 };
 
+// Analytics' AI purchase revenue by window start: Sedir has Analytics and
+// sales, Orkide has no Analytics data. The four weeks to 8 Dec start on
+// 11 Nov; the four before, on 14 Oct.
+const GA_BRANDS = ['b-sedir'];
+const REVENUE: Record<string, Record<string, number>> = {
+  'b-sedir': { '2026-11-11': 1250.504, '2026-10-14': 1000 },
+};
+
+/** A result the way supabase-js gives it: awaitable, or narrowed with .single(). */
+const result = (value: unknown) => {
+  const promise = Promise.resolve(value);
+  return Object.assign(promise, { single: () => promise });
+};
+
 vi.mock('@/lib/supabase/scoped', () => ({
   dbClient: vi.fn(async () => ({
     rpc: (name: string, args: Record<string, unknown>) => {
       rpcCalls.push([name, args]);
       const brandId = args.p_brand_id as string;
       if (brandId === failBrand) {
-        return Promise.resolve({ data: null, error: { message: 'statement timeout' } });
+        return result({ data: null, error: { message: 'statement timeout' } });
       }
       if (name === 'visibility_lost_prompts') {
-        return Promise.resolve({ data: { lost: brandId }, error: null });
+        return result({ data: { lost: brandId }, error: null });
+      }
+      if (name === 'ga_traffic_totals') {
+        if (failRevenue) return result({ data: null, error: { message: 'statement timeout' } });
+        return result({
+          data: { ai_revenue: REVENUE[brandId]?.[args.p_since as string] ?? 0 },
+          error: null,
+        });
       }
       const week = rpcCalls.filter(([n, a]) => n === name && a.p_brand_id === brandId).length - 1;
-      return Promise.resolve({
+      return result({
         data: { ...WEEKS[brandId][week], citation_answers: 0, position_factor: null },
         error: null,
       });
@@ -89,6 +112,12 @@ vi.mock('@/lib/supabase/scoped', () => ({
         if (table === 'brands') return resolve({ data: BRANDS, error: null });
         if (table === 'actions') {
           return resolve({ count: brandId() === 'b-sedir' ? 5 : 0, error: null });
+        }
+        if (table === 'ga_ai_traffic_stats') {
+          return resolve({
+            data: GA_BRANDS.includes(brandId() as string) ? [{ id: 'g-1' }] : [],
+            error: null,
+          });
         }
         return resolve({
           data: brandId() === 'b-sedir' ? [{ created_at: '2026-12-08T10:00:00Z' }] : [],
@@ -168,6 +197,7 @@ beforeEach(() => {
   queries = [];
   rpcCalls = [];
   failBrand = null;
+  failRevenue = false;
   vi.useFakeTimers({ now: new Date('2026-12-08T12:00:00Z'), toFake: ['Date'] });
 });
 
@@ -195,6 +225,8 @@ describe('getPortfolio', () => {
       lostPrompts: 2,
       openActions: 5,
       lastReport: '2026-12-08T10:00:00Z',
+      // To the cent.
+      aiRevenue: { current: 1250.5, previous: 1000 },
       failed: false,
     });
     expect(brands[1]).toMatchObject({
@@ -209,7 +241,49 @@ describe('getPortfolio', () => {
       lostPrompts: null,
       openActions: 0,
       lastReport: null,
+      // No Analytics data: no revenue read at all.
+      aiRevenue: null,
     });
+    expect(
+      rpcCalls.some(
+        ([name, args]) => name === 'ga_traffic_totals' && args.p_brand_id === 'b-orkide',
+      ),
+    ).toBe(false);
+  });
+
+  it('reads AI revenue for the four weeks the line covers and the four before', async () => {
+    await getPortfolio();
+    expect(
+      rpcCalls
+        .filter(([name, args]) => name === 'ga_traffic_totals' && args.p_brand_id === 'b-sedir')
+        .map(([, args]) => [args.p_since, args.p_until]),
+    ).toEqual([
+      ['2026-11-11', '2026-12-08'],
+      ['2026-10-14', '2026-11-10'],
+    ]);
+  });
+
+  it('shows no revenue for a brand whose Analytics records no purchases from AI', async () => {
+    REVENUE['b-sedir'] = { '2026-11-11': 0, '2026-10-14': 0 };
+    try {
+      const [sedir] = await getPortfolio();
+      expect(sedir.aiRevenue).toBeNull();
+    } finally {
+      REVENUE['b-sedir'] = { '2026-11-11': 1250.504, '2026-10-14': 1000 };
+    }
+  });
+
+  it("keeps a brand's other figures when its revenue can't be read", async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    failRevenue = true;
+    const [sedir] = await getPortfolio();
+    expect(spy).toHaveBeenCalledWith(
+      '[portfolio] AI revenue read failed',
+      'b-sedir',
+      expect.anything(),
+    );
+    spy.mockRestore();
+    expect(sedir).toMatchObject({ failed: false, visibility: 24, aiRevenue: null });
   });
 
   it('reads each week as Visibility reads a 7-day range: the daily rollups', async () => {
