@@ -58,6 +58,16 @@ export default {
     'Elenca quelle a cui nessuna pagina del tuo sito risponde ancora',
   'identify_content_gaps.doneWhen':
     'Hai un breve elenco delle domande di {q} a cui il tuo sito non risponde.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Trova le domande che restano senza risposta su {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'Nei risultati dell’Audit del sito per {first}, leggi cosa hanno trovato questi controlli: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'Nei risultati dell’Audit del sito per {first}, leggi cosa hanno trovato i controlli sui contenuti',
+  'identify_content_gaps.pages.how.list':
+    'Elenca le domande a cui ogni pagina dovrebbe rispondere e non risponde, poi fai lo stesso per le altre',
+  'identify_content_gaps.pages.doneWhen':
+    'Hai le domande a cui rispondere su ciascuna delle pagine {pages}.',
 
   'optimize_content.pageOnly.title': 'Aggiorna {page} perché l’IA possa citarla',
   'optimize_content.pageOnly.how.open': 'Apri {url}',
@@ -127,6 +137,14 @@ export default {
   'add_internal_links.how.link':
     'Aggiungi in ognuna un link a {page}, con parole che dicano a cosa risponde',
   'add_internal_links.doneWhen': 'Almeno due pagine correlate rimandano a {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Parti dalle tue pagine sullo stesso argomento: {from}',
+  'add_internal_links.pages.title': 'Collega {pages} da pagine correlate',
+  'add_internal_links.pages.how.find':
+    'Trova due o tre tue pagine sullo stesso argomento di {first}',
+  'add_internal_links.pages.how.each': 'Fai lo stesso per ciascuna delle altre pagine',
+  'add_internal_links.pages.doneWhen':
+    'Almeno due pagine correlate rimandano a ciascuna delle pagine {pages}.',
 
   'publish_content.title.page': 'Pubblica l’aggiornamento di {page}',
   'publish_content.title.work': 'Pubblica {work}',
@@ -422,6 +440,8 @@ export default {
     other: '{first} ha {n} link interni',
   },
   'analyze_internal_links.how.find': 'Trova le pagine correlate che non rimandano ancora a queste',
+  'analyze_internal_links.how.from':
+    'Verifica se le tue pagine sullo stesso argomento rimandano a {first}: {from}',
   'analyze_internal_links.doneWhen':
     'Sai quali pagine dovrebbero rimandare a ciascuna delle pagine {pages}.',
 

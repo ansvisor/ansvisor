@@ -62,6 +62,16 @@ export default {
   'identify_content_gaps.how.list': 'Die auflisten, die noch keine Seite Ihrer Website beantwortet',
   'identify_content_gaps.doneWhen':
     'Sie haben eine kurze Liste der Fragen in {q}, die Ihre Website nicht beantwortet.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Die Fragen finden, die auf {pages} unbeantwortet bleiben',
+  'identify_content_gaps.pages.how.checks':
+    'In den Website-Audit-Ergebnissen für {first} lesen, was diese Prüfungen gefunden haben: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'In den Website-Audit-Ergebnissen für {first} lesen, was die Inhaltsprüfungen gefunden haben',
+  'identify_content_gaps.pages.how.list':
+    'Die Fragen auflisten, die jede Seite beantworten sollte, aber nicht beantwortet, dann mit den anderen genauso verfahren',
+  'identify_content_gaps.pages.doneWhen':
+    'Sie haben die Fragen, die auf {pages} jeweils zu beantworten sind.',
 
   'optimize_content.pageOnly.title': '{page} aktualisieren, damit KI die Seite zitieren kann',
   'optimize_content.pageOnly.how.open': '{url} öffnen',
@@ -130,6 +140,14 @@ export default {
   'add_internal_links.how.link':
     'Auf jeder einen Link zu {page} einfügen, mit Worten, die sagen, was sie beantwortet',
   'add_internal_links.doneWhen': 'Mindestens zwei verwandte Seiten verlinken auf {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Mit Ihren Seiten zum selben Thema beginnen: {from}',
+  'add_internal_links.pages.title': 'Von verwandten Seiten auf {pages} verlinken',
+  'add_internal_links.pages.how.find':
+    'Zwei oder drei Ihrer Seiten zum selben Thema wie {first} finden',
+  'add_internal_links.pages.how.each': 'Mit jeder der anderen Seiten genauso verfahren',
+  'add_internal_links.pages.doneWhen':
+    'Auf jede der Seiten {pages} verlinken mindestens zwei verwandte Seiten.',
 
   'publish_content.title.page': 'Die Aktualisierung von {page} veröffentlichen',
   'publish_content.title.work': '{work} veröffentlichen',
@@ -438,6 +456,8 @@ export default {
     other: '{first} hat {n} interne Links',
   },
   'analyze_internal_links.how.find': 'Verwandte Seiten finden, die noch nicht auf sie verlinken',
+  'analyze_internal_links.how.from':
+    'Prüfen, ob Ihre Seiten zum selben Thema auf {first} verlinken: {from}',
   'analyze_internal_links.doneWhen':
     'Sie wissen, welche Seiten auf {pages} jeweils verlinken sollten.',
 

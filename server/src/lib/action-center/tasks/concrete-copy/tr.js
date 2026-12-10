@@ -63,6 +63,15 @@ export default {
   'identify_content_gaps.how.list': 'Sitenizde henüz hiçbir sayfanın yanıtlamadıklarını listeleyin',
   'identify_content_gaps.doneWhen':
     '{q} içindeki, sitenizin yanıtlamadığı soruların kısa bir listesi elinizde.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Şu sayfaların yanıtsız bıraktığı soruları bulun: {pages}',
+  'identify_content_gaps.pages.how.checks':
+    '{first} sayfasının Site Denetimi sonuçlarında şu kontrollerin bulduklarını okuyun: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    '{first} sayfasının Site Denetimi sonuçlarında içerik kontrollerinin bulduklarını okuyun',
+  'identify_content_gaps.pages.how.list':
+    'Her sayfanın yanıtlaması gerekip yanıtlamadığı soruları listeleyin, ardından diğer sayfalar için de aynısını yapın',
+  'identify_content_gaps.pages.doneWhen': '{pages} için her sayfada yanıtlanacak sorular elinizde.',
 
   'optimize_content.pageOnly.title':
     '{page} sayfasını AI tarafından alıntılanabilecek şekilde güncelleyin',
@@ -136,6 +145,14 @@ export default {
   'add_internal_links.how.link':
     'Her birine, neyi yanıtladığını anlatan sözcüklerle {page} sayfasına bir bağlantı ekleyin',
   'add_internal_links.doneWhen': 'En az iki ilgili sayfa {page} sayfasına bağlantı veriyor.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Aynı konudaki sayfalarınızla başlayın: {from}',
+  'add_internal_links.pages.title': 'İlgili sayfalardan şu sayfalara bağlantı verin: {pages}',
+  'add_internal_links.pages.how.find':
+    '{first} sayfasıyla aynı konudaki iki ya da üç sayfanızı bulun',
+  'add_internal_links.pages.how.each': 'Diğer sayfaların her biri için de aynısını yapın',
+  'add_internal_links.pages.doneWhen':
+    '{pages} için her sayfaya en az iki ilgili sayfa bağlantı veriyor.',
 
   'publish_content.title.page': '{page} sayfasındaki güncellemeyi yayınlayın',
   'publish_content.title.work': '{work} içeriğini yayınlayın',
@@ -440,6 +457,8 @@ export default {
     'Diğer sayfalarınızdan şu sayfalara verilen bağlantıları sayın: {pages}',
   'analyze_internal_links.how.count': { other: '{first} sayfasının {n} dahili bağlantısı var' },
   'analyze_internal_links.how.find': 'Henüz bu sayfalara bağlantı vermeyen ilgili sayfaları bulun',
+  'analyze_internal_links.how.from':
+    'Aynı konudaki sayfalarınızın {first} sayfasına bağlantı verip vermediğini kontrol edin: {from}',
   'analyze_internal_links.doneWhen':
     '{pages} için her sayfaya hangi sayfaların bağlantı vermesi gerektiğini biliyorsunuz.',
 

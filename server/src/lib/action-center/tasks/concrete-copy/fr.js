@@ -59,6 +59,16 @@ export default {
     'Lister celles auxquelles aucune page de votre site ne répond encore',
   'identify_content_gaps.doneWhen':
     'Vous avez une courte liste des questions de {q} auxquelles votre site ne répond pas.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Trouver les questions laissées sans réponse sur {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'Dans les résultats de l’Audit du site pour {first}, lire ce que ces vérifications ont trouvé : {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'Dans les résultats de l’Audit du site pour {first}, lire ce que les vérifications de contenu ont trouvé',
+  'identify_content_gaps.pages.how.list':
+    'Lister les questions auxquelles chaque page devrait répondre et ne répond pas, puis faire de même pour les autres',
+  'identify_content_gaps.pages.doneWhen':
+    'Vous avez les questions auxquelles répondre sur chacune des pages {pages}.',
 
   'optimize_content.pageOnly.title': 'Mettre à jour {page} pour que l’IA puisse la citer',
   'optimize_content.pageOnly.how.open': 'Ouvrir {url}',
@@ -129,6 +139,14 @@ export default {
   'add_internal_links.how.link':
     'Ajouter sur chacune un lien vers {page}, avec des mots qui disent à quoi elle répond',
   'add_internal_links.doneWhen': 'Au moins deux pages associées renvoient vers {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Commencer par vos pages sur le même sujet : {from}',
+  'add_internal_links.pages.title': 'Créer des liens vers {pages} depuis des pages associées',
+  'add_internal_links.pages.how.find':
+    'Trouver deux ou trois de vos pages sur le même sujet que {first}',
+  'add_internal_links.pages.how.each': 'Faire de même pour chacune des autres pages',
+  'add_internal_links.pages.doneWhen':
+    'Au moins deux pages associées renvoient vers chacune des pages {pages}.',
 
   'publish_content.title.page': 'Publier la mise à jour de {page}',
   'publish_content.title.work': 'Publier {work}',
@@ -437,6 +455,8 @@ export default {
   },
   'analyze_internal_links.how.find':
     'Trouver les pages associées qui ne renvoient pas encore vers elles',
+  'analyze_internal_links.how.from':
+    'Vérifier si vos pages sur le même sujet renvoient vers {first} : {from}',
   'analyze_internal_links.doneWhen':
     'Vous savez quelles pages doivent renvoyer vers chacune des pages {pages}.',
 
