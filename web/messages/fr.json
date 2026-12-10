@@ -3010,6 +3010,13 @@
             "no_title": "La tâche doit contenir du texte avant de pouvoir être envoyée.",
             "no_webhook": "Cette marque n'a aucun webhook actif. Configurez-en un dans Contenu → Paramètres du webhook.",
             "webhook_failed": "Le webhook n'a pas accepté la tâche. Vérifiez ses paramètres et réessayez."
+          },
+          "confirm": {
+            "title": "Envoyer cette tâche vers votre workflow ?",
+            "body": "Elle part vers votre webhook sur {host}, et votre workflow peut la traiter aussitôt. Ansvisor ne peut pas annuler l'envoi.",
+            "bodyNoHost": "Elle part vers votre webhook connecté, et votre workflow peut la traiter aussitôt. Ansvisor ne peut pas annuler l'envoi.",
+            "cancel": "Annuler",
+            "send": "Envoyer"
           }
         },
         "regenerate": {
@@ -15201,8 +15208,8 @@
     "connectWorkflow": "Connecter un workflow",
     "sendConfirm": {
       "title": "Envoyer {count, plural, one {cette opportunité} other {# opportunités}} vers votre workflow ?",
-      "body": "{count, plural, one {Elle part} other {Elles partent}} vers votre webhook sur {host}, et votre workflow peut {count, plural, one {la} other {les}} traiter aussitôt.",
-      "bodyNoHost": "{count, plural, one {Elle part} other {Elles partent}} vers votre webhook connecté, et votre workflow peut {count, plural, one {la} other {les}} traiter aussitôt.",
+      "body": "{count, plural, one {Elle part} other {Elles partent}} vers votre webhook sur {host}, et votre workflow peut {count, plural, one {la} other {les}} traiter aussitôt. Ansvisor ne peut pas annuler l'envoi.",
+      "bodyNoHost": "{count, plural, one {Elle part} other {Elles partent}} vers votre webhook connecté, et votre workflow peut {count, plural, one {la} other {les}} traiter aussitôt. Ansvisor ne peut pas annuler l'envoi.",
       "send": "Envoyer"
     },
     "generateBrief": "Créer le brief",

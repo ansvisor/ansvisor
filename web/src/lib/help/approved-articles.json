@@ -453,6 +453,8 @@
       "keywords": [
         "tasks",
         "task status",
+        "send to webhook",
+        "confirm send",
         "check now",
         "regenerate tasks",
         "done when",
@@ -472,7 +474,7 @@
         "task checks"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -500,7 +502,7 @@
         },
         {
           "heading": "Hand a task on",
-          "text": "From a task you can:\n\n- **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.\n- **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.\n- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers."
+          "text": "From a task you can:\n\n- **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.\n- **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.\n- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. It asks first, naming the webhook's site, such as hooks.zapier.com, since Ansvisor can't undo the send. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers."
         },
         {
           "heading": "Files attached from Chat",
@@ -3958,7 +3960,7 @@
         },
         {
           "heading": "Quick actions on a row",
-          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site; with no webhook set up for opportunities, **Connect a workflow** opens **Webhook Settings** instead;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
+          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site: Ansvisor can't undo a send. Without a webhook, **Connect a workflow** opens **Webhook Settings**;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
         },
         {
           "heading": "Work on many at once",

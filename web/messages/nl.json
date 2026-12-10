@@ -3010,6 +3010,13 @@
             "no_title": "De taak heeft tekst nodig voordat deze kan worden verzonden.",
             "no_webhook": "Dit merk heeft geen actieve webhook. Stel er een in via Content → Webhook-instellingen.",
             "webhook_failed": "De webhook heeft de taak niet geaccepteerd. Controleer de instellingen en probeer het opnieuw."
+          },
+          "confirm": {
+            "title": "Deze taak naar uw workflow versturen?",
+            "body": "De taak gaat naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
+            "bodyNoHost": "De taak gaat naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
+            "cancel": "Annuleren",
+            "send": "Versturen"
           }
         },
         "regenerate": {
@@ -15188,8 +15195,8 @@
     "connectWorkflow": "Workflow koppelen",
     "sendConfirm": {
       "title": "{count, plural, one {Deze kans} other {# kansen}} naar uw workflow versturen?",
-      "body": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag.",
-      "bodyNoHost": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag.",
+      "body": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
+      "bodyNoHost": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag. Ansvisor kan het versturen niet ongedaan maken.",
       "send": "Versturen"
     },
     "generateBrief": "Brief opstellen",

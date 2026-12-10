@@ -3010,6 +3010,13 @@
             "no_title": "タスクを送信するにはテキストが必要です。",
             "no_webhook": "このブランドにはアクティブなWebhookがありません。[コンテンツ] → [Webhook設定] で設定してください。",
             "webhook_failed": "Webhookがタスクを受け入れませんでした。設定を確認して、もう一度お試しください。"
+          },
+          "confirm": {
+            "title": "このタスクをワークフローへ送信しますか？",
+            "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
+            "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
+            "cancel": "キャンセル",
+            "send": "送信"
           }
         },
         "regenerate": {
@@ -15187,8 +15194,8 @@
     "connectWorkflow": "ワークフローを接続",
     "sendConfirm": {
       "title": "{count, plural, other {#件のオポチュニティ}}をワークフローへ送信しますか？",
-      "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。",
-      "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。",
+      "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
+      "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
       "send": "送信"
     },
     "generateBrief": "ブリーフを作成",

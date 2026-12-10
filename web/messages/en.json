@@ -3011,6 +3011,13 @@
             "no_title": "The task needs text before it can be sent.",
             "no_webhook": "This brand has no active webhook. Set one up in Content → Webhook Settings.",
             "webhook_failed": "The webhook didn't accept the task. Check its settings and try again."
+          },
+          "confirm": {
+            "title": "Send this task to your workflow?",
+            "body": "It goes to your webhook at {host}, and your workflow can act on it right away. Ansvisor can't undo the send.",
+            "bodyNoHost": "It goes to your connected webhook, and your workflow can act on it right away. Ansvisor can't undo the send.",
+            "cancel": "Cancel",
+            "send": "Send"
           }
         },
         "regenerate": {
@@ -14807,8 +14814,8 @@
     "connectWorkflow": "Connect a workflow",
     "sendConfirm": {
       "title": "Send {count, plural, one {this opportunity} other {# opportunities}} to your workflow?",
-      "body": "{count, plural, one {It goes} other {They go}} to your webhook at {host}, and your workflow can act on {count, plural, one {it} other {them}} right away.",
-      "bodyNoHost": "{count, plural, one {It goes} other {They go}} to your connected webhook, and your workflow can act on {count, plural, one {it} other {them}} right away.",
+      "body": "{count, plural, one {It goes} other {They go}} to your webhook at {host}, and your workflow can act on {count, plural, one {it} other {them}} right away. Ansvisor can't undo the send.",
+      "bodyNoHost": "{count, plural, one {It goes} other {They go}} to your connected webhook, and your workflow can act on {count, plural, one {it} other {them}} right away. Ansvisor can't undo the send.",
       "send": "Send"
     },
     "generateBrief": "Build brief",

@@ -3010,6 +3010,13 @@
             "no_title": "Die Aufgabe benötigt Text, bevor sie gesendet werden kann.",
             "no_webhook": "Diese Marke hat keinen aktiven Webhook. Richten Sie einen unter Inhalte → Webhook-Einstellungen ein.",
             "webhook_failed": "Der Webhook hat die Aufgabe nicht akzeptiert. Prüfen Sie die Einstellungen und versuchen Sie es erneut."
+          },
+          "confirm": {
+            "title": "Diese Aufgabe an Ihren Workflow senden?",
+            "body": "Sie geht an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+            "bodyNoHost": "Sie geht an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+            "cancel": "Abbrechen",
+            "send": "Senden"
           }
         },
         "regenerate": {
@@ -15198,8 +15205,8 @@
     "connectWorkflow": "Workflow verbinden",
     "sendConfirm": {
       "title": "{count, plural, one {Diese Chance} other {# Chancen}} an Ihren Workflow senden?",
-      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten.",
-      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten.",
+      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
       "send": "Senden"
     },
     "generateBrief": "Briefing erstellen",

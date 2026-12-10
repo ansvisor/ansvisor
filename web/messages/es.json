@@ -3010,6 +3010,13 @@
             "no_title": "La tarea necesita texto para poder enviarse.",
             "no_webhook": "Esta marca no tiene ningún webhook activo. Configure uno en Contenido → Ajustes de webhook.",
             "webhook_failed": "El webhook no aceptó la tarea. Compruebe su configuración e inténtelo de nuevo."
+          },
+          "confirm": {
+            "title": "¿Enviar esta tarea a su flujo de trabajo?",
+            "body": "Se envía a su webhook en {host}, y su flujo de trabajo puede procesarla de inmediato. Ansvisor no puede deshacer el envío.",
+            "bodyNoHost": "Se envía a su webhook conectado, y su flujo de trabajo puede procesarla de inmediato. Ansvisor no puede deshacer el envío.",
+            "cancel": "Cancelar",
+            "send": "Enviar"
           }
         },
         "regenerate": {
@@ -15192,8 +15199,8 @@
     "connectWorkflow": "Conectar un flujo de trabajo",
     "sendConfirm": {
       "title": "¿Enviar {count, plural, one {esta oportunidad} other {# oportunidades}} a su flujo de trabajo?",
-      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
-      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
+      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato. Ansvisor no puede deshacer el envío.",
+      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato. Ansvisor no puede deshacer el envío.",
       "send": "Enviar"
     },
     "generateBrief": "Crear brief",

@@ -2,21 +2,26 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { API_BASE_URL } from '@/config/api';
+import { webhookHost, type WorkflowDestination } from '@/lib/content/workflow-destination';
 
 /**
- * Whether the brand has an active webhook to send a task to (AC-004). Reads
- * only that: the drawer has no business with the URL or the secret.
+ * Whether the brand has an active webhook to send a task to (AC-004), and
+ * the host of its address for the drawer's question (UX-02). Never the full
+ * URL or the secret: the drawer has no business with them.
  */
-export async function hasActiveWebhook(brandId: string): Promise<boolean> {
+export async function getTaskWebhook(brandId: string): Promise<WorkflowDestination> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('webhook_configs')
-    .select('id, events')
+    .select('webhook_url, events')
     .eq('brand_id', brandId)
     .eq('is_active', true)
     .limit(1);
-  if (error) return false;
-  return (data ?? []).some((config) => config.events?.includes('action_task.sent'));
+  if (error) return { ready: false, host: null };
+  const config = (data ?? []).find((row) => row.events?.includes('action_task.sent'));
+  return config
+    ? { ready: true, host: webhookHost(config.webhook_url) }
+    : { ready: false, host: null };
 }
 
 /**
