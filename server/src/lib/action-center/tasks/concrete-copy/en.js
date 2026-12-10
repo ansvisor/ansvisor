@@ -311,4 +311,109 @@ export default {
   'validate_topic_sov.how.compare': 'Compare each prompt’s days seen on each platform with today',
   'validate_topic_sov.doneWhen':
     'You’re seen more often on the prompts in {topic} than when the action opened.',
+
+  // The technical and Site Audit tasks (AC queue 1). pages: the first pages
+  // by path, and how many more; first: the first page's path (firstUrl: its
+  // address); checks: the failing checks, as Site Audit names them; bots:
+  // the AI bots robots.txt blocks; firewall: those a firewall or CDN refused;
+  // robots: the site's robots.txt; types: the structured data types found;
+  // canonical: the address a canonical tag points to (to: where that
+  // redirects); status: the HTTP status AI visitors get; redirect: the
+  // working page to send them to; n: a count.
+  // Pages listed by path before how many more (AC queue 1).
+  'pages.more': {
+    one: '{list} and {n} more',
+    other: '{list} and {n} more',
+  },
+  'identify_target_pages.pages.title': 'Confirm the pages to work on: {pages}',
+  'identify_target_pages.pages.how.open': 'Open {pages}',
+  'identify_target_pages.pages.how.age': {
+    one: 'The oldest was last updated {n} day ago',
+    other: 'The oldest was last updated {n} days ago',
+  },
+  'identify_target_pages.pages.how.drop': 'Leave out any that are gone or no longer matter',
+  'identify_target_pages.pages.doneWhen': 'You have the list of pages to change.',
+
+  'analyze_site_audit.title': 'Open the Site Audit results for {pages}',
+  'analyze_site_audit.where': 'Site Audit, page by page',
+  'analyze_site_audit.how.open': 'Open the latest audit of {first}, then each of the others',
+  'analyze_site_audit.how.checks': 'Note where each of these fails: {checks}',
+  'analyze_site_audit.how.list': 'Note each failing check and the page it fails on',
+  'analyze_site_audit.doneWhen': 'You know what fails on each of {pages}.',
+
+  'prioritize_targets.pages.title': 'Put {pages} in order, the most important first',
+  'prioritize_targets.pages.how.visits': 'Start with the pages AI answers cite or send visits to',
+  'prioritize_targets.pages.how.checks': 'Then the pages that fail the most checks',
+  'prioritize_targets.pages.doneWhen': 'You have the order to work through {pages} in.',
+
+  'fix_technical_issue.title': 'Fix the failing checks on {pages}',
+  'fix_technical_issue.how.checks': 'Fix {checks}, starting on {first}',
+  'fix_technical_issue.how.each': 'Open each page’s audit and fix what fails, starting on {first}',
+  'fix_technical_issue.how.live': 'Publish the changes',
+  'fix_technical_issue.doneWhen': 'The fixes are live on {pages}.',
+
+  'fix_crawler_access.title.bots': 'Let {bots} crawl {pages}',
+  'fix_crawler_access.title': 'Let AI crawlers reach {pages}',
+  'fix_crawler_access.how.robots': 'In {robots}, remove the Disallow rules for {bots}',
+  'fix_crawler_access.how.robotsAny': 'Check {robots} for rules that keep AI crawlers out',
+  'fix_crawler_access.how.firewall': 'Ask whoever runs your firewall or CDN to let {firewall} in',
+  'fix_crawler_access.how.check': 'Open {first} without logging in and check that it loads',
+  'fix_crawler_access.doneWhen.bots': '{bots} can crawl {pages}.',
+  'fix_crawler_access.doneWhen': 'AI crawlers can reach {pages}.',
+
+  'fix_structured_data.title': 'Fix the structured data on {pages}',
+  'fix_structured_data.how.types': 'Keep the {types} markup the pages have, and make it valid',
+  'fix_structured_data.how.add':
+    'Add JSON-LD that says what each page is, such as Organization, Product, Article or FAQPage',
+  'fix_structured_data.how.checks': 'Fix what Site Audit flags: {checks}',
+  'fix_structured_data.how.test': 'Test {first} in Google’s Rich Results Test',
+  'fix_structured_data.doneWhen': 'Each of {pages} has valid structured data.',
+
+  'fix_canonical.title': 'Fix the canonical tag on {pages}',
+  'fix_canonical.how.missing': 'Add a canonical tag to {first} that points to {firstUrl}',
+  'fix_canonical.how.invalid': 'The canonical tag on {first} is malformed: point it to {firstUrl}',
+  'fix_canonical.how.other_host':
+    'The canonical tag on {first} points to {canonical}, on another site: point it to {firstUrl}',
+  'fix_canonical.how.redirect.to':
+    'The canonical tag on {first} points to a redirect: point it to {to}, where it ends',
+  'fix_canonical.how.redirect':
+    'The canonical tag on {first} points to a redirect: point it to the page it ends on',
+  'fix_canonical.how.noindex':
+    'The canonical tag on {first} points to {canonical}, a noindex page: point it to {firstUrl}',
+  'fix_canonical.how.not_found':
+    'The canonical tag on {first} points to {canonical}, which doesn’t exist: point it to {firstUrl}',
+  'fix_canonical.how.error_status':
+    'The canonical tag on {first} points to {canonical}, which returns an error: point it to {firstUrl}',
+  'fix_canonical.how.point': 'Point the canonical tag on {first} to {firstUrl}',
+  'fix_canonical.how.others': 'Check the canonical tag on the other pages the same way',
+  'fix_canonical.doneWhen':
+    'Each of {pages} names itself, or the live page it belongs to, as canonical.',
+
+  'fix_broken_target.title': 'Fix the cited pages that don’t load: {pages}',
+  'fix_broken_target.how.status': 'AI visitors to {first} get a {status}',
+  'fix_broken_target.how.redirect': 'Redirect {first} to {redirect}, the closest working page',
+  'fix_broken_target.how.restore': 'Bring {first} back, or redirect it to the closest working page',
+  'fix_broken_target.how.others': 'Do the same for the other pages',
+  'fix_broken_target.doneWhen': 'Each of {pages} loads, or redirects to a working page.',
+
+  'analyze_entity_signals.title': 'Check how {pages} describe your brand',
+  'analyze_entity_signals.how.open': 'Open {first} and read what it says about your brand',
+  'analyze_entity_signals.how.compare':
+    'Compare its name, description and links with your About page',
+  'analyze_entity_signals.how.note': 'Note what is missing or says something different',
+  'analyze_entity_signals.doneWhen': 'You have a list of what to change on {pages}.',
+
+  'analyze_internal_links.title': 'Count the links to {pages} from your other pages',
+  'analyze_internal_links.how.count': {
+    one: '{first} has {n} internal link',
+    other: '{first} has {n} internal links',
+  },
+  'analyze_internal_links.how.find': 'Find related pages that don’t link to them yet',
+  'analyze_internal_links.doneWhen': 'You have the pages that should link to each of {pages}.',
+
+  'validate_technical_fix.title': 'Run Site Audit on {pages} again',
+  'validate_technical_fix.where': 'Site Audit',
+  'validate_technical_fix.how.wait': 'Once the changes are live, audit each page again',
+  'validate_technical_fix.how.checks': 'Check that these now pass: {checks}',
+  'validate_technical_fix.doneWhen': 'What failed now passes on {pages}.',
 };

@@ -18,17 +18,39 @@
  *  - done when: a task's own Done when, or its template's (every template
  *    task has one on the web, en.json actionCenter.taskDoneWhen).
  *
- * Two parts are measured, not enforced yet, and kept on the action's
- * `created` event so each kind's gap can be read: whether a working step
- * names its target (`steps`), and whether the place is an address or a site
- * rather than answers (`address`). Each kind's check becomes enforced once
- * its steps name their targets.
+ * Two parts are measured, and kept on the action's `created` event so each
+ * kind's gap can be read: whether a working step names its target (`steps`),
+ * and whether the place is an address or a site rather than answers
+ * (`address`). `steps` is enforced, as a fifth part, for the kinds in
+ * STEPS_REQUIRED: each PR that makes a kind's steps name their targets adds
+ * it there (AC queue, 12-10).
  *
  * Pure: the caller plans the tasks (tasks/plan.js) and decides what to do.
  */
 
 /** The parts an action is held for, in the order they are reported. */
-export const NET_ACTION_PARTS = Object.freeze(['targets', 'evidence', 'place', 'doneWhen']);
+export const NET_ACTION_PARTS = Object.freeze([
+  'targets',
+  'evidence',
+  'place',
+  'doneWhen',
+  'steps',
+]);
+
+/**
+ * The kinds held when no working step names their target: those whose steps
+ * do (AC queue 1, 12-10: the technical and Site Audit fixes).
+ */
+export const STEPS_REQUIRED = Object.freeze(
+  new Set([
+    'fix_broken_citation_targets',
+    'fix_canonical_tags',
+    'fix_crawler_access',
+    'fix_entity_signals',
+    'fix_low_scores',
+    'fix_structured_data',
+  ]),
+);
 
 /** Targets whose answers or search results are where their work shows. */
 const ANSWER_ENTITIES = new Set([
@@ -77,27 +99,27 @@ function namesAddress(payload, plan) {
 /**
  * Whether an action is net, and what it lacks.
  *
- * @param {{ payload?: Record<string, unknown>, plan?: object[], signals?: object[] }} action
- *   `plan`: planTasks' output, each with `taskKey`, `title` (its concrete
- *   one, else null) and `details`
+ * @param {{ kind?: string, payload?: Record<string, unknown>, plan?: object[], signals?: object[] }} action
+ *   `kind`: its definition's id, for STEPS_REQUIRED; `plan`: planTasks'
+ *   output, each with `taskKey`, `title` (its concrete one, else null) and
+ *   `details`
  * @returns {{ missing: string[], named: { steps: boolean, address: boolean } }}
  *   `missing`: the parts it is held for, in NET_ACTION_PARTS' order; empty
  *   when it may be published
  */
-export function netAction({ payload = {}, plan = [], signals = [] }) {
+export function netAction({ kind, payload = {}, plan = [], signals = [] }) {
   const targets = namesTargets(payload);
   const address = namesAddress(payload, plan);
+  const steps = plan.some((task) => !measures(task.taskKey) && task.title);
   const has = {
     targets,
     evidence: list(signals).some((signal) => signal && signal.id),
     place: address || (targets && ANSWER_ENTITIES.has(payload.targetEntity)),
     doneWhen: plan.some((task) => text(task.details?.doneWhen) || task.details?.check),
+    steps: steps || !STEPS_REQUIRED.has(kind),
   };
   return {
     missing: NET_ACTION_PARTS.filter((part) => !has[part]),
-    named: {
-      steps: plan.some((task) => !measures(task.taskKey) && task.title),
-      address,
-    },
+    named: { steps, address },
   };
 }

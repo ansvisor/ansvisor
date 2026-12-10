@@ -9,7 +9,7 @@ vi.mock('../pulse/metrics.js', () => ({ computePulseMetrics: vi.fn() }));
 import { loadDefinitions } from './definitions/index.js';
 import { SOURCES } from './sources.js';
 import { planTasks } from './tasks/plan.js';
-import { NET_ACTION_PARTS, netAction } from './net-action.js';
+import { NET_ACTION_PARTS, STEPS_REQUIRED, netAction } from './net-action.js';
 
 const definitions = (await loadDefinitions()).filter((definition) => definition.enabled !== false);
 
@@ -80,7 +80,7 @@ function actionFor(definition, { count, siteType, work }) {
       ? { prompts: PROMPTS.map((p) => ({ id: p.id, text: p.label })), siteType, pages: [] }
       : null,
   });
-  return { payload, plan, signals };
+  return { kind: definition.id, payload, plan, signals };
 }
 
 /**
@@ -98,12 +98,6 @@ const STEPS_NOT_NAMED_YET = [
   'earn_third_party_citations',
   'earn_third_party_presence',
   'expand_country_visibility',
-  'fix_broken_citation_targets',
-  'fix_canonical_tags',
-  'fix_crawler_access',
-  'fix_entity_signals',
-  'fix_low_scores',
-  'fix_structured_data',
   'improve_low_ctr_pages',
   'protect_organic_on_ai_pages',
   'recover_after_competitor_gains',
@@ -189,7 +183,33 @@ describe('netAction', () => {
   });
 
   it('reports every missing part, in order', () => {
-    expect(netAction({ payload: {}, plan: [], signals: [] }).missing).toEqual(NET_ACTION_PARTS);
+    expect(
+      netAction({ kind: 'fix_low_scores', payload: {}, plan: [], signals: [] }).missing,
+    ).toEqual(NET_ACTION_PARTS);
+  });
+
+  /** AC queue 1: a kind whose steps name their targets is held when they don't. */
+  it('holds a kind in STEPS_REQUIRED whose working steps name nothing', () => {
+    const pages = {
+      targetEntity: 'pages',
+      targetCount: 1,
+      targets: [{ id: 'https://site.example/pricing', label: 'Pricing' }],
+    };
+    const plan = [
+      task({ taskKey: 'fix_canonical', title: null }),
+      task({ taskKey: 'validate_technical_fix', title: 'Run Site Audit on /pricing again' }),
+    ];
+    const action = { kind: 'fix_canonical_tags', payload: pages, plan, signals: evidence };
+    expect(netAction(action)).toEqual({
+      missing: ['steps'],
+      named: { steps: false, address: true },
+    });
+    // Another kind, not yet required: measured only.
+    expect(netAction({ ...action, kind: 'improve_low_ctr_pages' }).missing).toEqual([]);
+  });
+
+  it('requires steps only of kinds whose steps name their targets', () => {
+    for (const kind of STEPS_REQUIRED) expect(STEPS_NOT_NAMED_YET).not.toContain(kind);
   });
 
   it("measures, but doesn't hold for, steps that don't name their targets", () => {

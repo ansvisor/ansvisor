@@ -285,4 +285,104 @@ export default {
     'قارن عدد الأيام التي ظهرت فيها في كل Prompt على كل منصة بما هو عليه اليوم',
   'validate_topic_sov.doneWhen':
     'تظهر في الـ Prompts ضمن {topic} أكثر مما كنت تظهر عند فتح الإجراء.',
+
+  // The technical and Site Audit tasks (AC queue 1); en.js describes the values.
+  'pages.more': {
+    one: '{list} و{n} أخرى',
+    other: '{list} و{n} أخرى',
+  },
+  'identify_target_pages.pages.title': 'تأكيد الصفحات التي ستعمل عليها: {pages}',
+  'identify_target_pages.pages.how.open': 'افتح {pages}',
+  'identify_target_pages.pages.how.age': {
+    one: 'عدد الأيام منذ آخر تحديث لأقدم صفحة: {n}',
+    other: 'عدد الأيام منذ آخر تحديث لأقدم صفحة: {n}',
+  },
+  'identify_target_pages.pages.how.drop': 'استبعد الصفحات التي لم تعد موجودة أو لم تعد مهمة',
+  'identify_target_pages.pages.doneWhen': 'لديك قائمة الصفحات المطلوب تغييرها.',
+
+  'analyze_site_audit.title': 'فتح نتائج تدقيق الموقع لـ {pages}',
+  'analyze_site_audit.where': 'تدقيق الموقع، صفحة بصفحة',
+  'analyze_site_audit.how.open': 'افتح أحدث تدقيق لـ {first}، ثم تدقيق كل صفحة من الصفحات الأخرى',
+  'analyze_site_audit.how.checks': 'دوّن أين يفشل كل فحص من هذه الفحوصات: {checks}',
+  'analyze_site_audit.how.list': 'دوّن كل فحص فاشل والصفحة التي يفشل فيها',
+  'analyze_site_audit.doneWhen': 'تعرف ما الذي يفشل في كل صفحة من {pages}.',
+
+  'prioritize_targets.pages.title': 'ترتيب {pages} حسب الأهمية، الأهم أولًا',
+  'prioritize_targets.pages.how.visits':
+    'ابدأ بالصفحات التي تستشهد بها إجابات الذكاء الاصطناعي أو ترسل إليها الزيارات',
+  'prioritize_targets.pages.how.checks': 'ثم الصفحات التي تفشل في أكبر عدد من الفحوصات',
+  'prioritize_targets.pages.doneWhen': 'لديك الترتيب الذي ستعمل به على {pages}.',
+
+  'fix_technical_issue.title': 'إصلاح الفحوصات الفاشلة في {pages}',
+  'fix_technical_issue.how.checks': 'أصلح {checks}، بدءًا من {first}',
+  'fix_technical_issue.how.each': 'افتح تدقيق كل صفحة وأصلح ما يفشل، بدءًا من {first}',
+  'fix_technical_issue.how.live': 'انشر التغييرات',
+  'fix_technical_issue.doneWhen': 'الإصلاحات منشورة على {pages}.',
+
+  'fix_crawler_access.title.bots': 'السماح لـ {bots} بالزحف إلى {pages}',
+  'fix_crawler_access.title': 'السماح لزواحف الذكاء الاصطناعي بالوصول إلى {pages}',
+  'fix_crawler_access.how.robots': 'في {robots}، احذف قواعد Disallow الخاصة بـ {bots}',
+  'fix_crawler_access.how.robotsAny': 'تحقق من وجود قواعد في {robots} تمنع زواحف الذكاء الاصطناعي',
+  'fix_crawler_access.how.firewall':
+    'اطلب من المسؤول عن جدار الحماية أو CDN لديك السماح بمرور {firewall}',
+  'fix_crawler_access.how.check': 'افتح {first} دون تسجيل الدخول وتحقق من أنها تُحمَّل',
+  'fix_crawler_access.doneWhen.bots': 'يمكن لـ {bots} الزحف إلى {pages}.',
+  'fix_crawler_access.doneWhen': 'يمكن لزواحف الذكاء الاصطناعي الوصول إلى {pages}.',
+
+  'fix_structured_data.title': 'إصلاح البيانات المنظمة في {pages}',
+  'fix_structured_data.how.types': 'احتفظ بترميز {types} الموجود في الصفحات واجعله صالحًا',
+  'fix_structured_data.how.add':
+    'أضف JSON-LD يوضح ماهية كل صفحة، مثل Organization أو Product أو Article أو FAQPage',
+  'fix_structured_data.how.checks': 'أصلح ما يشير إليه تدقيق الموقع: {checks}',
+  'fix_structured_data.how.test':
+    'اختبر {first} في اختبار النتائج المميزة (Rich Results Test) من Google',
+  'fix_structured_data.doneWhen': 'تحتوي كل صفحة من {pages} على بيانات منظمة صالحة.',
+
+  'fix_canonical.title': 'إصلاح وسم canonical في {pages}',
+  'fix_canonical.how.missing': 'أضف إلى {first} وسم canonical يشير إلى {firstUrl}',
+  'fix_canonical.how.invalid':
+    'وسم canonical في {first} مكتوب بصيغة غير صحيحة: اجعله يشير إلى {firstUrl}',
+  'fix_canonical.how.other_host':
+    'وسم canonical في {first} يشير إلى {canonical} على موقع آخر: اجعله يشير إلى {firstUrl}',
+  'fix_canonical.how.redirect.to':
+    'وسم canonical في {first} يشير إلى إعادة توجيه: اجعله يشير إلى {to}، حيث تنتهي',
+  'fix_canonical.how.redirect':
+    'وسم canonical في {first} يشير إلى إعادة توجيه: اجعله يشير إلى الصفحة التي تنتهي عندها',
+  'fix_canonical.how.noindex':
+    'وسم canonical في {first} يشير إلى {canonical}، وهي صفحة noindex: اجعله يشير إلى {firstUrl}',
+  'fix_canonical.how.not_found':
+    'وسم canonical في {first} يشير إلى {canonical}، وهي غير موجودة: اجعله يشير إلى {firstUrl}',
+  'fix_canonical.how.error_status':
+    'وسم canonical في {first} يشير إلى {canonical}، التي تُرجع خطأ: اجعله يشير إلى {firstUrl}',
+  'fix_canonical.how.point': 'اجعل وسم canonical في {first} يشير إلى {firstUrl}',
+  'fix_canonical.how.others': 'تحقق من وسم canonical في الصفحات الأخرى بالطريقة نفسها',
+  'fix_canonical.doneWhen':
+    'تحدد كل صفحة من {pages} نفسها، أو الصفحة المنشورة التي تنتمي إليها، بوصفها canonical.',
+
+  'fix_broken_target.title': 'إصلاح الصفحات المستشهد بها التي لا تُحمَّل: {pages}',
+  'fix_broken_target.how.status': 'يتلقى زوار الذكاء الاصطناعي لـ {first} الرمز {status}',
+  'fix_broken_target.how.redirect': 'أعد توجيه {first} إلى {redirect}، أقرب صفحة تعمل',
+  'fix_broken_target.how.restore': 'أعد {first}، أو أعد توجيهها إلى أقرب صفحة تعمل',
+  'fix_broken_target.how.others': 'افعل الشيء نفسه مع الصفحات الأخرى',
+  'fix_broken_target.doneWhen': 'تُحمَّل كل صفحة من {pages}، أو تُعيد التوجيه إلى صفحة تعمل.',
+
+  'analyze_entity_signals.title': 'التحقق من كيفية وصف {pages} لعلامتك التجارية',
+  'analyze_entity_signals.how.open': 'افتح {first} واقرأ ما تقوله عن علامتك التجارية',
+  'analyze_entity_signals.how.compare': 'قارن الاسم والوصف والروابط فيها بصفحة «من نحن»',
+  'analyze_entity_signals.how.note': 'دوّن ما ينقص أو ما يقول شيئًا مختلفًا',
+  'analyze_entity_signals.doneWhen': 'لديك قائمة بما يجب تغييره في {pages}.',
+
+  'analyze_internal_links.title': 'إحصاء الروابط إلى {pages} من صفحاتك الأخرى',
+  'analyze_internal_links.how.count': {
+    one: 'عدد الروابط الداخلية لـ {first}: {n}',
+    other: 'عدد الروابط الداخلية لـ {first}: {n}',
+  },
+  'analyze_internal_links.how.find': 'ابحث عن الصفحات ذات الصلة التي لا ترتبط بها بعد',
+  'analyze_internal_links.doneWhen': 'لديك الصفحات التي ينبغي أن ترتبط بكل صفحة من {pages}.',
+
+  'validate_technical_fix.title': 'تشغيل تدقيق الموقع مجددًا على {pages}',
+  'validate_technical_fix.where': 'تدقيق الموقع',
+  'validate_technical_fix.how.wait': 'بعد نشر التغييرات، دقّق كل صفحة مجددًا',
+  'validate_technical_fix.how.checks': 'تحقق من أن هذه الفحوصات تنجح الآن: {checks}',
+  'validate_technical_fix.doneWhen': 'ما كان يفشل ينجح الآن في {pages}.',
 };

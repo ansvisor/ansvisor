@@ -250,4 +250,90 @@ export default {
   'validate_topic_sov.how.wait': '页面上线后，等待两周的运行数据',
   'validate_topic_sov.how.compare': '将您在每个 Prompt、每个平台上出现的天数与今天对比',
   'validate_topic_sov.doneWhen': '您在 {topic} 中的 Prompt 上出现的频率高于行动开启时。',
+
+  // The technical and Site Audit tasks (AC queue 1); en.js describes the values.
+  'pages.more': { other: '{list} 及另外 {n} 个页面' },
+  'identify_target_pages.pages.title': '确认要处理的页面：{pages}',
+  'identify_target_pages.pages.how.open': '打开 {pages}',
+  'identify_target_pages.pages.how.age': { other: '其中最旧的页面上次更新于 {n} 天前' },
+  'identify_target_pages.pages.how.drop': '剔除已不存在或不再重要的页面',
+  'identify_target_pages.pages.doneWhen': '您已有一份要修改的页面清单。',
+
+  'analyze_site_audit.title': '打开 {pages} 的网站审计结果',
+  'analyze_site_audit.where': '网站审计，逐页查看',
+  'analyze_site_audit.how.open': '先打开 {first} 的最新审计，再逐一打开其他页面的审计',
+  'analyze_site_audit.how.checks': '记下以下每项检查在哪些页面未通过：{checks}',
+  'analyze_site_audit.how.list': '记下每项未通过的检查及其所在页面',
+  'analyze_site_audit.doneWhen': '您清楚 {pages} 中每个页面有哪些检查未通过。',
+
+  'prioritize_targets.pages.title': '按重要性为 {pages} 排序，最重要的在前',
+  'prioritize_targets.pages.how.visits': '先处理被 AI 回答引用或从 AI 回答获得访问的页面',
+  'prioritize_targets.pages.how.checks': '再处理未通过检查最多的页面',
+  'prioritize_targets.pages.doneWhen': '您已确定处理 {pages} 的顺序。',
+
+  'fix_technical_issue.title': '修复 {pages} 上未通过的检查',
+  'fix_technical_issue.how.checks': '从 {first} 开始，修复 {checks}',
+  'fix_technical_issue.how.each': '从 {first} 开始，打开每个页面的审计并修复未通过的项目',
+  'fix_technical_issue.how.live': '发布更改',
+  'fix_technical_issue.doneWhen': '{pages} 上的修复已上线。',
+
+  'fix_crawler_access.title.bots': '允许 {bots} 抓取 {pages}',
+  'fix_crawler_access.title': '让 AI 爬虫能够访问 {pages}',
+  'fix_crawler_access.how.robots': '在 {robots} 中删除针对 {bots} 的 Disallow 规则',
+  'fix_crawler_access.how.robotsAny': '检查 {robots} 中是否有阻止 AI 爬虫的规则',
+  'fix_crawler_access.how.firewall': '请负责您防火墙或 CDN 的人员放行 {firewall}',
+  'fix_crawler_access.how.check': '在未登录的状态下打开 {first}，确认页面能正常加载',
+  'fix_crawler_access.doneWhen.bots': '{bots} 能够抓取 {pages}。',
+  'fix_crawler_access.doneWhen': 'AI 爬虫能够访问 {pages}。',
+
+  'fix_structured_data.title': '修复 {pages} 上的结构化数据',
+  'fix_structured_data.how.types': '保留页面现有的 {types} 标记，并使其有效',
+  'fix_structured_data.how.add':
+    '添加说明每个页面是什么的 JSON-LD，例如 Organization、Product、Article 或 FAQPage',
+  'fix_structured_data.how.checks': '修复网站审计标出的问题：{checks}',
+  'fix_structured_data.how.test': '用 Google 的富媒体搜索结果测试检查 {first}',
+  'fix_structured_data.doneWhen': '{pages} 中的每个页面都有有效的结构化数据。',
+
+  'fix_canonical.title': '修复 {pages} 上的 canonical 标签',
+  'fix_canonical.how.missing': '为 {first} 添加指向 {firstUrl} 的 canonical 标签',
+  'fix_canonical.how.invalid': '{first} 上的 canonical 标签格式有误：将其指向 {firstUrl}',
+  'fix_canonical.how.other_host':
+    '{first} 上的 canonical 标签指向其他网站的 {canonical}：将其指向 {firstUrl}',
+  'fix_canonical.how.redirect.to':
+    '{first} 上的 canonical 标签指向一个重定向：将其指向重定向的最终地址 {to}',
+  'fix_canonical.how.redirect':
+    '{first} 上的 canonical 标签指向一个重定向：将其指向重定向最终到达的页面',
+  'fix_canonical.how.noindex':
+    '{first} 上的 canonical 标签指向 noindex 页面 {canonical}：将其指向 {firstUrl}',
+  'fix_canonical.how.not_found':
+    '{first} 上的 canonical 标签指向不存在的 {canonical}：将其指向 {firstUrl}',
+  'fix_canonical.how.error_status':
+    '{first} 上的 canonical 标签指向返回错误的 {canonical}：将其指向 {firstUrl}',
+  'fix_canonical.how.point': '将 {first} 上的 canonical 标签指向 {firstUrl}',
+  'fix_canonical.how.others': '用同样的方法检查其他页面的 canonical 标签',
+  'fix_canonical.doneWhen': '{pages} 中的每个页面都将自身或其所属的已上线页面设为 canonical。',
+
+  'fix_broken_target.title': '修复无法加载的被引用页面：{pages}',
+  'fix_broken_target.how.status': '访问 {first} 的 AI 访客收到的是 {status}',
+  'fix_broken_target.how.redirect': '将 {first} 重定向到最接近的可用页面 {redirect}',
+  'fix_broken_target.how.restore': '恢复 {first}，或将其重定向到最接近的可用页面',
+  'fix_broken_target.how.others': '对其他页面执行同样的操作',
+  'fix_broken_target.doneWhen': '{pages} 中的每个页面都能加载，或重定向到可用页面。',
+
+  'analyze_entity_signals.title': '检查 {pages} 如何描述您的品牌',
+  'analyze_entity_signals.how.open': '打开 {first}，阅读其中关于您品牌的内容',
+  'analyze_entity_signals.how.compare': '将其中的名称、描述和链接与您的“关于我们”页面对比',
+  'analyze_entity_signals.how.note': '记下缺失或说法不一致的内容',
+  'analyze_entity_signals.doneWhen': '您已有一份 {pages} 上需要修改的内容清单。',
+
+  'analyze_internal_links.title': '统计您其他页面指向 {pages} 的链接',
+  'analyze_internal_links.how.count': { other: '{first} 有 {n} 个内部链接' },
+  'analyze_internal_links.how.find': '找出尚未链接到这些页面的相关页面',
+  'analyze_internal_links.doneWhen': '您清楚哪些页面应链接到 {pages} 中的每个页面。',
+
+  'validate_technical_fix.title': '对 {pages} 重新运行网站审计',
+  'validate_technical_fix.where': '网站审计',
+  'validate_technical_fix.how.wait': '更改上线后，重新审计每个页面',
+  'validate_technical_fix.how.checks': '确认以下检查现已通过：{checks}',
+  'validate_technical_fix.doneWhen': '{pages} 上之前未通过的检查现已通过。',
 };

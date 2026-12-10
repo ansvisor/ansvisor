@@ -327,4 +327,116 @@ export default {
     'Vergelijk per prompt het aantal dagen dat u op elk platform wordt gezien met vandaag',
   'validate_topic_sov.doneWhen':
     'U wordt vaker gezien bij de prompts in {topic} dan toen de actie werd geopend.',
+
+  // The technical and Site Audit tasks (AC queue 1; en.js explains the values).
+  'pages.more': {
+    one: '{list} en nog {n}',
+    other: '{list} en nog {n}',
+  },
+  'identify_target_pages.pages.title': 'Bevestig de pagina’s om aan te werken: {pages}',
+  'identify_target_pages.pages.how.open': 'Open {pages}',
+  'identify_target_pages.pages.how.age': {
+    one: 'De oudste is {n} dag geleden voor het laatst bijgewerkt',
+    other: 'De oudste is {n} dagen geleden voor het laatst bijgewerkt',
+  },
+  'identify_target_pages.pages.how.drop':
+    'Laat pagina’s weg die niet meer bestaan of er niet meer toe doen',
+  'identify_target_pages.pages.doneWhen': 'U hebt de lijst van pagina’s om te wijzigen.',
+
+  'analyze_site_audit.title': 'Open de resultaten van de Site-audit voor {pages}',
+  'analyze_site_audit.where': 'Site-audit, pagina voor pagina',
+  'analyze_site_audit.how.open': 'Open de laatste audit van {first} en daarna die van de andere',
+  'analyze_site_audit.how.checks': 'Noteer waar elk van deze controles mislukt: {checks}',
+  'analyze_site_audit.how.list': 'Noteer elke mislukte controle en de pagina waarop die mislukt',
+  'analyze_site_audit.doneWhen': 'U weet wat er mislukt op elk van de pagina’s {pages}.',
+
+  'prioritize_targets.pages.title': 'Zet {pages} op volgorde, de belangrijkste eerst',
+  'prioritize_targets.pages.how.visits':
+    'Begin met de pagina’s die AI-antwoorden citeren of waarnaar ze bezoekers sturen',
+  'prioritize_targets.pages.how.checks':
+    'Daarna de pagina’s die de meeste controles niet doorstaan',
+  'prioritize_targets.pages.doneWhen': 'U hebt de volgorde waarin u {pages} aanpakt.',
+
+  'fix_technical_issue.title': 'Herstel de mislukte controles op {pages}',
+  'fix_technical_issue.how.checks': 'Herstel {checks}, te beginnen bij {first}',
+  'fix_technical_issue.how.each':
+    'Open de audit van elke pagina en herstel wat mislukt, te beginnen bij {first}',
+  'fix_technical_issue.how.live': 'Publiceer de wijzigingen',
+  'fix_technical_issue.doneWhen': 'De oplossingen staan live op {pages}.',
+
+  'fix_crawler_access.title.bots': 'Laat {bots} {pages} crawlen',
+  'fix_crawler_access.title': 'Laat AI-crawlers {pages} bereiken',
+  'fix_crawler_access.how.robots': 'Verwijder in {robots} de Disallow-regels voor {bots}',
+  'fix_crawler_access.how.robotsAny': 'Controleer {robots} op regels die AI-crawlers buitensluiten',
+  'fix_crawler_access.how.firewall':
+    'Vraag wie uw firewall of CDN beheert om {firewall} door te laten',
+  'fix_crawler_access.how.check':
+    'Open {first} zonder in te loggen en controleer of de pagina laadt',
+  'fix_crawler_access.doneWhen.bots': 'Het crawlen van {pages} staat open voor {bots}.',
+  'fix_crawler_access.doneWhen': 'AI-crawlers kunnen {pages} bereiken.',
+
+  'fix_structured_data.title': 'Herstel de gestructureerde gegevens op {pages}',
+  'fix_structured_data.how.types':
+    'Behoud de markup voor {types} op de pagina’s en maak die geldig',
+  'fix_structured_data.how.add':
+    'Voeg JSON-LD toe die zegt wat elke pagina is, zoals Organization, Product, Article of FAQPage',
+  'fix_structured_data.how.checks': 'Herstel wat de Site-audit signaleert: {checks}',
+  'fix_structured_data.how.test': 'Test {first} in de Rich Results Test van Google',
+  'fix_structured_data.doneWhen':
+    'Elk van de pagina’s {pages} heeft geldige gestructureerde gegevens.',
+
+  'fix_canonical.title': 'Herstel de canonical-tag op {pages}',
+  'fix_canonical.how.missing':
+    'Voeg aan {first} een canonical-tag toe die naar {firstUrl} verwijst',
+  'fix_canonical.how.invalid':
+    'De canonical-tag op {first} is ongeldig opgemaakt: laat die naar {firstUrl} verwijzen',
+  'fix_canonical.how.other_host':
+    'De canonical-tag op {first} verwijst naar {canonical}, op een andere site: laat die naar {firstUrl} verwijzen',
+  'fix_canonical.how.redirect.to':
+    'De canonical-tag op {first} verwijst naar een redirect: laat die naar {to} verwijzen, waar de redirect eindigt',
+  'fix_canonical.how.redirect':
+    'De canonical-tag op {first} verwijst naar een redirect: laat die verwijzen naar de pagina waar de redirect eindigt',
+  'fix_canonical.how.noindex':
+    'De canonical-tag op {first} verwijst naar {canonical}, een noindex-pagina: laat die naar {firstUrl} verwijzen',
+  'fix_canonical.how.not_found':
+    'De canonical-tag op {first} verwijst naar {canonical}, die niet bestaat: laat die naar {firstUrl} verwijzen',
+  'fix_canonical.how.error_status':
+    'De canonical-tag op {first} verwijst naar {canonical}, die een fout geeft: laat die naar {firstUrl} verwijzen',
+  'fix_canonical.how.point': 'Laat de canonical-tag op {first} naar {firstUrl} verwijzen',
+  'fix_canonical.how.others':
+    'Controleer de canonical-tag op de andere pagina’s op dezelfde manier',
+  'fix_canonical.doneWhen':
+    'Elk van de pagina’s {pages} noemt zichzelf, of de live pagina waar die bij hoort, als canonical.',
+
+  'fix_broken_target.title': 'Herstel de geciteerde pagina’s die niet laden: {pages}',
+  'fix_broken_target.how.status': 'AI-bezoekers van {first} krijgen statuscode {status}',
+  'fix_broken_target.how.redirect':
+    'Stuur {first} door naar {redirect}, de dichtstbijzijnde werkende pagina',
+  'fix_broken_target.how.restore':
+    'Zet {first} terug, of stuur die door naar de dichtstbijzijnde werkende pagina',
+  'fix_broken_target.how.others': 'Doe hetzelfde voor de andere pagina’s',
+  'fix_broken_target.doneWhen':
+    'Elk van de pagina’s {pages} laadt, of stuurt door naar een werkende pagina.',
+
+  'analyze_entity_signals.title': 'Controleer hoe uw merk wordt beschreven op {pages}',
+  'analyze_entity_signals.how.open': 'Open {first} en lees wat er over uw merk staat',
+  'analyze_entity_signals.how.compare':
+    'Vergelijk de naam, beschrijving en links met uw Over ons-pagina',
+  'analyze_entity_signals.how.note': 'Noteer wat ontbreekt of iets anders zegt',
+  'analyze_entity_signals.doneWhen': 'U hebt een lijst van wat u op {pages} moet wijzigen.',
+
+  'analyze_internal_links.title': 'Tel de links naar {pages} vanaf uw andere pagina’s',
+  'analyze_internal_links.how.count': {
+    one: '{first} heeft {n} interne link',
+    other: '{first} heeft {n} interne links',
+  },
+  'analyze_internal_links.how.find': 'Zoek gerelateerde pagina’s die er nog niet naar linken',
+  'analyze_internal_links.doneWhen':
+    'U weet welke pagina’s naar elk van de pagina’s {pages} moeten linken.',
+
+  'validate_technical_fix.title': 'Voer de Site-audit opnieuw uit op {pages}',
+  'validate_technical_fix.where': 'Site-audit',
+  'validate_technical_fix.how.wait': 'Audit elke pagina opnieuw zodra de wijzigingen live staan',
+  'validate_technical_fix.how.checks': 'Controleer of deze nu slagen: {checks}',
+  'validate_technical_fix.doneWhen': 'Wat mislukte, slaagt nu op {pages}.',
 };

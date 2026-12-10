@@ -603,7 +603,17 @@ describe('the daily cap', () => {
       'audit_low_score',
       'competitor_citation_gap',
       'competitor_surge',
-    ].map((kind, index) => signal({ id: `s${index}`, kind, impact: 'medium' }));
+    ].map((kind, index) =>
+      signal({
+        id: `s${index}`,
+        kind,
+        impact: 'medium',
+        // Site Audit's low scores name pages by address, as record.js stores them.
+        ...(kind === 'audit_low_score'
+          ? { payload: { urls: [{ url: 'https://site.example/slow', score: 0.3 }] } }
+          : {}),
+      }),
+    );
 
   it('stops at the configured number of new actions a day', async () => {
     const writes = mockDb({ signals: oneOfEachKind() });
@@ -1834,5 +1844,32 @@ describe('merged and fallback definitions', () => {
 
     expect(created(writes).map((row) => row.kind)).toEqual(['fix_structured_data']);
     expect(summary.held).toBe(1);
+  });
+});
+
+/** AC queue 1: a technical fix is published only with steps that name its pages. */
+describe('steps that name their targets', () => {
+  const schema = (targets) =>
+    signal({ id: 'schema', kind: 'structured_data_issue', impact: 'medium', payload: { targets } });
+
+  it('writes the structured data fix’s steps about its pages', async () => {
+    const writes = mockDb({
+      signals: [schema([{ id: 'https://site.example/p', label: 'https://site.example/p' }])],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    expect(tasks.map((row) => row.title)).toContain('Fix the structured data on /p');
+  });
+
+  it('holds one whose pages have no address to write its steps about', async () => {
+    const writes = mockDb({ signals: [schema([{ id: 'pricing', label: 'Pricing' }])] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 0, held: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
   });
 });
