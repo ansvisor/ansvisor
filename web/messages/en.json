@@ -8819,6 +8819,11 @@
       "fit": {
         "siteType": "For your site type",
         "role": "For your role"
+      },
+      "startHere": {
+        "title": "Start here",
+        "tipLabel": "Why these agents",
+        "tip": "Picked for your site type, {type}: three agents to begin with, none needing a connection to set up. Every agent is in the list below."
       }
     },
     "presets": {
