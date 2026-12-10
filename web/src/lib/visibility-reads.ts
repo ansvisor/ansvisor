@@ -42,6 +42,8 @@ export const VISIBILITY_READS = [
   'mentionsPerception',
   'citationsOverview',
   'citationGaps',
+  // Citations › Outreach list.
+  'citationOutreach',
   'hasCitations',
   // Product Visibility (Visibility's fourth tab).
   'shoppingMarket',
@@ -99,6 +101,7 @@ export const getMentionsPerception =
   via<typeof mentions.getMentionsPerception>('mentionsPerception');
 export const getCitationsOverview = via<typeof citations.getCitationsOverview>('citationsOverview');
 export const getCitationGaps = via<typeof citations.getCitationGaps>('citationGaps');
+export const getCitationOutreach = via<typeof citations.getCitationOutreach>('citationOutreach');
 export const brandHasCitations = via<typeof citations.brandHasCitations>('hasCitations');
 
 // Product Visibility.

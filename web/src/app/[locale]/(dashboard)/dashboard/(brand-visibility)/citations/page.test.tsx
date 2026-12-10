@@ -3,7 +3,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { CitationDomainRow, CitationsOverview } from '@/lib/actions/citations';
+import type {
+  CitationDomainRow,
+  CitationOutreach,
+  CitationsOverview,
+} from '@/lib/actions/citations';
 import type { SourceCategory } from '@/lib/citations/classify';
 
 /**
@@ -12,17 +16,25 @@ import type { SourceCategory } from '@/lib/citations/classify';
  * unique URLs under it do (#745).
  */
 
-const { getCitationsOverview, getBrandFilterOptions, getCitationGaps, getTopics, getBrandPrompts } =
-  vi.hoisted(() => ({
-    getCitationsOverview: vi.fn(),
-    getBrandFilterOptions: vi.fn(),
-    getCitationGaps: vi.fn(),
-    getTopics: vi.fn(async (): Promise<unknown[]> => []),
-    getBrandPrompts: vi.fn(async (): Promise<unknown[]> => []),
-  }));
+const {
+  getCitationsOverview,
+  getBrandFilterOptions,
+  getCitationGaps,
+  getCitationOutreach,
+  getTopics,
+  getBrandPrompts,
+} = vi.hoisted(() => ({
+  getCitationsOverview: vi.fn(),
+  getBrandFilterOptions: vi.fn(),
+  getCitationGaps: vi.fn(),
+  getCitationOutreach: vi.fn(),
+  getTopics: vi.fn(async (): Promise<unknown[]> => []),
+  getBrandPrompts: vi.fn(async (): Promise<unknown[]> => []),
+}));
 vi.mock('@/lib/visibility-reads', () => ({
   getCitationsOverview,
   getCitationGaps,
+  getCitationOutreach,
   brandHasCitations: vi.fn(async () => true),
   getTopics,
   getBrandPrompts,
@@ -39,6 +51,9 @@ vi.mock('@/components/citations/add-competitor-button', () => ({
 }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('@/lib/white-label/export-name', () => ({
+  exportFileName: async (rest: string) => rest,
+}));
 
 const { default: CitationsPage } = await import('./page');
 const { ChatPageSetterContext, ChatPanelContext } =
@@ -85,6 +100,27 @@ const noGaps = {
   lowVisibility: false,
 };
 
+// The Outreach list (growth plan items 13–14), read when its tab opens.
+const outreachList: CitationOutreach = {
+  total: 3,
+  rows: [
+    {
+      domain: 'reviews.example',
+      category: 'review',
+      answers: 4,
+      lastSeen: '2026-10-19T08:00:00+00:00',
+      competitors: ['Rival', 'Other Rival'],
+      pages: [
+        { url: 'https://reviews.example/best-tools', title: 'Best tools', answers: 3 },
+        { url: 'https://reviews.example/compare', title: '', answers: 1 },
+      ],
+      pageCount: 2,
+      prompts: [{ id: 'p1', text: 'best tool for teams', answers: 4 }],
+      promptCount: 1,
+    },
+  ],
+};
+
 const urlRow = (url: string, domain: string, category: SourceCategory) => ({
   url,
   domain,
@@ -121,6 +157,7 @@ function card(title: string): string {
 beforeEach(() => {
   getCitationsOverview.mockReset();
   getCitationGaps.mockReset().mockResolvedValue(noGaps);
+  getCitationOutreach.mockReset().mockResolvedValue(outreachList);
   getBrandFilterOptions.mockReset().mockResolvedValue({
     regions: [],
     models: ['chatgpt-web', 'gpt-5-chat-latest', 'perplexity-web'],
@@ -652,5 +689,91 @@ describe('CitationsPage: Source classes', () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     expect(container.querySelector('[data-slot="market-ugc"]')).toBeNull();
+  });
+});
+
+/**
+ * Citations › Outreach list (growth plan items 13–14): read only once its tab
+ * opens, with Competitor Gaps' filters; a failed read says so with Retry; and
+ * Export CSV downloads every site with its pages' addresses.
+ */
+describe('CitationsPage: Outreach list', () => {
+  const tab = () =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (el) => el.textContent === 'Outreach list',
+    )!;
+  const retry = () =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry');
+
+  it('is read when its tab opens, with the gaps filters, and lists the sites', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    await render('all');
+    expect(getCitationOutreach).not.toHaveBeenCalled();
+
+    await act(async () => tab().click());
+    expect(getCitationOutreach).toHaveBeenCalledTimes(1);
+    expect(getCitationOutreach).toHaveBeenCalledWith('b1', getCitationGaps.mock.lastCall![1]);
+    const row = container.querySelector('[data-outreach-domain="reviews.example"]')!;
+    expect(row.textContent).toContain('Best tools');
+    expect(row.textContent).toContain('best tool for teams');
+    expect(container.textContent).toContain('Top 1 of 3 sites');
+    // Only Domains and URLs follow the source buttons.
+    const scope = `[role="group"][aria-label="${messages.common.sources}"]`;
+    expect(container.querySelector(scope)).toBeNull();
+  });
+
+  it('says a failed read with Retry, and reads it again', async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    getCitationOutreach.mockRejectedValueOnce(new Error('statement timeout'));
+    await render('all');
+    await act(async () => tab().click());
+    expect(container.textContent).toContain("Couldn't load the outreach list");
+
+    await act(async () => retry()!.click());
+    expect(getCitationOutreach).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[data-outreach-domain="reviews.example"]')).not.toBeNull();
+    expect(retry()).toBeUndefined();
+  });
+
+  it("downloads every site with its pages' addresses and its prompts", async () => {
+    getCitationsOverview.mockResolvedValue(overview(7));
+    let blob: Blob | null = null;
+    const saved: Array<{ name: string; blob: Blob }> = [];
+    const created = URL.createObjectURL;
+    const revoked = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((b: Blob) => ((blob = b), 'blob:outreach'));
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved.push({ name: this.download, blob: blob! });
+    });
+    try {
+      await render('all');
+      await act(async () => tab().click());
+      const icon = container.querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
+      expect(icon.disabled).toBe(false);
+      await act(async () => icon.click());
+
+      expect(saved).toHaveLength(1);
+      expect(saved[0].name).toMatch(/^acme_citations_outreach_\d{4}-\d{2}-\d{2}\.csv$/);
+      const text = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.readAsText(saved[0].blob);
+      });
+      expect(text).toBe(
+        [
+          'domain,category,answers,last_seen,competitors,page_count,page_urls,prompt_count,prompts',
+          'reviews.example,review,4,2026-10-19,Rival; Other Rival,2,' +
+            '"https://reviews.example/best-tools\nhttps://reviews.example/compare",1,best tool for teams',
+        ].join('\n'),
+      );
+      expect(text).not.toMatch(/e-?mail|contact/i);
+    } finally {
+      click.mockRestore();
+      URL.createObjectURL = created;
+      URL.revokeObjectURL = revoked;
+    }
   });
 });
