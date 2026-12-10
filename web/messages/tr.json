@@ -15632,6 +15632,8 @@
       "suggested": "Önerilen",
       "type": "Tür",
       "impact": "Etki",
+      "impactWhy": "Etki nasıl belirlenir",
+      "impactInfo": "Etki puandan gelir, bu yüzden ikisi hep uyuşur. 75 ve üstü Yüksek, 50–74 Orta, 50'nin altı Düşük.",
       "score": "Puan",
       "status": "Durum",
       "actions": "İşlemler"

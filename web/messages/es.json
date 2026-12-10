@@ -15641,6 +15641,8 @@
       "suggested": "Sugerido",
       "type": "Tipo",
       "impact": "Impacto",
+      "impactWhy": "Cómo se define el impacto",
+      "impactInfo": "El impacto sale de la puntuación, así que ambos siempre coinciden. Alto con una puntuación de 75 o más, Medio de 50 a 74, Bajo por debajo de 50.",
       "score": "Puntuación",
       "status": "Estado",
       "actions": "Acciones"

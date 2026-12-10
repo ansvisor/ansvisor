@@ -113,6 +113,24 @@ export function opportunityScore(components) {
   return round(weightedScore(components, SCORE_WEIGHTS, 100).total);
 }
 
+/**
+ * Where an opportunity's impact starts, by its score: the Action Center's
+ * priority cut-offs (web/src/lib/action-center/priority.ts LEVEL_CUTOFFS).
+ */
+export const IMPACT_CUTOFFS = { high: 75, medium: 50 };
+
+/**
+ * An opportunity's impact, read from its score so the two never disagree
+ * (00605's content_opportunity_impact, which a trigger applies to every row,
+ * says the same). Rounded first, as the page shows the score.
+ */
+export function impactOfScore(score) {
+  const shown = Math.round(Number(score) || 0);
+  if (shown >= IMPACT_CUTOFFS.high) return 'high';
+  if (shown >= IMPACT_CUTOFFS.medium) return 'medium';
+  return 'low';
+}
+
 const DAY_MS = 86_400_000;
 
 /**
