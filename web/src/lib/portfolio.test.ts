@@ -1,16 +1,20 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   ALL,
+  BULK_AT_ONCE,
   NONE,
   clientGroups,
   filterPortfolio,
   hasPortfolio,
+  isBulkReportTemplate,
   normalizeClientGroup,
   revenueChange,
   revenueWindows,
+  runFewAtATime,
   sortPortfolio,
   summarizePortfolio,
+  templatePeriod,
   weekWindows,
   type PortfolioBrand,
 } from './portfolio';
@@ -174,5 +178,72 @@ describe('client groups and owners (00600)', () => {
     const odd = [brand('Nimbus', { clientGroup: 'None' }), brand('Lale')];
     expect(names(filterPortfolio(odd, { client: NONE, owner: ALL }, 'en'))).toEqual(['Lale']);
     expect(names(filterPortfolio(odd, { client: 'None', owner: ALL }, 'en'))).toEqual(['Nimbus']);
+  });
+});
+
+describe('bulk actions (growth plan item 20)', () => {
+  it('runs a few at a time, the next as one finishes, and keeps each result in order', async () => {
+    let running = 0;
+    let most = 0;
+    const order: string[] = [];
+    const results = await runFewAtATime(
+      ['a', 'b', 'c', 'd', 'e'],
+      2,
+      async (id) => {
+        running += 1;
+        most = Math.max(most, running);
+        // The first finishes last: the others don't wait for it.
+        await new Promise((resolve) => setTimeout(resolve, id === 'a' ? 20 : 1));
+        running -= 1;
+        return `${id}!`;
+      },
+      'failed',
+      (id) => order.push(id),
+    );
+    expect(most).toBe(2);
+    expect(results).toEqual(['a!', 'b!', 'c!', 'd!', 'e!']);
+    expect(order).toEqual(['b', 'c', 'd', 'e', 'a']);
+  });
+
+  it('gives a failure its own result and goes on with the rest', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const seen: [string, string][] = [];
+    const results = await runFewAtATime(
+      ['a', 'b', 'c'],
+      BULK_AT_ONCE.report,
+      async (id) => {
+        if (id === 'b') throw new Error('offline');
+        return 'done';
+      },
+      'failed',
+      (id, result) => seen.push([id, result]),
+    );
+    spy.mockRestore();
+    expect(results).toEqual(['done', 'failed', 'done']);
+    expect(seen).toContainEqual(['b', 'failed']);
+  });
+
+  it('runs nothing for no brands', async () => {
+    const work = vi.fn();
+    expect(await runFewAtATime([], 4, work, 'failed')).toEqual([]);
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it("offers the Reports page's template cards only", () => {
+    expect(isBulkReportTemplate('weekly_visibility')).toBe(true);
+    expect(isBulkReportTemplate('citation_sources')).toBe(true);
+    // A template that isn't a card, and anything else.
+    expect(isBulkReportTemplate('competitor_benchmark')).toBe(false);
+    expect(isBulkReportTemplate('nope')).toBe(false);
+    expect(isBulkReportTemplate(undefined)).toBe(false);
+  });
+
+  it("covers a template's default period up to now, as a Reports card does", () => {
+    const now = new Date('2026-12-10T09:30:00Z');
+    expect(templatePeriod('7d', now)).toEqual({
+      dateFrom: '2026-12-03T09:30:00.000Z',
+      dateTo: '2026-12-10T09:30:00.000Z',
+    });
+    expect(templatePeriod('30d', now).dateFrom).toBe('2026-11-10T09:30:00.000Z');
   });
 });

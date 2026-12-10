@@ -10,22 +10,37 @@ import type { PortfolioBrand } from '@/lib/portfolio';
  * screen, for an account with two brands or more, and nothing for one.
  */
 
-const { getPortfolio, setPortfolioDetails, listMembers, role, push, replace, store } = vi.hoisted(
-  () => ({
-    getPortfolio: vi.fn(),
-    setPortfolioDetails: vi.fn(),
-    listMembers: vi.fn(),
-    role: { canManage: true },
-    push: vi.fn(),
-    replace: vi.fn(),
-    store: {
-      brands: [] as { id: string; isDemo: boolean }[],
-      loaded: true,
-      setActiveBrand: vi.fn(),
-    },
-  }),
-);
-vi.mock('@/lib/actions/portfolio', () => ({ getPortfolio, setPortfolioDetails }));
+const {
+  getPortfolio,
+  setPortfolioDetails,
+  pausePortfolioBrand,
+  reportPortfolioBrand,
+  listMembers,
+  role,
+  push,
+  replace,
+  store,
+} = vi.hoisted(() => ({
+  getPortfolio: vi.fn(),
+  setPortfolioDetails: vi.fn(),
+  pausePortfolioBrand: vi.fn(),
+  reportPortfolioBrand: vi.fn(),
+  listMembers: vi.fn(),
+  role: { canManage: true },
+  push: vi.fn(),
+  replace: vi.fn(),
+  store: {
+    brands: [] as { id: string; isDemo: boolean }[],
+    loaded: true,
+    setActiveBrand: vi.fn(),
+  },
+}));
+vi.mock('@/lib/actions/portfolio', () => ({
+  getPortfolio,
+  setPortfolioDetails,
+  pausePortfolioBrand,
+  reportPortfolioBrand,
+}));
 vi.mock('@/lib/actions/team', () => ({ listMembers }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -100,6 +115,8 @@ beforeEach(() => {
   store.setActiveBrand.mockReset();
   getPortfolio.mockReset().mockResolvedValue(BRANDS);
   setPortfolioDetails.mockReset();
+  pausePortfolioBrand.mockReset().mockResolvedValue({ outcome: 'done' });
+  reportPortfolioBrand.mockReset().mockResolvedValue({ outcome: 'done' });
   listMembers
     .mockReset()
     .mockResolvedValue([{ userId: 'u1', fullName: 'Ayşe Demir', email: 'ayse@agency.example' }]);
@@ -291,5 +308,149 @@ describe('PortfolioPage', () => {
     role.canManage = false;
     await render();
     expect(container.querySelector('[data-action="portfolio.details"]')).toBeNull();
+  });
+
+  describe('bulk actions (growth plan item 20)', () => {
+    const click = (el: Element) => act(async () => (el as HTMLElement).click());
+    const tick = (id: string) =>
+      click(container.querySelector(`tr[data-brand="${id}"] [data-action="portfolio.select"]`)!);
+    const selectAll = () => click(container.querySelector('[data-action="portfolio.selectAll"]')!);
+    const bar = () => container.querySelector('[data-testid="portfolio-bulk-bar"]');
+    const dialog = () => document.body.querySelector<HTMLElement>('[data-slot="dialog-content"]');
+    const line = (id: string) =>
+      dialog()!.querySelector(`[data-testid="portfolio-bulk-brands"] [data-brand="${id}"]`);
+    const button = (action: string) =>
+      document.body.querySelector<HTMLButtonElement>(`[data-action="portfolio.bulk.${action}"]`)!;
+
+    it('offers no ticking to an Analyst or a Viewer', async () => {
+      role.canManage = false;
+      await render();
+      expect(container.querySelector('[data-action="portfolio.select"]')).toBeNull();
+      expect(container.querySelector('[data-action="portfolio.selectAll"]')).toBeNull();
+      expect(bar()).toBeNull();
+    });
+
+    it('ticks brands one by one, or all shown, without opening them', async () => {
+      await render();
+      expect(bar()).toBeNull();
+      await tick('sedir');
+      expect(push).not.toHaveBeenCalled();
+      expect(bar()?.textContent).toContain('1 brand selected');
+      await selectAll();
+      expect(bar()?.textContent).toContain('3 brands selected');
+      expect(
+        container
+          .querySelector('[data-action="portfolio.selectAll"]')
+          ?.getAttribute('aria-checked'),
+      ).toBe('true');
+      // All ticked: the header's box clears them.
+      await selectAll();
+      expect(bar()).toBeNull();
+    });
+
+    it('clears the selection when a filter changes', async () => {
+      getPortfolio.mockResolvedValue([
+        { ...BRANDS[0], clientGroup: 'Acme Group' },
+        ...BRANDS.slice(1),
+      ]);
+      await render();
+      await selectAll();
+      expect(bar()?.textContent).toContain('3 brands selected');
+      await click(container.querySelector('[aria-label="Filter by client"]')!);
+      const acme = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => o.textContent === 'Acme Group',
+      )!;
+      await act(async () => {
+        acme.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await click(acme);
+      expect(names()).toEqual(['Orkide']);
+      expect(bar()).toBeNull();
+    });
+
+    it('asks before pausing, naming the count, and skips brands already paused', async () => {
+      getPortfolio.mockResolvedValue([BRANDS[0], BRANDS[1], { ...BRANDS[2], isActive: false }]);
+      pausePortfolioBrand.mockImplementation(async (id: string) =>
+        id === 'kivilcim' ? { outcome: 'skipped' } : { outcome: 'done' },
+      );
+      await render();
+      await selectAll();
+      await click(button('pause'));
+      expect(dialog()?.textContent).toContain('Pause tracking for 3 brands?');
+      expect(document.body.querySelector('[data-testid="portfolio-bulk-skips"]')?.textContent).toBe(
+        '1 brand is already paused and will be skipped.',
+      );
+      expect(button('confirm').textContent).toBe('Pause 2 brands');
+      // Nothing changes before the confirmation.
+      expect(pausePortfolioBrand).not.toHaveBeenCalled();
+
+      await click(button('confirm'));
+      expect(pausePortfolioBrand).toHaveBeenCalledTimes(3);
+      expect(line('sedir')?.textContent).toContain('Paused');
+      expect(line('kivilcim')?.textContent).toContain('Skipped: already paused');
+      expect(dialog()?.querySelector('[data-testid="portfolio-bulk-summary"]')?.textContent).toBe(
+        '2 done · 1 skipped · 0 failed',
+      );
+
+      await click(button('close'));
+      expect(bar()).toBeNull();
+      expect(container.querySelector('tr[data-brand="sedir"]')?.textContent).toContain('Paused');
+      expect(container.querySelector('tr[data-brand="orkide"]')?.textContent).toContain('Paused');
+    });
+
+    it('changes nothing when the confirmation is cancelled', async () => {
+      await render();
+      await tick('orkide');
+      await click(button('pause'));
+      const cancel = [...dialog()!.querySelectorAll('button')].find(
+        (b) => b.textContent === 'Cancel',
+      )!;
+      await click(cancel);
+      expect(pausePortfolioBrand).not.toHaveBeenCalled();
+      expect(bar()?.textContent).toContain('1 brand selected');
+    });
+
+    it('makes one report per brand with the chosen template, and shows it in Last report', async () => {
+      await render();
+      await tick('orkide');
+      await tick('kivilcim');
+      await click(button('report'));
+      expect(dialog()?.textContent).toContain('Generate Weekly Visibility Summary for 2 brands?');
+      await click(dialog()!.querySelector('[data-template="citation_sources"]')!);
+      expect(dialog()?.textContent).toContain('Generate Citation & Sources Report for 2 brands?');
+      expect(dialog()?.textContent).toContain('Period: Last 30 days.');
+      expect(button('confirm').textContent).toBe('Generate 2 reports');
+      await click(button('confirm'));
+      expect(reportPortfolioBrand.mock.calls).toEqual([
+        ['kivilcim', 'citation_sources'],
+        ['orkide', 'citation_sources'],
+      ]);
+      expect(line('orkide')?.textContent).toContain('Report made');
+      await click(button('close'));
+      expect(container.querySelector('tr[data-brand="orkide"]')?.textContent).not.toContain(
+        'No report yet',
+      );
+    });
+
+    it("shows each brand's failure beside the others' results, and goes on", async () => {
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      reportPortfolioBrand.mockImplementation(async (id: string) => {
+        if (id === 'sedir') throw new Error('offline');
+        if (id === 'kivilcim') return { outcome: 'failed', reason: 'notAllowed' };
+        return { outcome: 'done' };
+      });
+      await render();
+      await selectAll();
+      await click(button('report'));
+      await click(button('confirm'));
+      spy.mockRestore();
+      expect(reportPortfolioBrand).toHaveBeenCalledTimes(3);
+      expect(line('sedir')?.textContent).toContain('Failed');
+      expect(line('kivilcim')?.textContent).toContain('Failed: no access');
+      expect(line('orkide')?.textContent).toContain('Report made');
+      expect(dialog()?.querySelector('[data-testid="portfolio-bulk-summary"]')?.textContent).toBe(
+        '1 done · 0 skipped · 2 failed',
+      );
+    });
   });
 });

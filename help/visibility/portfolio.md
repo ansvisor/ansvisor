@@ -1,15 +1,15 @@
 ---
 title: See all your brands on one screen with Portfolio
 route: /dashboard/portfolio
-keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner]
-synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands]
+keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner, bulk actions, select brands, pause tracking, pause several brands, generate reports, bulk report]
+synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands, pause many brands at once, make a report for every brand, report for all clients]
 plan: all
 updated: 2026-12-10
 last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/lib/actions/portfolio.ts]
+sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/app/[locale]/(dashboard)/dashboard/portfolio/_bulk-actions.tsx, web/src/lib/actions/portfolio.ts]
 ---
 **Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its AI revenue, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
 
@@ -44,6 +44,15 @@ Each brand is in its own Analytics currency, and Analytics doesn't tell us which
 Admins and Managers can group brands by client and name who looks after each. Click the pencil at the end of a brand's row, type a **Client** (the clients you already use are offered) and pick an **Owner** from your team, then **Save**. Leave a field empty to clear it. Only Portfolio uses them.
 
 Once a brand has a client or an owner, filters appear above the table: **All clients**, one client or **No client**, and **Anyone**, one person or **No owner**. The summary cards then add up only the brands shown, so you can see one client's brands on their own. **Clear filters** shows every brand again.
+
+## Bulk actions
+
+Admins and Managers can act on several brands at once. Tick the box at the start of a brand's row, or the header's box for every brand shown. A bar above the table shows how many you selected, with two actions:
+
+- **Pause tracking** stops daily tracking for those brands, as pausing in a brand's settings does. Brands already paused are skipped.
+- **Generate report** makes one report for each brand. Pick **Weekly Visibility Summary**, **Monthly Executive Report** or **Citation & Sources Report**; each uses its usual period and is saved in that brand's **Reports**.
+
+Both ask first and name how many brands they change. The brands then run a few at a time, and each line shows its result, such as **Paused**, **Report made**, **Skipped: already paused** or **Failed**. One failure doesn't stop the others. Changing a filter clears the selection. Analysts and Viewers don't see the boxes.
 
 ## Sort and open a brand
 
