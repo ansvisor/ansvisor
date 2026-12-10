@@ -3484,9 +3484,9 @@
         },
         "buyingGuideReason": "Bu konu, stokta {inStock, plural, one {# ürün} other {# ürün}} bulunan ve henüz yayında bir sayfası olmayan {category} kategorinizle ilgilidir. Konuya ilişkin bir satın alma rehberi, soruları yanıtlar ve kategorinin en çok satanlarına bağlantı verir.",
         "categoryReason": "Bu konu, {inStock, plural, one {# ürün} other {# ürün}} stoğuyla {page} sayfası yayında olan {category} kategorinizle ilgilidir. Sayfayı konunun soruları için optimize edin; en çok satan ürünleri alışveriş akışı için belirlendi.",
-        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}: Tahmini AI aramalarının %{share, number, percent} kadarı.",
+        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}: Tahmini AI aramalarının {share, number, percent} kadarı.",
         "also": "Burada yapmaya değer diğer işlemler",
-        "alsoLine": "{name} · AI aramalarının %{share, number, percent} kadarı",
+        "alsoLine": "{name} · AI aramalarının {share, number, percent} kadarı",
         "alsoGuideLine": "{page} yanındaki {name}: Henüz hiçbir sayfanız alışveriş yapanları {category} kategorinize yönlendirmiyor. Bu sayfaya ve kategorinin en çok satanlarına bağlantı verin."
       },
       "newAction": {
