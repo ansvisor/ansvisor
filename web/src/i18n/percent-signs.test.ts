@@ -26,6 +26,15 @@ function texts(tree: Tree | string | string[], path = ''): [string, string][] {
 /** A % right before or after a {placeholder} (a space or no-break space between allowed). */
 const SIGN_BESIDE_PLACEHOLDER = /%[\s  ]?\{\w+\}|\{\w+\}[\s  ]?%/;
 
+/**
+ * A value formatted as a percent ({share, number, percent}) prints its own
+ * sign in every language, before the number where that language puts it
+ * (Turkish "%32"). Turkish "%{share, number, percent}" read "%%32" in Action
+ * Center's drawer (10 Dec 2026). Full-width ％ counts too.
+ */
+const SIGN_BESIDE_PERCENT_FORMAT =
+  /[%％]\s?\{\w+,\s*number,\s*(?:::)?percent[^{}]*\}|\{\w+,\s*number,\s*(?:::)?percent[^{}]*\}\s?[%％]/;
+
 describe('percent signs in translations', () => {
   const englishTexts = new Map(texts(english as Tree));
 
@@ -45,4 +54,12 @@ describe('percent signs in translations', () => {
       expect(doubled).toEqual([]);
     },
   );
+
+  it.each(TRANSLATED_LOCALES)('%s adds no % beside a value formatted as a percent', (locale) => {
+    const file = join(__dirname, '../../messages', `${locale}.json`);
+    const doubled = texts(JSON.parse(readFileSync(file, 'utf8')) as Tree)
+      .filter(([, text]) => SIGN_BESIDE_PERCENT_FORMAT.test(text))
+      .map(([key]) => key);
+    expect(doubled).toEqual([]);
+  });
 });
