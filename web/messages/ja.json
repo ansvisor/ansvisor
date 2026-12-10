@@ -20244,6 +20244,7 @@
     "copyLink": "リンクをコピー",
     "linkCopied": "リンクをコピーしました。ワークスペースのメンバーがレポートを開けます。",
     "copyLinkFailed": "リンクをコピーできませんでした。レポートを開いてアドレスをコピーしてください。",
+    "share": "共有",
     "selectDates": "開始日と終了日を選択してください",
     "templateLabel": "テンプレート",
     "templates": {
@@ -20393,6 +20394,37 @@
     "citationEvidence": "引用の根拠",
     "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。",
     "newCount": "新規 +{count}"
+  },
+  "reportShare": {
+    "title": "このレポートを共有",
+    "description": "リンクを知っている人は、期限切れになるかオフにするまで、サインインせずにこのレポートを閲覧できます。ワークスペースのほかの内容は見えません。",
+    "lasts": "リンクの有効期間",
+    "days": "{days}日間",
+    "create": "リンクを作成",
+    "newLink": "新しい共有リンク",
+    "copy": "コピー",
+    "copied": "リンクをコピーしました",
+    "copyFailed": "リンクをコピーできませんでした。選択してご自身でコピーしてください。",
+    "copyNow": "今すぐコピーしてください。リンク自体は保存しないため、再表示できません。新しいリンクはいつでも作成できます。",
+    "links": "このレポートのリンク",
+    "none": "まだリンクはありません。",
+    "made": "{date}に作成",
+    "expires": "{date}に期限切れ",
+    "expired": "期限切れ",
+    "off": "オフ",
+    "turnOff": "オフにする",
+    "revoked": "リンクをオフにしました",
+    "revokeFailed": "リンクをオフにできませんでした。もう一度お試しください。",
+    "createFailed": "リンクを作成できませんでした。もう一度お試しください。",
+    "notAllowed": "このブランドへのアクセス権を持つAdminとManagerだけがレポートを共有できます。",
+    "public": {
+      "metaTitle": "共有レポート",
+      "unavailableTitle": "このレポートのリンクは使えません",
+      "unavailableBody": "期限切れか、オフにされた可能性があります。送信者に新しいリンクを依頼してください。",
+      "failedTitle": "このレポートを開けませんでした",
+      "failedBody": "こちら側で問題が発生しました。数分後にもう一度お試しください。",
+      "byAnsvisor": "Ansvisorで作成したレポート"
+    }
   },
   "settings": {
     "billingStatus": {

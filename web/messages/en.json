@@ -19858,6 +19858,7 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied. It opens the report for people in your workspace.",
     "copyLinkFailed": "Couldn't copy the link. Open the report and copy its address instead.",
+    "share": "Share",
     "selectDates": "Pick a start and end date",
     "templateLabel": "Template",
     "templates": {
@@ -20007,6 +20008,37 @@
     "citationEvidence": "Citation Evidence",
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
     "newCount": "+{count} new"
+  },
+  "reportShare": {
+    "title": "Share this report",
+    "description": "Anyone with the link can read this report without signing in, until it expires or you turn it off. They see nothing else in your workspace.",
+    "lasts": "Link lasts",
+    "days": "{days} days",
+    "create": "Create link",
+    "newLink": "New share link",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy the link. Select it and copy it yourself.",
+    "copyNow": "Copy it now: we don't keep the link itself, so it can't be shown again. You can always create a new one.",
+    "links": "Links to this report",
+    "none": "No links yet.",
+    "made": "Created {date}",
+    "expires": "expires {date}",
+    "expired": "expired",
+    "off": "turned off",
+    "turnOff": "Turn off",
+    "revoked": "Link turned off",
+    "revokeFailed": "Couldn't turn the link off. Try again.",
+    "createFailed": "Couldn't create the link. Try again.",
+    "notAllowed": "Only Admins and Managers with access to this brand can share its reports.",
+    "public": {
+      "metaTitle": "Shared report",
+      "unavailableTitle": "This report link doesn't work",
+      "unavailableBody": "It may have expired or been turned off. Ask the person who sent it for a new link.",
+      "failedTitle": "This report couldn't be opened",
+      "failedBody": "Something went wrong on our side. Try again in a few minutes.",
+      "byAnsvisor": "Report made with Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {

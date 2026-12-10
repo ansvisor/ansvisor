@@ -20220,6 +20220,7 @@
     "copyLink": "링크 복사",
     "linkCopied": "링크를 복사했습니다. 워크스페이스 사용자가 이 링크로 보고서를 열 수 있습니다.",
     "copyLinkFailed": "링크를 복사하지 못했습니다. 보고서를 열고 주소를 직접 복사하세요.",
+    "share": "공유",
     "selectDates": "시작일과 종료일을 선택하세요",
     "templateLabel": "템플릿",
     "templates": {
@@ -20369,6 +20370,37 @@
     "citationEvidence": "인용 증거",
     "citationEvidenceDescription": "해당 기간 동안 AI 답변에서 가장 많이 인용한 URL 및 이를 노출한 추적 Prompts입니다.",
     "newCount": "신규 +{count}"
+  },
+  "reportShare": {
+    "title": "이 보고서 공유",
+    "description": "링크가 있는 사람은 만료되거나 끌 때까지 로그인 없이 이 보고서를 볼 수 있습니다. 워크스페이스의 다른 내용은 볼 수 없습니다.",
+    "lasts": "링크 유효 기간",
+    "days": "{days}일",
+    "create": "링크 만들기",
+    "newLink": "새 공유 링크",
+    "copy": "복사",
+    "copied": "링크를 복사했습니다",
+    "copyFailed": "링크를 복사하지 못했습니다. 직접 선택해 복사하세요.",
+    "copyNow": "지금 복사하세요. 링크 자체는 저장하지 않으므로 다시 표시할 수 없습니다. 언제든 새 링크를 만들 수 있습니다.",
+    "links": "이 보고서의 링크",
+    "none": "아직 링크가 없습니다.",
+    "made": "{date}에 생성",
+    "expires": "{date}에 만료",
+    "expired": "만료됨",
+    "off": "꺼짐",
+    "turnOff": "끄기",
+    "revoked": "링크를 껐습니다",
+    "revokeFailed": "링크를 끄지 못했습니다. 다시 시도하세요.",
+    "createFailed": "링크를 만들지 못했습니다. 다시 시도하세요.",
+    "notAllowed": "이 브랜드에 접근 권한이 있는 Admin과 Manager만 보고서를 공유할 수 있습니다.",
+    "public": {
+      "metaTitle": "공유된 보고서",
+      "unavailableTitle": "이 보고서 링크는 작동하지 않습니다",
+      "unavailableBody": "만료되었거나 꺼졌을 수 있습니다. 보낸 사람에게 새 링크를 요청하세요.",
+      "failedTitle": "이 보고서를 열 수 없습니다",
+      "failedBody": "저희 쪽에 문제가 생겼습니다. 몇 분 뒤 다시 시도하세요.",
+      "byAnsvisor": "Ansvisor로 만든 보고서"
+    }
   },
   "settings": {
     "billingStatus": {
