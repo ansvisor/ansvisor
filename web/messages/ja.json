@@ -20631,6 +20631,45 @@
       "byAnsvisor": "Ansvisorで作成したレポート"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "承認をお願いする下書き",
+      "intro": "この下書きは承認のために共有されました。内容を読んで、承認するか修正を依頼してください。",
+      "introFrom": "{company} がこの下書きを承認のために共有しました。内容を読んで、承認するか修正を依頼してください。",
+      "expires": "このリンクは {date} まで使えます。",
+      "jumpToAnswer": "回答へ移動",
+      "untitled": "無題の下書き",
+      "answerTitle": "あなたの回答",
+      "answerHint": "下書きをこのまま承認するか、変更してほしい点をチームに伝えてください。",
+      "approve": "承認する",
+      "requestChanges": "修正を依頼",
+      "commentLabel": "何を変更すべきですか？",
+      "commentOptional": "コメント（任意）",
+      "commentRequired": "コメントが必要です。どこを何に変えるかを書いてください。",
+      "approvePlaceholder": "チームに伝えておきたいこと",
+      "changesPlaceholder": "例：導入部を短くし、FAQ に配送日数を追加してください。",
+      "nameLabel": "お名前（任意）",
+      "nameHint": "誰が回答したかをチームが分かるようにするためです。メールアドレスなどの連絡先は一切お尋ねしません。",
+      "send": "回答を送信",
+      "sentApproved": "ありがとうございます。この下書きを承認しました。チームにも表示されます。",
+      "sentChanges": "ありがとうございます。コメントをチームに送信しました。",
+      "lastApproved": "{date} にこの下書きを承認しました。",
+      "lastChanges": "{date} に修正を依頼しました。",
+      "answerAgain": "リンクが使える間は、別の回答を送ることもできます。",
+      "failedInvalid": "変更してほしい点を 2,000 文字以内のコメントで書いてください。",
+      "failedUnavailable": "このリンクはもう使えないため、回答は送信されませんでした。送信者に新しいリンクを依頼してください。",
+      "failedRateLimited": "短時間に回答が多すぎます。数分待ってからもう一度お試しください。",
+      "failedReadOnly": "このワークスペースは現在回答を受け付けられません。リンクを送った人に知らせてください。",
+      "failedSend": "回答を送信できませんでした。もう一度お試しください。",
+      "unavailableTitle": "この下書きのリンクは使えません",
+      "unavailableBody": "期限切れか、オフにされた可能性があります。送信者に新しいリンクを依頼してください。",
+      "busyTitle": "リクエストが多すぎます",
+      "busyBody": "このリンクは 1 分間に開かれた回数が多すぎます。少し待ってからページを再読み込みしてください。",
+      "failedTitle": "この下書きを開けませんでした",
+      "failedBody": "こちら側で問題が発生しました。数分後にもう一度お試しください。",
+      "byAnsvisor": "Ansvisor で共有"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "キャンセル済み",

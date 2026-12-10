@@ -20607,6 +20607,45 @@
       "byAnsvisor": "Ansvisor로 만든 보고서"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "승인 요청 초안",
+      "intro": "이 초안이 승인을 위해 공유되었습니다. 읽어 본 뒤 승인하거나 수정을 요청하세요.",
+      "introFrom": "{company}에서 이 초안을 승인을 위해 공유했습니다. 읽어 본 뒤 승인하거나 수정을 요청하세요.",
+      "expires": "이 링크는 {date}까지 작동합니다.",
+      "jumpToAnswer": "답변으로 이동",
+      "untitled": "제목 없는 초안",
+      "answerTitle": "내 답변",
+      "answerHint": "초안을 그대로 승인하거나, 무엇을 바꿔야 하는지 팀에 알려 주세요.",
+      "approve": "승인",
+      "requestChanges": "수정 요청",
+      "commentLabel": "무엇을 바꿔야 하나요?",
+      "commentOptional": "댓글(선택)",
+      "commentRequired": "댓글이 필요합니다. 어디를 어떻게 바꿔야 하는지 적어 주세요.",
+      "approvePlaceholder": "팀이 알아야 할 내용",
+      "changesPlaceholder": "예: 도입부를 줄이고 FAQ에 배송 기간을 추가해 주세요.",
+      "nameLabel": "이름(선택)",
+      "nameHint": "누가 답변했는지 팀이 알 수 있도록 합니다. 이메일이나 다른 연락처는 절대 묻지 않습니다.",
+      "send": "답변 보내기",
+      "sentApproved": "감사합니다. 이 초안을 승인했으며 팀에서 확인할 수 있습니다.",
+      "sentChanges": "감사합니다. 댓글이 팀에 전달되었습니다.",
+      "lastApproved": "{date}에 이 초안을 승인했습니다.",
+      "lastChanges": "{date}에 수정을 요청했습니다.",
+      "answerAgain": "링크가 작동하는 동안 다른 답변을 보낼 수 있습니다.",
+      "failedInvalid": "무엇을 바꿔야 하는지 2,000자 이내의 댓글로 적어 주세요.",
+      "failedUnavailable": "이 링크는 더 이상 작동하지 않아 답변이 전송되지 않았습니다. 보낸 사람에게 새 링크를 요청하세요.",
+      "failedRateLimited": "짧은 시간에 답변이 너무 많습니다. 몇 분 뒤 다시 시도하세요.",
+      "failedReadOnly": "이 워크스페이스는 지금 답변을 받을 수 없습니다. 링크를 보낸 사람에게 알려 주세요.",
+      "failedSend": "답변을 보내지 못했습니다. 다시 시도하세요.",
+      "unavailableTitle": "이 초안 링크는 작동하지 않습니다",
+      "unavailableBody": "만료되었거나 꺼졌을 수 있습니다. 보낸 사람에게 새 링크를 요청하세요.",
+      "busyTitle": "요청이 너무 많습니다",
+      "busyBody": "이 링크가 1분 동안 너무 많이 열렸습니다. 잠시 기다린 뒤 페이지를 새로 고치세요.",
+      "failedTitle": "이 초안을 열 수 없습니다",
+      "failedBody": "저희 쪽에 문제가 생겼습니다. 몇 분 뒤 다시 시도하세요.",
+      "byAnsvisor": "Ansvisor로 공유됨"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "취소됨",

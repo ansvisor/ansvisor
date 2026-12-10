@@ -20636,6 +20636,45 @@
       "byAnsvisor": "Informe hecho con Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Borrador para tu aprobación",
+      "intro": "Se ha compartido contigo este borrador para que lo apruebes. Léelo y después apruébalo o pide cambios.",
+      "introFrom": "{company} ha compartido contigo este borrador para que lo apruebes. Léelo y después apruébalo o pide cambios.",
+      "expires": "Este enlace funciona hasta el {date}.",
+      "jumpToAnswer": "Ir a tu respuesta",
+      "untitled": "Borrador sin título",
+      "answerTitle": "Tu respuesta",
+      "answerHint": "Aprueba el borrador tal como está o dile al equipo qué cambiar.",
+      "approve": "Aprobar",
+      "requestChanges": "Pedir cambios",
+      "commentLabel": "¿Qué debería cambiar?",
+      "commentOptional": "Comentario (opcional)",
+      "commentRequired": "Hace falta un comentario: di qué cambiar y dónde.",
+      "approvePlaceholder": "Cualquier cosa que el equipo deba saber",
+      "changesPlaceholder": "Por ejemplo: acorta la introducción y añade nuestros plazos de entrega a las preguntas frecuentes.",
+      "nameLabel": "Tu nombre (opcional)",
+      "nameHint": "Para que el equipo sepa quién respondió. Nunca pedimos tu correo electrónico ni otros datos de contacto.",
+      "send": "Enviar respuesta",
+      "sentApproved": "Gracias: has aprobado este borrador y el equipo puede verlo.",
+      "sentChanges": "Gracias: tu comentario se ha enviado al equipo.",
+      "lastApproved": "Aprobaste este borrador el {date}.",
+      "lastChanges": "Pediste cambios el {date}.",
+      "answerAgain": "Puedes enviar otra respuesta mientras el enlace funcione.",
+      "failedInvalid": "Añade un comentario que diga qué cambiar, de hasta 2000 caracteres.",
+      "failedUnavailable": "Este enlace ya no funciona, así que tu respuesta no se envió. Pide un enlace nuevo a quien te lo envió.",
+      "failedRateLimited": "Demasiadas respuestas en poco tiempo. Espera unos minutos y vuelve a intentarlo.",
+      "failedReadOnly": "Este espacio de trabajo no puede recibir respuestas ahora mismo. Avisa a quien te envió el enlace.",
+      "failedSend": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
+      "unavailableTitle": "Este enlace al borrador no funciona",
+      "unavailableBody": "Puede que haya caducado o se haya desactivado. Pide un enlace nuevo a quien te lo envió.",
+      "busyTitle": "Demasiadas solicitudes",
+      "busyBody": "Este enlace se abrió demasiadas veces en un minuto. Espera un momento y vuelve a cargar la página.",
+      "failedTitle": "No se pudo abrir este borrador",
+      "failedBody": "Algo falló por nuestra parte. Inténtalo de nuevo en unos minutos.",
+      "byAnsvisor": "Compartido con Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Cancelado",

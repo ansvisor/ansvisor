@@ -20641,6 +20641,45 @@
       "byAnsvisor": "Report realizzato con Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Bozza da approvare",
+      "intro": "Questa bozza è stata condivisa con te per l'approvazione. Leggila, poi approvala o chiedi modifiche.",
+      "introFrom": "{company} ha condiviso con te questa bozza per l'approvazione. Leggila, poi approvala o chiedi modifiche.",
+      "expires": "Questo link funziona fino al {date}.",
+      "jumpToAnswer": "Vai alla tua risposta",
+      "untitled": "Bozza senza titolo",
+      "answerTitle": "La tua risposta",
+      "answerHint": "Approva la bozza così com'è, oppure di' al team cosa cambiare.",
+      "approve": "Approva",
+      "requestChanges": "Chiedi modifiche",
+      "commentLabel": "Cosa dovrebbe cambiare?",
+      "commentOptional": "Commento (facoltativo)",
+      "commentRequired": "Serve un commento: indica cosa cambiare e dove.",
+      "approvePlaceholder": "Qualsiasi cosa il team debba sapere",
+      "changesPlaceholder": "Ad esempio: accorcia l'introduzione e aggiungi i nostri tempi di consegna alle FAQ.",
+      "nameLabel": "Il tuo nome (facoltativo)",
+      "nameHint": "Così il team sa chi ha risposto. Non chiediamo mai la tua email né altri recapiti.",
+      "send": "Invia risposta",
+      "sentApproved": "Grazie: hai approvato questa bozza e il team può vederlo.",
+      "sentChanges": "Grazie: il tuo commento è stato inviato al team.",
+      "lastApproved": "Hai approvato questa bozza il {date}.",
+      "lastChanges": "Hai chiesto modifiche il {date}.",
+      "answerAgain": "Puoi inviare un'altra risposta finché il link funziona.",
+      "failedInvalid": "Aggiungi un commento che dica cosa cambiare, fino a 2.000 caratteri.",
+      "failedUnavailable": "Questo link non funziona più, quindi la tua risposta non è stata inviata. Chiedi un nuovo link a chi te l'ha inviato.",
+      "failedRateLimited": "Troppe risposte in poco tempo. Attendi qualche minuto e riprova.",
+      "failedReadOnly": "Questo workspace non può ricevere risposte in questo momento. Avvisa chi ti ha inviato il link.",
+      "failedSend": "Impossibile inviare la tua risposta. Riprova.",
+      "unavailableTitle": "Questo link alla bozza non funziona",
+      "unavailableBody": "Potrebbe essere scaduto o stato disattivato. Chiedi un nuovo link a chi te l'ha inviato.",
+      "busyTitle": "Troppe richieste",
+      "busyBody": "Questo link è stato aperto troppe volte in un minuto. Attendi un momento, poi ricarica la pagina.",
+      "failedTitle": "Impossibile aprire questa bozza",
+      "failedBody": "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
+      "byAnsvisor": "Condiviso con Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Annullato",
