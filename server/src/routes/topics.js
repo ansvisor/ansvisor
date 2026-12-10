@@ -21,17 +21,25 @@ import {
 
 const router = Router();
 
+const topicIdea = z.object({
+  name: z
+    .string()
+    .describe('A concise topic name (3-8 words) relevant to the brand for AEO tracking'),
+});
+
 const topicSchema = z.object({
-  topics: z
-    .array(
-      z.object({
-        name: z
-          .string()
-          .describe('A concise topic name (3-8 words) relevant to the brand for AEO tracking'),
-      }),
-    )
-    .min(6)
-    .max(12),
+  topics: z.array(topicIdea).min(6).max(12),
+});
+
+/**
+ * How many topics brand setup suggests: five, all ticked, so the step stays
+ * short and each topic starts with 3 of the 15 ticked prompts (2026-12-11).
+ */
+const SETUP_TOPIC_COUNT = 5;
+
+/** Setup's list: the model picks its five; a short answer still shows. */
+const setupTopicSchema = z.object({
+  topics: z.array(topicIdea).min(3).max(12),
 });
 
 /**
@@ -166,6 +174,7 @@ async function generateTopicIdeas({
   language,
   signals,
   store,
+  count,
 }) {
   const langName = getLanguageName(language);
   const topicModel = process.env.TOPIC_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
@@ -174,7 +183,7 @@ async function generateTopicIdeas({
 Industry: ${industry || 'Not specified'}
 Description: ${description || 'Not specified'}
 ${formatTopicSignals(signals)}
-Find 8-12 relevant TOPICS that this brand should track for Answer Engine Optimization (AEO). Topics should represent key areas where users might ask AI assistants about this brand or its industry.
+Find ${count ? `the ${count} most relevant` : '8-12 relevant'} TOPICS that this brand should track for Answer Engine Optimization (AEO). Topics should represent key areas where users might ask AI assistants about this brand or its industry.
 
 IMPORTANT: Do NOT include the brand name "${brandName}" in any topic. Topics must be generic industry terms.
 
@@ -203,8 +212,8 @@ IMPORTANT: Generate all topic names in ${langName}.`;
 
       return generateObject({
         model: resolveModel(topicModel),
-        schema: topicSchema,
-        system: `Extract AEO tracking topics from the research below. Each topic should be concise (3-8 words) and represent an area where AI assistants might mention or discuss "${brandName}". Do NOT include the brand name "${brandName}" in any topic — keep them generic. Include a mix of: competitive comparisons, product/service features, industry trends, use cases, and problem-solving topics. Each topic MUST focus on a single concept — never combine two ideas with "and" or "&".${buyingTopicsKeepRule(store)} IMPORTANT: All topic names MUST be written in ${langName}.`,
+        schema: count ? setupTopicSchema : topicSchema,
+        system: `Extract ${count ? `the ${count} most important ` : ''}AEO tracking topics from the research below. Each topic should be concise (3-8 words) and represent an area where AI assistants might mention or discuss "${brandName}". Do NOT include the brand name "${brandName}" in any topic — keep them generic. Include a mix of: competitive comparisons, product/service features, industry trends, use cases, and problem-solving topics. Each topic MUST focus on a single concept — never combine two ideas with "and" or "&".${buyingTopicsKeepRule(store)} IMPORTANT: All topic names MUST be written in ${langName}.`,
         prompt: research.text,
       });
     },
@@ -216,7 +225,8 @@ IMPORTANT: Generate all topic names in ${langName}.`;
   // that call; a max in the schema would re-run the whole research instead.
   return object.topics
     .map((topic) => ({ ...topic, name: boundedTopicName(topic.name) }))
-    .filter((topic) => topic.name);
+    .filter((topic) => topic.name)
+    .slice(0, count ?? undefined);
 }
 
 /** Generating topic ideas costs AI: admins and managers start it (2026-10-29). */
@@ -225,7 +235,7 @@ const SUGGEST_TOPICS_REFUSAL = 'Only admins and managers can generate topic sugg
 /**
  * POST /api/topics/suggest
  * Body: { brandName, industry, description?, website?, language?, siteType? }
- * Returns: { topics: [{ name }] }
+ * Returns: { topics: [{ name }] }, the SETUP_TOPIC_COUNT most important.
  *
  * An online store (siteType 'ecommerce', or no type known yet and the
  * research finds one) gets buying topics too (setup-buying-questions.js).
@@ -246,6 +256,7 @@ router.post('/suggest', async (req, res) => {
       website,
       language,
       store: onlineStoreSignal(siteType),
+      count: SETUP_TOPIC_COUNT,
     });
     return res.json({ topics });
   } catch (error) {

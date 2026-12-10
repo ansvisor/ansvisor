@@ -157,6 +157,15 @@ describe('topic suggestions from the catalog (AC plan P-8)', () => {
     inStock: 7,
   };
 
+  it("asks the research for 8-12 topics, not setup's five", async () => {
+    expect((await refresh()).status).toBe(200);
+    const { system, schema } = generateObject.mock.calls[0][0];
+    expect(system).toMatch(/^Extract AEO tracking topics/);
+    const of = (n) => ({ topics: Array.from({ length: n }, (_, i) => ({ name: `Topic ${i}` })) });
+    expect(schema.safeParse(of(5)).success).toBe(false);
+    expect(schema.safeParse(of(6)).success).toBe(true);
+  });
+
   it('puts the categories no topic covers first, each with its category', async () => {
     getCatalogTopicCandidates.mockResolvedValue([tents]);
 

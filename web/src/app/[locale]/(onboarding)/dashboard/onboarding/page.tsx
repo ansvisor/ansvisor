@@ -954,7 +954,8 @@ export default function OnboardingPage() {
         language,
       });
       setSuggestedTopics(topics);
-      setSelectedTopics(new Set(topics.slice(0, 7)));
+      // All five come ticked: untick the ones you don't want.
+      setSelectedTopics(new Set(topics));
     } catch (err) {
       console.error('Topic suggestion error:', err);
       setTopicSuggestError(suggestFailure(err));

@@ -439,6 +439,18 @@ describe('topic suggestions', () => {
     expect(button('Looks good')!.disabled).toBe(false);
   });
 
+  it("come all ticked, so a person only unticks the ones they don't want", async () => {
+    getTopics.mockResolvedValueOnce([]);
+    const five = ['Espresso', 'Cold brew', 'Decaf', 'Oat milk', 'Grinders'];
+    setup.suggestTopics.mockResolvedValueOnce({ topics: five });
+    await render();
+    await act(async () => {});
+    const ticked = (topic: string) => button(topic)!.className.includes('bg-primary/5');
+    expect(five.filter(ticked)).toEqual(five);
+    await act(async () => button('Decaf')!.click());
+    expect(five.filter(ticked)).toEqual(['Espresso', 'Cold brew', 'Oat milk', 'Grinders']);
+  });
+
   it('are fetched once on the way from the target market to the topics step', async () => {
     db.ownBrand = false;
     createBrand.mockResolvedValueOnce({
