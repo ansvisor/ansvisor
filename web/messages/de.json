@@ -15662,6 +15662,8 @@
       "suggested": "Vorgeschlagen",
       "type": "Typ",
       "impact": "Auswirkung",
+      "impactWhy": "Wie die Auswirkung entsteht",
+      "impactInfo": "Die Auswirkung ergibt sich aus dem Score, daher passen beide immer zusammen. Hoch ab einem Score von 75, Mittel von 50 bis 74, Niedrig unter 50.",
       "score": "Score",
       "status": "Status",
       "actions": "Aktionen"

@@ -15657,6 +15657,8 @@
       "suggested": "Sugerido",
       "type": "Tipo",
       "impact": "Impacto",
+      "impactWhy": "Como o impacto é definido",
+      "impactInfo": "O impacto vem da pontuação, então os dois sempre concordam. Alto com pontuação de 75 ou mais, Médio de 50 a 74, Baixo abaixo de 50.",
       "score": "Pontuação",
       "status": "Status",
       "actions": "Ações"

@@ -15652,6 +15652,8 @@
       "suggested": "Voorgesteld",
       "type": "Type",
       "impact": "Impact",
+      "impactWhy": "Hoe de impact wordt bepaald",
+      "impactInfo": "De impact volgt uit de score, dus die twee kloppen altijd met elkaar. Hoog vanaf een score van 75, Gemiddeld van 50 tot 74, Laag onder 50.",
       "score": "Score",
       "status": "Status",
       "actions": "Acties"

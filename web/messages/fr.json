@@ -15665,6 +15665,8 @@
       "suggested": "Suggéré",
       "type": "Type",
       "impact": "Impact",
+      "impactWhy": "Comment l’impact est fixé",
+      "impactInfo": "L’impact découle du score, les deux concordent donc toujours. Élevé à partir d’un score de 75, Moyen de 50 à 74, Faible en dessous de 50.",
       "score": "Score",
       "status": "Statut",
       "actions": "Actions"

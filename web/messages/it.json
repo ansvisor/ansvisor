@@ -15661,6 +15661,8 @@
       "suggested": "Suggeriti",
       "type": "Tipo",
       "impact": "Impatto",
+      "impactWhy": "Come si stabilisce l’impatto",
+      "impactInfo": "L’impatto deriva dal punteggio, quindi i due coincidono sempre. Alto con un punteggio di 75 o più, Medio da 50 a 74, Basso sotto 50.",
       "score": "Punteggio",
       "status": "Stato",
       "actions": "Azioni"

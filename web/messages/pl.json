@@ -15646,6 +15646,8 @@
       "suggested": "Sugerowane",
       "type": "Typ",
       "impact": "Wpływ",
+      "impactWhy": "Jak ustalany jest wpływ",
+      "impactInfo": "Wpływ wynika z wyniku, więc oba zawsze się zgadzają. Wysoki od wyniku 75, Średni od 50 do 74, Niski poniżej 50.",
       "score": "Wynik",
       "status": "Status",
       "actions": "Działania"

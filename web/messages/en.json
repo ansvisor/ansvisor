@@ -15271,6 +15271,8 @@
       "suggested": "Suggested",
       "type": "Type",
       "impact": "Impact",
+      "impactWhy": "How impact is set",
+      "impactInfo": "Impact comes from the score, so the two always agree. High is a score of 75 or more, Medium 50 to 74, Low below 50.",
       "score": "Score",
       "status": "Status",
       "actions": "Actions"
