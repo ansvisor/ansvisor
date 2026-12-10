@@ -9176,6 +9176,11 @@
       "fit": {
         "siteType": "Für Ihren Website-Typ",
         "role": "Für Ihre Rolle"
+      },
+      "startHere": {
+        "title": "Hier starten",
+        "tipLabel": "Warum diese Agenten",
+        "tip": "Ausgewählt für Ihren Website-Typ, {type}: drei Agenten für den Anfang, keiner braucht eine Verbindung. Alle Agenten stehen in der Liste unten."
       }
     },
     "presets": {

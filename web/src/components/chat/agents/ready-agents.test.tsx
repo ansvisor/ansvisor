@@ -551,3 +551,80 @@ describe('Ready to use', () => {
     }
   });
 });
+
+// Three agents to begin with, by the brand's site type, above the list (start-here.ts).
+describe('Ready to use › Start here', () => {
+  const row = () => container.querySelector<HTMLElement>('[data-slot="start-here"]');
+  const starts = () =>
+    all('[data-slot="start-here-card"]').map((c) => c.getAttribute('data-start-here'));
+  const start = (id: string) => container.querySelector<HTMLElement>(`[data-start-here="${id}"]`)!;
+
+  it('shows the e-commerce three above the filters, and leaves the list as it was', async () => {
+    onBrand('ecommerce');
+    await render();
+    expect(row()?.textContent).toContain('Start here');
+    expect(starts()).toEqual([
+      'product-answer-pages',
+      'seasonal-prompt-planner',
+      'competitor-watch',
+    ]);
+    // Above the filters; the full list below keeps every card and its order.
+    const filters = container.querySelector('[data-slot="ready-filters"]')!;
+    expect(row()!.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cards()).toHaveLength(29);
+    expect(ids()[0]).toBe('product-answer-pages');
+  });
+
+  it('gives each its name, line, a link to its card and Use this agent', async () => {
+    onBrand('b2b');
+    await render();
+    expect(starts()).toEqual([
+      'alternatives-comparison-pages',
+      'integration-questions',
+      'competitor-watch',
+    ]);
+    const first = start('alternatives-comparison-pages');
+    expect(first.textContent).toContain(
+      messages.chatAgents.presets['alternatives-comparison-pages'].name,
+    );
+    expect(first.querySelector('[data-action="agents.startHereOpen"]')?.getAttribute('href')).toBe(
+      '#preset-alternatives-comparison-pages',
+    );
+    expect(first.querySelector('[data-action="agents.startHereUse"]')?.getAttribute('href')).toBe(
+      '/dashboard/agents/new?preset=alternatives-comparison-pages',
+    );
+    // Why these three, behind the (i).
+    expect(row()?.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'Why these agents',
+    );
+    expect(row()?.textContent).toContain('Picked for your site type, B2B');
+  });
+
+  it('offers Use this agent to Admins and Managers only, as the full cards do', async () => {
+    onBrand('b2c');
+    // A mode the plan keeps closed: still usable, on a mode the plan has.
+    await render('manager', {
+      'brand-facts-guardian': { kind: 'plan', plan: 'Growth', current: 'Starter' },
+    });
+    expect(starts()).toEqual(['social-proof-pages', 'brand-facts-guardian', 'citation-winback']);
+    expect(action('agents.startHereUse')).toHaveLength(3);
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render('analyst');
+    expect(starts()).toHaveLength(3);
+    expect(action('agents.startHereUse')).toHaveLength(0);
+  });
+
+  it('keeps its place while the brands load, and shows nothing with no brand', async () => {
+    await render();
+    expect(all('[data-slot="start-here-placeholder"]')).toHaveLength(3);
+    expect(starts()).toEqual([]);
+
+    await act(async () =>
+      useBrandStore.setState({ brands: [], activeBrandId: null, loaded: true }),
+    );
+    await settle();
+    expect(row()).toBeNull();
+  });
+});
