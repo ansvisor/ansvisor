@@ -179,7 +179,15 @@ describe('readImpactReport', () => {
       ['r1', 'Change a', 'improved', { who: 'you', name: null }],
       ['r2', 'Change b', 'pending', { who: 'teammate', name: 'Alex Kim' }],
     ]);
-    expect(report.summary).toEqual({ shipped: 2, previous: 3, improved: 1, judged: 1, pending: 1 });
+    // The Improved verdict's lift, as the card's average (Proof Engine PR 5).
+    expect(report.summary).toEqual({
+      shipped: 2,
+      previous: 3,
+      improved: 1,
+      judged: 1,
+      pending: 1,
+      averageEffect: 18,
+    });
     expect(report.capped).toBe(false);
     expect(report.dataAsOf).toBe('2026-10-20T06:00:00Z');
     const read = calls.find((c) => c.table === 'ship_events' && !c.options)!;
