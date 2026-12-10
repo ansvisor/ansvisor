@@ -31,11 +31,12 @@ This page describes the method exactly as the code runs it. The code is open sou
 
 A change counts once it is live. A draft waiting for review isn't shipped, so it isn't measured.
 
-- Today, a shipped change is a page your CMS confirmed as published after **Send to CMS**. That includes a page an agent published on its own.
+- A shipped change is a page your CMS confirmed as published after **Send to CMS**, including a page an agent published on its own, or an Action Center action you marked as live when you completed it (**Start measuring**).
+- When you mark an action as live, you pick the day it went live: today or up to 30 days back. The baseline is the 14 days before that day, so a change made last week is measured from its real day. An action has at most one shipped change; one already measured keeps its measurement.
 - One send is one change. If the same draft goes live again within 90 days (a post updated in place), it stays the same change and its measurement carries on. Two changes on the same prompts would make each other Not measurable.
-- The ship day is the UTC day of the publish.
-- The ledger's schema also has room for a merged pull request, a person's **Mark as shipped**, and a placement on another site first seen in AI answers. Nothing records those kinds yet.
-- The ledger is part of the new Chat. It runs where Chat is on (`CHAT_AGENTIC`, see [Environment variables](/self-host/env-variables)). In the cloud, it also needs an active plan or trial.
+- The ship day is the UTC day of the publish, or the day you picked.
+- The ledger's schema also has room for a merged pull request and a placement on another site first seen in AI answers. Nothing records those kinds yet.
+- The ledger runs for every workspace, with or without the new Chat (`CHAT_AGENTIC`, see [Environment variables](/self-host/env-variables)). In the cloud, it needs an active plan or trial.
 
 ## Targets: the prompts a change is judged on
 
@@ -225,6 +226,7 @@ The method is open source under the MIT License:
 - [method.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/method.js): every constant and step on this page
 - [job.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/job.js): the nightly job, which reads due checkpoints, overlaps and controls, and writes the results
 - [ship.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/ship.js): what counts as shipped, and how targets are fixed
+- [manual.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/manual.js): an action marked as live, and the day it went live
 - [method.test.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/method.test.js): the tests, including the calibration and power checks
 
 In the app, the results are in **Reports › What Ansvisor did for you** (/dashboard/reports/impact). Its Help article explains the page itself.
