@@ -1,10 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import http from 'node:http';
+import zlib from 'node:zlib';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { publicOnlyLookup } from './safe-fetch.js';
 
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 
 const { fakeDb } = await import('./catalog/__fixtures__/fake-db.js');
 const {
   MAX_SITEMAP_URLS,
+  fetchDirect,
+  fetchSitemap,
   looksBlocked,
   normalizePageUrl,
   parseHead,
@@ -171,5 +176,132 @@ describe('sitemapPages', () => {
         ga_sessions: 0,
       },
     ]);
+  });
+});
+
+describe('fetchDirect and fetchSitemap', () => {
+  const SITEMAP = '<urlset><url><loc>https://site.test/a</loc></url></urlset>';
+  let server;
+  let port;
+  const routes = {
+    '/page': (res) => {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end('<title>A page</title>');
+    },
+    '/robots.txt': (res) => {
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end('Sitemap: https://site.test/sitemap.xml');
+    },
+    '/sitemap.xml': (res) => {
+      res.writeHead(200, { 'content-type': 'application/xml' });
+      res.end(SITEMAP);
+    },
+    '/sitemap.xml.gz': (res) => {
+      res.writeHead(200, { 'content-type': 'application/x-gzip' });
+      res.end(zlib.gzipSync(SITEMAP));
+    },
+    // Served opened already: the .gz name, but Content-Encoding: gzip.
+    '/opened.xml.gz': (res) => {
+      res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'gzip' });
+      res.end(zlib.gzipSync(SITEMAP));
+    },
+    '/walled': (res) => {
+      res.writeHead(403, { 'content-type': 'text/html' });
+      res.end('Just a moment...');
+    },
+    '/to-metadata': (res) => {
+      res.writeHead(302, { location: 'http://169.254.169.254/latest/meta-data/' });
+      res.end();
+    },
+    // This server itself, by an address that isn't public: it answers, so
+    // only the address check keeps it from being read.
+    '/to-self': (res) => {
+      res.writeHead(302, { location: `http://127.0.0.1:${port}/sitemap.xml` });
+      res.end();
+    },
+    '/to-localhost': (res) => {
+      res.writeHead(302, { location: `http://localhost:${port}/sitemap.xml` });
+      res.end();
+    },
+  };
+
+  beforeAll(async () => {
+    server = http.createServer((req, res) => {
+      const route = routes[req.url];
+      if (route) return route(res);
+      res.writeHead(404);
+      return res.end();
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    port = String(server.address().port);
+  });
+  afterAll(() => new Promise((resolve) => server.close(resolve)));
+
+  // site.test is the local server; any other name goes through the real check.
+  const lookup = (hostname, options, callback) => {
+    const done = typeof options === 'function' ? options : callback;
+    const all = typeof options === 'object' && options.all;
+    if (hostname !== 'site.test') return publicOnlyLookup(hostname, options, callback);
+    return all ? done(null, [{ address: '127.0.0.1', family: 4 }]) : done(null, '127.0.0.1', 4);
+  };
+  const local = () => ({ lookup, ports: ['', '80', '443', port] });
+  const at = (path) => `http://site.test:${port}${path}`;
+
+  it('reads a page, robots.txt and a sitemap of a public site', async () => {
+    await expect(fetchDirect(at('/page'), local())).resolves.toEqual({
+      ok: true,
+      status: 200,
+      body: '<title>A page</title>',
+    });
+    await expect(fetchDirect(at('/robots.txt'), { ...local(), kind: 'robots' })).resolves.toEqual({
+      ok: true,
+      status: 200,
+      body: 'Sitemap: https://site.test/sitemap.xml',
+    });
+    await expect(fetchSitemap(at('/sitemap.xml'), local())).resolves.toBe(SITEMAP);
+  });
+
+  it('opens a gzipped sitemap, and one its server already opened', async () => {
+    await expect(fetchSitemap(at('/sitemap.xml.gz'), local())).resolves.toBe(SITEMAP);
+    await expect(fetchSitemap(at('/opened.xml.gz'), local())).resolves.toBe(SITEMAP);
+  });
+
+  it('never reads a private address, named or written as an IP', async () => {
+    // The server answers on these, on a port the read allows: only the
+    // address check refuses them.
+    const ports = ['', '80', '443', port];
+    for (const url of [
+      `http://127.0.0.1:${port}/robots.txt`,
+      `http://localhost:${port}/robots.txt`,
+    ]) {
+      await expect(fetchDirect(url, { ports, kind: 'robots' }), url).resolves.toEqual({
+        ok: false,
+        status: 0,
+        body: '',
+      });
+    }
+    await expect(
+      fetchSitemap(`http://127.0.0.1:${port}/sitemap.xml`, { ports }),
+    ).resolves.toBeNull();
+    for (const url of ['http://10.1.2.3/sitemap.xml', 'http://169.254.169.254/', 'http://[::1]/']) {
+      await expect(fetchDirect(url), url).resolves.toEqual({ ok: false, status: 0, body: '' });
+    }
+  });
+
+  it('checks every redirect: one to a private address is not followed', async () => {
+    for (const path of ['/to-self', '/to-localhost', '/to-metadata']) {
+      await expect(fetchSitemap(at(path), local()), path).resolves.toBeNull();
+    }
+  });
+
+  it('keeps an error answer’s status, so a bot wall still goes to the proxy', async () => {
+    const walled = await fetchDirect(at('/walled'), local());
+    expect(walled).toEqual({ ok: false, status: 403, body: '' });
+    expect(looksBlocked(walled.status, walled.body)).toBe(true);
+    await expect(fetchDirect(at('/missing'), local())).resolves.toMatchObject({ status: 404 });
+  });
+
+  it('gives no sitemap for an address that is not one', async () => {
+    await expect(fetchSitemap('not a url')).resolves.toBeNull();
   });
 });
