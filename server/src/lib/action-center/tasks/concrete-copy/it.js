@@ -844,4 +844,50 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'Hai le query su cui lavorare, in ordine.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'L’IA ti cita nel {now}% delle risposte nella località {region}, contro il {before}% nella località {best}',
+  'place.platformGap':
+    '{platform} ti cita o usa le tue pagine come fonte nel {now}% dei tuoi prompt, contro il {before}% di {best}',
+  'place.platformFall':
+    '{platform} ti ha citato nel {before}% delle sue risposte la settimana precedente e nel {now}% questa settimana',
+  'paid.figure':
+    'La tua spesa Google Ads sui termini di ricerca di questo prompt è salita da {before} a {now} negli ultimi 30 giorni',
+  'paid.clicks': {
+    one: 'Quegli annunci hanno ottenuto {n} clic',
+    other: 'Quegli annunci hanno ottenuto {n} clic',
+  },
+  'paid.terms': 'I termini di ricerca: {terms}',
+  'analyze_country_gap.title': 'Scopri perché l’IA ti cita meno nella località {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Inizia dai prompt a cui l’IA risponde nella località {region} senza citarti: {list}',
+  'analyze_country_gap.how.compare':
+    'Confronta le loro risposte nelle località {region} e {bestRegion}: annota le fonti e i brand che ciascuna cita',
+  'analyze_country_gap.how.cited':
+    'Annota le fonti e i brand citati dalle risposte nella località {region}',
+  'analyze_country_gap.how.local':
+    'Verifica che le tue pagine parlino al pubblico nella località {region}: prezzi locali, consegna, lingue ed esempi',
+  'analyze_country_gap.doneWhen':
+    'Sai cosa citano le risposte nella località {region} che le tue pagine non coprono.',
+  'validate_country_visibility.title': 'Verifica che l’IA ti citi di più nella località {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Attendi due settimane dopo che le modifiche sono online',
+  'validate_country_visibility.how.compare':
+    'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'validate_country_visibility.doneWhen':
+    'Le risposte dell’IA nella località {region} ti citano più spesso rispetto all’apertura dell’azione.',
+  'validate_country_visibility.doneWhen.more':
+    'Oltre {rateNow}% delle risposte dell’IA nella località {region} ti citano.',
+  'validate_platform_visibility.how.compare':
+    'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'review_paid_overlap.title': 'Rivedi la tua spesa Google Ads su {paidPrompt}',
+  'review_paid_overlap.where': 'Annunci',
+  'review_paid_overlap.how.check':
+    'Le risposte dell’IA ti citano già tra i primi per questo prompt: verifica se gli annunci portano vendite che quelle risposte non portano',
+  'review_paid_overlap.how.decide':
+    'Abbassa le offerte o metti in pausa i termini per due settimane, e osserva le tue vendite',
+  'review_paid_overlap.doneWhen':
+    'Hai deciso se mantenere, ridurre o mettere in pausa la spesa su {paidPrompt}.',
 };

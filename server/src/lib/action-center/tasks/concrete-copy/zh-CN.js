@@ -629,4 +629,35 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': '您已确定要处理的查询及其顺序。',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country': '在 {region}，{now}% 的 AI 回答提及了您，而在 {best} 这一比例为 {before}%',
+  'place.platformGap': '{platform} 在您 {now}% 的 Prompt 中提及或引用了您，而 {best} 为 {before}%',
+  'place.platformFall': '{platform} 上周在 {before}% 的回答中提及了您，本周为 {now}%',
+  'paid.figure': '您在该 Prompt 搜索字词上的 Google Ads 支出在过去 30 天内从 {before} 增至 {now}',
+  'paid.clicks': {
+    other: '这些广告获得了 {n} 次点击',
+  },
+  'paid.terms': '搜索字词：{terms}',
+  'analyze_country_gap.title': '查看 AI 为何在 {region} 较少提及您',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts': '从 AI 在 {region} 回答时未提及您的 Prompt 开始：{list}',
+  'analyze_country_gap.how.compare':
+    '对比这些 Prompt 在 {region} 和 {bestRegion} 的回答：记下每条回答引用的来源和品牌',
+  'analyze_country_gap.how.cited': '记下 {region} 的回答引用的来源和品牌',
+  'analyze_country_gap.how.local': '检查您的页面是否面向 {region}：当地价格、配送、语言和示例',
+  'analyze_country_gap.doneWhen': '您清楚 {region} 的回答引用了哪些您的页面未涵盖的内容。',
+  'validate_country_visibility.title': '检查 AI 在 {region} 是否更常提及您',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': '更改上线后等待两周',
+  'validate_country_visibility.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_country_visibility.doneWhen': '{region} 的 AI 回答提及您的频率高于行动开启时。',
+  'validate_country_visibility.doneWhen.more': '{region} 的 AI 回答中提及您的比例超过 {rateNow}%。',
+  'validate_platform_visibility.how.compare': '与行动开启时进行对比：{figure}',
+  'review_paid_overlap.title': '审查您在 {paidPrompt} 上的 Google Ads 支出',
+  'review_paid_overlap.where': '广告',
+  'review_paid_overlap.how.check':
+    'AI 回答已将您列在该 Prompt 的前列：检查广告是否带来了这些回答带不来的销售',
+  'review_paid_overlap.how.decide': '降低出价或将这些字词暂停两周，并观察您的销售情况',
+  'review_paid_overlap.doneWhen': '您已决定对 {paidPrompt} 的支出是保持、降低还是暂停。',
 };

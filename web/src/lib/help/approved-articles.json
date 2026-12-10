@@ -523,7 +523,14 @@
         "impressions",
         "clicks",
         "click rate",
-        "fan-out searches"
+        "fan-out searches",
+        "country",
+        "region",
+        "platform",
+        "perplexity",
+        "google ads",
+        "ad spend",
+        "paid overlap"
       ],
       "synonyms": [
         "steps",
@@ -569,6 +576,14 @@
         {
           "heading": "Tasks for a search action",
           "text": "An action about Google searches from **Google Search Console** names the searches, the first three and how many more, with what was measured for the first in the last week:\n\n- **Impressions and clicks**, and, after a drop, the clicks the week before.\n- **Average position**, and the share of searchers who click your result next to the share that usually does at that position.\n- **Your prompt**: the tracked prompt the search matches, and the page its **Target URL** names.\n\nAn action about **fan-out searches**, the web searches AI runs while answering your prompts, names each search, how many of your prompts' answers ran it, the prompts, and the competitor named most where it ran."
+        },
+        {
+          "heading": "Tasks for a country or platform action",
+          "text": "An action about a **country** names it and the country where AI names you most, with the share of AI answers that name you in each. It starts with the prompts AI answers there without naming you, those it names you for in the best country first. You're done when the share rises past the one measured when the action opened.\n\nAn action about a **platform**, such as Perplexity, names how often it names you next to the best platform, or next to the week before after a drop, and starts with the prompts it doesn't name you on."
+        },
+        {
+          "heading": "Tasks for a paid overlap action",
+          "text": "When AI already names you near the top for a prompt and your **Google Ads** spend on its searches is rising, the task names the prompt, the spend in the last 30 days next to the 30 before, the clicks and the search terms. You decide whether to keep, lower or pause the spend."
         },
         {
           "heading": "The language tasks are written in",

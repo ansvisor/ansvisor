@@ -728,4 +728,45 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': '取り組むクエリの順番が決まっている。',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    '{region}のAIの回答のうち、自社が挙げられているのは{now}%で、{best}では{before}%',
+  'place.platformGap':
+    '{platform}が自社を挙げるか引用しているのは自社のPromptの{now}%で、{best}では{before}%',
+  'place.platformFall':
+    '{platform}の回答で自社が挙げられた割合は、前週の{before}%から今週は{now}%になった',
+  'paid.figure':
+    'このPromptの検索語句に対するGoogle Ads費用は、直近30日間で{before}から{now}に増えた',
+  'paid.clicks': {
+    other: 'これらの広告のクリック数は{n}回',
+  },
+  'paid.terms': '検索語句：{terms}',
+  'analyze_country_gap.title': '{region}でAIが自社を挙げる頻度が低い理由を確認する',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    '{region}でAIが自社を挙げずに回答しているPromptから始める：{list}',
+  'analyze_country_gap.how.compare':
+    '{region}と{bestRegion}での回答を比較し、それぞれが引用している情報源とブランドをメモする',
+  'analyze_country_gap.how.cited': '{region}の回答が引用している情報源とブランドをメモする',
+  'analyze_country_gap.how.local':
+    '自社のページが{region}向けになっているか確認する：現地の価格、配送、言語、事例',
+  'analyze_country_gap.doneWhen':
+    '{region}の回答が引用していて、自社のページが扱っていない内容を把握している。',
+  'validate_country_visibility.title': '{region}でAIが自社を挙げる頻度が上がったか確認する',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': '変更が公開されてから2週間待つ',
+  'validate_country_visibility.how.compare': 'アクション開始時と比較する：{figure}',
+  'validate_country_visibility.doneWhen':
+    '{region}のAIの回答が、アクション開始時よりも頻繁に自社を挙げている。',
+  'validate_country_visibility.doneWhen.more':
+    '{region}のAIの回答のうち、自社を挙げている割合が{rateNow}%を超えている。',
+  'validate_platform_visibility.how.compare': 'アクション開始時と比較する：{figure}',
+  'review_paid_overlap.title': '{paidPrompt}に対するGoogle Ads費用を見直す',
+  'review_paid_overlap.where': '広告',
+  'review_paid_overlap.how.check':
+    'このPromptでは、AIの回答がすでに自社を上位で挙げている：それらの回答ではもたらされない売上を広告がもたらしているか確認する',
+  'review_paid_overlap.how.decide': '入札単価を下げるか、検索語句を2週間停止して、売上の推移を見る',
+  'review_paid_overlap.doneWhen':
+    '{paidPrompt}への費用を維持するか、減らすか、停止するかを決めている。',
 };

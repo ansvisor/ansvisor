@@ -862,4 +862,50 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'Tiene el orden en el que abordar las consultas.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'La IA lo menciona en el {now}% de sus respuestas en {region}, frente al {before}% en {best}',
+  'place.platformGap':
+    '{platform} lo menciona o lo cita en el {now}% de sus Prompts, frente al {before}% de {best}',
+  'place.platformFall':
+    '{platform} lo mencionó en el {before}% de sus respuestas la semana anterior, y en el {now}% esta semana',
+  'paid.figure':
+    'Su gasto en Google Ads en los términos de búsqueda de este Prompt subió de {before} a {now} en los últimos 30 días',
+  'paid.clicks': {
+    one: 'Esos anuncios obtuvieron {n} clic',
+    other: 'Esos anuncios obtuvieron {n} clics',
+  },
+  'paid.terms': 'Los términos de búsqueda: {terms}',
+  'analyze_country_gap.title': 'Ver por qué la IA lo menciona menos en {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Empezar por los Prompts que la IA responde en {region} sin mencionarlo: {list}',
+  'analyze_country_gap.how.compare':
+    'Comparar sus respuestas en {region} y {bestRegion}: anotar las fuentes y marcas que cita cada una',
+  'analyze_country_gap.how.cited':
+    'Anotar las fuentes y marcas que citan las respuestas en {region}',
+  'analyze_country_gap.how.local':
+    'Comprobar que sus páginas se dirigen al público de {region}: precios locales, envío, idiomas y ejemplos',
+  'analyze_country_gap.doneWhen':
+    'Sabe qué citan las respuestas en {region} que sus páginas no cubren.',
+  'validate_country_visibility.title': 'Comprobar que la IA lo menciona más en {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Esperar dos semanas después de publicar los cambios',
+  'validate_country_visibility.how.compare':
+    'Comparar con el momento en que se abrió la acción: {figure}',
+  'validate_country_visibility.doneWhen':
+    'Las respuestas de IA en {region} lo mencionan más a menudo que cuando se abrió la acción.',
+  'validate_country_visibility.doneWhen.more':
+    'Más del {rateNow}% de las respuestas de IA en {region} lo mencionan.',
+  'validate_platform_visibility.how.compare':
+    'Comparar con el momento en que se abrió la acción: {figure}',
+  'review_paid_overlap.title': 'Revisar su gasto en Google Ads para {paidPrompt}',
+  'review_paid_overlap.where': 'Anuncios',
+  'review_paid_overlap.how.check':
+    'Las respuestas de IA ya lo mencionan entre los primeros para este Prompt: comprobar si los anuncios aportan ventas que esas respuestas no aportan',
+  'review_paid_overlap.how.decide':
+    'Bajar las pujas o pausar los términos durante dos semanas, y seguir sus ventas',
+  'review_paid_overlap.doneWhen':
+    'Ha decidido mantener, reducir o pausar el gasto en {paidPrompt}.',
 };

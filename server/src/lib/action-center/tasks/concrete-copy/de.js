@@ -877,4 +877,50 @@ export default {
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen':
     'Sie haben die Reihenfolge, in der Sie die Suchanfragen bearbeiten.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'Sie werden in {now} % der KI-Antworten am Standort {region} genannt, gegenüber {before} % am Standort {best}',
+  'place.platformGap':
+    '{platform} nennt oder zitiert Sie bei {now} % Ihrer Prompts, {best} bei {before} %',
+  'place.platformFall':
+    '{platform} nannte Sie in der Vorwoche in {before} % der Antworten, diese Woche in {now} %',
+  'paid.figure':
+    'Ihre Ausgaben in Google Ads für die Suchbegriffe dieses Prompts sind in den letzten 30 Tagen von {before} auf {now} gestiegen',
+  'paid.clicks': {
+    one: 'Diese Anzeigen erhielten {n} Klick',
+    other: 'Diese Anzeigen erhielten {n} Klicks',
+  },
+  'paid.terms': 'Die Suchbegriffe: {terms}',
+  'analyze_country_gap.title': 'Herausfinden, warum KI Sie am Standort {region} seltener nennt',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Mit den Prompts beginnen, die KI am Standort {region} beantwortet, ohne Sie zu nennen: {list}',
+  'analyze_country_gap.how.compare':
+    'Deren Antworten an den Standorten {region} und {bestRegion} vergleichen: notieren, welche Quellen und Marken jede zitiert',
+  'analyze_country_gap.how.cited':
+    'Die Quellen und Marken notieren, die die Antworten am Standort {region} zitieren',
+  'analyze_country_gap.how.local':
+    'Prüfen, ob Ihre Seiten Kunden am Standort {region} ansprechen: lokale Preise, Lieferung, Sprachen und Beispiele',
+  'analyze_country_gap.doneWhen':
+    'Sie wissen, was die Antworten am Standort {region} zitieren und Ihre Seiten nicht abdecken.',
+  'validate_country_visibility.title': 'Prüfen, ob KI Sie am Standort {region} häufiger nennt',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Zwei Wochen warten, nachdem Ihre Änderungen live sind',
+  'validate_country_visibility.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_country_visibility.doneWhen':
+    'KI-Antworten am Standort {region} nennen Sie häufiger als beim Öffnen der Aktion.',
+  'validate_country_visibility.doneWhen.more':
+    'Mehr als {rateNow} % der KI-Antworten am Standort {region} nennen Sie.',
+  'validate_platform_visibility.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'review_paid_overlap.title': 'Ihre Ausgaben in Google Ads für {paidPrompt} prüfen',
+  'review_paid_overlap.where': 'Anzeigen',
+  'review_paid_overlap.how.check':
+    'KI-Antworten nennen Sie dafür schon weit oben: prüfen, ob die Anzeigen Verkäufe bringen, die diese Antworten nicht bringen',
+  'review_paid_overlap.how.decide':
+    'Die Gebote senken oder die Suchbegriffe zwei Wochen pausieren und Ihre Verkäufe beobachten',
+  'review_paid_overlap.doneWhen':
+    'Sie haben entschieden, die Ausgaben für {paidPrompt} beizubehalten, zu senken oder zu pausieren.',
 };

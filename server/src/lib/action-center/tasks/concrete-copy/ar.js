@@ -773,4 +773,46 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'لديك الاستعلامات التي ستعمل عليها مرتبة.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country': 'تذكرك {now}% من إجابات الذكاء الاصطناعي في {region}، مقابل {before}% في {best}',
+  'place.platformGap':
+    'تذكرك {platform} أو تستشهد بك في {now}% من الـ Prompts الخاصة بك، مقابل {before}% على {best}',
+  'place.platformFall':
+    'ذكرتك {platform} في {before}% من إجاباتها في الأسبوع السابق، وفي {now}% هذا الأسبوع',
+  'paid.figure':
+    'ارتفع إنفاقك على Google Ads على عبارات البحث الخاصة بهذا الـ Prompt من {before} إلى {now} خلال آخر 30 يومًا',
+  'paid.clicks': {
+    one: 'حصلت تلك الإعلانات على نقرة واحدة',
+    other: 'حصلت تلك الإعلانات على {n} من النقرات',
+  },
+  'paid.terms': 'عبارات البحث: {terms}',
+  'analyze_country_gap.title': 'معرفة لماذا يذكرك الذكاء الاصطناعي أقل في {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'ابدأ بالـ Prompts التي يجيب عنها الذكاء الاصطناعي في {region} دون أن يذكرك: {list}',
+  'analyze_country_gap.how.compare':
+    'قارن إجاباتها في {region} و{bestRegion}: دوّن المصادر والعلامات التجارية التي تستشهد بها كل إجابة',
+  'analyze_country_gap.how.cited':
+    'دوّن المصادر والعلامات التجارية التي تستشهد بها الإجابات في {region}',
+  'analyze_country_gap.how.local':
+    'تحقق من أن صفحاتك تخاطب جمهور {region}: الأسعار المحلية والتوصيل واللغات والأمثلة',
+  'analyze_country_gap.doneWhen': 'تعرف ما تستشهد به الإجابات في {region} ولا تغطيه صفحاتك.',
+  'validate_country_visibility.title': 'التحقق من أن الذكاء الاصطناعي يذكرك أكثر في {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'انتظر أسبوعين بعد نشر تغييراتك',
+  'validate_country_visibility.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_country_visibility.doneWhen':
+    'تذكرك إجابات الذكاء الاصطناعي في {region} أكثر مما كانت تذكرك عند فتح الإجراء.',
+  'validate_country_visibility.doneWhen.more':
+    'تذكرك أكثر من {rateNow}% من إجابات الذكاء الاصطناعي في {region}.',
+  'validate_platform_visibility.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'review_paid_overlap.title': 'مراجعة إنفاقك على Google Ads لـ {paidPrompt}',
+  'review_paid_overlap.where': 'الإعلانات',
+  'review_paid_overlap.how.check':
+    'تذكرك إجابات الذكاء الاصطناعي بالفعل في المراتب الأولى لهذا الـ Prompt: تحقق مما إذا كانت الإعلانات تجلب مبيعات لا تجلبها تلك الإجابات',
+  'review_paid_overlap.how.decide':
+    'اخفض عروض الأسعار أو أوقف العبارات مؤقتًا لمدة أسبوعين، وراقب مبيعاتك',
+  'review_paid_overlap.doneWhen':
+    'قررت الإبقاء على الإنفاق على {paidPrompt} أو خفضه أو إيقافه مؤقتًا.',
 };

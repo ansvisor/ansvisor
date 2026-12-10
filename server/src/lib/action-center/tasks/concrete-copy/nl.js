@@ -857,4 +857,50 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'U hebt de volgorde waarin u de zoekopdrachten aanpakt.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'AI noemt u in {now}% van de antwoorden in {region}, tegenover {before}% in {best}',
+  'place.platformGap':
+    '{platform} noemt of citeert u bij {now}% van uw prompts, tegenover {before}% bij {best}',
+  'place.platformFall':
+    '{platform} noemde u de week ervoor in {before}% van de antwoorden, en deze week in {now}%',
+  'paid.figure':
+    'Uw Google Ads-uitgaven aan de zoektermen van deze prompt stegen de afgelopen 30 dagen van {before} naar {now}',
+  'paid.clicks': {
+    one: 'Die advertenties kregen {n} klik',
+    other: 'Die advertenties kregen {n} klikken',
+  },
+  'paid.terms': 'De zoektermen: {terms}',
+  'analyze_country_gap.title': 'Bekijk waarom AI u minder noemt in {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Begin met de prompts die AI in {region} beantwoordt zonder u te noemen: {list}',
+  'analyze_country_gap.how.compare':
+    'Vergelijk de antwoorden erop in {region} en {bestRegion}: noteer welke bronnen en merken elk antwoord citeert',
+  'analyze_country_gap.how.cited':
+    'Noteer de bronnen en merken die de antwoorden in {region} citeren',
+  'analyze_country_gap.how.local':
+    'Controleer of uw pagina’s aansluiten bij {region}: lokale prijzen, levering, talen en voorbeelden',
+  'analyze_country_gap.doneWhen':
+    'U weet wat de antwoorden in {region} citeren dat uw pagina’s niet behandelen.',
+  'validate_country_visibility.title': 'Controleer of AI u vaker noemt in {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Wacht twee weken nadat uw wijzigingen live staan',
+  'validate_country_visibility.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_country_visibility.doneWhen':
+    'AI-antwoorden in {region} noemen u vaker dan toen de actie werd geopend.',
+  'validate_country_visibility.doneWhen.more':
+    'Meer dan {rateNow}% van de AI-antwoorden in {region} noemt u.',
+  'validate_platform_visibility.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'review_paid_overlap.title': 'Bekijk uw Google Ads-uitgaven voor {paidPrompt}',
+  'review_paid_overlap.where': 'Advertenties',
+  'review_paid_overlap.how.check':
+    'AI-antwoorden noemen u hiervoor al bovenaan: controleer of de advertenties verkopen opleveren die deze antwoorden niet opleveren',
+  'review_paid_overlap.how.decide':
+    'Verlaag de biedingen of pauzeer de zoektermen twee weken, en volg uw verkopen',
+  'review_paid_overlap.doneWhen':
+    'U hebt besloten de uitgaven voor {paidPrompt} te behouden, te verlagen of te pauzeren.',
 };

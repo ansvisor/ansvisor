@@ -865,4 +865,52 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'Üzerinde çalışacağınız sorgular sıralı olarak elinizde.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    '{region} konumundaki AI yanıtlarının %{now} kadarı sizi anıyor; {best} konumunda bu oran %{before}',
+  'place.platformGap':
+    "{platform} yanıtları Prompt'larınızın %{now} kadarında sizi anıyor ya da kaynak olarak gösteriyor; {best} yanıtlarında bu oran %{before}",
+  'place.platformFall':
+    '{platform} yanıtlarının önceki hafta %{before} kadarı sizi anıyordu; bu hafta bu oran %{now}',
+  'paid.figure':
+    "Bu Prompt'un arama terimlerine yaptığınız Google Ads harcaması son 30 günde arttı: {before} iken {now} oldu",
+  'paid.clicks': {
+    other: 'Bu reklamlar {n} tıklama aldı',
+  },
+  'paid.terms': 'Arama terimleri: {terms}',
+  'analyze_country_gap.title':
+    'AI yanıtlarının {region} konumunda sizi neden daha az andığını görün',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    "{region} konumunda AI yanıtlarının sizi anmadığı Prompt'larla başlayın: {list}",
+  'analyze_country_gap.how.compare':
+    "Bu Prompt'ların {region} ve {bestRegion} konumlarındaki yanıtlarını karşılaştırın: her birinin atıf yaptığı kaynakları ve andığı markaları not edin",
+  'analyze_country_gap.how.cited':
+    '{region} konumundaki yanıtların atıf yaptığı kaynakları ve andığı markaları not edin',
+  'analyze_country_gap.how.local':
+    'Sayfalarınızın {region} konumundaki kitleye hitap ettiğini kontrol edin: yerel fiyatlar, teslimat, diller ve örnekler',
+  'analyze_country_gap.doneWhen':
+    '{region} konumundaki yanıtların atıf yaptığı ama sayfalarınızın ele almadığı konuları biliyorsunuz.',
+  'validate_country_visibility.title':
+    'AI yanıtlarının {region} konumunda sizi daha sık andığını kontrol edin',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait':
+    'Değişiklikleriniz yayına girdikten sonra iki hafta bekleyin',
+  'validate_country_visibility.how.compare':
+    'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'validate_country_visibility.doneWhen':
+    '{region} konumundaki AI yanıtları sizi aksiyon açıldığındakinden daha sık anıyor.',
+  'validate_country_visibility.doneWhen.more':
+    '{region} konumundaki AI yanıtlarının %{rateNow} oranından fazlası sizi anıyor.',
+  'validate_platform_visibility.how.compare':
+    'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'review_paid_overlap.title': '{paidPrompt} için Google Ads harcamanızı gözden geçirin',
+  'review_paid_overlap.where': 'Reklamlar',
+  'review_paid_overlap.how.check':
+    'AI yanıtları bu Prompt için sizi zaten üst sıralarda anıyor: reklamların, bu yanıtların getirmediği satışları getirip getirmediğini kontrol edin',
+  'review_paid_overlap.how.decide':
+    'Teklifleri düşürün ya da terimleri iki haftalığına duraklatın ve satışlarınızı izleyin',
+  'review_paid_overlap.doneWhen':
+    '{paidPrompt} için harcamayı sürdürme, düşürme ya da duraklatma kararınızı verdiniz.',
 };
