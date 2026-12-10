@@ -824,4 +824,55 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'You have the searches to work on, in order.',
+
+  // The country, platform and paid overlap tasks (AC queue 6). The shared
+  // lines: place.* say how often AI names you, in percent: now, in the
+  // region or on the platform; before, in the best region or on the best
+  // platform, or the week before; region, best, platform, by name. paid.*:
+  // before and now, the Google Ads spend in the 30 days before and the last
+  // 30, in its currency; n, the ads' clicks; terms, their search terms.
+  'place.country': 'You’re named in {now}% of AI answers in {region}, against {before}% in {best}',
+  'place.platformGap':
+    '{platform} names or cites you on {now}% of your prompts, against {before}% on {best}',
+  'place.platformFall':
+    '{platform} named you in {before}% of its answers the week before, and in {now}% this week',
+  'paid.figure':
+    'Your Google Ads spend on its search terms rose from {before} to {now} in the last 30 days',
+  'paid.clicks': {
+    one: 'Those ads got {n} click',
+    other: 'Those ads got {n} clicks',
+  },
+  'paid.terms': 'The search terms: {terms}',
+
+  'analyze_country_gap.title': 'See why AI names you less in {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Start with the prompts AI answers in {region} without naming you: {list}',
+  'analyze_country_gap.how.compare':
+    'Compare their answers in {region} and {bestRegion}: note the sources and brands each one cites',
+  'analyze_country_gap.how.cited': 'Note the sources and brands the answers in {region} cite',
+  'analyze_country_gap.how.local':
+    'Check that your pages speak to {region}: local prices, delivery, languages and examples',
+  'analyze_country_gap.doneWhen':
+    'You know what the answers in {region} cite that your pages don’t cover.',
+
+  'validate_country_visibility.title': 'Check that AI names you more in {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Wait two weeks after your changes are live',
+  'validate_country_visibility.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_country_visibility.doneWhen':
+    'AI answers in {region} name you more often than when the action opened.',
+  'validate_country_visibility.doneWhen.more':
+    'You’re named in more than {rateNow}% of AI answers in {region}.',
+
+  'validate_platform_visibility.how.compare': 'Compare with when the action opened: {figure}',
+
+  'review_paid_overlap.title': 'Review your Google Ads spend on {paidPrompt}',
+  'review_paid_overlap.where': 'Ads',
+  'review_paid_overlap.how.check':
+    'AI answers already name you near the top for it: check whether the ads bring sales those answers don’t',
+  'review_paid_overlap.how.decide':
+    'Lower the bids or pause the terms for two weeks, and watch your sales',
+  'review_paid_overlap.doneWhen':
+    'You’ve decided to keep, lower or pause the spend on {paidPrompt}.',
 };

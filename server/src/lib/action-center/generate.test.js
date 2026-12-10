@@ -2112,3 +2112,49 @@ describe('search steps that name their queries', () => {
     expect(pages.title).toContain('/guides/crm');
   });
 });
+
+describe('country steps that name the region and its prompts', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes the region, both rates and the prompts named elsewhere first', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'country',
+          kind: 'country_gap',
+          impact: 'medium',
+          previous_value: 48,
+          current_value: 12.5,
+          payload: {
+            entity: 'regions',
+            targets: [{ id: 'DE', label: 'DE' }],
+            region: 'DE',
+            bestRegion: 'US-CA',
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        insights_prompt_daily: [
+          { prompt_id: P1, day: '2026-09-15', region: 'DE', has_mention: false },
+          { prompt_id: P1, day: '2026-09-15', region: 'US-CA', has_mention: true },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const gap = tasks.find((row) => row.task_key === 'analyze_country_gap');
+    expect(gap.title).toBe('See why AI names you less in Germany');
+    expect(JSON.stringify(gap.details)).toContain(
+      'You’re named in 12.5% of AI answers in Germany, against 48% in California',
+    );
+    expect(JSON.stringify(gap.details)).toContain('without naming you: “best crm for agencies”');
+    const validate = tasks.find((row) => row.task_key === 'validate_country_visibility');
+    expect(JSON.stringify(validate.details)).toContain(
+      'You’re named in more than 12.5% of AI answers in Germany.',
+    );
+  });
+});

@@ -23,6 +23,8 @@ import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 import { pageFacts, robotsTxtOf } from './page-facts.js';
 import { trafficFacts } from './traffic-facts.js';
 import { competitorFacts } from './competitor-facts.js';
+import { paidFacts } from './paid-facts.js';
+import { placeFacts, regionName } from './place-facts.js';
 import { searchFacts } from './search-facts.js';
 import { sourceFacts } from './source-facts.js';
 
@@ -153,6 +155,10 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     source: site,
     // A search action's queries and their figures (search-facts.js).
     search,
+    // A country or platform action's rates (place-facts.js), and a paid
+    // overlap action's Google Ads spend (paid-facts.js): AC queue 6.
+    place: placeFacts(payload, signals),
+    paid: paidFacts(payload, signals),
     site: work
       ? {
           type: str(work.siteType) || null,
@@ -505,7 +511,11 @@ const BUILDERS = {
     return {
       title: s ? t('title.subject') : t('title'),
       where: s ? t('where.subject') : platform,
-      how: [t('how.open'), t('how.note')],
+      how: [
+        t('how.open'),
+        t('how.note'),
+        ctx.place.figure ? t('how.compare', { figure: ctx.place.figure }) : null,
+      ],
       doneWhen: s ? t('doneWhen.subject') : t('doneWhen'),
     };
   },
@@ -586,7 +596,13 @@ const BUILDERS = {
     return {
       title: s ? t('title.subject') : t('title'),
       where: s ? t('where.subject') : platform,
-      how: [s ? t('how.open.subject') : t('how.open'), t('how.compare'), t('how.pages')],
+      how: [
+        // What the platform measured, against the best one or last week (AC queue 6).
+        ctx.place.figure,
+        s ? t('how.open.subject') : t('how.open'),
+        t('how.compare'),
+        t('how.pages'),
+      ],
       doneWhen: t('doneWhen'),
     };
   },
@@ -743,6 +759,46 @@ const BUILDERS = {
       where: f.page ?? s,
       how: [facts, t('how.public')],
       doneWhen: f.page ? t('doneWhen.page') : t('doneWhen'),
+    };
+  },
+
+  // The country and paid overlap tasks (AC queue 6, 12-10): the region
+  // against the best one, and the costliest prompt's Google Ads spend.
+  analyze_country_gap: (f, s, ctx) => {
+    if (f.place?.kind !== 'country') return null;
+    const { t } = ctx;
+    return {
+      title: t('title'),
+      where: ctx.answers ?? t('where'),
+      how: [
+        ctx.place.figure,
+        f.prompt ? t('how.prompts') : null,
+        f.place.best ? t('how.compare') : t('how.cited'),
+        t('how.local'),
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_country_visibility: (f, s, ctx) => {
+    if (f.place?.kind !== 'country') return null;
+    const { t } = ctx;
+    const { figure } = ctx.place;
+    return {
+      title: t('title'),
+      where: ctx.answers ?? t('where'),
+      how: [t('how.wait'), figure ? t('how.compare', { figure }) : null],
+      doneWhen: f.place.now !== null ? t('doneWhen.more') : t('doneWhen'),
+    };
+  },
+  review_paid_overlap: (f, s, ctx) => {
+    if (!f.paid) return null;
+    const { t } = ctx;
+    const { figure, clicks, terms } = ctx.paid;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [figure, clicks, terms, t('how.check'), t('how.decide')],
+      doneWhen: t('doneWhen'),
     };
   },
 
@@ -1321,6 +1377,85 @@ function searchLines(search, values, words, locale) {
   };
 }
 
+/**
+ * A country or platform action's figure, written once for every task that
+ * shows it: "You're named in 12% of AI answers in Germany, against 48% in
+ * France". Fills `values` with the region's and the best region's names
+ * (`region`, `bestRegion`) or the best platform's (`bestPlatform`), and the
+ * rate now (`rateNow`).
+ */
+function placeLines(place, values, words, locale) {
+  if (!place) return { figure: null };
+  const digits = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const now = place.now !== null ? digits.format(place.now) : null;
+  const before = place.before !== null ? digits.format(place.before) : null;
+  values.rateNow = now;
+  let figure = null;
+  if (place.kind === 'country') {
+    values.region = regionName(place.place, locale);
+    values.bestRegion = place.best ? regionName(place.best, locale) : null;
+    if (now !== null && before !== null && values.bestRegion) {
+      figure = words.t('place.country', {
+        region: values.region,
+        best: values.bestRegion,
+        now,
+        before,
+      });
+    }
+  } else {
+    const platform = platformLabel(place.place);
+    values.bestPlatform = place.best ? platformLabel(place.best) : null;
+    if (now !== null && before !== null) {
+      if (place.kind === 'platformFall') {
+        figure = words.t('place.platformFall', { platform, now, before });
+      } else if (values.bestPlatform) {
+        figure = words.t('place.platformGap', {
+          platform,
+          best: values.bestPlatform,
+          now,
+          before,
+        });
+      }
+    }
+  }
+  return { figure };
+}
+
+/**
+ * A paid overlap action's lines: its costliest prompt's Google Ads spend in
+ * the last 30 days against the 30 before, in its currency, its clicks and
+ * its search terms. Fills `values` with the prompt (`paidPrompt`).
+ */
+function paidLines(paid, values, words, locale) {
+  const none = { figure: null, clicks: null, terms: null };
+  if (!paid) return none;
+  values.paidPrompt = words.quote(paid.prompt);
+  let money;
+  try {
+    money = new Intl.NumberFormat(
+      locale,
+      paid.currency
+        ? { style: 'currency', currency: paid.currency, maximumFractionDigits: 0 }
+        : { maximumFractionDigits: 0 },
+    );
+  } catch {
+    money = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  }
+  return {
+    figure:
+      paid.spend !== null
+        ? words.t('paid.figure', {
+            before: money.format(paid.before),
+            now: money.format(paid.spend),
+          })
+        : null,
+    clicks: paid.clicks !== null ? words.t('paid.clicks', { n: paid.clicks }) : null,
+    terms: paid.terms.length
+      ? words.t('paid.terms', { terms: words.and(paid.terms.map(words.quote)) })
+      : null,
+  };
+}
+
 /** A third-party page as a step names it: its site and path, no scheme. */
 const sitePageName = (url) =>
   str(url)
@@ -1545,6 +1680,9 @@ export function concreteTask(taskKey, facts, language = 'en') {
   const source = sourceLines(facts.source, values, words);
   // A search action's queries and their figures (AC queue 5).
   const search = searchLines(facts.search, values, words, locale);
+  // A country or platform action's rates, and a paid overlap's spend (AC queue 6).
+  const place = placeLines(facts.place, values, words, locale);
+  const paid = paidLines(facts.paid, values, words, locale);
 
   // A page to write: its suggested address and why it's new (new-page.js).
   const newPage = newPageFor(facts, prompts, words, locale);
@@ -1573,6 +1711,8 @@ export function concreteTask(taskKey, facts, language = 'en') {
     rival,
     source,
     search,
+    place,
+    paid,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;

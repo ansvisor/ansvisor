@@ -785,4 +785,47 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': '작업할 검색어의 순서가 정해져 있습니다.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    '{region}에서는 AI 답변의 {now}%가 우리 브랜드를 언급하지만, {best}에서는 {before}%입니다',
+  'place.platformGap':
+    '{platform} 답변은 우리 Prompt의 {now}%에서 우리 브랜드를 언급하거나 인용하지만, {best} 답변은 {before}%입니다',
+  'place.platformFall':
+    '{platform} 답변이 우리 브랜드를 언급한 비율은 전주 {before}%, 이번 주 {now}%입니다',
+  'paid.figure':
+    '이 Prompt의 검색어에 대한 Google Ads 지출이 최근 30일 동안 {before}에서 {now}까지 늘었습니다',
+  'paid.clicks': {
+    other: '이 광고들의 클릭수는 {n}회입니다',
+  },
+  'paid.terms': '검색어: {terms}',
+  'analyze_country_gap.title': '{region}에서 AI가 우리 브랜드를 덜 언급하는 이유 확인하기',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    '{region}에서 AI가 우리 브랜드를 언급하지 않고 답변하는 Prompt부터 시작하세요: {list}',
+  'analyze_country_gap.how.compare':
+    '{region} 및 {bestRegion}의 답변을 비교하고, 각 답변이 인용하는 출처와 브랜드를 기록하세요',
+  'analyze_country_gap.how.cited': '{region} 답변이 인용하는 출처와 브랜드를 기록하세요',
+  'analyze_country_gap.how.local':
+    '우리 페이지가 {region}에 맞춰져 있는지 확인하세요: 현지 가격, 배송, 언어, 예시',
+  'analyze_country_gap.doneWhen':
+    '{region} 답변이 인용하지만 우리 페이지가 다루지 않는 내용을 알고 있습니다.',
+  'validate_country_visibility.title':
+    '{region}에서 AI가 우리 브랜드를 더 자주 언급하는지 확인하기',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': '변경 사항이 게시된 후 2주를 기다리세요',
+  'validate_country_visibility.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_country_visibility.doneWhen':
+    '{region}의 AI 답변이 액션을 시작했을 때보다 더 자주 우리 브랜드를 언급합니다.',
+  'validate_country_visibility.doneWhen.more':
+    '{region}의 AI 답변 중 우리 브랜드를 언급하는 비율이 {rateNow}%를 넘습니다.',
+  'validate_platform_visibility.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'review_paid_overlap.title': '{paidPrompt}에 대한 Google Ads 지출 검토하기',
+  'review_paid_overlap.where': '광고',
+  'review_paid_overlap.how.check':
+    'AI 답변은 이미 이 Prompt에서 우리 브랜드를 상위에 언급합니다: 광고가 그 답변으로는 얻지 못하는 판매를 가져오는지 확인하세요',
+  'review_paid_overlap.how.decide':
+    '입찰가를 낮추거나 2주 동안 검색어를 일시중지하고 판매 추이를 지켜보세요',
+  'review_paid_overlap.doneWhen':
+    '{paidPrompt}에 대한 지출을 유지할지, 줄일지, 일시중지할지 결정했습니다.',
 };

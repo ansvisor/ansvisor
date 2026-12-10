@@ -35,6 +35,12 @@
  * searches and the competitor those answers name most; each prompt read
  * back as the brand's own, with its Target URL.
  *
+ * For a country or platform action (AC queue 6): the prompts behind its gap
+ * or drop, from the brand's daily presence per prompt (insights_prompt_daily):
+ * those AI names it for in the best region or on the best platform and not
+ * in the action's, or last week and not this week; then those it isn't
+ * named for there. Each read back as the brand's own, with its Target URL.
+ *
  * Reads only the brand's own rows; no AI call and no fetch. Throws on a
  * failed read: the caller plans the tasks without it rather than not at all.
  */
@@ -78,6 +84,11 @@ export const TARGET_PAGE_KINDS = Object.freeze(
     'improve_low_ctr_pages',
     'protect_organic_on_ai_pages',
     'recover_search_performance',
+    // The country and platform actions (AC queue 6).
+    'expand_country_visibility',
+    'expand_platform_visibility',
+    'protect_platform_visibility',
+    'recover_platform_visibility',
   ]),
 );
 /** The kinds whose tasks name the competitor a source's answers name (AC queue 4). */
@@ -88,6 +99,35 @@ export const SOURCE_ANSWERS_READ = 100;
 export const FANOUT_PROMPT_KINDS = Object.freeze(new Set(['capture_fanout_opportunities']));
 /** The newest answers read for them: only some engines run searches. */
 export const FANOUT_ANSWERS_READ = 200;
+/**
+ * The kinds whose prompts are those behind a country or platform gap or drop
+ * (AC queue 6): the column of insights_prompt_daily the signal's place is
+ * in, the payload fields naming it and the best one, and whether a citation
+ * counts as being there (the platform gap counts both, record.js).
+ */
+export const PLACE_PROMPT_KINDS = Object.freeze({
+  expand_country_visibility: {
+    kinds: ['country_gap'],
+    column: 'region',
+    place: 'region',
+    best: 'bestRegion',
+  },
+  expand_platform_visibility: {
+    kinds: ['platform_gap'],
+    column: 'model_used',
+    place: 'platform',
+    best: 'bestPlatform',
+    cited: true,
+  },
+  protect_platform_visibility: {
+    kinds: ['platform_slipping'],
+    column: 'platform',
+    place: 'platform',
+  },
+  recover_platform_visibility: { kinds: ['platform_drop'], column: 'platform', place: 'platform' },
+});
+/** The daily rows read for them: one place, or two, over two weeks. */
+export const PLACE_ROWS_READ = 5000;
 const DAY_MS = 86_400_000;
 /** The window the source signals measure (signals/library/detect.js). */
 const { detection } = resolve();
@@ -280,6 +320,53 @@ async function fanoutAnswers(db, brandId, payload, now) {
   return { ids, rival: await topCompetitor(db, brandId, first) };
 }
 
+/** A day `n` days before `now`, as insights_prompt_daily keeps it. */
+const dayBefore = (now, n) => new Date(now.getTime() - n * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * The prompts behind a country or platform action's gap or drop, those it
+ * lost first: named in the best place and not the action's (a gap), or last
+ * week and not this week (a drop); then those it isn't named for there this
+ * week. The brand's own daily rows, newest first.
+ */
+async function placePromptIds(db, brandId, kind, signals, now) {
+  const spec = PLACE_PROMPT_KINDS[kind];
+  const signal = (Array.isArray(signals) ? signals : []).find((s) => spec.kinds.includes(s?.kind));
+  const text = (value) => (typeof value === 'string' ? value.trim() : '');
+  const place = text(signal?.payload?.[spec.place]);
+  if (!place) return [];
+  const best = spec.best ? text(signal.payload[spec.best]) || null : null;
+  const curFrom = dayBefore(now, detection.windowDays - 1);
+  const { data, error } = await db
+    .from('insights_prompt_daily')
+    .select(`prompt_id, day, has_mention, has_citation, ${spec.column}`)
+    .eq('brand_id', brandId)
+    .in(spec.column, best ? [place, best] : [place])
+    .gte('day', best ? curFrom : dayBefore(now, 2 * detection.windowDays - 1))
+    .order('day', { ascending: false })
+    .limit(PLACE_ROWS_READ);
+  if (error) throw new Error(`insights_prompt_daily read: ${error.message}`);
+
+  const prompts = new Map();
+  for (const row of data ?? []) {
+    if (typeof row.prompt_id !== 'string' || !UUID.test(row.prompt_id)) continue;
+    const seen = Boolean(row.has_mention || (spec.cited && row.has_citation));
+    const entry = prompts.get(row.prompt_id) ?? { ran: false, now: false, lost: false };
+    const current = typeof row.day === 'string' && row.day >= curFrom;
+    if (row[spec.column] === place) {
+      if (current) {
+        entry.ran = true;
+        entry.now ||= seen;
+      } else if (!best) entry.lost ||= seen;
+    } else if (current) entry.lost ||= seen;
+    prompts.set(row.prompt_id, entry);
+  }
+  const missing = [...prompts].filter(([, e]) => e.ran && !e.now);
+  return [...missing.filter(([, e]) => e.lost), ...missing.filter(([, e]) => !e.lost)]
+    .map(([id]) => id)
+    .slice(0, MAX_WORK_PROMPTS);
+}
+
 /**
  * The prompt ids mapped to these pages (prompt_target_urls), in the pages'
  * order. Not yet the brand's: the prompts read keeps only its own, as a URL
@@ -397,6 +484,10 @@ export async function readWorkContext(
     ? await fanoutAnswers(db, brandId, payload, now)
     : null;
   if (!ids.length && fanout) ids = fanout.ids;
+  // A country or platform action's prompts, behind its gap or drop (AC queue 6).
+  if (!ids.length && Object.hasOwn(PLACE_PROMPT_KINDS, kind)) {
+    ids = await placePromptIds(db, brandId, kind, signals, now);
+  }
   if (!ids.length && TARGET_PAGE_KINDS.has(kind)) ids = signalPromptIds(signals);
   const linking = LINK_FROM_KINDS.has(kind) && urls.length > 0;
   const [promptsRes, brandRes, pagesRes, checks, rival] = await Promise.all([

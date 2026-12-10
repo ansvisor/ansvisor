@@ -951,4 +951,53 @@ export default {
   'prioritize_targets.search.where': 'Google Search Console',
   'prioritize_targets.search.where.fanout': 'Prompts',
   'prioritize_targets.search.doneWhen': 'Masz kolejność, w jakiej zajmiesz się zapytaniami.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'AI wymienia Cię w {now}% odpowiedzi w lokalizacji {region}, wobec {before}% w lokalizacji {best}',
+  'place.platformGap':
+    'Platforma {platform} wymienia lub cytuje Cię w {now}% Twoich Promptów, a platforma {best} w {before}%',
+  'place.platformFall':
+    'Platforma {platform} wymieniała Cię w {before}% odpowiedzi w poprzednim tygodniu, a w tym tygodniu w {now}%',
+  'paid.figure':
+    'Twoje wydatki w Google Ads na wyszukiwane hasła tego Promptu wzrosły w ostatnich 30 dniach z {before} do {now}',
+  'paid.clicks': {
+    one: 'Te reklamy uzyskały {n} kliknięcie',
+    few: 'Te reklamy uzyskały {n} kliknięcia',
+    many: 'Te reklamy uzyskały {n} kliknięć',
+    other: 'Te reklamy uzyskały {n} kliknięcia',
+  },
+  'paid.terms': 'Wyszukiwane hasła: {terms}',
+  'analyze_country_gap.title': 'Sprawdź, dlaczego AI rzadziej wymienia Cię w lokalizacji {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Zacznij od Promptów, na które AI odpowiada w lokalizacji {region}, nie wymieniając Cię: {list}',
+  'analyze_country_gap.how.compare':
+    'Porównaj odpowiedzi na nie w lokalizacjach {region} i {bestRegion}: zanotuj źródła i marki cytowane w każdej z nich',
+  'analyze_country_gap.how.cited':
+    'Zanotuj źródła i marki cytowane w odpowiedziach w lokalizacji {region}',
+  'analyze_country_gap.how.local':
+    'Sprawdź, czy Twoje strony są dopasowane do lokalizacji {region}: lokalne ceny, dostawa, języki i przykłady',
+  'analyze_country_gap.doneWhen':
+    'Wiesz, co cytują odpowiedzi w lokalizacji {region}, a czego brakuje na Twoich stronach.',
+  'validate_country_visibility.title':
+    'Sprawdź, czy AI częściej wymienia Cię w lokalizacji {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Poczekaj dwa tygodnie od opublikowania zmian',
+  'validate_country_visibility.how.compare':
+    'Porównaj z sytuacją w chwili otwarcia działania: {figure}',
+  'validate_country_visibility.doneWhen':
+    'Odpowiedzi AI w lokalizacji {region} wymieniają Cię częściej niż w chwili otwarcia działania.',
+  'validate_country_visibility.doneWhen.more':
+    'Ponad {rateNow}% odpowiedzi AI w lokalizacji {region} wymienia Cię.',
+  'validate_platform_visibility.how.compare':
+    'Porównaj z sytuacją w chwili otwarcia działania: {figure}',
+  'review_paid_overlap.title': 'Przejrzyj wydatki w Google Ads na Prompt {paidPrompt}',
+  'review_paid_overlap.where': 'Reklamy',
+  'review_paid_overlap.how.check':
+    'Odpowiedzi AI na ten Prompt już wymieniają Cię wśród pierwszych: sprawdź, czy reklamy przynoszą sprzedaż, której te odpowiedzi nie dają',
+  'review_paid_overlap.how.decide':
+    'Obniż stawki lub wstrzymaj te hasła na dwa tygodnie i obserwuj sprzedaż',
+  'review_paid_overlap.doneWhen':
+    'Podjęto decyzję, czy utrzymać, obniżyć, czy wstrzymać wydatki na Prompt {paidPrompt}.',
 };
