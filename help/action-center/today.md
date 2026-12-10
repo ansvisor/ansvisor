@@ -5,7 +5,7 @@ keywords: [today, action center, playbook tab, your playbook, next step, todays 
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
 updated: 2026-12-10
-last_checked: 2026-12-05
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -59,7 +59,7 @@ Above **Today's focus**, **Your playbook** shows the next step of your 14-day pl
 
 ## Finish setting up
 
-The set-up steps (KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, and the optional AI traffic snippet waits in its **Grow and measure** phase, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back.
+The set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back.
 
 ## Prompts waiting · plan full
 

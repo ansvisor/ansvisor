@@ -2,8 +2,7 @@
  * Playbooks (Action Center's first tab, owner 2026-12-01 and 12-04): for
  * each site type, three goals a brand can pick; each goal is a 14-day road
  * map in four phases. Setup and the data phase are the same for every goal
- * of a type; the last two phases are the goal's own, but for the AI Traffic
- * snippet, which every goal ends with (below).
+ * of a type; the last two phases are the goal's own.
  *
  * Every step does work, it isn't text (owner, 12-04): its actions open the
  * screen or flow that does it (connect, add the suggestions, the Content
@@ -107,7 +106,7 @@ export interface PlaybookOptionDef {
 
 export interface PlaybookDef {
   type: SiteType;
-  /** Setup and data phases, the same for every option, and the snippet in grow. */
+  /** Setup and data phases, the same for every option. */
   shared: readonly PlaybookStepDef[];
   options: readonly PlaybookOptionDef[];
 }
@@ -168,10 +167,7 @@ const FEED = step('feed', 'setup', 'tech', 5, { kind: 'catalog' }, [
   link('connect_store', CATALOG, true),
   assign,
 ]);
-// The AI Traffic snippet grows and measures, after the first wins (owner,
-// 2026-12-10): nobody adds code to their site before they trust the
-// product, so it is never a first-day step. Skippable, as every step is.
-const SNIPPET = step('snippet', 'grow', 'tech', 10, { kind: 'snippet' }, [
+const SNIPPET = step('snippet', 'setup', 'tech', 10, { kind: 'snippet' }, [
   link('copy_snippet', TRAFFIC, true),
   assign,
 ]);
@@ -214,6 +210,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
     type: 'ecommerce',
     shared: [
       FEED,
+      SNIPPET,
       GOOGLE,
       PROMPTS,
       competitors(8),
@@ -221,7 +218,6 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
       KPI_STEP,
       FIRST_WEEK,
       SEE_SHELF,
-      SNIPPET,
     ],
     options: [
       {
@@ -339,7 +335,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   b2b: {
     type: 'b2b',
-    shared: [GOOGLE, HUBSPOT, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK, SNIPPET],
+    shared: [SNIPPET, GOOGLE, HUBSPOT, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
     options: [
       {
         key: 'compare',
@@ -422,7 +418,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   b2c: {
     type: 'b2c',
-    shared: [GOOGLE, PROMPTS, competitors(5), TOPIC_STEP, KPI_STEP, FIRST_WEEK, SNIPPET],
+    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(5), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
     options: [
       {
         key: 'recommend',
@@ -480,7 +476,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   app: {
     type: 'app',
-    shared: [GOOGLE, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK, SNIPPET],
+    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
     options: [
       {
         key: 'best',

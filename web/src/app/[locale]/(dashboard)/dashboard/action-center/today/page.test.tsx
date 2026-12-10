@@ -1208,15 +1208,14 @@ describe('Action Center › Today', () => {
     );
     expect(text('header')).toContain('Since yesterday: no big changes');
   });
-  it('lists the next 2 set-up steps, the snippet last, with how long each takes, and all 7 on request', async () => {
+  it('lists the next 2 set-up steps, the snippet first, with how long each takes, and all 7 on request', async () => {
     await draw();
     const part = container.querySelector('[data-today-part="setup"]')!;
     expect(part.textContent).toContain('Finish setting up5 of 7');
     const steps = () => [...part.querySelectorAll('[data-setup-step]')].map((li) => li.textContent);
-    // The snippet, optional, comes only once the rest is done or skipped.
     expect(steps()).toEqual([
-      'Connect Google Search Console2 min',
       'Add the AI Traffic snippet5 min',
+      'Connect Google Search Console2 min',
     ]);
     expect(part.querySelector('[data-setup-step="snippet"] a')?.getAttribute('href')).toBe(
       '/dashboard/traffic',
@@ -1226,8 +1225,7 @@ describe('Action Center › Today', () => {
     );
     await act(async () => button('Show all steps')?.click());
     expect(steps()).toHaveLength(7);
-    expect(steps()[5]).toBe('Connect Google AnalyticsSkipped');
-    expect(steps()[6]).toBe('Add the AI Traffic snippet5 min');
+    expect(steps()[6]).toBe('Connect Google AnalyticsSkipped');
   });
 
   it('opens the topics and prompts steps on the Prompts page, picking the brand as they open', async () => {
@@ -1304,14 +1302,14 @@ describe('Action Center › Today', () => {
     expect(container.querySelector('[data-today-part="setup"]')).toBeNull();
   });
 
-  it('adds the product feed first for an online store, opening the product catalog', async () => {
+  it('adds the product feed after the snippet for an online store, opening the product catalog', async () => {
     reads.getGettingStarted.mockResolvedValue(setUp({ sellsOnline: true }));
     await draw();
     const part = container.querySelector('[data-today-part="setup"]')!;
     expect(part.textContent).toContain('Finish setting up4 of 8');
     expect([...part.querySelectorAll('[data-setup-step]')].map((li) => li.textContent)).toEqual([
+      'Add the AI Traffic snippet5 min',
       'Add your product feed3 min',
-      'Connect Google Search Console2 min',
     ]);
     expect(part.querySelector('[data-setup-step="feed"] a')?.getAttribute('href')).toBe(
       '/dashboard/settings/integrations?integration=product-catalog',

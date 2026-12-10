@@ -26,7 +26,7 @@ Until the snippet is seen on your site, the **Overview** tab opens with **Tracki
 
 Add it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.
 
-Brand setup doesn't ask for the snippet: add it when you're ready. The same snippet is also in **Settings › Brands**, on your brand's **Tracking** tab.
+Brand setup doesn't ask for the snippet. Until its first visit, it's among the first **Setup** steps of your **Playbook** in the Action Center. The same snippet is also in **Settings › Brands**, on your brand's **Tracking** tab.
 
 ## Check that the snippet works
 
