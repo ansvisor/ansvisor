@@ -52,6 +52,7 @@ import {
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
 import { assertWritable } from '@/lib/subscription-guard';
+import { recordPromptChange, sessionActorId } from '@/lib/activity-log/record';
 import { isManager } from '@/lib/session-role';
 import { pausePromptsWith, type PauseBrandPromptsResult } from '@/lib/prompt-pause';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
@@ -1041,6 +1042,12 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
 
   await settleOrgSlots(orgId, plan);
   revalidatePath('/dashboard/brands');
+  await recordPromptChange('added', {
+    organizationId: orgId,
+    brandId: ps.brand_id as string,
+    actorId: await sessionActorId(supabase),
+    prompts: [{ id: data.id as string, text: input.text }],
+  });
   await captureForSessionUser(supabase, 'prompt_tracked', {
     brand_id: ps.brand_id,
     count: 1,
@@ -1264,12 +1271,17 @@ export async function importPrompts(
       values: { max: 1000 },
     };
   }
-  const result = await importPromptRowsWith(await createClient(), brandId, rows);
+  const supabase = await createClient();
+  const result = await importPromptRowsWith(supabase, brandId, rows);
   if ('error' in result) return result;
   const imported = result.imported;
   // Only the tracked ones get a first run: a waiting prompt isn't tracked.
   const tracked = imported.filter((r) => !r.waiting).map((r) => r.id);
   const { started } = await analyzeNewPrompts(brandId, tracked);
+  await logPromptChange(supabase, 'added', brandId, () => {
+    const textOf = new Map(rows.map((row) => [row.idx, row.text]));
+    return imported.map((r) => ({ id: r.id, text: textOf.get(r.idx) ?? null }));
+  });
   revalidatePath('/dashboard/prompts');
   const waitingIdx = imported.filter((r) => r.waiting).map((r) => r.idx);
   return {
@@ -1324,7 +1336,13 @@ async function addPromptsToTopic(
     const { started } = await analyzeNewPrompts(brandId, ids);
     return started;
   });
-  if (result.ok) revalidatePath('/dashboard/prompts');
+  if (result.ok) {
+    await logPromptChange(supabase, 'added', brandId, () => [
+      ...result.added,
+      ...(result.waiting ?? []),
+    ]);
+    revalidatePath('/dashboard/prompts');
+  }
   return result;
 }
 
@@ -1367,8 +1385,78 @@ export async function deletePrompt(id: string): Promise<void> {
   await assertWritable();
   const supabase = await createClient();
 
-  const { error } = await supabase.from('prompts').delete().eq('id', id);
+  const { data, error } = await supabase
+    .from('prompts')
+    .delete()
+    .eq('id', id)
+    .select('id, text, prompt_set_id');
   if (error) throw new Error(error.message);
+  await logPromptsDeleted(supabase, (data ?? []) as DeletedPromptRow[]);
+}
+
+/**
+ * Logs a change to a brand's prompts in the activity log (00602), in the
+ * brand's own workspace as the person reads it. Never throws: the change
+ * went through either way.
+ */
+async function logPromptChange(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  change: 'added' | 'deleted',
+  brandId: string,
+  prompts: () => { id: string; text: string | null }[],
+): Promise<void> {
+  try {
+    const { data: brand } = await supabase
+      .from('brands')
+      .select('organization_id')
+      .eq('id', brandId)
+      .maybeSingle();
+    if (!brand?.organization_id) return;
+    await recordPromptChange(change, {
+      organizationId: brand.organization_id as string,
+      brandId,
+      actorId: await sessionActorId(supabase),
+      prompts: prompts(),
+    });
+  } catch (err) {
+    console.error('Activity log: could not log a prompt change:', err);
+  }
+}
+
+interface DeletedPromptRow {
+  id: string;
+  text: string | null;
+  prompt_set_id: string | null;
+}
+
+/** Logs deleted prompts, one row per brand they were of. */
+async function logPromptsDeleted(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  rows: DeletedPromptRow[],
+): Promise<void> {
+  try {
+    const setIds = [
+      ...new Set(rows.map((r) => r.prompt_set_id).filter((id): id is string => !!id)),
+    ];
+    if (setIds.length === 0) return;
+    const { data: sets } = await supabase
+      .from('prompt_sets')
+      .select('id, brand_id')
+      .in('id', setIds);
+    const brandOf = new Map((sets ?? []).map((set) => [set.id as string, set.brand_id as string]));
+    const byBrand = new Map<string, DeletedPromptRow[]>();
+    for (const row of rows) {
+      const brandId = row.prompt_set_id ? brandOf.get(row.prompt_set_id) : undefined;
+      if (brandId) byBrand.set(brandId, [...(byBrand.get(brandId) ?? []), row]);
+    }
+    for (const [brandId, deleted] of byBrand) {
+      await logPromptChange(supabase, 'deleted', brandId, () =>
+        deleted.map((row) => ({ id: row.id, text: row.text })),
+      );
+    }
+  } catch (err) {
+    console.error('Activity log: could not log deleted prompts:', err);
+  }
 }
 
 export type SetPromptsActiveResult =
@@ -1432,8 +1520,13 @@ export async function deletePrompts(
   }
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from('prompts').delete().in('id', ids).select('id');
+  const { data, error } = await supabase
+    .from('prompts')
+    .delete()
+    .in('id', ids)
+    .select('id, text, prompt_set_id');
   if (error) return { error: error.message };
+  await logPromptsDeleted(supabase, (data ?? []) as DeletedPromptRow[]);
   return { deletedIds: (data ?? []).map((row) => row.id as string) };
 }
 

@@ -21,6 +21,7 @@ import { IntegrationsSection } from '@/components/settings/integrations-section'
 import { OrganizationSection } from '@/components/settings/organization-section';
 import { WhiteLabelSection } from '@/components/settings/white-label-section';
 import { MenuAccessSection } from '@/components/settings/menu-access-section';
+import { ActivityLogSection } from '@/components/settings/activity-log-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
 import { DeleteAccountCard } from '@/components/settings/delete-account-card';
 import { LanguageTimeSection } from '@/components/settings/language-time-section';
@@ -390,6 +391,9 @@ export function SettingsView({
           )}
 
           {active === 'menu-access' && <MenuAccessSection />}
+
+          {/* Who changed what (00602): Admins, on a plan with it; locked on the others. */}
+          {active === 'activity-log' && <ActivityLogSection />}
 
           {active === 'authors' && hasSettingsSection('authors', { isCloud }) && <AuthorsSection />}
 

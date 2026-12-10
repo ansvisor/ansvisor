@@ -20677,6 +20677,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Dziennik aktywności",
+      "description": "Kto i kiedy zmienił co w Twoim obszarze roboczym: zespół, marki, prompty i CMS.",
+      "lockedTitle": "Dziennik aktywności jest dostępny w planie {plan}",
+      "lockedDescription": "Zobacz każdą zmianę w zespole, markach, promptach i CMS, filtruj według osoby, typu i daty oraz pobierz jako CSV. Zmiany są już zapisywane.",
+      "contactSales": "Skontaktuj się z działem sprzedaży",
+      "adminOnly": "Dziennik aktywności widzą tylko Administratorzy Twojego obszaru roboczego.",
+      "loadFailed": "Nie udało się wczytać dziennika aktywności.",
+      "exportFailed": "Nie udało się utworzyć pliku CSV. Spróbuj ponownie.",
+      "exportTruncated": "CSV zawiera {count} najnowszych zmian. Wybierz mniej dni, aby pobrać resztę.",
+      "downloadCsv": "Pobierz CSV",
+      "empty": "Na razie nic nie zapisano. Zmiany w zespole, markach, promptach i CMS pojawią się tutaj na bieżąco.",
+      "noMatches": "Żadne zmiany nie pasują do tych filtrów.",
+      "formerMember": "Były członek",
+      "aFormerMember": "byłego członka",
+      "showing": "{first}–{last} z {total}",
+      "newer": "Nowsze",
+      "older": "Starsze",
+      "previousRole": "Wcześniej: {role}",
+      "brandsAll": "Wszystkie marki",
+      "brandsCount": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
+      "byAgent": "Przez agenta",
+      "filters": {
+        "person": "Osoba",
+        "everyone": "Wszyscy",
+        "type": "Typ",
+        "allTypes": "Wszystkie typy",
+        "from": "Od",
+        "to": "Do",
+        "clear": "Wyczyść filtry"
+      },
+      "areas": {
+        "team": "Zespół",
+        "brand": "Marki",
+        "prompt": "Prompty",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Kiedy",
+        "person": "Osoba",
+        "change": "Zmiana",
+        "brand": "Marka"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Zaproszono nowego członka jako {role}",
+          "invite_revoked": "Anulowano zaproszenie",
+          "member_removed": "Usunięto {member} z obszaru roboczego",
+          "role_changed": "Zmieniono rolę {member} na {role}",
+          "brand_access_changed": "Zmieniono dostęp {member} do marek"
+        },
+        "brand": {
+          "created": "Utworzono markę",
+          "deleted": "Usunięto markę",
+          "paused": "Wstrzymano śledzenie marki",
+          "resumed": "Wznowiono śledzenie marki",
+          "settings_saved": "Zapisano ustawienia marki"
+        },
+        "prompt": {
+          "added": "Dodano prompt",
+          "deleted": "Usunięto prompt",
+          "bulk_added": "Dodano {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+          "bulk_deleted": "Usunięto {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}"
+        },
+        "cms": {
+          "draft_sent": "Wysłano stronę do {provider} jako szkic",
+          "draft_published": "Opublikowano stronę w {provider}",
+          "drafts_sent": "Wysłano {count, plural, one {# stronę} few {# strony} many {# stron} other {# strony}} do {provider}",
+          "connected": "Połączono {provider}",
+          "disconnected": "Odłączono {provider}"
+        }
+      }
+    },
     "content": {
       "title": "Treść",
       "description": "Sposób działania Edytora treści dla każdej marki.",
@@ -21385,7 +21458,8 @@
         "unlimitedContent": "Nielimitowane briefy treści, szanse i audyty witryn",
         "ssoSupport": "SSO / SAML na życzenie, priorytetowe wsparcie i SLA",
         "invoiceApi": "Płatność na fakturę i dostęp do API",
-        "ownKeys": "Własne klucze AI: OpenAI, Anthropic, Google, Azure lub OpenRouter"
+        "ownKeys": "Własne klucze AI: OpenAI, Anthropic, Google, Azure lub OpenRouter",
+        "activityLog": "Dziennik aktywności: kto co zmienił, z eksportem CSV"
       },
       "starter": {
         "tagline": "Dla małych zespołów rozpoczynających monitorowanie i optymalizację widoczności w AI.",

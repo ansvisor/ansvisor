@@ -84,6 +84,8 @@ export const SKIPPED = {
     "Chat's log of the changes it made (00402): Chat's precedence refuses every change on a demo brand, so none is logged.",
   ads_activity_log:
     "Ads' append-only log of changes (00530): every Ads change on a demo brand is refused, so none is logged, and a row could never be removed again.",
+  workspace_activity_log:
+    "The workspace's append-only log of its people's changes (00602): every change a person makes on a demo brand is refused (00381, the API's 402 demo_brand), so none is logged, and a row could never be removed again.",
   ads_decision_overrides:
     "A person's decision on an Ads prompt (00531): made with their click, and refused on a demo brand, whose decisions are the rule's.",
   ads_opportunity_snapshots:

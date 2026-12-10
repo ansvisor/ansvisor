@@ -20683,6 +20683,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Activiteitenlog",
+      "description": "Wie wat in je workspace heeft gewijzigd, en wanneer: het team, merken, prompts en het CMS.",
+      "lockedTitle": "Het activiteitenlog hoort bij het {plan}-abonnement",
+      "lockedDescription": "Zie elke wijziging aan je team, merken, prompts en CMS, filter op persoon, type en datum en download het als CSV. Wijzigingen worden al vastgelegd.",
+      "contactSales": "Neem contact op met sales",
+      "adminOnly": "Alleen Beheerders van je workspace kunnen het activiteitenlog zien.",
+      "loadFailed": "Het activiteitenlog kon niet worden geladen.",
+      "exportFailed": "De CSV kon niet worden gemaakt. Probeer het opnieuw.",
+      "exportTruncated": "De CSV bevat de nieuwste {count} wijzigingen. Kies minder dagen voor de rest.",
+      "downloadCsv": "CSV downloaden",
+      "empty": "Nog niets vastgelegd. Wijzigingen aan het team, merken, prompts en het CMS verschijnen hier zodra ze gebeuren.",
+      "noMatches": "Geen wijzigingen die bij deze filters passen.",
+      "formerMember": "Voormalig lid",
+      "aFormerMember": "een voormalig lid",
+      "showing": "{first}–{last} van {total}",
+      "newer": "Nieuwer",
+      "older": "Ouder",
+      "previousRole": "Was {role}",
+      "brandsAll": "Alle merken",
+      "brandsCount": "{count, plural, one {# merk} other {# merken}}",
+      "byAgent": "Door een agent",
+      "filters": {
+        "person": "Persoon",
+        "everyone": "Iedereen",
+        "type": "Type",
+        "allTypes": "Alle typen",
+        "from": "Van",
+        "to": "Tot",
+        "clear": "Filters wissen"
+      },
+      "areas": {
+        "team": "Team",
+        "brand": "Merken",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Wanneer",
+        "person": "Persoon",
+        "change": "Wijziging",
+        "brand": "Merk"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Heeft een nieuw lid uitgenodigd als {role}",
+          "invite_revoked": "Heeft een uitnodiging ingetrokken",
+          "member_removed": "Heeft {member} uit de workspace verwijderd",
+          "role_changed": "Heeft de rol van {member} gewijzigd in {role}",
+          "brand_access_changed": "Heeft de merktoegang van {member} gewijzigd"
+        },
+        "brand": {
+          "created": "Heeft een merk aangemaakt",
+          "deleted": "Heeft een merk verwijderd",
+          "paused": "Heeft het volgen van het merk gepauzeerd",
+          "resumed": "Heeft het volgen van het merk hervat",
+          "settings_saved": "Heeft de instellingen van het merk opgeslagen"
+        },
+        "prompt": {
+          "added": "Heeft een prompt toegevoegd",
+          "deleted": "Heeft een prompt verwijderd",
+          "bulk_added": "Heeft {count, plural, one {# prompt} other {# prompts}} toegevoegd",
+          "bulk_deleted": "Heeft {count, plural, one {# prompt} other {# prompts}} verwijderd"
+        },
+        "cms": {
+          "draft_sent": "Heeft een pagina als concept naar {provider} gestuurd",
+          "draft_published": "Heeft een pagina op {provider} gepubliceerd",
+          "drafts_sent": "Heeft {count, plural, one {# pagina} other {# pagina’s}} naar {provider} gestuurd",
+          "connected": "Heeft {provider} gekoppeld",
+          "disconnected": "Heeft {provider} ontkoppeld"
+        }
+      }
+    },
     "content": {
       "title": "Content",
       "description": "Hoe de Content Editor werkt voor elk merk.",
@@ -21391,7 +21464,8 @@
         "unlimitedContent": "Onbeperkte contentbriefings, kansen en site-audits",
         "ssoSupport": "SSO / SAML op aanvraag, prioriteitsondersteuning en een SLA",
         "invoiceApi": "Betalen op factuur en API-toegang",
-        "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
+        "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter",
+        "activityLog": "Activiteitenlog: wie wat heeft gewijzigd, met CSV-export"
       },
       "starter": {
         "tagline": "Voor kleine teams die beginnen met het monitoren en optimaliseren van AI-zichtbaarheid.",

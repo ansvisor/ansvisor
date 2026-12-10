@@ -20693,6 +20693,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Aktivitätsprotokoll",
+      "description": "Wer was in Ihrem Workspace wann geändert hat: das Team, Marken, Prompts und das CMS.",
+      "lockedTitle": "Das Aktivitätsprotokoll ist im {plan}-Tarif enthalten",
+      "lockedDescription": "Sehen Sie jede Änderung an Team, Marken, Prompts und CMS, filtern Sie nach Person, Art und Datum und laden Sie sie als CSV herunter. Änderungen werden bereits protokolliert.",
+      "contactSales": "Vertrieb kontaktieren",
+      "adminOnly": "Nur Admins Ihres Workspace sehen das Aktivitätsprotokoll.",
+      "loadFailed": "Das Aktivitätsprotokoll konnte nicht geladen werden.",
+      "exportFailed": "Die CSV konnte nicht erstellt werden. Versuchen Sie es erneut.",
+      "exportTruncated": "Die CSV enthält die neuesten {count} Änderungen. Wählen Sie weniger Tage für den Rest.",
+      "downloadCsv": "CSV herunterladen",
+      "empty": "Noch nichts protokolliert. Änderungen an Team, Marken, Prompts und CMS erscheinen hier, sobald sie passieren.",
+      "noMatches": "Keine Änderungen passen zu diesen Filtern.",
+      "formerMember": "Ehemaliges Mitglied",
+      "aFormerMember": "ein ehemaliges Mitglied",
+      "showing": "{first}–{last} von {total}",
+      "newer": "Neuer",
+      "older": "Älter",
+      "previousRole": "Vorher {role}",
+      "brandsAll": "Alle Marken",
+      "brandsCount": "{count, plural, one {# Marke} other {# Marken}}",
+      "byAgent": "Durch einen Agent",
+      "filters": {
+        "person": "Person",
+        "everyone": "Alle",
+        "type": "Art",
+        "allTypes": "Alle Arten",
+        "from": "Von",
+        "to": "Bis",
+        "clear": "Filter zurücksetzen"
+      },
+      "areas": {
+        "team": "Team",
+        "brand": "Marken",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Wann",
+        "person": "Person",
+        "change": "Änderung",
+        "brand": "Marke"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Ein neues Mitglied als {role} eingeladen",
+          "invite_revoked": "Eine Einladung zurückgezogen",
+          "member_removed": "{member} aus dem Workspace entfernt",
+          "role_changed": "Die Rolle von {member} auf {role} geändert",
+          "brand_access_changed": "Den Markenzugriff von {member} geändert"
+        },
+        "brand": {
+          "created": "Eine Marke angelegt",
+          "deleted": "Eine Marke gelöscht",
+          "paused": "Das Tracking der Marke pausiert",
+          "resumed": "Das Tracking der Marke fortgesetzt",
+          "settings_saved": "Die Einstellungen der Marke gespeichert"
+        },
+        "prompt": {
+          "added": "Einen Prompt hinzugefügt",
+          "deleted": "Einen Prompt gelöscht",
+          "bulk_added": "{count, plural, one {# Prompt} other {# Prompts}} hinzugefügt",
+          "bulk_deleted": "{count, plural, one {# Prompt} other {# Prompts}} gelöscht"
+        },
+        "cms": {
+          "draft_sent": "Eine Seite als Entwurf an {provider} gesendet",
+          "draft_published": "Eine Seite auf {provider} veröffentlicht",
+          "drafts_sent": "{count, plural, one {# Seite} other {# Seiten}} an {provider} gesendet",
+          "connected": "{provider} verbunden",
+          "disconnected": "{provider} getrennt"
+        }
+      }
+    },
     "content": {
       "title": "Inhalte",
       "description": "Wie der Inhaltseditor für die einzelnen Marken funktioniert.",
@@ -21401,7 +21474,8 @@
         "unlimitedContent": "Unbegrenzte Content-Briefings, Chancen und Website-Audits",
         "ssoSupport": "SSO / SAML auf Anfrage, Prioritäts-Support und ein SLA",
         "invoiceApi": "Rechnungszahlung und API-Zugang",
-        "ownKeys": "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter"
+        "ownKeys": "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter",
+        "activityLog": "Aktivitätsprotokoll: wer was geändert hat, mit CSV-Export"
       },
       "starter": {
         "tagline": "Für kleine Teams, die mit dem Monitoring und der Optimierung der KI-Sichtbarkeit beginnen.",

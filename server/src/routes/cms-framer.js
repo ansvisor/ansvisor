@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { logCmsConnection } from '../lib/activity-log.js';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
@@ -195,7 +196,7 @@ router.post('/brands/:brandId/framer', cmsLimiter, async (req, res) => {
     });
   }
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     if (!credentialsConfigured()) return notConfigured(res);
     const project = projectRef(parsed.data.project);
     const { apiKey } = parsed.data;
@@ -235,6 +236,14 @@ router.post('/brands/:brandId/framer', cmsLimiter, async (req, res) => {
         .eq('id', row.id);
       throw err;
     }
+    await logCmsConnection({
+      orgId: writer?.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: PROVIDER,
+      connected: true,
+      site: row?.site_name,
+    });
     return res.json({ connection: shape(row) });
   } catch (err) {
     return fail(req, res, err, 'cms framer connect error');
@@ -317,11 +326,19 @@ router.delete('/brands/:brandId/framer', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     const row = await connectionOf(id);
     if (row) {
       const { error } = await supabaseAdmin.from('brand_cms_connections').delete().eq('id', row.id);
       if (error) throw new Error(error.message);
+      await logCmsConnection({
+        orgId: writer?.orgId,
+        brandId: id,
+        actorId: req.user.id,
+        provider: PROVIDER,
+        connected: false,
+        site: row.site_name,
+      });
     }
     // Framer has no API to revoke a key: the person deletes it in the project's Site Settings › General.
     return res.json({ success: true, revoked: false });

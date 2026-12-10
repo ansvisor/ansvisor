@@ -20692,6 +20692,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Registro attività",
+      "description": "Chi ha modificato cosa nel tuo workspace, e quando: il team, i brand, i prompt e il CMS.",
+      "lockedTitle": "Il registro attività è incluso nel piano {plan}",
+      "lockedDescription": "Vedi ogni modifica a team, brand, prompt e CMS, filtrala per persona, tipo e data e scaricala in CSV. Le modifiche vengono già registrate.",
+      "contactSales": "Contatta le vendite",
+      "adminOnly": "Solo gli Amministratori del tuo workspace possono vedere il registro attività.",
+      "loadFailed": "Impossibile caricare il registro attività.",
+      "exportFailed": "Impossibile creare il CSV. Riprova.",
+      "exportTruncated": "Il CSV contiene le {count} modifiche più recenti. Scegli meno giorni per avere il resto.",
+      "downloadCsv": "Scarica CSV",
+      "empty": "Ancora nulla di registrato. Le modifiche a team, brand, prompt e CMS compaiono qui man mano che avvengono.",
+      "noMatches": "Nessuna modifica corrisponde a questi filtri.",
+      "formerMember": "Ex membro",
+      "aFormerMember": "un ex membro",
+      "showing": "{first}–{last} di {total}",
+      "newer": "Più recenti",
+      "older": "Meno recenti",
+      "previousRole": "Prima: {role}",
+      "brandsAll": "Tutti i brand",
+      "brandsCount": "{count, plural, one {# brand} other {# brand}}",
+      "byAgent": "Da un agente",
+      "filters": {
+        "person": "Persona",
+        "everyone": "Tutti",
+        "type": "Tipo",
+        "allTypes": "Tutti i tipi",
+        "from": "Dal",
+        "to": "Al",
+        "clear": "Cancella filtri"
+      },
+      "areas": {
+        "team": "Team",
+        "brand": "Brand",
+        "prompt": "Prompt",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Quando",
+        "person": "Persona",
+        "change": "Modifica",
+        "brand": "Brand"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Ha invitato un nuovo membro come {role}",
+          "invite_revoked": "Ha annullato un invito",
+          "member_removed": "Ha rimosso {member} dal workspace",
+          "role_changed": "Ha cambiato il ruolo di {member} in {role}",
+          "brand_access_changed": "Ha modificato l’accesso ai brand di {member}"
+        },
+        "brand": {
+          "created": "Ha creato un brand",
+          "deleted": "Ha eliminato un brand",
+          "paused": "Ha messo in pausa il monitoraggio del brand",
+          "resumed": "Ha ripreso il monitoraggio del brand",
+          "settings_saved": "Ha salvato le impostazioni del brand"
+        },
+        "prompt": {
+          "added": "Ha aggiunto un prompt",
+          "deleted": "Ha eliminato un prompt",
+          "bulk_added": "Ha aggiunto {count, plural, one {# prompt} other {# prompt}}",
+          "bulk_deleted": "Ha eliminato {count, plural, one {# prompt} other {# prompt}}"
+        },
+        "cms": {
+          "draft_sent": "Ha inviato una pagina a {provider} come bozza",
+          "draft_published": "Ha pubblicato una pagina su {provider}",
+          "drafts_sent": "Ha inviato {count, plural, one {# pagina} other {# pagine}} a {provider}",
+          "connected": "Ha collegato {provider}",
+          "disconnected": "Ha scollegato {provider}"
+        }
+      }
+    },
     "content": {
       "title": "Contenuti",
       "description": "Il funzionamento del Content Editor per ciascun brand.",
@@ -21400,7 +21473,8 @@
         "unlimitedContent": "Brief di contenuti, opportunità e audit del sito illimitati",
         "ssoSupport": "SSO / SAML su richiesta, supporto prioritario e SLA",
         "invoiceApi": "Pagamento su fattura e accesso API",
-        "ownKeys": "Le tue chiavi IA: OpenAI, Anthropic, Google, Azure o OpenRouter"
+        "ownKeys": "Le tue chiavi IA: OpenAI, Anthropic, Google, Azure o OpenRouter",
+        "activityLog": "Registro attività: chi ha modificato cosa, con esportazione CSV"
       },
       "starter": {
         "tagline": "Per piccoli team che iniziano con il monitoraggio e l'ottimizzazione della visibilità IA.",

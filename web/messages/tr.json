@@ -20678,6 +20678,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Etkinlik kaydı",
+      "description": "Çalışma alanınızda kimin neyi ne zaman değiştirdiği: ekip, markalar, Prompt’lar ve CMS.",
+      "lockedTitle": "Etkinlik kaydı {plan} planı ile birlikte gelir",
+      "lockedDescription": "Ekibinizdeki, markalarınızdaki, Prompt’larınızdaki ve CMS’inizdeki her değişikliği görün; kişiye, türe ve tarihe göre süzün, CSV olarak indirin. Değişiklikler şimdiden kaydediliyor.",
+      "contactSales": "Satış ekibiyle görüşün",
+      "adminOnly": "Etkinlik kaydını yalnızca çalışma alanınızın Admin’leri görebilir.",
+      "loadFailed": "Etkinlik kaydı yüklenemedi.",
+      "exportFailed": "CSV oluşturulamadı. Tekrar deneyin.",
+      "exportTruncated": "CSV en yeni {count} değişikliği içeriyor. Geri kalanı için daha az gün seçin.",
+      "downloadCsv": "CSV indir",
+      "empty": "Henüz kayıt yok. Ekip, markalar, Prompt’lar ve CMS’teki değişiklikler oldukça burada görünür.",
+      "noMatches": "Bu filtrelere uyan değişiklik yok.",
+      "formerMember": "Eski üye",
+      "aFormerMember": "eski bir üye",
+      "showing": "{first}–{last} / {total}",
+      "newer": "Daha yeni",
+      "older": "Daha eski",
+      "previousRole": "Önceki rol: {role}",
+      "brandsAll": "Tüm markalar",
+      "brandsCount": "{count, plural, one {# marka} other {# marka}}",
+      "byAgent": "Bir agent tarafından",
+      "filters": {
+        "person": "Kişi",
+        "everyone": "Herkes",
+        "type": "Tür",
+        "allTypes": "Tüm türler",
+        "from": "Başlangıç",
+        "to": "Bitiş",
+        "clear": "Filtreleri temizle"
+      },
+      "areas": {
+        "team": "Ekip",
+        "brand": "Markalar",
+        "prompt": "Prompt’lar",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Ne zaman",
+        "person": "Kişi",
+        "change": "Değişiklik",
+        "brand": "Marka"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Yeni bir üyeyi {role} olarak davet etti",
+          "invite_revoked": "Bir daveti iptal etti",
+          "member_removed": "Çalışma alanından çıkardı: {member}",
+          "role_changed": "{member} için rolü {role} olarak değiştirdi",
+          "brand_access_changed": "{member} için marka erişimini değiştirdi"
+        },
+        "brand": {
+          "created": "Bir marka oluşturdu",
+          "deleted": "Bir markayı sildi",
+          "paused": "Markanın takibini duraklattı",
+          "resumed": "Markanın takibini sürdürdü",
+          "settings_saved": "Markanın ayarlarını kaydetti"
+        },
+        "prompt": {
+          "added": "Bir Prompt ekledi",
+          "deleted": "Bir Prompt’u sildi",
+          "bulk_added": "{count, plural, one {# Prompt} other {# Prompt}} ekledi",
+          "bulk_deleted": "{count, plural, one {# Prompt} other {# Prompt}} sildi"
+        },
+        "cms": {
+          "draft_sent": "{provider} sitesine bir sayfayı taslak olarak gönderdi",
+          "draft_published": "{provider} üzerinde bir sayfa yayınladı",
+          "drafts_sent": "{provider} sitesine {count, plural, one {# sayfa} other {# sayfa}} gönderdi",
+          "connected": "{provider} bağlantısını kurdu",
+          "disconnected": "{provider} bağlantısını kesti"
+        }
+      }
+    },
     "content": {
       "title": "İçerik",
       "description": "İçerik Editörü'nün her marka için nasıl çalıştığı.",
@@ -21386,7 +21459,8 @@
         "unlimitedContent": "Sınırsız içerik brief'i, fırsat ve site denetimi",
         "ssoSupport": "Talep üzerine SSO / SAML, öncelikli destek ve SLA",
         "invoiceApi": "Faturayla ödeme ve API erişimi",
-        "ownKeys": "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
+        "ownKeys": "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter",
+        "activityLog": "Etkinlik kaydı: kim neyi değiştirdi, CSV dışa aktarma ile"
       },
       "starter": {
         "tagline": "AI Görünürlük takibi ve optimizasyonuna yeni başlayan küçük ekipler için.",

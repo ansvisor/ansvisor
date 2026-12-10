@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { logCmsConnection } from '../lib/activity-log.js';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
@@ -65,9 +66,13 @@ function routeError(message, status, code) {
   return err;
 }
 
-/** Admins and managers of the brand's organization only (WordPress's routes too, cms-wordpress.js). */
+/**
+ * Admins and managers of the brand's organization only (WordPress's routes
+ * too, cms-wordpress.js). Answers the brand's organization.
+ * @returns {Promise<{ orgId: string | null }>}
+ */
 export async function assertWriter(id, userId) {
-  await assertBrandAccess(id, userId);
+  const { orgId } = (await assertBrandAccess(id, userId)) ?? {};
   const { data: profile } = await supabaseAdmin
     .from('profiles')
     .select('role')
@@ -76,6 +81,7 @@ export async function assertWriter(id, userId) {
   if (!WRITE_ROLES.includes(profile?.role)) {
     throw routeError('Only admins and managers can connect a CMS.', 403, 'forbidden');
   }
+  return { orgId: orgId ?? null };
 }
 
 async function connectionOf(id) {
@@ -208,7 +214,7 @@ router.post('/brands/:brandId/webflow', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     if (!isWebflowConfigured()) return notConfigured(res);
     const parsed = tokenInput.safeParse(req.body ?? {});
     if (!parsed.success) {
@@ -276,6 +282,14 @@ router.post('/brands/:brandId/webflow', cmsLimiter, async (req, res) => {
     }
     // The replaced token's account, and any a failed removal left.
     await forgetOthers(req, entityId, accountId);
+    await logCmsConnection({
+      orgId: writer?.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: PROVIDER,
+      connected: true,
+      site: row?.site_name,
+    });
     return res.json({ connection: shape(row), sites });
   } catch (err) {
     return fail(req, res, err, 'cms webflow connect error');
@@ -417,7 +431,7 @@ router.delete('/brands/:brandId/webflow', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     const row = await connectionOf(id);
     if (!row) return res.json({ success: true });
     // The row stays until Composio has let go of the token, so a disconnect
@@ -440,6 +454,14 @@ router.delete('/brands/:brandId/webflow', cmsLimiter, async (req, res) => {
       .eq('provider', PROVIDER)
       .eq('composio_account_id', row.composio_account_id);
     if (error) throw new Error(error.message);
+    await logCmsConnection({
+      orgId: writer?.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: PROVIDER,
+      connected: false,
+      site: row.site_name,
+    });
     return res.json({ success: true });
   } catch (err) {
     return fail(req, res, err, 'cms webflow disconnect error');

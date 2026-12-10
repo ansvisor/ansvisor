@@ -36,7 +36,8 @@ export type PlanLine =
   | 'unlimitedContent'
   | 'ssoSupport'
   | 'invoiceApi'
-  | 'ownKeys';
+  | 'ownKeys'
+  | 'activityLog';
 
 /** What a plan adds after its numbers, as the pricing page lists it. */
 const PLAN_EXTRAS: Partial<Record<PlanId, readonly PlanLine[]>> = {
@@ -58,6 +59,8 @@ export const CUSTOM_PLAN_LINES: readonly PlanLine[] = [
   'ssoSupport',
   'invoiceApi',
   'ownKeys',
+  // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+  'activityLog',
 ];
 
 /** The custom plan's Chat points with the new Chat on: Growth's, so its card has them in "Everything in Growth". */

@@ -20696,6 +20696,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Journal d’activité",
+      "description": "Qui a modifié quoi dans votre espace de travail, et quand : l’équipe, les marques, les prompts et le CMS.",
+      "lockedTitle": "Le journal d’activité est inclus dans le forfait {plan}",
+      "lockedDescription": "Consultez chaque modification de votre équipe, de vos marques, de vos prompts et de votre CMS, filtrez par personne, type et date, et téléchargez-la en CSV. Les modifications sont déjà enregistrées.",
+      "contactSales": "Contacter l’équipe commerciale",
+      "adminOnly": "Seuls les Administrateurs de votre espace de travail voient le journal d’activité.",
+      "loadFailed": "Le journal d’activité n’a pas pu être chargé.",
+      "exportFailed": "Le CSV n’a pas pu être créé. Réessayez.",
+      "exportTruncated": "Le CSV contient les {count} modifications les plus récentes. Choisissez moins de jours pour le reste.",
+      "downloadCsv": "Télécharger le CSV",
+      "empty": "Rien n’est encore enregistré. Les modifications de l’équipe, des marques, des prompts et du CMS apparaissent ici au fur et à mesure.",
+      "noMatches": "Aucune modification ne correspond à ces filtres.",
+      "formerMember": "Ancien membre",
+      "aFormerMember": "un ancien membre",
+      "showing": "{first}–{last} sur {total}",
+      "newer": "Plus récents",
+      "older": "Plus anciens",
+      "previousRole": "Avant : {role}",
+      "brandsAll": "Toutes les marques",
+      "brandsCount": "{count, plural, one {# marque} other {# marques}}",
+      "byAgent": "Par un agent",
+      "filters": {
+        "person": "Personne",
+        "everyone": "Tout le monde",
+        "type": "Type",
+        "allTypes": "Tous les types",
+        "from": "Du",
+        "to": "Au",
+        "clear": "Effacer les filtres"
+      },
+      "areas": {
+        "team": "Équipe",
+        "brand": "Marques",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Quand",
+        "person": "Personne",
+        "change": "Modification",
+        "brand": "Marque"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "A invité un nouveau membre en tant que {role}",
+          "invite_revoked": "A annulé une invitation",
+          "member_removed": "A retiré {member} de l’espace de travail",
+          "role_changed": "A changé le rôle de {member} en {role}",
+          "brand_access_changed": "A modifié l’accès aux marques de {member}"
+        },
+        "brand": {
+          "created": "A créé une marque",
+          "deleted": "A supprimé une marque",
+          "paused": "A mis en pause le suivi de la marque",
+          "resumed": "A repris le suivi de la marque",
+          "settings_saved": "A enregistré les paramètres de la marque"
+        },
+        "prompt": {
+          "added": "A ajouté un prompt",
+          "deleted": "A supprimé un prompt",
+          "bulk_added": "A ajouté {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_deleted": "A supprimé {count, plural, one {# prompt} other {# prompts}}"
+        },
+        "cms": {
+          "draft_sent": "A envoyé une page à {provider} en brouillon",
+          "draft_published": "A publié une page sur {provider}",
+          "drafts_sent": "A envoyé {count, plural, one {# page} other {# pages}} à {provider}",
+          "connected": "A connecté {provider}",
+          "disconnected": "A déconnecté {provider}"
+        }
+      }
+    },
     "content": {
       "title": "Contenu",
       "description": "Fonctionnement de l'Éditeur de Contenu pour chaque marque.",
@@ -21404,7 +21477,8 @@
         "unlimitedContent": "Briefs de contenu, opportunités et audits de site illimités",
         "ssoSupport": "SSO / SAML sur demande, support prioritaire et SLA",
         "invoiceApi": "Paiement sur facture et accès API",
-        "ownKeys": "Vos propres clés IA : OpenAI, Anthropic, Google, Azure ou OpenRouter"
+        "ownKeys": "Vos propres clés IA : OpenAI, Anthropic, Google, Azure ou OpenRouter",
+        "activityLog": "Journal d’activité : qui a modifié quoi, avec export CSV"
       },
       "starter": {
         "tagline": "Pour les petites équipes qui débutent dans le suivi et l'optimisation de la Visibilité IA.",

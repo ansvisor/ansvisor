@@ -154,6 +154,7 @@ describe('the sidebar on Settings', () => {
       ['/dashboard/settings/organization', 'Organization'],
       ['/dashboard/settings/roles-access', 'Team & access'],
       ['/dashboard/settings/menu-access', 'Menu accessNew'],
+      ['/dashboard/settings/activity-log', 'Activity log'],
       ['/dashboard/settings/billing', 'Plans & billing'],
       ['/dashboard/settings/brands', 'BrandsNew'],
       ['/dashboard/settings/integrations', 'Integrations'],
@@ -194,6 +195,13 @@ describe('the sidebar on Settings', () => {
     const selfHost = items().map(([href]) => href);
     expect(selfHost).not.toContain('/dashboard/settings/billing');
     expect(selfHost).not.toContain('/dashboard/settings/ai-providers');
+    // The activity log is the Admins' (00602), on every plan: the page shows the lock.
+    expect(selfHost).toContain('/dashboard/settings/activity-log');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render({ role: 'manager' });
+    expect(items().map(([href]) => href)).not.toContain('/dashboard/settings/activity-log');
   });
 
   it("marks Brands on a brand's own settings page (Settings › Brands › a brand)", async () => {

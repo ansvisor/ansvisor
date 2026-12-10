@@ -12,6 +12,7 @@ import logger from './lib/logger.js';
 import { webhookSecretsMatch } from './lib/webhook-secret.js';
 import { handleProcessErrors } from './lib/process-errors.js';
 import { selfHostedCronMode, registerSelfHostedCron } from './lib/self-hosted-cron.js';
+import { pruneWorkspaceActivity } from './lib/activity-log.js';
 import Middleware from './middleware/index.js';
 import { apiLimiter } from './middleware/rate-limiter.js';
 import requestIdMiddleware from './middleware/request-id.js';
@@ -410,6 +411,11 @@ async function runDailyTracking() {
   // Site Audit's kept AI verdicts no audit has read for 180 days (00430).
   pruneLlmVerdicts().catch((err) => {
     logger.error({ err }, '[audit] daily AI verdicts prune failed');
+  });
+
+  // The workspace activity log's rows past their 18 months (00602).
+  pruneWorkspaceActivity().catch((err) => {
+    logger.error({ err }, '[activity-log] daily prune failed');
   });
 
   // Chat's attachments past their 90 days (00409): each file, then its row.

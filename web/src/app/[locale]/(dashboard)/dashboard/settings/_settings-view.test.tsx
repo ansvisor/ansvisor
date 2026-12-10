@@ -87,6 +87,7 @@ for (const [path, name] of [
   ['@/components/settings/organization-section', 'OrganizationSection'],
   ['@/components/settings/white-label-section', 'WhiteLabelSection'],
   ['@/components/settings/menu-access-section', 'MenuAccessSection'],
+  ['@/components/settings/activity-log-section', 'ActivityLogSection'],
   ['@/components/settings/work-areas-card', 'WorkAreasCard'],
   ['@/components/settings/time-zone-field', 'TimeZoneField'],
   ['@/components/settings/appearance-section', 'AppearanceSection'],
@@ -289,6 +290,24 @@ describe('SettingsView', () => {
     chatAgentic = false;
     isCloud = false;
     canManageMenus = false;
+  });
+
+  it('lists the activity log for an Admin only, and opens it (00602)', async () => {
+    expect(await sections()).not.toContain('Activity log');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <RoleProvider role="admin">
+            <SettingsView section="activity-log" />
+          </RoleProvider>
+        </NextIntlClientProvider>,
+      );
+    });
+    const labels = [...container.querySelectorAll('nav button')].map((b) => b.textContent);
+    expect(labels.indexOf('Activity log')).toBe(labels.indexOf('Organization') + 2);
+    expect(container.querySelector('[data-mock="ActivityLogSection"]')).not.toBeNull();
   });
 
   it("opens Team's address on Team & access, its tabs in one section, with the new Chat on", async () => {

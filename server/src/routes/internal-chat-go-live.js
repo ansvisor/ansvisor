@@ -81,6 +81,7 @@ import { readQuality } from '../lib/content-quality-reads.js';
 import { MAX_SOURCE_SITES } from '../lib/content-source-class.js';
 import { webhookSecretsMatch } from '../lib/webhook-secret.js';
 import logger from '../lib/logger.js';
+import { logCmsSend } from '../lib/activity-log.js';
 
 const router = Router();
 
@@ -342,6 +343,17 @@ router.post('/send', async (req, res) => {
     res.json({ success: true, delivery });
     // Who should know it went out on its own: never on the step's way.
     if (done) {
+      // The activity log (00602): the agent's run, acting as its person.
+      await logCmsSend({
+        orgId: body.orgId,
+        brandId,
+        actorId: body.actingUserId,
+        provider: body.target,
+        mode: body.kind === 'publish' ? 'live' : 'draft',
+        pages: [body.page],
+        deliveries: [delivery],
+        agentRunId: body.agentRunId,
+      });
       await tellWentLive({ eventId: body.reservationId }).catch((err) =>
         logger.error({ err, eventId: body.reservationId }, 'internal go-live notice error'),
       );

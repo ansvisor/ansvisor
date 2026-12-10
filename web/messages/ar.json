@@ -20668,6 +20668,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "سجل النشاط",
+      "description": "من غيّر ماذا في مساحة العمل ومتى: الفريق والعلامات التجارية وPrompts ونظام إدارة المحتوى.",
+      "lockedTitle": "يتوفر سجل النشاط مع خطة {plan}",
+      "lockedDescription": "اطّلع على كل تغيير في فريقك وعلاماتك التجارية وPrompts ونظام إدارة المحتوى، وصفِّه حسب الشخص والنوع والتاريخ، ونزّله بصيغة CSV. التغييرات تُسجَّل بالفعل.",
+      "contactSales": "تواصل مع المبيعات",
+      "adminOnly": "لا يرى سجل النشاط إلا المسؤولون في مساحة العمل.",
+      "loadFailed": "تعذّر تحميل سجل النشاط.",
+      "exportFailed": "تعذّر إنشاء ملف CSV. حاول مرة أخرى.",
+      "exportTruncated": "يضم ملف CSV أحدث {count} تغيير. اختر أيامًا أقل للحصول على الباقي.",
+      "downloadCsv": "تنزيل CSV",
+      "empty": "لا شيء مسجّل بعد. تظهر هنا التغييرات على الفريق والعلامات التجارية وPrompts ونظام إدارة المحتوى فور حدوثها.",
+      "noMatches": "لا توجد تغييرات تطابق عوامل التصفية هذه.",
+      "formerMember": "عضو سابق",
+      "aFormerMember": "عضو سابق",
+      "showing": "{first}–{last} من {total}",
+      "newer": "الأحدث",
+      "older": "الأقدم",
+      "previousRole": "كان {role}",
+      "brandsAll": "كل العلامات التجارية",
+      "brandsCount": "{count, plural, zero {# علامة تجارية} one {علامة تجارية واحدة} two {علامتان تجاريتان} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}}",
+      "byAgent": "بواسطة وكيل",
+      "filters": {
+        "person": "الشخص",
+        "everyone": "الجميع",
+        "type": "النوع",
+        "allTypes": "كل الأنواع",
+        "from": "من",
+        "to": "إلى",
+        "clear": "مسح عوامل التصفية"
+      },
+      "areas": {
+        "team": "الفريق",
+        "brand": "العلامات التجارية",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "الوقت",
+        "person": "الشخص",
+        "change": "التغيير",
+        "brand": "العلامة التجارية"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "دعا عضوًا جديدًا بدور {role}",
+          "invite_revoked": "ألغى دعوة",
+          "member_removed": "أزال {member} من مساحة العمل",
+          "role_changed": "غيّر دور {member} إلى {role}",
+          "brand_access_changed": "غيّر وصول {member} إلى العلامات التجارية"
+        },
+        "brand": {
+          "created": "أنشأ علامة تجارية",
+          "deleted": "حذف علامة تجارية",
+          "paused": "أوقف تتبّع العلامة التجارية مؤقتًا",
+          "resumed": "استأنف تتبّع العلامة التجارية",
+          "settings_saved": "حفظ إعدادات العلامة التجارية"
+        },
+        "prompt": {
+          "added": "أضاف Prompt",
+          "deleted": "حذف Prompt",
+          "bulk_added": "{count, plural, other {أضاف # Prompts}}",
+          "bulk_deleted": "{count, plural, other {حذف # Prompts}}"
+        },
+        "cms": {
+          "draft_sent": "أرسل صفحة إلى {provider} كمسودة",
+          "draft_published": "نشر صفحة على {provider}",
+          "drafts_sent": "{count, plural, other {أرسل # صفحات إلى {provider}}}",
+          "connected": "ربط {provider}",
+          "disconnected": "فصل {provider}"
+        }
+      }
+    },
     "content": {
       "title": "المحتوى",
       "description": "كيفية عمل محرر المحتوى لكل علامة تجارية.",
@@ -21376,7 +21449,8 @@
         "unlimitedContent": "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
         "ssoSupport": "SSO / SAML عند الطلب، ودعم ذو أولوية وSLA",
         "invoiceApi": "الدفع بالفاتورة والوصول إلى API",
-        "ownKeys": "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
+        "ownKeys": "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter",
+        "activityLog": "سجل النشاط: من غيّر ماذا، مع تصدير CSV"
       },
       "starter": {
         "tagline": "للفرق الصغيرة التي تبدأ في مراقبة ظهور الذكاء الاصطناعي وتحسينه.",

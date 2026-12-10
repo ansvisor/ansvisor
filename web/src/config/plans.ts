@@ -39,6 +39,10 @@ export const FEATURES = [
   // changing campaigns) comes later, on its own feature. Ads itself is in
   // development behind ADS_ENABLED (lib/ads/flag.ts).
   'ads_read',
+  // Settings › Activity log (00602): who changed what, and when. Enterprise
+  // (owner, 2026-12-10), and self-host as white label is; every plan's
+  // changes are logged, only the page is gated.
+  'audit_log',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -274,6 +278,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above.
         'ads_read',
+        // Settings › Activity log (00602): the operator's own workspace.
+        'audit_log',
       ],
       // Self-host runs against the operator's own infrastructure / API
       // keys — no platform quota to enforce.
@@ -456,6 +462,8 @@ export const PLANS: Record<PlanId, Plan> = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+        'audit_log',
       ],
       // Enterprise — no platform quota; usage governed by contract.
     },
