@@ -46,9 +46,8 @@ const step = (f: GettingStartedFacts, key: GettingStartedStepKey) =>
   buildGettingStarted(f).steps.find((s) => s.key === key)!;
 
 describe('the step list', () => {
-  it('has the 7 set-up steps in order, the AI Traffic snippet first, with no Ready step', () => {
+  it('has the 7 set-up steps in order, the AI Traffic snippet last and optional, with no Ready step', () => {
     expect(GETTING_STARTED_STEPS.map((s) => `${s.stage}:${s.key}`)).toEqual([
-      'setup:snippet',
       'setup:feed',
       'setup:kpis',
       'setup:competitors',
@@ -56,10 +55,12 @@ describe('the step list', () => {
       'setup:prompts',
       'setup:gsc',
       'setup:ga',
+      'setup:snippet',
     ]);
     expect(GETTING_STARTED_STEPS.filter((s) => s.optional).map((s) => s.key)).toEqual([
       'gsc',
       'ga',
+      'snippet',
     ]);
     expect(GETTING_STARTED_STEPS.filter((s) => s.storesOnly).map((s) => s.key)).toEqual(['feed']);
   });
@@ -150,25 +151,33 @@ describe('buildGettingStarted', () => {
     expect(buildGettingStarted(skipped).done).toBe(2);
   });
 
-  it('marks the snippet done on the first AI visit', () => {
+  it('marks the snippet done on the first AI visit, and skipped when a person skipped it', () => {
     expect(step(facts(), 'snippet').state).toBe('new');
     expect(step(facts({ firstVisit: true }), 'snippet').state).toBe('done');
+    expect(step(facts({ records: { snippet: 'skipped' } }), 'snippet').state).toBe('skipped');
   });
 
-  it("puts the snippet among a new brand's first two open steps, and the next one once it's done", () => {
+  it("never puts the snippet among a new brand's first two open steps: it waits until the rest is done", () => {
     // Today's card lists the first two steps still open (setup-section.tsx).
     const nextTwo = (f: GettingStartedFacts) =>
       buildGettingStarted(f)
         .steps.filter((s) => s.state === 'new')
         .slice(0, 2)
         .map((s) => s.key);
-    expect(nextTwo(facts())).toEqual(['snippet', 'kpis']);
-    // Onboarding's competitors, topics and prompts saved: still first.
-    expect(nextTwo(facts({ competitors: 3, topicPrompts: [3, 3, 3] }))).toEqual([
-      'snippet',
-      'kpis',
-    ]);
-    expect(nextTwo(facts({ firstVisit: true }))).toEqual(['kpis', 'competitors']);
+    expect(nextTwo(facts())).toEqual(['kpis', 'competitors']);
+    // Onboarding's competitors, topics and prompts saved: KPIs and Search Console next.
+    expect(nextTwo(facts({ competitors: 3, topicPrompts: [3, 3, 3] }))).toEqual(['kpis', 'gsc']);
+    // Only once the rest is done or skipped.
+    expect(
+      nextTwo(
+        facts({
+          competitors: 3,
+          topicPrompts: [3, 3, 3],
+          gsc: true,
+          records: { kpis: 'done', ga: 'skipped' },
+        }),
+      ),
+    ).toEqual(['snippet']);
   });
 
   it('dates the steps a person acted on, and only those', () => {
@@ -232,29 +241,29 @@ describe('the 7 set-up steps', () => {
       }),
     );
     expect(status.steps.map((s) => [s.key, s.state])).toEqual([
-      ['snippet', 'done'],
       ['kpis', 'done'],
       ['competitors', 'done'],
       ['topics', 'done'],
       ['prompts', 'done'],
       ['gsc', 'done'],
       ['ga', 'skipped'],
+      ['snippet', 'done'],
     ]);
     expect(status).toMatchObject({ done: 7, total: 7 });
   });
 
-  it('adds the product feed for an online store, after the snippet, done once a catalog synced', () => {
+  it('adds the product feed for an online store, first, done once a catalog synced', () => {
     expect(setup(facts()).steps.map((s) => s.key)).not.toContain('feed');
     const store = setup(facts({ sellsOnline: true }));
     expect(store).toMatchObject({ done: 0, total: 8 });
-    expect(store.steps.map((s) => s.key).slice(0, 3)).toEqual(['snippet', 'feed', 'kpis']);
-    expect(store.steps[1]).toMatchObject({
+    expect(store.steps.map((s) => s.key).slice(0, 2)).toEqual(['feed', 'kpis']);
+    expect(store.steps[0]).toMatchObject({
       state: 'new',
       progress: null,
       href: '/dashboard/settings/integrations?integration=product-catalog',
     });
     const synced = setup(facts({ sellsOnline: true, catalogSynced: true }));
-    expect(synced.steps[1].state).toBe('done');
+    expect(synced.steps[0].state).toBe('done');
     expect(synced.done).toBe(1);
     // A synced catalog on a brand that no longer sells online lists nothing.
     expect(setup(facts({ catalogSynced: true })).total).toBe(7);
@@ -264,11 +273,11 @@ describe('the 7 set-up steps', () => {
     const status = setup(facts({ competitors: 3, records: { gsc: 'skipped' } }));
     expect(status.done).toBe(2);
     expect(status.steps.filter((s) => s.state === 'new').map((s) => s.key)).toEqual([
-      'snippet',
       'kpis',
       'topics',
       'prompts',
       'ga',
+      'snippet',
     ]);
   });
 });

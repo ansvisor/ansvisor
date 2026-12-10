@@ -601,16 +601,6 @@
       "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw.",
       "startingTitle": "Je gratis proefperiode wordt gestart…",
       "startingText": "{days} dagen, geen kaart nodig. Dit duurt een paar seconden."
-    },
-    "connectSite": {
-      "trackingStarted": "Uw eerste trackingronde is gestart.",
-      "title": "Koppel uw site",
-      "intro": "Eén regel in de head van uw site telt bezoeken via ChatGPT, Gemini, Perplexity en andere AI-assistenten, plus de pagina's waarop ze binnenkomen. Zonder deze regel blijft AI Traffic leeg. Dit is optioneel: u kunt het later toevoegen.",
-      "found": "Gevonden op {domain}. AI-bezoeken verschijnen in AI Traffic zodra ze binnenkomen.",
-      "tagManager": "Gebruikt u een tagmanager? Voeg het daar toe: AI Traffic toont het na het eerste AI-bezoek.",
-      "done": "Klaar, ga naar mijn dashboard",
-      "later": "Ik doe dit later",
-      "laterNote": "Dit blijft bovenaan staan bij Afronden van configuratie, op het tabblad Vandaag van het Action Center."
     }
   },
   "planOffer": {
@@ -10811,6 +10801,110 @@
     "viewRow": {
       "failed": "{label} (mislukt)",
       "warning": "{label} (waarschuwing)"
+    },
+    "targetPrompts": {
+      "title": "Doel-Prompts",
+      "infoLabel": "Over doel-Prompts",
+      "info": {
+        "ecommerce": "De vragen die shoppers aan AI stellen en die deze pagina zou moeten beantwoorden, en of ze dat doet. Gevolgde Prompts staan hier als ze aan deze pagina gekoppeld zijn of als dit de pagina is die het dichtst bij hun woorden ligt. Voorgestelde Prompts passen bij de tussenkoppen, de titel of de cataloguslabels. Niets wacht op AI-antwoorden: zichtbaarheid vult zich naarmate het volgen loopt.",
+        "b2b": "De vragen die inkoopbeslissers aan AI stellen en die deze pagina zou moeten beantwoorden, en of ze dat doet. Gevolgde Prompts staan hier als ze aan deze pagina gekoppeld zijn of als dit de pagina is die het dichtst bij hun woorden ligt. Voorgestelde Prompts passen bij de tussenkoppen of de titel. Niets wacht op AI-antwoorden: zichtbaarheid vult zich naarmate het volgen loopt.",
+        "b2c": "De vragen die klanten aan AI stellen en die deze pagina zou moeten beantwoorden, en of ze dat doet. Gevolgde Prompts staan hier als ze aan deze pagina gekoppeld zijn of als dit de pagina is die het dichtst bij hun woorden ligt. Voorgestelde Prompts passen bij de tussenkoppen of de titel. Niets wacht op AI-antwoorden: zichtbaarheid vult zich naarmate het volgen loopt.",
+        "app": "De vragen die mensen aan AI stellen over apps zoals de uwe en die deze pagina zou moeten beantwoorden, en of ze dat doet. Gevolgde Prompts staan hier als ze aan deze pagina gekoppeld zijn of als dit de pagina is die het dichtst bij hun woorden ligt. Voorgestelde Prompts passen bij de tussenkoppen of de titel. Niets wacht op AI-antwoorden: zichtbaarheid vult zich naarmate het volgen loopt.",
+        "neutral": "De vragen die mensen aan AI stellen en die deze pagina zou moeten beantwoorden, en of ze dat doet. Gevolgde Prompts staan hier als ze aan deze pagina gekoppeld zijn of als dit de pagina is die het dichtst bij hun woorden ligt. Voorgestelde Prompts passen bij de tussenkoppen of de titel. Niets wacht op AI-antwoorden: zichtbaarheid vult zich naarmate het volgen loopt."
+      },
+      "loadFailed": "De doel-Prompts konden niet worden geladen.",
+      "retry": "Opnieuw proberen",
+      "aimed": {
+        "heading": "Gericht op deze pagina · gevolgd",
+        "prompt": "Prompt",
+        "answers": "Beantwoordt de pagina het",
+        "visibility": "Zichtbaarheid ({days} dagen)",
+        "visibilityLabel": "Over zichtbaarheid",
+        "visibilityInfo": "Antwoorden die uw merk noemen, van alle antwoorden op deze Prompt op elk platform in de laatste {days} dagen. Vult zich naarmate het volgen loopt.",
+        "noAnswers": "Nog geen antwoorden",
+        "source": {
+          "linked": "Gekoppeld aan deze pagina",
+          "matched": "Dichtstbijzijnde pagina bij zijn woorden"
+        },
+        "more": "{count, plural, one {Nog # Prompt is} other {Nog # Prompts zijn}} op deze pagina gericht."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "U volgt nog geen Prompts. Volg hieronder een voorgestelde aankoopvraag om te zien of deze pagina die beantwoordt.",
+          "b2b": "U volgt nog geen Prompts. Volg hieronder een voorgestelde vraag van kopers om te zien of deze pagina die beantwoordt.",
+          "b2c": "U volgt nog geen Prompts. Volg hieronder een voorgestelde klantvraag om te zien of deze pagina die beantwoordt.",
+          "app": "U volgt nog geen Prompts. Volg hieronder een voorgestelde vraag over uw app om te zien of deze pagina die beantwoordt.",
+          "neutral": "U volgt nog geen Prompts. Volg hieronder een voorgestelde Prompt om te zien of deze pagina die beantwoordt."
+        },
+        "none": {
+          "ecommerce": "Nog geen van uw gevolgde Prompts is op deze pagina gericht. Volg hieronder een voorgestelde aankoopvraag, of richt een van de uwe op deze pagina.",
+          "b2b": "Nog geen van uw gevolgde Prompts is op deze pagina gericht. Volg hieronder een voorgestelde vraag van kopers, of richt een van de uwe op deze pagina.",
+          "b2c": "Nog geen van uw gevolgde Prompts is op deze pagina gericht. Volg hieronder een voorgestelde klantvraag, of richt een van de uwe op deze pagina.",
+          "app": "Nog geen van uw gevolgde Prompts is op deze pagina gericht. Volg hieronder een voorgestelde vraag over uw app, of richt een van de uwe op deze pagina.",
+          "neutral": "Nog geen van uw gevolgde Prompts is op deze pagina gericht. Volg hieronder een suggestie, of richt een van de uwe op deze pagina."
+        }
+      },
+      "answer": {
+        "yes": "Ja",
+        "partly": "Deels",
+        "no": "Nee",
+        "unknown": "Opnieuw auditen om te zien",
+        "unknownLabel": "Waarom er geen antwoord is",
+        "unknownInfo": "Deze audit is van voordat Ansvisor de opbouw van de pagina bewaarde. Audit de pagina opnieuw om te zien of ze elke Prompt beantwoordt.",
+        "underHeading": "{tag} ‘{heading}’",
+        "intro": "openingstekst",
+        "rest": "alleen in het menu of de footer",
+        "notOnPage": "niet op de pagina",
+        "missing": "Ontbreekt: {words}",
+        "infoLabel": "Hoe dit wordt gelezen",
+        "info": "Gelezen van de pagina die deze audit ophaalde, op de woorden van de Prompt. Ja: één sectie van de pagina heeft de meeste. Deels: de pagina heeft ongeveer de helft, of ze staan alleen in het menu of de footer. Nee: de pagina heeft ze niet."
+      },
+      "fix": {
+        "label": "Zo beantwoordt u het",
+        "ecommerce": "Voeg boven of onder de producten een korte koopgids toe: de vraag als tussenkop en een direct antwoord eronder, met maten, toepassingen of prijzen waar die helpen.",
+        "b2b": "Voeg een sectie toe met de vraag als tussenkop en een direct antwoord eronder: voor wie, hoe het werkt en hoe het zich verhoudt, met één bewijs.",
+        "b2c": "Voeg een vraag-en-antwoordsectie toe met de vraag als tussenkop en een direct antwoord: de prijs of prijsklasse, de regio’s die u bedient en hoe men boekt.",
+        "app": "Voeg een sectie toe met de vraag als tussenkop en een direct antwoord: hoe de app het doet, in een paar stappen, met een screenshot.",
+        "neutral": "Voeg een sectie toe met de vraag als tussenkop en een direct antwoord in de eerste zinnen."
+      },
+      "suggested": {
+        "heading": "Voorgesteld · nog niet gevolgd",
+        "why": "Waarom deze pagina",
+        "demand": "Maandelijkse vraag",
+        "demandLabel": "Over maandelijkse vraag",
+        "demandInfo": "De geschatte maandelijkse zoekopdrachten van de Prompt, indien bekend.",
+        "track": "Volgen",
+        "trackLabel": "Over Volgen",
+        "trackInfo": "Volgen voegt de Prompt toe aan uw gevolgde Prompts en koppelt hem aan deze pagina. Hij telt mee voor de Prompt-limiet van uw abonnement; is het abonnement vol, dan wacht hij op een plek.",
+        "reason": {
+          "analytics": "Analytics: bezoekers komen hiervoor op deze pagina",
+          "category": "Cataloguscategorie ‘{label}’",
+          "product": "Product ‘{label}’",
+          "topic": "Het onderwerp ‘{label}’ staat in de tussenkoppen",
+          "heading": "Tussenkop ‘{heading}’",
+          "title": "De paginatitel bevat zijn woorden",
+          "text": "De paginatekst bevat zijn woorden"
+        },
+        "empty": "Er past nog geen voorgestelde Prompt bij deze pagina.",
+        "open": "Suggesties openen",
+        "more": "Nog {count} tonen",
+        "less": "Minder tonen",
+        "tracked": "Gevolgd en aan deze pagina gekoppeld.",
+        "trackedWaiting": "Opgeslagen en aan deze pagina gekoppeld. Hij wacht op een plek in uw abonnement.",
+        "trackedNotLinked": "Gevolgd, maar hij kon niet aan deze pagina worden gekoppeld.",
+        "trackFailed": "Deze Prompt kon niet worden gevolgd."
+      },
+      "aim": {
+        "button": "Op deze pagina richten",
+        "placeholder": "Kies een gevolgde Prompt",
+        "search": "Prompts zoeken",
+        "empty": "Geen Prompts gevonden.",
+        "aim": "Richten",
+        "cancel": "Annuleren",
+        "done": "Op deze pagina gericht.",
+        "already": "Deze Prompt is al op deze pagina gericht.",
+        "failed": "Deze Prompt kon niet op deze pagina worden gericht."
+      }
     }
   },
   "auditGoogle": {
@@ -15548,6 +15642,8 @@
       "suggested": "Voorgesteld",
       "type": "Type",
       "impact": "Impact",
+      "impactWhy": "Hoe de impact wordt bepaald",
+      "impactInfo": "De impact volgt uit de score, dus die twee kloppen altijd met elkaar. Hoog vanaf een score van 75, Gemiddeld van 50 tot 74, Laag onder 50.",
       "score": "Score",
       "status": "Status",
       "actions": "Acties"

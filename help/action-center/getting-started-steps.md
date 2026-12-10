@@ -1,39 +1,39 @@
 ---
 title: Finish setting up: the 7 set-up steps
 route: /dashboard/action-center/today
-keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup, show setup again, product feed, product catalog]
+keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup, show setup again, product feed, product catalog, tracking snippet optional]
 synonyms: [first steps, setup list, where do I start, onboarding, bring back getting started, reopen setup card]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
+These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab (the AI Traffic snippet waits in its **Grow and measure** phase), where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
 
 ## The 7 steps
 
-- Add the AI Traffic snippet.
 - Set your KPIs.
 - Add at least 3 competitors.
 - Add at least 3 topics.
 - Add 3 prompts per topic.
 - Connect Google Search Console.
 - Connect Google Analytics.
+- Add the AI Traffic snippet.
 
-The snippet comes first, because AI Traffic shows no AI visits, conversions or revenue without it. It's done when its first visit arrives.
+The snippet comes last and is optional: add it once you've seen your first results. Without it, AI Traffic shows no AI visits, conversions or revenue. It's done when its first visit arrives.
 
 Each step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day.
 
 ## Online stores: add your product feed
 
-A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step right after the snippet: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step.
+A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step, first in the list: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step.
 
-## Search Console and Analytics
+## Optional steps
 
-**Connect Google Search Console** and **Connect Google Analytics** are optional. A skipped one counts as done, and you can still connect later from Settings. Without either one, prompt and content suggestions are less accurate.
+**Connect Google Search Console**, **Connect Google Analytics** and **Add the AI Traffic snippet** are optional. A skipped one counts as done, and you can still add it later: Google from Settings, the snippet from **AI Referral Traffic**. Without Search Console or Analytics, prompt and content suggestions are less accurate.
 
 ## Hide the card
 

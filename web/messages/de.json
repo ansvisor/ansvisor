@@ -601,16 +601,6 @@
       "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut.",
       "startingTitle": "Ihre kostenlose Testphase wird gestartet…",
       "startingText": "{days} Tage, keine Karte nötig. Das dauert nur ein paar Sekunden."
-    },
-    "connectSite": {
-      "trackingStarted": "Ihr erster Tracking-Lauf hat begonnen.",
-      "title": "Verbinden Sie Ihre Website",
-      "intro": "Eine Zeile im Head-Bereich Ihrer Website erfasst Besuche von ChatGPT, Gemini, Perplexity und anderen KI-Assistenten sowie deren Zielseiten. Ohne sie bleibt der KI-Traffic leer. Dies ist optional: Sie können sie später hinzufügen.",
-      "found": "Auf {domain} gefunden. KI-Besuche werden im KI-Traffic angezeigt, sobald sie eintreffen.",
-      "tagManager": "Verwenden Sie einen Tag-Manager? Fügen Sie sie dort ein: Der KI-Traffic zeigt sie nach dem ersten KI-Besuch an.",
-      "done": "Fertig, weiter zu meinem Dashboard",
-      "later": "Ich mache das später",
-      "laterNote": "Dies bleibt an erster Stelle unter „Einrichtung abschließen“ auf dem Tab „Heute“ im Aktionszentrum."
     }
   },
   "planOffer": {
@@ -10821,6 +10811,110 @@
     "viewRow": {
       "failed": "{label} (fehlgeschlagen)",
       "warning": "{label} (Warnung)"
+    },
+    "targetPrompts": {
+      "title": "Ziel-Prompts",
+      "infoLabel": "Über Ziel-Prompts",
+      "info": {
+        "ecommerce": "Die Fragen, die Käufer der KI stellen und die diese Seite beantworten sollte, und ob sie es tut. Getrackte Prompts erscheinen hier, wenn sie mit dieser Seite verknüpft sind oder diese Seite ihren Wörtern am nächsten ist. Vorgeschlagene Prompts passen zu ihren Überschriften, ihrem Titel oder ihren Katalog-Labels. Nichts wartet auf KI-Antworten: Die Sichtbarkeit füllt sich, während das Tracking läuft.",
+        "b2b": "Die Fragen, die Einkaufsentscheider der KI stellen und die diese Seite beantworten sollte, und ob sie es tut. Getrackte Prompts erscheinen hier, wenn sie mit dieser Seite verknüpft sind oder diese Seite ihren Wörtern am nächsten ist. Vorgeschlagene Prompts passen zu ihren Überschriften oder ihrem Titel. Nichts wartet auf KI-Antworten: Die Sichtbarkeit füllt sich, während das Tracking läuft.",
+        "b2c": "Die Fragen, die Kunden der KI stellen und die diese Seite beantworten sollte, und ob sie es tut. Getrackte Prompts erscheinen hier, wenn sie mit dieser Seite verknüpft sind oder diese Seite ihren Wörtern am nächsten ist. Vorgeschlagene Prompts passen zu ihren Überschriften oder ihrem Titel. Nichts wartet auf KI-Antworten: Die Sichtbarkeit füllt sich, während das Tracking läuft.",
+        "app": "Die Fragen, die Menschen der KI zu Apps wie Ihrer stellen und die diese Seite beantworten sollte, und ob sie es tut. Getrackte Prompts erscheinen hier, wenn sie mit dieser Seite verknüpft sind oder diese Seite ihren Wörtern am nächsten ist. Vorgeschlagene Prompts passen zu ihren Überschriften oder ihrem Titel. Nichts wartet auf KI-Antworten: Die Sichtbarkeit füllt sich, während das Tracking läuft.",
+        "neutral": "Die Fragen, die Menschen der KI stellen und die diese Seite beantworten sollte, und ob sie es tut. Getrackte Prompts erscheinen hier, wenn sie mit dieser Seite verknüpft sind oder diese Seite ihren Wörtern am nächsten ist. Vorgeschlagene Prompts passen zu ihren Überschriften oder ihrem Titel. Nichts wartet auf KI-Antworten: Die Sichtbarkeit füllt sich, während das Tracking läuft."
+      },
+      "loadFailed": "Die Ziel-Prompts konnten nicht geladen werden.",
+      "retry": "Wiederholen",
+      "aimed": {
+        "heading": "Auf diese Seite ausgerichtet · getrackt",
+        "prompt": "Prompt",
+        "answers": "Beantwortet die Seite ihn",
+        "visibility": "Sichtbarkeit ({days} Tage)",
+        "visibilityLabel": "Über die Sichtbarkeit",
+        "visibilityInfo": "Antworten, die Ihre Marke nennen, von allen Antworten auf diesen Prompt auf allen Plattformen in den letzten {days} Tagen. Füllt sich, während das Tracking läuft.",
+        "noAnswers": "Noch keine Antworten",
+        "source": {
+          "linked": "Mit dieser Seite verknüpft",
+          "matched": "Nächste Seite zu seinen Wörtern"
+        },
+        "more": "{count, plural, one {# weiterer Prompt ist} other {# weitere Prompts sind}} auf diese Seite ausgerichtet."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "Sie tracken noch keine Prompts. Tracken Sie unten eine vorgeschlagene Kauffrage, um zu sehen, ob diese Seite sie beantwortet.",
+          "b2b": "Sie tracken noch keine Prompts. Tracken Sie unten eine vorgeschlagene Käuferfrage, um zu sehen, ob diese Seite sie beantwortet.",
+          "b2c": "Sie tracken noch keine Prompts. Tracken Sie unten eine vorgeschlagene Kundenfrage, um zu sehen, ob diese Seite sie beantwortet.",
+          "app": "Sie tracken noch keine Prompts. Tracken Sie unten eine vorgeschlagene Frage zu Ihrer App, um zu sehen, ob diese Seite sie beantwortet.",
+          "neutral": "Sie tracken noch keine Prompts. Tracken Sie unten einen vorgeschlagenen Prompt, um zu sehen, ob diese Seite ihn beantwortet."
+        },
+        "none": {
+          "ecommerce": "Noch keiner Ihrer getrackten Prompts ist auf diese Seite ausgerichtet. Tracken Sie unten eine vorgeschlagene Kauffrage oder richten Sie einen Ihrer Prompts auf sie aus.",
+          "b2b": "Noch keiner Ihrer getrackten Prompts ist auf diese Seite ausgerichtet. Tracken Sie unten eine vorgeschlagene Käuferfrage oder richten Sie einen Ihrer Prompts auf sie aus.",
+          "b2c": "Noch keiner Ihrer getrackten Prompts ist auf diese Seite ausgerichtet. Tracken Sie unten eine vorgeschlagene Kundenfrage oder richten Sie einen Ihrer Prompts auf sie aus.",
+          "app": "Noch keiner Ihrer getrackten Prompts ist auf diese Seite ausgerichtet. Tracken Sie unten eine vorgeschlagene Frage zu Ihrer App oder richten Sie einen Ihrer Prompts auf sie aus.",
+          "neutral": "Noch keiner Ihrer getrackten Prompts ist auf diese Seite ausgerichtet. Tracken Sie unten einen Vorschlag oder richten Sie einen Ihrer Prompts auf sie aus."
+        }
+      },
+      "answer": {
+        "yes": "Ja",
+        "partly": "Teilweise",
+        "no": "Nein",
+        "unknown": "Erneut prüfen, um es zu sehen",
+        "unknownLabel": "Warum es keine Antwort gibt",
+        "unknownInfo": "Dieses Audit stammt aus der Zeit, bevor Ansvisor die Gliederung der Seite gespeichert hat. Prüfen Sie die Seite erneut, um zu sehen, ob sie jeden Prompt beantwortet.",
+        "underHeading": "{tag} „{heading}“",
+        "intro": "Einleitungstext",
+        "rest": "nur im Menü oder in der Fußzeile",
+        "notOnPage": "nicht auf der Seite",
+        "missing": "Fehlt: {words}",
+        "infoLabel": "Wie das gelesen wird",
+        "info": "Aus der Seite gelesen, die dieses Audit abgerufen hat, anhand der Wörter des Prompts. Ja: Ein Abschnitt der Seite enthält die meisten davon. Teilweise: Die Seite enthält etwa die Hälfte davon, oder sie stehen nur im Menü oder in der Fußzeile. Nein: Die Seite enthält sie nicht."
+      },
+      "fix": {
+        "label": "So beantworten Sie ihn",
+        "ecommerce": "Fügen Sie über oder unter den Produkten einen kurzen Kaufratgeber hinzu: die Frage als Überschrift und eine direkte Antwort darunter, mit Größen, Einsatzzwecken oder Preisen, wo sie helfen.",
+        "b2b": "Fügen Sie einen Abschnitt mit der Frage als Überschrift und einer direkten Antwort darunter hinzu: für wen, wie es funktioniert und wie es sich vergleicht, mit einem Beleg.",
+        "b2c": "Fügen Sie einen Frage-Antwort-Abschnitt mit der Frage als Überschrift und einer direkten Antwort hinzu: Preis oder Preisspanne, die Gebiete, die Sie bedienen, und wie man bucht.",
+        "app": "Fügen Sie einen Abschnitt mit der Frage als Überschrift und einer direkten Antwort hinzu: wie die App es macht, in wenigen Schritten, mit einem Screenshot.",
+        "neutral": "Fügen Sie einen Abschnitt mit der Frage als Überschrift und einer direkten Antwort in den ersten Sätzen hinzu."
+      },
+      "suggested": {
+        "heading": "Vorgeschlagen · noch nicht getrackt",
+        "why": "Warum diese Seite",
+        "demand": "Monatliche Nachfrage",
+        "demandLabel": "Über die monatliche Nachfrage",
+        "demandInfo": "Die geschätzten monatlichen Suchanfragen des Prompts, sofern bekannt.",
+        "track": "Tracken",
+        "trackLabel": "Über Tracken",
+        "trackInfo": "Tracken fügt den Prompt Ihren getrackten Prompts hinzu und verknüpft ihn mit dieser Seite. Er zählt zum Prompt-Limit Ihres Plans; ist der Plan voll, wartet er auf einen freien Platz.",
+        "reason": {
+          "analytics": "Analytics: Besucher landen dafür auf dieser Seite",
+          "category": "Katalogkategorie „{label}“",
+          "product": "Produkt „{label}“",
+          "topic": "Sein Thema „{label}“ steht in den Überschriften",
+          "heading": "Überschrift „{heading}“",
+          "title": "Der Seitentitel enthält seine Wörter",
+          "text": "Der Seitentext enthält seine Wörter"
+        },
+        "empty": "Noch passt kein vorgeschlagener Prompt zu dieser Seite.",
+        "open": "Vorschläge öffnen",
+        "more": "{count} weitere anzeigen",
+        "less": "Weniger anzeigen",
+        "tracked": "Getrackt und mit dieser Seite verknüpft.",
+        "trackedWaiting": "Gespeichert und mit dieser Seite verknüpft. Er wartet auf einen freien Platz in Ihrem Plan.",
+        "trackedNotLinked": "Getrackt, aber er konnte nicht mit dieser Seite verknüpft werden.",
+        "trackFailed": "Dieser Prompt konnte nicht getrackt werden."
+      },
+      "aim": {
+        "button": "Auf diese Seite ausrichten",
+        "placeholder": "Getrackten Prompt auswählen",
+        "search": "Prompts durchsuchen",
+        "empty": "Keine Prompts gefunden.",
+        "aim": "Ausrichten",
+        "cancel": "Abbrechen",
+        "done": "Auf diese Seite ausgerichtet.",
+        "already": "Dieser Prompt ist bereits auf diese Seite ausgerichtet.",
+        "failed": "Dieser Prompt konnte nicht auf diese Seite ausgerichtet werden."
+      }
     }
   },
   "auditGoogle": {
@@ -15558,6 +15652,8 @@
       "suggested": "Vorgeschlagen",
       "type": "Typ",
       "impact": "Auswirkung",
+      "impactWhy": "Wie die Auswirkung entsteht",
+      "impactInfo": "Die Auswirkung ergibt sich aus dem Score, daher passen beide immer zusammen. Hoch ab einem Score von 75, Mittel von 50 bis 74, Niedrig unter 50.",
       "score": "Score",
       "status": "Status",
       "actions": "Aktionen"

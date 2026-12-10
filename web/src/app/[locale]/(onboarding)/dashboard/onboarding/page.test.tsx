@@ -209,9 +209,6 @@ const finishSetup = vi.hoisted(() =>
 );
 vi.mock('@/lib/actions/setup-after-purchase', () => ({ finishSetupAfterPurchase: finishSetup }));
 vi.mock('@/lib/actions/volumes', () => ({ bootstrapBrandVolumes: vi.fn() }));
-// AI Traffic's Check again, on "Connect your site": the server's read of the home page.
-const checkTrackingSnippet = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/traffic-snippet-client', () => ({ checkTrackingSnippet }));
 const setup = vi.hoisted(() => ({
   suggestTopics: vi.fn(),
   generatePromptsFromTopics: vi.fn(),
@@ -1346,13 +1343,13 @@ describe('setup after purchase', () => {
     vi.unstubAllGlobals();
   });
 
-  it('opens at the website step, never the plan step, with six steps, "Connect your site" the last', async () => {
+  it('opens at the website step, never the plan step, with five steps', async () => {
     const push = vi.spyOn(stable.router, 'push');
     await render();
     expect(push).not.toHaveBeenCalled();
     expect(text()).toContain('Set up your brand');
     expect(text()).not.toContain('Choose how to start');
-    expect(stepDots()).toHaveLength(6);
+    expect(stepDots()).toHaveLength(5);
     expect(track).toHaveBeenCalledWith('onboarding_step_viewed', {
       step: 1,
       step_name: 'brand_setup',
@@ -1462,7 +1459,7 @@ describe('setup after purchase', () => {
     await render();
     expect(text()).toContain('Set up your brand');
     expect(text()).not.toContain('How do you want to start?');
-    expect(stepDots()).toHaveLength(6);
+    expect(stepDots()).toHaveLength(5);
 
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
@@ -1713,199 +1710,59 @@ describe('setup after purchase', () => {
     });
   });
 
-  describe('"Connect your site", after Finish', () => {
-    const TAG = '<script src="https://api.ansvisor.com/t.js" data-t="abc123" defer></script>';
-    const snippetBox = () => container.querySelector('[data-slot="connect-site"] pre');
-    const clipboard = { writeText: vi.fn(async () => {}) };
-    /** Setup resumed on the competitors, with a tracking code, then Finish. */
-    async function finish() {
-      await render();
-      vi.stubGlobal('location', { href: '' });
-      await act(async () => button('Start tracking with 1 competitor')!.click());
-    }
-
+  // The AI Traffic snippet is no setup step (owner, 2026-12-10): nobody adds a
+  // site's code before they have seen the product. It waits in AI Traffic and
+  // the brand's Settings.
+  describe('no snippet step', () => {
     beforeEach(() => {
       db.onboarded = false;
       db.ownBrand = true;
       db.orgBrandCount = 1;
       db.promptSets = [{ id: 's1' }];
+      // The brand has a tracking code, as every brand does.
       db.trackingCode = 'abc123';
-      clipboard.writeText.mockClear();
-      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard });
     });
 
-    it("starts tracking, then shows the brand's snippet as the last of six steps", async () => {
+    it('lands on the dashboard with the run at Finish, the last of five steps', async () => {
       await render();
       expect(text()).toContain('Add your competitors');
-      expect(stepDots()).toHaveLength(6);
-      vi.stubGlobal('location', { href: '' });
-      await act(async () => button('Start tracking with 1 competitor')!.click());
-
-      // Finish ran first: tracking has started, and the page stays.
-      expect(finishSetup).toHaveBeenCalledWith('b1');
-      expect(track).toHaveBeenCalledWith('onboarding_finished', {
-        paid: true,
-        setup_after_purchase: true,
-      });
-      expect(window.location.href).toBe('');
-      expect(toast.success).not.toHaveBeenCalled();
-      expect(text()).toContain('Your first tracking run has started.');
-      expect(text()).toContain('Connect your site');
-      expect(snippetBox()?.textContent).toBe(TAG);
-      expect(button('Done, go to my dashboard')).toBeDefined();
-      expect(button("I'll do it later")).toBeDefined();
-      // The sixth of six dots, the current one; no way back, and no "Manage your plan".
-      expect(stepDots()).toHaveLength(6);
-      expect(stepDots().findIndex((dot) => dot.classList.contains('w-6'))).toBe(5);
-      expect(button('Back')).toBeUndefined();
-      expect(container.querySelector('[data-slot="manage-plan"]')).toBeNull();
-      expect(track).toHaveBeenCalledWith('onboarding_step_viewed', {
-        step: 7,
-        step_name: 'connect_site',
-        setup_after_purchase: true,
-      });
-    });
-
-    it('copies the snippet, and counts the copy', async () => {
-      await finish();
-      const copy = container.querySelector<HTMLButtonElement>(
-        '[aria-label="Copy tracking script"]',
-      )!;
-      await act(async () => copy.click());
-      expect(clipboard.writeText).toHaveBeenCalledWith(TAG);
-      expect(track).toHaveBeenCalledWith('onboarding_snippet_copied', {
-        setup_after_purchase: true,
-      });
-    });
-
-    it('offers the message for the developer, by email or copied, and counts each', async () => {
-      await finish();
-      const email = [...container.querySelectorAll<HTMLAnchorElement>('a')].find(
-        (a) => a.textContent === 'Email this to my developer',
-      )!;
-      const mail = new URL(email.href);
-      expect(mail.pathname).toBe('');
-      expect(mail.searchParams.get('subject')).toBe(
-        'Please add the Ansvisor tracking code to acme.com',
-      );
-      expect(mail.searchParams.get('body')).toContain(`\r\n\r\n${TAG}\r\n\r\n`);
-      email.addEventListener('click', (e) => e.preventDefault());
-      await act(async () => email.click());
-      expect(track).toHaveBeenCalledWith('onboarding_snippet_emailed', {
-        setup_after_purchase: true,
-      });
-
-      await act(async () => button('Copy message')!.click());
-      expect(clipboard.writeText).toHaveBeenCalledWith(
-        mail.searchParams.get('body')!.replace(/\r\n/g, '\n'),
-      );
-      expect(track).toHaveBeenCalledWith('onboarding_snippet_message_copied', {
-        setup_after_purchase: true,
-      });
-      // The snippet's own copy is counted apart.
-      expect(track).not.toHaveBeenCalledWith('onboarding_snippet_copied', expect.anything());
-    });
-
-    it("checks the brand's home page, saying what it found", async () => {
-      await finish();
-      checkTrackingSnippet.mockResolvedValueOnce({
-        ok: true,
-        status: 'not_found',
-        domain: 'acme.com',
-        checkedAt: new Date().toISOString(),
-      });
-      await act(async () => button('Check again')!.click());
-      expect(checkTrackingSnippet).toHaveBeenCalledWith('b1');
-      expect(text()).toContain("Not found on acme.com's home page yet.");
-      expect(track).toHaveBeenCalledWith('onboarding_snippet_checked', {
-        outcome: 'not_found',
-        setup_after_purchase: true,
-      });
-
-      checkTrackingSnippet.mockResolvedValueOnce({
-        ok: true,
-        status: 'found',
-        domain: 'acme.com',
-        checkedAt: new Date().toISOString(),
-      });
-      await act(async () => button('Check again')!.click());
-      expect(container.querySelector('[data-slot="snippet-found"]')?.textContent).toBe(
-        'Found on acme.com. AI visits show in AI Traffic as they arrive.',
-      );
-      expect(track).toHaveBeenCalledWith('onboarding_snippet_checked', {
-        outcome: 'found',
-        setup_after_purchase: true,
-      });
-    });
-
-    it('lands on the dashboard with the run on Done', async () => {
-      await finish();
-      await act(async () =>
-        container.querySelector<HTMLButtonElement>('[aria-label="Copy tracking script"]')!.click(),
-      );
-      await act(async () => button('Done, go to my dashboard')!.click());
-      expect(window.location.href).toBe('/dashboard?jobId=job1');
-      expect(track).toHaveBeenCalledWith('onboarding_connect_site_done', {
-        copied: true,
-        setup_after_purchase: true,
-      });
-      expect(button("I'll do it later")!.disabled).toBe(true);
-    });
-
-    it('lands the same way on Later, without a job when no run could be started', async () => {
-      finishSetup.mockResolvedValueOnce({ ok: true, jobId: null });
-      await finish();
-      expect(text()).toContain('Connect your site');
-      await act(async () => button("I'll do it later")!.click());
-      expect(window.location.href).toBe('/dashboard');
-      expect(track).toHaveBeenCalledWith('onboarding_connect_site_skipped', {
-        copied: false,
-        setup_after_purchase: true,
-      });
-      expect(track).not.toHaveBeenCalledWith('onboarding_connect_site_done', expect.anything());
-    });
-
-    it('is skipped when the brand has no tracking code: Finish lands at once, as before', async () => {
-      db.trackingCode = null;
-      await render();
       expect(stepDots()).toHaveLength(5);
+      expect(stepDots().findIndex((dot) => dot.classList.contains('w-6'))).toBe(4);
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Start tracking with 1 competitor')!.click());
+      expect(finishSetup).toHaveBeenCalledWith('b1');
       expect(window.location.href).toBe('/dashboard?jobId=job1');
       expect(toast.success).toHaveBeenCalledWith(
         'Setup complete! Your first tracking is starting.',
       );
-      expect(text()).not.toContain('Connect your site');
-      expect(
-        vi.mocked(track).mock.calls.some(([, props]) => props?.step_name === 'connect_site'),
-      ).toBe(false);
-    });
-
-    it('is not shown when the plan is no longer active at the end: the plan step, as before', async () => {
-      finishSetup.mockResolvedValueOnce({ ok: false, reason: 'no_plan' });
-      await finish();
-      await act(async () => {});
-      expect(text()).toContain('Choose Your Plan');
-      expect(text()).not.toContain('Connect your site');
-      expect(stepDots()).toHaveLength(6);
-    });
-
-    it('is not part of the old order, where the plan step follows the competitors', async () => {
-      // No plan yet, a brand set up under the old order.
-      db.org = null;
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => Response.json({ trialAvailable: true, trialDays: 7 })),
+      expect(container.querySelector('pre')).toBeNull();
+      expect(vi.mocked(track).mock.calls.some(([, props]) => (props?.step as number) > 6)).toBe(
+        false,
       );
-      await render();
-      await act(async () => button('Continue with 1 competitor')!.click());
-      await act(async () => {});
-      expect(text()).toContain('Choose how to start');
-      expect(text()).not.toContain('Connect your site');
-      expect(finishSetup).not.toHaveBeenCalled();
     });
 
-    it('is not part of a self-hosted setup, which lands on the dashboard', async () => {
+    it('lands without a job when no run could be started', async () => {
+      finishSetup.mockResolvedValueOnce({ ok: true, jobId: null });
+      await render();
+      vi.stubGlobal('location', { href: '' });
+      await act(async () => button('Start tracking with 1 competitor')!.click());
+      expect(window.location.href).toBe('/dashboard');
+    });
+
+    it('sends someone who left on the old snippet screen to the dashboard', async () => {
+      // Finish ran before the snippet screen: onboarded, the competitors saved
+      // and the first run started. Opening setup again goes on to the dashboard.
+      db.onboarded = true;
+      db.competitors = [{ id: 'c1' }];
+      db.runs = [{ id: 'r1' }];
+      const push = vi.spyOn(stable.router, 'push');
+      await render();
+      expect(push).toHaveBeenCalledWith('/dashboard');
+      expect(text()).not.toContain('Add your competitors');
+      expect(container.querySelector('pre')).toBeNull();
+    });
+
+    it('is not part of a self-hosted setup either, which lands on the dashboard', async () => {
       vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
       vi.stubEnv('NEXT_PUBLIC_API_URL', 'https://aeo.example.test');
       db.org = null;
@@ -1915,7 +1772,6 @@ describe('setup after purchase', () => {
       await act(async () => button('Start tracking with 1 competitor')!.click());
       expect(finishSetup).not.toHaveBeenCalled();
       expect(window.location.href).toBe('/dashboard');
-      expect(text()).not.toContain('Connect your site');
     });
   });
 
