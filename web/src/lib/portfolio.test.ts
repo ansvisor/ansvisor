@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+  ALL,
+  NONE,
+  clientGroups,
+  filterPortfolio,
   hasPortfolio,
+  normalizeClientGroup,
   sortPortfolio,
   summarizePortfolio,
   weekWindows,
@@ -14,6 +19,8 @@ const brand = (name: string, over: Partial<PortfolioBrand> = {}): PortfolioBrand
   domain: `${name.toLowerCase()}.example`,
   logoUrl: null,
   isActive: true,
+  clientGroup: null,
+  ownerId: null,
   visibility: 40,
   trend: [38, 39, 41, 40],
   change: -1,
@@ -91,5 +98,53 @@ describe('summarizePortfolio', () => {
       averageChange: null,
       down: 0,
     });
+  });
+});
+
+describe('client groups and owners (00600)', () => {
+  const brands = [
+    brand('Orkide', { clientGroup: 'Acme Group', ownerId: 'u1' }),
+    brand('Sedir', { clientGroup: 'acme group', ownerId: 'u2' }),
+    brand('Kivilcim', { clientGroup: 'Beta', ownerId: null }),
+    brand('Lale'),
+  ];
+  const names = (rows: PortfolioBrand[]) => rows.map((b) => b.name);
+
+  it('tidies a client group, and refuses one too long', () => {
+    expect(normalizeClientGroup('  Acme   Group ')).toBe('Acme Group');
+    expect(normalizeClientGroup('   ')).toBeNull();
+    expect(normalizeClientGroup(null)).toBeNull();
+    expect(normalizeClientGroup('x'.repeat(80))).toHaveLength(80);
+    expect(normalizeClientGroup('x'.repeat(81))).toBeNull();
+  });
+
+  it('lists each client group once, whatever its case, in alphabetical order', () => {
+    expect(clientGroups(brands, 'en')).toEqual(['Acme Group', 'Beta']);
+  });
+
+  it('keeps one client’s brands, the ungrouped ones, or everything', () => {
+    expect(names(filterPortfolio(brands, { client: 'Acme Group', owner: ALL }, 'en'))).toEqual([
+      'Orkide',
+      'Sedir',
+    ]);
+    expect(names(filterPortfolio(brands, { client: NONE, owner: ALL }, 'en'))).toEqual(['Lale']);
+    expect(filterPortfolio(brands, { client: ALL, owner: ALL }, 'en')).toHaveLength(4);
+  });
+
+  it('keeps one person’s brands, the ones without an owner, and both filters together', () => {
+    expect(names(filterPortfolio(brands, { client: ALL, owner: 'u2' }, 'en'))).toEqual(['Sedir']);
+    expect(names(filterPortfolio(brands, { client: ALL, owner: NONE }, 'en'))).toEqual([
+      'Kivilcim',
+      'Lale',
+    ]);
+    expect(names(filterPortfolio(brands, { client: 'Acme Group', owner: 'u1' }, 'en'))).toEqual([
+      'Orkide',
+    ]);
+  });
+
+  it('never takes a client group named like a fixed choice for one', () => {
+    const odd = [brand('Nimbus', { clientGroup: 'None' }), brand('Lale')];
+    expect(names(filterPortfolio(odd, { client: NONE, owner: ALL }, 'en'))).toEqual(['Lale']);
+    expect(names(filterPortfolio(odd, { client: 'None', owner: ALL }, 'en'))).toEqual(['Nimbus']);
   });
 });

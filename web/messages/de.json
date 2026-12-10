@@ -22624,11 +22624,39 @@
       },
       "columns": {
         "brand": "Marke",
+        "client": "Kunde",
+        "owner": "Verantwortlich",
         "visibility": "Sichtbarkeit · {weeks} Wochen",
         "change": "Veränderung",
         "lost": "Verlorene Prompts",
         "actions": "Offene Aktionen",
-        "report": "Letzter Bericht"
+        "report": "Letzter Bericht",
+        "edit": "Bearbeiten"
+      },
+      "filters": {
+        "client": "Nach Kunde filtern",
+        "owner": "Nach Verantwortlichem filtern",
+        "allClients": "Alle Kunden",
+        "noClient": "Kein Kunde",
+        "anyone": "Alle",
+        "noOwner": "Niemand verantwortlich",
+        "clear": "Filter zurücksetzen",
+        "empty": "Keine Marke passt zu diesen Filtern."
+      },
+      "details": {
+        "edit": "Kunde und Verantwortlichen von {name} bearbeiten",
+        "title": "{name}: Kunde und Verantwortlicher",
+        "description": "Gruppieren Sie Marken nach Kunde, legen Sie fest, wer sich um jede kümmert, und filtern Sie das Portfolio danach.",
+        "client": "Kunde",
+        "clientPlaceholder": "z. B. Acme Group",
+        "owner": "Verantwortlich",
+        "noOwner": "Niemand",
+        "cancel": "Abbrechen",
+        "save": "Speichern",
+        "saved": "Gespeichert",
+        "failed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+        "invalid": "Prüfen Sie den Kundennamen (bis zu 80 Zeichen) und den Verantwortlichen.",
+        "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können das ändern."
       },
       "openBrand": "Sichtbarkeit für {name} öffnen",
       "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",

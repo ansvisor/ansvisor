@@ -22232,11 +22232,39 @@
       },
       "columns": {
         "brand": "Brand",
+        "client": "Client",
+        "owner": "Owner",
         "visibility": "Visibility · {weeks} weeks",
         "change": "Change",
         "lost": "Lost prompts",
         "actions": "Open actions",
-        "report": "Last report"
+        "report": "Last report",
+        "edit": "Edit"
+      },
+      "filters": {
+        "client": "Filter by client",
+        "owner": "Filter by owner",
+        "allClients": "All clients",
+        "noClient": "No client",
+        "anyone": "Anyone",
+        "noOwner": "No owner",
+        "clear": "Clear filters",
+        "empty": "No brands match these filters."
+      },
+      "details": {
+        "edit": "Edit client and owner of {name}",
+        "title": "{name}: client and owner",
+        "description": "Group brands by client and name who looks after each, then filter Portfolio by either.",
+        "client": "Client",
+        "clientPlaceholder": "e.g. Acme Group",
+        "owner": "Owner",
+        "noOwner": "No owner",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saved": "Saved",
+        "failed": "Couldn't save. Try again.",
+        "invalid": "Check the client name (up to 80 characters) and the owner.",
+        "notAllowed": "Only Admins and Managers with access to this brand can change it."
       },
       "openBrand": "Open Visibility for {name}",
       "rowFailed": "Couldn't read this brand's figures",

@@ -22609,11 +22609,39 @@
       },
       "columns": {
         "brand": "Marka",
+        "client": "Müşteri",
+        "owner": "Sorumlu",
         "visibility": "Görünürlük · {weeks} hafta",
         "change": "Değişim",
         "lost": "Kaybedilen prompt",
         "actions": "Açık aksiyon",
-        "report": "Son rapor"
+        "report": "Son rapor",
+        "edit": "Düzenle"
+      },
+      "filters": {
+        "client": "Müşteriye göre filtrele",
+        "owner": "Sorumluya göre filtrele",
+        "allClients": "Tüm müşteriler",
+        "noClient": "Müşterisiz",
+        "anyone": "Herkes",
+        "noOwner": "Sorumlusuz",
+        "clear": "Filtreleri temizle",
+        "empty": "Bu filtrelere uyan marka yok."
+      },
+      "details": {
+        "edit": "{name} için müşteri ve sorumluyu düzenle",
+        "title": "{name}: müşteri ve sorumlu",
+        "description": "Markaları müşteriye göre gruplayın, her birine bakan kişiyi belirleyin; sonra Portföy'ü ikisine göre filtreleyin.",
+        "client": "Müşteri",
+        "clientPlaceholder": "ör. Acme Group",
+        "owner": "Sorumlu",
+        "noOwner": "Sorumlu yok",
+        "cancel": "İptal",
+        "save": "Kaydet",
+        "saved": "Kaydedildi",
+        "failed": "Kaydedilemedi. Tekrar deneyin.",
+        "invalid": "Müşteri adını (en çok 80 karakter) ve sorumluyu kontrol edin.",
+        "notAllowed": "Bunu yalnız bu markaya erişimi olan Admin ve Manager'lar değiştirebilir."
       },
       "openBrand": "{name} için Görünürlük'ü aç",
       "rowFailed": "Bu markanın rakamları okunamadı",

@@ -22614,11 +22614,39 @@
       },
       "columns": {
         "brand": "Merk",
+        "client": "Klant",
+        "owner": "Eigenaar",
         "visibility": "Zichtbaarheid · {weeks} weken",
         "change": "Verandering",
         "lost": "Verloren prompts",
         "actions": "Open acties",
-        "report": "Laatste rapport"
+        "report": "Laatste rapport",
+        "edit": "Bewerken"
+      },
+      "filters": {
+        "client": "Filteren op klant",
+        "owner": "Filteren op eigenaar",
+        "allClients": "Alle klanten",
+        "noClient": "Geen klant",
+        "anyone": "Iedereen",
+        "noOwner": "Geen eigenaar",
+        "clear": "Filters wissen",
+        "empty": "Geen merken die bij deze filters passen."
+      },
+      "details": {
+        "edit": "Klant en eigenaar van {name} bewerken",
+        "title": "{name}: klant en eigenaar",
+        "description": "Groepeer merken per klant, geef aan wie elk merk beheert en filter Portfolio op een van beide.",
+        "client": "Klant",
+        "clientPlaceholder": "bijv. Acme Group",
+        "owner": "Eigenaar",
+        "noOwner": "Geen eigenaar",
+        "cancel": "Annuleren",
+        "save": "Opslaan",
+        "saved": "Opgeslagen",
+        "failed": "Opslaan mislukt. Probeer het opnieuw.",
+        "invalid": "Controleer de klantnaam (maximaal 80 tekens) en de eigenaar.",
+        "notAllowed": "Alleen Admins en Managers met toegang tot dit merk kunnen dit wijzigen."
       },
       "openBrand": "Zichtbaarheid van {name} openen",
       "rowFailed": "De cijfers van dit merk konden niet worden gelezen",

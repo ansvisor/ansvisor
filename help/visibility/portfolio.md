@@ -1,11 +1,11 @@
 ---
 title: See all your brands on one screen with Portfolio
 route: /dashboard/portfolio
-keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report]
-synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance]
+keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, client, client group, owner, filter by client, filter by owner]
+synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, group brands by client, who looks after this brand, my clients' brands]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-12-08
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -22,6 +22,7 @@ sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src
 
 ## The brands table
 
+- **Client** and **Owner**: the client the brand is grouped under and the person who looks after it, or **—**.
 - **Visibility · 4 weeks**: the brand's AI visibility score over the last 7 days, the same score **Visibility › Overview** shows for that range. The small line beside it is the score of each of the last four weeks. Each brand's line has its own scale, so compare its shape, not its height against another brand's.
 - **Change**: points since last week, red when it fell and green when it rose.
 - **Lost prompts**: the prompts on the brand's **Lost this week** tab.
@@ -29,6 +30,12 @@ sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src
 - **Last report**: the date of the brand's last report, or **No report yet**.
 
 A paused brand has **Paused** beside its name.
+
+## Group brands by client and owner
+
+Admins and Managers can group brands by client and name who looks after each. Click the pencil at the end of a brand's row, type a **Client** (the clients you already use are offered) and pick an **Owner** from your team, then **Save**. Leave a field empty to clear it. Only Portfolio uses them.
+
+Once a brand has a client or an owner, filters appear above the table: **All clients**, one client or **No client**, and **Anyone**, one person or **No owner**. The summary cards then add up only the brands shown, so you can see one client's brands on their own. **Clear filters** shows every brand again.
 
 ## Sort and open a brand
 
