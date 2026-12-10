@@ -17,6 +17,7 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { logger } from '../logger.js';
+import { requestVisibilityCacheDrop } from '../visibility-prewarm.js';
 import { actionCenter } from './action-center.js';
 import { BRAND } from './brewline.js';
 import { agents, hideDemoAgents } from './agents.js';
@@ -296,6 +297,10 @@ async function build(brandId, now, modules, { rebuild }) {
     .update({ demo_version: DEMO_VERSION, demo_built_at: now.toISOString() })
     .eq('id', brandId);
   if (error) throw new Error(`demo build stamp: ${error.message}`);
+  // The web's Visibility cache keys a result by the brand's latest answer and
+  // run stamp, which a rebuild writes again as they were: a page read while
+  // the demo was being built would be served for hours after it.
+  requestVisibilityCacheDrop(brandId);
   logger.info({ brandId, built, ms: Date.now() - started }, '[demo] demo brand built');
 }
 
