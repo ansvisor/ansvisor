@@ -10495,6 +10495,8 @@
       "nextRun": "prossima esecuzione {date}",
       "nextRunSoon": "prossima esecuzione entro un giorno",
       "failed": "Impossibile analizzare {count, plural, one {# pagina} other {# pagine}}",
+      "noneAudited": "{count, plural, one {Impossibile analizzare la pagina} other {Impossibile analizzare tutte le # pagine}}: il tuo sito non ha risposto o ha respinto il nostro lettore",
+      "letIn": "Come consentire l'accesso ad Ansvisor",
       "viewPages": "Visualizza pagine",
       "viewIssues": "Visualizza problemi →",
       "setUp": "Configura",
@@ -10581,6 +10583,8 @@
       "missingLabel": "mancante",
       "notAnswered": "Il tuo sito non ha risposto; nuovo controllo tra pochi minuti.",
       "notAnsweredLabel": "non letto",
+      "walled": "La protezione anti-bot del tuo sito ha respinto il nostro lettore, quindi questo non è stato letto. <link>Consenti AnsvisorBot</link>",
+      "walledLabel": "bloccato",
       "notCountedLabel": "non conteggiato",
       "open": "Apri",
       "openLabel": "Apri {name} (nuova scheda)",
@@ -10621,6 +10625,26 @@
     "noBrand": "Seleziona prima un brand.",
     "urlRequired": "Inserisci un URL per l'Audit.",
     "failed": "Audit non riuscito. Riprova.",
+    "failure": {
+      "blocked": {
+        "title": "Il tuo sito ha respinto il nostro lettore",
+        "body": "Un firewall o una protezione anti-bot sul tuo sito ha bloccato la lettura, quindi la pagina non è stata valutata. I crawler IA potrebbero essere bloccati allo stesso modo."
+      },
+      "notFound": {
+        "title": "Questa pagina non esiste",
+        "body": "Il tuo sito ha risposto che la pagina non esiste. Controlla l'indirizzo, poi analizza quella giusta."
+      },
+      "noAnswer": {
+        "title": "Il tuo sito non ha risposto",
+        "body": "Non ha risposto in tempo o ha restituito un errore del server, quindi la pagina non è stata valutata. Riprova tra qualche minuto."
+      },
+      "other": {
+        "title": "Non è stato possibile completare l'audit",
+        "body": "Riprova tra qualche minuto."
+      },
+      "notCharged": "Questo audit non è stato scalato dagli audit del tuo piano.",
+      "guide": "Come consentire l'accesso ad Ansvisor"
+    },
     "takingLongerThanExpected": "Questo Audit sta richiedendo più tempo del previsto.",
     "checkAgain": "Verifica di nuovo",
     "scoreChange": "{change} dal {date}",

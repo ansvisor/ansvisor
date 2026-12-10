@@ -10461,6 +10461,8 @@
       "nextRun": "다음 실행: {date}",
       "nextRunSoon": "다음 실행: 하루 이내",
       "failed": "{count, plural, other {#개 페이지}}를 감사할 수 없습니다",
+      "noneAudited": "{count, plural, =1 {페이지를 감사할 수 없습니다} other {페이지 #개 중 어느 것도 감사할 수 없습니다}}: 사이트에서 응답하지 않았거나 읽기를 거부했습니다",
+      "letIn": "Ansvisor 허용 방법",
       "viewPages": "페이지 보기",
       "viewIssues": "문제 보기 →",
       "setUp": "설정하기",
@@ -10547,6 +10549,8 @@
       "missingLabel": "누락됨",
       "notAnswered": "사이트에서 응답하지 않았습니다. 몇 분 후에 다시 확인합니다.",
       "notAnsweredLabel": "확인 안 됨",
+      "walled": "사이트의 봇 차단 기능이 읽기를 거부해 이 항목을 읽지 못했습니다. <link>AnsvisorBot 허용</link>",
+      "walledLabel": "차단됨",
       "notCountedLabel": "계산 제외",
       "open": "열기",
       "openLabel": "{name} 열기(새 탭)",
@@ -10587,6 +10591,26 @@
     "noBrand": "먼저 브랜드를 선택하세요.",
     "urlRequired": "감사할 URL을 입력하세요.",
     "failed": "감사에 실패했습니다. 다시 시도해 주세요.",
+    "failure": {
+      "blocked": {
+        "title": "사이트가 읽기를 거부했습니다",
+        "body": "사이트의 방화벽 또는 봇 차단 기능이 읽기를 막아 페이지 점수를 매기지 못했습니다. AI 크롤러도 같은 방식으로 차단되고 있을 수 있습니다."
+      },
+      "notFound": {
+        "title": "이 페이지는 존재하지 않습니다",
+        "body": "사이트가 이 페이지가 없다고 응답했습니다. 주소를 확인한 뒤 올바른 페이지를 감사하세요."
+      },
+      "noAnswer": {
+        "title": "사이트에서 응답하지 않았습니다",
+        "body": "제시간에 응답하지 않았거나 서버 오류를 반환해 페이지 점수를 매기지 못했습니다. 몇 분 후 다시 시도해 주세요."
+      },
+      "other": {
+        "title": "감사를 완료하지 못했습니다",
+        "body": "몇 분 후 다시 시도해 주세요."
+      },
+      "notCharged": "이 감사는 플랜의 감사 횟수에서 차감되지 않았습니다.",
+      "guide": "Ansvisor 허용 방법"
+    },
     "takingLongerThanExpected": "감사가 예상보다 오래 걸리고 있습니다.",
     "checkAgain": "다시 확인",
     "scoreChange": "{date} 이후 {change}",

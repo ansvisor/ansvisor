@@ -2,11 +2,12 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Calendar, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Calendar, ExternalLink, X } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GoalCard } from '@/components/ui/goal-card';
 import { PageDot } from '@/components/layout/page-dot';
+import { BLOCKED_AUDIT_GUIDE } from '@/components/audit/audit-failed-card';
 import type { AuditAutoStatus, AutoAuditRun } from '@/lib/actions/audits';
 import { nextAutoRun, type NextAutoRun } from '@/lib/audit-auto-runs';
 import { formatMonthDay } from '@/lib/format';
@@ -122,11 +123,17 @@ export function AutoRunNotice({
           },
         }
       : dot;
+  const shown = run && dismissed !== run.id ? run : null;
+  // Audits neither completed nor running: they failed, e.g. on a page that blocks bots.
+  const failed = shown ? Math.max(0, shown.pages - shown.completed - shown.running) : 0;
+  // A finished run that read no page at all: never "0 pages · 0 critical issues".
+  const noneAudited = !!shown && shown.status !== 'running' && shown.completed === 0 && failed > 0;
   const words =
-    named && named.colour !== 'grey' ? tReasons(named.reason, named.values ?? {}) : null;
+    named && named.colour !== 'grey' && !(noneAudited && named.reason === 'auditUnreachable')
+      ? tReasons(named.reason, named.values ?? {})
+      : null;
   const setUp = named?.colour === 'yellow' && onSetUp;
 
-  const shown = run && dismissed !== run.id ? run : null;
   // This month's next run, else next month's first; within a day when its
   // turn has started without it (the next daily sweep takes it).
   const next: NextAutoRun | null = auto?.enabled ? nextAutoRun(auto, now) : null;
@@ -137,6 +144,12 @@ export function AutoRunNotice({
     parts.push(t.rich('last', { b, date: formatMonthDay(shown.startedAt) }));
     if (shown.status === 'running') {
       parts.push(t('running', { pages: shown.pages, completed: shown.completed }));
+    } else if (noneAudited) {
+      parts.push(
+        <b className="font-semibold text-red-600 dark:text-red-400">
+          {t('noneAudited', { count: failed })}
+        </b>,
+      );
     } else {
       parts.push(t('pages', { count: shown.completed }));
       parts.push(
@@ -149,9 +162,7 @@ export function AutoRunNotice({
         ),
       );
     }
-    // Audits neither completed nor running: they failed, e.g. on a page that blocks bots.
-    const failed = Math.max(0, shown.pages - shown.completed - shown.running);
-    if (failed > 0) parts.push(t('failed', { count: failed }));
+    if (failed > 0 && !noneAudited) parts.push(t('failed', { count: failed }));
     if (next && auto) {
       parts.push(
         next.soon
@@ -211,6 +222,18 @@ export function AutoRunNotice({
           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onSetUp}>
             {t('setUp')}
           </Button>
+        )}
+        {noneAudited && (
+          <a
+            href={BLOCKED_AUDIT_GUIDE}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-action="audit.letAnsvisorIn"
+            className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'h-7 text-xs' })}
+          >
+            {t('letIn')}
+            <ExternalLink className="ms-1 h-3 w-3" aria-hidden />
+          </a>
         )}
         {shown && onViewPages && (
           <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onViewPages}>

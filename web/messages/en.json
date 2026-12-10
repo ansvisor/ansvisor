@@ -10122,6 +10122,8 @@
       "nextRun": "next run {date}",
       "nextRunSoon": "next run within a day",
       "failed": "{count, plural, one {# page} other {# pages}} couldn't be audited",
+      "noneAudited": "{count, plural, one {The page couldn’t be audited} other {None of the # pages could be audited}}: your site didn’t answer or turned our reader away",
+      "letIn": "How to let Ansvisor in",
       "viewPages": "View pages",
       "viewIssues": "View issues →",
       "setUp": "Set up",
@@ -10208,6 +10210,8 @@
       "missingLabel": "missing",
       "notAnswered": "Your site didn't answer; checking again in a few minutes.",
       "notAnsweredLabel": "not read",
+      "walled": "Your site’s bot protection turned our reader away, so this wasn’t read. <link>Let AnsvisorBot in</link>",
+      "walledLabel": "blocked",
       "notCountedLabel": "not counted",
       "open": "Open",
       "openLabel": "Open the {name} (new tab)",
@@ -10250,6 +10254,26 @@
     "noBrand": "Select a brand first.",
     "urlRequired": "Enter a URL to audit.",
     "failed": "Audit failed. Please try again.",
+    "failure": {
+      "blocked": {
+        "title": "Your site turned our reader away",
+        "body": "A firewall or bot protection on your site stopped the read, so the page wasn’t scored. AI crawlers may be stopped the same way."
+      },
+      "notFound": {
+        "title": "This page isn’t there",
+        "body": "Your site answered that the page doesn’t exist. Check the address, then audit the right one."
+      },
+      "noAnswer": {
+        "title": "Your site didn’t answer",
+        "body": "It didn’t respond in time, or answered with a server error, so the page wasn’t scored. Try again in a few minutes."
+      },
+      "other": {
+        "title": "The audit couldn’t finish",
+        "body": "Try again in a few minutes."
+      },
+      "notCharged": "This audit didn’t use one of your plan’s audits.",
+      "guide": "How to let Ansvisor in"
+    },
     "takingLongerThanExpected": "This audit is taking longer than expected.",
     "checkAgain": "Check again",
     "scoreChange": "{change} since {date}",

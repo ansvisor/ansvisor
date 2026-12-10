@@ -10496,6 +10496,8 @@
       "nextRun": "nächster Durchlauf {date}",
       "nextRunSoon": "nächster Durchlauf innerhalb eines Tages",
       "failed": "{count, plural, one {# Seite konnte} other {# Seiten konnten}} nicht geprüft werden",
+      "noneAudited": "{count, plural, one {Die Seite konnte nicht geprüft werden} other {Keine der # Seiten konnte geprüft werden}}: Ihre Website hat nicht geantwortet oder unseren Reader abgewiesen",
+      "letIn": "So lassen Sie Ansvisor zu",
       "viewPages": "Seiten anzeigen",
       "viewIssues": "Probleme anzeigen →",
       "setUp": "Einrichten",
@@ -10582,6 +10584,8 @@
       "missingLabel": "fehlt",
       "notAnswered": "Ihre Website hat nicht geantwortet; erneute Prüfung in wenigen Minuten.",
       "notAnsweredLabel": "nicht ausgelesen",
+      "walled": "Der Bot-Schutz Ihrer Website hat unseren Reader abgewiesen, daher wurde dies nicht gelesen. <link>AnsvisorBot zulassen</link>",
+      "walledLabel": "blockiert",
       "notCountedLabel": "zählt nicht",
       "open": "Öffnen",
       "openLabel": "{name} öffnen (neuer Tab)",
@@ -10622,6 +10626,26 @@
     "noBrand": "Wählen Sie zuerst eine Marke aus.",
     "urlRequired": "Geben Sie eine URL für das Audit ein.",
     "failed": "Audit fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "failure": {
+      "blocked": {
+        "title": "Ihre Website hat unseren Reader abgewiesen",
+        "body": "Eine Firewall oder ein Bot-Schutz auf Ihrer Website hat das Lesen gestoppt, daher wurde die Seite nicht bewertet. KI-Crawler werden möglicherweise genauso gestoppt."
+      },
+      "notFound": {
+        "title": "Diese Seite gibt es nicht",
+        "body": "Ihre Website hat geantwortet, dass die Seite nicht existiert. Prüfen Sie die Adresse und auditieren Sie dann die richtige Seite."
+      },
+      "noAnswer": {
+        "title": "Ihre Website hat nicht geantwortet",
+        "body": "Sie hat nicht rechtzeitig reagiert oder mit einem Serverfehler geantwortet, daher wurde die Seite nicht bewertet. Versuchen Sie es in einigen Minuten erneut."
+      },
+      "other": {
+        "title": "Das Audit konnte nicht abgeschlossen werden",
+        "body": "Versuchen Sie es in einigen Minuten erneut."
+      },
+      "notCharged": "Dieses Audit wurde nicht auf die Audits Ihres Plans angerechnet.",
+      "guide": "So lassen Sie Ansvisor zu"
+    },
     "takingLongerThanExpected": "Dieses Audit dauert länger als erwartet.",
     "checkAgain": "Erneut prüfen",
     "scoreChange": "{change} seit {date}",

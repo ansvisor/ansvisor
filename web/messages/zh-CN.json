@@ -10434,6 +10434,8 @@
       "nextRun": "下次运行时间：{date}",
       "nextRunSoon": "将于一天内再次运行",
       "failed": "有 {count, plural, other {# 个页面}}无法审核",
+      "noneAudited": "{count, plural, =1 {无法审核该页面} other {# 个页面均无法审核}}：您的网站未响应或拒绝了我们的读取",
+      "letIn": "如何允许 Ansvisor 访问",
       "viewPages": "查看页面",
       "viewIssues": "查看问题 →",
       "setUp": "设置",
@@ -10520,6 +10522,8 @@
       "missingLabel": "缺失",
       "notAnswered": "您的网站未响应；几分钟后将再次检查。",
       "notAnsweredLabel": "未读取",
+      "walled": "您网站的机器人防护拒绝了我们的读取，因此此项未被读取。<link>允许 AnsvisorBot</link>",
+      "walledLabel": "已拦截",
       "notCountedLabel": "不计入",
       "open": "打开",
       "openLabel": "打开 {name}（新标签页）",
@@ -10560,6 +10564,26 @@
     "noBrand": "请先选择一个品牌。",
     "urlRequired": "请输入要审计的 URL。",
     "failed": "审计失败。请重试。",
+    "failure": {
+      "blocked": {
+        "title": "您的网站拒绝了我们的读取",
+        "body": "您网站上的防火墙或机器人防护阻止了读取，因此该页面未被评分。AI 爬虫可能也会被以同样方式阻止。"
+      },
+      "notFound": {
+        "title": "此页面不存在",
+        "body": "您的网站回复该页面不存在。请检查地址，然后审核正确的页面。"
+      },
+      "noAnswer": {
+        "title": "您的网站未响应",
+        "body": "网站未及时响应或返回了服务器错误，因此该页面未被评分。请几分钟后重试。"
+      },
+      "other": {
+        "title": "审核未能完成",
+        "body": "请几分钟后重试。"
+      },
+      "notCharged": "此次审核未计入您套餐的审核次数。",
+      "guide": "如何允许 Ansvisor 访问"
+    },
     "takingLongerThanExpected": "此审计耗时超出预期。",
     "checkAgain": "重新检查",
     "scoreChange": "自 {date} 以来 {change}",

@@ -10480,6 +10480,8 @@
       "nextRun": "następne uruchomienie {date}",
       "nextRunSoon": "następne uruchomienie w ciągu doby",
       "failed": "{count, plural, one {Nie udało się zaudytować # strony} few {Nie udało się zaudytować # stron} many {Nie udało się zaudytować # stron} other {Nie udało się zaudytować # strony}}",
+      "noneAudited": "{count, plural, one {Nie udało się zaudytować strony} few {Nie udało się zaudytować żadnej z # stron} many {Nie udało się zaudytować żadnej z # stron} other {Nie udało się zaudytować żadnej z # stron}}: Twoja witryna nie odpowiedziała lub odrzuciła nasz czytnik",
+      "letIn": "Jak wpuścić Ansvisor",
       "viewPages": "Wyświetl strony",
       "viewIssues": "Wyświetl problemy →",
       "setUp": "Skonfiguruj",
@@ -10566,6 +10568,8 @@
       "missingLabel": "brak",
       "notAnswered": "Twoja witryna nie odpowiedziała; ponowne sprawdzenie za kilka minut.",
       "notAnsweredLabel": "nieodczytane",
+      "walled": "Ochrona przed botami w Twojej witrynie odrzuciła nasz czytnik, więc to nie zostało odczytane. <link>Wpuść AnsvisorBot</link>",
+      "walledLabel": "zablokowano",
       "notCountedLabel": "nie liczy się",
       "open": "Otwórz",
       "openLabel": "Otwórz: {name} (nowa karta)",
@@ -10606,6 +10610,26 @@
     "noBrand": "Najpierw wybierz markę.",
     "urlRequired": "Wprowadź adres URL do audytu.",
     "failed": "Audyt nie powiódł się. Spróbuj ponownie.",
+    "failure": {
+      "blocked": {
+        "title": "Twoja witryna odrzuciła nasz czytnik",
+        "body": "Zapora lub ochrona przed botami w Twojej witrynie zatrzymała odczyt, więc strona nie została oceniona. Roboty AI mogą być zatrzymywane w ten sam sposób."
+      },
+      "notFound": {
+        "title": "Ta strona nie istnieje",
+        "body": "Twoja witryna odpowiedziała, że strona nie istnieje. Sprawdź adres, a potem zaudytuj właściwą stronę."
+      },
+      "noAnswer": {
+        "title": "Twoja witryna nie odpowiedziała",
+        "body": "Nie odpowiedziała na czas lub zwróciła błąd serwera, więc strona nie została oceniona. Spróbuj ponownie za kilka minut."
+      },
+      "other": {
+        "title": "Nie udało się ukończyć audytu",
+        "body": "Spróbuj ponownie za kilka minut."
+      },
+      "notCharged": "Ten audyt nie został odliczony od audytów w Twoim planie.",
+      "guide": "Jak wpuścić Ansvisor"
+    },
     "takingLongerThanExpected": "Ten audyt trwa dłużej niż zwykle.",
     "checkAgain": "Sprawdź ponownie",
     "scoreChange": "{change} od {date}",

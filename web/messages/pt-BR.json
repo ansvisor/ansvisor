@@ -10491,6 +10491,8 @@
       "nextRun": "próxima execução: {date}",
       "nextRunSoon": "próxima execução em até um dia",
       "failed": "Não foi possível auditar {count, plural, one {# página} other {# páginas}}",
+      "noneAudited": "{count, plural, one {Não foi possível auditar a página} other {Não foi possível auditar nenhuma das # páginas}}: seu site não respondeu ou recusou nosso leitor",
+      "letIn": "Como permitir o Ansvisor",
       "viewPages": "Ver páginas",
       "viewIssues": "Ver problemas →",
       "setUp": "Configurar",
@@ -10577,6 +10579,8 @@
       "missingLabel": "ausente",
       "notAnswered": "Seu site não respondeu; verificando novamente em alguns minutos.",
       "notAnsweredLabel": "não lido",
+      "walled": "A proteção contra bots do seu site recusou nosso leitor, então isto não foi lido. <link>Permitir o AnsvisorBot</link>",
+      "walledLabel": "bloqueado",
       "notCountedLabel": "não conta",
       "open": "Abrir",
       "openLabel": "Abrir {name} (nova aba)",
@@ -10617,6 +10621,26 @@
     "noBrand": "Selecione uma marca primeiro.",
     "urlRequired": "Insira uma URL para a Auditoria.",
     "failed": "A Auditoria falhou. Tente novamente.",
+    "failure": {
+      "blocked": {
+        "title": "Seu site recusou nosso leitor",
+        "body": "Um firewall ou uma proteção contra bots no seu site interrompeu a leitura, então a página não foi pontuada. Os rastreadores de IA podem ser bloqueados da mesma forma."
+      },
+      "notFound": {
+        "title": "Esta página não existe",
+        "body": "Seu site respondeu que a página não existe. Confira o endereço e audite a página certa."
+      },
+      "noAnswer": {
+        "title": "Seu site não respondeu",
+        "body": "Ele não respondeu a tempo ou retornou um erro de servidor, então a página não foi pontuada. Tente novamente em alguns minutos."
+      },
+      "other": {
+        "title": "A Auditoria não pôde ser concluída",
+        "body": "Tente novamente em alguns minutos."
+      },
+      "notCharged": "Esta Auditoria não foi descontada das auditorias do seu plano.",
+      "guide": "Como permitir o Ansvisor"
+    },
     "takingLongerThanExpected": "Esta Auditoria está demorando mais do que o esperado.",
     "checkAgain": "Verificar novamente",
     "scoreChange": "{change} desde {date}",
