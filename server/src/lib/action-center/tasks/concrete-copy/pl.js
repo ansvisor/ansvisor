@@ -347,4 +347,121 @@ export default {
     'Porównaj dla każdego Promptu liczbę dni, w których pojawiasz się na każdej platformie, z wynikiem z dziś',
   'validate_topic_sov.doneWhen':
     'Pojawiasz się w Promptach z tematu {topic} częściej niż w chwili otwarcia działania.',
+
+  // The technical and Site Audit tasks (AC queue 1; en.js explains the values).
+  'pages.more': {
+    one: '{list} i jeszcze {n}',
+    few: '{list} i jeszcze {n}',
+    many: '{list} i jeszcze {n}',
+    other: '{list} i jeszcze {n}',
+  },
+  'identify_target_pages.pages.title': 'Potwierdź strony, nad którymi pracujesz: {pages}',
+  'identify_target_pages.pages.how.open': 'Otwórz strony {pages}',
+  'identify_target_pages.pages.how.age': {
+    one: 'Najstarsza była ostatnio aktualizowana {n} dzień temu',
+    few: 'Najstarsza była ostatnio aktualizowana {n} dni temu',
+    many: 'Najstarsza była ostatnio aktualizowana {n} dni temu',
+    other: 'Najstarsza była ostatnio aktualizowana {n} dni temu',
+  },
+  'identify_target_pages.pages.how.drop':
+    'Pomiń te, których już nie ma lub które nie mają już znaczenia',
+  'identify_target_pages.pages.doneWhen': 'Masz listę stron do zmiany.',
+
+  'analyze_site_audit.title': 'Otwórz wyniki Audytu witryny dla stron {pages}',
+  'analyze_site_audit.where': 'Audyt witryny, strona po stronie',
+  'analyze_site_audit.how.open':
+    'Otwórz najnowszy audyt strony {first}, a potem każdej z pozostałych',
+  'analyze_site_audit.how.checks': 'Zanotuj, gdzie nie przechodzi każdy z tych testów: {checks}',
+  'analyze_site_audit.how.list': 'Zanotuj każdy nieudany test i stronę, na której nie przechodzi',
+  'analyze_site_audit.doneWhen': 'Wiesz, które testy nie przechodzą na każdej ze stron {pages}.',
+
+  'prioritize_targets.pages.title': 'Uporządkuj strony {pages} według ważności, od najważniejszej',
+  'prioritize_targets.pages.how.visits':
+    'Zacznij od stron, które odpowiedzi AI cytują lub do których kierują ruch',
+  'prioritize_targets.pages.how.checks': 'Potem strony, które nie przechodzą najwięcej testów',
+  'prioritize_targets.pages.doneWhen': 'Masz kolejność, w jakiej zajmiesz się stronami {pages}.',
+
+  'fix_technical_issue.title': 'Napraw nieudane testy na stronach {pages}',
+  'fix_technical_issue.how.checks': 'Napraw, zaczynając od strony {first}: {checks}',
+  'fix_technical_issue.how.each':
+    'Otwórz audyt każdej strony i napraw to, co nie przechodzi, zaczynając od strony {first}',
+  'fix_technical_issue.how.live': 'Opublikuj zmiany',
+  'fix_technical_issue.doneWhen': 'Poprawki są opublikowane na stronach {pages}.',
+
+  'fix_crawler_access.title.bots': 'Pozwól botom AI skanować strony {pages}: {bots}',
+  'fix_crawler_access.title': 'Udostępnij strony {pages} robotom indeksującym AI',
+  'fix_crawler_access.how.robots': 'W pliku {robots} usuń reguły Disallow dla botów: {bots}',
+  'fix_crawler_access.how.robotsAny':
+    'Sprawdź, czy plik {robots} nie ma reguł, które blokują roboty indeksujące AI',
+  'fix_crawler_access.how.firewall':
+    'Poproś osobę, która zarządza Twoją zaporą sieciową lub CDN, o wpuszczenie botów: {firewall}',
+  'fix_crawler_access.how.check': 'Otwórz stronę {first} bez logowania i sprawdź, czy się wczytuje',
+  'fix_crawler_access.doneWhen.bots': 'Boty AI mogą skanować strony {pages}: {bots}.',
+  'fix_crawler_access.doneWhen': 'Roboty indeksujące AI mają dostęp do stron {pages}.',
+
+  'fix_structured_data.title': 'Popraw dane strukturalne na stronach {pages}',
+  'fix_structured_data.how.types':
+    'Zachowaj obecne na stronach znaczniki typu {types} i spraw, by były prawidłowe',
+  'fix_structured_data.how.add':
+    'Dodaj JSON-LD, który mówi, czym jest każda strona, np. Organization, Product, Article lub FAQPage',
+  'fix_structured_data.how.checks': 'Napraw to, co zgłasza Audyt witryny: {checks}',
+  'fix_structured_data.how.test': 'Sprawdź stronę {first} w Rich Results Test od Google',
+  'fix_structured_data.doneWhen': 'Każda ze stron {pages} ma prawidłowe dane strukturalne.',
+
+  'fix_canonical.title': 'Popraw tag kanoniczny na stronach {pages}',
+  'fix_canonical.how.missing':
+    'Dodaj na stronie {first} tag kanoniczny wskazujący adres {firstUrl}',
+  'fix_canonical.how.invalid':
+    'Tag kanoniczny na stronie {first} jest błędnie zapisany: ustaw w nim adres {firstUrl}',
+  'fix_canonical.how.other_host':
+    'Tag kanoniczny na stronie {first} wskazuje adres {canonical} w innej witrynie: ustaw w nim adres {firstUrl}',
+  'fix_canonical.how.redirect.to':
+    'Tag kanoniczny na stronie {first} wskazuje przekierowanie: ustaw w nim adres {to}, na którym się ono kończy',
+  'fix_canonical.how.redirect':
+    'Tag kanoniczny na stronie {first} wskazuje przekierowanie: ustaw w nim stronę, na której się ono kończy',
+  'fix_canonical.how.noindex':
+    'Tag kanoniczny na stronie {first} wskazuje adres {canonical}, stronę z noindex: ustaw w nim adres {firstUrl}',
+  'fix_canonical.how.not_found':
+    'Tag kanoniczny na stronie {first} wskazuje adres {canonical}, który nie istnieje: ustaw w nim adres {firstUrl}',
+  'fix_canonical.how.error_status':
+    'Tag kanoniczny na stronie {first} wskazuje adres {canonical}, który zwraca błąd: ustaw w nim adres {firstUrl}',
+  'fix_canonical.how.point': 'Ustaw w tagu kanonicznym na stronie {first} adres {firstUrl}',
+  'fix_canonical.how.others': 'Sprawdź w ten sam sposób tag kanoniczny na pozostałych stronach',
+  'fix_canonical.doneWhen':
+    'Każda ze stron {pages} wskazuje jako kanoniczną siebie lub opublikowaną stronę, do której należy.',
+
+  'fix_broken_target.title': 'Napraw cytowane strony, które się nie wczytują: {pages}',
+  'fix_broken_target.how.status': 'Odwiedzający stronę {first} z AI dostają kod {status}',
+  'fix_broken_target.how.redirect':
+    'Przekieruj stronę {first} na stronę {redirect}, najbliższą działającą',
+  'fix_broken_target.how.restore':
+    'Przywróć stronę {first} albo przekieruj ją na najbliższą działającą stronę',
+  'fix_broken_target.how.others': 'Zrób to samo z pozostałymi stronami',
+  'fix_broken_target.doneWhen':
+    'Każda ze stron {pages} się wczytuje lub przekierowuje na działającą stronę.',
+
+  'analyze_entity_signals.title': 'Sprawdź, jak Twoja marka jest opisana na stronach {pages}',
+  'analyze_entity_signals.how.open': 'Otwórz stronę {first} i przeczytaj, co mówi o Twojej marce',
+  'analyze_entity_signals.how.compare': 'Porównaj jej nazwę, opis i linki ze stroną „O nas”',
+  'analyze_entity_signals.how.note': 'Zanotuj, czego brakuje lub co mówi coś innego',
+  'analyze_entity_signals.doneWhen': 'Masz listę tego, co zmienić na stronach {pages}.',
+
+  'analyze_internal_links.title': 'Policz linki do stron {pages} z Twoich innych stron',
+  'analyze_internal_links.how.count': {
+    one: 'Strona {first} ma {n} link wewnętrzny',
+    few: 'Strona {first} ma {n} linki wewnętrzne',
+    many: 'Strona {first} ma {n} linków wewnętrznych',
+    other: 'Strona {first} ma {n} linków wewnętrznych',
+  },
+  'analyze_internal_links.how.find': 'Znajdź powiązane strony, które jeszcze do nich nie linkują',
+  'analyze_internal_links.doneWhen':
+    'Wiesz, które strony powinny linkować do każdej ze stron {pages}.',
+
+  'validate_technical_fix.title': 'Uruchom ponownie Audyt witryny dla stron {pages}',
+  'validate_technical_fix.where': 'Audyt witryny',
+  'validate_technical_fix.how.wait':
+    'Gdy zmiany będą opublikowane, ponownie przeprowadź audyt każdej strony',
+  'validate_technical_fix.how.checks': 'Sprawdź, czy te testy teraz przechodzą: {checks}',
+  'validate_technical_fix.doneWhen':
+    'To, co nie przechodziło, przechodzi teraz na stronach {pages}.',
 };

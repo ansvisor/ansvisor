@@ -339,4 +339,114 @@ export default {
     'Her Prompt için her platformda kaç gün göründüğünüzü bugünküyle karşılaştırın',
   'validate_topic_sov.doneWhen':
     "{topic} konusundaki Prompt'larda aksiyon açıldığındakinden daha sık görünüyorsunuz.",
+
+  // The technical and Site Audit tasks (AC queue 1; en.js explains the values).
+  'pages.more': { other: '{list} ve {n} sayfa daha' },
+  'identify_target_pages.pages.title': 'Üzerinde çalışılacak sayfaları doğrulayın: {pages}',
+  'identify_target_pages.pages.how.open': 'Şu sayfaları açın: {pages}',
+  'identify_target_pages.pages.how.age': { other: 'En eskisi en son {n} gün önce güncellendi' },
+  'identify_target_pages.pages.how.drop':
+    'Artık var olmayan ya da önemini yitirmiş olanları listeden çıkarın',
+  'identify_target_pages.pages.doneWhen': 'Değiştirilecek sayfaların listesi elinizde.',
+
+  'analyze_site_audit.title': '{pages} için Site Denetimi sonuçlarını açın',
+  'analyze_site_audit.where': 'Site Denetimi, sayfa sayfa',
+  'analyze_site_audit.how.open':
+    'Önce {first} sayfasının son denetimini, ardından diğer sayfalarınkini açın',
+  'analyze_site_audit.how.checks':
+    'Şu kontrollerin her birinin nerede başarısız olduğunu not edin: {checks}',
+  'analyze_site_audit.how.list':
+    'Başarısız olan her kontrolü ve hangi sayfada başarısız olduğunu not edin',
+  'analyze_site_audit.doneWhen': '{pages} için her sayfada neyin başarısız olduğunu biliyorsunuz.',
+
+  'prioritize_targets.pages.title': 'Şu sayfaları önem sırasına koyun, en önemlisi başta: {pages}',
+  'prioritize_targets.pages.how.visits':
+    'AI yanıtlarının kaynak gösterdiği ya da ziyaretçi gönderdiği sayfalarla başlayın',
+  'prioritize_targets.pages.how.checks': 'Ardından en çok kontrolde başarısız olan sayfalara geçin',
+  'prioritize_targets.pages.doneWhen': '{pages} için hangi sırayla çalışacağınız belli.',
+
+  'fix_technical_issue.title': '{pages} üzerinde başarısız olan kontrolleri düzeltin',
+  'fix_technical_issue.how.checks': '{first} sayfasından başlayarak şunları düzeltin: {checks}',
+  'fix_technical_issue.how.each':
+    '{first} sayfasından başlayarak her sayfanın denetimini açın ve başarısız olanları düzeltin',
+  'fix_technical_issue.how.live': 'Değişiklikleri yayınlayın',
+  'fix_technical_issue.doneWhen': 'Düzeltmeler {pages} üzerinde yayında.',
+
+  'fix_crawler_access.title.bots': '{pages} üzerinde {bots} taramasına izin verin',
+  'fix_crawler_access.title': '{pages} için AI tarayıcılarına erişim açın',
+  'fix_crawler_access.how.robots': '{robots} dosyasında {bots} için Disallow kurallarını kaldırın',
+  'fix_crawler_access.how.robotsAny':
+    '{robots} dosyasında AI tarayıcılarını engelleyen kurallar olup olmadığını kontrol edin',
+  'fix_crawler_access.how.firewall':
+    'Güvenlik duvarınızı ya da CDN hizmetinizi yöneten kişiden {firewall} için erişim açmasını isteyin',
+  'fix_crawler_access.how.check':
+    '{first} sayfasını oturum açmadan açın ve yüklendiğini kontrol edin',
+  'fix_crawler_access.doneWhen.bots': '{pages} artık {bots} tarafından taranabiliyor.',
+  'fix_crawler_access.doneWhen': '{pages} artık AI tarayıcılarına açık.',
+
+  'fix_structured_data.title': '{pages} üzerindeki yapılandırılmış verileri düzeltin',
+  'fix_structured_data.how.types':
+    'Sayfalardaki {types} işaretlemesini koruyun ve geçerli hâle getirin',
+  'fix_structured_data.how.add':
+    'Her sayfanın ne olduğunu söyleyen JSON-LD ekleyin, örneğin Organization, Product, Article ya da FAQPage',
+  'fix_structured_data.how.checks': 'Site Denetimi’nin işaretlediklerini düzeltin: {checks}',
+  'fix_structured_data.how.test':
+    '{first} sayfasını Google’ın Rich Results Test aracıyla test edin',
+  'fix_structured_data.doneWhen': '{pages} için her sayfanın yapılandırılmış verisi geçerli.',
+
+  'fix_canonical.title': '{pages} üzerindeki canonical etiketini düzeltin',
+  'fix_canonical.how.missing':
+    '{first} sayfasına {firstUrl} adresini gösteren bir canonical etiketi ekleyin',
+  'fix_canonical.how.invalid':
+    '{first} sayfasındaki canonical etiketi hatalı yazılmış: {firstUrl} adresini göstermesini sağlayın',
+  'fix_canonical.how.other_host':
+    '{first} sayfasındaki canonical etiketi başka bir sitedeki {canonical} adresini gösteriyor: {firstUrl} adresini göstermesini sağlayın',
+  'fix_canonical.how.redirect.to':
+    '{first} sayfasındaki canonical etiketi bir yönlendirmeyi gösteriyor: yönlendirmenin bittiği {to} adresini göstermesini sağlayın',
+  'fix_canonical.how.redirect':
+    '{first} sayfasındaki canonical etiketi bir yönlendirmeyi gösteriyor: yönlendirmenin bittiği sayfayı göstermesini sağlayın',
+  'fix_canonical.how.noindex':
+    '{first} sayfasındaki canonical etiketi noindex olan {canonical} adresini gösteriyor: {firstUrl} adresini göstermesini sağlayın',
+  'fix_canonical.how.not_found':
+    '{first} sayfasındaki canonical etiketi var olmayan {canonical} adresini gösteriyor: {firstUrl} adresini göstermesini sağlayın',
+  'fix_canonical.how.error_status':
+    '{first} sayfasındaki canonical etiketi hata döndüren {canonical} adresini gösteriyor: {firstUrl} adresini göstermesini sağlayın',
+  'fix_canonical.how.point':
+    '{first} sayfasındaki canonical etiketinin {firstUrl} adresini göstermesini sağlayın',
+  'fix_canonical.how.others': 'Diğer sayfalardaki canonical etiketini de aynı şekilde kontrol edin',
+  'fix_canonical.doneWhen':
+    '{pages} için her sayfa canonical olarak kendisini ya da ait olduğu yayındaki sayfayı gösteriyor.',
+
+  'fix_broken_target.title': 'Kaynak gösterilen ama yüklenmeyen sayfaları düzeltin: {pages}',
+  'fix_broken_target.how.status':
+    '{first} sayfasına gelen AI ziyaretçileri {status} durum kodu alıyor',
+  'fix_broken_target.how.redirect':
+    '{first} sayfasını en yakın çalışan sayfa olan {redirect} adresine yönlendirin',
+  'fix_broken_target.how.restore':
+    '{first} sayfasını geri getirin ya da en yakın çalışan sayfaya yönlendirin',
+  'fix_broken_target.how.others': 'Diğer sayfalar için de aynısını yapın',
+  'fix_broken_target.doneWhen':
+    '{pages} için her sayfa yükleniyor ya da çalışan bir sayfaya yönlendiriyor.',
+
+  'analyze_entity_signals.title': '{pages} üzerinde markanızın nasıl anlatıldığını kontrol edin',
+  'analyze_entity_signals.how.open':
+    '{first} sayfasını açın ve markanız hakkında ne söylediğini okuyun',
+  'analyze_entity_signals.how.compare':
+    'Sayfadaki marka adını, açıklamayı ve bağlantıları Hakkımızda sayfanızla karşılaştırın',
+  'analyze_entity_signals.how.note': 'Eksik olanları ya da farklı bir şey söyleyenleri not edin',
+  'analyze_entity_signals.doneWhen': '{pages} üzerinde neyin değişeceğinin listesi elinizde.',
+
+  'analyze_internal_links.title':
+    'Diğer sayfalarınızdan şu sayfalara verilen bağlantıları sayın: {pages}',
+  'analyze_internal_links.how.count': { other: '{first} sayfasının {n} dahili bağlantısı var' },
+  'analyze_internal_links.how.find': 'Henüz bu sayfalara bağlantı vermeyen ilgili sayfaları bulun',
+  'analyze_internal_links.doneWhen':
+    '{pages} için her sayfaya hangi sayfaların bağlantı vermesi gerektiğini biliyorsunuz.',
+
+  'validate_technical_fix.title': '{pages} için Site Denetimi’ni yeniden çalıştırın',
+  'validate_technical_fix.where': 'Site Denetimi',
+  'validate_technical_fix.how.wait':
+    'Değişiklikler yayına girdikten sonra her sayfayı yeniden denetleyin',
+  'validate_technical_fix.how.checks': 'Şunların artık geçtiğini kontrol edin: {checks}',
+  'validate_technical_fix.doneWhen': '{pages} üzerinde başarısız olan kontroller artık geçiyor.',
 };

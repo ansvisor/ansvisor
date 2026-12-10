@@ -393,7 +393,7 @@ async function prepareCycle({
   // are written in the brand's language.
   const work = await workContext(brandId, definition.id, payload);
   const plan = planTasks(definition, { sources: available, payload, signals, language, work });
-  return { payload, plan, net: netAction({ payload, plan, signals }) };
+  return { payload, plan, net: netAction({ kind: definition.id, payload, plan, signals }) };
 }
 
 async function openCycle({

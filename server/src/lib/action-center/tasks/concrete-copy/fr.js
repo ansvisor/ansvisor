@@ -335,4 +335,115 @@ export default {
     'Comparer avec aujourd’hui, pour chaque Prompt, le nombre de jours où vous êtes vu sur chaque plateforme',
   'validate_topic_sov.doneWhen':
     'Vous êtes vu plus souvent sur les Prompts de {topic} qu’à l’ouverture de l’action.',
+
+  // The technical and Site Audit tasks (AC queue 1; en.js explains the values).
+  'pages.more': {
+    one: '{list} et {n} autre',
+    other: '{list} et {n} autres',
+  },
+  'identify_target_pages.pages.title': 'Confirmer les pages à traiter : {pages}',
+  'identify_target_pages.pages.how.open': 'Ouvrir {pages}',
+  'identify_target_pages.pages.how.age': {
+    one: 'La plus ancienne a été mise à jour il y a {n} jour',
+    other: 'La plus ancienne a été mise à jour il y a {n} jours',
+  },
+  'identify_target_pages.pages.how.drop': 'Écarter celles qui n’existent plus ou ne comptent plus',
+  'identify_target_pages.pages.doneWhen': 'Vous avez la liste des pages à modifier.',
+
+  'analyze_site_audit.title': 'Ouvrir les résultats de l’Audit du site pour {pages}',
+  'analyze_site_audit.where': 'Audit du site, page par page',
+  'analyze_site_audit.how.open':
+    'Ouvrir le dernier audit de {first}, puis celui de chacune des autres',
+  'analyze_site_audit.how.checks': 'Noter où chacune de ces vérifications échoue : {checks}',
+  'analyze_site_audit.how.list': 'Noter chaque vérification qui échoue et la page concernée',
+  'analyze_site_audit.doneWhen': 'Vous savez ce qui échoue sur chacune des pages {pages}.',
+
+  'prioritize_targets.pages.title': 'Classer {pages} par importance, la plus importante d’abord',
+  'prioritize_targets.pages.how.visits':
+    'Commencer par les pages que les réponses de l’IA citent ou vers lesquelles elles envoient des visites',
+  'prioritize_targets.pages.how.checks':
+    'Puis les pages qui échouent au plus grand nombre de vérifications',
+  'prioritize_targets.pages.doneWhen': 'Vous avez l’ordre dans lequel traiter {pages}.',
+
+  'fix_technical_issue.title': 'Corriger les vérifications qui échouent sur {pages}',
+  'fix_technical_issue.how.checks': 'Corriger {checks}, en commençant par {first}',
+  'fix_technical_issue.how.each':
+    'Ouvrir l’audit de chaque page et corriger ce qui échoue, en commençant par {first}',
+  'fix_technical_issue.how.live': 'Publier les modifications',
+  'fix_technical_issue.doneWhen': 'Les corrections sont en ligne sur {pages}.',
+
+  'fix_crawler_access.title.bots': 'Autoriser {bots} à explorer {pages}',
+  'fix_crawler_access.title': 'Permettre aux robots d’exploration IA d’accéder à {pages}',
+  'fix_crawler_access.how.robots': 'Dans {robots}, supprimer les règles Disallow pour {bots}',
+  'fix_crawler_access.how.robotsAny':
+    'Chercher dans {robots} les règles qui bloquent les robots d’exploration IA',
+  'fix_crawler_access.how.firewall':
+    'Demander à la personne qui gère votre pare-feu ou votre CDN de laisser passer {firewall}',
+  'fix_crawler_access.how.check':
+    'Ouvrir {first} sans être connecté et vérifier que la page se charge',
+  'fix_crawler_access.doneWhen.bots': 'L’exploration de {pages} est ouverte à {bots}.',
+  'fix_crawler_access.doneWhen': 'Les robots d’exploration IA peuvent accéder à {pages}.',
+
+  'fix_structured_data.title': 'Corriger les données structurées sur {pages}',
+  'fix_structured_data.how.types': 'Conserver le balisage {types} des pages et le rendre valide',
+  'fix_structured_data.how.add':
+    'Ajouter du JSON-LD qui indique ce qu’est chaque page, par exemple Organization, Product, Article ou FAQPage',
+  'fix_structured_data.how.checks': 'Corriger ce que l’Audit du site signale : {checks}',
+  'fix_structured_data.how.test': 'Tester {first} dans le test des résultats enrichis de Google',
+  'fix_structured_data.doneWhen': 'Chacune des pages {pages} a des données structurées valides.',
+
+  'fix_canonical.title': 'Corriger la balise canonique sur {pages}',
+  'fix_canonical.how.missing': 'Ajouter à {first} une balise canonique qui pointe vers {firstUrl}',
+  'fix_canonical.how.invalid':
+    'La balise canonique de {first} est mal formée : la faire pointer vers {firstUrl}',
+  'fix_canonical.how.other_host':
+    'La balise canonique de {first} pointe vers {canonical}, sur un autre site : la faire pointer vers {firstUrl}',
+  'fix_canonical.how.redirect.to':
+    'La balise canonique de {first} pointe vers une redirection : la faire pointer vers {to}, où elle aboutit',
+  'fix_canonical.how.redirect':
+    'La balise canonique de {first} pointe vers une redirection : la faire pointer vers la page où elle aboutit',
+  'fix_canonical.how.noindex':
+    'La balise canonique de {first} pointe vers {canonical}, une page noindex : la faire pointer vers {firstUrl}',
+  'fix_canonical.how.not_found':
+    'La balise canonique de {first} pointe vers {canonical}, qui n’existe pas : la faire pointer vers {firstUrl}',
+  'fix_canonical.how.error_status':
+    'La balise canonique de {first} pointe vers {canonical}, qui renvoie une erreur : la faire pointer vers {firstUrl}',
+  'fix_canonical.how.point': 'Faire pointer la balise canonique de {first} vers {firstUrl}',
+  'fix_canonical.how.others': 'Vérifier de la même façon la balise canonique des autres pages',
+  'fix_canonical.doneWhen':
+    'Chacune des pages {pages} se désigne elle-même comme canonique, ou désigne la page en ligne à laquelle elle appartient.',
+
+  'fix_broken_target.title': 'Réparer les pages citées qui ne se chargent pas : {pages}',
+  'fix_broken_target.how.status': 'Les visiteurs IA de {first} reçoivent un code {status}',
+  'fix_broken_target.how.redirect':
+    'Rediriger {first} vers {redirect}, la page fonctionnelle la plus proche',
+  'fix_broken_target.how.restore':
+    'Rétablir {first}, ou la rediriger vers la page fonctionnelle la plus proche',
+  'fix_broken_target.how.others': 'Faire de même pour les autres pages',
+  'fix_broken_target.doneWhen':
+    'Chacune des pages {pages} se charge, ou redirige vers une page fonctionnelle.',
+
+  'analyze_entity_signals.title': 'Vérifier comment votre marque est décrite sur {pages}',
+  'analyze_entity_signals.how.open': 'Ouvrir {first} et lire ce que la page dit de votre marque',
+  'analyze_entity_signals.how.compare':
+    'Comparer son nom, sa description et ses liens avec votre page À propos',
+  'analyze_entity_signals.how.note': 'Noter ce qui manque ou dit autre chose',
+  'analyze_entity_signals.doneWhen': 'Vous avez la liste de ce qu’il faut changer sur {pages}.',
+
+  'analyze_internal_links.title': 'Compter les liens vers {pages} depuis vos autres pages',
+  'analyze_internal_links.how.count': {
+    one: '{first} a {n} lien interne',
+    other: '{first} a {n} liens internes',
+  },
+  'analyze_internal_links.how.find':
+    'Trouver les pages associées qui ne renvoient pas encore vers elles',
+  'analyze_internal_links.doneWhen':
+    'Vous savez quelles pages doivent renvoyer vers chacune des pages {pages}.',
+
+  'validate_technical_fix.title': 'Relancer l’Audit du site sur {pages}',
+  'validate_technical_fix.where': 'Audit du site',
+  'validate_technical_fix.how.wait':
+    'Une fois les modifications en ligne, auditer à nouveau chaque page',
+  'validate_technical_fix.how.checks': 'Vérifier que celles-ci réussissent désormais : {checks}',
+  'validate_technical_fix.doneWhen': 'Ce qui échouait réussit désormais sur {pages}.',
 };

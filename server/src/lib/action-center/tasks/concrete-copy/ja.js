@@ -289,4 +289,97 @@ export default {
     '各Promptについて、プラットフォームごとに自社が表示された日数を現在と比較する',
   'validate_topic_sov.doneWhen':
     '{topic}のPromptで自社が表示される頻度が、アクション開始時より高くなっている。',
+
+  // The technical and Site Audit tasks (AC queue 1); en.js describes the values.
+  'pages.more': { other: '{list}ほか{n}ページ' },
+  'identify_target_pages.pages.title': '対象ページを確定する：{pages}',
+  'identify_target_pages.pages.how.open': '{pages}を開く',
+  'identify_target_pages.pages.how.age': { other: '最も古いページの最終更新は{n}日前' },
+  'identify_target_pages.pages.how.drop':
+    'すでに存在しないページや、重要でなくなったページを除外する',
+  'identify_target_pages.pages.doneWhen': '変更するページのリストがある。',
+
+  'analyze_site_audit.title': '{pages}のサイト監査結果を開く',
+  'analyze_site_audit.where': 'サイト監査（ページごと）',
+  'analyze_site_audit.how.open': '{first}の最新の監査を開き、続けて他の各ページの監査を開く',
+  'analyze_site_audit.how.checks': '次の各チェックがどこで不合格になっているかをメモする：{checks}',
+  'analyze_site_audit.how.list': '不合格の各チェックと、それが不合格になっているページをメモする',
+  'analyze_site_audit.doneWhen': '{pages}のそれぞれで何が不合格かを把握している。',
+
+  'prioritize_targets.pages.title': '{pages}を重要な順に並べる',
+  'prioritize_targets.pages.how.visits':
+    'AIの回答が引用している、または訪問を送っているページから始める',
+  'prioritize_targets.pages.how.checks': '次に、不合格のチェックが最も多いページに取り組む',
+  'prioritize_targets.pages.doneWhen': '{pages}に取り組む順番が決まっている。',
+
+  'fix_technical_issue.title': '{pages}で不合格のチェックを修正する',
+  'fix_technical_issue.how.checks': '{first}から始めて、{checks}を修正する',
+  'fix_technical_issue.how.each': '{first}から始めて、各ページの監査を開き、不合格の項目を修正する',
+  'fix_technical_issue.how.live': '変更を公開する',
+  'fix_technical_issue.doneWhen': '{pages}で修正が公開されている。',
+
+  'fix_crawler_access.title.bots': '{bots}が{pages}をクロールできるようにする',
+  'fix_crawler_access.title': 'AIクローラーが{pages}にアクセスできるようにする',
+  'fix_crawler_access.how.robots': '{robots}で、{bots}に対するDisallowルールを削除する',
+  'fix_crawler_access.how.robotsAny': '{robots}にAIクローラーを締め出すルールがないか確認する',
+  'fix_crawler_access.how.firewall':
+    'ファイアウォールまたはCDNの管理者に、{firewall}を通すよう依頼する',
+  'fix_crawler_access.how.check': 'ログインせずに{first}を開き、読み込まれることを確認する',
+  'fix_crawler_access.doneWhen.bots': '{bots}が{pages}をクロールできる。',
+  'fix_crawler_access.doneWhen': 'AIクローラーが{pages}にアクセスできる。',
+
+  'fix_structured_data.title': '{pages}の構造化データを修正する',
+  'fix_structured_data.how.types': 'ページにある{types}のマークアップを残し、有効な状態にする',
+  'fix_structured_data.how.add':
+    '各ページが何かを示すJSON-LDを追加する（Organization、Product、Article、FAQPageなど）',
+  'fix_structured_data.how.checks': 'サイト監査が指摘している項目を修正する：{checks}',
+  'fix_structured_data.how.test': 'Google のリッチリザルト テストで{first}をテストする',
+  'fix_structured_data.doneWhen': '{pages}のすべてに有効な構造化データがある。',
+
+  'fix_canonical.title': '{pages}のcanonicalタグを修正する',
+  'fix_canonical.how.missing': '{first}に、{firstUrl}を指すcanonicalタグを追加する',
+  'fix_canonical.how.invalid':
+    '{first}のcanonicalタグの形式が正しくない：{firstUrl}を指すようにする',
+  'fix_canonical.how.other_host':
+    '{first}のcanonicalタグが別サイトの{canonical}を指している：{firstUrl}を指すようにする',
+  'fix_canonical.how.redirect.to':
+    '{first}のcanonicalタグがリダイレクトを指している：最終的なリダイレクト先の{to}を指すようにする',
+  'fix_canonical.how.redirect':
+    '{first}のcanonicalタグがリダイレクトを指している：最終的なリダイレクト先のページを指すようにする',
+  'fix_canonical.how.noindex':
+    '{first}のcanonicalタグがnoindexのページ{canonical}を指している：{firstUrl}を指すようにする',
+  'fix_canonical.how.not_found':
+    '{first}のcanonicalタグが存在しない{canonical}を指している：{firstUrl}を指すようにする',
+  'fix_canonical.how.error_status':
+    '{first}のcanonicalタグがエラーを返す{canonical}を指している：{firstUrl}を指すようにする',
+  'fix_canonical.how.point': '{first}のcanonicalタグが{firstUrl}を指すようにする',
+  'fix_canonical.how.others': '他のページのcanonicalタグも同じように確認する',
+  'fix_canonical.doneWhen':
+    '{pages}のそれぞれが、自身または所属する公開中のページをcanonicalとして指定している。',
+
+  'fix_broken_target.title': '読み込めない引用ページを修正する：{pages}',
+  'fix_broken_target.how.status': '{first}にアクセスしたAIの訪問者には{status}が返されている',
+  'fix_broken_target.how.redirect':
+    '{first}を、最も近い正常なページである{redirect}にリダイレクトする',
+  'fix_broken_target.how.restore': '{first}を復元するか、最も近い正常なページにリダイレクトする',
+  'fix_broken_target.how.others': '他のページにも同じ対応をする',
+  'fix_broken_target.doneWhen':
+    '{pages}のそれぞれが読み込めるか、正常なページにリダイレクトされる。',
+
+  'analyze_entity_signals.title': '{pages}が自社ブランドをどう説明しているか確認する',
+  'analyze_entity_signals.how.open': '{first}を開き、自社ブランドについて書かれている内容を読む',
+  'analyze_entity_signals.how.compare': 'ブランド名、説明、リンクを会社概要ページと比較する',
+  'analyze_entity_signals.how.note': '欠けている点や、異なる内容をメモする',
+  'analyze_entity_signals.doneWhen': '{pages}で変更すべき点のリストがある。',
+
+  'analyze_internal_links.title': '他の自社ページから{pages}へのリンク数を数える',
+  'analyze_internal_links.how.count': { other: '{first}の内部リンクは{n}件' },
+  'analyze_internal_links.how.find': 'まだこれらのページにリンクしていない関連ページを見つける',
+  'analyze_internal_links.doneWhen': '{pages}のそれぞれにリンクすべきページがわかっている。',
+
+  'validate_technical_fix.title': '{pages}でサイト監査を再実行する',
+  'validate_technical_fix.where': 'サイト監査',
+  'validate_technical_fix.how.wait': '変更が公開されたら、各ページを再度監査する',
+  'validate_technical_fix.how.checks': '次のチェックに合格するようになったか確認する：{checks}',
+  'validate_technical_fix.doneWhen': '{pages}で、不合格だった項目が合格している。',
 };
