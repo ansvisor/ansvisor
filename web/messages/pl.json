@@ -3010,6 +3010,13 @@
             "no_title": "Zadanie musi zawierać treść, zanim będzie można je wysłać.",
             "no_webhook": "Ta marka nie ma aktywnego webhooka. Skonfiguruj go w sekcji Treść → Ustawienia webhooka.",
             "webhook_failed": "Webhook nie przyjął zadania. Sprawdź jego ustawienia i spróbuj ponownie."
+          },
+          "confirm": {
+            "title": "Wysłać to zadanie do przepływu pracy?",
+            "body": "Trafi do Twojego webhooka pod adresem {host}, a przepływ pracy może od razu na nie zareagować. Ansvisor nie może cofnąć wysyłki.",
+            "bodyNoHost": "Trafi do połączonego webhooka, a przepływ pracy może od razu na nie zareagować. Ansvisor nie może cofnąć wysyłki.",
+            "cancel": "Anuluj",
+            "send": "Wyślij"
           }
         },
         "regenerate": {
@@ -15182,8 +15189,8 @@
     "connectWorkflow": "Połącz przepływ pracy",
     "sendConfirm": {
       "title": "Wysłać {count, plural, one {tę szansę} few {# szanse} many {# szans} other {# szans}} do przepływu pracy?",
-      "body": "{count, plural, one {Trafi} few {Trafią} many {Trafią} other {Trafią}} do Twojego webhooka pod adresem {host}, a przepływ pracy może od razu na nie zareagować.",
-      "bodyNoHost": "{count, plural, one {Trafi} few {Trafią} many {Trafią} other {Trafią}} do połączonego webhooka, a przepływ pracy może od razu na nie zareagować.",
+      "body": "{count, plural, one {Trafi} few {Trafią} many {Trafią} other {Trafią}} do Twojego webhooka pod adresem {host}, a przepływ pracy może od razu na nie zareagować. Ansvisor nie może cofnąć wysyłki.",
+      "bodyNoHost": "{count, plural, one {Trafi} few {Trafią} many {Trafią} other {Trafią}} do połączonego webhooka, a przepływ pracy może od razu na nie zareagować. Ansvisor nie może cofnąć wysyłki.",
       "send": "Wyślij"
     },
     "generateBrief": "Utwórz brief",

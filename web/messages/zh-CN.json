@@ -3010,6 +3010,13 @@
             "no_title": "任务需要先填写文本才能发送。",
             "no_webhook": "该品牌没有已启用的 Webhook。请在“内容 → Webhook 设置”中进行配置。",
             "webhook_failed": "Webhook 未接收该任务。请检查其设置后重试。"
+          },
+          "confirm": {
+            "title": "要将此任务发送到您的工作流吗？",
+            "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+            "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+            "cancel": "取消",
+            "send": "发送"
           }
         },
         "regenerate": {
@@ -15136,8 +15143,8 @@
     "connectWorkflow": "连接工作流",
     "sendConfirm": {
       "title": "要将 {count, plural, other {# 个机会}}发送到您的工作流吗？",
-      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。",
-      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。",
+      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
       "send": "发送"
     },
     "generateBrief": "生成简报",

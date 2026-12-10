@@ -50,7 +50,7 @@ Each row's **…** menu has the quick actions:
 
 - **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;
 - **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;
-- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site; with no webhook set up for opportunities, **Connect a workflow** opens **Webhook Settings** instead;
+- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site: Ansvisor can't undo a send. Without a webhook, **Connect a workflow** opens **Webhook Settings**;
 - **Open in new tab**, which opens it as a page of its own;
 - **Dismiss**, for a new one. Undo it from the message that appears.
 

@@ -3010,6 +3010,13 @@
             "no_title": "A tarefa precisa de texto antes de poder ser enviada.",
             "no_webhook": "Esta marca não tem um webhook ativo. Configure um em Conteúdo → Webhook Settings.",
             "webhook_failed": "O webhook não aceitou a tarefa. Verifique as configurações dele e tente novamente."
+          },
+          "confirm": {
+            "title": "Enviar esta tarefa para o seu fluxo de trabalho?",
+            "body": "Ela vai para o seu webhook em {host}, e seu fluxo de trabalho pode agir na hora. O Ansvisor não pode desfazer o envio.",
+            "bodyNoHost": "Ela vai para o seu webhook conectado, e seu fluxo de trabalho pode agir na hora. O Ansvisor não pode desfazer o envio.",
+            "cancel": "Cancelar",
+            "send": "Enviar"
           }
         },
         "regenerate": {
@@ -15193,8 +15200,8 @@
     "connectWorkflow": "Conectar um fluxo de trabalho",
     "sendConfirm": {
       "title": "Enviar {count, plural, one {esta oportunidade} other {# oportunidades}} para o seu fluxo de trabalho?",
-      "body": "{count, plural, one {Ela vai} other {Elas vão}} para o seu webhook em {host}, e seu fluxo de trabalho pode agir na hora.",
-      "bodyNoHost": "{count, plural, one {Ela vai} other {Elas vão}} para o seu webhook conectado, e seu fluxo de trabalho pode agir na hora.",
+      "body": "{count, plural, one {Ela vai} other {Elas vão}} para o seu webhook em {host}, e seu fluxo de trabalho pode agir na hora. O Ansvisor não pode desfazer o envio.",
+      "bodyNoHost": "{count, plural, one {Ela vai} other {Elas vão}} para o seu webhook conectado, e seu fluxo de trabalho pode agir na hora. O Ansvisor não pode desfazer o envio.",
       "send": "Enviar"
     },
     "generateBrief": "Criar briefing",

@@ -3010,6 +3010,13 @@
             "no_title": "L'attività richiede del testo prima di poter essere inviata.",
             "no_webhook": "Questo brand non ha webhook attivi. Impostane uno in Contenuti → Impostazioni webhook.",
             "webhook_failed": "Il webhook non ha accettato l'attività. Verifica le impostazioni e riprova."
+          },
+          "confirm": {
+            "title": "Inviare questa attività al tuo workflow?",
+            "body": "Va al tuo webhook su {host}, e il tuo workflow può usarla subito. Ansvisor non può annullare l'invio.",
+            "bodyNoHost": "Va al tuo webhook collegato, e il tuo workflow può usarla subito. Ansvisor non può annullare l'invio.",
+            "cancel": "Annulla",
+            "send": "Invia"
           }
         },
         "regenerate": {
@@ -15197,8 +15204,8 @@
     "connectWorkflow": "Collega un workflow",
     "sendConfirm": {
       "title": "Inviare {count, plural, one {questa opportunità} other {# opportunità}} al tuo workflow?",
-      "body": "{count, plural, one {Va} other {Vanno}} al tuo webhook su {host}, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito.",
-      "bodyNoHost": "{count, plural, one {Va} other {Vanno}} al tuo webhook collegato, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito.",
+      "body": "{count, plural, one {Va} other {Vanno}} al tuo webhook su {host}, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito. Ansvisor non può annullare l'invio.",
+      "bodyNoHost": "{count, plural, one {Va} other {Vanno}} al tuo webhook collegato, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito. Ansvisor non può annullare l'invio.",
       "send": "Invia"
     },
     "generateBrief": "Crea brief",

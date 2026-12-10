@@ -127,7 +127,9 @@ import {
   type TaskSendOptions,
   useMissingText,
 } from './task-detail';
-import { hasActiveWebhook, sendActionTask } from '@/lib/actions/action-task-send';
+import { getTaskWebhook, sendActionTask } from '@/lib/actions/action-task-send';
+import type { WorkflowDestination } from '@/lib/content/workflow-destination';
+import { TaskWebhookDialog } from './task-webhook-dialog';
 import { useUserRole } from '@/hooks/use-user-role';
 import { checkActionTask } from '@/lib/actions/action-task-check';
 import { getActionDrafts, startDraftFromAction } from '@/lib/actions/content-drafts';
@@ -235,15 +237,15 @@ export function ActionDrawer({
   // The drafts written for the action's writing tasks (CE-022), once read.
   const [drafts, setDrafts] = useState<ActionDraft[]>([]);
 
-  // Whether a task can go to the brand's webhook (AC-004). Best effort: no
-  // answer is no button.
-  const [webhookReady, setWebhookReady] = useState(false);
+  // Whether a task can go to the brand's webhook (AC-004), and its host for
+  // the question first (UX-02). Best effort: no answer is no button.
+  const [webhook, setWebhook] = useState<WorkflowDestination | null>(null);
   const { canManage } = useUserRole();
   useEffect(() => {
     let cancelled = false;
-    hasActiveWebhook(brandId).then(
-      (ready) => {
-        if (!cancelled) setWebhookReady(ready);
+    getTaskWebhook(brandId).then(
+      (destination) => {
+        if (!cancelled) setWebhook(destination);
       },
       () => undefined,
     );
@@ -251,6 +253,8 @@ export function ActionDrawer({
       cancelled = true;
     };
   }, [brandId]);
+  // The task Send to webhook asks about: it goes only on Send.
+  const [askingSend, setAskingSend] = useState<{ taskId: string; text: string } | null>(null);
 
   // Traceability: a signal card jumps to the Signals page with that signal's
   // drawer open — the evidence must be one click from the action it created.
@@ -542,14 +546,14 @@ export function ActionDrawer({
                 // A content task, unless the action itself came from Content.
                 content: task.details?.type === 'content' && !opportunityId,
                 // The webhook is for admins and managers, as the server allows it.
-                webhook: canManage && webhookReady,
+                webhook: canManage && webhook?.ready === true,
+                // The webhook sets off an outside workflow: it asks first (UX-02).
                 onSend: guard(
-                  (to: 'content' | 'webhook') =>
-                    void sendTask(
-                      task.id,
-                      taskText(task, tTasks, singleTargetName(action.payload)),
-                      to,
-                    ),
+                  (to: 'content' | 'webhook') => {
+                    const text = taskText(task, tTasks, singleTargetName(action.payload));
+                    if (to === 'webhook') setAskingSend({ taskId: task.id, text });
+                    else void sendTask(task.id, text, to);
+                  },
                   { action: tActions('sendTasks') },
                 ),
               }}
@@ -613,6 +617,16 @@ export function ActionDrawer({
           }
         />
       )}
+      <TaskWebhookDialog
+        open={askingSend !== null}
+        host={webhook?.host ?? null}
+        onCancel={() => setAskingSend(null)}
+        onConfirm={() => {
+          const asked = askingSend;
+          setAskingSend(null);
+          if (asked) void sendTask(asked.taskId, asked.text, 'webhook');
+        }}
+      />
       <SheetContent
         style={sheetSize.style}
         className={cn(

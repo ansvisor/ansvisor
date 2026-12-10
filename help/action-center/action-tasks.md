@@ -1,11 +1,11 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
-updated: 2026-12-04
-last_checked: 2026-12-04
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -63,7 +63,7 @@ From a task you can:
 
 - **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.
 - **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.
-- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers.
+- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. It asks first, naming the webhook's site, such as hooks.zapier.com, since Ansvisor can't undo the send. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers.
 
 ## Files attached from Chat
 
