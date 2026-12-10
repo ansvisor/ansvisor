@@ -573,4 +573,91 @@ export default {
   'identify_citation_gaps.site.doneWhen':
     '您知道 AI 引用了 {site} 的哪些页面却未提及您，以及这些页面提及了谁。',
   'strengthen_reference_asset.how.site': '补充 {site} 可以引用的事实、数据和对比',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    other: '{query} 在过去一周的 Google 搜索中获得 {impressions} 次展示和 {clicks} 次点击',
+  },
+  'search.position': '您的搜索结果平均排名为 {position}',
+  'search.ctr': '搜索者中有 {ctr}% 点击了您的结果，而在这一排名通常约有 {expected}% 会点击',
+  'search.decline': { other: '与前一周相比，点击次数从 {before} 次降至 {now} 次' },
+  'search.prompt': '该查询对应您的 Prompt {prompt}',
+  'search.figure.fanout': {
+    other: 'AI 在回答您的 {n} 个 Prompt 时搜索了 {query}，但没有一条回答提及您',
+  },
+  'search.rival': {
+    other: '在搜索过 {query} 的最近 {read} 条回答中，有 {n} 条提及了 {competitor}',
+  },
+  'search.others': '然后是 {queries}',
+  'queries.more': { other: '{list} 及另外 {n} 个' },
+  'search.others.count': { other: '然后是其余 {n} 个查询' },
+
+  'analyze_gsc_demand.title': '查看用户在 Google 上如何搜索 {query}',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    '您知道 {query} 的搜索频率、您的结果被点击的频率，以及哪个 Prompt 在跟踪这个查询。',
+
+  'analyze_gsc_ctr.title': '找出搜索 {query} 的用户很少点击您结果的原因',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search': '在 Google 上搜索 {query}，阅读您的结果的标题和描述',
+  'analyze_gsc_ctr.how.compare':
+    '将它们与排在您前面的结果进行对比：它们承诺了什么，而您的结果没有？',
+  'analyze_gsc_ctr.doneWhen': '您知道要为 {query} 修改标题和描述中的哪些内容。',
+
+  'map_queries_to_prompts.title': '将每个查询与跟踪它的 Prompt 对应起来',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} 对应您的 Prompt {prompt}',
+  'map_queries_to_prompts.how.none': '{query} 还没有对应的 Prompt：添加一个提出这个问题的 Prompt',
+  'map_queries_to_prompts.how.rest': { other: '用同样的方式检查其余 {n} 个查询' },
+  'map_queries_to_prompts.doneWhen': '每个查询都有一个在 AI 回答中跟踪它的 Prompt。',
+
+  'validate_gsc.title': '检查 {query} 的 Google 点击次数',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': '更改上线后等待两周',
+  'validate_gsc.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_gsc.doneWhen': '{query} 的点击次数保持不变或有所增长。',
+  'validate_gsc.doneWhen.back': { other: '{query} 的点击次数恢复到每周 {clicksBefore} 次。' },
+  'validate_gsc.doneWhen.ctr': '搜索 {query} 时点击您结果的用户超过 {ctr}%。',
+
+  'analyze_fanout_gap.title': '查看 AI 搜索 {query} 时找到了什么',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'AI 在回答 {list} 时进行了这次搜索',
+  'analyze_fanout_gap.how.pages': '打开这些回答，记下搜索找到的页面，以及其中是否有您的页面',
+  'analyze_fanout_gap.doneWhen': '您知道 AI 为 {query} 找到了哪些页面，以及其中是否有您的页面。',
+
+  'prioritize_targets.search.title': '从查询 {query} 开始',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': '您已确定要处理的查询及其顺序。',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country': '在 {region}，{now}% 的 AI 回答提及了您，而在 {best} 这一比例为 {before}%',
+  'place.platformGap': '{platform} 在您 {now}% 的 Prompt 中提及或引用了您，而 {best} 为 {before}%',
+  'place.platformFall': '{platform} 上周在 {before}% 的回答中提及了您，本周为 {now}%',
+  'paid.figure': '您在该 Prompt 搜索字词上的 Google Ads 支出在过去 30 天内从 {before} 增至 {now}',
+  'paid.clicks': {
+    other: '这些广告获得了 {n} 次点击',
+  },
+  'paid.terms': '搜索字词：{terms}',
+  'analyze_country_gap.title': '查看 AI 为何在 {region} 较少提及您',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts': '从 AI 在 {region} 回答时未提及您的 Prompt 开始：{list}',
+  'analyze_country_gap.how.compare':
+    '对比这些 Prompt 在 {region} 和 {bestRegion} 的回答：记下每条回答引用的来源和品牌',
+  'analyze_country_gap.how.cited': '记下 {region} 的回答引用的来源和品牌',
+  'analyze_country_gap.how.local': '检查您的页面是否面向 {region}：当地价格、配送、语言和示例',
+  'analyze_country_gap.doneWhen': '您清楚 {region} 的回答引用了哪些您的页面未涵盖的内容。',
+  'validate_country_visibility.title': '检查 AI 在 {region} 是否更常提及您',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': '更改上线后等待两周',
+  'validate_country_visibility.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_country_visibility.doneWhen': '{region} 的 AI 回答提及您的频率高于行动开启时。',
+  'validate_country_visibility.doneWhen.more': '{region} 的 AI 回答中提及您的比例超过 {rateNow}%。',
+  'validate_platform_visibility.how.compare': '与行动开启时进行对比：{figure}',
+  'review_paid_overlap.title': '审查您在 {paidPrompt} 上的 Google Ads 支出',
+  'review_paid_overlap.where': '广告',
+  'review_paid_overlap.how.check':
+    'AI 回答已将您列在该 Prompt 的前列：检查广告是否带来了这些回答带不来的销售',
+  'review_paid_overlap.how.decide': '降低出价或将这些字词暂停两周，并观察您的销售情况',
+  'review_paid_overlap.doneWhen': '您已决定对 {paidPrompt} 的支出是保持、降低还是暂停。',
 };

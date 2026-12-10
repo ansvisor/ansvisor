@@ -20375,6 +20375,7 @@
       "executive_summary": "Zarządczy",
       "competitor_benchmark": "Konkurencja",
       "citation_sources": "Cytowania",
+      "board_report": "Zarząd",
       "custom": "Niestandardowy"
     },
     "scheduled": {
@@ -20438,6 +20439,10 @@
       "citation_sources": {
         "name": "Raport cytowań i źródeł",
         "description": "Domeny i typy źródeł cytowane przez silniki AI w kontekście Twojej marki."
+      },
+      "board_report": {
+        "name": "Raport dla zarządu",
+        "description": "Jedna strona dla zarządu: KPI, trend, udział w głosie, ruch z AI i przychód z AI."
       }
     },
     "sections": {
@@ -20449,6 +20454,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Ruch z AI",
+      "aiRevenue": "Przychód z AI",
       "aiPipeline": "Pipeline z AI",
       "shoppingVisibility": "Widoczność produktów",
       "auditScore": "Wynik audytu",
@@ -20508,6 +20514,11 @@
     "aiTrafficNew": "nowy",
     "aiTrafficLowSample": "Mała próba",
     "aiTrafficLowSampleHint": "Mniej niż 30 wizyt w tym lub poprzednim okresie, więc zmiana procentowa wprowadzałaby w błąd.",
+    "aiRevenue": {
+      "title": "Przychód z AI",
+      "from": "Z Google Analytics",
+      "line": "Co kupiły {sessions, plural, one {# sesja AI} few {# sesje AI} many {# sesji AI} other {# sesji AI}}, w walucie usługi Analytics · {before} w poprzednim okresie"
+    },
     "shoppingVisibility": "Widoczność produktów",
     "auditScore": "Wynik audytu witryny",
     "auditedOn": "Zaudytowano",
@@ -21073,6 +21084,10 @@
           "name": "Codzienny raport",
           "description": "Jak każda marka wypadła w odpowiedziach AI: wynik widoczności, wzmianki, cytowania, wyróżnienia i ostrzeżenia."
         },
+        "visibility_threshold": {
+          "name": "Alert wyniku widoczności",
+          "description": "Wynik widoczności marki spadł poniżej progu ustawionego przez jej Administratorów i Menedżerów. Raz na każdy spadek."
+        },
         "traffic_digest": {
           "name": "Tygodniowe podsumowanie",
           "description": "Wizyty z AI z zeszłego tygodnia w jednej linii, z trzema największymi zmianami. W poniedziałki."
@@ -21159,6 +21174,30 @@
       "loadFailed": "Nie udało się wczytać ustawień e-maili.",
       "turnOffAll": "Wyłącz wszystkie opcjonalne e-maile",
       "turnedOff": "Wszystkie opcjonalne e-maile są ustawione na Wyłączone. Zapisz zmiany, aby je zachować."
+    },
+    "visibilityAlerts": {
+      "title": "Alerty wyniku widoczności",
+      "editors": "Administratorzy i Menedżerowie",
+      "description": "Ustaw próg wyniku widoczności marki, w skali do 100. Gdy wynik z ostatnich 7 dni spadnie poniżej, osoby z zespołu marki dostaną jedną wiadomość. Każdy może ją wyłączyć w sekcji Twoje e-maile.",
+      "line": "Alert poniżej",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Zapisz",
+      "remove": "Usuń",
+      "saved": "Zapisano próg alertu dla {brand}",
+      "removed": "Usunięto alert dla {brand}",
+      "saveFailed": "Nie udało się zapisać alertu. Spróbuj ponownie.",
+      "loadFailed": "Nie udało się wczytać alertów wyniku widoczności.",
+      "invalid": "Wpisz liczbę całkowitą od 1 do 100 lub zostaw puste pole, aby nie ustawiać alertu.",
+      "noBrands": "Dodaj markę, aby ustawić dla niej alert.",
+      "status": {
+        "none": "Brak alertu.",
+        "pending": "Sprawdzane raz dziennie, od najbliższego codziennego sprawdzenia.",
+        "noAnswers": "Sprawdzono {checked}: brak odpowiedzi w ostatnich 7 dniach.",
+        "above": "Sprawdzono {checked}: wynik {score}, na progu lub powyżej.",
+        "below": "Sprawdzono {checked}: wynik {score}, poniżej progu. Wiadomość wyjdzie przy najbliższym codziennym sprawdzeniu.",
+        "alerted": "Wiadomość wysłana {sent}. Kolejnej nie będzie, dopóki wynik jest poniżej {threshold}; alert włączy się ponownie, gdy wynik wróci."
+      }
     },
     "outsideEmails": {
       "title": "Wysyłaj do osób spoza przestrzeni roboczej",
@@ -22991,6 +23030,9 @@
         "owner": "Opiekun",
         "visibility": "Widoczność · {weeks} tyg.",
         "change": "Zmiana",
+        "aiRevenue": "Przychód z AI · {weeks} tyg.",
+        "aiRevenueWhy": "Skąd pochodzi przychód z AI",
+        "aiRevenueInfo": "Co kupiły wizyty z asystentów AI w ostatnich {weeks} tygodniach, tak jak Google Analytics rejestruje zakupy. Każda marka jest we własnej walucie Analytics, więc marek się nie sumuje. Wiersz poniżej porównuje z {weeks} tygodniami wcześniej. Kreska oznacza brak danych z Analytics lub brak zakupów z AI.",
         "lost": "Utracone prompty",
         "actions": "Otwarte działania",
         "report": "Ostatni raport",
@@ -23025,6 +23067,7 @@
       "rowFailed": "Nie udało się odczytać danych tej marki",
       "trendLabel": "Widoczność według tygodni: {values}",
       "changeLabel": "{change} pkt od zeszłego tygodnia",
+      "revenueChangeLabel": "{change} względem wcześniejszych tygodni",
       "noReport": "Brak raportu",
       "footer": "Kliknij wiersz, aby otworzyć Widoczność marki. Linia pokazuje widoczność z ostatnich {weeks} tygodni, każda marka we własnej skali.",
       "loadFailed": "Nie udało się wczytać portfolio.",

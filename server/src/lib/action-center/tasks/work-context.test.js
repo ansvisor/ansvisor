@@ -8,6 +8,8 @@ import {
   MAX_WORK_PROMPTS,
   addressForms,
   linkFromPages,
+  FANOUT_ANSWERS_READ,
+  PLACE_ROWS_READ,
   SOURCE_ANSWERS_READ,
   readWorkContext,
   signalPromptIds,
@@ -35,7 +37,7 @@ const db = {
     const query = { table, calls: [] };
     queries.push(query);
     const chain = {};
-    for (const method of ['select', 'eq', 'neq', 'in', 'gte', 'order', 'limit']) {
+    for (const method of ['select', 'eq', 'neq', 'not', 'in', 'gte', 'order', 'limit']) {
       chain[method] = (...args) => {
         query.calls.push([method, ...args]);
         return chain;
@@ -426,5 +428,218 @@ describe('readWorkContext for a third-party source action', () => {
         signals: winning(),
       }),
     ).rejects.toThrow('prompt_results read: boom');
+  });
+});
+
+describe('readWorkContext for a search action', () => {
+  const NOW = new Date('2026-12-10T03:00:00Z');
+  const searches = (...targets) => ({ targetEntity: 'queries', targets });
+
+  it("reads back a Search Console query's matched prompt and its Target URL", async () => {
+    rows.prompt_target_urls = [
+      { prompt_id: P2, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+    ];
+    const out = await readWorkContext(BRAND, searches({ id: 'crm for agencies' }), {
+      db,
+      kind: 'recover_search_performance',
+      signals: [
+        {
+          kind: 'gsc_decline',
+          payload: {
+            targets: [
+              { id: 'crm for agencies', promptId: P2 },
+              { id: 'old signal' },
+              { id: 'another', promptId: P3 },
+            ],
+          },
+        },
+      ],
+    });
+    expect(callsOf('prompts', 'eq')).toContainEqual(['eq', 'prompt_sets.brand_id', BRAND]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2, P3]]]);
+    expect(
+      signalPromptIds([{ payload: { targets: [{ promptId: P1 }, { promptId: 'nope' }] } }]),
+    ).toEqual([P1]);
+    expect(out.targetPages).toEqual([
+      { prompt: 'Second prompt', url: 'https://site.example/guides/crm' },
+    ]);
+    expect(out.fanoutRival).toBeNull();
+  });
+
+  const answer = (prompt_id, searches, ...named) => ({
+    prompt_id,
+    search_queries: searches.map((query) => ({ query })),
+    competitor_mentions: named.map(([competitor_id, mention_count]) => ({
+      competitor_id,
+      mention_count,
+    })),
+  });
+
+  it("reads a fan-out's prompts and competitor from the brand's own answers", async () => {
+    rows.prompt_results = [
+      answer(P2, ['Best CRM 2026 ', 'other'], ['c1', 1]),
+      answer(P1, ['crm comparison']),
+      answer(P2, ['crm comparison', 'best crm 2026'], ['c1', 2], ['c2', 1]),
+      answer(P3, ['unrelated'], ['c2', 3]),
+      answer('nope', ['best crm 2026']),
+      { prompt_id: P1, search_queries: 'not a list', competitor_mentions: null },
+    ];
+    rows.competitors = [{ id: 'c1', name: 'Rival One' }];
+    const out = await readWorkContext(
+      BRAND,
+      searches({ id: 'best crm 2026', label: 'best crm 2026' }, { id: 'crm comparison' }),
+      { db, kind: 'capture_fanout_opportunities', now: NOW },
+    );
+    const since = new Date(
+      NOW.getTime() - resolve().detection.windowDays * 86_400_000,
+    ).toISOString();
+    expect(callsOf('prompt_results', 'eq')).toEqual([
+      ['eq', 'brand_id', BRAND],
+      ['eq', 'mention_count', 0],
+    ]);
+    expect(callsOf('prompt_results', 'gte')).toEqual([['gte', 'created_at', since]]);
+    expect(callsOf('prompt_results', 'limit')).toEqual([['limit', FANOUT_ANSWERS_READ]]);
+    // P2's answers ran them three times, P1's once; P3's never.
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2, P1]]]);
+    expect(out.prompts.map((p) => p.id)).toEqual([P2, P1]);
+    expect(out.fanoutRival).toEqual({ name: 'Rival One', answers: 2, read: 3 });
+    expect(callsOf('competitors', 'eq')).toEqual([
+      ['eq', 'brand_id', BRAND],
+      ['eq', 'id', 'c1'],
+    ]);
+  });
+
+  it('reads no answers for another kind, or an action with no searches', async () => {
+    await readWorkContext(BRAND, searches({ id: 'best crm 2026' }), {
+      db,
+      kind: 'convert_search_demand',
+    });
+    await readWorkContext(BRAND, searches(), { db, kind: 'capture_fanout_opportunities' });
+    expect(queries.some((q) => q.table === 'prompt_results')).toBe(false);
+  });
+
+  it('throws on a failed read, so the tasks are planned without it', async () => {
+    errors.prompt_results = { message: 'boom' };
+    await expect(
+      readWorkContext(BRAND, searches({ id: 'best crm 2026' }), {
+        db,
+        kind: 'capture_fanout_opportunities',
+      }),
+    ).rejects.toThrow('prompt_results read: boom');
+  });
+});
+
+describe('readWorkContext for a country or platform action', () => {
+  const NOW = new Date('2026-12-10T03:00:00Z');
+  const day = (n) => new Date(NOW.getTime() - n * 86_400_000).toISOString().slice(0, 10);
+  const { windowDays } = resolve().detection;
+  const row = (prompt_id, place, n, has_mention, extra = {}) => ({
+    prompt_id,
+    day: day(n),
+    has_mention,
+    has_citation: false,
+    ...place,
+    ...extra,
+  });
+
+  it('reads the prompts named in the best region and not in the gap one first', async () => {
+    rows.prompts.push({ id: P3, text: 'Third prompt' });
+    rows.insights_prompt_daily = [
+      row(P2, { region: 'DE' }, 1, false),
+      row(P1, { region: 'DE' }, 2, false),
+      row(P1, { region: 'US-CA' }, 2, true),
+      row(P3, { region: 'DE' }, 1, true),
+      row('nope', { region: 'DE' }, 1, false),
+    ];
+    const out = await readWorkContext(
+      BRAND,
+      { targetEntity: 'regions', region: 'DE' },
+      {
+        db,
+        kind: 'expand_country_visibility',
+        now: NOW,
+        signals: [{ kind: 'country_gap', payload: { region: 'DE', bestRegion: 'US-CA' } }],
+      },
+    );
+    expect(callsOf('insights_prompt_daily', 'eq')).toEqual([['eq', 'brand_id', BRAND]]);
+    expect(callsOf('insights_prompt_daily', 'in')).toEqual([['in', 'region', ['DE', 'US-CA']]]);
+    expect(callsOf('insights_prompt_daily', 'gte')).toEqual([['gte', 'day', day(windowDays - 1)]]);
+    expect(callsOf('insights_prompt_daily', 'limit')).toEqual([['limit', PLACE_ROWS_READ]]);
+    // P1 is named in California and not in Germany; P2 in neither; P3 in Germany.
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P1, P2]]]);
+    expect(out.prompts.map((p) => p.id)).toEqual([P1, P2]);
+  });
+
+  it("reads the prompts a platform named last week and doesn't now first", async () => {
+    rows.insights_prompt_daily = [
+      row(P1, { platform: 'gemini-web' }, 1, false),
+      row(P2, { platform: 'gemini-web' }, 2, false),
+      row(P2, { platform: 'gemini-web' }, windowDays + 1, true),
+    ];
+    await readWorkContext(
+      BRAND,
+      { targetEntity: 'platforms' },
+      {
+        db,
+        kind: 'recover_platform_visibility',
+        now: NOW,
+        signals: [{ kind: 'platform_drop', payload: { platform: 'gemini-web' } }],
+      },
+    );
+    expect(callsOf('insights_prompt_daily', 'in')).toEqual([['in', 'platform', ['gemini-web']]]);
+    expect(callsOf('insights_prompt_daily', 'gte')).toEqual([
+      ['gte', 'day', day(2 * windowDays - 1)],
+    ]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2, P1]]]);
+  });
+
+  it('counts a citation as being there on the platform gap, as the signal does', async () => {
+    const model = (id, n, mention, cited) =>
+      row(id, { model_used: 'perplexity-web' }, n, mention, { has_citation: cited });
+    rows.insights_prompt_daily = [model(P1, 1, false, true), model(P2, 1, false, false)];
+    await readWorkContext(
+      BRAND,
+      { targetEntity: 'platforms' },
+      {
+        db,
+        kind: 'expand_platform_visibility',
+        now: NOW,
+        signals: [
+          {
+            kind: 'platform_gap',
+            payload: { platform: 'perplexity-web', bestPlatform: 'chatgpt-web' },
+          },
+        ],
+      },
+    );
+    expect(callsOf('insights_prompt_daily', 'in')).toEqual([
+      ['in', 'model_used', ['perplexity-web', 'chatgpt-web']],
+    ]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2]]]);
+  });
+
+  it('reads nothing with no signal naming the place, and throws on a failed read', async () => {
+    await readWorkContext(
+      BRAND,
+      { targetEntity: 'regions' },
+      {
+        db,
+        kind: 'expand_country_visibility',
+        signals: [{ kind: 'country_gap', payload: {} }],
+      },
+    );
+    expect(queries.some((q) => q.table === 'insights_prompt_daily')).toBe(false);
+    errors.insights_prompt_daily = { message: 'boom' };
+    await expect(
+      readWorkContext(
+        BRAND,
+        { targetEntity: 'platforms' },
+        {
+          db,
+          kind: 'protect_platform_visibility',
+          signals: [{ kind: 'platform_slipping', payload: { platform: 'chatgpt-web' } }],
+        },
+      ),
+    ).rejects.toThrow('insights_prompt_daily read: boom');
   });
 });

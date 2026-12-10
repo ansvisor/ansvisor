@@ -739,4 +739,140 @@ export default {
   'identify_citation_gaps.site.doneWhen':
     'You know which pages on {site} AI cites without naming you, and who they name instead.',
   'strengthen_reference_asset.how.site': 'Add facts, figures and comparisons {site} could quote',
+
+  // The search tasks (AC queue 5). The shared lines (search.*): query, the
+  // first search, quoted; queries, the others ("“b”, “c” and 4 more",
+  // queries.more);
+  // impressions and clicks, its Google Search figures for the last week
+  // (n: clicks); position, its average position; ctr and expected, the share
+  // of searchers who click it and who usually do at that position, in
+  // percent; before and now, last week's and this week's clicks; prompt, the
+  // tracked prompt it matches. A fan-out is a search AI ran while answering:
+  // n, the prompts whose answers ran it; competitor, read, the competitor
+  // named in n of the read latest answers that ran it.
+  'search.figure.gsc': {
+    one: '{query} had {impressions} impressions and {clicks} click in Google in the last week',
+    other: '{query} had {impressions} impressions and {clicks} clicks in Google in the last week',
+  },
+  'search.position': 'Your result ranks {position} on average',
+  'search.ctr':
+    '{ctr}% of searchers click your result, where about {expected}% usually do at that position',
+  'search.decline': {
+    one: 'Clicks fell from {before} to {now} against the week before',
+    other: 'Clicks fell from {before} to {now} against the week before',
+  },
+  'search.prompt': 'It matches your prompt {prompt}',
+  'search.figure.fanout': {
+    one: 'AI searched {query} while answering {n} of your prompts, and none of those answers names you',
+    other:
+      'AI searched {query} while answering {n} of your prompts, and none of those answers names you',
+  },
+  'search.rival': {
+    one: '{competitor} is named in {n} of the {read} latest answers that searched {query}',
+    other: '{competitor} is named in {n} of the {read} latest answers that searched {query}',
+  },
+  'search.others': 'Then {queries}',
+  'queries.more': { one: '{list} and {n} more', other: '{list} and {n} more' },
+  'search.others.count': {
+    one: 'Then the other search',
+    other: 'Then the other {n} searches',
+  },
+
+  'analyze_gsc_demand.title': 'See how people search for {query} in Google',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'You know how often people search {query}, how often they click you, and which prompt tracks it.',
+
+  'analyze_gsc_ctr.title': 'Find why few searchers click your result for {query}',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Search {query} in Google and read your result’s title and description',
+  'analyze_gsc_ctr.how.compare':
+    'Compare them with the results above yours: what do they promise that yours doesn’t?',
+  'analyze_gsc_ctr.doneWhen': 'You know what to change in your title and description for {query}.',
+
+  'map_queries_to_prompts.title': 'Match each search to the prompt that tracks it',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} matches your prompt {prompt}',
+  'map_queries_to_prompts.how.none': '{query} has no prompt yet: add one that asks it',
+  'map_queries_to_prompts.how.rest': {
+    one: 'Check the other search the same way',
+    other: 'Check the other {n} searches the same way',
+  },
+  'map_queries_to_prompts.doneWhen': 'Each search has a prompt that tracks it in AI answers.',
+
+  'validate_gsc.title': 'Check the Google clicks on {query}',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Wait two weeks after your changes are live',
+  'validate_gsc.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_gsc.doneWhen': 'Clicks on {query} hold or grow.',
+  'validate_gsc.doneWhen.back': {
+    one: 'Clicks on {query} are back to {clicksBefore} a week.',
+    other: 'Clicks on {query} are back to {clicksBefore} a week.',
+  },
+  'validate_gsc.doneWhen.ctr': 'More than {ctr}% of searchers click your result for {query}.',
+
+  'analyze_fanout_gap.title': 'See what AI finds when it searches {query}',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'It ran the search while answering {list}',
+  'analyze_fanout_gap.how.pages':
+    'Open those answers and note the pages the search found, and whether one is yours',
+  'analyze_fanout_gap.doneWhen':
+    'You know which pages AI finds for {query}, and whether one is yours.',
+
+  'prioritize_targets.search.title': 'Start with the search {query}',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'You have the searches to work on, in order.',
+
+  // The country, platform and paid overlap tasks (AC queue 6). The shared
+  // lines: place.* say how often AI names you, in percent: now, in the
+  // region or on the platform; before, in the best region or on the best
+  // platform, or the week before; region, best, platform, by name. paid.*:
+  // before and now, the Google Ads spend in the 30 days before and the last
+  // 30, in its currency; n, the ads' clicks; terms, their search terms.
+  'place.country': 'You’re named in {now}% of AI answers in {region}, against {before}% in {best}',
+  'place.platformGap':
+    '{platform} names or cites you on {now}% of your prompts, against {before}% on {best}',
+  'place.platformFall':
+    '{platform} named you in {before}% of its answers the week before, and in {now}% this week',
+  'paid.figure':
+    'Your Google Ads spend on its search terms rose from {before} to {now} in the last 30 days',
+  'paid.clicks': {
+    one: 'Those ads got {n} click',
+    other: 'Those ads got {n} clicks',
+  },
+  'paid.terms': 'The search terms: {terms}',
+
+  'analyze_country_gap.title': 'See why AI names you less in {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Start with the prompts AI answers in {region} without naming you: {list}',
+  'analyze_country_gap.how.compare':
+    'Compare their answers in {region} and {bestRegion}: note the sources and brands each one cites',
+  'analyze_country_gap.how.cited': 'Note the sources and brands the answers in {region} cite',
+  'analyze_country_gap.how.local':
+    'Check that your pages speak to {region}: local prices, delivery, languages and examples',
+  'analyze_country_gap.doneWhen':
+    'You know what the answers in {region} cite that your pages don’t cover.',
+
+  'validate_country_visibility.title': 'Check that AI names you more in {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Wait two weeks after your changes are live',
+  'validate_country_visibility.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_country_visibility.doneWhen':
+    'AI answers in {region} name you more often than when the action opened.',
+  'validate_country_visibility.doneWhen.more':
+    'You’re named in more than {rateNow}% of AI answers in {region}.',
+
+  'validate_platform_visibility.how.compare': 'Compare with when the action opened: {figure}',
+
+  'review_paid_overlap.title': 'Review your Google Ads spend on {paidPrompt}',
+  'review_paid_overlap.where': 'Ads',
+  'review_paid_overlap.how.check':
+    'AI answers already name you near the top for it: check whether the ads bring sales those answers don’t',
+  'review_paid_overlap.how.decide':
+    'Lower the bids or pause the terms for two weeks, and watch your sales',
+  'review_paid_overlap.doneWhen':
+    'You’ve decided to keep, lower or pause the spend on {paidPrompt}.',
 };

@@ -790,4 +790,127 @@ export default {
     '{site} sitesinin hangi sayfalarının sizi anmadan AI yanıtlarında kaynak gösterildiğini ve bu sayfaların sizin yerinize kimleri andığını biliyorsunuz.',
   'strengthen_reference_asset.how.site':
     '{site} sitesinin alıntılayabileceği bilgiler, rakamlar ve karşılaştırmalar ekleyin',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    other:
+      '{query} sorgusu son bir haftada Google’da {impressions} gösterim ve {clicks} tıklama aldı',
+  },
+  'search.position': 'Sonucunuzun ortalama konumu: {position}',
+  'search.ctr':
+    'Arama yapanların %{ctr} kadarı sonucunuza tıklıyor; bu konumda bu oran genellikle %{expected} civarında',
+  'search.decline': {
+    other: 'Tıklamalar bir önceki haftaya göre düştü: {before} iken {now} oldu',
+  },
+  'search.prompt': "Bu sorgu, {prompt} Prompt'unuzla eşleşiyor",
+  'search.figure.fanout': {
+    other:
+      "AI, Prompt'larınızdan {n} tanesine yanıt verirken {query} sorgusuyla arama yaptı ve sizi anan yanıt yok",
+  },
+  'search.rival': {
+    other:
+      '{query} sorgusuyla arama yapılan son {read} yanıtın {n} tanesinde {competitor} markası anılıyor',
+  },
+  'search.others': 'Ardından şunlara geçin: {queries}',
+  'queries.more': { other: '{list} ve {n} sorgu daha' },
+  'search.others.count': {
+    other: 'Ardından diğer {n} sorguya geçin',
+  },
+
+  'analyze_gsc_demand.title': 'Google’da {query} sorgusunun nasıl arandığını görün',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    "{query} sorgusunun ne sıklıkla arandığını, sonucunuza ne sıklıkla tıklandığını ve bu sorguyu hangi Prompt'un takip ettiğini biliyorsunuz.",
+
+  'analyze_gsc_ctr.title': '{query} sorgusunda sonucunuza neden az kişinin tıkladığını bulun',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Google’da {query} araması yapın ve sonucunuzun başlığını ve açıklamasını okuyun',
+  'analyze_gsc_ctr.how.compare':
+    'Bunları sizinkinin üstündeki sonuçlarla karşılaştırın: onlar, sizin sonucunuzun vaat etmediği neyi vaat ediyor?',
+  'analyze_gsc_ctr.doneWhen':
+    '{query} için başlığınızda ve açıklamanızda neyi değiştireceğinizi biliyorsunuz.',
+
+  'map_queries_to_prompts.title': 'Her sorguyu, onu takip eden Prompt ile eşleştirin',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': "{query} sorgusu, {prompt} Prompt'unuzla eşleşiyor",
+  'map_queries_to_prompts.how.none':
+    '{query} sorgusu için henüz bir Prompt yok: bu soruyu soran bir Prompt ekleyin',
+  'map_queries_to_prompts.how.rest': {
+    other: 'Diğer {n} sorguyu da aynı şekilde kontrol edin',
+  },
+  'map_queries_to_prompts.doneWhen':
+    "Her sorgunun, onu AI yanıtlarında takip eden bir Prompt'u var.",
+
+  'validate_gsc.title': '{query} sorgusundaki Google tıklamalarını kontrol edin',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Değişiklikleriniz yayına girdikten sonra iki hafta bekleyin',
+  'validate_gsc.how.compare': 'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'validate_gsc.doneWhen': '{query} sorgusundaki tıklamalar aynı kalıyor ya da artıyor.',
+  'validate_gsc.doneWhen.back': {
+    other: '{query} sorgusundaki tıklamalar yeniden haftada {clicksBefore} düzeyine döndü.',
+  },
+  'validate_gsc.doneWhen.ctr':
+    '{query} sorgusunda arama yapanların %{ctr} oranından fazlası sonucunuza tıklıyor.',
+
+  'analyze_fanout_gap.title': 'AI {query} sorgusuyla arama yaptığında nelerin çıktığını görün',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'AI bu aramayı {list} için yanıt verirken yaptı',
+  'analyze_fanout_gap.how.pages':
+    'Bu yanıtları açın; aramada çıkan sayfaları ve aralarında sizin sayfanızın olup olmadığını not edin',
+  'analyze_fanout_gap.doneWhen':
+    'AI {query} sorgusuyla arama yaptığında hangi sayfaların çıktığını ve aralarında sizin sayfanızın olup olmadığını biliyorsunuz.',
+
+  'prioritize_targets.search.title': '{query} sorgusuyla başlayın',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'Üzerinde çalışacağınız sorgular sıralı olarak elinizde.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    '{region} konumundaki AI yanıtlarının %{now} kadarı sizi anıyor; {best} konumunda bu oran %{before}',
+  'place.platformGap':
+    "{platform} yanıtları Prompt'larınızın %{now} kadarında sizi anıyor ya da kaynak olarak gösteriyor; {best} yanıtlarında bu oran %{before}",
+  'place.platformFall':
+    '{platform} yanıtlarının önceki hafta %{before} kadarı sizi anıyordu; bu hafta bu oran %{now}',
+  'paid.figure':
+    "Bu Prompt'un arama terimlerine yaptığınız Google Ads harcaması son 30 günde arttı: {before} iken {now} oldu",
+  'paid.clicks': {
+    other: 'Bu reklamlar {n} tıklama aldı',
+  },
+  'paid.terms': 'Arama terimleri: {terms}',
+  'analyze_country_gap.title':
+    'AI yanıtlarının {region} konumunda sizi neden daha az andığını görün',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    "{region} konumunda AI yanıtlarının sizi anmadığı Prompt'larla başlayın: {list}",
+  'analyze_country_gap.how.compare':
+    "Bu Prompt'ların {region} ve {bestRegion} konumlarındaki yanıtlarını karşılaştırın: her birinin atıf yaptığı kaynakları ve andığı markaları not edin",
+  'analyze_country_gap.how.cited':
+    '{region} konumundaki yanıtların atıf yaptığı kaynakları ve andığı markaları not edin',
+  'analyze_country_gap.how.local':
+    'Sayfalarınızın {region} konumundaki kitleye hitap ettiğini kontrol edin: yerel fiyatlar, teslimat, diller ve örnekler',
+  'analyze_country_gap.doneWhen':
+    '{region} konumundaki yanıtların atıf yaptığı ama sayfalarınızın ele almadığı konuları biliyorsunuz.',
+  'validate_country_visibility.title':
+    'AI yanıtlarının {region} konumunda sizi daha sık andığını kontrol edin',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait':
+    'Değişiklikleriniz yayına girdikten sonra iki hafta bekleyin',
+  'validate_country_visibility.how.compare':
+    'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'validate_country_visibility.doneWhen':
+    '{region} konumundaki AI yanıtları sizi aksiyon açıldığındakinden daha sık anıyor.',
+  'validate_country_visibility.doneWhen.more':
+    '{region} konumundaki AI yanıtlarının %{rateNow} oranından fazlası sizi anıyor.',
+  'validate_platform_visibility.how.compare':
+    'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'review_paid_overlap.title': '{paidPrompt} için Google Ads harcamanızı gözden geçirin',
+  'review_paid_overlap.where': 'Reklamlar',
+  'review_paid_overlap.how.check':
+    'AI yanıtları bu Prompt için sizi zaten üst sıralarda anıyor: reklamların, bu yanıtların getirmediği satışları getirip getirmediğini kontrol edin',
+  'review_paid_overlap.how.decide':
+    'Teklifleri düşürün ya da terimleri iki haftalığına duraklatın ve satışlarınızı izleyin',
+  'review_paid_overlap.doneWhen':
+    '{paidPrompt} için harcamayı sürdürme, düşürme ya da duraklatma kararınızı verdiniz.',
 };

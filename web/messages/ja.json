@@ -20380,6 +20380,7 @@
       "executive_summary": "エグゼクティブ",
       "competitor_benchmark": "競合",
       "citation_sources": "引用",
+      "board_report": "取締役会",
       "custom": "カスタム"
     },
     "scheduled": {
@@ -20443,6 +20444,10 @@
       "citation_sources": {
         "name": "引用・情報源レポート",
         "description": "自社ブランドに関してAIエンジンが引用しているドメインと情報源タイプ。"
+      },
+      "board_report": {
+        "name": "取締役会向けレポート",
+        "description": "取締役会向けの1ページ：KPI、推移、シェア・オブ・ボイス、AIトラフィック、AIからの収益。"
       }
     },
     "sections": {
@@ -20454,6 +20459,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "fan-out",
       "aiTraffic": "AIトラフィック",
+      "aiRevenue": "AIからの収益",
       "aiPipeline": "AI経由のパイプライン",
       "shoppingVisibility": "商品可視性",
       "auditScore": "監査スコア",
@@ -20513,6 +20519,11 @@
     "aiTrafficNew": "新規",
     "aiTrafficLowSample": "サンプル数少",
     "aiTrafficLowSampleHint": "当期間または前期の訪問数が30件未満のため、増減率（%）は正確でない可能性があります。",
+    "aiRevenue": {
+      "title": "AIからの収益",
+      "from": "Google Analyticsより",
+      "line": "{sessions, plural, other {#件のAIセッション}}による購入額(Analyticsプロパティの通貨)· 前の期間 {before}"
+    },
     "shoppingVisibility": "製品の可視性",
     "auditScore": "サイト監査スコア",
     "auditedOn": "監査日時",
@@ -21078,6 +21089,10 @@
           "name": "デイリーパルス",
           "description": "各ブランドがAIの回答にどのように表示されたか：可視性スコア、言及、引用、ハイライト、警告。"
         },
+        "visibility_threshold": {
+          "name": "可視性スコアアラート",
+          "description": "ブランドの可視性スコアが、管理者とマネージャーが設定したラインを下回りました。低下ごとに1回。"
+        },
         "traffic_digest": {
           "name": "週次ダイジェスト",
           "description": "先週のAIからの訪問を1行でまとめ、上位3件の変化をお知らせします。毎週月曜日。"
@@ -21164,6 +21179,30 @@
       "loadFailed": "メールの設定を読み込めませんでした。",
       "turnOffAll": "任意のメールをすべてオフにする",
       "turnedOff": "任意のメールはすべてオフに設定されています。保持するには変更を保存してください。"
+    },
+    "visibilityAlerts": {
+      "title": "可視性スコアアラート",
+      "editors": "管理者とマネージャー",
+      "description": "ブランドの可視性スコアに100点満点でラインを設定します。過去7日間のスコアがそれを下回ると、ブランドのメンバーにメールが1通届きます。各自「受信するメール」でオフにできます。",
+      "line": "このスコア未満で通知",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "保存",
+      "remove": "削除",
+      "saved": "{brand} のアラートラインを保存しました",
+      "removed": "{brand} のアラートを削除しました",
+      "saveFailed": "アラートを保存できませんでした。もう一度お試しください。",
+      "loadFailed": "可視性スコアアラートを読み込めませんでした。",
+      "invalid": "1〜100の整数を入力してください。アラートが不要な場合は空欄にしてください。",
+      "noBrands": "アラートを設定するにはブランドを追加してください。",
+      "status": {
+        "none": "アラートは未設定です。",
+        "pending": "1日1回、次回の日次チェックから確認します。",
+        "noAnswers": "{checked} に確認：過去7日間に回答はありません。",
+        "above": "{checked} に確認：スコア {score}、ライン以上です。",
+        "below": "{checked} に確認：スコア {score}、ライン未満です。次回の日次チェックでメールが送信されます。",
+        "alerted": "{sent} にメールを送信しました。スコアが {threshold} 未満の間は再送されず、回復すると再びアラートが有効になります。"
+      }
     },
     "outsideEmails": {
       "title": "ワークスペース外の人に送信",
@@ -22996,6 +23035,9 @@
         "owner": "担当者",
         "visibility": "視認性 · {weeks}週間",
         "change": "変化",
+        "aiRevenue": "AIからの収益 · {weeks}週間",
+        "aiRevenueWhy": "AIからの収益の出どころ",
+        "aiRevenueInfo": "AIアシスタントからの訪問が直近{weeks}週間に購入した金額です(Google Analyticsが記録した購入)。ブランドごとにAnalyticsの通貨が異なるため、ブランド間で合計しません。下の行はその前の{weeks}週間との比較です。「—」はAnalyticsのデータがないか、AIからの購入がないことを示します。",
         "lost": "失ったプロンプト",
         "actions": "未完了のアクション",
         "report": "最新のレポート",
@@ -23030,6 +23072,7 @@
       "rowFailed": "このブランドの数値を読み込めませんでした",
       "trendLabel": "週ごとの視認性：{values}",
       "changeLabel": "先週から{change}ポイント",
+      "revenueChangeLabel": "前の期間比 {change}",
       "noReport": "レポートはまだありません",
       "footer": "行をクリックするとブランドの視認性が開きます。線は直近{weeks}週間の視認性で、ブランドごとに目盛りが異なります。",
       "loadFailed": "ポートフォリオを読み込めませんでした。",

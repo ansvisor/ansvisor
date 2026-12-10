@@ -20385,6 +20385,7 @@
       "executive_summary": "Ejecutivo",
       "competitor_benchmark": "Competidores",
       "citation_sources": "Citas",
+      "board_report": "Consejo",
       "custom": "Personalizado"
     },
     "scheduled": {
@@ -20448,6 +20449,10 @@
       "citation_sources": {
         "name": "Informe de citas y fuentes",
         "description": "Qué dominios y tipos de fuentes citan los motores de IA sobre su marca."
+      },
+      "board_report": {
+        "name": "Informe para el consejo",
+        "description": "Una página para tu consejo: KPI, tendencia, cuota de voz, tráfico de IA e ingresos de IA."
       }
     },
     "sections": {
@@ -20459,6 +20464,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Tráfico de IA",
+      "aiRevenue": "Ingresos de IA",
       "aiPipeline": "Oportunidades generadas por IA",
       "shoppingVisibility": "Visibilidad del producto",
       "auditScore": "Puntuación de la Auditoría",
@@ -20518,6 +20524,11 @@
     "aiTrafficNew": "nuevo",
     "aiTrafficLowSample": "Muestra baja",
     "aiTrafficLowSampleHint": "Menos de 30 visitas en este periodo o en el anterior, por lo que un cambio porcentual resultaría engañoso.",
+    "aiRevenue": {
+      "title": "Ingresos de IA",
+      "from": "Desde Google Analytics",
+      "line": "Lo que compraron {sessions, plural, one {# sesión de IA} other {# sesiones de IA}}, en la moneda de la propiedad de Analytics · {before} el periodo anterior"
+    },
     "shoppingVisibility": "Visibilidad del producto",
     "auditScore": "Puntuación de Auditoría del sitio",
     "auditedOn": "Auditado el",
@@ -21083,6 +21094,10 @@
           "name": "Resumen diario",
           "description": "Cómo apareció cada marca en las respuestas de IA: puntuación de Visibilidad, menciones, citas, aspectos destacados y alertas."
         },
+        "visibility_threshold": {
+          "name": "Alerta de puntuación de Visibilidad",
+          "description": "La puntuación de Visibilidad de la marca bajó del límite que fijaron sus Admins y Managers. Una vez por caída."
+        },
         "traffic_digest": {
           "name": "Resumen semanal",
           "description": "Las visitas de IA de la semana pasada en una línea, con los tres cambios principales. Los lunes."
@@ -21169,6 +21184,30 @@
       "loadFailed": "No se pudieron cargar sus preferencias de correo.",
       "turnOffAll": "Desactivar todos los correos opcionales",
       "turnedOff": "Todos los correos opcionales están desactivados. Guarde los cambios para conservarlo."
+    },
+    "visibilityAlerts": {
+      "title": "Alertas de puntuación de Visibilidad",
+      "editors": "Admins y Managers",
+      "description": "Fije un límite para la puntuación de Visibilidad de una marca, sobre 100. Cuando la puntuación de los últimos 7 días baje de él, las personas de la marca reciben un correo. Cada persona puede desactivarlo en Sus correos.",
+      "line": "Avisar por debajo de",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Guardar",
+      "remove": "Quitar",
+      "saved": "Límite de alerta guardado para {brand}",
+      "removed": "Alerta quitada para {brand}",
+      "saveFailed": "No se pudo guardar la alerta. Inténtelo de nuevo.",
+      "loadFailed": "No se pudieron cargar las alertas de puntuación de Visibilidad.",
+      "invalid": "Escriba un número entero del 1 al 100, o déjelo vacío para no tener alerta.",
+      "noBrands": "Añada una marca para fijarle una alerta.",
+      "status": {
+        "none": "Sin alerta.",
+        "pending": "Se revisa una vez al día, desde la próxima revisión diaria.",
+        "noAnswers": "Revisado el {checked}: sin respuestas en los últimos 7 días.",
+        "above": "Revisado el {checked}: puntuación {score}, en el límite o por encima.",
+        "below": "Revisado el {checked}: puntuación {score}, por debajo del límite. El correo sale en la próxima revisión diaria.",
+        "alerted": "Correo enviado el {sent}. No habrá otro mientras la puntuación siga por debajo de {threshold}; la alerta se rearma cuando vuelva."
+      }
     },
     "outsideEmails": {
       "title": "Enviar a personas ajenas al espacio de trabajo",
@@ -23001,6 +23040,9 @@
         "owner": "Responsable",
         "visibility": "Visibilidad · {weeks} semanas",
         "change": "Cambio",
+        "aiRevenue": "Ingresos de IA · {weeks} semanas",
+        "aiRevenueWhy": "De dónde salen los ingresos de IA",
+        "aiRevenueInfo": "Lo que compraron las visitas de asistentes de IA en las últimas {weeks} semanas, tal como Google Analytics registra las compras. Cada marca está en su propia moneda de Analytics, así que las marcas no se suman. La línea de abajo compara con las {weeks} semanas anteriores. Un guion significa que no hay datos de Analytics o compras desde la IA.",
         "lost": "Prompts perdidos",
         "actions": "Acciones abiertas",
         "report": "Último informe",
@@ -23035,6 +23077,7 @@
       "rowFailed": "No se pudieron leer las cifras de esta marca",
       "trendLabel": "Visibilidad por semana: {values}",
       "changeLabel": "{change} puntos desde la semana pasada",
+      "revenueChangeLabel": "{change} frente a las semanas anteriores",
       "noReport": "Aún no hay informe",
       "footer": "Haga clic en una fila para abrir la Visibilidad de la marca. La línea muestra la visibilidad de las últimas {weeks} semanas, cada marca en su propia escala.",
       "loadFailed": "No se pudo cargar la cartera.",

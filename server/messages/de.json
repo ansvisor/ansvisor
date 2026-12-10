@@ -84,6 +84,14 @@
       "more": "und {count} weitere",
       "button": "{count, plural, one {Audit öffnen} other {Website-Audit öffnen}}"
     },
+    "threshold": {
+      "subject": "{brand}: Sichtbarkeitswert {score}, unter Ihrer Grenze von {threshold}",
+      "title": "Der Sichtbarkeitswert von {brand} ist unter {threshold} gefallen",
+      "line": "Der Sichtbarkeitswert von {brand} der letzten 7 Tage liegt bei {score}, unter der für diese Marke festgelegten Warngrenze von {threshold}.",
+      "once": "Solange der Wert unter {threshold} bleibt, erhalten Sie diese E-Mail nicht erneut. Sobald er wieder bei {threshold} oder darüber liegt, wird der nächste Rückgang wieder gemeldet.",
+      "button": "Markensichtbarkeit öffnen",
+      "why": "Sie erhalten diese E-Mail, weil die Warnung zum Sichtbarkeitswert für {brand} aktiviert ist."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} {status}",
       "subjectMany": "{brand}: {count, plural, one {# Agent-Lauf beendet} other {# Agent-Läufe beendet}}",

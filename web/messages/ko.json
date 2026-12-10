@@ -20356,6 +20356,7 @@
       "executive_summary": "임원용",
       "competitor_benchmark": "경쟁사",
       "citation_sources": "인용",
+      "board_report": "이사회",
       "custom": "사용자 지정"
     },
     "scheduled": {
@@ -20419,6 +20420,10 @@
       "citation_sources": {
         "name": "인용 및 출처 보고서",
         "description": "AI 엔진이 브랜드와 관련하여 인용하는 도메인 및 출처 유형입니다."
+      },
+      "board_report": {
+        "name": "이사회 보고서",
+        "description": "이사회를 위한 한 페이지: KPI, 추이, 점유율, AI 트래픽, AI 매출."
       }
     },
     "sections": {
@@ -20430,6 +20435,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "fan-out",
       "aiTraffic": "AI 트래픽",
+      "aiRevenue": "AI 매출",
       "aiPipeline": "AI 유입 파이프라인",
       "shoppingVisibility": "제품 가시성",
       "auditScore": "감사 점수",
@@ -20489,6 +20495,11 @@
     "aiTrafficNew": "신규",
     "aiTrafficLowSample": "표본 부족",
     "aiTrafficLowSampleHint": "이번 기간 또는 이전 기간의 방문 수가 30회 미만이므로 % 변화율이 왜곡될 수 있습니다.",
+    "aiRevenue": {
+      "title": "AI 매출",
+      "from": "Google Analytics 기준",
+      "line": "{sessions, plural, other {AI 세션 #건}}의 구매 금액(Analytics 속성 통화) · 이전 기간 {before}"
+    },
     "shoppingVisibility": "제품 가시성",
     "auditScore": "사이트 감사 점수",
     "auditedOn": "감사 일시:",
@@ -21054,6 +21065,10 @@
           "name": "일간 펄스",
           "description": "각 브랜드가 AI 답변에 어떻게 노출되었는지 알려드립니다: 가시성 점수, 언급, 인용, 주요 소식과 경고."
         },
+        "visibility_threshold": {
+          "name": "가시성 점수 알림",
+          "description": "브랜드의 가시성 점수가 관리자와 매니저가 설정한 기준 아래로 떨어졌습니다. 하락할 때마다 한 번."
+        },
         "traffic_digest": {
           "name": "주간 요약",
           "description": "지난주 AI 방문을 한 줄로 요약하고 상위 3개 변화를 알려드립니다. 매주 월요일."
@@ -21140,6 +21155,30 @@
       "loadFailed": "이메일 설정을 불러오지 못했습니다.",
       "turnOffAll": "선택 이메일 모두 끄기",
       "turnedOff": "선택 이메일이 모두 끔으로 설정되었습니다. 유지하려면 변경 사항을 저장하세요."
+    },
+    "visibilityAlerts": {
+      "title": "가시성 점수 알림",
+      "editors": "관리자 및 매니저",
+      "description": "브랜드의 가시성 점수에 100점 만점 기준을 설정하세요. 최근 7일 점수가 기준 아래로 떨어지면 브랜드 담당자에게 이메일이 한 통 발송됩니다. 각자 내 이메일에서 끌 수 있습니다.",
+      "line": "다음 점수 미만 시 알림",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "저장",
+      "remove": "삭제",
+      "saved": "{brand}의 알림 기준을 저장했습니다",
+      "removed": "{brand}의 알림을 삭제했습니다",
+      "saveFailed": "알림을 저장하지 못했습니다. 다시 시도해 주세요.",
+      "loadFailed": "가시성 점수 알림을 불러오지 못했습니다.",
+      "invalid": "1에서 100 사이의 정수를 입력하거나, 알림이 필요 없으면 비워 두세요.",
+      "noBrands": "알림을 설정하려면 브랜드를 추가하세요.",
+      "status": {
+        "none": "설정된 알림이 없습니다.",
+        "pending": "하루 한 번, 다음 일일 확인부터 확인합니다.",
+        "noAnswers": "{checked} 확인: 최근 7일간 답변이 없습니다.",
+        "above": "{checked} 확인: 점수 {score}, 기준 이상입니다.",
+        "below": "{checked} 확인: 점수 {score}, 기준 미만입니다. 다음 일일 확인 때 이메일이 발송됩니다.",
+        "alerted": "{sent}에 이메일을 보냈습니다. 점수가 {threshold} 미만인 동안에는 다시 보내지 않으며, 점수가 회복되면 알림이 다시 켜집니다."
+      }
     },
     "outsideEmails": {
       "title": "워크스페이스 외부 사용자에게 보내기",
@@ -22972,6 +23011,9 @@
         "owner": "담당자",
         "visibility": "가시성 · {weeks}주",
         "change": "변화",
+        "aiRevenue": "AI 매출 · {weeks}주",
+        "aiRevenueWhy": "AI 매출의 출처",
+        "aiRevenueInfo": "AI 어시스턴트에서 온 방문이 최근 {weeks}주 동안 구매한 금액으로, Google Analytics가 기록한 구매 기준입니다. 브랜드마다 Analytics 통화가 다르므로 브랜드를 합산하지 않습니다. 아래 줄은 그 이전 {weeks}주와 비교합니다. 대시(—)는 Analytics 데이터가 없거나 AI를 통한 구매가 없다는 뜻입니다.",
         "lost": "잃은 프롬프트",
         "actions": "열린 액션",
         "report": "최근 보고서",
@@ -23006,6 +23048,7 @@
       "rowFailed": "이 브랜드의 수치를 읽지 못했습니다",
       "trendLabel": "주별 가시성: {values}",
       "changeLabel": "지난주 대비 {change}점",
+      "revenueChangeLabel": "이전 기간 대비 {change}",
       "noReport": "아직 보고서 없음",
       "footer": "행을 클릭하면 브랜드의 가시성이 열립니다. 선은 최근 {weeks}주의 가시성이며, 브랜드마다 자체 범위로 표시됩니다.",
       "loadFailed": "포트폴리오를 불러오지 못했습니다.",

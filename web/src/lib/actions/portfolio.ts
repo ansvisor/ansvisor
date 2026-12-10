@@ -9,7 +9,9 @@ import { parseLostPrompts, summarizeLost } from '@/lib/lost-prompts';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
 import {
   normalizeClientGroup,
+  revenueWindows,
   weekWindows,
+  type AiRevenue,
   type DayRange,
   type PortfolioBrand,
 } from '@/lib/portfolio';
@@ -25,14 +27,19 @@ import {
  *   view stored per brand after its rollups refresh (00595), so the page
  *   doesn't work each brand's week out on every open;
  * - open actions: new, in progress or on hold, as the Action Center counts;
- * - the latest report's date.
+ * - the latest report's date;
+ * - AI revenue: what AI visits bought over the last four weeks and the four
+ *   before, from Google Analytics' daily rows (ga_traffic_totals, as AI
+ *   Traffic reads them), only for a brand with Analytics data.
  *
- * A brand whose figures can't be read is marked failed; the others show.
+ * A brand whose figures can't be read is marked failed; the others show. AI
+ * revenue is extra: if it can't be read, the row shows "—" there and the
+ * rest of its figures.
  */
 
 type Client = Awaited<ReturnType<typeof dbClient>>;
 
-/** Brands read at once: each takes seven small reads. */
+/** Brands read at once: each takes seven small reads, and three more with Analytics. */
 const AT_ONCE = 4;
 
 interface BrandRow {
@@ -101,6 +108,51 @@ async function lastReport(supabase: Client, brandId: string): Promise<string | n
   return (data?.[0]?.created_at as string | undefined) ?? null;
 }
 
+/** Cents at most: summed floats can carry noise past them. */
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+async function windowRevenue(supabase: Client, brandId: string, window: DayRange) {
+  const { data, error } = await supabase
+    .rpc('ga_traffic_totals', {
+      p_brand_id: brandId,
+      p_since: window.dayFrom,
+      p_until: window.dayTo,
+    })
+    .single();
+  if (error) throw new Error(error.message);
+  return Number((data as { ai_revenue?: number | null } | null)?.ai_revenue) || 0;
+}
+
+/**
+ * AI revenue for the column; null without Analytics data, with no purchases
+ * from AI in either window, or when it can't be read (logged).
+ */
+async function aiRevenue(
+  supabase: Client,
+  brandId: string,
+  weeks: DayRange[],
+): Promise<AiRevenue | null> {
+  try {
+    const { data: seen, error } = await supabase
+      .from('ga_ai_traffic_stats')
+      .select('id')
+      .eq('brand_id', brandId)
+      .limit(1);
+    if (error) throw new Error(error.message);
+    if (!seen?.length) return null;
+    const windows = revenueWindows(weeks);
+    const [current, previous] = await Promise.all([
+      windowRevenue(supabase, brandId, windows.current),
+      windowRevenue(supabase, brandId, windows.previous),
+    ]);
+    if (current <= 0 && previous <= 0) return null;
+    return { current: round2(current), previous: round2(previous) };
+  } catch (err) {
+    console.error('[portfolio] AI revenue read failed', brandId, err);
+    return null;
+  }
+}
+
 async function brandFigures(
   supabase: Client,
   brand: BrandRow,
@@ -117,11 +169,12 @@ async function brandFigures(
     ownerId: brand.owner_id ?? null,
   };
   try {
-    const [trend, lost, actions, report] = await Promise.all([
+    const [trend, lost, actions, report, revenue] = await Promise.all([
       Promise.all(weeks.map((week) => weekScore(supabase, brand.id, week))),
       lostPrompts(supabase, brand.id),
       openActions(supabase, brand.id),
       lastReport(supabase, brand.id),
+      aiRevenue(supabase, brand.id, weeks),
     ]);
     const visibility = trend[trend.length - 1];
     const before = trend[trend.length - 2];
@@ -136,6 +189,7 @@ async function brandFigures(
       lostPrompts: lost,
       openActions: actions,
       lastReport: report,
+      aiRevenue: revenue,
       failed: false,
     };
   } catch (err) {
@@ -148,6 +202,7 @@ async function brandFigures(
       lostPrompts: null,
       openActions: null,
       lastReport: null,
+      aiRevenue: null,
       failed: true,
     };
   }

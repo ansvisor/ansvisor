@@ -20390,6 +20390,7 @@
       "executive_summary": "Direzionale",
       "competitor_benchmark": "Concorrenza",
       "citation_sources": "Citazioni",
+      "board_report": "CdA",
       "custom": "Personalizzato"
     },
     "scheduled": {
@@ -20453,6 +20454,10 @@
       "citation_sources": {
         "name": "Report su Citazioni e fonti",
         "description": "Quali domini e tipi di fonti vengono citati dai motori di IA per il tuo brand."
+      },
+      "board_report": {
+        "name": "Report per il CdA",
+        "description": "Una pagina per il consiglio di amministrazione: KPI, trend, share of voice, traffico IA e ricavi da IA."
       }
     },
     "sections": {
@@ -20464,6 +20469,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Traffico IA",
+      "aiRevenue": "Ricavi da IA",
       "aiPipeline": "Pipeline generata da IA",
       "shoppingVisibility": "Visibilità del prodotto",
       "auditScore": "Punteggio Audit",
@@ -20523,6 +20529,11 @@
     "aiTrafficNew": "nuovo",
     "aiTrafficLowSample": "Campione ridotto",
     "aiTrafficLowSampleHint": "Meno di 30 visite in questo periodo o in quello precedente, quindi una variazione in % potrebbe trarre in inganno.",
+    "aiRevenue": {
+      "title": "Ricavi da IA",
+      "from": "Da Google Analytics",
+      "line": "Ciò che hanno acquistato {sessions, plural, one {# sessione IA} other {# sessioni IA}}, nella valuta della proprietà Analytics · {before} il periodo precedente"
+    },
     "shoppingVisibility": "Visibilità dei prodotti",
     "auditScore": "Punteggio Audit del sito",
     "auditedOn": "Data dell'Audit",
@@ -21088,6 +21099,10 @@
           "name": "Daily Pulse",
           "description": "Come ogni brand è apparso nelle risposte IA: punteggio di Visibilità, menzioni, citazioni, aspetti positivi e avvisi."
         },
+        "visibility_threshold": {
+          "name": "Avviso sul punteggio di Visibilità",
+          "description": "Il punteggio di Visibilità del brand è sceso sotto la soglia impostata dai suoi Admin e Manager. Una volta per ogni calo."
+        },
         "traffic_digest": {
           "name": "Riepilogo settimanale",
           "description": "Le visite IA della settimana scorsa in una riga, con le tre principali variazioni. Il lunedì."
@@ -21174,6 +21189,30 @@
       "loadFailed": "Impossibile caricare le tue preferenze e-mail.",
       "turnOffAll": "Disattiva tutte le e-mail facoltative",
       "turnedOff": "Tutte le e-mail facoltative sono impostate su Disattivato. Salva le modifiche per confermare."
+    },
+    "visibilityAlerts": {
+      "title": "Avvisi sul punteggio di Visibilità",
+      "editors": "Admin e Manager",
+      "description": "Imposta una soglia per il punteggio di Visibilità di un brand, su 100. Quando il punteggio degli ultimi 7 giorni scende sotto, le persone del brand ricevono un’e-mail. Ognuno può disattivarla in Le tue e-mail.",
+      "line": "Avvisa sotto",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Salva",
+      "remove": "Rimuovi",
+      "saved": "Soglia di avviso salvata per {brand}",
+      "removed": "Avviso rimosso per {brand}",
+      "saveFailed": "Impossibile salvare l’avviso. Riprova.",
+      "loadFailed": "Impossibile caricare gli avvisi sul punteggio di Visibilità.",
+      "invalid": "Inserisci un numero intero da 1 a 100, oppure lascia vuoto per nessun avviso.",
+      "noBrands": "Aggiungi un brand per impostarne l’avviso.",
+      "status": {
+        "none": "Nessun avviso.",
+        "pending": "Controllato una volta al giorno, dal prossimo controllo giornaliero.",
+        "noAnswers": "Controllato il {checked}: nessuna risposta negli ultimi 7 giorni.",
+        "above": "Controllato il {checked}: punteggio {score}, pari o sopra la soglia.",
+        "below": "Controllato il {checked}: punteggio {score}, sotto la soglia. L’e-mail parte al prossimo controllo giornaliero.",
+        "alerted": "E-mail inviata il {sent}. Nessun’altra finché il punteggio resta sotto {threshold}; l’avviso si riattiva quando risale."
+      }
     },
     "outsideEmails": {
       "title": "Invia a persone esterne al workspace",
@@ -23006,6 +23045,9 @@
         "owner": "Responsabile",
         "visibility": "Visibilità · {weeks} settimane",
         "change": "Variazione",
+        "aiRevenue": "Ricavi da IA · {weeks} settimane",
+        "aiRevenueWhy": "Da dove vengono i ricavi da IA",
+        "aiRevenueInfo": "Ciò che hanno acquistato le visite dagli assistenti IA nelle ultime {weeks} settimane, come Google Analytics registra gli acquisti. Ogni brand è nella propria valuta di Analytics, quindi i brand non vengono sommati. La riga sotto confronta con le {weeks} settimane precedenti. Un trattino indica nessun dato di Analytics o nessun acquisto dall'IA.",
         "lost": "Prompt persi",
         "actions": "Azioni aperte",
         "report": "Ultimo report",
@@ -23040,6 +23082,7 @@
       "rowFailed": "Impossibile leggere i dati di questo brand",
       "trendLabel": "Visibilità per settimana: {values}",
       "changeLabel": "{change} punti dalla settimana scorsa",
+      "revenueChangeLabel": "{change} rispetto alle settimane precedenti",
       "noReport": "Ancora nessun report",
       "footer": "Fai clic su una riga per aprire la Visibilità del brand. La linea mostra la visibilità delle ultime {weeks} settimane, ogni brand sulla propria scala.",
       "loadFailed": "Impossibile caricare il portafoglio.",
