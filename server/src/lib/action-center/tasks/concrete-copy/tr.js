@@ -549,4 +549,113 @@ export default {
     other: 'Önerilen diğer {n} bağlantıyı da aynı şekilde kontrol edin, uymayanları çıkarın',
   },
   'review_link_plan.doneWhen': 'Önerilen bağlantılardan uyanları tuttunuz ve gerisini çıkardınız.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    other: 'AI yanıtlarında {competitor} markasından {them} kez bahsediliyor, sizden {you} kez',
+  },
+  'rival.figure.cited': {
+    other: '{competitor} markası {them} yanıtta kaynak gösteriliyor, siz {you} yanıtta',
+  },
+  'rival.figure.rose': {
+    other: '{competitor} markasının bahsedilme sayısı {before} iken {now} oldu',
+  },
+  'rival.figure.surge':
+    '{competitor} markasının görünürlük puanı bir haftada {before} iken {now} oldu',
+  'rival.figure.crossed':
+    '{competitor} markasının görünürlük puanı {them} ile sizinkinin ({you}) üzerinde',
+  'rival.lead':
+    '{leadQ} için yanıtlarda{leadOn} {competitor} markasının ortalama konumu {them}; sizinki {you}',
+  'rival.lead.absent':
+    '{leadQ} için yanıtlarda{leadOn} {competitor} markasının ortalama konumu {them}; siz ise anılmıyorsunuz',
+  'rival.sources': {
+    other:
+      '{competitor} markasını anıp sizi anmayan yanıtlarda en çok {sources} kaynak gösteriliyor',
+  },
+  'rival.cited':
+    "{competitor} markasının {rivalPage} sayfası, Prompt'larınıza verilen yanıtlarda ilk kez {day} tarihinde kaynak gösterildi",
+  'rival.changed': '{competitor} markası {rivalPage} sayfasını {day} tarihinde değiştirdi',
+  'rival.changed.checks':
+    '{competitor} markası {rivalPage} sayfasını {day} tarihinde değiştirdi ve şunları ekledi: {checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    '{competitor} markasının sizden önce anıldığı yerleri görün',
+  'analyze_competitor_visibility.where': 'Rakipler',
+  'analyze_competitor_visibility.how.prompts':
+    "{competitor} markasının anılıp sizin anılmadığınız Prompt'ları açın",
+  'analyze_competitor_visibility.doneWhen.rival':
+    "{competitor} markasının anılıp sizin anılmadığınız Prompt'ları listeleyebiliyorsunuz.",
+
+  'analyze_competitor_content.title.rival':
+    'AI yanıtlarında kaynak gösterilen {competitor} sayfalarını okuyun',
+  'analyze_competitor_content.title.rivalPageOnly':
+    '{competitor} markasının kaynak gösterilen {rivalPage} sayfasını okuyun',
+  'analyze_competitor_content.where': 'Rakipler',
+  'analyze_competitor_content.how.openRival':
+    'AI yanıtlarında kaynak gösterilen {competitor} sayfalarını açın',
+
+  'validate_competitive_gap.title.rival': '{competitor} ile aranızdaki farkı yeniden kontrol edin',
+  'validate_competitive_gap.where': 'Rakipler',
+  'validate_competitive_gap.how.wait':
+    'Değişiklikleriniz yayına girdikten sonra iki hafta bekleyin',
+  'validate_competitive_gap.how.compare': 'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    'Adınız en az {competitor} markası kadar sık anılıyor.',
+
+  'prioritize_targets.rival.title':
+    '{competitor} markasının en büyük farkla önde olduğu Prompt ile başlayın: {leadQ}',
+  'prioritize_targets.rival.where': 'Rakipler',
+  'prioritize_targets.rival.how.others': {
+    other: "Ardından önde olduğu diğer {n} Prompt'u ele alın, en büyük farktan başlayarak",
+  },
+  'prioritize_targets.rival.doneWhen': "Üzerinde çalışacağınız Prompt'lar sıralı olarak elinizde.",
+
+  'analyze_competitor_citations.title': '{competitor} markasını anıp sizi anmayan kaynakları görün',
+  'analyze_competitor_citations.where': 'Atıflar',
+  'analyze_competitor_citations.how.open':
+    '{q} için {competitor} markasını anıp sizi anmayan yanıtları açın{on}',
+  'analyze_competitor_citations.how.openRival':
+    '{competitor} markasını anıp sizi anmayan yanıtları açın',
+  'analyze_competitor_citations.how.note':
+    'Kaynak gösterdikleri sayfaların kime ait olduğunu not edin: bir yayın, bir inceleme sitesi, bir forum ya da {competitor} markasının kendisi',
+  'analyze_competitor_citations.doneWhen':
+    '{competitor} markasını anıp sizi anmayan kaynakları biliyorsunuz.',
+
+  'identify_citation_gaps.title.sources':
+    'Şu kaynakların {competitor} markası hakkında söyleyip sizin hakkınızda söylemediklerini bulun: {sources}',
+  'identify_citation_gaps.title': '{competitor} markasını anıp sizi hiç anmayan kaynakları bulun',
+  'identify_citation_gaps.where': 'Atıflar',
+  'identify_citation_gaps.how.each': 'Her birinde {competitor} markasını anan sayfaları bulun',
+  'identify_citation_gaps.how.missing':
+    'Bu sayfaların {competitor} markası hakkında söyleyip sizin hakkınızda söylemediklerini not edin',
+  'identify_citation_gaps.doneWhen':
+    'Her kaynak için {competitor} markasını anan sayfa ve bu sayfanın ne söylediği elinizde.',
+
+  'identify_target_sources.title':
+    'Önce kazanmak istediğiniz kaynakları seçin, {source} sitesinden başlayarak',
+  'identify_target_sources.how.first': {
+    other:
+      '{source} sitesi, {competitor} markasını anıp sizi anmayan {read} yanıtın {n} tanesinde kaynak gösteriliyor',
+  },
+  'identify_target_sources.how.firstAny':
+    '{competitor} markasını anıp sizi anmayan yanıtlarda en çok {source} sitesi kaynak gösteriliyor',
+  'identify_target_sources.how.others': 'Ardından şunlara geçin: {others}',
+  'identify_target_sources.how.kind':
+    'Her birinin ne tür bir site olduğunu not edin: yayın, inceleme sitesi, forum ya da başvuru kaynağı',
+  'identify_target_sources.doneWhen': 'Üzerinde çalışacağınız kaynaklar sıralı olarak elinizde.',
+
+  'strengthen_reference_asset.title.page':
+    '{page} sayfasını, diğer sitelerin {q} için kaynak gösterebileceği sayfa hâline getirin',
+  'strengthen_reference_asset.title':
+    'Diğer sitelerin {q} için kaynak gösterebileceği bir sayfa hazırlayın',
+  'strengthen_reference_asset.how.sources':
+    'Şu kaynakların {competitor} markasını anarken dayandığı bilgileri ve karşılaştırmaları ekleyin: {sources}',
+  'strengthen_reference_asset.how.facts':
+    'Başkalarının alıntılayabileceği bilgiler, rakamlar ve karşılaştırmalar ekleyin',
+  'strengthen_reference_asset.how.public':
+    'Sayfayı herkese açık, güncel ve kolay alıntılanabilir tutun, ardından yayımlayın',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} sayfasında, bir kaynağın {q} için alıntılayabileceği bilgiler var.',
+  'strengthen_reference_asset.doneWhen':
+    'Sayfalarınızdan birinde, bir kaynağın {q} için alıntılayabileceği bilgiler var.',
 };

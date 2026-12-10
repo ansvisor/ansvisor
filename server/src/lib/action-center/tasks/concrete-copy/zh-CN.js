@@ -407,4 +407,76 @@ export default {
   'review_link_plan.how.reason.new_page': '{linkTarget} 是新页面，AI 还没有为其带来访问',
   'review_link_plan.how.others': { other: '用同样的方法检查其余 {n} 个建议链接，不合适的就删掉' },
   'review_link_plan.doneWhen': '您已保留合适的建议链接，并删掉了其余链接。',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': { other: '{competitor} 在 AI 回答中的提及次数为 {them}，您为 {you}' },
+  'rival.figure.cited': { other: '{competitor} 在 {them} 条回答中被引用，您在 {you} 条中被引用' },
+  'rival.figure.rose': { other: '{competitor} 的提及次数从 {before} 增至 {now}' },
+  'rival.figure.surge': '{competitor} 的可见度得分在一周内从 {before} 升至 {now}',
+  'rival.figure.crossed': '{competitor} 的可见度得分为 {them}，高于您的 {you}',
+  'rival.lead': '在 {leadQ} 的回答{leadOn}中，{competitor} 的平均排名为 {them}，您为 {you}',
+  'rival.lead.absent':
+    '在 {leadQ} 的回答{leadOn}中，{competitor} 的平均排名为 {them}，而您未被提及',
+  'rival.sources': { other: '在提及 {competitor} 却未提及您的回答中，被引用最多的是 {sources}' },
+  'rival.cited': '{competitor} 的页面 {rivalPage} 于 {day} 首次在您的 Prompt 回答中被引用',
+  'rival.changed': '{competitor} 于 {day} 修改了 {rivalPage}',
+  'rival.changed.checks': '{competitor} 于 {day} 修改了 {rivalPage}，新增了 {checks}',
+
+  'analyze_competitor_visibility.title.rival': '查看 {competitor} 在哪些地方排在您前面被提及',
+  'analyze_competitor_visibility.where': '竞争对手',
+  'analyze_competitor_visibility.how.prompts': '打开 {competitor} 被提及而您未被提及的 Prompt',
+  'analyze_competitor_visibility.doneWhen.rival':
+    '您能列出 {competitor} 被提及而您未被提及的 Prompt。',
+
+  'analyze_competitor_content.title.rival': '阅读 AI 为 {competitor} 引用的页面',
+  'analyze_competitor_content.title.rivalPageOnly': '阅读 {competitor} 被引用的页面 {rivalPage}',
+  'analyze_competitor_content.where': '竞争对手',
+  'analyze_competitor_content.how.openRival': '打开 AI 为 {competitor} 引用的页面',
+
+  'validate_competitive_gap.title.rival': '再次检查与 {competitor} 的差距',
+  'validate_competitive_gap.where': '竞争对手',
+  'validate_competitive_gap.how.wait': '更改上线后等待两周',
+  'validate_competitive_gap.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_competitive_gap.doneWhen.rival': '您被提及的频率至少与 {competitor} 一样高。',
+
+  'prioritize_targets.rival.title': '从 {competitor} 领先最多的 {leadQ} 开始',
+  'prioritize_targets.rival.where': '竞争对手',
+  'prioritize_targets.rival.how.others': {
+    other: '然后处理它领先的其余 {n} 个 Prompt，领先幅度最大的优先',
+  },
+  'prioritize_targets.rival.doneWhen': '您已确定要处理的 Prompt 及其顺序。',
+
+  'analyze_competitor_citations.title': '查看哪些来源引用了 {competitor} 却未引用您',
+  'analyze_competitor_citations.where': '引用',
+  'analyze_competitor_citations.how.open':
+    '打开 {q} 的回答{on}中提及 {competitor} 却未提及您的回答',
+  'analyze_competitor_citations.how.openRival': '打开提及 {competitor} 却未提及您的回答',
+  'analyze_competitor_citations.how.note':
+    '记下它们引用的页面属于谁：媒体、评测网站、论坛，还是 {competitor} 自己',
+  'analyze_competitor_citations.doneWhen': '您知道哪些来源引用了 {competitor} 却未引用您。',
+
+  'identify_citation_gaps.title.sources': '找出 {sources} 提到 {competitor} 而未提到您的内容',
+  'identify_citation_gaps.title': '找出引用 {competitor} 却从未引用您的来源',
+  'identify_citation_gaps.where': '引用',
+  'identify_citation_gaps.how.each': '在每个来源上，找到提及 {competitor} 的页面',
+  'identify_citation_gaps.how.missing': '记下它们对 {competitor} 说了什么、而对您没有说的内容',
+  'identify_citation_gaps.doneWhen': '对每个来源，您都掌握了提及 {competitor} 的页面及其内容。',
+
+  'identify_target_sources.title': '选出要优先争取的来源，从 {source} 开始',
+  'identify_target_sources.how.first': {
+    other: '在提及 {competitor} 却未提及您的 {read} 条回答中，有 {n} 条引用了 {source}',
+  },
+  'identify_target_sources.how.firstAny':
+    '在提及 {competitor} 却未提及您的回答中，{source} 被引用最多',
+  'identify_target_sources.how.others': '然后是 {others}',
+  'identify_target_sources.how.kind': '记下每个网站的类型：媒体、评测网站、论坛或参考资料',
+  'identify_target_sources.doneWhen': '您已确定要处理的来源及其顺序。',
+
+  'strengthen_reference_asset.title.page': '让 {page} 成为来源在 {q} 上可以引用的页面',
+  'strengthen_reference_asset.title': '打造一个来源在 {q} 上可以引用的页面',
+  'strengthen_reference_asset.how.sources': '补充 {sources} 引用 {competitor} 时所依据的事实和对比',
+  'strengthen_reference_asset.how.facts': '补充他人可以引用的事实、数据和对比',
+  'strengthen_reference_asset.how.public': '保持页面公开、及时更新且易于引用，然后发布',
+  'strengthen_reference_asset.doneWhen.page': '{page} 上有来源可在 {q} 上引用的事实。',
+  'strengthen_reference_asset.doneWhen': '您有一个页面包含来源可在 {q} 上引用的事实。',
 };

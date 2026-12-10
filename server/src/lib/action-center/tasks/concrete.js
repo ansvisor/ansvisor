@@ -22,6 +22,7 @@ import { COPY } from './concrete-copy/index.js';
 import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 import { pageFacts, robotsTxtOf } from './page-facts.js';
 import { trafficFacts } from './traffic-facts.js';
+import { competitorFacts } from './competitor-facts.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -95,11 +96,13 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     entity === 'prompts' ? Number(payload.targetCount) || 0 : 0,
     traffic?.citableTotal ?? 0,
   );
+  const ahead = competitorFacts(payload, signals);
   const competitors = unique([
     ...list(payload.competitorNames).map(str),
     str(payload.competitorName),
     ...named('competitors'),
     ...evidence.competitors.map((c) => c.name),
+    str(ahead?.name),
   ]);
   const platforms = unique(
     [
@@ -119,7 +122,12 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     competitor: competitors[0] ?? null,
     rivalPage,
     platforms: platforms.slice(0, 3),
-    page: onePage(payload) ?? (evidence.pages.length === 1 ? evidence.pages[0].url : null),
+    page:
+      onePage(payload) ??
+      (evidence.pages.length === 1 ? evidence.pages[0].url : null) ??
+      // A competitor action: the brand's page for its first prompt, as the
+      // prompt's Target URLs name it (AC queue 3, work-context.js).
+      (list(work?.targetPages).find((row) => row?.prompt === prompts[0])?.url || null),
     topic: str(payload.topicName) || named('topics')[0] || evidence.topics[0]?.name || null,
     domains: evidence.domains.map((d) => d.domain).slice(0, 3),
     creates,
@@ -129,6 +137,8 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     // A page action's pages and what the audit found on them (page-facts.js).
     tech: pageFacts(payload, work),
     traffic,
+    // A competitor action's figures, lead, sources and page events (competitor-facts.js).
+    rival: ahead,
     site: work
       ? {
           type: str(work.siteType) || null,
@@ -182,12 +192,22 @@ function subjectOf(f, words) {
  */
 const BUILDERS = {
   analyze_competitor_visibility: (f, s, ctx) => {
-    if (!f.competitor || !s) return null;
+    if (!f.competitor) return null;
     const { t } = ctx;
+    const { figure, lead } = ctx.rival;
+    // The competitor alone (AC queue 3): where it is named and the brand isn't.
+    if (!s) {
+      return {
+        title: t('title.rival'),
+        where: t('where'),
+        how: [figure, lead, t('how.prompts')],
+        doneWhen: t('doneWhen.rival'),
+      };
+    }
     return {
       title: t('title'),
       where: ctx.answers,
-      how: [t('how.open'), t('how.mark'), t('how.pages')],
+      how: [figure, lead, t('how.open'), t('how.mark'), t('how.pages')],
       doneWhen: t('doneWhen'),
     };
   },
@@ -202,13 +222,25 @@ const BUILDERS = {
     };
   },
   analyze_competitor_content: (f, s, ctx) => {
-    if (!f.competitor || !s) return null;
+    if (!f.competitor) return null;
     const { t } = ctx;
+    const { cited, changed } = ctx.rival;
+    const rivalPage = f.rivalPage ? pageName(f.rivalPage) : null;
+    let title;
+    if (s) title = rivalPage ? t('title.rivalPage', { rivalPage }) : t('title');
+    else title = rivalPage ? t('title.rivalPageOnly', { rivalPage }) : t('title.rival');
     return {
-      title: f.rivalPage ? t('title.rivalPage', { rivalPage: pageName(f.rivalPage) }) : t('title'),
-      where: f.rivalPage ?? ctx.answers,
+      title,
+      where: f.rivalPage ?? ctx.answers ?? t('where'),
       how: [
-        f.rivalPage ? t('how.openRivalPage', { url: f.rivalPage }) : t('how.openCited'),
+        f.rivalPage
+          ? t('how.openRivalPage', { url: f.rivalPage })
+          : s
+            ? t('how.openCited')
+            : t('how.openRival'),
+        // What happened to its pages lately (AC queue 3).
+        cited,
+        changed,
         t('how.list'),
         t('how.keep'),
       ],
@@ -421,12 +453,21 @@ const BUILDERS = {
     };
   },
   validate_competitive_gap: (f, s, ctx) => {
-    if (!f.competitor || !s) return null;
+    if (!f.competitor) return null;
     const { t } = ctx;
+    const { figure } = ctx.rival;
+    if (!s) {
+      return {
+        title: t('title.rival'),
+        where: t('where'),
+        how: [t('how.wait'), figure ? t('how.compare', { figure }) : null],
+        doneWhen: t('doneWhen.rival'),
+      };
+    }
     return {
       title: t('title'),
       where: ctx.answers,
-      how: [t('how.open'), t('how.count')],
+      how: [t('how.open'), t('how.count'), figure ? t('how.compare', { figure }) : null],
       doneWhen: t('doneWhen'),
     };
   },
@@ -598,6 +639,65 @@ const BUILDERS = {
     };
   },
 
+  // The competitor tasks (AC queue 3, 12-10): the competitor, the sources
+  // cited in the answers it wins, and the brand's page for its prompt.
+  analyze_competitor_citations: (f, s, ctx) => {
+    if (!f.competitor) return null;
+    const { t } = ctx;
+    const { figure, sources } = ctx.rival;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [
+        figure && f.rival?.figure?.kind === 'cited' ? figure : null,
+        sources,
+        f.prompt ? t('how.open') : t('how.openRival'),
+        t('how.note'),
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  identify_citation_gaps: (f, s, ctx) => {
+    if (!f.competitor) return null;
+    const { t } = ctx;
+    const named = list(f.rival?.sources).length > 0;
+    return {
+      title: named ? t('title.sources') : t('title'),
+      where: named ? `https://${f.rival.sources[0].domain}` : t('where'),
+      how: [t('how.each'), t('how.missing')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  identify_target_sources: (f, s, ctx) => {
+    const sources = list(f.rival?.sources);
+    if (!f.competitor || sources.length === 0) return null;
+    const { t } = ctx;
+    const [top, ...others] = sources;
+    return {
+      title: t('title'),
+      where: `https://${top.domain}`,
+      how: [
+        top.answers !== null && top.read !== null
+          ? t('how.first', { n: top.answers, read: top.read })
+          : t('how.firstAny'),
+        others.length ? t('how.others', { others: ctx.and(others.map((o) => o.domain)) }) : null,
+        t('how.kind'),
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  strengthen_reference_asset: (f, s, ctx) => {
+    if (!s) return null;
+    const { t } = ctx;
+    const cite = f.competitor && list(f.rival?.sources).length > 0;
+    return {
+      title: f.page ? t('title.page') : t('title'),
+      where: f.page ?? s,
+      how: [cite ? t('how.sources') : t('how.facts'), t('how.public')],
+      doneWhen: f.page ? t('doneWhen.page') : t('doneWhen'),
+    };
+  },
+
   // The technical and Site Audit tasks (AC queue 1, 12-10): the pages by
   // path, and what the audit or the nightly checks found on them.
   analyze_site_audit: (f, s, ctx) => {
@@ -611,8 +711,17 @@ const BUILDERS = {
     };
   },
   prioritize_targets: (f, s, ctx) => {
-    if (!f.tech || f.tech.total < 2) return null;
     const { t } = ctx;
+    // A competitor's prompts (AC queue 3): the one it leads most on first.
+    if (!f.tech && f.rival?.lead && f.rival.leads > 1) {
+      return {
+        title: t('rival.title'),
+        where: t('rival.where'),
+        how: [ctx.rival.lead, t('rival.how.others', { n: f.rival.leads - 1 })],
+        doneWhen: t('rival.doneWhen'),
+      };
+    }
+    if (!f.tech || f.tech.total < 2) return null;
     return {
       title: t('pages.title'),
       where: f.tech.pages[0],
@@ -892,6 +1001,92 @@ function foldersFor(words) {
 }
 
 /**
+ * A competitor action's lines, written once for every task that shows them:
+ * how far ahead the competitor is, the prompt it leads most on, the sources
+ * behind its wins and what happened to its pages. Each null without its
+ * facts. Fills `values` with the competitor's lead prompt and sources.
+ */
+function rivalLines(rival, values, words, locale) {
+  const none = { figure: null, lead: null, sources: null, cited: null, changed: null };
+  if (!rival) return none;
+  const digits = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const fmt = (n) => (n === null || n === undefined ? null : digits.format(n));
+  const dayOf = (day) => {
+    const date = new Date(`${day}T00:00:00Z`);
+    return Number.isNaN(date.getTime())
+      ? day
+      : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+          date,
+        );
+  };
+  const competitor = values.competitor ?? rival.name;
+  const domains = rival.sources.map((source) => source.domain);
+  values.source = domains[0] ?? null;
+  values.sources = words.and(domains);
+
+  const figure = rival.figure;
+  let figureLine = null;
+  if (figure?.kind === 'mentions' || figure?.kind === 'cited') {
+    figureLine = words.t(`rival.figure.${figure.kind}`, {
+      competitor,
+      n: figure.them,
+      them: fmt(figure.them),
+      you: fmt(figure.you),
+    });
+  } else if (figure?.kind === 'rose' || figure?.kind === 'surge') {
+    figureLine = words.t(`rival.figure.${figure.kind}`, {
+      competitor,
+      n: figure.now,
+      before: fmt(figure.before),
+      now: fmt(figure.now),
+    });
+  } else if (figure?.kind === 'crossed') {
+    figureLine = words.t('rival.figure.crossed', {
+      competitor,
+      them: fmt(figure.them),
+      you: fmt(figure.you),
+    });
+  }
+
+  const lead = rival.lead;
+  if (lead) values.leadQ = words.quote(lead.prompt);
+  const leadLine =
+    lead && lead.them !== null
+      ? words.t(lead.you === null ? 'rival.lead.absent' : 'rival.lead', {
+          competitor,
+          leadQ: values.leadQ,
+          leadOn: lead.platform ? words.t('on', { platforms: lead.platform }) : '',
+          them: fmt(lead.them),
+          you: fmt(lead.you),
+        })
+      : null;
+
+  const changed = rival.changed;
+  return {
+    figure: figureLine,
+    lead: leadLine,
+    sources: domains.length
+      ? words.t('rival.sources', { competitor, sources: values.sources, n: domains.length })
+      : null,
+    cited: rival.cited
+      ? words.t('rival.cited', {
+          competitor,
+          rivalPage: pageName(rival.cited.url),
+          day: dayOf(rival.cited.day),
+        })
+      : null,
+    changed: changed
+      ? words.t(changed.gained.length ? 'rival.changed.checks' : 'rival.changed', {
+          competitor,
+          rivalPage: pageName(changed.url),
+          day: dayOf(changed.day),
+          checks: words.and(changed.gained),
+        })
+      : null,
+  };
+}
+
+/**
  * One library task, concrete: `{ title, where, how, doneWhen }`, or null
  * when the action names nothing it can be about. Written in `language`, the
  * brand's (`brands.language`); English for none or one the app lacks.
@@ -967,6 +1162,9 @@ export function concreteTask(taskKey, facts, language = 'en') {
     }
   }
 
+  // A competitor action's figures, lead, sources and page events (AC queue 3).
+  const rival = rivalLines(facts.rival, values, words, locale);
+
   // A page to write: its suggested address and why it's new (new-page.js).
   const newPage = newPageFor(facts, prompts, words, locale);
   values.path = newPage?.path ?? null;
@@ -991,6 +1189,7 @@ export function concreteTask(taskKey, facts, language = 'en') {
     newPage,
     newPageWhere: newPage?.path ? words.t('newPage.where', values) : null,
     newPageWhy,
+    rival,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;

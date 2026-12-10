@@ -461,4 +461,96 @@ export default {
     other: '他に提案された{n}件のリンクも同じように確認し、合わないものは外す',
   },
   'review_link_plan.doneWhen': '提案されたリンクのうち合うものを残し、残りを外している。',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    other: 'AIの回答での言及数は{competitor}が{them}件、自社が{you}件',
+  },
+  'rival.figure.cited': { other: '{competitor}は{them}件の回答で引用され、自社は{you}件' },
+  'rival.figure.rose': { other: '{competitor}の言及数が{before}件から{now}件に増えた' },
+  'rival.figure.surge': '{competitor}の可視性スコアが1週間で{before}から{now}に上がった',
+  'rival.figure.crossed': '{competitor}の可視性スコアは{them}で、自社の{you}を上回っている',
+  'rival.lead': '{leadQ}に対する回答{leadOn}では、{competitor}の平均掲載順位は{them}、自社は{you}',
+  'rival.lead.absent':
+    '{leadQ}に対する回答{leadOn}では、{competitor}の平均掲載順位は{them}で、自社は挙げられていない',
+  'rival.sources': {
+    other: '{competitor}が挙げられ自社が挙げられていない回答で最も多く引用されているのは{sources}',
+  },
+  'rival.cited':
+    '{competitor}のページ{rivalPage}が、{day}に自社のPromptに対する回答で初めて引用された',
+  'rival.changed': '{competitor}が{day}に{rivalPage}を変更した',
+  'rival.changed.checks': '{competitor}が{day}に{rivalPage}を変更し、次を追加した：{checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    '{competitor}が自社より先に挙げられている箇所を確認する',
+  'analyze_competitor_visibility.where': '競合他社',
+  'analyze_competitor_visibility.how.prompts':
+    '{competitor}が挙げられ、自社が挙げられていないPromptを開く',
+  'analyze_competitor_visibility.doneWhen.rival':
+    '{competitor}が挙げられ、自社が挙げられていないPromptを一覧にできる。',
+
+  'analyze_competitor_content.title.rival': 'AIが{competitor}について引用しているページを読む',
+  'analyze_competitor_content.title.rivalPageOnly':
+    '{competitor}の引用されたページ{rivalPage}を読む',
+  'analyze_competitor_content.where': '競合他社',
+  'analyze_competitor_content.how.openRival': 'AIが{competitor}について引用しているページを開く',
+
+  'validate_competitive_gap.title.rival': '{competitor}との差をもう一度確認する',
+  'validate_competitive_gap.where': '競合他社',
+  'validate_competitive_gap.how.wait': '変更が公開されてから2週間待つ',
+  'validate_competitive_gap.how.compare': 'アクション開始時と比較する：{figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    '自社が{competitor}と同じかそれ以上の頻度で挙げられている。',
+
+  'prioritize_targets.rival.title': '{competitor}のリードが最も大きい{leadQ}から始める',
+  'prioritize_targets.rival.where': '競合他社',
+  'prioritize_targets.rival.how.others': {
+    other: '続いて、この競合がリードしている残り{n}件のPromptに、リードの大きい順に取り組む',
+  },
+  'prioritize_targets.rival.doneWhen': '取り組むPromptの順番が決まっている。',
+
+  'analyze_competitor_citations.title':
+    '{competitor}を引用し、自社を引用していない情報源を確認する',
+  'analyze_competitor_citations.where': '引用',
+  'analyze_competitor_citations.how.open':
+    '{q}に対する回答{on}のうち、{competitor}が挙げられ自社が挙げられていないものを開く',
+  'analyze_competitor_citations.how.openRival':
+    '{competitor}が挙げられ、自社が挙げられていない回答を開く',
+  'analyze_competitor_citations.how.note':
+    '引用されているページが誰のものかをメモする：メディア、レビューサイト、フォーラム、または{competitor}自身',
+  'analyze_competitor_citations.doneWhen':
+    '{competitor}を引用し、自社を引用していない情報源を把握している。',
+
+  'identify_citation_gaps.title.sources':
+    '{sources}が{competitor}について述べていて、自社については述べていないことを見つける',
+  'identify_citation_gaps.title':
+    '{competitor}を引用し、自社を一度も引用していない情報源を見つける',
+  'identify_citation_gaps.where': '引用',
+  'identify_citation_gaps.how.each': 'それぞれで、{competitor}を挙げているページを見つける',
+  'identify_citation_gaps.how.missing':
+    'それらのページが{competitor}について述べていて、自社については述べていないことをメモする',
+  'identify_citation_gaps.doneWhen':
+    '情報源ごとに、{competitor}を挙げているページとその内容を把握している。',
+
+  'identify_target_sources.title': '最初に獲得する情報源を、{source}から順に選ぶ',
+  'identify_target_sources.how.first': {
+    other:
+      '{source}は、{competitor}が挙げられ自社が挙げられていない{read}件の回答のうち{n}件で引用されている',
+  },
+  'identify_target_sources.how.firstAny':
+    '{competitor}が挙げられ自社が挙げられていない回答で最も多く引用されているのは{source}',
+  'identify_target_sources.how.others': '続いて{others}',
+  'identify_target_sources.how.kind':
+    '各サイトの種類をメモする：メディア、レビューサイト、フォーラム、またはリファレンス',
+  'identify_target_sources.doneWhen': '取り組む情報源の順番が決まっている。',
+
+  'strengthen_reference_asset.title.page': '{page}を、情報源が{q}について引用できるページにする',
+  'strengthen_reference_asset.title': '情報源が{q}について引用できるページを1つ作る',
+  'strengthen_reference_asset.how.sources':
+    '{sources}が{competitor}を引用する根拠になっている事実や比較を追加する',
+  'strengthen_reference_asset.how.facts': '他者が引用できる事実、数値、比較を追加する',
+  'strengthen_reference_asset.how.public': '誰でも閲覧でき、最新で、引用しやすい状態にして公開する',
+  'strengthen_reference_asset.doneWhen.page': '{page}に、情報源が{q}について引用できる事実がある。',
+  'strengthen_reference_asset.doneWhen':
+    '自社のページの1つに、情報源が{q}について引用できる事実がある。',
 };

@@ -541,4 +541,112 @@ export default {
   },
   'review_link_plan.doneWhen':
     'U hebt de voorgestelde links die passen behouden en de rest weggelaten.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} heeft {them} vermelding in AI-antwoorden, u {you}',
+    other: '{competitor} heeft {them} vermeldingen in AI-antwoorden, u {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} wordt geciteerd in {them} antwoord, u in {you}',
+    other: '{competitor} wordt geciteerd in {them} antwoorden, u in {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor} ging van {before} naar {now} vermelding',
+    other: '{competitor} ging van {before} naar {now} vermeldingen',
+  },
+  'rival.figure.surge':
+    '{competitor} heeft een zichtbaarheidsscore van {now}, een week eerder nog {before}',
+  'rival.figure.crossed':
+    '{competitor} heeft een zichtbaarheidsscore van {them}, hoger dan die van u ({you})',
+  'rival.lead':
+    'In de antwoorden op {leadQ}{leadOn} wordt {competitor} gemiddeld op positie {them} genoemd, u op positie {you}',
+  'rival.lead.absent':
+    'In de antwoorden op {leadQ}{leadOn} wordt {competitor} gemiddeld op positie {them} genoemd, en u wordt niet genoemd',
+  'rival.sources': {
+    one: '{sources} wordt het vaakst geciteerd in de antwoorden die {competitor} noemen en u niet',
+    other:
+      '{sources} worden het vaakst geciteerd in de antwoorden die {competitor} noemen en u niet',
+  },
+  'rival.cited':
+    'De pagina {rivalPage} van {competitor} werd op {day} voor het eerst geciteerd in de antwoorden op uw prompts',
+  'rival.changed': '{competitor} wijzigde {rivalPage} op {day}',
+  'rival.changed.checks': '{competitor} wijzigde {rivalPage} op {day} en voegde toe: {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'Bekijk waar {competitor} vóór u wordt genoemd',
+  'analyze_competitor_visibility.where': 'Concurrenten',
+  'analyze_competitor_visibility.how.prompts':
+    'Open de prompts waarin {competitor} wordt genoemd en u niet',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'U kunt de prompts opsommen waarin {competitor} wordt genoemd en u niet.',
+
+  'analyze_competitor_content.title.rival': 'Lees de pagina’s die AI citeert voor {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Lees de geciteerde pagina {rivalPage} van {competitor}',
+  'analyze_competitor_content.where': 'Concurrenten',
+  'analyze_competitor_content.how.openRival': 'Open de pagina’s die AI citeert voor {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Controleer de achterstand op {competitor} opnieuw',
+  'validate_competitive_gap.where': 'Concurrenten',
+  'validate_competitive_gap.how.wait': 'Wacht twee weken nadat uw wijzigingen live staan',
+  'validate_competitive_gap.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'U wordt minstens zo vaak genoemd als {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Begin met {leadQ}, waar {competitor} de grootste voorsprong heeft',
+  'prioritize_targets.rival.where': 'Concurrenten',
+  'prioritize_targets.rival.how.others': {
+    one: 'Daarna de andere prompt waarin deze concurrent voorligt',
+    other:
+      'Daarna de {n} andere prompts waarin deze concurrent voorligt, de grootste voorsprong eerst',
+  },
+  'prioritize_targets.rival.doneWhen': 'U hebt de volgorde waarin u de prompts aanpakt.',
+
+  'analyze_competitor_citations.title': 'Bekijk welke bronnen {competitor} citeren en u niet',
+  'analyze_competitor_citations.where': 'Citaten',
+  'analyze_competitor_citations.how.open':
+    'Open de antwoorden op {q}{on} die {competitor} noemen en u niet',
+  'analyze_competitor_citations.how.openRival':
+    'Open de antwoorden die {competitor} noemen en u niet',
+  'analyze_competitor_citations.how.note':
+    'Noteer van wie de pagina’s zijn die ze citeren: een publicatie, een reviewsite, een forum of {competitor} zelf',
+  'analyze_competitor_citations.doneWhen': 'U weet welke bronnen {competitor} citeren en u niet.',
+
+  'identify_citation_gaps.title.sources':
+    'Zoek uit wat er op {sources} over {competitor} staat en niet over u',
+  'identify_citation_gaps.title': 'Zoek de bronnen die {competitor} citeren en u nooit',
+  'identify_citation_gaps.where': 'Citaten',
+  'identify_citation_gaps.how.each': 'Zoek op elke bron de pagina’s die {competitor} noemen',
+  'identify_citation_gaps.how.missing': 'Noteer wat ze over {competitor} zeggen en niet over u',
+  'identify_citation_gaps.doneWhen':
+    'U hebt per bron de pagina die {competitor} noemt en wat die zegt.',
+
+  'identify_target_sources.title':
+    'Kies de bronnen die u eerst wilt winnen, te beginnen met {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} wordt geciteerd in {n} van de {read} antwoorden die {competitor} noemen en u niet',
+    other:
+      '{source} wordt geciteerd in {n} van de {read} antwoorden die {competitor} noemen en u niet',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} wordt het vaakst geciteerd in de antwoorden die {competitor} noemen en u niet',
+  'identify_target_sources.how.others': 'Daarna {others}',
+  'identify_target_sources.how.kind':
+    'Noteer wat voor site elke bron is: een publicatie, een reviewsite, een forum of een naslagwerk',
+  'identify_target_sources.doneWhen': 'U hebt de bronnen om aan te werken, op volgorde.',
+
+  'strengthen_reference_asset.title.page':
+    'Maak van {page} de pagina die bronnen kunnen citeren over {q}',
+  'strengthen_reference_asset.title': 'Maak één pagina die bronnen kunnen citeren over {q}',
+  'strengthen_reference_asset.how.sources':
+    'Voeg de feiten en vergelijkingen toe waarvoor {competitor} op {sources} wordt geciteerd',
+  'strengthen_reference_asset.how.facts':
+    'Voeg feiten, cijfers en vergelijkingen toe die anderen kunnen citeren',
+  'strengthen_reference_asset.how.public':
+    'Houd de pagina openbaar, actueel en makkelijk te citeren, en publiceer haar',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} bevat feiten die een bron over {q} kan citeren.',
+  'strengthen_reference_asset.doneWhen':
+    'Een van uw pagina’s bevat feiten die een bron over {q} kan citeren.',
 };
