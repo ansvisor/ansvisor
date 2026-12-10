@@ -9173,6 +9173,11 @@
       "fit": {
         "siteType": "Dla Twojego typu witryny",
         "role": "Dla Twojej roli"
+      },
+      "startHere": {
+        "title": "Zacznij tutaj",
+        "tipLabel": "Dlaczego ci agenci",
+        "tip": "Wybrani dla typu Twojej witryny, {type}: trzej agenci na początek, żaden nie wymaga konfigurowania połączenia. Wszyscy agenci są na liście poniżej."
       }
     },
     "presets": {

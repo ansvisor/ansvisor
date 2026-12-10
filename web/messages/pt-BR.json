@@ -9184,6 +9184,11 @@
       "fit": {
         "siteType": "Para o tipo do seu site",
         "role": "Para a sua função"
+      },
+      "startHere": {
+        "title": "Comece aqui",
+        "tipLabel": "Por que estes agentes",
+        "tip": "Escolhidos para o seu tipo de site, {type}: três agentes para começar, nenhum precisa de conexão. Todos os agentes estão na lista abaixo."
       }
     },
     "presets": {
