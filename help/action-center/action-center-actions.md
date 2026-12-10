@@ -1,8 +1,8 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
-synonyms: [recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
+keywords: [actions, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+synonyms: [do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-10
 last_checked: 2026-12-10
@@ -146,7 +146,7 @@ If a stale action's kind still finds something, the nightly run replaces it: it 
 
 ## The top of an action
 
-Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.
+Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. **Do it for me** sits beside **⋯** when a ready-made agent fits the action. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.
 
 A title names what the action is about when it can: the region ("Expand AI visibility in United Kingdom"), the competitor, or the first prompt or fan-out query and how many more. With a single region or query, its tasks name it too.
 
@@ -188,6 +188,12 @@ When Chat is on, Admins and Managers see **Run agent** on each open action: an a
 It lists your agents that work on the action's brand, the ones used on this kind of action first. Pick one, and Chat starts a run on this action alone and opens it beside the action. **Run with Chat** does the same without an agent, in your default mode. **Create an agent for this kind of action** starts a new agent from a fitting skill.
 
 The run drafts the work, but closing tasks stays your click. If the action is completed or dismissed, an agent's run stops; a **Run with Chat** run doesn't. The action's **History** shows when a run started and ended, and who started it.
+
+## Do it for me
+
+When Chat is on, Admins and Managers see **Do it for me** beside the **⋯** at the top of an open action that a ready-made agent fits: **Citation Win-back** for Recover actions, **Competitor Watch** for Compete, **Content Freshness** for Protect and outdated content, **Fan-out Gap Filler** for fan-out gaps and **Crawler & Technical Fixer** for blocked crawlers. Other actions keep **Run agent**.
+
+Click it, and it asks first: which agent works the action, the most one run may use of your monthly AI limit, its estimate and what is left. A brand without that agent gets one set up from its template as a draft, which runs only when you ask: **Activate** it in **Agents** to have it take new actions by itself. Click **Do it**, and the run starts on this action, opens beside it and shows under **Runs on this action**.
 
 ## Find a run later
 

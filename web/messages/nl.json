@@ -3434,6 +3434,20 @@
           "failed": "Kon de uitvoering niet starten. Probeer het opnieuw."
         }
       },
+      "doItForMe": {
+        "button": "Doe het voor mij",
+        "buttonLabel": "Doe het voor mij · {title}",
+        "hint": "Een kant-en-klare agent werkt de taken van deze actie voor u af. Eerst ziet u het AI-gebruik.",
+        "title": "AC-{no} voor u doen?",
+        "runs": "{agent} werkt de taken van deze actie af. Het sluiten ervan blijft uw keuze.",
+        "setUp": "Stelt {agent} voor {brand} in vanuit het sjabloon, als concept dat alleen draait wanneer u het vraagt, en werkt daarna de taken van deze actie af. Het sluiten ervan blijft uw keuze.",
+        "confirm": "Doen",
+        "estimateTip": "Doe het voor mij start één uitvoering op deze actie. Een uitvoering kan meer of minder dan het gemiddelde gebruiken.",
+        "failed": "Kon de agent voor deze actie niet vinden. Probeer het opnieuw.",
+        "toast": {
+          "setUp": "{agent} is ingesteld als concept. Zet het aan bij Agents zodat het acties zoals deze zelf oppakt."
+        }
+      },
       "startNow": {
         "title": "Nu starten",
         "hint": {

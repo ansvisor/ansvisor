@@ -1,6 +1,7 @@
 import { API_FAILURES, apiFailure, type ApiFailure } from '@/lib/api-failure';
 import type { ChatDenialCard } from '@/lib/chat/events';
 import type { CompatibleAgents } from '@/lib/chat/agent-action';
+import type { DoItPlan } from '@/lib/chat/agent-do-it';
 import type { AgentGoLiveDetail } from '@/lib/chat/agent-go-live';
 import type { AgentImpact } from '@/lib/chat/agent-impact';
 import type { AgentDetail, AgentListResult, AgentRunView } from '@/lib/chat/agents';
@@ -129,14 +130,19 @@ export const deleteAgent = (id: string) => send(`/api/chat/agents/${id}`, { meth
  * agents for it, or the server's refusal (an action closed or gone, the
  * out-of-permission answer).
  */
-export async function readCompatibleAgents(
+export function readCompatibleAgents(
   actionId: string,
 ): Promise<({ ok: true } & CompatibleAgents) | AgentRefused> {
-  const res = await fetch(`/api/chat/agents/compatible?actionId=${encodeURIComponent(actionId)}`, {
-    cache: 'no-store',
-  }).catch(() => null);
+  return readOrRefusal<CompatibleAgents>(
+    `/api/chat/agents/compatible?actionId=${encodeURIComponent(actionId)}`,
+  );
+}
+
+/** A read whose refusal the page shows: the body, or the server's refusal as a value. */
+async function readOrRefusal<T>(url: string): Promise<({ ok: true } & T) | AgentRefused> {
+  const res = await fetch(url, { cache: 'no-store' }).catch(() => null);
   const body = (await res?.json().catch(() => null)) as Record<string, unknown> | null;
-  if (res?.ok && body?.ok === true) return body as unknown as { ok: true } & CompatibleAgents;
+  if (res?.ok && body?.ok === true) return body as unknown as { ok: true } & T;
   return {
     ok: false,
     failure: isFailure(body?.failure) ? body.failure : apiFailure(res?.status ?? 0, body ?? {}),
@@ -164,3 +170,29 @@ export const runChatOnAction = (actionId: string, timezone?: string) =>
       body: JSON.stringify(timezone ? { timezone } : {}),
     },
   );
+
+/**
+ * Do it for me's question on an action (growth plan item 18): the
+ * ready-made agent for it and Run now's facts for its estimate; `plan` null
+ * when none fits the action's type.
+ */
+export const readDoIt = (actionId: string) =>
+  readOrRefusal<{ plan: DoItPlan | null }>(
+    `/api/chat/actions/${encodeURIComponent(actionId)}/do-it`,
+  );
+
+/**
+ * Do it for me, on the person's yes: the agent (set up now from its
+ * ready-made template when `created`), its run on the action, and the run's
+ * chat once it started, or why it didn't. `name`: the template's name in the
+ * person's language, for an agent set up now.
+ */
+export const doItForMe = (actionId: string, name: string, timezone?: string) =>
+  send<{
+    agent: { id: string; name: string; created: boolean };
+    runs: RunNowItem[];
+    chatId: string | null;
+    stopReason?: string | null;
+  }>(`/api/chat/actions/${encodeURIComponent(actionId)}/do-it`, {
+    body: JSON.stringify(timezone ? { name, timezone } : { name }),
+  });

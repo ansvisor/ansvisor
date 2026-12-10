@@ -3435,6 +3435,20 @@
           "failed": "Couldn’t start the run. Try again."
         }
       },
+      "doItForMe": {
+        "button": "Do it for me",
+        "buttonLabel": "Do it for me · {title}",
+        "hint": "A ready-made agent works this action’s tasks for you. You see its AI usage first.",
+        "title": "Do it for me on AC-{no}?",
+        "runs": "{agent} works this action’s tasks. Closing them stays your click.",
+        "setUp": "Sets up {agent} for {brand} from its ready-made template, as a draft that runs only when you ask, then works this action’s tasks. Closing them stays your click.",
+        "confirm": "Do it",
+        "estimateTip": "Do it for me queues one run, on this action. A run can use more or less than the average.",
+        "failed": "Couldn’t find the agent for this action. Try again.",
+        "toast": {
+          "setUp": "{agent} is set up as a draft. Turn it on in Agents to have it take actions like this by itself."
+        }
+      },
       "startNow": {
         "title": "Start now",
         "hint": {

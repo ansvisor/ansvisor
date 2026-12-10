@@ -3434,6 +3434,20 @@
           "failed": "No se pudo iniciar la ejecución. Inténtelo de nuevo."
         }
       },
+      "doItForMe": {
+        "button": "Hazlo por mí",
+        "buttonLabel": "Hazlo por mí · {title}",
+        "hint": "Un agente listo para usar trabaja las tareas de esta acción por usted. Primero verá su uso de IA.",
+        "title": "¿Hacer AC-{no} por usted?",
+        "runs": "{agent} trabaja las tareas de esta acción. Cerrarlas sigue dependiendo de usted.",
+        "setUp": "Configura {agent} para {brand} desde su plantilla, como borrador que solo se ejecuta cuando usted lo pide, y luego trabaja las tareas de esta acción. Cerrarlas sigue dependiendo de usted.",
+        "confirm": "Hacerlo",
+        "estimateTip": "Hazlo por mí pone en cola una ejecución en esta acción. Una ejecución puede usar más o menos que el promedio.",
+        "failed": "No se pudo encontrar el agente para esta acción. Inténtelo de nuevo.",
+        "toast": {
+          "setUp": "{agent} quedó configurado como borrador. Actívelo en Agentes para que se encargue de acciones como esta por sí solo."
+        }
+      },
       "startNow": {
         "title": "Empezar ahora",
         "hint": {

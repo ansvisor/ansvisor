@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,18 +32,33 @@ export type RunAsk = Pick<AgentListItem, 'id' | 'name'> &
  * what is left of the limit, or "no estimate yet" without such runs; how
  * it's made sits behind an (i). No figure the agent doesn't carry is made
  * up: an unmetered plan or an Operator (whose budget is a day's) gets the
- * plain line.
+ * plain line. Action Center's Do it for me asks the same question in its own
+ * words: its title, button and runs tip, and what it does first (`children`).
  */
 export function RunNowDialog({
   ask,
   busy,
   onConfirm,
   onCancel,
+  title,
+  confirmLabel,
+  confirmAction = 'agent.runConfirm',
+  estimateTip,
+  children,
 }: {
   ask: RunAsk | null;
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** In place of "Run {name} now?". */
+  title?: string;
+  /** In place of "Run now". */
+  confirmLabel?: string;
+  confirmAction?: string;
+  /** In place of the estimate's (i) line on how many runs Run now queues. */
+  estimateTip?: string;
+  /** Lines under the title, above the usage: what it runs, and what is set up first. */
+  children?: ReactNode;
 }) {
   const t = useTranslations('chatAgents.runConfirm');
   const tActions = useTranslations('chatAgents.actions');
@@ -63,7 +79,8 @@ export function RunNowDialog({
     <Dialog open={ask !== null} onOpenChange={(open) => !open && !busy && onCancel()}>
       <DialogContent data-slot="agent-run-dialog">
         <DialogHeader>
-          <DialogTitle>{t('title', { name: ask?.name ?? '' })}</DialogTitle>
+          <DialogTitle>{title ?? t('title', { name: ask?.name ?? '' })}</DialogTitle>
+          {children}
           <DialogDescription>
             {provider
               ? t('ownKey', { provider })
@@ -83,7 +100,7 @@ export function RunNowDialog({
                 label={t('estimateLabel')}
                 text={[
                   t('usageAverage', { average: percentOf(estimate.perRun) }),
-                  t('estimateTip', { runs: estimate.runs }),
+                  estimateTip ?? t('estimateTip', { runs: estimate.runs }),
                 ]}
               />
             </li>
@@ -117,8 +134,8 @@ export function RunNowDialog({
           >
             {t('cancel')}
           </Button>
-          <Button data-action="agent.runConfirm" disabled={busy} onClick={onConfirm}>
-            {tActions('runNow')}
+          <Button data-action={confirmAction} disabled={busy} onClick={onConfirm}>
+            {confirmLabel ?? tActions('runNow')}
           </Button>
         </DialogFooter>
       </DialogContent>

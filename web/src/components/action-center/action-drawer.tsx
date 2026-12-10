@@ -101,6 +101,7 @@ import {
 import { OpportunityContext } from './opportunity-context';
 import { useActionExport } from './action-export-buttons';
 import { RunAgentPopover, useCanRunAgent } from './run-agent-button';
+import { DoItForMeButton } from './do-it-for-me';
 import { SupportingSignals } from './supporting-signals';
 import { AffectedTab } from './affected-tab';
 import { TopicTargetsSummary, useActionTargets } from './topic-targets';
@@ -643,7 +644,8 @@ export function ActionDrawer({
         <SheetHeader className="border-b px-6 pt-3 pb-4 pe-12 min-[760px]:pe-36">
           {/* One quiet line (UX: drawer mockup 1): kind, priority and the
               action's number; Run agent, Copy Data, Export and its previous
-              number sit in the ⋯ menu, so the title comes first. */}
+              number sit in the ⋯ menu, so the title comes first. Do it for me
+              sits beside it, on an action a ready-made agent fits. */}
           <div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <Badge variant="outline" className="text-[10px]">
               {tCategories(action.category)}
@@ -1559,12 +1561,15 @@ function ActionMoreMenu({
   const { isLocked, openUpgrade } = useUpgradeGate();
   const canRunAgent = useCanRunAgent(action);
   const [picking, setPicking] = useState(false);
+  const pick = useCallback(() => setPicking(true), []);
   const anchor = useRef<HTMLButtonElement>(null);
   const exports = useActionExport({ action, detail, affected, volumes, story });
   const previous = previousActionCode(action);
 
   return (
-    <div className="ms-auto">
+    <div className="ms-auto flex items-center gap-1.5">
+      {/* One click for a ready-made agent; with none for the action's type, Run agent below. */}
+      <DoItForMeButton action={action} title={title} onNoFit={pick} />
       <DropdownMenu>
         <DropdownMenuTrigger
           ref={anchor}
