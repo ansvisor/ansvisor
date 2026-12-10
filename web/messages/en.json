@@ -10410,6 +10410,110 @@
     "viewRow": {
       "failed": "{label} (failed)",
       "warning": "{label} (warning)"
+    },
+    "targetPrompts": {
+      "title": "Target prompts",
+      "infoLabel": "About target prompts",
+      "info": {
+        "ecommerce": "The questions shoppers ask AI that this page should answer, and whether it does. Tracked prompts show here when they're linked to this page or it's the closest page to their words. Suggested prompts fit its headings, title or catalog labels. Nothing waits for AI answers: visibility fills in as tracking runs.",
+        "b2b": "The questions buyers ask AI that this page should answer, and whether it does. Tracked prompts show here when they're linked to this page or it's the closest page to their words. Suggested prompts fit its headings or title. Nothing waits for AI answers: visibility fills in as tracking runs.",
+        "b2c": "The questions customers ask AI that this page should answer, and whether it does. Tracked prompts show here when they're linked to this page or it's the closest page to their words. Suggested prompts fit its headings or title. Nothing waits for AI answers: visibility fills in as tracking runs.",
+        "app": "The questions people ask AI about apps like yours that this page should answer, and whether it does. Tracked prompts show here when they're linked to this page or it's the closest page to their words. Suggested prompts fit its headings or title. Nothing waits for AI answers: visibility fills in as tracking runs.",
+        "neutral": "The questions people ask AI that this page should answer, and whether it does. Tracked prompts show here when they're linked to this page or it's the closest page to their words. Suggested prompts fit its headings or title. Nothing waits for AI answers: visibility fills in as tracking runs."
+      },
+      "loadFailed": "Couldn't load the target prompts.",
+      "retry": "Retry",
+      "aimed": {
+        "heading": "Aimed at this page · tracked",
+        "prompt": "Prompt",
+        "answers": "Does the page answer it",
+        "visibility": "Visibility ({days} days)",
+        "visibilityLabel": "About visibility",
+        "visibilityInfo": "Answers that named your brand, out of this prompt's answers on every platform in the last {days} days. It fills in as tracking runs.",
+        "noAnswers": "No answers yet",
+        "source": {
+          "linked": "Linked to this page",
+          "matched": "Closest page to its words"
+        },
+        "more": "{count, plural, one {# more prompt is} other {# more prompts are}} aimed at this page."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "You don't track any prompts yet. Track a suggested shopping question below to see whether this page answers it.",
+          "b2b": "You don't track any prompts yet. Track a suggested buyer question below to see whether this page answers it.",
+          "b2c": "You don't track any prompts yet. Track a suggested customer question below to see whether this page answers it.",
+          "app": "You don't track any prompts yet. Track a suggested question about your app below to see whether this page answers it.",
+          "neutral": "You don't track any prompts yet. Track a suggested prompt below to see whether this page answers it."
+        },
+        "none": {
+          "ecommerce": "None of your tracked prompts is aimed at this page yet. Track a suggested shopping question below, or aim one of yours at it.",
+          "b2b": "None of your tracked prompts is aimed at this page yet. Track a suggested buyer question below, or aim one of yours at it.",
+          "b2c": "None of your tracked prompts is aimed at this page yet. Track a suggested customer question below, or aim one of yours at it.",
+          "app": "None of your tracked prompts is aimed at this page yet. Track a suggested question about your app below, or aim one of yours at it.",
+          "neutral": "None of your tracked prompts is aimed at this page yet. Track a suggestion below, or aim one of yours at it."
+        }
+      },
+      "answer": {
+        "yes": "Yes",
+        "partly": "Partly",
+        "no": "No",
+        "unknown": "Audit again to see",
+        "unknownLabel": "Why there is no answer",
+        "unknownInfo": "This audit is from before Ansvisor kept the page's outline. Audit the page again to see whether it answers each prompt.",
+        "underHeading": "{tag} “{heading}”",
+        "intro": "opening text",
+        "rest": "only in the menu or footer",
+        "notOnPage": "not on the page",
+        "missing": "Missing: {words}",
+        "infoLabel": "How this is read",
+        "info": "Read from the page this audit fetched, by the prompt's words. Yes: one section of the page has most of them. Partly: the page has about half of them, or they're only in the menu or footer. No: the page doesn't have them."
+      },
+      "fix": {
+        "label": "How to answer it",
+        "ecommerce": "Add a short buying guide above or below the products: the question as a heading and a direct answer under it, with sizes, uses or prices where they help.",
+        "b2b": "Add a section with the question as its heading and a direct answer under it: who it's for, how it works and how it compares, with one proof point.",
+        "b2c": "Add a question-and-answer section with the question as its heading and a direct answer: the price or price range, the areas you serve and how to book.",
+        "app": "Add a section with the question as its heading and a direct answer: how the app does it, in a few steps, with a screenshot.",
+        "neutral": "Add a section with the question as its heading and a direct answer in its first sentences."
+      },
+      "suggested": {
+        "heading": "Suggested · not tracked yet",
+        "why": "Why this page",
+        "demand": "Monthly demand",
+        "demandLabel": "About monthly demand",
+        "demandInfo": "The prompt's estimated monthly searches, when known.",
+        "track": "Track",
+        "trackLabel": "About Track",
+        "trackInfo": "Track adds the prompt to your tracked prompts and links it to this page. It counts toward your plan's prompt limit; when the plan is full, it waits for a spot.",
+        "reason": {
+          "analytics": "Analytics: visitors land on this page for it",
+          "category": "Catalog category “{label}”",
+          "product": "Product “{label}”",
+          "topic": "Its topic “{label}” is in the headings",
+          "heading": "Heading “{heading}”",
+          "title": "The page title has its words",
+          "text": "The page text has its words"
+        },
+        "empty": "No suggested prompt fits this page yet.",
+        "open": "Open suggestions",
+        "more": "Show {count} more",
+        "less": "Show less",
+        "tracked": "Tracked and linked to this page.",
+        "trackedWaiting": "Saved and linked to this page. It's waiting for a spot in your plan.",
+        "trackedNotLinked": "Tracked, but it couldn't be linked to this page.",
+        "trackFailed": "Couldn't track this prompt."
+      },
+      "aim": {
+        "button": "Aim at this page",
+        "placeholder": "Pick a tracked prompt",
+        "search": "Search prompts",
+        "empty": "No prompts found.",
+        "aim": "Aim",
+        "cancel": "Cancel",
+        "done": "Aimed at this page.",
+        "already": "This prompt is already aimed at this page.",
+        "failed": "Couldn't aim this prompt at this page."
+      }
     }
   },
   "auditGoogle": {

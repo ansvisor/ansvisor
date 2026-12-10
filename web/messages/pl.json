@@ -10766,6 +10766,110 @@
     "viewRow": {
       "failed": "{label} (niepowodzenie)",
       "warning": "{label} (ostrzeżenie)"
+    },
+    "targetPrompts": {
+      "title": "Docelowe Prompty",
+      "infoLabel": "O docelowych Promptach",
+      "info": {
+        "ecommerce": "Pytania, które kupujący zadają AI i na które ta strona powinna odpowiadać, oraz czy to robi. Śledzone Prompty pojawiają się tu, gdy są powiązane z tą stroną albo gdy to strona najbliższa ich słowom. Sugerowane Prompty pasują do jej nagłówków, tytułu lub etykiet katalogu. Nic nie czeka na odpowiedzi AI: widoczność uzupełnia się w miarę śledzenia.",
+        "b2b": "Pytania, które osoby decydujące o zakupie zadają AI i na które ta strona powinna odpowiadać, oraz czy to robi. Śledzone Prompty pojawiają się tu, gdy są powiązane z tą stroną albo gdy to strona najbliższa ich słowom. Sugerowane Prompty pasują do jej nagłówków lub tytułu. Nic nie czeka na odpowiedzi AI: widoczność uzupełnia się w miarę śledzenia.",
+        "b2c": "Pytania, które klienci zadają AI i na które ta strona powinna odpowiadać, oraz czy to robi. Śledzone Prompty pojawiają się tu, gdy są powiązane z tą stroną albo gdy to strona najbliższa ich słowom. Sugerowane Prompty pasują do jej nagłówków lub tytułu. Nic nie czeka na odpowiedzi AI: widoczność uzupełnia się w miarę śledzenia.",
+        "app": "Pytania, które ludzie zadają AI o aplikacje takie jak Twoja i na które ta strona powinna odpowiadać, oraz czy to robi. Śledzone Prompty pojawiają się tu, gdy są powiązane z tą stroną albo gdy to strona najbliższa ich słowom. Sugerowane Prompty pasują do jej nagłówków lub tytułu. Nic nie czeka na odpowiedzi AI: widoczność uzupełnia się w miarę śledzenia.",
+        "neutral": "Pytania, które ludzie zadają AI i na które ta strona powinna odpowiadać, oraz czy to robi. Śledzone Prompty pojawiają się tu, gdy są powiązane z tą stroną albo gdy to strona najbliższa ich słowom. Sugerowane Prompty pasują do jej nagłówków lub tytułu. Nic nie czeka na odpowiedzi AI: widoczność uzupełnia się w miarę śledzenia."
+      },
+      "loadFailed": "Nie udało się wczytać docelowych Promptów.",
+      "retry": "Ponów",
+      "aimed": {
+        "heading": "Skierowane na tę stronę · śledzone",
+        "prompt": "Prompt",
+        "answers": "Czy strona na to odpowiada",
+        "visibility": "Widoczność ({days} dni)",
+        "visibilityLabel": "O widoczności",
+        "visibilityInfo": "Odpowiedzi wymieniające Twoją markę spośród wszystkich odpowiedzi na ten Prompt na każdej platformie w ostatnich {days} dniach. Uzupełnia się w miarę śledzenia.",
+        "noAnswers": "Jeszcze brak odpowiedzi",
+        "source": {
+          "linked": "Powiązany z tą stroną",
+          "matched": "Strona najbliższa jego słowom"
+        },
+        "more": "{count, plural, one {Jeszcze # Prompt jest skierowany} few {Jeszcze # Prompty są skierowane} many {Jeszcze # Promptów jest skierowanych} other {Jeszcze # Promptu jest skierowane}} na tę stronę."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "Nie śledzisz jeszcze żadnych Promptów. Zacznij śledzić poniżej sugerowane pytanie zakupowe, aby zobaczyć, czy ta strona na nie odpowiada.",
+          "b2b": "Nie śledzisz jeszcze żadnych Promptów. Zacznij śledzić poniżej sugerowane pytanie kupującego, aby zobaczyć, czy ta strona na nie odpowiada.",
+          "b2c": "Nie śledzisz jeszcze żadnych Promptów. Zacznij śledzić poniżej sugerowane pytanie klienta, aby zobaczyć, czy ta strona na nie odpowiada.",
+          "app": "Nie śledzisz jeszcze żadnych Promptów. Zacznij śledzić poniżej sugerowane pytanie o Twoją aplikację, aby zobaczyć, czy ta strona na nie odpowiada.",
+          "neutral": "Nie śledzisz jeszcze żadnych Promptów. Zacznij śledzić poniżej sugerowany Prompt, aby zobaczyć, czy ta strona na niego odpowiada."
+        },
+        "none": {
+          "ecommerce": "Żaden z Twoich śledzonych Promptów nie jest jeszcze skierowany na tę stronę. Zacznij śledzić poniżej sugerowane pytanie zakupowe albo skieruj na nią jeden ze swoich.",
+          "b2b": "Żaden z Twoich śledzonych Promptów nie jest jeszcze skierowany na tę stronę. Zacznij śledzić poniżej sugerowane pytanie kupującego albo skieruj na nią jeden ze swoich.",
+          "b2c": "Żaden z Twoich śledzonych Promptów nie jest jeszcze skierowany na tę stronę. Zacznij śledzić poniżej sugerowane pytanie klienta albo skieruj na nią jeden ze swoich.",
+          "app": "Żaden z Twoich śledzonych Promptów nie jest jeszcze skierowany na tę stronę. Zacznij śledzić poniżej sugerowane pytanie o Twoją aplikację albo skieruj na nią jeden ze swoich.",
+          "neutral": "Żaden z Twoich śledzonych Promptów nie jest jeszcze skierowany na tę stronę. Zacznij śledzić sugestię poniżej albo skieruj na nią jeden ze swoich."
+        }
+      },
+      "answer": {
+        "yes": "Tak",
+        "partly": "Częściowo",
+        "no": "Nie",
+        "unknown": "Przeprowadź audyt ponownie, aby zobaczyć",
+        "unknownLabel": "Dlaczego nie ma odpowiedzi",
+        "unknownInfo": "Ten audyt pochodzi sprzed czasu, gdy Ansvisor zaczął zapisywać zarys strony. Przeprowadź audyt strony ponownie, aby zobaczyć, czy odpowiada na każdy Prompt.",
+        "underHeading": "{tag} „{heading}”",
+        "intro": "tekst wstępu",
+        "rest": "tylko w menu lub stopce",
+        "notOnPage": "brak na stronie",
+        "missing": "Brakuje: {words}",
+        "infoLabel": "Jak to jest odczytywane",
+        "info": "Odczytywane ze strony pobranej przez ten audyt, według słów Promptu. Tak: jedna sekcja strony zawiera większość z nich. Częściowo: strona zawiera mniej więcej połowę z nich albo są tylko w menu lub stopce. Nie: strona ich nie zawiera."
+      },
+      "fix": {
+        "label": "Jak na to odpowiedzieć",
+        "ecommerce": "Dodaj krótki poradnik zakupowy nad produktami lub pod nimi: pytanie jako nagłówek i bezpośrednią odpowiedź pod nim, z rozmiarami, zastosowaniami lub cenami, gdzie pomagają.",
+        "b2b": "Dodaj sekcję z pytaniem jako nagłówkiem i bezpośrednią odpowiedzią pod nim: dla kogo, jak to działa i jak wypada w porównaniu, z jednym dowodem.",
+        "b2c": "Dodaj sekcję pytań i odpowiedzi z pytaniem jako nagłówkiem i bezpośrednią odpowiedzią: cena lub przedział cenowy, obsługiwane obszary i jak zarezerwować.",
+        "app": "Dodaj sekcję z pytaniem jako nagłówkiem i bezpośrednią odpowiedzią: jak aplikacja to robi, w kilku krokach, ze zrzutem ekranu.",
+        "neutral": "Dodaj sekcję z pytaniem jako nagłówkiem i bezpośrednią odpowiedzią w pierwszych zdaniach."
+      },
+      "suggested": {
+        "heading": "Sugerowane · jeszcze nieśledzone",
+        "why": "Dlaczego ta strona",
+        "demand": "Miesięczny popyt",
+        "demandLabel": "O miesięcznym popycie",
+        "demandInfo": "Szacowana miesięczna liczba wyszukiwań Promptu, jeśli jest znana.",
+        "track": "Śledź",
+        "trackLabel": "O Śledź",
+        "trackInfo": "Śledź dodaje Prompt do śledzonych Promptów i wiąże go z tą stroną. Liczy się do limitu Promptów w Twoim planie; gdy plan jest pełny, czeka na wolne miejsce.",
+        "reason": {
+          "analytics": "Analytics: odwiedzający trafiają na tę stronę z tego powodu",
+          "category": "Kategoria katalogu „{label}”",
+          "product": "Produkt „{label}”",
+          "topic": "Jego temat „{label}” jest w nagłówkach",
+          "heading": "Nagłówek „{heading}”",
+          "title": "Tytuł strony zawiera jego słowa",
+          "text": "Tekst strony zawiera jego słowa"
+        },
+        "empty": "Żaden sugerowany Prompt nie pasuje jeszcze do tej strony.",
+        "open": "Otwórz sugestie",
+        "more": "Pokaż jeszcze {count}",
+        "less": "Pokaż mniej",
+        "tracked": "Śledzony i powiązany z tą stroną.",
+        "trackedWaiting": "Zapisany i powiązany z tą stroną. Czeka na wolne miejsce w Twoim planie.",
+        "trackedNotLinked": "Śledzony, ale nie udało się powiązać go z tą stroną.",
+        "trackFailed": "Nie udało się zacząć śledzić tego Promptu."
+      },
+      "aim": {
+        "button": "Skieruj na tę stronę",
+        "placeholder": "Wybierz śledzony Prompt",
+        "search": "Szukaj Promptów",
+        "empty": "Nie znaleziono Promptów.",
+        "aim": "Skieruj",
+        "cancel": "Anuluj",
+        "done": "Skierowano na tę stronę.",
+        "already": "Ten Prompt jest już skierowany na tę stronę.",
+        "failed": "Nie udało się skierować tego Promptu na tę stronę."
+      }
     }
   },
   "auditGoogle": {

@@ -10785,6 +10785,110 @@
     "viewRow": {
       "failed": "{label} (échec)",
       "warning": "{label} (avertissement)"
+    },
+    "targetPrompts": {
+      "title": "Prompts cibles",
+      "infoLabel": "À propos des Prompts cibles",
+      "info": {
+        "ecommerce": "Les questions que les acheteurs posent à l'IA et auxquelles cette page devrait répondre, et si elle le fait. Les Prompts suivis apparaissent ici lorsqu'ils sont liés à cette page ou que c'est la page la plus proche de leurs mots. Les Prompts suggérés correspondent à ses intertitres, à son titre ou à ses libellés de catalogue. Rien n'attend les réponses de l'IA : la visibilité se remplit au fil du suivi.",
+        "b2b": "Les questions que les décideurs d'achat posent à l'IA et auxquelles cette page devrait répondre, et si elle le fait. Les Prompts suivis apparaissent ici lorsqu'ils sont liés à cette page ou que c'est la page la plus proche de leurs mots. Les Prompts suggérés correspondent à ses intertitres ou à son titre. Rien n'attend les réponses de l'IA : la visibilité se remplit au fil du suivi.",
+        "b2c": "Les questions que les clients posent à l'IA et auxquelles cette page devrait répondre, et si elle le fait. Les Prompts suivis apparaissent ici lorsqu'ils sont liés à cette page ou que c'est la page la plus proche de leurs mots. Les Prompts suggérés correspondent à ses intertitres ou à son titre. Rien n'attend les réponses de l'IA : la visibilité se remplit au fil du suivi.",
+        "app": "Les questions que les gens posent à l'IA sur des applications comme la vôtre et auxquelles cette page devrait répondre, et si elle le fait. Les Prompts suivis apparaissent ici lorsqu'ils sont liés à cette page ou que c'est la page la plus proche de leurs mots. Les Prompts suggérés correspondent à ses intertitres ou à son titre. Rien n'attend les réponses de l'IA : la visibilité se remplit au fil du suivi.",
+        "neutral": "Les questions que les gens posent à l'IA et auxquelles cette page devrait répondre, et si elle le fait. Les Prompts suivis apparaissent ici lorsqu'ils sont liés à cette page ou que c'est la page la plus proche de leurs mots. Les Prompts suggérés correspondent à ses intertitres ou à son titre. Rien n'attend les réponses de l'IA : la visibilité se remplit au fil du suivi."
+      },
+      "loadFailed": "Impossible de charger les Prompts cibles.",
+      "retry": "Réessayer",
+      "aimed": {
+        "heading": "Ciblés sur cette page · suivis",
+        "prompt": "Prompt",
+        "answers": "La page y répond-elle",
+        "visibility": "Visibilité ({days} jours)",
+        "visibilityLabel": "À propos de la visibilité",
+        "visibilityInfo": "Réponses qui citent votre marque, sur toutes les réponses à ce Prompt sur chaque plateforme au cours des {days} derniers jours. Se remplit au fil du suivi.",
+        "noAnswers": "Pas encore de réponses",
+        "source": {
+          "linked": "Lié à cette page",
+          "matched": "Page la plus proche de ses mots"
+        },
+        "more": "{count, plural, one {# autre Prompt est ciblé} other {# autres Prompts sont ciblés}} sur cette page."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "Vous ne suivez encore aucun Prompt. Suivez ci-dessous une question d'achat suggérée pour voir si cette page y répond.",
+          "b2b": "Vous ne suivez encore aucun Prompt. Suivez ci-dessous une question d'acheteur suggérée pour voir si cette page y répond.",
+          "b2c": "Vous ne suivez encore aucun Prompt. Suivez ci-dessous une question client suggérée pour voir si cette page y répond.",
+          "app": "Vous ne suivez encore aucun Prompt. Suivez ci-dessous une question suggérée sur votre application pour voir si cette page y répond.",
+          "neutral": "Vous ne suivez encore aucun Prompt. Suivez ci-dessous un Prompt suggéré pour voir si cette page y répond."
+        },
+        "none": {
+          "ecommerce": "Aucun de vos Prompts suivis ne cible encore cette page. Suivez ci-dessous une question d'achat suggérée, ou ciblez-la avec l'un des vôtres.",
+          "b2b": "Aucun de vos Prompts suivis ne cible encore cette page. Suivez ci-dessous une question d'acheteur suggérée, ou ciblez-la avec l'un des vôtres.",
+          "b2c": "Aucun de vos Prompts suivis ne cible encore cette page. Suivez ci-dessous une question client suggérée, ou ciblez-la avec l'un des vôtres.",
+          "app": "Aucun de vos Prompts suivis ne cible encore cette page. Suivez ci-dessous une question suggérée sur votre application, ou ciblez-la avec l'un des vôtres.",
+          "neutral": "Aucun de vos Prompts suivis ne cible encore cette page. Suivez une suggestion ci-dessous, ou ciblez-la avec l'un des vôtres."
+        }
+      },
+      "answer": {
+        "yes": "Oui",
+        "partly": "En partie",
+        "no": "Non",
+        "unknown": "Auditez à nouveau pour voir",
+        "unknownLabel": "Pourquoi il n'y a pas de réponse",
+        "unknownInfo": "Cet audit date d'avant qu'Ansvisor conserve le plan de la page. Auditez la page à nouveau pour voir si elle répond à chaque Prompt.",
+        "underHeading": "{tag} « {heading} »",
+        "intro": "texte d'introduction",
+        "rest": "seulement dans le menu ou le pied de page",
+        "notOnPage": "absent de la page",
+        "missing": "Manque : {words}",
+        "infoLabel": "Comment cela est lu",
+        "info": "Lu sur la page récupérée par cet audit, d'après les mots du Prompt. Oui : une section de la page en contient la plupart. En partie : la page en contient environ la moitié, ou ils ne figurent que dans le menu ou le pied de page. Non : la page ne les contient pas."
+      },
+      "fix": {
+        "label": "Comment y répondre",
+        "ecommerce": "Ajoutez un court guide d'achat au-dessus ou en dessous des produits : la question en intertitre et une réponse directe en dessous, avec tailles, usages ou prix quand ils aident.",
+        "b2b": "Ajoutez une section avec la question en intertitre et une réponse directe en dessous : pour qui, comment ça marche et comment ça se compare, avec une preuve.",
+        "b2c": "Ajoutez une section questions-réponses avec la question en intertitre et une réponse directe : le prix ou la fourchette de prix, les zones desservies et comment réserver.",
+        "app": "Ajoutez une section avec la question en intertitre et une réponse directe : comment l'application le fait, en quelques étapes, avec une capture d'écran.",
+        "neutral": "Ajoutez une section avec la question en intertitre et une réponse directe dans ses premières phrases."
+      },
+      "suggested": {
+        "heading": "Suggérés · pas encore suivis",
+        "why": "Pourquoi cette page",
+        "demand": "Demande mensuelle",
+        "demandLabel": "À propos de la demande mensuelle",
+        "demandInfo": "Les recherches mensuelles estimées du Prompt, quand elles sont connues.",
+        "track": "Suivre",
+        "trackLabel": "À propos de Suivre",
+        "trackInfo": "Suivre ajoute le Prompt à vos Prompts suivis et le lie à cette page. Il compte dans la limite de Prompts de votre forfait ; si le forfait est plein, il attend une place.",
+        "reason": {
+          "analytics": "Analytics : des visiteurs arrivent sur cette page pour cela",
+          "category": "Catégorie du catalogue « {label} »",
+          "product": "Produit « {label} »",
+          "topic": "Son thème « {label} » figure dans les intertitres",
+          "heading": "Intertitre « {heading} »",
+          "title": "Le titre de la page contient ses mots",
+          "text": "Le texte de la page contient ses mots"
+        },
+        "empty": "Aucun Prompt suggéré ne correspond encore à cette page.",
+        "open": "Ouvrir les suggestions",
+        "more": "Afficher {count} de plus",
+        "less": "Afficher moins",
+        "tracked": "Suivi et lié à cette page.",
+        "trackedWaiting": "Enregistré et lié à cette page. Il attend une place dans votre forfait.",
+        "trackedNotLinked": "Suivi, mais il n'a pas pu être lié à cette page.",
+        "trackFailed": "Impossible de suivre ce Prompt."
+      },
+      "aim": {
+        "button": "Cibler cette page",
+        "placeholder": "Choisir un Prompt suivi",
+        "search": "Rechercher des Prompts",
+        "empty": "Aucun Prompt trouvé.",
+        "aim": "Cibler",
+        "cancel": "Annuler",
+        "done": "Cette page est ciblée.",
+        "already": "Ce Prompt cible déjà cette page.",
+        "failed": "Impossible de cibler cette page avec ce Prompt."
+      }
     }
   },
   "auditGoogle": {

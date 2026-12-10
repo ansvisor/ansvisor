@@ -10764,6 +10764,110 @@
     "viewRow": {
       "failed": "{label} (başarısız)",
       "warning": "{label} (uyarı)"
+    },
+    "targetPrompts": {
+      "title": "Hedef Prompt'lar",
+      "infoLabel": "Hedef Prompt'lar hakkında",
+      "info": {
+        "ecommerce": "Alışveriş yapanların AI'a sorduğu, bu sayfanın cevaplaması gereken sorular ve sayfanın onları cevaplayıp cevaplamadığı. Takip edilen Prompt'lar bu sayfaya bağlıysa ya da kelimelerine en yakın sayfa buysa burada görünür. Önerilen Prompt'lar sayfanın başlıklarına, sayfa başlığına ya da katalog etiketlerine uyar. Hiçbir şey AI yanıtlarını beklemez: görünürlük takip çalıştıkça dolar.",
+        "b2b": "Satın alma kararı verenlerin AI'a sorduğu, bu sayfanın cevaplaması gereken sorular ve sayfanın onları cevaplayıp cevaplamadığı. Takip edilen Prompt'lar bu sayfaya bağlıysa ya da kelimelerine en yakın sayfa buysa burada görünür. Önerilen Prompt'lar sayfanın başlıklarına ya da sayfa başlığına uyar. Hiçbir şey AI yanıtlarını beklemez: görünürlük takip çalıştıkça dolar.",
+        "b2c": "Müşterilerin AI'a sorduğu, bu sayfanın cevaplaması gereken sorular ve sayfanın onları cevaplayıp cevaplamadığı. Takip edilen Prompt'lar bu sayfaya bağlıysa ya da kelimelerine en yakın sayfa buysa burada görünür. Önerilen Prompt'lar sayfanın başlıklarına ya da sayfa başlığına uyar. Hiçbir şey AI yanıtlarını beklemez: görünürlük takip çalıştıkça dolar.",
+        "app": "İnsanların sizinki gibi uygulamalar hakkında AI'a sorduğu, bu sayfanın cevaplaması gereken sorular ve sayfanın onları cevaplayıp cevaplamadığı. Takip edilen Prompt'lar bu sayfaya bağlıysa ya da kelimelerine en yakın sayfa buysa burada görünür. Önerilen Prompt'lar sayfanın başlıklarına ya da sayfa başlığına uyar. Hiçbir şey AI yanıtlarını beklemez: görünürlük takip çalıştıkça dolar.",
+        "neutral": "İnsanların AI'a sorduğu, bu sayfanın cevaplaması gereken sorular ve sayfanın onları cevaplayıp cevaplamadığı. Takip edilen Prompt'lar bu sayfaya bağlıysa ya da kelimelerine en yakın sayfa buysa burada görünür. Önerilen Prompt'lar sayfanın başlıklarına ya da sayfa başlığına uyar. Hiçbir şey AI yanıtlarını beklemez: görünürlük takip çalıştıkça dolar."
+      },
+      "loadFailed": "Hedef Prompt'lar yüklenemedi.",
+      "retry": "Tekrar dene",
+      "aimed": {
+        "heading": "Bu sayfaya hedefli · takip ediliyor",
+        "prompt": "Prompt",
+        "answers": "Sayfa cevaplıyor mu",
+        "visibility": "Görünürlük ({days} gün)",
+        "visibilityLabel": "Görünürlük hakkında",
+        "visibilityInfo": "Son {days} günde bu Prompt'un tüm platformlardaki yanıtlarından markanızı anan yanıtlar. Takip çalıştıkça dolar.",
+        "noAnswers": "Henüz yanıt yok",
+        "source": {
+          "linked": "Bu sayfaya bağlı",
+          "matched": "Kelimelerine en yakın sayfa"
+        },
+        "more": "{count, plural, other {# Prompt daha}} bu sayfaya hedefli."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "Henüz hiç Prompt takip etmiyorsunuz. Bu sayfanın cevaplayıp cevaplamadığını görmek için aşağıdan önerilen bir alışveriş sorusunu takip edin.",
+          "b2b": "Henüz hiç Prompt takip etmiyorsunuz. Bu sayfanın cevaplayıp cevaplamadığını görmek için aşağıdan önerilen bir alıcı sorusunu takip edin.",
+          "b2c": "Henüz hiç Prompt takip etmiyorsunuz. Bu sayfanın cevaplayıp cevaplamadığını görmek için aşağıdan önerilen bir müşteri sorusunu takip edin.",
+          "app": "Henüz hiç Prompt takip etmiyorsunuz. Bu sayfanın cevaplayıp cevaplamadığını görmek için aşağıdan uygulamanızla ilgili önerilen bir soruyu takip edin.",
+          "neutral": "Henüz hiç Prompt takip etmiyorsunuz. Bu sayfanın cevaplayıp cevaplamadığını görmek için aşağıdan önerilen bir Prompt'u takip edin."
+        },
+        "none": {
+          "ecommerce": "Takip ettiğiniz Prompt'ların hiçbiri henüz bu sayfaya hedefli değil. Aşağıdan önerilen bir alışveriş sorusunu takip edin ya da kendi Prompt'larınızdan birini bu sayfaya hedefleyin.",
+          "b2b": "Takip ettiğiniz Prompt'ların hiçbiri henüz bu sayfaya hedefli değil. Aşağıdan önerilen bir alıcı sorusunu takip edin ya da kendi Prompt'larınızdan birini bu sayfaya hedefleyin.",
+          "b2c": "Takip ettiğiniz Prompt'ların hiçbiri henüz bu sayfaya hedefli değil. Aşağıdan önerilen bir müşteri sorusunu takip edin ya da kendi Prompt'larınızdan birini bu sayfaya hedefleyin.",
+          "app": "Takip ettiğiniz Prompt'ların hiçbiri henüz bu sayfaya hedefli değil. Aşağıdan uygulamanızla ilgili önerilen bir soruyu takip edin ya da kendi Prompt'larınızdan birini bu sayfaya hedefleyin.",
+          "neutral": "Takip ettiğiniz Prompt'ların hiçbiri henüz bu sayfaya hedefli değil. Aşağıdan bir öneriyi takip edin ya da kendi Prompt'larınızdan birini bu sayfaya hedefleyin."
+        }
+      },
+      "answer": {
+        "yes": "Evet",
+        "partly": "Kısmen",
+        "no": "Hayır",
+        "unknown": "Görmek için yeniden denetleyin",
+        "unknownLabel": "Neden cevap yok",
+        "unknownInfo": "Bu denetim, Ansvisor sayfanın taslağını saklamaya başlamadan önce yapıldı. Sayfanın her Prompt'u cevaplayıp cevaplamadığını görmek için sayfayı yeniden denetleyin.",
+        "underHeading": "{tag} “{heading}”",
+        "intro": "giriş metni",
+        "rest": "yalnız menüde ya da altbilgide",
+        "notOnPage": "sayfada yok",
+        "missing": "Eksik: {words}",
+        "infoLabel": "Nasıl okunur",
+        "info": "Bu denetimin aldığı sayfadan, Prompt'un kelimelerine bakılarak okunur. Evet: sayfanın bir bölümünde kelimelerin çoğu var. Kısmen: sayfada kelimelerin yarısı kadarı var ya da yalnız menüde veya altbilgide geçiyor. Hayır: sayfada yok."
+      },
+      "fix": {
+        "label": "Nasıl cevaplanır",
+        "ecommerce": "Ürünlerin üstüne ya da altına kısa bir satın alma rehberi ekleyin: soruyu başlık yapın, altına doğrudan cevabı yazın; yardımcı olduğu yerde beden, kullanım ya da fiyat verin.",
+        "b2b": "Soruyu başlık yapan bir bölüm ekleyin ve altına doğrudan cevabı yazın: kimin için, nasıl çalışır, rakiplerle nasıl kıyaslanır; bir kanıtla.",
+        "b2c": "Soruyu başlık yapan bir soru-cevap bölümü ekleyin ve doğrudan cevaplayın: fiyat ya da fiyat aralığı, hizmet verdiğiniz bölgeler ve nasıl randevu alınır.",
+        "app": "Soruyu başlık yapan bir bölüm ekleyin ve doğrudan cevaplayın: uygulama bunu nasıl yapar, birkaç adımda, bir ekran görüntüsüyle.",
+        "neutral": "Soruyu başlık yapan bir bölüm ekleyin ve ilk cümlelerinde doğrudan cevabı verin."
+      },
+      "suggested": {
+        "heading": "Önerilen · henüz takip edilmiyor",
+        "why": "Neden bu sayfa",
+        "demand": "Aylık talep",
+        "demandLabel": "Aylık talep hakkında",
+        "demandInfo": "Biliniyorsa, Prompt'un tahmini aylık arama sayısı.",
+        "track": "Takip et",
+        "trackLabel": "Takip et hakkında",
+        "trackInfo": "Takip et, Prompt'u takip ettiğiniz Prompt'lara ekler ve bu sayfaya bağlar. Planınızın Prompt sınırından sayılır; plan doluysa bir yer açılmasını bekler.",
+        "reason": {
+          "analytics": "Analytics: ziyaretçiler bunun için bu sayfaya geliyor",
+          "category": "Katalog kategorisi “{label}”",
+          "product": "Ürün “{label}”",
+          "topic": "Konusu “{label}” başlıklarda geçiyor",
+          "heading": "Başlık “{heading}”",
+          "title": "Sayfa başlığında kelimeleri var",
+          "text": "Sayfa metninde kelimeleri var"
+        },
+        "empty": "Bu sayfaya uyan önerilen bir Prompt henüz yok.",
+        "open": "Önerileri aç",
+        "more": "{count} tane daha göster",
+        "less": "Daha az göster",
+        "tracked": "Takip ediliyor ve bu sayfaya bağlandı.",
+        "trackedWaiting": "Kaydedildi ve bu sayfaya bağlandı. Planınızda bir yer açılmasını bekliyor.",
+        "trackedNotLinked": "Takip ediliyor, ama bu sayfaya bağlanamadı.",
+        "trackFailed": "Bu Prompt takip edilemedi."
+      },
+      "aim": {
+        "button": "Bu sayfaya hedefle",
+        "placeholder": "Takip edilen bir Prompt seçin",
+        "search": "Prompt'larda ara",
+        "empty": "Prompt bulunamadı.",
+        "aim": "Hedefle",
+        "cancel": "İptal",
+        "done": "Bu sayfaya hedeflendi.",
+        "already": "Bu Prompt zaten bu sayfaya hedefli.",
+        "failed": "Bu Prompt bu sayfaya hedeflenemedi."
+      }
     }
   },
   "auditGoogle": {

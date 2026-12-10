@@ -31,6 +31,7 @@ import {
 } from '@/lib/actions/audits';
 import { AuditReport, CATEGORY_META } from '@/components/audit/audit-report';
 import { AuditFailedCard } from '@/components/audit/audit-failed-card';
+import { TargetPromptsSection } from '@/components/audit/target-prompts';
 import { auditFailure } from '@/lib/audit/failure';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -418,6 +419,11 @@ export default function AuditDetailPage() {
           audit={audit}
           recheckGoogle={recheckGoogle}
           onGoogleEligibilityChange={keepGoogleEligibility}
+          afterHeadline={
+            audit.status === 'completed' ? (
+              <TargetPromptsSection auditId={audit.id} brandId={audit.brandId} />
+            ) : null
+          }
         />
       ) : null}
     </div>
