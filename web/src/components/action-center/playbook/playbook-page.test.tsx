@@ -388,7 +388,8 @@ describe('PlaybookPage', () => {
     await render();
     expect(step('feed')).toBeNull();
     const toggle = q('#playbook-phase-setup [data-show-done]');
-    expect(toggle?.textContent).toBe('Show 2 completed steps');
+    // Feed done; the snippet, done too, waits in Grow and measure.
+    expect(toggle?.textContent).toBe('Show 1 completed step');
     await click(toggle);
     expect(step('feed')?.getAttribute('data-state')).toBe('done');
   });

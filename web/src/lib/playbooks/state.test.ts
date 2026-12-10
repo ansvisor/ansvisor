@@ -42,7 +42,11 @@ describe('the playbooks', () => {
     for (const type of SITE_TYPES) {
       const pb = PLAYBOOKS[type];
       expect(pb.options).toHaveLength(3);
-      expect(pb.shared.every((s) => s.phase === 'setup' || s.phase === 'data')).toBe(true);
+      // Shared steps set up and gather data; the AI Traffic snippet waits for grow.
+      expect(
+        pb.shared.every((s) => s.phase === 'setup' || s.phase === 'data' || s.key === 'snippet'),
+      ).toBe(true);
+      expect(pb.shared.find((s) => s.key === 'snippet')?.phase).toBe('grow');
       for (const o of pb.options) {
         expect(o.steps.some((s) => s.phase === 'win')).toBe(true);
         expect(o.steps.at(-1)?.done).toMatchObject({ kind: 'day', day: 14 });
@@ -235,11 +239,36 @@ describe('buildPlaybook', () => {
     });
     expect([pb.day, pb.complete, pb.total, pb.next?.key]).toEqual([7, 2, 16, 'google']);
     expect(pb.phases.map((p) => [p.phase, p.complete, p.steps.length])).toEqual([
-      ['setup', 2, 7],
+      ['setup', 1, 6],
       ['data', 0, 2],
       ['win', 0, 4],
-      ['grow', 0, 3],
+      ['grow', 1, 4],
     ]);
+  });
+
+  it('keeps the AI Traffic snippet for later: never the next step on day one, and skippable', () => {
+    // A new brand: nothing set up, no AI visit yet.
+    const fresh = facts({ firstAnswerAt: null });
+    const pb = buildPlaybook({
+      type: 'b2b',
+      record: started('compare'),
+      facts: fresh,
+      steps: {},
+      now: NOW,
+    });
+    const snippet = pb.phases.flatMap((p) => p.steps).find((s) => s.key === 'snippet')!;
+    expect(snippet).toMatchObject({ phase: 'grow', state: 'later' });
+    expect(pb.next?.key).not.toBe('snippet');
+    expect(pb.phases[0].steps.map((s) => s.key)).not.toContain('snippet');
+    // Skipped, it counts as complete, as every step does.
+    const skipped = buildPlaybook({
+      type: 'b2b',
+      record: started('compare'),
+      facts: fresh,
+      steps: { snippet: { assigneeId: null, skippedAt: '2026-12-08T00:00:00Z', openedAt: null } },
+      now: NOW,
+    });
+    expect(skipped.complete).toBe(pb.complete + 1);
   });
 
   it('counts a skipped step complete and keeps its assignee', () => {
@@ -299,7 +328,12 @@ describe('buildPlaybook', () => {
       steps: {},
       now: NOW,
     });
-    expect(pb.phases[3].steps.map((s) => s.state)).toEqual(['open', 'open']);
+    // The snippet (done here: an AI visit came) and the goal's own grow steps.
+    expect(pb.phases[3].steps.map((s) => [s.key, s.state])).toEqual([
+      ['snippet', 'done'],
+      ['rival_agent', 'open'],
+      ['rival_measure', 'open'],
+    ]);
   });
 });
 

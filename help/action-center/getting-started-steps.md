@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
+These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab (the AI Traffic snippet waits in its **Grow and measure** phase), where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
 
 ## The 7 steps
 
