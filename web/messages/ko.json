@@ -1206,6 +1206,62 @@
       },
       "skip": "이유를 밝히지 않고 숨기기"
     },
+    "wentLive": {
+      "title": "변경 사항이 언제 게시되었나요?",
+      "description": "그날 이전 14일과 이후 기간을, 아무것도 바꾸지 않은 비슷한 Prompt와 비교합니다. 첫 방향은 7일째, 판정은 14일째에 나옵니다. 추적 데이터를 사용하므로 추가 비용이 없습니다.",
+      "day": "게시일",
+      "kind": "변경 유형",
+      "kinds": {
+        "content": "콘텐츠",
+        "technical": "기술",
+        "outreach": "아웃리치"
+      },
+      "page": "페이지 (선택)",
+      "badUrl": "https://로 시작하는 전체 주소를 입력하세요.",
+      "prompts": "대상 Prompt {count}개를 측정합니다.",
+      "fewPrompts": "{count, plural, =0 {이 액션에는 대상 Prompt가 없습니다} other {이 액션의 대상 Prompt는 #개입니다}}. 판정에는 최소 {needed}개가 필요하므로 결과가 측정 불가로 나올 수 있습니다.",
+      "skip": "변경하지 않았어요, 완료만 할게요",
+      "start": "측정 시작",
+      "started": "측정을 시작했습니다. 7일째에 첫 방향, 14일째에 판정이 나옵니다.",
+      "startedFew": "게시됨으로 표시했습니다. 대상 Prompt {count}개로는 판정할 수 없습니다(최소 {needed}개 필요). 다음 변경을 측정할 수 있도록 이 주제에 Prompt를 추가하세요.",
+      "already": "이 액션의 변경 사항은 {date, date, medium}부터 이미 측정 중입니다.",
+      "failure": {
+        "invalid_day": "오늘 또는 최근 {days}일 중 하루를 선택하세요.",
+        "invalid_url": "페이지를 https://로 시작하는 전체 주소로 입력하세요.",
+        "invalid_change_type": "변경 유형을 선택하세요.",
+        "not_found": "이 액션은 더 이상 없습니다.",
+        "demo": "데모 브랜드는 변경 사항을 측정하지 않습니다.",
+        "session": "세션이 만료되었습니다. 다시 로그인하세요.",
+        "failed": "측정을 시작하지 못했고 액션도 변경되지 않았습니다. 다시 시도하세요."
+      }
+    },
+    "proof": {
+      "title": "근거",
+      "shipped": "{date, date, medium}에 게시",
+      "interval": "90% 구간: {low}~{high}포인트",
+      "line": {
+        "improved": "이 변경으로 {metric, select, citations {인용} other {가시성}}이 {points, number}포인트 올랐습니다.",
+        "declined": "이 변경 이후 {metric, select, citations {인용} other {가시성}}이 {points, number}포인트 떨어졌습니다.",
+        "flat": "아직 {metric, select, citations {인용} other {가시성}}에 의미 있는 변화가 없습니다.",
+        "early": "{direction}. 판정은 {date, date, medium}에 나옵니다.",
+        "waiting": "측정 중: 첫 방향은 {early, date, medium}, 판정은 {verdict, date, medium}에 나옵니다."
+      },
+      "targets": "대상 Prompt",
+      "control": "변경하지 않은 비슷한 Prompt",
+      "net": "순효과",
+      "prompts": "Prompt {count}개",
+      "hint": {
+        "highNeeds": "높은 신뢰도에는 대상 Prompt가 최소 {needed}개 필요합니다.",
+        "morePrompts": "다음 변경을 측정할 수 있도록 {count, plural, =0 {이 주제에 Prompt를 추가하세요} other {이 주제에 Prompt를 #개 더 추가하세요}}. 판정에는 최소 {needed}개가 필요합니다.",
+        "fix": {
+          "too_few_controls": "어떤 변경도 건드리지 않은 이 브랜드의 Prompt를 더 추적하세요. 비교 대상이 됩니다.",
+          "too_few_runs": "변경 전후로 각각 최소 3일의 추적이 필요합니다. 이 Prompt들을 계속 추적하세요.",
+          "overlapping_change": "변경마다 별도의 Prompt를 두거나, 같은 Prompt에 대한 변경 사이에 간격을 두세요."
+        }
+      },
+      "promptIdeas": "Prompt 아이디어",
+      "inReports": "보고서에서 보기"
+    },
     "tabs": {
       "playbookDone": "모든 단계 완료",
       "label": "Action Center 섹션",
@@ -1273,6 +1329,7 @@
         "open": "열림 {count}개",
         "openBreakdown": "보류 {onHold}건 · 내 작업 {mine}건",
         "doneWeek": "이번 주 {count}개",
+        "measuring": "변경 {count}개 측정 중",
         "noChange": "변화 없음",
         "tomorrow": "내일"
       },
@@ -2558,6 +2615,12 @@
         "inProgressHint": "누군가 진행 중인 작업입니다. 클릭하면 목록이 표시됩니다.",
         "bar": "위험 {atRisk}, 기회 {opportunities}, 기타 {other}"
       },
+      "proofTag": {
+        "proven": "입증됨 {value}pt",
+        "provenHint": "변경하지 않은 비슷한 Prompt와 비교해 중간 또는 높은 신뢰도로 측정했습니다.",
+        "measuring": "측정 중",
+        "measuringHint": "변경 사항이 게시되었습니다. 판정은 14일째에 나옵니다."
+      },
       "newMark": {
         "label": "신규",
         "hint": "마지막 방문 이후 생성됨"
@@ -3033,7 +3096,8 @@
           "chat_started": "이 액션에서 Chat 시작됨",
           "agent_went_live": "{named, select, yes {{agent}} other {에이전트}}가 자체적으로 \"{title}\"(을)를 {to}(으)로 전송했습니다",
           "agent_published": "{named, select, yes {{agent}} other {에이전트}}가 자체적으로 \"{title}\"(을)를 {to}에 게시했습니다",
-          "still_relevant": "여전히 유효한 것으로 유지됨: 더 이상 만료되지 않음"
+          "still_relevant": "여전히 유효한 것으로 유지됨: 더 이상 만료되지 않음",
+          "went_live": "게시됨으로 표시: 7, 14, 30, 90일째에 변경하지 않은 비슷한 Prompt와 비교합니다"
         },
         "eventParts": {
           "note": "메모: {note}",

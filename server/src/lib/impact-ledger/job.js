@@ -1,6 +1,7 @@
 /**
- * The impact ledger's nightly job (CHAT-22 §2, 00421), behind CHAT_AGENTIC:
- * each shipped change measured at 7, 14, 30 and 90 days against a control
+ * The impact ledger's nightly job (CHAT-22 §2, 00421), for every workspace
+ * with an active plan (self-hosted: every one), Chat on or not: each
+ * shipped change measured at 7, 14, 30 and 90 days against a control
  * set (method.js), from tracking data already collected: the Insights
  * rollups, which hold the scheduled runs and any run by hand (each day read
  * as the share of its answers). No engine query, no model call, no
@@ -11,15 +12,15 @@
  *      SEED_DAYS that has none (its write failed when it was confirmed, and
  *      the send, already published, isn't confirmed again), through the
  *      same upsert (shipCmsPublish), oldest publish first. A workspace's
- *      first night on CHAT_AGENTIC_ORGS so gets ship events for its last
+ *      first night of the ledger so gets ship events for its last
  *      SEED_DAYS of confirmed sends, as intended: their checkpoints are
  *      read late, as any late measurement is. Then it seeds a Pending
  *      measurement for each
  *      ship event written in the last SEED_DAYS that has none (a writer
  *      that didn't, or failed to);
  *   2. reads the measurements due (next_check_at passed) with their ship
- *      events and workspaces, only those Chat is on for with an active plan
- *      (filtered in the query): a read-only workspace's stay due;
+ *      events and workspaces, only those with an active plan (filtered in
+ *      the query): a read-only workspace's stay due;
  *   3. per brand, in a few batched reads: its prompts (topics, active), the
  *      changes it shipped around the windows (overlaps, controls), and each
  *      window's rollup rows, read once and shared;
@@ -30,10 +31,11 @@
  *      and the measurement;
  *   5. closes, Not measurable (plan_inactive), what is still open
  *      CLOSE_AFTER_DAYS after ship for a cloud workspace with no active
- *      plan; a workspace Chat is off for keeps its own open;
- *   6. brings the agent runs whose changes were measured in the last
- *      RUN_SYNC_DAYS in step (chat_agent_runs.outcome, CHAT-21 §I item 43),
- *      so a write that failed is made the next night.
+ *      plan;
+ *   6. for the workspaces Chat is on for (CHAT_AGENTIC), brings the agent
+ *      runs whose changes were measured in the last RUN_SYNC_DAYS in step
+ *      (chat_agent_runs.outcome, CHAT-21 §I item 43), so a write that
+ *      failed is made the next night.
  * A brand, a measurement or a run that fails is counted and logged, and the
  * next goes on. Logs carry counts and codes only, never a customer's names,
  * prompts or pages.
@@ -42,7 +44,7 @@
 import cron from 'node-cron';
 import supabaseAdmin from '../../config/supabase.js';
 import { getPlan, isCloud, isSubscriptionActive } from '../../config/plans.js';
-import { chatAgenticDeployed, chatAgenticEnabled, chatAgenticOrgs } from '../chat-flag.js';
+import { chatAgenticEnabled } from '../chat-flag.js';
 import { logger } from '../logger.js';
 import { applyPlanOverrides } from '../plan-guard.js';
 import {
@@ -126,24 +128,20 @@ function limitsOf(org) {
 
 /**
  * Ship events written lately with no measurement yet, for the workspaces
- * Chat is on for with an active plan (in the query).
+ * with an active plan (in the query).
  */
 async function loadUnseeded(db, now) {
-  const orgs = chatAgenticOrgs();
   const since = new Date(now.getTime() - SEED_DAYS * DAY_MS).toISOString();
-  const ships = (
-    await readAll('new ship events read', () => {
-      let query = db
-        .from('ship_events')
-        .select(
-          `id, organization_id, brand_id, action_id, content_draft_id, url, shipped_at, ${ORG_OF}(subscription_status)`,
-        )
-        .gte('created_at', since);
-      if (orgs.length) query = query.in('organization_id', orgs);
-      if (isCloud()) query = query.in('organizations.subscription_status', ACTIVE_STATUSES);
-      return query.order('id');
-    })
-  ).filter((ship) => chatAgenticEnabled(ship.organization_id));
+  const ships = await readAll('new ship events read', () => {
+    let query = db
+      .from('ship_events')
+      .select(
+        `id, organization_id, brand_id, action_id, content_draft_id, url, shipped_at, ${ORG_OF}(subscription_status)`,
+      )
+      .gte('created_at', since);
+    if (isCloud()) query = query.in('organizations.subscription_status', ACTIVE_STATUSES);
+    return query.order('id');
+  });
   const seeded = new Set(
     (
       await readChunks(
@@ -163,11 +161,9 @@ async function loadUnseeded(db, now) {
 
 /**
  * The measurements due now, each with its ship event and its workspace's
- * plan limits: only workspaces Chat is on for (CHAT_AGENTIC_ORGS) with an
- * active plan, filtered in the query.
+ * plan limits: only workspaces with an active plan, filtered in the query.
  */
 async function loadDue(db, now) {
-  const orgs = chatAgenticOrgs();
   const rows = await readAll('due measurements read', () => {
     let query = db
       .from('impact_measurements')
@@ -175,14 +171,13 @@ async function loadDue(db, now) {
         `id, ship_event_id, targets, checkpoints_json, next_check_at, ${SHIP_OF}(id, organization_id, brand_id, kind, change_type, shipped_at, agent_run_id, title, ${ORG_OF}(plan, subscription_status, plan_overrides))`,
       )
       .lte('next_check_at', now.toISOString());
-    if (orgs.length) query = query.in('ship_events.organization_id', orgs);
     if (isCloud()) {
       query = query.in('ship_events.organizations.subscription_status', ACTIVE_STATUSES);
     }
     return query.order('id');
   });
   return rows
-    .filter((row) => row.ship_events && chatAgenticEnabled(row.ship_events.organization_id))
+    .filter((row) => row.ship_events)
     .map(({ ship_events: ship, ...measurement }) => ({
       measurement,
       ship,
@@ -429,7 +424,7 @@ async function measureOne(db, { measurement, ship, due, prompts, shipped, window
 
 /**
  * The sends a CMS confirmed live in the last SEED_DAYS, for the workspaces
- * Chat is on for with an active plan, whose ship event is missing: its
+ * with an active plan, whose ship event is missing: its
  * write failed when the publish was confirmed, and the send, published
  * already, is never confirmed again. Written now through shipCmsPublish,
  * the same upsert on the send (one ship event per send, a draft live again
@@ -443,7 +438,6 @@ async function measureOne(db, { measurement, ship, due, prompts, shipped, window
  * and what failed on the way.
  */
 async function fillMissingSends(db, now, tally) {
-  const orgs = chatAgenticOrgs();
   const since = new Date(now.getTime() - SEED_DAYS * DAY_MS).toISOString();
   const sends = (
     await readAll('published sends read', () => {
@@ -454,11 +448,10 @@ async function fillMissingSends(db, now, tally) {
         )
         .eq('status', 'published')
         .gte('published_at', since);
-      if (orgs.length) query = query.in('organization_id', orgs);
       if (isCloud()) query = query.in('organizations.subscription_status', ACTIVE_STATUSES);
       return query.order('published_at').order('id');
     })
-  ).filter((send) => send.published_at && chatAgenticEnabled(send.organization_id));
+  ).filter((send) => send.published_at);
   const written = new Set(
     (
       await readChunks(
@@ -533,11 +526,6 @@ async function fillMissingSends(db, now, tally) {
  * its subscription in the database says. Day 90 goes into
  * checkpoints_json as that, and their next check goes, so they are read
  * no more. Each is written only while it is as read.
- *
- * Chat no longer on for a workspace (CHAT_AGENTIC_ORGS) closes nothing:
- * the list is deploy config, and a deploy that drops a workspace for a
- * night would close its measurements for good. They stay open, read by no
- * one while Chat is off, and a late run reads them once it is back on.
  * Self-hosted has no plan to lapse, so it closes nothing.
  */
 async function closeStale(db, now, tally) {
@@ -734,8 +722,7 @@ async function countProvenCases(db) {
 
 /**
  * One run of the job (the nightly tick). Never throws: a brand or a
- * measurement that fails is counted and logged, and the next goes on. With
- * CHAT_AGENTIC off it reads and writes nothing.
+ * measurement that fails is counted and logged, and the next goes on.
  *
  * @param {{ db?: object, now?: Date }} [options]
  * @returns {Promise<{ filled: number, seeded: number, brands: number, measured: number, checkpoints: number,
@@ -755,8 +742,6 @@ export async function runImpactLedger({ db = supabaseAdmin, now = new Date() } =
     failed: 0,
     provenCases: null,
   };
-  if (!chatAgenticDeployed()) return tally;
-
   try {
     // Their own steps: one that fails is tried again tomorrow, and what is due is measured.
     try {
@@ -820,7 +805,7 @@ export async function runImpactLedger({ db = supabaseAdmin, now = new Date() } =
 }
 
 /**
- * Started with the server while CHAT_AGENTIC is on (server.js): the run
+ * Started with the server (server.js), Chat on or not: the run
  * daily at SCHEDULE. A run still going when the next comes is left to
  * finish; that one is skipped.
  */

@@ -1206,6 +1206,62 @@
       },
       "skip": "Neden belirtmeden yoksay"
     },
+    "wentLive": {
+      "title": "Değişiklik ne zaman yayına girdi?",
+      "description": "O günden önceki 14 günü sonrasıyla, dokunulmamış benzer prompt'larla karşılaştırırız. İlk yön 7. günde, karar 14. günde gelir. İzleme verinizi kullanır, ek maliyeti yoktur.",
+      "day": "Yayın tarihi",
+      "kind": "Ne değişti",
+      "kinds": {
+        "content": "İçerik",
+        "technical": "Teknik",
+        "outreach": "Erişim"
+      },
+      "page": "Sayfa (isteğe bağlı)",
+      "badUrl": "Adresin tamamını https:// ile başlayarak girin.",
+      "prompts": "{count, plural, one {# hedef prompt} other {# hedef prompt}} ölçülecek.",
+      "fewPrompts": "{count, plural, =0 {Bu aksiyonun hedef prompt'u yok} one {Bu aksiyonun # hedef prompt'u var} other {Bu aksiyonun # hedef prompt'u var}}: karar için en az {needed} gerekir, bu yüzden sonucu Ölçülemez çıkabilir.",
+      "skip": "Değişiklik yapmadım, sadece tamamla",
+      "start": "Ölçmeye başla",
+      "started": "Ölçüm başladı: ilk yön 7. günde, karar 14. günde.",
+      "startedFew": "Yayında olarak işaretlendi. {count, plural, =0 {Hedef prompt olmadan} one {# hedef prompt'la} other {# hedef prompt'la}} karar çıkamaz (en az {needed} gerekir): bir sonraki değişikliğiniz ölçülsün diye bu konuya prompt ekleyin.",
+      "already": "Bu aksiyonun değişikliği zaten ölçülüyor, {date, date, medium} tarihinden beri.",
+      "failure": {
+        "invalid_day": "Bugünü ya da son {days} gün içinden bir günü seçin.",
+        "invalid_url": "Sayfayı https:// ile başlayan tam adresiyle girin.",
+        "invalid_change_type": "Neyin değiştiğini seçin.",
+        "not_found": "Bu aksiyon artık yok.",
+        "demo": "Demo marka değişiklikleri ölçmez.",
+        "session": "Oturumunuz sona erdi. Lütfen yeniden giriş yapın.",
+        "failed": "Ölçüm başlatılamadı, aksiyon da değişmedi. Lütfen tekrar deneyin."
+      }
+    },
+    "proof": {
+      "title": "Kanıt",
+      "shipped": "{date, date, medium} tarihinde yayına girdi",
+      "interval": "%90 aralık: {low} – {high} puan",
+      "line": {
+        "improved": "Bu değişiklik {metric, select, citations {atıfları} other {görünürlüğü}} {points, number} puan artırdı.",
+        "declined": "Bu değişiklikten sonra {metric, select, citations {atıflar} other {görünürlük}} {points, number} puan düştü.",
+        "flat": "Şimdilik {metric, select, citations {atıflarda} other {görünürlükte}} anlamlı bir değişiklik yok.",
+        "early": "{direction}. Karar {date, date, medium} tarihinde gelir.",
+        "waiting": "Ölçülüyor: ilk yön {early, date, medium}, karar {verdict, date, medium} tarihinde."
+      },
+      "targets": "Hedef prompt'lar",
+      "control": "Dokunulmamış benzer prompt'lar",
+      "net": "Net etki",
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "hint": {
+        "highNeeds": "Yüksek güven için en az {needed} hedef prompt gerekir.",
+        "morePrompts": "Bir sonraki değişikliğiniz ölçülsün diye {count, plural, =0 {bu konuya prompt ekleyin} one {bu konuya # prompt daha ekleyin} other {bu konuya # prompt daha ekleyin}}: karar için en az {needed} gerekir.",
+        "fix": {
+          "too_few_controls": "Bu markanın hiçbir değişikliğin dokunmadığı prompt'larından daha fazlasını izleyin: karşılaştırma onlarla yapılır.",
+          "too_few_runs": "Değişiklikten önce ve sonra en az 3 izlenen gün gerekir: bu prompt'ları izlemeye devam edin.",
+          "overlapping_change": "Her değişikliğe kendi prompt'larını verin ya da aynı prompt'lardaki değişiklikleri aralıklı yayınlayın."
+        }
+      },
+      "promptIdeas": "Prompt önerileri",
+      "inReports": "Raporlarda gör"
+    },
     "tabs": {
       "playbookDone": "Tüm adımlar tamamlandı",
       "label": "Aksiyon Merkezi bölümleri",
@@ -1273,6 +1329,7 @@
         "open": "{count} açık",
         "openBreakdown": "{onHold} beklemede · {mine} sizde",
         "doneWeek": "bu hafta {count}",
+        "measuring": "{count, plural, one {# değişiklik ölçülüyor} other {# değişiklik ölçülüyor}}",
         "noChange": "değişiklik yok",
         "tomorrow": "Yarın"
       },
@@ -2558,6 +2615,12 @@
         "inProgressHint": "Biri üzerinde çalışılan aksiyonlar. Listelemek için tıklayın.",
         "bar": "{atRisk} risk altında, {opportunities} fırsat, {other} diğer"
       },
+      "proofTag": {
+        "proven": "Kanıtlandı {value} puan",
+        "provenHint": "Dokunulmamış benzer prompt'larla, Orta veya Yüksek güvenle ölçüldü.",
+        "measuring": "Ölçülüyor",
+        "measuringHint": "Değişikliği yayında: karar 14. günde gelir."
+      },
       "newMark": {
         "label": "Yeni",
         "hint": "Son ziyaretinizden bu yana oluşturuldu"
@@ -3033,7 +3096,8 @@
           "chat_started": "Bu aksiyon üzerinde sohbet başlatıldı",
           "agent_went_live": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} hedefine kendi kendine gönderdi",
           "agent_published": "{named, select, yes {{agent}} other {Bir ajan}}, “{title}” ögesini {to} üzerinde kendi kendine yayımladı",
-          "still_relevant": "Hâlâ geçerli olarak tutuldu: artık eski değil"
+          "still_relevant": "Hâlâ geçerli olarak tutuldu: artık eski değil",
+          "went_live": "Yayında olarak işaretlendi: 7, 14, 30 ve 90. günlerde dokunulmamış benzer prompt'larla karşılaştırılır"
         },
         "eventParts": {
           "note": "Not: {note}",

@@ -1206,6 +1206,62 @@
       },
       "skip": "Descartar sin indicar el motivo"
     },
+    "wentLive": {
+      "title": "¿Cuándo se publicó el cambio?",
+      "description": "Comparamos los 14 días anteriores a esa fecha con los días posteriores, frente a prompts similares que nadie tocó. Una primera tendencia llega el día 7 y un veredicto el día 14. Usa tus datos de seguimiento, sin coste adicional.",
+      "day": "Publicado el",
+      "kind": "Qué cambió",
+      "kinds": {
+        "content": "Contenido",
+        "technical": "Técnico",
+        "outreach": "Outreach"
+      },
+      "page": "Página (opcional)",
+      "badUrl": "Introduce la dirección completa, empezando por https://.",
+      "prompts": "Se {count, plural, one {medirá # prompt objetivo} other {medirán # prompts objetivo}}.",
+      "fewPrompts": "{count, plural, =0 {Esta acción no tiene prompts objetivo} one {Esta acción tiene # prompt objetivo} other {Esta acción tiene # prompts objetivo}}: un veredicto necesita al menos {needed}, así que su resultado puede ser No medible.",
+      "skip": "No hice ningún cambio, solo completar",
+      "start": "Empezar a medir",
+      "started": "Medición iniciada: una primera tendencia el día 7 y un veredicto el día 14.",
+      "startedFew": "Marcado como publicado. Con {count, plural, =0 {ningún prompt objetivo} one {# prompt objetivo} other {# prompts objetivo}} no puede haber veredicto (necesita {needed}): añade prompts sobre este tema para que tu próximo cambio sí pueda.",
+      "already": "El cambio de esta acción ya se está midiendo, desde el {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Elige hoy o un día de los últimos {days} días.",
+        "invalid_url": "Introduce la página con su dirección completa, empezando por https://.",
+        "invalid_change_type": "Elige qué cambió.",
+        "not_found": "Esta acción ya no existe.",
+        "demo": "La marca de demostración no mide cambios.",
+        "session": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+        "failed": "No se pudo empezar a medir y la acción no cambió. Inténtalo de nuevo."
+      }
+    },
+    "proof": {
+      "title": "Prueba",
+      "shipped": "Publicado el {date, date, medium}",
+      "interval": "Intervalo del 90 %: {low} a {high} pts",
+      "line": {
+        "improved": "Este cambio aumentó {metric, select, citations {las citas} other {la visibilidad}} en {points, number} puntos.",
+        "declined": "{metric, select, citations {Las citas bajaron} other {La visibilidad bajó}} {points, number} puntos tras este cambio.",
+        "flat": "Por ahora no hay un cambio significativo en {metric, select, citations {las citas} other {la visibilidad}}.",
+        "early": "{direction}. El veredicto llega el {date, date, medium}.",
+        "waiting": "Midiendo: una primera tendencia el {early, date, medium} y un veredicto el {verdict, date, medium}."
+      },
+      "targets": "Prompts objetivo",
+      "control": "Prompts similares sin cambios",
+      "net": "Efecto neto",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "hint": {
+        "highNeeds": "Una confianza alta necesita al menos {needed} prompts objetivo.",
+        "morePrompts": "{count, plural, =0 {Añade prompts sobre este tema} one {Añade # prompt más sobre este tema} other {Añade # prompts más sobre este tema}} para que tu próximo cambio se pueda medir: un veredicto necesita al menos {needed}.",
+        "fix": {
+          "too_few_controls": "Sigue más prompts de esta marca que ningún cambio toque: son la comparación.",
+          "too_few_runs": "Necesita al menos 3 días de seguimiento antes y después del cambio: sigue monitorizando estos prompts.",
+          "overlapping_change": "Da a cada cambio sus propios prompts, o espacia los cambios sobre los mismos prompts."
+        }
+      },
+      "promptIdeas": "Ideas de prompts",
+      "inReports": "Ver en Informes"
+    },
     "tabs": {
       "playbookDone": "Todos los pasos hechos",
       "label": "Secciones del Centro de acciones",
@@ -1273,6 +1329,7 @@
         "open": "{count} pendientes",
         "openBreakdown": "{onHold} en espera · {mine} suyos",
         "doneWeek": "{count} esta semana",
+        "measuring": "{count, plural, one {# cambio en medición} other {# cambios en medición}}",
         "noChange": "sin cambios",
         "tomorrow": "Mañana"
       },
@@ -2558,6 +2615,12 @@
         "inProgressHint": "Acciones en las que alguien trabaja. Haga clic para verlas.",
         "bar": "{atRisk} en riesgo, {opportunities} oportunidades, {other} otras"
       },
+      "proofTag": {
+        "proven": "Probado {value} pts",
+        "provenHint": "Medido frente a prompts similares sin cambios, con confianza media o alta.",
+        "measuring": "Midiendo",
+        "measuringHint": "Su cambio está publicado: el veredicto llega el día 14."
+      },
       "newMark": {
         "label": "Nueva",
         "hint": "Creada desde su última visita"
@@ -3033,7 +3096,8 @@
           "chat_started": "Chat iniciado en esta acción",
           "agent_went_live": "{named, select, yes {{agent}} other {Un agente}} envió «{title}» a {to} por su cuenta",
           "agent_published": "{named, select, yes {{agent}} other {Un agente}} publicó «{title}» en {to}, por su cuenta",
-          "still_relevant": "Conservado como aún relevante: ya no está obsoleto"
+          "still_relevant": "Conservado como aún relevante: ya no está obsoleto",
+          "went_live": "Marcado como publicado: comparado con prompts similares sin cambios los días 7, 14, 30 y 90"
         },
         "eventParts": {
           "note": "Nota: {note}",

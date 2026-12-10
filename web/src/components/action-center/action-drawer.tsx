@@ -26,6 +26,8 @@ import {
 import { RemovedNote } from '@/components/action-center/removed-note';
 import { LowConfidenceTag } from '@/components/action-center/low-confidence-tag';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
+import { WentLiveDialog, useMarkLive } from '@/components/action-center/went-live-dialog';
+import { liveChangeTypeOf, livePageOf, livePromptCount } from '@/lib/action-center/went-live';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -105,6 +107,7 @@ import { DoItForMeButton } from './do-it-for-me';
 import { SupportingSignals } from './supporting-signals';
 import { AffectedTab } from './affected-tab';
 import { TopicTargetsSummary, useActionTargets } from './topic-targets';
+import { ProofCard } from './proof-card';
 import { affectedCounts, affectedTotal, type Affected } from '@/lib/action-center/affected';
 import { useActionStory } from './use-action-story';
 import { goalDatePassed, type ActionStory } from '@/lib/action-center/story';
@@ -236,6 +239,10 @@ export function ActionDrawer({
   const [checking, setChecking] = useState<string | null>(null);
   // Dismissed from the status select: why, first (learning A5).
   const [dismissing, setDismissing] = useState(false);
+  // Completing asks when its change went live (Proof Engine PR 2).
+  const [goingLive, setGoingLive] = useState(false);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const markLive = useMarkLive(brandId);
   // The drafts written for the action's writing tasks (CE-022), once read.
   const [drafts, setDrafts] = useState<ActionDraft[]>([]);
 
@@ -622,6 +629,39 @@ export function ActionDrawer({
           }
         />
       )}
+      {action && (
+        <WentLiveDialog
+          open={goingLive}
+          onOpenChange={setGoingLive}
+          busy={liveBusy}
+          defaults={{
+            changeType: liveChangeTypeOf(
+              (detail?.tasks ?? []).map((task) => task.details?.type ?? null),
+            ),
+            url: livePageOf(
+              detail?.entities,
+              (detail?.tasks ?? []).map((task) => task.details?.url ?? null),
+            ),
+            targetPrompts: livePromptCount(detail?.entities),
+          }}
+          onSkip={() => {
+            setGoingLive(false);
+            void changeField({ status: 'completed' }, () =>
+              updateActionStatus(brandId, action.id, 'completed'),
+            );
+          }}
+          onStart={async (input) => {
+            setLiveBusy(true);
+            const measured = await markLive(action.id, input);
+            setLiveBusy(false);
+            if (!measured) return;
+            setGoingLive(false);
+            void changeField({ status: 'completed' }, () =>
+              updateActionStatus(brandId, action.id, 'completed'),
+            );
+          }}
+        />
+      )}
       <TaskWebhookDialog
         open={askingSend !== null}
         host={webhook?.host ?? null}
@@ -753,12 +793,15 @@ export function ActionDrawer({
               value={action.status}
               onValueChange={guard(
                 (value: string | null) =>
-                  // Dismissing asks why first (learning A5).
+                  // Dismissing asks why first (learning A5); completing, when
+                  // its change went live, so it can be measured.
                   value === 'dismissed'
                     ? setDismissing(true)
-                    : void changeField({ status: value as ActionStatus }, () =>
-                        updateActionStatus(brandId, action.id, value as ActionStatus),
-                      ),
+                    : value === 'completed' && action.status !== 'completed'
+                      ? setGoingLive(true)
+                      : void changeField({ status: value as ActionStatus }, () =>
+                          updateActionStatus(brandId, action.id, value as ActionStatus),
+                        ),
                 { action: tActions('changeActionStatus') },
               )}
               items={ACTION_STATUSES.map((status) => ({
@@ -922,6 +965,13 @@ export function ActionDrawer({
               </div>
             ) : tab === 'overview' || (tab === 'tasks' && tasksBeside) ? (
               <>
+                {/* What its shipped change did (Proof Engine PR 3): the outcome first. */}
+                {detail.proof && (
+                  <>
+                    <ProofCard proof={detail.proof} />
+                    <Separator />
+                  </>
+                )}
                 {(play || startNow) && (
                   <>
                     {play ? <PlaySection play={play}>{startNowBlock}</PlaySection> : startNowBlock}

@@ -1206,6 +1206,62 @@
       },
       "skip": "直接忽略，不填写原因"
     },
+    "wentLive": {
+      "title": "这项更改是什么时候上线的？",
+      "description": "我们会把这一天之前的 14 天与之后的日子进行比较，并以未做任何改动的类似 Prompt 作为对照。第 7 天给出初步趋势，第 14 天给出结论。它使用你的跟踪数据，不产生额外费用。",
+      "day": "上线日期",
+      "kind": "更改类型",
+      "kinds": {
+        "content": "内容",
+        "technical": "技术",
+        "outreach": "外联"
+      },
+      "page": "页面（可选）",
+      "badUrl": "请输入以 https:// 开头的完整地址。",
+      "prompts": "将测量 {count} 个目标 Prompt。",
+      "fewPrompts": "{count, plural, =0 {此操作没有目标 Prompt} other {此操作有 # 个目标 Prompt}}：得出结论至少需要 {needed} 个，因此结果可能为“不可测量”。",
+      "skip": "我没有做任何更改，直接完成",
+      "start": "开始测量",
+      "started": "已开始测量：第 7 天给出初步趋势，第 14 天给出结论。",
+      "startedFew": "已标记为上线。只有 {count} 个目标 Prompt 无法得出结论（需要 {needed} 个）：请为这个主题添加 Prompt，以便下一次更改可以得出结论。",
+      "already": "此操作的更改已在测量中，自 {date, date, medium} 起。",
+      "failure": {
+        "invalid_day": "请选择今天或最近 {days} 天内的某一天。",
+        "invalid_url": "请输入页面的完整地址，以 https:// 开头。",
+        "invalid_change_type": "请选择更改类型。",
+        "not_found": "此操作已不存在。",
+        "demo": "演示品牌不测量更改。",
+        "session": "你的会话已过期，请重新登录。",
+        "failed": "无法开始测量，操作也未更改。请重试。"
+      }
+    },
+    "proof": {
+      "title": "证据",
+      "shipped": "于 {date, date, medium} 上线",
+      "interval": "90% 区间：{low} 至 {high} 分",
+      "line": {
+        "improved": "这项更改使{metric, select, citations {引用} other {可见度}}提升了 {points, number} 分。",
+        "declined": "这项更改之后，{metric, select, citations {引用} other {可见度}}下降了 {points, number} 分。",
+        "flat": "目前{metric, select, citations {引用} other {可见度}}没有明显变化。",
+        "early": "{direction}。结论将于 {date, date, medium} 给出。",
+        "waiting": "测量中：初步趋势将于 {early, date, medium} 给出，结论将于 {verdict, date, medium} 给出。"
+      },
+      "targets": "目标 Prompt",
+      "control": "未改动的类似 Prompt",
+      "net": "净效果",
+      "prompts": "{count} 个 Prompt",
+      "hint": {
+        "highNeeds": "高置信度至少需要 {needed} 个目标 Prompt。",
+        "morePrompts": "{count, plural, =0 {请为这个主题添加 Prompt} other {请为这个主题再添加 # 个 Prompt}}，以便测量你的下一次更改：得出结论至少需要 {needed} 个。",
+        "fix": {
+          "too_few_controls": "请跟踪更多没有被任何更改影响的该品牌 Prompt：它们是对照组。",
+          "too_few_runs": "更改前后各需要至少 3 天的跟踪数据：请继续跟踪这些 Prompt。",
+          "overlapping_change": "请为每项更改分配各自的 Prompt，或错开对同一批 Prompt 的更改。"
+        }
+      },
+      "promptIdeas": "Prompt 建议",
+      "inReports": "在报告中查看"
+    },
     "tabs": {
       "playbookDone": "所有步骤已完成",
       "label": "行动中心板块",
@@ -1273,6 +1329,7 @@
         "open": "{count} 项待处理",
         "openBreakdown": "{onHold} 项搁置 · {mine} 项归您",
         "doneWeek": "本周已完成 {count} 项",
+        "measuring": "{count} 项更改正在测量",
         "noChange": "无变化",
         "tomorrow": "明天"
       },
@@ -2558,6 +2615,12 @@
         "inProgressHint": "有人正在处理的行动。点击查看列表。",
         "bar": "{atRisk} 项风险，{opportunities} 项机会，{other} 项其他"
       },
+      "proofTag": {
+        "proven": "已证实 {value} 分",
+        "provenHint": "与未改动的类似 Prompt 对比测量，置信度为中或高。",
+        "measuring": "测量中",
+        "measuringHint": "更改已上线：结论将在第 14 天给出。"
+      },
       "newMark": {
         "label": "新",
         "hint": "自您上次访问后创建"
@@ -3033,7 +3096,8 @@
           "chat_started": "已就此行动开始对话",
           "agent_went_live": "{named, select, yes {{agent}} other {智能体}}已自动将“{title}”发送至 {to}",
           "agent_published": "{named, select, yes {{agent}} other {智能体}}已自动在 {to} 上发布“{title}”",
-          "still_relevant": "保留为仍然相关：不再过时"
+          "still_relevant": "保留为仍然相关：不再过时",
+          "went_live": "已标记为上线：在第 7、14、30 和 90 天与未改动的类似 Prompt 对比"
         },
         "eventParts": {
           "note": "备注：{note}",

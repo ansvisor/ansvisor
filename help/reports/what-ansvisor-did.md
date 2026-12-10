@@ -9,15 +9,15 @@ last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [web/messages/en.json, web/src/components/reports/impact-report.tsx, web/src/lib/actions/impact-report.ts]
+sources: [web/messages/en.json, web/src/components/reports/impact-report.tsx, web/src/lib/actions/impact-report.ts, server/src/lib/impact-ledger/manual.js]
 ---
 **What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.
 
-The icon appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, or an agent's first go-live. Until then the page says it fills in after that first change.
+The icon appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, an agent's first go-live, or an action you marked as live when you completed it. Until then the page says it fills in after that first change.
 
 ## What shipped means
 
-A change is shipped once it went live: published to your CMS, its pull request merged, or marked as shipped. A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today's focus**, where you can start an action.
+A change is shipped once it went live: published to your CMS, or marked as live when you complete its action in Action Center (**Start measuring**, with the day it went live). A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today's focus**, where you can start an action.
 
 ## How a change is measured
 

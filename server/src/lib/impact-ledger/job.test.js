@@ -140,23 +140,25 @@ afterEach(() => {
   delete process.env.IS_CLOUD;
 });
 
-describe('the flag', () => {
-  it('reads and writes nothing with CHAT_AGENTIC off', async () => {
+describe('Chat off', () => {
+  it('measures with CHAT_AGENTIC off, and leaves the agent run alone', async () => {
     delete process.env.CHAT_AGENTIC;
     const db = fakeDb(world());
     const stats = await runImpactLedger({ db, now: D14 });
-    expect(db.calls).toEqual([]);
-    expect(stats).toMatchObject({ measured: 0, seeded: 0, failed: 0 });
+    expect(stats).toMatchObject({ measured: 1, checkpoints: 2, runsUpdated: 0, failed: 0 });
+    expect(db.tables.impact_measurements[0]).toMatchObject({
+      outcome: 'improved',
+      checkpoint: 'd14',
+    });
+    expect(db.tables.chat_agent_runs[0].outcome).not.toBe('improved');
   });
 
-  it('leaves a workspace CHAT_AGENTIC_ORGS doesn’t list as it is', async () => {
+  it('measures a workspace CHAT_AGENTIC_ORGS doesn’t list', async () => {
     process.env.CHAT_AGENTIC_ORGS = OTHER_ORG;
     const db = fakeDb(world());
-    await runImpactLedger({ db, now: D14 });
-    // Reads only: the proven-case count included.
-    expect(db.calls.filter((c) => c.op !== 'select' && c.op !== 'count')).toEqual([]);
-    expect(db.calls.map((c) => c.table)).not.toContain('insights_prompt_daily');
-    expect(db.tables.impact_measurements[0].checkpoints_json).toEqual([]);
+    const stats = await runImpactLedger({ db, now: D14 });
+    expect(stats).toMatchObject({ measured: 1, runsUpdated: 0 });
+    expect(db.tables.impact_measurements[0].checkpoint).toBe('d14');
   });
 });
 
@@ -638,31 +640,26 @@ describe('not measurable', () => {
 
   it('closes what stays open 30 days past day 90 for a workspace that can’t be measured', async () => {
     process.env.IS_CLOUD = 'true';
-    process.env.CHAT_AGENTIC_ORGS = `${ORG},${OTHER_ORG}`;
     const LONG_AGO = '2026-06-01T10:00:00Z';
-    const THIRD_ORG = '33333333-3333-3333-3333-333333333333';
     const db = fakeDb(
       world({
         organizations: [
           { id: ORG, plan: 'growth', subscription_status: 'canceled', plan_overrides: null },
           { id: OTHER_ORG, plan: 'growth', subscription_status: 'active', plan_overrides: null },
-          { id: THIRD_ORG, plan: 'growth', subscription_status: 'active', plan_overrides: null },
         ],
         ship_events: [
           ship('s1', { shipped_at: LONG_AGO }),
-          ship('s2', { shipped_at: LONG_AGO, organization_id: THIRD_ORG, brand_id: 'b3' }),
           ship('s3', { shipped_at: '2026-09-20T10:00:00Z' }),
         ],
         impact_measurements: [
           measurement('m1', 's1', { next_check_at: checkAt(LONG_AGO, 30) }),
-          measurement('m2', 's2', { next_check_at: checkAt(LONG_AGO, 30) }),
           measurement('m3', 's3', { next_check_at: checkAt('2026-09-20T10:00:00Z', 7) }),
         ],
       }),
     );
     const stats = await runImpactLedger({ db, now: D14 });
     expect(stats.closed).toBe(1);
-    const [m1, m2, m3] = db.tables.impact_measurements;
+    const [m1, m3] = db.tables.impact_measurements;
     // No active plan: closed, day 90 kept as that.
     for (const [row, reason] of [[m1, 'plan_inactive']]) {
       expect(row).toMatchObject({
@@ -684,54 +681,12 @@ describe('not measurable', () => {
         }),
       ]);
     }
-    // Chat no longer on for the workspace (CHAT_AGENTIC_ORGS): kept open.
-    expect(m2).toMatchObject({ outcome: 'pending', next_check_at: checkAt(LONG_AGO, 30) });
     // Shipped lately: kept due, for when the plan comes back.
     expect(m3).toMatchObject({
       outcome: 'pending',
       next_check_at: checkAt('2026-09-20T10:00:00Z', 7),
     });
   });
-});
-
-describe('closing while Chat is off for a workspace', () => {
-  const LONG_AGO = '2026-06-01T10:00:00Z';
-  const d30 = { checkpoint: 'd30', outcome: 'improved', confidence: 'medium' };
-  const stale = () =>
-    world({
-      ship_events: [ship('s1', { shipped_at: LONG_AGO })],
-      impact_measurements: [
-        measurement('m1', 's1', {
-          checkpoint: 'd30',
-          outcome: 'improved',
-          confidence: 'medium',
-          checkpoints_json: [{ checkpoint: 'd7', outcome: 'pending' }, d30],
-          next_check_at: checkAt(LONG_AGO, 90),
-        }),
-      ],
-    });
-
-  for (const cloud of [false, true]) {
-    it(`keeps it open through a night CHAT_AGENTIC_ORGS leaves it out (${cloud ? 'cloud' : 'self-hosted'}), and reads day 90 once it is back`, async () => {
-      if (cloud) process.env.IS_CLOUD = 'true';
-      const db = fakeDb(stale());
-      // A deploy that drops the workspace for a night.
-      process.env.CHAT_AGENTIC_ORGS = OTHER_ORG;
-      const off = await runImpactLedger({ db, now: D14 });
-      expect(off).toMatchObject({ closed: 0, measured: 0 });
-      expect(db.tables.impact_measurements[0]).toMatchObject({
-        outcome: 'improved',
-        next_check_at: checkAt(LONG_AGO, 90),
-      });
-      // Back on the next night: day 90 is read, late, and the earlier checkpoints stay.
-      process.env.CHAT_AGENTIC_ORGS = ORG;
-      const on = await runImpactLedger({ db, now: at('2026-10-17T07:53:00Z') });
-      expect(on).toMatchObject({ measured: 1, closed: 0 });
-      const [row] = db.tables.impact_measurements;
-      expect(row).toMatchObject({ checkpoint: 'd90', next_check_at: null });
-      expect(row.checkpoints_json.map((e) => e.checkpoint)).toEqual(['d7', 'd30', 'd90']);
-    });
-  }
 });
 
 describe('sends confirmed without a ship event', () => {

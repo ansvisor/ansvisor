@@ -166,7 +166,7 @@ export default function ReportsPage() {
   // before, the report is empty. Shown only on a yes, so it never flashes.
   const [shipped, setShipped] = useState<{ brandId: string; yes: boolean } | null>(null);
   useEffect(() => {
-    if (!chatAgentic || !activeBrandId) return;
+    if (!activeBrandId) return;
     let current = true;
     brandHasShipped(activeBrandId)
       .then((yes) => {
@@ -176,8 +176,8 @@ export default function ReportsPage() {
     return () => {
       current = false;
     };
-  }, [chatAgentic, activeBrandId]);
-  const showImpact = chatAgentic && shipped?.brandId === activeBrandId && shipped.yes;
+  }, [activeBrandId]);
+  const showImpact = shipped?.brandId === activeBrandId && shipped.yes;
 
   const reportBrand = brands.find((b) => b.id === (reportBrandId ?? activeBrandId));
   // Shopping is brand-pref-gated: hidden here exactly like the sidebar hides

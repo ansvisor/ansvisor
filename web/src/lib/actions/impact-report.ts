@@ -2,7 +2,6 @@
 
 import { z } from 'zod';
 import { readAssignees } from '@/lib/action-center/assignees';
-import { chatAgenticEnabled } from '@/lib/chat/flag';
 import {
   SHIP_ROW_EMBEDS,
   impactRow,
@@ -16,8 +15,8 @@ import {
 import { createClient } from '@/lib/supabase/server';
 
 /**
- * Reports › "What Ansvisor did for you" (CHAT-22 feature 2 item 5), behind
- * CHAT_AGENTIC: a brand's changes shipped in a month and what each did,
+ * Reports › "What Ansvisor did for you" (CHAT-22 feature 2 item 5), for
+ * every workspace, Chat on or not: a brand's changes shipped in a month and what each did,
  * read through the person's session from the ledger W2-20's job writes
  * (ship_events, impact_measurements, 00421; brand access 00424, so an
  * Agency partner reads their shared brands only). The same record Action
@@ -42,7 +41,7 @@ export interface ImpactReport {
 
 export type ImpactReportResult =
   | { ok: true; report: ImpactReport }
-  | { ok: false; failure: 'chat_off' | 'invalid' | 'failed' };
+  | { ok: false; failure: 'session' | 'invalid' | 'failed' };
 
 /**
  * Most changes a month lists: far past what a brand ships, and a bound on a
@@ -107,7 +106,7 @@ async function anyShip(supabase: Supabase, organizationId: string, brandId: stri
 /**
  * Whether Reports offers "What Ansvisor did for you" for a brand: only once
  * it has shipped something (a CMS-confirmed Send to CMS or an agent's own
- * go-live), with the new Chat on. False when it can't tell.
+ * go-live), Chat on or not. False when it can't tell.
  */
 export async function brandHasShipped(brandId: string): Promise<boolean> {
   try {
@@ -124,7 +123,7 @@ export async function brandHasShipped(brandId: string): Promise<boolean> {
       .eq('id', user.id)
       .maybeSingle();
     const org = profile?.organization_id ?? null;
-    if (!org || !chatAgenticEnabled(org)) return false;
+    if (!org) return false;
     return await anyShip(supabase, org, parsed.data);
   } catch (error) {
     logFailure('tell whether the brand shipped', error);
@@ -144,15 +143,12 @@ export async function readImpactReport(
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return { ok: false, failure: 'chat_off' };
+    if (!user) return { ok: false, failure: 'session' };
     const { data: profile } = await supabase
       .from('profiles')
       .select('organization_id')
       .eq('id', user.id)
       .maybeSingle();
-    if (!chatAgenticEnabled(profile?.organization_id ?? null)) {
-      return { ok: false, failure: 'chat_off' };
-    }
 
     const [ships, previous] = await Promise.all([
       supabase

@@ -54,6 +54,7 @@ const action: ActionItem = {
 
 const {
   getActions,
+  getActionProofTags,
   getActionsAffected,
   updateActionStatus,
   role,
@@ -63,6 +64,7 @@ const {
   closedCount,
 } = vi.hoisted(() => ({
   getActions: vi.fn(),
+  getActionProofTags: vi.fn(),
   updateActionStatus: vi.fn(async () => undefined),
   closedCount: vi.fn(),
   getActionsAffected: vi.fn(),
@@ -105,6 +107,7 @@ vi.mock('@/stores/use-brand-store', () => ({
 vi.mock('@/lib/actions/action-center', () => ({
   getActions,
   getActionsAffected,
+  getActionProofTags,
   updateActionStatus,
 }));
 const refreshedCount = vi.hoisted(() => vi.fn(async () => 0));
@@ -159,6 +162,7 @@ const table = vi.hoisted(() => ({
     newIds?: Set<string>;
     sort?: string;
     onSortChange?: (sort: string) => void;
+    proofs?: Record<string, unknown>;
   } | null,
 }));
 vi.mock('@/components/action-center/action-table', () => ({
@@ -234,6 +238,7 @@ async function render(isLocked = false) {
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
   getActions.mockReset().mockResolvedValue([action]);
+  getActionProofTags.mockReset().mockResolvedValue({});
   closedCount.mockReset().mockResolvedValue(0);
   refreshedCount.mockReset().mockResolvedValue(0);
   visits.clear();
@@ -492,6 +497,23 @@ describe('the actions list Export CSV', () => {
 const text = () => container.textContent ?? '';
 
 describe('the actions list', () => {
+  it('tags an action whose change is proven or still being measured (Proof Engine PR 3)', async () => {
+    const measured = { ...action, id: 'a2', actionNo: 36, status: 'completed' as const };
+    getActions.mockResolvedValue([action, measured]);
+    getActionProofTags.mockResolvedValue({
+      a1: { kind: 'measuring' },
+      a2: { kind: 'proven', effect: 6.2 },
+    });
+    window.history.replaceState(null, '', '/?status=all');
+    await render();
+    expect(getActionProofTags).toHaveBeenCalledWith('brand-id', ['a1', 'a2']);
+    // The table, mocked here, gets each one by its action's id (action-table.test.tsx draws them).
+    expect(table.props?.proofs).toEqual({
+      a1: { kind: 'measuring' },
+      a2: { kind: 'proven', effect: 6.2 },
+    });
+  });
+
   it('lists the actions only, with the four summary cards and the filters', async () => {
     await render();
     expect(container.querySelector('[data-actions-summary]')).not.toBeNull();

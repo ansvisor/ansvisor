@@ -1206,6 +1206,62 @@
       },
       "skip": "Odrzuć bez podawania przyczyny"
     },
+    "wentLive": {
+      "title": "Kiedy zmiana trafiła na stronę?",
+      "description": "Porównujemy 14 dni przed tym dniem z dniami po nim, na tle podobnych promptów, których nic nie zmieniło. Pierwszy kierunek pojawia się 7. dnia, werdykt 14. dnia. Korzysta z Twoich danych śledzenia, więc nic dodatkowo nie kosztuje.",
+      "day": "Na stronie od",
+      "kind": "Co się zmieniło",
+      "kinds": {
+        "content": "Treść",
+        "technical": "Techniczne",
+        "outreach": "Outreach"
+      },
+      "page": "Strona (opcjonalnie)",
+      "badUrl": "Wpisz pełny adres zaczynający się od https://.",
+      "prompts": "Zmierzymy {count, plural, one {# prompt docelowy} few {# prompty docelowe} many {# promptów docelowych} other {# promptu docelowego}}.",
+      "fewPrompts": "{count, plural, =0 {Ta akcja nie ma promptów docelowych} one {Ta akcja ma # prompt docelowy} few {Ta akcja ma # prompty docelowe} many {Ta akcja ma # promptów docelowych} other {Ta akcja ma # promptu docelowego}}: werdykt wymaga co najmniej {needed}, więc wynik może być Niemierzalne.",
+      "skip": "Nic nie zmieniłem, tylko zakończ",
+      "start": "Zacznij mierzyć",
+      "started": "Pomiar rozpoczęty: pierwszy kierunek 7. dnia, werdykt 14. dnia.",
+      "startedFew": "Oznaczono jako opublikowane. Przy {count, plural, =0 {braku promptów docelowych} one {# prompcie docelowym} few {# promptach docelowych} many {# promptach docelowych} other {# promptu docelowego}} nie będzie werdyktu (potrzeba {needed}): dodaj prompty w tym temacie, aby następna zmiana mogła go dostać.",
+      "already": "Zmiana z tej akcji jest już mierzona, od {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Wybierz dzisiaj lub dzień z ostatnich {days} dni.",
+        "invalid_url": "Wpisz stronę jako pełny adres zaczynający się od https://.",
+        "invalid_change_type": "Wybierz, co się zmieniło.",
+        "not_found": "Tej akcji już nie ma.",
+        "demo": "Marka demonstracyjna nie mierzy zmian.",
+        "session": "Twoja sesja wygasła. Zaloguj się ponownie.",
+        "failed": "Nie udało się rozpocząć pomiaru, a akcja się nie zmieniła. Spróbuj ponownie."
+      }
+    },
+    "proof": {
+      "title": "Dowód",
+      "shipped": "Na stronie od {date, date, medium}",
+      "interval": "Przedział 90%: od {low} do {high} pkt",
+      "line": {
+        "improved": "Ta zmiana zwiększyła {metric, select, citations {liczbę cytowań} other {widoczność}} o {points, number} pkt.",
+        "declined": "{metric, select, citations {Cytowania spadły} other {Widoczność spadła}} o {points, number} pkt po tej zmianie.",
+        "flat": "Na razie brak istotnej zmiany {metric, select, citations {cytowań} other {widoczności}}.",
+        "early": "{direction}. Werdykt pojawi się {date, date, medium}.",
+        "waiting": "Trwa pomiar: pierwszy kierunek {early, date, medium}, werdykt {verdict, date, medium}."
+      },
+      "targets": "Prompty docelowe",
+      "control": "Podobne niezmienione prompty",
+      "net": "Efekt netto",
+      "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "hint": {
+        "highNeeds": "Wysoka pewność wymaga co najmniej {needed} promptów docelowych.",
+        "morePrompts": "{count, plural, =0 {Dodaj prompty w tym temacie} one {Dodaj # prompt więcej w tym temacie} few {Dodaj # prompty więcej w tym temacie} many {Dodaj # promptów więcej w tym temacie} other {Dodaj # promptu więcej w tym temacie}}, aby następną zmianę dało się zmierzyć: werdykt wymaga co najmniej {needed}.",
+        "fix": {
+          "too_few_controls": "Śledź więcej promptów tej marki, których nie dotyka żadna zmiana: to z nimi się porównuje.",
+          "too_few_runs": "Potrzeba co najmniej 3 śledzonych dni przed zmianą i po niej: śledź dalej te prompty.",
+          "overlapping_change": "Daj każdej zmianie własne prompty albo rozłóż w czasie zmiany dotyczące tych samych promptów."
+        }
+      },
+      "promptIdeas": "Pomysły na prompty",
+      "inReports": "Zobacz w raportach"
+    },
     "tabs": {
       "playbookDone": "Wszystkie kroki wykonane",
       "label": "Sekcje Action Center",
@@ -1273,6 +1329,7 @@
         "open": "Otwarte: {count}",
         "openBreakdown": "{onHold} wstrzymanych · {mine} Twoich",
         "doneWeek": "W tym tygodniu: {count}",
+        "measuring": "{count, plural, one {# zmiana w pomiarze} few {# zmiany w pomiarze} many {# zmian w pomiarze} other {# zmiany w pomiarze}}",
         "noChange": "bez zmian",
         "tomorrow": "Jutro"
       },
@@ -2558,6 +2615,12 @@
         "inProgressHint": "Działania, nad którymi ktoś pracuje. Kliknij, aby je wyświetlić.",
         "bar": "{atRisk} zagrożone, {opportunities} szans, {other} inne"
       },
+      "proofTag": {
+        "proven": "Udowodnione {value} pkt",
+        "provenHint": "Zmierzone na tle podobnych niezmienionych promptów, ze średnią lub wysoką pewnością.",
+        "measuring": "Trwa pomiar",
+        "measuringHint": "Zmiana jest opublikowana: werdykt pojawi się 14. dnia."
+      },
       "newMark": {
         "label": "Nowe",
         "hint": "Utworzone od Twojej ostatniej wizyty"
@@ -3033,7 +3096,8 @@
           "chat_started": "Rozpoczęto czat dotyczący tego działania",
           "agent_went_live": "{named, select, yes {{agent}} other {Agent}} samodzielnie wysłał(a) „{title}” do {to}",
           "agent_published": "{named, select, yes {{agent}} other {Agent}} samodzielnie opublikował(a) „{title}” w {to}",
-          "still_relevant": "Zachowano jako wciąż aktualne: nie jest już przedawnione"
+          "still_relevant": "Zachowano jako wciąż aktualne: nie jest już przedawnione",
+          "went_live": "Oznaczono jako opublikowane: porównywane z podobnymi niezmienionymi promptami 7., 14., 30. i 90. dnia"
         },
         "eventParts": {
           "note": "Notatka: {note}",

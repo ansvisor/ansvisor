@@ -54,6 +54,8 @@ import {
 } from '@/lib/action-center/rows';
 import type { KpiTimeframe } from '@/lib/kpis/registry';
 import { parseImproveOutcome, type ImproveOutcome } from '@/lib/improve-outcome';
+import { SHIP_ROW_EMBEDS, measurementOf } from '@/lib/impact/report';
+import { proofOf, proofTagOf, type ActionProof, type ProofTag } from '@/lib/impact/proof';
 import {
   cleanTaskDetailsEdit,
   isTaskDetailsEdit,
@@ -274,6 +276,8 @@ export interface ActionDetail {
   chatHref?: string | null;
   /** Its newest agent and Run with Chat runs (UX-13), newest first. */
   runs?: ActionRun[];
+  /** What the impact ledger measured on the change it shipped (Proof Engine PR 3); null for none. */
+  proof?: ActionProof | null;
 }
 
 /**
@@ -313,12 +317,129 @@ export async function getActionSignals(brandId: string, actionId: string): Promi
   return readActionSignals(supabase, brandId, actionId);
 }
 
+/**
+ * The change an action shipped and what the impact ledger measured on it
+ * (ship_events, impact_measurements, 00421), read as the person (brand
+ * access, 00424): the action's first ship event, the one the ledger keeps
+ * (impact-ledger/manual.js). Null for none, or when it can't be read: the
+ * drawer opens without its Proof card.
+ */
+async function readActionProof(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  actionId: string,
+): Promise<ActionProof | null> {
+  try {
+    return await readFirstShip(supabase, brandId, actionId);
+  } catch (error) {
+    console.error(
+      '[action-center] could not read the action’s proof:',
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  }
+}
+
+async function readFirstShip(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  actionId: string,
+): Promise<ActionProof | null> {
+  const { data, error } = await supabase
+    .from('ship_events')
+    .select(
+      `id, title, kind, source, shipped_at, shipped_by, execution_mode, url, ${SHIP_ROW_EMBEDS}`,
+    )
+    .eq('brand_id', brandId)
+    .eq('action_id', actionId)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true })
+    .limit(1);
+  if (error) throw new Error(error.message);
+  const row = (data ?? [])[0] as unknown as
+    | {
+        id: string;
+        title: string;
+        kind: string;
+        source: string;
+        shipped_at: string;
+        shipped_by: string | null;
+        execution_mode: string;
+        url: string | null;
+        actions: { action_no: number | null; brand_no: number | null } | null;
+        impact_measurements: Record<string, unknown> | Record<string, unknown>[] | null;
+      }
+    | undefined;
+  if (!row) return null;
+  return proofOf({
+    key: row.id,
+    title: row.title,
+    kind: row.kind,
+    source: row.source,
+    shipped_at: row.shipped_at,
+    shipped_by: row.shipped_by,
+    execution_mode: row.execution_mode,
+    url: row.url,
+    actionNo: row.actions?.action_no ?? null,
+    brandNo: row.actions?.brand_no ?? null,
+    measurement: measurementOf(row.impact_measurements),
+  });
+}
+
+/** Most actions one read of the list's proof tags asks for: a page of the list. */
+const PROOF_TAGS_MAX = 200;
+
+/**
+ * The Actions list's proof tags (Proof Engine PR 3) for the actions in view:
+ * Proven with its effect, for a verdict that counts, or Measuring. Read as
+ * the person (brand access, 00424); an action with no such tag is left out.
+ * Empty when it can't be read: the list shows as it is.
+ */
+export async function getActionProofTags(
+  brandId: string,
+  actionIds: string[],
+): Promise<Record<string, ProofTag>> {
+  const ids = [...new Set(actionIds)].slice(0, PROOF_TAGS_MAX);
+  if (ids.length === 0) return {};
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('ship_events')
+      .select(
+        'action_id, created_at, impact_measurements!impact_measurements_ship_event_id_fkey(outcome, confidence, metrics)',
+      )
+      .eq('brand_id', brandId)
+      .in('action_id', ids)
+      .order('created_at', { ascending: true });
+    if (error) throw new Error(error.message);
+    const tags: Record<string, ProofTag> = {};
+    const seen = new Set<string>();
+    for (const row of (data ?? []) as {
+      action_id: string | null;
+      impact_measurements: Record<string, unknown> | Record<string, unknown>[] | null;
+    }[]) {
+      // An action's first ship event is the one the ledger keeps.
+      if (!row.action_id || seen.has(row.action_id)) continue;
+      seen.add(row.action_id);
+      const tag = proofTagOf(measurementOf(row.impact_measurements));
+      if (tag) tags[row.action_id] = tag;
+    }
+    return tags;
+  } catch (error) {
+    console.error(
+      '[action-center] could not read the proof tags:',
+      error instanceof Error ? error.message : error,
+    );
+    return {};
+  }
+}
+
 /** Everything the drawer's tabs need beyond the list row, in one round trip
  *  per source. `kpis` are the brand's configured definitions among the
  *  action's kpi_keys — evidence of which goals this work serves. */
 export async function getActionDetail(brandId: string, actionId: string): Promise<ActionDetail> {
   const supabase = await createClient();
-  const [tasksRes, signals, eventsRes, kpisRes, outcomeRes, entityCounts, entities] =
+  const [tasksRes, signals, eventsRes, kpisRes, outcomeRes, entityCounts, entities, proof] =
     await Promise.all([
       supabase
         .from('action_tasks')
@@ -344,6 +465,7 @@ export async function getActionDetail(brandId: string, actionId: string): Promis
         .maybeSingle(),
       readEntityCounts(supabase, [actionId]),
       readKeptEntities(supabase, actionId),
+      readActionProof(supabase, brandId, actionId),
     ]);
   if (tasksRes.error) throw new Error(tasksRes.error.message);
   if (eventsRes.error) throw new Error(eventsRes.error.message);
@@ -377,6 +499,7 @@ export async function getActionDetail(brandId: string, actionId: string): Promis
     positionOutcome: parseImproveOutcome(outcomeRes.data?.position_outcome ?? null),
     chatHref,
     runs,
+    proof,
   };
 }
 
@@ -470,6 +593,89 @@ export async function deleteAction(actionId: string): Promise<void> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Server error: ${res.status}`);
+  }
+}
+
+/** The kinds of change the impact ledger names (ship_events.change_type, 00421). */
+export type LiveChangeType = 'content' | 'technical' | 'outreach';
+
+/** Why marking a change live didn't go through: the server's code, or ours. */
+export type MarkLiveFailure =
+  | 'invalid_day'
+  | 'invalid_url'
+  | 'invalid_change_type'
+  | 'not_found'
+  | 'demo'
+  | 'session'
+  | 'failed';
+
+export type MarkLiveResult =
+  | {
+      ok: true;
+      /** False when the action had a shipped change already: that one is measured. */
+      created: boolean;
+      shippedAt: string;
+      /** The prompts its measurement compares: fewer than 3 can't give a verdict. */
+      targetPrompts: number;
+    }
+  | { ok: false; failure: MarkLiveFailure };
+
+const MARK_LIVE_FAILURES: readonly MarkLiveFailure[] = [
+  'invalid_day',
+  'invalid_url',
+  'invalid_change_type',
+  'not_found',
+  'demo',
+];
+
+/**
+ * The action's change went live on the brand's own site (Proof Engine PR 2):
+ * the server writes a shipped change and its measurement, compared at day 7,
+ * 14, 30 and 90 with prompts nothing touched (server
+ * lib/impact-ledger/manual.js). `day` is the person's "YYYY-MM-DD", today or
+ * up to 30 days back. An action measured already answers with that change
+ * (created: false). Tracking data only: no engine query, no AI cost.
+ */
+export async function markActionLive(
+  brandId: string,
+  actionId: string,
+  input: { day: string; changeType: LiveChangeType; url: string | null },
+): Promise<MarkLiveResult> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { ok: false, failure: 'session' };
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/action-center/actions/${actionId}/went-live`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ day: input.day, changeType: input.changeType, url: input.url }),
+      cache: 'no-store',
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      created?: boolean;
+      shippedAt?: string;
+      targetPrompts?: number;
+      code?: string | null;
+    };
+    if (!res.ok) {
+      const code = MARK_LIVE_FAILURES.find((failure) => failure === body.code);
+      return { ok: false, failure: code ?? (res.status === 404 ? 'not_found' : 'failed') };
+    }
+    return {
+      ok: true,
+      created: body.created === true,
+      shippedAt: typeof body.shippedAt === 'string' ? body.shippedAt : new Date().toISOString(),
+      targetPrompts: typeof body.targetPrompts === 'number' ? body.targetPrompts : 0,
+    };
+  } catch (error) {
+    console.error('[action-center] could not mark the change live:', error);
+    return { ok: false, failure: 'failed' };
   }
 }
 

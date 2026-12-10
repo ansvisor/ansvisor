@@ -29,6 +29,8 @@ import {
 import { RemovedNote } from '@/components/action-center/removed-note';
 import { PRIORITY_BADGE } from './priority-tone';
 import { LowConfidenceTag } from '@/components/action-center/low-confidence-tag';
+import { signedIn } from '@/components/reports/impact-parts';
+import type { ProofTag } from '@/lib/impact/proof';
 import { PastResultTag } from '@/components/action-center/past-result-tag';
 import { RunAgentButton } from '@/components/action-center/run-agent-button';
 import { useDotViewer } from '@/components/layout/menu-dot';
@@ -154,6 +156,36 @@ export function ActionStatusBadge({ status }: { status: ActionStatus }) {
     <Badge variant="outline" className={ACTION_STATUS_BADGE[status]}>
       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {t(`status.${status}`)}
+    </Badge>
+  );
+}
+
+/**
+ * What the impact ledger says of the change an action shipped (Proof Engine
+ * PR 3): Proven with its net effect, for a Medium or High confidence
+ * Improved, or Measuring while it is Pending. Nothing for any other.
+ */
+export function ProofTagBadge({ tag }: { tag: ProofTag | undefined }) {
+  const t = useTranslations('actionCenter.actionsPage.proofTag');
+  const locale = intlLocaleOf(useLocale());
+  if (!tag) return null;
+  return tag.kind === 'proven' ? (
+    <Badge
+      variant="outline"
+      data-proof-tag="proven"
+      title={t('provenHint')}
+      className="border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300"
+    >
+      {t('proven', { value: signedIn(tag.effect, locale) })}
+    </Badge>
+  ) : (
+    <Badge
+      variant="outline"
+      data-proof-tag="measuring"
+      title={t('measuringHint')}
+      className="text-muted-foreground"
+    >
+      {t('measuring')}
     </Badge>
   );
 }
@@ -463,8 +495,11 @@ export function ActionTable({
   newIds,
   checkedIds,
   onCheckedChange,
+  proofs,
 }: {
   actions: ActionItem[];
+  /** Each action's proof tag, by id (Proof Engine PR 3); none until read. */
+  proofs?: Record<string, ProofTag>;
   /** With onCheckedChange, each row gets a box and the header one ticks all rows shown. */
   checkedIds?: Set<string>;
   /** Ticks (on) or clears the actions with these ids. */
@@ -619,6 +654,7 @@ export function ActionTable({
                 <TableCell>
                   <div className="flex flex-wrap items-center gap-1">
                     <ActionStatusBadge status={action.status} />
+                    <ProofTagBadge tag={proofs?.[action.id]} />
                   </div>
                   <StaleHint action={action} />
                   {action.taskTotal > 0 && (

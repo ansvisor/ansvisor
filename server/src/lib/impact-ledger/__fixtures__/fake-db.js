@@ -186,7 +186,13 @@ export function fakeDb(seed = {}, { maxRows = 1000, now = () => new Date().toISO
             rows.push(row);
             out.push({ ...row });
           }
+          if (returning && state.one) return { data: out[0] ?? null, error: null };
           return { data: returning ? out : null, error: null };
+        }
+        if (state.op === 'delete') {
+          const gone = rows.filter(match);
+          tables[table] = rows.filter((row) => !match(row));
+          return { data: returning ? gone.map((row) => ({ ...row })) : null, error: null };
         }
         if (state.op === 'update') {
           const changed = rows.filter(match);
@@ -222,6 +228,7 @@ export function fakeDb(seed = {}, { maxRows = 1000, now = () => new Date().toISO
           chain
         ),
         update: (payload) => ((state.op = 'update'), (state.payload = payload), chain),
+        delete: () => ((state.op = 'delete'), chain),
         eq: (column, value) => (state.filters.push((row) => valueAt(row, column) === value), chain),
         in: (column, values) => (
           state.filters.push((row) => values.includes(valueAt(row, column))),
@@ -262,6 +269,7 @@ export function fakeDb(seed = {}, { maxRows = 1000, now = () => new Date().toISO
         range: (from, to) => ((state.range = [from, to]), chain),
         limit: (n) => ((state.range = [0, n - 1]), chain),
         maybeSingle: () => ((state.one = true), chain),
+        single: () => ((state.one = true), chain),
         then(resolve, reject) {
           return Promise.resolve(run()).then(resolve, reject);
         },

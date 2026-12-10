@@ -265,11 +265,11 @@ describe('Reports', () => {
     expect(openUpgrade).not.toHaveBeenCalled();
   });
 
-  it('links What Ansvisor did for you only with the new Chat on (CHAT-22 §2 item 5)', async () => {
+  it('links What Ansvisor did for you, the new Chat on or not (CHAT-22 §2 item 5)', async () => {
     brandHasShipped.mockResolvedValue(true);
     await render(false);
-    expect(container.querySelector('[data-action="reports.openImpact"]')).toBeNull();
-    expect(brandHasShipped).not.toHaveBeenCalled();
+    expect(brandHasShipped).toHaveBeenCalledWith('b1');
+    expect(container.querySelector('[data-action="reports.openImpact"]')).not.toBeNull();
     await render(false, true);
     expect(brandHasShipped).toHaveBeenCalledWith('b1');
     const link = container.querySelector<HTMLElement>('[data-action="reports.openImpact"]')!;

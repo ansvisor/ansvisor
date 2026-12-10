@@ -6,6 +6,17 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "went live",
+        "mark as live",
+        "start measuring",
+        "measure my change",
+        "when did it go live",
+        "proof",
+        "proof card",
+        "proven",
+        "measuring",
+        "net effect",
+        "did it work",
         "do it for me",
         "one click agent",
         "ready-made agent",
@@ -70,6 +81,8 @@
         "opportunities"
       ],
       "synonyms": [
+        "did my change work",
+        "prove a change worked",
         "do this for me",
         "let an agent handle it",
         "recommendations",
@@ -89,7 +102,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -146,6 +159,14 @@
         {
           "heading": "Status, dismiss and delete",
           "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.\n\nAdmins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**."
+        },
+        {
+          "heading": "When its change went live",
+          "text": "Setting an action to **Completed**, in the action, from a row's menu or on the Board, asks **When did the change go live?** Pick the day (today or up to 30 days back), what changed (**Content**, **Technical** or **Outreach**) and, if you like, the page.\n\n**Start measuring** completes the action and adds the change to **What Ansvisor did for you**. Its target prompts are compared, the 14 days before that day against the days after, with similar prompts nothing touched: an early direction at day 7, a verdict at day 14, then days 30 and 90. It uses your tracking data, so it costs nothing extra. A verdict needs at least 3 target prompts; the dialog says when there are fewer.\n\n**I made no change, just complete** only completes it; closing the dialog changes nothing. An action already measured, such as one whose page your CMS confirmed, keeps that measurement."
+        },
+        {
+          "heading": "Proof: what the change did",
+          "text": "Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as \"This change raised visibility by 6.2 points\", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.\n\nWhen a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.\n\nOn the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict."
         },
         {
           "heading": "Add an action yourself",
@@ -915,7 +936,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -927,7 +948,7 @@
         },
         {
           "heading": "The top of the page",
-          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week) and **Results** (your score out of 100 and its change)."
+          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change)."
         },
         {
           "heading": "Waiting for you and Where you stand",
@@ -6223,11 +6244,11 @@
       "sections": [
         {
           "heading": null,
-          "text": "**What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.\n\nThe icon appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, or an agent's first go-live. Until then the page says it fills in after that first change."
+          "text": "**What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.\n\nThe icon appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, an agent's first go-live, or an action you marked as live when you completed it. Until then the page says it fills in after that first change."
         },
         {
           "heading": "What shipped means",
-          "text": "A change is shipped once it went live: published to your CMS, its pull request merged, or marked as shipped. A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today's focus**, where you can start an action."
+          "text": "A change is shipped once it went live: published to your CMS, or marked as live when you complete its action in Action Center (**Start measuring**, with the day it went live). A draft waiting for review isn't shipped yet, so it isn't measured. A month with nothing shipped says so and points to **Today's focus**, where you can start an action."
         },
         {
           "heading": "How a change is measured",

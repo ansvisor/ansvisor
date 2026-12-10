@@ -276,7 +276,7 @@ describe('readImpactReport', () => {
     logged.mockRestore();
   });
 
-  it('reads nothing with the new Chat off, or for a bad brand or range; fails as a value', async () => {
+  it('reads with the new Chat off; nothing for a bad brand or range; fails as a value', async () => {
     expect(await readImpactReport('nope', RANGE)).toEqual({ ok: false, failure: 'invalid' });
     expect(await readImpactReport(BRAND, { ...RANGE, to: 'tomorrow' })).toEqual({
       ok: false,
@@ -284,8 +284,8 @@ describe('readImpactReport', () => {
     });
     vi.stubEnv('CHAT_AGENTIC', 'false');
     calls = [];
-    expect(await readImpactReport(BRAND, RANGE)).toEqual({ ok: false, failure: 'chat_off' });
-    expect(calls.some((c) => c.table === 'ship_events')).toBe(false);
+    expect((await readImpactReport(BRAND, RANGE)).ok).toBe(true);
+    expect(calls.some((c) => c.table === 'ship_events')).toBe(true);
     vi.stubEnv('CHAT_AGENTIC', 'true');
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     answers.ship_events = { data: null, error: { message: 'down' } };
@@ -330,12 +330,11 @@ describe('brandHasShipped', () => {
     expect(await brandHasShipped(BRAND)).toBe(false);
   });
 
-  it('says no with the new Chat off, for a bad brand, or when it can’t read', async () => {
+  it('answers with the new Chat off; says no for a bad brand, or when it can’t read', async () => {
     expect(await brandHasShipped('nope')).toBe(false);
     vi.stubEnv('CHAT_AGENTIC', 'false');
-    calls = [];
-    expect(await brandHasShipped(BRAND)).toBe(false);
-    expect(calls.some((c) => c.table === 'ship_events')).toBe(false);
+    answers.ship_events = { data: [{ id: 's1' }], error: null };
+    expect(await brandHasShipped(BRAND)).toBe(true);
     vi.stubEnv('CHAT_AGENTIC', 'true');
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     answers.ship_events = { data: null, error: { message: 'down' } };

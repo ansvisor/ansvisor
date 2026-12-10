@@ -27,7 +27,6 @@ import {
   localDay,
   outcomeCounts,
   reportsRevenue,
-  type CheckpointMark,
   type ImpactOutcome,
   type ImpactRow,
 } from '@/lib/impact/report';
@@ -37,6 +36,7 @@ import { actionCode } from '@/lib/action-center/action-ref';
 import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ARROW, CheckpointStrip } from './checkpoint-strip';
 import { OUTCOME_PILL, PILL, outcomeLabel, signed, type ImpactWords } from './impact-parts';
 
 /** A month the page shows: its year and month (0–11), in the browser's time. */
@@ -614,85 +614,6 @@ function sourceLine(row: ImpactRow, t: T): string {
 }
 
 /** Day 7's direction, its only reading (an early signal, no points). */
-const ARROW = { up: '▲', flat: '–', down: '▼' } as const;
-
-/** One checkpoint's box, as wide as "Nov 30" (the mockup's 38px). */
-const CHECKPOINT =
-  'flex h-7 items-center justify-center rounded-md text-[10.5px] whitespace-nowrap tabular-nums';
-
-/** The 7d · 14d · 30d · 90d strip: each checkpoint's effect, its due day, or none. */
-function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
-  const t = useTranslations('reports.impact');
-  const locale = intlLocaleOf(useLocale());
-  return (
-    <span
-      role="group"
-      aria-label={t('columns.checkpoints')}
-      className="grid grid-cols-[repeat(4,38px)] gap-1"
-    >
-      {marks.map((mark) => {
-        const day = CHECKPOINT_DAYS[mark.checkpoint];
-        if (mark.state === 'due') {
-          const label = t('checkpoint.due', { day, date: dayOf(mark.dueOn, locale) });
-          return (
-            <span
-              key={mark.checkpoint}
-              data-checkpoint={mark.checkpoint}
-              data-state="due"
-              title={label}
-              role="img"
-              aria-label={label}
-              className={cn(CHECKPOINT, 'border border-dashed text-muted-foreground')}
-            >
-              {dayOf(mark.dueOn, locale)}
-            </span>
-          );
-        }
-        if (mark.state === 'none') {
-          const label = t('checkpoint.none', { day });
-          return (
-            <span
-              key={mark.checkpoint}
-              data-checkpoint={mark.checkpoint}
-              data-state="none"
-              title={label}
-              role="img"
-              aria-label={label}
-              className={cn(CHECKPOINT, 'text-muted-foreground')}
-            >
-              –
-            </span>
-          );
-        }
-        const label = mark.lasting
-          ? t('checkpoint.measuredLasting', {
-              day,
-              outcome: t(`outcome.${mark.outcome}`),
-              lasting: t(`lasting.${mark.lasting}`),
-            })
-          : t('checkpoint.measured', { day, outcome: t(`outcome.${mark.outcome}`) });
-        return (
-          <span
-            key={mark.checkpoint}
-            data-checkpoint={mark.checkpoint}
-            data-state="measured"
-            title={label}
-            role="img"
-            aria-label={label}
-            className={cn(CHECKPOINT, 'border', OUTCOME_PILL[mark.outcome])}
-          >
-            {mark.checkpoint === 'd7' && mark.direction
-              ? ARROW[mark.direction]
-              : mark.effect !== null
-                ? signed(mark.effect)
-                : '–'}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 /** A row's evidence (item 5's row detail): its windows, numbers, outcome, other changes and checkpoints. */
 function Evidence({ row }: { row: ImpactRow }) {
   const t = useTranslations('reports.impact');
