@@ -17,7 +17,7 @@ The page opens in one go: until its numbers are in, grey placeholders hold the p
 
 ## Status line
 
-The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off.
+The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off.
 
 ## Cards
 
@@ -46,6 +46,8 @@ Red and yellow are for admins and managers.
 With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.
 
 A missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.
+
+A check your site's bot protection turned away says **blocked**, with **Let AnsvisorBot in**.
 
 Author pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5.
 

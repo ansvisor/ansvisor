@@ -10465,6 +10465,8 @@
       "nextRun": "próxima ejecución: {date}",
       "nextRunSoon": "próxima ejecución en un día",
       "failed": "{count, plural, one {# página no se pudo auditar} other {# páginas no se pudieron auditar}}",
+      "noneAudited": "{count, plural, one {No se pudo auditar la página} other {No se pudo auditar ninguna de las # páginas}}: su sitio no respondió o rechazó a nuestro lector",
+      "letIn": "Cómo permitir el acceso a Ansvisor",
       "viewPages": "Ver páginas",
       "viewIssues": "Ver problemas →",
       "setUp": "Configurar",
@@ -10551,6 +10553,8 @@
       "missingLabel": "falta",
       "notAnswered": "Su sitio no respondió; comprobando de nuevo en unos minutos.",
       "notAnsweredLabel": "no leído",
+      "walled": "La protección contra bots de su sitio rechazó a nuestro lector, así que esto no se leyó. <link>Permitir AnsvisorBot</link>",
+      "walledLabel": "bloqueado",
       "notCountedLabel": "no cuenta",
       "open": "Abrir",
       "openLabel": "Abrir {name} (pestaña nueva)",
@@ -10591,6 +10595,26 @@
     "noBrand": "Seleccione primero una marca.",
     "urlRequired": "Introduzca una URL para auditar.",
     "failed": "La auditoría ha fallado. Inténtelo de nuevo.",
+    "failure": {
+      "blocked": {
+        "title": "Su sitio rechazó a nuestro lector",
+        "body": "Un firewall o una protección contra bots de su sitio detuvo la lectura, así que la página no se puntuó. Es posible que los rastreadores de IA se detengan de la misma forma."
+      },
+      "notFound": {
+        "title": "Esta página no existe",
+        "body": "Su sitio respondió que la página no existe. Revise la dirección y audite la correcta."
+      },
+      "noAnswer": {
+        "title": "Su sitio no respondió",
+        "body": "No respondió a tiempo o devolvió un error del servidor, así que la página no se puntuó. Inténtelo de nuevo en unos minutos."
+      },
+      "other": {
+        "title": "La auditoría no pudo terminar",
+        "body": "Inténtelo de nuevo en unos minutos."
+      },
+      "notCharged": "Esta auditoría no se descontó de las auditorías de su plan.",
+      "guide": "Cómo permitir el acceso a Ansvisor"
+    },
     "takingLongerThanExpected": "Esta auditoría está tardando más de lo esperado.",
     "checkAgain": "Comprobar de nuevo",
     "scoreChange": "{change} desde {date}",

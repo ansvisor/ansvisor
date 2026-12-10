@@ -7335,7 +7335,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -7364,6 +7364,10 @@
         {
           "heading": "The Pages list during a bulk audit",
           "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
+        },
+        {
+          "heading": "When an audit can't read the page",
+          "text": "An audit that couldn't read its page says why instead of showing a report. **Your site turned our reader away** means a firewall or bot protection on your site stopped the read, and AI crawlers may be stopped the same way: **How to let Ansvisor in** opens the guide. **This page isn't there** means your site answered that the page doesn't exist; check the address. **Your site didn't answer** means it was slow or answered with a server error; try again in a few minutes. A failed audit doesn't use one of your plan's audits."
         },
         {
           "heading": "Auditing a page again",
@@ -7444,7 +7448,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",
@@ -7460,7 +7464,7 @@
         },
         {
           "heading": "Site trust",
-          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
+          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nA check your site's bot protection turned away says **blocked**, with **Let AnsvisorBot in**.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
         },
         {
           "heading": "Why a page is in Issues",

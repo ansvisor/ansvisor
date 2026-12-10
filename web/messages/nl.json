@@ -10461,6 +10461,8 @@
       "nextRun": "volgende audit {date}",
       "nextRunSoon": "volgende audit binnen een dag",
       "failed": "{count, plural, one {# pagina} other {# pagina's}} kon niet worden gecontroleerd",
+      "noneAudited": "{count, plural, one {De pagina kon niet worden gecontroleerd} other {Geen van de # pagina's kon worden gecontroleerd}}: uw site antwoordde niet of weigerde onze lezer",
+      "letIn": "Zo laat u Ansvisor toe",
       "viewPages": "Pagina's bekijken",
       "viewIssues": "Problemen bekijken →",
       "setUp": "Instellen",
@@ -10547,6 +10549,8 @@
       "missingLabel": "ontbreekt",
       "notAnswered": "Uw site antwoordde niet; over een paar minuten wordt het opnieuw gecontroleerd.",
       "notAnsweredLabel": "niet gelezen",
+      "walled": "De botbeveiliging van uw site heeft onze lezer geweigerd, dus dit is niet gelezen. <link>AnsvisorBot toelaten</link>",
+      "walledLabel": "geblokkeerd",
       "notCountedLabel": "telt niet mee",
       "open": "Openen",
       "openLabel": "Open de {name} (nieuw tabblad)",
@@ -10587,6 +10591,26 @@
     "noBrand": "Selecteer eerst een merk.",
     "urlRequired": "Voer een URL in om te auditen.",
     "failed": "Audit mislukt. Probeer het opnieuw.",
+    "failure": {
+      "blocked": {
+        "title": "Uw site heeft onze lezer geweigerd",
+        "body": "Een firewall of botbeveiliging op uw site heeft het lezen gestopt, dus de pagina is niet gescoord. AI-crawlers worden mogelijk op dezelfde manier gestopt."
+      },
+      "notFound": {
+        "title": "Deze pagina bestaat niet",
+        "body": "Uw site antwoordde dat de pagina niet bestaat. Controleer het adres en controleer daarna de juiste pagina."
+      },
+      "noAnswer": {
+        "title": "Uw site antwoordde niet",
+        "body": "Hij reageerde niet op tijd of gaf een serverfout, dus de pagina is niet gescoord. Probeer het over een paar minuten opnieuw."
+      },
+      "other": {
+        "title": "De audit kon niet worden voltooid",
+        "body": "Probeer het over een paar minuten opnieuw."
+      },
+      "notCharged": "Deze audit is niet afgetrokken van de audits in uw abonnement.",
+      "guide": "Zo laat u Ansvisor toe"
+    },
     "takingLongerThanExpected": "Deze audit duurt langer dan verwacht.",
     "checkAgain": "Opnieuw controleren",
     "scoreChange": "{change} sinds {date}",

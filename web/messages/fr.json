@@ -10474,6 +10474,8 @@
       "nextRun": "prochaine exécution le {date}",
       "nextRunSoon": "prochaine exécution d'ici un jour",
       "failed": "{count, plural, one {# page n'a pas pu être auditée} other {# pages n'ont pas pu être auditées}}",
+      "noneAudited": "{count, plural, one {La page n'a pas pu être auditée} other {Aucune des # pages n'a pu être auditée}} : votre site n'a pas répondu ou a refusé notre lecteur",
+      "letIn": "Comment autoriser Ansvisor",
       "viewPages": "Afficher les pages",
       "viewIssues": "Afficher les problèmes →",
       "setUp": "Configurer",
@@ -10560,6 +10562,8 @@
       "missingLabel": "manquant",
       "notAnswered": "Votre site n'a pas répondu ; nouvelle vérification dans quelques minutes.",
       "notAnsweredLabel": "non analysé",
+      "walled": "La protection anti-bots de votre site a refusé notre lecteur : ceci n'a donc pas été lu. <link>Autoriser AnsvisorBot</link>",
+      "walledLabel": "bloqué",
       "notCountedLabel": "non compté",
       "open": "Ouvrir",
       "openLabel": "Ouvrir la page {name} (nouvel onglet)",
@@ -10600,6 +10604,26 @@
     "noBrand": "Sélectionnez d'abord une marque.",
     "urlRequired": "Saisissez une URL à auditer.",
     "failed": "L'audit a échoué. Veuillez réessayer.",
+    "failure": {
+      "blocked": {
+        "title": "Votre site a refusé notre lecteur",
+        "body": "Un pare-feu ou une protection anti-bots sur votre site a arrêté la lecture : la page n'a donc pas été notée. Les robots d'IA sont peut-être arrêtés de la même façon."
+      },
+      "notFound": {
+        "title": "Cette page n'existe pas",
+        "body": "Votre site a répondu que la page n'existe pas. Vérifiez l'adresse, puis auditez la bonne page."
+      },
+      "noAnswer": {
+        "title": "Votre site n'a pas répondu",
+        "body": "Il n'a pas répondu à temps ou a renvoyé une erreur serveur : la page n'a donc pas été notée. Réessayez dans quelques minutes."
+      },
+      "other": {
+        "title": "L'audit n'a pas pu aboutir",
+        "body": "Réessayez dans quelques minutes."
+      },
+      "notCharged": "Cet audit n'a pas été décompté des audits de votre forfait.",
+      "guide": "Comment autoriser Ansvisor"
+    },
     "takingLongerThanExpected": "Cet audit prend plus de temps que prévu.",
     "checkAgain": "Vérifier à nouveau",
     "scoreChange": "{change} depuis le {date}",

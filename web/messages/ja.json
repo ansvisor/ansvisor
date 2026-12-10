@@ -10460,6 +10460,8 @@
       "nextRun": "次回実行: {date}",
       "nextRunSoon": "次回実行: 24時間以内",
       "failed": "{count, plural, other {# ページ}}を監査できませんでした",
+      "noneAudited": "{count, plural, =1 {ページを監査できませんでした} other {# ページのいずれも監査できませんでした}}：サイトから応答がなかったか、読み取りが拒否されました",
+      "letIn": "Ansvisor を許可する方法",
       "viewPages": "ページを表示",
       "viewIssues": "問題を表示 →",
       "setUp": "設定する",
@@ -10546,6 +10548,8 @@
       "missingLabel": "未検出",
       "notAnswered": "サイトから応答がありませんでした。数分後に再確認します。",
       "notAnsweredLabel": "未読み取り",
+      "walled": "サイトのボット対策が読み取りを拒否したため、この項目は読み取れませんでした。<link>AnsvisorBot を許可する</link>",
+      "walledLabel": "ブロック",
       "notCountedLabel": "対象外",
       "open": "開く",
       "openLabel": "{name}を開く（新しいタブ）",
@@ -10586,6 +10590,26 @@
     "noBrand": "最初にブランドを選択してください。",
     "urlRequired": "監査するURLを入力してください。",
     "failed": "監査に失敗しました。もう一度お試しください。",
+    "failure": {
+      "blocked": {
+        "title": "サイトが読み取りを拒否しました",
+        "body": "サイトのファイアウォールまたはボット対策が読み取りを止めたため、ページはスコア化されませんでした。AIクローラーも同じように止められている可能性があります。"
+      },
+      "notFound": {
+        "title": "このページは存在しません",
+        "body": "サイトはこのページが存在しないと応答しました。アドレスを確認してから、正しいページを監査してください。"
+      },
+      "noAnswer": {
+        "title": "サイトから応答がありませんでした",
+        "body": "時間内に応答しなかったか、サーバーエラーを返したため、ページはスコア化されませんでした。数分後にもう一度お試しください。"
+      },
+      "other": {
+        "title": "監査を完了できませんでした",
+        "body": "数分後にもう一度お試しください。"
+      },
+      "notCharged": "この監査はプランの監査回数に含まれていません。",
+      "guide": "Ansvisor を許可する方法"
+    },
     "takingLongerThanExpected": "この監査には通常より時間がかかっています。",
     "checkAgain": "再確認",
     "scoreChange": "{date}以降 {change}",

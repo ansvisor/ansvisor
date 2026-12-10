@@ -10453,6 +10453,8 @@
       "nextRun": "sonraki çalışma {date}",
       "nextRunSoon": "sonraki çalışma 1 gün içinde",
       "failed": "{count, plural, one {# sayfa} other {# sayfa}} denetlenemedi",
+      "noneAudited": "{count, plural, one {Sayfa denetlenemedi} other {# sayfanın hiçbiri denetlenemedi}}: siteniz yanıt vermedi ya da okuyucumuzu geri çevirdi",
+      "letIn": "Ansvisor'a nasıl izin verilir",
       "viewPages": "Sayfaları görüntüle",
       "viewIssues": "Sorunları görüntüle →",
       "setUp": "Ayarla",
@@ -10539,6 +10541,8 @@
       "missingLabel": "eksik",
       "notAnswered": "Siteniz yanıt vermedi; birkaç dakika içinde tekrar kontrol edilecek.",
       "notAnsweredLabel": "okunamadı",
+      "walled": "Sitenizin bot koruması okuyucumuzu geri çevirdi, bu yüzden bu okunamadı. <link>AnsvisorBot'a izin verin</link>",
+      "walledLabel": "engellendi",
       "notCountedLabel": "sayılmıyor",
       "open": "Aç",
       "openLabel": "{name} sayfasını aç (yeni sekme)",
@@ -10579,6 +10583,26 @@
     "noBrand": "Önce bir marka seçin.",
     "urlRequired": "Denetim yapılacak bir URL girin.",
     "failed": "Denetim başarısız oldu. Lütfen tekrar deneyin.",
+    "failure": {
+      "blocked": {
+        "title": "Siteniz okuyucumuzu geri çevirdi",
+        "body": "Sitenizdeki bir güvenlik duvarı ya da bot koruması okumayı durdurdu, bu yüzden sayfa puanlanmadı. AI tarayıcıları da aynı şekilde durduruluyor olabilir."
+      },
+      "notFound": {
+        "title": "Bu sayfa yok",
+        "body": "Siteniz bu sayfanın olmadığını bildirdi. Adresi kontrol edin, ardından doğru sayfayı denetleyin."
+      },
+      "noAnswer": {
+        "title": "Siteniz yanıt vermedi",
+        "body": "Zamanında yanıt vermedi ya da bir sunucu hatası döndürdü, bu yüzden sayfa puanlanmadı. Birkaç dakika sonra tekrar deneyin."
+      },
+      "other": {
+        "title": "Denetim tamamlanamadı",
+        "body": "Birkaç dakika sonra tekrar deneyin."
+      },
+      "notCharged": "Bu denetim planınızdaki denetimlerden düşülmedi.",
+      "guide": "Ansvisor'a nasıl izin verilir"
+    },
     "takingLongerThanExpected": "Bu Denetim beklenenden uzun sürüyor.",
     "checkAgain": "Tekrar kontrol et",
     "scoreChange": "{date} tarihinden beri {change}",
