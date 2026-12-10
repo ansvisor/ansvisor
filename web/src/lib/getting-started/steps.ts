@@ -57,15 +57,16 @@ const INTEGRATIONS_HREF = '/dashboard/settings?tab=integrations';
 
 /**
  * The set-up steps, in order: Today's card lists the first two still open.
- * An online store's product feed comes first (the owner's request of
- * 2026-12-01): product visibility and shopping prompts read the catalog.
- * Topics and prompts open the Prompts page (Topics, Prompt Suggestions),
- * where a brand's prompts are managed, never the brand's own prompts page.
- * The AI Traffic snippet comes last, optional (the owner, 2026-12-10):
- * nobody adds code to their site before they trust the product, so it is
- * never a first-day task.
+ * The AI Traffic snippet comes first: AI visits, conversions and revenue
+ * stay empty without it, and onboarding doesn't ask for it, so people start
+ * faster (owner, 2026-12-10): it's asked for here instead. An online
+ * store's product feed follows it (the owner's request of 2026-12-01):
+ * product visibility and shopping prompts read the catalog. Topics and
+ * prompts open the Prompts page (Topics, Prompt Suggestions), where a
+ * brand's prompts are managed, never the brand's own prompts page.
  */
 export const GETTING_STARTED_STEPS: readonly GettingStartedStepDef[] = [
+  { key: 'snippet', stage: 'setup', href: '/dashboard/traffic' },
   { key: 'feed', stage: 'setup', href: CATALOG_SETTINGS_PATH, storesOnly: true },
   { key: 'kpis', stage: 'setup', href: '/dashboard/action-center/kpis' },
   { key: 'competitors', stage: 'setup', href: '/dashboard/competitors' },
@@ -73,7 +74,6 @@ export const GETTING_STARTED_STEPS: readonly GettingStartedStepDef[] = [
   { key: 'prompts', stage: 'setup', href: sectionFor('all', 'suggestions').href },
   { key: 'gsc', stage: 'setup', href: INTEGRATIONS_HREF, optional: true },
   { key: 'ga', stage: 'setup', href: INTEGRATIONS_HREF, optional: true },
-  { key: 'snippet', stage: 'setup', href: '/dashboard/traffic', optional: true },
 ];
 
 export const MIN_COMPETITORS = 3;
@@ -278,7 +278,7 @@ function stepState(
     case 'ga':
       return { state: optionalState(f.ga, f.records.ga), progress: null };
     case 'snippet':
-      return { state: optionalState(f.firstVisit, f.records.snippet), progress: null };
+      return { state: stateOf(f.firstVisit, true), progress: null };
     case 'feed':
       return { state: stateOf(f.catalogSynced, true), progress: null };
   }

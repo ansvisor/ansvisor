@@ -119,7 +119,7 @@ Paste your product feed's URL, such as a Google product feed (XML) or your store
 
 Setup never asks you to add code to your site. Once you've seen your first results and want to measure the visits AI assistants send you, add your brand's AI Traffic snippet: one line for your site's head. Without it, AI Traffic shows no AI visits, conversions or revenue; everything else works.
 
-You'll find it on **AI Referral Traffic** in the sidebar, and in **Settings › Brands**, on your brand's **Tracking** tab. Someone else edits your site? **Email this to my developer** on **AI Referral Traffic** opens your email app with the snippet and the steps.
+You'll find it among the **Setup** steps of your **Playbook** in the Action Center, on **AI Referral Traffic** in the sidebar, and in **Settings › Brands**, on your brand's **Tracking** tab. Someone else edits your site? **Email this to my developer** on **AI Referral Traffic** opens your email app with the snippet and the steps.
 
 ## Set up your brand with a plan active
 

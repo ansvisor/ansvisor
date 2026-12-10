@@ -38,9 +38,8 @@ export interface SetupReopen {
 
 /**
  * Finish setting up on Action Center › Today: the 7 set-up
- * steps (KPIs, competitors, topics, prompts, Search Console, Analytics and,
- * last and optional, the AI traffic snippet; an online store's product feed
- * first), worked out
+ * steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search
+ * Console and Analytics, and an online store's product feed), worked out
  * from the brand's data, so the steps a brand already did count. The next 2
  * open steps with how long each takes, Show all steps and Hide; gone once
  * all are done. Hide skips Getting started for
