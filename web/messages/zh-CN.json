@@ -19939,7 +19939,11 @@
         "trafficSub": "Google Analytics · 环比 {month}",
         "trafficNew": "新增",
         "trafficConnect": "关联 Google Analytics 即可查看",
-        "trafficConnectLink": "连接"
+        "trafficConnectLink": "连接",
+        "revenue": "已修改页面带来的 AI 收入",
+        "revenueSub": "{purchases, plural, other {# 次购买}} · {month}：{before}",
+        "revenueAbout": "关于 AI 收入",
+        "revenueTip": "本月已修改页面上来自 AI 访问的购买次数和购买收入（来自 Google Analytics）。以您的 Analytics 媒体资源币种显示，未针对其他变更进行调整。"
       },
       "method": {
         "baseline": "基准：发布前 14 天",

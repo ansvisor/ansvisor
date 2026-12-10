@@ -19966,7 +19966,11 @@
         "trafficSub": "Google Analytics · {month} 대비",
         "trafficNew": "신규",
         "trafficConnect": "확인하려면 Google Analytics를 연결하세요",
-        "trafficConnectLink": "연결"
+        "trafficConnectLink": "연결",
+        "revenue": "변경된 페이지의 AI 매출",
+        "revenueSub": "{purchases, plural, other {구매 #건}} · {month}: {before}",
+        "revenueAbout": "AI 매출 안내",
+        "revenueTip": "이번 달 변경된 페이지에 도착한 AI 방문의 구매 수와 구매 매출입니다(Google Analytics). Analytics 속성의 통화로 표시되며 다른 변경 사항의 영향은 보정하지 않습니다."
       },
       "method": {
         "baseline": "기준선: 적용 14일 전",

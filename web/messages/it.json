@@ -20000,7 +20000,11 @@
         "trafficSub": "Google Analytics · rispetto a {month}",
         "trafficNew": "Nuovo",
         "trafficConnect": "Collega Google Analytics per visualizzarlo",
-        "trafficConnectLink": "Collega"
+        "trafficConnectLink": "Collega",
+        "revenue": "Ricavi da IA dalle pagine modificate",
+        "revenueSub": "{purchases, plural, one {# acquisto} other {# acquisti}} · {month}: {before}",
+        "revenueAbout": "Informazioni sui ricavi da IA",
+        "revenueTip": "Acquisti e ricavi da acquisti delle visite da IA arrivate sulle pagine modificate questo mese, da Google Analytics. Nella valuta della tua proprietà Analytics, senza correzioni per altre modifiche."
       },
       "method": {
         "baseline": "Baseline: 14 giorni prima dell'implementazione",

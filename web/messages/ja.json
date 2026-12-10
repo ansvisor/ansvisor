@@ -19990,7 +19990,11 @@
         "trafficSub": "Google Analytics · 前月（{month}）比",
         "trafficNew": "新規",
         "trafficConnect": "確認するにはGoogle Analyticsを連携してください",
-        "trafficConnectLink": "連携"
+        "trafficConnectLink": "連携",
+        "revenue": "変更ページからのAI経由の収益",
+        "revenueSub": "{purchases, plural, other {購入#件}} · {month}: {before}",
+        "revenueAbout": "AI経由の収益について",
+        "revenueTip": "今月変更したページに着地したAI経由の訪問による購入数と購入収益です（Google Analytics）。Analyticsプロパティの通貨で表示され、他の変更の影響は調整していません。"
       },
       "method": {
         "baseline": "ベースライン: 実施前の14日間",

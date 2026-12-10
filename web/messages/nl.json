@@ -19991,7 +19991,11 @@
         "trafficSub": "Google Analytics · vergeleken met {month}",
         "trafficNew": "Nieuw",
         "trafficConnect": "Koppel Google Analytics om dit te zien",
-        "trafficConnectLink": "Koppelen"
+        "trafficConnectLink": "Koppelen",
+        "revenue": "AI-omzet via gewijzigde pagina's",
+        "revenueSub": "{purchases, plural, one {# aankoop} other {# aankopen}} · {month}: {before}",
+        "revenueAbout": "Over AI-omzet",
+        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen."
       },
       "method": {
         "baseline": "Nulmeting: 14 dagen voor uitvoering",

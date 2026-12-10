@@ -20004,7 +20004,11 @@
         "trafficSub": "Google Analytics · par rapport à {month}",
         "trafficNew": "Nouveau",
         "trafficConnect": "Connectez Google Analytics pour l'afficher",
-        "trafficConnectLink": "Connecter"
+        "trafficConnectLink": "Connecter",
+        "revenue": "Revenus IA des pages modifiées",
+        "revenueSub": "{purchases, plural, one {# achat} other {# achats}} · {month} : {before}",
+        "revenueAbout": "À propos des revenus IA",
+        "revenueTip": "Achats et revenus d'achat des visites IA arrivées sur les pages modifiées ce mois-ci, d'après Google Analytics. Dans la devise de votre propriété Analytics, sans correction des autres changements."
       },
       "method": {
         "baseline": "Référence : 14 jours avant le déploiement",

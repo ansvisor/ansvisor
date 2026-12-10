@@ -19986,7 +19986,11 @@
         "trafficSub": "Google Analytics · {month} ile karşılaştırmalı",
         "trafficNew": "Yeni",
         "trafficConnect": "Görmek için Google Analytics'i bağlayın",
-        "trafficConnectLink": "Bağla"
+        "trafficConnectLink": "Bağla",
+        "revenue": "Değiştirilen sayfalardan AI geliri",
+        "revenueSub": "{purchases, plural, one {# satın alma} other {# satın alma}} · {month}: {before}",
+        "revenueAbout": "AI geliri hakkında",
+        "revenueTip": "Bu ay değiştirilen sayfalara gelen AI ziyaretlerinin satın almaları ve satın alma geliri, Google Analytics'ten. Analytics mülkünüzün para biriminde gösterilir; diğer değişikliklere göre düzeltilmez."
       },
       "method": {
         "baseline": "Temel düzey: Yayınlamadan önceki 14 gün",

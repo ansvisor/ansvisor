@@ -19976,7 +19976,11 @@
         "trafficSub": "Google Analytics · مقارنةً بـ {month}",
         "trafficNew": "جديد",
         "trafficConnect": "قم بربط Google Analytics لعرضها",
-        "trafficConnectLink": "ربط"
+        "trafficConnectLink": "ربط",
+        "revenue": "إيرادات الذكاء الاصطناعي من الصفحات المعدّلة",
+        "revenueSub": "{purchases, plural, zero {لا عمليات شراء} one {عملية شراء واحدة} two {عمليتا شراء} few {# عمليات شراء} many {# عملية شراء} other {# عملية شراء}} · {month}: {before}",
+        "revenueAbout": "حول إيرادات الذكاء الاصطناعي",
+        "revenueTip": "عمليات الشراء وإيراداتها من زيارات الذكاء الاصطناعي التي وصلت إلى الصفحات المعدّلة هذا الشهر، من Google Analytics. تُعرض بعملة حساب Analytics لديك ولا تُعدَّل لاستبعاد التغييرات الأخرى."
       },
       "method": {
         "baseline": "خط الأساس: 14 يومًا قبل التنفيذ",
