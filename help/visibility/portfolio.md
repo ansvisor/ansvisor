@@ -50,7 +50,7 @@ Once a brand has a client or an owner, filters appear above the table: **All cli
 Admins and Managers can act on several brands at once. Tick the box at the start of a brand's row, or the header's box for every brand shown. A bar above the table shows how many you selected, with two actions:
 
 - **Pause tracking** stops daily tracking for those brands, as pausing in a brand's settings does. Brands already paused are skipped.
-- **Generate report** makes one report for each brand. Pick **Weekly Visibility Summary**, **Monthly Executive Report** or **Citation & Sources Report**; each uses its usual period and is saved in that brand's **Reports**.
+- **Generate report** makes one report for each brand. Pick a template from the **Reports** page, such as **Board Report**; each uses its usual period and is saved in that brand's **Reports**.
 
 Both ask first and name how many brands they change. The brands then run a few at a time, and each line shows its result, such as **Paused**, **Report made**, **Skipped: already paused** or **Failed**. One failure doesn't stop the others. Changing a filter clears the selection. Analysts and Viewers don't see the boxes.
 

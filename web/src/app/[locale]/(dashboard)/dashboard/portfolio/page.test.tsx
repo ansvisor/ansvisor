@@ -416,6 +416,12 @@ describe('PortfolioPage', () => {
       await tick('kivilcim');
       await click(button('report'));
       expect(dialog()?.textContent).toContain('Generate Weekly Visibility Summary for 2 brands?');
+      // The Reports page's template cards, in their order.
+      expect(
+        [...dialog()!.querySelectorAll('[data-template]')].map((el) =>
+          el.getAttribute('data-template'),
+        ),
+      ).toEqual(['weekly_visibility', 'executive_summary', 'citation_sources', 'board_report']);
       await click(dialog()!.querySelector('[data-template="citation_sources"]')!);
       expect(dialog()?.textContent).toContain('Generate Citation & Sources Report for 2 brands?');
       expect(dialog()?.textContent).toContain('Period: Last 30 days.');
