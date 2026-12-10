@@ -49,6 +49,16 @@ export default {
   'identify_content_gaps.how.check': 'تحقق من الأسئلة التي تجيب عنها صفحاتك',
   'identify_content_gaps.how.list': 'اذكر الأسئلة التي لا تجيب عنها أي صفحة في موقعك بعد',
   'identify_content_gaps.doneWhen': 'لديك قائمة قصيرة بأسئلة {q} التي لا يجيب عنها موقعك.',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': 'معرفة الأسئلة التي لا تجيب عنها {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'في نتائج تدقيق الموقع لـ {first}، اقرأ ما وجدته هذه الفحوصات: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'في نتائج تدقيق الموقع لـ {first}، اقرأ ما وجدته فحوصات المحتوى',
+  'identify_content_gaps.pages.how.list':
+    'اذكر الأسئلة التي ينبغي أن تجيب عنها كل صفحة ولا تجيب، ثم افعل الشيء نفسه مع الصفحات الأخرى',
+  'identify_content_gaps.pages.doneWhen':
+    'لديك الأسئلة التي ينبغي الإجابة عنها في كل صفحة من {pages}.',
 
   'optimize_content.pageOnly.title': 'تحديث {page} ليتمكن الذكاء الاصطناعي من الاقتباس منها',
   'optimize_content.pageOnly.how.open': 'افتح {url}',
@@ -57,6 +67,11 @@ export default {
   'optimize_content.pageOnly.how.faq': 'أضف أسئلة شائعة قصيرة بما يسأله المشترون عن ذلك',
   'optimize_content.pageOnly.how.publish': 'انشر التغيير',
   'optimize_content.pageOnly.doneWhen': 'تبدأ {page} بإجابة مباشرة، وأسئلتها الشائعة منشورة.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'تحديث {pages} ليتمكن الذكاء الاصطناعي من الاقتباس منها',
+  'optimize_content.pages.how.first': 'افتح {first} وأجب في أول جملتين عن السؤال الذي تتناوله',
+  'optimize_content.pages.how.others': 'افعل الشيء نفسه في الصفحات الأخرى، ثم انشر التغييرات',
+  'optimize_content.pages.doneWhen': 'تبدأ كل صفحة من {pages} بإجابة مباشرة، وفيها أسئلة شائعة.',
   'optimize_content.title.page': 'تحديث {page} للإجابة عن {subject}',
   'optimize_content.title': 'تحديث الصفحة التي ينبغي أن تجيب عن {subject}',
   'optimize_content.how.answer': 'أضف إجابة مباشرة عن {q} في الفقرة الأولى من الصفحة',
@@ -109,6 +124,13 @@ export default {
   'add_internal_links.how.find': 'ابحث عن صفحتين أو ثلاث من صفحاتك عن الموضوع نفسه',
   'add_internal_links.how.link': 'أضف في كل منها رابطًا إلى {page} بكلمات توضح ما تجيب عنه',
   'add_internal_links.doneWhen': 'ترتبط صفحتان ذاتا صلة على الأقل بـ {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': 'ابدأ بصفحاتك عن الموضوع نفسه: {from}',
+  'add_internal_links.pages.title': 'إضافة روابط إلى {pages} من الصفحات ذات الصلة',
+  'add_internal_links.pages.how.find':
+    'ابحث عن صفحتين أو ثلاث من صفحاتك عن الموضوع نفسه الذي تتناوله {first}',
+  'add_internal_links.pages.how.each': 'افعل الشيء نفسه مع كل صفحة من الصفحات الأخرى',
+  'add_internal_links.pages.doneWhen': 'ترتبط صفحتان ذاتا صلة على الأقل بكل صفحة من {pages}.',
 
   'publish_content.title.page': 'نشر التحديث على {page}',
   'publish_content.title.work': 'نشر {work}',
@@ -378,6 +400,8 @@ export default {
     other: 'عدد الروابط الداخلية لـ {first}: {n}',
   },
   'analyze_internal_links.how.find': 'ابحث عن الصفحات ذات الصلة التي لا ترتبط بها بعد',
+  'analyze_internal_links.how.from':
+    'تحقق مما إذا كانت صفحاتك عن الموضوع نفسه ترتبط بـ {first}: {from}',
   'analyze_internal_links.doneWhen': 'لديك الصفحات التي ينبغي أن ترتبط بكل صفحة من {pages}.',
 
   'validate_technical_fix.title': 'تشغيل تدقيق الموقع مجددًا على {pages}',
@@ -385,4 +409,292 @@ export default {
   'validate_technical_fix.how.wait': 'بعد نشر التغييرات، دقّق كل صفحة مجددًا',
   'validate_technical_fix.how.checks': 'تحقق من أن هذه الفحوصات تنجح الآن: {checks}',
   'validate_technical_fix.doneWhen': 'ما كان يفشل ينجح الآن في {pages}.',
+
+  // The AI traffic tasks (AC queue 2); en.js describes the values.
+  'analyze_ai_traffic.title': 'قراءة زيارات الذكاء الاصطناعي إلى {pages}',
+  'analyze_ai_traffic.where': 'إحالات زيارات AI',
+  'analyze_ai_traffic.how.fell': 'انخفضت زيارات الذكاء الاصطناعي إلى {first} من {before} إلى {now}',
+  'analyze_ai_traffic.how.rose': 'ارتفعت زيارات الذكاء الاصطناعي إلى {first} من {before} إلى {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: 'زيارات الذكاء الاصطناعي إلى {first} في الأسبوعين الماضيين: {n}',
+    other: 'زيارات الذكاء الاصطناعي إلى {first} في الأسبوعين الماضيين: {n}',
+  },
+  'analyze_ai_traffic.how.sources': 'جاء معظمها من {sources}',
+  'analyze_ai_traffic.how.others': 'تحقق مما إذا كانت الصفحات الأخرى قد تغيرت بالطريقة نفسها',
+  'analyze_ai_traffic.doneWhen':
+    'تعرف كيف تغيرت زيارات الذكاء الاصطناعي إلى {pages}، ومن أين تأتي.',
+
+  'analyze_ga4_outcomes.title': 'معرفة ما يفعله زوار الذكاء الاصطناعي في {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    'كانت {engaged}% من زيارات الذكاء الاصطناعي إلى {first} جلسات متفاعلة، مقابل {siteEngaged}% على مستوى الموقع',
+  'analyze_ga4_outcomes.how.key': {
+    one: 'الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {first}: {n}، أي {keyRate} لكل 100 زيارة، مقابل {siteKeyRate} على مستوى الموقع',
+    other:
+      'الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {first}: {n}، أي {keyRate} لكل 100 زيارة، مقابل {siteKeyRate} على مستوى الموقع',
+  },
+  'analyze_ga4_outcomes.how.path': 'دوّن أين يغادر زوار الذكاء الاصطناعي، وعلى ماذا ينقرون أولًا',
+  'analyze_ga4_outcomes.doneWhen': 'تعرف أين يتوقف زوار الذكاء الاصطناعي في {pages}.',
+
+  'improve_cta_path.title': 'منح زوار الذكاء الاصطناعي في {pages} خطوة تالية واضحة',
+  'improve_cta_path.how.top':
+    'قرب أعلى {first}، أضف رابطًا إلى الخطوة التالية التي يتخذها الزائر، مثل منتج أو الأسعار أو التسجيل',
+  'improve_cta_path.how.rate':
+    'استهدف معدل الموقع من الأحداث الرئيسية، أي {siteKeyRate} لكل 100 زيارة: معدل {first} هو {keyRate}',
+  'improve_cta_path.how.others': 'افعل الشيء نفسه في الصفحات الأخرى',
+  'improve_cta_path.doneWhen':
+    'تُظهر كل صفحة من {pages} لزوار الذكاء الاصطناعي إلى أين يتجهون بعد ذلك.',
+
+  'validate_ai_traffic.title': 'التحقق مجددًا من زيارات الذكاء الاصطناعي إلى {pages}',
+  'validate_ai_traffic.where': 'إحالات زيارات AI',
+  'validate_ai_traffic.how.compare': {
+    one: 'قارن بالعدد الحالي لزيارات الذكاء الاصطناعي إلى {first}: {n}',
+    other: 'قارن بالعدد الحالي لزيارات الذكاء الاصطناعي إلى {first}: {n}',
+  },
+  'validate_ai_traffic.how.wait': 'انتظر أسبوعين بعد نشر التغييرات',
+  'validate_ai_traffic.doneWhen': 'زيارات الذكاء الاصطناعي إلى {pages} أكثر مما هي عليه الآن.',
+
+  'validate_ga4.title': 'التحقق مجددًا من الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {pages}',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'قارن بالعدد الحالي للأحداث الرئيسية في {first}: {n}',
+    other: 'قارن بالعدد الحالي للأحداث الرئيسية في {first}: {n}',
+  },
+  'validate_ga4.how.wait': 'انتظر أسبوعين بعد نشر التغييرات',
+  'validate_ga4.doneWhen':
+    'الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {pages} أكثر مما هي عليه الآن.',
+
+  'review_link_plan.title': 'مراجعة الروابط المقترحة، بدءًا من {linkSource}',
+  'review_link_plan.how.pair': 'في {linkSource}، أضف رابطًا إلى {linkTarget}',
+  'review_link_plan.how.anchor': 'استخدم نص رابط مثل {anchor}',
+  'review_link_plan.how.reason.sells': '{linkTarget} هي الصفحة التي تتم فيها مبيعاتك',
+  'review_link_plan.how.reason.converts':
+    'تحوّل {linkTarget} الزيارات إلى أحداث رئيسية أفضل من معظم صفحاتك',
+  'review_link_plan.how.reason.sales_page': '{linkTarget} صفحة تبيع، مثل صفحة الأسعار',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} صفحة جديدة، ولا يرسل إليها الذكاء الاصطناعي زيارات بعد',
+  'review_link_plan.how.others': {
+    one: 'تحقق من الرابط المقترح الآخر بالطريقة نفسها، واستبعده إن لم يكن مناسبًا',
+    other: 'تحقق بالطريقة نفسها من الروابط المقترحة الأخرى ({n})، واستبعد ما لا يناسب منها',
+  },
+  'review_link_plan.doneWhen': 'احتفظت بالروابط المقترحة المناسبة، واستبعدت الباقي.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: 'عدد الإشارات إلى {competitor} في إجابات الذكاء الاصطناعي {them}، وعدد الإشارات إليك {you}',
+    other:
+      'عدد الإشارات إلى {competitor} في إجابات الذكاء الاصطناعي {them}، وعدد الإشارات إليك {you}',
+  },
+  'rival.figure.cited': {
+    one: 'عدد الإجابات التي يُستشهد فيها بـ {competitor}: {them}، وبك: {you}',
+    other: 'عدد الإجابات التي يُستشهد فيها بـ {competitor}: {them}، وبك: {you}',
+  },
+  'rival.figure.rose': {
+    one: 'ارتفع عدد الإشارات إلى {competitor} من {before} إلى {now}',
+    other: 'ارتفع عدد الإشارات إلى {competitor} من {before} إلى {now}',
+  },
+  'rival.figure.surge': 'ارتفعت درجة الظهور لـ {competitor} من {before} إلى {now} خلال أسبوع',
+  'rival.figure.crossed': 'درجة الظهور لـ {competitor} هي {them}، وهي أعلى من درجتك البالغة {you}',
+  'rival.lead':
+    'في الإجابات عن {leadQ}{leadOn}، متوسط ترتيب {competitor} هو {them}، ومتوسط ترتيبك {you}',
+  'rival.lead.absent':
+    'في الإجابات عن {leadQ}{leadOn}، متوسط ترتيب {competitor} هو {them}، ولا تُذكر أنت',
+  'rival.sources': {
+    one: 'المصدر الأكثر استشهادًا به في الإجابات التي تذكر {competitor} ولا تذكرك هو {sources}',
+    other: 'المصادر الأكثر استشهادًا بها في الإجابات التي تذكر {competitor} ولا تذكرك هي {sources}',
+  },
+  'rival.cited':
+    'استُشهد بالصفحة {rivalPage} من موقع {competitor} لأول مرة في الإجابات عن الـ Prompts الخاصة بك في {day}',
+  'rival.changed': 'غيّر {competitor} الصفحة {rivalPage} في {day}',
+  'rival.changed.checks': 'غيّر {competitor} الصفحة {rivalPage} في {day}، وأضاف: {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'معرفة أين يُذكر {competitor} قبلك',
+  'analyze_competitor_visibility.where': 'المنافسون',
+  'analyze_competitor_visibility.how.prompts':
+    'افتح الـ Prompts التي يُذكر فيها {competitor} ولا تُذكر فيها أنت',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'يمكنك سرد الـ Prompts التي يُذكر فيها {competitor} ولا تُذكر فيها أنت.',
+
+  'analyze_competitor_content.title.rival':
+    'قراءة الصفحات التي يستشهد بها الذكاء الاصطناعي لـ {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'قراءة صفحة {competitor} المستشهد بها {rivalPage}',
+  'analyze_competitor_content.where': 'المنافسون',
+  'analyze_competitor_content.how.openRival':
+    'افتح الصفحات التي يستشهد بها الذكاء الاصطناعي لـ {competitor}',
+
+  'validate_competitive_gap.title.rival': 'التحقق من الفجوة مع {competitor} مجددًا',
+  'validate_competitive_gap.where': 'المنافسون',
+  'validate_competitive_gap.how.wait': 'انتظر أسبوعين بعد نشر تغييراتك',
+  'validate_competitive_gap.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'تُذكر على الأقل بقدر ما يُذكر {competitor}.',
+
+  'prioritize_targets.rival.title': 'البدء بـ {leadQ}، حيث يتقدم {competitor} بأكبر فارق',
+  'prioritize_targets.rival.where': 'المنافسون',
+  'prioritize_targets.rival.how.others': {
+    one: 'ثم الـ Prompt الآخر الذي يتقدم فيه',
+    other: 'ثم الـ Prompts الأخرى التي يتقدم فيها، وعددها {n}، بدءًا من أكبر فارق',
+  },
+  'prioritize_targets.rival.doneWhen': 'لديك الـ Prompts التي ستعمل عليها مرتبة.',
+
+  'analyze_competitor_citations.title': 'معرفة المصادر التي تستشهد بـ {competitor} ولا تستشهد بك',
+  'analyze_competitor_citations.where': 'الاستشهادات',
+  'analyze_competitor_citations.how.open':
+    'افتح الإجابات عن {q}{on} التي تذكر {competitor} ولا تذكرك',
+  'analyze_competitor_citations.how.openRival': 'افتح الإجابات التي تذكر {competitor} ولا تذكرك',
+  'analyze_competitor_citations.how.note':
+    'دوّن لمن تعود الصفحات التي تستشهد بها: منشور إعلامي، أو موقع مراجعات، أو منتدى، أو {competitor} نفسه',
+  'analyze_competitor_citations.doneWhen':
+    'تعرف المصادر التي تستشهد بـ {competitor} ولا تستشهد بك.',
+
+  'identify_citation_gaps.title.sources': 'معرفة ما تقوله {sources} عن {competitor} ولا تقوله عنك',
+  'identify_citation_gaps.title':
+    'العثور على المصادر التي تستشهد بـ {competitor} ولا تستشهد بك أبدًا',
+  'identify_citation_gaps.where': 'الاستشهادات',
+  'identify_citation_gaps.how.each': 'في كل مصدر، ابحث عن الصفحات التي تذكر {competitor}',
+  'identify_citation_gaps.how.missing': 'دوّن ما تقوله هذه الصفحات عن {competitor} ولا تقوله عنك',
+  'identify_citation_gaps.doneWhen': 'لديك لكل مصدر الصفحة التي تذكر {competitor} وما تقوله.',
+
+  'identify_target_sources.title': 'اختيار المصادر التي ستكسبها أولًا، بدءًا من {source}',
+  'identify_target_sources.how.first': {
+    one: 'يُستشهد بـ {source} في {n} من الإجابات التي تذكر {competitor} ولا تذكرك، وعددها {read}',
+    other: 'يُستشهد بـ {source} في {n} من الإجابات التي تذكر {competitor} ولا تذكرك، وعددها {read}',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} هو المصدر الأكثر استشهادًا به في الإجابات التي تذكر {competitor} ولا تذكرك',
+  'identify_target_sources.how.others': 'ثم {others}',
+  'identify_target_sources.how.kind':
+    'دوّن نوع كل موقع: منشور إعلامي، أو موقع مراجعات، أو منتدى، أو مرجع',
+  'identify_target_sources.doneWhen': 'لديك المصادر التي ستعمل عليها مرتبة.',
+
+  'strengthen_reference_asset.title.page':
+    'جعل {page} الصفحة التي يمكن للمصادر الاستشهاد بها في {q}',
+  'strengthen_reference_asset.title': 'إنشاء صفحة يمكن للمصادر الاستشهاد بها في {q}',
+  'strengthen_reference_asset.how.sources':
+    'أضف الحقائق والمقارنات التي يُستشهد فيها بـ {competitor} على {sources}',
+  'strengthen_reference_asset.how.facts': 'أضف حقائق وأرقامًا ومقارنات يمكن للآخرين اقتباسها',
+  'strengthen_reference_asset.how.public': 'اجعلها عامة وحديثة وسهلة الاقتباس، ثم انشرها',
+  'strengthen_reference_asset.doneWhen.page': 'تحتوي {page} على حقائق يمكن لمصدر اقتباسها في {q}.',
+  'strengthen_reference_asset.doneWhen': 'تحتوي إحدى صفحاتك على حقائق يمكن لمصدر اقتباسها في {q}.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: 'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وهي لا تذكرك',
+    other:
+      'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، ولا تذكرك أي منها',
+  },
+  'source.figure.rival': {
+    one: 'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وهي تذكر منافسًا ولا تذكرك',
+    other:
+      'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك: لا تذكرك أي منها، ويُذكر منافس في {rivalOnly} منها',
+  },
+  'source.figure.rare': {
+    one: 'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وتُذكر أنت في {withBrand}',
+    other:
+      'يُستشهد بـ {site} في {n} من إجابات الذكاء الاصطناعي عن الـ Prompts الخاصة بك، وتُذكر أنت في {withBrand} منها',
+  },
+  'source.rival': {
+    one: 'يُذكر {competitor} في {n} من أحدث الإجابات التي تستشهد بـ {site}، وعددها {read}',
+    other: 'يُذكر {competitor} في {n} من أحدث الإجابات التي تستشهد بـ {site}، وعددها {read}',
+  },
+  'source.pages': {
+    one: 'الصفحة التي يستشهد بها الذكاء الاصطناعي هناك: {sitePages}',
+    other: 'الصفحات التي يستشهد بها الذكاء الاصطناعي هناك أكثر من غيرها: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'معرفة كيف تستخدم إجابات الذكاء الاصطناعي {site}',
+  'analyze_third_party_sources.how.prompts': 'اقرأ الإجابات عن {list} التي تستشهد بهذا الموقع',
+  'analyze_third_party_sources.how.read': 'اقرأ الإجابات التي تستشهد بهذا الموقع، وما تقتبسه منه',
+  'analyze_third_party_sources.how.others': {
+    one: 'ثم افعل الشيء نفسه مع الموقع الآخر',
+    other: 'ثم افعل الشيء نفسه مع المواقع الأخرى، وعددها {n}',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'تعرف أي صفحات {site} يستشهد بها الذكاء الاصطناعي، وماذا تقول.',
+
+  'identify_inclusion_path.title': 'إيجاد طريقة مشروعة للظهور على {site}',
+  'identify_inclusion_path.how.role.publication':
+    'ابحث عن قنواته الخاصة: صفحة للكتّاب المساهمين أو المقالات الضيفة، أو دعوة لتعليقات الخبراء، أو نموذج تصحيح',
+  'identify_inclusion_path.how.role.community':
+    'اعثر على المواضيع التي تستشهد بها الإجابات، وعلى الأماكن التي يمكن لعلامة تجارية أن تجيب فيها باسمها',
+  'identify_inclusion_path.how.role.social':
+    'اعثر على المنشورات وصنّاع المحتوى الذين يستشهد بهم الذكاء الاصطناعي هناك، وما يمكنك نشره في الموضوعات نفسها',
+  'identify_inclusion_path.how.role.review':
+    'تحقق مما إذا كانت لديك صفحة على {site}: اطلب ملكيتها أو أنشئها، واطلب من عملائك تقييمات بالطريقة التي يسمح بها الموقع',
+  'identify_inclusion_path.how.role.reference':
+    'اقرأ كيف يقرر ما يُدرج فيه: لا يمكنك إضافة نفسك، لكن المصادر المستقلة التي تتناولك تساعد',
+  'identify_inclusion_path.how.role.any':
+    'ابحث عن طريقة ظهور العلامات التجارية عليه: صفحة تعريفية، أو صفحة للمساهمين، أو صفحة تقارن بين الخيارات',
+  'identify_inclusion_path.how.rules':
+    'اقرأ قواعده بشأن العلامات التجارية والترويج الذاتي قبل أن تبدأ',
+  'identify_inclusion_path.doneWhen':
+    'تعرف كيف تظهر علامة تجارية مثل علامتك على {site}، وما قواعده.',
+
+  'prepare_contribution.title': 'إعداد ما ستضيفه إلى {site}',
+  'prepare_contribution.how.role.publication':
+    'اكتب مسودة تعليق خبير أو مقترح موضوع، بحقائق لا يملكها غيرك',
+  'prepare_contribution.how.role.community':
+    'اكتب مسودة إجابة مفيدة على الموضوع الأبرز، مع التعريف بنفسك',
+  'prepare_contribution.how.role.social': 'اكتب مسودة منشور يفيد أولًا ويذكر علامتك التجارية بوضوح',
+  'prepare_contribution.how.role.review': 'جهّز صفحتك: ما تقدمه، ولمن، والأسعار، ولقطات الشاشة',
+  'prepare_contribution.how.role.reference':
+    'اجمع المقالات والمراجعات المستقلة التي تتناول علامتك التجارية',
+  'prepare_contribution.how.role.any': 'اكتب مسودة ما ستضيفه، بحيث يفيد القرّاء قبل أن يذكرك',
+  'prepare_contribution.how.prompt': 'اجعله يجيب عن {q}',
+  'prepare_contribution.how.page': 'ادعمه بصفحتك {page}',
+  'prepare_contribution.doneWhen': 'لديك مسودة جاهزة لـ {site}.',
+
+  'prepare_outreach.title': 'إعداد طلبك إلى {site}',
+  'prepare_outreach.how.what': 'اذكر ما ستضيفه، وكيف يفيد قرّاءه',
+  'prepare_outreach.how.page': 'حدّد الصفحة التي يناسبها: {sitePage}',
+  'prepare_outreach.how.channel':
+    'خطّط لإرساله عبر صفحة الإرسال أو صفحة التواصل الخاصة بالموقع نفسه',
+  'prepare_outreach.doneWhen': 'طلبك إلى {site} جاهز للإرسال.',
+
+  'execute_outreach.title': 'إرسال طلبك إلى {site}',
+  'execute_outreach.how.channel': 'أرسله عبر صفحة الإرسال أو صفحة التواصل الخاصة بالموقع نفسه',
+  'execute_outreach.how.note': 'دوّن التاريخ وما أرسلته',
+  'execute_outreach.doneWhen': 'تم إرسال طلبك إلى {site}.',
+
+  'track_third_party_status.title': 'متابعة طلبك إلى {site}',
+  'track_third_party_status.how.wait': 'عُد للتحقق بعد أسبوعين',
+  'track_third_party_status.how.note':
+    'دوّن ما إذا أُضفت، أو رُفض طلبك، أو طُلب منك المزيد من المعلومات',
+  'track_third_party_status.doneWhen': 'تعرف ما آل إليه طلبك إلى {site}.',
+
+  'validate_third_party_presence.title': 'التحقق من أن الإجابات التي تستشهد بـ {site} تذكرك الآن',
+  'validate_third_party_presence.where': 'الاستشهادات',
+  'validate_third_party_presence.how.wait': 'انتظر أسبوعين بعد ظهورك على {site}',
+  'validate_third_party_presence.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_third_party_presence.doneWhen':
+    'تذكرك إجابة واحدة على الأقل من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+
+  'validate_third_party_citation.title':
+    'التحقق من أن عددًا أكبر من الإجابات التي تستشهد بـ {site} يذكرك',
+  'validate_third_party_citation.where': 'الاستشهادات',
+  'validate_third_party_citation.how.wait': 'انتظر أسبوعين بعد تغييراتك على {site}',
+  'validate_third_party_citation.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_third_party_citation.doneWhen':
+    'يذكرك عدد أكبر من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'يذكرك أكثر من {n} من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+    other: 'يذكرك أكثر من {n} من إجابات الذكاء الاصطناعي التي تستشهد بـ {site}.',
+  },
+
+  'identify_target_sources.site.title': 'اختيار الموقع الذي تبدأ به: {site}',
+  'analyze_competitor_content.site.title': 'معرفة ما يقوله {site} عن {competitor}',
+  'analyze_competitor_content.site.how.openPage':
+    'افتح {sitePage} وابحث عن المواضع التي يُذكر فيها {competitor}',
+  'analyze_competitor_content.site.how.open': 'ابحث في {site} عن الصفحات التي تذكر {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'دوّن ما تقوله عن {competitor}: حقائق، ومقارنات، وأسعار، ومراجعات',
+  'analyze_competitor_content.site.how.keep': 'احتفظ بالنقاط الثلاث التي يمكنك أن تضاهيه فيها هناك',
+  'analyze_competitor_content.site.doneWhen':
+    'لديك ثلاث نقاط يذكرها {site} عن {competitor} ولا يذكرها عنك.',
+  'identify_citation_gaps.site.title': 'العثور على صفحات {site} التي تتجاهلك',
+  'identify_citation_gaps.site.how.each':
+    'في كل صفحة، دوّن العلامات التجارية التي تذكرها وما تقوله عنها',
+  'identify_citation_gaps.site.doneWhen':
+    'تعرف أي صفحات {site} يستشهد بها الذكاء الاصطناعي دون أن تذكرك، ومن تذكر بدلًا منك.',
+  'strengthen_reference_asset.how.site': 'أضف حقائق وأرقامًا ومقارنات يمكن لـ {site} اقتباسها',
 };

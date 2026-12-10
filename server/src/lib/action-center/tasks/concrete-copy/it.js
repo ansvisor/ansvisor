@@ -58,6 +58,16 @@ export default {
     'Elenca quelle a cui nessuna pagina del tuo sito risponde ancora',
   'identify_content_gaps.doneWhen':
     'Hai un breve elenco delle domande di {q} a cui il tuo sito non risponde.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Trova le domande che restano senza risposta su {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'Nei risultati dell’Audit del sito per {first}, leggi cosa hanno trovato questi controlli: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'Nei risultati dell’Audit del sito per {first}, leggi cosa hanno trovato i controlli sui contenuti',
+  'identify_content_gaps.pages.how.list':
+    'Elenca le domande a cui ogni pagina dovrebbe rispondere e non risponde, poi fai lo stesso per le altre',
+  'identify_content_gaps.pages.doneWhen':
+    'Hai le domande a cui rispondere su ciascuna delle pagine {pages}.',
 
   'optimize_content.pageOnly.title': 'Aggiorna {page} perché l’IA possa citarla',
   'optimize_content.pageOnly.how.open': 'Apri {url}',
@@ -68,6 +78,14 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Pubblica la modifica',
   'optimize_content.pageOnly.doneWhen':
     '{page} si apre con una risposta diretta e le sue FAQ sono online.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'Aggiorna {pages} perché l’IA possa citarle',
+  'optimize_content.pages.how.first':
+    'Apri {first} e rispondi nelle prime due frasi alla domanda di cui tratta',
+  'optimize_content.pages.how.others':
+    'Fai lo stesso sulle altre pagine, poi pubblica le modifiche',
+  'optimize_content.pages.doneWhen':
+    'Ciascuna delle pagine {pages} si apre con una risposta diretta e ha le sue FAQ.',
   'optimize_content.title.page': 'Aggiorna {page} per rispondere a {subject}',
   'optimize_content.title': 'Aggiorna la pagina che deve rispondere a {subject}',
   'optimize_content.how.answer':
@@ -127,6 +145,14 @@ export default {
   'add_internal_links.how.link':
     'Aggiungi in ognuna un link a {page}, con parole che dicano a cosa risponde',
   'add_internal_links.doneWhen': 'Almeno due pagine correlate rimandano a {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Parti dalle tue pagine sullo stesso argomento: {from}',
+  'add_internal_links.pages.title': 'Collega {pages} da pagine correlate',
+  'add_internal_links.pages.how.find':
+    'Trova due o tre tue pagine sullo stesso argomento di {first}',
+  'add_internal_links.pages.how.each': 'Fai lo stesso per ciascuna delle altre pagine',
+  'add_internal_links.pages.doneWhen':
+    'Almeno due pagine correlate rimandano a ciascuna delle pagine {pages}.',
 
   'publish_content.title.page': 'Pubblica l’aggiornamento di {page}',
   'publish_content.title.work': 'Pubblica {work}',
@@ -422,6 +448,8 @@ export default {
     other: '{first} ha {n} link interni',
   },
   'analyze_internal_links.how.find': 'Trova le pagine correlate che non rimandano ancora a queste',
+  'analyze_internal_links.how.from':
+    'Verifica se le tue pagine sullo stesso argomento rimandano a {first}: {from}',
   'analyze_internal_links.doneWhen':
     'Sai quali pagine dovrebbero rimandare a ciascuna delle pagine {pages}.',
 
@@ -431,4 +459,309 @@ export default {
     'Quando le modifiche sono online, esegui di nuovo l’audit di ogni pagina',
   'validate_technical_fix.how.checks': 'Verifica che ora vengano superati: {checks}',
   'validate_technical_fix.doneWhen': 'I controlli che fallivano ora sono superati su {pages}.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': 'Esamina le visite IA su {pages}',
+  'analyze_ai_traffic.where': 'Traffico di riferimento IA',
+  'analyze_ai_traffic.how.fell': 'Le visite IA su {first} sono scese da {before} a {now}',
+  'analyze_ai_traffic.how.rose': 'Le visite IA su {first} sono salite da {before} a {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} ha avuto {n} visita IA nelle ultime due settimane',
+    other: '{first} ha avuto {n} visite IA nelle ultime due settimane',
+  },
+  'analyze_ai_traffic.how.sources': 'La maggior parte è arrivata da {sources}',
+  'analyze_ai_traffic.how.others': 'Controlla se le altre pagine sono cambiate allo stesso modo',
+  'analyze_ai_traffic.doneWhen':
+    'Sai come sono cambiate le visite IA su {pages} e da dove arrivano.',
+
+  'analyze_ga4_outcomes.title': 'Scopri cosa fanno i visitatori IA su {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    'Il {engaged}% delle visite IA su {first} sono state sessioni con engagement, contro il {siteEngaged}% sull’intero sito',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} ha avuto {n} evento chiave dalle visite IA: {keyRate} ogni 100 visite, contro {siteKeyRate} sull’intero sito',
+    other:
+      '{first} ha avuto {n} eventi chiave dalle visite IA: {keyRate} ogni 100 visite, contro {siteKeyRate} sull’intero sito',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'Annota dove escono i visitatori IA e su cosa fanno clic per primo',
+  'analyze_ga4_outcomes.doneWhen': 'Sai dove si fermano i visitatori IA di {pages}.',
+
+  'improve_cta_path.title': 'Dai ai visitatori IA di {pages} un passo successivo chiaro',
+  'improve_cta_path.how.top':
+    'In alto su {first}, inserisci un link al passo successivo di un visitatore, ad esempio un prodotto, i prezzi o una registrazione',
+  'improve_cta_path.how.rate':
+    'Punta al tasso del sito, {siteKeyRate} eventi chiave ogni 100 visite: {first} ne ha {keyRate}',
+  'improve_cta_path.how.others': 'Fai lo stesso sulle altre pagine',
+  'improve_cta_path.doneWhen':
+    'Ciascuna delle pagine {pages} mostra ai visitatori IA dove andare dopo.',
+
+  'validate_ai_traffic.title': 'Controlla di nuovo le visite IA su {pages}',
+  'validate_ai_traffic.where': 'Traffico di riferimento IA',
+  'validate_ai_traffic.how.compare': {
+    one: 'Confronta con {n} visita IA, il dato attuale di {first}',
+    other: 'Confronta con {n} visite IA, il dato attuale di {first}',
+  },
+  'validate_ai_traffic.how.wait': 'Lascia passare due settimane da quando le modifiche sono online',
+  'validate_ai_traffic.doneWhen': 'Le visite IA su {pages} superano il dato attuale.',
+
+  'validate_ga4.title': 'Controlla di nuovo gli eventi chiave dalle visite IA su {pages}',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Confronta con {n} evento chiave, il dato attuale di {first}',
+    other: 'Confronta con {n} eventi chiave, il dato attuale di {first}',
+  },
+  'validate_ga4.how.wait': 'Lascia passare due settimane da quando le modifiche sono online',
+  'validate_ga4.doneWhen': 'Gli eventi chiave dalle visite IA su {pages} superano il dato attuale.',
+
+  'review_link_plan.title': 'Rivedi i link suggeriti, partendo da {linkSource}',
+  'review_link_plan.how.pair': 'Su {linkSource}, aggiungi un link a {linkTarget}',
+  'review_link_plan.how.anchor': 'Usa un testo del link come {anchor}',
+  'review_link_plan.how.reason.sells': '{linkTarget} è dove avvengono le tue vendite',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} trasforma le visite in eventi chiave meglio della maggior parte delle tue pagine',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} è una pagina che vende, come quella dei prezzi',
+  'review_link_plan.how.reason.new_page': '{linkTarget} è nuova e l’IA non vi invia ancora visite',
+  'review_link_plan.how.others': {
+    one: 'Controlla allo stesso modo l’altro link suggerito e scartalo se non è adatto',
+    other: 'Controlla allo stesso modo gli altri {n} link suggeriti e scarta quelli non adatti',
+  },
+  'review_link_plan.doneWhen': 'Hai tenuto i link suggeriti adatti e scartato gli altri.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} ha {them} menzione nelle risposte dell’IA, tu {you}',
+    other: '{competitor} ha {them} menzioni nelle risposte dell’IA, tu {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} è usato come fonte in {them} risposta, tu in {you}',
+    other: '{competitor} è usato come fonte in {them} risposte, tu in {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor} è passato da {before} a {now} menzione',
+    other: '{competitor} è passato da {before} a {now} menzioni',
+  },
+  'rival.figure.surge':
+    '{competitor} ha visto il suo punteggio di visibilità passare da {before} a {now} in una settimana',
+  'rival.figure.crossed':
+    '{competitor} ha un punteggio di visibilità di {them}, sopra il tuo ({you})',
+  'rival.lead':
+    'Nelle risposte a {leadQ}{leadOn}, {competitor} è citato in media in posizione {them}, tu in posizione {you}',
+  'rival.lead.absent':
+    'Nelle risposte a {leadQ}{leadOn}, {competitor} è citato in media in posizione {them}, e tu non sei citato',
+  'rival.sources': {
+    one: '{sources} è la fonte più usata nelle risposte che citano {competitor} e non te',
+    other: '{sources} sono le fonti più usate nelle risposte che citano {competitor} e non te',
+  },
+  'rival.cited':
+    'La pagina {rivalPage} di {competitor} è stata usata come fonte per la prima volta nelle risposte ai tuoi prompt il {day}',
+  'rival.changed': '{competitor} ha modificato {rivalPage} il {day}',
+  'rival.changed.checks': '{competitor} ha modificato {rivalPage} il {day}, aggiungendo {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'Scopri dove {competitor} viene citato prima di te',
+  'analyze_competitor_visibility.where': 'Concorrenti',
+  'analyze_competitor_visibility.how.prompts':
+    'Apri i prompt in cui viene citato {competitor} e non tu',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Sai elencare i prompt in cui viene citato {competitor} e non tu.',
+
+  'analyze_competitor_content.title.rival': 'Leggi le pagine che l’IA cita per {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Leggi la pagina citata di {competitor}, {rivalPage}',
+  'analyze_competitor_content.where': 'Concorrenti',
+  'analyze_competitor_content.how.openRival': 'Apri le pagine che l’IA cita per {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Verifica di nuovo il divario con {competitor}',
+  'validate_competitive_gap.where': 'Concorrenti',
+  'validate_competitive_gap.how.wait': 'Attendi due settimane dopo che le modifiche sono online',
+  'validate_competitive_gap.how.compare':
+    'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'Vieni citato almeno quanto {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Parti da {leadQ}, dove il vantaggio di {competitor} è maggiore',
+  'prioritize_targets.rival.where': 'Concorrenti',
+  'prioritize_targets.rival.how.others': {
+    one: 'Poi l’altro prompt in cui è in vantaggio',
+    other: 'Poi gli altri {n} prompt in cui è in vantaggio, partendo dal vantaggio più ampio',
+  },
+  'prioritize_targets.rival.doneWhen': 'Hai i prompt su cui lavorare, in ordine.',
+
+  'analyze_competitor_citations.title': 'Scopri quali fonti citano {competitor} e non te',
+  'analyze_competitor_citations.where': 'Citazioni',
+  'analyze_competitor_citations.how.open':
+    'Apri le risposte a {q}{on} che citano {competitor} e non te',
+  'analyze_competitor_citations.how.openRival': 'Apri le risposte che citano {competitor} e non te',
+  'analyze_competitor_citations.how.note':
+    'Annota di chi sono le pagine usate come fonte: una testata, un sito di recensioni, un forum o {competitor} stesso',
+  'analyze_competitor_citations.doneWhen': 'Sai quali fonti citano {competitor} e non te.',
+
+  'identify_citation_gaps.title.sources':
+    'Trova cosa scrivono di {competitor} e non di te su {sources}',
+  'identify_citation_gaps.title': 'Trova le fonti che citano {competitor} e mai te',
+  'identify_citation_gaps.where': 'Citazioni',
+  'identify_citation_gaps.how.each': 'Su ciascuna, trova le pagine che citano {competitor}',
+  'identify_citation_gaps.how.missing': 'Annota cosa dicono di {competitor} che non dicono di te',
+  'identify_citation_gaps.doneWhen':
+    'Hai, per ogni fonte, la pagina che cita {competitor} e cosa dice.',
+
+  'identify_target_sources.title':
+    'Scegli le fonti da conquistare per prime, a partire da {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} è usato come fonte in {n} delle {read} risposte che citano {competitor} e non te',
+    other:
+      '{source} è usato come fonte in {n} delle {read} risposte che citano {competitor} e non te',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} è la fonte più usata nelle risposte che citano {competitor} e non te',
+  'identify_target_sources.how.others': 'Poi {others}',
+  'identify_target_sources.how.kind':
+    'Annota che tipo di sito è ciascuna: una testata, un sito di recensioni, un forum o un sito di riferimento',
+  'identify_target_sources.doneWhen': 'Hai le fonti su cui lavorare, in ordine.',
+
+  'strengthen_reference_asset.title.page':
+    'Rendi {page} la pagina che le fonti possono citare su {q}',
+  'strengthen_reference_asset.title': 'Crea una pagina che le fonti possano citare su {q}',
+  'strengthen_reference_asset.how.sources':
+    'Aggiungi i fatti e i confronti per cui {competitor} viene citato su {sources}',
+  'strengthen_reference_asset.how.facts':
+    'Aggiungi fatti, dati e confronti che altri possano citare',
+  'strengthen_reference_asset.how.public':
+    'Mantienila pubblica, aggiornata e facile da citare, poi pubblicala',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} contiene fatti che una fonte può citare su {q}.',
+  'strengthen_reference_asset.doneWhen':
+    'Una tua pagina contiene fatti che una fonte può citare su {q}.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: '{site} è usato come fonte in {n} risposta dell’IA ai tuoi prompt, e quella risposta non ti cita',
+    other:
+      '{site} è usato come fonte in {n} risposte dell’IA ai tuoi prompt, e nessuna di queste ti cita',
+  },
+  'source.figure.rival': {
+    one: '{site} è usato come fonte in {n} risposta dell’IA ai tuoi prompt: cita un concorrente, non te',
+    other:
+      '{site} è usato come fonte in {n} risposte dell’IA ai tuoi prompt: nessuna ti cita, e {rivalOnly} citano un concorrente',
+  },
+  'source.figure.rare': {
+    one: '{site} è usato come fonte in {n} risposta dell’IA ai tuoi prompt, e tu sei citato in {withBrand}',
+    other:
+      '{site} è usato come fonte in {n} risposte dell’IA ai tuoi prompt, e tu sei citato in {withBrand} di queste',
+  },
+  'source.rival': {
+    one: '{competitor} è citato in {n} delle {read} risposte più recenti che usano {site} come fonte',
+    other:
+      '{competitor} è citato in {n} delle {read} risposte più recenti che usano {site} come fonte',
+  },
+  'source.pages': {
+    one: 'La pagina che l’IA usa come fonte lì: {sitePages}',
+    other: 'Le pagine che l’IA usa più spesso come fonte lì: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Scopri come le risposte dell’IA usano {site}',
+  'analyze_third_party_sources.how.prompts':
+    'Leggi le risposte a {list} che usano questo sito come fonte',
+  'analyze_third_party_sources.how.read':
+    'Leggi le risposte che usano questo sito come fonte, e cosa ne riprendono',
+  'analyze_third_party_sources.how.others': {
+    one: 'Poi fai lo stesso per l’altro sito',
+    other: 'Poi fai lo stesso per gli altri {n} siti',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'Sai quali pagine di {site} l’IA usa come fonte, e cosa dicono.',
+
+  'identify_inclusion_path.title': 'Trova un modo legittimo per comparire su {site}',
+  'identify_inclusion_path.how.role.publication':
+    'Cerca i canali previsti dal sito: una pagina per collaboratori o guest post, una richiesta di commenti di esperti o un modulo di rettifica',
+  'identify_inclusion_path.how.role.community':
+    'Trova le discussioni che le risposte usano come fonte, e dove un brand può rispondere a proprio nome',
+  'identify_inclusion_path.how.role.social':
+    'Trova i post e i creator che l’IA usa come fonte lì, e cosa potresti pubblicare sugli stessi temi',
+  'identify_inclusion_path.how.role.review':
+    'Verifica se hai una scheda su {site}: rivendicala o creala, e chiedi recensioni ai clienti nel modo consentito dal sito',
+  'identify_inclusion_path.how.role.reference':
+    'Leggi come decide cosa includere: non puoi aggiungerti da solo, ma le fonti indipendenti su di te aiutano',
+  'identify_inclusion_path.how.role.any':
+    'Cerca come un brand ci arriva: una scheda, una pagina per collaboratori o una pagina che confronta le opzioni',
+  'identify_inclusion_path.how.rules':
+    'Leggi le sue regole su brand e autopromozione prima di iniziare',
+  'identify_inclusion_path.doneWhen':
+    'Sai come un brand come il tuo arriva su {site}, e quali regole valgono.',
+
+  'prepare_contribution.title': 'Prepara cosa aggiungeresti a {site}',
+  'prepare_contribution.how.role.publication':
+    'Scrivi la bozza di un commento da esperto o di una proposta, con fatti che solo tu hai',
+  'prepare_contribution.how.role.community':
+    'Scrivi la bozza di una risposta utile alla discussione principale, dicendo chi sei',
+  'prepare_contribution.how.role.social':
+    'Scrivi la bozza di un post che prima di tutto aiuti e citi chiaramente il tuo brand',
+  'prepare_contribution.how.role.review':
+    'Prepara la tua scheda: cosa fai, per chi è, prezzi e screenshot',
+  'prepare_contribution.how.role.reference':
+    'Raccogli gli articoli e le recensioni indipendenti che parlano del tuo brand',
+  'prepare_contribution.how.role.any':
+    'Scrivi la bozza di cosa aggiungeresti, utile ai lettori prima ancora di citarti',
+  'prepare_contribution.how.prompt': 'Fai in modo che risponda a {q}',
+  'prepare_contribution.how.page': 'Sostienila con la tua pagina {page}',
+  'prepare_contribution.doneWhen': 'Hai una bozza pronta per {site}.',
+
+  'prepare_outreach.title': 'Prepara la tua richiesta a {site}',
+  'prepare_outreach.how.what': 'Spiega cosa aggiungeresti e come aiuta i suoi lettori',
+  'prepare_outreach.how.page': 'Indica la pagina in cui starebbe bene: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Prevedi di inviarla tramite la pagina di invio o di contatto del sito stesso',
+  'prepare_outreach.doneWhen': 'La tua richiesta a {site} è pronta da inviare.',
+
+  'execute_outreach.title': 'Invia la tua richiesta a {site}',
+  'execute_outreach.how.channel':
+    'Inviala tramite la pagina di invio o di contatto del sito stesso',
+  'execute_outreach.how.note': 'Annota la data e cosa hai inviato',
+  'execute_outreach.doneWhen': 'La tua richiesta a {site} è stata inviata.',
+
+  'track_third_party_status.title': 'Segui la tua richiesta a {site}',
+  'track_third_party_status.how.wait': 'Ricontrolla dopo due settimane',
+  'track_third_party_status.how.note':
+    'Annota se sei stato aggiunto, rifiutato o se ti hanno chiesto altro',
+  'track_third_party_status.doneWhen': 'Sai a che punto è la tua richiesta a {site}.',
+
+  'validate_third_party_presence.title':
+    'Verifica che le risposte che usano {site} come fonte ora ti citino',
+  'validate_third_party_presence.where': 'Citazioni',
+  'validate_third_party_presence.how.wait': 'Attendi due settimane dopo essere comparso su {site}',
+  'validate_third_party_presence.how.compare':
+    'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'validate_third_party_presence.doneWhen':
+    'Almeno una risposta dell’IA che usa {site} come fonte ti cita.',
+
+  'validate_third_party_citation.title':
+    'Verifica che più risposte che usano {site} come fonte ti citino',
+  'validate_third_party_citation.where': 'Citazioni',
+  'validate_third_party_citation.how.wait': 'Attendi due settimane dopo le tue modifiche su {site}',
+  'validate_third_party_citation.how.compare':
+    'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'validate_third_party_citation.doneWhen':
+    'Più risposte dell’IA che usano {site} come fonte ti citano.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Più di {n} risposta dell’IA che usa {site} come fonte ti cita.',
+    other: 'Più di {n} risposte dell’IA che usano {site} come fonte ti citano.',
+  },
+
+  'identify_target_sources.site.title': 'Scegli il sito da cui partire: {site}',
+  'analyze_competitor_content.site.title': 'Scopri cosa dice {site} su {competitor}',
+  'analyze_competitor_content.site.how.openPage': 'Apri {sitePage} e trova dove cita {competitor}',
+  'analyze_competitor_content.site.how.open': 'Su {site}, trova le pagine che citano {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'Elenca cosa dicono di {competitor}: fatti, confronti, prezzi, recensioni',
+  'analyze_competitor_content.site.how.keep': 'Tieni i tre punti su cui potresti eguagliarlo lì',
+  'analyze_competitor_content.site.doneWhen':
+    'Hai tre punti che {site} riconosce a {competitor} e non a te.',
+  'identify_citation_gaps.site.title': 'Trova le pagine di {site} che ti lasciano fuori',
+  'identify_citation_gaps.site.how.each':
+    'Su ciascuna, annota quali brand cita e cosa dice di loro',
+  'identify_citation_gaps.site.doneWhen':
+    'Sai quali pagine di {site} l’IA usa come fonte senza citarti, e chi citano al posto tuo.',
+  'strengthen_reference_asset.how.site':
+    'Aggiungi fatti, dati e confronti che {site} potrebbe citare',
 };

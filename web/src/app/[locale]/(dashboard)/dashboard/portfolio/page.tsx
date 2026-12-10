@@ -17,13 +17,16 @@ import {
   clientGroups,
   filterPortfolio,
   hasPortfolio,
+  revenueChange,
   sortPortfolio,
   summarizePortfolio,
   type PortfolioBrand,
   type PortfolioFilter,
   type PortfolioSort,
 } from '@/lib/portfolio';
+import { formatAmount } from '@/lib/traffic-ai-value';
 import { BrandAvatar } from '@/components/brand-avatar';
+import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -257,7 +260,7 @@ export default function PortfolioPage() {
               )}
             </CardHeader>
             <CardContent className="overflow-x-auto">
-              <table className="w-full min-w-[880px] text-sm">
+              <table className="w-full min-w-[980px] text-sm">
                 <thead>
                   <tr className="border-b text-start text-xs text-muted-foreground">
                     <th className="py-2 pe-3 text-start font-medium">{t('columns.brand')}</th>
@@ -267,6 +270,15 @@ export default function PortfolioPage() {
                       {t('columns.visibility', { weeks: PORTFOLIO_WEEKS })}
                     </th>
                     <th className="py-2 pe-3 text-start font-medium">{t('columns.change')}</th>
+                    <th className="py-2 pe-3 text-end font-medium">
+                      <span className="inline-flex items-center gap-1">
+                        {t('columns.aiRevenue', { weeks: PORTFOLIO_WEEKS })}
+                        <InfoTip
+                          label={t('columns.aiRevenueWhy')}
+                          text={t('columns.aiRevenueInfo', { weeks: PORTFOLIO_WEEKS })}
+                        />
+                      </span>
+                    </th>
                     <th className="py-2 pe-3 text-end font-medium">{t('columns.lost')}</th>
                     <th className="py-2 pe-3 text-end font-medium">{t('columns.actions')}</th>
                     <th className="py-2 text-start font-medium">{t('columns.report')}</th>
@@ -281,7 +293,7 @@ export default function PortfolioPage() {
                   {sorted.length === 0 && (
                     <tr>
                       <td
-                        colSpan={canManage ? 9 : 8}
+                        colSpan={canManage ? 10 : 9}
                         className="py-8 text-center text-sm text-muted-foreground"
                       >
                         {t('filters.empty')}
@@ -353,6 +365,9 @@ export default function PortfolioPage() {
                         ) : (
                           <Change value={brand.change} />
                         )}
+                      </td>
+                      <td className="py-3 pe-3 text-end" data-col="aiRevenue">
+                        <Revenue brand={brand} locale={locale} />
                       </td>
                       <td
                         className={cn(
@@ -502,6 +517,42 @@ function Change({ value, suffix }: { value: number; suffix?: string }) {
       {text}
       {suffix && <span className="ms-1 font-normal text-muted-foreground">{suffix}</span>}
     </span>
+  );
+}
+
+/**
+ * AI revenue over the last weeks, in the brand's own Analytics currency (no
+ * code is kept, so none is shown), with the change against the weeks before.
+ */
+function Revenue({ brand, locale }: { brand: PortfolioBrand; locale: string }) {
+  const format = useFormatter();
+  const t = useTranslations('brands.portfolio');
+  if (!brand.aiRevenue) return <span className="text-muted-foreground">—</span>;
+  const change = revenueChange(brand.aiRevenue);
+  const changeText =
+    change === null
+      ? null
+      : format.number(change / 100, { style: 'percent', signDisplay: 'exceptZero' });
+  return (
+    <div className="flex flex-col items-end tabular-nums">
+      <span className="font-semibold">{formatAmount(brand.aiRevenue.current, 0, locale)}</span>
+      {changeText && change !== null && (
+        <span
+          data-change={change}
+          aria-label={t('revenueChangeLabel', { change: changeText })}
+          className={cn(
+            'text-xs',
+            change < 0
+              ? 'text-red-600 dark:text-red-400'
+              : change > 0
+                ? 'text-green-700 dark:text-green-400'
+                : 'text-muted-foreground',
+          )}
+        >
+          {changeText}
+        </span>
+      )}
+    </div>
   );
 }
 

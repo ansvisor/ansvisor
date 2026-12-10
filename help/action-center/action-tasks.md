@@ -1,7 +1,7 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
 updated: 2026-12-10
@@ -9,7 +9,7 @@ last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js]
 ---
 Each action comes with tasks: concrete steps such as "Update /subscriptions to answer “Is a coffee subscription worth it?”" or "Add structured data to these pages". You find them on the action's **Tasks** tab. A new action's tasks name the prompt, page or competitor they are about, and come with **Where**, **How** and **Done when** already filled in from what the action found.
 
@@ -31,6 +31,17 @@ A topic action's tasks name its prompts: the first three, and how many more. A p
 
 The address uses the folder your site keeps such pages in, such as /blog, else one that fits the page and the **Site type** in the brand settings. The brief plans its shape, such as a comparison table or steps in order. The draft asks for the proof your kind of site needs: products and prices for a store, who it's for and a customer example for B2B, price, where it's available and how to book for a B2C service, screenshots for an app.
 
+## Tasks for an AI traffic action
+
+An action about AI visits names its pages by path, and what the night measured on them:
+
+- **AI visits**: how the first page's AI visits moved, such as "fell from 40 to 12", and the platforms that sent most of them.
+- **Google Analytics**: the share of AI visits that engaged and the key events per 100 visits, next to the whole site's. A page only the tracking snippet measures shows its visits only.
+- **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.
+- **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.
+
+These come from what **AI Referral Traffic** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal.
+
 ## Tasks for a technical fix
 
 A technical fix's tasks name its pages by path, such as "/pricing, /guides/crm and 4 more", and what was found on them:
@@ -42,6 +53,39 @@ A technical fix's tasks name its pages by path, such as "/pricing, /guides/crm a
 - **Internal links** and **outdated content**: how many links a page gets, and how long ago the oldest page was updated.
 
 These come from Site Audit and the nightly checks: nothing is fetched again. A technical fix whose tasks can't name a page stays a signal.
+
+## What a technical fix reads from your data
+
+Some technical fixes also read your own data in Ansvisor, so their tasks can say more:
+
+- **Low AI-readiness pages**: the checks each page fails on its latest Site Audit, the most common first.
+- **Content gaps**: the prompts whose **Target URLs** include the pages, so the tasks open those prompts' AI answers. With none, a task asks what Site Audit found the pages leave unanswered.
+- **Internal links**: up to three of your pages on the same subject to link from. They're matched on the words in their titles and addresses, so check that each fits.
+
+These are read when the action opens. Nothing is fetched and no AI is used.
+
+## Tasks for a competitor action
+
+An action about a competitor names the competitor, even with no prompt to name, and what the night measured about it:
+
+- **How far ahead it is**: its mentions or citations against yours, or its visibility score this week and last.
+- **Where it leads most**: the prompt and platform, and where each of you is named there, such as "position 1.5 on average, and you aren't named".
+- **Sources**: the sites cited most in the answers that name it and not you, and in how many of them.
+- **Its pages**: a page of its that your answers started citing lately, or one it changed, with the Site Audit checks it gained.
+- **Your page**: the prompt's **Target URL**, when you set one.
+
+These come from what tracking already recorded: nothing is fetched again, and no contact details are collected.
+
+## Tasks for a third-party site
+
+An action about a site AI answers cite, such as a review site or a forum, names the site in every step, and what tracking measured there:
+
+- **How often it's cited**: in how many AI answers to your prompts, and in how many of those you're named, or a competitor is and you aren't.
+- **Who is named there**: the competitor named most in the latest answers citing it.
+- **Its pages**: the pages of it AI cites most, and the prompts those answers answer.
+- **How to get on it**: a step that fits the kind of site, such as claiming a listing on a review site or answering a thread on a forum.
+
+Requests go through the site's own submission or contact page. No step names a person or an address to write to.
 
 ## The language tasks are written in
 

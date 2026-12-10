@@ -59,6 +59,16 @@ export default {
   'identify_content_gaps.how.list': 'Noteer de vragen die nog geen pagina op uw site beantwoordt',
   'identify_content_gaps.doneWhen':
     'U hebt een korte lijst van de vragen in {q} die uw site niet beantwoordt.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Zoek de vragen die op {pages} onbeantwoord blijven',
+  'identify_content_gaps.pages.how.checks':
+    'Lees in de resultaten van de Site-audit voor {first} wat deze controles vonden: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'Lees in de resultaten van de Site-audit voor {first} wat de inhoudscontroles vonden',
+  'identify_content_gaps.pages.how.list':
+    'Noteer de vragen die elke pagina zou moeten beantwoorden en niet beantwoordt, en doe daarna hetzelfde voor de andere',
+  'identify_content_gaps.pages.doneWhen':
+    'U hebt de vragen die op elk van de pagina’s {pages} beantwoord moeten worden.',
 
   'optimize_content.pageOnly.title': 'Werk {page} bij zodat AI de pagina kan citeren',
   'optimize_content.pageOnly.how.open': 'Open {url}',
@@ -69,6 +79,14 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Publiceer de wijziging',
   'optimize_content.pageOnly.doneWhen':
     '{page} opent met een direct antwoord en de FAQ staat live.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'Werk {pages} bij zodat AI ze kan citeren',
+  'optimize_content.pages.how.first':
+    'Open {first} en beantwoord in de eerste twee zinnen de vraag waar de pagina over gaat',
+  'optimize_content.pages.how.others':
+    'Doe hetzelfde op de andere pagina’s en publiceer daarna de wijzigingen',
+  'optimize_content.pages.doneWhen':
+    'Elk van de pagina’s {pages} opent met een direct antwoord en heeft een FAQ.',
   'optimize_content.title.page': 'Werk {page} bij om {subject} te beantwoorden',
   'optimize_content.title': 'Werk de pagina bij die {subject} moet beantwoorden',
   'optimize_content.how.answer':
@@ -130,6 +148,14 @@ export default {
   'add_internal_links.how.link':
     'Voeg op elke pagina een link naar {page} toe, met woorden die zeggen wat die beantwoordt',
   'add_internal_links.doneWhen': 'Minstens twee gerelateerde pagina’s linken naar {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Begin met uw pagina’s over hetzelfde onderwerp: {from}',
+  'add_internal_links.pages.title': 'Link naar {pages} vanaf gerelateerde pagina’s',
+  'add_internal_links.pages.how.find':
+    'Zoek twee of drie van uw pagina’s over hetzelfde onderwerp als {first}',
+  'add_internal_links.pages.how.each': 'Doe hetzelfde voor elk van de andere pagina’s',
+  'add_internal_links.pages.doneWhen':
+    'Minstens twee gerelateerde pagina’s linken naar elk van de pagina’s {pages}.',
 
   'publish_content.title.page': 'Publiceer de update van {page}',
   'publish_content.title.work': 'Publiceer {work}',
@@ -431,6 +457,8 @@ export default {
     other: '{first} heeft {n} interne links',
   },
   'analyze_internal_links.how.find': 'Zoek gerelateerde pagina’s die er nog niet naar linken',
+  'analyze_internal_links.how.from':
+    'Controleer of uw pagina’s over hetzelfde onderwerp naar {first} linken: {from}',
   'analyze_internal_links.doneWhen':
     'U weet welke pagina’s naar elk van de pagina’s {pages} moeten linken.',
 
@@ -439,4 +467,313 @@ export default {
   'validate_technical_fix.how.wait': 'Audit elke pagina opnieuw zodra de wijzigingen live staan',
   'validate_technical_fix.how.checks': 'Controleer of deze nu slagen: {checks}',
   'validate_technical_fix.doneWhen': 'Wat mislukte, slaagt nu op {pages}.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': 'Bekijk de AI-bezoeken aan {pages}',
+  'analyze_ai_traffic.where': 'Verwijzend AI-verkeer',
+  'analyze_ai_traffic.how.fell': 'De AI-bezoeken aan {first} daalden van {before} naar {now}',
+  'analyze_ai_traffic.how.rose': 'De AI-bezoeken aan {first} stegen van {before} naar {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} had de afgelopen twee weken {n} AI-bezoek',
+    other: '{first} had de afgelopen twee weken {n} AI-bezoeken',
+  },
+  'analyze_ai_traffic.how.sources': 'De meeste kwamen van {sources}',
+  'analyze_ai_traffic.how.others':
+    'Controleer of de andere pagina’s op dezelfde manier veranderden',
+  'analyze_ai_traffic.doneWhen':
+    'U weet hoe de AI-bezoeken aan {pages} veranderden, en waar ze vandaan komen.',
+
+  'analyze_ga4_outcomes.title': 'Bekijk wat AI-bezoekers doen op {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{engaged}% van de AI-bezoeken aan {first} waren sessies met betrokkenheid, tegenover {siteEngaged}% op de hele site',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} had {n} belangrijke gebeurtenis uit AI-bezoeken: {keyRate} per 100 bezoeken, tegenover {siteKeyRate} op de hele site',
+    other:
+      '{first} had {n} belangrijke gebeurtenissen uit AI-bezoeken: {keyRate} per 100 bezoeken, tegenover {siteKeyRate} op de hele site',
+  },
+  'analyze_ga4_outcomes.how.path': 'Noteer waar AI-bezoekers afhaken en waar ze eerst op klikken',
+  'analyze_ga4_outcomes.doneWhen': 'U weet waar AI-bezoekers op {pages} stoppen.',
+
+  'improve_cta_path.title': 'Geef AI-bezoekers op {pages} een duidelijke volgende stap',
+  'improve_cta_path.how.top':
+    'Link bovenaan {first} naar de volgende stap van een bezoeker, zoals een product, de prijzen of een aanmelding',
+  'improve_cta_path.how.rate':
+    'Streef naar het sitegemiddelde van {siteKeyRate} belangrijke gebeurtenissen per 100 bezoeken: {first} heeft er {keyRate}',
+  'improve_cta_path.how.others': 'Doe hetzelfde op de andere pagina’s',
+  'improve_cta_path.doneWhen':
+    'Elk van de pagina’s {pages} laat AI-bezoekers zien waar ze heen kunnen.',
+
+  'validate_ai_traffic.title': 'Controleer de AI-bezoeken aan {pages} opnieuw',
+  'validate_ai_traffic.where': 'Verwijzend AI-verkeer',
+  'validate_ai_traffic.how.compare': {
+    one: 'Vergelijk met het {n} AI-bezoek dat {first} nu heeft',
+    other: 'Vergelijk met de {n} AI-bezoeken die {first} nu heeft',
+  },
+  'validate_ai_traffic.how.wait': 'Wacht twee weken nadat de wijzigingen live staan',
+  'validate_ai_traffic.doneWhen': 'De AI-bezoeken aan {pages} liggen hoger dan nu.',
+
+  'validate_ga4.title':
+    'Controleer de belangrijke gebeurtenissen uit AI-bezoeken aan {pages} opnieuw',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Vergelijk met de {n} belangrijke gebeurtenis die {first} nu heeft',
+    other: 'Vergelijk met de {n} belangrijke gebeurtenissen die {first} nu heeft',
+  },
+  'validate_ga4.how.wait': 'Wacht twee weken nadat de wijzigingen live staan',
+  'validate_ga4.doneWhen':
+    'De belangrijke gebeurtenissen uit AI-bezoeken aan {pages} liggen hoger dan nu.',
+
+  'review_link_plan.title': 'Beoordeel de voorgestelde links, te beginnen bij {linkSource}',
+  'review_link_plan.how.pair': 'Voeg op {linkSource} een link naar {linkTarget} toe',
+  'review_link_plan.how.anchor': 'Gebruik een linktekst zoals {anchor}',
+  'review_link_plan.how.reason.sells': 'Op {linkTarget} vindt uw verkoop plaats',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} zet bezoeken beter om in belangrijke gebeurtenissen dan de meeste van uw pagina’s',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} is een pagina die verkoopt, zoals de prijzen',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} is nieuw en AI stuurt er nog geen bezoekers naartoe',
+  'review_link_plan.how.others': {
+    one: 'Controleer de andere voorgestelde link op dezelfde manier en laat die weg als hij niet past',
+    other:
+      'Controleer de andere {n} voorgestelde links op dezelfde manier en laat weg wat niet past',
+  },
+  'review_link_plan.doneWhen':
+    'U hebt de voorgestelde links die passen behouden en de rest weggelaten.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} heeft {them} vermelding in AI-antwoorden, u {you}',
+    other: '{competitor} heeft {them} vermeldingen in AI-antwoorden, u {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} wordt geciteerd in {them} antwoord, u in {you}',
+    other: '{competitor} wordt geciteerd in {them} antwoorden, u in {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor} ging van {before} naar {now} vermelding',
+    other: '{competitor} ging van {before} naar {now} vermeldingen',
+  },
+  'rival.figure.surge':
+    '{competitor} heeft een zichtbaarheidsscore van {now}, een week eerder nog {before}',
+  'rival.figure.crossed':
+    '{competitor} heeft een zichtbaarheidsscore van {them}, hoger dan die van u ({you})',
+  'rival.lead':
+    'In de antwoorden op {leadQ}{leadOn} wordt {competitor} gemiddeld op positie {them} genoemd, u op positie {you}',
+  'rival.lead.absent':
+    'In de antwoorden op {leadQ}{leadOn} wordt {competitor} gemiddeld op positie {them} genoemd, en u wordt niet genoemd',
+  'rival.sources': {
+    one: '{sources} wordt het vaakst geciteerd in de antwoorden die {competitor} noemen en u niet',
+    other:
+      '{sources} worden het vaakst geciteerd in de antwoorden die {competitor} noemen en u niet',
+  },
+  'rival.cited':
+    'De pagina {rivalPage} van {competitor} werd op {day} voor het eerst geciteerd in de antwoorden op uw prompts',
+  'rival.changed': '{competitor} wijzigde {rivalPage} op {day}',
+  'rival.changed.checks': '{competitor} wijzigde {rivalPage} op {day} en voegde toe: {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'Bekijk waar {competitor} vóór u wordt genoemd',
+  'analyze_competitor_visibility.where': 'Concurrenten',
+  'analyze_competitor_visibility.how.prompts':
+    'Open de prompts waarin {competitor} wordt genoemd en u niet',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'U kunt de prompts opsommen waarin {competitor} wordt genoemd en u niet.',
+
+  'analyze_competitor_content.title.rival': 'Lees de pagina’s die AI citeert voor {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Lees de geciteerde pagina {rivalPage} van {competitor}',
+  'analyze_competitor_content.where': 'Concurrenten',
+  'analyze_competitor_content.how.openRival': 'Open de pagina’s die AI citeert voor {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Controleer de achterstand op {competitor} opnieuw',
+  'validate_competitive_gap.where': 'Concurrenten',
+  'validate_competitive_gap.how.wait': 'Wacht twee weken nadat uw wijzigingen live staan',
+  'validate_competitive_gap.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'U wordt minstens zo vaak genoemd als {competitor}.',
+
+  'prioritize_targets.rival.title':
+    'Begin met {leadQ}, waar {competitor} de grootste voorsprong heeft',
+  'prioritize_targets.rival.where': 'Concurrenten',
+  'prioritize_targets.rival.how.others': {
+    one: 'Daarna de andere prompt waarin deze concurrent voorligt',
+    other:
+      'Daarna de {n} andere prompts waarin deze concurrent voorligt, de grootste voorsprong eerst',
+  },
+  'prioritize_targets.rival.doneWhen': 'U hebt de volgorde waarin u de prompts aanpakt.',
+
+  'analyze_competitor_citations.title': 'Bekijk welke bronnen {competitor} citeren en u niet',
+  'analyze_competitor_citations.where': 'Citaten',
+  'analyze_competitor_citations.how.open':
+    'Open de antwoorden op {q}{on} die {competitor} noemen en u niet',
+  'analyze_competitor_citations.how.openRival':
+    'Open de antwoorden die {competitor} noemen en u niet',
+  'analyze_competitor_citations.how.note':
+    'Noteer van wie de pagina’s zijn die ze citeren: een publicatie, een reviewsite, een forum of {competitor} zelf',
+  'analyze_competitor_citations.doneWhen': 'U weet welke bronnen {competitor} citeren en u niet.',
+
+  'identify_citation_gaps.title.sources':
+    'Zoek uit wat er op {sources} over {competitor} staat en niet over u',
+  'identify_citation_gaps.title': 'Zoek de bronnen die {competitor} citeren en u nooit',
+  'identify_citation_gaps.where': 'Citaten',
+  'identify_citation_gaps.how.each': 'Zoek op elke bron de pagina’s die {competitor} noemen',
+  'identify_citation_gaps.how.missing': 'Noteer wat ze over {competitor} zeggen en niet over u',
+  'identify_citation_gaps.doneWhen':
+    'U hebt per bron de pagina die {competitor} noemt en wat die zegt.',
+
+  'identify_target_sources.title':
+    'Kies de bronnen die u eerst wilt winnen, te beginnen met {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} wordt geciteerd in {n} van de {read} antwoorden die {competitor} noemen en u niet',
+    other:
+      '{source} wordt geciteerd in {n} van de {read} antwoorden die {competitor} noemen en u niet',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} wordt het vaakst geciteerd in de antwoorden die {competitor} noemen en u niet',
+  'identify_target_sources.how.others': 'Daarna {others}',
+  'identify_target_sources.how.kind':
+    'Noteer wat voor site elke bron is: een publicatie, een reviewsite, een forum of een naslagwerk',
+  'identify_target_sources.doneWhen': 'U hebt de bronnen om aan te werken, op volgorde.',
+
+  'strengthen_reference_asset.title.page':
+    'Maak van {page} de pagina die bronnen kunnen citeren over {q}',
+  'strengthen_reference_asset.title': 'Maak één pagina die bronnen kunnen citeren over {q}',
+  'strengthen_reference_asset.how.sources':
+    'Voeg de feiten en vergelijkingen toe waarvoor {competitor} op {sources} wordt geciteerd',
+  'strengthen_reference_asset.how.facts':
+    'Voeg feiten, cijfers en vergelijkingen toe die anderen kunnen citeren',
+  'strengthen_reference_asset.how.public':
+    'Houd de pagina openbaar, actueel en makkelijk te citeren, en publiceer haar',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} bevat feiten die een bron over {q} kan citeren.',
+  'strengthen_reference_asset.doneWhen':
+    'Een van uw pagina’s bevat feiten die een bron over {q} kan citeren.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: '{site} wordt geciteerd in {n} AI-antwoord op uw prompts, en dat antwoord noemt u niet',
+    other: '{site} wordt geciteerd in {n} AI-antwoorden op uw prompts, en geen ervan noemt u',
+  },
+  'source.figure.rival': {
+    one: '{site} wordt geciteerd in {n} AI-antwoord op uw prompts: dat noemt een concurrent, niet u',
+    other:
+      '{site} wordt geciteerd in {n} AI-antwoorden op uw prompts: geen ervan noemt u, en {rivalOnly} noemen een concurrent',
+  },
+  'source.figure.rare': {
+    one: '{site} wordt geciteerd in {n} AI-antwoord op uw prompts, en u wordt genoemd in {withBrand}',
+    other:
+      '{site} wordt geciteerd in {n} AI-antwoorden op uw prompts, en u wordt genoemd in {withBrand} ervan',
+  },
+  'source.rival': {
+    one: '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden die {site} citeren',
+    other:
+      '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden die {site} citeren',
+  },
+  'source.pages': {
+    one: 'De pagina die AI daar citeert: {sitePages}',
+    other: 'De pagina’s die AI daar het vaakst citeert: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Bekijk hoe AI-antwoorden {site} gebruiken',
+  'analyze_third_party_sources.how.prompts': 'Lees de antwoorden op {list} die deze site citeren',
+  'analyze_third_party_sources.how.read':
+    'Lees de antwoorden die deze site citeren, en wat ze eruit overnemen',
+  'analyze_third_party_sources.how.others': {
+    one: 'Doe daarna hetzelfde voor de andere site',
+    other: 'Doe daarna hetzelfde voor de {n} andere sites',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'U weet welke pagina’s van {site} AI citeert, en wat erop staat.',
+
+  'identify_inclusion_path.title': 'Vind een legitieme manier om op {site} te komen',
+  'identify_inclusion_path.how.role.publication':
+    'Zoek naar de eigen ingangen: een pagina voor gastauteurs of gastbijdragen, een oproep voor expertcommentaar of een correctieformulier',
+  'identify_inclusion_path.how.role.community':
+    'Zoek de threads die de antwoorden citeren, en waar een merk onder eigen naam mag reageren',
+  'identify_inclusion_path.how.role.social':
+    'Zoek de posts en makers die AI daar citeert, en wat u over dezelfde onderwerpen zou kunnen posten',
+  'identify_inclusion_path.how.role.review':
+    'Controleer of u een profiel op {site} hebt: claim het of maak het aan, en vraag klanten om reviews op de manier die de site toestaat',
+  'identify_inclusion_path.how.role.reference':
+    'Lees hoe de site bepaalt wat erin komt: u kunt uzelf niet toevoegen, maar onafhankelijke bronnen over u helpen',
+  'identify_inclusion_path.how.role.any':
+    'Zoek uit hoe een merk erop komt: via een profiel, een pagina voor gastauteurs of een pagina die opties vergelijkt',
+  'identify_inclusion_path.how.rules':
+    'Lees de regels van de site over merken en zelfpromotie voordat u begint',
+  'identify_inclusion_path.doneWhen':
+    'U weet hoe een merk als het uwe op {site} komt, en welke regels er gelden.',
+
+  'prepare_contribution.title': 'Bereid voor wat u aan {site} zou toevoegen',
+  'prepare_contribution.how.role.publication':
+    'Schrijf een concept voor een expertcommentaar of een pitch, met feiten die alleen u hebt',
+  'prepare_contribution.how.role.community':
+    'Schrijf een concept voor een behulpzaam antwoord op de belangrijkste thread, en zeg wie u bent',
+  'prepare_contribution.how.role.social':
+    'Schrijf een concept voor een post die eerst helpt en uw merk duidelijk noemt',
+  'prepare_contribution.how.role.review':
+    'Bereid uw profiel voor: wat u doet, voor wie het is, prijzen en screenshots',
+  'prepare_contribution.how.role.reference':
+    'Verzamel de onafhankelijke artikelen en reviews over uw merk',
+  'prepare_contribution.how.role.any':
+    'Schrijf een concept van wat u zou toevoegen, nuttig voor de lezers nog voordat het u noemt',
+  'prepare_contribution.how.prompt': 'Zorg dat het {q} beantwoordt',
+  'prepare_contribution.how.page': 'Onderbouw het met uw pagina {page}',
+  'prepare_contribution.doneWhen': 'U hebt een concept klaar voor {site}.',
+
+  'prepare_outreach.title': 'Bereid uw verzoek aan {site} voor',
+  'prepare_outreach.how.what': 'Zeg wat u zou toevoegen en hoe het de lezers helpt',
+  'prepare_outreach.how.page': 'Noem de pagina waar het zou passen: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Plan om het te versturen via de eigen inzend- of contactpagina van de site',
+  'prepare_outreach.doneWhen': 'Uw verzoek aan {site} is klaar om te versturen.',
+
+  'execute_outreach.title': 'Verstuur uw verzoek aan {site}',
+  'execute_outreach.how.channel': 'Verstuur het via de eigen inzend- of contactpagina van de site',
+  'execute_outreach.how.note': 'Noteer de datum en wat u hebt verstuurd',
+  'execute_outreach.doneWhen': 'Uw verzoek aan {site} is verstuurd.',
+
+  'track_third_party_status.title': 'Volg uw verzoek aan {site} op',
+  'track_third_party_status.how.wait': 'Kijk na twee weken opnieuw',
+  'track_third_party_status.how.note':
+    'Noteer of u bent toegevoegd of afgewezen, of dat er om meer informatie is gevraagd',
+  'track_third_party_status.doneWhen': 'U weet hoe het met uw verzoek aan {site} staat.',
+
+  'validate_third_party_presence.title': 'Controleer of antwoorden die {site} citeren u nu noemen',
+  'validate_third_party_presence.where': 'Citaten',
+  'validate_third_party_presence.how.wait': 'Wacht twee weken nadat u op {site} staat',
+  'validate_third_party_presence.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_third_party_presence.doneWhen': 'Minstens één AI-antwoord dat {site} citeert, noemt u.',
+
+  'validate_third_party_citation.title':
+    'Controleer of meer antwoorden die {site} citeren u noemen',
+  'validate_third_party_citation.where': 'Citaten',
+  'validate_third_party_citation.how.wait': 'Wacht twee weken na uw wijzigingen op {site}',
+  'validate_third_party_citation.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_third_party_citation.doneWhen': 'Meer AI-antwoorden die {site} citeren, noemen u.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Meer dan {n} AI-antwoord dat {site} citeert, noemt u.',
+    other: 'Meer dan {n} AI-antwoorden die {site} citeren, noemen u.',
+  },
+
+  'identify_target_sources.site.title': 'Kies de site om mee te beginnen: {site}',
+  'analyze_competitor_content.site.title': 'Bekijk wat {site} over {competitor} zegt',
+  'analyze_competitor_content.site.how.openPage':
+    'Open {sitePage} en zoek waar {competitor} wordt genoemd',
+  'analyze_competitor_content.site.how.open': 'Zoek op {site} de pagina’s die {competitor} noemen',
+  'analyze_competitor_content.site.how.list':
+    'Noteer wat ze over {competitor} zeggen: feiten, vergelijkingen, prijzen, reviews',
+  'analyze_competitor_content.site.how.keep':
+    'Kies de drie punten waarop u daar gelijk zou kunnen trekken',
+  'analyze_competitor_content.site.doneWhen':
+    'U hebt drie punten die {site} over {competitor} geeft en niet over u.',
+  'identify_citation_gaps.site.title': 'Zoek de pagina’s op {site} die u overslaan',
+  'identify_citation_gaps.site.how.each':
+    'Noteer per pagina welke merken ze noemt en wat ze over die merken zegt',
+  'identify_citation_gaps.site.doneWhen':
+    'U weet welke pagina’s van {site} AI citeert zonder u te noemen, en wie ze in plaats daarvan noemen.',
+  'strengthen_reference_asset.how.site':
+    'Voeg feiten, cijfers en vergelijkingen toe die {site} zou kunnen citeren',
 };

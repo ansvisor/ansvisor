@@ -355,11 +355,15 @@ async function playedPayload(brandId, definitionId, payload) {
 /**
  * What the tasks can name beyond the payload (tasks/work-context.js): its
  * prompts' texts, the brand's kind of site and, for a page to write, the
- * brand's pages. Best effort: a failed read plans the tasks as before.
+ * brand's pages; for some page actions, by kind, the checks their pages
+ * fail, the prompts mapped to them and the pages to link from; for a
+ * competitor action, its prompts' Target URLs; for a third-party source
+ * action, the competitor its citing answers name. Best effort: a failed
+ * read plans the tasks as before.
  */
-async function workContext(brandId, definitionId, payload) {
+async function workContext(brandId, definitionId, payload, signals) {
   try {
-    return await readWorkContext(brandId, payload);
+    return await readWorkContext(brandId, payload, { kind: definitionId, signals });
   } catch (err) {
     logger.warn(
       { brandId, definitionId, err: err.message },
@@ -391,7 +395,7 @@ async function prepareCycle({
   // — not from the kind alone (#818 phase 5). Two brands with the same
   // problem and different integrations get different lists here. Its tasks
   // are written in the brand's language.
-  const work = await workContext(brandId, definition.id, payload);
+  const work = await workContext(brandId, definition.id, payload, signals);
   const plan = planTasks(definition, { sources: available, payload, signals, language, work });
   return { payload, plan, net: netAction({ kind: definition.id, payload, plan, signals }) };
 }

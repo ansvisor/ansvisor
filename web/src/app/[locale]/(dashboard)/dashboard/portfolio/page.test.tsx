@@ -51,6 +51,7 @@ const row = (name: string, over: Partial<PortfolioBrand> = {}): PortfolioBrand =
   lostPrompts: 0,
   openActions: 2,
   lastReport: null,
+  aiRevenue: null,
   failed: false,
   ...over,
 });
@@ -257,6 +258,33 @@ describe('PortfolioPage', () => {
     expect(
       container.querySelector('tr[data-brand="orkide"] [data-col="client"]')?.textContent,
     ).toBe('Acme Group');
+  });
+
+  it("shows each brand's AI revenue in its own currency, never a total (growth plan item 12)", async () => {
+    getPortfolio.mockResolvedValue([
+      { ...BRANDS[0], aiRevenue: { current: 12480.4, previous: 9984 } },
+      { ...BRANDS[1], aiRevenue: { current: 300, previous: 0 } },
+      BRANDS[2],
+    ]);
+    await render();
+    const header = [...container.querySelectorAll('thead th')].map((th) => th.textContent);
+    expect(header.some((text) => text?.startsWith('AI revenue · 4 weeks'))).toBe(true);
+    expect(
+      container.querySelector('thead [aria-label="Where AI revenue comes from"]'),
+    ).not.toBeNull();
+    const cell = (id: string) =>
+      container.querySelector(`tr[data-brand="${id}"] [data-col="aiRevenue"]`)!;
+    // Whole units, no currency sign: Analytics keeps no currency code.
+    expect(cell('orkide').textContent).toBe('12,480+25%');
+    expect(cell('orkide').querySelector('[data-change]')?.getAttribute('aria-label')).toBe(
+      '+25% against the weeks before',
+    );
+    // Nothing before to compare with: the amount alone.
+    expect(cell('sedir').textContent).toBe('300');
+    // No Analytics data or no purchases from AI.
+    expect(cell('kivilcim').textContent).toBe('—');
+    // The cards add up visibility, drops and actions, never revenue.
+    expect(cards().join(' ')).not.toContain('12,480');
   });
 
   it('offers no editing to someone who is not a manager', async () => {

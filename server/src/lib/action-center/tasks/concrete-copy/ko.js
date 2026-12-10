@@ -59,6 +59,15 @@ export default {
   'identify_content_gaps.how.list': '사이트의 어떤 페이지도 아직 답하지 않는 질문을 나열하세요',
   'identify_content_gaps.doneWhen':
     '{q}에 담긴 질문 중 사이트가 답하지 않는 질문의 짧은 목록이 있습니다.',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': '{pages} 페이지가 답하지 않는 질문 찾기',
+  'identify_content_gaps.pages.how.checks':
+    '{first} 페이지의 사이트 감사 결과에서 다음 검사가 찾은 내용을 읽으세요: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    '{first} 페이지의 사이트 감사 결과에서 콘텐츠 검사가 찾은 내용을 읽으세요',
+  'identify_content_gaps.pages.how.list':
+    '각 페이지가 답해야 하지만 답하지 않는 질문을 나열한 다음, 다른 페이지도 같은 방식으로 처리하세요',
+  'identify_content_gaps.pages.doneWhen': '{pages} 페이지 각각에서 답해야 할 질문을 알고 있습니다.',
 
   'optimize_content.pageOnly.title': 'AI가 인용할 수 있도록 {page} 페이지 업데이트하기',
   'optimize_content.pageOnly.how.open': '{url} 페이지를 여세요',
@@ -68,6 +77,13 @@ export default {
   'optimize_content.pageOnly.how.publish': '변경 사항을 게시하세요',
   'optimize_content.pageOnly.doneWhen':
     '{page} 페이지가 직접적인 답변으로 시작하고 FAQ가 게시되어 있습니다.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'AI가 인용할 수 있도록 {pages} 페이지 업데이트하기',
+  'optimize_content.pages.how.first':
+    '{first} 페이지를 열고 첫 두 문장에서 페이지가 다루는 질문에 답하세요',
+  'optimize_content.pages.how.others': '다른 페이지에도 같은 작업을 한 뒤 변경 사항을 게시하세요',
+  'optimize_content.pages.doneWhen':
+    '{pages} 페이지가 각각 직접적인 답변으로 시작하고 FAQ가 있습니다.',
   'optimize_content.title.page': '{subject}에 답하도록 {page} 페이지 업데이트하기',
   'optimize_content.title': '{subject}에 답해야 할 페이지 업데이트하기',
   'optimize_content.how.answer': '페이지 첫 단락에 {q}에 대한 직접적인 답변을 추가하세요',
@@ -126,6 +142,14 @@ export default {
   'add_internal_links.how.link':
     '각 페이지에 {page} 페이지가 무엇에 답하는지 알려 주는 문구로 링크를 추가하세요',
   'add_internal_links.doneWhen': '관련 페이지 두 개 이상이 {page} 페이지로 링크하고 있습니다.',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': '같은 주제를 다루는 우리 페이지부터 시작하세요: {from}',
+  'add_internal_links.pages.title': '관련 페이지에서 {pages} 페이지로 링크하기',
+  'add_internal_links.pages.how.find':
+    '{first} 페이지와 같은 주제를 다루는 우리 페이지 두세 개를 찾으세요',
+  'add_internal_links.pages.how.each': '나머지 페이지도 각각 같은 방식으로 처리하세요',
+  'add_internal_links.pages.doneWhen':
+    '{pages} 페이지 각각으로 관련 페이지 두 개 이상이 링크하고 있습니다.',
 
   'publish_content.title.page': '{page} 페이지의 업데이트 게시하기',
   'publish_content.title.work': '{work} 게시하기',
@@ -402,6 +426,8 @@ export default {
   'analyze_internal_links.title': '다른 페이지에서 {pages} 페이지로 연결되는 링크 수 세기',
   'analyze_internal_links.how.count': { other: '{first} 페이지의 내부 링크는 {n}개입니다' },
   'analyze_internal_links.how.find': '아직 이 페이지들로 링크하지 않는 관련 페이지를 찾으세요',
+  'analyze_internal_links.how.from':
+    '같은 주제를 다루는 우리 페이지가 {first} 페이지로 링크하는지 확인하세요: {from}',
   'analyze_internal_links.doneWhen': '{pages} 페이지 각각으로 링크해야 할 페이지를 알고 있습니다.',
 
   'validate_technical_fix.title': '{pages} 페이지에 사이트 감사 다시 실행하기',
@@ -409,4 +435,287 @@ export default {
   'validate_technical_fix.how.wait': '변경 사항이 게시되면 각 페이지를 다시 감사하세요',
   'validate_technical_fix.how.checks': '다음 검사를 이제 통과하는지 확인하세요: {checks}',
   'validate_technical_fix.doneWhen': '{pages} 페이지에서 실패했던 항목이 이제 통과합니다.',
+
+  // The AI traffic tasks (AC queue 2); en.js describes the values.
+  'analyze_ai_traffic.title': '{pages} 페이지의 AI 방문 살펴보기',
+  'analyze_ai_traffic.where': 'AI 추천 트래픽',
+  'analyze_ai_traffic.how.fell': '{first} 페이지의 AI 방문이 {before}회에서 {now}회로 줄었습니다',
+  'analyze_ai_traffic.how.rose': '{first} 페이지의 AI 방문이 {before}회에서 {now}회로 늘었습니다',
+  'analyze_ai_traffic.how.visits': { other: '{first} 페이지의 최근 2주 AI 방문은 {n}회입니다' },
+  'analyze_ai_traffic.how.sources': '대부분 {sources} 플랫폼에서 왔습니다',
+  'analyze_ai_traffic.how.others': '다른 페이지도 같은 방향으로 움직였는지 확인하세요',
+  'analyze_ai_traffic.doneWhen':
+    '{pages} 페이지의 AI 방문이 어떻게 바뀌었고 어디서 왔는지 알고 있습니다.',
+
+  'analyze_ga4_outcomes.title': 'AI 방문자가 {pages} 페이지에서 무엇을 하는지 확인하기',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{first} 페이지의 AI 방문 중 참여 세션 비율은 {engaged}%이고, 사이트 전체는 {siteEngaged}%입니다',
+  'analyze_ga4_outcomes.how.key': {
+    other:
+      '{first} 페이지의 AI 방문에서 주요 이벤트가 {n}개 발생했습니다: 방문 100회당 {keyRate}개, 사이트 전체는 {siteKeyRate}개',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'AI 방문자가 어디서 떠나는지, 처음에 무엇을 클릭하는지 기록하세요',
+  'analyze_ga4_outcomes.doneWhen': '{pages} 페이지에서 AI 방문자가 어디서 멈추는지 알고 있습니다.',
+
+  'improve_cta_path.title': '{pages} 페이지의 AI 방문자에게 분명한 다음 단계 제시하기',
+  'improve_cta_path.how.top':
+    '{first} 페이지 상단에 방문자가 다음에 밟을 단계(예: 제품, 가격, 가입)로 가는 링크를 넣으세요',
+  'improve_cta_path.how.rate':
+    '사이트 전체 수준인 방문 100회당 주요 이벤트 {siteKeyRate}개를 목표로 하세요: {first} 페이지는 {keyRate}개입니다',
+  'improve_cta_path.how.others': '다른 페이지에도 같은 작업을 하세요',
+  'improve_cta_path.doneWhen': '{pages} 페이지가 각각 AI 방문자에게 다음에 갈 곳을 보여 줍니다.',
+
+  'validate_ai_traffic.title': '{pages} 페이지의 AI 방문 다시 확인하기',
+  'validate_ai_traffic.where': 'AI 추천 트래픽',
+  'validate_ai_traffic.how.compare': { other: '{first} 페이지의 현재 AI 방문 {n}회와 비교하세요' },
+  'validate_ai_traffic.how.wait': '변경 사항이 게시된 뒤 2주를 기다리세요',
+  'validate_ai_traffic.doneWhen': '{pages} 페이지의 AI 방문이 지금보다 많습니다.',
+
+  'validate_ga4.title': '{pages} 페이지의 AI 방문에서 발생한 주요 이벤트 다시 확인하기',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': { other: '{first} 페이지의 현재 주요 이벤트 {n}개와 비교하세요' },
+  'validate_ga4.how.wait': '변경 사항이 게시된 뒤 2주를 기다리세요',
+  'validate_ga4.doneWhen': '{pages} 페이지의 AI 방문에서 발생한 주요 이벤트가 지금보다 많습니다.',
+
+  'review_link_plan.title': '{linkSource} 페이지부터 제안된 링크 검토하기',
+  'review_link_plan.how.pair': '{linkSource} 페이지에 {linkTarget} 페이지로 가는 링크를 추가하세요',
+  'review_link_plan.how.anchor': '{anchor} 같은 링크 텍스트를 사용하세요',
+  'review_link_plan.how.reason.sells': '{linkTarget} 페이지에서 판매가 이루어집니다',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} 페이지는 대부분의 다른 페이지보다 방문을 주요 이벤트로 더 잘 전환합니다',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} 페이지는 가격 페이지처럼 판매하는 페이지입니다',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} 페이지는 새 페이지라 아직 AI 방문이 없습니다',
+  'review_link_plan.how.others': {
+    other: '제안된 나머지 링크 {n}개도 같은 방식으로 확인하고 맞지 않는 링크는 빼세요',
+  },
+  'review_link_plan.doneWhen': '제안된 링크 중 맞는 링크는 남기고 나머지는 뺐습니다.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    other: 'AI 답변에서 {competitor} 브랜드의 언급 횟수는 {them}회, 우리 브랜드는 {you}회입니다',
+  },
+  'rival.figure.cited': {
+    other: '{competitor} 브랜드는 답변 {them}개에서 인용되고, 우리 브랜드는 {you}개에서 인용됩니다',
+  },
+  'rival.figure.rose': {
+    other: '{competitor} 브랜드의 언급 횟수가 {before}회에서 {now}회로 늘었습니다',
+  },
+  'rival.figure.surge':
+    '{competitor} 브랜드의 가시성 점수가 1주일 만에 {before}점에서 {now}점으로 올랐습니다',
+  'rival.figure.crossed':
+    '{competitor} 브랜드의 가시성 점수는 {them}점으로, 우리 브랜드의 {you}점보다 높습니다',
+  'rival.lead':
+    '{leadQ}에 대한 답변{leadOn}에서 {competitor} 브랜드의 평균 순위는 {them}위, 우리 브랜드는 {you}위입니다',
+  'rival.lead.absent':
+    '{leadQ}에 대한 답변{leadOn}에서 {competitor} 브랜드의 평균 순위는 {them}위이며, 우리 브랜드는 언급되지 않습니다',
+  'rival.sources': {
+    other:
+      '{competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변에서 가장 많이 인용된 사이트는 {sources}입니다',
+  },
+  'rival.cited':
+    '{competitor} 브랜드의 {rivalPage} 페이지가 {day}에 우리 Prompt의 답변에서 처음 인용되었습니다',
+  'rival.changed': '{competitor} 브랜드가 {day}에 {rivalPage} 페이지를 변경했습니다',
+  'rival.changed.checks':
+    '{competitor} 브랜드가 {day}에 {rivalPage} 페이지를 변경하고 다음 항목을 추가했습니다: {checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    '{competitor} 브랜드가 우리보다 먼저 언급되는 곳 확인하기',
+  'analyze_competitor_visibility.where': '경쟁사',
+  'analyze_competitor_visibility.how.prompts':
+    '{competitor} 브랜드는 언급되고 우리 브랜드는 언급되지 않는 Prompt를 여세요',
+  'analyze_competitor_visibility.doneWhen.rival':
+    '{competitor} 브랜드는 언급되고 우리 브랜드는 언급되지 않는 Prompt를 나열할 수 있습니다.',
+
+  'analyze_competitor_content.title.rival': 'AI가 인용한 {competitor} 브랜드의 페이지 읽기',
+  'analyze_competitor_content.title.rivalPageOnly':
+    '인용된 {competitor} 브랜드의 페이지({rivalPage}) 읽기',
+  'analyze_competitor_content.where': '경쟁사',
+  'analyze_competitor_content.how.openRival': 'AI가 인용한 {competitor} 브랜드의 페이지를 여세요',
+
+  'validate_competitive_gap.title.rival': '{competitor} 브랜드와의 격차 다시 확인하기',
+  'validate_competitive_gap.where': '경쟁사',
+  'validate_competitive_gap.how.wait': '변경 사항이 게시된 후 2주를 기다리세요',
+  'validate_competitive_gap.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    '우리 브랜드가 적어도 {competitor} 브랜드만큼 자주 언급됩니다.',
+
+  'prioritize_targets.rival.title': '{competitor} 브랜드가 가장 크게 앞서는 {leadQ}부터 시작하기',
+  'prioritize_targets.rival.where': '경쟁사',
+  'prioritize_targets.rival.how.others': {
+    other: '그다음 이 브랜드가 앞서는 나머지 Prompt {n}개를 격차가 큰 순서대로 다루세요',
+  },
+  'prioritize_targets.rival.doneWhen': '작업할 Prompt의 순서가 정해져 있습니다.',
+
+  'analyze_competitor_citations.title':
+    '{competitor} 브랜드는 인용하고 우리 브랜드는 인용하지 않는 출처 확인하기',
+  'analyze_competitor_citations.where': '인용',
+  'analyze_competitor_citations.how.open':
+    '{q}에 대한 답변{on} 중 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변을 여세요',
+  'analyze_competitor_citations.how.openRival':
+    '{competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변을 여세요',
+  'analyze_competitor_citations.how.note':
+    '인용된 페이지가 누구의 것인지 기록하세요: 언론 매체, 리뷰 사이트, 포럼 또는 {competitor} 브랜드 자체',
+  'analyze_competitor_citations.doneWhen':
+    '{competitor} 브랜드는 인용하고 우리 브랜드는 인용하지 않는 출처를 알고 있습니다.',
+
+  'identify_citation_gaps.title.sources':
+    '{sources} 사이트가 {competitor} 브랜드에 대해서는 말하고 우리 브랜드에 대해서는 말하지 않는 내용 찾기',
+  'identify_citation_gaps.title':
+    '{competitor} 브랜드는 인용하고 우리 브랜드는 한 번도 인용하지 않는 출처 찾기',
+  'identify_citation_gaps.where': '인용',
+  'identify_citation_gaps.how.each': '각 출처에서 {competitor} 브랜드를 언급하는 페이지를 찾으세요',
+  'identify_citation_gaps.how.missing':
+    '그 페이지가 {competitor} 브랜드에 대해서는 말하고 우리 브랜드에 대해서는 말하지 않는 내용을 기록하세요',
+  'identify_citation_gaps.doneWhen':
+    '출처별로 {competitor} 브랜드를 언급하는 페이지와 그 내용을 알고 있습니다.',
+
+  'identify_target_sources.title': '{source} 사이트부터 시작해 먼저 확보할 출처 고르기',
+  'identify_target_sources.how.first': {
+    other:
+      '{source} 사이트는 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변 {read}개 중 {n}개에서 인용됩니다',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} 사이트는 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변에서 가장 많이 인용됩니다',
+  'identify_target_sources.how.others': '그다음: {others}',
+  'identify_target_sources.how.kind':
+    '각 사이트의 유형을 기록하세요: 언론 매체, 리뷰 사이트, 포럼 또는 참고 자료',
+  'identify_target_sources.doneWhen': '작업할 출처의 순서가 정해져 있습니다.',
+
+  'strengthen_reference_asset.title.page':
+    '{page} 페이지를 출처가 {q}에 대해 인용할 수 있는 페이지로 만들기',
+  'strengthen_reference_asset.title': '출처가 {q}에 대해 인용할 수 있는 페이지 하나 만들기',
+  'strengthen_reference_asset.how.sources':
+    '{sources} 사이트가 {competitor} 브랜드를 인용하는 근거가 되는 사실과 비교를 추가하세요',
+  'strengthen_reference_asset.how.facts':
+    '다른 사이트가 인용할 수 있는 사실, 수치, 비교를 추가하세요',
+  'strengthen_reference_asset.how.public':
+    '누구나 볼 수 있고 최신이며 인용하기 쉬운 상태로 유지한 다음 게시하세요',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} 페이지에 출처가 {q}에 대해 인용할 수 있는 사실이 있습니다.',
+  'strengthen_reference_asset.doneWhen':
+    '우리 페이지 중 하나에 출처가 {q}에 대해 인용할 수 있는 사실이 있습니다.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    other:
+      '{site} 사이트는 우리 Prompt에 대한 AI 답변 {n}개에서 인용되지만, 우리 브랜드를 언급한 답변은 없습니다',
+  },
+  'source.figure.rival': {
+    other:
+      '{site} 사이트는 우리 Prompt에 대한 AI 답변 {n}개에서 인용되지만, 우리 브랜드를 언급한 답변은 없고 {rivalOnly}개에서는 경쟁사가 언급됩니다',
+  },
+  'source.figure.rare': {
+    other:
+      '{site} 사이트는 우리 Prompt에 대한 AI 답변 {n}개에서 인용되며, 그중 우리 브랜드가 언급된 답변은 {withBrand}개입니다',
+  },
+  'source.rival': {
+    other:
+      '{site} 사이트를 인용한 최근 답변 {read}개 중 {n}개에서 {competitor} 브랜드가 언급됩니다',
+  },
+  'source.pages': { other: 'AI가 이 사이트에서 가장 많이 인용하는 페이지: {sitePages}' },
+
+  'analyze_third_party_sources.title': 'AI 답변이 {site} 사이트를 어떻게 활용하는지 확인하기',
+  'analyze_third_party_sources.how.prompts':
+    '{list}에 대한 답변 중 이 사이트를 인용한 답변을 읽으세요',
+  'analyze_third_party_sources.how.read':
+    '이 사이트를 인용한 답변과, 그 답변이 이 사이트에서 가져온 내용을 읽으세요',
+  'analyze_third_party_sources.how.others': {
+    other: '그다음 나머지 사이트 {n}개에도 같은 작업을 하세요',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'AI가 {site} 사이트의 어떤 페이지를 인용하고 그 페이지에 어떤 내용이 있는지 알고 있습니다.',
+
+  'identify_inclusion_path.title': '{site} 사이트에 정당하게 오를 방법 찾기',
+  'identify_inclusion_path.how.role.publication':
+    '사이트가 직접 마련한 경로를 찾으세요: 기고 또는 게스트 포스트 페이지, 전문가 코멘트 요청, 정정 요청 양식',
+  'identify_inclusion_path.how.role.community':
+    '답변이 인용한 스레드와, 브랜드가 자기 이름으로 답할 수 있는 곳을 찾으세요',
+  'identify_inclusion_path.how.role.social':
+    'AI가 그곳에서 인용하는 게시물과 크리에이터, 그리고 같은 주제로 올릴 수 있는 내용을 찾으세요',
+  'identify_inclusion_path.how.role.review':
+    '{site} 사이트에 우리 브랜드의 등록 페이지가 있는지 확인하세요: 소유권을 요청하거나 새로 만들고, 사이트가 허용하는 방식으로 고객에게 리뷰를 요청하세요',
+  'identify_inclusion_path.how.role.reference':
+    '사이트가 무엇을 싣는지 정하는 기준을 읽으세요: 직접 등록할 수는 없지만, 우리 브랜드를 다룬 독립적인 출처가 도움이 됩니다',
+  'identify_inclusion_path.how.role.any':
+    '브랜드가 이 사이트에 오르는 방법을 찾으세요: 등록 페이지, 기고 페이지 또는 여러 선택지를 비교하는 페이지',
+  'identify_inclusion_path.how.rules':
+    '시작하기 전에 브랜드와 자기 홍보에 관한 사이트 규칙을 읽으세요',
+  'identify_inclusion_path.doneWhen':
+    '우리 같은 브랜드가 {site} 사이트에 오르는 방법과 그 규칙을 알고 있습니다.',
+
+  'prepare_contribution.title': '{site} 사이트에 추가할 내용 준비하기',
+  'prepare_contribution.how.role.publication':
+    '우리만 가진 사실을 담아 전문가 코멘트나 기획 제안의 초안을 작성하세요',
+  'prepare_contribution.how.role.community':
+    '주요 스레드에 도움이 되는 답변 초안을 작성하고, 우리가 누구인지 밝히세요',
+  'prepare_contribution.how.role.social':
+    '먼저 도움이 되고 우리 브랜드 이름을 분명히 밝히는 게시물 초안을 작성하세요',
+  'prepare_contribution.how.role.review':
+    '등록 페이지를 준비하세요: 하는 일, 대상 고객, 가격, 스크린샷',
+  'prepare_contribution.how.role.reference': '우리 브랜드를 다룬 독립적인 기사와 리뷰를 모으세요',
+  'prepare_contribution.how.role.any':
+    '추가할 내용의 초안을 작성하세요: 우리 브랜드를 언급하기 전에 먼저 독자에게 도움이 되어야 합니다',
+  'prepare_contribution.how.prompt': '{q}에 답하는 내용으로 만드세요',
+  'prepare_contribution.how.page': '우리 {page} 페이지로 뒷받침하세요',
+  'prepare_contribution.doneWhen': '{site} 사이트에 낼 초안이 준비되어 있습니다.',
+
+  'prepare_outreach.title': '{site} 사이트에 보낼 요청 준비하기',
+  'prepare_outreach.how.what': '무엇을 추가하려는지, 그것이 독자에게 어떻게 도움이 되는지 적으세요',
+  'prepare_outreach.how.page': '어울리는 페이지를 밝히세요: {sitePage}',
+  'prepare_outreach.how.channel': '사이트 자체의 제출 페이지나 문의 페이지로 보낼 계획을 세우세요',
+  'prepare_outreach.doneWhen': '{site} 사이트에 보낼 요청이 준비되어 있습니다.',
+
+  'execute_outreach.title': '{site} 사이트에 요청 보내기',
+  'execute_outreach.how.channel': '사이트 자체의 제출 페이지나 문의 페이지로 보내세요',
+  'execute_outreach.how.note': '보낸 날짜와 내용을 기록하세요',
+  'execute_outreach.doneWhen': '{site} 사이트에 요청을 보냈습니다.',
+
+  'track_third_party_status.title': '{site} 사이트에 보낸 요청 후속 확인하기',
+  'track_third_party_status.how.wait': '2주 후에 다시 확인하세요',
+  'track_third_party_status.how.note':
+    '추가되었는지, 거절되었는지, 추가 정보를 요청받았는지 기록하세요',
+  'track_third_party_status.doneWhen': '{site} 사이트에 보낸 요청이 어떤 상태인지 알고 있습니다.',
+
+  'validate_third_party_presence.title':
+    '{site} 사이트를 인용하는 답변이 이제 우리 브랜드를 언급하는지 확인하기',
+  'validate_third_party_presence.where': '인용',
+  'validate_third_party_presence.how.wait': '{site} 사이트에 오른 후 2주를 기다리세요',
+  'validate_third_party_presence.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_third_party_presence.doneWhen':
+    '{site} 사이트를 인용하는 AI 답변 중 적어도 하나가 우리 브랜드를 언급합니다.',
+
+  'validate_third_party_citation.title':
+    '{site} 사이트를 인용하는 답변 중 우리 브랜드를 언급하는 답변이 늘었는지 확인하기',
+  'validate_third_party_citation.where': '인용',
+  'validate_third_party_citation.how.wait': '{site} 사이트에서 변경한 후 2주를 기다리세요',
+  'validate_third_party_citation.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_third_party_citation.doneWhen':
+    '{site} 사이트를 인용하는 AI 답변 중 우리 브랜드를 언급하는 답변이 늘었습니다.',
+  'validate_third_party_citation.doneWhen.more': {
+    other: '{site} 사이트를 인용하는 AI 답변 중 우리 브랜드를 언급하는 답변이 {n}개보다 많습니다.',
+  },
+
+  'identify_target_sources.site.title': '먼저 시작할 사이트 고르기: {site}',
+  'analyze_competitor_content.site.title':
+    '{site} 사이트가 {competitor} 브랜드에 대해 말하는 내용 확인하기',
+  'analyze_competitor_content.site.how.openPage':
+    '{sitePage} 페이지를 열고 {competitor} 브랜드를 언급하는 부분을 찾으세요',
+  'analyze_competitor_content.site.how.open':
+    '{site} 사이트에서 {competitor} 브랜드를 언급하는 페이지를 찾으세요',
+  'analyze_competitor_content.site.how.list':
+    '그 페이지가 {competitor} 브랜드에 대해 말하는 내용을 나열하세요: 사실, 비교, 가격, 리뷰',
+  'analyze_competitor_content.site.how.keep': '우리도 그곳에서 따라잡을 수 있는 세 가지를 추리세요',
+  'analyze_competitor_content.site.doneWhen':
+    '{site} 사이트가 {competitor} 브랜드에 대해서는 말하고 우리 브랜드에 대해서는 말하지 않는 세 가지를 알고 있습니다.',
+  'identify_citation_gaps.site.title': '{site} 사이트에서 우리 브랜드를 빠뜨린 페이지 찾기',
+  'identify_citation_gaps.site.how.each':
+    '각 페이지에서 어떤 브랜드를 언급하고 그 브랜드에 대해 무엇을 말하는지 기록하세요',
+  'identify_citation_gaps.site.doneWhen':
+    'AI가 인용하는 {site} 사이트의 페이지 중 우리 브랜드를 언급하지 않는 페이지와, 대신 언급되는 브랜드를 알고 있습니다.',
+  'strengthen_reference_asset.how.site':
+    '{site} 사이트가 인용할 수 있는 사실, 수치, 비교를 추가하세요',
 };

@@ -64,6 +64,16 @@ export default {
   'identify_content_gaps.how.list': 'List the ones nobody on your site answers yet',
   'identify_content_gaps.doneWhen':
     'You have a short list of the questions in {q} your site does not answer.',
+  // AC queue 1b: a page action with no prompt mapped to its pages. checks:
+  // the failing checks, as Site Audit names them.
+  'identify_content_gaps.pages.title': 'Find the questions {pages} leave unanswered',
+  'identify_content_gaps.pages.how.checks':
+    'In the Site Audit results for {first}, read what these found: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'In the Site Audit results for {first}, read what the content checks found',
+  'identify_content_gaps.pages.how.list':
+    'List the questions each page should answer and doesn’t, then do the same for the others',
+  'identify_content_gaps.pages.doneWhen': 'You have the questions to answer on each of {pages}.',
 
   'optimize_content.pageOnly.title': 'Update {page} so AI can quote it',
   'optimize_content.pageOnly.how.open': 'Open {url}',
@@ -72,6 +82,13 @@ export default {
   'optimize_content.pageOnly.how.faq': 'Add a short FAQ with the questions buyers ask about it',
   'optimize_content.pageOnly.how.publish': 'Publish the change',
   'optimize_content.pageOnly.doneWhen': '{page} opens with a direct answer and its FAQ is live.',
+  // AC queue 2: several pages and no prompt. pages, first: as for the
+  // technical tasks.
+  'optimize_content.pages.title': 'Update {pages} so AI can quote them',
+  'optimize_content.pages.how.first':
+    'Open {first} and answer the question it is about in its first two sentences',
+  'optimize_content.pages.how.others': 'Do the same on the other pages, then publish the changes',
+  'optimize_content.pages.doneWhen': 'Each of {pages} opens with a direct answer and has an FAQ.',
   'optimize_content.title.page': 'Update {page} to answer {subject}',
   'optimize_content.title': 'Update the page that should answer {subject}',
   'optimize_content.how.answer': 'Add a direct answer to {q} in the page’s first paragraph',
@@ -127,6 +144,14 @@ export default {
   'add_internal_links.how.link':
     'Add a link to {page} on each, with words that say what it answers',
   'add_internal_links.doneWhen': 'At least two related pages link to {page}.',
+  // AC queue 1b. from: your pages on the same subject, by path; first: the
+  // first page's path; pages: the pages, the first few and how many more.
+  'add_internal_links.how.from': 'Start with your pages on the same subject: {from}',
+  'add_internal_links.pages.title': 'Link to {pages} from related pages',
+  'add_internal_links.pages.how.find':
+    'Find two or three of your pages on the same subject as {first}',
+  'add_internal_links.pages.how.each': 'Do the same for each of the other pages',
+  'add_internal_links.pages.doneWhen': 'At least two related pages link to each of {pages}.',
 
   'publish_content.title.page': 'Publish the update to {page}',
   'publish_content.title.work': 'Publish {work}',
@@ -409,6 +434,8 @@ export default {
     other: '{first} has {n} internal links',
   },
   'analyze_internal_links.how.find': 'Find related pages that don’t link to them yet',
+  'analyze_internal_links.how.from':
+    'Check whether your pages on the same subject link to {first}: {from}',
   'analyze_internal_links.doneWhen': 'You have the pages that should link to each of {pages}.',
 
   'validate_technical_fix.title': 'Run Site Audit on {pages} again',
@@ -416,4 +443,300 @@ export default {
   'validate_technical_fix.how.wait': 'Once the changes are live, audit each page again',
   'validate_technical_fix.how.checks': 'Check that these now pass: {checks}',
   'validate_technical_fix.doneWhen': 'What failed now passes on {pages}.',
+
+  // The AI traffic tasks (AC queue 2). pages, first, firstUrl: as for the
+  // technical tasks; now, before: the first page's AI visits in the last two
+  // weeks and the two before; sources: the AI platforms sending them;
+  // engaged, siteEngaged: the share of AI visits that engaged, on the page
+  // and across the site (Google Analytics), as a percentage; keyRate,
+  // siteKeyRate: key events per 100 AI visits, the same way; linkSource,
+  // linkTarget: a suggested link's page and the page it links to; anchor:
+  // its suggested link text, quoted; n: a count.
+  'analyze_ai_traffic.title': 'Read the AI visits to {pages}',
+  'analyze_ai_traffic.where': 'AI Referral Traffic',
+  'analyze_ai_traffic.how.fell': 'AI visits to {first} fell from {before} to {now}',
+  'analyze_ai_traffic.how.rose': 'AI visits to {first} rose from {before} to {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} had {n} AI visit in the last two weeks',
+    other: '{first} had {n} AI visits in the last two weeks',
+  },
+  'analyze_ai_traffic.how.sources': 'Most came from {sources}',
+  'analyze_ai_traffic.how.others': 'Check whether the other pages moved the same way',
+  'analyze_ai_traffic.doneWhen': 'You know how AI visits to {pages} changed, and from where.',
+
+  'analyze_ga4_outcomes.title': 'See what AI visitors do on {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{engaged}% of AI visits to {first} engaged, against {siteEngaged}% across the site',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} had {n} key event from AI visits: {keyRate} per 100 visits, against {siteKeyRate} across the site',
+    other:
+      '{first} had {n} key events from AI visits: {keyRate} per 100 visits, against {siteKeyRate} across the site',
+  },
+  'analyze_ga4_outcomes.how.path': 'Note where AI visitors leave, and what they click first',
+  'analyze_ga4_outcomes.doneWhen': 'You know where AI visitors to {pages} stop.',
+
+  'improve_cta_path.title': 'Give AI visitors on {pages} a clear next step',
+  'improve_cta_path.how.top':
+    'Near the top of {first}, link to the next step a visitor takes, such as a product, pricing or a sign-up',
+  'improve_cta_path.how.rate':
+    'Aim for the site’s {siteKeyRate} key events per 100 visits: {first} has {keyRate}',
+  'improve_cta_path.how.others': 'Do the same on the other pages',
+  'improve_cta_path.doneWhen': 'Each of {pages} shows AI visitors where to go next.',
+
+  'validate_ai_traffic.title': 'Check the AI visits to {pages} again',
+  'validate_ai_traffic.where': 'AI Referral Traffic',
+  'validate_ai_traffic.how.compare': {
+    one: 'Compare with the {n} AI visit {first} has now',
+    other: 'Compare with the {n} AI visits {first} has now',
+  },
+  'validate_ai_traffic.how.wait': 'Give it two weeks after the changes go live',
+  'validate_ai_traffic.doneWhen': 'AI visits to {pages} are up on now.',
+
+  'validate_ga4.title': 'Check the key events from AI visits to {pages} again',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Compare with the {n} key event {first} has now',
+    other: 'Compare with the {n} key events {first} has now',
+  },
+  'validate_ga4.how.wait': 'Give it two weeks after the changes go live',
+  'validate_ga4.doneWhen': 'Key events from AI visits to {pages} are up on now.',
+
+  'review_link_plan.title': 'Review the suggested links, starting on {linkSource}',
+  'review_link_plan.how.pair': 'On {linkSource}, add a link to {linkTarget}',
+  'review_link_plan.how.anchor': 'Use link text such as {anchor}',
+  'review_link_plan.how.reason.sells': '{linkTarget} is where your sales happen',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} turns visits into key events better than most of your pages',
+  'review_link_plan.how.reason.sales_page': '{linkTarget} is a page that sells, such as pricing',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} is new, and AI doesn’t send visits to it yet',
+  'review_link_plan.how.others': {
+    one: 'Check the other suggested link the same way, and drop it if it doesn’t fit',
+    other: 'Check the other {n} suggested links the same way, and drop any that don’t fit',
+  },
+  'review_link_plan.doneWhen': 'You have kept the suggested links that fit, and dropped the rest.',
+
+  // The competitor tasks (AC queue 3). The shared lines (rival.*): figures
+  // from the competitor's signal (them/you: its figure and the brand's;
+  // before/now: its own two weeks), its lead prompt (leadQ, quoted; leadOn,
+  // " on ChatGPT" or ""; them/you: where each is named, 1 first), the sources
+  // cited in the answers it wins, and its pages' events (day, as "3 Dec").
+  'rival.figure.mentions': {
+    one: '{competitor} has {them} mention in AI answers, you have {you}',
+    other: '{competitor} has {them} mentions in AI answers, you have {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} is cited in {them} answer, you in {you}',
+    other: '{competitor} is cited in {them} answers, you in {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor}’s mentions rose from {before} to {now}',
+    other: '{competitor}’s mentions rose from {before} to {now}',
+  },
+  'rival.figure.surge': '{competitor}’s visibility score rose from {before} to {now} in a week',
+  'rival.figure.crossed': '{competitor}’s visibility score is {them}, above your {you}',
+  'rival.lead':
+    'In the answers to {leadQ}{leadOn}, {competitor} is named at position {them} on average, you at {you}',
+  'rival.lead.absent':
+    'In the answers to {leadQ}{leadOn}, {competitor} is named at position {them} on average, and you aren’t named',
+  'rival.sources': {
+    one: '{sources} is cited most in the answers that name {competitor} and not you',
+    other: '{sources} are cited most in the answers that name {competitor} and not you',
+  },
+  'rival.cited': '{competitor}’s page {rivalPage} was first cited in your answers on {day}',
+  'rival.changed': '{competitor} changed {rivalPage} on {day}',
+  'rival.changed.checks': '{competitor} changed {rivalPage} on {day}, adding {checks}',
+
+  'analyze_competitor_visibility.title.rival': 'See where {competitor} is named ahead of you',
+  'analyze_competitor_visibility.where': 'Competitors',
+  'analyze_competitor_visibility.how.prompts':
+    'Open the prompts where {competitor} is named and you aren’t',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'You can list the prompts where {competitor} is named and you aren’t.',
+
+  'analyze_competitor_content.title.rival': 'Read the pages AI cites for {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly': 'Read {competitor}’s cited page {rivalPage}',
+  'analyze_competitor_content.where': 'Competitors',
+  'analyze_competitor_content.how.openRival': 'Open the pages AI cites for {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Check the gap with {competitor} again',
+  'validate_competitive_gap.where': 'Competitors',
+  'validate_competitive_gap.how.wait': 'Wait two weeks after your changes are live',
+  'validate_competitive_gap.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_competitive_gap.doneWhen.rival': 'You are named at least as often as {competitor}.',
+
+  'prioritize_targets.rival.title': 'Start with {leadQ}, where {competitor} leads most',
+  'prioritize_targets.rival.where': 'Competitors',
+  'prioritize_targets.rival.how.others': {
+    one: 'Then the other prompt where it leads',
+    other: 'Then the {n} other prompts where it leads, the widest lead first',
+  },
+  'prioritize_targets.rival.doneWhen': 'You have the prompts to work on, in order.',
+
+  'analyze_competitor_citations.title': 'See which sources cite {competitor} and not you',
+  'analyze_competitor_citations.where': 'Citations',
+  'analyze_competitor_citations.how.open':
+    'Open the answers to {q}{on} that name {competitor} and not you',
+  'analyze_competitor_citations.how.openRival':
+    'Open the answers that name {competitor} and not you',
+  'analyze_competitor_citations.how.note':
+    'Note whose pages they cite: a publication, a review site, a forum or {competitor}’s own',
+  'analyze_competitor_citations.doneWhen': 'You know which sources cite {competitor} and not you.',
+
+  'identify_citation_gaps.title.sources': 'Find what {sources} say about {competitor} and not you',
+  'identify_citation_gaps.title': 'Find the sources that cite {competitor} and never you',
+  'identify_citation_gaps.where': 'Citations',
+  'identify_citation_gaps.how.each': 'On each, find the pages that name {competitor}',
+  'identify_citation_gaps.how.missing':
+    'Note what they say about {competitor} that they don’t say about you',
+  'identify_citation_gaps.doneWhen':
+    'You have, for each source, the page that names {competitor} and what it says.',
+
+  'identify_target_sources.title': 'Pick the sources to win first, starting with {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} is cited in {n} of the {read} answers that name {competitor} and not you',
+    other: '{source} is cited in {n} of the {read} answers that name {competitor} and not you',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} is cited most in the answers that name {competitor} and not you',
+  'identify_target_sources.how.others': 'Then {others}',
+  'identify_target_sources.how.kind':
+    'Note what kind of site each is: a publication, a review site, a forum or a reference',
+  'identify_target_sources.doneWhen': 'You have the sources to work on, in order.',
+
+  'strengthen_reference_asset.title.page': 'Make {page} the page sources can cite on {q}',
+  'strengthen_reference_asset.title': 'Make one page sources can cite on {q}',
+  'strengthen_reference_asset.how.sources':
+    'Add the facts and comparisons {sources} cite {competitor} for',
+  'strengthen_reference_asset.how.facts': 'Add facts, figures and comparisons others can quote',
+  'strengthen_reference_asset.how.public':
+    'Keep it public, current and easy to quote, then publish it',
+  'strengthen_reference_asset.doneWhen.page': '{page} has facts a source can quote on {q}.',
+  'strengthen_reference_asset.doneWhen': 'One page of yours has facts a source can quote on {q}.',
+
+  // The third-party source tasks (AC queue 4). The shared lines (source.*):
+  // site, the site cited (a domain); n, the AI answers to your prompts that
+  // cite it; withBrand, those naming you; rivalOnly, those naming a
+  // competitor and not you; read, the latest answers citing it that were
+  // read; sitePages, its cited pages (domain and path). Requests go through
+  // the site's own pages: no step names a person or an address.
+  'source.figure.absent': {
+    one: '{site} is cited in {n} AI answer to your prompts, and it doesn’t name you',
+    other: '{site} is cited in {n} AI answers to your prompts, and none of them names you',
+  },
+  'source.figure.rival': {
+    one: '{site} is cited in {n} AI answer to your prompts: it names a competitor, not you',
+    other:
+      '{site} is cited in {n} AI answers to your prompts: none names you, and a competitor is named in {rivalOnly}',
+  },
+  'source.figure.rare': {
+    one: '{site} is cited in {n} AI answer to your prompts, and you are named in {withBrand}',
+    other:
+      '{site} is cited in {n} AI answers to your prompts, and you are named in {withBrand} of them',
+  },
+  'source.rival': {
+    one: '{competitor} is named in {n} of the {read} latest answers citing {site}',
+    other: '{competitor} is named in {n} of the {read} latest answers citing {site}',
+  },
+  'source.pages': {
+    one: 'The page AI cites there: {sitePages}',
+    other: 'The pages AI cites there most: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'See how AI answers use {site}',
+  'analyze_third_party_sources.how.prompts': 'Read the answers to {list} that cite it',
+  'analyze_third_party_sources.how.read':
+    'Read the answers that cite it, and what they quote from it',
+  'analyze_third_party_sources.how.others': {
+    one: 'Then do the same for the other site',
+    other: 'Then do the same for the other {n} sites',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'You know which pages on {site} AI cites, and what they say.',
+
+  'identify_inclusion_path.title': 'Find a legitimate way onto {site}',
+  'identify_inclusion_path.how.role.publication':
+    'Look for its own ways in: a contributor or guest post page, a call for expert comment, or a correction form',
+  'identify_inclusion_path.how.role.community':
+    'Find the threads the cited answers come from, and where a brand may answer as itself',
+  'identify_inclusion_path.how.role.social':
+    'Find the posts and creators AI cites there, and what you could post on the same topics',
+  'identify_inclusion_path.how.role.review':
+    'Check whether you have a listing on {site}: claim or create it, and ask customers for reviews the way the site allows',
+  'identify_inclusion_path.how.role.reference':
+    'Read how it decides what to include: you can’t add yourself, but independent sources about you help',
+  'identify_inclusion_path.how.role.any':
+    'Look for how a brand gets onto it: a listing, a contributor page or a page comparing options',
+  'identify_inclusion_path.how.rules':
+    'Read its rules on brands and self-promotion before you start',
+  'identify_inclusion_path.doneWhen':
+    'You know how a brand like yours gets onto {site}, and its rules.',
+
+  'prepare_contribution.title': 'Prepare what you would add to {site}',
+  'prepare_contribution.how.role.publication':
+    'Draft an expert comment or a pitch, with facts only you have',
+  'prepare_contribution.how.role.community':
+    'Draft a helpful answer to the top thread, saying who you are',
+  'prepare_contribution.how.role.social':
+    'Draft a post that helps first and names your brand plainly',
+  'prepare_contribution.how.role.review':
+    'Prepare your listing: what you do, who it’s for, prices and screenshots',
+  'prepare_contribution.how.role.reference':
+    'Gather the independent articles and reviews that cover your brand',
+  'prepare_contribution.how.role.any':
+    'Draft what you would add, useful to its readers before it mentions you',
+  'prepare_contribution.how.prompt': 'Make it answer {q}',
+  'prepare_contribution.how.page': 'Back it with your page {page}',
+  'prepare_contribution.doneWhen': 'You have a draft ready for {site}.',
+
+  'prepare_outreach.title': 'Prepare your request to {site}',
+  'prepare_outreach.how.what': 'Say what you would add, and how it helps its readers',
+  'prepare_outreach.how.page': 'Name the page it would fit: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Plan to send it through the site’s own submission or contact page',
+  'prepare_outreach.doneWhen': 'Your request to {site} is ready to send.',
+
+  'execute_outreach.title': 'Send your request to {site}',
+  'execute_outreach.how.channel': 'Send it through the site’s own submission or contact page',
+  'execute_outreach.how.note': 'Note the date and what you sent',
+  'execute_outreach.doneWhen': 'Your request to {site} is sent.',
+
+  'track_third_party_status.title': 'Follow up on your request to {site}',
+  'track_third_party_status.how.wait': 'Check back after two weeks',
+  'track_third_party_status.how.note': 'Note whether you were added, turned down or asked for more',
+  'track_third_party_status.doneWhen': 'You know where your request to {site} stands.',
+
+  'validate_third_party_presence.title': 'Check that answers citing {site} now name you',
+  'validate_third_party_presence.where': 'Citations',
+  'validate_third_party_presence.how.wait': 'Wait two weeks after you are on {site}',
+  'validate_third_party_presence.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_third_party_presence.doneWhen': 'At least one AI answer citing {site} names you.',
+
+  'validate_third_party_citation.title': 'Check that more answers citing {site} name you',
+  'validate_third_party_citation.where': 'Citations',
+  'validate_third_party_citation.how.wait': 'Wait two weeks after your changes on {site}',
+  'validate_third_party_citation.how.compare': 'Compare with when the action opened: {figure}',
+  'validate_third_party_citation.doneWhen': 'More AI answers citing {site} name you.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'More than {n} AI answer citing {site} names you.',
+    other: 'More than {n} AI answers citing {site} name you.',
+  },
+
+  'identify_target_sources.site.title': 'Pick the site to start with: {site}',
+  'analyze_competitor_content.site.title': 'See what {site} says about {competitor}',
+  'analyze_competitor_content.site.how.openPage':
+    'Open {sitePage} and find where it names {competitor}',
+  'analyze_competitor_content.site.how.open': 'On {site}, find the pages that name {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'List what they say about {competitor}: facts, comparisons, prices, reviews',
+  'analyze_competitor_content.site.how.keep': 'Keep the three points you could match there',
+  'analyze_competitor_content.site.doneWhen':
+    'You have three points {site} gives {competitor} that it doesn’t give you.',
+  'identify_citation_gaps.site.title': 'Find the pages on {site} that leave you out',
+  'identify_citation_gaps.site.how.each':
+    'On each, note which brands it names and what it says about them',
+  'identify_citation_gaps.site.doneWhen':
+    'You know which pages on {site} AI cites without naming you, and who they name instead.',
+  'strengthen_reference_asset.how.site': 'Add facts, figures and comparisons {site} could quote',
 };
