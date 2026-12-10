@@ -1295,6 +1295,39 @@
         "goToStep": "Vai al passo",
         "chooseGoal": "Scegli un obiettivo"
       },
+      "dataStatus": {
+        "building": "Raccolta dati · {have}/{need} esecuzioni",
+        "watchingTitle": "Rilevazioni in osservazione",
+        "infoLabel": "Come Ansvisor attende prove sufficienti",
+        "info": "Ansvisor apre un'azione quando le prove sono abbastanza solide. Le correzioni dell'Audit del sito e gli avvisi urgenti arrivano subito. Le azioni dalle risposte dell'IA attendono 7 esecuzioni del monitoraggio, così ogni prompt ha 7 risposte su ogni piattaforma. Le tendenze di Search Console, Analytics e traffico IA attendono 28 giorni di dati. Un calo su tutto il tuo brand si apre quando dura da 3 notti. Fino ad allora la rilevazione resta in osservazione qui, senza diventare un'azione.",
+        "planIn": "{count, plural, one {Piano settimanale tra # esecuzione} other {Piano settimanale tra # esecuzioni}}",
+        "now": {
+          "title": "Pronto ora",
+          "sub": "Misurato sul tuo sito",
+          "count": "{count, plural, =0 {Ancora niente da fare} one {# azione aperta} other {# azioni aperte}}",
+          "see": "Vedi sotto"
+        },
+        "watching": {
+          "title": "In osservazione",
+          "sub": "{count, plural, one {# rilevazione preliminare · non ancora un'azione} other {# rilevazioni preliminari · non ancora azioni}}",
+          "none": "Ancora nessuna rilevazione preliminare.",
+          "early": "Preliminare",
+          "signals": "{count, plural, one {# segnale} other {# segnali}}",
+          "runs": "{have}/{need} esecuzioni · {left, plural, one {confermato dopo # altra esecuzione} other {confermato dopo altre # esecuzioni}}",
+          "days": "{have}/{need} giorni di dati da {source} · {left, plural, one {manca # giorno} other {mancano # giorni}}",
+          "nights": "Calo da {have}/{need} notti · {left, plural, one {si apre se dura ancora # notte} other {si apre se dura ancora # notti}}"
+        },
+        "plan": {
+          "title": "Piano settimanale",
+          "sub": "Si apre all'esecuzione {need}",
+          "body": "{count, plural, one {Il tuo primo piano settimanale è pronto dopo # altra esecuzione: su quali temi scrivere e quali pagine aggiornare.} other {Il tuo primo piano settimanale è pronto dopo altre # esecuzioni: su quali temi scrivere e quali pagine aggiornare.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "traffico IA"
+        }
+      },
       "focus": {
         "title": "In evidenza oggi",
         "body": "Le tue 3 azioni a più alto impatto. Rimarranno qui fino al completamento o se decidi di ignorarle.",

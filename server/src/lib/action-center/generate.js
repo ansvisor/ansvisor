@@ -46,12 +46,13 @@
  * and then forgotten, because the next cycle was built from whatever happened
  * to be open on the night the slot freed up.
  *
- * Four things stop a candidate being promoted, and they are counted
+ * Five things stop a candidate being promoted, and they are counted
  * separately so a quiet night is legible: the brand lacks the data the
  * definition needs (`ineligible`), the last cycle closed too recently
- * (`resting`), the action it would open can't name its targets, a place, a
- * done-when or its evidence (`held`, net-action.js), or the brand has already
- * had its day's worth (`capped`). None of them loses the finding — it stays
+ * (`resting`), its evidence isn't mature yet (`watching`, maturity.js), the
+ * action it would open can't name its targets, a place, a done-when or its
+ * evidence (`held`, net-action.js), or the brand has already had its day's
+ * worth (`capped`). None of them loses the finding — it stays
  * in the queue, and its wait is what lifts it up the order.
  *
  * `baseline` snapshots the linked signals' measured values at creation —
@@ -66,6 +67,8 @@ import { isEligible, loadDefinitions } from './definitions/index.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { netAction } from './net-action.js';
+import { maturityOf, TREND_SOURCES } from './maturity.js';
+import { readMaturityFacts } from './maturity-read.js';
 import { brandLanguage } from './brand-language.js';
 import { orderByPriority, scoreCandidate } from './candidates.js';
 import { priorityColumns, promptIdsOf, scorePriority } from './priority.js';
@@ -81,7 +84,27 @@ const DAY_MS = 86_400_000;
 const CATEGORY_PLAY_DEFINITION = 'create_content_for_topics';
 
 // Thresholds live in config/action-engine.js (#818 phase 2.5).
-const { noise } = resolve();
+const { noise, maturity: maturityThresholds } = resolve();
+
+/** Watched findings a night's record keeps for Today, the most important first. */
+export const MAX_WATCHED = 10;
+
+/**
+ * What data maturity is judged from (maturity-read.js), read once a night.
+ * Best effort: a failed read judges nothing, and the night publishes as it
+ * did before maturity.
+ */
+async function maturityFactsOrNone(brandId, available, now) {
+  try {
+    return await readMaturityFacts(brandId, {
+      now,
+      sources: TREND_SOURCES.filter((source) => available.has(source)),
+    });
+  } catch (err) {
+    logger.warn({ brandId, err: err.message }, '[actions] data maturity not read');
+    return null;
+  }
+}
 
 const IMPACT_RANK = { high: 3, medium: 2, low: 1 };
 
@@ -514,8 +537,10 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   }
   // How each kind did here before (learning B4), read once for the night.
   const track = await kindTrackOrNone(brandId, now);
+  const facts = await maturityFactsOrNone(brandId, available, now);
   const ready = [];
   const seen = new Set();
+  const watching = [];
   let refreshed = 0;
   let resting = 0;
   let ineligible = 0;
@@ -655,6 +680,22 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       continue;
     }
 
+    // Published once its evidence is mature (maturity.js): until then the
+    // finding is watched, shown on Today with how far it has come, and its
+    // candidate keeps waiting.
+    const maturity = facts
+      ? maturityOf(definition, { ...facts, signals: unclaimed, now }, maturityThresholds)
+      : { mature: true };
+    if (!maturity.mature) {
+      watching.push({
+        kind: definition.id,
+        signals: unclaimed.length,
+        wait: maturity.wait,
+        priority: priority.score,
+      });
+      continue;
+    }
+
     ready.push({
       candidateId,
       definitionId: definition.id,
@@ -773,6 +814,7 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     refreshed,
     resting,
     ineligible,
+    watching: watching.length,
     held,
     capped: ordered.length - tried,
     queued,
@@ -780,5 +822,23 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     stale: gone.length,
   };
   logger.info({ brandId, ...summary }, '[actions] generated');
+  // What Today's data status reads, kept with the night's record
+  // (signal_runs.detail.actions): how far the brand's data has come, and the
+  // findings watched until it is mature.
+  if (facts) {
+    summary.maturity = {
+      runs: { have: facts.runs, need: maturityThresholds.answerRuns },
+      days: Object.fromEntries(
+        Object.entries(facts.days).map(([source, have]) => [
+          source,
+          { have, need: maturityThresholds.trendDays },
+        ]),
+      ),
+      watching: watching
+        .sort((a, b) => b.priority - a.priority)
+        .slice(0, MAX_WATCHED)
+        .map(({ priority: _priority, ...watched }) => watched),
+    };
+  }
   return summary;
 }

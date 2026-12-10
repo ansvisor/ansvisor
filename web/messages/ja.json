@@ -1295,6 +1295,39 @@
         "goToStep": "ステップへ移動",
         "chooseGoal": "目標を選ぶ"
       },
+      "dataStatus": {
+        "building": "データ収集中 · 実行{have}/{need}回",
+        "watchingTitle": "監視中の発見",
+        "infoLabel": "Ansvisorが根拠を待つ仕組み",
+        "info": "Ansvisorは、根拠が十分に揃った時点でアクションを作成します。サイト監査の修正と緊急アラートはすぐに届きます。AIの回答に基づくアクションは、各Promptが各プラットフォームで7件の回答を得られるよう、7回の追跡実行を待ちます。Search Console、Analytics、AIトラフィックの傾向は28日分のデータを待ちます。ブランド全体の低下は、3晩続いた時点でアクションになります。それまでは、発見はアクションとして作成されず、ここで監視されます。",
+        "planIn": "{count, plural, other {週次プランまであと#回の実行}}",
+        "now": {
+          "title": "今すぐ対応可能",
+          "sub": "サイトから測定",
+          "count": "{count, plural, =0 {まだ対応事項はありません} other {未対応のアクション #件}}",
+          "see": "下で確認"
+        },
+        "watching": {
+          "title": "監視中",
+          "sub": "{count, plural, other {早期の発見 #件 · まだアクションではありません}}",
+          "none": "早期の発見はまだありません。",
+          "early": "早期",
+          "signals": "{count, plural, other {シグナル #件}}",
+          "runs": "{have}/{need}回実行 · {left, plural, other {あと#回の実行で確定}}",
+          "days": "{source}のデータ {have}/{need}日 · {left, plural, other {残り#日}}",
+          "nights": "低下が{have}/{need}晩継続 · {left, plural, other {あと#晩続けばアクションになります}}"
+        },
+        "plan": {
+          "title": "週次プラン",
+          "sub": "{need}回目の実行で開始",
+          "body": "{count, plural, other {あと#回の実行で最初の週次プランが完成します。書くべきトピックと更新すべきページがわかります。}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "AIトラフィック"
+        }
+      },
       "focus": {
         "title": "今日のフォーカス",
         "body": "最も効果の高い3つのアクションです。完了またはスキップするまでここに表示されます。",

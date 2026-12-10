@@ -1295,6 +1295,39 @@
         "goToStep": "Naar de stap",
         "chooseGoal": "Kies een doel"
       },
+      "dataStatus": {
+        "building": "Gegevens verzamelen · {have}/{need} runs",
+        "watchingTitle": "Bevindingen onder observatie",
+        "infoLabel": "Hoe Ansvisor op voldoende bewijs wacht",
+        "info": "Ansvisor opent een actie zodra het bewijs sterk genoeg is. Oplossingen uit de Site-audit en dringende meldingen komen meteen. Acties uit AI-antwoorden wachten op 7 trackingruns, zodat elke prompt op elk platform 7 antwoorden heeft. Trends uit Search Console, Analytics en AI-verkeer wachten op 28 dagen aan gegevens. Een daling over uw hele merk wordt geopend zodra die 3 nachten aanhoudt. Tot die tijd wordt een bevinding hier gevolgd en niet als actie geopend.",
+        "planIn": "{count, plural, one {Weekplan over # run} other {Weekplan over # runs}}",
+        "now": {
+          "title": "Nu klaar",
+          "sub": "Gemeten op uw site",
+          "count": "{count, plural, =0 {Nog niets te doen} one {# actie open} other {# acties open}}",
+          "see": "Zie hieronder"
+        },
+        "watching": {
+          "title": "Onder observatie",
+          "sub": "{count, plural, one {# voorlopige bevinding · nog geen actie} other {# voorlopige bevindingen · nog geen acties}}",
+          "none": "Nog geen voorlopige bevindingen.",
+          "early": "Voorlopig",
+          "signals": "{count, plural, one {# signaal} other {# signalen}}",
+          "runs": "{have}/{need} runs · {left, plural, one {bevestigd na nog # run} other {bevestigd na nog # runs}}",
+          "days": "{have}/{need} dagen gegevens uit {source} · {left, plural, one {nog # dag} other {nog # dagen}}",
+          "nights": "Daling houdt {have}/{need} nachten aan · {left, plural, one {opent als die nog # nacht aanhoudt} other {opent als die nog # nachten aanhoudt}}"
+        },
+        "plan": {
+          "title": "Weekplan",
+          "sub": "Opent bij run {need}",
+          "body": "{count, plural, one {Uw eerste weekplan is klaar na nog # run: over welke onderwerpen u schrijft en welke pagina's u bijwerkt.} other {Uw eerste weekplan is klaar na nog # runs: over welke onderwerpen u schrijft en welke pagina's u bijwerkt.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "AI-verkeer"
+        }
+      },
       "focus": {
         "title": "Focus van vandaag",
         "body": "Uw 3 acties met de meeste impact. Ze blijven hier staan totdat u ze afrondt of overslaat.",

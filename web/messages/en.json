@@ -1296,6 +1296,39 @@
         "goToStep": "Go to the step",
         "chooseGoal": "Choose a goal"
       },
+      "dataStatus": {
+        "building": "Collecting data · {have}/{need} runs",
+        "watchingTitle": "Findings being watched",
+        "infoLabel": "How Ansvisor waits for evidence",
+        "info": "Ansvisor opens an action once its evidence is strong enough. Site Audit fixes and urgent alerts come right away. Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform. Search Console, Analytics and AI traffic trends wait for 28 days of data. A drop across your brand opens once it has held 3 nights. Until then a finding is watched here, not opened as an action.",
+        "planIn": "{count, plural, one {Weekly plan in # run} other {Weekly plan in # runs}}",
+        "now": {
+          "title": "Ready now",
+          "sub": "Measured from your site",
+          "count": "{count, plural, =0 {Nothing to do yet} one {# action open} other {# actions open}}",
+          "see": "See below"
+        },
+        "watching": {
+          "title": "Being watched",
+          "sub": "{count, plural, one {# early finding · not an action yet} other {# early findings · not actions yet}}",
+          "none": "No early findings yet.",
+          "early": "Early",
+          "signals": "{count, plural, one {# signal} other {# signals}}",
+          "runs": "{have}/{need} runs · {left, plural, one {confirmed after # more run} other {confirmed after # more runs}}",
+          "days": "{have}/{need} days of {source} data · {left, plural, one {# day to go} other {# days to go}}",
+          "nights": "Drop held {have}/{need} nights · {left, plural, one {opens if it holds # more night} other {opens if it holds # more nights}}"
+        },
+        "plan": {
+          "title": "Weekly plan",
+          "sub": "Opens on run {need}",
+          "body": "{count, plural, one {Your first weekly plan is ready after # more run: which topics to write for and which pages to update.} other {Your first weekly plan is ready after # more runs: which topics to write for and which pages to update.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "AI traffic"
+        }
+      },
       "focus": {
         "title": "Today's focus",
         "body": "Your 3 highest-impact actions. They stay here until you finish or skip them.",
