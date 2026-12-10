@@ -15710,6 +15710,30 @@
     "newSignal": "Yeni sinyal algılandı",
     "newSignalScoreRose": "Daha önce tamamlandı ve fırsatı o zamandan bu yana büyüdü: puan {from} değerinden {to} değerine yükseldi.",
     "newSignalGainLost": "Daha önce tamamlandı ancak elde edilen kazanım korunamadı: bu prompt'lardaki Görünürlük çalışmadan sonra %{after} iken şu anda %{now}.",
+    "maturity": {
+      "badge": "Ön izleme",
+      "badgeHint": "İlk haftanın AI yanıtları gelirken talebe göre sıralandı. Şimdiden başlayabilirsiniz.",
+      "previewTitle": "Ön izleme · {days}/{need} gün",
+      "previewInfoLabel": "Ön izleme nasıl sıralanıyor",
+      "previewInfo": "Şimdilik sıralama talebe göre: insanların bu soruları AI'a ne sıklıkla sorduğu, Ansvisor'ın size önerdiği Prompt'lar ve ilk yanıtlarda atıf alan rakipler. Tek günlük yanıt gürültüdür; sıralama, takip edilen her Prompt her platformda {need} günlük yanıt alana kadar bekler. Sonra sırayı kendi görünürlüğünüz belirler ve bu not neyin yer değiştirdiğini söyler.",
+      "previewExample": {
+        "ecommerce": "Bir mağaza için talep, alışveriş yapanların sattığınız türden şeyleri AI'a ne sıklıkla sorduğudur.",
+        "b2b": "Bir B2B şirketi için talep, alıcıların sizinki gibi çözümleri bulmak ya da karşılaştırmak için AI'a ne sıklıkla başvurduğudur.",
+        "b2c": "Tüketicilere hizmet veren bir işletme için talep, insanların sizinki gibi bir hizmeti AI'a ne sıklıkla sorduğudur.",
+        "app": "Bir uygulama için talep, insanların sizinkinin yaptığını yapan bir uygulamayı AI'a ne sıklıkla sorduğudur.",
+        "none": "Talep, insanların takip ettiğiniz soruları AI'a ne sıklıkla sorduğudur."
+      },
+      "previewLine": "{left, plural, =0 {Sıralama bir sonraki çalıştırmada AI yanıtlarıyla kesinleşir.} other {Sıralama # gün sonra AI yanıtlarıyla kesinleşir.}} Hepsine şimdiden başlayabilirsiniz.",
+      "firmTitle": "Kesinleşti · {need} günlük yanıt",
+      "movedDown": "“{title}” {from}. sıradan {to}. sıraya indi: {reason}",
+      "movedUp": "“{title}” {from}. sıradan {to}. sıraya çıktı: {reason}",
+      "reasonSeen": "zaten {prompts} Prompt'un {seen} tanesinde görünüyorsunuz.",
+      "reasonFew": "{prompts} Prompt'un yalnızca {seen} tanesinde görünüyorsunuz.",
+      "reasonUnseen": "{prompts, plural, one {tek Prompt'unda} other {# Prompt'unun hiçbirinde}} henüz görünmüyorsunuz.",
+      "reasonUnseenRival": "{prompts, plural, one {tek Prompt'unda} other {# Prompt'unun hiçbirinde}} henüz görünmüyorsunuz, {competitor} görünüyor.",
+      "reasonOthers": "yanıtlar sayılınca başka ihtiyaçlar daha yüksek puan aldı.",
+      "moreMoved": "{count} fırsatın daha yeri değişti."
+    },
     "noWorkflowConnected": "Bağlı iş akışı yok.",
     "selectBrand": "İçerik fırsatlarını görmek için bir marka seçin."
   },

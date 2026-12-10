@@ -15709,6 +15709,30 @@
     "newSignal": "Wykryto nowy sygnał",
     "newSignalScoreRose": "Ukończono wcześniej, a jej potencjał od tego czasu wzrósł: wynik wzrósł z {from} do {to}.",
     "newSignalGainLost": "Ukończono wcześniej, ale zysk się nie utrzymał: widoczność dla tych promptów wynosiła {after}% po zakończeniu prac, a obecnie wynosi {now}%.",
+    "maturity": {
+      "badge": "Podgląd",
+      "badgeHint": "Uszeregowana według popytu, dopóki napływają odpowiedzi AI z pierwszego tygodnia. Możesz ją zacząć już teraz.",
+      "previewTitle": "Podgląd · {days}/{need} dni",
+      "previewInfoLabel": "Jak szeregowany jest podgląd",
+      "previewInfo": "Na razie szeregujemy je według popytu: jak często ludzie zadają AI te pytania, prompty, które Ansvisor Ci proponuje, i konkurentów cytowanych w pierwszych odpowiedziach. Odpowiedzi z jednego dnia to szum, więc kolejność czeka, aż każdy śledzony prompt będzie miał odpowiedzi z {need} dni na każdej platformie. Potem kolejność ustala Twoja widoczność, a ta informacja mówi, co się przesunęło.",
+      "previewExample": {
+        "ecommerce": "W sklepie popyt to to, jak często kupujący pytają AI o rzeczy, które sprzedajesz.",
+        "b2b": "W firmie B2B popyt to to, jak często kupujący proszą AI o znalezienie lub porównanie rozwiązań takich jak Twoje.",
+        "b2c": "W usłudze dla konsumentów popyt to to, jak często ludzie pytają AI o usługę taką jak Twoja.",
+        "app": "W aplikacji popyt to to, jak często ludzie proszą AI o aplikację, która robi to, co Twoja.",
+        "none": "Popyt to to, jak często ludzie zadają AI pytania, które śledzisz."
+      },
+      "previewLine": "{left, plural, =0 {Kolejność ustali się na podstawie odpowiedzi AI przy następnym uruchomieniu.} one {Kolejność ustali się na podstawie odpowiedzi AI za # dzień.} few {Kolejność ustali się na podstawie odpowiedzi AI za # dni.} many {Kolejność ustali się na podstawie odpowiedzi AI za # dni.} other {Kolejność ustali się na podstawie odpowiedzi AI za # dnia.}} Każdą z nich możesz zacząć już teraz.",
+      "firmTitle": "Ustalone · odpowiedzi z {need} dni",
+      "movedDown": "„{title}” spadła z {from}. na {to}. miejsce: {reason}",
+      "movedUp": "„{title}” awansowała z {from}. na {to}. miejsce: {reason}",
+      "reasonSeen": "już pojawiasz się w {seen} z {prompts, plural, one {# promptu} other {# promptów}}.",
+      "reasonFew": "pojawiasz się tylko w {seen} z {prompts, plural, one {# promptu} other {# promptów}}.",
+      "reasonUnseen": "{prompts, plural, one {nie pojawiasz się jeszcze w jej prompcie} other {nie pojawiasz się jeszcze w żadnym z jej # promptów}}.",
+      "reasonUnseenRival": "{prompts, plural, one {nie pojawiasz się jeszcze w jej prompcie} other {nie pojawiasz się jeszcze w żadnym z jej # promptów}}, a {competitor} tak.",
+      "reasonOthers": "inne potrzeby uzyskały wyższy wynik po zliczeniu odpowiedzi.",
+      "moreMoved": "{count, plural, one {Jeszcze # szansa zmieniła miejsce.} few {Jeszcze # szanse zmieniły miejsce.} many {Jeszcze # szans zmieniło miejsce.} other {Jeszcze # szansy zmieniło miejsce.}}"
+    },
     "noWorkflowConnected": "Brak połączonego przepływu pracy.",
     "selectBrand": "Wybierz markę, aby zobaczyć szanse na treści."
   },

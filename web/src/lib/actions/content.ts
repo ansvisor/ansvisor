@@ -9,6 +9,7 @@ import { assertWritable } from '@/lib/subscription-guard';
 import type { NoPlanMark } from '@/lib/billing/no-plan';
 import type { QuestionVolume } from '@/lib/content/question-volume';
 import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
+import type { OpportunityMaturity } from '@/lib/content/maturity';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -188,6 +189,11 @@ export async function getOpportunities(
     sentCount: number;
     signalCount: number;
   };
+  /**
+   * Whether the brand's opportunities are a Preview or were firmed up lately
+   * (maturity.ts), read with the list; null says nothing. Older APIs send none.
+   */
+  maturity?: OpportunityMaturity | null;
 }> {
   const session = await getSession();
 
@@ -401,6 +407,28 @@ export async function getOpportunityAvailability(
   }
 
   return res.json();
+}
+
+/**
+ * Whether the brand's opportunities are a Preview, ranked on demand in its
+ * first week, or were firmed up lately and what moved (maturity.ts). Null
+ * when there is nothing to say, and when it can't be read: the notice is an
+ * aside, never a reason for the page to fail.
+ */
+export async function getOpportunityMaturity(brandId: string): Promise<OpportunityMaturity | null> {
+  const session = await sessionOrNull();
+  if (!session) return null;
+  try {
+    const res = await fetch(`${AEO_SERVER_URL}/api/content/brand/${brandId}/maturity`, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { notice?: OpportunityMaturity | null };
+    return body.notice ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getOpportunity(id: string): Promise<ContentOpportunity> {

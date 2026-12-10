@@ -51,6 +51,8 @@ import { PlanBoard, type PlanRowHandlers } from './_plan-board';
 import { PlanTable } from './_plan-table';
 import { ShoppingOpportunitiesView, useShoppingOpportunities } from './_shopping-opportunities';
 import { ContentHeader } from '@/components/content/content-header';
+import { MaturityNotice } from '@/components/content/maturity-notice';
+import { planMaturity } from '@/lib/content/maturity';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 type PlanRead = {
@@ -213,6 +215,8 @@ export default function ContentPlanPage() {
     () => (current?.data ? buildPlan({ ...current.data, siteType }) : null),
     [current, siteType],
   );
+  // Preview → Firm (maturity.ts), read with the plan: said when its rows come from such opportunities.
+  const maturity = plan ? planMaturity(current?.data?.maturity, plan.rows) : null;
   const insightsRead = insights?.brandId === activeBrandId && insights.days === days;
   const shown = insightsRead ? insights.data : null;
   // One spinner until both reads are in, so the page opens in its final
@@ -531,6 +535,7 @@ export default function ContentPlanPage() {
               />
             ) : (
               <>
+                <MaturityNotice maturity={maturity} siteType={activeBrand?.siteType} />
                 {/* What to do, as filters with their counts: small, so the list
                 comes first; what each means is behind the (i). */}
                 <div

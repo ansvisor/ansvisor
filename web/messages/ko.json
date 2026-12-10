@@ -15690,6 +15690,30 @@
     "newSignal": "새로운 신호 감지됨",
     "newSignalScoreRose": "이전에 완료되었으며 이후 기회가 증가했습니다. 점수가 {from}에서 {to}(으)로 상승했습니다.",
     "newSignalGainLost": "이전에 완료되었으나 상승세가 유지되지 않았습니다. 이 Prompts의 가시성은 작업 후 {after}%였으며 현재는 {now}%입니다.",
+    "maturity": {
+      "badge": "미리보기",
+      "badgeHint": "첫 주의 AI 답변이 들어오는 동안 수요를 기준으로 정렬했습니다. 지금 바로 시작할 수 있습니다.",
+      "previewTitle": "미리보기 · {days}/{need}일",
+      "previewInfoLabel": "미리보기 정렬 방식",
+      "previewInfo": "지금은 수요를 기준으로 정렬합니다. 사람들이 이 질문을 AI에 얼마나 자주 묻는지, Ansvisor가 제안하는 Prompt, 첫 답변에서 인용된 경쟁사를 봅니다. 하루치 답변은 노이즈가 많아서, 추적 중인 모든 Prompt가 플랫폼마다 {need}일치 답변을 얻을 때까지 순위를 확정하지 않습니다. 그 뒤에는 내 가시성이 순서를 정하고, 이 알림이 무엇이 바뀌었는지 알려 줍니다.",
+      "previewExample": {
+        "ecommerce": "스토어라면 수요는 쇼핑객이 판매 중인 종류의 상품에 대해 AI에 얼마나 자주 묻는지입니다.",
+        "b2b": "B2B 기업이라면 수요는 구매 담당자가 우리와 같은 솔루션을 찾거나 비교하려고 AI에 얼마나 자주 묻는지입니다.",
+        "b2c": "소비자 서비스라면 수요는 사람들이 우리와 같은 서비스에 대해 AI에 얼마나 자주 묻는지입니다.",
+        "app": "앱이라면 수요는 사람들이 우리 앱과 같은 일을 하는 앱을 AI에 얼마나 자주 찾는지입니다.",
+        "none": "수요는 사람들이 추적 중인 질문을 AI에 얼마나 자주 묻는지입니다."
+      },
+      "previewLine": "{left, plural, =0 {다음 실행 때 AI 답변으로 순위가 확정됩니다.} other {#일 후 AI 답변으로 순위가 확정됩니다.}} 지금 어느 것이든 시작할 수 있습니다.",
+      "firmTitle": "확정 · {need}일치 답변",
+      "movedDown": "‘{title}’이(가) {from}위에서 {to}위로 내려갔습니다: {reason}",
+      "movedUp": "‘{title}’이(가) {from}위에서 {to}위로 올라갔습니다: {reason}",
+      "reasonSeen": "Prompt {prompts}개 중 {seen}개에 이미 표시되고 있습니다.",
+      "reasonFew": "Prompt {prompts}개 중 {seen}개에만 표시되고 있습니다.",
+      "reasonUnseen": "Prompt {prompts}개 중 어디에도 아직 표시되지 않습니다.",
+      "reasonUnseenRival": "Prompt {prompts}개 중 어디에도 아직 표시되지 않지만 {competitor}은(는) 표시됩니다.",
+      "reasonOthers": "답변을 집계하자 다른 니즈의 점수가 더 높았습니다.",
+      "moreMoved": "기회 {count}개의 순위가 추가로 바뀌었습니다."
+    },
     "noWorkflowConnected": "연결된 워크플로가 없습니다.",
     "selectBrand": "브랜드를 선택하면 콘텐츠 기회를 볼 수 있습니다."
   },

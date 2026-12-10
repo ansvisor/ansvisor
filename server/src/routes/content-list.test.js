@@ -13,6 +13,7 @@ import express from 'express';
 let orders;
 let ins;
 let ors;
+let maturity;
 let server;
 let baseUrl;
 
@@ -67,6 +68,12 @@ async function startApp() {
     return { default: { from: () => chain, rpc: async () => ({ data: [], error: null }) } };
   });
   vi.doMock('../lib/prompt-clusters.js', () => ({ loadClusters: vi.fn() }));
+  vi.doMock('../lib/opportunity-preview.js', () => ({
+    loadOpportunityMaturity: vi.fn(async (brandId) => {
+      if (maturity instanceof Error) throw maturity;
+      return maturity ? { ...maturity, brandId } : null;
+    }),
+  }));
   vi.doMock('../lib/action-center/from-opportunity.js', () => ({ sendToActionCenter: vi.fn() }));
   vi.doMock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn() }));
   vi.doMock('../lib/logger.js', () => {
@@ -78,7 +85,7 @@ async function startApp() {
   const app = express();
   app.use((req, _res, next) => {
     req.user = { id: 'u1' };
-    req.log = { error: vi.fn(), info: vi.fn() };
+    req.log = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
     next();
   });
   app.use('/api/content', router);
@@ -95,6 +102,7 @@ beforeEach(async () => {
   orders = [];
   ins = [];
   ors = [];
+  maturity = null;
   await startApp();
 });
 
@@ -160,5 +168,38 @@ describe('GET /brand/:brandId hide topics my site has', () => {
     await list();
 
     expect(ors).toEqual([]);
+  });
+});
+
+describe('GET /brand/:brandId maturity (Preview → Firm)', () => {
+  it('comes with the list, so its notice comes in with the rows', async () => {
+    maturity = { state: 'preview', days: 2, need: 7 };
+    const res = await list();
+    await expect(res.json()).resolves.toMatchObject({
+      maturity: { state: 'preview', days: 2, need: 7, brandId: 'b1' },
+    });
+  });
+
+  it('is null when there is nothing to say', async () => {
+    const res = await list();
+    await expect(res.json()).resolves.toMatchObject({ maturity: null });
+  });
+
+  it('never fails the list when it cannot be read', async () => {
+    maturity = new Error('boom');
+    const res = await list();
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ total: 7, maturity: null });
+  });
+});
+
+describe('GET /brand/:brandId/maturity', () => {
+  it("answers the brand's notice", async () => {
+    maturity = { state: 'firm', need: 7, firmedAt: '2026-12-09T00:00:00.000Z', moves: [] };
+    const res = await fetch(`${baseUrl}/brand/b1/maturity`);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({
+      notice: { state: 'firm', moves: [], brandId: 'b1' },
+    });
   });
 });

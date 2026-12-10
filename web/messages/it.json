@@ -15724,6 +15724,30 @@
     "newSignal": "Rilevato nuovo segnale",
     "newSignalScoreRose": "Completata in precedenza, e l'opportunità è cresciuta da allora: il punteggio è salito da {from} a {to}.",
     "newSignalGainLost": "Completata in precedenza, ma il miglioramento non è durato: la visibilità su questi prompt era del {after}% dopo l'intervento ed è del {now}% ora.",
+    "maturity": {
+      "badge": "Anteprima",
+      "badgeHint": "Ordinata per domanda mentre arrivano le risposte IA della tua prima settimana. Puoi già avviarla.",
+      "previewTitle": "Anteprima · {days}/{need} giorni",
+      "previewInfoLabel": "Come è ordinata l'anteprima",
+      "previewInfo": "Per ora sono ordinate per domanda: quanto spesso le persone fanno queste domande all'IA, i prompt che Ansvisor ti suggerisce e i concorrenti citati nelle prime risposte. Le risposte di un solo giorno sono rumore, quindi l'ordine aspetta che ogni prompt monitorato abbia risposte in {need} giorni su ogni piattaforma. Poi è la tua visibilità a decidere l'ordine, e questo avviso dice cosa si è spostato.",
+      "previewExample": {
+        "ecommerce": "Per un negozio, la domanda è quanto spesso gli acquirenti chiedono all'IA del tipo di articoli che vendi.",
+        "b2b": "Per un'azienda B2B, la domanda è quanto spesso gli acquirenti chiedono all'IA di trovare o confrontare soluzioni come la tua.",
+        "b2c": "Per un servizio ai consumatori, la domanda è quanto spesso le persone chiedono all'IA di un servizio come il tuo.",
+        "app": "Per un'app, la domanda è quanto spesso le persone chiedono all'IA un'app che fa ciò che fa la tua.",
+        "none": "La domanda è quanto spesso le persone fanno all'IA le domande che monitori."
+      },
+      "previewLine": "{left, plural, =0 {L'ordine si consolida con le risposte IA alla prossima esecuzione.} one {L'ordine si consolida con le risposte IA tra # giorno.} other {L'ordine si consolida con le risposte IA tra # giorni.}} Puoi già avviarne una qualsiasi.",
+      "firmTitle": "Consolidato · {need} giorni di risposte",
+      "movedDown": "«{title}» è scesa dal {from}° al {to}° posto: {reason}",
+      "movedUp": "«{title}» è salita dal {from}° al {to}° posto: {reason}",
+      "reasonSeen": "compari già in {seen} dei suoi {prompts, plural, one {# prompt} other {# prompt}}.",
+      "reasonFew": "compari solo in {seen} dei suoi {prompts, plural, one {# prompt} other {# prompt}}.",
+      "reasonUnseen": "{prompts, plural, one {non compari ancora nel suo prompt} other {non compari ancora in nessuno dei suoi # prompt}}.",
+      "reasonUnseenRival": "{prompts, plural, one {non compari ancora nel suo prompt} other {non compari ancora in nessuno dei suoi # prompt}}, {competitor} sì.",
+      "reasonOthers": "altre esigenze hanno ottenuto un punteggio più alto una volta contate le risposte.",
+      "moreMoved": "{count, plural, one {Un'altra opportunità ha cambiato posto.} other {Altre # opportunità hanno cambiato posto.}}"
+    },
     "noWorkflowConnected": "Nessun workflow collegato.",
     "selectBrand": "Seleziona un brand per vedere le opportunità di contenuto."
   },

@@ -30,6 +30,7 @@ import {
 } from '../lib/access.js';
 import { loadClusters } from '../lib/prompt-clusters.js';
 import { loadNeedAvailability } from '../lib/opportunity-availability.js';
+import { loadOpportunityMaturity } from '../lib/opportunity-preview.js';
 import { sendToActionCenter } from '../lib/action-center/from-opportunity.js';
 import { IDEA_MAX_LENGTH } from '../lib/opportunity-generator.js';
 import { cleanStoredOpportunity } from '../lib/opportunity-text.js';
@@ -627,7 +628,19 @@ router.get('/brand/:brandId', async (req, res) => {
       { data: aggregateData, error: aggregateError },
       competitors,
       { count: openCount, error: openError },
-    ] = await Promise.all([dataQuery, aggregateQuery, competitorNames(brandId), openQuery]);
+      maturity,
+    ] = await Promise.all([
+      dataQuery,
+      aggregateQuery,
+      competitorNames(brandId),
+      openQuery,
+      // Preview → Firm (opportunity-preview.js), read with the list so its
+      // notice comes in with the rows. An aside: unread, it says nothing.
+      loadOpportunityMaturity(brandId).catch((err) => {
+        req.log.warn({ err }, 'opportunity maturity unread');
+        return null;
+      }),
+    ]);
 
     if (dataError) {
       throw new Error(dataError.message);
@@ -654,6 +667,7 @@ router.get('/brand/:brandId', async (req, res) => {
       total: count || 0,
       // With a status picked, its own count is the list's.
       open: status ? count || 0 : openCount || 0,
+      maturity,
 
       aggregates: {
         avgScore: Math.round(Number(aggregates.avg_score) || 0),
@@ -804,6 +818,30 @@ router.get(
       }
       req.log.error({ err: error }, 'opportunity availability error');
       return res.status(500).json({ error: 'Failed to read what New can write for' });
+    }
+  },
+);
+
+/**
+ * GET /api/content/brand/:brandId/maturity
+ * Whether the brand's opportunities are a preview, ranked on demand while its
+ * first week of answers comes in, or were firmed up lately and what moved
+ * (opportunity-preview.js). `notice` is null when there is nothing to say.
+ */
+router.get(
+  '/brand/:brandId/maturity',
+  requireFeature('content_optimization', { readOnly: true }),
+  async (req, res) => {
+    try {
+      const { brandId } = req.params;
+      await assertBrandAccess(brandId, req.user.id);
+      return res.json({ notice: await loadOpportunityMaturity(brandId) });
+    } catch (error) {
+      if (error.status) {
+        return res.status(error.status).json({ error: error.message, code: error.code });
+      }
+      req.log.error({ err: error }, 'opportunity maturity error');
+      return res.status(500).json({ error: 'Failed to read whether opportunities are a preview' });
     }
   },
 );

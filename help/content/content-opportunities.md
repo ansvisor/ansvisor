@@ -1,7 +1,7 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up]
+keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
 updated: 2026-12-10
@@ -77,7 +77,7 @@ Filters and order work as on the list; columns are statuses. Page numbers and ti
 
 Admins and managers click **New opportunities** to get suggestions now, instead of waiting for the next automatic run. Pick a **Focus**: **Let Ansvisor choose**, a **Topic** or a **Prompt**. You can add your own idea, up to 500 characters, and set **How many**. New opportunities also follow the brand's rules from **Settings › Content › Brand rules**, such as topics to stay away from.
 
-Opportunities are written per group of prompts: prompts of one topic that a single page could answer, and that already have tracked answers. Each group gets one opportunity; only **Another angle** adds a second take on it.
+Opportunities are written per group of prompts: prompts of one topic that a single page could answer, and that already have tracked answers, or, in a new brand's first week, not yet. Each group gets one opportunity; only **Another angle** adds a second take on it.
 
 Titles leave years out unless the need is about one. A year that has passed in an opportunity's title or question shows as this year; your tracked prompts keep their own words.
 
@@ -89,7 +89,7 @@ Titles leave years out unless the need is about one. A year that has passed in a
 
 ## How many are left
 
-The dialog shows how many groups in your focus have no opportunity yet, and how many more can get another angle. **How many** goes no higher. When none are left, it says so and **Generate** stays off: add prompts for new groups. Groups without tracked answers from the last 30 days have nothing to write from yet.
+The dialog shows how many groups in your focus have no opportunity yet, and how many more can get another angle. **How many** goes no higher. When none are left, it says so and **Generate** stays off: add prompts for new groups. Groups without tracked answers from the last 30 days have nothing to write from yet, except in a new brand's first week, when they're written as a preview.
 
 ## Another angle when groups run out
 
@@ -131,6 +131,12 @@ When none can be added, the **(i)** beside **Available** says why: every group h
 ## While the first tracking runs
 
 While a new brand's first tracking run is still going, an empty list says your first answers are arriving, how many are in and about how long is left, in place of **No content opportunities yet**.
+
+## Preview in the first week
+
+A new brand's first opportunities don't wait for a week of AI answers. They're a **Preview**, ranked on demand: how often people ask AI the questions you track, the prompts Ansvisor suggests about the same need, and the competitors cited in the first answers. Each carries a gray **Preview** mark, and a note above the list counts the days, such as **Preview · 2/7 days**. Its **(i)** says how the preview is ranked. You can start any of them now.
+
+Once every tracked prompt has answers on 7 days on each platform, the next run firms the ranking up with your own visibility, as for every other opportunity. For a week the note then says **Firm · 7 days of answers** and names the biggest move and why, for example an opportunity moved down because you already show up for some of its prompts.
 
 ## Owned and earned
 
