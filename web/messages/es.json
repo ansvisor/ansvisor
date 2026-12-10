@@ -1091,6 +1091,7 @@
       "competitors": "No se pudo cargar la comparación de competidores",
       "trend": "No se pudo cargar la tendencia de visibilidad",
       "gaps": "No se pudieron cargar las brechas de competidores",
+      "outreach": "No se pudo cargar la lista de outreach",
       "sections": "Algunas secciones no se pudieron cargar, por lo que se han omitido."
     },
     "askWhy": "Preguntar por qué al Chat",
@@ -19451,7 +19452,24 @@
       "checkFailedToast": "No se pudieron comprobar los datos de citas. Inténtelo de nuevo.",
       "exportFailed": "No se pudo exportar el CSV. Inténtelo de nuevo.",
       "typesNotExportable": "Tipos de fuente es un desglose en gráfico y no se puede exportar. Cambie a Dominios, URLs o Brechas frente a competidores para exportar.",
-      "tabGaps": "Brechas frente a competidores"
+      "tabGaps": "Brechas frente a competidores",
+      "tabOutreach": "Lista de outreach",
+      "outreach": {
+        "lead": "Sitios que la IA cita junto a sus competidores, nunca junto a usted.",
+        "method": "Los mismos sitios que en Brechas frente a competidores: citados en al menos 2 respuestas que nombran a un competidor y no a usted, y en ninguna respuesta en la que usted aparece. Cada fila muestra las páginas citadas, los Prompts en los que se citaron y los competidores nombrados. Ansvisor solo lee lo que citan las respuestas de la IA, nunca datos de contacto.",
+        "showing": "Los {shown} primeros de {total} sitios",
+        "empty": "No hay sitios de outreach para estos filtros",
+        "emptyBody": "Todos los sitios citados junto a un competidor también se citan donde usted aparece, o todavía no hay datos suficientes.",
+        "more": "+{count} más",
+        "cited": "Citado en {count, plural, one {# respuesta} other {# respuestas}}",
+        "columns": {
+          "site": "Sitio",
+          "pages": "Páginas citadas",
+          "prompts": "Prompts",
+          "competitors": "Competidores nombrados",
+          "answers": "Respuestas · última cita"
+        }
+      }
     }
   },
   "shopping": {

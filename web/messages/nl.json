@@ -1091,6 +1091,7 @@
       "competitors": "Kon de concurrentievergelijking niet laden",
       "trend": "Kon de zichtbaarheidstrend niet laden",
       "gaps": "Kon de hiaten met concurrenten niet laden",
+      "outreach": "Kon de outreachlijst niet laden",
       "sections": "Sommige secties konden niet worden geladen en zijn daarom weggelaten."
     },
     "askWhy": "Vraag Chat waarom",
@@ -19447,7 +19448,24 @@
       "checkFailedToast": "Kon niet controleren op citatiegegevens. Probeer het opnieuw.",
       "exportFailed": "Kon de CSV niet exporteren. Probeer het opnieuw.",
       "typesNotExportable": "Brontypen is een grafiekweergave en kan niet worden geëxporteerd — schakel over naar Domeinen, URL's of Concurrentiekloven om te exporteren.",
-      "tabGaps": "Concurrentiekloven"
+      "tabGaps": "Concurrentiekloven",
+      "tabOutreach": "Outreachlijst",
+      "outreach": {
+        "lead": "Sites die AI naast uw concurrenten citeert, maar nooit naast u.",
+        "method": "Dezelfde sites als bij Concurrentiekloven: geciteerd in minstens 2 antwoorden die een concurrent noemen en u niet, en in geen enkel antwoord waarin u voorkomt. Elke rij toont de geciteerde pagina's, de Prompts waarbij ze werden geciteerd en de genoemde concurrenten. Ansvisor leest alleen wat AI-antwoorden citeren, nooit contactgegevens.",
+        "showing": "Top {shown} van {total} sites",
+        "empty": "Geen outreachsites voor deze filters",
+        "emptyBody": "Elke site die naast een concurrent wordt geciteerd, wordt ook geciteerd waar u voorkomt, of er zijn nog onvoldoende gegevens.",
+        "more": "+{count} meer",
+        "cited": "Geciteerd in {count, plural, one {# antwoord} other {# antwoorden}}",
+        "columns": {
+          "site": "Site",
+          "pages": "Geciteerde pagina's",
+          "prompts": "Prompts",
+          "competitors": "Genoemde concurrenten",
+          "answers": "Antwoorden · laatst geciteerd"
+        }
+      }
     }
   },
   "shopping": {

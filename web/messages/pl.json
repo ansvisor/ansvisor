@@ -1091,6 +1091,7 @@
       "competitors": "Nie udało się załadować porównania z konkurencją",
       "trend": "Nie udało się załadować trendu widoczności",
       "gaps": "Nie udało się załadować luk względem konkurencji",
+      "outreach": "Nie udało się załadować listy outreach",
       "sections": "Nie udało się załadować niektórych sekcji, więc zostały pominięte."
     },
     "askWhy": "Zapytaj na czacie o przyczynę",
@@ -19441,7 +19442,24 @@
       "checkFailedToast": "Nie udało się sprawdzić danych o cytowaniach. Spróbuj ponownie.",
       "exportFailed": "Nie udało się wyeksportować pliku CSV. Spróbuj ponownie.",
       "typesNotExportable": "Typy źródeł to wykres podziału, którego nie można wyeksportować — przełącz na Domeny, Adresy URL lub Luki konkurencji, aby wyeksportować dane.",
-      "tabGaps": "Luki konkurencji"
+      "tabGaps": "Luki konkurencji",
+      "tabOutreach": "Lista outreach",
+      "outreach": {
+        "lead": "Witryny, które AI cytuje obok Twoich konkurentów, ale nigdy obok Ciebie.",
+        "method": "Te same witryny co w Lukach konkurencji: cytowane w co najmniej 2 odpowiedziach, które wymieniają konkurenta, a nie Ciebie, i w żadnej odpowiedzi, w której się pojawiasz. Każdy wiersz pokazuje cytowane strony, Prompty, przy których je cytowano, i wymienionych konkurentów. Ansvisor odczytuje tylko to, co cytują odpowiedzi AI, nigdy danych kontaktowych.",
+        "showing": "Pierwsze {shown} z {total} witryn",
+        "empty": "Brak witryn do outreachu dla tych filtrów",
+        "emptyBody": "Każda witryna cytowana obok konkurenta jest też cytowana tam, gdzie się pojawiasz, lub brakuje jeszcze danych.",
+        "more": "+{count} więcej",
+        "cited": "Cytowano w {count, plural, one {# odpowiedzi} few {# odpowiedziach} many {# odpowiedziach} other {# odpowiedzi}}",
+        "columns": {
+          "site": "Witryna",
+          "pages": "Cytowane strony",
+          "prompts": "Prompty",
+          "competitors": "Wymienieni konkurenci",
+          "answers": "Odpowiedzi · ostatnio cytowano"
+        }
+      }
     }
   },
   "shopping": {

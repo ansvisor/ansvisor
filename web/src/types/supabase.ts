@@ -9629,6 +9629,32 @@ export type Database = {
           total_answers: number
         }[]
       }
+      citation_outreach: {
+        Args: {
+          p_brand_domains?: string[]
+          p_brand_id: string
+          p_competitor_domains?: string[]
+          p_day_from?: string
+          p_day_to?: string
+          p_limit?: number
+          p_min_answers?: number
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: {
+          answers: number
+          competitors: string[]
+          domain: string
+          last_seen: string
+          page_count: number
+          pages: Json
+          prompt_count: number
+          prompts: Json
+          total_domains: number
+        }[]
+      }
       citation_url_candidates: {
         Args: { p_brand_id: string; p_domain: string }
         Returns: {

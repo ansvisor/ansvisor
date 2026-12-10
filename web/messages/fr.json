@@ -1091,6 +1091,7 @@
       "competitors": "Impossible de charger le comparatif des concurrents",
       "trend": "Impossible de charger la tendance de Visibilité",
       "gaps": "Impossible de charger les écarts concurrentiels",
+      "outreach": "Impossible de charger la liste de prospection",
       "sections": "Certaines sections n'ont pas pu être chargées et ont été omises."
     },
     "askWhy": "Demander pourquoi au Chat",
@@ -19460,7 +19461,24 @@
       "checkFailedToast": "Impossible de vérifier les données de citations. Réessayez.",
       "exportFailed": "Impossible d'exporter le CSV. Réessayez.",
       "typesNotExportable": "Les types de sources sont une répartition graphique et ne peuvent pas être exportés. Passez à Domaines, URL ou Écarts concurrents pour exporter.",
-      "tabGaps": "Écarts concurrents"
+      "tabGaps": "Écarts concurrents",
+      "tabOutreach": "Liste de prospection",
+      "outreach": {
+        "lead": "Les sites que l'IA cite à côté de vos concurrents, jamais à côté de vous.",
+        "method": "Les mêmes sites que dans Écarts concurrents : cités dans au moins 2 réponses qui nomment un concurrent et pas vous, et dans aucune réponse où vous figurez. Chaque ligne indique les pages citées, les Prompts sur lesquels elles l'ont été et les concurrents nommés. Ansvisor ne lit que ce que citent les réponses de l'IA, jamais de coordonnées.",
+        "showing": "{shown} premiers sites sur {total}",
+        "empty": "Aucun site à prospecter pour ces filtres",
+        "emptyBody": "Chaque site cité à côté d'un concurrent l'est aussi là où vous figurez, ou les données sont encore insuffisantes.",
+        "more": "+{count} de plus",
+        "cited": "Cité dans {count, plural, one {# réponse} other {# réponses}}",
+        "columns": {
+          "site": "Site",
+          "pages": "Pages citées",
+          "prompts": "Prompts",
+          "competitors": "Concurrents nommés",
+          "answers": "Réponses · dernière citation"
+        }
+      }
     }
   },
   "shopping": {

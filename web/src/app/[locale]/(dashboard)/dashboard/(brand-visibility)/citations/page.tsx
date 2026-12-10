@@ -57,12 +57,14 @@ import {
   type CitationsDatePreset,
   type CitationGaps,
   type CitationGapDomain,
+  type CitationOutreach,
 } from '@/lib/actions/citations';
 import {
   brandHasCitations,
   getBrandFilterOptions,
   getBrandPrompts,
   getCitationGaps,
+  getCitationOutreach,
   getCitationsOverview,
   getTopics,
 } from '@/lib/visibility-reads';
@@ -114,6 +116,7 @@ import {
 import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
 import { CitationsSummaryLine } from './_summary-line';
 import { MarketUgcCard, SourceClassesCard } from './_source-classes';
+import { OutreachListTab } from './_outreach-list';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -877,6 +880,11 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
+type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'types';
+
+/** One cell's list for the Outreach CSV: an entry a line. */
+const csvList = (values: string[]) => values.join('\n');
+
 /**
  * The filters as kept in the URL (#917). The names match the ones the per-URL
  * detail page reads (buildCitationDetailHref): ?preset=, ?from=/&to= for a
@@ -1041,7 +1049,7 @@ export default function CitationsPage() {
         : null;
 
   // The pages AI cites first: the URLs say more at a glance than their domains.
-  const [sourceTab, setSourceTab] = useState<'domains' | 'urls' | 'gaps' | 'types'>('urls');
+  const [sourceTab, setSourceTab] = useState<SourceTab>('urls');
 
   // Shared scoping filters (date / platform / region / topic / prompt). The
   // domain-list flags below don't apply to Competitor Gaps, so keeping them out
@@ -1243,6 +1251,46 @@ export default function CitationsPage() {
     };
   }, [activeBrandId, gapFilters, urlRead, gapsAttempt]);
 
+  // The Outreach list (growth plan items 13–14): read once its tab is first
+  // opened, then again when the shared scoping filters change (the source
+  // scope doesn't apply to it, as to Competitor Gaps). A list read before
+  // for the same brand and filters shows at once and is read again quietly.
+  const [outreachOpened, setOutreachOpened] = useState(false);
+  const [outreach, setOutreach] = useState<CitationOutreach | null>(null);
+  const [outreachLoading, setOutreachLoading] = useState(false);
+  const [outreachFailed, setOutreachFailed] = useState(false);
+  const [outreachAttempt, setOutreachAttempt] = useState(0);
+  useEffect(() => {
+    if (!activeBrandId || !urlRead || !outreachOpened) return;
+    let cancelled = false;
+    const key = readKey('citationOutreach', activeBrandId, pickedOf(gapFilters));
+    const kept = cache.get<CitationOutreach>(key);
+    if (kept) setOutreach(kept);
+    setOutreachLoading(!kept);
+    setOutreachFailed(false);
+    getCitationOutreach(activeBrandId, gapFilters)
+      .then((res) => {
+        cache.set(key, res);
+        if (!cancelled) setOutreach(res);
+      })
+      .catch(() => {
+        // Said as a failed read, with Retry; a list kept from before stays.
+        if (!cancelled && !kept) setOutreachFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setOutreachLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, gapFilters, urlRead, outreachOpened, outreachAttempt, cache]);
+  const outreachRows = outreach?.rows ?? [];
+  const outreachPager = usePagination(outreachRows.length, JSON.stringify(gapFilters));
+  const openSourceTab = (tab: SourceTab) => {
+    if (tab === 'outreach') setOutreachOpened(true);
+    setSourceTab(tab);
+  };
+
   const totals = data?.totals;
   // Source classes (plan item 05): over every cited domain, whatever the
   // scope, once the gaps their Gap class needs are read for these filters.
@@ -1264,7 +1312,7 @@ export default function CitationsPage() {
   const pickClass = (picked: SourceClass) => {
     if (picked === 'gap') {
       setClassFilter(null);
-      setSourceTab('gaps');
+      openSourceTab('gaps');
       return;
     }
     if (classFilter === picked) {
@@ -1272,7 +1320,7 @@ export default function CitationsPage() {
       return;
     }
     setClassFilter(picked);
-    setSourceTab('domains');
+    openSourceTab('domains');
     const fits =
       picked === 'yours' ? 'own' : picked === 'competitor' ? 'competitors' : 'third_party';
     if (filters.sourceScope !== 'all' && filters.sourceScope !== fits) {
@@ -1378,13 +1426,44 @@ export default function CitationsPage() {
         const csv = toCsv(rows, GAP_HEADERS);
 
         triggerDownload(csv, await exportFileName(`${slug}_citations_gaps_${date}.csv`));
+      } else if (sourceTab === 'outreach' && outreach) {
+        // Every listed site with its pages' addresses (20 at most, an
+        // address a line) and its prompts, so the list works as is in a
+        // spreadsheet. Only what the answers cite: no contact details.
+        const OUTREACH_HEADERS = [
+          'domain',
+          'category',
+          'answers',
+          'last_seen',
+          'competitors',
+          'page_count',
+          'page_urls',
+          'prompt_count',
+          'prompts',
+        ];
+
+        const rows = outreach.rows.map((r) => ({
+          domain: r.domain,
+          category: r.category,
+          answers: r.answers,
+          last_seen: r.lastSeen ? r.lastSeen.slice(0, 10) : '',
+          competitors: r.competitors.join('; '),
+          page_count: r.pageCount,
+          page_urls: csvList(r.pages.map((page) => page.url)),
+          prompt_count: r.promptCount,
+          prompts: csvList(r.prompts.map((prompt) => prompt.text)),
+        }));
+
+        const csv = toCsv(rows, OUTREACH_HEADERS);
+
+        triggerDownload(csv, await exportFileName(`${slug}_citations_outreach_${date}.csv`));
       }
     } catch (err) {
       toast.error(caughtError(err, t('page.exportFailed')));
     } finally {
       setIsExporting(false);
     }
-  }, [brand, data, gaps, sourceTab, caughtError, t, filteredDomainRows, filteredUrlRows]);
+  }, [brand, data, gaps, outreach, sourceTab, caughtError, t, filteredDomainRows, filteredUrlRows]);
 
   // Chat's side panel sees the page (W1-08): its dates and filters, the
   // source cited most, and the sources table to ask about.
@@ -1429,7 +1508,15 @@ export default function CitationsPage() {
               rows: viewRows(gaps.gapDomains, (row) => ({ ref: row.domain, label: row.domain })),
               total: gaps.gapDomains.length,
             }
-          : {};
+          : sourceTab === 'outreach' && outreach
+            ? {
+                rows: viewRows(
+                  outreachRows.slice(outreachPager.start, outreachPager.end),
+                  (row) => ({ ref: row.domain, label: row.domain }),
+                ),
+                total: outreach.total,
+              }
+            : {};
   useChatPageContext(
     brand
       ? {
@@ -1486,7 +1573,8 @@ export default function CitationsPage() {
     isExporting ||
     isLoading ||
     sourceTab === 'types' ||
-    (sourceTab === 'gaps' && (gapsLoading || !gaps));
+    (sourceTab === 'gaps' && (gapsLoading || !gaps)) ||
+    (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach));
 
   if (!brand) {
     return (
@@ -1588,10 +1676,10 @@ export default function CitationsPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                {/* Only Domains and URLs are scoped by it — Competitor Gaps and
-                  Source Types read the same data whatever it says — so it
-                  appears with those two rather than standing over all four
-                  claiming to narrow them. */}
+                {/* Only Domains and URLs are scoped by it — Competitor Gaps,
+                  the Outreach list and Source Types read the same data
+                  whatever it says — so it appears with those two rather than
+                  standing over all five claiming to narrow them. */}
                 {(sourceTab === 'domains' || sourceTab === 'urls') && (
                   <div className="mb-4 flex flex-wrap items-center gap-3">
                     <SourceScopeFilter
@@ -1626,10 +1714,7 @@ export default function CitationsPage() {
                     </div>
                   </div>
                 )}
-                <Tabs
-                  value={sourceTab}
-                  onValueChange={(v) => setSourceTab(v as 'domains' | 'urls' | 'gaps' | 'types')}
-                >
+                <Tabs value={sourceTab} onValueChange={(v) => openSourceTab(v as SourceTab)}>
                   <TabsList>
                     <TabsTrigger value="domains">
                       {/* The scope's domains, as the table lists them; All counts every one. */}
@@ -1640,6 +1725,7 @@ export default function CitationsPage() {
                       {t('tabUrls')} ({needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)})
                     </TabsTrigger>
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
+                    <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
                     <TabsTrigger value="types">{t('sourceTypesTitle')}</TabsTrigger>
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
@@ -1690,6 +1776,19 @@ export default function CitationsPage() {
                       gaps={gaps}
                       failed={gapsFailed}
                       onRetry={() => setGapsAttempt((n) => n + 1)}
+                    />
+                  </TabsContent>
+                  <TabsContent value="outreach" className="mt-4">
+                    <OutreachListTab
+                      loading={outreachLoading}
+                      outreach={outreach}
+                      failed={outreachFailed}
+                      onRetry={() => setOutreachAttempt((n) => n + 1)}
+                      page={outreachPager.page}
+                      totalPages={outreachPager.totalPages}
+                      start={outreachPager.start}
+                      end={outreachPager.end}
+                      onPage={outreachPager.setPage}
                     />
                   </TabsContent>
                   <TabsContent value="types" keepMounted className="mt-4">
