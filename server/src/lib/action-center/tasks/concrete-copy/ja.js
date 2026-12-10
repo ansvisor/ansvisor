@@ -207,4 +207,86 @@ export default {
   'analyze_winning_pages.how.open': '{subject}に対する回答で引用されているページを開く',
   'analyze_winning_pages.how.note': '共通点をメモする（直接的な回答、リスト、表、日付など）',
   'analyze_winning_pages.doneWhen': '引用されているページに共通する2〜3の要素がわかっている。',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2); en.js describes the values.
+  'prompts.more': { other: '{list}ほか{n}件' },
+  'path.guides': 'guides',
+  'path.compare': 'compare',
+  'path.glossary': 'glossary',
+  'path.help': 'help',
+  'path.resources': 'resources',
+  'newPage.where': '新しいページ · 推奨URL {path}',
+  'newPage.why': 'これらのPromptに答える自社ページは、まだない。',
+  'newPage.why.closest':
+    'これらのPromptに答える自社ページは、まだない。最も近いのは{closest}なので、まずそれを確認する。',
+  'newPage.why.folder': 'サイトでは、このようなページを{folder}以下に置いている。',
+
+  'analyze_topic_gap.title': '{topic}のPromptのうち、自社が挙げられていないものを確認する',
+  'analyze_topic_gap.where': 'このアクションの「影響対象」タブ内の{topic}',
+  'analyze_topic_gap.how.open':
+    '各Promptについて、プラットフォームごとに自社が表示された日数を見る',
+  'analyze_topic_gap.how.cited': '自社の代わりに引用されているサイトをメモする',
+  'analyze_topic_gap.how.mark': '自社が一度も表示されていないPromptに印を付ける',
+  'analyze_topic_gap.doneWhen':
+    '{topic}のPromptのうち自社が挙げられていないものと、代わりに引用されている相手を把握している。',
+
+  'cluster_prompts.title': '{subject}を、問われている質問ごとにまとめる',
+  'cluster_prompts.how.group': '1つの回答でカバーできるPromptをまとめる：{list}',
+  'cluster_prompts.how.heading': 'グループごとに、ページ上の見出しを1つ付ける',
+  'cluster_prompts.doneWhen': { other: '{n}件のPromptが、それぞれ1つの見出しの下に収まっている。' },
+
+  'identify_new_content_need.title': '{subject}に答える自社ページがないことを確認する',
+  'identify_new_content_need.how.closest':
+    '最も近い自社ページである{closestUrl}を開き、{q}に答えているか確認する',
+  'identify_new_content_need.how.search': '{q}に答えるページをサイト内で探す',
+  'identify_new_content_need.how.instead':
+    '答えているページがあれば、新しいページを書く代わりにそのページを更新する',
+  'identify_new_content_need.doneWhen.path':
+    '{path}に新しいページを作ることが確定しているか、代わりに既存のページが選ばれている。',
+  'identify_new_content_need.doneWhen':
+    '新しいページを作ることが確定しているか、代わりに既存のページが選ばれている。',
+
+  'create_content_brief.title.newPage': '{subject}に向けて、新しいページ{path}の構成案を作る',
+  'create_content_brief.how.headings': '各Promptを見出しにする：{list}',
+  'create_content_brief.how.structure.comparison':
+    'これらのPromptが尋ねている選択肢を比較する表を計画する',
+  'create_content_brief.how.structure.best_of':
+    '順位付きのリストを計画し、それぞれに選んだ理由を1行添える',
+  'create_content_brief.how.structure.guide': '手順を順番どおりに、1手順につき見出し1つで計画する',
+  'create_content_brief.how.structure.definition': '冒頭に2文の定義を置き、その後に詳細を続ける',
+  'create_content_brief.how.structure.buying_guide':
+    '選び方を基準ごとに計画し、基準ごとに合う製品を挙げる',
+
+  'create_content_draft.how.answerEach': '各見出しの下で、冒頭の80〜120字でそのPromptに答える',
+  'create_content_draft.how.proof.ecommerce':
+    '各Promptに合う製品を、価格と決め手になる特徴とともに示す',
+  'create_content_draft.how.proof.b2b':
+    '各回答が誰向けか、費用はどのくらいかを書き、顧客事例を1つ添える',
+  'create_content_draft.how.proof.b2c': '費用、利用できる場所、予約または申し込みの方法を書く',
+  'create_content_draft.how.proof.app': 'アプリ内の各手順を、スクリーンショット付きで示す',
+  'create_content_draft.how.proof.none': '各回答を、事実、数字、または例で裏付ける',
+  'create_content_draft.doneWhen.newPage':
+    '{path}の下書きが、{list}にそれぞれ専用の見出しの下で答えている。',
+  'create_content_draft.doneWhen.list':
+    '下書きが{list}にそれぞれ専用の見出しの下で答えており、公開できる状態になっている。',
+
+  'add_internal_links.newPage.title': '{closest}から新しいページ{path}へリンクする',
+  'add_internal_links.newPage.how.open': '{closestUrl}を開く',
+  'add_internal_links.newPage.how.link': '{topic}を表す言葉に、{path}へのリンクを追加する',
+  'add_internal_links.newPage.doneWhen': '{closest}が{path}にリンクしている。',
+
+  'publish_content.title.newPage': '{path}を公開する',
+  'publish_content.how.track': { other: 'このページの{n}件のPromptの追跡を続ける' },
+  'publish_content.doneWhen.newPage': '{path}が公開され、{list}に答えている。',
+
+  'optimize_content.how.answerEach': '{list}のそれぞれに専用の見出しを立て、その冒頭の文で答える',
+
+  'validate_topic_sov.title': '変更後に、{topic}のPromptを再確認する',
+  'validate_topic_sov.where': 'このアクションの「影響対象」タブ内の{topic}',
+  'validate_topic_sov.how.wait': 'ページの公開後、2週間分の実行を待つ',
+  'validate_topic_sov.how.compare':
+    '各Promptについて、プラットフォームごとに自社が表示された日数を現在と比較する',
+  'validate_topic_sov.doneWhen':
+    '{topic}のPromptで自社が表示される頻度が、アクション開始時より高くなっている。',
 };

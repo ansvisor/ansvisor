@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
-import { updateOpportunityStatus } from '@/lib/actions/content';
+import { getOpportunityMaturity, updateOpportunityStatus } from '@/lib/actions/content';
+import type { OpportunityMaturity } from '@/lib/content/maturity';
 import type { PlanConversions } from '@/lib/content/conversions';
 import type { CitedAddress, PlanResults } from '@/lib/content/plan-mix';
 import { PLAN_PERIODS, type PlanPeriod } from '@/lib/content/plan';
@@ -28,20 +29,26 @@ const planInput = z.object({
 
 /**
  * What the Content plan (CE-014) is built from (readContentPlan), read
- * through the signed-in member's session.
+ * through the signed-in member's session, with whether its opportunities are
+ * a Preview or were firmed up lately (maturity.ts), read alongside so the
+ * notice comes in with the rows.
  */
 export async function getContentPlan(
   brandId: string,
   days: PlanPeriod,
-): Promise<ContentPlanRead | null> {
+): Promise<(ContentPlanRead & { maturity: OpportunityMaturity | null }) | null> {
   if (!planInput.safeParse({ brandId, days }).success) throw new Error('invalid');
   const supabase = await createClient();
-  return readContentPlan(
-    supabase,
-    brandId,
-    days,
-    supabase.auth.getUser().then(({ data }) => data.user?.id ?? null),
-  );
+  const [plan, maturity] = await Promise.all([
+    readContentPlan(
+      supabase,
+      brandId,
+      days,
+      supabase.auth.getUser().then(({ data }) => data.user?.id ?? null),
+    ),
+    getOpportunityMaturity(brandId),
+  ]);
+  return plan ? { ...plan, maturity } : null;
 }
 
 const markInput = z.object({

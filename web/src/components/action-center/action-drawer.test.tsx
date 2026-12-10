@@ -51,6 +51,9 @@ const taskSend = vi.hoisted(() => ({
   sendActionTask: vi.fn(),
 }));
 vi.mock('@/lib/actions/action-task-send', () => taskSend);
+// A topic action's prompts and pages (AC maturity PR 1); none for other actions.
+const targetsServer = vi.hoisted(() => ({ getActionTargets: vi.fn() }));
+vi.mock('@/lib/actions/action-targets', () => targetsServer);
 
 const { ActionDrawer } = await import('./action-drawer');
 const { BUSINESS_HUB_URL } = await import('@/lib/business-hub/links');
@@ -90,6 +93,7 @@ const emptyDetail = { tasks: [], signals: [], events: [], kpis: [], positionOutc
 beforeEach(() => {
   vi.clearAllMocks();
   server.getActionDetail.mockResolvedValue(emptyDetail);
+  targetsServer.getActionTargets.mockResolvedValue(null);
   drafts.getActionDrafts.mockResolvedValue([]);
   for (const fn of [server.addTask, server.setActionDueDate]) fn.mockResolvedValue(undefined);
   container = document.createElement('div');
@@ -914,5 +918,70 @@ describe('ActionDrawer in Full screen', () => {
     await renderDrawer();
     expect(document.querySelector('[data-slot="tasks-beside"]')).toBeNull();
     expect(tabNames().some((name) => name?.startsWith('Tasks'))).toBe(true);
+  });
+});
+
+describe("a topic action's prompts and pages", () => {
+  const topicAction: ActionItem = {
+    ...action,
+    id: 'a-topics',
+    category: 'growth',
+    kind: 'create_content_for_topics',
+    payload: {
+      targetEntity: 'topics',
+      targets: [{ id: '11111111-1111-4111-8111-111111111111', label: 'A topic' }],
+    },
+  };
+  const dialog = () => document.body.querySelector('[role="dialog"]')!;
+  const targets = {
+    from: '2026-12-04',
+    to: '2026-12-10',
+    platforms: ['chatgpt-web'],
+    topics: [
+      {
+        id: '11111111-1111-4111-8111-111111111111',
+        name: 'A topic',
+        prompts: [
+          {
+            id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+            text: 'Which one is best?',
+            platforms: [{ platform: 'chatgpt-web', seen: 0, days: 7 }],
+            answers: 7,
+            seen: 0,
+            citedInstead: ['rival.example'],
+            pages: [],
+          },
+        ],
+        answers: 7,
+        seen: 0,
+        pages: [],
+      },
+    ],
+    promptCount: 1,
+    answers: 7,
+    seen: 0,
+    otherPages: [],
+  };
+
+  it('sums them up on Overview and lists them on Affected', async () => {
+    targetsServer.getActionTargets.mockResolvedValue(targets);
+    await renderDrawer(topicAction);
+    expect(targetsServer.getActionTargets).toHaveBeenCalledWith('b1', 'a-topics');
+    const text = dialog().textContent ?? '';
+    expect(text).toContain('Prompts and pages');
+    expect(text).toContain("1 prompt · 7 answers · you're in 0 · no page yet");
+    const seeAll = [...dialog().querySelectorAll('button')].find(
+      (b) => b.textContent === 'See every prompt',
+    );
+    await act(async () => seeAll!.click());
+    expect(dialog().textContent).toContain('1 · A topic');
+    expect(dialog().textContent).toContain('Which one is best?');
+    expect(dialog().textContent).toContain('rival.example');
+  });
+
+  it("isn't read for an action that isn't about topics", async () => {
+    await renderDrawer();
+    expect(targetsServer.getActionTargets).not.toHaveBeenCalled();
+    expect(dialog().textContent).not.toContain('Prompts and pages');
   });
 });

@@ -149,10 +149,10 @@ describe('POST /api/visibility/read', () => {
 
   it("runs Citations' Outreach list with the tab's filters", async () => {
     const filters = { datePreset: '30d', platforms: ['claude'] };
-    reads.getCitationOutreach.mockResolvedValue({ rows: [], total: 0 });
+    reads.getCitationOutreach.mockResolvedValue({ rows: [], total: 0, stores: 0 });
     const res = await post({ read: 'citationOutreach', args: [BRAND, filters] });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ data: { rows: [], total: 0 } });
+    expect(await res.json()).toEqual({ data: { rows: [], total: 0, stores: 0 } });
     expect(reads.getCitationOutreach).toHaveBeenCalledWith(BRAND, filters);
   });
 

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DOT_CLASS, DotBadge } from '@/components/ui/dot-badge';
+import { PreviewBadge } from '@/components/content/maturity-notice';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { StatusBoard } from '@/components/board/status-board';
 import { IMPACT_DOT, STATUS_DOT } from '@/components/content/opportunity-badges';
@@ -265,6 +266,8 @@ function OpportunityCard({
         <Badge variant="outline" className="text-[10px]" title={t(`typeHint.${type}`)}>
           {t(`type.${type}`)}
         </Badge>
+        {/* Written from demand in the brand's first week (maturity.ts). */}
+        {opportunity.sourceData?.preview && <PreviewBadge />}
       </div>
 
       <button

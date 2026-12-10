@@ -6,6 +6,10 @@
  * that have no opportunity yet and asks the model to write one opportunity
  * per cluster. A cluster that needs the same content as an existing
  * opportunity in another topic is merged into it instead.
+ *
+ * In a brand's first week, until its answers firm the ranking up, a run
+ * writes from demand and marks what it writes as a preview; the first run
+ * after firms those up (opportunity-preview.js).
  */
 
 import { generateObject } from 'ai';
@@ -79,6 +83,15 @@ import { sitemapPages } from './site-pages.js';
 import { SITE_TYPE_NAMES, sitePageTypeLines, siteTypeOf } from './content-page-types.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
+import { loadBrandAnswerDays } from './brand-answer-days.js';
+import {
+  firmUpPreviews,
+  isPreview,
+  opportunityMaturity,
+  previewMark,
+  previewSource,
+  suggestedDemand,
+} from './opportunity-preview.js';
 
 /** Existing opportunities shown to the model for the cross-topic check. */
 const EXISTING_SHOWN = 60;
@@ -88,6 +101,13 @@ const EXISTING_SHOWN = 60;
  * neighbouring needs turns into a catch-all no single page can answer.
  */
 export const MAX_MERGED_CLUSTERS = 3;
+/**
+ * What the model is told in a brand's first week (opportunity-preview.js):
+ * the clusters are ranked on demand, and no answers say how visible it is.
+ */
+export const PREVIEW_INSTRUCTION =
+  "These clusters are a preview, ranked on demand: the brand's first week of AI answers is still coming in. Write from the need, its prompts and searches, and the brand's pages. Don't state or guess the brand's visibility or a competitor's.";
+
 /** Included fan-out queries kept on an opportunity, most searched first. */
 const QUERIES_KEPT = 15;
 const PROMPTS_SHOWN = 12;
@@ -322,18 +342,20 @@ export async function mergeSameQuestion(
     open.splice(open.indexOf(cand), 1);
     // Already in it: its AI searches count once.
     if (holder) continue;
+    const source_data = sourceData({
+      clusters: [c],
+      topicName,
+      metrics: cand.metrics,
+      components: cand.components,
+      queries: basketSummary([c.id], basketRows),
+    });
     const update = mergeOpportunity(
       target,
       {
         cluster_id: c.id,
         opportunity_score: cand.score,
-        source_data: sourceData({
-          clusters: [c],
-          topicName,
-          metrics: cand.metrics,
-          components: cand.components,
-          queries: basketSummary([c.id], basketRows),
-        }),
+        // A preview carries no answer figures (opportunity-preview.js).
+        source_data: cand.preview ? previewSource(source_data, cand.preview) : source_data,
       },
       { source, clusterId: c.id, question: question?.text ?? null },
     );
@@ -376,11 +398,35 @@ async function loadPromptTexts(promptIds) {
 /**
  * The clusters a run may write for: those with answers to go on that aren't
  * covered yet, within the request's focus. "Another angle" (CONTENT-006) is
- * for its own cluster only.
+ * for its own cluster only. In a brand's first week (`preview`) demand is
+ * enough: no answers are waited for.
  */
-export function openCandidates(candidates, { covered, inFocus, alternativeOf = null }) {
+export function openCandidates(
+  candidates,
+  { covered, inFocus, alternativeOf = null, preview = false },
+) {
   if (alternativeOf) return candidates.filter((c) => c.id === alternativeOf.clusterId);
-  return candidates.filter((c) => c.metrics.tested > 0 && !covered.has(c.id) && inFocus(c));
+  return candidates.filter(
+    (c) => (preview || c.metrics.tested > 0) && !covered.has(c.id) && inFocus(c),
+  );
+}
+
+/**
+ * The brand's suggested prompts still open, whose demand a preview counts
+ * (opportunity-preview.js). Unread, a preview goes on without them.
+ */
+async function loadOpenSuggestions(brandId) {
+  const { data, error } = await supabaseAdmin
+    .from('prompt_suggestions')
+    .select('suggested_text, topic_id, est_volume')
+    .eq('brand_id', brandId)
+    .eq('status', 'new')
+    .limit(500);
+  if (error) {
+    logger.warn({ err: error, brandId }, '[opportunities] suggested prompts unread for a preview');
+    return [];
+  }
+  return data || [];
 }
 
 /**
@@ -552,6 +598,47 @@ export async function generateContentOpportunities(
     return { metrics, components, score: opportunityScore(components) };
   };
 
+  // A brand's first week: until every tracked prompt × platform has a
+  // week of answers, opportunities are written from demand and marked as a
+  // preview; the first run after firms them up (opportunity-preview.js).
+  // Unread, the run goes on as it always has.
+  const answerDays = await loadBrandAnswerDays(brandId).catch((err) => {
+    logger.error({ err, brandId }, '[opportunities] answer days unread');
+    return null;
+  });
+  if (answerDays?.firm && existing.some(isPreview)) {
+    try {
+      const firmed = await firmUpPreviews(brandId, { measure, answerDays });
+      logger.info({ brandId, firmed }, '[opportunities] previews firmed up');
+      for (const o of existing) o.preview = null;
+    } catch (err) {
+      logger.error({ err, brandId }, '[opportunities] firming previews up failed');
+    }
+  }
+  const preview =
+    opportunityMaturity({
+      answerDays,
+      rankedOnAnswers: existing.some((o) => !isPreview(o)),
+    }) === 'preview';
+  const suggested = preview
+    ? suggestedDemand([...clusterById.values()], await loadOpenSuggestions(brandId))
+    : new Map();
+  /** A cluster group's figures and score: a preview's in the first week. */
+  const scoreOf = (clusterIds) => {
+    const measured = measure(clusterIds);
+    if (!preview) return measured;
+    const demand = { count: 0, volume: 0 };
+    for (const id of clusterIds) {
+      demand.count += suggested.get(id)?.count ?? 0;
+      demand.volume += suggested.get(id)?.volume ?? 0;
+    }
+    const { score, mark } = previewMark(measured.metrics, demand, answerDays);
+    return { ...measured, score, preview: mark };
+  };
+  /** What a new or merged opportunity stores: a preview leaves out the answer figures. */
+  const sourceOf = (scored, args) =>
+    scored.preview ? previewSource(sourceData(args), scored.preview) : sourceData(args);
+
   // Finished opportunities whose signals moved go back to New before any new
   // ones are written; they keep their clusters, so nothing is duplicated. A
   // run asked for one cluster leaves that to the next regular run: reopening
@@ -571,7 +658,7 @@ export async function generateContentOpportunities(
     }
   }
 
-  const candidates = clusters.map((c) => ({ id: c.id, topicId: c.topic_id, ...measure([c.id]) }));
+  const candidates = clusters.map((c) => ({ id: c.id, topicId: c.topic_id, ...scoreOf([c.id]) }));
   // A prompt's own request may revisit a cluster whose opportunity was
   // dismissed or finished, never one with an open opportunity.
   const covered =
@@ -584,7 +671,7 @@ export async function generateContentOpportunities(
     (!topicId || c.topicId === topicId) &&
     (!promptId || clusterById.get(c.id).prompt_ids.includes(promptId)) &&
     (!focusIds || focusIds.includes(c.id));
-  const open = openCandidates(candidates, { covered, inFocus, alternativeOf });
+  const open = openCandidates(candidates, { covered, inFocus, alternativeOf, preview });
   // Coverage before this run's own checks merge anything: another angle is
   // only for needs whose opportunity has had its chance.
   const coveredBefore = new Set(covered);
@@ -598,6 +685,7 @@ export async function generateContentOpportunities(
           inFocus,
           requested: count ?? OPPORTUNITIES_PER_RUN,
           focus: pagePath ? 'page' : promptId ? 'prompt' : topicId ? 'topic' : 'auto',
+          preview,
         }),
       };
   // A page's request goes to its best-matching cluster that has an open
@@ -642,6 +730,7 @@ export async function generateContentOpportunities(
     ? open.slice(0, count ?? 1)
     : pickClusters(open, covered, count ?? OPPORTUNITIES_PER_RUN, {
         fill: count !== undefined,
+        preview,
       });
   // A New request that runs out of needs without an opportunity writes the
   // rest as another angle on needs the brand is still barely seen for
@@ -652,8 +741,10 @@ export async function generateContentOpportunities(
   // legacy generate route) write none. A prompt's or a page's request is for
   // its need.
   const atNight = count === undefined && nightly;
+  // A preview writes no angle: one is for a need the brand is barely seen
+  // for, and its answers haven't shown that yet.
   const angleRoom =
-    targeted || promptId
+    targeted || promptId || preview
       ? 0
       : count !== undefined
         ? count - fresh.length
@@ -733,7 +824,8 @@ export async function generateContentOpportunities(
 
   // A topic the brand is seen in none of the answers for is written on a
   // page about that topic, else on a new page.
-  const unseenTopic = !!focusTopic && picked.every((cand) => !(cand.metrics.visibility > 0));
+  const unseenTopic =
+    !preview && !!focusTopic && picked.every((cand) => !(cand.metrics.visibility > 0));
   // Each cluster's candidate pages, by the words its need shares with them.
   const pagesFor = new Map(
     picked.map((cand) => {
@@ -771,7 +863,11 @@ ${c.promptTexts
   .map((t) => `- ${t}`)
   .join('\n')}
 Searches AI engines ran for these prompts: ${basket.top.map((q) => q.query).join('; ') || 'none recorded'}
-Brand visibility: ${m.visibility}% | Strongest competitor: ${m.topCompetitorVisibility}% | Competitors visible: ${m.competitorsCited.join(', ') || 'none'}
+${
+  cand.preview
+    ? `Brand visibility: not measured yet | Competitors cited in the first answers: ${m.competitorsCited.join(', ') || 'none yet'} | Suggested prompts about this need: ${cand.preview.suggestions}`
+    : `Brand visibility: ${m.visibility}% | Strongest competitor: ${m.topCompetitorVisibility}% | Competitors visible: ${m.competitorsCited.join(', ') || 'none'}`
+}
 Brand pages that may cover this need:
 ${pages.map(pageLine).join('\n') || 'none found'}${cand.angleOf ? `\n${angleLine(cand.angleOf)}` : ''}`;
   };
@@ -806,6 +902,8 @@ ${shown.map((o, i) => `[E${i}] ${o.title} (topic: ${topicName(clusterById.get(o.
 ${alternativeOf ? `${alternativeInstruction(alternativeOf)}\n\n` : ''}${
     focusTopic ? `${topicFocusInstruction({ name: focusTopic, unseen: unseenTopic })}\n\n` : ''
   }${focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''}${
+    preview ? `${PREVIEW_INSTRUCTION}\n\n` : ''
+  }${
     idea
       ? `The user asked for ideas around: "${idea.slice(0, IDEA_MAX_LENGTH)}". Shape the opportunities toward it wherever the clusters' prompts allow; never invent a need the data doesn't show.\n\n`
       : ''
@@ -866,14 +964,15 @@ Write every title, description and page note in ${getLanguageName(brand.language
       const ids = [target.cluster_id, ...(target.related_cluster_ids || []), cand.id].filter((id) =>
         clusterById.has(id),
       );
-      const { metrics, components, score } = measure(ids);
+      const scored = scoreOf(ids);
+      const { metrics, components, score } = scored;
       const { error } = await supabaseAdmin
         .from('content_opportunities')
         .update({
           related_cluster_ids: ids.slice(1),
           opportunity_score: score,
           source_data: {
-            ...sourceData({
+            ...sourceOf(scored, {
               clusters: ids.map((id) => clusterById.get(id)),
               topicName,
               metrics,
@@ -947,7 +1046,7 @@ Write every title, description and page note in ${getLanguageName(brand.language
       source,
       decision: primary.decision,
       source_data: {
-        ...sourceData({
+        ...sourceOf(cand, {
           clusters: [c],
           topicName,
           metrics: cand.metrics,

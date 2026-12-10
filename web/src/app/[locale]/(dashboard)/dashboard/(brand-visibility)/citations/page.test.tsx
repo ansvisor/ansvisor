@@ -103,6 +103,7 @@ const noGaps = {
 // The Outreach list (growth plan items 13–14), read when its tab opens.
 const outreachList: CitationOutreach = {
   total: 3,
+  stores: 0,
   rows: [
     {
       domain: 'reviews.example',

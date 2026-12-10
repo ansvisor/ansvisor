@@ -174,7 +174,7 @@ export function OutreachListTab({
     );
   }
 
-  const { rows, total } = outreach;
+  const { rows, total, stores } = outreach;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -182,11 +182,18 @@ export function OutreachListTab({
           {t('outreach.lead')}
           <InfoTip label={t('howItWorks')} text={t('outreach.method')} />
         </p>
-        {total > rows.length && (
-          <span className="text-xs text-muted-foreground">
-            {t('outreach.showing', { shown: rows.length, total })}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {/* Stores, marketplaces and companies' own sites: not outreach targets. */}
+          {stores > 0 && (
+            <span className="flex items-center gap-1.5" data-outreach-stores>
+              {t('outreach.storesOut', { count: stores })}
+              <InfoTip label={t('outreach.storesWhy')} text={t('outreach.storesInfo')} />
+            </span>
+          )}
+          {total > rows.length && (
+            <span>{t('outreach.showing', { shown: rows.length, total })}</span>
+          )}
+        </div>
       </div>
 
       {rows.length === 0 ? (

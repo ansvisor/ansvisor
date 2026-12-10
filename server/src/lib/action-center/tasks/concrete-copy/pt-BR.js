@@ -230,4 +230,101 @@ export default {
     'Anotar o que elas compartilham: uma resposta direta, uma lista, uma tabela, uma data',
   'analyze_winning_pages.doneWhen':
     'Você tem as duas ou três coisas que as páginas citadas têm em comum.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC maturity plan, PR 2).
+  'prompts.more': {
+    one: '{list} e mais {n}',
+    other: '{list} e mais {n}',
+  },
+  'path.guides': 'guias',
+  'path.compare': 'comparativo',
+  'path.glossary': 'glossario',
+  'path.help': 'ajuda',
+  'path.resources': 'recursos',
+  'newPage.where': 'Nova página · endereço sugerido {path}',
+  'newPage.why': 'Nenhuma das suas páginas responde a esses Prompts ainda.',
+  'newPage.why.closest':
+    'Nenhuma das suas páginas responde a esses Prompts ainda. A mais próxima é {closest}: verifique-a primeiro.',
+  'newPage.why.folder': 'Seu site guarda páginas como esta em {folder}.',
+
+  'analyze_topic_gap.title': 'Ver quais Prompts em {topic} deixam você de fora',
+  'analyze_topic_gap.where': 'Aba Afetados desta ação, em {topic}',
+  'analyze_topic_gap.how.open':
+    'Ler, para cada Prompt, os dias em que você aparece em cada plataforma',
+  'analyze_topic_gap.how.cited': 'Anotar os sites citados no seu lugar',
+  'analyze_topic_gap.how.mark': 'Marcar os Prompts em que você nunca aparece',
+  'analyze_topic_gap.doneWhen':
+    'Você sabe quais Prompts em {topic} deixam você de fora e quem é citado no seu lugar.',
+
+  'cluster_prompts.title': 'Agrupar {subject} pela pergunta que fazem',
+  'cluster_prompts.how.group': 'Juntar os Prompts que uma mesma resposta cobre: {list}',
+  'cluster_prompts.how.heading': 'Dar a cada grupo um título na página',
+  'cluster_prompts.doneWhen': {
+    one: 'O Prompt está sob um título.',
+    other: 'Cada um dos {n} Prompts está sob um título.',
+  },
+
+  'identify_new_content_need.title': 'Confirmar que nenhuma página sua responde a {subject}',
+  'identify_new_content_need.how.closest':
+    'Abrir {closestUrl}, a página mais próxima que você tem, e verificar se ela responde a {q}',
+  'identify_new_content_need.how.search': 'Procurar no seu site uma página que responda a {q}',
+  'identify_new_content_need.how.instead':
+    'Se houver, atualizá-la em vez de escrever uma nova página',
+  'identify_new_content_need.doneWhen.path':
+    'Uma nova página em {path} está confirmada, ou uma página existente foi escolhida no lugar.',
+  'identify_new_content_need.doneWhen':
+    'Uma nova página está confirmada, ou uma página existente foi escolhida no lugar.',
+
+  'create_content_brief.title.newPage': 'Preparar o brief da nova página {path} para {subject}',
+  'create_content_brief.how.headings': 'Transformar cada Prompt em um título: {list}',
+  'create_content_brief.how.structure.comparison':
+    'Planejar uma tabela que compare as opções sobre as quais esses Prompts perguntam',
+  'create_content_brief.how.structure.best_of':
+    'Planejar uma lista ranqueada, com um motivo de uma linha para cada escolha',
+  'create_content_brief.how.structure.guide': 'Planejar os passos em ordem, um título para cada',
+  'create_content_brief.how.structure.definition':
+    'Abrir com uma definição de duas frases e depois os detalhes',
+  'create_content_brief.how.structure.buying_guide':
+    'Planejar como escolher, critério por critério, com os produtos que atendem a cada um',
+
+  'create_content_draft.how.answerEach':
+    'Sob cada título, responder ao seu Prompt nas primeiras 40–60 palavras',
+  'create_content_draft.how.proof.ecommerce':
+    'Mostrar os produtos que atendem a cada Prompt, com o preço e a característica decisiva',
+  'create_content_draft.how.proof.b2b':
+    'Dizer para quem é cada resposta, quanto custa e um exemplo de cliente',
+  'create_content_draft.how.proof.b2c':
+    'Dizer quanto custa, onde está disponível e como agendar ou se cadastrar',
+  'create_content_draft.how.proof.app': 'Mostrar cada passo no seu app, com uma captura de tela',
+  'create_content_draft.how.proof.none':
+    'Sustentar cada resposta com um fato, um número ou um exemplo',
+  'create_content_draft.doneWhen.newPage':
+    'O rascunho de {path} responde a {list}, cada um sob seu próprio título.',
+  'create_content_draft.doneWhen.list':
+    'Um rascunho responde a {list}, cada um sob seu próprio título, e está pronto para publicar.',
+
+  'add_internal_links.newPage.title': 'Criar um link de {closest} para a nova página {path}',
+  'add_internal_links.newPage.how.open': 'Abrir {closestUrl}',
+  'add_internal_links.newPage.how.link':
+    'Adicionar um link para {path} em palavras que mencionem {topic}',
+  'add_internal_links.newPage.doneWhen': '{closest} tem link para {path}.',
+
+  'publish_content.title.newPage': 'Publicar {path}',
+  'publish_content.how.track': {
+    one: 'Continuar monitorando o Prompt da página',
+    other: 'Continuar monitorando os {n} Prompts da página',
+  },
+  'publish_content.doneWhen.newPage': '{path} está no ar e responde a {list}.',
+
+  'optimize_content.how.answerEach':
+    'Responder a {list}, cada um sob seu próprio título, nas primeiras frases da seção',
+
+  'validate_topic_sov.title': 'Verificar de novo os Prompts em {topic} após a alteração',
+  'validate_topic_sov.where': 'Aba Afetados desta ação, em {topic}',
+  'validate_topic_sov.how.wait':
+    'Aguardar duas semanas de execuções depois que a página estiver no ar',
+  'validate_topic_sov.how.compare':
+    'Comparar, para cada Prompt, os dias em que você aparece em cada plataforma com os de hoje',
+  'validate_topic_sov.doneWhen':
+    'Você aparece com mais frequência nos Prompts em {topic} do que quando a ação foi aberta.',
 };

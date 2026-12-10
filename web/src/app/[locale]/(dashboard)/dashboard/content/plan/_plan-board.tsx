@@ -7,6 +7,7 @@ import { useDotViewer } from '@/components/layout/menu-dot';
 import { PageDot } from '@/components/layout/page-dot';
 import { Badge } from '@/components/ui/badge';
 import { StatusBoard } from '@/components/board/status-board';
+import { PreviewBadge } from '@/components/content/maturity-notice';
 import { isPageType } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
 import type { PlanRow } from '@/lib/content/plan';
@@ -141,6 +142,8 @@ function PlanCard({
             {t('priority')}
           </Badge>
         )}
+        {/* From an opportunity written on demand in the brand's first week. */}
+        {row.preview && <PreviewBadge className="shrink-0" />}
         <div className="ms-auto">
           <RowMenu
             row={row}

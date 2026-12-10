@@ -30,25 +30,32 @@ import {
   EstimateRange,
   createEstimateNoteHandle,
 } from '@/components/prompts/volume-estimate';
+import type { ActionTargets } from '@/lib/action-center/topic-targets';
 import { SignalWhereLine } from './signal-table';
+import { TopicTargets } from './topic-targets';
 
 /**
  * The Affected tab (AC-003): the prompts and pages behind an action's counts.
  * Columns follow what the action's signals record, so a citation recovery
  * shows where each prompt was lost, the page that lost it and what is cited
  * instead, and a traffic action its pages' AI visits. A column nothing fills
- * is left out.
+ * is left out. A topic action's topics open into their prompts and pages
+ * (`targets`, topic-targets.tsx) once those are read.
  */
 export function AffectedTab({
   affected,
   volumes,
+  targets = null,
 }: {
   affected: Affected;
   /** Estimated monthly AI searches per prompt id; null until read, or when they can't be. */
   volumes: Map<string, VolumeEstimate> | null;
+  /** A topic action's prompts per topic; null until read, and for other actions. */
+  targets?: ActionTargets | null;
 }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.affected');
   const hasRows = affected.prompts.length > 0 || affected.pages.length > 0;
+  const topicRows = !!targets && targets.topics.length > 0;
 
   return (
     <div className="space-y-6">
@@ -60,10 +67,17 @@ export function AffectedTab({
         !affected.prompts.some((row) => row.leaders.length > 0) && (
           <NameList label={t('competitors')} names={affected.competitors} />
         )}
-      {affected.topics.length > 0 && <NameList label={t('topics')} names={affected.topics} />}
-      {!hasRows && affected.competitors.length === 0 && affected.topics.length === 0 && (
-        <p className="text-xs text-muted-foreground">{t('empty')}</p>
+      {targets && topicRows ? (
+        <TopicTargets targets={targets} />
+      ) : (
+        affected.topics.length > 0 && <NameList label={t('topics')} names={affected.topics} />
       )}
+      {!hasRows &&
+        !topicRows &&
+        affected.competitors.length === 0 &&
+        affected.topics.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t('empty')}</p>
+        )}
     </div>
   );
 }

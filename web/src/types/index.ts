@@ -310,6 +310,26 @@ export interface ContentOpportunitySourceData {
   };
   /** Why it was dismissed, when the user said (CONTENT-006). */
   dismissReason?: 'not_relevant' | 'wrong_angle';
+  /**
+   * Written in the brand's first week from demand alone, ranked on it
+   * (Preview, opportunity-preview.js): the answer days it had, of `need`.
+   */
+  preview?: {
+    answerDays: number;
+    need: number;
+    components?: { demand: number; earlyCitations: number; intent: number };
+    suggestions?: number;
+  };
+  /** A preview once its answers were in: when, and its place before and after. */
+  firmed?: {
+    at: string;
+    answerDays: number;
+    from?: number;
+    to?: number;
+    prompts?: number;
+    seen?: number;
+    competitor?: string;
+  };
   /** Why a finished opportunity went back to New (#857, Phase 4). */
   reopened?: {
     at: string;
