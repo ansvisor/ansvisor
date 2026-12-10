@@ -133,12 +133,36 @@ beforeEach(() => {
         : {
             data: [
               // This month, the pricing page as Analytics keeps it.
-              { date: '2026-10-05', landing_page: '/pricing', sessions: 30 },
-              { date: '2026-10-06', landing_page: '/features/', sessions: 10 },
+              {
+                date: '2026-10-05',
+                landing_page: '/pricing',
+                sessions: 30,
+                transactions: 2,
+                purchase_revenue: 150.5,
+              },
+              {
+                date: '2026-10-06',
+                landing_page: '/features/',
+                sessions: 10,
+                transactions: 1,
+                purchase_revenue: 49.25,
+              },
               // The month before.
-              { date: '2026-09-10', landing_page: '/pricing/', sessions: 20 },
+              {
+                date: '2026-09-10',
+                landing_page: '/pricing/',
+                sessions: 20,
+                transactions: 1,
+                purchase_revenue: 80,
+              },
               // Another page: not a changed one.
-              { date: '2026-10-05', landing_page: '/blog', sessions: 99 },
+              {
+                date: '2026-10-05',
+                landing_page: '/blog',
+                sessions: 99,
+                transactions: 5,
+                purchase_revenue: 999,
+              },
             ],
             error: null,
           },
@@ -203,8 +227,16 @@ describe('readImpactReport', () => {
 
   it('sums the AI traffic of the changed pages this month and the one before, by their path', async () => {
     const result = await readImpactReport(BRAND, RANGE);
-    expect(result.ok && result.report.traffic).toEqual({ current: 40, previous: 20, pages: 2 });
+    expect(result.ok && result.report.traffic).toEqual({
+      current: 40,
+      previous: 20,
+      pages: 2,
+      // What those AI sessions bought (growth plan item 11), the other page left out.
+      revenue: { current: 199.75, previous: 80 },
+      purchases: { current: 3, previous: 1 },
+    });
     const read = calls.find((c) => c.table === 'ga_ai_traffic_stats' && c.columns !== 'id')!;
+    expect(read.columns).toBe('date, landing_page, sessions, transactions, purchase_revenue');
     expect(read.filters).toEqual(
       expect.arrayContaining([
         ['eq', 'brand_id', BRAND],

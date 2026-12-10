@@ -20033,7 +20033,11 @@
         "trafficSub": "Google Analytics · em relação a {month}",
         "trafficNew": "Novo",
         "trafficConnect": "Conecte o Google Analytics para ver",
-        "trafficConnectLink": "Conectar"
+        "trafficConnectLink": "Conectar",
+        "revenue": "Receita de IA das páginas alteradas",
+        "revenueSub": "{purchases, plural, one {# compra} other {# compras}} · {month}: {before}",
+        "revenueAbout": "Sobre a receita de IA",
+        "revenueTip": "Compras e receita de compras de visitas vindas de IA que chegaram às páginas alteradas neste mês, segundo o Google Analytics. Na moeda da sua propriedade do Analytics e sem ajuste por outras mudanças."
       },
       "method": {
         "baseline": "Linha de base: 14 dias antes do lançamento",

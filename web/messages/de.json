@@ -20038,7 +20038,11 @@
         "trafficSub": "Google Analytics · vs. {month}",
         "trafficNew": "Neu",
         "trafficConnect": "Google Analytics verbinden, um dies zu sehen",
-        "trafficConnectLink": "Verbinden"
+        "trafficConnectLink": "Verbinden",
+        "revenue": "KI-Umsatz über geänderte Seiten",
+        "revenueSub": "{purchases, plural, one {# Kauf} other {# Käufe}} · {month}: {before}",
+        "revenueAbout": "Über den KI-Umsatz",
+        "revenueTip": "Käufe und Kaufumsatz aus KI-Besuchen, die auf den in diesem Monat geänderten Seiten gelandet sind, aus Google Analytics. In der Währung Ihrer Analytics-Property und nicht um andere Änderungen bereinigt."
       },
       "method": {
         "baseline": "Baseline: 14 Tage vor Umsetzung",

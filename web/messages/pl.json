@@ -20022,7 +20022,11 @@
         "trafficSub": "Google Analytics · w porównaniu z {month}",
         "trafficNew": "Nowy",
         "trafficConnect": "Połącz Google Analytics, aby zobaczyć",
-        "trafficConnectLink": "Połącz"
+        "trafficConnectLink": "Połącz",
+        "revenue": "Przychód z AI ze zmienionych stron",
+        "revenueSub": "{purchases, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}} · {month}: {before}",
+        "revenueAbout": "O przychodzie z AI",
+        "revenueTip": "Zakupy i przychód z zakupów z wizyt z AI, które trafiły na strony zmienione w tym miesiącu, według Google Analytics. W walucie Twojej usługi Analytics, bez korekty o inne zmiany."
       },
       "method": {
         "baseline": "Linia bazowa: 14 dni przed wdrożeniem",

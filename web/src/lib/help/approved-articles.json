@@ -6029,17 +6029,22 @@
         "not measurable",
         "checkpoints",
         "control prompts",
-        "export csv"
+        "export csv",
+        "ai revenue",
+        "purchases",
+        "revenue from ai"
       ],
       "synonyms": [
         "did it work",
         "results of my changes",
         "impact report",
         "proof of results",
-        "what changed after publishing"
+        "what changed after publishing",
+        "how much money did ai bring",
+        "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -6056,6 +6061,10 @@
         {
           "heading": "Read the page",
           "text": "The cards count the changes shipped this month, and **Improved** out of the changes with a verdict of Medium or High confidence. Low confidence and **Not measurable** changes are listed in the table but not counted. **AI traffic to changed pages** compares the AI visits those pages had this month and last month, from Google Analytics.\n\nPercentages and lifts are shown to one decimal. Filter the table by outcome, and click a change to see its windows, numbers, other changes on the same prompts and each checkpoint. A change is **Not measurable** when, for example, too few similar prompts exist to compare.\n\nA month with more than 500 changes lists its first 500, and says so; the cards count only those."
+        },
+        {
+          "heading": "AI revenue from changed pages",
+          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card doesn't show."
         },
         {
           "heading": "Export",

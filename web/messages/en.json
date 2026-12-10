@@ -19641,7 +19641,11 @@
         "trafficSub": "Google Analytics · vs {month}",
         "trafficNew": "New",
         "trafficConnect": "Connect Google Analytics to see it",
-        "trafficConnectLink": "Connect"
+        "trafficConnectLink": "Connect",
+        "revenue": "AI revenue from changed pages",
+        "revenueSub": "{purchases, plural, one {# purchase} other {# purchases}} · {month}: {before}",
+        "revenueAbout": "About AI revenue",
+        "revenueTip": "Purchases and purchase revenue from AI visits that landed on this month's changed pages, from Google Analytics. Shown in your Analytics currency and not adjusted for other changes."
       },
       "method": {
         "baseline": "Baseline: 14 days before ship",
