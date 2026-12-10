@@ -932,6 +932,7 @@ router.post('/bulk/send-webhook', async (req, res) => {
       .from('webhook_configs')
       .select('*')
       .eq('brand_id', brandId)
+      .eq('name', 'Default')
       .eq('is_active', true)
       .limit(1)
       .maybeSingle();
@@ -1143,6 +1144,7 @@ router.post('/:id/send-webhook', async (req, res) => {
       .from('webhook_configs')
       .select('*')
       .eq('brand_id', opportunity.brand_id)
+      .eq('name', 'Default')
       .eq('is_active', true)
       .limit(1)
       .maybeSingle();

@@ -49,6 +49,7 @@ router.post('/:id/status', async (req, res) => {
       .from('webhook_configs')
       .select('webhook_secret')
       .eq('brand_id', current.brand_id)
+      .eq('name', 'Default')
       .eq('is_active', true)
       .limit(1)
       .maybeSingle();
