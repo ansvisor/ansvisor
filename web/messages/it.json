@@ -3434,6 +3434,20 @@
           "failed": "Impossibile avviare l'esecuzione. Riprova."
         }
       },
+      "doItForMe": {
+        "button": "Fallo per me",
+        "buttonLabel": "Fallo per me · {title}",
+        "hint": "Un agente pronto all'uso svolge le attività di questa azione al posto tuo. Prima vedi il suo utilizzo IA.",
+        "title": "Fare AC-{no} per te?",
+        "runs": "{agent} svolge le attività di questa azione. La loro chiusura rimane manuale.",
+        "setUp": "Configura {agent} per {brand} dal suo modello, come bozza che si esegue solo quando lo chiedi, poi svolge le attività di questa azione. La loro chiusura rimane manuale.",
+        "confirm": "Fallo",
+        "estimateTip": "Fallo per me avvia un'esecuzione su questa azione. Un'esecuzione può usare più o meno della media.",
+        "failed": "Impossibile trovare l'agente per questa azione. Riprova.",
+        "toast": {
+          "setUp": "{agent} è configurato come bozza. Attivalo in Agenti perché gestisca da solo azioni come questa."
+        }
+      },
       "startNow": {
         "title": "Inizia ora",
         "hint": {
@@ -23086,7 +23100,39 @@
       "noReport": "Ancora nessun report",
       "footer": "Fai clic su una riga per aprire la Visibilità del brand. La linea mostra la visibilità delle ultime {weeks} settimane, ogni brand sulla propria scala.",
       "loadFailed": "Impossibile caricare il portafoglio.",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "bulk": {
+        "toolbar": "Azioni per i brand selezionati",
+        "selectAll": "Seleziona tutti i brand mostrati",
+        "select": "Seleziona {name}",
+        "selected": "{count, plural, one {# brand selezionato} other {# brand selezionati}}",
+        "pause": "Metti in pausa il tracciamento",
+        "report": "Genera report",
+        "clear": "Cancella selezione",
+        "pauseTitle": "Mettere in pausa il tracciamento di {count, plural, one {# brand} other {# brand}}?",
+        "pauseDescription": "Il tracciamento giornaliero e le esecuzioni su richiesta si fermano, quindi non si spendono crediti. I dati restano. Riprendi un brand quando vuoi dalle sue impostazioni.",
+        "pauseSkips": "{count, plural, one {# brand è già in pausa e verrà saltato.} other {# brand sono già in pausa e verranno saltati.}}",
+        "pauseConfirm": "{count, plural, one {Metti in pausa # brand} other {Metti in pausa # brand}}",
+        "reportTitle": "Generare {template} per {count, plural, one {# brand} other {# brand}}?",
+        "reportDescription": "Un report per brand, con le sezioni del modello. Periodo: {period}. Ogni report viene salvato nei Report di quel brand.",
+        "reportConfirm": "{count, plural, one {Genera # report} other {Genera # report}}",
+        "template": "Modello di report",
+        "brands": "Brand selezionati",
+        "cancel": "Annulla",
+        "close": "Chiudi",
+        "working": "In corso… {done} di {count}",
+        "summary": "{done} completati · {skipped} saltati · {failed} non riusciti",
+        "status": {
+          "waiting": "In attesa",
+          "working": "In corso…",
+          "alreadyPaused": "Già in pausa",
+          "paused": "In pausa",
+          "reported": "Report creato",
+          "skipped": "Saltato: già in pausa",
+          "notAllowed": "Non riuscito: nessun accesso",
+          "failed": "Non riuscito"
+        }
+      }
     },
     "visitBrandSettings": "Vai alle impostazioni del brand",
     "workspaceSettings": "Impostazioni area di lavoro",

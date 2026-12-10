@@ -3434,6 +3434,20 @@
           "failed": "Nie udało się uruchomić przebiegu. Spróbuj ponownie."
         }
       },
+      "doItForMe": {
+        "button": "Zrób to za mnie",
+        "buttonLabel": "Zrób to za mnie · {title}",
+        "hint": "Gotowy agent wykona zadania tej akcji za Ciebie. Najpierw zobaczysz jego zużycie AI.",
+        "title": "Zrobić AC-{no} za Ciebie?",
+        "runs": "{agent} wykonuje zadania tej akcji. Zamykanie zadań zależy od Ciebie.",
+        "setUp": "Konfiguruje {agent} dla {brand} z gotowego szablonu jako wersję roboczą, która działa tylko na Twoje polecenie, a potem wykonuje zadania tej akcji. Zamykanie zadań zależy od Ciebie.",
+        "confirm": "Zrób to",
+        "estimateTip": "Zrób to za mnie dodaje jedno uruchomienie dla tej akcji. Jedno uruchomienie może zużyć więcej lub mniej niż średnia.",
+        "failed": "Nie udało się znaleźć agenta dla tej akcji. Spróbuj ponownie.",
+        "toast": {
+          "setUp": "{agent} skonfigurowano jako wersję roboczą. Włącz go w sekcji Agenci, aby sam przejmował takie akcje."
+        }
+      },
       "startNow": {
         "title": "Rozpocznij teraz",
         "hint": {
@@ -23071,7 +23085,39 @@
       "noReport": "Brak raportu",
       "footer": "Kliknij wiersz, aby otworzyć Widoczność marki. Linia pokazuje widoczność z ostatnich {weeks} tygodni, każda marka we własnej skali.",
       "loadFailed": "Nie udało się wczytać portfolio.",
-      "retry": "Spróbuj ponownie"
+      "retry": "Spróbuj ponownie",
+      "bulk": {
+        "toolbar": "Działania dla wybranych marek",
+        "selectAll": "Zaznacz wszystkie widoczne marki",
+        "select": "Zaznacz {name}",
+        "selected": "{count, plural, one {Wybrano # markę} few {Wybrano # marki} many {Wybrano # marek} other {Wybrano # marki}}",
+        "pause": "Wstrzymaj śledzenie",
+        "report": "Wygeneruj raport",
+        "clear": "Wyczyść zaznaczenie",
+        "pauseTitle": "Wstrzymać śledzenie {count, plural, one {# marki} few {# marek} many {# marek} other {# marki}}?",
+        "pauseDescription": "Codzienne śledzenie i uruchomienia na żądanie zatrzymają się, więc kredyty nie będą zużywane. Dane zostają. Markę możesz wznowić w dowolnej chwili w jej ustawieniach.",
+        "pauseSkips": "{count, plural, one {# marka jest już wstrzymana i zostanie pominięta.} few {# marki są już wstrzymane i zostaną pominięte.} many {# marek jest już wstrzymanych i zostanie pominiętych.} other {# marki jest już wstrzymanej i zostanie pominiętej.}}",
+        "pauseConfirm": "{count, plural, one {Wstrzymaj # markę} few {Wstrzymaj # marki} many {Wstrzymaj # marek} other {Wstrzymaj # marki}}",
+        "reportTitle": "Wygenerować {template} dla {count, plural, one {# marki} few {# marek} many {# marek} other {# marki}}?",
+        "reportDescription": "Jeden raport na markę, z sekcjami szablonu. Okres: {period}. Każdy raport zostanie zapisany w Raportach danej marki.",
+        "reportConfirm": "{count, plural, one {Wygeneruj # raport} few {Wygeneruj # raporty} many {Wygeneruj # raportów} other {Wygeneruj # raportu}}",
+        "template": "Szablon raportu",
+        "brands": "Wybrane marki",
+        "cancel": "Anuluj",
+        "close": "Zamknij",
+        "working": "W toku… {done} z {count}",
+        "summary": "Gotowe: {done} · pominięte: {skipped} · nieudane: {failed}",
+        "status": {
+          "waiting": "Oczekuje",
+          "working": "W toku…",
+          "alreadyPaused": "Już wstrzymana",
+          "paused": "Wstrzymano",
+          "reported": "Raport utworzony",
+          "skipped": "Pominięto: już wstrzymana",
+          "notAllowed": "Nieudane: brak dostępu",
+          "failed": "Nieudane"
+        }
+      }
     },
     "visitBrandSettings": "Przejdź do ustawień marki",
     "workspaceSettings": "Ustawienia przestrzeni roboczej",

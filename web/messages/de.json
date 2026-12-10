@@ -3434,6 +3434,20 @@
           "failed": "Der Durchlauf konnte nicht gestartet werden. Versuchen Sie es erneut."
         }
       },
+      "doItForMe": {
+        "button": "Für mich erledigen",
+        "buttonLabel": "Für mich erledigen · {title}",
+        "hint": "Ein vorgefertigter Agent bearbeitet die Aufgaben dieser Aktion für Sie. Zuerst sehen Sie seine KI-Nutzung.",
+        "title": "AC-{no} für Sie erledigen?",
+        "runs": "{agent} bearbeitet die Aufgaben dieser Aktion. Das Schließen der Aufgaben bleibt Ihnen überlassen.",
+        "setUp": "Richtet {agent} für {brand} aus seiner Vorlage als Entwurf ein, der nur läuft, wenn Sie es möchten, und bearbeitet dann die Aufgaben dieser Aktion. Das Schließen der Aufgaben bleibt Ihnen überlassen.",
+        "confirm": "Erledigen",
+        "estimateTip": "Für mich erledigen startet einen Durchlauf für diese Aktion. Ein Durchlauf kann mehr oder weniger als der Durchschnitt verbrauchen.",
+        "failed": "Der Agent für diese Aktion konnte nicht gefunden werden. Versuchen Sie es erneut.",
+        "toast": {
+          "setUp": "{agent} ist als Entwurf eingerichtet. Schalten Sie ihn unter Agenten ein, damit er solche Aktionen selbst übernimmt."
+        }
+      },
       "startNow": {
         "title": "Jetzt starten",
         "hint": {
@@ -23087,7 +23101,39 @@
       "noReport": "Noch kein Bericht",
       "footer": "Klicken Sie auf eine Zeile, um die Sichtbarkeit der Marke zu öffnen. Die Linie zeigt die Sichtbarkeit der letzten {weeks} Wochen, jede Marke auf ihrer eigenen Skala.",
       "loadFailed": "Das Portfolio konnte nicht geladen werden.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "bulk": {
+        "toolbar": "Aktionen für die ausgewählten Marken",
+        "selectAll": "Alle angezeigten Marken auswählen",
+        "select": "{name} auswählen",
+        "selected": "{count, plural, one {# Marke ausgewählt} other {# Marken ausgewählt}}",
+        "pause": "Tracking pausieren",
+        "report": "Bericht erstellen",
+        "clear": "Auswahl aufheben",
+        "pauseTitle": "Tracking für {count, plural, one {# Marke} other {# Marken}} pausieren?",
+        "pauseDescription": "Tägliches Tracking und Abrufe auf Anfrage stoppen, es werden keine Credits verbraucht. Die Daten bleiben erhalten. Eine Marke setzen Sie jederzeit in ihren Einstellungen fort.",
+        "pauseSkips": "{count, plural, one {# Marke ist bereits pausiert und wird übersprungen.} other {# Marken sind bereits pausiert und werden übersprungen.}}",
+        "pauseConfirm": "{count, plural, one {# Marke pausieren} other {# Marken pausieren}}",
+        "reportTitle": "{template} für {count, plural, one {# Marke} other {# Marken}} erstellen?",
+        "reportDescription": "Ein Bericht pro Marke mit den Abschnitten der Vorlage. Zeitraum: {period}. Jeder Bericht wird in den Berichten dieser Marke gespeichert.",
+        "reportConfirm": "{count, plural, one {# Bericht erstellen} other {# Berichte erstellen}}",
+        "template": "Berichtsvorlage",
+        "brands": "Ausgewählte Marken",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "working": "Läuft… {done} von {count}",
+        "summary": "{done} erledigt · {skipped} übersprungen · {failed} fehlgeschlagen",
+        "status": {
+          "waiting": "Wartet",
+          "working": "Läuft…",
+          "alreadyPaused": "Bereits pausiert",
+          "paused": "Pausiert",
+          "reported": "Bericht erstellt",
+          "skipped": "Übersprungen: bereits pausiert",
+          "notAllowed": "Fehlgeschlagen: kein Zugriff",
+          "failed": "Fehlgeschlagen"
+        }
+      }
     },
     "visitBrandSettings": "Markeneinstellungen aufrufen",
     "workspaceSettings": "Workspace-Einstellungen",
