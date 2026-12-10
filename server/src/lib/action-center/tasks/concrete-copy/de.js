@@ -62,6 +62,16 @@ export default {
   'identify_content_gaps.how.list': 'Die auflisten, die noch keine Seite Ihrer Website beantwortet',
   'identify_content_gaps.doneWhen':
     'Sie haben eine kurze Liste der Fragen in {q}, die Ihre Website nicht beantwortet.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Die Fragen finden, die auf {pages} unbeantwortet bleiben',
+  'identify_content_gaps.pages.how.checks':
+    'In den Website-Audit-Ergebnissen für {first} lesen, was diese Prüfungen gefunden haben: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'In den Website-Audit-Ergebnissen für {first} lesen, was die Inhaltsprüfungen gefunden haben',
+  'identify_content_gaps.pages.how.list':
+    'Die Fragen auflisten, die jede Seite beantworten sollte, aber nicht beantwortet, dann mit den anderen genauso verfahren',
+  'identify_content_gaps.pages.doneWhen':
+    'Sie haben die Fragen, die auf {pages} jeweils zu beantworten sind.',
 
   'optimize_content.pageOnly.title': '{page} aktualisieren, damit KI die Seite zitieren kann',
   'optimize_content.pageOnly.how.open': '{url} öffnen',
@@ -72,6 +82,14 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Die Änderung veröffentlichen',
   'optimize_content.pageOnly.doneWhen':
     '{page} beginnt mit einer direkten Antwort, und die FAQ ist live.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': '{pages} aktualisieren, damit KI sie zitieren kann',
+  'optimize_content.pages.how.first':
+    '{first} öffnen und die Frage, um die es dort geht, in den ersten zwei Sätzen beantworten',
+  'optimize_content.pages.how.others':
+    'Auf den anderen Seiten genauso vorgehen, dann die Änderungen veröffentlichen',
+  'optimize_content.pages.doneWhen':
+    'Jede der Seiten {pages} beginnt mit einer direkten Antwort und hat eine FAQ.',
   'optimize_content.title.page': '{page} aktualisieren, um {subject} zu beantworten',
   'optimize_content.title': 'Die Seite aktualisieren, die {subject} beantworten soll',
   'optimize_content.how.answer': 'Im ersten Absatz der Seite eine direkte Antwort auf {q} geben',
@@ -130,6 +148,14 @@ export default {
   'add_internal_links.how.link':
     'Auf jeder einen Link zu {page} einfügen, mit Worten, die sagen, was sie beantwortet',
   'add_internal_links.doneWhen': 'Mindestens zwei verwandte Seiten verlinken auf {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Mit Ihren Seiten zum selben Thema beginnen: {from}',
+  'add_internal_links.pages.title': 'Von verwandten Seiten auf {pages} verlinken',
+  'add_internal_links.pages.how.find':
+    'Zwei oder drei Ihrer Seiten zum selben Thema wie {first} finden',
+  'add_internal_links.pages.how.each': 'Mit jeder der anderen Seiten genauso verfahren',
+  'add_internal_links.pages.doneWhen':
+    'Auf jede der Seiten {pages} verlinken mindestens zwei verwandte Seiten.',
 
   'publish_content.title.page': 'Die Aktualisierung von {page} veröffentlichen',
   'publish_content.title.work': '{work} veröffentlichen',
@@ -438,6 +464,8 @@ export default {
     other: '{first} hat {n} interne Links',
   },
   'analyze_internal_links.how.find': 'Verwandte Seiten finden, die noch nicht auf sie verlinken',
+  'analyze_internal_links.how.from':
+    'Prüfen, ob Ihre Seiten zum selben Thema auf {first} verlinken: {from}',
   'analyze_internal_links.doneWhen':
     'Sie wissen, welche Seiten auf {pages} jeweils verlinken sollten.',
 
@@ -446,4 +474,77 @@ export default {
   'validate_technical_fix.how.wait': 'Sobald die Änderungen live sind, jede Seite erneut prüfen',
   'validate_technical_fix.how.checks': 'Prüfen, ob diese jetzt bestanden werden: {checks}',
   'validate_technical_fix.doneWhen': 'Was fehlgeschlagen ist, ist auf {pages} jetzt erfolgreich.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': 'Die KI-Besuche auf {pages} auswerten',
+  'analyze_ai_traffic.where': 'KI-Referral-Traffic',
+  'analyze_ai_traffic.how.fell': 'Die KI-Besuche auf {first} sind von {before} auf {now} gesunken',
+  'analyze_ai_traffic.how.rose': 'Die KI-Besuche auf {first} sind von {before} auf {now} gestiegen',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} hatte in den letzten zwei Wochen {n} KI-Besuch',
+    other: '{first} hatte in den letzten zwei Wochen {n} KI-Besuche',
+  },
+  'analyze_ai_traffic.how.sources': 'Die meisten kamen von {sources}',
+  'analyze_ai_traffic.how.others': 'Prüfen, ob sich die anderen Seiten genauso entwickelt haben',
+  'analyze_ai_traffic.doneWhen':
+    'Sie wissen, wie sich die KI-Besuche auf {pages} verändert haben und woher sie kommen.',
+
+  'analyze_ga4_outcomes.title': 'Sehen, was KI-Besucher auf {pages} tun',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{engaged} % der KI-Besuche auf {first} waren Sitzungen mit Interaktionen, gegenüber {siteEngaged} % auf der ganzen Website',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} hatte {n} Schlüsselereignis aus KI-Besuchen: {keyRate} pro 100 Besuche, gegenüber {siteKeyRate} auf der ganzen Website',
+    other:
+      '{first} hatte {n} Schlüsselereignisse aus KI-Besuchen: {keyRate} pro 100 Besuche, gegenüber {siteKeyRate} auf der ganzen Website',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'Notieren, wo KI-Besucher abspringen und was sie zuerst anklicken',
+  'analyze_ga4_outcomes.doneWhen': 'Sie wissen, wo KI-Besucher auf {pages} aussteigen.',
+
+  'improve_cta_path.title': 'KI-Besuchern auf {pages} einen klaren nächsten Schritt geben',
+  'improve_cta_path.how.top':
+    'Oben auf {first} auf den nächsten Schritt eines Besuchers verlinken, etwa ein Produkt, die Preise oder eine Anmeldung',
+  'improve_cta_path.how.rate':
+    'Den Website-Wert von {siteKeyRate} Schlüsselereignissen pro 100 Besuche anstreben: {first} hat {keyRate}',
+  'improve_cta_path.how.others': 'Auf den anderen Seiten genauso vorgehen',
+  'improve_cta_path.doneWhen':
+    'Jede der Seiten {pages} zeigt KI-Besuchern, wohin es als Nächstes geht.',
+
+  'validate_ai_traffic.title': 'Die KI-Besuche auf {pages} erneut prüfen',
+  'validate_ai_traffic.where': 'KI-Referral-Traffic',
+  'validate_ai_traffic.how.compare': {
+    one: 'Mit dem {n} KI-Besuch vergleichen, den {first} jetzt hat',
+    other: 'Mit den {n} KI-Besuchen vergleichen, die {first} jetzt hat',
+  },
+  'validate_ai_traffic.how.wait': 'Nach dem Livegang der Änderungen zwei Wochen abwarten',
+  'validate_ai_traffic.doneWhen': 'Die KI-Besuche auf {pages} liegen über dem jetzigen Stand.',
+
+  'validate_ga4.title': 'Die Schlüsselereignisse aus KI-Besuchen auf {pages} erneut prüfen',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Mit dem {n} Schlüsselereignis vergleichen, das {first} jetzt hat',
+    other: 'Mit den {n} Schlüsselereignissen vergleichen, die {first} jetzt hat',
+  },
+  'validate_ga4.how.wait': 'Nach dem Livegang der Änderungen zwei Wochen abwarten',
+  'validate_ga4.doneWhen':
+    'Die Schlüsselereignisse aus KI-Besuchen auf {pages} liegen über dem jetzigen Stand.',
+
+  'review_link_plan.title': 'Die vorgeschlagenen Links prüfen, beginnend mit {linkSource}',
+  'review_link_plan.how.pair': 'Auf {linkSource} einen Link zu {linkTarget} einfügen',
+  'review_link_plan.how.anchor': 'Einen Linktext wie {anchor} verwenden',
+  'review_link_plan.how.reason.sells': 'Auf {linkTarget} finden Ihre Verkäufe statt',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} macht aus Besuchen besser Schlüsselereignisse als die meisten Ihrer Seiten',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} ist eine Seite, die verkauft, etwa die Preisseite',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} ist neu, und KI schickt noch keine Besuche dorthin',
+  'review_link_plan.how.others': {
+    one: 'Den anderen vorgeschlagenen Link genauso prüfen und weglassen, wenn er nicht passt',
+    other:
+      'Die {n} anderen vorgeschlagenen Links genauso prüfen und alle weglassen, die nicht passen',
+  },
+  'review_link_plan.doneWhen':
+    'Sie haben die passenden vorgeschlagenen Links behalten und den Rest verworfen.',
 };

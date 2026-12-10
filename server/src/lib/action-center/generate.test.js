@@ -543,8 +543,12 @@ describe('isReplaceable', () => {
 });
 
 describe('eligibility', () => {
+  // A page opportunity names its landing page (signals/record.js).
+  const opportunity = () =>
+    signal({ kind: 'page_opportunity', impact: 'medium', payload: { landingPage: '/pricing' } });
+
   it('does not raise a definition the brand has no data for', async () => {
-    const writes = mockDb({ signals: [signal({ kind: 'page_opportunity', impact: 'medium' })] });
+    const writes = mockDb({ signals: [opportunity()] });
 
     // Page opportunities are landing pages read from an analytics connection.
     const summary = await generateActionsForBrand(BRAND, {
@@ -558,7 +562,7 @@ describe('eligibility', () => {
   });
 
   it('raises it once the source is connected', async () => {
-    const writes = mockDb({ signals: [signal({ kind: 'page_opportunity', impact: 'medium' })] });
+    const writes = mockDb({ signals: [opportunity()] });
 
     const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
 
@@ -1864,6 +1868,38 @@ describe('steps that name their targets', () => {
     expect(tasks.map((row) => row.title)).toContain('Fix the structured data on /p');
   });
 
+  /** AC queue 1b: the work context is read for the action's kind. */
+  it('names the checks a low-scoring page fails, read from its latest audit', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'low',
+          kind: 'audit_low_score',
+          impact: 'medium',
+          payload: { urls: [{ url: 'https://site.example/slow', score: 0.3 }] },
+        }),
+      ],
+      tables: {
+        site_audits: [
+          {
+            id: 'a1',
+            url: 'https://site.example/slow',
+            final_url: null,
+            completed_at: '2026-12-01',
+          },
+        ],
+        audit_signal_results: [{ audit_id: 'a1', signal_key: 'freshness' }],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const audit = tasks.find((row) => row.task_key === 'analyze_site_audit');
+    expect(JSON.stringify(audit.details)).toMatch(/Note where each of these fails: \w/);
+  });
+
   it('holds one whose pages have no address to write its steps about', async () => {
     const writes = mockDb({ signals: [schema([{ id: 'pricing', label: 'Pricing' }])] });
 
@@ -1871,5 +1907,44 @@ describe('steps that name their targets', () => {
 
     expect(summary).toMatchObject({ created: 0, held: 1 });
     expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+});
+
+/** AC queue 2: an AI traffic action's steps name its pages and their AI visits. */
+describe('AI traffic steps that name their targets', () => {
+  it('writes the AI visits to the page, and where they came from', async () => {
+    const page = 'https://site.example/pricing';
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'slip',
+          kind: 'ai_traffic_slipping',
+          impact: 'medium',
+          payload: {
+            entity: 'pages',
+            targets: [{ id: page, label: page, before: 40, now: 12 }],
+            referrals: [
+              {
+                page,
+                sessions: 12,
+                before: 40,
+                platforms: [{ platform: 'chatgpt.com', sessions: 12, before: 40 }],
+              },
+            ],
+          },
+        }),
+      ],
+    });
+
+    // P03 needs AI visits counted (ai_traffic).
+    const sources = new Set([...ALL_SOURCES, 'ai_traffic']);
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const traffic = tasks.find((row) => row.task_key === 'analyze_ai_traffic');
+    expect(traffic.title).toBe('Read the AI visits to /pricing');
+    expect(JSON.stringify(traffic.details)).toContain('fell from 40 to 12');
+    expect(JSON.stringify(traffic.details)).toContain('ChatGPT');
   });
 });

@@ -27,12 +27,16 @@ const botName = (key) => BOT_NAMES.get(str(key)) ?? str(key);
 
 /**
  * `{ pages, total, issues, bots, firewall, types, ageDays, links, broken,
- * canonical }`, or null for an action that isn't about pages or names none by
- * address. `pages` are the addresses in the order the action lists them, and
- * `total` how many it counts, with those it keeps only by id. `broken` and
- * `canonical` are the first page's problem of that kind.
+ * canonical, linkFrom }`, or null for an action that isn't about pages or
+ * names none by address. `pages` are the addresses in the order the action
+ * lists them, and `total` how many it counts, with those it keeps only by id.
+ * `broken` and `canonical` are the first page's problem of that kind.
+ *
+ * With `work` (work-context.js, AC queue 1b): `issues` are the checks its
+ * pages fail where its targets keep none (F01), and `linkFrom` the pages to
+ * link to its first page from (F10).
  */
-export function pageFacts(payload = {}) {
+export function pageFacts(payload = {}, work = null) {
   if (str(payload.targetEntity) !== 'pages') return null;
   const targets = list(payload.targets).filter((target) => target && typeof target === 'object');
   const addressOf = (target) => [str(target.id), str(target.label)].find(isAddress) ?? '';
@@ -80,6 +84,7 @@ export function pageFacts(payload = {}) {
     }
   }
 
+  if (issues.length === 0) issues.push(...list(work?.checks).map(str));
   return {
     pages,
     total: Math.max(pages.length, Number(payload.targetCount) || 0),
@@ -91,6 +96,7 @@ export function pageFacts(payload = {}) {
     links,
     broken,
     canonical,
+    linkFrom: unique(list(work?.linkFrom).map(str)),
   };
 }
 

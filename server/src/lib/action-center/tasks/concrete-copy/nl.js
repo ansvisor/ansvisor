@@ -59,6 +59,16 @@ export default {
   'identify_content_gaps.how.list': 'Noteer de vragen die nog geen pagina op uw site beantwoordt',
   'identify_content_gaps.doneWhen':
     'U hebt een korte lijst van de vragen in {q} die uw site niet beantwoordt.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Zoek de vragen die op {pages} onbeantwoord blijven',
+  'identify_content_gaps.pages.how.checks':
+    'Lees in de resultaten van de Site-audit voor {first} wat deze controles vonden: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'Lees in de resultaten van de Site-audit voor {first} wat de inhoudscontroles vonden',
+  'identify_content_gaps.pages.how.list':
+    'Noteer de vragen die elke pagina zou moeten beantwoorden en niet beantwoordt, en doe daarna hetzelfde voor de andere',
+  'identify_content_gaps.pages.doneWhen':
+    'U hebt de vragen die op elk van de pagina’s {pages} beantwoord moeten worden.',
 
   'optimize_content.pageOnly.title': 'Werk {page} bij zodat AI de pagina kan citeren',
   'optimize_content.pageOnly.how.open': 'Open {url}',
@@ -69,6 +79,14 @@ export default {
   'optimize_content.pageOnly.how.publish': 'Publiceer de wijziging',
   'optimize_content.pageOnly.doneWhen':
     '{page} opent met een direct antwoord en de FAQ staat live.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'Werk {pages} bij zodat AI ze kan citeren',
+  'optimize_content.pages.how.first':
+    'Open {first} en beantwoord in de eerste twee zinnen de vraag waar de pagina over gaat',
+  'optimize_content.pages.how.others':
+    'Doe hetzelfde op de andere pagina’s en publiceer daarna de wijzigingen',
+  'optimize_content.pages.doneWhen':
+    'Elk van de pagina’s {pages} opent met een direct antwoord en heeft een FAQ.',
   'optimize_content.title.page': 'Werk {page} bij om {subject} te beantwoorden',
   'optimize_content.title': 'Werk de pagina bij die {subject} moet beantwoorden',
   'optimize_content.how.answer':
@@ -130,6 +148,14 @@ export default {
   'add_internal_links.how.link':
     'Voeg op elke pagina een link naar {page} toe, met woorden die zeggen wat die beantwoordt',
   'add_internal_links.doneWhen': 'Minstens twee gerelateerde pagina’s linken naar {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Begin met uw pagina’s over hetzelfde onderwerp: {from}',
+  'add_internal_links.pages.title': 'Link naar {pages} vanaf gerelateerde pagina’s',
+  'add_internal_links.pages.how.find':
+    'Zoek twee of drie van uw pagina’s over hetzelfde onderwerp als {first}',
+  'add_internal_links.pages.how.each': 'Doe hetzelfde voor elk van de andere pagina’s',
+  'add_internal_links.pages.doneWhen':
+    'Minstens twee gerelateerde pagina’s linken naar elk van de pagina’s {pages}.',
 
   'publish_content.title.page': 'Publiceer de update van {page}',
   'publish_content.title.work': 'Publiceer {work}',
@@ -431,6 +457,8 @@ export default {
     other: '{first} heeft {n} interne links',
   },
   'analyze_internal_links.how.find': 'Zoek gerelateerde pagina’s die er nog niet naar linken',
+  'analyze_internal_links.how.from':
+    'Controleer of uw pagina’s over hetzelfde onderwerp naar {first} linken: {from}',
   'analyze_internal_links.doneWhen':
     'U weet welke pagina’s naar elk van de pagina’s {pages} moeten linken.',
 
@@ -439,4 +467,78 @@ export default {
   'validate_technical_fix.how.wait': 'Audit elke pagina opnieuw zodra de wijzigingen live staan',
   'validate_technical_fix.how.checks': 'Controleer of deze nu slagen: {checks}',
   'validate_technical_fix.doneWhen': 'Wat mislukte, slaagt nu op {pages}.',
+
+  // The AI traffic tasks (AC queue 2; en.js explains the values).
+  'analyze_ai_traffic.title': 'Bekijk de AI-bezoeken aan {pages}',
+  'analyze_ai_traffic.where': 'Verwijzend AI-verkeer',
+  'analyze_ai_traffic.how.fell': 'De AI-bezoeken aan {first} daalden van {before} naar {now}',
+  'analyze_ai_traffic.how.rose': 'De AI-bezoeken aan {first} stegen van {before} naar {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: '{first} had de afgelopen twee weken {n} AI-bezoek',
+    other: '{first} had de afgelopen twee weken {n} AI-bezoeken',
+  },
+  'analyze_ai_traffic.how.sources': 'De meeste kwamen van {sources}',
+  'analyze_ai_traffic.how.others':
+    'Controleer of de andere pagina’s op dezelfde manier veranderden',
+  'analyze_ai_traffic.doneWhen':
+    'U weet hoe de AI-bezoeken aan {pages} veranderden, en waar ze vandaan komen.',
+
+  'analyze_ga4_outcomes.title': 'Bekijk wat AI-bezoekers doen op {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{engaged}% van de AI-bezoeken aan {first} waren sessies met betrokkenheid, tegenover {siteEngaged}% op de hele site',
+  'analyze_ga4_outcomes.how.key': {
+    one: '{first} had {n} belangrijke gebeurtenis uit AI-bezoeken: {keyRate} per 100 bezoeken, tegenover {siteKeyRate} op de hele site',
+    other:
+      '{first} had {n} belangrijke gebeurtenissen uit AI-bezoeken: {keyRate} per 100 bezoeken, tegenover {siteKeyRate} op de hele site',
+  },
+  'analyze_ga4_outcomes.how.path': 'Noteer waar AI-bezoekers afhaken en waar ze eerst op klikken',
+  'analyze_ga4_outcomes.doneWhen': 'U weet waar AI-bezoekers op {pages} stoppen.',
+
+  'improve_cta_path.title': 'Geef AI-bezoekers op {pages} een duidelijke volgende stap',
+  'improve_cta_path.how.top':
+    'Link bovenaan {first} naar de volgende stap van een bezoeker, zoals een product, de prijzen of een aanmelding',
+  'improve_cta_path.how.rate':
+    'Streef naar het sitegemiddelde van {siteKeyRate} belangrijke gebeurtenissen per 100 bezoeken: {first} heeft er {keyRate}',
+  'improve_cta_path.how.others': 'Doe hetzelfde op de andere pagina’s',
+  'improve_cta_path.doneWhen':
+    'Elk van de pagina’s {pages} laat AI-bezoekers zien waar ze heen kunnen.',
+
+  'validate_ai_traffic.title': 'Controleer de AI-bezoeken aan {pages} opnieuw',
+  'validate_ai_traffic.where': 'Verwijzend AI-verkeer',
+  'validate_ai_traffic.how.compare': {
+    one: 'Vergelijk met het {n} AI-bezoek dat {first} nu heeft',
+    other: 'Vergelijk met de {n} AI-bezoeken die {first} nu heeft',
+  },
+  'validate_ai_traffic.how.wait': 'Wacht twee weken nadat de wijzigingen live staan',
+  'validate_ai_traffic.doneWhen': 'De AI-bezoeken aan {pages} liggen hoger dan nu.',
+
+  'validate_ga4.title':
+    'Controleer de belangrijke gebeurtenissen uit AI-bezoeken aan {pages} opnieuw',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'Vergelijk met de {n} belangrijke gebeurtenis die {first} nu heeft',
+    other: 'Vergelijk met de {n} belangrijke gebeurtenissen die {first} nu heeft',
+  },
+  'validate_ga4.how.wait': 'Wacht twee weken nadat de wijzigingen live staan',
+  'validate_ga4.doneWhen':
+    'De belangrijke gebeurtenissen uit AI-bezoeken aan {pages} liggen hoger dan nu.',
+
+  'review_link_plan.title': 'Beoordeel de voorgestelde links, te beginnen bij {linkSource}',
+  'review_link_plan.how.pair': 'Voeg op {linkSource} een link naar {linkTarget} toe',
+  'review_link_plan.how.anchor': 'Gebruik een linktekst zoals {anchor}',
+  'review_link_plan.how.reason.sells': 'Op {linkTarget} vindt uw verkoop plaats',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} zet bezoeken beter om in belangrijke gebeurtenissen dan de meeste van uw pagina’s',
+  'review_link_plan.how.reason.sales_page':
+    '{linkTarget} is een pagina die verkoopt, zoals de prijzen',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} is nieuw en AI stuurt er nog geen bezoekers naartoe',
+  'review_link_plan.how.others': {
+    one: 'Controleer de andere voorgestelde link op dezelfde manier en laat die weg als hij niet past',
+    other:
+      'Controleer de andere {n} voorgestelde links op dezelfde manier en laat weg wat niet past',
+  },
+  'review_link_plan.doneWhen':
+    'U hebt de voorgestelde links die passen behouden en de rest weggelaten.',
 };

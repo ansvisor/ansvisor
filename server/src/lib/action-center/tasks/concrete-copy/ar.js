@@ -49,6 +49,16 @@ export default {
   'identify_content_gaps.how.check': 'تحقق من الأسئلة التي تجيب عنها صفحاتك',
   'identify_content_gaps.how.list': 'اذكر الأسئلة التي لا تجيب عنها أي صفحة في موقعك بعد',
   'identify_content_gaps.doneWhen': 'لديك قائمة قصيرة بأسئلة {q} التي لا يجيب عنها موقعك.',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': 'معرفة الأسئلة التي لا تجيب عنها {pages}',
+  'identify_content_gaps.pages.how.checks':
+    'في نتائج تدقيق الموقع لـ {first}، اقرأ ما وجدته هذه الفحوصات: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'في نتائج تدقيق الموقع لـ {first}، اقرأ ما وجدته فحوصات المحتوى',
+  'identify_content_gaps.pages.how.list':
+    'اذكر الأسئلة التي ينبغي أن تجيب عنها كل صفحة ولا تجيب، ثم افعل الشيء نفسه مع الصفحات الأخرى',
+  'identify_content_gaps.pages.doneWhen':
+    'لديك الأسئلة التي ينبغي الإجابة عنها في كل صفحة من {pages}.',
 
   'optimize_content.pageOnly.title': 'تحديث {page} ليتمكن الذكاء الاصطناعي من الاقتباس منها',
   'optimize_content.pageOnly.how.open': 'افتح {url}',
@@ -57,6 +67,11 @@ export default {
   'optimize_content.pageOnly.how.faq': 'أضف أسئلة شائعة قصيرة بما يسأله المشترون عن ذلك',
   'optimize_content.pageOnly.how.publish': 'انشر التغيير',
   'optimize_content.pageOnly.doneWhen': 'تبدأ {page} بإجابة مباشرة، وأسئلتها الشائعة منشورة.',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'تحديث {pages} ليتمكن الذكاء الاصطناعي من الاقتباس منها',
+  'optimize_content.pages.how.first': 'افتح {first} وأجب في أول جملتين عن السؤال الذي تتناوله',
+  'optimize_content.pages.how.others': 'افعل الشيء نفسه في الصفحات الأخرى، ثم انشر التغييرات',
+  'optimize_content.pages.doneWhen': 'تبدأ كل صفحة من {pages} بإجابة مباشرة، وفيها أسئلة شائعة.',
   'optimize_content.title.page': 'تحديث {page} للإجابة عن {subject}',
   'optimize_content.title': 'تحديث الصفحة التي ينبغي أن تجيب عن {subject}',
   'optimize_content.how.answer': 'أضف إجابة مباشرة عن {q} في الفقرة الأولى من الصفحة',
@@ -109,6 +124,13 @@ export default {
   'add_internal_links.how.find': 'ابحث عن صفحتين أو ثلاث من صفحاتك عن الموضوع نفسه',
   'add_internal_links.how.link': 'أضف في كل منها رابطًا إلى {page} بكلمات توضح ما تجيب عنه',
   'add_internal_links.doneWhen': 'ترتبط صفحتان ذاتا صلة على الأقل بـ {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': 'ابدأ بصفحاتك عن الموضوع نفسه: {from}',
+  'add_internal_links.pages.title': 'إضافة روابط إلى {pages} من الصفحات ذات الصلة',
+  'add_internal_links.pages.how.find':
+    'ابحث عن صفحتين أو ثلاث من صفحاتك عن الموضوع نفسه الذي تتناوله {first}',
+  'add_internal_links.pages.how.each': 'افعل الشيء نفسه مع كل صفحة من الصفحات الأخرى',
+  'add_internal_links.pages.doneWhen': 'ترتبط صفحتان ذاتا صلة على الأقل بكل صفحة من {pages}.',
 
   'publish_content.title.page': 'نشر التحديث على {page}',
   'publish_content.title.work': 'نشر {work}',
@@ -378,6 +400,8 @@ export default {
     other: 'عدد الروابط الداخلية لـ {first}: {n}',
   },
   'analyze_internal_links.how.find': 'ابحث عن الصفحات ذات الصلة التي لا ترتبط بها بعد',
+  'analyze_internal_links.how.from':
+    'تحقق مما إذا كانت صفحاتك عن الموضوع نفسه ترتبط بـ {first}: {from}',
   'analyze_internal_links.doneWhen': 'لديك الصفحات التي ينبغي أن ترتبط بكل صفحة من {pages}.',
 
   'validate_technical_fix.title': 'تشغيل تدقيق الموقع مجددًا على {pages}',
@@ -385,4 +409,73 @@ export default {
   'validate_technical_fix.how.wait': 'بعد نشر التغييرات، دقّق كل صفحة مجددًا',
   'validate_technical_fix.how.checks': 'تحقق من أن هذه الفحوصات تنجح الآن: {checks}',
   'validate_technical_fix.doneWhen': 'ما كان يفشل ينجح الآن في {pages}.',
+
+  // The AI traffic tasks (AC queue 2); en.js describes the values.
+  'analyze_ai_traffic.title': 'قراءة زيارات الذكاء الاصطناعي إلى {pages}',
+  'analyze_ai_traffic.where': 'إحالات زيارات AI',
+  'analyze_ai_traffic.how.fell': 'انخفضت زيارات الذكاء الاصطناعي إلى {first} من {before} إلى {now}',
+  'analyze_ai_traffic.how.rose': 'ارتفعت زيارات الذكاء الاصطناعي إلى {first} من {before} إلى {now}',
+  'analyze_ai_traffic.how.visits': {
+    one: 'زيارات الذكاء الاصطناعي إلى {first} في الأسبوعين الماضيين: {n}',
+    other: 'زيارات الذكاء الاصطناعي إلى {first} في الأسبوعين الماضيين: {n}',
+  },
+  'analyze_ai_traffic.how.sources': 'جاء معظمها من {sources}',
+  'analyze_ai_traffic.how.others': 'تحقق مما إذا كانت الصفحات الأخرى قد تغيرت بالطريقة نفسها',
+  'analyze_ai_traffic.doneWhen':
+    'تعرف كيف تغيرت زيارات الذكاء الاصطناعي إلى {pages}، ومن أين تأتي.',
+
+  'analyze_ga4_outcomes.title': 'معرفة ما يفعله زوار الذكاء الاصطناعي في {pages}',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    'كانت {engaged}% من زيارات الذكاء الاصطناعي إلى {first} جلسات متفاعلة، مقابل {siteEngaged}% على مستوى الموقع',
+  'analyze_ga4_outcomes.how.key': {
+    one: 'الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {first}: {n}، أي {keyRate} لكل 100 زيارة، مقابل {siteKeyRate} على مستوى الموقع',
+    other:
+      'الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {first}: {n}، أي {keyRate} لكل 100 زيارة، مقابل {siteKeyRate} على مستوى الموقع',
+  },
+  'analyze_ga4_outcomes.how.path': 'دوّن أين يغادر زوار الذكاء الاصطناعي، وعلى ماذا ينقرون أولًا',
+  'analyze_ga4_outcomes.doneWhen': 'تعرف أين يتوقف زوار الذكاء الاصطناعي في {pages}.',
+
+  'improve_cta_path.title': 'منح زوار الذكاء الاصطناعي في {pages} خطوة تالية واضحة',
+  'improve_cta_path.how.top':
+    'قرب أعلى {first}، أضف رابطًا إلى الخطوة التالية التي يتخذها الزائر، مثل منتج أو الأسعار أو التسجيل',
+  'improve_cta_path.how.rate':
+    'استهدف معدل الموقع من الأحداث الرئيسية، أي {siteKeyRate} لكل 100 زيارة: معدل {first} هو {keyRate}',
+  'improve_cta_path.how.others': 'افعل الشيء نفسه في الصفحات الأخرى',
+  'improve_cta_path.doneWhen':
+    'تُظهر كل صفحة من {pages} لزوار الذكاء الاصطناعي إلى أين يتجهون بعد ذلك.',
+
+  'validate_ai_traffic.title': 'التحقق مجددًا من زيارات الذكاء الاصطناعي إلى {pages}',
+  'validate_ai_traffic.where': 'إحالات زيارات AI',
+  'validate_ai_traffic.how.compare': {
+    one: 'قارن بالعدد الحالي لزيارات الذكاء الاصطناعي إلى {first}: {n}',
+    other: 'قارن بالعدد الحالي لزيارات الذكاء الاصطناعي إلى {first}: {n}',
+  },
+  'validate_ai_traffic.how.wait': 'انتظر أسبوعين بعد نشر التغييرات',
+  'validate_ai_traffic.doneWhen': 'زيارات الذكاء الاصطناعي إلى {pages} أكثر مما هي عليه الآن.',
+
+  'validate_ga4.title': 'التحقق مجددًا من الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {pages}',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': {
+    one: 'قارن بالعدد الحالي للأحداث الرئيسية في {first}: {n}',
+    other: 'قارن بالعدد الحالي للأحداث الرئيسية في {first}: {n}',
+  },
+  'validate_ga4.how.wait': 'انتظر أسبوعين بعد نشر التغييرات',
+  'validate_ga4.doneWhen':
+    'الأحداث الرئيسية من زيارات الذكاء الاصطناعي إلى {pages} أكثر مما هي عليه الآن.',
+
+  'review_link_plan.title': 'مراجعة الروابط المقترحة، بدءًا من {linkSource}',
+  'review_link_plan.how.pair': 'في {linkSource}، أضف رابطًا إلى {linkTarget}',
+  'review_link_plan.how.anchor': 'استخدم نص رابط مثل {anchor}',
+  'review_link_plan.how.reason.sells': '{linkTarget} هي الصفحة التي تتم فيها مبيعاتك',
+  'review_link_plan.how.reason.converts':
+    'تحوّل {linkTarget} الزيارات إلى أحداث رئيسية أفضل من معظم صفحاتك',
+  'review_link_plan.how.reason.sales_page': '{linkTarget} صفحة تبيع، مثل صفحة الأسعار',
+  'review_link_plan.how.reason.new_page':
+    '{linkTarget} صفحة جديدة، ولا يرسل إليها الذكاء الاصطناعي زيارات بعد',
+  'review_link_plan.how.others': {
+    one: 'تحقق من الرابط المقترح الآخر بالطريقة نفسها، واستبعده إن لم يكن مناسبًا',
+    other: 'تحقق بالطريقة نفسها من الروابط المقترحة الأخرى ({n})، واستبعد ما لا يناسب منها',
+  },
+  'review_link_plan.doneWhen': 'احتفظت بالروابط المقترحة المناسبة، واستبعدت الباقي.',
 };

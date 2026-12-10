@@ -496,7 +496,17 @@
         "broken page",
         "redirect",
         "structured data",
-        "internal links"
+        "internal links",
+        "failing checks",
+        "target urls",
+        "link from",
+        "ai traffic",
+        "ai visits",
+        "google analytics",
+        "key events",
+        "engaged sessions",
+        "bridge links",
+        "product pages"
       ],
       "synonyms": [
         "steps",
@@ -520,8 +530,16 @@
           "text": "A topic action's tasks name its prompts: the first three, and how many more. A page to write gets **Where** \"New page · suggested address\", such as /guides/cold-brew. **Why** says no page on your site is linked to those prompts yet and, when one of your pages comes close, names it so you can check it first. A task links that page to the new one.\n\nThe address uses the folder your site keeps such pages in, such as /blog, else one that fits the page and the **Site type** in the brand settings. The brief plans its shape, such as a comparison table or steps in order. The draft asks for the proof your kind of site needs: products and prices for a store, who it's for and a customer example for B2B, price, where it's available and how to book for a B2C service, screenshots for an app."
         },
         {
+          "heading": "Tasks for an AI traffic action",
+          "text": "An action about AI visits names its pages by path, and what the night measured on them:\n\n- **AI visits**: how the first page's AI visits moved, such as \"fell from 40 to 12\", and the platforms that sent most of them.\n- **Google Analytics**: the share of AI visits that engaged and the key events per 100 visits, next to the whole site's. A page only the tracking snippet measures shows its visits only.\n- **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.\n- **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.\n\nThese come from what **AI Referral Traffic** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal."
+        },
+        {
           "heading": "Tasks for a technical fix",
           "text": "A technical fix's tasks name its pages by path, such as \"/pricing, /guides/crm and 4 more\", and what was found on them:\n\n- **AI crawler access**: the bots robots.txt blocks, such as GPTBot, and your robots.txt address to change. Bots a firewall or CDN refused are named too.\n- **Broken cited pages**: the error AI visitors get, and the working page to redirect to.\n- **Canonical tags**: what the tag gets wrong, such as pointing to another site, and the address it should point to.\n- **Structured data**: the types your pages already have and the checks that fail.\n- **Internal links** and **outdated content**: how many links a page gets, and how long ago the oldest page was updated.\n\nThese come from Site Audit and the nightly checks: nothing is fetched again. A technical fix whose tasks can't name a page stays a signal."
+        },
+        {
+          "heading": "What a technical fix reads from your data",
+          "text": "Some technical fixes also read your own data in Ansvisor, so their tasks can say more:\n\n- **Low AI-readiness pages**: the checks each page fails on its latest Site Audit, the most common first.\n- **Content gaps**: the prompts whose **Target URLs** include the pages, so the tasks open those prompts' AI answers. With none, a task asks what Site Audit found the pages leave unanswered.\n- **Internal links**: up to three of your pages on the same subject to link from. They're matched on the words in their titles and addresses, so check that each fits.\n\nThese are read when the action opens. Nothing is fetched and no AI is used."
         },
         {
           "heading": "The language tasks are written in",

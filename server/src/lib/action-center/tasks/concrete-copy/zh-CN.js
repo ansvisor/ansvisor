@@ -45,6 +45,14 @@ export default {
   'identify_content_gaps.how.check': '检查您的页面回答了其中哪些问题',
   'identify_content_gaps.how.list': '列出您网站上尚无页面回答的问题',
   'identify_content_gaps.doneWhen': '您已有一份简短清单，列出 {q} 中您的网站未回答的问题。',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': '找出 {pages} 未回答的问题',
+  'identify_content_gaps.pages.how.checks':
+    '在 {first} 的网站审计结果中，查看以下检查发现了什么：{checks}',
+  'identify_content_gaps.pages.how.audit': '在 {first} 的网站审计结果中，查看内容检查发现了什么',
+  'identify_content_gaps.pages.how.list':
+    '列出每个页面应回答却未回答的问题，再对其他页面执行同样的操作',
+  'identify_content_gaps.pages.doneWhen': '您已清楚 {pages} 中每个页面需要回答的问题。',
 
   'optimize_content.pageOnly.title': '更新 {page}，让 AI 能够引用它',
   'optimize_content.pageOnly.how.open': '打开 {url}',
@@ -52,6 +60,11 @@ export default {
   'optimize_content.pageOnly.how.faq': '添加一个简短的常见问题，收录买家对此常问的问题',
   'optimize_content.pageOnly.how.publish': '发布更改',
   'optimize_content.pageOnly.doneWhen': '{page} 以直接回答开头，且常见问题已上线。',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': '更新 {pages}，让 AI 能够引用它们',
+  'optimize_content.pages.how.first': '打开 {first}，在前两句话中回答该页面所讲的问题',
+  'optimize_content.pages.how.others': '对其他页面执行同样的操作，然后发布更改',
+  'optimize_content.pages.doneWhen': '{pages} 中的每个页面都以直接回答开头，并有常见问题。',
   'optimize_content.title.page': '更新 {page} 以回答 {subject}',
   'optimize_content.title': '更新应回答 {subject} 的页面',
   'optimize_content.how.answer': '在页面第一段加入对 {q} 的直接回答',
@@ -99,6 +112,12 @@ export default {
   'add_internal_links.how.find': '找到两三个同一主题的您的页面',
   'add_internal_links.how.link': '在每个页面上添加指向 {page} 的链接，并用文字说明它回答什么',
   'add_internal_links.doneWhen': '至少有两个相关页面链接到 {page}。',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': '从同一主题的您的页面开始：{from}',
+  'add_internal_links.pages.title': '从相关页面链接到 {pages}',
+  'add_internal_links.pages.how.find': '找到两三个与 {first} 同一主题的您的页面',
+  'add_internal_links.pages.how.each': '对其他每个页面执行同样的操作',
+  'add_internal_links.pages.doneWhen': '{pages} 中的每个页面都至少有两个相关页面链接到它。',
 
   'publish_content.title.page': '发布 {page} 的更新',
   'publish_content.title.work': '发布 {work}',
@@ -329,6 +348,7 @@ export default {
   'analyze_internal_links.title': '统计您其他页面指向 {pages} 的链接',
   'analyze_internal_links.how.count': { other: '{first} 有 {n} 个内部链接' },
   'analyze_internal_links.how.find': '找出尚未链接到这些页面的相关页面',
+  'analyze_internal_links.how.from': '检查您同一主题的页面是否链接到 {first}：{from}',
   'analyze_internal_links.doneWhen': '您清楚哪些页面应链接到 {pages} 中的每个页面。',
 
   'validate_technical_fix.title': '对 {pages} 重新运行网站审计',
@@ -336,4 +356,55 @@ export default {
   'validate_technical_fix.how.wait': '更改上线后，重新审计每个页面',
   'validate_technical_fix.how.checks': '确认以下检查现已通过：{checks}',
   'validate_technical_fix.doneWhen': '{pages} 上之前未通过的检查现已通过。',
+
+  // The AI traffic tasks (AC queue 2); en.js describes the values.
+  'analyze_ai_traffic.title': '查看 {pages} 的 AI 访问',
+  'analyze_ai_traffic.where': 'AI 引荐流量',
+  'analyze_ai_traffic.how.fell': '{first} 的 AI 访问从 {before} 次降至 {now} 次',
+  'analyze_ai_traffic.how.rose': '{first} 的 AI 访问从 {before} 次增至 {now} 次',
+  'analyze_ai_traffic.how.visits': { other: '{first} 在过去两周有 {n} 次 AI 访问' },
+  'analyze_ai_traffic.how.sources': '大部分来自 {sources}',
+  'analyze_ai_traffic.how.others': '检查其他页面是否有同样的变化',
+  'analyze_ai_traffic.doneWhen': '您清楚 {pages} 的 AI 访问如何变化，以及来自哪里。',
+
+  'analyze_ga4_outcomes.title': '查看 AI 访客在 {pages} 上做了什么',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{first} 的 AI 访问中有 {engaged}% 为互动会话，全站为 {siteEngaged}%',
+  'analyze_ga4_outcomes.how.key': {
+    other:
+      '{first} 从 AI 访问中获得 {n} 个关键事件：每 100 次访问 {keyRate} 个，全站为 {siteKeyRate} 个',
+  },
+  'analyze_ga4_outcomes.how.path': '记下 AI 访客在哪里离开，以及他们首先点击了什么',
+  'analyze_ga4_outcomes.doneWhen': '您清楚 AI 访客在 {pages} 上止步于何处。',
+
+  'improve_cta_path.title': '为 {pages} 上的 AI 访客提供清晰的下一步',
+  'improve_cta_path.how.top': '在 {first} 顶部附近，添加指向访客下一步的链接，例如产品、价格或注册',
+  'improve_cta_path.how.rate':
+    '以全站每 100 次访问 {siteKeyRate} 个关键事件为目标：{first} 目前为 {keyRate} 个',
+  'improve_cta_path.how.others': '对其他页面执行同样的操作',
+  'improve_cta_path.doneWhen': '{pages} 中的每个页面都向 AI 访客指明了下一步去向。',
+
+  'validate_ai_traffic.title': '再次检查 {pages} 的 AI 访问',
+  'validate_ai_traffic.where': 'AI 引荐流量',
+  'validate_ai_traffic.how.compare': { other: '与 {first} 目前的 {n} 次 AI 访问进行对比' },
+  'validate_ai_traffic.how.wait': '更改上线后等待两周',
+  'validate_ai_traffic.doneWhen': '{pages} 的 AI 访问多于现在。',
+
+  'validate_ga4.title': '再次检查 {pages} 来自 AI 访问的关键事件',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': { other: '与 {first} 目前的 {n} 个关键事件进行对比' },
+  'validate_ga4.how.wait': '更改上线后等待两周',
+  'validate_ga4.doneWhen': '{pages} 来自 AI 访问的关键事件多于现在。',
+
+  'review_link_plan.title': '从 {linkSource} 开始，审核建议的链接',
+  'review_link_plan.how.pair': '在 {linkSource} 上添加指向 {linkTarget} 的链接',
+  'review_link_plan.how.anchor': '使用类似 {anchor} 的链接文字',
+  'review_link_plan.how.reason.sells': '{linkTarget} 是您产生销售的页面',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget} 将访问转化为关键事件的效果优于您的大多数页面',
+  'review_link_plan.how.reason.sales_page': '{linkTarget} 是带来销售的页面，例如价格页',
+  'review_link_plan.how.reason.new_page': '{linkTarget} 是新页面，AI 还没有为其带来访问',
+  'review_link_plan.how.others': { other: '用同样的方法检查其余 {n} 个建议链接，不合适的就删掉' },
+  'review_link_plan.doneWhen': '您已保留合适的建议链接，并删掉了其余链接。',
 };

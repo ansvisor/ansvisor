@@ -54,6 +54,15 @@ export default {
   'identify_content_gaps.how.list': 'サイト内のどのページもまだ答えていないものを書き出す',
   'identify_content_gaps.doneWhen':
     '{q}に含まれる疑問のうち、サイトが答えていないものの短いリストがある。',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': '{pages}で答えられていない疑問を見つける',
+  'identify_content_gaps.pages.how.checks':
+    '{first}のサイト監査結果で、次のチェックが見つけた内容を読む：{checks}',
+  'identify_content_gaps.pages.how.audit':
+    '{first}のサイト監査結果で、コンテンツのチェックが見つけた内容を読む',
+  'identify_content_gaps.pages.how.list':
+    '各ページが答えるべきなのに答えていない疑問を書き出し、他のページにも同じ対応をする',
+  'identify_content_gaps.pages.doneWhen': '{pages}のそれぞれで答えるべき疑問がわかっている。',
 
   'optimize_content.pageOnly.title': 'AIが引用できるように{page}を更新する',
   'optimize_content.pageOnly.how.open': '{url}を開く',
@@ -61,6 +70,11 @@ export default {
   'optimize_content.pageOnly.how.faq': '購入者がよく尋ねる質問で短いFAQを追加する',
   'optimize_content.pageOnly.how.publish': '変更を公開する',
   'optimize_content.pageOnly.doneWhen': '{page}が直接的な回答で始まり、FAQが公開されている。',
+  // Several pages and no prompt (AC queue 2).
+  'optimize_content.pages.title': 'AIが引用できるように{pages}を更新する',
+  'optimize_content.pages.how.first': '{first}を開き、そのページが扱う問いに最初の2文で答える',
+  'optimize_content.pages.how.others': '他のページにも同じ対応をしてから、変更を公開する',
+  'optimize_content.pages.doneWhen': '{pages}のそれぞれが直接的な回答で始まり、FAQがある。',
   'optimize_content.title.page': '{subject}に答えるよう{page}を更新する',
   'optimize_content.title': '{subject}に答えるべきページを更新する',
   'optimize_content.how.answer': 'ページの最初の段落に{q}への直接的な回答を追加する',
@@ -115,6 +129,13 @@ export default {
   'add_internal_links.how.link':
     'それぞれに、何に答えるページかがわかる言葉で{page}へのリンクを追加する',
   'add_internal_links.doneWhen': '少なくとも2つの関連ページが{page}にリンクしている。',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': '同じテーマの自社ページから始める：{from}',
+  'add_internal_links.pages.title': '関連ページから{pages}へリンクする',
+  'add_internal_links.pages.how.find': '{first}と同じテーマの自社ページを2〜3件見つける',
+  'add_internal_links.pages.how.each': '他の各ページにも同じ対応をする',
+  'add_internal_links.pages.doneWhen':
+    '{pages}のそれぞれに、少なくとも2つの関連ページがリンクしている。',
 
   'publish_content.title.page': '{page}の更新を公開する',
   'publish_content.title.work': '{work}を公開する',
@@ -375,6 +396,8 @@ export default {
   'analyze_internal_links.title': '他の自社ページから{pages}へのリンク数を数える',
   'analyze_internal_links.how.count': { other: '{first}の内部リンクは{n}件' },
   'analyze_internal_links.how.find': 'まだこれらのページにリンクしていない関連ページを見つける',
+  'analyze_internal_links.how.from':
+    '同じテーマの自社ページが{first}にリンクしているかを確認する：{from}',
   'analyze_internal_links.doneWhen': '{pages}のそれぞれにリンクすべきページがわかっている。',
 
   'validate_technical_fix.title': '{pages}でサイト監査を再実行する',
@@ -382,4 +405,60 @@ export default {
   'validate_technical_fix.how.wait': '変更が公開されたら、各ページを再度監査する',
   'validate_technical_fix.how.checks': '次のチェックに合格するようになったか確認する：{checks}',
   'validate_technical_fix.doneWhen': '{pages}で、不合格だった項目が合格している。',
+
+  // The AI traffic tasks (AC queue 2); en.js describes the values.
+  'analyze_ai_traffic.title': '{pages}へのAI経由の訪問を確認する',
+  'analyze_ai_traffic.where': 'AIリファラルトラフィック',
+  'analyze_ai_traffic.how.fell': '{first}へのAI経由の訪問が{before}件から{now}件に減った',
+  'analyze_ai_traffic.how.rose': '{first}へのAI経由の訪問が{before}件から{now}件に増えた',
+  'analyze_ai_traffic.how.visits': { other: '{first}への直近2週間のAI経由の訪問は{n}件' },
+  'analyze_ai_traffic.how.sources': '大半は{sources}からの訪問',
+  'analyze_ai_traffic.how.others': '他のページも同じように推移したか確認する',
+  'analyze_ai_traffic.doneWhen':
+    '{pages}へのAI経由の訪問がどう変化し、どこから来ているかを把握している。',
+
+  'analyze_ga4_outcomes.title': 'AI経由の訪問者が{pages}で何をしているかを確認する',
+  'analyze_ga4_outcomes.where': 'Google Analytics',
+  'analyze_ga4_outcomes.how.engaged':
+    '{first}へのAI経由の訪問のうち、エンゲージメントのあったセッションは{engaged}%（サイト全体では{siteEngaged}%）',
+  'analyze_ga4_outcomes.how.key': {
+    other:
+      '{first}ではAI経由の訪問からキーイベントが{n}件発生：100訪問あたり{keyRate}件（サイト全体では{siteKeyRate}件）',
+  },
+  'analyze_ga4_outcomes.how.path':
+    'AI経由の訪問者がどこで離脱し、最初に何をクリックしているかをメモする',
+  'analyze_ga4_outcomes.doneWhen': '{pages}でAI経由の訪問者がどこで止まっているかを把握している。',
+
+  'improve_cta_path.title': 'AI経由の訪問者に{pages}で明確な次のステップを示す',
+  'improve_cta_path.how.top':
+    '{first}の上部に、訪問者の次のステップ（商品、料金、登録など）へのリンクを置く',
+  'improve_cta_path.how.rate':
+    'サイト全体の100訪問あたり{siteKeyRate}件のキーイベントを目標にする：{first}は{keyRate}件',
+  'improve_cta_path.how.others': '他のページにも同じ対応をする',
+  'improve_cta_path.doneWhen': '{pages}のそれぞれが、AI経由の訪問者に次に進む先を示している。',
+
+  'validate_ai_traffic.title': '{pages}へのAI経由の訪問を再確認する',
+  'validate_ai_traffic.where': 'AIリファラルトラフィック',
+  'validate_ai_traffic.how.compare': { other: '{first}の現在のAI経由の訪問数（{n}件）と比較する' },
+  'validate_ai_traffic.how.wait': '変更が公開されてから2週間待つ',
+  'validate_ai_traffic.doneWhen': '{pages}へのAI経由の訪問が現在より増えている。',
+
+  'validate_ga4.title': '{pages}へのAI経由の訪問によるキーイベントを再確認する',
+  'validate_ga4.where': 'Google Analytics',
+  'validate_ga4.how.compare': { other: '{first}の現在のキーイベント数（{n}件）と比較する' },
+  'validate_ga4.how.wait': '変更が公開されてから2週間待つ',
+  'validate_ga4.doneWhen': '{pages}へのAI経由の訪問によるキーイベントが現在より増えている。',
+
+  'review_link_plan.title': '{linkSource}から始めて、提案されたリンクを確認する',
+  'review_link_plan.how.pair': '{linkSource}に{linkTarget}へのリンクを追加する',
+  'review_link_plan.how.anchor': '{anchor}のようなリンクテキストを使う',
+  'review_link_plan.how.reason.sells': '{linkTarget}は売上が発生するページ',
+  'review_link_plan.how.reason.converts':
+    '{linkTarget}は、ほとんどの自社ページより訪問をキーイベントにつなげている',
+  'review_link_plan.how.reason.sales_page': '{linkTarget}は料金ページなど、販売につながるページ',
+  'review_link_plan.how.reason.new_page': '{linkTarget}は新しいページで、AIからの訪問はまだない',
+  'review_link_plan.how.others': {
+    other: '他に提案された{n}件のリンクも同じように確認し、合わないものは外す',
+  },
+  'review_link_plan.doneWhen': '提案されたリンクのうち合うものを残し、残りを外している。',
 };
