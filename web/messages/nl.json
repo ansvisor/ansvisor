@@ -3887,23 +3887,11 @@
         "description": "De zichtbaarheid verbetert voor deze prompts, maar heeft het volledige potentieel nog niet bereikt.",
         "goal": "Bouw voort op content die tractie begint te krijgen."
       },
-      "expand_brand_associations": {
-        "title": "Versterk merkassociaties voor {targets}",
-        "titleGeneric": "Merkassociaties uitbreiden",
-        "description": "Uw merk wordt nog te weinig geassocieerd met de onderwerpen of kenmerken die u wilt claimen.",
-        "goal": "Word genoemd in antwoorden over de onderwerpen die u wilt claimen."
-      },
       "convert_search_demand": {
         "title": "Breid AI-zichtbaarheid uit voor {targets} die al zoekvraag genereren",
         "titleGeneric": "Zoekvraag omzetten in AI-zichtbaarheid",
         "description": "Deze zoekopdrachten leveren vertoningen op in Google, maar de bijbehorende AI-prompts tonen geen zichtbaarheid.",
         "goal": "Vertaal uw zoekvraag naar AI-antwoorden."
-      },
-      "expand_organic_pages": {
-        "title": "Breid AI-zichtbaarheid uit voor {targets} die goed presteren in zoekresultaten",
-        "titleGeneric": "Goed presterende organische pagina's uitbreiden naar AI",
-        "description": "Pagina's die goed presteren in organische zoekresultaten hebben een zwakke aanwezigheid in AI.",
-        "goal": "Maak uw beste organische pagina's zichtbaar in AI-antwoorden."
       },
       "scale_ai_landing_pages": {
         "title": "Schaal {targets} die AI-verkeer van hoge kwaliteit opleveren",
@@ -4119,12 +4107,6 @@
         "titleGeneric": "Verbroken citatiedoelen herstellen",
         "description": "Uw pagina's die door AI-antwoorden worden geciteerd, zijn niet beschikbaar.",
         "goal": "Houd geciteerde pagina's bereikbaar."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Inconsistente merkinformatie corrigeren",
-        "titleGeneric": "Inconsistente merkinformatie corrigeren",
-        "description": "AI-antwoorden spreken elkaar tegen over uw merk.",
-        "goal": "Geef engines één consistent beeld van uw merk."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Verbeter {targets} die ondermaats presteren voor AI-verkeer",

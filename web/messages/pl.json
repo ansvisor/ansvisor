@@ -3881,23 +3881,11 @@
         "description": "Widoczność dla tych Promptów rośnie, ale nie osiągnęła jeszcze pełnego potencjału.",
         "goal": "Rozwijaj treści, które zaczynają przynosić sukcesy."
       },
-      "expand_brand_associations": {
-        "title": "Wzmocnij skojarzenia z marką w {targets}",
-        "titleGeneric": "Rozszerz skojarzenia z marką",
-        "description": "Twoja marka jest zbyt słabo kojarzona z tematami lub cechami, na których Ci zależy.",
-        "goal": "Pojawiaj się z nazwy w odpowiedziach na tematy, które chcesz zdominować."
-      },
       "convert_search_demand": {
         "title": "Zwiększ widoczność w AI dla {targets} generujących już popyt w wyszukiwarce",
         "titleGeneric": "Przekształć popyt z wyszukiwarki w widoczność w AI",
         "description": "Te zapytania generują wyświetlenia w Google, lecz powiązane Prompty w AI nie wykazują widoczności.",
         "goal": "Przenieś popyt z wyszukiwarki do odpowiedzi AI."
-      },
-      "expand_organic_pages": {
-        "title": "Zwiększ widoczność w AI dla {targets} osiągających dobre wyniki w wyszukiwarce",
-        "titleGeneric": "Przenieś skuteczne strony organiczne do AI",
-        "description": "Strony, które osiągają dobre wyniki w wynikach organicznych, mają słabą obecność w AI.",
-        "goal": "Zadbaj o widoczność swoich najlepszych stron organicznych w odpowiedziach AI."
       },
       "scale_ai_landing_pages": {
         "title": "Skaluj {targets} generujące wysokiej jakości ruch z AI",
@@ -4113,12 +4101,6 @@
         "titleGeneric": "Napraw niedziałające strony docelowe cytowań",
         "description": "Twoje strony cytowane w odpowiedziach AI są niedostępne.",
         "goal": "Utrzymuj cytowane strony w stanie dostępności."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Popraw niespójne informacje o marce",
-        "titleGeneric": "Popraw niespójne informacje o marce",
-        "description": "Odpowiedzi AI wykluczają się wzajemnie w informacjach o Twojej marce.",
-        "goal": "Dostarcz silnikom spójny obraz swojej marki."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Usprawnij {targets}, które osiągają słabe wyniki dla ruchu z AI",

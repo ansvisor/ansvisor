@@ -64,6 +64,7 @@ import { logger } from '../logger.js';
 import { captureWorkspaceEvent } from '../core-loop-events.js';
 import { resolve } from '../../config/action-engine.js';
 import { isEligible, loadDefinitions } from './definitions/index.js';
+import { collectTargets, coverageKey } from './definitions/_helpers.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { netAction } from './net-action.js';
@@ -156,6 +157,23 @@ function groupByKind(signals) {
     byKind.set(signal.kind, [...(byKind.get(signal.kind) ?? []), signal]);
   }
   return byKind;
+}
+
+/**
+ * What a fallback definition leaves to the rest of its category (F01, AC
+ * queue 0): every target tonight's open signals give the others that can run
+ * here. A page a specific fix names is that fix's, whether or not an action
+ * holds it yet.
+ */
+export function coveredTargets(fallback, definitions, signals, available) {
+  const keys = new Set();
+  for (const other of definitions) {
+    if (other === fallback || other.fallback || other.enabled === false) continue;
+    if (other.category !== fallback.category || !isEligible(other, available)) continue;
+    const matched = signals.filter((signal) => other.signalKinds.includes(signal.kind));
+    for (const target of collectTargets(groupByKind(matched))) keys.add(coverageKey(target));
+  }
+  return keys;
 }
 
 async function logEvent(actionId, event, data = {}) {
@@ -613,7 +631,12 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       .sort((a, b) => IMPACT_RANK[b] - IMPACT_RANK[a])[0];
     const payload = {
       signalCount: unclaimed.length,
-      ...definition.payload(groupByKind(unclaimed)),
+      ...definition.payload(
+        groupByKind(unclaimed),
+        definition.fallback
+          ? { covered: coveredTargets(definition, definitions, openSignals ?? [], available) }
+          : undefined,
+      ),
     };
 
     const existing = waiting.get(definition.id);

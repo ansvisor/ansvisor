@@ -3835,23 +3835,11 @@
         "description": "在这些 Prompt 上的可见度正在提升，但尚未充分发挥潜力。",
         "goal": "巩固初见成效的内容优势。"
       },
-      "expand_brand_associations": {
-        "title": "增强与 {targets} 的品牌关联",
-        "titleGeneric": "拓展品牌关联",
-        "description": "您的品牌与您期望主导的主题或特质之间的关联度不足。",
-        "goal": "在您期望主导的主题相关回答中被提及。"
-      },
       "convert_search_demand": {
         "title": "为已带来搜索需求的 {targets} 拓展 AI 可见度",
         "titleGeneric": "将搜索需求转化为 AI 可见度",
         "description": "这些查询在 Google 中获得了展示次数，但相关的 AI Prompt 却没有任何可见度。",
         "goal": "将您的搜索需求延伸至 AI 回答中。"
-      },
-      "expand_organic_pages": {
-        "title": "为在搜索中表现出色的 {targets} 拓展 AI 可见度",
-        "titleGeneric": "将高表现自然搜索页面拓展至 AI",
-        "description": "在自然搜索中表现出色的页面在 AI 中的可见度较弱。",
-        "goal": "让您表现出色的自然搜索页面出现在 AI 回答中。"
       },
       "scale_ai_landing_pages": {
         "title": "拓展带来高质量 AI 流量的 {targets}",
@@ -4067,12 +4055,6 @@
         "titleGeneric": "修复失效引用目标",
         "description": "被 AI 回答引用的页面无法访问。",
         "goal": "确保被引用的页面始终可访问。"
-      },
-      "fix_brand_inconsistency": {
-        "title": "修复不一致的品牌信息",
-        "titleGeneric": "修复不一致的品牌信息",
-        "description": "不同 AI 回答中关于您品牌的信息相互矛盾。",
-        "goal": "向引擎提供统一且一致的品牌叙述。"
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "优化在 AI 流量方面表现欠佳的 {targets}",

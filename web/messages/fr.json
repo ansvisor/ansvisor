@@ -3891,23 +3891,11 @@
         "description": "La Visibilité s'améliore sur ces Prompts mais n'a pas encore atteint son potentiel.",
         "goal": "Capitaliser sur le Contenu qui commence à porter ses fruits."
       },
-      "expand_brand_associations": {
-        "title": "Renforcer les associations de marque sur {targets}",
-        "titleGeneric": "Développer les associations de marque",
-        "description": "Votre marque est trop peu associée aux sujets ou attributs que vous souhaitez préempter.",
-        "goal": "Être cité dans les réponses sur les sujets que vous souhaitez préempter."
-      },
       "convert_search_demand": {
         "title": "Développer la Visibilité IA pour {targets} qui génèrent déjà une demande de recherche",
         "titleGeneric": "Convertir la demande de recherche en Visibilité IA",
         "description": "Ces requêtes génèrent des impressions sur Google, mais les Prompts IA associés ne montrent aucune Visibilité.",
         "goal": "Transposer votre demande de recherche dans les réponses IA."
-      },
-      "expand_organic_pages": {
-        "title": "Développer la Visibilité IA pour {targets} performants en recherche",
-        "titleGeneric": "Étendre les pages organiques performantes à l'IA",
-        "description": "Les pages performantes en recherche organique ont une faible présence dans l'IA.",
-        "goal": "Rendre vos meilleures pages organiques visibles dans les réponses IA."
       },
       "scale_ai_landing_pages": {
         "title": "Développer {targets} générant un trafic IA de haute qualité",
@@ -4123,12 +4111,6 @@
         "titleGeneric": "Corriger les cibles de citation brisées",
         "description": "Vos pages citées par les réponses IA sont inaccessibles.",
         "goal": "Garder les pages citées accessibles."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Corriger les incohérences sur la marque",
-        "titleGeneric": "Corriger les incohérences sur la marque",
-        "description": "Les réponses IA se contredisent au sujet de votre marque.",
-        "goal": "Offrir aux moteurs une version cohérente de votre marque."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Améliorer {targets} qui sous-performent pour le trafic IA",

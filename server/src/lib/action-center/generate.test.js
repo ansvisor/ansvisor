@@ -1751,3 +1751,88 @@ describe('slot keys', () => {
     expect(opensExtraCycle([{ impact: 'medium' }])).toBe(false);
   });
 });
+
+/**
+ * AC queue 0 (12-10): definitions that planned the same work are merged, and
+ * F01 is the fixes' fallback.
+ */
+describe('merged and fallback definitions', () => {
+  const created = (writes) =>
+    writes.inserted.filter((w) => w.table === 'actions').flatMap((w) => w.rows);
+
+  it('gives a gaining competitor one action, from the pulse and the library alike', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'surge',
+          kind: 'competitor_surge',
+          payload: { competitorId: 'c1', competitorName: 'Rival' },
+        }),
+        signal({
+          id: 'momentum',
+          kind: 'competitor_momentum',
+          impact: 'medium',
+          payload: { targets: [{ id: 'c1', label: 'Rival' }] },
+        }),
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    expect(created(writes)).toHaveLength(1);
+    expect(created(writes)[0]).toMatchObject({
+      kind: 'respond_to_competitor_momentum',
+      // The surge's impact still counts.
+      impact: 'high',
+      payload: { targetCount: 1, competitorNames: ['Rival'] },
+    });
+    expect(created(writes)[0].baseline.signals).toHaveLength(2);
+  });
+
+  const lowScores = (...urls) =>
+    signal({
+      id: 'low',
+      kind: 'audit_low_score',
+      impact: 'medium',
+      payload: { urls: urls.map((url) => ({ url, score: 0.3 })) },
+    });
+  const structuredData = (url) =>
+    signal({
+      id: 'schema',
+      kind: 'structured_data_issue',
+      impact: 'medium',
+      payload: { targets: [{ id: url, label: url }] },
+    });
+
+  it('lists only the low-scoring pages no specific fix names', async () => {
+    const writes = mockDb({
+      signals: [
+        lowScores('https://a.example/x/', 'https://a.example/y'),
+        structuredData('https://a.example/x'),
+      ],
+    });
+
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    const byKind = new Map(created(writes).map((row) => [row.kind, row]));
+    expect(byKind.get('fix_structured_data')?.payload.targets).toEqual([
+      { id: 'https://a.example/x', label: 'https://a.example/x' },
+    ]);
+    expect(byKind.get('fix_low_scores')?.payload).toMatchObject({
+      targets: [{ id: 'https://a.example/y' }],
+      pageCount: 1,
+    });
+  });
+
+  it('keeps the low scores a signal when a specific fix names every page', async () => {
+    const writes = mockDb({
+      signals: [lowScores('https://a.example/x'), structuredData('https://a.example/x')],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(created(writes).map((row) => row.kind)).toEqual(['fix_structured_data']);
+    expect(summary.held).toBe(1);
+  });
+});

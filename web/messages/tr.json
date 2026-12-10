@@ -3879,23 +3879,11 @@
         "description": "Bu Prompt'larda Görünürlük artıyor ancak henüz potansiyeline ulaşmadı.",
         "goal": "Kazanmaya başlayan İçerik üzerine inşa edin."
       },
-      "expand_brand_associations": {
-        "title": "{targets} genelinde marka çağrışımlarını güçlendirin",
-        "titleGeneric": "Marka çağrışımlarını genişletin",
-        "description": "Markanız, sahiplenmek istediğiniz konular veya niteliklerle yeterince ilişkilendirilmiyor.",
-        "goal": "Sahiplenmek istediğiniz konularla ilgili yanıtlarda adınızın geçmesini sağlayın."
-      },
       "convert_search_demand": {
         "title": "Halihazırda arama talebi oluşturan {targets} için AI Görünürlüğünü genişletin",
         "titleGeneric": "Arama talebini AI Görünürlüğüne dönüştürün",
         "description": "Bu sorgular Google üzerinde gösterim alıyor ve ilgili AI Promptları hiçbir Görünürlük göstermiyor.",
         "goal": "Arama talebinizi AI yanıtlarına taşıyın."
-      },
-      "expand_organic_pages": {
-        "title": "Aramada performans gösteren {targets} için AI Görünürlüğünü genişletin",
-        "titleGeneric": "Yüksek performanslı organik sayfaları AI'a genişletin",
-        "description": "Organik aramada performans gösteren sayfaların AI varlığı zayıf.",
-        "goal": "En iyi organik sayfalarınızı AI yanıtlarında görünür kılın."
       },
       "scale_ai_landing_pages": {
         "title": "Yüksek kaliteli AI trafiği getirenleri büyütün: {targets}",
@@ -4111,12 +4099,6 @@
         "titleGeneric": "Bozuk atıf hedeflerini düzeltin",
         "description": "AI yanıtlarının Atıflar verdiği sayfalarınıza ulaşılamıyor.",
         "goal": "Atıf yapılan sayfaları erişilebilir tutun."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Tutarsız marka bilgilerini düzeltin",
-        "titleGeneric": "Tutarsız marka bilgilerini düzeltin",
-        "description": "AI yanıtları markanız hakkında birbiriyle çelişiyor.",
-        "goal": "Motorlara markanız hakkında tutarlı tek bir açıklama sunun."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "AI trafiğinde düşük performans gösterenleri iyileştirin: {targets}",

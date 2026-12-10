@@ -3862,23 +3862,11 @@
         "description": "이들 Prompt의 가시성이 개선되고 있으나 아직 잠재력에 도달하지 못했습니다.",
         "goal": "성과를 내기 시작한 콘텐츠를 기반으로 더 큰 성장을 이끄세요."
       },
-      "expand_brand_associations": {
-        "title": "{targets} 전반에서 브랜드 연계성 강화",
-        "titleGeneric": "브랜드 연계성 확장",
-        "description": "점유하고자 하는 주제나 속성과 귀하의 브랜드 간 연계성이 부족합니다.",
-        "goal": "점유하고자 하는 주제 관련 답변에서 브랜드가 직접 언급되도록 하세요."
-      },
       "convert_search_demand": {
         "title": "이미 검색 수요를 이끌고 있는 {targets}의 AI 가시성 확장",
         "titleGeneric": "검색 수요를 AI 가시성으로 전환",
         "description": "이 검색어들은 Google에서 노출 수를 확보하고 있으나, 관련 AI Prompt에서는 가시성이 전혀 나타나지 않습니다.",
         "goal": "기존 검색 수요를 AI 답변으로 이어지게 하세요."
-      },
-      "expand_organic_pages": {
-        "title": "검색에서 성과를 내고 있는 {targets}의 AI 가시성 확장",
-        "titleGeneric": "성과가 우수한 자연 검색 페이지를 AI로 확장",
-        "description": "자연 검색에서 우수한 성과를 내는 페이지의 AI 내 입지가 미미합니다.",
-        "goal": "최고의 자연 검색 페이지가 AI 답변에 노출되도록 하세요."
       },
       "scale_ai_landing_pages": {
         "title": "양질의 AI 트래픽을 유도하는 {targets} 확장",
@@ -4094,12 +4082,6 @@
         "titleGeneric": "깨진 인용 대상 수정하기",
         "description": "AI 답변에서 인용한 페이지에 접근할 수 없습니다.",
         "goal": "인용된 페이지의 접근성을 유지합니다."
-      },
-      "fix_brand_inconsistency": {
-        "title": "일관되지 않은 브랜드 정보 수정하기",
-        "titleGeneric": "일관되지 않은 브랜드 정보 수정하기",
-        "description": "브랜드에 대한 AI 답변 내용이 서로 모순됩니다.",
-        "goal": "엔진에 브랜드에 대한 일관된 설명을 제공합니다."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "AI 트래픽 성과가 저조한 {targets} 개선하기",

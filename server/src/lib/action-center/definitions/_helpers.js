@@ -39,6 +39,14 @@ export function targetKey(target) {
 }
 
 /**
+ * A target's key as a fallback definition compares it with the others'
+ * (generate.js): an address with or without its trailing slash is one page.
+ */
+export function coverageKey(target) {
+  return targetKey(target).replace(/\/+$/, '');
+}
+
+/**
  * Every target across the matched signals, once each: the ones the signals
  * name first, with their labels, then those a bigger group lists only by id
  * (`targetIds`, AC-009), so the count is the whole group's.
@@ -71,8 +79,9 @@ export function collectTargets(byKind) {
  * optimises what exists — the conservative choice, since creating a page
  * that duplicates one is worse than improving it.
  */
-export function targetPayload(byKind, entity, extra = {}) {
-  const targets = collectTargets(byKind);
+export function targetPayload(byKind, entity, extra = {}, { except } = {}) {
+  // Those another definition covers tonight, where this one is a fallback.
+  const targets = collectTargets(byKind).filter((target) => !except?.has(coverageKey(target)));
   const mapped = targets.filter((t) => typeof t.mapped === 'boolean');
   // The ones a signal named, to show; every target's key once there are more
   // (AC-009: the action keeps the whole list it counts, in action_entities).

@@ -3891,23 +3891,11 @@
         "description": "Die Sichtbarkeit bei diesen Prompts verbessert sich, hat ihr Potenzial jedoch noch nicht ausgeschöpft.",
         "goal": "Bauen Sie auf Inhalten auf, die erste Erfolge erzielen."
       },
-      "expand_brand_associations": {
-        "title": "Markenassoziationen bei {targets} stärken",
-        "titleGeneric": "Markenassoziationen erweitern",
-        "description": "Ihre Marke wird zu wenig mit den Themen oder Attributen assoziiert, die Sie besetzen möchten.",
-        "goal": "Werden Sie in Antworten zu den Themen genannt, die Sie besetzen möchten."
-      },
       "convert_search_demand": {
         "title": "KI-Sichtbarkeit für {targets} ausbauen, die bereits Suchnachfrage generieren",
         "titleGeneric": "Suchnachfrage in KI-Sichtbarkeit umwandeln",
         "description": "Diese Suchanfragen erzielen Impressionen bei Google, und die zugehörigen KI-Prompts weisen keine Sichtbarkeit auf.",
         "goal": "Übertragen Sie Ihre Suchnachfrage in KI-Antworten."
-      },
-      "expand_organic_pages": {
-        "title": "KI-Sichtbarkeit für {targets} ausbauen, die in der Suche erfolgreich sind",
-        "titleGeneric": "Erfolgreiche organische Seiten für KI erschließen",
-        "description": "Seiten, die in der organischen Suche erfolgreich sind, haben eine schwache KI-Präsenz.",
-        "goal": "Machen Sie Ihre besten organischen Seiten in KI-Antworten sichtbar."
       },
       "scale_ai_landing_pages": {
         "title": "{targets} skalieren, die hochwertigen KI-Traffic generieren",
@@ -4123,12 +4111,6 @@
         "titleGeneric": "Fehlerhafte Zitierungsziele beheben",
         "description": "Ihre von KI-Antworten zitierten Seiten sind nicht erreichbar.",
         "goal": "Zitierte Seiten erreichbar halten."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Widersprüchliche Markeninformationen beheben",
-        "titleGeneric": "Widersprüchliche Markeninformationen beheben",
-        "description": "KI-Antworten widersprechen sich bezüglich Ihrer Marke.",
-        "goal": "Suchmaschinen ein einheitliches Bild Ihrer Marke vermitteln."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "{targets} optimieren, die bei KI-Traffic unterdurchschnittlich abschneiden",
