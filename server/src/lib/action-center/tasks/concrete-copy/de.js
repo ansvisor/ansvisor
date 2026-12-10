@@ -794,4 +794,133 @@ export default {
     'Sie wissen, welche Seiten von {site} KI zitiert, ohne dass sie Sie nennen, und wen sie stattdessen nennen.',
   'strengthen_reference_asset.how.site':
     'Fakten, Zahlen und Vergleiche ergänzen, die {site} zitieren könnte',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    one: '{query} hatte in der letzten Woche {impressions} Impressionen und {clicks} Klick in Google',
+    other:
+      '{query} hatte in der letzten Woche {impressions} Impressionen und {clicks} Klicks in Google',
+  },
+  'search.position': 'Ihr Ergebnis steht im Schnitt auf Position {position}',
+  'search.ctr':
+    '{ctr} % der Suchenden klicken auf Ihr Ergebnis, auf dieser Position sind es üblicherweise etwa {expected} %',
+  'search.decline': {
+    one: 'Die Klicks sind gegenüber der Vorwoche von {before} auf {now} gesunken',
+    other: 'Die Klicks sind gegenüber der Vorwoche von {before} auf {now} gesunken',
+  },
+  'search.prompt': 'Die Suchanfrage passt zu Ihrem Prompt {prompt}',
+  'search.figure.fanout': {
+    one: 'KI hat bei der Antwort auf {n} Ihrer Prompts nach {query} gesucht, und diese Antwort nennt Sie nicht',
+    other:
+      'KI hat bei den Antworten auf {n} Ihrer Prompts nach {query} gesucht, und keine dieser Antworten nennt Sie',
+  },
+  'search.rival': {
+    one: '{competitor} wird in {n} der {read} neuesten Antworten genannt, für die nach {query} gesucht wurde',
+    other:
+      '{competitor} wird in {n} der {read} neuesten Antworten genannt, für die nach {query} gesucht wurde',
+  },
+  'search.others': 'Danach {queries}',
+  'queries.more': { one: '{list} und {n} weitere', other: '{list} und {n} weitere' },
+  'search.others.count': {
+    one: 'Danach die andere Suchanfrage',
+    other: 'Danach die {n} anderen Suchanfragen',
+  },
+
+  'analyze_gsc_demand.title': 'Prüfen, wie in Google nach {query} gesucht wird',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'Sie wissen, wie oft nach {query} gesucht wird, wie oft auf Ihr Ergebnis geklickt wird und welcher Prompt die Suchanfrage trackt.',
+
+  'analyze_gsc_ctr.title':
+    'Herausfinden, warum bei {query} wenige Suchende auf Ihr Ergebnis klicken',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'In Google nach {query} suchen und Titel und Beschreibung Ihres Ergebnisses lesen',
+  'analyze_gsc_ctr.how.compare':
+    'Mit den Ergebnissen über Ihrem vergleichen: Was versprechen sie, was Ihres nicht verspricht?',
+  'analyze_gsc_ctr.doneWhen': 'Sie wissen, was Sie an Titel und Beschreibung für {query} ändern.',
+
+  'map_queries_to_prompts.title': 'Jede Suchanfrage dem Prompt zuordnen, der sie trackt',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} passt zu Ihrem Prompt {prompt}',
+  'map_queries_to_prompts.how.none':
+    'Für {query} gibt es noch keinen Prompt: einen hinzufügen, der genau das fragt',
+  'map_queries_to_prompts.how.rest': {
+    one: 'Die andere Suchanfrage genauso prüfen',
+    other: 'Die {n} anderen Suchanfragen genauso prüfen',
+  },
+  'map_queries_to_prompts.doneWhen':
+    'Jede Suchanfrage hat einen Prompt, der sie in KI-Antworten trackt.',
+
+  'validate_gsc.title': 'Die Google-Klicks für {query} prüfen',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Zwei Wochen warten, nachdem Ihre Änderungen live sind',
+  'validate_gsc.how.compare': 'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_gsc.doneWhen': 'Die Klicks für {query} halten sich oder steigen.',
+  'validate_gsc.doneWhen.back': {
+    one: 'Die Klicks für {query} sind wieder bei {clicksBefore} pro Woche.',
+    other: 'Die Klicks für {query} sind wieder bei {clicksBefore} pro Woche.',
+  },
+  'validate_gsc.doneWhen.ctr':
+    'Mehr als {ctr} % der Suchenden klicken bei {query} auf Ihr Ergebnis.',
+
+  'analyze_fanout_gap.title': 'Prüfen, was KI findet, wenn sie nach {query} sucht',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'KI hat diese Suche bei der Antwort auf {list} ausgeführt',
+  'analyze_fanout_gap.how.pages':
+    'Diese Antworten öffnen und notieren, welche Seiten die Suche gefunden hat und ob eine davon Ihre ist',
+  'analyze_fanout_gap.doneWhen':
+    'Sie wissen, welche Seiten KI für {query} findet und ob eine davon Ihre ist.',
+
+  'prioritize_targets.search.title': 'Mit der Suchanfrage {query} beginnen',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen':
+    'Sie haben die Reihenfolge, in der Sie die Suchanfragen bearbeiten.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'Sie werden in {now} % der KI-Antworten am Standort {region} genannt, gegenüber {before} % am Standort {best}',
+  'place.platformGap':
+    '{platform} nennt oder zitiert Sie bei {now} % Ihrer Prompts, {best} bei {before} %',
+  'place.platformFall':
+    '{platform} nannte Sie in der Vorwoche in {before} % der Antworten, diese Woche in {now} %',
+  'paid.figure':
+    'Ihre Ausgaben in Google Ads für die Suchbegriffe dieses Prompts sind in den letzten 30 Tagen von {before} auf {now} gestiegen',
+  'paid.clicks': {
+    one: 'Diese Anzeigen erhielten {n} Klick',
+    other: 'Diese Anzeigen erhielten {n} Klicks',
+  },
+  'paid.terms': 'Die Suchbegriffe: {terms}',
+  'analyze_country_gap.title': 'Herausfinden, warum KI Sie am Standort {region} seltener nennt',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Mit den Prompts beginnen, die KI am Standort {region} beantwortet, ohne Sie zu nennen: {list}',
+  'analyze_country_gap.how.compare':
+    'Deren Antworten an den Standorten {region} und {bestRegion} vergleichen: notieren, welche Quellen und Marken jede zitiert',
+  'analyze_country_gap.how.cited':
+    'Die Quellen und Marken notieren, die die Antworten am Standort {region} zitieren',
+  'analyze_country_gap.how.local':
+    'Prüfen, ob Ihre Seiten Kunden am Standort {region} ansprechen: lokale Preise, Lieferung, Sprachen und Beispiele',
+  'analyze_country_gap.doneWhen':
+    'Sie wissen, was die Antworten am Standort {region} zitieren und Ihre Seiten nicht abdecken.',
+  'validate_country_visibility.title': 'Prüfen, ob KI Sie am Standort {region} häufiger nennt',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Zwei Wochen warten, nachdem Ihre Änderungen live sind',
+  'validate_country_visibility.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'validate_country_visibility.doneWhen':
+    'KI-Antworten am Standort {region} nennen Sie häufiger als beim Öffnen der Aktion.',
+  'validate_country_visibility.doneWhen.more':
+    'Mehr als {rateNow} % der KI-Antworten am Standort {region} nennen Sie.',
+  'validate_platform_visibility.how.compare':
+    'Mit dem Stand beim Öffnen der Aktion vergleichen: {figure}',
+  'review_paid_overlap.title': 'Ihre Ausgaben in Google Ads für {paidPrompt} prüfen',
+  'review_paid_overlap.where': 'Anzeigen',
+  'review_paid_overlap.how.check':
+    'KI-Antworten nennen Sie dafür schon weit oben: prüfen, ob die Anzeigen Verkäufe bringen, die diese Antworten nicht bringen',
+  'review_paid_overlap.how.decide':
+    'Die Gebote senken oder die Suchbegriffe zwei Wochen pausieren und Ihre Verkäufe beobachten',
+  'review_paid_overlap.doneWhen':
+    'Sie haben entschieden, die Ausgaben für {paidPrompt} beizubehalten, zu senken oder zu pausieren.',
 };

@@ -20381,6 +20381,7 @@
       "executive_summary": "Directie",
       "competitor_benchmark": "Concurrenten",
       "citation_sources": "Citaties",
+      "board_report": "Bestuur",
       "custom": "Aangepast"
     },
     "scheduled": {
@@ -20444,6 +20445,10 @@
       "citation_sources": {
         "name": "Citatie- en bronnenrapport",
         "description": "Welke domeinen en brontypen AI-engines citeren rond uw merk."
+      },
+      "board_report": {
+        "name": "Bestuursrapport",
+        "description": "Eén pagina voor uw bestuur: KPI's, trend, share of voice, AI-verkeer en AI-omzet."
       }
     },
     "sections": {
@@ -20455,6 +20460,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "AI-verkeer",
+      "aiRevenue": "AI-omzet",
       "aiPipeline": "AI-gegenereerde pipeline",
       "shoppingVisibility": "Productzichtbaarheid",
       "auditScore": "Auditscore",
@@ -20514,6 +20520,11 @@
     "aiTrafficNew": "nieuw",
     "aiTrafficLowSample": "Kleine steekproef",
     "aiTrafficLowSampleHint": "Minder dan 30 bezoeken in deze periode of de vorige, waardoor een procentuele verandering een vertekend beeld zou geven.",
+    "aiRevenue": {
+      "title": "AI-omzet",
+      "from": "Uit Google Analytics",
+      "line": "Wat {sessions, plural, one {# AI-sessie} other {# AI-sessies}} kochten, in de valuta van de Analytics-property · {before} in de periode ervoor"
+    },
     "shoppingVisibility": "Productzichtbaarheid",
     "auditScore": "Site-auditscore",
     "auditedOn": "Gecontroleerd op",
@@ -21113,6 +21124,10 @@
           "name": "Dagelijkse Pulse",
           "description": "Hoe elk brand verscheen in AI-antwoorden: Visibility score, vermeldingen, citaties, highlights en waarschuwingen."
         },
+        "visibility_threshold": {
+          "name": "Visibility score-waarschuwing",
+          "description": "De Visibility score van het brand is onder de grens gezakt die de Admins en Managers hebben ingesteld. Eén keer per daling."
+        },
         "traffic_digest": {
           "name": "Wekelijks overzicht",
           "description": "De AI-bezoeken van vorige week in één regel, met de top drie wijzigingen. Op maandag."
@@ -21199,6 +21214,30 @@
       "loadFailed": "Uw e-mailvoorkeuren konden niet worden geladen.",
       "turnOffAll": "Alle optionele e-mails uitschakelen",
       "turnedOff": "Alle optionele e-mails staan op Uit. Sla de wijzigingen op om dit te behouden."
+    },
+    "visibilityAlerts": {
+      "title": "Visibility score-waarschuwingen",
+      "editors": "Admins en Managers",
+      "description": "Stel een grens in voor de Visibility score van een brand, op 100. Zakt de score van de afgelopen 7 dagen eronder, dan krijgen de mensen van het brand één e-mail. Iedereen kan het uitzetten onder Uw e-mails.",
+      "line": "Waarschuwen onder",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Opslaan",
+      "remove": "Verwijderen",
+      "saved": "Waarschuwingsgrens opgeslagen voor {brand}",
+      "removed": "Waarschuwing verwijderd voor {brand}",
+      "saveFailed": "De waarschuwing kon niet worden opgeslagen. Probeer het opnieuw.",
+      "loadFailed": "De Visibility score-waarschuwingen konden niet worden geladen.",
+      "invalid": "Vul een heel getal van 1 tot 100 in, of laat het leeg voor geen waarschuwing.",
+      "noBrands": "Voeg een brand toe om er een waarschuwing voor in te stellen.",
+      "status": {
+        "none": "Geen waarschuwing ingesteld.",
+        "pending": "Eén keer per dag gecontroleerd, vanaf de volgende dagelijkse controle.",
+        "noAnswers": "Gecontroleerd op {checked}: geen antwoorden in de afgelopen 7 dagen.",
+        "above": "Gecontroleerd op {checked}: score {score}, op of boven de grens.",
+        "below": "Gecontroleerd op {checked}: score {score}, onder de grens. De e-mail gaat bij de volgende dagelijkse controle.",
+        "alerted": "E-mail verstuurd op {sent}. Geen andere zolang de score onder {threshold} blijft; de waarschuwing staat weer klaar zodra hij terug is."
+      }
     },
     "outsideEmails": {
       "title": "Verzenden naar mensen buiten de workspace",
@@ -23031,6 +23070,9 @@
         "owner": "Eigenaar",
         "visibility": "Zichtbaarheid · {weeks} weken",
         "change": "Verandering",
+        "aiRevenue": "AI-omzet · {weeks} weken",
+        "aiRevenueWhy": "Waar de AI-omzet vandaan komt",
+        "aiRevenueInfo": "Wat bezoeken van AI-assistenten de afgelopen {weeks} weken kochten, zoals Google Analytics aankopen vastlegt. Elk merk staat in zijn eigen Analytics-valuta, dus merken worden niet opgeteld. De regel eronder vergelijkt met de {weeks} weken ervoor. Een streepje betekent geen Analytics-gegevens of geen aankopen via AI.",
         "lost": "Verloren prompts",
         "actions": "Open acties",
         "report": "Laatste rapport",
@@ -23065,6 +23107,7 @@
       "rowFailed": "De cijfers van dit merk konden niet worden gelezen",
       "trendLabel": "Zichtbaarheid per week: {values}",
       "changeLabel": "{change} punten sinds vorige week",
+      "revenueChangeLabel": "{change} ten opzichte van de weken ervoor",
       "noReport": "Nog geen rapport",
       "footer": "Klik op een rij om de Zichtbaarheid van het merk te openen. De lijn toont de zichtbaarheid van de afgelopen {weeks} weken, elk merk op zijn eigen schaal.",
       "loadFailed": "Het portfolio kon niet worden geladen.",

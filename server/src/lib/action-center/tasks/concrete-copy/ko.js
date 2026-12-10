@@ -718,4 +718,114 @@ export default {
     'AI가 인용하는 {site} 사이트의 페이지 중 우리 브랜드를 언급하지 않는 페이지와, 대신 언급되는 브랜드를 알고 있습니다.',
   'strengthen_reference_asset.how.site':
     '{site} 사이트가 인용할 수 있는 사실, 수치, 비교를 추가하세요',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    other:
+      '{query} 검색어는 지난 1주일 동안 Google에서 노출수 {impressions}회, 클릭수 {clicks}회를 기록했습니다',
+  },
+  'search.position': '우리 검색 결과의 평균 순위는 {position}위입니다',
+  'search.ctr':
+    '검색한 사람 중 {ctr}%가 우리 검색 결과를 클릭하며, 이 순위에서는 보통 약 {expected}%가 클릭합니다',
+  'search.decline': { other: '전주 대비 클릭수가 {before}회에서 {now}회로 줄었습니다' },
+  'search.prompt': '이 검색어는 우리 Prompt {prompt}에 해당합니다',
+  'search.figure.fanout': {
+    other:
+      'AI가 우리 Prompt {n}개에 답변하면서 {query} 검색어로 검색했지만, 우리 브랜드를 언급한 답변은 없습니다',
+  },
+  'search.rival': {
+    other:
+      '{query} 검색어로 검색한 최근 답변 {read}개 중 {n}개에서 {competitor} 브랜드가 언급됩니다',
+  },
+  'search.others': '그다음: {queries}',
+  'queries.more': { other: '{list} 외 {n}개' },
+  'search.others.count': { other: '그다음 나머지 검색어 {n}개' },
+
+  'analyze_gsc_demand.title': 'Google에서 {query} 검색어가 어떻게 검색되는지 확인하기',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    '{query} 검색어가 얼마나 자주 검색되고, 우리 검색 결과가 얼마나 자주 클릭되며, 어떤 Prompt가 이 검색어를 추적하는지 알고 있습니다.',
+
+  'analyze_gsc_ctr.title': '{query} 검색어에서 우리 검색 결과를 클릭하는 사람이 적은 이유 찾기',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Google에서 {query} 검색어로 검색하고 우리 검색 결과의 제목과 설명을 읽으세요',
+  'analyze_gsc_ctr.how.compare':
+    '우리 결과보다 위에 있는 결과와 비교하세요: 그 결과들이 약속하는데 우리 결과는 약속하지 않는 것은 무엇인가요?',
+  'analyze_gsc_ctr.doneWhen': '{query} 검색어에 맞춰 제목과 설명에서 무엇을 바꿀지 알고 있습니다.',
+
+  'map_queries_to_prompts.title': '각 검색어를 추적하는 Prompt와 연결하기',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} 검색어는 우리 Prompt {prompt}에 해당합니다',
+  'map_queries_to_prompts.how.none':
+    '{query} 검색어에는 아직 Prompt가 없습니다: 이 질문을 하는 Prompt를 추가하세요',
+  'map_queries_to_prompts.how.rest': { other: '나머지 검색어 {n}개도 같은 방식으로 확인하세요' },
+  'map_queries_to_prompts.doneWhen': '모든 검색어에 AI 답변에서 이를 추적하는 Prompt가 있습니다.',
+
+  'validate_gsc.title': '{query} 검색어의 Google 클릭수 확인하기',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': '변경 사항이 게시된 후 2주를 기다리세요',
+  'validate_gsc.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_gsc.doneWhen': '{query} 검색어의 클릭수가 유지되거나 늘었습니다.',
+  'validate_gsc.doneWhen.back': {
+    other: '{query} 검색어의 클릭수가 주당 {clicksBefore}회로 돌아왔습니다.',
+  },
+  'validate_gsc.doneWhen.ctr':
+    '{query} 검색어에서 우리 검색 결과를 클릭하는 사람이 {ctr}%를 넘습니다.',
+
+  'analyze_fanout_gap.title': 'AI가 {query} 검색어로 검색할 때 무엇을 찾는지 확인하기',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'AI는 {list}에 답변하면서 이 검색을 했습니다',
+  'analyze_fanout_gap.how.pages':
+    '그 답변을 열고 검색에서 찾은 페이지와, 그중 우리 페이지가 있는지 기록하세요',
+  'analyze_fanout_gap.doneWhen':
+    'AI가 {query} 검색어로 어떤 페이지를 찾는지, 그중 우리 페이지가 있는지 알고 있습니다.',
+
+  'prioritize_targets.search.title': '{query} 검색어부터 시작하기',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': '작업할 검색어의 순서가 정해져 있습니다.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    '{region}에서는 AI 답변의 {now}%가 우리 브랜드를 언급하지만, {best}에서는 {before}%입니다',
+  'place.platformGap':
+    '{platform} 답변은 우리 Prompt의 {now}%에서 우리 브랜드를 언급하거나 인용하지만, {best} 답변은 {before}%입니다',
+  'place.platformFall':
+    '{platform} 답변이 우리 브랜드를 언급한 비율은 전주 {before}%, 이번 주 {now}%입니다',
+  'paid.figure':
+    '이 Prompt의 검색어에 대한 Google Ads 지출이 최근 30일 동안 {before}에서 {now}까지 늘었습니다',
+  'paid.clicks': {
+    other: '이 광고들의 클릭수는 {n}회입니다',
+  },
+  'paid.terms': '검색어: {terms}',
+  'analyze_country_gap.title': '{region}에서 AI가 우리 브랜드를 덜 언급하는 이유 확인하기',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    '{region}에서 AI가 우리 브랜드를 언급하지 않고 답변하는 Prompt부터 시작하세요: {list}',
+  'analyze_country_gap.how.compare':
+    '{region} 및 {bestRegion}의 답변을 비교하고, 각 답변이 인용하는 출처와 브랜드를 기록하세요',
+  'analyze_country_gap.how.cited': '{region} 답변이 인용하는 출처와 브랜드를 기록하세요',
+  'analyze_country_gap.how.local':
+    '우리 페이지가 {region}에 맞춰져 있는지 확인하세요: 현지 가격, 배송, 언어, 예시',
+  'analyze_country_gap.doneWhen':
+    '{region} 답변이 인용하지만 우리 페이지가 다루지 않는 내용을 알고 있습니다.',
+  'validate_country_visibility.title':
+    '{region}에서 AI가 우리 브랜드를 더 자주 언급하는지 확인하기',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': '변경 사항이 게시된 후 2주를 기다리세요',
+  'validate_country_visibility.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'validate_country_visibility.doneWhen':
+    '{region}의 AI 답변이 액션을 시작했을 때보다 더 자주 우리 브랜드를 언급합니다.',
+  'validate_country_visibility.doneWhen.more':
+    '{region}의 AI 답변 중 우리 브랜드를 언급하는 비율이 {rateNow}%를 넘습니다.',
+  'validate_platform_visibility.how.compare': '액션을 시작했을 때와 비교하세요: {figure}',
+  'review_paid_overlap.title': '{paidPrompt}에 대한 Google Ads 지출 검토하기',
+  'review_paid_overlap.where': '광고',
+  'review_paid_overlap.how.check':
+    'AI 답변은 이미 이 Prompt에서 우리 브랜드를 상위에 언급합니다: 광고가 그 답변으로는 얻지 못하는 판매를 가져오는지 확인하세요',
+  'review_paid_overlap.how.decide':
+    '입찰가를 낮추거나 2주 동안 검색어를 일시중지하고 판매 추이를 지켜보세요',
+  'review_paid_overlap.doneWhen':
+    '{paidPrompt}에 대한 지출을 유지할지, 줄일지, 일시중지할지 결정했습니다.',
 };

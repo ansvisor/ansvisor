@@ -84,6 +84,14 @@
       "more": "ve {count} tane daha",
       "button": "{count, plural, one {Denetimi aç} other {Site Denetimi'ni aç}}"
     },
+    "threshold": {
+      "subject": "{brand}: Görünürlük skoru {score}, {threshold} sınırınızın altında",
+      "title": "{brand} markasının Görünürlük skoru {threshold} altına düştü",
+      "line": "{brand} markasının son 7 günlük Görünürlük skoru {score}; bu marka için belirlenen {threshold} uyarı sınırının altında.",
+      "once": "Skor {threshold} altında kaldığı sürece bunu tekrar almayacaksınız. Skor yeniden {threshold} veya üzerine çıkınca, bir sonraki düşüş yine bildirilir.",
+      "button": "Marka Görünürlüğünü aç",
+      "why": "Bunu, {brand} için Görünürlük skoru uyarısı açık olduğu için alıyorsunuz."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} {status}",
       "subjectMany": "{brand}: {count, plural, one {# ajan çalıştırması sona erdi} other {# ajan çalıştırması sona erdi}}",

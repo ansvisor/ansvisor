@@ -1,8 +1,8 @@
 ---
 title: See all your brands on one screen with Portfolio
 route: /dashboard/portfolio
-keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, client, client group, owner, filter by client, filter by owner]
-synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, group brands by client, who looks after this brand, my clients' brands]
+keywords: [portfolio, all brands, every brand, brands overview, compare brands, brand list, brands down, lost prompts, open actions, last report, ai revenue, revenue from ai, client, client group, owner, filter by client, filter by owner]
+synonyms: [see all my brands together, which brand dropped, compare my brands, all brands dashboard, multi-brand view, brands at a glance, how much ai sells for each brand, group brands by client, who looks after this brand, my clients' brands]
 plan: all
 updated: 2026-12-10
 last_checked: 2026-12-10
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src/lib/actions/portfolio.ts]
 ---
-**Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
+**Portfolio** shows every brand of your account on one screen: its visibility, how it moved since last week, its AI revenue, its lost prompts, its open actions and its last report. It's there when you can see two brands or more; the sample brand doesn't count. Open it from **Portfolio**, first in the left menu under the brand menu, or from **All brands** at the top of the brand menu. While you're on Portfolio, the brand menu shows **All brands**.
 
 ## The summary cards
 
@@ -30,6 +30,14 @@ sources: [web/src/app/[locale]/(dashboard)/dashboard/portfolio/page.tsx, web/src
 - **Last report**: the date of the brand's last report, or **No report yet**.
 
 A paused brand has **Paused** beside its name.
+
+## AI revenue
+
+**AI revenue · 4 weeks** shows what visits from AI assistants bought for each brand in the last four weeks, as Google Analytics records purchases. The line under it is the change against the four weeks before, green when it rose and red when it fell. The **(i)** beside the column says the same.
+
+Each brand is in its own Analytics currency, and Analytics doesn't tell us which, so the amount has no currency sign and Portfolio never adds brands up or sorts by it.
+
+**—** means the brand has no Google Analytics data, or no purchases from AI in either period. Connect Analytics in **Settings › Integrations** to fill it in.
 
 ## Group brands by client and owner
 

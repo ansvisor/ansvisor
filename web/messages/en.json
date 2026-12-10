@@ -19994,6 +19994,7 @@
       "executive_summary": "Executive",
       "competitor_benchmark": "Competitors",
       "citation_sources": "Citations",
+      "board_report": "Board",
       "custom": "Custom"
     },
     "scheduled": {
@@ -20057,6 +20058,10 @@
       "citation_sources": {
         "name": "Citation & Sources Report",
         "description": "Which domains and source types AI engines cite around your brand."
+      },
+      "board_report": {
+        "name": "Board Report",
+        "description": "One page for your board: KPIs, trend, share of voice, AI traffic and AI revenue."
       }
     },
     "sections": {
@@ -20068,6 +20073,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "AI Traffic",
+      "aiRevenue": "AI revenue",
       "aiPipeline": "AI-sourced pipeline",
       "shoppingVisibility": "Product Visibility",
       "auditScore": "Audit Score",
@@ -20127,6 +20133,11 @@
     "aiTrafficNew": "new",
     "aiTrafficLowSample": "Low sample",
     "aiTrafficLowSampleHint": "Fewer than 30 visits in this period or the one before, so a % change would mislead.",
+    "aiRevenue": {
+      "title": "AI revenue",
+      "from": "From Google Analytics",
+      "line": "What {sessions, plural, one {# AI session} other {# AI sessions}} bought, in the Analytics property's currency · {before} the period before"
+    },
     "shoppingVisibility": "Product Visibility",
     "auditScore": "Site Audit Score",
     "auditedOn": "Audited on",
@@ -20727,6 +20738,10 @@
           "name": "Daily Pulse",
           "description": "How each brand showed up in AI answers: Visibility score, mentions, citations, highlights and warnings."
         },
+        "visibility_threshold": {
+          "name": "Visibility score alert",
+          "description": "The brand's Visibility score fell below the line its Admins and Managers set. Once per fall."
+        },
         "traffic_digest": {
           "name": "Weekly digest",
           "description": "Last week's AI visits in one line, with the top three changes. Mondays."
@@ -20817,6 +20832,30 @@
       "loadFailed": "Could not load your e-mail choices.",
       "turnOffAll": "Turn off all optional e-mails",
       "turnedOff": "All optional e-mails are set to Off. Save changes to keep it."
+    },
+    "visibilityAlerts": {
+      "title": "Visibility score alerts",
+      "editors": "Admins and Managers",
+      "description": "Set a line for a brand's Visibility score, out of 100. When the score of the last 7 days falls below it, the brand's people get one e-mail. Each person can turn it off under Your e-mails.",
+      "line": "Alert below",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Save",
+      "remove": "Remove",
+      "saved": "Alert line saved for {brand}",
+      "removed": "Alert removed for {brand}",
+      "saveFailed": "Could not save the alert. Please try again.",
+      "loadFailed": "Could not load the Visibility score alerts.",
+      "invalid": "Enter a whole number from 1 to 100, or leave it empty for no alert.",
+      "noBrands": "Add a brand to set an alert for it.",
+      "status": {
+        "none": "No alert set.",
+        "pending": "Checked once a day, from the next daily check.",
+        "noAnswers": "Checked {checked}: no answers in the last 7 days.",
+        "above": "Checked {checked}: score {score}, at or above the line.",
+        "below": "Checked {checked}: score {score}, below the line. The e-mail goes at the next daily check.",
+        "alerted": "E-mail sent {sent}. No other while the score stays below {threshold}; the alert is armed again once it's back."
+      }
     },
     "outsideEmails": {
       "title": "Send to people outside the workspace",
@@ -22649,6 +22688,9 @@
         "owner": "Owner",
         "visibility": "Visibility · {weeks} weeks",
         "change": "Change",
+        "aiRevenue": "AI revenue · {weeks} weeks",
+        "aiRevenueWhy": "Where AI revenue comes from",
+        "aiRevenueInfo": "What visits from AI assistants bought in the last {weeks} weeks, as Google Analytics records purchases. Each brand is in its own Analytics currency, so brands aren't added up. The line below compares it with the {weeks} weeks before. A dash means no Analytics data or no purchases from AI.",
         "lost": "Lost prompts",
         "actions": "Open actions",
         "report": "Last report",
@@ -22683,6 +22725,7 @@
       "rowFailed": "Couldn't read this brand's figures",
       "trendLabel": "Visibility by week: {values}",
       "changeLabel": "{change} points since last week",
+      "revenueChangeLabel": "{change} against the weeks before",
       "noReport": "No report yet",
       "footer": "Click a row to open the brand's Visibility. The line is the last {weeks} weeks' visibility, each brand on its own scale.",
       "loadFailed": "Couldn't load the portfolio.",

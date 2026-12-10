@@ -7,6 +7,8 @@ import {
   filterPortfolio,
   hasPortfolio,
   normalizeClientGroup,
+  revenueChange,
+  revenueWindows,
   sortPortfolio,
   summarizePortfolio,
   weekWindows,
@@ -27,6 +29,7 @@ const brand = (name: string, over: Partial<PortfolioBrand> = {}): PortfolioBrand
   lostPrompts: 0,
   openActions: 2,
   lastReport: null,
+  aiRevenue: null,
   failed: false,
   ...over,
 });
@@ -47,6 +50,31 @@ describe('weekWindows', () => {
       { dayFrom: '2026-11-25', dayTo: '2026-12-01' },
       { dayFrom: '2026-12-02', dayTo: '2026-12-08' },
     ]);
+  });
+});
+
+describe('AI revenue (growth plan item 12)', () => {
+  it('reads the four weeks the line covers and the four before, day for day', () => {
+    const weeks = weekWindows(new Date('2026-12-08T12:00:00Z'));
+    expect(revenueWindows(weeks)).toEqual({
+      current: { dayFrom: '2026-11-11', dayTo: '2026-12-08' },
+      previous: { dayFrom: '2026-10-14', dayTo: '2026-11-10' },
+    });
+  });
+
+  it('crosses a month and a year end without losing a day', () => {
+    const weeks = weekWindows(new Date('2027-01-03T00:30:00Z'));
+    expect(revenueWindows(weeks)).toEqual({
+      current: { dayFrom: '2026-12-07', dayTo: '2027-01-03' },
+      previous: { dayFrom: '2026-11-09', dayTo: '2026-12-06' },
+    });
+  });
+
+  it('gives the change in whole percent, and none with nothing before', () => {
+    expect(revenueChange({ current: 1250.5, previous: 1000 })).toBe(25);
+    expect(revenueChange({ current: 400, previous: 1000 })).toBe(-60);
+    expect(revenueChange({ current: 300, previous: 0 })).toBeNull();
+    expect(revenueChange(null)).toBeNull();
   });
 });
 

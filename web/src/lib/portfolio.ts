@@ -67,8 +67,40 @@ export interface PortfolioBrand {
   openActions: number | null;
   /** When its latest report was made; null with none. */
   lastReport: string | null;
+  /**
+   * What AI visits bought over the last four weeks and the four before
+   * (Google Analytics' purchase revenue, in the property's currency: the sync
+   * keeps no currency code, so brands are never added up). Null without
+   * Analytics data, or with no purchases from AI in either window.
+   */
+  aiRevenue: AiRevenue | null;
   /** Its figures couldn't be read: the row says so. */
   failed: boolean;
+}
+
+export interface AiRevenue {
+  current: number;
+  previous: number;
+}
+
+/**
+ * The AI revenue column's windows: the four weeks the visibility line covers
+ * and the four weeks just before, as whole days.
+ */
+export function revenueWindows(weeks: DayRange[]): { current: DayRange; previous: DayRange } {
+  const current = { dayFrom: weeks[0].dayFrom, dayTo: weeks[weeks.length - 1].dayTo };
+  const days = (Date.parse(current.dayTo) - Date.parse(current.dayFrom)) / DAY_MS + 1;
+  const previousTo = Date.parse(current.dayFrom) - DAY_MS;
+  return {
+    current,
+    previous: { dayFrom: isoDay(previousTo - (days - 1) * DAY_MS), dayTo: isoDay(previousTo) },
+  };
+}
+
+/** Whole percent against the four weeks before; null with nothing before to compare. */
+export function revenueChange(revenue: AiRevenue | null): number | null {
+  if (!revenue || revenue.previous <= 0) return null;
+  return Math.round(((revenue.current - revenue.previous) / revenue.previous) * 100);
 }
 
 export const PORTFOLIO_SORTS = ['drops', 'visibility', 'actions', 'name'] as const;
@@ -84,7 +116,9 @@ function byNumber(a: number | null, b: number | null, direction: 1 | -1): number
 
 /**
  * Drops first (the biggest fall first, then the smallest rise), visibility
- * or open actions highest first, or by name; ties by name.
+ * or open actions highest first, or by name; ties by name. Not by AI revenue:
+ * each brand's amount is in its own Analytics currency, so an order across
+ * brands would compare unlike amounts, as a total would.
  */
 export function sortPortfolio(
   brands: PortfolioBrand[],

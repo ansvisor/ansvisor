@@ -20391,6 +20391,7 @@
       "executive_summary": "Executive",
       "competitor_benchmark": "Wettbewerber",
       "citation_sources": "Zitierungen",
+      "board_report": "Vorstand",
       "custom": "Benutzerdefiniert"
     },
     "scheduled": {
@@ -20454,6 +20455,10 @@
       "citation_sources": {
         "name": "Bericht zu Zitierungen & Quellen",
         "description": "Welche Domains und Quellentypen KI-Engines zu Ihrer Marke zitieren."
+      },
+      "board_report": {
+        "name": "Vorstandsbericht",
+        "description": "Eine Seite für Ihren Vorstand: KPIs, Trend, Share of Voice, KI-Traffic und KI-Umsatz."
       }
     },
     "sections": {
@@ -20465,6 +20470,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "KI-Traffic",
+      "aiRevenue": "KI-Umsatz",
       "aiPipeline": "KI-generierte Pipeline",
       "shoppingVisibility": "Produkt-Sichtbarkeit",
       "auditScore": "Audit-Score",
@@ -20524,6 +20530,11 @@
     "aiTrafficNew": "neu",
     "aiTrafficLowSample": "Geringe Stichprobe",
     "aiTrafficLowSampleHint": "Weniger als 30 Besuche in diesem Zeitraum oder dem vorherigen, daher wäre eine prozentuale Änderung irreführend.",
+    "aiRevenue": {
+      "title": "KI-Umsatz",
+      "from": "Aus Google Analytics",
+      "line": "Was {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}} gekauft haben, in der Währung der Analytics-Property · {before} im Zeitraum davor"
+    },
     "shoppingVisibility": "Produkt-Sichtbarkeit",
     "auditScore": "Website-Audit-Score",
     "auditedOn": "Geprüft am",
@@ -21123,6 +21134,10 @@
           "name": "Daily Pulse",
           "description": "Wie jede Marke in KI-Antworten aufgetreten ist: Sichtbarkeitswert, Erwähnungen, Zitierungen, Highlights und Warnungen."
         },
+        "visibility_threshold": {
+          "name": "Warnung zum Sichtbarkeitswert",
+          "description": "Der Sichtbarkeitswert der Marke ist unter die von ihren Admins und Managern gesetzte Grenze gefallen. Einmal pro Rückgang."
+        },
         "traffic_digest": {
           "name": "Wöchentliche Zusammenfassung",
           "description": "Die KI-Besuche der letzten Woche in einer Zeile, mit den drei wichtigsten Änderungen. Montags."
@@ -21209,6 +21224,30 @@
       "loadFailed": "Ihre E-Mail-Einstellungen konnten nicht geladen werden.",
       "turnOffAll": "Alle optionalen E-Mails deaktivieren",
       "turnedOff": "Alle optionalen E-Mails sind auf Aus gesetzt. Speichern Sie die Änderungen, um dies beizubehalten."
+    },
+    "visibilityAlerts": {
+      "title": "Warnungen zum Sichtbarkeitswert",
+      "editors": "Admins und Manager",
+      "description": "Legen Sie für den Sichtbarkeitswert einer Marke eine Grenze von 100 fest. Fällt der Wert der letzten 7 Tage darunter, erhalten die Personen der Marke eine E-Mail. Jede Person kann sie unter Ihre E-Mails abschalten.",
+      "line": "Warnen unter",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Speichern",
+      "remove": "Entfernen",
+      "saved": "Warngrenze für {brand} gespeichert",
+      "removed": "Warnung für {brand} entfernt",
+      "saveFailed": "Die Warnung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "loadFailed": "Die Warnungen zum Sichtbarkeitswert konnten nicht geladen werden.",
+      "invalid": "Geben Sie eine ganze Zahl von 1 bis 100 ein oder lassen Sie das Feld für keine Warnung leer.",
+      "noBrands": "Fügen Sie eine Marke hinzu, um eine Warnung festzulegen.",
+      "status": {
+        "none": "Keine Warnung festgelegt.",
+        "pending": "Einmal täglich geprüft, ab der nächsten täglichen Prüfung.",
+        "noAnswers": "Geprüft am {checked}: keine Antworten in den letzten 7 Tagen.",
+        "above": "Geprüft am {checked}: Wert {score}, auf oder über der Grenze.",
+        "below": "Geprüft am {checked}: Wert {score}, unter der Grenze. Die E-Mail geht bei der nächsten täglichen Prüfung raus.",
+        "alerted": "E-Mail gesendet am {sent}. Keine weitere, solange der Wert unter {threshold} bleibt; die Warnung ist wieder aktiv, sobald er zurück ist."
+      }
     },
     "outsideEmails": {
       "title": "An Personen außerhalb des Workspace senden",
@@ -23041,6 +23080,9 @@
         "owner": "Verantwortlich",
         "visibility": "Sichtbarkeit · {weeks} Wochen",
         "change": "Veränderung",
+        "aiRevenue": "KI-Umsatz · {weeks} Wochen",
+        "aiRevenueWhy": "Woher der KI-Umsatz stammt",
+        "aiRevenueInfo": "Was Besuche von KI-Assistenten in den letzten {weeks} Wochen gekauft haben, so wie Google Analytics Käufe erfasst. Jede Marke steht in ihrer eigenen Analytics-Währung, daher werden Marken nicht addiert. Die Zeile darunter vergleicht mit den {weeks} Wochen davor. Ein Strich bedeutet: keine Analytics-Daten oder keine Käufe über KI.",
         "lost": "Verlorene Prompts",
         "actions": "Offene Aktionen",
         "report": "Letzter Bericht",
@@ -23075,6 +23117,7 @@
       "rowFailed": "Die Zahlen dieser Marke konnten nicht gelesen werden",
       "trendLabel": "Sichtbarkeit nach Woche: {values}",
       "changeLabel": "{change} Punkte seit letzter Woche",
+      "revenueChangeLabel": "{change} gegenüber den Wochen davor",
       "noReport": "Noch kein Bericht",
       "footer": "Klicken Sie auf eine Zeile, um die Sichtbarkeit der Marke zu öffnen. Die Linie zeigt die Sichtbarkeit der letzten {weeks} Wochen, jede Marke auf ihrer eigenen Skala.",
       "loadFailed": "Das Portfolio konnte nicht geladen werden.",

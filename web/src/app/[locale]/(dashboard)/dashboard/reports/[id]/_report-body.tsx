@@ -33,6 +33,7 @@ import { auditScoreView } from '@/lib/reports/audit-score';
 import { kpiGridClasses, visibilityKpis } from '@/lib/reports/visibility-kpis';
 import { ScoreRangeMark, useScoreRangeTip } from '@/components/audit/score-range';
 import { shownMentionEvidence } from '@/lib/reports/mention-evidence';
+import { formatAmount } from '@/lib/traffic-ai-value';
 
 /** Signed percentage delta, or an explicit raw count for a new zero-base metric. */
 function Delta({
@@ -623,6 +624,33 @@ export function ReportBody({
                 ))
               )}
             </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {payload.aiRevenue && (
+        <Card data-slot="report-ai-revenue">
+          <CardHeader>
+            <CardTitle className="flex items-baseline gap-2 text-base">
+              {t('aiRevenue.title')}
+              <span className="text-2xl font-bold tabular-nums">
+                {formatAmount(payload.aiRevenue.revenue)}
+              </span>
+              <Delta
+                value={percentChange(payload.aiRevenue.revenue, payload.aiRevenue.revenuePrev)}
+              />
+              <span className="text-xs font-normal text-muted-foreground">
+                {t('aiRevenue.from')}
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              {t('aiRevenue.line', {
+                sessions: payload.aiRevenue.sessions,
+                before: formatAmount(payload.aiRevenue.revenuePrev),
+              })}
+            </p>
           </CardContent>
         </Card>
       )}
