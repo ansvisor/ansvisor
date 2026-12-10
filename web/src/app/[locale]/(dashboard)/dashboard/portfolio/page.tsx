@@ -2,23 +2,39 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Pencil } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { getPortfolio } from '@/lib/actions/portfolio';
+import { listMembers } from '@/lib/actions/team';
+import { useUserRole } from '@/hooks/use-user-role';
 import {
+  ALL,
+  NONE,
+  NO_FILTER,
   PORTFOLIO_SORTS,
   PORTFOLIO_WEEKS,
+  clientGroups,
+  filterPortfolio,
   hasPortfolio,
   sortPortfolio,
   summarizePortfolio,
   type PortfolioBrand,
+  type PortfolioFilter,
   type PortfolioSort,
 } from '@/lib/portfolio';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { PortfolioDetailsDialog, type PortfolioPerson } from './_details-dialog';
 import { cn } from '@/lib/utils';
 
 /** Where a row opens: the brand's Visibility. */
@@ -41,6 +57,11 @@ export default function PortfolioPage() {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [sort, setSort] = useState<PortfolioSort>('drops');
+  const [filter, setFilter] = useState<PortfolioFilter>(NO_FILTER);
+  // The workspace's members, for owners' names; empty when they couldn't be read.
+  const [people, setPeople] = useState<PortfolioPerson[]>([]);
+  const [editing, setEditing] = useState<PortfolioBrand | null>(null);
+  const { canManage } = useUserRole();
 
   useEffect(() => {
     if (loaded && !shown) router.replace(BRAND_HOME);
@@ -62,11 +83,43 @@ export default function PortfolioPage() {
     };
   }, [shown, attempt]);
 
-  const sorted = useMemo(
-    () => (rows ? sortPortfolio(rows, sort, locale) : []),
-    [rows, sort, locale],
+  useEffect(() => {
+    if (!shown) return;
+    let active = true;
+    listMembers()
+      .then((members) => {
+        if (active) {
+          setPeople(members.map((m) => ({ id: m.userId, name: m.fullName || m.email })));
+        }
+      })
+      .catch((err) => console.error('[portfolio] members load failed', err));
+    return () => {
+      active = false;
+    };
+  }, [shown]);
+
+  const groups = useMemo(() => clientGroups(rows ?? [], locale), [rows, locale]);
+  // A filter on a client or a person no brand has any more (after an edit) lets go.
+  const activeFilter = useMemo<PortfolioFilter>(() => {
+    const clientGone =
+      filter.client !== ALL && filter.client !== NONE && !groups.includes(filter.client);
+    const ownerGone =
+      filter.owner !== ALL &&
+      filter.owner !== NONE &&
+      !rows?.some((brand) => brand.ownerId === filter.owner);
+    return {
+      client: clientGone ? ALL : filter.client,
+      owner: ownerGone ? ALL : filter.owner,
+    };
+  }, [filter, groups, rows]);
+  const filtered = useMemo(
+    () => (rows ? filterPortfolio(rows, activeFilter, locale) : []),
+    [rows, activeFilter, locale],
   );
-  const summary = useMemo(() => summarizePortfolio(rows ?? []), [rows]);
+  const sorted = useMemo(() => sortPortfolio(filtered, sort, locale), [filtered, sort, locale]);
+  // The cards follow the filter: one client's brands, or one person's.
+  const summary = useMemo(() => summarizePortfolio(filtered), [filtered]);
+  const personName = useMemo(() => new Map(people.map((p) => [p.id, p.name])), [people]);
 
   if (!shown) return null;
 
@@ -78,6 +131,20 @@ export default function PortfolioPage() {
     setActiveBrand(brandId);
     router.push(BRAND_HOME);
   };
+  const owners = people.filter((person) => rows?.some((brand) => brand.ownerId === person.id));
+  const clientItems = [
+    { value: ALL, label: t('filters.allClients') },
+    ...groups.map((group) => ({ value: group, label: group })),
+    { value: NONE, label: t('filters.noClient') },
+  ];
+  const ownerItems = [
+    { value: ALL, label: t('filters.anyone') },
+    ...owners.map((person) => ({ value: person.id, label: person.name })),
+    { value: NONE, label: t('filters.noOwner') },
+  ];
+  // Filters show once a brand has a client group or an owner.
+  const filterable = Boolean(rows?.some((brand) => brand.clientGroup || brand.ownerId));
+  const filteredOut = activeFilter.client !== ALL || activeFilter.owner !== ALL;
 
   return (
     <div className="space-y-6">
@@ -164,12 +231,38 @@ export default function PortfolioPage() {
                   </button>
                 ))}
               </div>
+              {filterable && (
+                <div
+                  className="flex w-full flex-wrap items-center gap-2"
+                  data-testid="portfolio-filters"
+                >
+                  <FilterSelect
+                    label={t('filters.client')}
+                    items={clientItems}
+                    value={activeFilter.client}
+                    onChange={(client) => setFilter((f) => ({ ...f, client }))}
+                  />
+                  <FilterSelect
+                    label={t('filters.owner')}
+                    items={ownerItems}
+                    value={activeFilter.owner}
+                    onChange={(owner) => setFilter((f) => ({ ...f, owner }))}
+                  />
+                  {filteredOut && (
+                    <Button variant="ghost" size="sm" onClick={() => setFilter(NO_FILTER)}>
+                      {t('filters.clear')}
+                    </Button>
+                  )}
+                </div>
+              )}
             </CardHeader>
             <CardContent className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-sm">
+              <table className="w-full min-w-[880px] text-sm">
                 <thead>
                   <tr className="border-b text-start text-xs text-muted-foreground">
                     <th className="py-2 pe-3 text-start font-medium">{t('columns.brand')}</th>
+                    <th className="py-2 pe-3 text-start font-medium">{t('columns.client')}</th>
+                    <th className="py-2 pe-3 text-start font-medium">{t('columns.owner')}</th>
                     <th className="py-2 pe-3 text-start font-medium">
                       {t('columns.visibility', { weeks: PORTFOLIO_WEEKS })}
                     </th>
@@ -177,9 +270,24 @@ export default function PortfolioPage() {
                     <th className="py-2 pe-3 text-end font-medium">{t('columns.lost')}</th>
                     <th className="py-2 pe-3 text-end font-medium">{t('columns.actions')}</th>
                     <th className="py-2 text-start font-medium">{t('columns.report')}</th>
+                    {canManage && (
+                      <th className="w-10 py-2">
+                        <span className="sr-only">{t('columns.edit')}</span>
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
+                  {sorted.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={canManage ? 9 : 8}
+                        className="py-8 text-center text-sm text-muted-foreground"
+                      >
+                        {t('filters.empty')}
+                      </td>
+                    </tr>
+                  )}
                   {sorted.map((brand) => (
                     <tr
                       key={brand.id}
@@ -217,6 +325,14 @@ export default function PortfolioPage() {
                             </p>
                           </div>
                         </div>
+                      </td>
+                      <td className="max-w-40 truncate py-3 pe-3" data-col="client">
+                        {brand.clientGroup ?? <span className="text-muted-foreground">—</span>}
+                      </td>
+                      <td className="max-w-40 truncate py-3 pe-3" data-col="owner">
+                        {(brand.ownerId && personName.get(brand.ownerId)) ?? (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </td>
                       <td className="py-3 pe-3">
                         <div className="flex items-center gap-3">
@@ -257,6 +373,24 @@ export default function PortfolioPage() {
                             })
                           : t('noReport')}
                       </td>
+                      {canManage && (
+                        <td className="py-3 text-end">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            aria-label={t('details.edit', { name: brand.name })}
+                            data-action="portfolio.details"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setEditing(brand);
+                            }}
+                            onKeyDown={(event) => event.stopPropagation()}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -268,7 +402,54 @@ export default function PortfolioPage() {
           </Card>
         </>
       )}
+
+      {canManage && (
+        <PortfolioDetailsDialog
+          brand={editing}
+          groups={groups}
+          people={people}
+          onClose={() => setEditing(null)}
+          onSaved={(brandId, details) =>
+            setRows((current) =>
+              current
+                ? current.map((brand) => (brand.id === brandId ? { ...brand, ...details } : brand))
+                : current,
+            )
+          }
+        />
+      )}
     </div>
+  );
+}
+
+function FilterSelect({
+  label,
+  items,
+  value,
+  onChange,
+}: {
+  label: string;
+  items: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Select
+      items={items}
+      value={value}
+      onValueChange={(next: string | null) => next && onChange(next)}
+    >
+      <SelectTrigger size="sm" className="w-48 max-w-full" aria-label={label}>
+        <SelectValue className="truncate" />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 

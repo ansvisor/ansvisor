@@ -1,11 +1,11 @@
 ---
 title: See what Ansvisor did for you
 route: /dashboard/reports/impact
-keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, export csv]
-synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing]
+keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, export csv, ai revenue, purchases, revenue from ai]
+synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -34,6 +34,10 @@ The cards count the changes shipped this month, and **Improved** out of the chan
 Percentages and lifts are shown to one decimal. Filter the table by outcome, and click a change to see its windows, numbers, other changes on the same prompts and each checkpoint. A change is **Not measurable** when, for example, too few similar prompts exist to compare.
 
 A month with more than 500 changes lists its first 500, and says so; the cards count only those.
+
+## AI revenue from changed pages
+
+When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card doesn't show.
 
 ## Export
 

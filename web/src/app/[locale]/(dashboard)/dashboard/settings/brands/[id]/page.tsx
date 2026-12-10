@@ -608,7 +608,7 @@ function PauseBrandCard({
   }
 
   return (
-    <Card className={paused ? 'border-amber-500/40' : undefined}>
+    <Card id="pause-tracking" className={paused ? 'border-amber-500/40' : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {paused ? (

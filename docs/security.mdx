@@ -1,0 +1,88 @@
+---
+title: "Security and trust"
+description: "The services that process data for Ansvisor Cloud, how access is controlled, the self-hosted option, DPAs and how to report a vulnerability."
+---
+
+This page describes **Ansvisor Cloud** (`app.ansvisor.com`). For anything it doesn't answer, such as a security questionnaire, [contact us](https://www.ansvisor.com/contact-us).
+
+## Subprocessors
+
+Ansvisor Cloud uses these services to run. Each one gets the data its job needs.
+
+### Hosting and data
+
+| Service | What it does | What it receives |
+|---|---|---|
+| Supabase | The database and sign-in | All workspace data: accounts, brands, prompts, AI answers, content |
+| Vercel | Hosts the web app | Your requests to the app |
+| Amazon Web Services (AWS) | Hosts the API server, which runs tracking, audits and other background jobs | The data those jobs read and write |
+
+### E-mail, payments and analytics
+
+| Service | What it does | What it receives |
+|---|---|---|
+| Resend | Sends Ansvisor's e-mails, such as reports, the daily pulse and notifications | Your e-mail address and the e-mail's content |
+| Stripe | Payments, subscriptions and invoices | Billing details. Card details are entered on Stripe's own form and go to Stripe, not to Ansvisor |
+| PostHog | Product analytics: which features are used | Your account id and e-mail address, and the product events Ansvisor records |
+| Google Analytics | Measures sign-ups and trials that come from the website | Your account id, never your e-mail address or name |
+| Cloudflare Turnstile | The bot check on the free report card form on ansvisor.com | The form visitor's browser signals |
+
+### AI models
+
+| Service | What it does | What it receives |
+|---|---|---|
+| OpenAI, Anthropic, Google (Gemini), OpenRouter | Write suggestions, briefs and content, run Site Audit's AI checks, read sentiment, and answer in Chat | The text each task needs, such as your prompts, AI answers, page text, brand details and Chat messages |
+
+When an admin adds your own AI provider key in **Settings › AI Providers**, those calls go to that provider on your key.
+
+### AI answers and web data
+
+| Service | What it does | What it receives |
+|---|---|---|
+| Cloro, Anakin | Ask the AI platforms your tracked prompts and return their answers | Your prompts and their locations |
+| DataForSEO | Search volume and cost per click | Keywords from your prompts |
+| Scrape.do, Firecrawl | Read web pages for Site Audit, and pages that turn away Ansvisor's own reader | Page addresses |
+| Tavily | Web search when suggestions research your brand and topics | Search queries |
+
+### Integrations you connect
+
+| Service | What it does | What it receives |
+|---|---|---|
+| Composio | Signs in to Google Search Console, Google Analytics, Google Merchant Center, Google Ads, Webflow, Slack and HubSpot, and calls them, when you connect them | The sign-in to those accounts, and the data Ansvisor reads from or sends to them |
+
+A service you connect directly, such as your CMS, your store or your webhook, receives what you send it.
+
+## Data location and retention
+
+Where Ansvisor Cloud keeps data follows the regions of the services above. For the current regions, [contact us](https://www.ansvisor.com/contact-us).
+
+- Your data is kept while your workspace exists.
+- **Delete account**, in **Settings**, deletes your account. If you're the only person in the workspace, the workspace goes too: its brands, prompts, answers and content are deleted, and the subscription is cancelled. Otherwise your workspace and its data stay for your team.
+- Deleting a brand deletes its data.
+- AI bot logs in **AI Traffic** keep single visits for 90 days and daily totals for 400 days.
+
+For backups, and how long deleted data stays in them, [contact us](https://www.ansvisor.com/contact-us).
+
+## Access control
+
+- **Sign-in**: e-mail and password, or Google or GitHub, through Supabase Auth.
+- **Roles**: everyone in a workspace is an **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team & access**. Only admins change billing, invite and remove people, change roles and set the AI provider keys. Admins decide whether managers can publish and send.
+- **Brand access**: admins can give a person **All brands** or **Selected brands**. With selected brands, they see only those brands, everywhere in the app, in exports, Chat and e-mails.
+- **Menu access**: admins choose which sections of the left menu each role and person sees. It only hides sections; what a role can do stays the same. See [Menu access](/guides/menu-access).
+- **Row-level security**: every table in Ansvisor's database has Postgres row-level security on, so a person's requests read and write only their own organization's data.
+- **Keys and tokens**: API keys and MCP sign-in tokens are stored only as SHA-256 hashes. AI provider keys you add, and the sign-ins of stores and CMSs you connect, are encrypted at rest with AES-256-GCM.
+- **SSO / SAML**: on request, for Enterprise plans. [Contact us](https://www.ansvisor.com/contact-us).
+
+## Self-hosted option
+
+Ansvisor is open source under the MIT license. You can run it on your own infrastructure, with your own Supabase project, so your data stays where you put it. A self-hosted instance uses only the services you give it keys for, and loads no Google Analytics; PostHog runs only when you set its key. See [Self-host](/self-host/quickstart).
+
+## Data processing agreement
+
+A data processing agreement (DPA) is available on request: [contact us](https://www.ansvisor.com/contact-us).
+
+## Report a vulnerability
+
+Please don't report security issues in public GitHub issues, discussions or pull requests. Report them privately through GitHub's [private vulnerability reporting](https://github.com/ansvisor/ansvisor/security/advisories/new). Ansvisor aims to acknowledge a report within 3 business days and give a first assessment within 10 business days.
+
+The full policy, with what's in scope and the safe harbor for good-faith research, is in [SECURITY.md](https://github.com/ansvisor/ansvisor/blob/main/SECURITY.md).

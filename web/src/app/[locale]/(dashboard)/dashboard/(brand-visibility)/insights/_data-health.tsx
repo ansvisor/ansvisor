@@ -15,6 +15,7 @@ import {
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { getDataHealth } from '@/lib/visibility-reads';
+import { useBrandStore } from '@/stores/use-brand-store';
 
 /** "Nov 10", read as the UTC day it is. */
 function dayLabel(day: string, locale: string): string {
@@ -60,6 +61,10 @@ export function DataHealthCard({
   read?: typeof getDataHealth;
 }) {
   const t = useTranslations('insights.dataHealth');
+  // A paused brand expects no answers: its empty window says so (the band above says why).
+  const brandPaused = useBrandStore(
+    (s) => s.brands.find((b) => b.id === brandId)?.isActive === false,
+  );
   const locale = useLocale();
   const f = numberFormat(locale);
   // What came back, for the read it answers: a new window or a Retry is a
@@ -148,7 +153,9 @@ export function DataHealthCard({
             <Skeleton className="h-4 w-2/3" />
           </div>
         ) : data.rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(brandPaused ? 'emptyPaused' : 'empty')}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm" aria-label={t('tableLabel')}>

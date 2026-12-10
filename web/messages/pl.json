@@ -234,6 +234,11 @@
     "close": "Zamknij",
     "failed": "Nie udało się zachować planu. Spróbuj ponownie w Ustawienia › Rozliczenia."
   },
+  "pausedBrand": {
+    "banner": "Śledzenie marki {brand} jest wstrzymane. Nie napływają nowe odpowiedzi AI, więc liczby kończą się w chwili wstrzymania.",
+    "resume": "Wznów śledzenie",
+    "askAdmin": "Aby je wznowić, poproś Administratora swojego obszaru roboczego."
+  },
   "noCardTrial": {
     "banner": "Bezpłatny okres próbny · {days, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}} · śledzenie {prompts} Promptów w {engines, select, aio {ChatGPT, Gemini i Google AI Overviews} other {ChatGPT i Gemini}}.",
     "bannerWarn": "Twój bezpłatny okres próbny kończy się za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} ({date}). Uruchom swój plan, aby nadal śledzić.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "Śledzone: {count}",
+        "paused": "Wstrzymano",
         "updatedToday": "Zaktualizowano dzisiaj",
         "updatedAgo": "Zaktualizowano {ago}",
         "answersIn": "{current} z {total} zebranych",
@@ -10474,6 +10480,8 @@
       "nextRun": "następne uruchomienie {date}",
       "nextRunSoon": "następne uruchomienie w ciągu doby",
       "failed": "{count, plural, one {Nie udało się zaudytować # strony} few {Nie udało się zaudytować # stron} many {Nie udało się zaudytować # stron} other {Nie udało się zaudytować # strony}}",
+      "noneAudited": "{count, plural, one {Nie udało się zaudytować strony} few {Nie udało się zaudytować żadnej z # stron} many {Nie udało się zaudytować żadnej z # stron} other {Nie udało się zaudytować żadnej z # stron}}: Twoja witryna nie odpowiedziała lub odrzuciła nasz czytnik",
+      "letIn": "Jak wpuścić Ansvisor",
       "viewPages": "Wyświetl strony",
       "viewIssues": "Wyświetl problemy →",
       "setUp": "Skonfiguruj",
@@ -10560,6 +10568,8 @@
       "missingLabel": "brak",
       "notAnswered": "Twoja witryna nie odpowiedziała; ponowne sprawdzenie za kilka minut.",
       "notAnsweredLabel": "nieodczytane",
+      "walled": "Ochrona przed botami w Twojej witrynie odrzuciła nasz czytnik, więc to nie zostało odczytane. <link>Wpuść AnsvisorBot</link>",
+      "walledLabel": "zablokowano",
       "notCountedLabel": "nie liczy się",
       "open": "Otwórz",
       "openLabel": "Otwórz: {name} (nowa karta)",
@@ -10600,6 +10610,26 @@
     "noBrand": "Najpierw wybierz markę.",
     "urlRequired": "Wprowadź adres URL do audytu.",
     "failed": "Audyt nie powiódł się. Spróbuj ponownie.",
+    "failure": {
+      "blocked": {
+        "title": "Twoja witryna odrzuciła nasz czytnik",
+        "body": "Zapora lub ochrona przed botami w Twojej witrynie zatrzymała odczyt, więc strona nie została oceniona. Roboty AI mogą być zatrzymywane w ten sam sposób."
+      },
+      "notFound": {
+        "title": "Ta strona nie istnieje",
+        "body": "Twoja witryna odpowiedziała, że strona nie istnieje. Sprawdź adres, a potem zaudytuj właściwą stronę."
+      },
+      "noAnswer": {
+        "title": "Twoja witryna nie odpowiedziała",
+        "body": "Nie odpowiedziała na czas lub zwróciła błąd serwera, więc strona nie została oceniona. Spróbuj ponownie za kilka minut."
+      },
+      "other": {
+        "title": "Nie udało się ukończyć audytu",
+        "body": "Spróbuj ponownie za kilka minut."
+      },
+      "notCharged": "Ten audyt nie został odliczony od audytów w Twoim planie.",
+      "guide": "Jak wpuścić Ansvisor"
+    },
     "takingLongerThanExpected": "Ten audyt trwa dłużej niż zwykle.",
     "checkAgain": "Sprawdź ponownie",
     "scoreChange": "{change} od {date}",
@@ -11548,6 +11578,7 @@
       "lastAnswer": "Ostatnia odpowiedź",
       "none": "Jeszcze brak",
       "empty": "W tym okresie nie ma jeszcze śledzonych Promptów na żadnej platformie AI.",
+      "emptyPaused": "Śledzenie tej marki jest wstrzymane, więc w tym okresie nie oczekuje się odpowiedzi.",
       "loadFailed": "Nie udało się wczytać kondycji danych",
       "footnote": "Oczekiwane = dzisiaj śledzone Prompty × lokalizacje × dni od dodania każdego Promptu. Dzień bez odpowiedzi liczy się jako nieśledzony, nigdy jako bez wzmianki.",
       "pausedNote": "Prompt wstrzymany na jakiś czas może w te dni pokazywać się jako brakujący. Dzisiejsze odpowiedzi liczą się w miarę napływania, nigdy jako brakujące.",
@@ -19991,7 +20022,11 @@
         "trafficSub": "Google Analytics · w porównaniu z {month}",
         "trafficNew": "Nowy",
         "trafficConnect": "Połącz Google Analytics, aby zobaczyć",
-        "trafficConnectLink": "Połącz"
+        "trafficConnectLink": "Połącz",
+        "revenue": "Przychód z AI ze zmienionych stron",
+        "revenueSub": "{purchases, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}} · {month}: {before}",
+        "revenueAbout": "O przychodzie z AI",
+        "revenueTip": "Zakupy i przychód z zakupów z wizyt z AI, które trafiły na strony zmienione w tym miesiącu, według Google Analytics. W walucie Twojej usługi Analytics, bez korekty o inne zmiany."
       },
       "method": {
         "baseline": "Linia bazowa: 14 dni przed wdrożeniem",
@@ -20204,6 +20239,7 @@
     "copyLink": "Kopiuj link",
     "linkCopied": "Link skopiowany. Otwiera raport dla osób w Twoim obszarze roboczym.",
     "copyLinkFailed": "Nie udało się skopiować linku. Otwórz raport i skopiuj jego adres.",
+    "share": "Udostępnij",
     "selectDates": "Wybierz datę początkową i końcową",
     "templateLabel": "Szablon",
     "templates": {
@@ -20353,6 +20389,37 @@
     "citationEvidence": "Dowody cytowań",
     "citationEvidenceDescription": "Adresy URL najczęściej cytowane w odpowiedziach AI w tym okresie oraz monitorowane Prompty, w których się pojawiły.",
     "newCount": "+{count} nowych"
+  },
+  "reportShare": {
+    "title": "Udostępnij ten raport",
+    "description": "Każdy, kto ma link, może przeczytać ten raport bez logowania, dopóki link nie wygaśnie lub go nie wyłączysz. Nie widzi niczego innego z Twojego obszaru roboczego.",
+    "lasts": "Ważność linku",
+    "days": "{days} dni",
+    "create": "Utwórz link",
+    "newLink": "Nowy link do udostępniania",
+    "copy": "Kopiuj",
+    "copied": "Link skopiowany",
+    "copyFailed": "Nie udało się skopiować linku. Zaznacz go i skopiuj samodzielnie.",
+    "copyNow": "Skopiuj go teraz: nie przechowujemy samego linku, więc nie można go ponownie wyświetlić. Zawsze możesz utworzyć nowy.",
+    "links": "Linki do tego raportu",
+    "none": "Brak linków.",
+    "made": "Utworzono {date}",
+    "expires": "wygasa {date}",
+    "expired": "wygasł",
+    "off": "wyłączony",
+    "turnOff": "Wyłącz",
+    "revoked": "Link wyłączony",
+    "revokeFailed": "Nie udało się wyłączyć linku. Spróbuj ponownie.",
+    "createFailed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+    "notAllowed": "Raporty marki mogą udostępniać tylko Admini i Managerowie z dostępem do tej marki.",
+    "public": {
+      "metaTitle": "Udostępniony raport",
+      "unavailableTitle": "Ten link do raportu nie działa",
+      "unavailableBody": "Mógł wygasnąć lub zostać wyłączony. Poproś osobę, która go wysłała, o nowy link.",
+      "failedTitle": "Nie udało się otworzyć tego raportu",
+      "failedBody": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za kilka minut.",
+      "byAnsvisor": "Raport przygotowany w Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21371,7 +21438,7 @@
         "customStart": "1 marka i 3000 Prompts na start, więcej na mocy umowy",
         "allEngines": "Wszystkie silniki odpowiedzi, Claude na mocy umowy",
         "unlimitedContent": "Nielimitowane briefy treści, szanse i audyty witryn",
-        "ssoSupport": "SSO / SAML, priorytetowe wsparcie i SLA",
+        "ssoSupport": "SSO / SAML na życzenie, priorytetowe wsparcie i SLA",
         "invoiceApi": "Płatność na fakturę i dostęp do API",
         "ownKeys": "Własne klucze AI: OpenAI, Anthropic, Google, Azure lub OpenRouter",
         "activityLog": "Dziennik aktywności: kto co zmienił, z eksportem CSV"
@@ -22701,11 +22768,39 @@
       },
       "columns": {
         "brand": "Marka",
+        "client": "Klient",
+        "owner": "Opiekun",
         "visibility": "Widoczność · {weeks} tyg.",
         "change": "Zmiana",
         "lost": "Utracone prompty",
         "actions": "Otwarte działania",
-        "report": "Ostatni raport"
+        "report": "Ostatni raport",
+        "edit": "Edytuj"
+      },
+      "filters": {
+        "client": "Filtruj według klienta",
+        "owner": "Filtruj według opiekuna",
+        "allClients": "Wszyscy klienci",
+        "noClient": "Bez klienta",
+        "anyone": "Każdy",
+        "noOwner": "Bez opiekuna",
+        "clear": "Wyczyść filtry",
+        "empty": "Żadna marka nie pasuje do tych filtrów."
+      },
+      "details": {
+        "edit": "Edytuj klienta i opiekuna marki {name}",
+        "title": "{name}: klient i opiekun",
+        "description": "Grupuj marki według klienta, wskaż, kto zajmuje się każdą z nich, a potem filtruj Portfolio według jednego lub drugiego.",
+        "client": "Klient",
+        "clientPlaceholder": "np. Acme Group",
+        "owner": "Opiekun",
+        "noOwner": "Bez opiekuna",
+        "cancel": "Anuluj",
+        "save": "Zapisz",
+        "saved": "Zapisano",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+        "invalid": "Sprawdź nazwę klienta (do 80 znaków) i opiekuna.",
+        "notAllowed": "Zmienić to mogą tylko Admini i Managerowie z dostępem do tej marki."
       },
       "openBrand": "Otwórz Widoczność marki {name}",
       "rowFailed": "Nie udało się odczytać danych tej marki",
@@ -23156,7 +23251,7 @@
       "custom_reports": "Raporty niestandardowe",
       "api_access": "Dostęp do API",
       "white_label": "White Label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (na życzenie)"
     }
   },
   "marketing": {

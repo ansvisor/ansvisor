@@ -29,7 +29,7 @@ export const MAX_BODY_BYTES = 20 * 1024 * 1024;
 export const RETRIES = 3;
 export const MAX_WAIT_MS = 60_000;
 
-const USER_AGENT = 'AnsvisorCatalog/1.0 (+https://ansvisor.com)';
+const USER_AGENT = 'AnsvisorCatalog/1.0 (+https://docs.ansvisor.com/guides/ansvisor-bot)';
 const RETRY_STATUSES = new Set([429, 502, 503, 504]);
 const RETRY_ERRNOS = new Set(['ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ETIMEDOUT', 'EAI_AGAIN']);
 

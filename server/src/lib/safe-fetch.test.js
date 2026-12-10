@@ -239,6 +239,13 @@ describe('fetchPage against a local site', () => {
     await expect(get('/gzip')).resolves.toMatchObject({ html: '<p>squeezed</p>' });
   });
 
+  it('gives a raw read its bytes, opened from the transfer but not decoded as text', async () => {
+    const page = await get('/gzip', { raw: true });
+    expect(Buffer.isBuffer(page.body)).toBe(true);
+    expect(page.body.toString('utf8')).toBe('<p>squeezed</p>');
+    expect(page).not.toHaveProperty('html');
+  });
+
   it('says why it brought nothing back', async () => {
     await expect(get('/pdf')).rejects.toMatchObject({ code: 'not_html' });
     await expect(get('/missing')).rejects.toMatchObject({ code: 'http_error', status: 404 });

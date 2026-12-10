@@ -191,7 +191,7 @@ describe('the plan cards', () => {
         '1 brand and 3,000 prompts to start, more by contract',
         'Every answer engine, Claude by contract',
         'Unlimited content briefs, opportunities and site audits',
-        'SSO / SAML, priority support and an SLA',
+        'SSO / SAML on request, priority support and an SLA',
         'Invoice billing and API access',
         'Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter',
         'Activity log: who changed what, with CSV export',
@@ -337,7 +337,7 @@ describe('the plan cards', () => {
     for (const point of [
       '1 brand and 3,000 prompts to start, more by contract',
       'Every answer engine, Claude by contract',
-      'SSO / SAML, priority support and an SLA',
+      'SSO / SAML on request, priority support and an SLA',
       'Invoice billing and API access',
     ]) {
       expect(container.textContent).toContain(point);
@@ -897,7 +897,7 @@ describe('the plan cards in another language', () => {
       'Looker Studio',
     ]);
     expect(Custom).toContain('Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle');
-    expect(Custom).toContain('SSO / SAML, öncelikli destek ve SLA');
+    expect(Custom).toContain('Talep üzerine SSO / SAML, öncelikli destek ve SLA');
     expect(Custom).toContain(
       'Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter',
     );
