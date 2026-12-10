@@ -21,6 +21,8 @@ import {
   sortPortfolio,
   summarizePortfolio,
   type PortfolioBrand,
+  type PortfolioBulkAction,
+  type PortfolioBulkResult,
   type PortfolioFilter,
   type PortfolioSort,
 } from '@/lib/portfolio';
@@ -28,6 +30,7 @@ import { formatAmount } from '@/lib/traffic-ai-value';
 import { BrandAvatar } from '@/components/brand-avatar';
 import { InfoTip } from '@/components/settings/info-tip';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -38,6 +41,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PortfolioDetailsDialog, type PortfolioPerson } from './_details-dialog';
+import { PortfolioBulkBar } from './_bulk-actions';
 import { cn } from '@/lib/utils';
 
 /** Where a row opens: the brand's Visibility. */
@@ -64,6 +68,8 @@ export default function PortfolioPage() {
   // The workspace's members, for owners' names; empty when they couldn't be read.
   const [people, setPeople] = useState<PortfolioPerson[]>([]);
   const [editing, setEditing] = useState<PortfolioBrand | null>(null);
+  // Brands ticked for a bulk action (Admins and Managers); a filter change clears them.
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const { canManage } = useUserRole();
 
   useEffect(() => {
@@ -123,6 +129,11 @@ export default function PortfolioPage() {
   // The cards follow the filter: one client's brands, or one person's.
   const summary = useMemo(() => summarizePortfolio(filtered), [filtered]);
   const personName = useMemo(() => new Map(people.map((p) => [p.id, p.name])), [people]);
+  // Only ticked brands the table shows: a bulk action never reaches a hidden one.
+  const chosen = useMemo(
+    () => sorted.filter((brand) => selected.has(brand.id)),
+    [sorted, selected],
+  );
 
   if (!shown) return null;
 
@@ -148,6 +159,33 @@ export default function PortfolioPage() {
   // Filters show once a brand has a client group or an owner.
   const filterable = Boolean(rows?.some((brand) => brand.clientGroup || brand.ownerId));
   const filteredOut = activeFilter.client !== ALL || activeFilter.owner !== ALL;
+  const changeFilter = (next: PortfolioFilter) => {
+    setFilter(next);
+    setSelected(new Set());
+  };
+  const toggle = (brandId: string, on: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (on) next.add(brandId);
+      else next.delete(brandId);
+      return next;
+    });
+  const allChosen = sorted.length > 0 && chosen.length === sorted.length;
+  // What a bulk action changed shows in the table at once.
+  const bulkFinished = (action: PortfolioBulkAction, results: Map<string, PortfolioBulkResult>) => {
+    const now = new Date().toISOString();
+    setRows((current) =>
+      current
+        ? current.map((brand) =>
+            results.get(brand.id)?.outcome !== 'done'
+              ? brand
+              : action === 'pause'
+                ? { ...brand, isActive: false }
+                : { ...brand, lastReport: now },
+          )
+        : current,
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -243,16 +281,16 @@ export default function PortfolioPage() {
                     label={t('filters.client')}
                     items={clientItems}
                     value={activeFilter.client}
-                    onChange={(client) => setFilter((f) => ({ ...f, client }))}
+                    onChange={(client) => changeFilter({ ...activeFilter, client })}
                   />
                   <FilterSelect
                     label={t('filters.owner')}
                     items={ownerItems}
                     value={activeFilter.owner}
-                    onChange={(owner) => setFilter((f) => ({ ...f, owner }))}
+                    onChange={(owner) => changeFilter({ ...activeFilter, owner })}
                   />
                   {filteredOut && (
-                    <Button variant="ghost" size="sm" onClick={() => setFilter(NO_FILTER)}>
+                    <Button variant="ghost" size="sm" onClick={() => changeFilter(NO_FILTER)}>
                       {t('filters.clear')}
                     </Button>
                   )}
@@ -260,9 +298,31 @@ export default function PortfolioPage() {
               )}
             </CardHeader>
             <CardContent className="overflow-x-auto">
+              {canManage && chosen.length > 0 && (
+                <PortfolioBulkBar
+                  brands={chosen}
+                  onClear={() => setSelected(new Set())}
+                  onFinished={bulkFinished}
+                />
+              )}
               <table className="w-full min-w-[980px] text-sm">
                 <thead>
                   <tr className="border-b text-start text-xs text-muted-foreground">
+                    {canManage && (
+                      <th className="w-8 py-2 pe-2">
+                        <Checkbox
+                          aria-label={t('bulk.selectAll')}
+                          data-action="portfolio.selectAll"
+                          disabled={sorted.length === 0}
+                          checked={allChosen ? true : chosen.length > 0 ? 'indeterminate' : false}
+                          onCheckedChange={() =>
+                            setSelected(
+                              allChosen ? new Set() : new Set(sorted.map((brand) => brand.id)),
+                            )
+                          }
+                        />
+                      </th>
+                    )}
                     <th className="py-2 pe-3 text-start font-medium">{t('columns.brand')}</th>
                     <th className="py-2 pe-3 text-start font-medium">{t('columns.client')}</th>
                     <th className="py-2 pe-3 text-start font-medium">{t('columns.owner')}</th>
@@ -293,7 +353,7 @@ export default function PortfolioPage() {
                   {sorted.length === 0 && (
                     <tr>
                       <td
-                        colSpan={canManage ? 10 : 9}
+                        colSpan={canManage ? 11 : 9}
                         className="py-8 text-center text-sm text-muted-foreground"
                       >
                         {t('filters.empty')}
@@ -315,6 +375,21 @@ export default function PortfolioPage() {
                       }}
                       className="cursor-pointer border-b last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none"
                     >
+                      {canManage && (
+                        // Ticking, or a click beside the box, never opens the brand.
+                        <td
+                          className="py-3 pe-2"
+                          onClick={(event) => event.stopPropagation()}
+                          onKeyDown={(event) => event.stopPropagation()}
+                        >
+                          <Checkbox
+                            aria-label={t('bulk.select', { name: brand.name })}
+                            data-action="portfolio.select"
+                            checked={selected.has(brand.id)}
+                            onCheckedChange={(on) => toggle(brand.id, on === true)}
+                          />
+                        </td>
+                      )}
                       <td className="py-3 pe-3">
                         <div className="flex items-center gap-2.5">
                           <BrandAvatar

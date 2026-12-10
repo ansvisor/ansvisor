@@ -6,6 +6,9 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "do it for me",
+        "one click agent",
+        "ready-made agent",
         "board",
         "board view",
         "kanban",
@@ -67,6 +70,8 @@
         "opportunities"
       ],
       "synonyms": [
+        "do this for me",
+        "let an agent handle it",
         "recommendations",
         "issue tracker",
         "create a ticket",
@@ -156,7 +161,7 @@
         },
         {
           "heading": "The top of an action",
-          "text": "Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.\n\nA title names what the action is about when it can: the region (\"Expand AI visibility in United Kingdom\"), the competitor, or the first prompt or fan-out query and how many more. With a single region or query, its tasks name it too."
+          "text": "Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. **Do it for me** sits beside **⋯** when a ready-made agent fits the action. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.\n\nA title names what the action is about when it can: the region (\"Expand AI visibility in United Kingdom\"), the competitor, or the first prompt or fan-out query and how many more. With a single region or query, its tasks name it too."
         },
         {
           "heading": "Inside an action",
@@ -177,6 +182,10 @@
         {
           "heading": "Run an agent on an action",
           "text": "When Chat is on, Admins and Managers see **Run agent** on each open action: an agent button next to its title in the list, and in the **⋯** menu at the top of the open action.\n\nIt lists your agents that work on the action's brand, the ones used on this kind of action first. Pick one, and Chat starts a run on this action alone and opens it beside the action. **Run with Chat** does the same without an agent, in your default mode. **Create an agent for this kind of action** starts a new agent from a fitting skill.\n\nThe run drafts the work, but closing tasks stays your click. If the action is completed or dismissed, an agent's run stops; a **Run with Chat** run doesn't. The action's **History** shows when a run started and ended, and who started it."
+        },
+        {
+          "heading": "Do it for me",
+          "text": "When Chat is on, Admins and Managers see **Do it for me** beside the **⋯** at the top of an open action that a ready-made agent fits: **Citation Win-back** for Recover actions, **Competitor Watch** for Compete, **Content Freshness** for Protect and outdated content, **Fan-out Gap Filler** for fan-out gaps and **Crawler & Technical Fixer** for blocked crawlers. Other actions keep **Run agent**.\n\nClick it, and it asks first: which agent works the action, the most one run may use of your monthly AI limit, its estimate and what is left. A brand without that agent gets one set up from its template as a draft, which runs only when you ask: **Activate** it in **Agents** to have it take new actions by itself. Click **Do it**, and the run starts on this action, opens beside it and shows under **Runs on this action**."
         },
         {
           "heading": "Find a run later",

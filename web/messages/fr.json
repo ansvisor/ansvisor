@@ -3434,6 +3434,20 @@
           "failed": "Impossible de démarrer l'exécution. Réessayez."
         }
       },
+      "doItForMe": {
+        "button": "Le faire pour moi",
+        "buttonLabel": "Le faire pour moi · {title}",
+        "hint": "Un agent prêt à l'emploi traite les tâches de cette action pour vous. Vous voyez d'abord son usage IA.",
+        "title": "Faire AC-{no} pour vous ?",
+        "runs": "{agent} traite les tâches de cette action. Leur clôture reste à votre charge.",
+        "setUp": "Configure {agent} pour {brand} à partir de son modèle, en brouillon qui ne s'exécute qu'à votre demande, puis traite les tâches de cette action. Leur clôture reste à votre charge.",
+        "confirm": "Le faire",
+        "estimateTip": "Le faire pour moi lance une exécution sur cette action. Une exécution peut utiliser plus ou moins que la moyenne.",
+        "failed": "Impossible de trouver l'agent pour cette action. Réessayez.",
+        "toast": {
+          "setUp": "{agent} est configuré en brouillon. Activez-le dans Agents pour qu'il prenne en charge seul les actions de ce type."
+        }
+      },
       "startNow": {
         "title": "Commencer maintenant",
         "hint": {
@@ -23124,7 +23138,39 @@
       "noReport": "Pas encore de rapport",
       "footer": "Cliquez sur une ligne pour ouvrir la Visibilité de la marque. La courbe montre la visibilité des {weeks} dernières semaines, chaque marque sur sa propre échelle.",
       "loadFailed": "Impossible de charger le portefeuille.",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "bulk": {
+        "toolbar": "Actions pour les marques sélectionnées",
+        "selectAll": "Sélectionner toutes les marques affichées",
+        "select": "Sélectionner {name}",
+        "selected": "{count, plural, one {# marque sélectionnée} other {# marques sélectionnées}}",
+        "pause": "Mettre le suivi en pause",
+        "report": "Générer un rapport",
+        "clear": "Effacer la sélection",
+        "pauseTitle": "Mettre en pause le suivi de {count, plural, one {# marque} other {# marques}} ?",
+        "pauseDescription": "Le suivi quotidien et les exécutions à la demande s'arrêtent : aucun crédit n'est dépensé. Les données restent. Reprenez une marque à tout moment dans ses paramètres.",
+        "pauseSkips": "{count, plural, one {# marque est déjà en pause et sera ignorée.} other {# marques sont déjà en pause et seront ignorées.}}",
+        "pauseConfirm": "{count, plural, one {Mettre # marque en pause} other {Mettre # marques en pause}}",
+        "reportTitle": "Générer {template} pour {count, plural, one {# marque} other {# marques}} ?",
+        "reportDescription": "Un rapport par marque, avec les sections du modèle. Période : {period}. Chaque rapport est enregistré dans les Rapports de sa marque.",
+        "reportConfirm": "{count, plural, one {Générer # rapport} other {Générer # rapports}}",
+        "template": "Modèle de rapport",
+        "brands": "Marques sélectionnées",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "working": "En cours… {done} sur {count}",
+        "summary": "{done} terminé(s) · {skipped} ignoré(s) · {failed} en échec",
+        "status": {
+          "waiting": "En attente",
+          "working": "En cours…",
+          "alreadyPaused": "Déjà en pause",
+          "paused": "Mise en pause",
+          "reported": "Rapport créé",
+          "skipped": "Ignorée : déjà en pause",
+          "notAllowed": "Échec : pas d'accès",
+          "failed": "Échec"
+        }
+      }
     },
     "visitBrandSettings": "Accéder aux paramètres de la marque",
     "workspaceSettings": "Paramètres de l'espace de travail",

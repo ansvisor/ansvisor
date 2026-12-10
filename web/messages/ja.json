@@ -3434,6 +3434,20 @@
           "failed": "実行を開始できませんでした。もう一度お試しください。"
         }
       },
+      "doItForMe": {
+        "button": "おまかせ実行",
+        "buttonLabel": "おまかせ実行 · {title}",
+        "hint": "既製のエージェントがこのアクションのタスクを代わりに進めます。先にAI利用量を確認できます。",
+        "title": "AC-{no}をおまかせ実行しますか？",
+        "runs": "{agent}がこのアクションのタスクを進めます。タスクを完了する操作は手動で行います。",
+        "setUp": "{agent}をテンプレートから{brand}用の下書きとして設定し（依頼したときだけ実行されます）、このアクションのタスクを進めます。タスクを完了する操作は手動で行います。",
+        "confirm": "実行する",
+        "estimateTip": "おまかせ実行では、このアクションで1回の実行がキューに入ります。1回の実行で平均より多く、または少なく使用することがあります。",
+        "failed": "このアクションのエージェントが見つかりませんでした。もう一度お試しください。",
+        "toast": {
+          "setUp": "{agent}を下書きとして設定しました。このようなアクションを自動で引き受けるには、エージェントでオンにしてください。"
+        }
+      },
       "startNow": {
         "title": "今すぐ開始",
         "hint": {
@@ -23110,7 +23124,39 @@
       "noReport": "レポートはまだありません",
       "footer": "行をクリックするとブランドの視認性が開きます。線は直近{weeks}週間の視認性で、ブランドごとに目盛りが異なります。",
       "loadFailed": "ポートフォリオを読み込めませんでした。",
-      "retry": "再試行"
+      "retry": "再試行",
+      "bulk": {
+        "toolbar": "選択したブランドの操作",
+        "selectAll": "表示中のブランドをすべて選択",
+        "select": "{name}を選択",
+        "selected": "{count, plural, other {#件のブランドを選択中}}",
+        "pause": "トラッキングを一時停止",
+        "report": "レポートを生成",
+        "clear": "選択を解除",
+        "pauseTitle": "{count, plural, other {#件のブランド}}のトラッキングを一時停止しますか？",
+        "pauseDescription": "毎日のトラッキングとオンデマンド実行が止まり、クレジットは消費されません。データは残ります。各ブランドの設定からいつでも再開できます。",
+        "pauseSkips": "{count, plural, other {#件のブランドはすでに一時停止中のため、スキップされます。}}",
+        "pauseConfirm": "{count, plural, other {#件のブランドを一時停止}}",
+        "reportTitle": "{count, plural, other {#件のブランド}}の{template}を生成しますか？",
+        "reportDescription": "テンプレートのセクションで、ブランドごとに1件のレポートを生成します。期間：{period}。各レポートはそのブランドのレポートに保存されます。",
+        "reportConfirm": "{count, plural, other {#件のレポートを生成}}",
+        "template": "レポートテンプレート",
+        "brands": "選択したブランド",
+        "cancel": "キャンセル",
+        "close": "閉じる",
+        "working": "処理中… {done} / {count}",
+        "summary": "完了 {done} · スキップ {skipped} · 失敗 {failed}",
+        "status": {
+          "waiting": "待機中",
+          "working": "処理中…",
+          "alreadyPaused": "すでに一時停止中",
+          "paused": "一時停止しました",
+          "reported": "レポートを生成しました",
+          "skipped": "スキップ：すでに一時停止中",
+          "notAllowed": "失敗：アクセス権なし",
+          "failed": "失敗"
+        }
+      }
     },
     "visitBrandSettings": "ブランド設定に移動",
     "workspaceSettings": "ワークスペース設定",

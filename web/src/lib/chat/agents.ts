@@ -832,11 +832,11 @@ const emptyOutcomes = (): Record<AgentOutcome, number> =>
 type RunKeys = Parameters<typeof modelKeyProvider>[1];
 
 /**
- * The workspace's own keys, for Run now's question (UX-03): the one Auto runs
- * on and those a picked model may. Null when they can't be read: the
- * question then says nothing of whose key it is.
+ * The workspace's own keys, for Run now's question (UX-03) and Do it for
+ * me's: the one Auto runs on and those a picked model may. Null when they
+ * can't be read: the question then says nothing of whose key it is.
  */
-async function readRunKeys(ctx: AgentContext): Promise<RunKeys | null> {
+export async function readRunKeys(ctx: AgentContext): Promise<RunKeys | null> {
   const org = ctx.actor.organizationId;
   try {
     const [ownKeyProvider, ownKeyProviders] = await Promise.all([
@@ -1368,14 +1368,18 @@ export async function listAgents(
  * The agents the person may run now (Run agent's picker, CHAT-21 §F item
  * 27): ones they see and may run (§K item 51), active or paused (Run now
  * starts a paused one too; a draft hasn't passed its activation checks),
- * with their current version. Newest change first.
+ * with their current version. Newest change first. Do it for me also
+ * reads drafts (`statuses`): the one it set up before is the brand's agent.
  */
-export async function runnableAgents(ctx: AgentContext): Promise<LoadedAgent[]> {
+export async function runnableAgents(
+  ctx: AgentContext,
+  statuses: readonly AgentStatus[] = ['active', 'paused'],
+): Promise<LoadedAgent[]> {
   const { data, error } = await supabaseAdmin
     .from('chat_agents')
     .select(AGENT_COLUMNS)
     .eq('organization_id', ctx.actor.organizationId)
-    .in('status', ['active', 'paused'])
+    .in('status', [...statuses])
     // Never the demo brand's sample agents (00475): nothing runs them.
     .is('demo_brand_id', null)
     .order('updated_at', { ascending: false })

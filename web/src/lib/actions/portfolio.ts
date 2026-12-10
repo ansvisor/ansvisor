@@ -7,13 +7,19 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { OPEN_ACTION_STATUSES, type ActionStatus } from '@/lib/action-center/registry';
 import { parseLostPrompts, summarizeLost } from '@/lib/lost-prompts';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
+import { getReportTemplate, type ReportTemplateId } from '@/lib/reports/templates';
+import { setBrandActive } from '@/lib/actions/brand';
+import { createReport } from '@/lib/actions/reports';
 import {
+  isBulkReportTemplate,
   normalizeClientGroup,
   revenueWindows,
+  templatePeriod,
   weekWindows,
   type AiRevenue,
   type DayRange,
   type PortfolioBrand,
+  type PortfolioBulkResult,
 } from '@/lib/portfolio';
 
 /**
@@ -300,4 +306,92 @@ export async function setPortfolioDetails(
   if (error) throw new Error(error.message);
   if (!data || data.length === 0) return { ok: false, failure: 'notAllowed' };
   return { ok: true, clientGroup, ownerId };
+}
+
+// ─── Bulk actions (growth plan item 20) ─────────────────────────────────────
+//
+// Portfolio's bar pauses tracking, or makes a report, for the brands an
+// Admin or a Manager ticks. The page calls these one brand at a time, a few
+// at once (BULK_AT_ONCE), so each brand has its own result and a failure
+// never stops the rest. Nothing is trusted from the page: each call checks
+// the person's role and their access to that brand.
+
+const NOT_ALLOWED: PortfolioBulkResult = { outcome: 'failed', reason: 'notAllowed' };
+const FAILED: PortfolioBulkResult = { outcome: 'failed', reason: 'error' };
+
+/**
+ * The brand, when the person may change it from Portfolio: they are an
+ * Admin or a Manager, it is a brand of their own organization other than
+ * the demo brand, and their brand access reaches it. Null otherwise.
+ */
+async function bulkBrand(brandId: string): Promise<{ id: string; isActive: boolean } | null> {
+  if (typeof brandId !== 'string' || !brandId) return null;
+  const supabase = await createClient();
+  if (!(await isManager(supabase))) return null;
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('organization_id')
+    .single();
+  if (profileError) throw new Error(profileError.message);
+  const orgId = profile?.organization_id as string | undefined;
+  if (!orgId) return null;
+  const { data: allowed, error: accessError } = await supabase.rpc('can_access_brand', {
+    p_brand_id: brandId,
+  });
+  if (accessError) throw new Error(accessError.message);
+  if (allowed !== true) return null;
+  const { data: brand, error } = await supabase
+    .from('brands')
+    .select('id, is_active, is_demo')
+    .eq('id', brandId)
+    .eq('organization_id', orgId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!brand || brand.is_demo) return null;
+  return { id: brand.id as string, isActive: brand.is_active !== false };
+}
+
+/**
+ * Pauses one brand's tracking from Portfolio's bar, as its brand settings
+ * do (setBrandActive): a brand already paused is skipped.
+ */
+export async function pausePortfolioBrand(brandId: string): Promise<PortfolioBulkResult> {
+  await assertWritable({ brandId });
+  try {
+    const brand = await bulkBrand(brandId);
+    if (!brand) return NOT_ALLOWED;
+    if (!brand.isActive) return { outcome: 'skipped' };
+    await setBrandActive(brand.id, false);
+    return { outcome: 'done' };
+  } catch (err) {
+    console.error('[portfolio] bulk pause failed', brandId, err);
+    return FAILED;
+  }
+}
+
+/**
+ * Makes one brand's report from Portfolio's bar, as a template card on
+ * Reports does (createReport): the template's default sections over its
+ * default period, up to now. Only the cards' templates.
+ */
+export async function reportPortfolioBrand(
+  brandId: string,
+  template: ReportTemplateId,
+): Promise<PortfolioBulkResult> {
+  await assertWritable({ brandId });
+  if (!isBulkReportTemplate(template)) return NOT_ALLOWED;
+  try {
+    const brand = await bulkBrand(brandId);
+    if (!brand) return NOT_ALLOWED;
+    const def = getReportTemplate(template);
+    await createReport(brand.id, {
+      ...templatePeriod(def.defaultPreset, new Date()),
+      template: def.id,
+      sections: def.sections,
+    });
+    return { outcome: 'done' };
+  } catch (err) {
+    console.error('[portfolio] bulk report failed', brandId, err);
+    return FAILED;
+  }
 }
