@@ -59,6 +59,15 @@ export default {
   'identify_content_gaps.how.list': '사이트의 어떤 페이지도 아직 답하지 않는 질문을 나열하세요',
   'identify_content_gaps.doneWhen':
     '{q}에 담긴 질문 중 사이트가 답하지 않는 질문의 짧은 목록이 있습니다.',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': '{pages} 페이지가 답하지 않는 질문 찾기',
+  'identify_content_gaps.pages.how.checks':
+    '{first} 페이지의 사이트 감사 결과에서 다음 검사가 찾은 내용을 읽으세요: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    '{first} 페이지의 사이트 감사 결과에서 콘텐츠 검사가 찾은 내용을 읽으세요',
+  'identify_content_gaps.pages.how.list':
+    '각 페이지가 답해야 하지만 답하지 않는 질문을 나열한 다음, 다른 페이지도 같은 방식으로 처리하세요',
+  'identify_content_gaps.pages.doneWhen': '{pages} 페이지 각각에서 답해야 할 질문을 알고 있습니다.',
 
   'optimize_content.pageOnly.title': 'AI가 인용할 수 있도록 {page} 페이지 업데이트하기',
   'optimize_content.pageOnly.how.open': '{url} 페이지를 여세요',
@@ -133,6 +142,14 @@ export default {
   'add_internal_links.how.link':
     '각 페이지에 {page} 페이지가 무엇에 답하는지 알려 주는 문구로 링크를 추가하세요',
   'add_internal_links.doneWhen': '관련 페이지 두 개 이상이 {page} 페이지로 링크하고 있습니다.',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': '같은 주제를 다루는 우리 페이지부터 시작하세요: {from}',
+  'add_internal_links.pages.title': '관련 페이지에서 {pages} 페이지로 링크하기',
+  'add_internal_links.pages.how.find':
+    '{first} 페이지와 같은 주제를 다루는 우리 페이지 두세 개를 찾으세요',
+  'add_internal_links.pages.how.each': '나머지 페이지도 각각 같은 방식으로 처리하세요',
+  'add_internal_links.pages.doneWhen':
+    '{pages} 페이지 각각으로 관련 페이지 두 개 이상이 링크하고 있습니다.',
 
   'publish_content.title.page': '{page} 페이지의 업데이트 게시하기',
   'publish_content.title.work': '{work} 게시하기',
@@ -409,6 +426,8 @@ export default {
   'analyze_internal_links.title': '다른 페이지에서 {pages} 페이지로 연결되는 링크 수 세기',
   'analyze_internal_links.how.count': { other: '{first} 페이지의 내부 링크는 {n}개입니다' },
   'analyze_internal_links.how.find': '아직 이 페이지들로 링크하지 않는 관련 페이지를 찾으세요',
+  'analyze_internal_links.how.from':
+    '같은 주제를 다루는 우리 페이지가 {first} 페이지로 링크하는지 확인하세요: {from}',
   'analyze_internal_links.doneWhen': '{pages} 페이지 각각으로 링크해야 할 페이지를 알고 있습니다.',
 
   'validate_technical_fix.title': '{pages} 페이지에 사이트 감사 다시 실행하기',

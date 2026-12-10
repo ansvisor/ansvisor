@@ -497,6 +497,9 @@
         "redirect",
         "structured data",
         "internal links",
+        "failing checks",
+        "target urls",
+        "link from",
         "ai traffic",
         "ai visits",
         "google analytics",
@@ -533,6 +536,10 @@
         {
           "heading": "Tasks for a technical fix",
           "text": "A technical fix's tasks name its pages by path, such as \"/pricing, /guides/crm and 4 more\", and what was found on them:\n\n- **AI crawler access**: the bots robots.txt blocks, such as GPTBot, and your robots.txt address to change. Bots a firewall or CDN refused are named too.\n- **Broken cited pages**: the error AI visitors get, and the working page to redirect to.\n- **Canonical tags**: what the tag gets wrong, such as pointing to another site, and the address it should point to.\n- **Structured data**: the types your pages already have and the checks that fail.\n- **Internal links** and **outdated content**: how many links a page gets, and how long ago the oldest page was updated.\n\nThese come from Site Audit and the nightly checks: nothing is fetched again. A technical fix whose tasks can't name a page stays a signal."
+        },
+        {
+          "heading": "What a technical fix reads from your data",
+          "text": "Some technical fixes also read your own data in Ansvisor, so their tasks can say more:\n\n- **Low AI-readiness pages**: the checks each page fails on its latest Site Audit, the most common first.\n- **Content gaps**: the prompts whose **Target URLs** include the pages, so the tasks open those prompts' AI answers. With none, a task asks what Site Audit found the pages leave unanswered.\n- **Internal links**: up to three of your pages on the same subject to link from. They're matched on the words in their titles and addresses, so check that each fits.\n\nThese are read when the action opens. Nothing is fetched and no AI is used."
         },
         {
           "heading": "The language tasks are written in",

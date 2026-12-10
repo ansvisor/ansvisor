@@ -1868,6 +1868,38 @@ describe('steps that name their targets', () => {
     expect(tasks.map((row) => row.title)).toContain('Fix the structured data on /p');
   });
 
+  /** AC queue 1b: the work context is read for the action's kind. */
+  it('names the checks a low-scoring page fails, read from its latest audit', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'low',
+          kind: 'audit_low_score',
+          impact: 'medium',
+          payload: { urls: [{ url: 'https://site.example/slow', score: 0.3 }] },
+        }),
+      ],
+      tables: {
+        site_audits: [
+          {
+            id: 'a1',
+            url: 'https://site.example/slow',
+            final_url: null,
+            completed_at: '2026-12-01',
+          },
+        ],
+        audit_signal_results: [{ audit_id: 'a1', signal_key: 'freshness' }],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const audit = tasks.find((row) => row.task_key === 'analyze_site_audit');
+    expect(JSON.stringify(audit.details)).toMatch(/Note where each of these fails: \w/);
+  });
+
   it('holds one whose pages have no address to write its steps about', async () => {
     const writes = mockDb({ signals: [schema([{ id: 'pricing', label: 'Pricing' }])] });
 

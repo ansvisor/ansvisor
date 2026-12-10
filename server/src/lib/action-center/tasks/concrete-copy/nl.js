@@ -59,6 +59,16 @@ export default {
   'identify_content_gaps.how.list': 'Noteer de vragen die nog geen pagina op uw site beantwoordt',
   'identify_content_gaps.doneWhen':
     'U hebt een korte lijst van de vragen in {q} die uw site niet beantwoordt.',
+  // A page action with no prompt mapped to its pages (AC queue 1b; en.js explains the values).
+  'identify_content_gaps.pages.title': 'Zoek de vragen die op {pages} onbeantwoord blijven',
+  'identify_content_gaps.pages.how.checks':
+    'Lees in de resultaten van de Site-audit voor {first} wat deze controles vonden: {checks}',
+  'identify_content_gaps.pages.how.audit':
+    'Lees in de resultaten van de Site-audit voor {first} wat de inhoudscontroles vonden',
+  'identify_content_gaps.pages.how.list':
+    'Noteer de vragen die elke pagina zou moeten beantwoorden en niet beantwoordt, en doe daarna hetzelfde voor de andere',
+  'identify_content_gaps.pages.doneWhen':
+    'U hebt de vragen die op elk van de pagina’s {pages} beantwoord moeten worden.',
 
   'optimize_content.pageOnly.title': 'Werk {page} bij zodat AI de pagina kan citeren',
   'optimize_content.pageOnly.how.open': 'Open {url}',
@@ -138,6 +148,14 @@ export default {
   'add_internal_links.how.link':
     'Voeg op elke pagina een link naar {page} toe, met woorden die zeggen wat die beantwoordt',
   'add_internal_links.doneWhen': 'Minstens twee gerelateerde pagina’s linken naar {page}.',
+  // Related pages by path, and several pages at once (AC queue 1b; en.js explains the values).
+  'add_internal_links.how.from': 'Begin met uw pagina’s over hetzelfde onderwerp: {from}',
+  'add_internal_links.pages.title': 'Link naar {pages} vanaf gerelateerde pagina’s',
+  'add_internal_links.pages.how.find':
+    'Zoek twee of drie van uw pagina’s over hetzelfde onderwerp als {first}',
+  'add_internal_links.pages.how.each': 'Doe hetzelfde voor elk van de andere pagina’s',
+  'add_internal_links.pages.doneWhen':
+    'Minstens twee gerelateerde pagina’s linken naar elk van de pagina’s {pages}.',
 
   'publish_content.title.page': 'Publiceer de update van {page}',
   'publish_content.title.work': 'Publiceer {work}',
@@ -439,6 +457,8 @@ export default {
     other: '{first} heeft {n} interne links',
   },
   'analyze_internal_links.how.find': 'Zoek gerelateerde pagina’s die er nog niet naar linken',
+  'analyze_internal_links.how.from':
+    'Controleer of uw pagina’s over hetzelfde onderwerp naar {first} linken: {from}',
   'analyze_internal_links.doneWhen':
     'U weet welke pagina’s naar elk van de pagina’s {pages} moeten linken.',
 

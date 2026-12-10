@@ -355,11 +355,13 @@ async function playedPayload(brandId, definitionId, payload) {
 /**
  * What the tasks can name beyond the payload (tasks/work-context.js): its
  * prompts' texts, the brand's kind of site and, for a page to write, the
- * brand's pages. Best effort: a failed read plans the tasks as before.
+ * brand's pages; for some page actions, by kind, the checks their pages
+ * fail, the prompts mapped to them and the pages to link from. Best effort:
+ * a failed read plans the tasks as before.
  */
 async function workContext(brandId, definitionId, payload) {
   try {
-    return await readWorkContext(brandId, payload);
+    return await readWorkContext(brandId, payload, { kind: definitionId });
   } catch (err) {
     logger.warn(
       { brandId, definitionId, err: err.message },

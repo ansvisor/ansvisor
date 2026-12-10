@@ -45,6 +45,14 @@ export default {
   'identify_content_gaps.how.check': '检查您的页面回答了其中哪些问题',
   'identify_content_gaps.how.list': '列出您网站上尚无页面回答的问题',
   'identify_content_gaps.doneWhen': '您已有一份简短清单，列出 {q} 中您的网站未回答的问题。',
+  // A page action with no prompt mapped to its pages (AC queue 1b); en.js describes the values.
+  'identify_content_gaps.pages.title': '找出 {pages} 未回答的问题',
+  'identify_content_gaps.pages.how.checks':
+    '在 {first} 的网站审计结果中，查看以下检查发现了什么：{checks}',
+  'identify_content_gaps.pages.how.audit': '在 {first} 的网站审计结果中，查看内容检查发现了什么',
+  'identify_content_gaps.pages.how.list':
+    '列出每个页面应回答却未回答的问题，再对其他页面执行同样的操作',
+  'identify_content_gaps.pages.doneWhen': '您已清楚 {pages} 中每个页面需要回答的问题。',
 
   'optimize_content.pageOnly.title': '更新 {page}，让 AI 能够引用它',
   'optimize_content.pageOnly.how.open': '打开 {url}',
@@ -104,6 +112,12 @@ export default {
   'add_internal_links.how.find': '找到两三个同一主题的您的页面',
   'add_internal_links.how.link': '在每个页面上添加指向 {page} 的链接，并用文字说明它回答什么',
   'add_internal_links.doneWhen': '至少有两个相关页面链接到 {page}。',
+  // Related pages by path, and several pages at once (AC queue 1b); en.js describes the values.
+  'add_internal_links.how.from': '从同一主题的您的页面开始：{from}',
+  'add_internal_links.pages.title': '从相关页面链接到 {pages}',
+  'add_internal_links.pages.how.find': '找到两三个与 {first} 同一主题的您的页面',
+  'add_internal_links.pages.how.each': '对其他每个页面执行同样的操作',
+  'add_internal_links.pages.doneWhen': '{pages} 中的每个页面都至少有两个相关页面链接到它。',
 
   'publish_content.title.page': '发布 {page} 的更新',
   'publish_content.title.work': '发布 {work}',
@@ -334,6 +348,7 @@ export default {
   'analyze_internal_links.title': '统计您其他页面指向 {pages} 的链接',
   'analyze_internal_links.how.count': { other: '{first} 有 {n} 个内部链接' },
   'analyze_internal_links.how.find': '找出尚未链接到这些页面的相关页面',
+  'analyze_internal_links.how.from': '检查您同一主题的页面是否链接到 {first}：{from}',
   'analyze_internal_links.doneWhen': '您清楚哪些页面应链接到 {pages} 中的每个页面。',
 
   'validate_technical_fix.title': '对 {pages} 重新运行网站审计',

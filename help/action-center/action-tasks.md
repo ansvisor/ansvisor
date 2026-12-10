@@ -1,7 +1,7 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
 updated: 2026-12-10
@@ -9,7 +9,7 @@ last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/traffic-facts.js]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js]
 ---
 Each action comes with tasks: concrete steps such as "Update /subscriptions to answer “Is a coffee subscription worth it?”" or "Add structured data to these pages". You find them on the action's **Tasks** tab. A new action's tasks name the prompt, page or competitor they are about, and come with **Where**, **How** and **Done when** already filled in from what the action found.
 
@@ -53,6 +53,16 @@ A technical fix's tasks name its pages by path, such as "/pricing, /guides/crm a
 - **Internal links** and **outdated content**: how many links a page gets, and how long ago the oldest page was updated.
 
 These come from Site Audit and the nightly checks: nothing is fetched again. A technical fix whose tasks can't name a page stays a signal.
+
+## What a technical fix reads from your data
+
+Some technical fixes also read your own data in Ansvisor, so their tasks can say more:
+
+- **Low AI-readiness pages**: the checks each page fails on its latest Site Audit, the most common first.
+- **Content gaps**: the prompts whose **Target URLs** include the pages, so the tasks open those prompts' AI answers. With none, a task asks what Site Audit found the pages leave unanswered.
+- **Internal links**: up to three of your pages on the same subject to link from. They're matched on the words in their titles and addresses, so check that each fits.
+
+These are read when the action opens. Nothing is fetched and no AI is used.
 
 ## The language tasks are written in
 

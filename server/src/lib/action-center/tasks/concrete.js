@@ -127,7 +127,7 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     prompts,
     assetType: str(payload.play?.assetType) || null,
     // A page action's pages and what the audit found on them (page-facts.js).
-    tech: pageFacts(payload),
+    tech: pageFacts(payload, work),
     traffic,
     site: work
       ? {
@@ -227,8 +227,21 @@ const BUILDERS = {
     };
   },
   identify_content_gaps: (f, s, ctx) => {
-    if (!s) return null;
     const { t } = ctx;
+    // Pages with no prompt mapped to them (AC queue 1b): what Site Audit
+    // found they leave unanswered.
+    if (!s && f.tech) {
+      return {
+        title: t('pages.title'),
+        where: f.tech.pages[0],
+        how: [
+          f.tech.issues.length ? t('pages.how.checks') : t('pages.how.audit'),
+          t('pages.how.list'),
+        ],
+        doneWhen: t('pages.doneWhen'),
+      };
+    }
+    if (!s) return null;
     return {
       title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
@@ -357,11 +370,21 @@ const BUILDERS = {
         doneWhen: t('newPage.doneWhen'),
       };
     }
+    // The pages on the same subject to link from (work-context.js, F10).
+    const from = f.tech?.linkFrom.length ? t('how.from') : null;
+    if (!f.page && f.tech) {
+      return {
+        title: t('pages.title'),
+        where: f.tech.linkFrom[0] ?? f.tech.pages[0],
+        how: [from ?? t('pages.how.find'), t('pages.how.each'), t('how.link')],
+        doneWhen: t('pages.doneWhen'),
+      };
+    }
     if (!f.page) return null;
     return {
       title: t('title'),
       where: f.page,
-      how: [s ? t('how.find.subject') : t('how.find'), t('how.link')],
+      how: [from ?? (s ? t('how.find.subject') : t('how.find')), t('how.link')],
       doneWhen: t('doneWhen'),
     };
   },
@@ -696,7 +719,10 @@ const BUILDERS = {
     return {
       title: t('title'),
       where: f.tech.pages[0],
-      how: [f.tech.links !== null ? t('how.count', { n: f.tech.links }) : null, t('how.find')],
+      how: [
+        f.tech.links !== null ? t('how.count', { n: f.tech.links }) : null,
+        f.tech.linkFrom.length ? t('how.from') : t('how.find'),
+      ],
       doneWhen: t('doneWhen'),
     };
   },
@@ -917,6 +943,7 @@ export function concreteTask(taskKey, facts, language = 'en') {
     values.bots = words.and(tech.bots);
     values.firewall = words.and(tech.firewall);
     values.types = words.and(tech.types.slice(0, 4));
+    values.from = words.and(tech.linkFrom.map(pageName));
   }
 
   // An AI traffic action's figures (AC queue 2): shares as percentages, key
