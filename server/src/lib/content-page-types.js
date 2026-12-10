@@ -198,9 +198,20 @@ const INDUSTRY_SITE_TYPES = {
  * @param {{ siteType?: string|null, industry?: string|null, shoppingModeEnabled?: boolean|null }} brand
  */
 export function siteTypeOf({ siteType, industry, shoppingModeEnabled } = {}) {
+  return statedSiteTypeOf({ siteType, industry, shoppingModeEnabled }) ?? 'b2b';
+}
+
+/**
+ * The brand's kind of site when something says it (Brand settings, Shopping
+ * mode, the industry), else null: where neutral words fit better than
+ * siteTypeOf's B2B guess, as an action's tasks (tasks/work-context.js).
+ *
+ * @param {{ siteType?: string|null, industry?: string|null, shoppingModeEnabled?: boolean|null }} brand
+ */
+export function statedSiteTypeOf({ siteType, industry, shoppingModeEnabled } = {}) {
   if (SITE_TYPES.includes(siteType)) return siteType;
   if (shoppingModeEnabled) return 'ecommerce';
-  return Object.hasOwn(INDUSTRY_SITE_TYPES, industry ?? '') ? INDUSTRY_SITE_TYPES[industry] : 'b2b';
+  return Object.hasOwn(INDUSTRY_SITE_TYPES, industry ?? '') ? INDUSTRY_SITE_TYPES[industry] : null;
 }
 
 /** What each kind of site is, for a model prompt: the proof a page asks for follows it. */

@@ -227,4 +227,99 @@ export default {
   'analyze_winning_pages.how.note':
     'Annota cosa condividono: una risposta diretta, un elenco, una tabella, una data',
   'analyze_winning_pages.doneWhen': 'Hai le due o tre cose che le pagine citate hanno in comune.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC maturity plan, PR 2).
+  'prompts.more': {
+    one: '{list} e {n} altro',
+    other: '{list} e altri {n}',
+  },
+  'path.guides': 'guide',
+  'path.compare': 'confronto',
+  'path.glossary': 'glossario',
+  'path.help': 'aiuto',
+  'path.resources': 'risorse',
+  'newPage.where': 'Nuova pagina · indirizzo suggerito {path}',
+  'newPage.why': 'Nessuna delle tue pagine risponde ancora a questi prompt.',
+  'newPage.why.closest':
+    'Nessuna delle tue pagine risponde ancora a questi prompt. La più vicina è {closest}: controllala prima.',
+  'newPage.why.folder': 'Il tuo sito tiene le pagine di questo tipo in {folder}.',
+
+  'analyze_topic_gap.title': 'Scopri quali prompt in {topic} ti lasciano fuori',
+  'analyze_topic_gap.where': 'Scheda Coinvolti di questa azione, sotto {topic}',
+  'analyze_topic_gap.how.open':
+    'Leggi per ogni prompt i giorni in cui compari su ciascuna piattaforma',
+  'analyze_topic_gap.how.cited': 'Annota i siti citati al posto tuo',
+  'analyze_topic_gap.how.mark': 'Segna i prompt in cui non compari mai',
+  'analyze_topic_gap.doneWhen':
+    'Sai quali prompt in {topic} ti lasciano fuori e chi viene citato al posto tuo.',
+
+  'cluster_prompts.title': 'Raggruppa {subject} in base alla domanda che pongono',
+  'cluster_prompts.how.group': 'Riunisci i prompt che una sola risposta può coprire: {list}',
+  'cluster_prompts.how.heading': 'Dai a ogni gruppo un titolo nella pagina',
+  'cluster_prompts.doneWhen': {
+    one: 'Il prompt sta sotto un titolo.',
+    other: 'Ognuno dei {n} prompt sta sotto un titolo.',
+  },
+
+  'identify_new_content_need.title': 'Conferma che nessuna delle tue pagine risponde a {subject}',
+  'identify_new_content_need.how.closest':
+    'Apri {closestUrl}, la pagina più vicina che hai, e verifica se risponde a {q}',
+  'identify_new_content_need.how.search': 'Cerca nel tuo sito una pagina che risponda a {q}',
+  'identify_new_content_need.how.instead':
+    'Se c’è, aggiorna quella invece di scrivere una nuova pagina',
+  'identify_new_content_need.doneWhen.path':
+    'È confermata una nuova pagina in {path}, oppure è stata scelta al suo posto una pagina esistente.',
+  'identify_new_content_need.doneWhen':
+    'È confermata una nuova pagina, oppure è stata scelta al suo posto una pagina esistente.',
+
+  'create_content_brief.title.newPage': 'Prepara il brief della nuova pagina {path} per {subject}',
+  'create_content_brief.how.headings': 'Fai di ogni prompt un titolo: {list}',
+  'create_content_brief.how.structure.comparison':
+    'Prevedi una tabella che confronti le opzioni su cui vertono questi prompt',
+  'create_content_brief.how.structure.best_of':
+    'Prevedi una classifica, con una riga di motivazione per ogni scelta',
+  'create_content_brief.how.structure.guide': 'Prevedi i passaggi in ordine, ognuno con un titolo',
+  'create_content_brief.how.structure.definition':
+    'Apri con una definizione di due frasi, poi i dettagli',
+  'create_content_brief.how.structure.buying_guide':
+    'Prevedi come scegliere, criterio per criterio, con i prodotti adatti a ciascuno',
+
+  'create_content_draft.how.answerEach':
+    'Sotto ogni titolo, rispondi al relativo prompt nelle prime 40–60 parole',
+  'create_content_draft.how.proof.ecommerce':
+    'Mostra i prodotti adatti a ogni prompt, con il prezzo e la caratteristica che fa la differenza',
+  'create_content_draft.how.proof.b2b':
+    'Indica a chi è rivolta ogni risposta, quanto costa e un esempio di cliente',
+  'create_content_draft.how.proof.b2c':
+    'Indica quanto costa, dove è disponibile e come prenotare o iscriversi',
+  'create_content_draft.how.proof.app': 'Mostra ogni passaggio nella tua app, con uno screenshot',
+  'create_content_draft.how.proof.none':
+    'Sostieni ogni risposta con un fatto, un numero o un esempio',
+  'create_content_draft.doneWhen.newPage':
+    'La bozza di {path} risponde a {list}, ognuno sotto il proprio titolo.',
+  'create_content_draft.doneWhen.list':
+    'Una bozza risponde a {list}, ognuno sotto il proprio titolo, ed è pronta da pubblicare.',
+
+  'add_internal_links.newPage.title': 'Collega {closest} alla nuova pagina {path}',
+  'add_internal_links.newPage.how.open': 'Apri {closestUrl}',
+  'add_internal_links.newPage.how.link': 'Aggiungi un link a {path} su parole che nominano {topic}',
+  'add_internal_links.newPage.doneWhen': '{closest} rimanda a {path}.',
+
+  'publish_content.title.newPage': 'Pubblica {path}',
+  'publish_content.how.track': {
+    one: 'Mantieni monitorato il suo prompt',
+    other: 'Mantieni monitorati i suoi {n} prompt',
+  },
+  'publish_content.doneWhen.newPage': '{path} è online e risponde a {list}.',
+
+  'optimize_content.how.answerEach':
+    'Rispondi a {list}, ognuno sotto il proprio titolo, nelle prime frasi della sezione',
+
+  'validate_topic_sov.title': 'Ricontrolla i prompt in {topic} dopo la modifica',
+  'validate_topic_sov.where': 'Scheda Coinvolti di questa azione, sotto {topic}',
+  'validate_topic_sov.how.wait': 'Attendi due settimane di esecuzioni dopo che la pagina è online',
+  'validate_topic_sov.how.compare':
+    'Confronta per ogni prompt i giorni in cui compari su ciascuna piattaforma con quelli di oggi',
+  'validate_topic_sov.doneWhen':
+    'Compari più spesso sui prompt in {topic} rispetto a quando l’azione è stata aperta.',
 };

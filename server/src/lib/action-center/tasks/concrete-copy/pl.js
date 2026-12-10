@@ -244,4 +244,107 @@ export default {
   'analyze_winning_pages.how.note':
     'Zanotuj, co mają wspólnego: bezpośrednią odpowiedź, listę, tabelę, datę',
   'analyze_winning_pages.doneWhen': 'Masz dwie lub trzy cechy wspólne cytowanych stron.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC maturity plan, PR 2).
+  'prompts.more': {
+    one: '{list} i jeszcze {n}',
+    few: '{list} i jeszcze {n}',
+    many: '{list} i jeszcze {n}',
+    other: '{list} i jeszcze {n}',
+  },
+  'path.guides': 'poradniki',
+  'path.compare': 'porownanie',
+  'path.glossary': 'slownik',
+  'path.help': 'pomoc',
+  'path.resources': 'zasoby',
+  'newPage.where': 'Nowa strona · sugerowany adres {path}',
+  'newPage.why': 'Żadna z Twoich stron nie odpowiada jeszcze na te Prompty.',
+  'newPage.why.closest':
+    'Żadna z Twoich stron nie odpowiada jeszcze na te Prompty. Najbliższa to {closest}: najpierw ją sprawdź.',
+  'newPage.why.folder': 'Twoja witryna umieszcza takie strony w folderze {folder}.',
+
+  'analyze_topic_gap.title': 'Sprawdź, w których Promptach z tematu {topic} Cię brakuje',
+  'analyze_topic_gap.where': 'Karta Dotyczy tego działania, w temacie {topic}',
+  'analyze_topic_gap.how.open':
+    'Sprawdź dla każdego Promptu, przez ile dni pojawiasz się na każdej platformie',
+  'analyze_topic_gap.how.cited': 'Zanotuj witryny cytowane zamiast Ciebie',
+  'analyze_topic_gap.how.mark': 'Zaznacz Prompty, w których nigdy się nie pojawiasz',
+  'analyze_topic_gap.doneWhen':
+    'Wiesz, w których Promptach z tematu {topic} Cię brakuje i kto jest cytowany zamiast Ciebie.',
+
+  'cluster_prompts.title': 'Pogrupuj {subject} według pytania, które zadają',
+  'cluster_prompts.how.group': 'Zbierz razem Prompty, które obejmuje jedna odpowiedź: {list}',
+  'cluster_prompts.how.heading': 'Nadaj każdej grupie jeden nagłówek na stronie',
+  'cluster_prompts.doneWhen': {
+    one: 'Prompt znajduje się pod nagłówkiem.',
+    few: 'Każdy z {n} Promptów znajduje się pod jednym nagłówkiem.',
+    many: 'Każdy z {n} Promptów znajduje się pod jednym nagłówkiem.',
+    other: 'Każdy z {n} Promptów znajduje się pod jednym nagłówkiem.',
+  },
+
+  'identify_new_content_need.title': 'Potwierdź, że żadna Twoja strona nie odpowiada na {subject}',
+  'identify_new_content_need.how.closest':
+    'Otwórz {closestUrl}, najbliższą stronę, jaką masz, i sprawdź, czy odpowiada na {q}',
+  'identify_new_content_need.how.search':
+    'Wyszukaj w swojej witrynie stronę, która odpowiada na {q}',
+  'identify_new_content_need.how.instead':
+    'Jeśli taka jest, zaktualizuj ją zamiast pisać nową stronę',
+  'identify_new_content_need.doneWhen.path':
+    'Nowa strona {path} jest potwierdzona albo zamiast niej wybrano istniejącą stronę.',
+  'identify_new_content_need.doneWhen':
+    'Nowa strona jest potwierdzona albo zamiast niej wybrano istniejącą stronę.',
+
+  'create_content_brief.title.newPage':
+    'Przygotuj brief nowej strony {path} odpowiadającej na {subject}',
+  'create_content_brief.how.headings': 'Zrób z każdego Promptu nagłówek: {list}',
+  'create_content_brief.how.structure.comparison':
+    'Zaplanuj tabelę porównującą opcje, o które pytają te Prompty',
+  'create_content_brief.how.structure.best_of':
+    'Zaplanuj ranking z jednozdaniowym uzasadnieniem każdego wyboru',
+  'create_content_brief.how.structure.guide': 'Zaplanuj kroki po kolei, każdy z własnym nagłówkiem',
+  'create_content_brief.how.structure.definition':
+    'Zacznij od dwuzdaniowej definicji, potem podaj szczegóły',
+  'create_content_brief.how.structure.buying_guide':
+    'Zaplanuj, jak wybierać, kryterium po kryterium, z produktami pasującymi do każdego z nich',
+
+  'create_content_draft.how.answerEach':
+    'Pod każdym nagłówkiem odpowiedz na jego Prompt w pierwszych 40–60 słowach',
+  'create_content_draft.how.proof.ecommerce':
+    'Pokaż produkty pasujące do każdego Promptu, z ceną i cechą, która przesądza o wyborze',
+  'create_content_draft.how.proof.b2b':
+    'Napisz, dla kogo jest każda odpowiedź i ile to kosztuje, oraz podaj jeden przykład klienta',
+  'create_content_draft.how.proof.b2c':
+    'Napisz, ile to kosztuje, gdzie jest dostępne i jak zarezerwować lub się zarejestrować',
+  'create_content_draft.how.proof.app': 'Pokaż każdy krok w swojej aplikacji, ze zrzutem ekranu',
+  'create_content_draft.how.proof.none': 'Poprzyj każdą odpowiedź faktem, liczbą lub przykładem',
+  'create_content_draft.doneWhen.newPage':
+    'Wersja robocza strony {path} odpowiada na {list}, na każdy pod osobnym nagłówkiem.',
+  'create_content_draft.doneWhen.list':
+    'Wersja robocza odpowiada na {list}, na każdy pod osobnym nagłówkiem, i jest gotowa do publikacji.',
+
+  'add_internal_links.newPage.title': 'Dodaj link ze strony {closest} do nowej strony {path}',
+  'add_internal_links.newPage.how.open': 'Otwórz {closestUrl}',
+  'add_internal_links.newPage.how.link':
+    'Dodaj link do strony {path} na słowach, które nazywają {topic}',
+  'add_internal_links.newPage.doneWhen': 'Strona {closest} linkuje do strony {path}.',
+
+  'publish_content.title.newPage': 'Opublikuj stronę {path}',
+  'publish_content.how.track': {
+    one: 'Śledź dalej Prompt tej strony',
+    few: 'Śledź dalej {n} Prompty tej strony',
+    many: 'Śledź dalej {n} Promptów tej strony',
+    other: 'Śledź dalej {n} Promptów tej strony',
+  },
+  'publish_content.doneWhen.newPage': 'Strona {path} jest opublikowana i odpowiada na {list}.',
+
+  'optimize_content.how.answerEach':
+    'Odpowiedz na {list}, na każdy pod osobnym nagłówkiem, w pierwszych zdaniach sekcji',
+
+  'validate_topic_sov.title': 'Sprawdź ponownie Prompty z tematu {topic} po zmianie',
+  'validate_topic_sov.where': 'Karta Dotyczy tego działania, w temacie {topic}',
+  'validate_topic_sov.how.wait': 'Poczekaj na dwa tygodnie uruchomień od publikacji strony',
+  'validate_topic_sov.how.compare':
+    'Porównaj dla każdego Promptu liczbę dni, w których pojawiasz się na każdej platformie, z wynikiem z dziś',
+  'validate_topic_sov.doneWhen':
+    'Pojawiasz się w Promptach z tematu {topic} częściej niż w chwili otwarcia działania.',
 };

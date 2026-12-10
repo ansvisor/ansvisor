@@ -225,4 +225,88 @@ export default {
   'analyze_winning_pages.how.open': '{subject}에 대한 답변에서 인용된 페이지를 여세요',
   'analyze_winning_pages.how.note': '공통점을 기록하세요: 직접적인 답변, 목록, 표, 날짜',
   'analyze_winning_pages.doneWhen': '인용된 페이지의 공통점 두세 가지가 정리되어 있습니다.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2); en.js describes the values.
+  'prompts.more': { other: '{list} 외 {n}개' },
+  'path.guides': 'guides',
+  'path.compare': 'compare',
+  'path.glossary': 'glossary',
+  'path.help': 'help',
+  'path.resources': 'resources',
+  'newPage.where': '새 페이지 · 추천 주소 {path}',
+  'newPage.why': '아직 이 Prompt에 답하는 우리 페이지가 없습니다.',
+  'newPage.why.closest':
+    '아직 이 Prompt에 답하는 우리 페이지가 없습니다. 가장 가까운 페이지는 {closest} 페이지이니 먼저 확인하세요.',
+  'newPage.why.folder': '사이트에서는 이런 페이지를 {folder} 폴더 아래에 둡니다.',
+
+  'analyze_topic_gap.title': '{topic}에서 우리 브랜드가 빠진 Prompt 확인하기',
+  'analyze_topic_gap.where': '이 액션의 “영향을 받는 항목” 탭, {topic} 아래',
+  'analyze_topic_gap.how.open': '각 Prompt에서 우리 브랜드가 플랫폼별로 노출된 일수를 확인하세요',
+  'analyze_topic_gap.how.cited': '우리 대신 인용된 사이트를 기록하세요',
+  'analyze_topic_gap.how.mark': '우리 브랜드가 한 번도 노출되지 않은 Prompt에 표시하세요',
+  'analyze_topic_gap.doneWhen':
+    '{topic}에서 우리 브랜드가 빠진 Prompt와 대신 인용되는 곳을 알고 있습니다.',
+
+  'cluster_prompts.title': '묻는 질문에 따라 {subject} 묶기',
+  'cluster_prompts.how.group': '하나의 답변으로 다룰 수 있는 Prompt를 함께 묶으세요: {list}',
+  'cluster_prompts.how.heading': '각 그룹에 페이지의 소제목을 하나씩 붙이세요',
+  'cluster_prompts.doneWhen': { other: 'Prompt {n}개가 각각 하나의 소제목 아래에 있습니다.' },
+
+  'identify_new_content_need.title': '{subject}에 답하는 우리 페이지가 없는지 확인하기',
+  'identify_new_content_need.how.closest':
+    '가장 가까운 우리 페이지인 {closestUrl} 페이지를 열고 {q}에 답하는지 확인하세요',
+  'identify_new_content_need.how.search': '사이트에서 {q}에 답하는 페이지를 찾으세요',
+  'identify_new_content_need.how.instead':
+    '그런 페이지가 있다면 새 페이지를 쓰는 대신 그 페이지를 업데이트하세요',
+  'identify_new_content_need.doneWhen.path':
+    '{path} 주소의 새 페이지가 확정되었거나, 대신 기존 페이지가 선택되었습니다.',
+  'identify_new_content_need.doneWhen':
+    '새 페이지가 확정되었거나, 대신 기존 페이지가 선택되었습니다.',
+
+  'create_content_brief.title.newPage': '{subject}에 답할 새 {path} 페이지의 브리프 작성하기',
+  'create_content_brief.how.headings': '각 Prompt를 소제목으로 만드세요: {list}',
+  'create_content_brief.how.structure.comparison':
+    '이 Prompt들이 묻는 선택지를 비교하는 표를 구성하세요',
+  'create_content_brief.how.structure.best_of':
+    '순위 목록을 구성하고, 항목마다 고른 이유를 한 줄씩 붙이세요',
+  'create_content_brief.how.structure.guide': '단계를 순서대로, 단계마다 소제목 하나씩 구성하세요',
+  'create_content_brief.how.structure.definition':
+    '두 문장짜리 정의로 시작한 뒤 세부 내용을 이어 가세요',
+  'create_content_brief.how.structure.buying_guide':
+    '고르는 방법을 기준별로 구성하고, 기준마다 맞는 제품을 넣으세요',
+
+  'create_content_draft.how.answerEach':
+    '각 소제목 아래 처음 40~60단어 안에서 해당 Prompt에 답하세요',
+  'create_content_draft.how.proof.ecommerce':
+    '각 Prompt에 맞는 제품을 가격, 결정적인 특징과 함께 보여 주세요',
+  'create_content_draft.how.proof.b2b':
+    '각 답변이 누구를 위한 것인지, 비용이 얼마인지 밝히고 고객 사례 하나를 넣으세요',
+  'create_content_draft.how.proof.b2c': '비용, 이용 가능한 지역, 예약 또는 가입 방법을 밝히세요',
+  'create_content_draft.how.proof.app': '앱의 각 단계를 스크린샷과 함께 보여 주세요',
+  'create_content_draft.how.proof.none': '각 답변을 사실, 수치 또는 사례로 뒷받침하세요',
+  'create_content_draft.doneWhen.newPage':
+    '{path} 초안이 {list}에 각각 별도의 소제목 아래에서 답하고 있습니다.',
+  'create_content_draft.doneWhen.list':
+    '초안이 {list}에 각각 별도의 소제목 아래에서 답하고 있으며 게시할 준비가 되어 있습니다.',
+
+  'add_internal_links.newPage.title': '{closest} 페이지에서 새 {path} 페이지로 링크하기',
+  'add_internal_links.newPage.how.open': '{closestUrl} 페이지를 여세요',
+  'add_internal_links.newPage.how.link':
+    '{topic}에 해당하는 문구에 {path} 페이지로 가는 링크를 추가하세요',
+  'add_internal_links.newPage.doneWhen': '{closest} 페이지가 {path} 페이지로 링크하고 있습니다.',
+
+  'publish_content.title.newPage': '{path} 페이지 게시하기',
+  'publish_content.how.track': { other: '이 페이지의 Prompt {n}개를 계속 추적하세요' },
+  'publish_content.doneWhen.newPage': '{path} 페이지가 게시되어 {list}에 답하고 있습니다.',
+
+  'optimize_content.how.answerEach': '{list}에 각각 별도의 소제목을 두고, 그 첫 문장에서 답하세요',
+
+  'validate_topic_sov.title': '변경 후 {topic}의 Prompt 다시 확인하기',
+  'validate_topic_sov.where': '이 액션의 “영향을 받는 항목” 탭, {topic} 아래',
+  'validate_topic_sov.how.wait': '페이지 게시 후 2주 동안의 실행을 기다리세요',
+  'validate_topic_sov.how.compare':
+    '각 Prompt에서 우리 브랜드가 플랫폼별로 노출된 일수를 오늘과 비교하세요',
+  'validate_topic_sov.doneWhen':
+    '{topic}의 Prompt에서 우리 브랜드가 액션을 시작했을 때보다 더 자주 노출됩니다.',
 };

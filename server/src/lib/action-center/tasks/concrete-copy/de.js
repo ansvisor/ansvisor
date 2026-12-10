@@ -234,4 +234,105 @@ export default {
     'Notieren, was sie gemeinsam haben: eine direkte Antwort, eine Liste, eine Tabelle, ein Datum',
   'analyze_winning_pages.doneWhen':
     'Sie haben die zwei oder drei Dinge, die die zitierten Seiten gemeinsam haben.',
+
+  // Named prompts, a new page's address and the proof a page needs (AC
+  // maturity plan, PR 2; en.js explains the values).
+  'prompts.more': {
+    one: '{list} und {n} weiterer',
+    other: '{list} und {n} weitere',
+  },
+  'path.guides': 'ratgeber',
+  'path.compare': 'vergleich',
+  'path.glossary': 'glossar',
+  'path.help': 'hilfe',
+  'path.resources': 'ressourcen',
+  'newPage.where': 'Neue Seite · vorgeschlagene Adresse {path}',
+  'newPage.why': 'Noch beantwortet keine Ihrer Seiten diese Prompts.',
+  'newPage.why.closest':
+    'Noch beantwortet keine Ihrer Seiten diese Prompts. Am nächsten kommt {closest}: Prüfen Sie diese Seite zuerst.',
+  'newPage.why.folder': 'Ihre Website legt solche Seiten unter {folder} ab.',
+
+  'analyze_topic_gap.title': 'Sehen, bei welchen Prompts in {topic} Sie fehlen',
+  'analyze_topic_gap.where': 'Der Tab „Betroffen“ dieser Aktion, unter {topic}',
+  'analyze_topic_gap.how.open':
+    'Für jeden Prompt ablesen, an wie vielen Tagen Sie auf jeder Plattform gesehen wurden',
+  'analyze_topic_gap.how.cited': 'Die Websites notieren, die an Ihrer Stelle zitiert werden',
+  'analyze_topic_gap.how.mark': 'Die Prompts markieren, bei denen Sie nie gesehen werden',
+  'analyze_topic_gap.doneWhen':
+    'Sie wissen, bei welchen Prompts in {topic} Sie fehlen und wer stattdessen zitiert wird.',
+
+  'cluster_prompts.title': '{subject} nach der Frage gruppieren, die sie stellen',
+  'cluster_prompts.how.group':
+    'Die Prompts zusammenfassen, die eine einzige Antwort abdeckt: {list}',
+  'cluster_prompts.how.heading': 'Jeder Gruppe eine Überschrift auf der Seite geben',
+  'cluster_prompts.doneWhen': {
+    one: 'Der Prompt steht unter einer Überschrift.',
+    other: 'Jeder der {n} Prompts steht unter einer Überschrift.',
+  },
+
+  'identify_new_content_need.title': 'Bestätigen, dass keine Ihrer Seiten {subject} beantwortet',
+  'identify_new_content_need.how.closest':
+    'Ihre thematisch nächste Seite {closestUrl} öffnen und prüfen, ob sie {q} beantwortet',
+  'identify_new_content_need.how.search':
+    'Ihre Website nach einer Seite durchsuchen, die {q} beantwortet',
+  'identify_new_content_need.how.instead':
+    'Falls es eine gibt, diese aktualisieren, statt eine neue Seite zu schreiben',
+  'identify_new_content_need.doneWhen.path':
+    'Eine neue Seite unter {path} ist bestätigt, oder stattdessen ist eine bestehende Seite gewählt.',
+  'identify_new_content_need.doneWhen':
+    'Eine neue Seite ist bestätigt, oder stattdessen ist eine bestehende Seite gewählt.',
+
+  'create_content_brief.title.newPage':
+    'Briefing für die neue Seite {path} erstellen, die {subject} beantwortet',
+  'create_content_brief.how.headings': 'Jeden Prompt zu einer Überschrift machen: {list}',
+  'create_content_brief.how.structure.comparison':
+    'Eine Tabelle planen, die die Optionen vergleicht, nach denen diese Prompts fragen',
+  'create_content_brief.how.structure.best_of':
+    'Eine Rangliste planen, mit einer einzeiligen Begründung für jede Wahl',
+  'create_content_brief.how.structure.guide':
+    'Die Schritte der Reihe nach planen, jeden mit einer eigenen Überschrift',
+  'create_content_brief.how.structure.definition':
+    'Mit einer Definition in zwei Sätzen beginnen, dann die Details',
+  'create_content_brief.how.structure.buying_guide':
+    'Die Auswahl Kriterium für Kriterium planen, mit den Produkten, die jeweils passen',
+
+  'create_content_draft.how.answerEach':
+    'Unter jeder Überschrift deren Prompt in den ersten 40–60 Wörtern beantworten',
+  'create_content_draft.how.proof.ecommerce':
+    'Die Produkte zeigen, die zu jedem Prompt passen, mit Preis und dem ausschlaggebenden Merkmal',
+  'create_content_draft.how.proof.b2b':
+    'Sagen, für wen jede Antwort gedacht ist und was es kostet, und ein Kundenbeispiel nennen',
+  'create_content_draft.how.proof.b2c':
+    'Sagen, was es kostet, wo es verfügbar ist und wie man bucht oder sich anmeldet',
+  'create_content_draft.how.proof.app': 'Jeden Schritt in Ihrer App mit einem Screenshot zeigen',
+  'create_content_draft.how.proof.none':
+    'Jede Antwort mit einem Fakt, einer Zahl oder einem Beispiel belegen',
+  'create_content_draft.doneWhen.newPage':
+    'Der Entwurf für {path} beantwortet {list}, jeweils unter einer eigenen Überschrift.',
+  'create_content_draft.doneWhen.list':
+    'Ein Entwurf beantwortet {list}, jeweils unter einer eigenen Überschrift, und ist bereit zur Veröffentlichung.',
+
+  'add_internal_links.newPage.title': 'Von {closest} auf die neue Seite {path} verlinken',
+  'add_internal_links.newPage.how.open': '{closestUrl} öffnen',
+  'add_internal_links.newPage.how.link':
+    'Einen Link zu {path} auf Wörter setzen, die {topic} benennen',
+  'add_internal_links.newPage.doneWhen': '{closest} verlinkt auf {path}.',
+
+  'publish_content.title.newPage': '{path} veröffentlichen',
+  'publish_content.how.track': {
+    one: 'Den zugehörigen Prompt weiter tracken',
+    other: 'Die {n} zugehörigen Prompts weiter tracken',
+  },
+  'publish_content.doneWhen.newPage': '{path} ist live und beantwortet {list}.',
+
+  'optimize_content.how.answerEach':
+    '{list} jeweils unter einer eigenen Überschrift in den ersten Sätzen beantworten',
+
+  'validate_topic_sov.title': 'Die Prompts in {topic} nach der Änderung erneut prüfen',
+  'validate_topic_sov.where': 'Der Tab „Betroffen“ dieser Aktion, unter {topic}',
+  'validate_topic_sov.how.wait': 'Zwei Wochen Durchläufe abwarten, nachdem die Seite live ist',
+  'validate_topic_sov.how.compare':
+    'Für jeden Prompt die Tage, an denen Sie auf jeder Plattform gesehen wurden, mit heute vergleichen',
+  'validate_topic_sov.doneWhen':
+    'Sie werden bei den Prompts in {topic} häufiger gesehen als beim Öffnen der Aktion.',
 };
