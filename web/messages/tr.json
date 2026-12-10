@@ -8599,7 +8599,13 @@
       "usageCap": "Planınızın AI kullanımını harcar: çalıştırma başına aylık AI sınırınızın en fazla {cap} kadarı.",
       "usageAverage": "Son 30 günde her çalıştırması yaklaşık {average} kullandı.",
       "ownKey": "Planınızın AI kullanımına değil, {provider} anahtarınıza faturalandırılır.",
-      "cancel": "İptal"
+      "cancel": "İptal",
+      "estimate": "Tahmin: aylık AI sınırınızın yaklaşık {estimate} kadarı",
+      "estimateLabel": "Tahmin nasıl hesaplanır",
+      "estimateTip": "{runs, plural, one {Şimdi çalıştır ile bir çalıştırma başlar.} other {Şimdi çalıştır ile her markada bir tane olmak üzere # çalıştırma başlar.}} Bir çalıştırma ortalamadan daha fazla ya da daha az kullanabilir.",
+      "noEstimate": "Henüz tahmin yok: dayanak olacak son 30 günde çalıştırması yok.",
+      "left": "Aylık AI sınırınızın {left} kadarı kaldı.",
+      "leftShort": "Aylık AI sınırınızın yalnızca {left} kadarı kaldı, tahminden az."
     },
     "skills": {
       "winback": "Kaybedilen Atıfları geri kazan",

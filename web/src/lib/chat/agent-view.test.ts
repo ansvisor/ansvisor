@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { AiUsage } from '@/lib/billing/ai-usage';
 import {
   agentDot,
   agentPageId,
+  aiLimitLeft,
   averageShare,
   barWidth,
   engineName,
@@ -10,6 +12,7 @@ import {
   percentOf,
   runDot,
   runMatches,
+  runNowEstimate,
   triggerSummary,
   triggerZone,
   whenParts,
@@ -51,6 +54,60 @@ describe('shares', () => {
   it('averages over the runs that spent', () => {
     expect(averageShare(0.06, 4)).toBeCloseTo(0.015);
     expect(averageShare(0.06, 0)).toBe(0);
+  });
+});
+
+// Run now's estimate (UX-03): its runs' 30-day average times one run a brand.
+describe('runNowEstimate', () => {
+  const usage30d = { share: 0.06, ownKeyShare: 0, runs: 4 };
+
+  it('multiplies the average run by the runs it queues, one a brand', () => {
+    const estimate = runNowEstimate({ usage30d, runBrands: 3, keyProvider: null });
+    expect(estimate).toMatchObject({ kind: 'share', runs: 3 });
+    expect(estimate?.kind === 'share' && estimate.perRun).toBeCloseTo(0.015);
+    expect(estimate?.kind === 'share' && estimate.share).toBeCloseTo(0.045);
+  });
+
+  it('counts one run when it does not know the brands', () => {
+    expect(runNowEstimate({ usage30d })).toMatchObject({ kind: 'share', runs: 1 });
+    expect(runNowEstimate({ usage30d, runBrands: 0 })).toMatchObject({ kind: 'share', runs: 1 });
+  });
+
+  it('has no estimate yet without a run in the last 30 days', () => {
+    expect(
+      runNowEstimate({ usage30d: { share: 0, ownKeyShare: 0, runs: 0 }, runBrands: 2 }),
+    ).toEqual({ kind: 'none' });
+  });
+
+  it('estimates nothing it has no figure for: own key, an Operator, unmetered', () => {
+    expect(runNowEstimate({ usage30d, keyProvider: 'anthropic' })).toBeNull();
+    expect(runNowEstimate({ usage30d, operator: { today: null } })).toBeNull();
+    expect(runNowEstimate({ usage30d: null, runBrands: 2 })).toBeNull();
+    expect(runNowEstimate({ runBrands: 2 })).toBeNull();
+  });
+});
+
+describe('aiLimitLeft', () => {
+  const meter = (percentUsed: number | null, unlimited = false): AiUsage => ({
+    plan: 'growth',
+    planName: 'Growth',
+    periodStart: null,
+    periodEnd: null,
+    unlimited,
+    percentUsed,
+    features: [],
+  });
+
+  it('is what is left of the monthly limit, as a share, never below 0', () => {
+    expect(aiLimitLeft(meter(38))).toBeCloseTo(0.62);
+    expect(aiLimitLeft(meter(0))).toBe(1);
+    expect(aiLimitLeft(meter(130))).toBe(0);
+  });
+
+  it('is undefined while read, and null with nothing to meter', () => {
+    expect(aiLimitLeft(undefined)).toBeUndefined();
+    expect(aiLimitLeft(null)).toBeNull();
+    expect(aiLimitLeft(meter(null, true))).toBeNull();
   });
 });
 
