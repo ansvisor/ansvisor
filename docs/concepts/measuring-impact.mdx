@@ -1,0 +1,234 @@
+---
+title: "How Ansvisor measures impact"
+description: "How the impact ledger decides whether a shipped change moved your AI visibility, with every threshold the code uses."
+---
+
+## The method in one paragraph
+
+When you ship a change, such as a page published to your CMS, Ansvisor checks whether your AI visibility moved on the prompts that change was aimed at. It compares those prompts with similar prompts no change touched, over the 14 days before the ship and a window after it. It reads the result at days 7, 14, 30 and 90. Each result is **Improved**, **No meaningful change**, **Declined** or **Not measurable**, with a confidence level.
+
+This page describes the method exactly as the code runs it. The code is open source, so you can check every step (see [Check the code](#check-the-code)).
+
+<Steps>
+  <Step title="A change ships">
+    A page goes live, and the ledger fixes the change's target prompts.
+  </Step>
+  <Step title="Targets and controls">
+    Control prompts are matched to the targets by engine, location and starting level.
+  </Step>
+  <Step title="Before and after">
+    Each checkpoint compares the 14 days before the ship with a window after it.
+  </Step>
+  <Step title="Lift">
+    The lift is how much more the targets moved than their controls, in points.
+  </Step>
+  <Step title="Verdict and confidence">
+    A lift of 3 points or more with a p-value below 0.2 is Improved or Declined. The number of prompts behind it sets the confidence.
+  </Step>
+</Steps>
+
+## What counts as a shipped change
+
+A change counts once it is live. A draft waiting for review isn't shipped, so it isn't measured.
+
+- Today, a shipped change is a page your CMS confirmed as published after **Send to CMS**. That includes a page an agent published on its own.
+- One send is one change. If the same draft goes live again within 90 days (a post updated in place), it stays the same change and its measurement carries on. Two changes on the same prompts would make each other Not measurable.
+- The ship day is the UTC day of the publish.
+- The ledger's schema also has room for a merged pull request, a person's **Mark as shipped**, and a placement on another site first seen in AI answers. Nothing records those kinds yet.
+- The ledger is part of the new Chat. It runs where Chat is on (`CHAT_AGENTIC`, see [Environment variables](/self-host/env-variables)). In the cloud, it also needs an active plan or trial.
+
+## Targets: the prompts a change is judged on
+
+- The targets are the tracked prompts the change was aimed at: the prompts of its Action Center action, or, without those, the prompts its Content draft was written for.
+- They are fixed when the change ships. Editing the action later doesn't change them.
+- Only the brand's own prompts count, at most 50.
+- Pages the change touched are listed with it, but the measurement reads prompts only.
+- A target prompt you stop tracking drops out. If all of them stop, the change is Not measurable.
+
+## Cells: what each number is made of
+
+The ledger reads each prompt per engine and per location. One **cell** is one prompt on one engine in one location.
+
+- For each tracked day, a cell's value is the share of that day's answers that name or cite your brand (visibility), or that cite one of your pages (citations).
+- Each day counts once. Extra runs started by hand on a day don't give that day more weight.
+- A cell's rate is the mean of its days, in points from 0 to 100.
+- Only engines on your plan count.
+- A cell is used only when it has at least 3 tracked days in the baseline and at least 3 in the checkpoint window.
+
+Every change recorded today is judged on visibility. The citations rate is measured too and stored beside it. A placement on another site, once the ledger records those, would be judged on citations instead.
+
+<Note>
+Visibility here is the share of answers that name or cite you. It is not the 0–100 AI Visibility Score from [Visibility scoring](/concepts/visibility-scoring), which also weighs how early you're named.
+</Note>
+
+## Windows and checkpoints
+
+The **baseline** is the 14 days before the ship day. Each checkpoint reads the latest 14 days ending on it, or every day since the ship when fewer than 14 have passed. The ship day itself is in neither window. Days are UTC.
+
+| Checkpoint | Days read after the ship | What it gives |
+|---|---|---|
+| Day 7 | 1–7 | **Pending · early signal**: a direction only (up, flat or down) |
+| Day 14 | 1–14 | The first verdict |
+| Day 30 | 17–30 | A verdict on its own window |
+| Day 90 | 77–90 | A verdict, and **Held** or **Faded** |
+
+- A checkpoint can be read from the UTC midnight after its last day. The nightly job runs at 07:53 UTC, so the day 14 result appears on the morning of day 15.
+- Day 7's direction is up when the lift is +3 points or more, down at −3 or less, and flat in between. It has no p-value and no verdict. If day 7 can't be read, it stays Pending with no direction.
+- The report calls day 30 **Confirmed**, but it is judged on its own days 17–30. It can differ from day 14.
+- Day 90 says **Held** when its verdict matches the verdict before it (day 30's, or day 14's when day 30 has none) and that verdict was Improved or Declined. It says **Faded** when that verdict was Improved or Declined and day 90's isn't the same. When the verdict before it was No meaningful change, or there was none, it says neither.
+- A checkpoint read late, for example after a pause in the plan, uses the same windows it would have used on time.
+
+## Controls: what would have happened anyway
+
+AI answers move for many reasons: an engine update, a competitor's new page, the news. Controls catch moves like these. A control is one of the brand's other tracked prompts that no change touched.
+
+- A control must be an active prompt of the same brand. It can't be a target of any change shipped between the baseline's first day and the checkpoint's last day.
+- A control cell must be in the same **stratum** as a target cell: the same engine, the same location and the same baseline band. Bands are 10 points wide (0–9.9, 10–19.9 … 90–100), taken from each cell's own baseline.
+- Prompts in the same topic as the targets come first. Same-topic controls are used on their own when they make at least 10 control cells and cover every stratum the wider pool covers. Otherwise any topic is used, same topic first.
+- At most 1,000 control cells are kept. Each stratum gets an equal share of that cap.
+- A checkpoint needs at least 10 control cells from at least 3 control prompts. One prompt on ten engines is still one prompt.
+
+Controls are picked on their visibility baseline. Each metric then groups cells by its own baseline band.
+
+## The lift: a difference in differences
+
+The **Lift** is computed inside each stratum, then averaged:
+
+1. For each target cell, take its change (after − before) minus the mean change of the control cells in its stratum.
+2. Average these per target prompt, so a prompt tracked on five engines counts once, not five times.
+3. The lift is the mean over the target prompts.
+
+A target cell with no control in its stratum is left out. Control cells in a stratum with no target are left out too.
+
+The report shows the targets' before and after and the controls' before and after, weighted the same way, so the numbers add up:
+
+**lift = (after − before) − (control after − control before)**
+
+For example, if the targets go from 20% to 28% (+8 points) and their controls go from 21% to 24% (+3 points), the lift is +5 points. These figures are only an illustration.
+
+## How sure: the p-value and the 90% interval
+
+Two numbers say how likely the lift is to be chance. Both treat the prompt as the unit of evidence.
+
+**The p-value (a permutation test).** The ledger reshuffles which prompts are targets and which are controls, 1,000 times. Each time, it recomputes the strata's control means and the gap between the two groups. The gap is divided by its standard error (Welch's), because a target prompt usually brings more cells than a control prompt, so the two groups vary by different amounts. The p-value is the share of reshuffles with a gap at least as large as the real one, in either direction: (hits + 1) / (reshuffles + 1). It is never 0.
+
+**The 90% interval (a bootstrap).** The ledger resamples the target prompts and the control prompts, each group on its own and with replacement, 1,000 times, and measures the lift again. The interval runs from the 5th to the 95th percentile. A resample that leaves a target cell's stratum without a control is skipped. There is no interval with fewer than 2 target prompts, or when fewer than half of the resamples could be measured.
+
+Both use a fixed seed built from the measurement and the checkpoint, so the same data always gives the same p-value and interval.
+
+The verdict uses the lift and the p-value. The interval is stored with the result and doesn't change the verdict. The report page shows the lift, the outcome and the confidence.
+
+## Verdicts and confidence
+
+From day 14, each checkpoint gets one verdict. It is judged on the unrounded lift and p-value. They are stored rounded: the lift to 0.1 point, the p-value to 0.001.
+
+| Verdict | Rule |
+|---|---|
+| **Improved** | lift of +3 points or more, and `p < 0.2` |
+| **Declined** | lift of −3 points or less, and `p < 0.2` |
+| **No meaningful change** | anything else |
+
+A verdict also needs at least 3 target prompts. With fewer, the checkpoint is Not measurable, however many cells those prompts have.
+
+Each verdict gets a confidence level from the same p-value and the target counts:
+
+| Confidence | Needs |
+|---|---|
+| **High** | `p < 0.05`, at least 10 target cells and at least 10 target prompts |
+| **Medium** | `p < 0.2`, at least 5 target cells and at least 5 target prompts |
+| **Low** | anything else |
+
+- A change with 3 or 4 target prompts can get a verdict, but only with Low confidence.
+- Confidence is computed the same way for No meaningful change. With a p-value of 0.2 or more, it is Low.
+- High also requires calm engine weather on the targets' engines. Engine weather isn't tracked yet, so this check doesn't block High today. Each checkpoint records that weather wasn't checked.
+- The report's **Improved** card counts only verdicts with Medium or High confidence.
+
+<Warning>
+A p-value below 0.2 is a lenient bar. When a change did nothing, a p-value below 0.2 still comes up about one time in five, by design. That is why a verdict also needs a lift of at least 3 points, and why each verdict carries a confidence level. Read a Low-confidence verdict as a hint, not a result.
+</Warning>
+
+The tests check this. In simulated brands where the change did nothing, Improved or Declined comes up at a rate close to one in five, not more. In simulated brands with a real lift of 15 points on 5 target prompts, most read Improved.
+
+## Not measurable: reasons and how to avoid them
+
+A checkpoint is **Not measurable** when the data can't support a fair comparison. It keeps the before, after and control numbers it could read, but has no lift, p-value, interval or direction.
+
+| Reason | What it means | How to avoid it |
+|---|---|---|
+| `no_targets` | No tracked prompt targets the change. | Ship from an action or draft that names tracked prompts. |
+| `targets_removed` | All its target prompts were removed from tracking. | Keep target prompts tracked for 90 days after the ship. |
+| `overlapping_change` | Another change shipped in the same window shares at least half of its target prompts, or other changes together share all of them. | Space out changes on the same prompts, or give each change its own prompts. |
+| `engine_not_on_plan` | Its prompts have answers only on engines your plan doesn't include. | Aim changes at prompts tracked on your plan's engines. |
+| `too_few_runs` | No target cell has 3 tracked days in both the baseline and the checkpoint window. | Track target prompts for at least 3 days before you ship; the full 14 is better. |
+| `too_few_controls` | Fewer than 10 control cells, or fewer than 3 control prompts, in the targets' strata. | Track enough prompts that no change touches, on the same engines and locations. |
+| `too_few_prompts` | From day 14: fewer than 3 target prompts are left with usable data and a control. | Aim each change at 3 or more tracked prompts: 5 for Medium confidence, 10 for High. |
+| `plan_inactive` | The cloud workspace still had no active plan 121 days after the ship, so measuring stopped. | Keep the plan active. A short pause only delays the checkpoints. |
+| `taken_down` | The page was taken down from your site. Checkpoints already measured keep their results. | Not applicable. |
+
+When another change in the window shares fewer than half of the targets, the shared prompts are dropped and the change is measured on the rest. Prompts targeted by any change in the window are also kept out of the controls.
+
+## What a result does not claim
+
+- **Correlation, not causation.** A result shows that the target prompts moved more, or less, than similar untouched prompts. It doesn't prove the change alone made them move. Controls remove moves that hit targets and controls alike, such as an engine update. They can't remove something that hit only the target prompts, such as a competitor's new page on the same topic.
+- **Targets aren't picked at random.** Changes usually aim at prompts where you were weak. Comparing within baseline bands matches targets with controls that started at a similar level. That reduces, but doesn't remove, the pull of a low start back toward the average.
+- **Few prompts, wide uncertainty.** With 3 to 5 target prompts, one prompt's swing moves the lift a lot. The confidence level says how far to trust it.
+- **Prompts only.** It measures the share of answers that name or cite you on the target prompts. It doesn't measure position, sentiment, traffic or revenue.
+- The **AI traffic** and **AI revenue** cards on the report page come from Google Analytics. They compare this month with last month and are not part of this method: they have no control and aren't adjusted for other changes.
+
+## What it costs
+
+Nothing extra. The ledger reads the daily Insights rollups that tracking already writes: your scheduled runs, plus any run someone started by hand. It sends no query to an AI engine, calls no model and adds nothing to your AI usage.
+
+## Agent runs
+
+An agent run that shipped one change takes that change's outcome. With several changes:
+
+- **Pending** while none has a verdict, or **Not measurable** when none can have one.
+- **Improved** when at least one improved and none declined.
+- **Declined** when at least one declined and none improved.
+- **No meaningful change** otherwise.
+
+Its confidence is the lowest among the verdicts.
+
+## All thresholds
+
+Every number on this page comes from these constants.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `CHECKPOINTS` | 7, 14, 30, 90 | Days after the ship a result is read |
+| `BASELINE_DAYS` | 14 | Days before the ship in the baseline |
+| `WINDOW_DAYS` | 14 | Longest checkpoint window, in days |
+| `MIN_RUNS` | 3 | Tracked days a cell needs in each window |
+| `BAND_PTS` | 10 | Width of a baseline band, in points |
+| `MIN_CONTROL_CELLS` | 10 | Fewest control cells |
+| `MIN_CONTROL_PROMPTS` | 3 | Fewest control prompts |
+| `MAX_CONTROL_CELLS` | 1,000 | Most control cells kept |
+| `MAX_TARGET_PROMPTS` | 50 | Most target prompts per change |
+| `OVERLAP_SHARE` | 0.5 | Share of targets another change can share before the checkpoint is Not measurable |
+| `MIN_EFFECT_PTS` | 3 | Smallest lift for a verdict or a direction, in points |
+| `P_VERDICT` | 0.2 | p-value below which a verdict and Medium confidence are possible |
+| `P_HIGH` | 0.05 | p-value below which High confidence is possible |
+| `VERDICT_TARGET_PROMPTS` | 3 | Target prompts a verdict needs |
+| `MEDIUM_TARGET_PROMPTS`, `MEDIUM_TARGET_CELLS` | 5, 5 | Target prompts and cells Medium needs |
+| `HIGH_TARGET_PROMPTS`, `HIGH_TARGET_CELLS` | 10, 10 | Target prompts and cells High needs |
+| `RESAMPLES` | 1,000 | Reshuffles for the p-value, and resamples for the interval |
+| `MIN_INTERVAL_PROMPTS` | 2 | Target prompts an interval needs |
+| `MIN_BOOTSTRAP_SHARE` | 0.5 | Share of resamples that must be measurable for an interval |
+
+The schedule (`SCHEDULE`, 07:53 UTC) and the 121-day close (`CLOSE_AFTER_DAYS`) are in `job.js`. The 90-day republish rule (`REPUBLISH_DAYS`) is in `ship.js`.
+
+## Check the code
+
+The method is open source under the MIT License:
+
+- [method.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/method.js): every constant and step on this page
+- [job.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/job.js): the nightly job, which reads due checkpoints, overlaps and controls, and writes the results
+- [ship.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/ship.js): what counts as shipped, and how targets are fixed
+- [method.test.js](https://github.com/ansvisor/ansvisor/blob/main/server/src/lib/impact-ledger/method.test.js): the tests, including the calibration and power checks
+
+In the app, the results are in **Reports › What Ansvisor did for you** (/dashboard/reports/impact). Its Help article explains the page itself.
+
+<Card title="Continue: Send to CMS" icon="arrow-right" href="/guides/send-to-cms">
+  Publish a page to your CMS. Its confirmed publish starts the measurement.
+</Card>
