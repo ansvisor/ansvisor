@@ -17,6 +17,8 @@ import { isSubscriptionActive } from '../../config/plans.js';
  * (NOTIFICATION_KIND_SPECS' fallback); choices.test.js checks they agree.
  */
 export const KIND_DEFAULTS = Object.freeze({
+  // On: the line itself is the team's choice, set by an Admin or a Manager (00607).
+  visibility_threshold: 'on',
   critical_action: 'off',
   due_actions: 'weekly',
   weekly_actions: 'weekly',

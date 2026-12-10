@@ -20654,6 +20654,10 @@
           "name": "Daily Pulse",
           "description": "How each brand showed up in AI answers: Visibility score, mentions, citations, highlights and warnings."
         },
+        "visibility_threshold": {
+          "name": "Visibility score alert",
+          "description": "The brand's Visibility score fell below the line its Admins and Managers set. Once per fall."
+        },
         "traffic_digest": {
           "name": "Weekly digest",
           "description": "Last week's AI visits in one line, with the top three changes. Mondays."
@@ -20744,6 +20748,30 @@
       "loadFailed": "Could not load your e-mail choices.",
       "turnOffAll": "Turn off all optional e-mails",
       "turnedOff": "All optional e-mails are set to Off. Save changes to keep it."
+    },
+    "visibilityAlerts": {
+      "title": "Visibility score alerts",
+      "editors": "Admins and Managers",
+      "description": "Set a line for a brand's Visibility score, out of 100. When the score of the last 7 days falls below it, the brand's people get one e-mail. Each person can turn it off under Your e-mails.",
+      "line": "Alert below",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Save",
+      "remove": "Remove",
+      "saved": "Alert line saved for {brand}",
+      "removed": "Alert removed for {brand}",
+      "saveFailed": "Could not save the alert. Please try again.",
+      "loadFailed": "Could not load the Visibility score alerts.",
+      "invalid": "Enter a whole number from 1 to 100, or leave it empty for no alert.",
+      "noBrands": "Add a brand to set an alert for it.",
+      "status": {
+        "none": "No alert set.",
+        "pending": "Checked once a day, from the next daily check.",
+        "noAnswers": "Checked {checked}: no answers in the last 7 days.",
+        "above": "Checked {checked}: score {score}, at or above the line.",
+        "below": "Checked {checked}: score {score}, below the line. The e-mail goes at the next daily check.",
+        "alerted": "E-mail sent {sent}. No other while the score stays below {threshold}; the alert is armed again once it's back."
+      }
     },
     "outsideEmails": {
       "title": "Send to people outside the workspace",

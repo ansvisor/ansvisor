@@ -6780,7 +6780,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -6788,7 +6788,7 @@
         },
         {
           "heading": "Pick your e-mails",
-          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.\n\nUntil you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.\n\n**Billing and security** e-mails are always sent."
+          "text": "The e-mails are grouped: **Brand Visibility** (the Daily Pulse and the Visibility score alert), **AI Traffic** (the weekly digest), **Action Center**, **Agents and Chat**, **Site Audit**, **Content**, **Free trial** and, for Admins, **Account**. Each has its own choices, such as **Right away**, **Daily summary**, **Weekly** or **Off**. Press **Save changes** to keep them. **Turn off all optional e-mails** sets every e-mail that can be turned off to **Off**; save to keep it.\n\nUntil you save for the first time, the page shows the e-mails you get today, so nothing changes by itself.\n\n**Billing and security** e-mails are always sent."
         },
         {
           "heading": "Critical actions and drafts in review",

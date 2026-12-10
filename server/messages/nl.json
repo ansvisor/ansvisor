@@ -84,6 +84,14 @@
       "more": "en nog {count}",
       "button": "{count, plural, one {Audit openen} other {Site-audit openen}}"
     },
+    "threshold": {
+      "subject": "{brand}: Visibility score {score}, onder uw grens van {threshold}",
+      "title": "De Visibility score van {brand} is onder {threshold} gezakt",
+      "line": "De Visibility score van {brand} over de afgelopen 7 dagen is {score}, onder de waarschuwingsgrens van {threshold} die voor dit brand is ingesteld.",
+      "once": "U krijgt dit niet opnieuw zolang de score onder {threshold} blijft. Zodra hij weer op {threshold} of hoger staat, wordt de volgende daling opnieuw gemeld.",
+      "button": "Brandzichtbaarheid openen",
+      "why": "U ontvangt dit omdat de Visibility score-waarschuwing aan staat voor {brand}."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} {status}",
       "subjectMany": "{brand}: {count, plural, one {# agent-run beëindigd} other {# agent-runs beëindigd}}",

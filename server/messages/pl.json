@@ -84,6 +84,14 @@
       "more": "i jeszcze {count}",
       "button": "{count, plural, one {Otwórz audyt} few {Otwórz Audyt witryny} many {Otwórz Audyt witryny} other {Otwórz Audyt witryny}}"
     },
+    "threshold": {
+      "subject": "{brand}: wynik widoczności {score}, poniżej Twojego progu {threshold}",
+      "title": "Wynik widoczności marki {brand} spadł poniżej {threshold}",
+      "line": "Wynik widoczności marki {brand} z ostatnich 7 dni wynosi {score}, poniżej progu alertu {threshold} ustawionego dla tej marki.",
+      "once": "Nie otrzymasz tej wiadomości ponownie, dopóki wynik pozostaje poniżej {threshold}. Gdy wróci do {threshold} lub wyżej, kolejny spadek zostanie znów zgłoszony.",
+      "button": "Otwórz Widoczność marki",
+      "why": "Otrzymujesz tę wiadomość, ponieważ alert wyniku widoczności jest włączony dla marki {brand}."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} – {status}",
       "subjectMany": "{brand}: {count, plural, one {zakończono # uruchomienie agenta} few {zakończono # uruchomienia agentów} many {zakończono # uruchomień agentów} other {zakończono # uruchomienia agentów}}",

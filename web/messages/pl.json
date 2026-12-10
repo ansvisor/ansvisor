@@ -21034,6 +21034,10 @@
           "name": "Codzienny raport",
           "description": "Jak każda marka wypadła w odpowiedziach AI: wynik widoczności, wzmianki, cytowania, wyróżnienia i ostrzeżenia."
         },
+        "visibility_threshold": {
+          "name": "Alert wyniku widoczności",
+          "description": "Wynik widoczności marki spadł poniżej progu ustawionego przez jej Administratorów i Menedżerów. Raz na każdy spadek."
+        },
         "traffic_digest": {
           "name": "Tygodniowe podsumowanie",
           "description": "Wizyty z AI z zeszłego tygodnia w jednej linii, z trzema największymi zmianami. W poniedziałki."
@@ -21120,6 +21124,30 @@
       "loadFailed": "Nie udało się wczytać ustawień e-maili.",
       "turnOffAll": "Wyłącz wszystkie opcjonalne e-maile",
       "turnedOff": "Wszystkie opcjonalne e-maile są ustawione na Wyłączone. Zapisz zmiany, aby je zachować."
+    },
+    "visibilityAlerts": {
+      "title": "Alerty wyniku widoczności",
+      "editors": "Administratorzy i Menedżerowie",
+      "description": "Ustaw próg wyniku widoczności marki, w skali do 100. Gdy wynik z ostatnich 7 dni spadnie poniżej, osoby z zespołu marki dostaną jedną wiadomość. Każdy może ją wyłączyć w sekcji Twoje e-maile.",
+      "line": "Alert poniżej",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Zapisz",
+      "remove": "Usuń",
+      "saved": "Zapisano próg alertu dla {brand}",
+      "removed": "Usunięto alert dla {brand}",
+      "saveFailed": "Nie udało się zapisać alertu. Spróbuj ponownie.",
+      "loadFailed": "Nie udało się wczytać alertów wyniku widoczności.",
+      "invalid": "Wpisz liczbę całkowitą od 1 do 100 lub zostaw puste pole, aby nie ustawiać alertu.",
+      "noBrands": "Dodaj markę, aby ustawić dla niej alert.",
+      "status": {
+        "none": "Brak alertu.",
+        "pending": "Sprawdzane raz dziennie, od najbliższego codziennego sprawdzenia.",
+        "noAnswers": "Sprawdzono {checked}: brak odpowiedzi w ostatnich 7 dniach.",
+        "above": "Sprawdzono {checked}: wynik {score}, na progu lub powyżej.",
+        "below": "Sprawdzono {checked}: wynik {score}, poniżej progu. Wiadomość wyjdzie przy najbliższym codziennym sprawdzeniu.",
+        "alerted": "Wiadomość wysłana {sent}. Kolejnej nie będzie, dopóki wynik jest poniżej {threshold}; alert włączy się ponownie, gdy wynik wróci."
+      }
     },
     "outsideEmails": {
       "title": "Wysyłaj do osób spoza przestrzeni roboczej",

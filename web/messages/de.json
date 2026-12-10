@@ -21050,6 +21050,10 @@
           "name": "Daily Pulse",
           "description": "Wie jede Marke in KI-Antworten aufgetreten ist: Sichtbarkeitswert, Erwähnungen, Zitierungen, Highlights und Warnungen."
         },
+        "visibility_threshold": {
+          "name": "Warnung zum Sichtbarkeitswert",
+          "description": "Der Sichtbarkeitswert der Marke ist unter die von ihren Admins und Managern gesetzte Grenze gefallen. Einmal pro Rückgang."
+        },
         "traffic_digest": {
           "name": "Wöchentliche Zusammenfassung",
           "description": "Die KI-Besuche der letzten Woche in einer Zeile, mit den drei wichtigsten Änderungen. Montags."
@@ -21136,6 +21140,30 @@
       "loadFailed": "Ihre E-Mail-Einstellungen konnten nicht geladen werden.",
       "turnOffAll": "Alle optionalen E-Mails deaktivieren",
       "turnedOff": "Alle optionalen E-Mails sind auf Aus gesetzt. Speichern Sie die Änderungen, um dies beizubehalten."
+    },
+    "visibilityAlerts": {
+      "title": "Warnungen zum Sichtbarkeitswert",
+      "editors": "Admins und Manager",
+      "description": "Legen Sie für den Sichtbarkeitswert einer Marke eine Grenze von 100 fest. Fällt der Wert der letzten 7 Tage darunter, erhalten die Personen der Marke eine E-Mail. Jede Person kann sie unter Ihre E-Mails abschalten.",
+      "line": "Warnen unter",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Speichern",
+      "remove": "Entfernen",
+      "saved": "Warngrenze für {brand} gespeichert",
+      "removed": "Warnung für {brand} entfernt",
+      "saveFailed": "Die Warnung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "loadFailed": "Die Warnungen zum Sichtbarkeitswert konnten nicht geladen werden.",
+      "invalid": "Geben Sie eine ganze Zahl von 1 bis 100 ein oder lassen Sie das Feld für keine Warnung leer.",
+      "noBrands": "Fügen Sie eine Marke hinzu, um eine Warnung festzulegen.",
+      "status": {
+        "none": "Keine Warnung festgelegt.",
+        "pending": "Einmal täglich geprüft, ab der nächsten täglichen Prüfung.",
+        "noAnswers": "Geprüft am {checked}: keine Antworten in den letzten 7 Tagen.",
+        "above": "Geprüft am {checked}: Wert {score}, auf oder über der Grenze.",
+        "below": "Geprüft am {checked}: Wert {score}, unter der Grenze. Die E-Mail geht bei der nächsten täglichen Prüfung raus.",
+        "alerted": "E-Mail gesendet am {sent}. Keine weitere, solange der Wert unter {threshold} bleibt; die Warnung ist wieder aktiv, sobald er zurück ist."
+      }
     },
     "outsideEmails": {
       "title": "An Personen außerhalb des Workspace senden",

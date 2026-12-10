@@ -21045,6 +21045,10 @@
           "name": "Resumo diário",
           "description": "Como cada marca apareceu nas respostas de IA: pontuação de Visibilidade, menções, citações, destaques e alertas."
         },
+        "visibility_threshold": {
+          "name": "Alerta de pontuação de Visibilidade",
+          "description": "A pontuação de Visibilidade da marca caiu abaixo do limite definido pelos Admins e Managers. Uma vez por queda."
+        },
         "traffic_digest": {
           "name": "Resumo semanal",
           "description": "As visitas de IA da semana passada em uma linha, com as três principais mudanças. Às segundas-feiras."
@@ -21131,6 +21135,30 @@
       "loadFailed": "Não foi possível carregar suas preferências de e-mail.",
       "turnOffAll": "Desativar todos os e-mails opcionais",
       "turnedOff": "Todos os e-mails opcionais estão desativados. Salve as alterações para mantê-los assim."
+    },
+    "visibilityAlerts": {
+      "title": "Alertas de pontuação de Visibilidade",
+      "editors": "Admins e Managers",
+      "description": "Defina um limite para a pontuação de Visibilidade de uma marca, de 0 a 100. Quando a pontuação dos últimos 7 dias cair abaixo dele, as pessoas da marca recebem um e-mail. Cada pessoa pode desativá-lo em Seus e-mails.",
+      "line": "Alertar abaixo de",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Salvar",
+      "remove": "Remover",
+      "saved": "Limite de alerta salvo para {brand}",
+      "removed": "Alerta removido para {brand}",
+      "saveFailed": "Não foi possível salvar o alerta. Tente novamente.",
+      "loadFailed": "Não foi possível carregar os alertas de pontuação de Visibilidade.",
+      "invalid": "Digite um número inteiro de 1 a 100, ou deixe vazio para nenhum alerta.",
+      "noBrands": "Adicione uma marca para definir um alerta para ela.",
+      "status": {
+        "none": "Nenhum alerta.",
+        "pending": "Verificado uma vez por dia, a partir da próxima verificação diária.",
+        "noAnswers": "Verificado em {checked}: nenhuma resposta nos últimos 7 dias.",
+        "above": "Verificado em {checked}: pontuação {score}, no limite ou acima.",
+        "below": "Verificado em {checked}: pontuação {score}, abaixo do limite. O e-mail sai na próxima verificação diária.",
+        "alerted": "E-mail enviado em {sent}. Nenhum outro enquanto a pontuação ficar abaixo de {threshold}; o alerta volta a valer quando ela voltar."
+      }
     },
     "outsideEmails": {
       "title": "Enviar para pessoas fora do workspace",

@@ -84,6 +84,14 @@
       "more": "以及另外 {count} 个",
       "button": "{count, plural, =1 {打开该审核} other {打开网站审计}}"
     },
+    "threshold": {
+      "subject": "{brand}：可见度得分 {score}，低于您设定的 {threshold}",
+      "title": "{brand} 的可见度得分已低于 {threshold}",
+      "line": "{brand} 过去 7 天的可见度得分为 {score}，低于为该品牌设定的提醒线 {threshold}。",
+      "once": "在得分低于 {threshold} 期间，您不会再次收到此邮件。得分回到 {threshold} 或以上后，下一次下降会再次通知您。",
+      "button": "打开品牌可见度",
+      "why": "您收到此邮件，是因为 {brand} 的可见度得分提醒已开启。"
+    },
     "runs": {
       "subjectOne": "{brand}：{agent} 运行{status}",
       "subjectMany": "{brand}：{count, plural, other {# 次智能体运行已结束}}",

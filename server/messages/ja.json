@@ -84,6 +84,14 @@
       "more": "ほか{count}件",
       "button": "{count, plural, =1 {監査結果を開く} other {サイト監査を開く}}"
     },
+    "threshold": {
+      "subject": "{brand}：可視性スコア {score}、設定ライン {threshold} を下回りました",
+      "title": "{brand} の可視性スコアが {threshold} を下回りました",
+      "line": "{brand} の過去7日間の可視性スコアは {score} で、このブランドに設定されたアラートライン {threshold} を下回っています。",
+      "once": "スコアが {threshold} を下回っている間、このメールは再送されません。{threshold} 以上に戻ると、次の低下時に再びお知らせします。",
+      "button": "ブランドの可視性を開く",
+      "why": "{brand} の可視性スコアアラートがオンになっているため、このメールをお送りしています。"
+    },
     "runs": {
       "subjectOne": "{brand}：{agent}の実行が{status}しました",
       "subjectMany": "{brand}：{count, plural, other {#件のエージェントの実行が終了}}",

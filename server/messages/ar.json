@@ -84,6 +84,14 @@
       "more": "و{count} أخرى",
       "button": "{count, plural, zero {فتح Site Audit} one {فتح التدقيق} two {فتح Site Audit} few {فتح Site Audit} many {فتح Site Audit} other {فتح Site Audit}}"
     },
+    "threshold": {
+      "subject": "{brand}: درجة الظهور {score}، أقل من حدّك البالغ {threshold}",
+      "title": "انخفضت درجة ظهور {brand} إلى أقل من {threshold}",
+      "line": "درجة ظهور {brand} خلال آخر 7 أيام هي {score}، أي أقل من حدّ التنبيه البالغ {threshold} المحدد لهذه العلامة التجارية.",
+      "once": "لن تصلك هذه الرسالة مجددًا ما دامت الدرجة أقل من {threshold}. وعندما تعود إلى {threshold} أو أكثر، سيُبلَّغ عن الانخفاض التالي من جديد.",
+      "button": "فتح ظهور العلامة التجارية",
+      "why": "تصلك هذه الرسالة لأن تنبيه درجة الظهور مفعّل لـ {brand}."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} {status}",
       "subjectMany": "{brand}: {count, plural, zero {لم تنتهِ أي عملية تشغيل للوكلاء} one {انتهت عملية تشغيل وكيل} two {انتهت عمليتا تشغيل للوكلاء} few {انتهت # عمليات تشغيل للوكلاء} many {انتهت # عملية تشغيل للوكلاء} other {انتهت # عملية تشغيل للوكلاء}}",
