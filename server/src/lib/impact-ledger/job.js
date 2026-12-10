@@ -705,12 +705,29 @@ async function runBrand(db, { brandId, items, limits, now, tally }) {
 // ─── The run ────────────────────────────────────────────────────────────────
 
 /**
+ * The proven cases so far, every workspace together (Proof Engine PR 5):
+ * changes whose verdict is Improved with Medium or High confidence, as
+ * Reports counts them. A count only, for the run's log line and the plan's
+ * Phase 2 gate (10 proven cases): no brand, title or result leaves.
+ */
+async function countProvenCases(db) {
+  const { count, error } = await db
+    .from('impact_measurements')
+    .select('id', { count: 'exact', head: true })
+    .eq('outcome', 'improved')
+    .in('confidence', ['medium', 'high']);
+  if (error) throw new Error(`proven cases: ${error.message}`);
+  return count ?? 0;
+}
+
+/**
  * One run of the job (the nightly tick). Never throws: a brand or a
  * measurement that fails is counted and logged, and the next goes on.
  *
  * @param {{ db?: object, now?: Date }} [options]
  * @returns {Promise<{ filled: number, seeded: number, brands: number, measured: number, checkpoints: number,
- *   notMeasurable: number, runsUpdated: number, closed: number, failed: number }>}
+ *   notMeasurable: number, runsUpdated: number, closed: number, failed: number,
+ *   provenCases: number | null }>}
  */
 export async function runImpactLedger({ db = supabaseAdmin, now = new Date() } = {}) {
   const tally = {
@@ -723,6 +740,7 @@ export async function runImpactLedger({ db = supabaseAdmin, now = new Date() } =
     runsUpdated: 0,
     closed: 0,
     failed: 0,
+    provenCases: null,
   };
   try {
     // Their own steps: one that fails is tried again tomorrow, and what is due is measured.
@@ -771,6 +789,12 @@ export async function runImpactLedger({ db = supabaseAdmin, now = new Date() } =
     } catch (err) {
       tally.failed++;
       logger.error({ err: errInfo(err) }, '[impact-ledger] agent runs failed');
+    }
+    // A count for the run's log line only: one that fails isn't the run failing.
+    try {
+      tally.provenCases = await countProvenCases(db);
+    } catch (err) {
+      logger.warn({ err: errInfo(err) }, '[impact-ledger] proven cases not counted');
     }
   } catch (err) {
     tally.failed++;

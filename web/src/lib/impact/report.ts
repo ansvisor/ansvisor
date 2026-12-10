@@ -90,6 +90,11 @@ export interface ImpactSummary {
   /** Medium and High confidence verdicts: the "of" in "9 of 10". */
   judged: number;
   pending: number;
+  /**
+   * The mean net effect of those Improved verdicts, in points against similar
+   * untouched prompts (Proof Engine PR 5); null with none.
+   */
+  averageEffect?: number | null;
 }
 
 /** AI traffic to the month's changed pages (Google Analytics), this month and the one before. */
@@ -314,12 +319,18 @@ export function impactSummary(rows: readonly ImpactRow[], previous: number | nul
   const judged = rows.filter(
     (row) => VERDICTS.has(row.outcome) && row.confidence !== null && COUNTED.has(row.confidence),
   );
+  const effects = judged
+    .filter((row) => row.outcome === 'improved' && row.effect !== null)
+    .map((row) => row.effect as number);
   return {
     shipped: rows.length,
     previous,
     improved: judged.filter((row) => row.outcome === 'improved').length,
     judged: judged.length,
     pending: rows.filter((row) => row.outcome === 'pending').length,
+    averageEffect: effects.length
+      ? Math.round((effects.reduce((sum, e) => sum + e, 0) / effects.length) * 10) / 10
+      : null,
   };
 }
 

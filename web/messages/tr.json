@@ -20277,6 +20277,7 @@
         "improved": "Geliştirilen",
         "improvedValue": "{judged, number} üzerinden {improved, number}",
         "improvedSub": "14. gündeki sonuç · {pending, number} beklemede",
+        "improvedSubAverage": "dokunulmamış prompt'lara göre ortalama +{value, number} puan · {pending, number} beklemede",
         "traffic": "Değiştirilen sayfalara gelen AI trafiği",
         "trafficSub": "Google Analytics · {month} ile karşılaştırmalı",
         "trafficNew": "Yeni",

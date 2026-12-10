@@ -20230,6 +20230,7 @@
         "improved": "提升",
         "improvedValue": "{judged, number} 个中的 {improved, number} 个",
         "improvedSub": "14 天后评估 · {pending, number} 个待评估",
+        "improvedSubAverage": "相对未改动的 Prompt 平均 +{value, number} 分 · {pending, number} 个待评估",
         "traffic": "优化页面的 AI 流量",
         "trafficSub": "Google Analytics · 环比 {month}",
         "trafficNew": "新增",

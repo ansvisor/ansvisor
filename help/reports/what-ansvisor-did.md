@@ -1,11 +1,11 @@
 ---
 title: See what Ansvisor did for you
 route: /dashboard/reports/impact
-keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, export csv, ai revenue, purchases, revenue from ai]
+keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai]
 synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -29,7 +29,7 @@ A result shows that things moved together, not that the change alone made them m
 
 ## Read the page
 
-The cards count the changes shipped this month, and **Improved** out of the changes with a verdict of Medium or High confidence. Low confidence and **Not measurable** changes are listed in the table but not counted. **AI traffic to changed pages** compares the AI visits those pages had this month and last month, from Google Analytics.
+The cards count the changes shipped this month, and **Improved** out of the changes with a verdict of Medium or High confidence. Low confidence and **Not measurable** changes are listed in the table but not counted. Under it is the average lift of those Improved changes against the control, and how many are pending. **AI traffic to changed pages** compares the AI visits those pages had this month and last month, from Google Analytics.
 
 Percentages and lifts are shown to one decimal. Filter the table by outcome, and click a change to see its windows, numbers, other changes on the same prompts and each checkpoint. A change is **Not measurable** when, for example, too few similar prompts exist to compare.
 

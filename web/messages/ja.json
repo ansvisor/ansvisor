@@ -20281,6 +20281,7 @@
         "improved": "改善",
         "improvedValue": "{judged, number}件中{improved, number}件",
         "improvedSub": "14日時点の判定 · {pending, number}件保留中",
+        "improvedSubAverage": "変更していないPromptより平均 +{value, number} pt · {pending, number}件保留中",
         "traffic": "変更されたページへのAIトラフィック",
         "trafficSub": "Google Analytics · 前月（{month}）比",
         "trafficNew": "新規",

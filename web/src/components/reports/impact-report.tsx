@@ -425,7 +425,12 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           {t('kpi.improvedValue', { improved: summary.improved, judged: summary.judged })}
         </b>
         <em className={cn(sub, 'not-italic')}>
-          {t('kpi.improvedSub', { pending: summary.pending })}
+          {typeof summary.averageEffect === 'number'
+            ? t('kpi.improvedSubAverage', {
+                value: summary.averageEffect,
+                pending: summary.pending,
+              })
+            : t('kpi.improvedSub', { pending: summary.pending })}
         </em>
       </div>
       <div className={card}>

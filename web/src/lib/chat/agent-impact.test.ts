@@ -239,6 +239,7 @@ describe('readAgentImpact: what the agent shipped', () => {
       improved: 1,
       judged: 1,
       pending: 1,
+      averageEffect: 6.4,
     });
     expect(impact?.capped).toBe(false);
     // Nothing that names a ship event or a run leaves.
@@ -264,6 +265,7 @@ describe('readAgentImpact: what the agent shipped', () => {
       improved: 2,
       judged: 4,
       pending: 2,
+      averageEffect: 6.4,
     });
   });
 
@@ -272,7 +274,14 @@ describe('readAgentImpact: what the agent shipped', () => {
     expect(await readAgentImpact(ctx, AGENT, NOW)).toEqual({
       rows: [],
       capped: false,
-      summary: { shipped: 0, previous: null, improved: 0, judged: 0, pending: 0 },
+      summary: {
+        shipped: 0,
+        previous: null,
+        improved: 0,
+        judged: 0,
+        pending: 0,
+        averageEffect: null,
+      },
       draftsNotLive: 0,
     });
     const hidden = 'abababab-0000-4000-8000-000000000003';

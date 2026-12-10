@@ -136,7 +136,7 @@ const report = (more: Partial<ImpactReport> = {}): ImpactReport => ({
     }),
   ],
   capped: false,
-  summary: { shipped: 3, previous: 10, improved: 1, judged: 1, pending: 1 },
+  summary: { shipped: 3, previous: 10, improved: 1, judged: 1, pending: 1, averageEffect: 6.2 },
   traffic: {
     current: 120,
     previous: 100,
@@ -207,7 +207,8 @@ describe('ImpactReportView', () => {
     expect($('[data-slot="month"]')?.textContent).toBe('October 2026');
     const kpis = $('[data-slot="impact-kpis"]')!.textContent;
     expect(kpis).toContain('Actions shipped3Sep: 10');
-    expect(kpis).toContain('Improved1 of 1verdict at 14 days · 1 pending');
+    // The proven changes' average net effect (Proof Engine PR 5).
+    expect(kpis).toContain('Improved1 of 1+6.2 pts on average vs untouched prompts · 1 pending');
     expect(kpis).toContain('AI traffic to changed pages+20%Google Analytics · vs September');
     // Without purchases in Google Analytics there's no revenue card: three cards, as before.
     expect($('[data-slot="impact-revenue"]')).toBeNull();

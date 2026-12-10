@@ -20286,6 +20286,7 @@
         "improved": "Mejoradas",
         "improvedValue": "{improved, number} de {judged, number}",
         "improvedSub": "veredicto a los 14 días · {pending, number} pendientes",
+        "improvedSubAverage": "+{value, number} pts de media frente a prompts sin cambios · {pending, number} pendientes",
         "traffic": "Tráfico IA hacia las páginas modificadas",
         "trafficSub": "Google Analytics · vs. {month}",
         "trafficNew": "Nuevo",

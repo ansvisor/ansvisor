@@ -1,11 +1,11 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, too many e-mails, ask chat tip, trial ended, trial offer]
+keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -33,7 +33,7 @@ Each e-mail comes once, only for brands you can open.
 
 **Overdue and due today** lists the open actions assigned to you whose due date is today or past, with how many days late each is, one e-mail per brand. It comes as a **Daily summary**, or on Mondays in your weekly summary with **Weekly summary**, the choice everyone starts with. Nothing comes when nothing is due.
 
-**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. Everyone starts with it on; set it to **Off** to stop it.
+**Weekly action summary** comes on Mondays in your weekly summary: how many actions were completed in the last seven days, how many are open, and the next three by priority. When a change you shipped was first proven that week (**Improved** with Medium or High confidence), it names the one with the largest lift, with a link to its proof. Everyone starts with it on; set it to **Off** to stop it.
 
 ## One weekly summary on Mondays
 
@@ -42,9 +42,9 @@ On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in
 - **Visibility**: the visibility score, its change and the spots lost in AI answers. The Daily Pulse starts at **Weekly**.
 - **AI visits**: visits from AI assistants and their change.
 - **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.
-- Actions done last week, how many are open and the next by priority.
+- Actions done and open, the next by priority and a change proven that week.
 
-A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown, most waiting first. E-mails set to **Daily summary** still come every day.
+A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
 ## Audit finished and Score dropped
 

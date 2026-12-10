@@ -19895,6 +19895,7 @@
         "improved": "Improved",
         "improvedValue": "{improved, number} of {judged, number}",
         "improvedSub": "verdict at 14 days · {pending, number} pending",
+        "improvedSubAverage": "+{value, number} pts on average vs untouched prompts · {pending, number} pending",
         "traffic": "AI traffic to changed pages",
         "trafficSub": "Google Analytics · vs {month}",
         "trafficNew": "New",

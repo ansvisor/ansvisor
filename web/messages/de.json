@@ -20292,6 +20292,7 @@
         "improved": "Verbessert",
         "improvedValue": "{improved, number} von {judged, number}",
         "improvedSub": "Bewertung nach 14 Tagen · {pending, number} ausstehend",
+        "improvedSubAverage": "im Schnitt +{value, number} Pkt. ggü. unveränderten Prompts · {pending, number} ausstehend",
         "traffic": "KI-Traffic auf geänderten Seiten",
         "trafficSub": "Google Analytics · vs. {month}",
         "trafficNew": "Neu",

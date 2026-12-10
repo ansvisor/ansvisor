@@ -159,8 +159,10 @@ export function fakeDb(seed = {}, { maxRows = 1000, now = () => new Date().toISO
       let options = null;
       const match = (row) => state.filters.every((test) => test(row));
       const run = () => {
-        calls.push({ table, op: state.op });
-        if (db.fail?.(table, state.op)) {
+        // A head-only count is its own op, so a test can fail it alone.
+        const op = state.head ? 'count' : state.op;
+        calls.push({ table, op });
+        if (db.fail?.(table, op)) {
           return { data: null, error: { code: '57014', message: 'canceling statement' } };
         }
         const rows = tables[table];
@@ -207,13 +209,15 @@ export function fakeDb(seed = {}, { maxRows = 1000, now = () => new Date().toISO
           .slice(0, maxRows)
           .map((row) => ({ ...row }));
         db.maxRead = Math.max(db.maxRead, data.length);
+        // `select(…, { count: 'exact', head: true })`: the count of every match, no rows.
+        if (state.head) return { data: null, count: found.length, error: null };
         if (state.one) return { data: data[0] ?? null, error: null };
         return { data, error: null };
       };
       const chain = {
-        select: (columns = '') => {
+        select: (columns = '', opts = {}) => {
           if (state.op !== 'select') returning = true;
-          else state.columns = columns;
+          else ((state.columns = columns), (state.head = opts.head === true));
           return chain;
         },
         insert: (payload) => ((state.op = 'insert'), (state.payload = payload), chain),

@@ -26,6 +26,7 @@ import {
   weekParts,
 } from './actions-digest.js';
 import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
+import { readProvenWeek } from './proven-week.js';
 
 /**
  * The Monday summary (Mondays, UTC): one e-mail per person, with all their
@@ -33,7 +34,8 @@ import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
  * a block with what they set to Weekly for it, about last week (Monday to
  * Sunday):
  *
- *   * the brand's week in the Action Center (weekly_actions): done and open;
+ *   * the brand's week in the Action Center (weekly_actions): done and open,
+ *     with the change the impact ledger first proved that week (proven-week.js);
  *   * their due or late actions (due_actions);
  *   * the drafts in review (drafts_review);
  *   * AI visits (traffic_digest) and the visibility score (daily_pulse), the
@@ -64,6 +66,7 @@ const emailReady = () => !!process.env.RESEND_API_KEY && !!process.env.RESEND_FR
 const homeUrl = () => `${appOrigin()}/dashboard`;
 const lostUrl = () => `${appOrigin()}/dashboard/insights/lost`;
 const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
+const impactUrl = () => `${appOrigin()}/dashboard/reports/impact`;
 
 /** "2026-W48": the ISO week of `at` (UTC), a summary's key. */
 export function isoWeek(at = new Date()) {
@@ -85,7 +88,7 @@ const toneOf = (change) => {
 
 /** Whether a brand's sections for a person have anything to say. */
 export const hasNews = (s) =>
-  !!(s.visibility || s.traffic || s.due?.length || s.drafts?.length || s.week);
+  !!(s.visibility || s.traffic || s.due?.length || s.drafts?.length || s.week || s.proven);
 
 /** What waits for the person in a brand: their due actions and the drafts. */
 const waitingOf = (s) => (s.due?.length ?? 0) + (s.drafts?.length ?? 0);
@@ -170,6 +173,35 @@ function blockOf(entry, t, locale) {
       link: { label: t('notifications.summary.lostOpen'), url: lostUrl() },
     });
   }
+  // The change the impact ledger first proved last week (Proof Engine PR 5).
+  if (entry.proven) {
+    const { signedIn } = numbersIn(locale);
+    const p = entry.proven;
+    lines.push({
+      text: [
+        t(
+          `notifications.summary.${p.metric === 'citations' ? 'provenCitations' : 'provenVisibility'}`,
+          {
+            title: p.title,
+            effect: format(Math.round(p.effect * 10) / 10),
+          },
+        ),
+        p.low !== null && p.high !== null
+          ? t('notifications.summary.provenInterval', {
+              low: signedIn(p.low),
+              high: signedIn(p.high),
+            })
+          : null,
+        p.count > 1 ? t('notifications.summary.provenMore', { count: p.count - 1 }) : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
+      link: {
+        label: t('notifications.summary.provenOpen'),
+        url: p.actionId ? actionUrl(p.actionId) : impactUrl(),
+      },
+    });
+  }
   if (entry.week) {
     const { completed, open } = entry.week;
     const items = weekParts(entry.week, locale).items;
@@ -213,7 +245,7 @@ function titleOf(entries, waiting, t, locale) {
 }
 
 /**
- * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, watchesWaiting?: boolean }> }} what
+ * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, watchesWaiting?: boolean }> }} what
  *   each brand with the sections this person gets; a missing one is left out,
  *   and so is a brand with none
  * @param {string} locale
@@ -414,6 +446,14 @@ export async function sendWeeklySummaries(now = new Date()) {
         ? await orNull(() => readTraffic(group.brandId, range), 'AI traffic', group.brandId)
         : null;
       const week = group.week.length ? weekOf(group.week, since) : null;
+      // Read once for the brand, and only when someone gets its week in the Action Center.
+      const proven = [...weekChoices.values()].includes('weekly')
+        ? await orNull(
+            () => readProvenWeek(group.brandId, since, new Date(now).toISOString()),
+            'proven changes',
+            group.brandId,
+          )
+        : null;
       // Brand access is the same for every kind: anyone in one map may see the brand.
       for (const id of weekChoices.keys()) {
         const sections = {
@@ -426,6 +466,7 @@ export async function sendWeeklySummaries(now = new Date()) {
               : null,
           drafts: draftChoices.get(id) === 'weekly' ? group.drafts : null,
           week: weekChoices.get(id) === 'weekly' ? week : null,
+          proven: weekChoices.get(id) === 'weekly' ? proven : null,
           watchesWaiting: dueChoices.get(id) === 'weekly' && draftChoices.get(id) === 'weekly',
         };
         if (hasNews(sections)) people.set(id, [...(people.get(id) ?? []), sections]);
