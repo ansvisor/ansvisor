@@ -2057,3 +2057,58 @@ describe('third-party source steps that name their site', () => {
     expect(JSON.stringify(outreach.details)).toContain('reviews.example/best-crm');
   });
 });
+
+describe('search steps that name their queries', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes the query, its clicks and the page its prompt targets', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'decline',
+          kind: 'gsc_decline',
+          impact: 'medium',
+          current_value: 1,
+          payload: {
+            entity: 'queries',
+            targets: [
+              {
+                id: 'crm for agencies',
+                label: 'crm for agencies',
+                impressions: 4200,
+                clicks: 38,
+                prompt: 'best crm for agencies',
+                promptId: P1,
+                position: 4.3,
+                prevClicks: 120,
+              },
+            ],
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        prompt_target_urls: [
+          { prompt_id: P1, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, {
+      now: NOW,
+      sources: new Set([...ALL_SOURCES, 'search_console']),
+    });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const demand = tasks.find((row) => row.task_key === 'analyze_gsc_demand');
+    expect(demand.title).toBe('See how people search for “crm for agencies” in Google');
+    expect(JSON.stringify(demand.details)).toContain('Clicks fell from 120 to 38');
+    const validate = tasks.find((row) => row.task_key === 'validate_gsc');
+    expect(JSON.stringify(validate.details)).toContain(
+      'Clicks on “crm for agencies” are back to 120 a week.',
+    );
+    const pages = tasks.find((row) => row.task_key === 'identify_target_pages');
+    expect(pages.title).toContain('/guides/crm');
+  });
+});

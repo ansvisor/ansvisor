@@ -764,4 +764,84 @@ export default {
     'Sai quali pagine di {site} l’IA usa come fonte senza citarti, e chi citano al posto tuo.',
   'strengthen_reference_asset.how.site':
     'Aggiungi fatti, dati e confronti che {site} potrebbe citare',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    one: '{query} ha avuto {impressions} impressioni e {clicks} clic su Google nell’ultima settimana',
+    other:
+      '{query} ha avuto {impressions} impressioni e {clicks} clic su Google nell’ultima settimana',
+  },
+  'search.position': 'Il tuo risultato è in media in posizione {position}',
+  'search.ctr':
+    '{ctr}% di chi cerca clicca sul tuo risultato, mentre in quella posizione di solito lo fa circa {expected}%',
+  'search.decline': {
+    one: 'I clic sono scesi da {before} a {now} rispetto alla settimana precedente',
+    other: 'I clic sono scesi da {before} a {now} rispetto alla settimana precedente',
+  },
+  'search.prompt': 'La query corrisponde al tuo prompt {prompt}',
+  'search.figure.fanout': {
+    one: 'L’IA ha cercato {query} mentre rispondeva a {n} dei tuoi prompt, e quella risposta non ti cita',
+    other:
+      'L’IA ha cercato {query} mentre rispondeva a {n} dei tuoi prompt, e nessuna di quelle risposte ti cita',
+  },
+  'search.rival': {
+    one: '{competitor} è citato in {n} delle {read} risposte più recenti in cui l’IA ha cercato {query}',
+    other:
+      '{competitor} è citato in {n} delle {read} risposte più recenti in cui l’IA ha cercato {query}',
+  },
+  'search.others': 'Poi {queries}',
+  'queries.more': { one: '{list} e {n} altra', other: '{list} e altre {n}' },
+  'search.others.count': {
+    one: 'Poi l’altra query',
+    other: 'Poi le altre {n} query',
+  },
+
+  'analyze_gsc_demand.title': 'Scopri come le persone cercano {query} su Google',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'Sai quanto spesso le persone cercano {query}, quanto spesso cliccano sul tuo risultato e quale prompt monitora questa query.',
+
+  'analyze_gsc_ctr.title': 'Scopri perché poche persone cliccano sul tuo risultato per {query}',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Cerca {query} su Google e leggi il titolo e la descrizione del tuo risultato',
+  'analyze_gsc_ctr.how.compare':
+    'Confrontali con i risultati sopra il tuo: cosa promettono che il tuo non promette?',
+  'analyze_gsc_ctr.doneWhen': 'Sai cosa cambiare nel titolo e nella descrizione per {query}.',
+
+  'map_queries_to_prompts.title': 'Abbina ogni query al prompt che la monitora',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} corrisponde al tuo prompt {prompt}',
+  'map_queries_to_prompts.how.none':
+    '{query} non ha ancora un prompt: aggiungine uno che ponga questa domanda',
+  'map_queries_to_prompts.how.rest': {
+    one: 'Controlla allo stesso modo l’altra query',
+    other: 'Controlla allo stesso modo le altre {n} query',
+  },
+  'map_queries_to_prompts.doneWhen':
+    'Ogni query ha un prompt che la monitora nelle risposte dell’IA.',
+
+  'validate_gsc.title': 'Verifica i clic da Google su {query}',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Attendi due settimane dopo che le modifiche sono online',
+  'validate_gsc.how.compare': 'Confronta con la situazione all’apertura dell’azione: {figure}',
+  'validate_gsc.doneWhen': 'I clic su {query} restano stabili o aumentano.',
+  'validate_gsc.doneWhen.back': {
+    one: 'I clic su {query} sono tornati a {clicksBefore} a settimana.',
+    other: 'I clic su {query} sono tornati a {clicksBefore} a settimana.',
+  },
+  'validate_gsc.doneWhen.ctr': 'Oltre {ctr}% di chi cerca {query} clicca sul tuo risultato.',
+
+  'analyze_fanout_gap.title': 'Scopri cosa trova l’IA quando cerca {query}',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'L’IA ha fatto questa ricerca mentre rispondeva a {list}',
+  'analyze_fanout_gap.how.pages':
+    'Apri quelle risposte e annota le pagine trovate dalla ricerca, e se una di queste è tua',
+  'analyze_fanout_gap.doneWhen':
+    'Sai quali pagine trova l’IA per {query}, e se una di queste è tua.',
+
+  'prioritize_targets.search.title': 'Inizia dalla query {query}',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'Hai le query su cui lavorare, in ordine.',
 };

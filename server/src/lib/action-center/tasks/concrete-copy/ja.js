@@ -669,4 +669,63 @@ export default {
   'identify_citation_gaps.site.doneWhen':
     'AIが引用している{site}のページのうち、自社を挙げていないものと、代わりに挙げられているブランドを把握している。',
   'strengthen_reference_asset.how.site': '{site}が引用できる事実、数値、比較を追加する',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    other: '{query}の直近1週間のGoogleでの表示回数は{impressions}回、クリック数は{clicks}回',
+  },
+  'search.position': '自社の検索結果の平均掲載順位は{position}',
+  'search.ctr':
+    '検索した人のうち自社の結果をクリックしたのは{ctr}%で、この掲載順位では通常{expected}%程度がクリックする',
+  'search.decline': { other: 'クリック数が前週の{before}回から{now}回に減った' },
+  'search.prompt': 'このクエリは自社のPrompt{prompt}に対応している',
+  'search.figure.fanout': {
+    other: 'AIは自社のPrompt {n}件に回答する際に{query}を検索したが、自社を挙げている回答はない',
+  },
+  'search.rival': {
+    other: '{query}を検索した最新の回答{read}件のうち、{n}件で{competitor}が挙げられている',
+  },
+  'search.others': '続いて{queries}',
+  'queries.more': { other: '{list}ほか{n}件' },
+  'search.others.count': { other: '続いて残り{n}件のクエリ' },
+
+  'analyze_gsc_demand.title': 'Googleで{query}がどう検索されているかを確認する',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    '{query}がどのくらい検索され、自社の結果がどのくらいクリックされ、どのPromptで追跡しているかを把握している。',
+
+  'analyze_gsc_ctr.title': '{query}で自社の結果をクリックする人が少ない理由を見つける',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search': 'Googleで{query}を検索し、自社の結果のタイトルと説明文を読む',
+  'analyze_gsc_ctr.how.compare':
+    '自社より上に表示される結果と比べる：それらが約束していて、自社の結果が約束していないことは何か',
+  'analyze_gsc_ctr.doneWhen': '{query}に向けてタイトルと説明文の何を変えるかを把握している。',
+
+  'map_queries_to_prompts.title': '各クエリを、それを追跡するPromptと対応づける',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query}は自社のPrompt{prompt}に対応している',
+  'map_queries_to_prompts.how.none': '{query}にはまだPromptがない：この質問をするPromptを追加する',
+  'map_queries_to_prompts.how.rest': { other: '残り{n}件のクエリも同じように確認する' },
+  'map_queries_to_prompts.doneWhen': '各クエリに、AIの回答でそれを追跡するPromptがある。',
+
+  'validate_gsc.title': '{query}のGoogleでのクリック数を確認する',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': '変更が公開されてから2週間待つ',
+  'validate_gsc.how.compare': 'アクション開始時と比較する：{figure}',
+  'validate_gsc.doneWhen': '{query}のクリック数が維持されているか、増えている。',
+  'validate_gsc.doneWhen.back': { other: '{query}のクリック数が週{clicksBefore}回に戻っている。' },
+  'validate_gsc.doneWhen.ctr': '{query}で自社の結果をクリックする人の割合が{ctr}%を超えている。',
+
+  'analyze_fanout_gap.title': 'AIが{query}を検索したときに何が見つかるかを確認する',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'AIは{list}に回答する際にこの検索を行った',
+  'analyze_fanout_gap.how.pages':
+    'それらの回答を開き、検索で見つかったページと、その中に自社のページがあるかをメモする',
+  'analyze_fanout_gap.doneWhen':
+    'AIが{query}で見つけるページと、その中に自社のページがあるかを把握している。',
+
+  'prioritize_targets.search.title': 'クエリ{query}から始める',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': '取り組むクエリの順番が決まっている。',
 };

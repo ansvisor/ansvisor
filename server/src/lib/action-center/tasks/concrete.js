@@ -23,6 +23,7 @@ import { slugOf, suggestNewPage, writesNewPage } from './new-page.js';
 import { pageFacts, robotsTxtOf } from './page-facts.js';
 import { trafficFacts } from './traffic-facts.js';
 import { competitorFacts } from './competitor-facts.js';
+import { searchFacts } from './search-facts.js';
 import { sourceFacts } from './source-facts.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -80,11 +81,14 @@ export function actionFacts(payload = {}, signals = [], work = null) {
   const named = (kind) => (entity === kind ? labels : []);
 
   const site = sourceFacts(payload, signals, work);
+  const search = searchFacts(payload, signals, work);
   const prompts = unique([
     str(payload.leadPrompt?.text),
     ...evidence.prompts.map((p) => p.text),
     ...named('prompts'),
     str(payload.promptText),
+    // The prompts a search action's Search Console queries match (AC queue 5).
+    ...list(search?.prompts),
     // The prompts naming an AI traffic action's pages as their target URL.
     ...list(traffic?.citable).map((p) => p.text),
     // The prompts a product page group's products are asked in (G21).
@@ -108,6 +112,7 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     ...evidence.competitors.map((c) => c.name),
     str(ahead?.name),
     str(site?.rival?.name),
+    str(search?.rival?.name),
   ]);
   const platforms = unique(
     [
@@ -146,6 +151,8 @@ export function actionFacts(payload = {}, signals = [], work = null) {
     rival: ahead,
     // A third-party source action's site, role, figures, pages and prompts (source-facts.js).
     source: site,
+    // A search action's queries and their figures (search-facts.js).
+    search,
     site: work
       ? {
           type: str(work.siteType) || null,
@@ -739,6 +746,79 @@ const BUILDERS = {
     };
   },
 
+  // The search tasks (AC queue 5, 12-10): the queries by name, what Search
+  // Console measured on them or how many prompts' answers ran them, and the
+  // prompts they match.
+  analyze_gsc_demand: (f, s, ctx) => {
+    if (f.search?.origin !== 'gsc') return null;
+    const { t } = ctx;
+    const { figure, position, decline, prompt, others } = ctx.search;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [figure, decline, position, prompt, others],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  analyze_gsc_ctr: (f, s, ctx) => {
+    if (f.search?.origin !== 'gsc') return null;
+    const { t } = ctx;
+    const { figure, ctr, position } = ctx.search;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [ctr ?? figure, position, t('how.search'), t('how.compare')],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  map_queries_to_prompts: (f, s, ctx) => {
+    if (f.search?.origin !== 'gsc') return null;
+    const { t } = ctx;
+    const rest = f.search.total - f.search.queries.length;
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [
+        ...f.search.queries.map((row) =>
+          row.prompt
+            ? t('how.match', { query: ctx.quote(row.query), prompt: ctx.quote(row.prompt) })
+            : t('how.none', { query: ctx.quote(row.query) }),
+        ),
+        rest > 0 ? t('how.rest', { n: rest }) : null,
+      ],
+      doneWhen: t('doneWhen'),
+    };
+  },
+  validate_gsc: (f, s, ctx) => {
+    if (f.search?.origin !== 'gsc') return null;
+    const { t } = ctx;
+    const { figure } = ctx.search;
+    const [first] = f.search.queries;
+    let doneWhen = t('doneWhen');
+    if (f.search.kind === 'gsc_decline' && first.prevClicks) {
+      doneWhen = t('doneWhen.back', { n: first.prevClicks });
+    } else if (f.search.kind === 'gsc_low_ctr' && first.ctr !== null) {
+      doneWhen = t('doneWhen.ctr');
+    }
+    return {
+      title: t('title'),
+      where: t('where'),
+      how: [t('how.wait'), figure ? t('how.compare', { figure }) : null],
+      doneWhen,
+    };
+  },
+  analyze_fanout_gap: (f, s, ctx) => {
+    if (f.search?.origin !== 'fanout') return null;
+    const { t } = ctx;
+    const { figure, rival, others } = ctx.search;
+    return {
+      title: t('title'),
+      where: ctx.answers ?? t('where'),
+      how: [figure, rival, f.prompt ? t('how.prompts') : null, t('how.pages'), others],
+      doneWhen: t('doneWhen'),
+    };
+  },
+
   // The third-party source tasks (AC queue 4, 12-10): the site, its role,
   // how many answers cite it and name the brand, and its cited pages. Never
   // a contact's details: requests go through the site's own pages.
@@ -851,6 +931,16 @@ const BUILDERS = {
   },
   prioritize_targets: (f, s, ctx) => {
     const { t } = ctx;
+    // A search action's queries (AC queue 5): the first, then the others.
+    if (!f.tech && f.search && f.search.total > 1) {
+      return {
+        title: t('search.title'),
+        where:
+          f.search.origin === 'gsc' ? t('search.where') : (ctx.answers ?? t('search.where.fanout')),
+        how: [ctx.search.figure, ctx.search.others],
+        doneWhen: t('search.doneWhen'),
+      };
+    }
     // A competitor's prompts (AC queue 3): the one it leads most on first.
     if (!f.tech && f.rival?.lead && f.rival.leads > 1) {
       return {
@@ -1139,6 +1229,98 @@ function foldersFor(words) {
   );
 }
 
+/**
+ * A search action's lines, written once for every task that shows them: its
+ * first query's figures (Search Console's impressions, clicks, position,
+ * click rate and last week's clicks, or how many prompts' answers ran a
+ * fan-out search), the competitor named there, and the prompts its queries
+ * match. Fills `values` with the first query (`query`), the others
+ * (`queries`, "“b”, “c” and 4 more"), its prompt (`queryPrompt`), its click
+ * rate in percent (`ctr`) and last week's clicks (`clicksBefore`).
+ */
+function searchLines(search, values, words, locale) {
+  const none = {
+    figure: null,
+    position: null,
+    ctr: null,
+    decline: null,
+    prompt: null,
+    rival: null,
+    others: null,
+  };
+  if (!search) return none;
+  const digits = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const [first, ...rest] = search.queries;
+  values.query = words.quote(first.query);
+  values.queryPrompt = first.prompt ? words.quote(first.prompt) : null;
+  const restQuoted = rest.map((row) => words.quote(row.query));
+  const restMore = search.total - search.queries.length;
+  values.queries = null;
+  if (restQuoted.length && restMore > 0) {
+    values.queries = words.t('queries.more', {
+      list: restQuoted.join(words.t('list.separator')),
+      n: restMore,
+    });
+  } else if (restQuoted.length) values.queries = words.and(restQuoted);
+  let others = null;
+  if (values.queries) others = words.t('search.others', { queries: values.queries });
+  else if (search.total > 1) others = words.t('search.others.count', { n: search.total - 1 });
+
+  if (search.origin === 'fanout') {
+    const rival = search.rival;
+    return {
+      ...none,
+      figure:
+        first.prompts !== null
+          ? words.t('search.figure.fanout', { query: values.query, n: first.prompts })
+          : null,
+      rival:
+        rival && rival.answers !== null && rival.read !== null
+          ? words.t('search.rival', {
+              query: values.query,
+              competitor: rival.name,
+              n: rival.answers,
+              read: rival.read,
+            })
+          : null,
+      others,
+    };
+  }
+  const pct = (rate) => digits.format(Math.round(rate * 1000) / 10);
+  values.ctr = first.ctr !== null ? pct(first.ctr) : null;
+  values.clicksBefore = first.prevClicks !== null ? digits.format(first.prevClicks) : null;
+  return {
+    figure:
+      first.impressions !== null && first.clicks !== null
+        ? words.t('search.figure.gsc', {
+            query: values.query,
+            n: first.clicks,
+            impressions: digits.format(first.impressions),
+            clicks: digits.format(first.clicks),
+          })
+        : null,
+    position:
+      first.position !== null
+        ? words.t('search.position', { position: digits.format(first.position) })
+        : null,
+    ctr:
+      first.ctr !== null && first.expectedCtr !== null
+        ? words.t('search.ctr', { ctr: pct(first.ctr), expected: pct(first.expectedCtr) })
+        : null,
+    decline:
+      search.kind === 'gsc_decline' && first.prevClicks !== null && first.clicks !== null
+        ? words.t('search.decline', {
+            n: first.clicks,
+            before: digits.format(first.prevClicks),
+            now: digits.format(first.clicks),
+          })
+        : null,
+    prompt: values.queryPrompt ? words.t('search.prompt', { prompt: values.queryPrompt }) : null,
+    rival: null,
+    others,
+  };
+}
+
 /** A third-party page as a step names it: its site and path, no scheme. */
 const sitePageName = (url) =>
   str(url)
@@ -1361,6 +1543,8 @@ export function concreteTask(taskKey, facts, language = 'en') {
   const rival = rivalLines(facts.rival, values, words, locale);
   // A third-party source action's site, figures and pages (AC queue 4).
   const source = sourceLines(facts.source, values, words);
+  // A search action's queries and their figures (AC queue 5).
+  const search = searchLines(facts.search, values, words, locale);
 
   // A page to write: its suggested address and why it's new (new-page.js).
   const newPage = newPageFor(facts, prompts, words, locale);
@@ -1388,6 +1572,7 @@ export function concreteTask(taskKey, facts, language = 'en') {
     newPageWhy,
     rival,
     source,
+    search,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;

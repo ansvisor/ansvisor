@@ -517,7 +517,13 @@
         "review sites",
         "forums",
         "outreach",
-        "get listed"
+        "get listed",
+        "search console",
+        "google searches",
+        "impressions",
+        "clicks",
+        "click rate",
+        "fan-out searches"
       ],
       "synonyms": [
         "steps",
@@ -559,6 +565,10 @@
         {
           "heading": "Tasks for a third-party site",
           "text": "An action about a site AI answers cite, such as a review site or a forum, names the site in every step, and what tracking measured there:\n\n- **How often it's cited**: in how many AI answers to your prompts, and in how many of those you're named, or a competitor is and you aren't.\n- **Who is named there**: the competitor named most in the latest answers citing it.\n- **Its pages**: the pages of it AI cites most, and the prompts those answers answer.\n- **How to get on it**: a step that fits the kind of site, such as claiming a listing on a review site or answering a thread on a forum.\n\nRequests go through the site's own submission or contact page. No step names a person or an address to write to."
+        },
+        {
+          "heading": "Tasks for a search action",
+          "text": "An action about Google searches from **Google Search Console** names the searches, the first three and how many more, with what was measured for the first in the last week:\n\n- **Impressions and clicks**, and, after a drop, the clicks the week before.\n- **Average position**, and the share of searchers who click your result next to the share that usually does at that position.\n- **Your prompt**: the tracked prompt the search matches, and the page its **Target URL** names.\n\nAn action about **fan-out searches**, the web searches AI runs while answering your prompts, names each search, how many of your prompts' answers ran it, the prompts, and the competitor named most where it ran."
         },
         {
           "heading": "The language tasks are written in",

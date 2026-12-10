@@ -8,6 +8,7 @@ import {
   MAX_WORK_PROMPTS,
   addressForms,
   linkFromPages,
+  FANOUT_ANSWERS_READ,
   SOURCE_ANSWERS_READ,
   readWorkContext,
   signalPromptIds,
@@ -35,7 +36,7 @@ const db = {
     const query = { table, calls: [] };
     queries.push(query);
     const chain = {};
-    for (const method of ['select', 'eq', 'neq', 'in', 'gte', 'order', 'limit']) {
+    for (const method of ['select', 'eq', 'neq', 'not', 'in', 'gte', 'order', 'limit']) {
       chain[method] = (...args) => {
         query.calls.push([method, ...args]);
         return chain;
@@ -424,6 +425,104 @@ describe('readWorkContext for a third-party source action', () => {
         db,
         kind: 'earn_third_party_presence',
         signals: winning(),
+      }),
+    ).rejects.toThrow('prompt_results read: boom');
+  });
+});
+
+describe('readWorkContext for a search action', () => {
+  const NOW = new Date('2026-12-10T03:00:00Z');
+  const searches = (...targets) => ({ targetEntity: 'queries', targets });
+
+  it("reads back a Search Console query's matched prompt and its Target URL", async () => {
+    rows.prompt_target_urls = [
+      { prompt_id: P2, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+    ];
+    const out = await readWorkContext(BRAND, searches({ id: 'crm for agencies' }), {
+      db,
+      kind: 'recover_search_performance',
+      signals: [
+        {
+          kind: 'gsc_decline',
+          payload: {
+            targets: [
+              { id: 'crm for agencies', promptId: P2 },
+              { id: 'old signal' },
+              { id: 'another', promptId: P3 },
+            ],
+          },
+        },
+      ],
+    });
+    expect(callsOf('prompts', 'eq')).toContainEqual(['eq', 'prompt_sets.brand_id', BRAND]);
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2, P3]]]);
+    expect(
+      signalPromptIds([{ payload: { targets: [{ promptId: P1 }, { promptId: 'nope' }] } }]),
+    ).toEqual([P1]);
+    expect(out.targetPages).toEqual([
+      { prompt: 'Second prompt', url: 'https://site.example/guides/crm' },
+    ]);
+    expect(out.fanoutRival).toBeNull();
+  });
+
+  const answer = (prompt_id, searches, ...named) => ({
+    prompt_id,
+    search_queries: searches.map((query) => ({ query })),
+    competitor_mentions: named.map(([competitor_id, mention_count]) => ({
+      competitor_id,
+      mention_count,
+    })),
+  });
+
+  it("reads a fan-out's prompts and competitor from the brand's own answers", async () => {
+    rows.prompt_results = [
+      answer(P2, ['Best CRM 2026 ', 'other'], ['c1', 1]),
+      answer(P1, ['crm comparison']),
+      answer(P2, ['crm comparison', 'best crm 2026'], ['c1', 2], ['c2', 1]),
+      answer(P3, ['unrelated'], ['c2', 3]),
+      answer('nope', ['best crm 2026']),
+      { prompt_id: P1, search_queries: 'not a list', competitor_mentions: null },
+    ];
+    rows.competitors = [{ id: 'c1', name: 'Rival One' }];
+    const out = await readWorkContext(
+      BRAND,
+      searches({ id: 'best crm 2026', label: 'best crm 2026' }, { id: 'crm comparison' }),
+      { db, kind: 'capture_fanout_opportunities', now: NOW },
+    );
+    const since = new Date(
+      NOW.getTime() - resolve().detection.windowDays * 86_400_000,
+    ).toISOString();
+    expect(callsOf('prompt_results', 'eq')).toEqual([
+      ['eq', 'brand_id', BRAND],
+      ['eq', 'mention_count', 0],
+    ]);
+    expect(callsOf('prompt_results', 'gte')).toEqual([['gte', 'created_at', since]]);
+    expect(callsOf('prompt_results', 'limit')).toEqual([['limit', FANOUT_ANSWERS_READ]]);
+    // P2's answers ran them three times, P1's once; P3's never.
+    expect(callsOf('prompts', 'in')).toEqual([['in', 'id', [P2, P1]]]);
+    expect(out.prompts.map((p) => p.id)).toEqual([P2, P1]);
+    expect(out.fanoutRival).toEqual({ name: 'Rival One', answers: 2, read: 3 });
+    expect(callsOf('competitors', 'eq')).toEqual([
+      ['eq', 'brand_id', BRAND],
+      ['eq', 'id', 'c1'],
+    ]);
+  });
+
+  it('reads no answers for another kind, or an action with no searches', async () => {
+    await readWorkContext(BRAND, searches({ id: 'best crm 2026' }), {
+      db,
+      kind: 'convert_search_demand',
+    });
+    await readWorkContext(BRAND, searches(), { db, kind: 'capture_fanout_opportunities' });
+    expect(queries.some((q) => q.table === 'prompt_results')).toBe(false);
+  });
+
+  it('throws on a failed read, so the tasks are planned without it', async () => {
+    errors.prompt_results = { message: 'boom' };
+    await expect(
+      readWorkContext(BRAND, searches({ id: 'best crm 2026' }), {
+        db,
+        kind: 'capture_fanout_opportunities',
       }),
     ).rejects.toThrow('prompt_results read: boom');
   });

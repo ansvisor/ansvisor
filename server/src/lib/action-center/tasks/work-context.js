@@ -30,6 +30,11 @@
  * isn't (AC queue 4): which competitor the latest answers citing the site
  * name most, from the brand's own answers to the prompts its signal names.
  *
+ * For a search action (AC queue 5): the prompts its Search Console queries
+ * match, or, for a fan-out, the prompts whose latest answers ran its
+ * searches and the competitor those answers name most; each prompt read
+ * back as the brand's own, with its Target URL.
+ *
  * Reads only the brand's own rows; no AI call and no fetch. Throws on a
  * failed read: the caller plans the tasks without it rather than not at all.
  */
@@ -66,12 +71,23 @@ export const TARGET_PAGE_KINDS = Object.freeze(
     'compete_on_high_value_prompts',
     'recover_after_competitor_gains',
     'respond_to_competitor_momentum',
+    // The search actions (AC queue 5): their queries' prompts' pages.
+    'align_search_and_ai_content',
+    'capture_fanout_opportunities',
+    'convert_search_demand',
+    'improve_low_ctr_pages',
+    'protect_organic_on_ai_pages',
+    'recover_search_performance',
   ]),
 );
 /** The kinds whose tasks name the competitor a source's answers name (AC queue 4). */
 export const SOURCE_RIVAL_KINDS = Object.freeze(new Set(['earn_third_party_presence']));
 /** The newest answers read to find it, as competitor-evidence.js reads a competitor's. */
 export const SOURCE_ANSWERS_READ = 100;
+/** The kinds whose prompts are those whose answers ran their searches (AC queue 5). */
+export const FANOUT_PROMPT_KINDS = Object.freeze(new Set(['capture_fanout_opportunities']));
+/** The newest answers read for them: only some engines run searches. */
+export const FANOUT_ANSWERS_READ = 200;
 const DAY_MS = 86_400_000;
 /** The window the source signals measure (signals/library/detect.js). */
 const { detection } = resolve();
@@ -107,11 +123,12 @@ export function workPromptIds(payload = {}) {
  * first (competitor-evidence.js). Not yet the brand's: read back as its own.
  */
 export function signalPromptIds(signals = []) {
-  const ids = (Array.isArray(signals) ? signals : []).flatMap((signal) =>
-    (Array.isArray(signal?.payload?.positions) ? signal.payload.positions : []).map(
-      (row) => row?.promptId,
-    ),
-  );
+  const rows = (value) => (Array.isArray(value) ? value : []);
+  const ids = rows(signals).flatMap((signal) => [
+    ...rows(signal?.payload?.positions).map((row) => row?.promptId),
+    // A Search Console query's matched prompt (AC queue 5).
+    ...rows(signal?.payload?.targets).map((row) => row?.promptId),
+  ]);
   return [...new Set(ids.filter((id) => typeof id === 'string' && UUID.test(id)))].slice(
     0,
     MAX_WORK_PROMPTS,
@@ -179,9 +196,17 @@ async function sourceRival(db, brandId, signals, now) {
       const host = extractHostname(cite?.url);
       return host === domain || Boolean(host?.endsWith(`.${domain}`));
     });
-  const citing = (data ?? []).filter(cites);
+  return topCompetitor(db, brandId, (data ?? []).filter(cites));
+}
+
+/**
+ * The competitor named in the most of these answers, by its name in the
+ * brand's own list: `{ name, answers, read }` (answers naming it, of those
+ * given), or null with none.
+ */
+async function topCompetitor(db, brandId, answers) {
   const counts = new Map();
-  for (const answer of citing) {
+  for (const answer of answers) {
     const named = new Set(
       (Array.isArray(answer.competitor_mentions) ? answer.competitor_mentions : [])
         .filter((m) => (m?.mention_count ?? 0) > 0 && m?.competitor_id)
@@ -192,15 +217,67 @@ async function sourceRival(db, brandId, signals, now) {
   const [top] = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
   if (!top) return null;
 
-  const { data: rows, error: namesError } = await db
+  const { data: rows, error } = await db
     .from('competitors')
     .select('id, name')
     .eq('brand_id', brandId)
     .eq('id', top[0])
     .limit(1);
-  if (namesError) throw new Error(`competitors read: ${namesError.message}`);
+  if (error) throw new Error(`competitors read: ${error.message}`);
   const name = typeof rows?.[0]?.name === 'string' ? rows[0].name.trim() : '';
-  return name ? { name, answers: top[1], read: citing.length } : null;
+  return name ? { name, answers: top[1], read: answers.length } : null;
+}
+
+/** A search as an answer's `search_queries` or an action's target keeps it, compared. */
+const searchKey = (value) =>
+  (typeof value === 'string' ? value : (value?.query ?? value?.id ?? value?.label ?? ''))
+    .toString()
+    .trim()
+    .toLowerCase();
+
+/**
+ * A fan-out action's prompts and competitor: of the brand's latest answers
+ * that don't name it, in the window its signal measured, those that ran one
+ * of its searches. `{ ids, rival }`: the prompts behind them, those that ran
+ * the most first; and the competitor named most where its first search ran.
+ */
+async function fanoutAnswers(db, brandId, payload, now) {
+  const searches = (Array.isArray(payload?.targets) ? payload.targets : [])
+    .map(searchKey)
+    .filter(Boolean);
+  if (!searches.length) return { ids: [], rival: null };
+  const wanted = new Set(searches);
+  const since = new Date(now.getTime() - detection.windowDays * DAY_MS).toISOString();
+  const { data, error } = await db
+    .from('prompt_results')
+    .select('prompt_id, competitor_mentions, search_queries')
+    .eq('brand_id', brandId)
+    .neq('platform', 'chatgpt-shopping')
+    .eq('mention_count', 0)
+    .not('search_queries', 'is', null)
+    .gte('created_at', since)
+    .order('created_at', { ascending: false })
+    .limit(FANOUT_ANSWERS_READ);
+  if (error) throw new Error(`prompt_results read: ${error.message}`);
+
+  const ran = (answer) =>
+    new Set((Array.isArray(answer.search_queries) ? answer.search_queries : []).map(searchKey));
+  const counts = new Map();
+  const first = [];
+  for (const answer of data ?? []) {
+    const queries = ran(answer);
+    const hits = [...queries].filter((query) => wanted.has(query)).length;
+    if (!hits) continue;
+    if (typeof answer.prompt_id === 'string' && UUID.test(answer.prompt_id)) {
+      counts.set(answer.prompt_id, (counts.get(answer.prompt_id) ?? 0) + hits);
+    }
+    if (queries.has(searches[0])) first.push(answer);
+  }
+  const ids = [...counts]
+    .sort(([, x], [, y]) => y - x)
+    .map(([id]) => id)
+    .slice(0, MAX_WORK_PROMPTS);
+  return { ids, rival: await topCompetitor(db, brandId, first) };
 }
 
 /**
@@ -302,7 +379,8 @@ export function linkFromPages(url, targets, pages) {
  * @returns {Promise<{ prompts: {id: string, text: string}[], siteType: string|null,
  *   pages: {url: string, title: string|null, h1: string|null, description: string|null}[],
  *   checks: string[], linkFrom: string[], targetPages: {prompt: string, url: string}[],
- *   sourceRival: {name: string, answers: number, read: number}|null }>}
+ *   sourceRival: {name: string, answers: number, read: number}|null,
+ *   fanoutRival: {name: string, answers: number, read: number}|null }>}
  */
 export async function readWorkContext(
   brandId,
@@ -314,6 +392,11 @@ export async function readWorkContext(
     .slice(0, MAX_WORK_TARGETS);
   let ids = workPromptIds(payload);
   if (!ids.length && MAPPED_PROMPT_KINDS.has(kind)) ids = await mappedPromptIds(db, urls);
+  // A fan-out action's prompts and competitor, from the answers that ran its searches.
+  const fanout = FANOUT_PROMPT_KINDS.has(kind)
+    ? await fanoutAnswers(db, brandId, payload, now)
+    : null;
+  if (!ids.length && fanout) ids = fanout.ids;
   if (!ids.length && TARGET_PAGE_KINDS.has(kind)) ids = signalPromptIds(signals);
   const linking = LINK_FROM_KINDS.has(kind) && urls.length > 0;
   const [promptsRes, brandRes, pagesRes, checks, rival] = await Promise.all([
@@ -369,5 +452,7 @@ export async function readWorkContext(
       .map((id) => ({ prompt: texts.get(id), url: targets.get(id) })),
     // A source action's competitor, named in its answers (AC queue 4).
     sourceRival: rival,
+    // A fan-out action's competitor, named where its first search ran (AC queue 5).
+    fanoutRival: fanout?.rival ?? null,
   };
 }
