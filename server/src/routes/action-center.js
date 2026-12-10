@@ -32,6 +32,7 @@ import {
 import { runTaskCheck } from '../lib/action-center/task-checks.js';
 import { createManualAction, manualActionSchema } from '../lib/action-center/from-manual.js';
 import { readToday } from '../lib/action-center/today.js';
+import { CHANGE_TYPES, shipActionManually } from '../lib/impact-ledger/manual.js';
 import { taskCheckLimiter } from '../middleware/rate-limiter.js';
 
 const router = Router();
@@ -232,6 +233,47 @@ router.delete('/actions/:id', async (req, res) => {
     return res.status(error.status || 500).json({
       error: error.status ? error.message : 'Failed to delete the action.',
       code: error.status ? error.code : undefined,
+    });
+  }
+});
+
+const wentLiveSchema = z.object({
+  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  changeType: z.enum(CHANGE_TYPES),
+  url: z.string().trim().max(2000).nullish(),
+});
+
+/**
+ * POST /api/action-center/actions/:id/went-live
+ * Body: { day: 'YYYY-MM-DD', changeType: 'content'|'technical'|'outreach', url? }
+ *
+ * The action's change went live on the person's own site (Proof Engine PR
+ * 2): a ship event and its Pending measurement, measured at 7, 14, 30 and
+ * 90 days (lib/impact-ledger/manual.js). An action that has one already
+ * answers with it (created: false). No engine query, no model call.
+ */
+router.post('/actions/:id/went-live', async (req, res) => {
+  const id = signalIdSchema.safeParse(req.params.id);
+  if (!id.success) return res.status(400).json({ error: 'Invalid action id' });
+  const body = wentLiveSchema.safeParse(req.body ?? {});
+  if (!body.success) {
+    return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+  }
+  try {
+    return res.json(
+      await shipActionManually({
+        actionId: id.data,
+        userId: req.user.id,
+        day: body.data.day,
+        changeType: body.data.changeType,
+        url: body.data.url || null,
+      }),
+    );
+  } catch (error) {
+    if (!error.status) req.log.error({ err: error }, 'action went live error');
+    return res.status(error.status || 500).json({
+      error: error.status ? error.message : 'Failed to mark the change as live.',
+      code: error.status ? (error.code ?? null) : null,
     });
   }
 });

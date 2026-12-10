@@ -1207,6 +1207,35 @@
       },
       "skip": "Dismiss without saying why"
     },
+    "wentLive": {
+      "title": "When did the change go live?",
+      "description": "We compare the 14 days before that day with the days after, against similar prompts nothing touched. An early direction comes at day 7, a verdict at day 14. It uses your tracking data, so it costs nothing extra.",
+      "day": "Went live on",
+      "kind": "What changed",
+      "kinds": {
+        "content": "Content",
+        "technical": "Technical",
+        "outreach": "Outreach"
+      },
+      "page": "Page (optional)",
+      "badUrl": "Enter the full address, starting with https://.",
+      "prompts": "{count, plural, one {# target prompt} other {# target prompts}} will be measured.",
+      "fewPrompts": "{count, plural, =0 {This action has no target prompts} one {This action has # target prompt} other {This action has # target prompts}}: a verdict needs at least {needed}, so its result may be Not measurable.",
+      "skip": "I made no change, just complete",
+      "start": "Start measuring",
+      "started": "Measuring started: an early direction at day 7, a verdict at day 14.",
+      "startedFew": "Marked as live. With {count, plural, =0 {no target prompts} one {# target prompt} other {# target prompts}} it can't get a verdict (it needs {needed}): add prompts on this topic so your next change can.",
+      "already": "This action's change is already being measured, since {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Pick today or a day in the last {days} days.",
+        "invalid_url": "Enter the page as a full address, starting with https://.",
+        "invalid_change_type": "Pick what changed.",
+        "not_found": "This action isn't there any more.",
+        "demo": "The demo brand doesn't measure changes.",
+        "session": "Your session has ended. Please sign in again.",
+        "failed": "Couldn't start measuring, and the action wasn't changed. Please try again."
+      }
+    },
     "tabs": {
       "playbookDone": "Every step is done",
       "label": "Action Center sections",
@@ -3034,7 +3063,8 @@
           "chat_started": "Chat started on this action",
           "agent_went_live": "{named, select, yes {{agent}} other {An agent}} sent “{title}” to {to} on its own",
           "agent_published": "{named, select, yes {{agent}} other {An agent}} published “{title}” on {to}, on its own",
-          "still_relevant": "Kept as still relevant: no longer stale"
+          "still_relevant": "Kept as still relevant: no longer stale",
+          "went_live": "Marked as live: measured against similar untouched prompts at day 7, 14, 30 and 90"
         },
         "eventParts": {
           "note": "Note: {note}",

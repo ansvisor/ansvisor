@@ -473,6 +473,89 @@ export async function deleteAction(actionId: string): Promise<void> {
   }
 }
 
+/** The kinds of change the impact ledger names (ship_events.change_type, 00421). */
+export type LiveChangeType = 'content' | 'technical' | 'outreach';
+
+/** Why marking a change live didn't go through: the server's code, or ours. */
+export type MarkLiveFailure =
+  | 'invalid_day'
+  | 'invalid_url'
+  | 'invalid_change_type'
+  | 'not_found'
+  | 'demo'
+  | 'session'
+  | 'failed';
+
+export type MarkLiveResult =
+  | {
+      ok: true;
+      /** False when the action had a shipped change already: that one is measured. */
+      created: boolean;
+      shippedAt: string;
+      /** The prompts its measurement compares: fewer than 3 can't give a verdict. */
+      targetPrompts: number;
+    }
+  | { ok: false; failure: MarkLiveFailure };
+
+const MARK_LIVE_FAILURES: readonly MarkLiveFailure[] = [
+  'invalid_day',
+  'invalid_url',
+  'invalid_change_type',
+  'not_found',
+  'demo',
+];
+
+/**
+ * The action's change went live on the brand's own site (Proof Engine PR 2):
+ * the server writes a shipped change and its measurement, compared at day 7,
+ * 14, 30 and 90 with prompts nothing touched (server
+ * lib/impact-ledger/manual.js). `day` is the person's "YYYY-MM-DD", today or
+ * up to 30 days back. An action measured already answers with that change
+ * (created: false). Tracking data only: no engine query, no AI cost.
+ */
+export async function markActionLive(
+  brandId: string,
+  actionId: string,
+  input: { day: string; changeType: LiveChangeType; url: string | null },
+): Promise<MarkLiveResult> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { ok: false, failure: 'session' };
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/action-center/actions/${actionId}/went-live`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ day: input.day, changeType: input.changeType, url: input.url }),
+      cache: 'no-store',
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      created?: boolean;
+      shippedAt?: string;
+      targetPrompts?: number;
+      code?: string | null;
+    };
+    if (!res.ok) {
+      const code = MARK_LIVE_FAILURES.find((failure) => failure === body.code);
+      return { ok: false, failure: code ?? (res.status === 404 ? 'not_found' : 'failed') };
+    }
+    return {
+      ok: true,
+      created: body.created === true,
+      shippedAt: typeof body.shippedAt === 'string' ? body.shippedAt : new Date().toISOString(),
+      targetPrompts: typeof body.targetPrompts === 'number' ? body.targetPrompts : 0,
+    };
+  } catch (error) {
+    console.error('[action-center] could not mark the change live:', error);
+    return { ok: false, failure: 'failed' };
+  }
+}
+
 /** What the New action form sends (server from-manual.js). */
 export type NewActionInput = {
   brandId: string;

@@ -1,15 +1,15 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
-synonyms: [do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
+keywords: [actions, went live, mark as live, start measuring, measure my change, when did it go live, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-10
 last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
+sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
@@ -121,6 +121,14 @@ Dismissing asks why: it doesn't matter to us, it's already done, the data behind
 **Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.
 
 Admins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**.
+
+## When its change went live
+
+Setting an action to **Completed**, in the action, from a row's menu or on the Board, asks **When did the change go live?** Pick the day (today or up to 30 days back), what changed (**Content**, **Technical** or **Outreach**) and, if you like, the page.
+
+**Start measuring** completes the action and adds the change to **What Ansvisor did for you**. Its target prompts are compared, the 14 days before that day against the days after, with similar prompts nothing touched: an early direction at day 7, a verdict at day 14, then days 30 and 90. It uses your tracking data, so it costs nothing extra. A verdict needs at least 3 target prompts; the dialog says when there are fewer.
+
+**I made no change, just complete** only completes it; closing the dialog changes nothing. An action already measured, such as one whose page your CMS confirmed, keeps that measurement.
 
 ## Add an action yourself
 

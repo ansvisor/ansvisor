@@ -1206,6 +1206,35 @@
       },
       "skip": "Descartar sem informar o motivo"
     },
+    "wentLive": {
+      "title": "Quando a mudança foi ao ar?",
+      "description": "Comparamos os 14 dias antes dessa data com os dias seguintes, em relação a prompts semelhantes que ninguém alterou. Uma primeira tendência chega no dia 7 e um veredito no dia 14. Usa seus dados de monitoramento, sem custo extra.",
+      "day": "No ar desde",
+      "kind": "O que mudou",
+      "kinds": {
+        "content": "Conteúdo",
+        "technical": "Técnico",
+        "outreach": "Outreach"
+      },
+      "page": "Página (opcional)",
+      "badUrl": "Digite o endereço completo, começando com https://.",
+      "prompts": "{count, plural, one {# prompt-alvo será medido} other {# prompts-alvo serão medidos}}.",
+      "fewPrompts": "{count, plural, =0 {Esta ação não tem prompts-alvo} one {Esta ação tem # prompt-alvo} other {Esta ação tem # prompts-alvo}}: um veredito precisa de pelo menos {needed}, então o resultado pode ser Não mensurável.",
+      "skip": "Não fiz nenhuma mudança, só concluir",
+      "start": "Começar a medir",
+      "started": "Medição iniciada: uma primeira tendência no dia 7 e um veredito no dia 14.",
+      "startedFew": "Marcada como no ar. Com {count, plural, =0 {nenhum prompt-alvo} one {# prompt-alvo} other {# prompts-alvo}} não há veredito (são necessários {needed}): adicione prompts sobre este tema para que sua próxima mudança possa ter um.",
+      "already": "A mudança desta ação já está sendo medida, desde {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Escolha hoje ou um dia dos últimos {days} dias.",
+        "invalid_url": "Digite a página com o endereço completo, começando com https://.",
+        "invalid_change_type": "Escolha o que mudou.",
+        "not_found": "Esta ação não existe mais.",
+        "demo": "A marca de demonstração não mede mudanças.",
+        "session": "Sua sessão expirou. Entre novamente.",
+        "failed": "Não foi possível começar a medir, e a ação não foi alterada. Tente novamente."
+      }
+    },
     "tabs": {
       "playbookDone": "Todas as etapas concluídas",
       "label": "Seções da Central de ações",
@@ -3033,7 +3062,8 @@
           "chat_started": "Chat iniciado nesta ação",
           "agent_went_live": "{named, select, yes {{agent}} other {Um agente}} enviou “{title}” para {to} por conta própria",
           "agent_published": "{named, select, yes {{agent}} other {Um agente}} publicou “{title}” em {to}, por conta própria",
-          "still_relevant": "Mantido como ainda relevante: não está mais obsoleto"
+          "still_relevant": "Mantido como ainda relevante: não está mais obsoleto",
+          "went_live": "Marcada como no ar: comparada com prompts semelhantes inalterados nos dias 7, 14, 30 e 90"
         },
         "eventParts": {
           "note": "Nota: {note}",

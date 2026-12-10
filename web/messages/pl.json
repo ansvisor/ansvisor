@@ -1206,6 +1206,35 @@
       },
       "skip": "Odrzuć bez podawania przyczyny"
     },
+    "wentLive": {
+      "title": "Kiedy zmiana trafiła na stronę?",
+      "description": "Porównujemy 14 dni przed tym dniem z dniami po nim, na tle podobnych promptów, których nic nie zmieniło. Pierwszy kierunek pojawia się 7. dnia, werdykt 14. dnia. Korzysta z Twoich danych śledzenia, więc nic dodatkowo nie kosztuje.",
+      "day": "Na stronie od",
+      "kind": "Co się zmieniło",
+      "kinds": {
+        "content": "Treść",
+        "technical": "Techniczne",
+        "outreach": "Outreach"
+      },
+      "page": "Strona (opcjonalnie)",
+      "badUrl": "Wpisz pełny adres zaczynający się od https://.",
+      "prompts": "Zmierzymy {count, plural, one {# prompt docelowy} few {# prompty docelowe} many {# promptów docelowych} other {# promptu docelowego}}.",
+      "fewPrompts": "{count, plural, =0 {Ta akcja nie ma promptów docelowych} one {Ta akcja ma # prompt docelowy} few {Ta akcja ma # prompty docelowe} many {Ta akcja ma # promptów docelowych} other {Ta akcja ma # promptu docelowego}}: werdykt wymaga co najmniej {needed}, więc wynik może być Niemierzalne.",
+      "skip": "Nic nie zmieniłem, tylko zakończ",
+      "start": "Zacznij mierzyć",
+      "started": "Pomiar rozpoczęty: pierwszy kierunek 7. dnia, werdykt 14. dnia.",
+      "startedFew": "Oznaczono jako opublikowane. Przy {count, plural, =0 {braku promptów docelowych} one {# prompcie docelowym} few {# promptach docelowych} many {# promptach docelowych} other {# promptu docelowego}} nie będzie werdyktu (potrzeba {needed}): dodaj prompty w tym temacie, aby następna zmiana mogła go dostać.",
+      "already": "Zmiana z tej akcji jest już mierzona, od {date, date, medium}.",
+      "failure": {
+        "invalid_day": "Wybierz dzisiaj lub dzień z ostatnich {days} dni.",
+        "invalid_url": "Wpisz stronę jako pełny adres zaczynający się od https://.",
+        "invalid_change_type": "Wybierz, co się zmieniło.",
+        "not_found": "Tej akcji już nie ma.",
+        "demo": "Marka demonstracyjna nie mierzy zmian.",
+        "session": "Twoja sesja wygasła. Zaloguj się ponownie.",
+        "failed": "Nie udało się rozpocząć pomiaru, a akcja się nie zmieniła. Spróbuj ponownie."
+      }
+    },
     "tabs": {
       "playbookDone": "Wszystkie kroki wykonane",
       "label": "Sekcje Action Center",
@@ -3033,7 +3062,8 @@
           "chat_started": "Rozpoczęto czat dotyczący tego działania",
           "agent_went_live": "{named, select, yes {{agent}} other {Agent}} samodzielnie wysłał(a) „{title}” do {to}",
           "agent_published": "{named, select, yes {{agent}} other {Agent}} samodzielnie opublikował(a) „{title}” w {to}",
-          "still_relevant": "Zachowano jako wciąż aktualne: nie jest już przedawnione"
+          "still_relevant": "Zachowano jako wciąż aktualne: nie jest już przedawnione",
+          "went_live": "Oznaczono jako opublikowane: porównywane z podobnymi niezmienionymi promptami 7., 14., 30. i 90. dnia"
         },
         "eventParts": {
           "note": "Notatka: {note}",
