@@ -84,6 +84,14 @@
       "more": "et {count} de plus",
       "button": "{count, plural, one {Ouvrir l'audit} many {Ouvrir l'Audit du site} other {Ouvrir l'Audit du site}}"
     },
+    "threshold": {
+      "subject": "{brand} : score de Visibilité {score}, sous votre seuil de {threshold}",
+      "title": "Le score de Visibilité de {brand} est passé sous {threshold}",
+      "line": "Le score de Visibilité de {brand} sur les 7 derniers jours est de {score}, sous le seuil d’alerte de {threshold} défini pour cette marque.",
+      "once": "Vous ne recevrez plus cet e-mail tant que le score reste sous {threshold}. Une fois revenu à {threshold} ou plus, la prochaine baisse sera de nouveau signalée.",
+      "button": "Ouvrir Visibilité de la marque",
+      "why": "Vous recevez cet e-mail parce que l’alerte de score de Visibilité est activée pour {brand}."
+    },
     "runs": {
       "subjectOne": "{brand} : {agent} {status}",
       "subjectMany": "{brand} : {count, plural, one {# exécution d'agent terminée} many {# exécutions d'agent terminées} other {# exécutions d'agent terminées}}",

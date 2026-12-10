@@ -20999,6 +20999,10 @@
           "name": "每日 Pulse",
           "description": "各品牌在 AI 回答中的表现：可见度得分、提及、引用、亮点和警告。"
         },
+        "visibility_threshold": {
+          "name": "可见度得分提醒",
+          "description": "品牌的可见度得分低于其管理员和经理设定的提醒线。每次下降提醒一次。"
+        },
         "traffic_digest": {
           "name": "每周摘要",
           "description": "用一行概述上周的 AI 访问量，并列出变化最大的三项。每周一发送。"
@@ -21085,6 +21089,30 @@
       "loadFailed": "无法加载您的邮件设置。",
       "turnOffAll": "关闭所有可选邮件",
       "turnedOff": "所有可选邮件均已设为关闭。请保存更改以生效。"
+    },
+    "visibilityAlerts": {
+      "title": "可见度得分提醒",
+      "editors": "管理员和经理",
+      "description": "为品牌的可见度得分设定一条提醒线（满分 100）。当过去 7 天的得分低于该线时，品牌成员会收到一封邮件。每个人都可以在“我的邮件”中关闭它。",
+      "line": "低于此分数时提醒",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "保存",
+      "remove": "移除",
+      "saved": "已保存 {brand} 的提醒线",
+      "removed": "已移除 {brand} 的提醒",
+      "saveFailed": "无法保存提醒，请重试。",
+      "loadFailed": "无法加载可见度得分提醒。",
+      "invalid": "请输入 1 到 100 之间的整数，不需要提醒则留空。",
+      "noBrands": "添加品牌后即可为其设置提醒。",
+      "status": {
+        "none": "未设置提醒。",
+        "pending": "每天检查一次，从下一次每日检查开始。",
+        "noAnswers": "{checked} 检查：过去 7 天没有回答。",
+        "above": "{checked} 检查：得分 {score}，达到或高于提醒线。",
+        "below": "{checked} 检查：得分 {score}，低于提醒线。邮件将在下一次每日检查时发送。",
+        "alerted": "已于 {sent} 发送邮件。得分低于 {threshold} 期间不会再发；得分回升后提醒会重新生效。"
+      }
     },
     "outsideEmails": {
       "title": "发送给工作区以外的人员",

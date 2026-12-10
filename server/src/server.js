@@ -100,6 +100,7 @@ import { sendDraftsReview } from './lib/notifications/drafts-review.js';
 import { sendDueActions } from './lib/notifications/actions-digest.js';
 import { sendWeeklySummaries } from './lib/notifications/weekly-summary.js';
 import { sendAuditAlerts, sendAuditSummaries } from './lib/notifications/audits.js';
+import { sendVisibilityThresholdAlerts } from './lib/notifications/visibility-threshold.js';
 import {
   sendRunAlerts,
   sendRunSummaries,
@@ -536,6 +537,11 @@ async function runDailyTracking() {
       // The day's ended agent runs, for Daily summary.
       sendRunSummaries().catch((err) => {
         logger.error({ err }, '[notifications] run summaries crashed');
+      });
+      // Brands whose Visibility score fell below the line an Admin or a
+      // Manager set (00607): one e-mail per fall, re-armed once it's back.
+      sendVisibilityThresholdAlerts().catch((err) => {
+        logger.error({ err }, '[notifications] Visibility score alerts crashed');
       });
       return sweepAutoAudits({
         readInbox: readOpportunityInbox,

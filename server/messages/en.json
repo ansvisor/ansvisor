@@ -84,6 +84,14 @@
       "more": "and {count} more",
       "button": "{count, plural, one {Open the audit} other {Open Site Audit}}"
     },
+    "threshold": {
+      "subject": "{brand}: Visibility score {score}, below your line of {threshold}",
+      "title": "{brand}'s Visibility score fell below {threshold}",
+      "line": "{brand}'s Visibility score over the last 7 days is {score}, below the alert line of {threshold} set for this brand.",
+      "once": "You won't get this again while the score stays below {threshold}. Once it's back at {threshold} or above, the next fall is told again.",
+      "button": "Open Brand Visibility",
+      "why": "You get this because Visibility score alert is on for {brand}."
+    },
     "runs": {
       "subjectOne": "{brand}: {agent} {status}",
       "subjectMany": "{brand}: {count, plural, one {# agent run ended} other {# agent runs ended}}",

@@ -21055,6 +21055,10 @@
           "name": "Resumen diario",
           "description": "Cómo apareció cada marca en las respuestas de IA: puntuación de Visibilidad, menciones, citas, aspectos destacados y alertas."
         },
+        "visibility_threshold": {
+          "name": "Alerta de puntuación de Visibilidad",
+          "description": "La puntuación de Visibilidad de la marca bajó del límite que fijaron sus Admins y Managers. Una vez por caída."
+        },
         "traffic_digest": {
           "name": "Resumen semanal",
           "description": "Las visitas de IA de la semana pasada en una línea, con los tres cambios principales. Los lunes."
@@ -21141,6 +21145,30 @@
       "loadFailed": "No se pudieron cargar sus preferencias de correo.",
       "turnOffAll": "Desactivar todos los correos opcionales",
       "turnedOff": "Todos los correos opcionales están desactivados. Guarde los cambios para conservarlo."
+    },
+    "visibilityAlerts": {
+      "title": "Alertas de puntuación de Visibilidad",
+      "editors": "Admins y Managers",
+      "description": "Fije un límite para la puntuación de Visibilidad de una marca, sobre 100. Cuando la puntuación de los últimos 7 días baje de él, las personas de la marca reciben un correo. Cada persona puede desactivarlo en Sus correos.",
+      "line": "Avisar por debajo de",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Guardar",
+      "remove": "Quitar",
+      "saved": "Límite de alerta guardado para {brand}",
+      "removed": "Alerta quitada para {brand}",
+      "saveFailed": "No se pudo guardar la alerta. Inténtelo de nuevo.",
+      "loadFailed": "No se pudieron cargar las alertas de puntuación de Visibilidad.",
+      "invalid": "Escriba un número entero del 1 al 100, o déjelo vacío para no tener alerta.",
+      "noBrands": "Añada una marca para fijarle una alerta.",
+      "status": {
+        "none": "Sin alerta.",
+        "pending": "Se revisa una vez al día, desde la próxima revisión diaria.",
+        "noAnswers": "Revisado el {checked}: sin respuestas en los últimos 7 días.",
+        "above": "Revisado el {checked}: puntuación {score}, en el límite o por encima.",
+        "below": "Revisado el {checked}: puntuación {score}, por debajo del límite. El correo sale en la próxima revisión diaria.",
+        "alerted": "Correo enviado el {sent}. No habrá otro mientras la puntuación siga por debajo de {threshold}; la alerta se rearma cuando vuelva."
+      }
     },
     "outsideEmails": {
       "title": "Enviar a personas ajenas al espacio de trabajo",

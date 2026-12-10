@@ -34,6 +34,7 @@ export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number];
 
 export const NOTIFICATION_KINDS = [
   'daily_pulse',
+  'visibility_threshold',
   'traffic_digest',
   'critical_action',
   'due_actions',
@@ -75,6 +76,18 @@ export const NOTIFICATION_KIND_SPECS: readonly NotificationKindSpec[] = [
     labels: 'pulse',
     // In the brand's weekly e-mail, with the other Weekly ones.
     fallback: 'weekly',
+    brandScoped: true,
+    comingSoon: false,
+  },
+  {
+    // The brand's Visibility score fell below the line its Admins and
+    // Managers set (00607, Visibility score alerts). On: the line is the
+    // team's own choice; each person may still turn it off.
+    kind: 'visibility_threshold',
+    group: 'visibility',
+    options: ['on', 'off'],
+    labels: 'onoff',
+    fallback: 'on',
     brandScoped: true,
     comingSoon: false,
   },

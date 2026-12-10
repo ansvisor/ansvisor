@@ -21046,6 +21046,10 @@
           "name": "Günlük Özet",
           "description": "Her markanın AI yanıtlarında nasıl göründüğü: Görünürlük skoru, bahsedilmeler, atıflar, öne çıkanlar ve uyarılar."
         },
+        "visibility_threshold": {
+          "name": "Görünürlük skoru uyarısı",
+          "description": "Markanın Görünürlük skoru, Yöneticilerinin ve Müdürlerinin belirlediği sınırın altına düştü. Her düşüşte bir kez."
+        },
         "traffic_digest": {
           "name": "Haftalık özet",
           "description": "Geçen haftanın AI ziyaretleri tek satırda, en önemli üç değişiklikle birlikte. Pazartesi günleri."
@@ -21132,6 +21136,30 @@
       "loadFailed": "E-posta tercihleriniz yüklenemedi.",
       "turnOffAll": "Tüm isteğe bağlı e-postaları kapat",
       "turnedOff": "Tüm isteğe bağlı e-postalar Kapalı olarak ayarlandı. Kalıcı olması için değişiklikleri kaydedin."
+    },
+    "visibilityAlerts": {
+      "title": "Görünürlük skoru uyarıları",
+      "editors": "Yöneticiler ve Müdürler",
+      "description": "Bir markanın Görünürlük skoru için 100 üzerinden bir sınır belirleyin. Son 7 günün skoru bunun altına düşünce markanın ekibine bir e-posta gider. Herkes bunu E-postalarınız bölümünden kapatabilir.",
+      "line": "Şunun altında uyar",
+      "outOf": "/ 100",
+      "placeholder": "40",
+      "save": "Kaydet",
+      "remove": "Kaldır",
+      "saved": "{brand} için uyarı sınırı kaydedildi",
+      "removed": "{brand} için uyarı kaldırıldı",
+      "saveFailed": "Uyarı kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadFailed": "Görünürlük skoru uyarıları yüklenemedi.",
+      "invalid": "1 ile 100 arasında bir tam sayı girin ya da uyarı istemiyorsanız boş bırakın.",
+      "noBrands": "Uyarı belirlemek için bir marka ekleyin.",
+      "status": {
+        "none": "Uyarı yok.",
+        "pending": "Günde bir kez kontrol edilir; ilk kontrol bir sonraki günlük kontrolde.",
+        "noAnswers": "{checked} kontrolü: son 7 günde yanıt yok.",
+        "above": "{checked} kontrolü: skor {score}, sınırda veya üzerinde.",
+        "below": "{checked} kontrolü: skor {score}, sınırın altında. E-posta bir sonraki günlük kontrolde gider.",
+        "alerted": "E-posta {sent} tarihinde gönderildi. Skor {threshold} altında kaldıkça yenisi gitmez; skor geri gelince uyarı yeniden kurulur."
+      }
     },
     "outsideEmails": {
       "title": "Çalışma alanı dışındaki kişilere gönder",
