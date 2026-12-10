@@ -789,4 +789,135 @@ export default {
     'Vous savez quelles pages de {site} l’IA cite sans vous mentionner, et qui elles mentionnent à votre place.',
   'strengthen_reference_asset.how.site':
     'Ajouter des faits, des chiffres et des comparaisons que {site} pourrait citer',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    one: '{query} a obtenu {impressions} impressions et {clicks} clic dans Google sur la dernière semaine',
+    other:
+      '{query} a obtenu {impressions} impressions et {clicks} clics dans Google sur la dernière semaine',
+  },
+  'search.position': 'Votre résultat est en position {position} en moyenne',
+  'search.ctr':
+    '{ctr} % des internautes cliquent sur votre résultat, alors qu’environ {expected} % le font habituellement à cette position',
+  'search.decline': {
+    one: 'Les clics sont passés de {before} à {now} par rapport à la semaine précédente',
+    other: 'Les clics sont passés de {before} à {now} par rapport à la semaine précédente',
+  },
+  'search.prompt': 'La requête correspond à votre Prompt {prompt}',
+  'search.figure.fanout': {
+    one: 'L’IA a recherché {query} en répondant à {n} de vos Prompts, et cette réponse ne vous mentionne pas',
+    other:
+      'L’IA a recherché {query} en répondant à {n} de vos Prompts, et aucune de ces réponses ne vous mentionne',
+  },
+  'search.rival': {
+    one: '{competitor} est mentionné dans {n} des {read} dernières réponses pour lesquelles l’IA a recherché {query}',
+    other:
+      '{competitor} est mentionné dans {n} des {read} dernières réponses pour lesquelles l’IA a recherché {query}',
+  },
+  'search.others': 'Puis {queries}',
+  'queries.more': { one: '{list} et {n} autre', other: '{list} et {n} autres' },
+  'search.others.count': {
+    one: 'Puis l’autre requête',
+    other: 'Puis les {n} autres requêtes',
+  },
+
+  'analyze_gsc_demand.title': 'Voir comment les internautes recherchent {query} dans Google',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'Vous savez combien de fois on recherche {query}, combien de fois on clique sur votre résultat, et quel Prompt suit cette requête.',
+
+  'analyze_gsc_ctr.title':
+    'Trouver pourquoi peu d’internautes cliquent sur votre résultat pour {query}',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Rechercher {query} dans Google et lire le titre et la description de votre résultat',
+  'analyze_gsc_ctr.how.compare':
+    'Les comparer aux résultats placés au-dessus du vôtre : que promettent-ils que le vôtre ne promet pas ?',
+  'analyze_gsc_ctr.doneWhen':
+    'Vous savez quoi changer dans votre titre et votre description pour {query}.',
+
+  'map_queries_to_prompts.title': 'Associer chaque requête au Prompt qui la suit',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} correspond à votre Prompt {prompt}',
+  'map_queries_to_prompts.how.none':
+    '{query} n’a pas encore de Prompt : en ajouter un qui pose cette question',
+  'map_queries_to_prompts.how.rest': {
+    one: 'Vérifier l’autre requête de la même façon',
+    other: 'Vérifier les {n} autres requêtes de la même façon',
+  },
+  'map_queries_to_prompts.doneWhen':
+    'Chaque requête a un Prompt qui la suit dans les réponses de l’IA.',
+
+  'validate_gsc.title': 'Vérifier les clics Google sur {query}',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Attendre deux semaines après la mise en ligne de vos modifications',
+  'validate_gsc.how.compare': 'Comparer avec la situation à l’ouverture de l’action : {figure}',
+  'validate_gsc.doneWhen': 'Les clics sur {query} se maintiennent ou augmentent.',
+  'validate_gsc.doneWhen.back': {
+    one: 'Les clics sur {query} sont revenus à {clicksBefore} par semaine.',
+    other: 'Les clics sur {query} sont revenus à {clicksBefore} par semaine.',
+  },
+  'validate_gsc.doneWhen.ctr':
+    'Plus de {ctr} % des internautes cliquent sur votre résultat pour {query}.',
+
+  'analyze_fanout_gap.title': 'Voir ce que l’IA trouve quand elle recherche {query}',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'L’IA a lancé cette recherche en répondant à {list}',
+  'analyze_fanout_gap.how.pages':
+    'Ouvrir ces réponses et noter les pages que la recherche a trouvées, et si l’une d’elles est la vôtre',
+  'analyze_fanout_gap.doneWhen':
+    'Vous savez quelles pages l’IA trouve pour {query}, et si l’une d’elles est la vôtre.',
+
+  'prioritize_targets.search.title': 'Commencer par la requête {query}',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'Vous avez les requêtes à traiter, dans l’ordre.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'L’IA vous mentionne dans {now} % de ses réponses pour la zone {region}, contre {before} % pour la zone {best}',
+  'place.platformGap':
+    '{platform} vous mentionne ou vous cite sur {now} % de vos Prompts, contre {before} % pour {best}',
+  'place.platformFall':
+    '{platform} vous mentionnait dans {before} % de ses réponses la semaine précédente, et dans {now} % cette semaine',
+  'paid.figure':
+    'Vos dépenses Google Ads sur les termes de recherche de ce Prompt sont passées de {before} à {now} sur les 30 derniers jours',
+  'paid.clicks': {
+    one: 'Ces annonces ont obtenu {n} clic',
+    other: 'Ces annonces ont obtenu {n} clics',
+  },
+  'paid.terms': 'Les termes de recherche : {terms}',
+  'analyze_country_gap.title': 'Voir pourquoi l’IA vous mentionne moins dans la zone {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Commencer par les Prompts auxquels l’IA répond dans la zone {region} sans vous mentionner : {list}',
+  'analyze_country_gap.how.compare':
+    'Comparer leurs réponses dans les zones {region} et {bestRegion} : noter les sources et les marques que chacune cite',
+  'analyze_country_gap.how.cited':
+    'Noter les sources et les marques que citent les réponses dans la zone {region}',
+  'analyze_country_gap.how.local':
+    'Vérifier que vos pages s’adressent au public de la zone {region} : prix locaux, livraison, langues et exemples',
+  'analyze_country_gap.doneWhen':
+    'Vous savez ce que citent les réponses dans la zone {region} et que vos pages ne couvrent pas.',
+  'validate_country_visibility.title':
+    'Vérifier que l’IA vous mentionne davantage dans la zone {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait':
+    'Attendre deux semaines après la mise en ligne de vos modifications',
+  'validate_country_visibility.how.compare':
+    'Comparer avec la situation à l’ouverture de l’action : {figure}',
+  'validate_country_visibility.doneWhen':
+    'Les réponses de l’IA dans la zone {region} vous mentionnent plus souvent qu’à l’ouverture de l’action.',
+  'validate_country_visibility.doneWhen.more':
+    'Plus de {rateNow} % des réponses de l’IA dans la zone {region} vous mentionnent.',
+  'validate_platform_visibility.how.compare':
+    'Comparer avec la situation à l’ouverture de l’action : {figure}',
+  'review_paid_overlap.title': 'Revoir vos dépenses Google Ads sur {paidPrompt}',
+  'review_paid_overlap.where': 'Annonces',
+  'review_paid_overlap.how.check':
+    'Les réponses de l’IA vous mentionnent déjà parmi les premiers pour ce Prompt : vérifier si les annonces apportent des ventes que ces réponses n’apportent pas',
+  'review_paid_overlap.how.decide':
+    'Baisser les enchères ou mettre les termes en pause pendant deux semaines, et suivre vos ventes',
+  'review_paid_overlap.doneWhen':
+    'Vous avez décidé de maintenir, de réduire ou de suspendre les dépenses sur {paidPrompt}.',
 };

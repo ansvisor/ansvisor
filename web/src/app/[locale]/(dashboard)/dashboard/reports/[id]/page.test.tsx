@@ -544,3 +544,29 @@ describe("what Chat's side panel sees (the owner's plan, step 9's detail pages)"
     expect(chatPage.mock.lastCall![0]).toBeNull();
   });
 });
+
+describe('ReportDetailPage › AI revenue (growth plan item 17)', () => {
+  const revenueCard = () => container.querySelector<HTMLElement>('[data-slot="report-ai-revenue"]');
+
+  it('shows what AI visits bought, its change, and where it comes from', async () => {
+    getReport.mockResolvedValue({
+      ...report,
+      template: 'board_report',
+      payload: {
+        ...report.payload,
+        aiRevenue: { revenue: 12480.4, revenuePrev: 9984, sessions: 3120 },
+      },
+    });
+    await render();
+    const card = revenueCard()!;
+    expect(card.textContent).toContain('AI revenue12,480+25%From Google Analytics');
+    expect(card.textContent).toContain(
+      "What 3,120 AI sessions bought, in the Analytics property's currency · 9,984 the period before",
+    );
+  });
+
+  it('shows nothing for a report without it', async () => {
+    await render();
+    expect(revenueCard()).toBeNull();
+  });
+});

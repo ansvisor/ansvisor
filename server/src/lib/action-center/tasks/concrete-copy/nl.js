@@ -776,4 +776,131 @@ export default {
     'U weet welke pagina’s van {site} AI citeert zonder u te noemen, en wie ze in plaats daarvan noemen.',
   'strengthen_reference_asset.how.site':
     'Voeg feiten, cijfers en vergelijkingen toe die {site} zou kunnen citeren',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    one: '{query} had de afgelopen week {impressions} vertoningen en {clicks} klik in Google',
+    other: '{query} had de afgelopen week {impressions} vertoningen en {clicks} klikken in Google',
+  },
+  'search.position': 'Uw resultaat staat gemiddeld op positie {position}',
+  'search.ctr':
+    '{ctr}% van de zoekers klikt op uw resultaat, terwijl op die positie gewoonlijk zo’n {expected}% dat doet',
+  'search.decline': {
+    one: 'Het aantal klikken daalde van {before} naar {now} ten opzichte van de week ervoor',
+    other: 'Het aantal klikken daalde van {before} naar {now} ten opzichte van de week ervoor',
+  },
+  'search.prompt': 'De zoekopdracht past bij uw prompt {prompt}',
+  'search.figure.fanout': {
+    one: 'AI zocht naar {query} bij het beantwoorden van {n} van uw prompts, en dat antwoord noemt u niet',
+    other:
+      'AI zocht naar {query} bij het beantwoorden van {n} van uw prompts, en geen van die antwoorden noemt u',
+  },
+  'search.rival': {
+    one: '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden waarvoor naar {query} werd gezocht',
+    other:
+      '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden waarvoor naar {query} werd gezocht',
+  },
+  'search.others': 'Daarna {queries}',
+  'queries.more': { one: '{list} en nog {n}', other: '{list} en nog {n}' },
+  'search.others.count': {
+    one: 'Daarna de andere zoekopdracht',
+    other: 'Daarna de {n} andere zoekopdrachten',
+  },
+
+  'analyze_gsc_demand.title': 'Bekijk hoe mensen in Google naar {query} zoeken',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'U weet hoe vaak mensen naar {query} zoeken, hoe vaak ze op uw resultaat klikken en welke prompt de zoekopdracht volgt.',
+
+  'analyze_gsc_ctr.title': 'Zoek uit waarom weinig zoekers op uw resultaat voor {query} klikken',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Zoek {query} in Google en lees de titel en beschrijving van uw resultaat',
+  'analyze_gsc_ctr.how.compare':
+    'Vergelijk ze met de resultaten boven het uwe: wat beloven zij dat het uwe niet belooft?',
+  'analyze_gsc_ctr.doneWhen':
+    'U weet wat u aan uw titel en beschrijving voor {query} moet veranderen.',
+
+  'map_queries_to_prompts.title': 'Koppel elke zoekopdracht aan de prompt die deze volgt',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} past bij uw prompt {prompt}',
+  'map_queries_to_prompts.how.none':
+    '{query} heeft nog geen prompt: voeg er een toe die deze vraag stelt',
+  'map_queries_to_prompts.how.rest': {
+    one: 'Controleer de andere zoekopdracht op dezelfde manier',
+    other: 'Controleer de {n} andere zoekopdrachten op dezelfde manier',
+  },
+  'map_queries_to_prompts.doneWhen':
+    'Elke zoekopdracht heeft een prompt die deze in AI-antwoorden volgt.',
+
+  'validate_gsc.title': 'Controleer de Google-klikken op {query}',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Wacht twee weken nadat uw wijzigingen live staan',
+  'validate_gsc.how.compare': 'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_gsc.doneWhen': 'Het aantal klikken op {query} blijft gelijk of groeit.',
+  'validate_gsc.doneWhen.back': {
+    one: 'Het aantal klikken op {query} is terug op {clicksBefore} per week.',
+    other: 'Het aantal klikken op {query} is terug op {clicksBefore} per week.',
+  },
+  'validate_gsc.doneWhen.ctr': 'Meer dan {ctr}% van de zoekers klikt op uw resultaat voor {query}.',
+
+  'analyze_fanout_gap.title': 'Bekijk wat AI vindt als het naar {query} zoekt',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts':
+    'AI voerde deze zoekopdracht uit bij het beantwoorden van {list}',
+  'analyze_fanout_gap.how.pages':
+    'Open die antwoorden en noteer welke pagina’s de zoekopdracht vond, en of er een van u bij zit',
+  'analyze_fanout_gap.doneWhen':
+    'U weet welke pagina’s AI vindt voor {query}, en of er een van u bij zit.',
+
+  'prioritize_targets.search.title': 'Begin met de zoekopdracht {query}',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'U hebt de volgorde waarin u de zoekopdrachten aanpakt.',
+
+  // The country, platform and paid overlap tasks (AC queue 6; en.js explains the values).
+  'place.country':
+    'AI noemt u in {now}% van de antwoorden in {region}, tegenover {before}% in {best}',
+  'place.platformGap':
+    '{platform} noemt of citeert u bij {now}% van uw prompts, tegenover {before}% bij {best}',
+  'place.platformFall':
+    '{platform} noemde u de week ervoor in {before}% van de antwoorden, en deze week in {now}%',
+  'paid.figure':
+    'Uw Google Ads-uitgaven aan de zoektermen van deze prompt stegen de afgelopen 30 dagen van {before} naar {now}',
+  'paid.clicks': {
+    one: 'Die advertenties kregen {n} klik',
+    other: 'Die advertenties kregen {n} klikken',
+  },
+  'paid.terms': 'De zoektermen: {terms}',
+  'analyze_country_gap.title': 'Bekijk waarom AI u minder noemt in {region}',
+  'analyze_country_gap.where': 'Prompts',
+  'analyze_country_gap.how.prompts':
+    'Begin met de prompts die AI in {region} beantwoordt zonder u te noemen: {list}',
+  'analyze_country_gap.how.compare':
+    'Vergelijk de antwoorden erop in {region} en {bestRegion}: noteer welke bronnen en merken elk antwoord citeert',
+  'analyze_country_gap.how.cited':
+    'Noteer de bronnen en merken die de antwoorden in {region} citeren',
+  'analyze_country_gap.how.local':
+    'Controleer of uw pagina’s aansluiten bij {region}: lokale prijzen, levering, talen en voorbeelden',
+  'analyze_country_gap.doneWhen':
+    'U weet wat de antwoorden in {region} citeren dat uw pagina’s niet behandelen.',
+  'validate_country_visibility.title': 'Controleer of AI u vaker noemt in {region}',
+  'validate_country_visibility.where': 'Prompts',
+  'validate_country_visibility.how.wait': 'Wacht twee weken nadat uw wijzigingen live staan',
+  'validate_country_visibility.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_country_visibility.doneWhen':
+    'AI-antwoorden in {region} noemen u vaker dan toen de actie werd geopend.',
+  'validate_country_visibility.doneWhen.more':
+    'Meer dan {rateNow}% van de AI-antwoorden in {region} noemt u.',
+  'validate_platform_visibility.how.compare':
+    'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'review_paid_overlap.title': 'Bekijk uw Google Ads-uitgaven voor {paidPrompt}',
+  'review_paid_overlap.where': 'Advertenties',
+  'review_paid_overlap.how.check':
+    'AI-antwoorden noemen u hiervoor al bovenaan: controleer of de advertenties verkopen opleveren die deze antwoorden niet opleveren',
+  'review_paid_overlap.how.decide':
+    'Verlaag de biedingen of pauzeer de zoektermen twee weken, en volg uw verkopen',
+  'review_paid_overlap.doneWhen':
+    'U hebt besloten de uitgaven voor {paidPrompt} te behouden, te verlagen of te pauzeren.',
 };

@@ -36,6 +36,8 @@ export const SKIPPED = {
     "A person's own e-mail choices (00554), made with their own clicks: nobody is mailed about a demo brand, and Settings › Notifications doesn't list it.",
   notification_sends:
     'Which notification e-mail went to whom (00556): written as an e-mail goes, and nobody is mailed about a demo brand.',
+  brand_visibility_alerts:
+    "A brand's Visibility score alert line (00607), set by an Admin or a Manager: nobody is mailed about a demo brand, and Settings › Notifications doesn't list it.",
   prompt_table_views:
     "A person's saved Tracked Prompts columns (00363): the demo brand starts on the default ones.",
   sentiment_overrides:

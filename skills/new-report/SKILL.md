@@ -33,7 +33,7 @@ Scope: the period the person names, else the last 30 days, with the brand's comp
 
 ## Steps
 
-1. Pick the report's template from what it is about: weekly_visibility for visibility, its trend and share of voice; executive_summary for leadership; competitor_benchmark for competitors; citation_sources for cited sources.
+1. Pick the report's template from what it is about: weekly_visibility for visibility, its trend and share of voice; executive_summary for leadership; board_report for a board or investors, on one page; competitor_benchmark for competitors; citation_sources for cited sources.
 2. Make it with `build_report` over the period; the app asks the person first when it should.
 3. Sum up its three most important findings in the answer, with their numbers.
 4. When no template fits (an AI traffic report, say), write the report in the answer instead, in short sections with a table, so the person keeps it with **Save to Files** or downloads it.

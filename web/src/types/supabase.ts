@@ -1087,6 +1087,64 @@ export type Database = {
           },
         ]
       }
+      brand_visibility_alerts: {
+        Row: {
+          alerted_at: string | null
+          brand_id: string
+          checked_at: string | null
+          created_at: string
+          last_score: number | null
+          organization_id: string
+          threshold: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          alerted_at?: string | null
+          brand_id: string
+          checked_at?: string | null
+          created_at?: string
+          last_score?: number | null
+          organization_id: string
+          threshold: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          alerted_at?: string | null
+          brand_id?: string
+          checked_at?: string | null
+          created_at?: string
+          last_score?: number | null
+          organization_id?: string
+          threshold?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_visibility_alerts_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_visibility_alerts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_visibility_alerts_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
           aliases: string[]

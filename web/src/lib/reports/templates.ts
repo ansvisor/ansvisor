@@ -10,13 +10,17 @@
  * Template ids are persisted in `reports.template`, so they are part of the
  * data contract: never rename an id, only add new ones. `executive_summary`
  * predates this registry (Simple Reports MVP) and stays the full report.
+ * `board_report` (growth plan item 17) is the one-page report for a board:
+ * KPIs, trend, share of voice, AI traffic and AI revenue, its lists kept
+ * short enough for one page (lib/reports/board.ts).
  */
 
 export type ReportTemplateId =
   | 'weekly_visibility'
   | 'executive_summary'
   | 'competitor_benchmark'
-  | 'citation_sources';
+  | 'citation_sources'
+  | 'board_report';
 
 export type ReportSection =
   | 'kpis'
@@ -28,6 +32,7 @@ export type ReportSection =
   | 'mentionEvidence'
   | 'queryFanout'
   | 'aiTraffic'
+  | 'aiRevenue'
   | 'aiPipeline'
   | 'shoppingVisibility'
   | 'auditScore'
@@ -41,7 +46,9 @@ export type ReportSection =
  * the sidebar's `requiresBrandPref` rule). `aiPipeline` (HubSpot's
  * AI-sourced contacts, deals and revenue, #2140) needs the plan's
  * crm_integrations, and is left out for a brand that hasn't connected HubSpot
- * with consent to mark contacts.
+ * with consent to mark contacts. `aiRevenue` (growth plan item 17) is what
+ * AI visits bought, from Google Analytics: left out for a brand without
+ * Analytics data or purchases from AI.
  */
 export const ALL_REPORT_SECTIONS: ReportSection[] = [
   'kpis',
@@ -53,6 +60,7 @@ export const ALL_REPORT_SECTIONS: ReportSection[] = [
   'mentionEvidence',
   'queryFanout',
   'aiTraffic',
+  'aiRevenue',
   'aiPipeline',
   'shoppingVisibility',
   'auditScore',
@@ -86,6 +94,7 @@ export const REPORT_TEMPLATES: ReportTemplateDef[] = [
       'mentionEvidence',
       'queryFanout',
       'aiTraffic',
+      'aiRevenue',
       'aiPipeline',
       'shoppingVisibility',
       'auditScore',
@@ -104,18 +113,24 @@ export const REPORT_TEMPLATES: ReportTemplateDef[] = [
     sections: ['citations', 'citationEvidence'],
     defaultPreset: '30d',
   },
+  {
+    id: 'board_report',
+    sections: ['kpis', 'trend', 'shareOfVoice', 'aiTraffic', 'aiRevenue'],
+    defaultPreset: '30d',
+  },
 ];
 
 /**
  * The templates the Reports page offers as cards above the list, in the
- * owner's mockup's order (2026-11-30): a card's Generate makes one over its
- * default period with its default sections. The others stay in Generate
- * Report's window.
+ * owner's mockup's order (2026-11-30), the board report last (growth plan
+ * item 17): a card's Generate makes one over its default period with its
+ * default sections. The others stay in Generate Report's window.
  */
 export const REPORT_TEMPLATE_CARDS: readonly ReportTemplateId[] = [
   'weekly_visibility',
   'executive_summary',
   'citation_sources',
+  'board_report',
 ];
 
 /** A saved report's Type in the list (reports.types.*): its template, or Custom for one it doesn't know. */

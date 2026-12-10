@@ -1,7 +1,7 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed, search console, google searches, impressions, clicks, click rate, fan-out searches, country, region, platform, perplexity, google ads, ad spend, paid overlap]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
 updated: 2026-12-10
@@ -9,7 +9,7 @@ last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js, server/src/lib/action-center/tasks/search-facts.js, server/src/lib/action-center/tasks/place-facts.js, server/src/lib/action-center/tasks/paid-facts.js]
 ---
 Each action comes with tasks: concrete steps such as "Update /subscriptions to answer “Is a coffee subscription worth it?”" or "Add structured data to these pages". You find them on the action's **Tasks** tab. A new action's tasks name the prompt, page or competitor they are about, and come with **Where**, **How** and **Done when** already filled in from what the action found.
 
@@ -86,6 +86,26 @@ An action about a site AI answers cite, such as a review site or a forum, names 
 - **How to get on it**: a step that fits the kind of site, such as claiming a listing on a review site or answering a thread on a forum.
 
 Requests go through the site's own submission or contact page. No step names a person or an address to write to.
+
+## Tasks for a search action
+
+An action about Google searches from **Google Search Console** names the searches, the first three and how many more, with what was measured for the first in the last week:
+
+- **Impressions and clicks**, and, after a drop, the clicks the week before.
+- **Average position**, and the share of searchers who click your result next to the share that usually does at that position.
+- **Your prompt**: the tracked prompt the search matches, and the page its **Target URL** names.
+
+An action about **fan-out searches**, the web searches AI runs while answering your prompts, names each search, how many of your prompts' answers ran it, the prompts, and the competitor named most where it ran.
+
+## Tasks for a country or platform action
+
+An action about a **country** names it and the country where AI names you most, with the share of AI answers that name you in each. It starts with the prompts AI answers there without naming you, those it names you for in the best country first. You're done when the share rises past the one measured when the action opened.
+
+An action about a **platform**, such as Perplexity, names how often it names you next to the best platform, or next to the week before after a drop, and starts with the prompts it doesn't name you on.
+
+## Tasks for a paid overlap action
+
+When AI already names you near the top for a prompt and your **Google Ads** spend on its searches is rising, the task names the prompt, the spend in the last 30 days next to the 30 before, the clicks and the search terms. You decide whether to keep, lower or pause the spend.
 
 ## The language tasks are written in
 
