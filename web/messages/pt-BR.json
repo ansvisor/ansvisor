@@ -20602,6 +20602,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Registro de atividades",
+      "description": "Quem mudou o quê no seu workspace, e quando: a equipe, as marcas, os prompts e o CMS.",
+      "lockedTitle": "O registro de atividades vem com o plano {plan}",
+      "lockedDescription": "Veja cada mudança na sua equipe, marcas, prompts e CMS, filtre por pessoa, tipo e data e baixe em CSV. As mudanças já estão sendo registradas.",
+      "contactSales": "Falar com vendas",
+      "adminOnly": "Só os Administradores do seu workspace podem ver o registro de atividades.",
+      "loadFailed": "Não foi possível carregar o registro de atividades.",
+      "exportFailed": "Não foi possível gerar o CSV. Tente novamente.",
+      "exportTruncated": "O CSV traz as {count} mudanças mais recentes. Escolha menos dias para obter o restante.",
+      "downloadCsv": "Baixar CSV",
+      "empty": "Nada registrado ainda. Mudanças na equipe, nas marcas, nos prompts e no CMS aparecem aqui conforme acontecem.",
+      "noMatches": "Nenhuma mudança corresponde a esses filtros.",
+      "formerMember": "Ex-membro",
+      "aFormerMember": "um ex-membro",
+      "showing": "{first}–{last} de {total}",
+      "newer": "Mais recentes",
+      "older": "Mais antigos",
+      "previousRole": "Antes: {role}",
+      "brandsAll": "Todas as marcas",
+      "brandsCount": "{count, plural, one {# marca} other {# marcas}}",
+      "byAgent": "Por um agente",
+      "filters": {
+        "person": "Pessoa",
+        "everyone": "Todos",
+        "type": "Tipo",
+        "allTypes": "Todos os tipos",
+        "from": "De",
+        "to": "Até",
+        "clear": "Limpar filtros"
+      },
+      "areas": {
+        "team": "Equipe",
+        "brand": "Marcas",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Quando",
+        "person": "Pessoa",
+        "change": "Mudança",
+        "brand": "Marca"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Convidou um novo membro como {role}",
+          "invite_revoked": "Cancelou um convite",
+          "member_removed": "Removeu {member} do workspace",
+          "role_changed": "Mudou a função de {member} para {role}",
+          "brand_access_changed": "Mudou o acesso a marcas de {member}"
+        },
+        "brand": {
+          "created": "Criou uma marca",
+          "deleted": "Excluiu uma marca",
+          "paused": "Pausou o monitoramento da marca",
+          "resumed": "Retomou o monitoramento da marca",
+          "settings_saved": "Salvou as configurações da marca"
+        },
+        "prompt": {
+          "added": "Adicionou um prompt",
+          "deleted": "Excluiu um prompt",
+          "bulk_added": "Adicionou {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_deleted": "Excluiu {count, plural, one {# prompt} other {# prompts}}"
+        },
+        "cms": {
+          "draft_sent": "Enviou uma página para {provider} como rascunho",
+          "draft_published": "Publicou uma página no {provider}",
+          "drafts_sent": "Enviou {count, plural, one {# página} other {# páginas}} para {provider}",
+          "connected": "Conectou {provider}",
+          "disconnected": "Desconectou {provider}"
+        }
+      }
+    },
     "content": {
       "title": "Conteúdo",
       "description": "Como o Editor de Conteúdo funciona para cada marca.",
@@ -21310,7 +21383,8 @@
         "unlimitedContent": "Briefings de conteúdo, oportunidades e auditorias de site ilimitados",
         "ssoSupport": "SSO / SAML, suporte prioritário e SLA",
         "invoiceApi": "Pagamento por fatura e acesso à API",
-        "ownKeys": "Suas próprias chaves de IA: OpenAI, Anthropic, Google, Azure ou OpenRouter"
+        "ownKeys": "Suas próprias chaves de IA: OpenAI, Anthropic, Google, Azure ou OpenRouter",
+        "activityLog": "Registro de atividades: quem mudou o quê, com exportação CSV"
       },
       "starter": {
         "tagline": "Para equipes pequenas começando com o monitoramento e a otimização da Visibilidade de IA.",

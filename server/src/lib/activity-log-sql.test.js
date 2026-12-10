@@ -1,0 +1,127 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../config/supabase.js', () => ({ default: {} }));
+const { secretIn } = await import('./ads/activity.js');
+
+/**
+ * The workspace activity log is append-only (00602), as Ads' is (00530).
+ * Read from the SQL, as the other migration tests here do: the repository
+ * has no database tests.
+ */
+
+const root = new URL('../../../', import.meta.url);
+const raw = readFileSync(
+  new URL('supabase/migrations/00602_workspace_activity_log.sql', root),
+  'utf8',
+);
+/** Without comments, on one line. */
+const sql = raw.replace(/--[^\n]*/g, '').replace(/\s+/g, ' ');
+const LOG = 'public\\.workspace_activity_log';
+
+/** A function's body, by its name. */
+const body = (name) =>
+  sql.match(new RegExp(`function public\\.${name}\\(.*?\\$\\$(.*?)\\$\\$`))[1].trim();
+
+describe('workspace_activity_log', () => {
+  it('is schema and functions only: no row is backfilled', () => {
+    expect(sql).not.toMatch(/insert into public\.workspace_activity_log/i);
+    expect(sql).not.toMatch(/update public\.workspace_activity_log/i);
+  });
+
+  it('has the columns the page reads, a person set to null when deleted, and a workspace’s cascade', () => {
+    const table = sql.match(
+      /create table if not exists public\.workspace_activity_log \((.*?)\);/,
+    )[1];
+    for (const column of [
+      'organization_id uuid not null references public.organizations (id) on delete cascade',
+      'brand_id uuid,',
+      'actor_id uuid references public.profiles (id) on delete set null',
+      'action text not null',
+      'target_type text',
+      'target_id uuid',
+      "details jsonb not null default '{}'::jsonb",
+      'created_at timestamptz not null default now()',
+    ]) {
+      expect(table).toContain(column);
+    }
+    // A brand's rows outlive it: "Brand deleted" stays readable.
+    expect(table).not.toMatch(/brand_id uuid references/);
+  });
+
+  it('refuses every update, delete and truncate but the purge, a deleted workspace and a deleted person', () => {
+    for (const trigger of [
+      `append_only before update or delete on ${LOG} for each row`,
+      `no_truncate before truncate on ${LOG} for each statement`,
+    ]) {
+      expect(sql).toMatch(
+        new RegExp(
+          `create trigger workspace_activity_log_${trigger} execute function ${LOG}_append_only`,
+        ),
+      );
+    }
+    const fn = body('workspace_activity_log_append_only').replace(/ /g, '');
+    // The purge: a delete, with its flag, of a row past 18 months.
+    expect(fn).toMatch(
+      /^beginiftg_op='DELETE'thenifcurrent_setting\('workspace\.activity_log_purge',true\)='on'andold\.created_at<now\(\)-interval'18months'thenreturnold;endif;/,
+    );
+    // The workspace gone: its cascade.
+    expect(fn).toContain(
+      'ifnotexists(select1frompublic.organizationsowhereo.id=old.organization_id)thenreturnold;endif;endif;',
+    );
+    // A person deleted: actor_id to null, nothing else changed.
+    expect(fn).toContain(
+      "iftg_op='UPDATE'andold.actor_idisnotnullandnew.actor_idisnulland(to_jsonb(new)-'actor_id')=(to_jsonb(old)-'actor_id')thenreturnnew;endif;raiseexception",
+    );
+    // The service role reads and inserts, nothing more; people read; no policy writes.
+    expect(sql).toMatch(
+      new RegExp(`revoke all on table ${LOG} from anon, authenticated, service_role;`),
+    );
+    expect(sql).toMatch(new RegExp(`grant select, insert on table ${LOG} to service_role;`));
+    expect(sql).toMatch(new RegExp(`grant select on table ${LOG} to authenticated;`));
+    expect(sql).not.toMatch(/grant [^;]*(update|delete|truncate|all)[^;]* on table/);
+    expect(sql).not.toMatch(/create policy [^;]* for (insert|update|delete|all)/);
+  });
+
+  it('has one purge path: rows past 18 months, for the service role, run by the daily run', () => {
+    expect(body('purge_workspace_activity_log')).toMatch(
+      /^declare v_deleted integer; begin if p_before is null or p_before > now\(\) - interval '18 months' then raise exception .*set_config\('workspace\.activity_log_purge', 'on', true\)/,
+    );
+    const fn = 'function public\\.purge_workspace_activity_log\\(timestamptz, integer\\)';
+    expect(sql).toMatch(new RegExp(`revoke all on ${fn} from public, anon, authenticated;`));
+    expect(sql).toMatch(new RegExp(`grant execute on ${fn} to service_role;`));
+    // The API server's daily run alone calls it; the web never does, nor sets its flag.
+    const reaching = ['server/src/', 'web/src/'].flatMap((dir) =>
+      readdirSync(new URL(dir, root), { recursive: true })
+        .filter((file) => /\.(js|ts|tsx)$/.test(file) && !/\.test\./.test(file))
+        .filter((file) =>
+          /purge_workspace_activity_log|workspace\.activity_log_purge/.test(
+            readFileSync(new URL(dir + file, root), 'utf8'),
+          ),
+        )
+        .map((file) => dir + file),
+    );
+    expect(reaching).toEqual(['server/src/lib/activity-log.js']);
+    const server = readFileSync(new URL('server/src/server.js', root), 'utf8');
+    expect(server).toMatch(/pruneWorkspaceActivity\(\)\.catch/);
+  });
+
+  it("lets the workspace's Admins read its rows, and nobody else", () => {
+    expect(sql).toMatch(new RegExp(`alter table ${LOG} enable row level security;`));
+    const policy = sql.match(/create policy "workspace_activity_log: admin select" (.*?);/)[1];
+    expect(policy).toBe(
+      "on public.workspace_activity_log for select to authenticated using ( organization_id in ( select p.organization_id from public.profiles p where p.id = auth.uid() and p.role = 'admin' ) )",
+    );
+  });
+
+  it('refuses the keys of secrets and personal data as the writers do, and e-mails', () => {
+    const key = new RegExp(raw.match(/@\.key like_regex "([^"]+)" flag "i"/)[1], 'i');
+    for (const name of ['accessToken', 'client_secret', 'apiKey', 'email', 'phone', 'fullName']) {
+      expect([key.test(name), secretIn({ [name]: 1 })], name).toEqual([true, name]);
+    }
+    for (const name of ['provider', 'role', 'brands', 'count', 'name', 'title', 'site']) {
+      expect([key.test(name), secretIn({ [name]: 1 })], name).toEqual([false, null]);
+    }
+    expect(raw).toMatch(/@ like_regex "\[\^@\[:space:\]\]\+@/);
+  });
+});

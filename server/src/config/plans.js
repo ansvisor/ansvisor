@@ -48,6 +48,8 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above. No route reads it yet.
         'ads_read',
+        // Settings › Activity log (00602): the operator's own workspace.
+        'audit_log',
       ],
     },
   },
@@ -222,6 +224,8 @@ export const PLANS = {
         'crm_integrations',
         // Ads (ADS-01), reading: Growth and above (owner A2, 2026-11-06).
         'ads_read',
+        // Settings › Activity log (00602): Enterprise only (owner, 2026-12-10).
+        'audit_log',
       ],
     },
   },

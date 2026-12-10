@@ -194,6 +194,7 @@ describe('the plan cards', () => {
         'SSO / SAML, priority support and an SLA',
         'Invoice billing and API access',
         'Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter',
+        'Activity log: who changed what, with CSV export',
       ],
     });
     expect(cardText().Starter).toContain('This includes:');
@@ -900,6 +901,7 @@ describe('the plan cards in another language', () => {
     expect(Custom).toContain(
       'Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter',
     );
+    expect(Custom).toContain('Etkinlik kaydı: kim neyi değiştirdi, CSV dışa aktarma ile');
     // The custom plan's Chat points are Growth's, in "Everything in Growth".
     expect(Custom).not.toContain('Sohbet ve Ajanlar');
     expect(Custom).not.toContain('Kendi başına yayın yapan ajanlarla tam otomatik');

@@ -20601,6 +20601,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Registro de actividad",
+      "description": "Quién cambió qué en tu espacio de trabajo y cuándo: el equipo, las marcas, los prompts y el CMS.",
+      "lockedTitle": "El registro de actividad viene con el plan {plan}",
+      "lockedDescription": "Consulta cada cambio en tu equipo, marcas, prompts y CMS, fíltralo por persona, tipo y fecha, y descárgalo como CSV. Los cambios ya se están registrando.",
+      "contactSales": "Contactar con ventas",
+      "adminOnly": "Solo los Administradores de tu espacio de trabajo pueden ver el registro de actividad.",
+      "loadFailed": "No se pudo cargar el registro de actividad.",
+      "exportFailed": "No se pudo crear el CSV. Inténtalo de nuevo.",
+      "exportTruncated": "El CSV tiene los {count} cambios más recientes. Elige menos días para obtener el resto.",
+      "downloadCsv": "Descargar CSV",
+      "empty": "Todavía no hay nada registrado. Los cambios del equipo, las marcas, los prompts y el CMS aparecen aquí a medida que ocurren.",
+      "noMatches": "Ningún cambio coincide con estos filtros.",
+      "formerMember": "Antiguo miembro",
+      "aFormerMember": "un antiguo miembro",
+      "showing": "{first}–{last} de {total}",
+      "newer": "Más recientes",
+      "older": "Más antiguos",
+      "previousRole": "Antes: {role}",
+      "brandsAll": "Todas las marcas",
+      "brandsCount": "{count, plural, one {# marca} other {# marcas}}",
+      "byAgent": "Por un agente",
+      "filters": {
+        "person": "Persona",
+        "everyone": "Todos",
+        "type": "Tipo",
+        "allTypes": "Todos los tipos",
+        "from": "Desde",
+        "to": "Hasta",
+        "clear": "Borrar filtros"
+      },
+      "areas": {
+        "team": "Equipo",
+        "brand": "Marcas",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "Cuándo",
+        "person": "Persona",
+        "change": "Cambio",
+        "brand": "Marca"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Invitó a un nuevo miembro como {role}",
+          "invite_revoked": "Canceló una invitación",
+          "member_removed": "Quitó a {member} del espacio de trabajo",
+          "role_changed": "Cambió el rol de {member} a {role}",
+          "brand_access_changed": "Cambió el acceso a marcas de {member}"
+        },
+        "brand": {
+          "created": "Creó una marca",
+          "deleted": "Eliminó una marca",
+          "paused": "Pausó el seguimiento de la marca",
+          "resumed": "Reanudó el seguimiento de la marca",
+          "settings_saved": "Guardó la configuración de la marca"
+        },
+        "prompt": {
+          "added": "Añadió un prompt",
+          "deleted": "Eliminó un prompt",
+          "bulk_added": "Añadió {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_deleted": "Eliminó {count, plural, one {# prompt} other {# prompts}}"
+        },
+        "cms": {
+          "draft_sent": "Envió una página a {provider} como borrador",
+          "draft_published": "Publicó una página en {provider}",
+          "drafts_sent": "Envió {count, plural, one {# página} other {# páginas}} a {provider}",
+          "connected": "Conectó {provider}",
+          "disconnected": "Desconectó {provider}"
+        }
+      }
+    },
     "content": {
       "title": "Contenido",
       "description": "Cómo funciona el Editor de contenido para cada marca.",
@@ -21309,7 +21382,8 @@
         "unlimitedContent": "Briefs de contenido, oportunidades y auditorías de sitio ilimitados",
         "ssoSupport": "SSO / SAML, soporte prioritario y un SLA",
         "invoiceApi": "Pago por factura y acceso a la API",
-        "ownKeys": "Sus propias claves de IA: OpenAI, Anthropic, Google, Azure u OpenRouter"
+        "ownKeys": "Sus propias claves de IA: OpenAI, Anthropic, Google, Azure u OpenRouter",
+        "activityLog": "Registro de actividad: quién cambió qué, con exportación a CSV"
       },
       "starter": {
         "tagline": "Para equipos pequeños que se inician en la monitorización y optimización de la Visibilidad de IA.",

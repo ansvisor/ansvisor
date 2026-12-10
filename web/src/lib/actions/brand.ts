@@ -12,6 +12,7 @@ import { MAX_PINNED_COMPETITORS } from '@/lib/insights-trend';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
 import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-tracking';
 import { assertWritable } from '@/lib/subscription-guard';
+import { recordActivity, sessionActorId } from '@/lib/activity-log/record';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 import { cleanBrandAliases } from '@/lib/brand-aliases';
@@ -221,6 +222,16 @@ export async function createBrand(input: CreateBrandInput): Promise<CreateBrandR
     insertedDomains = (domains as Record<string, unknown>[]) ?? [];
   }
 
+  // The activity log (00602), in the workspace the brand was stored in.
+  await recordActivity({
+    organizationId: brand.organization_id as string,
+    brandId,
+    actorId: await sessionActorId(supabase),
+    action: 'brand.created',
+    target: { type: 'brand', id: brandId },
+    details: { name: brand.name as string },
+  });
+
   fireBrandAddedLater(brandId);
   revalidatePath('/dashboard/brands');
   return { brand: mapBrandRow(brand as Record<string, unknown>, insertedDomains) };
@@ -283,6 +294,16 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
     .single();
 
   if (error || !data) throw new Error(error?.message ?? 'Failed to update brand');
+
+  // The activity log (00602): which settings were saved, not their values.
+  await recordActivity({
+    organizationId: data.organization_id as string,
+    brandId: id,
+    actorId: await sessionActorId(supabase),
+    action: 'brand.settings_saved',
+    target: { type: 'brand', id },
+    details: { fields: Object.keys(payload).filter((key) => key !== 'slug') },
+  });
 
   revalidatePath('/dashboard/brands');
   // Saved names (Settings › General sends the name with every save): the
@@ -555,11 +576,19 @@ export async function setBrandActive(brandId: string, isActive: boolean): Promis
     .from('brands')
     .update({ is_active: isActive })
     .eq('id', brandId)
-    .select('id');
+    .select('id, organization_id');
   if (error) throw new Error(error.message);
   if (!data || data.length === 0) {
     throw new Error('Brand not found or you do not have permission to update it.');
   }
+
+  await recordActivity({
+    organizationId: data[0].organization_id as string,
+    brandId,
+    actorId: await sessionActorId(supabase),
+    action: isActive ? 'brand.resumed' : 'brand.paused',
+    target: { type: 'brand', id: brandId },
+  });
 
   revalidatePath('/dashboard/brands');
 }

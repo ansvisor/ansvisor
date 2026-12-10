@@ -1,0 +1,244 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../messages/en.json';
+import { CONTACT_SALES_URL } from '@/config/plans';
+import type { ActivityLogEntry, ActivityLogRead } from '@/lib/actions/activity-log';
+
+/**
+ * Settings › Activity log (00602): locked with the way to sales on a plan
+ * without it, the Admins' only, each change in words with what it kept,
+ * pages of 50, and a CSV of what the filters pick.
+ */
+
+const actions = vi.hoisted(() => ({ getActivityLog: vi.fn(), exportActivityLog: vi.fn() }));
+vi.mock('@/lib/actions/activity-log', () => actions);
+const saveBlob = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/download', () => ({ saveBlob }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
+
+const { ActivityLogSection, dayStart, filtersOf } = await import('./activity-log-section');
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const ADMIN = '22222222-2222-4222-8222-222222222222';
+const ADA = '33333333-3333-4333-8333-333333333333';
+
+const entry = (over: Partial<ActivityLogEntry> = {}): ActivityLogEntry => ({
+  id: 'r1',
+  createdAt: '2026-12-10T09:00:00Z',
+  action: 'team.role_changed',
+  actorId: ADMIN,
+  actorName: 'Ada Admin',
+  brandId: null,
+  brandName: null,
+  targetType: 'member',
+  targetId: ADA,
+  targetName: 'Sam Analyst',
+  details: { role: 'manager', previousRole: 'analyst' },
+  ...over,
+});
+
+const read = (over: Partial<Extract<ActivityLogRead, { ok: true }>> = {}): ActivityLogRead => ({
+  ok: true,
+  entries: [
+    entry(),
+    entry({
+      id: 'r2',
+      action: 'cms.draft_sent',
+      actorId: null,
+      actorName: null,
+      brandName: 'Example Brand',
+      targetType: 'draft',
+      targetName: null,
+      details: {
+        provider: 'webflow',
+        mode: 'draft',
+        title: 'How to choose a desk',
+        agentRunId: 'x',
+      },
+    }),
+    entry({
+      id: 'r3',
+      action: 'prompt.bulk_deleted',
+      brandName: 'Example Brand',
+      targetType: 'prompt',
+      targetName: null,
+      details: { count: 3, texts: ['a', 'b', 'c'] },
+    }),
+  ],
+  total: 3,
+  page: 0,
+  pageSize: 50,
+  people: [{ id: ADMIN, name: 'Ada Admin' }],
+  ...over,
+});
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  actions.getActivityLog.mockResolvedValue(read());
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+async function render() {
+  await act(async () => {
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <ActivityLogSection />
+      </NextIntlClientProvider>,
+    );
+  });
+}
+
+const button = (text: string) =>
+  [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+const rows = () =>
+  [...container.querySelectorAll('tbody tr')].map((tr) =>
+    [...tr.querySelectorAll('td')].slice(1).map((td) => td.textContent),
+  );
+
+describe('ActivityLogSection', () => {
+  it('lists each change in words, with what it kept, who and the brand', async () => {
+    await render();
+    expect(actions.getActivityLog).toHaveBeenCalledWith(
+      { actorId: null, type: null, from: null, to: null },
+      0,
+    );
+    expect(rows()).toEqual([
+      ['Ada Admin', 'Changed Sam Analyst’s role to ManagerWas Analyst', '—'],
+      [
+        'Former member',
+        'Sent a page to Webflow as a draftHow to choose a desk · By an agent',
+        'Example Brand',
+      ],
+      ['Ada Admin', 'Deleted 3 promptsa · b · c', 'Example Brand'],
+    ]);
+    // One page only: no paging.
+    expect(button('Older')).toBeUndefined();
+  });
+
+  it('pages 50 at a time', async () => {
+    actions.getActivityLog.mockResolvedValue(read({ total: 120 }));
+    await render();
+    expect(container.textContent).toContain('1–3 of 120');
+    expect(button('Newer')!.disabled).toBe(true);
+    await act(async () => button('Older')!.click());
+    expect(actions.getActivityLog).toHaveBeenLastCalledWith(expect.anything(), 1);
+  });
+
+  it('downloads what the filters pick as a CSV', async () => {
+    actions.exportActivityLog.mockResolvedValue({
+      ok: true,
+      entries: [entry(), entry({ id: 'r9', actorName: null, details: { redacted: true } })],
+      truncated: false,
+    });
+    await render();
+    await act(async () => button('Download CSV')!.click());
+    expect(actions.exportActivityLog).toHaveBeenCalledWith({
+      actorId: null,
+      type: null,
+      from: null,
+      to: null,
+    });
+    const [blob, name] = saveBlob.mock.calls[0] as [Blob, string];
+    expect(name).toMatch(/^activity-log_\d{4}-\d{2}-\d{2}\.csv$/);
+    // jsdom's Blob has no text(): read it as the browser would.
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(blob);
+    });
+    const lines = text.split('\n');
+    expect(lines[0]).toBe(
+      'created_at,person,action,description,brand,target_type,target_id,details',
+    );
+    expect(lines[1]).toBe(
+      `2026-12-10T09:00:00Z,Ada Admin,team.role_changed,Changed Sam Analyst’s role to Manager: Was Analyst,,member,${ADA},"{""role"":""manager"",""previousRole"":""analyst""}"`,
+    );
+    expect(lines[2]).toContain('Former member,team.role_changed');
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('says so when the CSV could not be made', async () => {
+    actions.exportActivityLog.mockResolvedValue({ ok: false, failure: 'failed' });
+    await render();
+    await act(async () => button('Download CSV')!.click());
+    expect(saveBlob).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('The CSV couldn’t be made. Try again.');
+  });
+
+  it('is locked on a plan without it, with the way to sales', async () => {
+    actions.getActivityLog.mockResolvedValue({
+      ok: false,
+      failure: 'locked',
+      requiredPlan: 'enterprise',
+    });
+    await render();
+    expect(container.querySelector('[data-slot="activity-log-locked"]')).not.toBeNull();
+    expect(container.textContent).toContain('The activity log comes with the Enterprise plan');
+    const sales = [...container.querySelectorAll('a')].find(
+      (a) => a.textContent === 'Contact sales',
+    );
+    expect(sales?.getAttribute('href')).toBe(CONTACT_SALES_URL);
+    expect(container.querySelector('table')).toBeNull();
+    expect(button('Download CSV')).toBeUndefined();
+  });
+
+  it('tells anyone but an Admin it is theirs', async () => {
+    actions.getActivityLog.mockResolvedValue({ ok: false, failure: 'forbidden' });
+    await render();
+    expect(container.textContent).toContain(
+      'Only Admins of your workspace can see the activity log.',
+    );
+    expect(container.querySelector('table')).toBeNull();
+  });
+
+  it('says when nothing is logged yet, and when the log could not be read', async () => {
+    actions.getActivityLog.mockResolvedValue(read({ entries: [], total: 0 }));
+    await render();
+    expect(container.querySelector('[data-slot="activity-log-empty"]')?.textContent).toMatch(
+      /^Nothing logged yet\./,
+    );
+    expect(button('Download CSV')!.disabled).toBe(true);
+
+    actions.getActivityLog.mockResolvedValue({ ok: false, failure: 'failed' });
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    expect(container.textContent).toContain('The activity log couldn’t be loaded.');
+    actions.getActivityLog.mockResolvedValue(read());
+    await act(async () => button('Try again')!.click());
+    expect(rows()).toHaveLength(3);
+  });
+});
+
+describe('the filters', () => {
+  it('ask for whole days in the person’s own time, the last one included', () => {
+    expect(dayStart('2026-12-01')).toBe(new Date(2026, 11, 1).toISOString());
+    expect(filtersOf('all', 'all', null, null)).toEqual({
+      actorId: null,
+      type: null,
+      from: null,
+      to: null,
+    });
+    expect(filtersOf(ADA, 'cms', '2026-12-01', '2026-12-07')).toEqual({
+      actorId: ADA,
+      type: 'cms',
+      from: new Date(2026, 11, 1).toISOString(),
+      to: new Date(2026, 11, 8).toISOString(),
+    });
+  });
+});

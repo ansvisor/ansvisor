@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { logCmsConnection } from '../lib/activity-log.js';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { assertBrandAccess } from '../lib/access.js';
@@ -103,7 +104,7 @@ router.post('/brands/:brandId/wix', cmsLimiter, async (req, res) => {
       .json({ error: 'Enter the site’s id and an API key from Wix.', code: 'invalid' });
   }
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     if (!credentialsConfigured()) return notConfigured(res);
     const siteId = siteIdOf(parsed.data.siteId);
     const { apiKey } = parsed.data;
@@ -136,6 +137,14 @@ router.post('/brands/:brandId/wix', cmsLimiter, async (req, res) => {
         .eq('id', row.id);
       throw err;
     }
+    await logCmsConnection({
+      orgId: writer?.orgId,
+      brandId: id,
+      actorId: req.user.id,
+      provider: PROVIDER,
+      connected: true,
+      site: row?.site_name ?? siteName,
+    });
     return res.json({ connection: shape(row) });
   } catch (err) {
     return fail(req, res, err, 'cms wix connect error');
@@ -147,11 +156,19 @@ router.delete('/brands/:brandId/wix', cmsLimiter, async (req, res) => {
   const id = brandOf(req, res);
   if (!id) return;
   try {
-    await assertWriter(id, req.user.id);
+    const writer = await assertWriter(id, req.user.id);
     const row = await connectionOf(id);
     if (row) {
       const { error } = await supabaseAdmin.from('brand_cms_connections').delete().eq('id', row.id);
       if (error) throw new Error(error.message);
+      await logCmsConnection({
+        orgId: writer?.orgId,
+        brandId: id,
+        actorId: req.user.id,
+        provider: PROVIDER,
+        connected: false,
+        site: row.site_name,
+      });
     }
     return res.json({ success: true });
   } catch (err) {

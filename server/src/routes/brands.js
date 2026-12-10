@@ -2,6 +2,7 @@ import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
 import { MANAGER_ROLES, allowRole, assertBrandAccess } from '../lib/access.js';
 import { deleteBrand } from '../lib/brand-delete.js';
+import { detailText, recordActivity } from '../lib/activity-log.js';
 import { RECOUNT_DAYS, startBrandRecount } from '../lib/brand-recount.js';
 import { startShoppingCardRematch } from '../lib/shopping-card-rematch.js';
 import { applySiteTypeDetection } from '../lib/site-type-detect.js';
@@ -26,11 +27,11 @@ const WAIT_MS = 20_000;
 router.delete('/:id', async (req, res) => {
   try {
     const brandId = req.params.id;
-    await assertBrandAccess(brandId, req.user.id);
+    const { orgId } = await assertBrandAccess(brandId, req.user.id);
 
     const { data: target, error: targetError } = await supabaseAdmin
       .from('brands')
-      .select('is_demo')
+      .select('is_demo, name')
       .eq('id', brandId)
       .single();
     if (targetError) throw targetError;
@@ -49,7 +50,17 @@ router.delete('/:id', async (req, res) => {
       return res.status(403).json({ error: 'Only admins can delete a brand.' });
     }
 
-    const job = deleteBrand(brandId);
+    // Logged once it is gone (00602), with its name: the brand row isn't there to read then.
+    const job = deleteBrand(brandId).then(() =>
+      recordActivity({
+        orgId,
+        brandId,
+        actorId: req.user.id,
+        action: 'brand.deleted',
+        target: { type: 'brand', id: brandId },
+        details: { name: detailText(target?.name) },
+      }),
+    );
     const outcome = await Promise.race([
       job.then(() => 'deleted'),
       new Promise((resolve) => setTimeout(() => resolve('pending'), WAIT_MS)),

@@ -17,7 +17,7 @@ vi.mock('../config/supabase.js', () => ({
         single: async () =>
           table === 'profiles'
             ? { data: { role }, error: null }
-            : { data: { is_demo: brand.is_demo }, error: null },
+            : { data: { is_demo: brand.is_demo, name: 'Example Brand' }, error: null },
       };
       return chain;
     },
@@ -27,6 +27,11 @@ vi.mock('../lib/access.js', () => ({ assertBrandAccess: vi.fn(async () => ({ org
 const deleteBrand = vi.fn(async () => {});
 vi.mock('../lib/brand-delete.js', () => ({ deleteBrand: (...a) => deleteBrand(...a) }));
 vi.mock('../lib/tracking-snippet-check.js', () => ({ checkTrackingSnippet: vi.fn() }));
+const recordActivity = vi.fn(async () => true);
+vi.mock('../lib/activity-log.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  recordActivity: (...a) => recordActivity(...a),
+}));
 
 const { default: router } = await import('./brands.js');
 
@@ -37,6 +42,7 @@ beforeEach(async () => {
   brand = { is_demo: false };
   role = 'admin';
   deleteBrand.mockClear();
+  recordActivity.mockClear();
   const app = express();
   app.use((req, _res, next) => {
     req.user = { id: 'u1' };
@@ -60,6 +66,22 @@ describe('DELETE /api/brands/:id', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ deleted: true });
     expect(deleteBrand).toHaveBeenCalledWith('b1');
+    // The activity log (00602): in the caller's workspace, with the brand's name.
+    expect(recordActivity).toHaveBeenCalledWith({
+      orgId: 'o1',
+      brandId: 'b1',
+      actorId: 'u1',
+      action: 'brand.deleted',
+      target: { type: 'brand', id: 'b1' },
+      details: { name: 'Example Brand' },
+    });
+  });
+
+  it('logs nothing when the delete failed', async () => {
+    deleteBrand.mockRejectedValueOnce(new Error('boom'));
+    const res = await fetch(`${baseUrl}/b1`, { method: 'DELETE' });
+    expect(res.status).toBe(500);
+    expect(recordActivity).not.toHaveBeenCalled();
   });
 
   it('refuses the demo brand, which is hidden instead', async () => {
@@ -68,5 +90,6 @@ describe('DELETE /api/brands/:id', () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ code: 'demo_brand' });
     expect(deleteBrand).not.toHaveBeenCalled();
+    expect(recordActivity).not.toHaveBeenCalled();
   });
 });

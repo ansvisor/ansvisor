@@ -20545,6 +20545,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "活动日志",
+      "description": "谁在何时更改了工作区中的什么：团队、品牌、Prompt 和 CMS。",
+      "lockedTitle": "活动日志包含在 {plan} 套餐中",
+      "lockedDescription": "查看团队、品牌、Prompt 和 CMS 的每一项更改，按人员、类型和日期筛选，并下载为 CSV。更改已经在记录中。",
+      "contactSales": "联系销售",
+      "adminOnly": "只有工作区的管理员可以查看活动日志。",
+      "loadFailed": "无法加载活动日志。",
+      "exportFailed": "无法生成 CSV，请重试。",
+      "exportTruncated": "CSV 包含最新的 {count} 条更改。选择更少的天数以获取其余部分。",
+      "downloadCsv": "下载 CSV",
+      "empty": "尚无记录。团队、品牌、Prompt 和 CMS 的更改发生后会显示在这里。",
+      "noMatches": "没有符合这些筛选条件的更改。",
+      "formerMember": "前成员",
+      "aFormerMember": "一位前成员",
+      "showing": "第 {first}–{last} 条，共 {total} 条",
+      "newer": "较新",
+      "older": "较早",
+      "previousRole": "之前：{role}",
+      "brandsAll": "所有品牌",
+      "brandsCount": "{count, plural, other {# 个品牌}}",
+      "byAgent": "由智能体执行",
+      "filters": {
+        "person": "人员",
+        "everyone": "所有人",
+        "type": "类型",
+        "allTypes": "所有类型",
+        "from": "开始",
+        "to": "结束",
+        "clear": "清除筛选"
+      },
+      "areas": {
+        "team": "团队",
+        "brand": "品牌",
+        "prompt": "Prompt",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "时间",
+        "person": "人员",
+        "change": "更改",
+        "brand": "品牌"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "邀请了一位新成员，角色为{role}",
+          "invite_revoked": "取消了一项邀请",
+          "member_removed": "将{member}移出了工作区",
+          "role_changed": "将{member}的角色更改为{role}",
+          "brand_access_changed": "更改了{member}的品牌访问权限"
+        },
+        "brand": {
+          "created": "创建了一个品牌",
+          "deleted": "删除了一个品牌",
+          "paused": "暂停了该品牌的追踪",
+          "resumed": "恢复了该品牌的追踪",
+          "settings_saved": "保存了该品牌的设置"
+        },
+        "prompt": {
+          "added": "添加了一个 Prompt",
+          "deleted": "删除了一个 Prompt",
+          "bulk_added": "{count, plural, other {添加了 # 个 Prompt}}",
+          "bulk_deleted": "{count, plural, other {删除了 # 个 Prompt}}"
+        },
+        "cms": {
+          "draft_sent": "将一个页面作为草稿发送到 {provider}",
+          "draft_published": "在 {provider} 上发布了一个页面",
+          "drafts_sent": "{count, plural, other {将 # 个页面发送到 {provider}}}",
+          "connected": "连接了 {provider}",
+          "disconnected": "断开了 {provider}"
+        }
+      }
+    },
     "content": {
       "title": "内容",
       "description": "各品牌的内容编辑器工作方式。",
@@ -21253,7 +21326,8 @@
         "unlimitedContent": "不限量的内容简报、优化机会和网站审核",
         "ssoSupport": "SSO / SAML、优先支持和 SLA",
         "invoiceApi": "发票结算和 API 访问",
-        "ownKeys": "使用您自己的 AI 密钥：OpenAI、Anthropic、Google、Azure 或 OpenRouter"
+        "ownKeys": "使用您自己的 AI 密钥：OpenAI、Anthropic、Google、Azure 或 OpenRouter",
+        "activityLog": "活动日志：谁更改了什么，支持 CSV 导出"
       },
       "starter": {
         "tagline": "适合刚开始进行 AI 可见度监测与优化的小型团队。",

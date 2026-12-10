@@ -20596,6 +20596,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "アクティビティログ",
+      "description": "ワークスペースで誰が、いつ、何を変更したか：チーム、ブランド、Prompt、CMS。",
+      "lockedTitle": "アクティビティログは{plan}プランで利用できます",
+      "lockedDescription": "チーム、ブランド、Prompt、CMSへのすべての変更を確認し、担当者・種類・日付で絞り込み、CSVでダウンロードできます。変更はすでに記録されています。",
+      "contactSales": "営業に問い合わせる",
+      "adminOnly": "アクティビティログはワークスペースの管理者のみ表示できます。",
+      "loadFailed": "アクティビティログを読み込めませんでした。",
+      "exportFailed": "CSVを作成できませんでした。もう一度お試しください。",
+      "exportTruncated": "CSVには最新の{count}件の変更が含まれます。残りは日数を絞って取得してください。",
+      "downloadCsv": "CSVをダウンロード",
+      "empty": "まだ記録はありません。チーム、ブランド、Prompt、CMSへの変更は、行われるとここに表示されます。",
+      "noMatches": "この条件に一致する変更はありません。",
+      "formerMember": "元メンバー",
+      "aFormerMember": "元メンバー",
+      "showing": "{total}件中 {first}–{last}件",
+      "newer": "新しい順へ",
+      "older": "古い順へ",
+      "previousRole": "変更前：{role}",
+      "brandsAll": "すべてのブランド",
+      "brandsCount": "{count, plural, other {#件のブランド}}",
+      "byAgent": "エージェントによる",
+      "filters": {
+        "person": "担当者",
+        "everyone": "すべての人",
+        "type": "種類",
+        "allTypes": "すべての種類",
+        "from": "開始日",
+        "to": "終了日",
+        "clear": "絞り込みをクリア"
+      },
+      "areas": {
+        "team": "チーム",
+        "brand": "ブランド",
+        "prompt": "Prompt",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "日時",
+        "person": "担当者",
+        "change": "変更内容",
+        "brand": "ブランド"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "新しいメンバーを{role}として招待しました",
+          "invite_revoked": "招待を取り消しました",
+          "member_removed": "{member}をワークスペースから削除しました",
+          "role_changed": "{member}のロールを{role}に変更しました",
+          "brand_access_changed": "{member}のブランドアクセスを変更しました"
+        },
+        "brand": {
+          "created": "ブランドを作成しました",
+          "deleted": "ブランドを削除しました",
+          "paused": "ブランドのトラッキングを一時停止しました",
+          "resumed": "ブランドのトラッキングを再開しました",
+          "settings_saved": "ブランドの設定を保存しました"
+        },
+        "prompt": {
+          "added": "Promptを追加しました",
+          "deleted": "Promptを削除しました",
+          "bulk_added": "{count, plural, other {#件のPromptを追加しました}}",
+          "bulk_deleted": "{count, plural, other {#件のPromptを削除しました}}"
+        },
+        "cms": {
+          "draft_sent": "ページを{provider}に下書きとして送信しました",
+          "draft_published": "ページを{provider}で公開しました",
+          "drafts_sent": "{count, plural, other {#件のページを{provider}に送信しました}}",
+          "connected": "{provider}を接続しました",
+          "disconnected": "{provider}の接続を解除しました"
+        }
+      }
+    },
     "content": {
       "title": "コンテンツ",
       "description": "各ブランドのコンテンツエディターの動作設定。",
@@ -21304,7 +21377,8 @@
         "unlimitedContent": "コンテンツブリーフ、機会、サイト監査が無制限",
         "ssoSupport": "SSO / SAML、優先サポート、SLA",
         "invoiceApi": "請求書払いとAPIアクセス",
-        "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter"
+        "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter",
+        "activityLog": "アクティビティログ：誰が何を変更したか、CSVエクスポート付き"
       },
       "starter": {
         "tagline": "AI可視性のモニタリングと最適化を始める小規模チーム向け。",

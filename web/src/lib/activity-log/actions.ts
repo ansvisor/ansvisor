@@ -1,0 +1,47 @@
+/**
+ * The workspace's activity log (00602): the changes it records, by area.
+ * A plain module the page, the CSV and the writers share; the writer itself
+ * is record.ts (server only).
+ */
+
+export const ACTIVITY_AREAS = {
+  team: [
+    'team.member_invited',
+    'team.invite_revoked',
+    'team.member_removed',
+    'team.role_changed',
+    'team.brand_access_changed',
+  ],
+  brand: [
+    'brand.created',
+    'brand.deleted',
+    'brand.paused',
+    'brand.resumed',
+    'brand.settings_saved',
+  ],
+  prompt: ['prompt.added', 'prompt.deleted', 'prompt.bulk_added', 'prompt.bulk_deleted'],
+  cms: ['cms.draft_sent', 'cms.connected', 'cms.disconnected'],
+} as const;
+
+export type ActivityArea = keyof typeof ACTIVITY_AREAS;
+export type ActivityAction = (typeof ACTIVITY_AREAS)[ActivityArea][number];
+
+export const ACTIVITY_ACTIONS: readonly ActivityAction[] = Object.values(ACTIVITY_AREAS).flat();
+
+/** What a change was made to. */
+export type ActivityTargetType = 'member' | 'invitation' | 'brand' | 'prompt' | 'draft' | 'cms';
+
+export const isActivityAction = (value: string): value is ActivityAction =>
+  (ACTIVITY_ACTIONS as readonly string[]).includes(value);
+
+/** The area of an action: its key's first part. */
+export const activityArea = (action: ActivityAction): ActivityArea =>
+  action.slice(0, action.indexOf('.')) as ActivityArea;
+
+/** The page's filter by type: an area, or one action. */
+export const isActivityArea = (value: string): value is ActivityArea =>
+  Object.hasOwn(ACTIVITY_AREAS, value);
+
+/** How many rows a page shows, and the most one CSV holds. */
+export const ACTIVITY_PAGE_SIZE = 50;
+export const ACTIVITY_CSV_MAX_ROWS = 5000;

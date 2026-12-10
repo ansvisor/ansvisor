@@ -57,6 +57,9 @@ vi.mock('@/lib/member-emails', () => ({ readMemberEmails }));
 const brandReaders = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/brand-access', () => ({ brandReaders }));
 vi.mock('@/lib/guards/plan-guard', () => ({ enforceLimit: vi.fn(), getOrgPlan: vi.fn() }));
+// The activity log (00602): what each change logs.
+const recordActivity = vi.hoisted(() => vi.fn(async () => true));
+vi.mock('@/lib/activity-log/record', () => ({ recordActivity }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: { getUser: async () => ({ data: { user: { id: ADMIN } } }) },
@@ -79,6 +82,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 const { listBrandMembers, listInvitations, removeMember } = await import('./team');
 
 beforeEach(() => {
+  recordActivity.mockClear();
   sessionCalls.length = 0;
   adminCalls = [];
   adminAnswers = {};
@@ -109,6 +113,13 @@ describe('removeMember', () => {
         ],
       },
     ]);
+    // Logged in the admin's own workspace, naming the member, never their address.
+    expect(recordActivity).toHaveBeenCalledExactlyOnceWith({
+      organizationId: ORG,
+      actorId: ADMIN,
+      action: 'team.member_removed',
+      target: { type: 'member', id: MEMBER },
+    });
   });
 
   it('leaves the author linked when the member could not be removed', async () => {
@@ -116,6 +127,7 @@ describe('removeMember', () => {
 
     await expect(removeMember(MEMBER)).rejects.toThrow('boom');
     expect(adminCalls.map((c) => c.table)).toEqual(['profiles']);
+    expect(recordActivity).not.toHaveBeenCalled();
   });
 
   it('says so when the author link could not be cleared', async () => {
@@ -127,6 +139,12 @@ describe('removeMember', () => {
   it('refuses to remove yourself', async () => {
     await expect(removeMember(ADMIN)).rejects.toThrow('You cannot remove yourself');
     expect(adminCalls).toEqual([]);
+    expect(recordActivity).not.toHaveBeenCalled();
+  });
+
+  it('removes the member even when the log could not be written', async () => {
+    recordActivity.mockResolvedValueOnce(false);
+    await expect(removeMember(MEMBER)).resolves.toBeUndefined();
   });
 });
 

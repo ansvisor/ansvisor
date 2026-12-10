@@ -20210,6 +20210,79 @@
         }
       }
     },
+    "activityLog": {
+      "title": "Activity log",
+      "description": "Who changed what in your workspace, and when: the team, brands, prompts and CMS.",
+      "lockedTitle": "The activity log comes with the {plan} plan",
+      "lockedDescription": "See every change to your team, brands, prompts and CMS, filter it by person, type and date, and download it as a CSV. Changes are already being logged.",
+      "contactSales": "Contact sales",
+      "adminOnly": "Only Admins of your workspace can see the activity log.",
+      "loadFailed": "The activity log couldn’t be loaded.",
+      "exportFailed": "The CSV couldn’t be made. Try again.",
+      "exportTruncated": "The CSV has the newest {count} changes. Pick fewer days to get the rest.",
+      "downloadCsv": "Download CSV",
+      "empty": "Nothing logged yet. Changes to the team, brands, prompts and CMS show up here as they happen.",
+      "noMatches": "No changes match these filters.",
+      "formerMember": "Former member",
+      "aFormerMember": "a former member",
+      "showing": "{first}–{last} of {total}",
+      "newer": "Newer",
+      "older": "Older",
+      "previousRole": "Was {role}",
+      "brandsAll": "All brands",
+      "brandsCount": "{count, plural, one {# brand} other {# brands}}",
+      "byAgent": "By an agent",
+      "filters": {
+        "person": "Person",
+        "everyone": "Everyone",
+        "type": "Type",
+        "allTypes": "All types",
+        "from": "From",
+        "to": "To",
+        "clear": "Clear filters"
+      },
+      "areas": {
+        "team": "Team",
+        "brand": "Brands",
+        "prompt": "Prompts",
+        "cms": "CMS"
+      },
+      "columns": {
+        "when": "When",
+        "person": "Person",
+        "change": "Change",
+        "brand": "Brand"
+      },
+      "actions": {
+        "team": {
+          "member_invited": "Invited a new member as {role}",
+          "invite_revoked": "Cancelled an invitation",
+          "member_removed": "Removed {member} from the workspace",
+          "role_changed": "Changed {member}’s role to {role}",
+          "brand_access_changed": "Changed {member}’s brand access"
+        },
+        "brand": {
+          "created": "Created a brand",
+          "deleted": "Deleted a brand",
+          "paused": "Paused the brand’s tracking",
+          "resumed": "Resumed the brand’s tracking",
+          "settings_saved": "Saved the brand’s settings"
+        },
+        "prompt": {
+          "added": "Added a prompt",
+          "deleted": "Deleted a prompt",
+          "bulk_added": "Added {count, plural, one {# prompt} other {# prompts}}",
+          "bulk_deleted": "Deleted {count, plural, one {# prompt} other {# prompts}}"
+        },
+        "cms": {
+          "draft_sent": "Sent a page to {provider} as a draft",
+          "draft_published": "Published a page on {provider}",
+          "drafts_sent": "Sent {count, plural, one {# page} other {# pages}} to {provider}",
+          "connected": "Connected {provider}",
+          "disconnected": "Disconnected {provider}"
+        }
+      }
+    },
     "content": {
       "title": "Content",
       "description": "How the Content Editor works for each brand.",
@@ -20923,7 +20996,8 @@
         "unlimitedContent": "Unlimited content briefs, opportunities and site audits",
         "ssoSupport": "SSO / SAML, priority support and an SLA",
         "invoiceApi": "Invoice billing and API access",
-        "ownKeys": "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
+        "ownKeys": "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter",
+        "activityLog": "Activity log: who changed what, with CSV export"
       },
       "starter": {
         "tagline": "For small teams getting started with AI visibility monitoring and optimization.",

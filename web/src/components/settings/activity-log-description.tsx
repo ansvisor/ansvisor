@@ -1,0 +1,124 @@
+'use client';
+
+import { useCallback } from 'react';
+import { useTranslations } from 'next-intl';
+import { CMS_NAMES } from '@/lib/content/cms-names';
+import type { ActivityLogEntry } from '@/lib/actions/activity-log';
+
+export interface ActivityDescription {
+  /** What was done: "Changed Ada's role to Manager". */
+  text: string;
+  /** What it was done to, when the row keeps it: a prompt, a page's title, a site. */
+  detail: string | null;
+}
+
+const TEAM_ROLES = ['admin', 'manager', 'analyst', 'agency_partner'] as const;
+
+const str = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() ? value : null;
+const num = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+/**
+ * An activity log row in words, in the interface language: the sentence and
+ * a second line with what the row kept (Settings › Activity log, and its CSV).
+ * Nothing in it comes from a model; names and texts are the workspace's own.
+ */
+export function useActivityDescription(): (entry: ActivityLogEntry) => ActivityDescription {
+  const t = useTranslations('settings.activityLog');
+  const tSettings = useTranslations('settings');
+
+  return useCallback(
+    (entry) => {
+      const d = entry.details;
+      const member = entry.targetName ?? t('aFormerMember');
+      const role = (value: unknown) => {
+        const name = str(value);
+        return name && (TEAM_ROLES as readonly string[]).includes(name)
+          ? tSettings(`team_role_${name as (typeof TEAM_ROLES)[number]}`)
+          : (name ?? '—');
+      };
+      const brands = () => {
+        if (d.brands === 'all') return t('brandsAll');
+        const count = num(d.brands);
+        return count === null ? null : t('brandsCount', { count });
+      };
+      const provider = () => {
+        const key = str(d.provider);
+        return key && Object.hasOwn(CMS_NAMES, key)
+          ? CMS_NAMES[key as keyof typeof CMS_NAMES]
+          : (key ?? t('areas.cms'));
+      };
+      const texts = () => {
+        const list = Array.isArray(d.texts) ? d.texts.map(str).filter(Boolean) : [];
+        return list.length > 0 ? list.join(' · ') : null;
+      };
+
+      switch (entry.action) {
+        case 'team.member_invited':
+          return {
+            text: t('actions.team.member_invited', { role: role(d.role) }),
+            detail: brands(),
+          };
+        case 'team.invite_revoked':
+          return { text: t('actions.team.invite_revoked'), detail: null };
+        case 'team.member_removed':
+          return { text: t('actions.team.member_removed', { member }), detail: null };
+        case 'team.role_changed':
+          return {
+            text: t('actions.team.role_changed', { member, role: role(d.role) }),
+            detail: str(d.previousRole) ? t('previousRole', { role: role(d.previousRole) }) : null,
+          };
+        case 'team.brand_access_changed':
+          return { text: t('actions.team.brand_access_changed', { member }), detail: brands() };
+        case 'brand.created':
+          return { text: t('actions.brand.created'), detail: str(d.name) };
+        case 'brand.deleted':
+          return { text: t('actions.brand.deleted'), detail: str(d.name) };
+        case 'brand.paused':
+          return { text: t('actions.brand.paused'), detail: null };
+        case 'brand.resumed':
+          return { text: t('actions.brand.resumed'), detail: null };
+        case 'brand.settings_saved':
+          return { text: t('actions.brand.settings_saved'), detail: null };
+        case 'prompt.added':
+          return { text: t('actions.prompt.added'), detail: str(d.text) };
+        case 'prompt.deleted':
+          return { text: t('actions.prompt.deleted'), detail: str(d.text) };
+        case 'prompt.bulk_added':
+          return {
+            text: t('actions.prompt.bulk_added', { count: num(d.count) ?? 0 }),
+            detail: texts(),
+          };
+        case 'prompt.bulk_deleted':
+          return {
+            text: t('actions.prompt.bulk_deleted', { count: num(d.count) ?? 0 }),
+            detail: texts(),
+          };
+        case 'cms.draft_sent': {
+          const count = num(d.count);
+          const text =
+            count !== null && count > 1
+              ? t('actions.cms.drafts_sent', { count, provider: provider() })
+              : d.mode === 'live'
+                ? t('actions.cms.draft_published', { provider: provider() })
+                : t('actions.cms.draft_sent', { provider: provider() });
+          const byAgent = str(d.agentRunId) ? t('byAgent') : null;
+          const detail = [str(d.title), byAgent].filter(Boolean).join(' · ');
+          return { text, detail: detail || null };
+        }
+        case 'cms.connected':
+          return {
+            text: t('actions.cms.connected', { provider: provider() }),
+            detail: str(d.site),
+          };
+        case 'cms.disconnected':
+          return {
+            text: t('actions.cms.disconnected', { provider: provider() }),
+            detail: str(d.site),
+          };
+      }
+    },
+    [t, tSettings],
+  );
+}
