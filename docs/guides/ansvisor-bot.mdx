@@ -1,0 +1,162 @@
+---
+title: "AnsvisorBot"
+description: "The user agent Ansvisor reads web pages with, which features read pages, and how to let it through robots.txt, Cloudflare or another firewall."
+---
+
+## What AnsvisorBot is
+
+AnsvisorBot is the user agent Ansvisor's API server sends when a feature you use needs to read a web page. It isn't a search engine crawler: it doesn't walk the web or build an index. It reads a page when a feature needs it, mostly on your own brand's site, and a few pages at a time.
+
+Every AnsvisorBot request carries this `User-Agent` header:
+
+```text
+Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://docs.ansvisor.com/guides/ansvisor-bot)
+```
+
+The name to use in robots.txt is `AnsvisorBot`. In a firewall rule, match `compatible; AnsvisorBot/` (see [The AI bot access test](#the-ai-bot-access-test) for why).
+
+A self-hosted Ansvisor sends the same user agent, from its own server.
+
+## Which features read pages
+
+| Feature | What it reads | How often |
+|---|---|---|
+| **Site Audit** › AI bot access | The audited page, first as AnsvisorBot, then once as each AI bot | Each audit |
+| **Site Audit** › other checks | Your sitemap, for Google's date check, and the page a canonical tag points to | Each audit |
+| **Site Audit** › **Mark fixed** on the AI Overviews & AI Mode checks | The page, its robots.txt, sitemap and canonical target again | When you click it |
+| Your site's pages (Site Audit's **Pages**, content opportunities) | Your sitemap, found through robots.txt `Sitemap:` lines or `/sitemap.xml`, and each listed page's title, description and first heading | A page every 30 days |
+| Site trust and **Brand facts** (Content Editor Quality) | Your home page, About, Contact, editorial, author, pricing and product pages | Site trust at most once a day per brand, or when you ask again |
+| Business type detection | Your home page | Once, when a brand is set up |
+| **AI Traffic** tracking check | Your home page, to find the tracking snippet | At setup and when you check again |
+| **IndexNow** | The key file at your site's root | When you check it |
+| **Content Editor** › import a page by URL | The page you enter, on your brand's domains only | When you import it |
+| **Content Editor** › Trust checks | The links in a draft, to find broken links and dates, 20 at most | Each link at most once a day |
+| **Content Editor** › brief | Up to 5 pages AI answers cited for your brand, to count a typical cited page's length | When the brief is rebuilt |
+| **Chat** and agents › opening a page | A page a person or an agent asks about | When asked |
+| **Action Center** | Pages AI answers cite for your prompts, your competitors' and yours, your winning pages, and the page a task checks | At most 12 new pages a day per brand; cited competitor pages again weekly |
+| Shopping path check | Your live pages that carry shopping links | After each catalog sync |
+| Product feed URL | The feed at the address you saved | Daily, and when you sync |
+| Free report card (ansvisor.com) | The home page of the site entered in the form | When the form is sent, and once when the card is made |
+
+## How it behaves
+
+- **Reads only.** It sends `GET` requests without cookies or sign-ins. It doesn't run JavaScript, submit forms or click anything.
+- **Public web pages only.** `http` and `https` on the standard ports (80 and 443). It never connects to a private or internal network address, and it checks every redirect the same way.
+- **Redirects:** at most 5, or 3 when Chat opens a page.
+- **Time limit:** 10 seconds a page by default. Some reads stop sooner (8 seconds; 5 seconds a request in the AI bot access test), and a product feed may take up to a minute.
+- **Size limit:** 3 MB of a page by default, or 1 MB when Chat opens a page. Some reads only need the start of a page and stop there. A product feed may be up to 50 MB.
+- **Pace:** reads happen one after another or a few at a time. For example, your site's pages are read 5 at a time, draft links at most 8 at once on the server, and Chat opens at most 2 pages at once for a workspace. The AI bot access test sends its requests one after another.
+- **Pages it already read** aren't read again for a while: a day for site trust and draft links, 14 days for a cited page in the Action Center, 30 days for your site's page list.
+
+### robots.txt
+
+Most reads are of your own site, or of a page a person asked about, and don't read robots.txt to decide whether to read the page.
+
+The Action Center's reads of pages AI answers cite (analyzing competitor content, competitor changes and winning pages) do. Before reading a site's pages, they read its robots.txt and skip the site when it disallows the whole site (`Disallow: /`) for `AnsvisorBot`, or for `*` when no group names AnsvisorBot. A site without robots.txt is read. When robots.txt can't be read (a server error, a `429`, no answer), the site is skipped. Rules for single paths aren't read.
+
+Site Audit and the Action Center's crawler checks also read robots.txt, to tell you which AI bots it lets in. That's a check of your site, not a rule AnsvisorBot follows.
+
+### The AI bot access test
+
+To find a CDN or firewall that turns AI bots away, Site Audit asks the page once as each of GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot and ClaudeBot, and once as Googlebot for the AI Overviews & AI Mode checks. These requests name the bot first and Ansvisor after it, for example:
+
+```text
+Mozilla/5.0 (compatible; GPTBot/1.0; +https://docs.ansvisor.com/guides/ansvisor-bot) AnsvisorBot/1.0 (AI bot access test)
+```
+
+A firewall rule that matches only `AnsvisorBot` lets these requests through too, and the test can then no longer see what your firewall does to the real bots. Match `compatible; AnsvisorBot/` instead: only AnsvisorBot's own requests contain it.
+
+The Action Center's crawler access task asks the page as the same bots again, the same way, to see whether a fix worked.
+
+## Other requests Ansvisor makes
+
+Not every read comes as AnsvisorBot:
+
+| Request | What sends it |
+|---|---|
+| `AnsvisorSiteAudit/1.0 (+https://docs.ansvisor.com/guides/ansvisor-bot)` | Site Audit, reading robots.txt and llms.txt |
+| `AnsvisorCatalog/1.0 (+https://docs.ansvisor.com/guides/ansvisor-bot)` | Store connectors, such as WooCommerce, calling your store's API |
+| Scrape.do or Firecrawl, with their own user agents and addresses | Site Audit's read of the page as a browser shows it. Also a second try when a site turns AnsvisorBot away, for your site's page list, site trust's home page, a page imported into the Content Editor, and robots.txt and llms.txt in Site Audit |
+
+## Allow AnsvisorBot
+
+### robots.txt
+
+robots.txt only decides the Action Center's reads of cited pages (see [How it behaves](#how-it-behaves)). To let AnsvisorBot in while other bots stay out, give it a group of its own:
+
+```text
+User-agent: AnsvisorBot
+Allow: /
+```
+
+A group that names AnsvisorBot replaces the `User-agent: *` group for it, so this works even when `*` disallows `/`.
+
+To keep AnsvisorBot out of those reads, use `Disallow: /` in its group instead. That doesn't stop the reads of your own site that you start in Ansvisor; to stop those, block the user agent in your firewall or [contact us](https://www.ansvisor.com/contact-us).
+
+### Cloudflare
+
+AnsvisorBot isn't on Cloudflare's list of verified bots, so its bot protection can challenge or block it. To let it through with a custom rule:
+
+<Steps>
+  <Step title="Create a custom rule">
+    In the Cloudflare dashboard, open your domain, go to **Security rules** and click **Create rule** › **Custom rules**.
+  </Step>
+  <Step title="Match AnsvisorBot">
+    Set **Field** to **User Agent**, **Operator** to **contains** and **Value** to `compatible; AnsvisorBot/`. In the expression editor, that's:
+
+    ```text
+    (http.user_agent contains "compatible; AnsvisorBot/")
+    ```
+  </Step>
+  <Step title="Skip the bot checks">
+    Under **Choose action**, pick **Skip**, then what to skip: **All Super Bot Fight Mode rules**, and, if you use them, **Browser Integrity Check**, **Security Level** and **User Agent Blocking**. Pick **All remaining custom rules** only if one of your own rules blocks it.
+  </Step>
+  <Step title="Put it first and deploy">
+    Place the rule before the rules it should skip, then click **Deploy**.
+  </Step>
+</Steps>
+
+<Note>
+Cloudflare's **Bot Fight Mode**, on the Free plan, can't be skipped with a custom rule. With it on, some AnsvisorBot reads may get a challenge page. Cloudflare suggests Super Bot Fight Mode, on paid plans, when you need exceptions.
+</Note>
+
+### Other firewalls and CDNs
+
+The same idea works on any WAF or CDN:
+
+- Add an allow or skip rule for requests whose `User-Agent` contains `compatible; AnsvisorBot/`.
+- Exempt it from JavaScript challenges and CAPTCHAs. AnsvisorBot doesn't run JavaScript, so it never passes a challenge: to Ansvisor, a challenge page is a blocked page.
+- Keep the rule narrow. Anyone can send any user agent, so skip only the bot and challenge checks, keep your protections against attacks, and keep `GET` as the only method it allows.
+- Place it before the rules that would block it, since many firewalls stop at the first rule that matches.
+
+### IP addresses
+
+Ansvisor doesn't publish a list of IP addresses for AnsvisorBot, so allow it by user agent. Reads through Scrape.do or Firecrawl come from their addresses, not Ansvisor's. To check that a request was Ansvisor's, [contact us](https://www.ansvisor.com/contact-us) with its time, the address it came from and the page it asked for.
+
+## When AnsvisorBot is blocked
+
+A page that answers with an error (such as `403`), a challenge page or nothing at all can't be read. What you see depends on the feature:
+
+- **Site Audit**: when your site refuses AnsvisorBot, the AI bot access test asks no AI bot and concludes nothing, and robots.txt alone decides that check. **Main text without JavaScript** then shows n/a. The rest of the audit reads the page through Scrape.do or Firecrawl, so a firewall that turns those away fails the audit (see [When Site Audit is blocked](#when-site-audit-is-blocked)).
+- **Content Editor** import: an error such as **The page answered 403.** or **The page couldn't be opened.**, unless the second try through Scrape.do reads the page.
+- **Content Editor** Trust checks: a link that refuses AnsvisorBot or is too slow is unknown, not broken, and is read again a few hours later.
+- **Brand facts**: the page's status says **turned our reader away**.
+- **Chat**: Chat says the page answered with an error, and its status.
+- **AI Traffic**: when your home page can't be read, the tracking check keeps its last result.
+- **Action Center**: a cited page that can't be read is left out of the comparison.
+
+## When Site Audit is blocked
+
+Site Audit doesn't read the audited page as AnsvisorBot. It reads it as a browser shows it, through Scrape.do, or Firecrawl when it is set up, from their addresses. When your site answers that read with a block, such as `403` or `429`, or a challenge page, the audit scores nothing and doesn't use one of your audits. A wall that turns this read away may turn AI crawlers away too.
+
+To find what blocked it:
+
+- Look at your firewall or bot protection's event log at the time of the audit, for the page's path. In Cloudflare, open your domain's **Analytics** page and its **Events** tab.
+- Check the challenge and block rules, bot protection and rate limits that cover that page or path.
+- Loosen what blocked the read for that page or path, then audit the page again: the re-run icon on its report, or **Re-audit** on the **Pages** tab.
+
+A rule for `compatible; AnsvisorBot/` doesn't let this read in, since it doesn't come as AnsvisorBot. Allowing AnsvisorBot still helps the reads that do: the AI bot access test, site trust and your site's page list.
+
+<Card title="Site Audit" icon="magnifying-glass" href="/guides/site-audit">
+  What Site Audit checks, including AI bot access.
+</Card>

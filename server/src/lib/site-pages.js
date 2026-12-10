@@ -26,6 +26,7 @@ import { fetchViaScrapeDo, proxyFetcherConfigured } from './audit/fetcher.js';
 import { isExcludedPath } from './page-paths.js';
 import { logger } from './logger.js';
 import { decode, parseSitemap, robotsSitemaps } from './sitemap-xml.js';
+import { USER_AGENT } from './safe-fetch.js';
 
 // Still the page inventory's own exports: its tests read them here.
 export { parseSitemap, robotsSitemaps };
@@ -40,7 +41,6 @@ const MAX_CHILD_SITEMAPS = 20;
 const FETCH_TIMEOUT_MS = 10_000;
 const CONCURRENCY = 5;
 const FIELD_MAX = 300;
-const USER_AGENT = 'Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://ansvisor.com)';
 
 const NON_HTML =
   /\.(pdf|jpe?g|png|gif|webp|svg|ico|mp4|mp3|zip|gz|xml|txt|json|css|js|docx?|xlsx?|pptx?)$/i;

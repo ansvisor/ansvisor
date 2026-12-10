@@ -36,7 +36,8 @@ export const MAX_REDIRECTS = 5;
 const HTML_TYPES = /^\s*(text\/html|application\/xhtml\+xml)\b/i;
 const HTML_ACCEPT = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1';
 
-export const USER_AGENT = 'Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://ansvisor.com)';
+export const USER_AGENT =
+  'Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://docs.ansvisor.com/guides/ansvisor-bot)';
 
 export class PageFetchError extends Error {
   /**
