@@ -218,6 +218,41 @@ describe('SignUpForm: sending', () => {
     );
   });
 
+  it('sends the ad click this browser kept with the account, checked again', async () => {
+    document.cookie = 'ans_ad_click=ft_gclid%3DCj0_abc%26ft_src%3Dgoogle%26ft_med%3Dcpc; Path=/';
+    try {
+      render();
+      await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+      await submit();
+      expect(auth.signUp).toHaveBeenCalledWith({
+        email: 'cal@acme.test',
+        password: 'long enough',
+        options: {
+          data: {
+            full_name: 'Cal Acme',
+            signup_ad_click: 'ft_gclid=Cj0_abc&ft_src=google&ft_med=cpc',
+          },
+        },
+      });
+    } finally {
+      document.cookie = 'ans_ad_click=; Path=/; Max-Age=0';
+    }
+  });
+
+  it('sends no ad click when the kept one fails its rules', async () => {
+    document.cookie = 'ans_ad_click=ft_gclid%3D%253Cb%253E; Path=/';
+    try {
+      render();
+      await fill({ fullName: 'Cal Acme', email: 'cal@acme.test', password: 'long enough' });
+      await submit();
+      expect(auth.signUp).toHaveBeenCalledWith(
+        expect.objectContaining({ options: { data: { full_name: 'Cal Acme' } } }),
+      );
+    } finally {
+      document.cookie = 'ans_ad_click=; Path=/; Max-Age=0';
+    }
+  });
+
   it('says so, and lets the person try again, when Supabase refuses', async () => {
     auth.signUp.mockResolvedValueOnce({ error: new Error('nope') });
     render();

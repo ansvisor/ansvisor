@@ -17,6 +17,12 @@ import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 import { siteConfig } from '@/config/site';
 import { track } from '@/lib/analytics';
 import { stripInviteParams } from '@/lib/analytics-privacy';
+import {
+  SIGNUP_AD_CLICK_KEY,
+  adClickCookieIn,
+  adClickCookieValue,
+  adClickFromCookie,
+} from '@/lib/ga4/config';
 import { cn } from '@/lib/utils';
 
 /**
@@ -62,12 +68,16 @@ export function SignUpForm({
     setState('loading');
     const supabase = createClient();
 
+    // The ad click kept on this browser (AdClickCapture) goes with the
+    // account too, for a confirmation link opened in another browser.
+    const adClick = adClickFromCookie(adClickCookieIn(document.cookie));
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           full_name: fullName,
+          ...(adClick ? { [SIGNUP_AD_CLICK_KEY]: adClickCookieValue(adClick) } : {}),
         },
       },
     });

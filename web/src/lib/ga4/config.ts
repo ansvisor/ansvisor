@@ -152,6 +152,69 @@ export function parseAdClick(get: (name: string) => string | null | undefined): 
   return Object.keys(click).length ? click : null;
 }
 
+/**
+ * The ad click on a page of the app itself (sign-up or sign-in): www's ft_*
+ * when it put them on the link, else what an ad or a link straight to the
+ * app carries, `gclid` (or `gbraid` / `wbraid`) and `utm_*`, with `landing`
+ * (the app page) as its landing page. ft_* win value by value. Each value
+ * passes the same rule as www's; null when none does.
+ */
+export function parseLandingAdClick(
+  get: (name: string) => string | null | undefined,
+  landing: string,
+): AdClick | null {
+  const handed = parseAdClick(get) ?? {};
+  // The first click id that passes the rule: a bad one isn't a sign of an ad.
+  const clickId =
+    [get('gclid'), get('gbraid'), get('wbraid')].find(
+      (value): value is string => typeof value === 'string' && AD_CLICK_RULES.ft_gclid.test(value),
+    ) ?? null;
+  const direct = parseAdClick((param) => {
+    switch (param) {
+      case 'ft_gclid':
+        return clickId;
+      case 'ft_src':
+        return get('utm_source') || (clickId ? 'google' : null);
+      case 'ft_med':
+        return get('utm_medium') || (clickId ? 'cpc' : null);
+      case 'ft_cmp':
+        return get('utm_campaign');
+      default:
+        return null;
+    }
+  });
+  if (!direct && !Object.keys(handed).length) return null;
+  const click: AdClick = { ...direct, ...handed };
+  if (direct && !click.lp) {
+    const lp = parseAdClick((param) => (param === 'ft_lp' ? landing : null))?.lp;
+    if (lp) click.lp = lp;
+  }
+  return click;
+}
+
+/**
+ * Which ad click to keep: the one just read, unless the one kept already has
+ * a click id and it has none (a later visit from a plain link never erases
+ * the ad that brought the person).
+ */
+export function keptAdClick(kept: AdClick | null, incoming: AdClick): AdClick {
+  return kept?.gclid && !incoming.gclid ? kept : incoming;
+}
+
+/** The ad click cookie's value in a `document.cookie` string, or null. */
+export function adClickCookieIn(cookies: string): string | null {
+  for (const part of cookies.split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name !== AD_CLICK_COOKIE) continue;
+    try {
+      return decodeURIComponent(rest.join('='));
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 /** The ad click as the cookie keeps it: the URL's own query form. */
 export function adClickCookieValue(click: AdClick): string {
   const params = new URLSearchParams();
@@ -205,6 +268,12 @@ export function gaClientIdFromCookie(value: string | null | undefined): string |
 export const GA_CLIENT_ID_KEY = 'ga_client_id';
 /** The ad click at sign-up. */
 export const AD_CLICK_KEY = 'ad_click';
+/**
+ * The ad click an e-mail sign-up sends with the account (user_metadata, in
+ * the cookie's query form), for a confirmation link opened in another
+ * browser: the person can edit it, so it is checked again as the cookie is.
+ */
+export const SIGNUP_AD_CLICK_KEY = 'signup_ad_click';
 /** When the browser's sign_up was handed out: once per account. */
 export const GA4_SIGN_UP_KEY = 'ga4_sign_up_at';
 /** When the browser's trial_start was handed out: once per account. */

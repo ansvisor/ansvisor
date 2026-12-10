@@ -171,6 +171,62 @@ describe('sendSignupEventOnce', () => {
     expect(logged()).toEqual([]);
   });
 
+  describe('the ad click: kept with the first claim and sent as ft_*', () => {
+    it("keeps this browser's cookie", async () => {
+      sendSignupEventOnce(signUp(), {
+        adClick: { gclid: 'Cj0_abc', src: 'google', med: 'cpc' },
+        gaClientId: null,
+      });
+      await runLater();
+      expect(meta().ad_click).toEqual({ gclid: 'Cj0_abc', src: 'google', med: 'cpc' });
+      expect(capturePostHog).toHaveBeenCalledWith('signed_up', 'u1', {
+        source: 'email',
+        ft_gclid: 'Cj0_abc',
+        ft_src: 'google',
+        ft_med: 'cpc',
+      });
+    });
+
+    it('else what the e-mail sign-up sent with the account: a link confirmed in another browser', async () => {
+      sendSignupEventOnce(
+        signUp({
+          user_metadata: {
+            full_name: 'Ada Lovelace',
+            signup_ad_click: 'ft_gclid=g-2&ft_src=google&ft_med=cpc&ft_lp=/pricing',
+          },
+        }),
+      );
+      await runLater();
+      expect(meta().ad_click).toEqual({ gclid: 'g-2', src: 'google', med: 'cpc', lp: '/pricing' });
+      expect(capturePostHog).toHaveBeenCalledWith('signed_up', 'u1', {
+        source: 'email',
+        ft_gclid: 'g-2',
+        ft_src: 'google',
+        ft_med: 'cpc',
+        ft_lp: '/pricing',
+      });
+    });
+
+    it("checks the account's copy again, and prefers this browser's cookie", async () => {
+      sendSignupEventOnce(
+        signUp({
+          user_metadata: { signup_ad_click: 'ft_gclid=%3Cb%3E&ft_lp=https://evil.example' },
+        }),
+      );
+      await runLater();
+      expect(meta().ad_click).toBeUndefined();
+      expect(capturePostHog).toHaveBeenCalledWith('signed_up', 'u1', { source: 'email' });
+
+      capturePostHog.mockClear();
+      sendSignupEventOnce(
+        signUp({ id: 'u3', user_metadata: { signup_ad_click: 'ft_src=newsletter' } }),
+        { adClick: { gclid: 'Cj0_abc', src: 'google' }, gaClientId: null },
+      );
+      await runLater();
+      expect(meta().ad_click).toEqual({ gclid: 'Cj0_abc', src: 'google' });
+    });
+  });
+
   it('starts with accounts made from 13 Nov 2026, 00:00 Istanbul time', async () => {
     expect(SIGNUP_EVENT_SINCE).toBe(Date.parse('2026-11-12T21:00:00Z'));
     sendSignupEventOnce(signUp({ created_at: '2026-11-12T20:59:59Z' }));
