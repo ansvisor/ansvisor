@@ -234,6 +234,11 @@
     "close": "Schließen",
     "failed": "Tarif konnte nicht beibehalten werden. Versuchen Sie es unter Einstellungen › Abrechnung erneut."
   },
+  "pausedBrand": {
+    "banner": "Das Tracking für {brand} ist pausiert. Es kommen keine neuen KI-Antworten herein, daher enden die Zahlen mit Beginn der Pause.",
+    "resume": "Tracking fortsetzen",
+    "askAdmin": "Wenden Sie sich an einen Admin Ihres Workspace, um es fortzusetzen."
+  },
   "noCardTrial": {
     "banner": "Kostenlose Testversion · noch {days, plural, one {# Tag} other {# Tage}} · {prompts} Prompts werden auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}} getrackt.",
     "bannerWarn": "Ihre kostenlose Testversion endet in {days, plural, one {# Tag} other {# Tagen}} ({date}). Starten Sie Ihren Tarif, um weiter zu tracken.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} erfasst",
+        "paused": "Pausiert",
         "updatedToday": "Heute aktualisiert",
         "updatedAgo": "Vor {ago} aktualisiert",
         "answersIn": "{current} von {total} eingegangen",
@@ -3010,6 +3016,13 @@
             "no_title": "Die Aufgabe benötigt Text, bevor sie gesendet werden kann.",
             "no_webhook": "Diese Marke hat keinen aktiven Webhook. Richten Sie einen unter Inhalte → Webhook-Einstellungen ein.",
             "webhook_failed": "Der Webhook hat die Aufgabe nicht akzeptiert. Prüfen Sie die Einstellungen und versuchen Sie es erneut."
+          },
+          "confirm": {
+            "title": "Diese Aufgabe an Ihren Workflow senden?",
+            "body": "Sie geht an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+            "bodyNoHost": "Sie geht an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+            "cancel": "Abbrechen",
+            "send": "Senden"
           }
         },
         "regenerate": {
@@ -8610,7 +8623,13 @@
       "usageCap": "Verbraucht die KI-Nutzung Ihres Tarifs: höchstens {cap} Ihres monatlichen KI-Limits pro Durchlauf.",
       "usageAverage": "Seine Durchläufe haben in den letzten 30 Tagen jeweils etwa {average} verbraucht.",
       "ownKey": "Wird über Ihren {provider}-Schlüssel abgerechnet, nicht über die KI-Nutzung Ihres Tarifs.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "estimate": "Schätzung: etwa {estimate} Ihres monatlichen KI-Limits",
+      "estimateLabel": "Wie die Schätzung entsteht",
+      "estimateTip": "{runs, plural, one {Jetzt ausführen startet einen Durchlauf.} other {Jetzt ausführen startet # Durchläufe, einen pro Marke.}} Ein Durchlauf kann mehr oder weniger als der Durchschnitt verbrauchen.",
+      "noEstimate": "Noch keine Schätzung: Es gibt keine Durchläufe aus den letzten 30 Tagen als Grundlage.",
+      "left": "{left} Ihres monatlichen KI-Limits sind noch übrig.",
+      "leftShort": "Nur noch {left} Ihres monatlichen KI-Limits übrig, weniger als die Schätzung."
     },
     "skills": {
       "winback": "Verlorene Zitierungen zurückgewinnen",
@@ -9176,6 +9195,12 @@
       "fit": {
         "siteType": "Für Ihren Website-Typ",
         "role": "Für Ihre Rolle"
+      },
+      "startHere": {
+        "title": "Hier starten",
+        "tipLabel": "Warum diese Agenten",
+        "tip": "Ausgewählt für Ihren Website-Typ, {type}: drei Agenten für den Anfang, keiner braucht eine Verbindung. Alle Agenten stehen in der Liste unten.",
+        "use": "Verwenden"
       }
     },
     "presets": {
@@ -10471,6 +10496,8 @@
       "nextRun": "nächster Durchlauf {date}",
       "nextRunSoon": "nächster Durchlauf innerhalb eines Tages",
       "failed": "{count, plural, one {# Seite konnte} other {# Seiten konnten}} nicht geprüft werden",
+      "noneAudited": "{count, plural, one {Die Seite konnte nicht geprüft werden} other {Keine der # Seiten konnte geprüft werden}}: Ihre Website hat nicht geantwortet oder unseren Reader abgewiesen",
+      "letIn": "So lassen Sie Ansvisor zu",
       "viewPages": "Seiten anzeigen",
       "viewIssues": "Probleme anzeigen →",
       "setUp": "Einrichten",
@@ -10557,6 +10584,8 @@
       "missingLabel": "fehlt",
       "notAnswered": "Ihre Website hat nicht geantwortet; erneute Prüfung in wenigen Minuten.",
       "notAnsweredLabel": "nicht ausgelesen",
+      "walled": "Der Bot-Schutz Ihrer Website hat unseren Reader abgewiesen, daher wurde dies nicht gelesen. <link>AnsvisorBot zulassen</link>",
+      "walledLabel": "blockiert",
       "notCountedLabel": "zählt nicht",
       "open": "Öffnen",
       "openLabel": "{name} öffnen (neuer Tab)",
@@ -10597,6 +10626,26 @@
     "noBrand": "Wählen Sie zuerst eine Marke aus.",
     "urlRequired": "Geben Sie eine URL für das Audit ein.",
     "failed": "Audit fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "failure": {
+      "blocked": {
+        "title": "Ihre Website hat unseren Reader abgewiesen",
+        "body": "Eine Firewall oder ein Bot-Schutz auf Ihrer Website hat das Lesen gestoppt, daher wurde die Seite nicht bewertet. KI-Crawler werden möglicherweise genauso gestoppt."
+      },
+      "notFound": {
+        "title": "Diese Seite gibt es nicht",
+        "body": "Ihre Website hat geantwortet, dass die Seite nicht existiert. Prüfen Sie die Adresse und auditieren Sie dann die richtige Seite."
+      },
+      "noAnswer": {
+        "title": "Ihre Website hat nicht geantwortet",
+        "body": "Sie hat nicht rechtzeitig reagiert oder mit einem Serverfehler geantwortet, daher wurde die Seite nicht bewertet. Versuchen Sie es in einigen Minuten erneut."
+      },
+      "other": {
+        "title": "Das Audit konnte nicht abgeschlossen werden",
+        "body": "Versuchen Sie es in einigen Minuten erneut."
+      },
+      "notCharged": "Dieses Audit wurde nicht auf die Audits Ihres Plans angerechnet.",
+      "guide": "So lassen Sie Ansvisor zu"
+    },
     "takingLongerThanExpected": "Dieses Audit dauert länger als erwartet.",
     "checkAgain": "Erneut prüfen",
     "scoreChange": "{change} seit {date}",
@@ -11545,6 +11594,7 @@
       "lastAnswer": "Letzte Antwort",
       "none": "Noch keine",
       "empty": "In diesem Zeitraum werden noch keine Prompts auf einer KI-Plattform verfolgt.",
+      "emptyPaused": "Das Tracking dieser Marke ist pausiert, daher werden in diesem Zeitraum keine Antworten erwartet.",
       "loadFailed": "Datenqualität konnte nicht geladen werden",
       "footnote": "Erwartet = heute verfolgte Prompts × Standorte × Tage seit dem Hinzufügen des jeweiligen Prompts. Ein Tag ohne Antwort zählt als nicht verfolgt, nie als nicht erwähnt.",
       "pausedNote": "Ein Prompt, der eine Zeit lang pausiert war, kann an diesen Tagen als fehlend erscheinen. Die heutigen Antworten zählen, sobald sie eintreffen, nie als fehlend.",
@@ -15198,8 +15248,8 @@
     "connectWorkflow": "Workflow verbinden",
     "sendConfirm": {
       "title": "{count, plural, one {Diese Chance} other {# Chancen}} an Ihren Workflow senden?",
-      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten.",
-      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten.",
+      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
       "send": "Senden"
     },
     "generateBrief": "Briefing erstellen",
@@ -19988,7 +20038,11 @@
         "trafficSub": "Google Analytics · vs. {month}",
         "trafficNew": "Neu",
         "trafficConnect": "Google Analytics verbinden, um dies zu sehen",
-        "trafficConnectLink": "Verbinden"
+        "trafficConnectLink": "Verbinden",
+        "revenue": "KI-Umsatz über geänderte Seiten",
+        "revenueSub": "{purchases, plural, one {# Kauf} other {# Käufe}} · {month}: {before}",
+        "revenueAbout": "Über den KI-Umsatz",
+        "revenueTip": "Käufe und Kaufumsatz aus KI-Besuchen, die auf den in diesem Monat geänderten Seiten gelandet sind, aus Google Analytics. In der Währung Ihrer Analytics-Property und nicht um andere Änderungen bereinigt."
       },
       "method": {
         "baseline": "Baseline: 14 Tage vor Umsetzung",
@@ -20201,6 +20255,7 @@
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert. Er öffnet den Bericht für Personen in Ihrem Workspace.",
     "copyLinkFailed": "Der Link konnte nicht kopiert werden. Öffnen Sie stattdessen den Bericht und kopieren Sie dessen Adresse.",
+    "share": "Teilen",
     "selectDates": "Wählen Sie ein Start- und Enddatum",
     "templateLabel": "Vorlage",
     "templates": {
@@ -20350,6 +20405,37 @@
     "citationEvidence": "Zitierungsbelege",
     "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind.",
     "newCount": "+{count} neu"
+  },
+  "reportShare": {
+    "title": "Diesen Bericht teilen",
+    "description": "Jeder mit dem Link kann diesen Bericht ohne Anmeldung lesen, bis er abläuft oder Sie ihn deaktivieren. Sonst ist nichts aus Ihrem Workspace sichtbar.",
+    "lasts": "Gültig für",
+    "days": "{days} Tage",
+    "create": "Link erstellen",
+    "newLink": "Neuer Freigabelink",
+    "copy": "Kopieren",
+    "copied": "Link kopiert",
+    "copyFailed": "Der Link konnte nicht kopiert werden. Markieren und kopieren Sie ihn selbst.",
+    "copyNow": "Jetzt kopieren: Wir speichern den Link selbst nicht, daher kann er nicht erneut angezeigt werden. Sie können jederzeit einen neuen erstellen.",
+    "links": "Links zu diesem Bericht",
+    "none": "Noch keine Links.",
+    "made": "Erstellt am {date}",
+    "expires": "läuft am {date} ab",
+    "expired": "abgelaufen",
+    "off": "deaktiviert",
+    "turnOff": "Deaktivieren",
+    "revoked": "Link deaktiviert",
+    "revokeFailed": "Der Link konnte nicht deaktiviert werden. Versuchen Sie es erneut.",
+    "createFailed": "Der Link konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können ihre Berichte teilen.",
+    "public": {
+      "metaTitle": "Geteilter Bericht",
+      "unavailableTitle": "Dieser Berichtslink funktioniert nicht",
+      "unavailableBody": "Er ist vielleicht abgelaufen oder wurde deaktiviert. Bitten Sie den Absender um einen neuen Link.",
+      "failedTitle": "Dieser Bericht konnte nicht geöffnet werden",
+      "failedBody": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
+      "byAnsvisor": "Bericht erstellt mit Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21295,7 +21381,7 @@
         "customStart": "1 Marke und 3.000 Prompts zu Beginn, mehr per Vertrag",
         "allEngines": "Alle Antwort-Engines, Claude per Vertrag",
         "unlimitedContent": "Unbegrenzte Content-Briefings, Chancen und Website-Audits",
-        "ssoSupport": "SSO / SAML, Prioritäts-Support und ein SLA",
+        "ssoSupport": "SSO / SAML auf Anfrage, Prioritäts-Support und ein SLA",
         "invoiceApi": "Rechnungszahlung und API-Zugang",
         "ownKeys": "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter"
       },
@@ -23107,7 +23193,7 @@
       "custom_reports": "Benutzerdefinierte Berichte",
       "api_access": "API-Zugriff",
       "white_label": "White-Label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (auf Anfrage)"
     }
   },
   "marketing": {

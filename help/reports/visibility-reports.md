@@ -1,11 +1,11 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first]
-synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report]
+keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first, share link, read-only link, turn off link]
+synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report, send report to client, public link, link for my board]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -37,7 +37,11 @@ Admins and Managers can rename a report: open its **⋯** menu, choose **Rename*
 
 ## Share or download from the list
 
-Each report's **⋯** menu also has **Copy link** and **Download PDF**. **Copy link** copies the report's address: it opens the report for people in your workspace, who sign in to see it. Reports have no public link, so to send one to a client, download the PDF. **Download PDF** saves the same PDF as the report's own page, with your white label kit if you use one.
+Each report's **⋯** menu also has **Copy link** and **Download PDF**. **Copy link** copies the report's address: it opens the report for people in your workspace, who sign in to see it. To send a report to someone outside your workspace, use **Share** on the report's page. **Download PDF** saves the same PDF as the report's own page, with your white label kit if you use one.
+
+## Share a read-only link
+
+Admins and Managers can send a report to a client or a board without giving them a seat. Open the report, click **Share**, pick how long the link lasts (**7 days**, **30 days** or **90 days**) and click **Create link**. Copy the address right away: Ansvisor keeps only a fingerprint of it, so it can't be shown again, but you can always create another. Anyone with the link reads that report without signing in, can download its PDF, and sees nothing else in your workspace. With white label in use, the shared report carries your agency's look; without it, it says it was made with Ansvisor. Under **Links to this report**, each link shows when it was created and when it expires. **Turn off** stops a link at once; an expired or turned-off link says it no longer works.
 
 ## Templates
 

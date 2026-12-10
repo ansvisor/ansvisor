@@ -234,6 +234,11 @@
     "close": "閉じる",
     "failed": "プランを継続できませんでした。「設定」›「請求」からもう一度お試しください。"
   },
+  "pausedBrand": {
+    "banner": "{brand} のトラッキングは一時停止中です。新しいAI回答は届かないため、数値は一時停止した時点で止まります。",
+    "resume": "トラッキングを再開",
+    "askAdmin": "再開するには、ワークスペースの管理者にお問い合わせください。"
+  },
   "noCardTrial": {
     "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
     "bannerWarn": "無料トライアルはあと{days, plural, other {#日}}（{date}）で終了します。追跡を続けるにはプランを開始してください。",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count}件追跡中",
+        "paused": "一時停止中",
         "updatedToday": "本日更新",
         "updatedAgo": "{ago}に更新",
         "answersIn": "{current} / {total}件完了",
@@ -3010,6 +3016,13 @@
             "no_title": "タスクを送信するにはテキストが必要です。",
             "no_webhook": "このブランドにはアクティブなWebhookがありません。[コンテンツ] → [Webhook設定] で設定してください。",
             "webhook_failed": "Webhookがタスクを受け入れませんでした。設定を確認して、もう一度お試しください。"
+          },
+          "confirm": {
+            "title": "このタスクをワークフローへ送信しますか？",
+            "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
+            "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
+            "cancel": "キャンセル",
+            "send": "送信"
           }
         },
         "regenerate": {
@@ -8599,7 +8612,13 @@
       "usageCap": "プランのAI利用枠を使用します。1回の実行で月間AI利用枠の最大{cap}です。",
       "usageAverage": "過去30日間、1回の実行あたり約{average}を使用しました。",
       "ownKey": "プランのAI利用枠ではなく、お客様の{provider}キーに請求されます。",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "estimate": "見積もり：月間AI利用枠の約{estimate}",
+      "estimateLabel": "見積もりの算出方法",
+      "estimateTip": "{runs, plural, other {今すぐ実行で#回の実行がキューに入ります（ブランドごとに1回）。}}1回の実行で平均より多く、または少なく使用することがあります。",
+      "noEstimate": "まだ見積もりはありません。参考にできる過去30日間の実行がありません。",
+      "left": "月間AI利用枠の残りは{left}です。",
+      "leftShort": "月間AI利用枠の残りは{left}のみで、見積もりを下回っています。"
     },
     "skills": {
       "winback": "失われた引用を取り戻す",
@@ -9165,6 +9184,12 @@
       "fit": {
         "siteType": "あなたのサイトタイプ向け",
         "role": "あなたの役割向け"
+      },
+      "startHere": {
+        "title": "ここから始める",
+        "tipLabel": "これらのエージェントを選んだ理由",
+        "tip": "サイトの種類（{type}）に合わせて選んだ、最初に使う3つのエージェントです。どれも接続の設定は不要です。すべてのエージェントは下の一覧にあります。",
+        "use": "使う"
       }
     },
     "presets": {
@@ -10460,6 +10485,8 @@
       "nextRun": "次回実行: {date}",
       "nextRunSoon": "次回実行: 24時間以内",
       "failed": "{count, plural, other {# ページ}}を監査できませんでした",
+      "noneAudited": "{count, plural, =1 {ページを監査できませんでした} other {# ページのいずれも監査できませんでした}}：サイトから応答がなかったか、読み取りが拒否されました",
+      "letIn": "Ansvisor を許可する方法",
       "viewPages": "ページを表示",
       "viewIssues": "問題を表示 →",
       "setUp": "設定する",
@@ -10546,6 +10573,8 @@
       "missingLabel": "未検出",
       "notAnswered": "サイトから応答がありませんでした。数分後に再確認します。",
       "notAnsweredLabel": "未読み取り",
+      "walled": "サイトのボット対策が読み取りを拒否したため、この項目は読み取れませんでした。<link>AnsvisorBot を許可する</link>",
+      "walledLabel": "ブロック",
       "notCountedLabel": "対象外",
       "open": "開く",
       "openLabel": "{name}を開く（新しいタブ）",
@@ -10586,6 +10615,26 @@
     "noBrand": "最初にブランドを選択してください。",
     "urlRequired": "監査するURLを入力してください。",
     "failed": "監査に失敗しました。もう一度お試しください。",
+    "failure": {
+      "blocked": {
+        "title": "サイトが読み取りを拒否しました",
+        "body": "サイトのファイアウォールまたはボット対策が読み取りを止めたため、ページはスコア化されませんでした。AIクローラーも同じように止められている可能性があります。"
+      },
+      "notFound": {
+        "title": "このページは存在しません",
+        "body": "サイトはこのページが存在しないと応答しました。アドレスを確認してから、正しいページを監査してください。"
+      },
+      "noAnswer": {
+        "title": "サイトから応答がありませんでした",
+        "body": "時間内に応答しなかったか、サーバーエラーを返したため、ページはスコア化されませんでした。数分後にもう一度お試しください。"
+      },
+      "other": {
+        "title": "監査を完了できませんでした",
+        "body": "数分後にもう一度お試しください。"
+      },
+      "notCharged": "この監査はプランの監査回数に含まれていません。",
+      "guide": "Ansvisor を許可する方法"
+    },
     "takingLongerThanExpected": "この監査には通常より時間がかかっています。",
     "checkAgain": "再確認",
     "scoreChange": "{date}以降 {change}",
@@ -11534,6 +11583,7 @@
       "lastAnswer": "最新の回答",
       "none": "まだありません",
       "empty": "この期間、どのAIプラットフォームでもトラッキング中のPromptはまだありません。",
+      "emptyPaused": "このブランドのトラッキングは一時停止中のため、この期間に回答は想定されていません。",
       "loadFailed": "データの健全性を読み込めませんでした",
       "footnote": "想定 = 現在トラッキング中のPrompt × ロケーション × 各Promptを追加してからの日数。回答のない日は「トラッキングなし」として数え、「言及なし」とは数えません。",
       "pausedNote": "しばらく一時停止していたPromptは、その期間が不足として表示されることがあります。今日の回答は届き次第数え、不足とは数えません。",
@@ -15187,8 +15237,8 @@
     "connectWorkflow": "ワークフローを接続",
     "sendConfirm": {
       "title": "{count, plural, other {#件のオポチュニティ}}をワークフローへ送信しますか？",
-      "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。",
-      "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。",
+      "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
+      "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。Ansvisorでは送信を取り消せません。",
       "send": "送信"
     },
     "generateBrief": "ブリーフを作成",
@@ -19977,7 +20027,11 @@
         "trafficSub": "Google Analytics · 前月（{month}）比",
         "trafficNew": "新規",
         "trafficConnect": "確認するにはGoogle Analyticsを連携してください",
-        "trafficConnectLink": "連携"
+        "trafficConnectLink": "連携",
+        "revenue": "変更ページからのAI経由の収益",
+        "revenueSub": "{purchases, plural, other {購入#件}} · {month}: {before}",
+        "revenueAbout": "AI経由の収益について",
+        "revenueTip": "今月変更したページに着地したAI経由の訪問による購入数と購入収益です（Google Analytics）。Analyticsプロパティの通貨で表示され、他の変更の影響は調整していません。"
       },
       "method": {
         "baseline": "ベースライン: 実施前の14日間",
@@ -20190,6 +20244,7 @@
     "copyLink": "リンクをコピー",
     "linkCopied": "リンクをコピーしました。ワークスペースのメンバーがレポートを開けます。",
     "copyLinkFailed": "リンクをコピーできませんでした。レポートを開いてアドレスをコピーしてください。",
+    "share": "共有",
     "selectDates": "開始日と終了日を選択してください",
     "templateLabel": "テンプレート",
     "templates": {
@@ -20339,6 +20394,37 @@
     "citationEvidence": "引用の根拠",
     "citationEvidenceDescription": "この期間にAIの回答が最も多く引用したURLと、それらを表示させた追跡対象のPromptです。",
     "newCount": "新規 +{count}"
+  },
+  "reportShare": {
+    "title": "このレポートを共有",
+    "description": "リンクを知っている人は、期限切れになるかオフにするまで、サインインせずにこのレポートを閲覧できます。ワークスペースのほかの内容は見えません。",
+    "lasts": "リンクの有効期間",
+    "days": "{days}日間",
+    "create": "リンクを作成",
+    "newLink": "新しい共有リンク",
+    "copy": "コピー",
+    "copied": "リンクをコピーしました",
+    "copyFailed": "リンクをコピーできませんでした。選択してご自身でコピーしてください。",
+    "copyNow": "今すぐコピーしてください。リンク自体は保存しないため、再表示できません。新しいリンクはいつでも作成できます。",
+    "links": "このレポートのリンク",
+    "none": "まだリンクはありません。",
+    "made": "{date}に作成",
+    "expires": "{date}に期限切れ",
+    "expired": "期限切れ",
+    "off": "オフ",
+    "turnOff": "オフにする",
+    "revoked": "リンクをオフにしました",
+    "revokeFailed": "リンクをオフにできませんでした。もう一度お試しください。",
+    "createFailed": "リンクを作成できませんでした。もう一度お試しください。",
+    "notAllowed": "このブランドへのアクセス権を持つAdminとManagerだけがレポートを共有できます。",
+    "public": {
+      "metaTitle": "共有レポート",
+      "unavailableTitle": "このレポートのリンクは使えません",
+      "unavailableBody": "期限切れか、オフにされた可能性があります。送信者に新しいリンクを依頼してください。",
+      "failedTitle": "このレポートを開けませんでした",
+      "failedBody": "こちら側で問題が発生しました。数分後にもう一度お試しください。",
+      "byAnsvisor": "Ansvisorで作成したレポート"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21284,7 +21370,7 @@
         "customStart": "最初は1ブランドと3,000 Prompts、追加は契約により対応",
         "allEngines": "すべての回答エンジンに対応、Claudeは契約により対応",
         "unlimitedContent": "コンテンツブリーフ、機会、サイト監査が無制限",
-        "ssoSupport": "SSO / SAML、優先サポート、SLA",
+        "ssoSupport": "SSO / SAML（ご要望に応じて）、優先サポート、SLA",
         "invoiceApi": "請求書払いとAPIアクセス",
         "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter"
       },
@@ -23096,7 +23182,7 @@
       "custom_reports": "カスタムレポート",
       "api_access": "APIアクセス",
       "white_label": "ホワイトレーベル",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML（ご要望に応じて）"
     }
   },
   "marketing": {

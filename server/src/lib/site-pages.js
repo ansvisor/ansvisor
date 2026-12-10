@@ -15,9 +15,12 @@
  * site_sitemap_urls (00581), unread: similar pages and category pages are
  * matched on them too (sitemapPages). For each,
  * only the title, meta description and first heading are read, and a page is
- * re-read every 30 days. Pages are asked for directly; only a page that
- * answers with a block (403, 429, a bot challenge) goes through Scrape.do,
- * unrendered, so most sites cost no credits at all.
+ * re-read every 30 days. Pages, robots.txt and the sitemaps are asked for
+ * directly, through safe-fetch: a brand's domain and the addresses its files
+ * list are a person's to set, so only public addresses are read, each
+ * redirect checked again. Only a page that answers with a block (403, 429, a
+ * bot challenge) goes through Scrape.do, unrendered, so most sites cost no
+ * credits at all.
  */
 
 import { gunzipSync } from 'node:zlib';
@@ -25,6 +28,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { fetchViaScrapeDo, proxyFetcherConfigured } from './audit/fetcher.js';
 import { isExcludedPath } from './page-paths.js';
 import { logger } from './logger.js';
+import { PageFetchError, fetchPage } from './safe-fetch.js';
 import { decode, parseSitemap, robotsSitemaps } from './sitemap-xml.js';
 
 // Still the page inventory's own exports: its tests read them here.
@@ -40,7 +44,15 @@ const MAX_CHILD_SITEMAPS = 20;
 const FETCH_TIMEOUT_MS = 10_000;
 const CONCURRENCY = 5;
 const FIELD_MAX = 300;
-const USER_AGENT = 'Mozilla/5.0 (compatible; AnsvisorBot/1.0; +https://ansvisor.com)';
+/** The most of a robots.txt read (RFC 9309 asks crawlers to read 500 KiB). */
+const ROBOTS_MAX_BYTES = 512 * 1024;
+/** The most of a sitemap read: its start lists more pages than MAX_SITEMAP_URLS. */
+const SITEMAP_MAX_BYTES = 10 * 1024 * 1024;
+/** A gzipped sitemap, at most, and what it may open to (the sitemap protocol's 50 MB). */
+const SITEMAP_GZ_MAX_BYTES = 10 * 1024 * 1024;
+const SITEMAP_OPENED_MAX_BYTES = 50 * 1024 * 1024;
+const SITEMAP_ACCEPT = 'application/xml,text/xml;q=0.9,*/*;q=0.8';
+const ANY_TYPE = /(?:)/;
 
 const NON_HTML =
   /\.(pdf|jpe?g|png|gif|webp|svg|ico|mp4|mp3|zip|gz|xml|txt|json|css|js|docx?|xlsx?|pptx?)$/i;
@@ -227,30 +239,76 @@ async function writeSitemapUrls(brandId, rows, stamp) {
 
 // ─── Fetching ────────────────────────────────────────────────────────────────
 
-async function fetchDirect(url, { binary = false } = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+/** How each kind of file is read: its types, its size limit, and whether as text. */
+const READS = {
+  // A page's head is all that's read of it: its start is enough.
+  page: { truncate: true },
+  robots: { types: ANY_TYPE, accept: 'text/plain', maxBytes: ROBOTS_MAX_BYTES, truncate: true },
+  sitemap: {
+    types: ANY_TYPE,
+    accept: SITEMAP_ACCEPT,
+    maxBytes: SITEMAP_MAX_BYTES,
+    truncate: true,
+  },
+  // Whole or not at all: a gzipped file cut short doesn't open.
+  'sitemap-gz': {
+    types: ANY_TYPE,
+    accept: SITEMAP_ACCEPT,
+    maxBytes: SITEMAP_GZ_MAX_BYTES,
+    raw: true,
+  },
+};
+
+/**
+ * One direct read, through safe-fetch: public addresses only, checked again
+ * on every redirect, on the standard web ports, with a time and a size limit.
+ * Its status and body; or not ok, with an error answer's status, so a bot
+ * wall is still told from a miss (looksBlocked), else 0 (no answer, too slow,
+ * an address that isn't public, not a web page).
+ *
+ * @param {string} url
+ * @param {{ kind?: keyof typeof READS, lookup?: Function, ports?: string[] }} [opts]
+ *   `kind` the file read (READS); `lookup` and `ports` reach a local server
+ *   in tests, as safe-fetch's.
+ * @returns {Promise<{ ok: boolean, status: number, body: string|Buffer }>} body:
+ *   a 'sitemap-gz' read's bytes, else text ('' when not ok)
+ */
+export async function fetchDirect(url, { kind = 'page', lookup, ports } = {}) {
   try {
-    const res = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xml;q=0.9,*/*;q=0.8' },
-      redirect: 'follow',
-      signal: controller.signal,
+    const res = await fetchPage(url, {
+      timeoutMs: FETCH_TIMEOUT_MS,
+      ...READS[kind],
+      lookup,
+      ports,
     });
-    const body = binary ? Buffer.from(await res.arrayBuffer()) : await res.text();
-    return { ok: res.ok, status: res.status, body };
-  } catch {
-    return { ok: false, status: 0, body: binary ? Buffer.alloc(0) : '' };
-  } finally {
-    clearTimeout(timer);
+    return { ok: true, status: res.status, body: res.body ?? res.html };
+  } catch (err) {
+    const status = err instanceof PageFetchError && err.code === 'http_error' ? err.status : 0;
+    return { ok: false, status: status ?? 0, body: '' };
   }
 }
 
-async function fetchSitemap(url) {
-  const gz = /\.gz$/i.test(new URL(url).pathname);
-  const res = await fetchDirect(url, { binary: gz });
-  if (!res.ok) return null;
+/**
+ * A sitemap's XML, or null when it can't be read. A .gz one is opened here,
+ * unless its server already sent it opened (Content-Encoding: gzip).
+ *
+ * @param {string} url
+ * @param {{ lookup?: Function, ports?: string[] }} [opts] as fetchDirect's
+ */
+export async function fetchSitemap(url, opts = {}) {
+  let gz;
   try {
-    return gz ? gunzipSync(res.body).toString('utf8') : res.body;
+    gz = /\.gz$/i.test(new URL(url).pathname);
+  } catch {
+    return null;
+  }
+  const res = await fetchDirect(url, { ...opts, kind: gz ? 'sitemap-gz' : 'sitemap' });
+  if (!res.ok) return null;
+  if (!gz) return res.body;
+  const bytes = res.body;
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes.toString('utf8');
+  try {
+    return gunzipSync(bytes, { maxOutputLength: SITEMAP_OPENED_MAX_BYTES }).toString('utf8');
   } catch {
     return null;
   }
@@ -258,7 +316,7 @@ async function fetchSitemap(url) {
 
 /** Page entries from the site's sitemaps, following one level of sitemap index. */
 async function readSitemaps(domain) {
-  const robots = await fetchDirect(`https://${domain}/robots.txt`);
+  const robots = await fetchDirect(`https://${domain}/robots.txt`, { kind: 'robots' });
   let queue = robots.ok ? robotsSitemaps(robots.body) : [];
   if (!queue.length)
     queue = [`https://${domain}/sitemap.xml`, `https://${domain}/sitemap_index.xml`];

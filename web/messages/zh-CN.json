@@ -234,6 +234,11 @@
     "close": "关闭",
     "failed": "无法保留方案。请前往“设置 › 账单”重试。"
   },
+  "pausedBrand": {
+    "banner": "{brand} 的追踪已暂停。不会再收到新的 AI 回答，因此数据停留在暂停开始时。",
+    "resume": "恢复追踪",
+    "askAdmin": "如需恢复，请联系工作区管理员。"
+  },
   "noCardTrial": {
     "banner": "免费试用 · 剩余 {days, plural, other {# 天}} · 正在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。",
     "bannerWarn": "您的免费试用将在 {days, plural, other {# 天}}后（{date}）结束。开始方案即可继续跟踪。",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "已追踪 {count} 项",
+        "paused": "已暂停",
         "updatedToday": "今日已更新",
         "updatedAgo": "更新于 {ago}",
         "answersIn": "已获取 {current}/{total}",
@@ -3010,6 +3016,13 @@
             "no_title": "任务需要先填写文本才能发送。",
             "no_webhook": "该品牌没有已启用的 Webhook。请在“内容 → Webhook 设置”中进行配置。",
             "webhook_failed": "Webhook 未接收该任务。请检查其设置后重试。"
+          },
+          "confirm": {
+            "title": "要将此任务发送到您的工作流吗？",
+            "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+            "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+            "cancel": "取消",
+            "send": "发送"
           }
         },
         "regenerate": {
@@ -8548,7 +8561,13 @@
       "usageCap": "消耗您套餐的 AI 用量：每次运行最多占每月 AI 额度的 {cap}。",
       "usageAverage": "过去 30 天内，每次运行约消耗 {average}。",
       "ownKey": "费用计入您的 {provider} 密钥，而非套餐的 AI 用量。",
-      "cancel": "取消"
+      "cancel": "取消",
+      "estimate": "估算：约占每月 AI 额度的 {estimate}",
+      "estimateLabel": "估算方式",
+      "estimateTip": "{runs, plural, other {立即运行会排入 # 次运行，每个品牌一次。}}每次运行的用量可能高于或低于平均值。",
+      "noEstimate": "暂无估算：过去 30 天内没有可参考的运行。",
+      "left": "每月 AI 额度还剩 {left}。",
+      "leftShort": "每月 AI 额度仅剩 {left}，低于估算。"
     },
     "skills": {
       "winback": "赢回丢失的引用",
@@ -9114,6 +9133,12 @@
       "fit": {
         "siteType": "适合您的网站类型",
         "role": "适合您的角色"
+      },
+      "startHere": {
+        "title": "从这里开始",
+        "tipLabel": "为何推荐这些智能体",
+        "tip": "根据您的网站类型（{type}）挑选：三个入门智能体，均无需设置连接。所有智能体都在下方列表中。",
+        "use": "使用"
       }
     },
     "presets": {
@@ -10409,6 +10434,8 @@
       "nextRun": "下次运行时间：{date}",
       "nextRunSoon": "将于一天内再次运行",
       "failed": "有 {count, plural, other {# 个页面}}无法审核",
+      "noneAudited": "{count, plural, =1 {无法审核该页面} other {# 个页面均无法审核}}：您的网站未响应或拒绝了我们的读取",
+      "letIn": "如何允许 Ansvisor 访问",
       "viewPages": "查看页面",
       "viewIssues": "查看问题 →",
       "setUp": "设置",
@@ -10495,6 +10522,8 @@
       "missingLabel": "缺失",
       "notAnswered": "您的网站未响应；几分钟后将再次检查。",
       "notAnsweredLabel": "未读取",
+      "walled": "您网站的机器人防护拒绝了我们的读取，因此此项未被读取。<link>允许 AnsvisorBot</link>",
+      "walledLabel": "已拦截",
       "notCountedLabel": "不计入",
       "open": "打开",
       "openLabel": "打开 {name}（新标签页）",
@@ -10535,6 +10564,26 @@
     "noBrand": "请先选择一个品牌。",
     "urlRequired": "请输入要审计的 URL。",
     "failed": "审计失败。请重试。",
+    "failure": {
+      "blocked": {
+        "title": "您的网站拒绝了我们的读取",
+        "body": "您网站上的防火墙或机器人防护阻止了读取，因此该页面未被评分。AI 爬虫可能也会被以同样方式阻止。"
+      },
+      "notFound": {
+        "title": "此页面不存在",
+        "body": "您的网站回复该页面不存在。请检查地址，然后审核正确的页面。"
+      },
+      "noAnswer": {
+        "title": "您的网站未响应",
+        "body": "网站未及时响应或返回了服务器错误，因此该页面未被评分。请几分钟后重试。"
+      },
+      "other": {
+        "title": "审核未能完成",
+        "body": "请几分钟后重试。"
+      },
+      "notCharged": "此次审核未计入您套餐的审核次数。",
+      "guide": "如何允许 Ansvisor 访问"
+    },
     "takingLongerThanExpected": "此审计耗时超出预期。",
     "checkAgain": "重新检查",
     "scoreChange": "自 {date} 以来 {change}",
@@ -11483,6 +11532,7 @@
       "lastAnswer": "最近回答",
       "none": "暂无",
       "empty": "此时间段内尚无任何 AI 平台上跟踪的 Prompt。",
+      "emptyPaused": "此品牌的追踪已暂停，因此该时间段内不会有回答。",
       "loadFailed": "无法加载数据健康度",
       "footnote": "预期 = 当前跟踪的 Prompt × 地区 × 每个 Prompt 添加以来的天数。没有回答的日子算作未跟踪，绝不算作未提及。",
       "pausedNote": "暂停过一段时间的 Prompt 在那些日子可能显示为缺失。今天的回答到达后即计入，绝不算作缺失。",
@@ -15136,8 +15186,8 @@
     "connectWorkflow": "连接工作流",
     "sendConfirm": {
       "title": "要将 {count, plural, other {# 个机会}}发送到您的工作流吗？",
-      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。",
-      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。",
+      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
       "send": "发送"
     },
     "generateBrief": "生成简报",
@@ -19926,7 +19976,11 @@
         "trafficSub": "Google Analytics · 环比 {month}",
         "trafficNew": "新增",
         "trafficConnect": "关联 Google Analytics 即可查看",
-        "trafficConnectLink": "连接"
+        "trafficConnectLink": "连接",
+        "revenue": "已修改页面带来的 AI 收入",
+        "revenueSub": "{purchases, plural, other {# 次购买}} · {month}：{before}",
+        "revenueAbout": "关于 AI 收入",
+        "revenueTip": "本月已修改页面上来自 AI 访问的购买次数和购买收入（来自 Google Analytics）。以您的 Analytics 媒体资源币种显示，未针对其他变更进行调整。"
       },
       "method": {
         "baseline": "基准：发布前 14 天",
@@ -20139,6 +20193,7 @@
     "copyLink": "复制链接",
     "linkCopied": "链接已复制。工作区内的成员可通过它打开该报告。",
     "copyLinkFailed": "无法复制链接。请打开报告并复制其地址。",
+    "share": "分享",
     "selectDates": "选择开始和结束日期",
     "templateLabel": "模板",
     "templates": {
@@ -20288,6 +20343,37 @@
     "citationEvidence": "引用佐证",
     "citationEvidenceDescription": "在此期间 AI 回答最常引用的 URL，以及浮现这些引用的受跟踪 Prompts。",
     "newCount": "新增 {count}"
+  },
+  "reportShare": {
+    "title": "分享此报告",
+    "description": "持有链接的任何人无需登录即可查看此报告，直到链接过期或你将其关闭。他们看不到你工作区中的其他内容。",
+    "lasts": "链接有效期",
+    "days": "{days} 天",
+    "create": "创建链接",
+    "newLink": "新的分享链接",
+    "copy": "复制",
+    "copied": "链接已复制",
+    "copyFailed": "无法复制链接。请选中后自行复制。",
+    "copyNow": "请立即复制：我们不保存链接本身，因此无法再次显示。你随时可以创建新链接。",
+    "links": "此报告的链接",
+    "none": "暂无链接。",
+    "made": "创建于 {date}",
+    "expires": "{date} 过期",
+    "expired": "已过期",
+    "off": "已关闭",
+    "turnOff": "关闭",
+    "revoked": "链接已关闭",
+    "revokeFailed": "无法关闭链接。请重试。",
+    "createFailed": "无法创建链接。请重试。",
+    "notAllowed": "只有可访问此品牌的 Admin 和 Manager 才能分享其报告。",
+    "public": {
+      "metaTitle": "分享的报告",
+      "unavailableTitle": "此报告链接无法使用",
+      "unavailableBody": "它可能已过期或已被关闭。请向发送者索取新链接。",
+      "failedTitle": "无法打开此报告",
+      "failedBody": "我们这边出了问题。请几分钟后重试。",
+      "byAnsvisor": "使用 Ansvisor 制作的报告"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21233,7 +21319,7 @@
         "customStart": "起步包含 1 个品牌和 3,000 个 Prompts，更多可通过合同约定",
         "allEngines": "所有答案引擎，Claude 需通过合同约定",
         "unlimitedContent": "不限量的内容简报、优化机会和网站审核",
-        "ssoSupport": "SSO / SAML、优先支持和 SLA",
+        "ssoSupport": "按需提供 SSO / SAML、优先支持和 SLA",
         "invoiceApi": "发票结算和 API 访问",
         "ownKeys": "使用您自己的 AI 密钥：OpenAI、Anthropic、Google、Azure 或 OpenRouter"
       },
@@ -23045,7 +23131,7 @@
       "custom_reports": "自定义报告",
       "api_access": "API 访问权限",
       "white_label": "白标支持",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML（按需提供）"
     }
   },
   "marketing": {

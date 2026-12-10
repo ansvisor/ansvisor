@@ -48,20 +48,22 @@ vi.mock('@/components/action-center/agent-work-gear', () => ({
 }));
 // The brand on screen; a test switches it and draws again.
 let activeBrandId = 'b1';
+// Whether the brand on screen tracks: a test pauses it and draws again.
+let brandActive = true;
 const { setActiveBrand } = vi.hoisted(() => ({ setActiveBrand: vi.fn() }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (
     selector: (state: {
       activeBrandId: string;
-      brands: { id: string; name: string }[];
+      brands: { id: string; name: string; isActive: boolean }[];
       setActiveBrand: (id: string) => void;
     }) => unknown,
   ) =>
     selector({
       activeBrandId,
       brands: [
-        { id: 'b1', name: 'Brewline Coffee' },
-        { id: 'b2', name: 'Other Roasters' },
+        { id: 'b1', name: 'Brewline Coffee', isActive: brandActive },
+        { id: 'b2', name: 'Other Roasters', isActive: true },
       ],
       setActiveBrand,
     }),
@@ -700,6 +702,16 @@ describe('Action Center › Today', () => {
     expect(titles()).toEqual(['Waiting for you', 'Since yesterday', 'Finish setting up']);
     expect(text('[data-loop-step="results"]')).toBe('5 · Results—');
     expect(text('[data-loop-step="prompts"]')).toBe('1 · Prompts12 tracked');
+  });
+
+  it('says Paused for a paused brand’s prompts, not 0 tracked', async () => {
+    brandActive = false;
+    try {
+      await draw();
+      expect(text('[data-loop-step="prompts"]')).toBe('1 · PromptsPaused');
+    } finally {
+      brandActive = true;
+    }
   });
 
   it('says so when nothing is in focus', async () => {

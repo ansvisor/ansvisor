@@ -234,6 +234,11 @@
     "close": "Close",
     "failed": "Couldn't keep the plan. Try again from Settings › Billing."
   },
+  "pausedBrand": {
+    "banner": "Tracking is paused for {brand}. No new AI answers come in, so the numbers stop where the pause began.",
+    "resume": "Resume tracking",
+    "askAdmin": "To resume it, ask an admin of your workspace."
+  },
   "noCardTrial": {
     "banner": "Free trial · {days, plural, one {# day} other {# days}} left · tracking {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}.",
     "bannerWarn": "Your free trial ends in {days, plural, one {# day} other {# days}} ({date}). Start your plan to keep tracking.",
@@ -1269,6 +1274,7 @@
         },
         "none": "—",
         "tracked": "{count} tracked",
+        "paused": "Paused",
         "updatedToday": "Updated today",
         "updatedAgo": "Updated {ago}",
         "answersIn": "{current} of {total} in",
@@ -3011,6 +3017,13 @@
             "no_title": "The task needs text before it can be sent.",
             "no_webhook": "This brand has no active webhook. Set one up in Content → Webhook Settings.",
             "webhook_failed": "The webhook didn't accept the task. Check its settings and try again."
+          },
+          "confirm": {
+            "title": "Send this task to your workflow?",
+            "body": "It goes to your webhook at {host}, and your workflow can act on it right away. Ansvisor can't undo the send.",
+            "bodyNoHost": "It goes to your connected webhook, and your workflow can act on it right away. Ansvisor can't undo the send.",
+            "cancel": "Cancel",
+            "send": "Send"
           }
         },
         "regenerate": {
@@ -8240,7 +8253,13 @@
       "usageCap": "Uses your plan's AI usage: at most {cap} of your monthly AI limit a run.",
       "usageAverage": "Its runs used about {average} each over the last 30 days.",
       "ownKey": "Billed to your {provider} key, not your plan's AI usage.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "estimate": "Estimate: about {estimate} of your monthly AI limit",
+      "estimateLabel": "How the estimate is made",
+      "estimateTip": "{runs, plural, one {Run now queues one run.} other {Run now queues # runs, one a brand.}} A run can use more or less than the average.",
+      "noEstimate": "No estimate yet: it has no runs in the last 30 days to go by.",
+      "left": "{left} of your monthly AI limit is left.",
+      "leftShort": "Only {left} of your monthly AI limit is left, less than the estimate."
     },
     "skills": {
       "winback": "Win back lost citations",
@@ -8806,6 +8825,12 @@
       "fit": {
         "siteType": "For your site type",
         "role": "For your role"
+      },
+      "startHere": {
+        "title": "Start here",
+        "tipLabel": "Why these agents",
+        "tip": "Picked for your site type, {type}: three agents to begin with, none needing a connection to set up. Every agent is in the list below.",
+        "use": "Use"
       }
     },
     "presets": {
@@ -10097,6 +10122,8 @@
       "nextRun": "next run {date}",
       "nextRunSoon": "next run within a day",
       "failed": "{count, plural, one {# page} other {# pages}} couldn't be audited",
+      "noneAudited": "{count, plural, one {The page couldn’t be audited} other {None of the # pages could be audited}}: your site didn’t answer or turned our reader away",
+      "letIn": "How to let Ansvisor in",
       "viewPages": "View pages",
       "viewIssues": "View issues →",
       "setUp": "Set up",
@@ -10183,6 +10210,8 @@
       "missingLabel": "missing",
       "notAnswered": "Your site didn't answer; checking again in a few minutes.",
       "notAnsweredLabel": "not read",
+      "walled": "Your site’s bot protection turned our reader away, so this wasn’t read. <link>Let AnsvisorBot in</link>",
+      "walledLabel": "blocked",
       "notCountedLabel": "not counted",
       "open": "Open",
       "openLabel": "Open the {name} (new tab)",
@@ -10225,6 +10254,26 @@
     "noBrand": "Select a brand first.",
     "urlRequired": "Enter a URL to audit.",
     "failed": "Audit failed. Please try again.",
+    "failure": {
+      "blocked": {
+        "title": "Your site turned our reader away",
+        "body": "A firewall or bot protection on your site stopped the read, so the page wasn’t scored. AI crawlers may be stopped the same way."
+      },
+      "notFound": {
+        "title": "This page isn’t there",
+        "body": "Your site answered that the page doesn’t exist. Check the address, then audit the right one."
+      },
+      "noAnswer": {
+        "title": "Your site didn’t answer",
+        "body": "It didn’t respond in time, or answered with a server error, so the page wasn’t scored. Try again in a few minutes."
+      },
+      "other": {
+        "title": "The audit couldn’t finish",
+        "body": "Try again in a few minutes."
+      },
+      "notCharged": "This audit didn’t use one of your plan’s audits.",
+      "guide": "How to let Ansvisor in"
+    },
     "takingLongerThanExpected": "This audit is taking longer than expected.",
     "checkAgain": "Check again",
     "scoreChange": "{change} since {date}",
@@ -11177,6 +11226,7 @@
       "lastAnswer": "Last answer",
       "none": "None yet",
       "empty": "No tracked Prompts on any AI platform in this window yet.",
+      "emptyPaused": "Tracking is paused for this brand, so no answers are expected in this window.",
       "loadFailed": "Couldn't load data health",
       "footnote": "Expected = today's tracked prompts × locations × days since each prompt was added. A day with no answer counts as not tracked, never as not mentioned.",
       "pausedNote": "A prompt paused for a while can show as missing on those days. Today's answers count as they arrive, never as missing.",
@@ -14807,8 +14857,8 @@
     "connectWorkflow": "Connect a workflow",
     "sendConfirm": {
       "title": "Send {count, plural, one {this opportunity} other {# opportunities}} to your workflow?",
-      "body": "{count, plural, one {It goes} other {They go}} to your webhook at {host}, and your workflow can act on {count, plural, one {it} other {them}} right away.",
-      "bodyNoHost": "{count, plural, one {It goes} other {They go}} to your connected webhook, and your workflow can act on {count, plural, one {it} other {them}} right away.",
+      "body": "{count, plural, one {It goes} other {They go}} to your webhook at {host}, and your workflow can act on {count, plural, one {it} other {them}} right away. Ansvisor can't undo the send.",
+      "bodyNoHost": "{count, plural, one {It goes} other {They go}} to your connected webhook, and your workflow can act on {count, plural, one {it} other {them}} right away. Ansvisor can't undo the send.",
       "send": "Send"
     },
     "generateBrief": "Build brief",
@@ -19591,7 +19641,11 @@
         "trafficSub": "Google Analytics · vs {month}",
         "trafficNew": "New",
         "trafficConnect": "Connect Google Analytics to see it",
-        "trafficConnectLink": "Connect"
+        "trafficConnectLink": "Connect",
+        "revenue": "AI revenue from changed pages",
+        "revenueSub": "{purchases, plural, one {# purchase} other {# purchases}} · {month}: {before}",
+        "revenueAbout": "About AI revenue",
+        "revenueTip": "Purchases and purchase revenue from AI visits that landed on this month's changed pages, from Google Analytics. Shown in your Analytics currency and not adjusted for other changes."
       },
       "method": {
         "baseline": "Baseline: 14 days before ship",
@@ -19804,6 +19858,7 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied. It opens the report for people in your workspace.",
     "copyLinkFailed": "Couldn't copy the link. Open the report and copy its address instead.",
+    "share": "Share",
     "selectDates": "Pick a start and end date",
     "templateLabel": "Template",
     "templates": {
@@ -19953,6 +20008,37 @@
     "citationEvidence": "Citation Evidence",
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
     "newCount": "+{count} new"
+  },
+  "reportShare": {
+    "title": "Share this report",
+    "description": "Anyone with the link can read this report without signing in, until it expires or you turn it off. They see nothing else in your workspace.",
+    "lasts": "Link lasts",
+    "days": "{days} days",
+    "create": "Create link",
+    "newLink": "New share link",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy the link. Select it and copy it yourself.",
+    "copyNow": "Copy it now: we don't keep the link itself, so it can't be shown again. You can always create a new one.",
+    "links": "Links to this report",
+    "none": "No links yet.",
+    "made": "Created {date}",
+    "expires": "expires {date}",
+    "expired": "expired",
+    "off": "turned off",
+    "turnOff": "Turn off",
+    "revoked": "Link turned off",
+    "revokeFailed": "Couldn't turn the link off. Try again.",
+    "createFailed": "Couldn't create the link. Try again.",
+    "notAllowed": "Only Admins and Managers with access to this brand can share its reports.",
+    "public": {
+      "metaTitle": "Shared report",
+      "unavailableTitle": "This report link doesn't work",
+      "unavailableBody": "It may have expired or been turned off. Ask the person who sent it for a new link.",
+      "failedTitle": "This report couldn't be opened",
+      "failedBody": "Something went wrong on our side. Try again in a few minutes.",
+      "byAnsvisor": "Report made with Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -20903,7 +20989,7 @@
         "customStart": "1 brand and 3,000 prompts to start, more by contract",
         "allEngines": "Every answer engine, Claude by contract",
         "unlimitedContent": "Unlimited content briefs, opportunities and site audits",
-        "ssoSupport": "SSO / SAML, priority support and an SLA",
+        "ssoSupport": "SSO / SAML on request, priority support and an SLA",
         "invoiceApi": "Invoice billing and API access",
         "ownKeys": "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
       },
@@ -22715,7 +22801,7 @@
       "custom_reports": "Custom Reports",
       "api_access": "API Access",
       "white_label": "White Label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (on request)"
     }
   },
   "marketing": {

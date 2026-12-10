@@ -3,7 +3,8 @@ import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { parseRecurringRule, type RruleDay } from './agent-schedule';
 import type { AgentListView, AgentStatus } from './agent-rules';
-import type { AgentOutcome, AgentTriggerView } from './agents';
+import type { AgentOutcome, AgentTriggerView, AgentUsageView } from './agents';
+import type { AiUsage } from '@/lib/billing/ai-usage';
 
 /**
  * Chat › Agents as the browser shows it (CHAT-21 §B, §C; CHAT-27 items
@@ -63,6 +64,44 @@ export function barWidth(share: number): number {
 /** What runs used on average: the share over the runs that spent anything. */
 export function averageShare(share: number, runs: number): number {
   return runs > 0 ? share / runs : 0;
+}
+
+/**
+ * Run now's estimate (UX-03), as shares of the monthly AI limit: what the
+ * agent's runs used on average over the last 30 days, times the runs it
+ * queues (one a brand). `none` when it has no run that used any in that
+ * time; null when there is nothing to estimate: its own key pays, it's an
+ * Operator (whose budget is a day's), or its use isn't metered or couldn't
+ * be read. Never more than its runs' history says: an estimate, not a cap.
+ */
+export type RunNowEstimate =
+  | { kind: 'share'; share: number; perRun: number; runs: number }
+  | { kind: 'none' }
+  | null;
+
+export function runNowEstimate(ask: {
+  usage30d?: AgentUsageView | null;
+  runBrands?: number;
+  keyProvider?: string | null;
+  operator?: unknown;
+}): RunNowEstimate {
+  const usage = ask.usage30d;
+  if (!usage || ask.keyProvider || ask.operator) return null;
+  if (usage.runs <= 0 || !(usage.share > 0)) return { kind: 'none' };
+  const perRun = averageShare(usage.share, usage.runs);
+  const runs = Math.max(1, ask.runBrands ?? 1);
+  return { kind: 'share', share: perRun * runs, perRun, runs };
+}
+
+/**
+ * What is left of the monthly AI limit this period, as a share (0–1), from
+ * the header meter's read: undefined while it's read, null when nothing is
+ * metered (self-hosted, no active plan, a plan without a limit).
+ */
+export function aiLimitLeft(usage: AiUsage | null | undefined): number | null | undefined {
+  if (usage === undefined) return undefined;
+  if (!usage || usage.unlimited || usage.percentUsed === null) return null;
+  return Math.max(0, 100 - usage.percentUsed) / 100;
 }
 
 /** The last 30 days' outcomes that happened, in vocabulary order. */

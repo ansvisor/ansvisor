@@ -45,9 +45,9 @@ vi.mock('@/lib/actions/action-center', () => server);
 vi.mock('@/lib/actions/content-drafts', () => drafts);
 vi.mock('@/lib/actions/action-task-check', () => taskCheck);
 vi.mock('sonner', () => ({ toast }));
-// The brand has an active webhook (AC-004).
+// The brand has an active webhook (AC-004), at hooks.zapier.com.
 const taskSend = vi.hoisted(() => ({
-  hasActiveWebhook: vi.fn(async () => true),
+  getTaskWebhook: vi.fn(async () => ({ ready: true, host: 'hooks.zapier.com' })),
   sendActionTask: vi.fn(),
 }));
 vi.mock('@/lib/actions/action-task-send', () => taskSend);
@@ -813,6 +813,59 @@ describe('ActionDrawer Check now (AC-010)', () => {
     await openTask();
     expect(button('Check now')).toBeDefined();
     expect(button('Send to webhook')).toBeUndefined();
+  });
+
+  // It sets off an outside workflow Ansvisor can't call back: it asks first (UX-02).
+  describe('Send to webhook asks first', () => {
+    // The drawer is a dialog too: the question is the one that asks.
+    const dialog = () =>
+      [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].find((d) =>
+        d.textContent?.includes('Send this task to your workflow?'),
+      ) ?? null;
+    const dialogButton = (name: string) =>
+      [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+        (b) => b.textContent?.trim() === name,
+      );
+    const ask = async () => {
+      server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [checked] });
+      await renderDrawer(action, false, 'manager');
+      await openTask();
+      await act(async () => button('Send to webhook')!.click());
+    };
+
+    it("names the webhook's host and sends only on Send", async () => {
+      taskSend.sendActionTask.mockResolvedValue({ to: 'webhook', delivered: 1, failed: 0 });
+      await ask();
+      expect(dialog()?.textContent).toContain('Send this task to your workflow?');
+      expect(dialog()?.textContent).toContain('hooks.zapier.com');
+      expect(dialog()?.textContent).toContain("Ansvisor can't undo the send.");
+      expect(taskSend.sendActionTask).not.toHaveBeenCalled();
+
+      await act(async () => dialogButton('Send')!.click());
+      expect(taskSend.sendActionTask).toHaveBeenCalledExactlyOnceWith(
+        't1',
+        'webhook',
+        'Let AI crawlers in',
+      );
+      expect(toast.success).toHaveBeenCalledWith('Sent to the webhook');
+    });
+
+    it('sends nothing on Cancel', async () => {
+      await ask();
+      await act(async () => dialogButton('Cancel')!.click());
+      expect(taskSend.sendActionTask).not.toHaveBeenCalled();
+      expect(dialog()).toBeNull();
+    });
+
+    it('opens the upgrade dialog on a read-only workspace, not the question', async () => {
+      server.getActionDetail.mockResolvedValue({ ...emptyDetail, tasks: [checked] });
+      await renderDrawer(action, true, 'manager');
+      await openTask();
+      await act(async () => button('Send to webhook')!.click());
+      expect(openUpgrade).toHaveBeenCalledOnce();
+      expect(dialog()).toBeNull();
+      expect(taskSend.sendActionTask).not.toHaveBeenCalled();
+    });
   });
 });
 

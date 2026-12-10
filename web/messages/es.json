@@ -234,6 +234,11 @@
     "close": "Cerrar",
     "failed": "No se pudo mantener el plan. Inténtelo de nuevo desde Configuración › Facturación."
   },
+  "pausedBrand": {
+    "banner": "El seguimiento de {brand} está en pausa. No llegan nuevas respuestas de IA, así que las cifras se detienen donde empezó la pausa.",
+    "resume": "Reanudar seguimiento",
+    "askAdmin": "Para reanudarlo, pídalo a un Administrador de su espacio de trabajo."
+  },
   "noCardTrial": {
     "banner": "Prueba gratuita · {days, plural, one {queda # día} other {quedan # días}} · monitorizando {prompts} Prompts en {engines, select, aio {ChatGPT, Gemini y Google AI Overviews} other {ChatGPT y Gemini}}.",
     "bannerWarn": "Su prueba gratuita termina en {days, plural, one {# día} other {# días}} ({date}). Inicie su plan para seguir monitorizando.",
@@ -1268,6 +1273,7 @@
         },
         "none": "—",
         "tracked": "{count} en seguimiento",
+        "paused": "En pausa",
         "updatedToday": "Actualizado hoy",
         "updatedAgo": "Actualizado {ago}",
         "answersIn": "{current} de {total} listas",
@@ -3010,6 +3016,13 @@
             "no_title": "La tarea necesita texto para poder enviarse.",
             "no_webhook": "Esta marca no tiene ningún webhook activo. Configure uno en Contenido → Ajustes de webhook.",
             "webhook_failed": "El webhook no aceptó la tarea. Compruebe su configuración e inténtelo de nuevo."
+          },
+          "confirm": {
+            "title": "¿Enviar esta tarea a su flujo de trabajo?",
+            "body": "Se envía a su webhook en {host}, y su flujo de trabajo puede procesarla de inmediato. Ansvisor no puede deshacer el envío.",
+            "bodyNoHost": "Se envía a su webhook conectado, y su flujo de trabajo puede procesarla de inmediato. Ansvisor no puede deshacer el envío.",
+            "cancel": "Cancelar",
+            "send": "Enviar"
           }
         },
         "regenerate": {
@@ -8604,7 +8617,13 @@
       "usageCap": "Consume el uso de IA de su plan: como máximo el {cap} de su límite mensual de IA por ejecución.",
       "usageAverage": "Sus ejecuciones usaron alrededor del {average} cada una en los últimos 30 días.",
       "ownKey": "Se factura a su clave de {provider}, no al uso de IA de su plan.",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "estimate": "Estimación: alrededor del {estimate} de su límite mensual de IA",
+      "estimateLabel": "Cómo se calcula la estimación",
+      "estimateTip": "{runs, plural, one {Ejecutar ahora pone en cola una ejecución.} other {Ejecutar ahora pone en cola # ejecuciones, una por marca.}} Una ejecución puede usar más o menos que el promedio.",
+      "noEstimate": "Aún no hay estimación: no tiene ejecuciones en los últimos 30 días en las que basarse.",
+      "left": "Le queda el {left} de su límite mensual de IA.",
+      "leftShort": "Solo le queda el {left} de su límite mensual de IA, menos que la estimación."
     },
     "skills": {
       "winback": "Recuperar Citas perdidas",
@@ -9170,6 +9189,12 @@
       "fit": {
         "siteType": "Para su tipo de sitio",
         "role": "Para su rol"
+      },
+      "startHere": {
+        "title": "Empiece aquí",
+        "tipLabel": "Por qué estos agentes",
+        "tip": "Elegidos para su tipo de sitio, {type}: tres agentes para empezar, ninguno necesita configurar una conexión. Todos los agentes están en la lista de abajo.",
+        "use": "Usar"
       }
     },
     "presets": {
@@ -10465,6 +10490,8 @@
       "nextRun": "próxima ejecución: {date}",
       "nextRunSoon": "próxima ejecución en un día",
       "failed": "{count, plural, one {# página no se pudo auditar} other {# páginas no se pudieron auditar}}",
+      "noneAudited": "{count, plural, one {No se pudo auditar la página} other {No se pudo auditar ninguna de las # páginas}}: su sitio no respondió o rechazó a nuestro lector",
+      "letIn": "Cómo permitir el acceso a Ansvisor",
       "viewPages": "Ver páginas",
       "viewIssues": "Ver problemas →",
       "setUp": "Configurar",
@@ -10551,6 +10578,8 @@
       "missingLabel": "falta",
       "notAnswered": "Su sitio no respondió; comprobando de nuevo en unos minutos.",
       "notAnsweredLabel": "no leído",
+      "walled": "La protección contra bots de su sitio rechazó a nuestro lector, así que esto no se leyó. <link>Permitir AnsvisorBot</link>",
+      "walledLabel": "bloqueado",
       "notCountedLabel": "no cuenta",
       "open": "Abrir",
       "openLabel": "Abrir {name} (pestaña nueva)",
@@ -10591,6 +10620,26 @@
     "noBrand": "Seleccione primero una marca.",
     "urlRequired": "Introduzca una URL para auditar.",
     "failed": "La auditoría ha fallado. Inténtelo de nuevo.",
+    "failure": {
+      "blocked": {
+        "title": "Su sitio rechazó a nuestro lector",
+        "body": "Un firewall o una protección contra bots de su sitio detuvo la lectura, así que la página no se puntuó. Es posible que los rastreadores de IA se detengan de la misma forma."
+      },
+      "notFound": {
+        "title": "Esta página no existe",
+        "body": "Su sitio respondió que la página no existe. Revise la dirección y audite la correcta."
+      },
+      "noAnswer": {
+        "title": "Su sitio no respondió",
+        "body": "No respondió a tiempo o devolvió un error del servidor, así que la página no se puntuó. Inténtelo de nuevo en unos minutos."
+      },
+      "other": {
+        "title": "La auditoría no pudo terminar",
+        "body": "Inténtelo de nuevo en unos minutos."
+      },
+      "notCharged": "Esta auditoría no se descontó de las auditorías de su plan.",
+      "guide": "Cómo permitir el acceso a Ansvisor"
+    },
     "takingLongerThanExpected": "Esta auditoría está tardando más de lo esperado.",
     "checkAgain": "Comprobar de nuevo",
     "scoreChange": "{change} desde {date}",
@@ -11539,6 +11588,7 @@
       "lastAnswer": "Última respuesta",
       "none": "Aún ninguna",
       "empty": "Aún no hay Prompts con seguimiento en ninguna plataforma de IA en este periodo.",
+      "emptyPaused": "El seguimiento de esta marca está en pausa, así que no se esperan respuestas en este periodo.",
       "loadFailed": "No se pudo cargar el estado de los datos",
       "footnote": "Esperadas = Prompts con seguimiento hoy × ubicaciones × días desde que se añadió cada Prompt. Un día sin respuesta cuenta como sin seguimiento, nunca como sin mención.",
       "pausedNote": "Un Prompt pausado durante un tiempo puede aparecer como faltante esos días. Las respuestas de hoy cuentan a medida que llegan, nunca como faltantes.",
@@ -15192,8 +15242,8 @@
     "connectWorkflow": "Conectar un flujo de trabajo",
     "sendConfirm": {
       "title": "¿Enviar {count, plural, one {esta oportunidad} other {# oportunidades}} a su flujo de trabajo?",
-      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
-      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
+      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato. Ansvisor no puede deshacer el envío.",
+      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato. Ansvisor no puede deshacer el envío.",
       "send": "Enviar"
     },
     "generateBrief": "Crear brief",
@@ -19982,7 +20032,11 @@
         "trafficSub": "Google Analytics · vs. {month}",
         "trafficNew": "Nuevo",
         "trafficConnect": "Conecte Google Analytics para verlo",
-        "trafficConnectLink": "Conectar"
+        "trafficConnectLink": "Conectar",
+        "revenue": "Ingresos por IA de las páginas modificadas",
+        "revenueSub": "{purchases, plural, one {# compra} other {# compras}} · {month}: {before}",
+        "revenueAbout": "Acerca de los ingresos por IA",
+        "revenueTip": "Compras e ingresos por compras de visitas desde IA que llegaron a las páginas modificadas este mes, según Google Analytics. En la moneda de tu propiedad de Analytics y sin ajustar por otros cambios."
       },
       "method": {
         "baseline": "Línea base: 14 días antes de la implementación",
@@ -20195,6 +20249,7 @@
     "copyLink": "Copiar enlace",
     "linkCopied": "Enlace copiado. Abre el informe para las personas de su espacio de trabajo.",
     "copyLinkFailed": "No se pudo copiar el enlace. Abra el informe y copie su dirección.",
+    "share": "Compartir",
     "selectDates": "Seleccione una fecha de inicio y de fin",
     "templateLabel": "Plantilla",
     "templates": {
@@ -20344,6 +20399,37 @@
     "citationEvidence": "Evidencia de citas",
     "citationEvidenceDescription": "Las URL más citadas por las respuestas de IA durante este período y qué prompts monitorizados las mostraron.",
     "newCount": "+{count} nuevas"
+  },
+  "reportShare": {
+    "title": "Compartir este informe",
+    "description": "Cualquiera con el enlace puede leer este informe sin iniciar sesión, hasta que caduque o lo desactives. No ve nada más de tu espacio de trabajo.",
+    "lasts": "Duración del enlace",
+    "days": "{days} días",
+    "create": "Crear enlace",
+    "newLink": "Nuevo enlace para compartir",
+    "copy": "Copiar",
+    "copied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar el enlace. Selecciónalo y cópialo tú.",
+    "copyNow": "Cópialo ahora: no guardamos el enlace en sí, así que no se puede volver a mostrar. Siempre puedes crear uno nuevo.",
+    "links": "Enlaces a este informe",
+    "none": "Aún no hay enlaces.",
+    "made": "Creado el {date}",
+    "expires": "caduca el {date}",
+    "expired": "caducado",
+    "off": "desactivado",
+    "turnOff": "Desactivar",
+    "revoked": "Enlace desactivado",
+    "revokeFailed": "No se pudo desactivar el enlace. Inténtalo de nuevo.",
+    "createFailed": "No se pudo crear el enlace. Inténtalo de nuevo.",
+    "notAllowed": "Solo los Admins y Managers con acceso a esta marca pueden compartir sus informes.",
+    "public": {
+      "metaTitle": "Informe compartido",
+      "unavailableTitle": "Este enlace al informe no funciona",
+      "unavailableBody": "Puede que haya caducado o se haya desactivado. Pide un enlace nuevo a quien te lo envió.",
+      "failedTitle": "No se pudo abrir este informe",
+      "failedBody": "Algo falló por nuestra parte. Inténtalo de nuevo en unos minutos.",
+      "byAnsvisor": "Informe hecho con Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21289,7 +21375,7 @@
         "customStart": "1 marca y 3000 Prompts para empezar, más por contrato",
         "allEngines": "Todos los motores de respuesta, Claude por contrato",
         "unlimitedContent": "Briefs de contenido, oportunidades y auditorías de sitio ilimitados",
-        "ssoSupport": "SSO / SAML, soporte prioritario y un SLA",
+        "ssoSupport": "SSO / SAML bajo petición, soporte prioritario y un SLA",
         "invoiceApi": "Pago por factura y acceso a la API",
         "ownKeys": "Sus propias claves de IA: OpenAI, Anthropic, Google, Azure u OpenRouter"
       },
@@ -23101,7 +23187,7 @@
       "custom_reports": "Informes personalizados",
       "api_access": "Acceso a la API",
       "white_label": "Marca blanca",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (bajo petición)"
     }
   },
   "marketing": {

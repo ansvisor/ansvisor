@@ -453,6 +453,8 @@
       "keywords": [
         "tasks",
         "task status",
+        "send to webhook",
+        "confirm send",
         "check now",
         "regenerate tasks",
         "done when",
@@ -472,7 +474,7 @@
         "task checks"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -500,7 +502,7 @@
         },
         {
           "heading": "Hand a task on",
-          "text": "From a task you can:\n\n- **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.\n- **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.\n- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers."
+          "text": "From a task you can:\n\n- **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.\n- **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.\n- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. It asks first, naming the webhook's site, such as hooks.zapier.com, since Ansvisor can't undo the send. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers."
         },
         {
           "heading": "Files attached from Chat",
@@ -1250,6 +1252,9 @@
         "skip the plan",
         "agent center",
         "chat agents",
+        "start here",
+        "where to start",
+        "first agents",
         "ready to use",
         "ready-to-use agents",
         "use this agent",
@@ -1259,6 +1264,8 @@
         "edit agent",
         "delete agent",
         "run now",
+        "run now cost",
+        "run now estimate",
         "pause agent",
         "resume agent",
         "archive agent",
@@ -1399,7 +1406,7 @@
         "feed fixes"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -1424,6 +1431,10 @@
         {
           "heading": "Agents for your site and your work",
           "text": "Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Profile › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet."
+        },
+        {
+          "heading": "Start here",
+          "text": "Above the filters, **Start here** shows three ready-to-use agents to begin with, picked for the site type of the brand you have open. None needs a connection to set up, so a first run can start at once. The **(i)** beside the title says which site type they're for.\n\n- **E-commerce**: Product Answer Pages, Seasonal Prompt Planner and Competitor Watch.\n- **B2B SaaS**: Alternatives & Comparison Pages, Integration Questions and Competitor Watch.\n- **B2C**: Social-proof Pages, Brand Facts Guardian and Citation Win-back.\n\nClick an agent's name to jump to its full card in the list below, which says what it does. Admins and Managers can click **Use** right there. The full list stays below, as it was."
         },
         {
           "heading": "Onboarding & Help",
@@ -1491,7 +1502,11 @@
         },
         {
           "heading": "Run, pause and archive",
-          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first: how many brands get a run, and whether your plan's AI usage or your own key pays. Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
+          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first, with how many brands get a run and what it may use (see **What Run now may use**). Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
+        },
+        {
+          "heading": "What Run now may use",
+          "text": "**Run now** queues one run for each brand in the agent's scope that you may use. Before it starts, it says how many brands get a run and what pays: your plan's AI usage, or your own key, by its provider.\n\nOn your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, the question says how much of your monthly AI limit is left, in amber when that's less than the estimate.\n\nAn agent with no runs in the last 30 days shows **No estimate yet**. On your own key, or for the **AEO Operator**, there is no estimate."
         },
         {
           "heading": "Create an agent",
@@ -3958,7 +3973,7 @@
         },
         {
           "heading": "Quick actions on a row",
-          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site; with no webhook set up for opportunities, **Connect a workflow** opens **Webhook Settings** instead;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
+          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site: Ansvisor can't undo a send. Without a webhook, **Connect a workflow** opens **Webhook Settings**;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
         },
         {
           "heading": "Work on many at once",
@@ -5917,7 +5932,10 @@
         "snapshot",
         "site audit score",
         "mention evidence",
-        "newest first"
+        "newest first",
+        "share link",
+        "read-only link",
+        "turn off link"
       ],
       "synonyms": [
         "monthly report",
@@ -5929,10 +5947,13 @@
         "plus or minus",
         "weekly report agent",
         "automatic report",
-        "recurring report"
+        "recurring report",
+        "send report to client",
+        "public link",
+        "link for my board"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -5960,7 +5981,11 @@
         },
         {
           "heading": "Share or download from the list",
-          "text": "Each report's **⋯** menu also has **Copy link** and **Download PDF**. **Copy link** copies the report's address: it opens the report for people in your workspace, who sign in to see it. Reports have no public link, so to send one to a client, download the PDF. **Download PDF** saves the same PDF as the report's own page, with your white label kit if you use one."
+          "text": "Each report's **⋯** menu also has **Copy link** and **Download PDF**. **Copy link** copies the report's address: it opens the report for people in your workspace, who sign in to see it. To send a report to someone outside your workspace, use **Share** on the report's page. **Download PDF** saves the same PDF as the report's own page, with your white label kit if you use one."
+        },
+        {
+          "heading": "Share a read-only link",
+          "text": "Admins and Managers can send a report to a client or a board without giving them a seat. Open the report, click **Share**, pick how long the link lasts (**7 days**, **30 days** or **90 days**) and click **Create link**. Copy the address right away: Ansvisor keeps only a fingerprint of it, so it can't be shown again, but you can always create another. Anyone with the link reads that report without signing in, can download its PDF, and sees nothing else in your workspace. With white label in use, the shared report carries your agency's look; without it, it says it was made with Ansvisor. Under **Links to this report**, each link shows when it was created and when it expires. **Turn off** stops a link at once; an expired or turned-off link says it no longer works."
         },
         {
           "heading": "Templates",
@@ -6014,17 +6039,22 @@
         "not measurable",
         "checkpoints",
         "control prompts",
-        "export csv"
+        "export csv",
+        "ai revenue",
+        "purchases",
+        "revenue from ai"
       ],
       "synonyms": [
         "did it work",
         "results of my changes",
         "impact report",
         "proof of results",
-        "what changed after publishing"
+        "what changed after publishing",
+        "how much money did ai bring",
+        "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -6041,6 +6071,10 @@
         {
           "heading": "Read the page",
           "text": "The cards count the changes shipped this month, and **Improved** out of the changes with a verdict of Medium or High confidence. Low confidence and **Not measurable** changes are listed in the table but not counted. **AI traffic to changed pages** compares the AI visits those pages had this month and last month, from Google Analytics.\n\nPercentages and lifts are shown to one decimal. Filter the table by outcome, and click a change to see its windows, numbers, other changes on the same prompts and each checkpoint. A change is **Not measurable** when, for example, too few similar prompts exist to compare.\n\nA month with more than 500 changes lists its first 500, and says so; the cards count only those."
+        },
+        {
+          "heading": "AI revenue from changed pages",
+          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card doesn't show."
         },
         {
           "heading": "Export",
@@ -7335,7 +7369,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -7364,6 +7398,10 @@
         {
           "heading": "The Pages list during a bulk audit",
           "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
+        },
+        {
+          "heading": "When an audit can't read the page",
+          "text": "An audit that couldn't read its page says why instead of showing a report. **Your site turned our reader away** means a firewall or bot protection on your site stopped the read, and AI crawlers may be stopped the same way: **How to let Ansvisor in** opens the guide. **This page isn't there** means your site answered that the page doesn't exist; check the address. **Your site didn't answer** means it was slow or answered with a server error; try again in a few minutes. A failed audit doesn't use one of your plan's audits."
         },
         {
           "heading": "Auditing a page again",
@@ -7444,7 +7482,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",
@@ -7460,7 +7498,7 @@
         },
         {
           "heading": "Site trust",
-          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
+          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nA check your site's bot protection turned away says **blocked**, with **Let AnsvisorBot in**.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
         },
         {
           "heading": "Why a page is in Issues",

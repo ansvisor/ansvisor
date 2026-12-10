@@ -26,10 +26,12 @@ import {
   type PresetFit,
   type PresetLock,
 } from '@/lib/chat/agents/catalog';
+import { startHerePresets } from '@/lib/chat/agents/start-here';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FormulaChips } from './agent-parts';
+import { StartHere } from './start-here';
 import type { AgentWords } from './agent-words';
 
 /**
@@ -285,6 +287,8 @@ export function ReadyAgents({
   // The brand on screen's site type, guessed while it isn't set; none before the brands load.
   const viewer = { siteType: activeBrand ? siteTypeOf(activeBrand) : null, workAreas };
   const shown = filterPresets(usable, picked, viewer);
+  // Three to begin with for that site type, above the list (start-here.ts).
+  const startHere = startHerePresets(viewer.siteType, usable);
   const pick = (filter: PresetFilter, value: string | null) =>
     setPicked((was) => ({ ...was, [filter]: value }));
 
@@ -299,6 +303,12 @@ export function ReadyAgents({
 
   return (
     <div>
+      <StartHere
+        presets={startHere}
+        siteType={viewer.siteType}
+        loading={!brandsLoaded}
+        writer={writer}
+      />
       <div data-slot="ready-filters" className="my-3 flex flex-wrap items-center gap-1.5">
         {options.map(({ filter, values }) => (
           <FilterMenu

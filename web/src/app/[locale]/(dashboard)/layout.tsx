@@ -56,6 +56,7 @@ import { ReadOnlyBanner } from '@/components/billing/read-only-banner';
 import { DemoBanner } from '@/components/billing/demo-banner';
 import { NoCardTrialBanner } from '@/components/billing/no-card-trial-banner';
 import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
+import { PausedBrandBanner } from '@/components/layout/paused-brand-banner';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
 import { KeepCurrentTheme } from '@/components/theme/keep-current-theme';
@@ -429,6 +430,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                               <PlanEndsBanner />
                               <NoCardTrialBanner />
                               <DemoBanner />
+                              <PausedBrandBanner />
                               {/* The only scroll of a page. Relative: what a page places
                                   absolutely with nothing positioned around it (a
                                   screen-reader label, sr-only) is placed and clipped here.
