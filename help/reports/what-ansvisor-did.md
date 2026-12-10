@@ -9,7 +9,7 @@ last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [web/messages/en.json, web/src/components/reports/impact-report.tsx, web/src/lib/actions/impact-report.ts, server/src/lib/impact-ledger/manual.js]
+sources: [web/messages/en.json, web/src/components/reports/impact-report.tsx, web/src/lib/actions/impact-report.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/impact-ledger/method.js]
 ---
 **What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.
 
@@ -21,11 +21,13 @@ A change is shipped once it went live: published to your CMS, or marked as live 
 
 ## How a change is measured
 
-The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the days after. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control, in points. A change needs a lift of at least 3 points to count as **Improved** or **Declined**.
+The page sums this up under **How we measure**. Each change is compared on its target prompts: the 14 days before it shipped against the latest 14 days at each checkpoint; the ship day is in neither. The same is done for similar prompts nothing touched, the control. The **Lift** is how much more the target prompts moved than the control, in points. A change counts as **Improved** or **Declined** only with a lift of at least 3 points, a p-value below 0.2 and at least 3 target prompts.
 
-Results come at **checkpoints**: day 7 shows only the early direction (**Pending · early signal**), day 14 gives the first verdict, day 30 confirms it and day 90 shows whether it lasted. In a change's details, day 90 says **Held** when it kept the verdict before it, or **Faded** when it didn't. It all comes from your scheduled tracking, so it costs nothing extra.
+It all comes from your tracking data, scheduled runs and any you start by hand, each day counted once, so it costs nothing extra. A result shows that things moved together, not that the change alone made them move.
 
-A result shows that things moved together, not that the change alone made them move.
+## Checkpoints
+
+Results come at **checkpoints**: day 7 (days 1–7) shows only the early direction (**Pending · early signal**), and day 14 (days 1–14) gives the first verdict. Day 30 (days 17–30, **Confirmed** in a change's details) and day 90 (days 77–90) each give a verdict on their own days, so they can differ from day 14. Day 90 says **Held** when it kept the verdict before it, or **Faded** when it didn't.
 
 ## Read the page
 

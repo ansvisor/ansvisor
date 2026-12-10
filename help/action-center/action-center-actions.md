@@ -126,7 +126,7 @@ Admins and managers can also work on several at once: tick the box at the start 
 
 Setting an action to **Completed**, in the action, from a row's menu or on the Board, asks **When did the change go live?** Pick the day (today or up to 30 days back), what changed (**Content**, **Technical** or **Outreach**) and, if you like, the page.
 
-**Start measuring** completes the action and adds the change to **What Ansvisor did for you**. Its target prompts are compared, the 14 days before that day against the days after, with similar prompts nothing touched: an early direction at day 7, a verdict at day 14, then days 30 and 90. It uses your tracking data, so it costs nothing extra. A verdict needs at least 3 target prompts; the dialog says when there are fewer.
+**Start measuring** completes the action and adds the change to **What Ansvisor did for you**. Its target prompts and similar untouched prompts are compared, from data you already track: 14 days before against the latest 14 at each checkpoint. Day 7 gives a direction, day 14 a verdict, days 30 and 90 their own. A verdict needs at least 3 target prompts (a topic action's are its topics' prompts); the dialog says when there are fewer.
 
 **I made no change, just complete** only completes it; closing the dialog changes nothing. An action already measured, such as one whose page your CMS confirmed, keeps that measurement.
 
