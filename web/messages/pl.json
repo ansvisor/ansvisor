@@ -20185,6 +20185,7 @@
     "copyLink": "Kopiuj link",
     "linkCopied": "Link skopiowany. Otwiera raport dla osób w Twoim obszarze roboczym.",
     "copyLinkFailed": "Nie udało się skopiować linku. Otwórz raport i skopiuj jego adres.",
+    "share": "Udostępnij",
     "selectDates": "Wybierz datę początkową i końcową",
     "templateLabel": "Szablon",
     "templates": {
@@ -20334,6 +20335,37 @@
     "citationEvidence": "Dowody cytowań",
     "citationEvidenceDescription": "Adresy URL najczęściej cytowane w odpowiedziach AI w tym okresie oraz monitorowane Prompty, w których się pojawiły.",
     "newCount": "+{count} nowych"
+  },
+  "reportShare": {
+    "title": "Udostępnij ten raport",
+    "description": "Każdy, kto ma link, może przeczytać ten raport bez logowania, dopóki link nie wygaśnie lub go nie wyłączysz. Nie widzi niczego innego z Twojego obszaru roboczego.",
+    "lasts": "Ważność linku",
+    "days": "{days} dni",
+    "create": "Utwórz link",
+    "newLink": "Nowy link do udostępniania",
+    "copy": "Kopiuj",
+    "copied": "Link skopiowany",
+    "copyFailed": "Nie udało się skopiować linku. Zaznacz go i skopiuj samodzielnie.",
+    "copyNow": "Skopiuj go teraz: nie przechowujemy samego linku, więc nie można go ponownie wyświetlić. Zawsze możesz utworzyć nowy.",
+    "links": "Linki do tego raportu",
+    "none": "Brak linków.",
+    "made": "Utworzono {date}",
+    "expires": "wygasa {date}",
+    "expired": "wygasł",
+    "off": "wyłączony",
+    "turnOff": "Wyłącz",
+    "revoked": "Link wyłączony",
+    "revokeFailed": "Nie udało się wyłączyć linku. Spróbuj ponownie.",
+    "createFailed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+    "notAllowed": "Raporty marki mogą udostępniać tylko Admini i Managerowie z dostępem do tej marki.",
+    "public": {
+      "metaTitle": "Udostępniony raport",
+      "unavailableTitle": "Ten link do raportu nie działa",
+      "unavailableBody": "Mógł wygasnąć lub zostać wyłączony. Poproś osobę, która go wysłała, o nowy link.",
+      "failedTitle": "Nie udało się otworzyć tego raportu",
+      "failedBody": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za kilka minut.",
+      "byAnsvisor": "Raport przygotowany w Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {

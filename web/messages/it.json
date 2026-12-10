@@ -20200,6 +20200,7 @@
     "copyLink": "Copia link",
     "linkCopied": "Link copiato. Apre il report per le persone del tuo workspace.",
     "copyLinkFailed": "Impossibile copiare il link. Apri il report e copia il suo indirizzo.",
+    "share": "Condividi",
     "selectDates": "Seleziona una data di inizio e di fine",
     "templateLabel": "Modello",
     "templates": {
@@ -20349,6 +20350,37 @@
     "citationEvidence": "Prove delle citazioni",
     "citationEvidenceDescription": "Gli URL più citati dalle risposte dell'IA in questo periodo e i Prompt monitorati in cui sono comparsi.",
     "newCount": "+{count} nuovi"
+  },
+  "reportShare": {
+    "title": "Condividi questo report",
+    "description": "Chiunque abbia il link può leggere questo report senza accedere, finché non scade o non lo disattivi. Non vede nient'altro del tuo workspace.",
+    "lasts": "Durata del link",
+    "days": "{days} giorni",
+    "create": "Crea link",
+    "newLink": "Nuovo link di condivisione",
+    "copy": "Copia",
+    "copied": "Link copiato",
+    "copyFailed": "Impossibile copiare il link. Selezionalo e copialo tu.",
+    "copyNow": "Copialo ora: non conserviamo il link stesso, quindi non può essere mostrato di nuovo. Puoi sempre crearne uno nuovo.",
+    "links": "Link a questo report",
+    "none": "Ancora nessun link.",
+    "made": "Creato il {date}",
+    "expires": "scade il {date}",
+    "expired": "scaduto",
+    "off": "disattivato",
+    "turnOff": "Disattiva",
+    "revoked": "Link disattivato",
+    "revokeFailed": "Impossibile disattivare il link. Riprova.",
+    "createFailed": "Impossibile creare il link. Riprova.",
+    "notAllowed": "Solo Admin e Manager con accesso a questo brand possono condividerne i report.",
+    "public": {
+      "metaTitle": "Report condiviso",
+      "unavailableTitle": "Questo link al report non funziona",
+      "unavailableBody": "Potrebbe essere scaduto o stato disattivato. Chiedi un nuovo link a chi te l'ha inviato.",
+      "failedTitle": "Impossibile aprire questo report",
+      "failedBody": "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
+      "byAnsvisor": "Report realizzato con Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {

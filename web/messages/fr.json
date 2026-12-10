@@ -20204,6 +20204,7 @@
     "copyLink": "Copier le lien",
     "linkCopied": "Lien copié. Il ouvre le rapport pour les membres de votre espace de travail.",
     "copyLinkFailed": "Impossible de copier le lien. Ouvrez le rapport et copiez plutôt son adresse.",
+    "share": "Partager",
     "selectDates": "Choisissez une date de début et de fin",
     "templateLabel": "Modèle",
     "templates": {
@@ -20353,6 +20354,37 @@
     "citationEvidence": "Preuves de Citations",
     "citationEvidenceDescription": "Les URL les plus citées par les réponses de l'IA au cours de cette période, ainsi que les Prompts suivis qui les ont fait remonter.",
     "newCount": "+{count} nouveaux"
+  },
+  "reportShare": {
+    "title": "Partager ce rapport",
+    "description": "Toute personne disposant du lien peut lire ce rapport sans se connecter, jusqu'à son expiration ou sa désactivation. Elle ne voit rien d'autre de votre espace de travail.",
+    "lasts": "Durée du lien",
+    "days": "{days} jours",
+    "create": "Créer un lien",
+    "newLink": "Nouveau lien de partage",
+    "copy": "Copier",
+    "copied": "Lien copié",
+    "copyFailed": "Impossible de copier le lien. Sélectionnez-le et copiez-le vous-même.",
+    "copyNow": "Copiez-le maintenant : nous ne conservons pas le lien lui-même, il ne pourra donc plus être affiché. Vous pouvez toujours en créer un nouveau.",
+    "links": "Liens vers ce rapport",
+    "none": "Aucun lien pour l'instant.",
+    "made": "Créé le {date}",
+    "expires": "expire le {date}",
+    "expired": "expiré",
+    "off": "désactivé",
+    "turnOff": "Désactiver",
+    "revoked": "Lien désactivé",
+    "revokeFailed": "Impossible de désactiver le lien. Réessayez.",
+    "createFailed": "Impossible de créer le lien. Réessayez.",
+    "notAllowed": "Seuls les Admins et Managers ayant accès à cette marque peuvent partager ses rapports.",
+    "public": {
+      "metaTitle": "Rapport partagé",
+      "unavailableTitle": "Ce lien de rapport ne fonctionne pas",
+      "unavailableBody": "Il a peut-être expiré ou été désactivé. Demandez un nouveau lien à la personne qui vous l'a envoyé.",
+      "failedTitle": "Impossible d'ouvrir ce rapport",
+      "failedBody": "Un problème est survenu de notre côté. Réessayez dans quelques minutes.",
+      "byAnsvisor": "Rapport réalisé avec Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {

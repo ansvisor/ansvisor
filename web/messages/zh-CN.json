@@ -20139,6 +20139,7 @@
     "copyLink": "复制链接",
     "linkCopied": "链接已复制。工作区内的成员可通过它打开该报告。",
     "copyLinkFailed": "无法复制链接。请打开报告并复制其地址。",
+    "share": "分享",
     "selectDates": "选择开始和结束日期",
     "templateLabel": "模板",
     "templates": {
@@ -20288,6 +20289,37 @@
     "citationEvidence": "引用佐证",
     "citationEvidenceDescription": "在此期间 AI 回答最常引用的 URL，以及浮现这些引用的受跟踪 Prompts。",
     "newCount": "新增 {count}"
+  },
+  "reportShare": {
+    "title": "分享此报告",
+    "description": "持有链接的任何人无需登录即可查看此报告，直到链接过期或你将其关闭。他们看不到你工作区中的其他内容。",
+    "lasts": "链接有效期",
+    "days": "{days} 天",
+    "create": "创建链接",
+    "newLink": "新的分享链接",
+    "copy": "复制",
+    "copied": "链接已复制",
+    "copyFailed": "无法复制链接。请选中后自行复制。",
+    "copyNow": "请立即复制：我们不保存链接本身，因此无法再次显示。你随时可以创建新链接。",
+    "links": "此报告的链接",
+    "none": "暂无链接。",
+    "made": "创建于 {date}",
+    "expires": "{date} 过期",
+    "expired": "已过期",
+    "off": "已关闭",
+    "turnOff": "关闭",
+    "revoked": "链接已关闭",
+    "revokeFailed": "无法关闭链接。请重试。",
+    "createFailed": "无法创建链接。请重试。",
+    "notAllowed": "只有可访问此品牌的 Admin 和 Manager 才能分享其报告。",
+    "public": {
+      "metaTitle": "分享的报告",
+      "unavailableTitle": "此报告链接无法使用",
+      "unavailableBody": "它可能已过期或已被关闭。请向发送者索取新链接。",
+      "failedTitle": "无法打开此报告",
+      "failedBody": "我们这边出了问题。请几分钟后重试。",
+      "byAnsvisor": "使用 Ansvisor 制作的报告"
+    }
   },
   "settings": {
     "billingStatus": {

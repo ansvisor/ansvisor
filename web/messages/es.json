@@ -20195,6 +20195,7 @@
     "copyLink": "Copiar enlace",
     "linkCopied": "Enlace copiado. Abre el informe para las personas de su espacio de trabajo.",
     "copyLinkFailed": "No se pudo copiar el enlace. Abra el informe y copie su dirección.",
+    "share": "Compartir",
     "selectDates": "Seleccione una fecha de inicio y de fin",
     "templateLabel": "Plantilla",
     "templates": {
@@ -20344,6 +20345,37 @@
     "citationEvidence": "Evidencia de citas",
     "citationEvidenceDescription": "Las URL más citadas por las respuestas de IA durante este período y qué prompts monitorizados las mostraron.",
     "newCount": "+{count} nuevas"
+  },
+  "reportShare": {
+    "title": "Compartir este informe",
+    "description": "Cualquiera con el enlace puede leer este informe sin iniciar sesión, hasta que caduque o lo desactives. No ve nada más de tu espacio de trabajo.",
+    "lasts": "Duración del enlace",
+    "days": "{days} días",
+    "create": "Crear enlace",
+    "newLink": "Nuevo enlace para compartir",
+    "copy": "Copiar",
+    "copied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar el enlace. Selecciónalo y cópialo tú.",
+    "copyNow": "Cópialo ahora: no guardamos el enlace en sí, así que no se puede volver a mostrar. Siempre puedes crear uno nuevo.",
+    "links": "Enlaces a este informe",
+    "none": "Aún no hay enlaces.",
+    "made": "Creado el {date}",
+    "expires": "caduca el {date}",
+    "expired": "caducado",
+    "off": "desactivado",
+    "turnOff": "Desactivar",
+    "revoked": "Enlace desactivado",
+    "revokeFailed": "No se pudo desactivar el enlace. Inténtalo de nuevo.",
+    "createFailed": "No se pudo crear el enlace. Inténtalo de nuevo.",
+    "notAllowed": "Solo los Admins y Managers con acceso a esta marca pueden compartir sus informes.",
+    "public": {
+      "metaTitle": "Informe compartido",
+      "unavailableTitle": "Este enlace al informe no funciona",
+      "unavailableBody": "Puede que haya caducado o se haya desactivado. Pide un enlace nuevo a quien te lo envió.",
+      "failedTitle": "No se pudo abrir este informe",
+      "failedBody": "Algo falló por nuestra parte. Inténtalo de nuevo en unos minutos.",
+      "byAnsvisor": "Informe hecho con Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {

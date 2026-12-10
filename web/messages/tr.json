@@ -20186,6 +20186,7 @@
     "copyLink": "Bağlantıyı kopyala",
     "linkCopied": "Bağlantı kopyalandı. Çalışma alanınızdaki kişiler için raporu açar.",
     "copyLinkFailed": "Bağlantı kopyalanamadı. Bunun yerine raporu açıp adresini kopyalayın.",
+    "share": "Paylaş",
     "selectDates": "Bir başlangıç ve bitiş tarihi seçin",
     "templateLabel": "Şablon",
     "templates": {
@@ -20335,6 +20336,37 @@
     "citationEvidence": "Atıf Kanıtı",
     "citationEvidenceDescription": "Bu dönemde AI yanıtlarının en çok atıfta bulunduğu URL'ler ve bunları ortaya çıkaran takip edilen Prompt'lar.",
     "newCount": "+{count} yeni"
+  },
+  "reportShare": {
+    "title": "Bu raporu paylaş",
+    "description": "Linke sahip herkes bu raporu giriş yapmadan okuyabilir; süresi dolana ya da siz kapatana kadar. Çalışma alanınızdaki başka hiçbir şeyi göremez.",
+    "lasts": "Link süresi",
+    "days": "{days} gün",
+    "create": "Link oluştur",
+    "newLink": "Yeni paylaşım linki",
+    "copy": "Kopyala",
+    "copied": "Link kopyalandı",
+    "copyFailed": "Link kopyalanamadı. Seçip kendiniz kopyalayın.",
+    "copyNow": "Şimdi kopyalayın: linkin kendisini saklamıyoruz, bu yüzden tekrar gösterilemez. İstediğiniz zaman yenisini oluşturabilirsiniz.",
+    "links": "Bu raporun linkleri",
+    "none": "Henüz link yok.",
+    "made": "{date} tarihinde oluşturuldu",
+    "expires": "{date} tarihinde sona eriyor",
+    "expired": "süresi doldu",
+    "off": "kapatıldı",
+    "turnOff": "Kapat",
+    "revoked": "Link kapatıldı",
+    "revokeFailed": "Link kapatılamadı. Tekrar deneyin.",
+    "createFailed": "Link oluşturulamadı. Tekrar deneyin.",
+    "notAllowed": "Bir markanın raporlarını yalnız o markaya erişimi olan Admin ve Manager'lar paylaşabilir.",
+    "public": {
+      "metaTitle": "Paylaşılan rapor",
+      "unavailableTitle": "Bu rapor linki çalışmıyor",
+      "unavailableBody": "Süresi dolmuş ya da kapatılmış olabilir. Linki gönderen kişiden yenisini isteyin.",
+      "failedTitle": "Bu rapor açılamadı",
+      "failedBody": "Bizim tarafımızda bir sorun oldu. Birkaç dakika sonra tekrar deneyin.",
+      "byAnsvisor": "Rapor Ansvisor ile hazırlandı"
+    }
   },
   "settings": {
     "billingStatus": {

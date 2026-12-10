@@ -20201,6 +20201,7 @@
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert. Er öffnet den Bericht für Personen in Ihrem Workspace.",
     "copyLinkFailed": "Der Link konnte nicht kopiert werden. Öffnen Sie stattdessen den Bericht und kopieren Sie dessen Adresse.",
+    "share": "Teilen",
     "selectDates": "Wählen Sie ein Start- und Enddatum",
     "templateLabel": "Vorlage",
     "templates": {
@@ -20350,6 +20351,37 @@
     "citationEvidence": "Zitierungsbelege",
     "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind.",
     "newCount": "+{count} neu"
+  },
+  "reportShare": {
+    "title": "Diesen Bericht teilen",
+    "description": "Jeder mit dem Link kann diesen Bericht ohne Anmeldung lesen, bis er abläuft oder Sie ihn deaktivieren. Sonst ist nichts aus Ihrem Workspace sichtbar.",
+    "lasts": "Gültig für",
+    "days": "{days} Tage",
+    "create": "Link erstellen",
+    "newLink": "Neuer Freigabelink",
+    "copy": "Kopieren",
+    "copied": "Link kopiert",
+    "copyFailed": "Der Link konnte nicht kopiert werden. Markieren und kopieren Sie ihn selbst.",
+    "copyNow": "Jetzt kopieren: Wir speichern den Link selbst nicht, daher kann er nicht erneut angezeigt werden. Sie können jederzeit einen neuen erstellen.",
+    "links": "Links zu diesem Bericht",
+    "none": "Noch keine Links.",
+    "made": "Erstellt am {date}",
+    "expires": "läuft am {date} ab",
+    "expired": "abgelaufen",
+    "off": "deaktiviert",
+    "turnOff": "Deaktivieren",
+    "revoked": "Link deaktiviert",
+    "revokeFailed": "Der Link konnte nicht deaktiviert werden. Versuchen Sie es erneut.",
+    "createFailed": "Der Link konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "notAllowed": "Nur Admins und Manager mit Zugriff auf diese Marke können ihre Berichte teilen.",
+    "public": {
+      "metaTitle": "Geteilter Bericht",
+      "unavailableTitle": "Dieser Berichtslink funktioniert nicht",
+      "unavailableBody": "Er ist vielleicht abgelaufen oder wurde deaktiviert. Bitten Sie den Absender um einen neuen Link.",
+      "failedTitle": "Dieser Bericht konnte nicht geöffnet werden",
+      "failedBody": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
+      "byAnsvisor": "Bericht erstellt mit Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
