@@ -657,4 +657,136 @@ export default {
     '{page} contient des faits qu’une source peut citer sur {q}.',
   'strengthen_reference_asset.doneWhen':
     'Une de vos pages contient des faits qu’une source peut citer sur {q}.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: '{site} est cité dans {n} réponse de l’IA à vos Prompts, et cette réponse ne vous mentionne pas',
+    other: '{site} est cité dans {n} réponses de l’IA à vos Prompts, et aucune ne vous mentionne',
+  },
+  'source.figure.rival': {
+    one: '{site} est cité dans {n} réponse de l’IA à vos Prompts : elle mentionne un concurrent, pas vous',
+    other:
+      '{site} est cité dans {n} réponses de l’IA à vos Prompts : aucune ne vous mentionne, et {rivalOnly} mentionnent un concurrent',
+  },
+  'source.figure.rare': {
+    one: '{site} est cité dans {n} réponse de l’IA à vos Prompts, et vous êtes mentionné dans {withBrand}',
+    other:
+      '{site} est cité dans {n} réponses de l’IA à vos Prompts, et vous êtes mentionné dans {withBrand} d’entre elles',
+  },
+  'source.rival': {
+    one: '{competitor} est mentionné dans {n} des {read} dernières réponses qui citent {site}',
+    other: '{competitor} est mentionné dans {n} des {read} dernières réponses qui citent {site}',
+  },
+  'source.pages': {
+    one: 'La page que l’IA y cite : {sitePages}',
+    other: 'Les pages que l’IA y cite le plus : {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Voir comment les réponses de l’IA utilisent {site}',
+  'analyze_third_party_sources.how.prompts': 'Lire les réponses à {list} qui citent ce site',
+  'analyze_third_party_sources.how.read':
+    'Lire les réponses qui citent ce site, et ce qu’elles en reprennent',
+  'analyze_third_party_sources.how.others': {
+    one: 'Puis faire de même pour l’autre site',
+    other: 'Puis faire de même pour les {n} autres sites',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'Vous savez quelles pages de {site} l’IA cite, et ce qu’elles disent.',
+
+  'identify_inclusion_path.title': 'Trouver un moyen légitime de figurer sur {site}',
+  'identify_inclusion_path.how.role.publication':
+    'Chercher ses propres portes d’entrée : une page pour contributeurs ou articles invités, un appel à commentaires d’experts ou un formulaire de correction',
+  'identify_inclusion_path.how.role.community':
+    'Trouver les fils de discussion que citent les réponses, et où une marque peut répondre en son propre nom',
+  'identify_inclusion_path.how.role.social':
+    'Trouver les publications et les créateurs que l’IA y cite, et ce que vous pourriez publier sur les mêmes sujets',
+  'identify_inclusion_path.how.role.review':
+    'Vérifier si vous avez une fiche sur {site} : la revendiquer ou la créer, et demander des avis à vos clients comme le site le permet',
+  'identify_inclusion_path.how.role.reference':
+    'Lire comment il décide de ce qu’il inclut : vous ne pouvez pas vous y ajouter vous-même, mais des sources indépendantes sur vous aident',
+  'identify_inclusion_path.how.role.any':
+    'Chercher comment une marque y figure : une fiche, une page contributeur ou une page qui compare les options',
+  'identify_inclusion_path.how.rules':
+    'Lire ses règles sur les marques et l’autopromotion avant de commencer',
+  'identify_inclusion_path.doneWhen':
+    'Vous savez comment une marque comme la vôtre figure sur {site}, et quelles sont ses règles.',
+
+  'prepare_contribution.title': 'Préparer ce que vous ajouteriez à {site}',
+  'prepare_contribution.how.role.publication':
+    'Rédiger un commentaire d’expert ou une proposition de sujet, avec des faits que vous seul avez',
+  'prepare_contribution.how.role.community':
+    'Rédiger une réponse utile au fil principal, en disant qui vous êtes',
+  'prepare_contribution.how.role.social':
+    'Rédiger une publication qui aide d’abord et nomme clairement votre marque',
+  'prepare_contribution.how.role.review':
+    'Préparer votre fiche : ce que vous faites, pour qui, les prix et des captures d’écran',
+  'prepare_contribution.how.role.reference':
+    'Rassembler les articles et avis indépendants qui parlent de votre marque',
+  'prepare_contribution.how.role.any':
+    'Rédiger ce que vous ajouteriez, utile à ses lecteurs avant de parler de vous',
+  'prepare_contribution.how.prompt': 'Faire en sorte que le texte réponde à {q}',
+  'prepare_contribution.how.page': 'L’appuyer sur votre page {page}',
+  'prepare_contribution.doneWhen': 'Vous avez un brouillon prêt pour {site}.',
+
+  'prepare_outreach.title': 'Préparer votre demande à {site}',
+  'prepare_outreach.how.what': 'Dire ce que vous ajouteriez, et en quoi cela aide ses lecteurs',
+  'prepare_outreach.how.page': 'Indiquer la page où cela aurait sa place : {sitePage}',
+  'prepare_outreach.how.channel':
+    'Prévoir de l’envoyer via la page de soumission ou de contact du site lui-même',
+  'prepare_outreach.doneWhen': 'Votre demande à {site} est prête à être envoyée.',
+
+  'execute_outreach.title': 'Envoyer votre demande à {site}',
+  'execute_outreach.how.channel':
+    'L’envoyer via la page de soumission ou de contact du site lui-même',
+  'execute_outreach.how.note': 'Noter la date et ce que vous avez envoyé',
+  'execute_outreach.doneWhen': 'Votre demande à {site} est envoyée.',
+
+  'track_third_party_status.title': 'Suivre votre demande à {site}',
+  'track_third_party_status.how.wait': 'Revenir vérifier au bout de deux semaines',
+  'track_third_party_status.how.note':
+    'Noter si vous avez été ajouté, refusé, ou si l’on vous demande plus d’informations',
+  'track_third_party_status.doneWhen': 'Vous savez où en est votre demande à {site}.',
+
+  'validate_third_party_presence.title':
+    'Vérifier que les réponses qui citent {site} vous mentionnent désormais',
+  'validate_third_party_presence.where': 'Citations',
+  'validate_third_party_presence.how.wait': 'Attendre deux semaines après votre arrivée sur {site}',
+  'validate_third_party_presence.how.compare':
+    'Comparer avec la situation à l’ouverture de l’action : {figure}',
+  'validate_third_party_presence.doneWhen':
+    'Au moins une réponse de l’IA qui cite {site} vous mentionne.',
+
+  'validate_third_party_citation.title':
+    'Vérifier que davantage de réponses qui citent {site} vous mentionnent',
+  'validate_third_party_citation.where': 'Citations',
+  'validate_third_party_citation.how.wait':
+    'Attendre deux semaines après vos modifications sur {site}',
+  'validate_third_party_citation.how.compare':
+    'Comparer avec la situation à l’ouverture de l’action : {figure}',
+  'validate_third_party_citation.doneWhen':
+    'Davantage de réponses de l’IA qui citent {site} vous mentionnent.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Plus de {n} réponse de l’IA qui cite {site} vous mentionne.',
+    other: 'Plus de {n} réponses de l’IA qui citent {site} vous mentionnent.',
+  },
+
+  'identify_target_sources.site.title': 'Choisir le site par lequel commencer : {site}',
+  'analyze_competitor_content.site.title': 'Voir ce que {site} dit de {competitor}',
+  'analyze_competitor_content.site.how.openPage':
+    'Ouvrir {sitePage} et trouver où {competitor} est mentionné',
+  'analyze_competitor_content.site.how.open':
+    'Sur {site}, trouver les pages qui mentionnent {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'Lister ce qu’elles disent de {competitor} : faits, comparaisons, prix, avis',
+  'analyze_competitor_content.site.how.keep':
+    'Retenir les trois points sur lesquels vous pourriez l’égaler',
+  'analyze_competitor_content.site.doneWhen':
+    'Vous avez trois points que {site} attribue à {competitor} et pas à vous.',
+  'identify_citation_gaps.site.title': 'Trouver les pages de {site} qui vous laissent de côté',
+  'identify_citation_gaps.site.how.each':
+    'Sur chacune, noter quelles marques elle mentionne et ce qu’elle en dit',
+  'identify_citation_gaps.site.doneWhen':
+    'Vous savez quelles pages de {site} l’IA cite sans vous mentionner, et qui elles mentionnent à votre place.',
+  'strengthen_reference_asset.how.site':
+    'Ajouter des faits, des chiffres et des comparaisons que {site} pourrait citer',
 };

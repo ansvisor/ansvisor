@@ -357,8 +357,9 @@ async function playedPayload(brandId, definitionId, payload) {
  * prompts' texts, the brand's kind of site and, for a page to write, the
  * brand's pages; for some page actions, by kind, the checks their pages
  * fail, the prompts mapped to them and the pages to link from; for a
- * competitor action, its prompts' Target URLs. Best effort:
- * a failed read plans the tasks as before.
+ * competitor action, its prompts' Target URLs; for a third-party source
+ * action, the competitor its citing answers name. Best effort: a failed
+ * read plans the tasks as before.
  */
 async function workContext(brandId, definitionId, payload, signals) {
   try {

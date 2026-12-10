@@ -702,4 +702,153 @@ export default {
     'Strona {page} zawiera fakty, które źródło piszące o {q} może zacytować.',
   'strengthen_reference_asset.doneWhen':
     'Jedna z Twoich stron zawiera fakty, które źródło piszące o {q} może zacytować.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: 'Witryna {site} jest cytowana w {n} odpowiedzi AI na Twoje Prompty i ta odpowiedź Cię nie wymienia',
+    few: 'Witryna {site} jest cytowana w {n} odpowiedziach AI na Twoje Prompty i żadna z nich Cię nie wymienia',
+    many: 'Witryna {site} jest cytowana w {n} odpowiedziach AI na Twoje Prompty i żadna z nich Cię nie wymienia',
+    other:
+      'Witryna {site} jest cytowana w {n} odpowiedzi AI na Twoje Prompty i żadna z nich Cię nie wymienia',
+  },
+  'source.figure.rival': {
+    one: 'Witryna {site} jest cytowana w {n} odpowiedzi AI na Twoje Prompty: ta odpowiedź wymienia konkurenta, a nie Ciebie',
+    few: 'Witryna {site} jest cytowana w {n} odpowiedziach AI na Twoje Prompty: żadna z nich nie wymienia Ciebie, a w {rivalOnly} wymieniany jest konkurent',
+    many: 'Witryna {site} jest cytowana w {n} odpowiedziach AI na Twoje Prompty: żadna z nich nie wymienia Ciebie, a w {rivalOnly} wymieniany jest konkurent',
+    other:
+      'Witryna {site} jest cytowana w {n} odpowiedzi AI na Twoje Prompty: żadna z nich nie wymienia Ciebie, a w {rivalOnly} wymieniany jest konkurent',
+  },
+  'source.figure.rare': {
+    one: 'Witryna {site} jest cytowana w {n} odpowiedzi AI na Twoje Prompty, a Ty jesteś wymieniany w {withBrand}',
+    few: 'Witryna {site} jest cytowana w {n} odpowiedziach AI na Twoje Prompty, a Ty jesteś wymieniany w {withBrand} z nich',
+    many: 'Witryna {site} jest cytowana w {n} odpowiedziach AI na Twoje Prompty, a Ty jesteś wymieniany w {withBrand} z nich',
+    other:
+      'Witryna {site} jest cytowana w {n} odpowiedzi AI na Twoje Prompty, a Ty jesteś wymieniany w {withBrand} z nich',
+  },
+  'source.rival': {
+    one: 'Marka {competitor} jest wymieniana w {n} z {read} najnowszych odpowiedzi cytujących witrynę {site}',
+    few: 'Marka {competitor} jest wymieniana w {n} z {read} najnowszych odpowiedzi cytujących witrynę {site}',
+    many: 'Marka {competitor} jest wymieniana w {n} z {read} najnowszych odpowiedzi cytujących witrynę {site}',
+    other:
+      'Marka {competitor} jest wymieniana w {n} z {read} najnowszych odpowiedzi cytujących witrynę {site}',
+  },
+  'source.pages': {
+    one: 'Strona, którą AI tam cytuje: {sitePages}',
+    few: 'Strony, które AI tam najczęściej cytuje: {sitePages}',
+    many: 'Strony, które AI tam najczęściej cytuje: {sitePages}',
+    other: 'Strony, które AI tam najczęściej cytuje: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Sprawdź, jak odpowiedzi AI korzystają z witryny {site}',
+  'analyze_third_party_sources.how.prompts': 'Przeczytaj odpowiedzi na {list}, które ją cytują',
+  'analyze_third_party_sources.how.read':
+    'Przeczytaj odpowiedzi, które ją cytują, i to, co z niej przytaczają',
+  'analyze_third_party_sources.how.others': {
+    one: 'Potem zrób to samo dla pozostałej witryny',
+    few: 'Potem zrób to samo dla pozostałych {n} witryn',
+    many: 'Potem zrób to samo dla pozostałych {n} witryn',
+    other: 'Potem zrób to samo dla pozostałych {n} witryn',
+  },
+  'analyze_third_party_sources.doneWhen':
+    'Wiesz, które strony witryny {site} cytuje AI i co na nich jest.',
+
+  'identify_inclusion_path.title': 'Znajdź zgodny z zasadami sposób, by trafić do witryny {site}',
+  'identify_inclusion_path.how.role.publication':
+    'Poszukaj jej własnych ścieżek: strony dla autorów lub gości, zaproszenia do komentarzy ekspertów albo formularza sprostowań',
+  'identify_inclusion_path.how.role.community':
+    'Znajdź wątki, które cytują odpowiedzi, i miejsca, gdzie marka może odpowiadać we własnym imieniu',
+  'identify_inclusion_path.how.role.social':
+    'Znajdź posty i twórców, których AI tam cytuje, i zastanów się, co możesz opublikować na te same tematy',
+  'identify_inclusion_path.how.role.review':
+    'Sprawdź, czy masz profil w witrynie {site}: przejmij go lub utwórz i poproś klientów o opinie w sposób, na jaki pozwala witryna',
+  'identify_inclusion_path.how.role.reference':
+    'Przeczytaj, jak decyduje, co uwzględnić: nie możesz dodać się sam, ale pomagają niezależne źródła o Tobie',
+  'identify_inclusion_path.how.role.any':
+    'Sprawdź, jak marka trafia do tej witryny: przez profil, stronę dla autorów lub stronę porównującą opcje',
+  'identify_inclusion_path.how.rules':
+    'Zanim zaczniesz, przeczytaj jej zasady dotyczące marek i autopromocji',
+  'identify_inclusion_path.doneWhen':
+    'Wiesz, jak marka taka jak Twoja trafia do witryny {site}, i znasz jej zasady.',
+
+  'prepare_contribution.title': 'Przygotuj treść, którą chcesz dodać w witrynie {site}',
+  'prepare_contribution.how.role.publication':
+    'Napisz szkic komentarza eksperckiego lub propozycji tematu, z faktami, które masz tylko Ty',
+  'prepare_contribution.how.role.community':
+    'Napisz szkic pomocnej odpowiedzi w najważniejszym wątku i powiedz, kim jesteś',
+  'prepare_contribution.how.role.social':
+    'Napisz szkic posta, który najpierw pomaga, a Twoją markę wymienia wprost',
+  'prepare_contribution.how.role.review':
+    'Przygotuj swój profil: czym się zajmujesz, dla kogo, ceny i zrzuty ekranu',
+  'prepare_contribution.how.role.reference':
+    'Zbierz niezależne artykuły i recenzje, które piszą o Twojej marce',
+  'prepare_contribution.how.role.any':
+    'Napisz szkic tego, co chcesz dodać: przydatny dla czytelników, zanim wspomni o Tobie',
+  'prepare_contribution.how.prompt': 'Zadbaj, by odpowiadał na {q}',
+  'prepare_contribution.how.page': 'Oprzyj go na swojej stronie {page}',
+  'prepare_contribution.doneWhen': 'Masz gotowy szkic dla witryny {site}.',
+
+  'prepare_outreach.title': 'Przygotuj prośbę do witryny {site}',
+  'prepare_outreach.how.what': 'Napisz, co chcesz dodać i jak pomoże to jej czytelnikom',
+  'prepare_outreach.how.page': 'Wskaż stronę, na której by to pasowało: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Zaplanuj wysłanie jej przez własną stronę zgłoszeń lub kontaktu tej witryny',
+  'prepare_outreach.doneWhen': 'Twoja prośba do witryny {site} jest gotowa do wysłania.',
+
+  'execute_outreach.title': 'Wyślij prośbę do witryny {site}',
+  'execute_outreach.how.channel': 'Wyślij ją przez własną stronę zgłoszeń lub kontaktu tej witryny',
+  'execute_outreach.how.note': 'Zanotuj datę wysłania i treść prośby',
+  'execute_outreach.doneWhen': 'Twoja prośba do witryny {site} została wysłana.',
+
+  'track_third_party_status.title': 'Sprawdź, co dzieje się z prośbą do witryny {site}',
+  'track_third_party_status.how.wait': 'Sprawdź ponownie po dwóch tygodniach',
+  'track_third_party_status.how.note':
+    'Zanotuj, czy Cię dodano, odrzucono, czy poproszono o więcej informacji',
+  'track_third_party_status.doneWhen':
+    'Wiesz, na jakim etapie jest Twoja prośba do witryny {site}.',
+
+  'validate_third_party_presence.title':
+    'Sprawdź, czy odpowiedzi cytujące witrynę {site} teraz Cię wymieniają',
+  'validate_third_party_presence.where': 'Cytowania',
+  'validate_third_party_presence.how.wait':
+    'Poczekaj dwa tygodnie od pojawienia się w witrynie {site}',
+  'validate_third_party_presence.how.compare':
+    'Porównaj z sytuacją w chwili otwarcia działania: {figure}',
+  'validate_third_party_presence.doneWhen':
+    'Co najmniej jedna odpowiedź AI cytująca witrynę {site} Cię wymienia.',
+
+  'validate_third_party_citation.title':
+    'Sprawdź, czy więcej odpowiedzi cytujących witrynę {site} Cię wymienia',
+  'validate_third_party_citation.where': 'Cytowania',
+  'validate_third_party_citation.how.wait':
+    'Poczekaj dwa tygodnie od wprowadzenia zmian w witrynie {site}',
+  'validate_third_party_citation.how.compare':
+    'Porównaj z sytuacją w chwili otwarcia działania: {figure}',
+  'validate_third_party_citation.doneWhen':
+    'Więcej odpowiedzi AI cytujących witrynę {site} Cię wymienia.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Liczba odpowiedzi AI cytujących witrynę {site}, które Cię wymieniają, przekracza {n}.',
+    few: 'Liczba odpowiedzi AI cytujących witrynę {site}, które Cię wymieniają, przekracza {n}.',
+    many: 'Liczba odpowiedzi AI cytujących witrynę {site}, które Cię wymieniają, przekracza {n}.',
+    other: 'Liczba odpowiedzi AI cytujących witrynę {site}, które Cię wymieniają, przekracza {n}.',
+  },
+
+  'identify_target_sources.site.title': 'Wybierz witrynę, od której zaczniesz: {site}',
+  'analyze_competitor_content.site.title': 'Sprawdź, co witryna {site} pisze o marce {competitor}',
+  'analyze_competitor_content.site.how.openPage':
+    'Otwórz stronę {sitePage} i znajdź miejsca, w których wymienia markę {competitor}',
+  'analyze_competitor_content.site.how.open':
+    'W witrynie {site} znajdź strony, które wymieniają markę {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'Wypisz, co piszą o marce {competitor}: fakty, porównania, ceny, opinie',
+  'analyze_competitor_content.site.how.keep':
+    'Zachowaj trzy punkty, w których możesz jej tam dorównać',
+  'analyze_competitor_content.site.doneWhen':
+    'Masz trzy punkty, które witryna {site} przypisuje marce {competitor}, a Tobie nie.',
+  'identify_citation_gaps.site.title': 'Znajdź strony witryny {site}, które Cię pomijają',
+  'identify_citation_gaps.site.how.each':
+    'Na każdej z nich zanotuj, jakie marki wymienia i co o nich pisze',
+  'identify_citation_gaps.site.doneWhen':
+    'Wiesz, które strony witryny {site} AI cytuje, choć Cię nie wymieniają, i kogo wymieniają zamiast Ciebie.',
+  'strengthen_reference_asset.how.site':
+    'Dodaj fakty, liczby i porównania, które witryna {site} może zacytować',
 };
