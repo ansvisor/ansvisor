@@ -3434,6 +3434,20 @@
           "failed": "Impossible de démarrer l'exécution. Réessayez."
         }
       },
+      "doItForMe": {
+        "button": "Le faire pour moi",
+        "buttonLabel": "Le faire pour moi · {title}",
+        "hint": "Un agent prêt à l'emploi traite les tâches de cette action pour vous. Vous voyez d'abord son usage IA.",
+        "title": "Faire AC-{no} pour vous ?",
+        "runs": "{agent} traite les tâches de cette action. Leur clôture reste à votre charge.",
+        "setUp": "Configure {agent} pour {brand} à partir de son modèle, en brouillon qui ne s'exécute qu'à votre demande, puis traite les tâches de cette action. Leur clôture reste à votre charge.",
+        "confirm": "Le faire",
+        "estimateTip": "Le faire pour moi lance une exécution sur cette action. Une exécution peut utiliser plus ou moins que la moyenne.",
+        "failed": "Impossible de trouver l'agent pour cette action. Réessayez.",
+        "toast": {
+          "setUp": "{agent} est configuré en brouillon. Activez-le dans Agents pour qu'il prenne en charge seul les actions de ce type."
+        }
+      },
       "startNow": {
         "title": "Commencer maintenant",
         "hint": {

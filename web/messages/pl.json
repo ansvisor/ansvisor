@@ -3434,6 +3434,20 @@
           "failed": "Nie udało się uruchomić przebiegu. Spróbuj ponownie."
         }
       },
+      "doItForMe": {
+        "button": "Zrób to za mnie",
+        "buttonLabel": "Zrób to za mnie · {title}",
+        "hint": "Gotowy agent wykona zadania tej akcji za Ciebie. Najpierw zobaczysz jego zużycie AI.",
+        "title": "Zrobić AC-{no} za Ciebie?",
+        "runs": "{agent} wykonuje zadania tej akcji. Zamykanie zadań zależy od Ciebie.",
+        "setUp": "Konfiguruje {agent} dla {brand} z gotowego szablonu jako wersję roboczą, która działa tylko na Twoje polecenie, a potem wykonuje zadania tej akcji. Zamykanie zadań zależy od Ciebie.",
+        "confirm": "Zrób to",
+        "estimateTip": "Zrób to za mnie dodaje jedno uruchomienie dla tej akcji. Jedno uruchomienie może zużyć więcej lub mniej niż średnia.",
+        "failed": "Nie udało się znaleźć agenta dla tej akcji. Spróbuj ponownie.",
+        "toast": {
+          "setUp": "{agent} skonfigurowano jako wersję roboczą. Włącz go w sekcji Agenci, aby sam przejmował takie akcje."
+        }
+      },
       "startNow": {
         "title": "Rozpocznij teraz",
         "hint": {

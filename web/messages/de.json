@@ -3434,6 +3434,20 @@
           "failed": "Der Durchlauf konnte nicht gestartet werden. Versuchen Sie es erneut."
         }
       },
+      "doItForMe": {
+        "button": "Für mich erledigen",
+        "buttonLabel": "Für mich erledigen · {title}",
+        "hint": "Ein vorgefertigter Agent bearbeitet die Aufgaben dieser Aktion für Sie. Zuerst sehen Sie seine KI-Nutzung.",
+        "title": "AC-{no} für Sie erledigen?",
+        "runs": "{agent} bearbeitet die Aufgaben dieser Aktion. Das Schließen der Aufgaben bleibt Ihnen überlassen.",
+        "setUp": "Richtet {agent} für {brand} aus seiner Vorlage als Entwurf ein, der nur läuft, wenn Sie es möchten, und bearbeitet dann die Aufgaben dieser Aktion. Das Schließen der Aufgaben bleibt Ihnen überlassen.",
+        "confirm": "Erledigen",
+        "estimateTip": "Für mich erledigen startet einen Durchlauf für diese Aktion. Ein Durchlauf kann mehr oder weniger als der Durchschnitt verbrauchen.",
+        "failed": "Der Agent für diese Aktion konnte nicht gefunden werden. Versuchen Sie es erneut.",
+        "toast": {
+          "setUp": "{agent} ist als Entwurf eingerichtet. Schalten Sie ihn unter Agenten ein, damit er solche Aktionen selbst übernimmt."
+        }
+      },
       "startNow": {
         "title": "Jetzt starten",
         "hint": {

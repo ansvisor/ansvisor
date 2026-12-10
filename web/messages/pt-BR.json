@@ -3434,6 +3434,20 @@
           "failed": "Não foi possível iniciar a execução. Tente novamente."
         }
       },
+      "doItForMe": {
+        "button": "Faça por mim",
+        "buttonLabel": "Faça por mim · {title}",
+        "hint": "Um agente pronto trabalha as tarefas desta ação por você. Primeiro você vê o uso de IA.",
+        "title": "Fazer AC-{no} por você?",
+        "runs": "{agent} trabalha as tarefas desta ação. O fechamento delas permanece com você.",
+        "setUp": "Configura {agent} para {brand} a partir do modelo, como rascunho que só é executado quando você pede, e depois trabalha as tarefas desta ação. O fechamento delas permanece com você.",
+        "confirm": "Fazer",
+        "estimateTip": "Faça por mim coloca uma execução na fila nesta ação. Uma execução pode usar mais ou menos que a média.",
+        "failed": "Não foi possível encontrar o agente para esta ação. Tente novamente.",
+        "toast": {
+          "setUp": "{agent} foi configurado como rascunho. Ative-o em Agentes para que ele assuma ações como esta sozinho."
+        }
+      },
       "startNow": {
         "title": "Iniciar agora",
         "hint": {

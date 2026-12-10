@@ -3434,6 +3434,20 @@
           "failed": "Impossibile avviare l'esecuzione. Riprova."
         }
       },
+      "doItForMe": {
+        "button": "Fallo per me",
+        "buttonLabel": "Fallo per me · {title}",
+        "hint": "Un agente pronto all'uso svolge le attività di questa azione al posto tuo. Prima vedi il suo utilizzo IA.",
+        "title": "Fare AC-{no} per te?",
+        "runs": "{agent} svolge le attività di questa azione. La loro chiusura rimane manuale.",
+        "setUp": "Configura {agent} per {brand} dal suo modello, come bozza che si esegue solo quando lo chiedi, poi svolge le attività di questa azione. La loro chiusura rimane manuale.",
+        "confirm": "Fallo",
+        "estimateTip": "Fallo per me avvia un'esecuzione su questa azione. Un'esecuzione può usare più o meno della media.",
+        "failed": "Impossibile trovare l'agente per questa azione. Riprova.",
+        "toast": {
+          "setUp": "{agent} è configurato come bozza. Attivalo in Agenti perché gestisca da solo azioni come questa."
+        }
+      },
       "startNow": {
         "title": "Inizia ora",
         "hint": {

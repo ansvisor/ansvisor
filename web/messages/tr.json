@@ -3434,6 +3434,20 @@
           "failed": "Çalıştırma başlatılamadı. Tekrar deneyin."
         }
       },
+      "doItForMe": {
+        "button": "Benim için yap",
+        "buttonLabel": "Benim için yap · {title}",
+        "hint": "Hazır bir ajan bu aksiyonun görevlerini sizin için yürütür. Önce AI kullanımını görürsünüz.",
+        "title": "AC-{no} sizin için yapılsın mı?",
+        "runs": "{agent} bu aksiyonun görevlerini yürütür. Görevleri kapatmak sizin tıklamanıza bağlı kalır.",
+        "setUp": "{agent}, hazır şablonundan {brand} için yalnızca siz istediğinizde çalışan bir taslak olarak kurulur, ardından bu aksiyonun görevlerini yürütür. Görevleri kapatmak sizin tıklamanıza bağlı kalır.",
+        "confirm": "Yap",
+        "estimateTip": "Benim için yap, bu aksiyon için bir çalıştırma sıraya alır. Bir çalıştırma ortalamadan daha fazla ya da daha az kullanabilir.",
+        "failed": "Bu aksiyon için ajan bulunamadı. Tekrar deneyin.",
+        "toast": {
+          "setUp": "{agent} taslak olarak kuruldu. Bu tür aksiyonları kendiliğinden üstlenmesi için Ajanlar'da açın."
+        }
+      },
       "startNow": {
         "title": "Şimdi başla",
         "hint": {
