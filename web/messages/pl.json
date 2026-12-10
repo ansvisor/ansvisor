@@ -1295,6 +1295,39 @@
         "goToStep": "Przejdź do kroku",
         "chooseGoal": "Wybierz cel"
       },
+      "dataStatus": {
+        "building": "Zbieranie danych · {have}/{need} uruchomień",
+        "watchingTitle": "Obserwowane ustalenia",
+        "infoLabel": "Jak Ansvisor czeka na wystarczające dowody",
+        "info": "Ansvisor otwiera działanie, gdy dowody są wystarczająco mocne. Poprawki z Audytu witryny i pilne alerty pojawiają się od razu. Działania na podstawie odpowiedzi AI czekają na 7 uruchomień śledzenia, aby każdy prompt miał 7 odpowiedzi na każdej platformie. Trendy z Search Console, Analytics i ruchu z AI czekają na 28 dni danych. Spadek w całej Twojej marce otwiera się, gdy utrzymuje się przez 3 noce. Do tego czasu ustalenie jest tu obserwowane, a nie otwierane jako działanie.",
+        "planIn": "{count, plural, one {Plan tygodniowy za # uruchomienie} few {Plan tygodniowy za # uruchomienia} many {Plan tygodniowy za # uruchomień} other {Plan tygodniowy za # uruchomienia}}",
+        "now": {
+          "title": "Gotowe teraz",
+          "sub": "Zmierzone w Twojej witrynie",
+          "count": "{count, plural, =0 {Na razie nic do zrobienia} one {# otwarte działanie} few {# otwarte działania} many {# otwartych działań} other {# otwartego działania}}",
+          "see": "Zobacz poniżej"
+        },
+        "watching": {
+          "title": "Obserwowane",
+          "sub": "{count, plural, one {# wstępne ustalenie · jeszcze nie działanie} few {# wstępne ustalenia · jeszcze nie działania} many {# wstępnych ustaleń · jeszcze nie działania} other {# wstępnego ustalenia · jeszcze nie działania}}",
+          "none": "Brak jeszcze wstępnych ustaleń.",
+          "early": "Wstępne",
+          "signals": "{count, plural, one {# sygnał} few {# sygnały} many {# sygnałów} other {# sygnału}}",
+          "runs": "{have}/{need} uruchomień · {left, plural, one {potwierdzenie po # kolejnym uruchomieniu} few {potwierdzenie po # kolejnych uruchomieniach} many {potwierdzenie po # kolejnych uruchomieniach} other {potwierdzenie po # kolejnych uruchomieniach}}",
+          "days": "{source}: {have}/{need} dni danych · {left, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}}",
+          "nights": "Spadek utrzymuje się {have}/{need} nocy · {left, plural, one {otworzy się, jeśli utrzyma się jeszcze # noc} few {otworzy się, jeśli utrzyma się jeszcze # noce} many {otworzy się, jeśli utrzyma się jeszcze # nocy} other {otworzy się, jeśli utrzyma się jeszcze # nocy}}"
+        },
+        "plan": {
+          "title": "Plan tygodniowy",
+          "sub": "Otwiera się przy {need}. uruchomieniu",
+          "body": "{count, plural, one {Twój pierwszy plan tygodniowy będzie gotowy po # kolejnym uruchomieniu: o jakich tematach pisać i które strony zaktualizować.} few {Twój pierwszy plan tygodniowy będzie gotowy po # kolejnych uruchomieniach: o jakich tematach pisać i które strony zaktualizować.} many {Twój pierwszy plan tygodniowy będzie gotowy po # kolejnych uruchomieniach: o jakich tematach pisać i które strony zaktualizować.} other {Twój pierwszy plan tygodniowy będzie gotowy po # kolejnych uruchomieniach: o jakich tematach pisać i które strony zaktualizować.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "Ruch z AI"
+        }
+      },
       "focus": {
         "title": "Dzisiejsze priorytety",
         "body": "Twoje 3 działania o największym wpływie. Pozostaną tutaj, dopóki ich nie ukończysz lub nie pominiesz.",

@@ -12,6 +12,7 @@ const reads = vi.hoisted(() => ({
   getGettingStarted: vi.fn(),
   readUserBrandState: vi.fn(),
   getPlaybook: vi.fn(),
+  getTodayDataStatus: vi.fn(),
 }));
 vi.mock('@/lib/actions/today', () => reads);
 vi.mock('@/lib/actions/today-changes', () => reads);
@@ -20,6 +21,7 @@ vi.mock('@/lib/actions/today-waiting', () => reads);
 vi.mock('@/lib/actions/getting-started', () => reads);
 vi.mock('@/lib/actions/user-brand-state', () => reads);
 vi.mock('@/lib/actions/playbooks', () => reads);
+vi.mock('@/lib/actions/today-data-status', () => reads);
 
 const { getTodayStart } = await import('./today-start');
 
@@ -30,6 +32,7 @@ const PARTS = [
   reads.getTodayFocus,
   reads.getTodayWaiting,
   reads.getGettingStarted,
+  reads.getTodayDataStatus,
 ];
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -53,6 +56,7 @@ describe('getTodayStart', () => {
     expect(reads.getTodayWaiting).toHaveBeenCalledWith('b1', 'Europe/Istanbul');
     expect(reads.getGettingStarted).toHaveBeenCalledWith('b1');
     expect(reads.getPlaybook).toHaveBeenCalledWith('b1');
+    expect(reads.getTodayDataStatus).toHaveBeenCalledWith('b1');
   });
 
   it("reads none of the normal day's parts on a brand's first day", async () => {

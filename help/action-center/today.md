@@ -1,15 +1,15 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from]
+keywords: [today, action center, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-08
+updated: 2026-12-10
 last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/maturity.js]
 ---
 **Today** is the **Action Center**'s home tab: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead.
 
@@ -70,6 +70,16 @@ When your plan's prompt locations are all in use, prompts you add are saved as *
 ## A brand's first day
 
 Before the first answers are in, Today asks you to check the prompts we track for you: remove any that don't fit, add your own, then **Looks good**. Suggestions already stored for the brand show under **Worth tracking too**, and **While you wait** lists the set-up steps left and Chat's tour.
+
+## While your data builds up
+
+For a new brand, a bar at the top of Today says how far its data has come, such as **Collecting data · 3/7 runs**. Ansvisor opens an action only once its evidence is strong enough:
+
+- **Ready now**: Site Audit fixes and urgent alerts, measured from your site. They don't wait.
+- **Being watched**: early findings from AI answers, not actions yet. Each says how far it has come, such as "3/7 runs". Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform.
+- **Weekly plan**: your first weekly plan opens on run 7.
+
+Search Console, Analytics and AI traffic trends wait for 28 days of data, and a drop across your brand opens once it has held 3 nights. Until then the bar lists them as watched. It goes away once nothing is waiting.
 
 ## Mondays
 

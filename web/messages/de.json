@@ -1295,6 +1295,39 @@
         "goToStep": "Zum Schritt",
         "chooseGoal": "Ziel wählen"
       },
+      "dataStatus": {
+        "building": "Daten werden gesammelt · {have}/{need} Durchläufe",
+        "watchingTitle": "Beobachtete Befunde",
+        "infoLabel": "Wie Ansvisor auf ausreichende Belege wartet",
+        "info": "Ansvisor öffnet eine Aktion erst, wenn die Belege stark genug sind. Korrekturen aus dem Website-Audit und dringende Warnungen kommen sofort. Aktionen aus KI-Antworten warten auf 7 Tracking-Durchläufe, damit jeder Prompt auf jeder Plattform 7 Antworten hat. Trends aus Search Console, Analytics und KI-Traffic warten auf 28 Tage Daten. Ein Rückgang über Ihre ganze Marke wird geöffnet, sobald er 3 Nächte anhält. Bis dahin wird ein Befund hier beobachtet und nicht als Aktion geöffnet.",
+        "planIn": "{count, plural, one {Wochenplan in # Durchlauf} other {Wochenplan in # Durchläufen}}",
+        "now": {
+          "title": "Jetzt bereit",
+          "sub": "Auf Ihrer Website gemessen",
+          "count": "{count, plural, =0 {Noch nichts zu tun} one {# Aktion offen} other {# Aktionen offen}}",
+          "see": "Siehe unten"
+        },
+        "watching": {
+          "title": "Unter Beobachtung",
+          "sub": "{count, plural, one {# vorläufiger Befund · noch keine Aktion} other {# vorläufige Befunde · noch keine Aktionen}}",
+          "none": "Noch keine vorläufigen Befunde.",
+          "early": "Vorläufig",
+          "signals": "{count, plural, one {# Signal} other {# Signale}}",
+          "runs": "{have}/{need} Durchläufe · {left, plural, one {bestätigt nach # weiteren Durchlauf} other {bestätigt nach # weiteren Durchläufen}}",
+          "days": "{have}/{need} Tage Daten aus {source} · {left, plural, one {noch # Tag} other {noch # Tage}}",
+          "nights": "Rückgang seit {have}/{need} Nächten · {left, plural, one {öffnet, wenn er noch # Nacht anhält} other {öffnet, wenn er noch # Nächte anhält}}"
+        },
+        "plan": {
+          "title": "Wochenplan",
+          "sub": "Öffnet bei Durchlauf {need}",
+          "body": "{count, plural, one {Ihr erster Wochenplan ist nach # weiteren Durchlauf fertig: zu welchen Themen Sie schreiben und welche Seiten Sie aktualisieren sollten.} other {Ihr erster Wochenplan ist nach # weiteren Durchläufen fertig: zu welchen Themen Sie schreiben und welche Seiten Sie aktualisieren sollten.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "KI-Traffic"
+        }
+      },
       "focus": {
         "title": "Heutiger Fokus",
         "body": "Ihre 3 wirkungsvollsten Aktionen. Sie bleiben hier, bis Sie sie abschließen oder überspringen.",

@@ -268,6 +268,29 @@ export const ENGINE_THRESHOLDS = Object.freeze({
   }),
 
   /** Guards against the engine talking over itself. */
+  /**
+   * How much evidence a kind of action waits for before it is published (AC
+   * maturity plan, PR 4; action-center/maturity.js). Until then its finding
+   * is shown as watched ("İzleniyor") on Today, with how far it has come.
+   * Site Audit, technical and setup kinds don't wait: their evidence is the
+   * site itself. Nor do urgent kinds (a blocked AI crawler, a page AI
+   * answers send people to that is down).
+   */
+  maturity: Object.freeze({
+    /**
+     * Tracking runs an AI-answer kind waits for: seven answers for each
+     * prompt × platform, the first weekly plan. A prompt used to count after
+     * 3 days or 5 answers, so a new brand had actions after its first run.
+     */
+    answerRuns: 7,
+
+    /** Days of data a trend kind (Search Console, Analytics, AI traffic) waits for. */
+    trendDays: 28,
+
+    /** Nights a brand-wide drop holds before its recovery action opens. */
+    dropNights: 3,
+  }),
+
   noise: Object.freeze({
     /**
      * How long a kind rests after a cycle closes before a new one may open.

@@ -10,6 +10,13 @@ vi.mock('../logger.js', () => ({
 // A store's topic with a live category page (AC plan P-7): none unless a test says.
 const categoryPageFor = vi.hoisted(() => vi.fn());
 vi.mock('./category-play.js', () => ({ categoryPageFor: (...a) => categoryPageFor(...a) }));
+// How far the brand's data has come (maturity-read.js): a brand long past
+// every wait unless a test says.
+const MATURE = { runs: 60, days: { search_console: 90, analytics: 90, ai_traffic: 90 } };
+const readMaturityFacts = vi.hoisted(() => vi.fn());
+vi.mock('./maturity-read.js', () => ({
+  readMaturityFacts: (...a) => readMaturityFacts(...a),
+}));
 
 import {
   generateActionsForBrand,
@@ -132,6 +139,8 @@ const signal = (over = {}) => ({
   // The prompt that fell: a drop names it, so its action can be published
   // (net-action.js).
   payload: { targets: [{ id: 'p-fell', label: 'Best AI rank tracker?' }] },
+  // Found three nights ago: a brand-wide drop that has held its nights.
+  detected_at: new Date(NOW.getTime() - 2 * 86_400_000).toISOString(),
   previous_value: 40,
   current_value: 20,
   change_value: -20,
@@ -144,6 +153,7 @@ const daysAgo = (n) => new Date(NOW.getTime() - n * 86_400_000).toISOString();
 beforeEach(() => {
   from.mockReset();
   categoryPageFor.mockReset().mockResolvedValue(null);
+  readMaturityFacts.mockReset().mockResolvedValue(MATURE);
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
 });
@@ -391,11 +401,21 @@ describe('generateActionsForBrand', () => {
       refreshed: 0,
       resting: 0,
       ineligible: 0,
+      watching: 0,
       held: 0,
       capped: 0,
       queued: 0,
       waiting: 0,
       stale: 0,
+      maturity: {
+        runs: { have: 60, need: 7 },
+        days: {
+          search_console: { have: 90, need: 28 },
+          analytics: { have: 90, need: 28 },
+          ai_traffic: { have: 90, need: 28 },
+        },
+        watching: [],
+      },
     });
     expect(writes.inserted).toHaveLength(0);
   });
@@ -1133,6 +1153,102 @@ describe('the task plan the action is created with', () => {
  * forgotten, because the next cycle was built from whatever happened to be
  * open on the night the slot freed up.
  */
+/**
+ * Data maturity (maturity.js, AC maturity plan PR 4): a kind waits for its
+ * evidence before it is published, and is watched until then.
+ */
+describe('data maturity', () => {
+  const platformGap = () =>
+    signal({
+      id: 'gemini',
+      kind: 'platform_gap',
+      impact: 'medium',
+      payload: {
+        targets: [{ id: 'gemini-web', label: 'gemini-web' }],
+        platform: 'gemini-web',
+        bestPlatform: 'chatgpt-web',
+      },
+    });
+
+  it('watches an AI-answer finding until the brand has had its 7 runs', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 3, days: {} });
+    const writes = mockDb({ signals: [platformGap()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 0, watching: 1, queued: 1, waiting: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+    expect(writes.updated.find((w) => w.table === 'signals')).toBeUndefined();
+    // Kept with the night's record, for Today's data status.
+    expect(summary.maturity).toEqual({
+      runs: { have: 3, need: 7 },
+      days: {},
+      watching: [
+        {
+          kind: 'expand_platform_visibility',
+          signals: 1,
+          wait: { unit: 'runs', have: 3, need: 7 },
+        },
+      ],
+    });
+  });
+
+  it('publishes it on the 7th run', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 7, days: {} });
+    mockDb({ signals: [platformGap()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, watching: 0 });
+  });
+
+  it('publishes a Site Audit finding on day 0', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 1, days: {} });
+    mockDb({
+      signals: [
+        signal({
+          kind: 'canonical_issue',
+          impact: 'medium',
+          payload: { targets: [{ id: 'https://brand.example/guide', label: 'The guide' }] },
+        }),
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, watching: 0 });
+  });
+
+  it('opens a brand-wide drop once it has held 3 nights, and watches it before', async () => {
+    readMaturityFacts.mockResolvedValue({ runs: 60, days: {} });
+    mockDb({
+      signals: [signal({ detected_at: new Date(NOW.getTime() - 86_400_000).toISOString() })],
+    });
+
+    const second = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(second).toMatchObject({ created: 0, watching: 1 });
+    expect(second.maturity.watching[0]).toMatchObject({
+      kind: 'recover_visibility',
+      wait: { unit: 'nights', have: 2, need: 3 },
+    });
+
+    mockDb({ signals: [signal()] });
+    const third = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+    expect(third).toMatchObject({ created: 1, watching: 0 });
+  });
+
+  it('publishes as before when the maturity read fails', async () => {
+    readMaturityFacts.mockRejectedValue(new Error('timeout'));
+    mockDb({ signals: [platformGap()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, watching: 0 });
+    expect(summary).not.toHaveProperty('maturity');
+  });
+});
+
 /**
  * The net action rule (net-action.js, AC maturity plan PR 3): an action that
  * can't name its targets, a place, a done-when or its evidence isn't

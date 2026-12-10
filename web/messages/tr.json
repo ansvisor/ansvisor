@@ -1295,6 +1295,39 @@
         "goToStep": "Adıma git",
         "chooseGoal": "Hedef seç"
       },
+      "dataStatus": {
+        "building": "Veri birikiyor · {have}/{need} çalıştırma",
+        "watchingTitle": "Bulgular izleniyor",
+        "infoLabel": "Ansvisor ne zaman aksiyon açar",
+        "info": "Ansvisor, kanıtı yeterince güçlü olduğunda bir aksiyon açar. Site Denetimi düzeltmeleri ve acil uyarılar hemen gelir. AI yanıtlarından çıkan aksiyonlar 7 takip çalıştırmasını bekler; böylece her prompt'un her platformda 7 yanıtı olur. Search Console, Analytics ve AI trafiği eğilimleri 28 günlük veriyi bekler. Markanızın genelindeki bir düşüş, 3 gece sürdüğünde açılır. O zamana kadar bulgu burada izlenir, aksiyon olarak açılmaz.",
+        "planIn": "{count, plural, one {Haftalık plana # çalıştırma kaldı} other {Haftalık plana # çalıştırma kaldı}}",
+        "now": {
+          "title": "Şimdi yapılabilir",
+          "sub": "Sitenizden ölçüldü",
+          "count": "{count, plural, =0 {Henüz yapılacak bir şey yok} one {# açık aksiyon} other {# açık aksiyon}}",
+          "see": "Aşağıya bakın"
+        },
+        "watching": {
+          "title": "İzleniyor",
+          "sub": "{count, plural, one {# erken bulgu · henüz aksiyon değil} other {# erken bulgu · henüz aksiyon değil}}",
+          "none": "Henüz erken bulgu yok.",
+          "early": "Erken",
+          "signals": "{count, plural, one {# sinyal} other {# sinyal}}",
+          "runs": "{have}/{need} çalıştırma · {left, plural, one {# çalıştırma sonra kesinleşir} other {# çalıştırma sonra kesinleşir}}",
+          "days": "{have}/{need} günlük {source} verisi · {left, plural, one {# gün kaldı} other {# gün kaldı}}",
+          "nights": "Düşüş {have}/{need} gecedir sürüyor · {left, plural, one {# gece daha sürerse açılır} other {# gece daha sürerse açılır}}"
+        },
+        "plan": {
+          "title": "Haftalık plan",
+          "sub": "{need}. çalıştırmada açılır",
+          "body": "{count, plural, one {İlk haftalık planınız # çalıştırma sonra hazır olur: hangi konularda içerik yazacağınızı ve hangi sayfaları güncelleyeceğinizi gösterir.} other {İlk haftalık planınız # çalıştırma sonra hazır olur: hangi konularda içerik yazacağınızı ve hangi sayfaları güncelleyeceğinizi gösterir.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "AI trafiği"
+        }
+      },
       "focus": {
         "title": "Bugünün odağı",
         "body": "En yüksek etkiye sahip 3 aksiyonunuz. Siz tamamlayana veya atlayana kadar burada kalırlar.",
