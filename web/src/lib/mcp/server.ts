@@ -946,7 +946,9 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
         impact: z
           .enum(['high', 'medium', 'low'])
           .optional()
-          .describe('Filter by estimated AEO visibility impact level.'),
+          .describe(
+            'Filter by impact level, read from the opportunity score: high from 75, medium 50–74, low below 50.',
+          ),
         type: z
           .enum(['owned', 'earned'])
           .optional()

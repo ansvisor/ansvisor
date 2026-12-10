@@ -519,6 +519,20 @@ describe('Content Opportunities (i) on why none arrive overnight', () => {
   });
 });
 
+describe('the Impact column (owner, 10 Dec 2026)', () => {
+  // Impact read 'High' at 47 and 'Low' at 71: it was the model's own rating.
+  // It now follows the score (00605), and the (i) on the column says how.
+  it('says beside its header that impact comes from the score', async () => {
+    await render(false);
+    const tip = document
+      .querySelector('[data-slot="info-tip"][aria-label="How impact is set"]')
+      ?.parentElement?.querySelector('[data-slot="info-tip-text"]')?.textContent;
+    expect(tip).toBe(
+      'Impact comes from the score, so the two always agree. High is a score of 75 or more, Medium 50 to 74, Low below 50.',
+    );
+  });
+});
+
 describe('Content Opportunities on an active plan', () => {
   it('runs the actions', async () => {
     await render(false);

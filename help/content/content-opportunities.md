@@ -26,7 +26,7 @@ The **Available** count beside **Opportunities** counts only the ones still to d
 - the action to take, with what it was built for: a topic and its number of prompts, **Single prompt**, or the Action Center action it came from;
 - when it was **Suggested**, with a dot on the rows suggested since your last visit;
 - its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;
-- its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;
+- its **Score**, from 0 to 100, and its **Impact**, read from the score: **High** from 75, **Medium** from 50 to 74, **Low** below 50;
 - its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.
 
 The page opens on the list itself. On plans with monthly limits, **This billing period** above it shows how many new opportunities and content briefs are left, and when they reset.

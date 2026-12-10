@@ -180,8 +180,9 @@ const BASE_KINDS = {
 export const KIND_META = { ...BASE_KINDS, ...LIBRARY_KINDS };
 
 /** Pulse highlight/warning → signal candidate. Returns null for entries that
- *  describe engine health rather than the brand (degraded platforms). */
-function fromPulseEntry(entry) {
+ *  describe engine health rather than the brand (degraded platforms).
+ *  Exported for its test. */
+export function fromPulseEntry(entry) {
   const meta = KIND_META[entry.type];
   if (!meta) return null;
 
@@ -201,6 +202,10 @@ function fromPulseEntry(entry) {
       candidate.previousValue = entry.from;
       candidate.currentValue = entry.to;
       candidate.changeValue = -entry.drop;
+      // The prompts that fell most: what its action names and works on.
+      if (Array.isArray(entry.targets) && entry.targets.length > 0) {
+        candidate.payload = { targets: entry.targets };
+      }
       break;
     case 'prompt_gain':
       // The prompt's id lives in the dedup key (prompt_gain:<id>); surfaced

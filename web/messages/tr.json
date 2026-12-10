@@ -1285,6 +1285,39 @@
         "goToStep": "Adıma git",
         "chooseGoal": "Hedef seç"
       },
+      "dataStatus": {
+        "building": "Veri birikiyor · {have}/{need} çalıştırma",
+        "watchingTitle": "Bulgular izleniyor",
+        "infoLabel": "Ansvisor ne zaman aksiyon açar",
+        "info": "Ansvisor, kanıtı yeterince güçlü olduğunda bir aksiyon açar. Site Denetimi düzeltmeleri ve acil uyarılar hemen gelir. AI yanıtlarından çıkan aksiyonlar 7 takip çalıştırmasını bekler; böylece her prompt'un her platformda 7 yanıtı olur. Search Console, Analytics ve AI trafiği eğilimleri 28 günlük veriyi bekler. Markanızın genelindeki bir düşüş, 3 gece sürdüğünde açılır. O zamana kadar bulgu burada izlenir, aksiyon olarak açılmaz.",
+        "planIn": "{count, plural, one {Haftalık plana # çalıştırma kaldı} other {Haftalık plana # çalıştırma kaldı}}",
+        "now": {
+          "title": "Şimdi yapılabilir",
+          "sub": "Sitenizden ölçüldü",
+          "count": "{count, plural, =0 {Henüz yapılacak bir şey yok} one {# açık aksiyon} other {# açık aksiyon}}",
+          "see": "Aşağıya bakın"
+        },
+        "watching": {
+          "title": "İzleniyor",
+          "sub": "{count, plural, one {# erken bulgu · henüz aksiyon değil} other {# erken bulgu · henüz aksiyon değil}}",
+          "none": "Henüz erken bulgu yok.",
+          "early": "Erken",
+          "signals": "{count, plural, one {# sinyal} other {# sinyal}}",
+          "runs": "{have}/{need} çalıştırma · {left, plural, one {# çalıştırma sonra kesinleşir} other {# çalıştırma sonra kesinleşir}}",
+          "days": "{have}/{need} günlük {source} verisi · {left, plural, one {# gün kaldı} other {# gün kaldı}}",
+          "nights": "Düşüş {have}/{need} gecedir sürüyor · {left, plural, one {# gece daha sürerse açılır} other {# gece daha sürerse açılır}}"
+        },
+        "plan": {
+          "title": "Haftalık plan",
+          "sub": "{need}. çalıştırmada açılır",
+          "body": "{count, plural, one {İlk haftalık planınız # çalıştırma sonra hazır olur: hangi konularda içerik yazacağınızı ve hangi sayfaları güncelleyeceğinizi gösterir.} other {İlk haftalık planınız # çalıştırma sonra hazır olur: hangi konularda içerik yazacağınızı ve hangi sayfaları güncelleyeceğinizi gösterir.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "AI trafiği"
+        }
+      },
       "focus": {
         "title": "Bugünün odağı",
         "body": "En yüksek etkiye sahip 3 aksiyonunuz. Siz tamamlayana veya atlayana kadar burada kalırlar.",
@@ -3441,9 +3474,9 @@
         },
         "buyingGuideReason": "Bu konu, stokta {inStock, plural, one {# ürün} other {# ürün}} bulunan ve henüz yayında bir sayfası olmayan {category} kategorinizle ilgilidir. Konuya ilişkin bir satın alma rehberi, soruları yanıtlar ve kategorinin en çok satanlarına bağlantı verir.",
         "categoryReason": "Bu konu, {inStock, plural, one {# ürün} other {# ürün}} stoğuyla {page} sayfası yayında olan {category} kategorinizle ilgilidir. Sayfayı konunun soruları için optimize edin; en çok satan ürünleri alışveriş akışı için belirlendi.",
-        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}: Tahmini AI aramalarının %{share, number, percent} kadarı.",
+        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}: Tahmini AI aramalarının {share, number, percent} kadarı.",
         "also": "Burada yapmaya değer diğer işlemler",
-        "alsoLine": "{name} · AI aramalarının %{share, number, percent} kadarı",
+        "alsoLine": "{name} · AI aramalarının {share, number, percent} kadarı",
         "alsoGuideLine": "{page} yanındaki {name}: Henüz hiçbir sayfanız alışveriş yapanları {category} kategorinize yönlendirmiyor. Bu sayfaya ve kategorinin en çok satanlarına bağlantı verin."
       },
       "newAction": {
@@ -3836,23 +3869,11 @@
         "description": "Bu Prompt'larda Görünürlük artıyor ancak henüz potansiyeline ulaşmadı.",
         "goal": "Kazanmaya başlayan İçerik üzerine inşa edin."
       },
-      "expand_brand_associations": {
-        "title": "{targets} genelinde marka çağrışımlarını güçlendirin",
-        "titleGeneric": "Marka çağrışımlarını genişletin",
-        "description": "Markanız, sahiplenmek istediğiniz konular veya niteliklerle yeterince ilişkilendirilmiyor.",
-        "goal": "Sahiplenmek istediğiniz konularla ilgili yanıtlarda adınızın geçmesini sağlayın."
-      },
       "convert_search_demand": {
         "title": "Halihazırda arama talebi oluşturan {targets} için AI Görünürlüğünü genişletin",
         "titleGeneric": "Arama talebini AI Görünürlüğüne dönüştürün",
         "description": "Bu sorgular Google üzerinde gösterim alıyor ve ilgili AI Promptları hiçbir Görünürlük göstermiyor.",
         "goal": "Arama talebinizi AI yanıtlarına taşıyın."
-      },
-      "expand_organic_pages": {
-        "title": "Aramada performans gösteren {targets} için AI Görünürlüğünü genişletin",
-        "titleGeneric": "Yüksek performanslı organik sayfaları AI'a genişletin",
-        "description": "Organik aramada performans gösteren sayfaların AI varlığı zayıf.",
-        "goal": "En iyi organik sayfalarınızı AI yanıtlarında görünür kılın."
       },
       "scale_ai_landing_pages": {
         "title": "Yüksek kaliteli AI trafiği getirenleri büyütün: {targets}",
@@ -4068,12 +4089,6 @@
         "titleGeneric": "Bozuk atıf hedeflerini düzeltin",
         "description": "AI yanıtlarının Atıflar verdiği sayfalarınıza ulaşılamıyor.",
         "goal": "Atıf yapılan sayfaları erişilebilir tutun."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Tutarsız marka bilgilerini düzeltin",
-        "titleGeneric": "Tutarsız marka bilgilerini düzeltin",
-        "description": "AI yanıtları markanız hakkında birbiriyle çelişiyor.",
-        "goal": "Motorlara markanız hakkında tutarlı tek bir açıklama sunun."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "AI trafiğinde düşük performans gösterenleri iyileştirin: {targets}",
@@ -15622,6 +15637,8 @@
       "suggested": "Önerilen",
       "type": "Tür",
       "impact": "Etki",
+      "impactWhy": "Etki nasıl belirlenir",
+      "impactInfo": "Etki puandan gelir, bu yüzden ikisi hep uyuşur. 75 ve üstü Yüksek, 50–74 Orta, 50'nin altı Düşük.",
       "score": "Puan",
       "status": "Durum",
       "actions": "İşlemler"

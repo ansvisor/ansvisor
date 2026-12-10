@@ -1285,6 +1285,39 @@
         "goToStep": "Ir al paso",
         "chooseGoal": "Elegir un objetivo"
       },
+      "dataStatus": {
+        "building": "Recopilando datos · {have}/{need} ejecuciones",
+        "watchingTitle": "Hallazgos en observación",
+        "infoLabel": "Cómo espera Ansvisor a tener pruebas suficientes",
+        "info": "Ansvisor abre una acción cuando sus pruebas son lo bastante sólidas. Las correcciones de la Auditoría del sitio y las alertas urgentes llegan de inmediato. Las acciones basadas en respuestas de IA esperan 7 ejecuciones de seguimiento, para que cada prompt tenga 7 respuestas en cada plataforma. Las tendencias de Search Console, Analytics y tráfico de IA esperan 28 días de datos. Una caída en toda su marca se abre cuando se mantiene 3 noches. Hasta entonces, el hallazgo se observa aquí y no se abre como acción.",
+        "planIn": "{count, plural, one {Plan semanal en # ejecución} other {Plan semanal en # ejecuciones}}",
+        "now": {
+          "title": "Listo ahora",
+          "sub": "Medido en su sitio",
+          "count": "{count, plural, =0 {Nada que hacer por ahora} one {# acción abierta} other {# acciones abiertas}}",
+          "see": "Ver abajo"
+        },
+        "watching": {
+          "title": "En observación",
+          "sub": "{count, plural, one {# hallazgo preliminar · aún no es una acción} other {# hallazgos preliminares · aún no son acciones}}",
+          "none": "Aún no hay hallazgos preliminares.",
+          "early": "Preliminar",
+          "signals": "{count, plural, one {# señal} other {# señales}}",
+          "runs": "{have}/{need} ejecuciones · {left, plural, one {se confirma tras # ejecución más} other {se confirma tras # ejecuciones más}}",
+          "days": "{have}/{need} días de datos de {source} · {left, plural, one {falta # día} other {faltan # días}}",
+          "nights": "Caída mantenida {have}/{need} noches · {left, plural, one {se abre si dura # noche más} other {se abre si dura # noches más}}"
+        },
+        "plan": {
+          "title": "Plan semanal",
+          "sub": "Se abre en la ejecución {need}",
+          "body": "{count, plural, one {Su primer plan semanal estará listo tras # ejecución más: sobre qué temas escribir y qué páginas actualizar.} other {Su primer plan semanal estará listo tras # ejecuciones más: sobre qué temas escribir y qué páginas actualizar.}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "tráfico de IA"
+        }
+      },
       "focus": {
         "title": "Foco de hoy",
         "body": "Sus 3 acciones de mayor impacto. Permanecen aquí hasta que las complete o las omita.",
@@ -3842,23 +3875,11 @@
         "description": "La Visibilidad está mejorando en estos Prompts, pero aún no ha alcanzado su potencial.",
         "goal": "Aprovechar el Contenido que está empezando a funcionar."
       },
-      "expand_brand_associations": {
-        "title": "Reforzar las asociaciones de marca en {targets}",
-        "titleGeneric": "Ampliar las asociaciones de marca",
-        "description": "Su marca apenas se asocia con los temas o atributos que desea liderar.",
-        "goal": "Aparecer mencionado en las respuestas sobre los temas que desea liderar."
-      },
       "convert_search_demand": {
         "title": "Ampliar la Visibilidad en IA para {targets} que ya generan demanda de búsqueda",
         "titleGeneric": "Convertir la demanda de búsqueda en Visibilidad en IA",
         "description": "Estas consultas obtienen impresiones en Google, y los Prompts de IA relacionados no muestran Visibilidad.",
         "goal": "Trasladar su demanda de búsqueda a las respuestas de IA."
-      },
-      "expand_organic_pages": {
-        "title": "Ampliar la Visibilidad en IA para {targets} con buen rendimiento en búsquedas",
-        "titleGeneric": "Llevar las páginas orgánicas de alto rendimiento a la IA",
-        "description": "Las páginas que funcionan bien en la búsqueda orgánica tienen poca presencia en la IA.",
-        "goal": "Hacer que sus mejores páginas orgánicas sean visibles en las respuestas de IA."
       },
       "scale_ai_landing_pages": {
         "title": "Escalar {targets} que generan tráfico de IA de alta calidad",
@@ -4074,12 +4095,6 @@
         "titleGeneric": "Corrija los destinos de citas rotos",
         "description": "Las páginas que citan las respuestas de IA no están disponibles.",
         "goal": "Mantenga accesibles las páginas citadas."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Corrija la información de marca incoherente",
-        "titleGeneric": "Corrija la información de marca incoherente",
-        "description": "Las respuestas de IA se contradicen entre sí acerca de su marca.",
-        "goal": "Ofrezca a los motores una versión coherente de su marca."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Mejore {targets} con bajo rendimiento para el tráfico de IA",
@@ -15631,6 +15646,8 @@
       "suggested": "Sugerido",
       "type": "Tipo",
       "impact": "Impacto",
+      "impactWhy": "Cómo se define el impacto",
+      "impactInfo": "El impacto sale de la puntuación, así que ambos siempre coinciden. Alto con una puntuación de 75 o más, Medio de 50 a 74, Bajo por debajo de 50.",
       "score": "Puntuación",
       "status": "Estado",
       "actions": "Acciones"

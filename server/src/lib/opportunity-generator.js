@@ -26,6 +26,7 @@ import {
   coveredClusterIds,
   openOpportunityOn,
   openlyCoveredClusterIds,
+  impactOfScore,
   opportunityScore,
   pickClusters,
   requestScope,
@@ -154,7 +155,6 @@ export function buildSchema(count, types) {
               '1-2 sentences on why it matters, in words: no search volumes, percentages or gaps (the page shows them)',
             ),
           type: z.enum(['owned', 'earned']),
-          impact: z.enum(['high', 'medium', 'low']),
           decision: z.enum(DECISIONS),
           pageIndexes: z
             .array(z.number())
@@ -971,6 +971,7 @@ Write every title, description and page note in ${getLanguageName(brand.language
         .update({
           related_cluster_ids: ids.slice(1),
           opportunity_score: score,
+          impact: impactOfScore(score),
           source_data: {
             ...sourceOf(scored, {
               clusters: ids.map((id) => clusterById.get(id)),
@@ -1040,7 +1041,8 @@ Write every title, description and page note in ${getLanguageName(brand.language
       title: opp.title,
       description: opp.description,
       type: opp.type,
-      impact: opp.impact,
+      // Read from the score, never rated apart (00605 keeps every row so).
+      impact: impactOfScore(cand.score),
       opportunity_score: cand.score,
       status: 'new',
       source,
