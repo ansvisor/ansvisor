@@ -31,3 +31,34 @@ export interface ClientAnswer {
   decision: ClientDecision;
   createdAt: string;
 }
+
+/** A client's answer as the editor lists it, newest first. */
+export interface ClientReview {
+  id: string;
+  decision: ClientDecision;
+  comment: string;
+  /** The name they gave, if any: never an e-mail or other contact details. */
+  reviewerName: string | null;
+  createdAt: string;
+}
+
+/** A draft's client approval, as the editor and the Library show it: its latest answer. */
+export interface ClientApproval {
+  decision: ClientDecision;
+  at: string;
+}
+
+/**
+ * Each draft's latest answer, from answers read newest first: the first a
+ * draft has is its approval. Answers with a decision not ours are skipped.
+ */
+export function latestApprovals(
+  answers: readonly { draft_id: string; decision: string; created_at: string }[],
+): Map<string, ClientApproval> {
+  const latest = new Map<string, ClientApproval>();
+  for (const answer of answers) {
+    if (latest.has(answer.draft_id) || !isClientDecision(answer.decision)) continue;
+    latest.set(answer.draft_id, { decision: answer.decision, at: answer.created_at });
+  }
+  return latest;
+}

@@ -605,6 +605,17 @@ describe('Send to CMS from a Library row (#1331)', () => {
     expect(marks[1].getAttribute('href')).toBe('https://acme.example/churn');
   });
 
+  it('shows the client’s latest answer beside a draft’s status (00606)', async () => {
+    getContentDrafts.mockResolvedValue([
+      row({ clientApproval: { decision: 'changes_requested', at: '2026-12-10T09:00:00Z' } }),
+      row({ id: 'd2', title: 'Churn guide' }),
+    ]);
+    await renderPage();
+    const badges = [...container.querySelectorAll('[data-testid="client-approval-badge"]')];
+    expect(badges.map((el) => el.textContent)).toEqual(['Changes requested']);
+    expect(badges[0].closest('tr')!.textContent).toContain('Pipeline forecasting');
+  });
+
   it('says when an AI bot first came to a page that went live, from the brand’s own bot logs (#2142)', async () => {
     getContentDrafts.mockResolvedValue([row({ status: 'published' })]);
     readCmsStatuses.mockResolvedValue(

@@ -7,6 +7,7 @@
 import type { SiteType } from './page-types';
 import type { DraftRules } from '@/lib/content/rules';
 import type { DraftShopping } from '@/lib/content/shopping-check';
+import type { ClientApproval } from '@/lib/content/client-approval';
 
 /** Draft → In review (an agent's draft waiting for a person) → Ready → Published. */
 export const DRAFT_STATUSES = ['draft', 'in_review', 'ready', 'published'] as const;
@@ -164,6 +165,8 @@ export interface ContentDraftListItem {
   conversation: DraftConversation | null;
   /** The Action Center action it is the work of (CE-022), by id and the number its code shows ("03", actionCodeNo); null for none. */
   action?: { id: string; number: number | string } | null;
+  /** Its client's latest answer through an approval link (00606); null for none. */
+  clientApproval?: ClientApproval | null;
 }
 
 /**
@@ -296,6 +299,11 @@ export interface ContentDraft {
   agentCardShown?: boolean;
   /** The author's name as the draft was read: the header's chip before the authors are. */
   authorName?: string | null;
+  /**
+   * Its client's latest answer through an approval link (00606), beside its
+   * status: null for none, or when the answers couldn't be read.
+   */
+  clientApproval?: ClientApproval | null;
 }
 
 /**

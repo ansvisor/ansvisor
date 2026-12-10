@@ -12,6 +12,10 @@ let rows: Record<string, unknown>[];
 let checkRows: Record<string, unknown>[];
 let checkError: { message: string } | null;
 let checkReads: string[][];
+// The client answers' read (00606): its rows, newest first, or the error it answers.
+let reviewRows: Record<string, unknown>[];
+let reviewError: { message: string } | null;
+let reviewFilters: [string, unknown][];
 let counted: Record<string, number>;
 let countReads: string[];
 // The row menu's writes (00233): what each update or delete returns.
@@ -31,6 +35,16 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) },
     from: (table: string) => {
+      if (table === 'content_client_reviews') {
+        const chain = {
+          select: () => chain,
+          eq: (col: string, v: unknown) => (reviewFilters.push([col, v]), chain),
+          order: () => chain,
+          limit: async () =>
+            reviewError ? { data: null, error: reviewError } : { data: reviewRows, error: null },
+        };
+        return chain;
+      }
       if (table === 'content_shopping_checks') {
         return {
           select: () => ({
@@ -98,6 +112,9 @@ const row = (i: number, status = 'draft') => ({
 });
 
 beforeEach(() => {
+  reviewRows = [];
+  reviewError = null;
+  reviewFilters = [];
   checkRows = [];
   checkError = null;
   checkReads = [];
@@ -178,6 +195,30 @@ describe('getContentDrafts', () => {
       ['d1', 'none'],
       ['d2', 'unchecked'],
     ]);
+  });
+
+  it("shows each draft's latest client answer beside its status (00606)", async () => {
+    rows = [row(1), row(2, 'ready'), row(3)];
+    reviewRows = [
+      { draft_id: 'd2', decision: 'approved', created_at: '2026-12-10T09:00:00Z' },
+      { draft_id: 'd1', decision: 'changes_requested', created_at: '2026-12-09T09:00:00Z' },
+      { draft_id: 'd2', decision: 'changes_requested', created_at: '2026-12-08T09:00:00Z' },
+    ];
+    const { drafts } = await getContentDrafts(BRAND);
+    expect(drafts.map((d) => [d.id, d.status, d.clientApproval])).toEqual([
+      ['d1', 'draft', { decision: 'changes_requested', at: '2026-12-09T09:00:00Z' }],
+      ['d2', 'ready', { decision: 'approved', at: '2026-12-10T09:00:00Z' }],
+      ['d3', 'draft', null],
+    ]);
+    // One read, of the brand's drafts' answers, through the member's session.
+    expect(reviewFilters).toEqual([['content_drafts.brand_id', BRAND]]);
+  });
+
+  it("still lists the drafts when the client answers can't be read (00606 not applied)", async () => {
+    rows = [row(1)];
+    reviewError = { message: 'relation "public.content_client_reviews" does not exist' };
+    const { drafts } = await getContentDrafts(BRAND);
+    expect(drafts.map((d) => [d.id, d.clientApproval])).toEqual([['d1', null]]);
   });
 
   it('reads the shopping checks 100 drafts a request', async () => {
