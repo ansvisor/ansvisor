@@ -7,6 +7,7 @@
 
 import type { KeptEntity } from '@/lib/action-center/affected';
 import type { TaskType } from '@/lib/action-center/task-details';
+import { isTopicTargetPayload } from '@/lib/action-center/topic-targets';
 import type { LiveChangeType } from '@/lib/actions/action-center';
 
 /** Most days back a change can be dated, as the server takes them (impact-ledger/manual.js). */
@@ -51,6 +52,22 @@ export function livePageOf(
 export function livePromptCount(entities: KeptEntity[] | null | undefined): number | null {
   if (!entities) return null;
   return entities.filter((e) => !e.removed && e.type.startsWith('prompt')).length;
+}
+
+/**
+ * How many prompts its measurement will compare, as the server finds them
+ * (impact-ledger/ship.js resolveTargets): a topic action's are its topics'
+ * prompts (`topicPrompts`, the drawer's targets), not the topics it kept;
+ * any other action's, the prompts it kept. Null while they haven't been
+ * read, so the dialog warns about nothing yet.
+ */
+export function liveTargetPrompts(
+  payload: Record<string, unknown> | null | undefined,
+  entities: KeptEntity[] | null | undefined,
+  topicPrompts: number | null | undefined,
+): number | null {
+  if (isTopicTargetPayload(payload)) return topicPrompts ?? null;
+  return livePromptCount(entities);
 }
 
 /** A local day "YYYY-MM-DD", `back` days before today. */

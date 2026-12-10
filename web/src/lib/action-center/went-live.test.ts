@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { KeptEntity } from '@/lib/action-center/affected';
-import { liveChangeTypeOf, livePageOf, livePromptCount, localDay } from './went-live';
+import {
+  liveChangeTypeOf,
+  livePageOf,
+  livePromptCount,
+  liveTargetPrompts,
+  localDay,
+} from './went-live';
 
 const entity = (type: string, key: string, removed = false): KeptEntity => ({
   type,
@@ -50,6 +56,27 @@ describe('livePromptCount', () => {
       ]),
     ).toBe(2);
     expect(livePromptCount(null)).toBeNull();
+  });
+});
+
+describe('liveTargetPrompts', () => {
+  const topics = [entity('topics', 't1'), entity('topics', 't2')];
+
+  it("counts a topic action's topics' prompts, not the topics it kept", () => {
+    expect(liveTargetPrompts({ targetEntity: 'topics' }, topics, 10)).toBe(10);
+    expect(liveTargetPrompts({ targetEntity: 'topics' }, topics, 2)).toBe(2);
+  });
+
+  it("is null for a topic action until its topics' prompts are read", () => {
+    expect(liveTargetPrompts({ targetEntity: 'topics' }, topics, null)).toBeNull();
+    expect(liveTargetPrompts({ targetEntity: 'topics' }, topics, undefined)).toBeNull();
+  });
+
+  it('counts the prompts any other action kept', () => {
+    const kept = [entity('prompts', 'p1'), entity('prompts', 'p2', true)];
+    expect(liveTargetPrompts({ targetEntity: 'prompts' }, kept, 10)).toBe(1);
+    expect(liveTargetPrompts(null, kept, null)).toBe(1);
+    expect(liveTargetPrompts(null, null, null)).toBeNull();
   });
 });
 

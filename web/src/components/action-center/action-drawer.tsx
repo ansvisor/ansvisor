@@ -27,7 +27,7 @@ import { RemovedNote } from '@/components/action-center/removed-note';
 import { LowConfidenceTag } from '@/components/action-center/low-confidence-tag';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { WentLiveDialog, useMarkLive } from '@/components/action-center/went-live-dialog';
-import { liveChangeTypeOf, livePageOf, livePromptCount } from '@/lib/action-center/went-live';
+import { liveChangeTypeOf, livePageOf, liveTargetPrompts } from '@/lib/action-center/went-live';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -642,7 +642,11 @@ export function ActionDrawer({
               detail?.entities,
               (detail?.tasks ?? []).map((task) => task.details?.url ?? null),
             ),
-            targetPrompts: livePromptCount(detail?.entities),
+            targetPrompts: liveTargetPrompts(
+              action.payload,
+              detail?.entities,
+              targets?.promptCount,
+            ),
           }}
           onSkip={() => {
             setGoingLive(false);
