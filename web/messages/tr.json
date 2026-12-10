@@ -2586,14 +2586,14 @@
         },
         "reason": {
           "change": {
-            "lost": "{subject} konusunda zemin kaybedildi",
-            "dropped": "{subject} konusunda sert bir düşüş",
-            "slipping": "{subject} konusunda gerileme",
-            "gap": "{subject} konusunda kapatılması gereken bir fark",
-            "issue": "{subject} konusunda bir site sorunu",
-            "opportunity": "{subject} konusunda büyüme alanı",
-            "gain": "{subject} konusunda bir kazanım",
-            "competitorGap": "{article, select, an {} other {}}{subject} konusunda {competitor} ile {points} puanlık fark",
+            "lost": "Zemin kaybedildi: {subject}",
+            "dropped": "Sert bir düşüş: {subject}",
+            "slipping": "Gerileme: {subject}",
+            "gap": "Kapatılması gereken bir fark: {subject}",
+            "issue": "Bir site sorunu: {subject}",
+            "opportunity": "Büyüme alanı: {subject}",
+            "gain": "Bir kazanım: {subject}",
+            "competitorGap": "{article, select, an {} other {}}{competitor} ile {points} puanlık fark: {subject}",
             "none": "Bulguları çözüldü"
           },
           "subject": {
@@ -2860,13 +2860,13 @@
           "why": {
             "citationLoss": "{count, plural, one {{subject} atıflarını kaybetti} other {{subject} atıflarını kaybetti}}{domain}{platforms}{when}.",
             "citationLossAll": "Sayfalarınız atıf kaybetti{domain}{platforms}{when}.",
-            "citationGap": "{entity, select, pages {{subject} {count, plural, one {size atıfta bulunmuyor} other {size atıfta bulunmuyor}}} other {{subject} konusundaki AI yanıtları sizinkine değil, diğer sitelere atıfta bulunuyor}}{platforms}{when}.",
+            "citationGap": "{entity, select, pages {{subject} {count, plural, one {size atıfta bulunmuyor} other {size atıfta bulunmuyor}}} other {{subject} için verilen AI yanıtları sizinkine değil, diğer sitelere atıfta bulunuyor}}{platforms}{when}.",
             "citationGapAll": "AI yanıtları sizin sitenize değil, diğer sitelere atıfta bulunuyor{platforms}{when}.",
             "citationGain": "{entity, select, pages {{subject} atıf almaya başladı} other {{subject} için verilen AI yanıtları size atıfta bulunmaya başladı}}{platforms}{when}.",
             "citationGainAll": "AI yanıtları size atıfta bulunmaya başladı{platforms}{when}.",
             "visibilityLoss": "Markanız {subject} için verilen AI yanıtlarından düştü{platforms}{when}.",
             "visibilityLossAll": "AI görünürlüğünüz düştü{fromTo}{platforms}{when}.",
-            "visibilityGap": "{entity, select, pages {{subject} {count, plural, one {AI yanıtlarında görünmüyor} other {AI yanıtlarında görünmüyor}}} other {Markanız {subject} konusundaki AI yanıtlarında yer almıyor}}{platforms}{when}.",
+            "visibilityGap": "{entity, select, pages {{subject} {count, plural, one {AI yanıtlarında görünmüyor} other {AI yanıtlarında görünmüyor}}} other {Markanız {subject} için verilen AI yanıtlarında yer almıyor}}{platforms}{when}.",
             "visibilityGapAll": "Markanız AI yanıtlarında yer almıyor{platforms}{when}.",
             "visibilityGain": "{entity, select, pages {{subject} AI yanıtlarında görünmeye başladı} other {Markanız {subject} için verilen AI yanıtlarında görünmeye başladı}}{platforms}{when}.",
             "visibilityGainAll": "AI görünürlüğünüz yükseldi{fromTo}{platforms}{when}.",
@@ -2874,9 +2874,9 @@
             "mentionLossAll": "AI yanıtları markanızdan bahsetmeyi bıraktı{platforms}{when}.",
             "mentionGap": "{subject} için verilen AI yanıtları size atıfta bulunmadan markanızdan bahsediyor{platforms}{when}.",
             "mentionGapAll": "Yapay zeka yanıtları markanızdan size atıfta bulunmadan bahsediyor{platforms}{when}.",
-            "competitorBehind": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} {subject} konusunda sizin önünüzde{platforms}{when}.",
+            "competitorBehind": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} {subject} için verilen AI yanıtlarında sizin önünüzde{platforms}{when}.",
             "competitorBehindAll": "{named, select, yes {{competitors, plural, one {{competitor}} other {{competitor}}}} other {Bir rakip}} sizin önünüzde{platforms}{when}.",
-            "competitorAhead": "{subject} konusunda {competitor} önüne geçtiniz{platforms}{when}.",
+            "competitorAhead": "{subject} için verilen AI yanıtlarında {competitor} önüne geçtiniz{platforms}{when}.",
             "competitorAheadAll": "{competitor} önüne geçtiniz{platforms}{when}.",
             "trafficLoss": "{subject} için yapay zeka ziyaretleri düştü{fromTo}{when}.",
             "trafficLossAll": "Sitenize yönelik yapay zeka ziyaretleri düştü{fromTo}{when}.",
@@ -2916,11 +2916,11 @@
             "competitorBehindAll": "{date} tarihine kadar {competitor}{platforms} karşısında yeniden önde.",
             "competitorAhead": "{date} tarihine kadar {competitor} karşısında {scope} üzerinde hâlâ önde.",
             "competitorAheadAll": "{date} tarihine kadar {competitor}{platforms} karşısında hâlâ önde.",
-            "trafficLoss": "{date} tarihine kadar {hasVisits, select, yes {{subject} sayfasına gelen AI ziyaretleri yeniden {before} seviyesinde} other {AI ziyaretleri yeniden {scope} üzerinde}}.",
+            "trafficLoss": "{date} tarihine kadar {hasVisits, select, yes {{subject} için AI ziyaretleri yeniden {before} seviyesinde} other {AI ziyaretleri yeniden {scope} üzerinde}}.",
             "trafficLossAll": "{date} tarihine kadar {hasVisits, select, yes {AI ziyaretleri yeniden {before} seviyesinde} other {AI ziyaretleri yeniden eski seviyesinde}}.",
             "trafficGap": "{date} tarihine kadar {scope} için daha fazla AI ziyareti.",
             "trafficGapAll": "{date} tarihine kadar sayfalarınıza daha fazla AI ziyareti.",
-            "trafficGain": "{date} tarihine kadar {hasVisits, select, yes {{subject} sayfasına gelen AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri {scope} üzerinde korundu}}.",
+            "trafficGain": "{date} tarihine kadar {hasVisits, select, yes {{subject} için AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri {scope} üzerinde korundu}}.",
             "trafficGainAll": "{date} tarihine kadar {hasVisits, select, yes {AI ziyaretleri {now} veya daha fazla} other {AI ziyaretleri korundu}}.",
             "searchLoss": "{date} tarihine kadar {scope} üzerindeki arama tıklamaları geri kazanıldı.",
             "searchLossAll": "{date} tarihine kadar arama tıklamaları geri kazanıldı.",
@@ -3729,7 +3729,7 @@
         "goal": "Zaten yanıtın bir parçası olduğunuz konularda AI motorlarına atıf yapabilecekleri içerikler sunun."
       },
       "fix_low_scores": {
-        "title": "Düşük AI hazırlığına sahip {targets} ögelerini düzeltin",
+        "title": "AI hazırlığı düşük olanları düzeltin: {targets}",
         "titleGeneric": "Düşük puanlı sayfaları düzeltin",
         "description": "Bu sayfalar Site Denetimi'nde AI hazırlığı eşiğinin altında puan alıyor.",
         "goal": "Sayfaları AI motorlarının atıf yaptığı standarda yükseltin."
@@ -3827,7 +3827,7 @@
         "goal": "En iyi organik sayfalarınızı AI yanıtlarında görünür kılın."
       },
       "scale_ai_landing_pages": {
-        "title": "Yüksek kaliteli AI trafiği sağlayan {targets} hedeflerini ölçeklendirin",
+        "title": "Yüksek kaliteli AI trafiği getirenleri büyütün: {targets}",
         "titleGeneric": "Kanıtlanmış AI açılış sayfalarını ölçeklendirin",
         "description": "Bu AI açılış sayfaları, sitenizin genel oranının oldukça üzerinde dönüşüm sağlıyor.",
         "goal": "AI trafiğini halihazırda sonuca dönüştüren çalışmaları genişletin."
@@ -3839,7 +3839,7 @@
         "goal": "Bu Promptların talep ettiği İçeriği üretin."
       },
       "create_content_for_topics": {
-        "title": "{targets} konusunu kapsamak için İçerik üretin",
+        "title": "{targets} için İçerik üretin",
         "titleGeneric": "Konu boşlukları için İçerik üretin",
         "description": "Bu konuda neredeyse hiç görünmüyorsunuz ve düzenleme yerine yeni İçerik gerekiyor.",
         "goal": "Eksik olduğunuz bir konunun kapsamını oluşturun.",
@@ -3873,13 +3873,13 @@
         "goal": "Yalnızca fazladan tıklama kazandıran reklamlara harcama yapın ve yapay zeka yanıtını koruyun."
       },
       "bridge_links": {
-        "title": "{targets} hedefini dönüşüm sağlayan sayfalara bağlayın",
+        "title": "{targets} için dönüşüm sağlayan sayfalara bağlantı ekleyin",
         "titleGeneric": "AI tarafından ziyaret edilen sayfaları dönüşüm sağlayan sayfalara bağlayın",
         "description": "AI, okuyucuları bu sayfalara yönlendiriyor ancak pek azı dönüşüm sağlıyor. Aynı konudaki dönüşüm sağlayan bir sayfaya bağlantı vermek, onu tek tık uzaklığa getirir.",
         "goal": "Böylece AI bu sayfaları da bulur ve okuyucular bağlantıyı takip eder."
       },
       "product_pages_optimize": {
-        "title": "AI'ın hakkında soru sorduğu {targets} hedefini optimize edin",
+        "title": "AI'ın hakkında soru sorduklarını optimize edin: {targets}",
         "titleGeneric": "AI'ın hakkında soru sorduğu ürün sayfalarını optimize edin",
         "description": "AI alışveriş yanıtları bu ürünleri gösteriyor veya bu ürünler satıyor. Sayfaları, kullanıcıların satın almadan önce sorduğu soruları daha fazla yanıtlayabilir.",
         "goal": "Bu ürünlerin AI alışveriş yanıtlarında daha sık seçilmesini sağlayın."
@@ -3903,13 +3903,13 @@
         "goal": "Liderliğinizi koruyun."
       },
       "protect_topic_leadership": {
-        "title": "{targets} alanındaki liderliği koruyun",
+        "title": "{targets} genelindeki liderliği koruyun",
         "titleGeneric": "Konu liderliğini koruyun",
         "description": "Lider olduğunuz bir konunun kapsamı düşüşe geçiyor.",
         "goal": "Konudaki payınızı koruyun."
       },
       "protect_high_performing_content": {
-        "title": "AI motorlarının atıfta bulunduğu {targets} hedefini koruyun",
+        "title": "AI motorlarının atıf yaptıklarını koruyun: {targets}",
         "titleGeneric": "Yüksek performanslı içeriği koruyun",
         "description": "Sıkça atıfta bulunulan sayfalarınıza artık daha az atıfta bulunuluyor.",
         "goal": "En iyi sayfalarınızın atıf almaya devam etmesini sağlayın."
@@ -3933,7 +3933,7 @@
         "goal": "Her iki kanalı da taşıyan sayfaları koruyun."
       },
       "protect_converting_ai_pages": {
-        "title": "AI trafiğini dönüştüren {targets} koruyun",
+        "title": "AI trafiğini dönüştürenleri koruyun: {targets}",
         "titleGeneric": "Yüksek dönüşüm sağlayan AI açılış sayfalarını koruyun",
         "description": "Önemli etkinliklere sahip AI açılış sayfaları trafik kaybediyor.",
         "goal": "Dönüşüm sağlayan trafiği koruyun."
@@ -4024,7 +4024,7 @@
         "goal": "Sorguların talep ettiği konuları kapsayın."
       },
       "fix_outdated_content": {
-        "title": "Güncelliğini yitirmiş görünen {targets} güncelleyin",
+        "title": "Eskimiş görünenleri güncelleyin: {targets}",
         "titleGeneric": "Güncelliğini yitirmiş İçeriği düzeltin",
         "description": "Bu sayfalar güncellik denetimlerinden geçemiyor.",
         "goal": "İçeriği Atıflar alacak kadar güncel tutun."
@@ -4048,7 +4048,7 @@
         "goal": "Motorlara markanız hakkında tutarlı tek bir açıklama sunun."
       },
       "fix_underperforming_ai_landing_pages": {
-        "title": "AI trafiğinde düşük performans gösteren {targets} iyileştirin",
+        "title": "AI trafiğinde düşük performans gösterenleri iyileştirin: {targets}",
         "titleGeneric": "Düşük performans gösteren AI açılış sayfalarını düzeltin",
         "description": "AI trafiği bu sayfalara ulaşıyor ancak etkileşim sitenizin ortalamasının oldukça altında kalıyor.",
         "goal": "AI ziyaretlerini değerli kılın."
@@ -4072,7 +4072,7 @@
         "goal": "AI Görünürlük düzeyinizi korurken gösterimleri ziyaretlere dönüştürün."
       },
       "align_search_and_ai_content": {
-        "title": "{targets} hedefini AI talebiyle uyumlu hale getirin",
+        "title": "{targets} için içeriği AI talebiyle uyumlu hale getirin",
         "titleGeneric": "Arama ve AI İçerik uyumsuzluğunu düzeltin",
         "description": "Bu sorgularda Google'ın ilk üçündesiniz ancak AI yanıtlarında görünmüyorsunuz.",
         "goal": "Aramadaki gücünüzü AI yanıtlarına taşıyın."
@@ -4084,7 +4084,7 @@
         "goal": "Halihazırda rakiplerinize referans veren kaynaklardan Atıflar kazanın."
       },
       "close_topic_coverage_gap": {
-        "title": "{targets} kapsam açığını kapatın",
+        "title": "{targets} genelindeki kapsam açığını kapatın",
         "titleGeneric": "Konu kapsam açığını kapatın",
         "description": "Sayfalarınızın bulunduğu ancak varlık gösteremediğiniz bir konuyu bir rakip domine ediyor.",
         "goal": "Konuyu geri kazanın."
@@ -4102,7 +4102,7 @@
         "goal": "Arama motorlarının bir yanıta ulaşırken yaptığı araştırmayı kapsayın."
       },
       "respond_to_competitor_momentum": {
-        "title": "{targets} kaynaklı büyümeye yanıt verin",
+        "title": "Rakiplerin büyümesine yanıt verin: {targets}",
         "titleGeneric": "Rakip ivmesine yanıt verin",
         "description": "Bir rakibin Bahsedilmeler sayısı hızla artıyor.",
         "goal": "Trend bir açığa dönüşmeden önce harekete geçin."
