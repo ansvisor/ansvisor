@@ -3880,23 +3880,11 @@
         "description": "これらのPromptでの可視性は向上していますが、まだ潜在能力を最大限に発揮できていません。",
         "goal": "成果が出始めているコンテンツをさらに強化します。"
       },
-      "expand_brand_associations": {
-        "title": "{targets}全体のブランドアソシエーションを強化する",
-        "titleGeneric": "ブランドアソシエーションを拡大する",
-        "description": "お客様のブランドは、獲得したいトピックや属性との関連付けが不足しています。",
-        "goal": "獲得したいトピックに関する回答でお客様のブランド名が挙げられるようにします。"
-      },
       "convert_search_demand": {
         "title": "すでに検索需要を獲得している{targets}のAIの可視性を拡大する",
         "titleGeneric": "検索需要をAIの可視性に転換する",
         "description": "これらのクエリはGoogleでインプレッションを獲得していますが、関連するAI Promptsでの可視性がありません。",
         "goal": "検索需要をAIの回答に反映させます。"
-      },
-      "expand_organic_pages": {
-        "title": "検索で成果を上げている{targets}のAIの可視性を拡大する",
-        "titleGeneric": "パフォーマンスの高いオーガニックページをAIへ展開する",
-        "description": "オーガニック検索で成果を出しているページのAIでの存在感が弱くなっています。",
-        "goal": "成果の高いオーガニックページをAIの回答に表示させます。"
       },
       "scale_ai_landing_pages": {
         "title": "質の高いAIトラフィックを生み出している{targets}をスケールする",
@@ -4112,12 +4100,6 @@
         "titleGeneric": "リンク切れの引用先を修正",
         "description": "AIの回答で引用されているページにアクセスできません。",
         "goal": "引用されたページへのアクセスを維持します。"
-      },
-      "fix_brand_inconsistency": {
-        "title": "矛盾するブランド情報を修正",
-        "titleGeneric": "矛盾するブランド情報を修正",
-        "description": "ブランドに関するAIの回答の間で矛盾が生じています。",
-        "goal": "エンジンに対してブランドに関する一貫した情報を提供します。"
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "AIトラフィックのパフォーマンスが低い{targets}を改善",

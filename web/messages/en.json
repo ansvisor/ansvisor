@@ -3867,23 +3867,11 @@
         "description": "Visibility is improving on these prompts but has not reached its potential.",
         "goal": "Build on content that is starting to win."
       },
-      "expand_brand_associations": {
-        "title": "Strengthen brand associations across {targets}",
-        "titleGeneric": "Expand brand associations",
-        "description": "Your brand is under-associated with the topics or attributes you want to own.",
-        "goal": "Be named in answers about the topics you want to own."
-      },
       "convert_search_demand": {
         "title": "Expand AI visibility for {targets} already driving search demand",
         "titleGeneric": "Convert search demand into AI visibility",
         "description": "These queries earn impressions in Google, and the related AI prompts show no visibility.",
         "goal": "Carry your search demand into AI answers."
-      },
-      "expand_organic_pages": {
-        "title": "Expand AI visibility for {targets} performing in search",
-        "titleGeneric": "Expand high-performing organic pages into AI",
-        "description": "Pages that perform in organic search have weak AI presence.",
-        "goal": "Make your best organic pages visible in AI answers."
       },
       "scale_ai_landing_pages": {
         "title": "Scale {targets} driving high-quality AI traffic",
@@ -4099,12 +4087,6 @@
         "titleGeneric": "Fix broken citation targets",
         "description": "Your pages that AI answers cite are unavailable.",
         "goal": "Keep cited pages reachable."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Fix inconsistent brand information",
-        "titleGeneric": "Fix inconsistent brand information",
-        "description": "AI answers contradict each other about your brand.",
-        "goal": "Give engines one consistent account of your brand."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Improve {targets} that underperform for AI traffic",

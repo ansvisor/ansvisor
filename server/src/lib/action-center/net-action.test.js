@@ -91,14 +91,10 @@ function actionFor(definition, { count, siteType, work }) {
  */
 const STEPS_NOT_NAMED_YET = [
   'align_search_and_ai_content',
-  'capture_competitor_cited_sources',
-  'capture_competitor_fanouts',
   'capture_fanout_opportunities',
   'close_citation_gap',
   'close_competitor_gap',
   'convert_search_demand',
-  'defend_competitor_gains',
-  'earn_competitor_source_presence',
   'earn_third_party_citations',
   'earn_third_party_presence',
   'expand_country_visibility',
@@ -109,7 +105,6 @@ const STEPS_NOT_NAMED_YET = [
   'fix_low_scores',
   'fix_structured_data',
   'improve_low_ctr_pages',
-  'increase_authority_citations',
   'protect_organic_on_ai_pages',
   'recover_after_competitor_gains',
   'recover_search_performance',

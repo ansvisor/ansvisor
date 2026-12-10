@@ -58,6 +58,9 @@
         "why no action",
         "finding stays a signal",
         "held as a signal",
+        "merged actions",
+        "one action per kind of work",
+        "fewer actions",
         "start here",
         "open actions",
         "at risk",
@@ -118,6 +121,10 @@
         {
           "heading": "When a finding becomes an action",
           "text": "The nightly run opens an action only when it can say four things:\n\n- **What it is about**: the prompts, pages, topics, competitors, sites or search queries, by name. \"Your visibility fell\" alone names nothing.\n- **Where**: a page's address, a suggested new page, the site to be mentioned on, or the AI answers of the prompts it names.\n- **Done when**: how you, or Ansvisor, know the work is finished.\n- **Evidence**: the signals it was found from.\n\nA finding that can't say all four stays a signal on the **Signals** tab, and the next finding in line takes its place that night. It is checked again each night as more data arrives. A drop across your brand names the prompts that fell most, so its action says which answers to win back."
+        },
+        {
+          "heading": "One action for one kind of work",
+          "text": "Some findings mean the same work, so they share one action:\n\n- Sites AI answers cite where you never appear, whether or not a competitor does: **Earn third-party brand presence**.\n- Sites where you appear, but rarely: **Earn third-party citations**.\n- Searches the AI engines ran that no page of yours answers: **Capture query fan-out opportunities**.\n- A competitor gaining fast, in the weekly pulse or the nightly check: **Respond to competitor momentum**.\n- AI traffic falling across the whole site: evidence on **Recover AI traffic**, beside the pages that lost visits.\n\n**Fix low-scoring pages** lists only the pages no more specific fix names, such as **Fix structured data issues** or **Fix canonical tags**. Actions opened before this change keep their names and work until you close them."
         },
         {
           "heading": "Action codes",

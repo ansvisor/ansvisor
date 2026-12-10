@@ -3887,23 +3887,11 @@
         "description": "La visibilità sta migliorando su questi prompt, ma non ha ancora raggiunto il suo potenziale.",
         "goal": "Capitalizza sui contenuti che stanno iniziando ad avere successo."
       },
-      "expand_brand_associations": {
-        "title": "Rafforza le associazioni al brand su {targets}",
-        "titleGeneric": "Espandi le associazioni al brand",
-        "description": "Il tuo brand è poco associato agli argomenti o alle caratteristiche che vuoi presidiare.",
-        "goal": "Fatti menzionare nelle risposte relative agli argomenti che vuoi presidiare."
-      },
       "convert_search_demand": {
         "title": "Espandi la visibilità IA per {targets} che genera già domanda di ricerca",
         "titleGeneric": "Converti la domanda di ricerca in visibilità IA",
         "description": "Queste query ottengono impressioni su Google, mentre i prompt IA correlati non mostrano alcuna visibilità.",
         "goal": "Porta la tua domanda di ricerca nelle risposte dell'IA."
-      },
-      "expand_organic_pages": {
-        "title": "Espandi la visibilità IA per {targets} con un buon rendimento nella ricerca",
-        "titleGeneric": "Espandi le pagine organiche ad alto rendimento nell'IA",
-        "description": "Le pagine con un buon rendimento nella ricerca organica hanno una presenza debole nell'IA.",
-        "goal": "Rendi visibili le tue migliori pagine organiche nelle risposte dell'IA."
       },
       "scale_ai_landing_pages": {
         "title": "Scala {targets} che generano traffico IA di alta qualità",
@@ -4119,12 +4107,6 @@
         "titleGeneric": "Correggi le destinazioni delle citazioni non funzionanti",
         "description": "Le pagine del tuo sito citate dalle risposte dell'IA non sono raggiungibili.",
         "goal": "Mantenere raggiungibili le pagine citate."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Correggi le incongruenze sulle informazioni del brand",
-        "titleGeneric": "Correggi le incongruenze sulle informazioni del brand",
-        "description": "Le risposte dell'IA si contraddicono a vicenda sul tuo brand.",
-        "goal": "Offrire ai motori una rappresentazione coerente e univoca del tuo brand."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Migliora {targets} che presentano prestazioni insufficienti per il traffico IA",

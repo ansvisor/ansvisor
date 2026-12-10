@@ -3885,23 +3885,11 @@
         "description": "La Visibilidad está mejorando en estos Prompts, pero aún no ha alcanzado su potencial.",
         "goal": "Aprovechar el Contenido que está empezando a funcionar."
       },
-      "expand_brand_associations": {
-        "title": "Reforzar las asociaciones de marca en {targets}",
-        "titleGeneric": "Ampliar las asociaciones de marca",
-        "description": "Su marca apenas se asocia con los temas o atributos que desea liderar.",
-        "goal": "Aparecer mencionado en las respuestas sobre los temas que desea liderar."
-      },
       "convert_search_demand": {
         "title": "Ampliar la Visibilidad en IA para {targets} que ya generan demanda de búsqueda",
         "titleGeneric": "Convertir la demanda de búsqueda en Visibilidad en IA",
         "description": "Estas consultas obtienen impresiones en Google, y los Prompts de IA relacionados no muestran Visibilidad.",
         "goal": "Trasladar su demanda de búsqueda a las respuestas de IA."
-      },
-      "expand_organic_pages": {
-        "title": "Ampliar la Visibilidad en IA para {targets} con buen rendimiento en búsquedas",
-        "titleGeneric": "Llevar las páginas orgánicas de alto rendimiento a la IA",
-        "description": "Las páginas que funcionan bien en la búsqueda orgánica tienen poca presencia en la IA.",
-        "goal": "Hacer que sus mejores páginas orgánicas sean visibles en las respuestas de IA."
       },
       "scale_ai_landing_pages": {
         "title": "Escalar {targets} que generan tráfico de IA de alta calidad",
@@ -4117,12 +4105,6 @@
         "titleGeneric": "Corrija los destinos de citas rotos",
         "description": "Las páginas que citan las respuestas de IA no están disponibles.",
         "goal": "Mantenga accesibles las páginas citadas."
-      },
-      "fix_brand_inconsistency": {
-        "title": "Corrija la información de marca incoherente",
-        "titleGeneric": "Corrija la información de marca incoherente",
-        "description": "Las respuestas de IA se contradicen entre sí acerca de su marca.",
-        "goal": "Ofrezca a los motores una versión coherente de su marca."
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "Mejore {targets} con bajo rendimiento para el tráfico de IA",
