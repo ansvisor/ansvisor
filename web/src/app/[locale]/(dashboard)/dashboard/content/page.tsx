@@ -1877,7 +1877,13 @@ export default function ContentPage() {
                           {t('table.suggested')}
                         </TableHead>
                         <TableHead className="w-[96px] text-center">{t('table.type')}</TableHead>
-                        <TableHead className="w-[88px] text-center">{t('table.impact')}</TableHead>
+                        <TableHead className="w-[88px] text-center">
+                          {/* Read from the score (00605): the (i) says how. */}
+                          <span className="inline-flex items-center gap-1">
+                            {t('table.impact')}
+                            <InfoTip label={t('table.impactWhy')} text={t('table.impactInfo')} />
+                          </span>
+                        </TableHead>
                         <TableHead className="w-[72px] text-center">{t('table.score')}</TableHead>
                         <TableHead className="w-[136px] text-center">{t('table.status')}</TableHead>
                         <TableHead className="w-[96px] text-end pe-6">

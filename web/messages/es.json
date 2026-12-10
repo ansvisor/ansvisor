@@ -601,16 +601,6 @@
       "workspaceFailed": "No pudimos configurar su espacio de trabajo. Inténtelo de nuevo.",
       "startingTitle": "Iniciando su prueba gratuita…",
       "startingText": "{days} días, sin tarjeta. Esto tarda unos segundos."
-    },
-    "connectSite": {
-      "trackingStarted": "Se ha iniciado su primera ejecución de seguimiento.",
-      "title": "Conecte su sitio web",
-      "intro": "Una sola línea en el head de su sitio web contabiliza las visitas procedentes de ChatGPT, Gemini, Perplexity y otros asistentes de IA, así como las páginas de destino. Sin ella, Analítica de tráfico IA permanecerá vacía. Es opcional: puede añadirla más adelante.",
-      "found": "Encontrada en {domain}. Las visitas de IA se mostrarán en Analítica de tráfico IA a medida que lleguen.",
-      "tagManager": "¿Usa un gestor de etiquetas? Añádala allí: se mostrará en Analítica de tráfico IA tras la primera visita de IA.",
-      "done": "Listo, ir a mi panel",
-      "later": "Lo haré más tarde",
-      "laterNote": "Permanecerá en primer lugar dentro de Finalizar configuración, en la pestaña Hoy del Centro de acciones."
     }
   },
   "planOffer": {
@@ -10815,6 +10805,110 @@
     "viewRow": {
       "failed": "{label} (con error)",
       "warning": "{label} (advertencia)"
+    },
+    "targetPrompts": {
+      "title": "Prompts objetivo",
+      "infoLabel": "Acerca de los Prompts objetivo",
+      "info": {
+        "ecommerce": "Las preguntas que los compradores hacen a la IA y que esta página debería responder, y si lo hace. Los Prompts monitorizados aparecen aquí cuando están vinculados a esta página o es la página más cercana a sus palabras. Los Prompts sugeridos encajan con sus encabezados, su título o sus etiquetas de catálogo. Nada espera a las respuestas de la IA: la visibilidad se completa a medida que avanza el seguimiento.",
+        "b2b": "Las preguntas que los responsables de compra hacen a la IA y que esta página debería responder, y si lo hace. Los Prompts monitorizados aparecen aquí cuando están vinculados a esta página o es la página más cercana a sus palabras. Los Prompts sugeridos encajan con sus encabezados o su título. Nada espera a las respuestas de la IA: la visibilidad se completa a medida que avanza el seguimiento.",
+        "b2c": "Las preguntas que los clientes hacen a la IA y que esta página debería responder, y si lo hace. Los Prompts monitorizados aparecen aquí cuando están vinculados a esta página o es la página más cercana a sus palabras. Los Prompts sugeridos encajan con sus encabezados o su título. Nada espera a las respuestas de la IA: la visibilidad se completa a medida que avanza el seguimiento.",
+        "app": "Las preguntas que la gente hace a la IA sobre apps como la suya y que esta página debería responder, y si lo hace. Los Prompts monitorizados aparecen aquí cuando están vinculados a esta página o es la página más cercana a sus palabras. Los Prompts sugeridos encajan con sus encabezados o su título. Nada espera a las respuestas de la IA: la visibilidad se completa a medida que avanza el seguimiento.",
+        "neutral": "Las preguntas que la gente hace a la IA y que esta página debería responder, y si lo hace. Los Prompts monitorizados aparecen aquí cuando están vinculados a esta página o es la página más cercana a sus palabras. Los Prompts sugeridos encajan con sus encabezados o su título. Nada espera a las respuestas de la IA: la visibilidad se completa a medida que avanza el seguimiento."
+      },
+      "loadFailed": "No se pudieron cargar los Prompts objetivo.",
+      "retry": "Reintentar",
+      "aimed": {
+        "heading": "Dirigidos a esta página · monitorizados",
+        "prompt": "Prompt",
+        "answers": "¿La página lo responde?",
+        "visibility": "Visibilidad ({days} días)",
+        "visibilityLabel": "Acerca de la visibilidad",
+        "visibilityInfo": "Respuestas que nombran su marca, del total de respuestas a este Prompt en todas las plataformas en los últimos {days} días. Se completa a medida que avanza el seguimiento.",
+        "noAnswers": "Aún no hay respuestas",
+        "source": {
+          "linked": "Vinculado a esta página",
+          "matched": "Página más cercana a sus palabras"
+        },
+        "more": "{count, plural, one {# Prompt más está dirigido} other {# Prompts más están dirigidos}} a esta página."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "Aún no monitoriza ningún Prompt. Monitorice abajo una pregunta de compra sugerida para ver si esta página la responde.",
+          "b2b": "Aún no monitoriza ningún Prompt. Monitorice abajo una pregunta de comprador sugerida para ver si esta página la responde.",
+          "b2c": "Aún no monitoriza ningún Prompt. Monitorice abajo una pregunta de cliente sugerida para ver si esta página la responde.",
+          "app": "Aún no monitoriza ningún Prompt. Monitorice abajo una pregunta sugerida sobre su app para ver si esta página la responde.",
+          "neutral": "Aún no monitoriza ningún Prompt. Monitorice abajo un Prompt sugerido para ver si esta página lo responde."
+        },
+        "none": {
+          "ecommerce": "Ninguno de sus Prompts monitorizados está dirigido aún a esta página. Monitorice abajo una pregunta de compra sugerida o dirija uno de los suyos a ella.",
+          "b2b": "Ninguno de sus Prompts monitorizados está dirigido aún a esta página. Monitorice abajo una pregunta de comprador sugerida o dirija uno de los suyos a ella.",
+          "b2c": "Ninguno de sus Prompts monitorizados está dirigido aún a esta página. Monitorice abajo una pregunta de cliente sugerida o dirija uno de los suyos a ella.",
+          "app": "Ninguno de sus Prompts monitorizados está dirigido aún a esta página. Monitorice abajo una pregunta sugerida sobre su app o dirija uno de los suyos a ella.",
+          "neutral": "Ninguno de sus Prompts monitorizados está dirigido aún a esta página. Monitorice una sugerencia abajo o dirija uno de los suyos a ella."
+        }
+      },
+      "answer": {
+        "yes": "Sí",
+        "partly": "En parte",
+        "no": "No",
+        "unknown": "Audite de nuevo para verlo",
+        "unknownLabel": "Por qué no hay respuesta",
+        "unknownInfo": "Esta auditoría es de antes de que Ansvisor guardara el esquema de la página. Audite la página de nuevo para ver si responde a cada Prompt.",
+        "underHeading": "{tag} «{heading}»",
+        "intro": "texto inicial",
+        "rest": "solo en el menú o el pie de página",
+        "notOnPage": "no está en la página",
+        "missing": "Falta: {words}",
+        "infoLabel": "Cómo se lee",
+        "info": "Se lee de la página que obtuvo esta auditoría, por las palabras del Prompt. Sí: una sección de la página tiene la mayoría. En parte: la página tiene más o menos la mitad, o solo están en el menú o el pie de página. No: la página no las tiene."
+      },
+      "fix": {
+        "label": "Cómo responderlo",
+        "ecommerce": "Añada una breve guía de compra encima o debajo de los productos: la pregunta como encabezado y una respuesta directa debajo, con tallas, usos o precios donde ayuden.",
+        "b2b": "Añada una sección con la pregunta como encabezado y una respuesta directa debajo: para quién es, cómo funciona y cómo se compara, con una prueba.",
+        "b2c": "Añada una sección de preguntas y respuestas con la pregunta como encabezado y una respuesta directa: el precio o rango de precios, las zonas que atiende y cómo reservar.",
+        "app": "Añada una sección con la pregunta como encabezado y una respuesta directa: cómo lo hace la app, en pocos pasos, con una captura de pantalla.",
+        "neutral": "Añada una sección con la pregunta como encabezado y una respuesta directa en sus primeras frases."
+      },
+      "suggested": {
+        "heading": "Sugeridos · aún no monitorizados",
+        "why": "Por qué esta página",
+        "demand": "Demanda mensual",
+        "demandLabel": "Acerca de la demanda mensual",
+        "demandInfo": "Las búsquedas mensuales estimadas del Prompt, cuando se conocen.",
+        "track": "Monitorizar",
+        "trackLabel": "Acerca de Monitorizar",
+        "trackInfo": "Monitorizar añade el Prompt a sus Prompts monitorizados y lo vincula a esta página. Cuenta para el límite de Prompts de su plan; si el plan está lleno, espera un hueco.",
+        "reason": {
+          "analytics": "Analytics: los visitantes llegan a esta página por esto",
+          "category": "Categoría del catálogo «{label}»",
+          "product": "Producto «{label}»",
+          "topic": "Su tema «{label}» está en los encabezados",
+          "heading": "Encabezado «{heading}»",
+          "title": "El título de la página tiene sus palabras",
+          "text": "El texto de la página tiene sus palabras"
+        },
+        "empty": "Aún no hay ningún Prompt sugerido que encaje con esta página.",
+        "open": "Abrir sugerencias",
+        "more": "Mostrar {count} más",
+        "less": "Mostrar menos",
+        "tracked": "Monitorizado y vinculado a esta página.",
+        "trackedWaiting": "Guardado y vinculado a esta página. Espera un hueco en su plan.",
+        "trackedNotLinked": "Monitorizado, pero no se pudo vincular a esta página.",
+        "trackFailed": "No se pudo monitorizar este Prompt."
+      },
+      "aim": {
+        "button": "Dirigir a esta página",
+        "placeholder": "Elija un Prompt monitorizado",
+        "search": "Buscar Prompts",
+        "empty": "No se encontraron Prompts.",
+        "aim": "Dirigir",
+        "cancel": "Cancelar",
+        "done": "Dirigido a esta página.",
+        "already": "Este Prompt ya está dirigido a esta página.",
+        "failed": "No se pudo dirigir este Prompt a esta página."
+      }
     }
   },
   "auditGoogle": {
@@ -15552,6 +15646,8 @@
       "suggested": "Sugerido",
       "type": "Tipo",
       "impact": "Impacto",
+      "impactWhy": "Cómo se define el impacto",
+      "impactInfo": "El impacto sale de la puntuación, así que ambos siempre coinciden. Alto con una puntuación de 75 o más, Medio de 50 a 74, Bajo por debajo de 50.",
       "score": "Puntuación",
       "status": "Estado",
       "actions": "Acciones"

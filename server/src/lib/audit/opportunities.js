@@ -64,11 +64,38 @@ export function excludePatternMatcher(patterns = []) {
   return (path) => regexes.some((re) => re.test(path.toLowerCase()));
 }
 
+/** prompt_target_urls rows as each prompt's URLs, by its id. */
+export function targetUrlsByPrompt(targetUrls = []) {
+  const targets = new Map();
+  for (const t of targetUrls) {
+    if (!targets.has(t.prompt_id)) targets.set(t.prompt_id, []);
+    targets.get(t.prompt_id).push(t.url);
+  }
+  return targets;
+}
+
+/**
+ * The brand pages a prompt is aimed at: its target URLs when it has any (a
+ * customer said which page answers it), else the site page that best matches
+ * its text (page-matching.js), else none. The inbox's competitor gaps and a
+ * page's Target prompts (target-prompts.js) route a prompt the same way.
+ *
+ * @param {{ prompt_id: string, prompt_text: string }} prompt
+ * @param {Map<string, string[]>} targets  targetUrlsByPrompt output
+ * @param {Array<{ url: string, title?: string|null, h1?: string|null, description?: string|null }>} sitePages
+ * @returns {string[]}
+ */
+export function promptPageUrls(prompt, targets, sitePages) {
+  return (
+    targets.get(prompt.prompt_id) ??
+    candidatePages(prompt.prompt_text, sitePages, 1).map((page) => page.url)
+  );
+}
+
 /**
  * The brand pages closest to the prompts a competitor is cited on and the
- * brand never is: the prompt's target URLs when it has any (a customer said
- * which page answers it), else the site page that best matches its text.
- * Prompts with no such page are left out: there is nothing to audit.
+ * brand never is (promptPageUrls). Prompts with no such page are left out:
+ * there is nothing to audit.
  *
  * @param {object} input
  * @param {Array<{ prompt_id: string, prompt_text: string, own_results: number|string, competitor_domains: string[] }>} input.prompts
@@ -84,18 +111,11 @@ export function competitorGapPages({
   sitePages = [],
   competitorNames,
 }) {
-  const targets = new Map();
-  for (const t of targetUrls) {
-    if (!targets.has(t.prompt_id)) targets.set(t.prompt_id, []);
-    targets.get(t.prompt_id).push(t.url);
-  }
+  const targets = targetUrlsByPrompt(targetUrls);
   const pages = new Map();
   for (const prompt of prompts) {
     if (Number(prompt.own_results) > 0) continue;
-    const urls =
-      targets.get(prompt.prompt_id) ??
-      candidatePages(prompt.prompt_text, sitePages, 1).map((page) => page.url);
-    for (const url of urls) {
+    for (const url of promptPageUrls(prompt, targets, sitePages)) {
       const key = opportunityKey(url);
       if (!key) continue;
       if (!pages.has(key)) pages.set(key, { url, prompts: new Set(), competitors: new Set() });

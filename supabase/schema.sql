@@ -78851,3 +78851,124 @@ grant execute on function public.brand_prompt_answer_days(uuid, date) to service
 comment on function public.brand_prompt_answer_days(uuid, date) is
   'Distinct answer days per prompt and platform since p_since, from insights_prompt_daily (brand-answer-days.js).';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00604_site_audit_page_outline.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00604: Site Audit — the page's outline, for its target prompts
+-- ============================================================================
+-- A page's report gets a Target prompts section (Action Center plan, PR 6,
+-- 2026-12-10): the tracked prompts aimed at the page, each with whether the
+-- page answers it (yes, partly or no) and where, and suggested prompts that
+-- fit it. "Does it answer" is read from the page the audit already fetched,
+-- so the audit keeps a small outline of it:
+--
+--   * page_outline: { v, sections: [{ level, heading, terms }], rest }
+--     (server lib/audit/page-outline.js). The main content's sections in
+--     order, each with its heading (null before the first one) and the word
+--     stems of its heading and text; `rest` holds the stems found only
+--     outside the main content (menus, footer). Stems and headings only,
+--     never the page's text, and capped in size by the server. Null for an
+--     audit from before this one, or a page whose content couldn't be read.
+--
+-- Schema only: one nullable column, no default, nothing backfilled. Older
+-- audits list their target prompts the same and say "audit again" where the
+-- answer column needs the outline. Read and written by the API (service
+-- role); the members' policies on site_audits (00017) already cover the row.
+
+alter table public.site_audits
+  add column if not exists page_outline jsonb;
+
+comment on column public.site_audits.page_outline is
+  'Target prompts (lib/audit/page-outline.js): the main content''s sections, each with its heading and word stems, and the stems found only outside it; no page text. Null before 00604.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00605_content_opportunity_impact_from_score.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00605: a content opportunity's impact follows its score
+-- ============================================================================
+-- Content › Opportunities showed two ratings that could disagree: Impact,
+-- which the model picked freely when it wrote the opportunity, and Score,
+-- the 0–100 formula (opportunity-limits.js: demand, visibility gap,
+-- competitor gap, intent). An opportunity scored 47 could read High and one
+-- scored 71 Low. Impact is now read from the score, with the Action Center's
+-- priority cut-offs: 75 and up High, 50 and up Medium, below 50 Low
+-- (server/src/lib/opportunity-limits.js impactOfScore says the same).
+--
+-- A trigger keeps every writer in step: the generator, a merge, a task sent
+-- from the Action Center, the demo. A row without a score keeps its impact.
+--
+-- Rows written before this are put right by the server on start, brand by
+-- brand (opportunity-impact-fill.js), through the two functions below. No
+-- backfill here (CLAUDE.md rule 2): functions and a trigger only.
+
+create or replace function public.content_opportunity_impact(p_score numeric)
+returns text
+language sql
+immutable
+as $$
+  -- Rounded first, as the page shows the score: 74.6 reads 75, so High.
+  select case
+    when round(p_score) >= 75 then 'high'
+    when round(p_score) >= 50 then 'medium'
+    else 'low'
+  end
+$$;
+
+create or replace function public.content_opportunities_impact_from_score()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.opportunity_score is not null then
+    new.impact := public.content_opportunity_impact(new.opportunity_score);
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists content_opportunities_impact_from_score on public.content_opportunities;
+create trigger content_opportunities_impact_from_score
+  before insert or update of opportunity_score, impact on public.content_opportunities
+  for each row execute function public.content_opportunities_impact_from_score();
+
+-- The brands that still have an opportunity whose impact isn't its score's:
+-- what the start-up fill works through. Empty once every row is in step.
+create or replace function public.content_opportunity_impact_brands_left()
+returns setof uuid
+language sql
+stable
+as $$
+  select distinct co.brand_id
+  from public.content_opportunities co
+  where co.opportunity_score is not null
+    and co.impact is distinct from public.content_opportunity_impact(co.opportunity_score)
+$$;
+
+-- One brand's rows put in step; answers how many changed. Idempotent: a
+-- second call changes none. updated_at is left alone, so a dismissed
+-- opportunity's block (DISMISSED_BLOCK_DAYS) runs from when it was dismissed.
+create or replace function public.fill_content_opportunity_impact(p_brand uuid)
+returns integer
+language sql
+volatile
+as $$
+  with changed as (
+    update public.content_opportunities co
+    set impact = public.content_opportunity_impact(co.opportunity_score)
+    where co.brand_id = p_brand
+      and co.opportunity_score is not null
+      and co.impact is distinct from public.content_opportunity_impact(co.opportunity_score)
+    returning 1
+  )
+  select count(*)::integer from changed
+$$;
+
+revoke all on function public.content_opportunity_impact_brands_left() from public, anon, authenticated;
+grant execute on function public.content_opportunity_impact_brands_left() to service_role;
+revoke all on function public.fill_content_opportunity_impact(uuid) from public, anon, authenticated;
+grant execute on function public.fill_content_opportunity_impact(uuid) to service_role;
+

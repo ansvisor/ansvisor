@@ -53,6 +53,7 @@ import { joinPersonRoom } from './lib/socket-rooms.js';
 import { listDailyTrackingBrands } from './lib/tracking-brands.js';
 import { rebuildQueuedInsightsRollups, sweepInsightsRollups } from './lib/insights-rollups.js';
 import { fillInsightsRollupsOnStart } from './lib/insights-backfill.js';
+import { fillOpportunityImpactOnStart } from './lib/opportunity-impact-fill.js';
 import { rebuildQueuedCitationRollups, REBUILD_QUEUE_SCHEDULE } from './lib/citations-rollups.js';
 import { sweepActionValidation } from './lib/action-center/validate.js';
 import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
@@ -1021,6 +1022,11 @@ server.listen(PORT, async () => {
   // background and brand by brand, so no one has to run the backfill script.
   // Once every brand is filled it only reads; never blocks the start.
   fillInsightsRollupsOnStart();
+
+  // Content opportunities written before 00605 get the impact their score
+  // gives, the same way: in the background, brand by brand, one read once
+  // every row is in step.
+  fillOpportunityImpactOnStart();
 
   // Rebuild the citation rollups of brands whose prompts changed topic
   // (00118), and the Insights days of deleted prompts (00192), within

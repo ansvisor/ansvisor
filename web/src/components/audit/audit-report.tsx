@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
@@ -415,8 +415,11 @@ export function AuditReport({
   audit,
   recheckGoogle,
   onGoogleEligibilityChange,
+  afterHeadline,
 }: {
   audit: AuditResult;
+  /** Shown right under the score card: the page's Target prompts. */
+  afterHeadline?: ReactNode;
   /** Mark fixed on a Google eligibility check: the page read again (none: no button). */
   recheckGoogle?: GoogleRecheck;
   onGoogleEligibilityChange?: (group: GoogleEligibility) => void;
@@ -535,6 +538,8 @@ export function AuditReport({
           </div>
         </CardContent>
       </Card>
+
+      {afterHeadline}
 
       {/* AI fix recommendations */}
       {recommendations.length > 0 && (

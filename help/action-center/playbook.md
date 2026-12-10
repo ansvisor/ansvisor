@@ -1,11 +1,11 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
+keywords: [playbook, ai traffic snippet later, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-06
-last_checked: 2026-12-05
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -27,10 +27,10 @@ Once started, the goal shows on a dark card with a gold dot, as **Your next goal
 
 ## The four phases
 
-1. **Setup**: the connections, the prompts, competitors and topics to track, and your KPIs. The same in every playbook, and the set-up steps Getting started used to list.
+1. **Setup**: the connections, the prompts, competitors and topics to track, and your KPIs. The same in every playbook, and the set-up steps Getting started used to list, but the AI Traffic snippet.
 2. **Data comes in**: a week of AI answers builds up. You can start the first wins meanwhile.
 3. **First wins**: the goal's first real work.
-4. **Grow and measure**: work that makes the wins last, then the day-14 report.
+4. **Grow and measure**: work that makes the wins last, then the day-14 report. Every playbook's grow phase also holds **Add the AI traffic snippet to your site**: once you trust what you see, it measures the visits AI assistants send you. Like every step, you can skip it.
 
 Click a phase to jump to it. Done steps fold away under **Show completed steps**.
 
