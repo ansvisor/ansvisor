@@ -96,6 +96,8 @@ vi.setSystemTime(TUESDAY);
 
 const reads = vi.hoisted(() => ({
   getPlaybook: vi.fn(async (): Promise<unknown> => null),
+  // How far the brand's data has come: none kept unless a test says.
+  getTodayDataStatus: vi.fn(async (): Promise<unknown> => null),
   getTodayOverview: vi.fn(),
   getTodayStanding: vi.fn(),
   getTodayFocus: vi.fn(),
@@ -144,6 +146,9 @@ vi.mock('@/lib/actions/prompt-suggestions', () => ({ acceptSuggestion: reads.acc
 const tour = { available: true, show: vi.fn(async () => {}) };
 vi.mock('@/components/chat/tour/chat-tour', () => ({ useChatTour: () => tour }));
 vi.mock('@/lib/actions/playbooks', () => ({ getPlaybook: reads.getPlaybook }));
+vi.mock('@/lib/actions/today-data-status', () => ({
+  getTodayDataStatus: reads.getTodayDataStatus,
+}));
 vi.mock('@/lib/actions/getting-started', () => ({
   getGettingStarted: reads.getGettingStarted,
   skipGettingStarted: reads.skipGettingStarted,
@@ -528,6 +533,29 @@ describe('Action Center › Today', () => {
     const card = container.querySelector('[data-today-part="playbook"]')!;
     expect(card.textContent).toContain('Recommended goal: Beat your rival');
     expect(card.querySelector('a')?.textContent).toBe('Choose a goal');
+  });
+
+  it('shows how far a new brand’s data has come, above the summary', async () => {
+    reads.getTodayDataStatus.mockResolvedValueOnce({
+      runs: { have: 3, need: 7 },
+      watching: [
+        { kind: 'create_content_for_topics', signals: 2, wait: { unit: 'runs', have: 3, need: 7 } },
+      ],
+    });
+    await draw();
+    const bar = container.querySelector('[data-today-part="data-status"]')!;
+    expect(bar.textContent).toContain('Collecting data · 3/7 runs');
+    expect(bar.querySelector('[data-watched="create_content_for_topics"]')).not.toBeNull();
+    expect(
+      bar.compareDocumentPosition(container.querySelector('[data-today-row="summary"]')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('leaves the data status out once the data is mature', async () => {
+    reads.getTodayDataStatus.mockResolvedValueOnce({ runs: { have: 30, need: 7 }, watching: [] });
+    await draw();
+    expect(container.querySelector('[data-today-part="data-status"]')).toBeNull();
   });
 
   it('leaves the playbook out once every step is done', async () => {

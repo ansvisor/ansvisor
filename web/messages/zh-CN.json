@@ -1295,6 +1295,39 @@
         "goToStep": "前往该步骤",
         "chooseGoal": "选择目标"
       },
+      "dataStatus": {
+        "building": "正在收集数据 · {have}/{need} 次运行",
+        "watchingTitle": "观察中的发现",
+        "infoLabel": "Ansvisor 如何等待充分证据",
+        "info": "证据足够充分时，Ansvisor 才会创建行动。网站审计的修复项和紧急提醒会立即出现。基于 AI 回答的行动需等待 7 次跟踪运行，以便每个 Prompt 在每个平台上都有 7 条回答。Search Console、Analytics 和 AI 流量趋势需等待 28 天的数据。品牌整体的下降持续 3 晚后才会创建行动。在此之前，发现只会在这里观察，不会作为行动创建。",
+        "planIn": "{count, plural, other {每周计划：还需 # 次运行}}",
+        "now": {
+          "title": "现在可做",
+          "sub": "从您的网站测得",
+          "count": "{count, plural, =0 {暂无待办} other {# 项行动待处理}}",
+          "see": "见下方"
+        },
+        "watching": {
+          "title": "观察中",
+          "sub": "{count, plural, other {# 项早期发现 · 尚未成为行动}}",
+          "none": "暂无早期发现。",
+          "early": "早期",
+          "signals": "{count, plural, other {# 个信号}}",
+          "runs": "{have}/{need} 次运行 · {left, plural, other {再运行 # 次后确认}}",
+          "days": "{source} 数据 {have}/{need} 天 · {left, plural, other {还需 # 天}}",
+          "nights": "下降已持续 {have}/{need} 晚 · {left, plural, other {再持续 # 晚即创建行动}}"
+        },
+        "plan": {
+          "title": "每周计划",
+          "sub": "第 {need} 次运行时开启",
+          "body": "{count, plural, other {再运行 # 次后，您的首份每周计划即可就绪：告诉您该写哪些主题、该更新哪些页面。}}"
+        },
+        "sources": {
+          "search_console": "Search Console",
+          "analytics": "Google Analytics",
+          "ai_traffic": "AI 流量"
+        }
+      },
       "focus": {
         "title": "今日重点",
         "body": "对您最具影响力的 3 项行动。它们会一直保留在此，直到您完成或跳过。",
@@ -3802,23 +3835,11 @@
         "description": "在这些 Prompt 上的可见度正在提升，但尚未充分发挥潜力。",
         "goal": "巩固初见成效的内容优势。"
       },
-      "expand_brand_associations": {
-        "title": "增强与 {targets} 的品牌关联",
-        "titleGeneric": "拓展品牌关联",
-        "description": "您的品牌与您期望主导的主题或特质之间的关联度不足。",
-        "goal": "在您期望主导的主题相关回答中被提及。"
-      },
       "convert_search_demand": {
         "title": "为已带来搜索需求的 {targets} 拓展 AI 可见度",
         "titleGeneric": "将搜索需求转化为 AI 可见度",
         "description": "这些查询在 Google 中获得了展示次数，但相关的 AI Prompt 却没有任何可见度。",
         "goal": "将您的搜索需求延伸至 AI 回答中。"
-      },
-      "expand_organic_pages": {
-        "title": "为在搜索中表现出色的 {targets} 拓展 AI 可见度",
-        "titleGeneric": "将高表现自然搜索页面拓展至 AI",
-        "description": "在自然搜索中表现出色的页面在 AI 中的可见度较弱。",
-        "goal": "让您表现出色的自然搜索页面出现在 AI 回答中。"
       },
       "scale_ai_landing_pages": {
         "title": "拓展带来高质量 AI 流量的 {targets}",
@@ -4034,12 +4055,6 @@
         "titleGeneric": "修复失效引用目标",
         "description": "被 AI 回答引用的页面无法访问。",
         "goal": "确保被引用的页面始终可访问。"
-      },
-      "fix_brand_inconsistency": {
-        "title": "修复不一致的品牌信息",
-        "titleGeneric": "修复不一致的品牌信息",
-        "description": "不同 AI 回答中关于您品牌的信息相互矛盾。",
-        "goal": "向引擎提供统一且一致的品牌叙述。"
       },
       "fix_underperforming_ai_landing_pages": {
         "title": "优化在 AI 流量方面表现欠佳的 {targets}",

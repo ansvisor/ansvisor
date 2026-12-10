@@ -25,6 +25,7 @@ import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
 import { FirstDayView } from './today/first-day';
+import { DataStatusSection } from './today/data-status';
 import { PlaybookTodayCard } from './today/playbook-card';
 import { FocusSection } from './today/focus-section';
 import { SetupSection, type SetupReopen } from './today/setup-section';
@@ -80,6 +81,7 @@ function startFailed(): TodayStart {
     setup: failed,
     standing: failed,
     playbook: failed,
+    dataStatus: failed,
   };
 }
 
@@ -360,6 +362,7 @@ export function TodayPage() {
       )}
       {brandId && (mode === 'normal' || mode === 'loading') && (
         <div key={brandId} className="space-y-4">
+          <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
           <div data-today-row="summary" className={SUMMARY_ROW}>
             <WaitingSection
               brandId={brandId}

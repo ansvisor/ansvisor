@@ -8,7 +8,7 @@ vi.mock('../logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import { classifyVisibilityFall } from './metrics.js';
+import { classifyVisibilityFall, fallenPrompts } from './metrics.js';
 import { ENGINE_THRESHOLDS } from '../../config/action-engine.js';
 
 const { detection } = ENGINE_THRESHOLDS;
@@ -85,5 +85,41 @@ describe('classifyVisibilityFall', () => {
 
   it('handles a brand that had no visibility to lose', () => {
     expect(fall(0, 0)).toBeNull();
+  });
+});
+
+describe('fallenPrompts', () => {
+  const scores = (entries) => new Map(entries.map(([id, score]) => [id, { score }]));
+  const texts = new Map([
+    ['a', { text: 'Prompt A' }],
+    ['b', { text: 'Prompt B' }],
+    ['c', { text: 'Prompt C' }],
+  ]);
+
+  it('names the prompts that fell by enough, the biggest fall first', () => {
+    const prev = scores([
+      ['a', 40],
+      ['b', 50],
+      ['c', 20],
+      ['gone', 30],
+    ]);
+    const cur = scores([
+      ['a', 30],
+      ['b', 10],
+      // A rise, or a fall under the floor, isn't named.
+      ['c', 17],
+      ['new', 0],
+    ]);
+    expect(fallenPrompts(cur, prev, texts)).toEqual([
+      { id: 'b', label: 'Prompt B', before: 50, now: 10 },
+      { id: 'a', label: 'Prompt A', before: 40, now: 30 },
+    ]);
+  });
+
+  it('keeps the list short', () => {
+    const many = Array.from({ length: 80 }, (_, i) => [`p${String(i).padStart(2, '0')}`, 50]);
+    const out = fallenPrompts(scores(many.map(([id]) => [id, 0])), scores(many), new Map());
+    expect(out).toHaveLength(50);
+    expect(out[0]).toEqual({ id: 'p00', label: '', before: 50, now: 0 });
   });
 });

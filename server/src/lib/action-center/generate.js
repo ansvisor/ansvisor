@@ -46,12 +46,14 @@
  * and then forgotten, because the next cycle was built from whatever happened
  * to be open on the night the slot freed up.
  *
- * Three things stop a candidate being promoted, and they are counted
+ * Five things stop a candidate being promoted, and they are counted
  * separately so a quiet night is legible: the brand lacks the data the
  * definition needs (`ineligible`), the last cycle closed too recently
- * (`resting`), or the brand has already had its day's worth (`capped`). None
- * of them loses the finding — it stays in the queue, and its wait is what
- * lifts it up the order.
+ * (`resting`), its evidence isn't mature yet (`watching`, maturity.js), the
+ * action it would open can't name its targets, a place, a done-when or its
+ * evidence (`held`, net-action.js), or the brand has already had its day's
+ * worth (`capped`). None of them loses the finding — it stays
+ * in the queue, and its wait is what lifts it up the order.
  *
  * `baseline` snapshots the linked signals' measured values at creation —
  * the "before" half of the validation comparison (#818, phase 2).
@@ -62,8 +64,12 @@ import { logger } from '../logger.js';
 import { captureWorkspaceEvent } from '../core-loop-events.js';
 import { resolve } from '../../config/action-engine.js';
 import { isEligible, loadDefinitions } from './definitions/index.js';
+import { collectTargets, coverageKey } from './definitions/_helpers.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { netAction } from './net-action.js';
+import { maturityOf, TREND_SOURCES } from './maturity.js';
+import { readMaturityFacts } from './maturity-read.js';
 import { brandLanguage } from './brand-language.js';
 import { orderByPriority, scoreCandidate } from './candidates.js';
 import { priorityColumns, promptIdsOf, scorePriority } from './priority.js';
@@ -79,7 +85,27 @@ const DAY_MS = 86_400_000;
 const CATEGORY_PLAY_DEFINITION = 'create_content_for_topics';
 
 // Thresholds live in config/action-engine.js (#818 phase 2.5).
-const { noise } = resolve();
+const { noise, maturity: maturityThresholds } = resolve();
+
+/** Watched findings a night's record keeps for Today, the most important first. */
+export const MAX_WATCHED = 10;
+
+/**
+ * What data maturity is judged from (maturity-read.js), read once a night.
+ * Best effort: a failed read judges nothing, and the night publishes as it
+ * did before maturity.
+ */
+async function maturityFactsOrNone(brandId, available, now) {
+  try {
+    return await readMaturityFacts(brandId, {
+      now,
+      sources: TREND_SOURCES.filter((source) => available.has(source)),
+    });
+  } catch (err) {
+    logger.warn({ brandId, err: err.message }, '[actions] data maturity not read');
+    return null;
+  }
+}
 
 const IMPACT_RANK = { high: 3, medium: 2, low: 1 };
 
@@ -131,6 +157,23 @@ function groupByKind(signals) {
     byKind.set(signal.kind, [...(byKind.get(signal.kind) ?? []), signal]);
   }
   return byKind;
+}
+
+/**
+ * What a fallback definition leaves to the rest of its category (F01, AC
+ * queue 0): every target tonight's open signals give the others that can run
+ * here. A page a specific fix names is that fix's, whether or not an action
+ * holds it yet.
+ */
+export function coveredTargets(fallback, definitions, signals, available) {
+  const keys = new Set();
+  for (const other of definitions) {
+    if (other === fallback || other.fallback || other.enabled === false) continue;
+    if (other.category !== fallback.category || !isEligible(other, available)) continue;
+    const matched = signals.filter((signal) => other.signalKinds.includes(signal.kind));
+    for (const target of collectTargets(groupByKind(matched))) keys.add(coverageKey(target));
+  }
+  return keys;
 }
 
 async function logEvent(actionId, event, data = {}) {
@@ -326,16 +369,17 @@ async function workContext(brandId, definitionId, payload) {
   }
 }
 
-async function openCycle({
+/**
+ * The action a candidate would open, before anything is written: its payload
+ * scoped and played, its tasks planned, and whether it is net enough to
+ * publish (net-action.js).
+ */
+async function prepareCycle({
   brandId,
   definition,
   signals,
-  impact,
   available,
   payload: found,
-  priority,
-  now,
-  dedupKey = definition.id,
   language = null,
 }) {
   const payload = await playedPayload(
@@ -343,6 +387,27 @@ async function openCycle({
     definition.id,
     await scopedPayload(brandId, definition.id, found),
   );
+  // The plan follows from what this brand has and what this action is about
+  // — not from the kind alone (#818 phase 5). Two brands with the same
+  // problem and different integrations get different lists here. Its tasks
+  // are written in the brand's language.
+  const work = await workContext(brandId, definition.id, payload);
+  const plan = planTasks(definition, { sources: available, payload, signals, language, work });
+  return { payload, plan, net: netAction({ payload, plan, signals }) };
+}
+
+async function openCycle({
+  brandId,
+  definition,
+  signals,
+  impact,
+  payload,
+  plan,
+  net,
+  priority,
+  now,
+  dedupKey = definition.id,
+}) {
   const { data: inserted, error } = await supabaseAdmin
     .from('actions')
     .insert({
@@ -361,12 +426,6 @@ async function openCycle({
     .single();
   if (error) throw new Error(error.message);
 
-  // The plan follows from what this brand has and what this action is about
-  // — not from the kind alone (#818 phase 5). Two brands with the same
-  // problem and different integrations get different lists here. Its tasks
-  // are written in the brand's language.
-  const work = await workContext(brandId, definition.id, payload);
-  const plan = planTasks(definition, { sources: available, payload, signals, language, work });
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
       action_id: inserted.id,
@@ -388,6 +447,9 @@ async function openCycle({
     signalCount: signals.length,
     definitionVersion: definition.version,
     taskCount: plan.length,
+    // What the net rule measures but doesn't hold for yet: whether a working
+    // step names its targets, and whether its place is an address or a site.
+    named: net.named,
   });
   void captureWorkspaceEvent(brandId, 'action_created', {
     source: 'signals',
@@ -493,8 +555,10 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   }
   // How each kind did here before (learning B4), read once for the night.
   const track = await kindTrackOrNone(brandId, now);
+  const facts = await maturityFactsOrNone(brandId, available, now);
   const ready = [];
   const seen = new Set();
+  const watching = [];
   let refreshed = 0;
   let resting = 0;
   let ineligible = 0;
@@ -567,7 +631,12 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       .sort((a, b) => IMPACT_RANK[b] - IMPACT_RANK[a])[0];
     const payload = {
       signalCount: unclaimed.length,
-      ...definition.payload(groupByKind(unclaimed)),
+      ...definition.payload(
+        groupByKind(unclaimed),
+        definition.fallback
+          ? { covered: coveredTargets(definition, definitions, openSignals ?? [], available) }
+          : undefined,
+      ),
     };
 
     const existing = waiting.get(definition.id);
@@ -634,6 +703,22 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       continue;
     }
 
+    // Published once its evidence is mature (maturity.js): until then the
+    // finding is watched, shown on Today with how far it has come, and its
+    // candidate keeps waiting.
+    const maturity = facts
+      ? maturityOf(definition, { ...facts, signals: unclaimed, now }, maturityThresholds)
+      : { mature: true };
+    if (!maturity.mature) {
+      watching.push({
+        kind: definition.id,
+        signals: unclaimed.length,
+        wait: maturity.wait,
+        priority: priority.score,
+      });
+      continue;
+    }
+
     ready.push({
       candidateId,
       definitionId: definition.id,
@@ -669,19 +754,35 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
 
   const room = Math.max(0, noise.maxNewActionsPerDay - createdToday);
   const ordered = orderByPriority(ready, now);
-  const opening = ordered.slice(0, room);
 
   const replaced = new Set();
   let opened = 0;
+  let held = 0;
+  let tried = 0;
   // The language the new actions' tasks are written in: read once, and only
   // when there is one to open.
-  const language = opening.length > 0 ? await brandLanguage(brandId) : null;
-  for (const candidate of opening) {
+  const language = room > 0 && ordered.length > 0 ? await brandLanguage(brandId) : null;
+  for (const candidate of ordered) {
+    if (opened >= room) break;
+    tried += 1;
+    // Only a net action is published (net-action.js): one that can't name
+    // its targets, a place, a done-when or its evidence stays a signal. Its
+    // candidate keeps waiting, its signals stay open and unlinked, and the
+    // next in line takes its place tonight.
+    const cycle = await prepareCycle({ brandId, available, language, ...candidate });
+    if (cycle.net.missing.length > 0) {
+      held += 1;
+      logger.info(
+        { brandId, definitionId: candidate.definitionId, missing: cycle.net.missing },
+        '[actions] held as a signal',
+      );
+      continue;
+    }
     // The stale action steps aside first: its key is the new one's.
     if (candidate.replaces && !(await retireStale(candidate.replaces, nowIso))) continue;
     let actionId;
     try {
-      actionId = await openCycle({ brandId, available, now, language, ...candidate });
+      actionId = await openCycle({ brandId, now, ...candidate, ...cycle });
     } catch (err) {
       if (candidate.replaces) await restoreStale(candidate.replaces);
       throw err;
@@ -736,11 +837,31 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     refreshed,
     resting,
     ineligible,
-    capped: ordered.length - opening.length,
+    watching: watching.length,
+    held,
+    capped: ordered.length - tried,
     queued,
     waiting: (waitingRows ?? []).length - gone.length + queued - opened,
     stale: gone.length,
   };
   logger.info({ brandId, ...summary }, '[actions] generated');
+  // What Today's data status reads, kept with the night's record
+  // (signal_runs.detail.actions): how far the brand's data has come, and the
+  // findings watched until it is mature.
+  if (facts) {
+    summary.maturity = {
+      runs: { have: facts.runs, need: maturityThresholds.answerRuns },
+      days: Object.fromEntries(
+        Object.entries(facts.days).map(([source, have]) => [
+          source,
+          { have, need: maturityThresholds.trendDays },
+        ]),
+      ),
+      watching: watching
+        .sort((a, b) => b.priority - a.priority)
+        .slice(0, MAX_WATCHED)
+        .map(({ priority: _priority, ...watched }) => watched),
+    };
+  }
   return summary;
 }

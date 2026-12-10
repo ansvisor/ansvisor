@@ -55,6 +55,12 @@
         "manual action",
         "added by hand",
         "missing actions",
+        "why no action",
+        "finding stays a signal",
+        "held as a signal",
+        "merged actions",
+        "one action per kind of work",
+        "fewer actions",
         "start here",
         "open actions",
         "at risk",
@@ -111,6 +117,14 @@
         {
           "heading": "New and closed actions",
           "text": "The **Open actions** card reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
+        },
+        {
+          "heading": "When a finding becomes an action",
+          "text": "The nightly run opens an action only when it can say four things:\n\n- **What it is about**: the prompts, pages, topics, competitors, sites or search queries, by name. \"Your visibility fell\" alone names nothing.\n- **Where**: a page's address, a suggested new page, the site to be mentioned on, or the AI answers of the prompts it names.\n- **Done when**: how you, or Ansvisor, know the work is finished.\n- **Evidence**: the signals it was found from.\n\nA finding that can't say all four stays a signal on the **Signals** tab, and the next finding in line takes its place that night. It is checked again each night as more data arrives. A drop across your brand names the prompts that fell most, so its action says which answers to win back."
+        },
+        {
+          "heading": "One action for one kind of work",
+          "text": "Some findings mean the same work, so they share one action:\n\n- Sites AI answers cite where you never appear, whether or not a competitor does: **Earn third-party brand presence**.\n- Sites where you appear, but rarely: **Earn third-party citations**.\n- Searches the AI engines ran that no page of yours answers: **Capture query fan-out opportunities**.\n- A competitor gaining fast, in the weekly pulse or the nightly check: **Respond to competitor momentum**.\n- AI traffic falling across the whole site: evidence on **Recover AI traffic**, beside the pages that lost visits.\n\n**Fix low-scoring pages** lists only the pages no more specific fix names, such as **Fix structured data issues** or **Fix canonical tags**. Actions opened before this change keep their names and work until you close them."
         },
         {
           "heading": "Action codes",
@@ -799,7 +813,15 @@
         "later",
         "source chips",
         "daily suggestion",
-        "where an action came from"
+        "where an action came from",
+        "collecting data",
+        "being watched",
+        "early findings",
+        "ready now",
+        "weekly plan",
+        "data maturity",
+        "7 runs",
+        "28 days"
       ],
       "synonyms": [
         "start page",
@@ -809,7 +831,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -850,6 +872,10 @@
         {
           "heading": "A brand's first day",
           "text": "Before the first answers are in, Today asks you to check the prompts we track for you: remove any that don't fit, add your own, then **Looks good**. Suggestions already stored for the brand show under **Worth tracking too**, and **While you wait** lists the set-up steps left and Chat's tour."
+        },
+        {
+          "heading": "While your data builds up",
+          "text": "For a new brand, a bar at the top of Today says how far its data has come, such as **Collecting data · 3/7 runs**. Ansvisor opens an action only once its evidence is strong enough:\n\n- **Ready now**: Site Audit fixes and urgent alerts, measured from your site. They don't wait.\n- **Being watched**: early findings from AI answers, not actions yet. Each says how far it has come, such as \"3/7 runs\". Actions from AI answers wait for 7 tracking runs, so each prompt has 7 answers on every platform.\n- **Weekly plan**: your first weekly plan opens on run 7.\n\nSearch Console, Analytics and AI traffic trends wait for 28 days of data, and a drop across your brand opens once it has held 3 nights. Until then the bar lists them as watched. It goes away once nothing is waiting."
         },
         {
           "heading": "Mondays",

@@ -4,10 +4,12 @@ import { getTodayOverview, getTodayStanding, type TodayOverview } from '@/lib/ac
 import { getTodayChanges, type TodayChanges } from '@/lib/actions/today-changes';
 import { getTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
 import { getTodayWaiting, type TodayWaiting } from '@/lib/actions/today-waiting';
+import { getTodayDataStatus } from '@/lib/actions/today-data-status';
 import { getGettingStarted } from '@/lib/actions/getting-started';
 import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
 import type { TodayStanding } from '@/lib/action-center/focus';
+import type { TodayDataStatus } from '@/lib/action-center/data-status';
 import type { GettingStartedStatus } from '@/lib/getting-started/steps';
 import type { UserBrandState } from '@/lib/user-brand-state';
 
@@ -26,6 +28,8 @@ export interface TodayStart {
   standing: Promise<TodayStanding | null>;
   /** The playbook's next step, first on Today: on the first day too. */
   playbook: Promise<PlaybookView | null>;
+  /** How far the brand's data has come, and the findings watched until then. */
+  dataStatus: Promise<TodayDataStatus | null>;
 }
 
 /**
@@ -64,6 +68,7 @@ export async function getTodayStart(
     setup: on(['normal'], () => getGettingStarted(brandId)),
     standing: on(['normal'], () => getTodayStanding(brandId)),
     playbook: on(['normal', 'day1'], () => getPlaybook(brandId)),
+    dataStatus: on(['normal'], () => getTodayDataStatus(brandId)),
   };
   // Handled from the start: a part that fails before the response takes it
   // is still sent as failed, never an unhandled rejection.

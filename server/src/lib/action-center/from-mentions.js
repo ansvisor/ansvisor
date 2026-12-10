@@ -7,9 +7,10 @@
  * prompt_results, so the action states the platforms, prompts and sentiment
  * as tracking stored them, not as a client says they are. Only the excerpts
  * come from the caller (the web cuts them from the same answers). The work
- * is F08's plan (fix_brand_inconsistency), the one written for how AI
- * describes a brand, measured afterwards on the answers' prompts like any
- * person-sent action (basket-metrics.js).
+ * is the plan F08 (fix_brand_inconsistency, retired 12-10 with no detector
+ * behind it) was written with, for how AI describes a brand, measured
+ * afterwards on the answers' prompts like any person-sent action
+ * (basket-metrics.js).
  */
 
 import { createHash } from 'node:crypto';

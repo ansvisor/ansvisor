@@ -163,7 +163,7 @@ Warning types and their fields:
 
 | `type` | Fields |
 |---|---|
-| `sharp_drop`, `visibility_slipping` | `from`, `to`, `drop` |
+| `sharp_drop`, `visibility_slipping` | `from`, `to`, `drop`, `targets`: the prompts whose score fell by 5 points or more, biggest fall first (up to 50), each `{ id, label, before, now }` |
 | `competitor_surge` | `competitorName`, `from`, `to` |
 | `competitor_crossed` | `competitorName`, `competitorRate`, `brandRate` |
 | `lost_citations` | `promptText` |
