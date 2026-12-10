@@ -26,10 +26,13 @@ import {
   impactCsv,
   localDay,
   outcomeCounts,
+  reportsRevenue,
   type CheckpointMark,
   type ImpactOutcome,
   type ImpactRow,
 } from '@/lib/impact/report';
+import { formatAmount } from '@/lib/traffic-ai-value';
+import { InfoTip } from '@/components/settings/info-tip';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
 import { cn } from '@/lib/utils';
@@ -381,11 +384,16 @@ function normalize(month: Month, shift: number): Month {
   return { year: at.getFullYear(), month: at.getMonth() };
 }
 
-/** The headline (item 5): changes shipped, Improved X of Y (Medium and High only), AI traffic. */
+/**
+ * The headline (item 5): changes shipped, Improved X of Y (Medium and High
+ * only), AI traffic, and, when Google Analytics reports purchases, the AI
+ * revenue those pages brought (growth plan item 11).
+ */
 function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
   const t = useTranslations('reports.impact');
   const locale = intlLocaleOf(useLocale());
   const { summary, traffic } = report;
+  const revenue = traffic && reportsRevenue(traffic) ? traffic : null;
   const card = 'rounded-xl border bg-card p-3.5';
   const label = 'text-xs text-muted-foreground';
   const value = 'mt-1 block text-2xl font-semibold tabular-nums';
@@ -395,7 +403,10 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
       ? Math.round(((traffic.current - traffic.previous) / traffic.previous) * 100)
       : null;
   return (
-    <div className="grid gap-3 sm:grid-cols-3" data-slot="impact-kpis">
+    <div
+      className={cn('grid gap-3', revenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}
+      data-slot="impact-kpis"
+    >
       <div className={card}>
         <small className={label}>{t('kpi.shipped')}</small>
         <b className={value}>{summary.shipped}</b>
@@ -445,6 +456,22 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           </span>
         )}
       </div>
+      {revenue && (
+        <div className={card} data-slot="impact-revenue">
+          <small className={cn(label, 'flex items-center gap-1')}>
+            {t('kpi.revenue')}
+            <InfoTip label={t('kpi.revenueAbout')} text={t('kpi.revenueTip')} />
+          </small>
+          <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
+          <em className={cn(sub, 'not-italic')}>
+            {t('kpi.revenueSub', {
+              purchases: revenue.purchases.current,
+              month: monthName(month, locale, -1, 'short'),
+              before: formatAmount(revenue.revenue.previous, 0, locale),
+            })}
+          </em>
+        </div>
+      )}
     </div>
   );
 }

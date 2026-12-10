@@ -1091,6 +1091,7 @@ export type Database = {
         Row: {
           aliases: string[]
           brand_rules: string[]
+          client_group: string | null
           client_logo_path: string | null
           content_byline: boolean
           content_quality_handoff: boolean
@@ -1122,6 +1123,7 @@ export type Database = {
           name: string
           openai_product_feed: boolean
           organization_id: string
+          owner_id: string | null
           region: string | null
           shopping_mode_enabled: boolean
           site_type: string | null
@@ -1138,6 +1140,7 @@ export type Database = {
         Insert: {
           aliases?: string[]
           brand_rules?: string[]
+          client_group?: string | null
           client_logo_path?: string | null
           content_byline?: boolean
           content_quality_handoff?: boolean
@@ -1169,6 +1172,7 @@ export type Database = {
           name: string
           openai_product_feed?: boolean
           organization_id: string
+          owner_id?: string | null
           region?: string | null
           shopping_mode_enabled?: boolean
           site_type?: string | null
@@ -1185,6 +1189,7 @@ export type Database = {
         Update: {
           aliases?: string[]
           brand_rules?: string[]
+          client_group?: string | null
           client_logo_path?: string | null
           content_byline?: boolean
           content_quality_handoff?: boolean
@@ -1216,6 +1221,7 @@ export type Database = {
           name?: string
           openai_product_feed?: boolean
           organization_id?: string
+          owner_id?: string | null
           region?: string | null
           shopping_mode_enabled?: boolean
           site_type?: string | null
@@ -1235,6 +1241,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brands_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

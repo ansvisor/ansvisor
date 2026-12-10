@@ -115,6 +115,23 @@ describe('SiteTrustCard', () => {
     ]);
   });
 
+  it('says a bot wall turned the read away, apart from a site that didn’t answer', async () => {
+    getSiteTrust.mockResolvedValue({
+      ...TRUST,
+      checks: { ...TRUST.checks, editorial: { ok: false, url: null, walled: true } },
+      complete: false,
+    });
+    await render(new Date('2026-10-23T12:04:00.000Z'));
+    expect(rows()[2]).toBe(
+      'Editorial policy · blockedYour site’s bot protection turned our reader away, so this wasn’t read. Let AnsvisorBot in',
+    );
+    expect(
+      container.querySelector<HTMLAnchorElement>('[data-action="siteTrust.letAnsvisorIn"]')?.href,
+    ).toBe('https://docs.ansvisor.com/guides/ansvisor-bot#allow-ansvisorbot');
+    // Only the walled row: the other unread one didn't answer.
+    expect(rows()[4]).toContain("Your site didn't answer");
+  });
+
   it("says a brand without authors isn't counted, on a partial read too", async () => {
     getSiteTrust.mockResolvedValue({
       ...TRUST,

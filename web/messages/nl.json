@@ -234,6 +234,11 @@
     "close": "Sluiten",
     "failed": "Kon het abonnement niet behouden. Probeer het opnieuw via Instellingen › Facturering."
   },
+  "pausedBrand": {
+    "banner": "Tracking voor {brand} is gepauzeerd. Er komen geen nieuwe AI-antwoorden binnen, dus de cijfers stoppen waar de pauze begon.",
+    "resume": "Tracking hervatten",
+    "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
+  },
   "noCardTrial": {
     "banner": "Gratis proefperiode · nog {days, plural, one {# dag} other {# dagen}} · {prompts} Prompts gevolgd op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}.",
     "bannerWarn": "Uw gratis proefperiode eindigt over {days, plural, one {# dag} other {# dagen}} ({date}). Start uw abonnement om te blijven volgen.",
@@ -1269,6 +1274,7 @@
         },
         "none": "—",
         "tracked": "{count} gevolgd",
+        "paused": "Gepauzeerd",
         "updatedToday": "Vandaag bijgewerkt",
         "updatedAgo": "{ago} bijgewerkt",
         "answersIn": "{current} van {total} binnen",
@@ -9184,7 +9190,8 @@
       "startHere": {
         "title": "Begin hier",
         "tipLabel": "Waarom deze agents",
-        "tip": "Gekozen voor uw type site, {type}: drie agents om mee te beginnen, geen enkele heeft een koppeling nodig. Alle agents staan in de lijst hieronder."
+        "tip": "Gekozen voor uw type site, {type}: drie agents om mee te beginnen, geen enkele heeft een koppeling nodig. Alle agents staan in de lijst hieronder.",
+        "use": "Gebruiken"
       }
     },
     "presets": {
@@ -10480,6 +10487,8 @@
       "nextRun": "volgende audit {date}",
       "nextRunSoon": "volgende audit binnen een dag",
       "failed": "{count, plural, one {# pagina} other {# pagina's}} kon niet worden gecontroleerd",
+      "noneAudited": "{count, plural, one {De pagina kon niet worden gecontroleerd} other {Geen van de # pagina's kon worden gecontroleerd}}: uw site antwoordde niet of weigerde onze lezer",
+      "letIn": "Zo laat u Ansvisor toe",
       "viewPages": "Pagina's bekijken",
       "viewIssues": "Problemen bekijken →",
       "setUp": "Instellen",
@@ -10566,6 +10575,8 @@
       "missingLabel": "ontbreekt",
       "notAnswered": "Uw site antwoordde niet; over een paar minuten wordt het opnieuw gecontroleerd.",
       "notAnsweredLabel": "niet gelezen",
+      "walled": "De botbeveiliging van uw site heeft onze lezer geweigerd, dus dit is niet gelezen. <link>AnsvisorBot toelaten</link>",
+      "walledLabel": "geblokkeerd",
       "notCountedLabel": "telt niet mee",
       "open": "Openen",
       "openLabel": "Open de {name} (nieuw tabblad)",
@@ -10606,6 +10617,26 @@
     "noBrand": "Selecteer eerst een merk.",
     "urlRequired": "Voer een URL in om te auditen.",
     "failed": "Audit mislukt. Probeer het opnieuw.",
+    "failure": {
+      "blocked": {
+        "title": "Uw site heeft onze lezer geweigerd",
+        "body": "Een firewall of botbeveiliging op uw site heeft het lezen gestopt, dus de pagina is niet gescoord. AI-crawlers worden mogelijk op dezelfde manier gestopt."
+      },
+      "notFound": {
+        "title": "Deze pagina bestaat niet",
+        "body": "Uw site antwoordde dat de pagina niet bestaat. Controleer het adres en controleer daarna de juiste pagina."
+      },
+      "noAnswer": {
+        "title": "Uw site antwoordde niet",
+        "body": "Hij reageerde niet op tijd of gaf een serverfout, dus de pagina is niet gescoord. Probeer het over een paar minuten opnieuw."
+      },
+      "other": {
+        "title": "De audit kon niet worden voltooid",
+        "body": "Probeer het over een paar minuten opnieuw."
+      },
+      "notCharged": "Deze audit is niet afgetrokken van de audits in uw abonnement.",
+      "guide": "Zo laat u Ansvisor toe"
+    },
     "takingLongerThanExpected": "Deze audit duurt langer dan verwacht.",
     "checkAgain": "Opnieuw controleren",
     "scoreChange": "{change} sinds {date}",
@@ -11554,6 +11585,7 @@
       "lastAnswer": "Laatste antwoord",
       "none": "Nog geen",
       "empty": "Nog geen gevolgde Prompts op een AI-platform in deze periode.",
+      "emptyPaused": "Tracking voor dit merk is gepauzeerd, dus in deze periode worden geen antwoorden verwacht.",
       "loadFailed": "Gegevensgezondheid kon niet worden geladen",
       "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
       "pausedNote": "Een Prompt die een tijd gepauzeerd was, kan op die dagen als ontbrekend verschijnen. De antwoorden van vandaag tellen zodra ze binnenkomen, nooit als ontbrekend.",
@@ -20014,7 +20046,11 @@
         "trafficSub": "Google Analytics · vergeleken met {month}",
         "trafficNew": "Nieuw",
         "trafficConnect": "Koppel Google Analytics om dit te zien",
-        "trafficConnectLink": "Koppelen"
+        "trafficConnectLink": "Koppelen",
+        "revenue": "AI-omzet via gewijzigde pagina's",
+        "revenueSub": "{purchases, plural, one {# aankoop} other {# aankopen}} · {month}: {before}",
+        "revenueAbout": "Over AI-omzet",
+        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen."
       },
       "method": {
         "baseline": "Nulmeting: 14 dagen voor uitvoering",
@@ -20227,6 +20263,7 @@
     "copyLink": "Link kopiëren",
     "linkCopied": "Link gekopieerd. Hij opent het rapport voor mensen in uw werkruimte.",
     "copyLinkFailed": "Kon de link niet kopiëren. Open het rapport en kopieer in plaats daarvan het adres.",
+    "share": "Delen",
     "selectDates": "Kies een begin- en einddatum",
     "templateLabel": "Template",
     "templates": {
@@ -20376,6 +20413,37 @@
     "citationEvidence": "Bewijs van citaten",
     "citationEvidenceDescription": "De URL's die in deze periode het vaakst zijn geciteerd in AI-antwoorden, en via welke gevolgde prompts ze naar voren kwamen.",
     "newCount": "+{count} nieuw"
+  },
+  "reportShare": {
+    "title": "Dit rapport delen",
+    "description": "Iedereen met de link kan dit rapport lezen zonder in te loggen, tot de link verloopt of je hem uitzet. Verder zien ze niets van je workspace.",
+    "lasts": "Link geldig",
+    "days": "{days} dagen",
+    "create": "Link maken",
+    "newLink": "Nieuwe deellink",
+    "copy": "Kopiëren",
+    "copied": "Link gekopieerd",
+    "copyFailed": "Kon de link niet kopiëren. Selecteer en kopieer hem zelf.",
+    "copyNow": "Kopieer hem nu: we bewaren de link zelf niet, dus hij kan niet opnieuw worden getoond. Je kunt altijd een nieuwe maken.",
+    "links": "Links naar dit rapport",
+    "none": "Nog geen links.",
+    "made": "Gemaakt op {date}",
+    "expires": "verloopt op {date}",
+    "expired": "verlopen",
+    "off": "uitgezet",
+    "turnOff": "Uitzetten",
+    "revoked": "Link uitgezet",
+    "revokeFailed": "Kon de link niet uitzetten. Probeer het opnieuw.",
+    "createFailed": "Kon de link niet maken. Probeer het opnieuw.",
+    "notAllowed": "Alleen Admins en Managers met toegang tot dit merk kunnen de rapporten delen.",
+    "public": {
+      "metaTitle": "Gedeeld rapport",
+      "unavailableTitle": "Deze rapportlink werkt niet",
+      "unavailableBody": "Hij is misschien verlopen of uitgezet. Vraag de afzender om een nieuwe link.",
+      "failedTitle": "Dit rapport kon niet worden geopend",
+      "failedBody": "Er ging iets mis aan onze kant. Probeer het over een paar minuten opnieuw.",
+      "byAnsvisor": "Rapport gemaakt met Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21321,7 +21389,7 @@
         "customStart": "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
         "allEngines": "Elke antwoord-engine, Claude via contract",
         "unlimitedContent": "Onbeperkte contentbriefings, kansen en site-audits",
-        "ssoSupport": "SSO / SAML, prioriteitsondersteuning en een SLA",
+        "ssoSupport": "SSO / SAML op aanvraag, prioriteitsondersteuning en een SLA",
         "invoiceApi": "Betalen op factuur en API-toegang",
         "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
       },
@@ -22650,11 +22718,39 @@
       },
       "columns": {
         "brand": "Merk",
+        "client": "Klant",
+        "owner": "Eigenaar",
         "visibility": "Zichtbaarheid · {weeks} weken",
         "change": "Verandering",
         "lost": "Verloren prompts",
         "actions": "Open acties",
-        "report": "Laatste rapport"
+        "report": "Laatste rapport",
+        "edit": "Bewerken"
+      },
+      "filters": {
+        "client": "Filteren op klant",
+        "owner": "Filteren op eigenaar",
+        "allClients": "Alle klanten",
+        "noClient": "Geen klant",
+        "anyone": "Iedereen",
+        "noOwner": "Geen eigenaar",
+        "clear": "Filters wissen",
+        "empty": "Geen merken die bij deze filters passen."
+      },
+      "details": {
+        "edit": "Klant en eigenaar van {name} bewerken",
+        "title": "{name}: klant en eigenaar",
+        "description": "Groepeer merken per klant, geef aan wie elk merk beheert en filter Portfolio op een van beide.",
+        "client": "Klant",
+        "clientPlaceholder": "bijv. Acme Group",
+        "owner": "Eigenaar",
+        "noOwner": "Geen eigenaar",
+        "cancel": "Annuleren",
+        "save": "Opslaan",
+        "saved": "Opgeslagen",
+        "failed": "Opslaan mislukt. Probeer het opnieuw.",
+        "invalid": "Controleer de klantnaam (maximaal 80 tekens) en de eigenaar.",
+        "notAllowed": "Alleen Admins en Managers met toegang tot dit merk kunnen dit wijzigen."
       },
       "openBrand": "Zichtbaarheid van {name} openen",
       "rowFailed": "De cijfers van dit merk konden niet worden gelezen",
@@ -23105,7 +23201,7 @@
       "custom_reports": "Aangepaste rapporten",
       "api_access": "API-toegang",
       "white_label": "White label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (op aanvraag)"
     }
   },
   "marketing": {

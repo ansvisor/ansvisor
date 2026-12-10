@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { DataHealth, DataHealthFilters, DataHealthRun } from '@/lib/data-health';
 import { DataHealthCard } from './_data-health';
+import { useBrandStore } from '@/stores/use-brand-store';
 
 (
   globalThis as typeof globalThis & {
@@ -156,6 +157,31 @@ describe('DataHealthCard', () => {
     expect(container.textContent).toContain('No tracked Prompts on any AI platform');
     expect(container.querySelector('table')).toBeNull();
     expect(container.textContent).not.toContain('of expected answers received');
+  });
+
+  it('says tracking is paused when its brand is, rather than that nothing is tracked', async () => {
+    useBrandStore.setState({
+      brands: [{ id: BRAND, name: 'Acme', isActive: false } as never],
+      activeBrandId: BRAND,
+      loaded: true,
+    });
+    try {
+      await render(async () => ({
+        rows: [],
+        expected: 0,
+        received: 0,
+        missing: 0,
+        percent: null,
+        prompts: 0,
+        promptLocations: 0,
+      }));
+      expect(container.textContent).toContain(
+        'Tracking is paused for this brand, so no answers are expected in this window.',
+      );
+      expect(container.textContent).not.toContain('No tracked Prompts on any AI platform');
+    } finally {
+      useBrandStore.setState({ brands: [], activeBrandId: null, loaded: false });
+    }
   });
 
   it('shows Retry when the read fails, and reads again', async () => {

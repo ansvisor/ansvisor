@@ -234,6 +234,11 @@
     "close": "Fechar",
     "failed": "Não foi possível manter o plano. Tente novamente em Configurações › Faturamento."
   },
+  "pausedBrand": {
+    "banner": "O rastreamento de {brand} está pausado. Nenhuma nova resposta de IA chega, então os números param onde a pausa começou.",
+    "resume": "Retomar rastreamento",
+    "askAdmin": "Para retomá-lo, solicite a um Administrador do seu espaço de trabalho."
+  },
   "noCardTrial": {
     "banner": "Teste grátis · {days, plural, one {# dia restante} other {# dias restantes}} · monitorando {prompts} Prompts em {engines, select, aio {ChatGPT, Gemini e Google AI Overviews} other {ChatGPT e Gemini}}.",
     "bannerWarn": "Seu teste grátis termina em {days, plural, one {# dia} other {# dias}} ({date}). Inicie seu plano para continuar monitorando.",
@@ -1269,6 +1274,7 @@
         },
         "none": "—",
         "tracked": "{count} monitorados",
+        "paused": "Pausado",
         "updatedToday": "Atualizado hoje",
         "updatedAgo": "Atualizado {ago}",
         "answersIn": "{current} de {total} recebidas",
@@ -9189,7 +9195,8 @@
       "startHere": {
         "title": "Comece aqui",
         "tipLabel": "Por que estes agentes",
-        "tip": "Escolhidos para o seu tipo de site, {type}: três agentes para começar, nenhum precisa de conexão. Todos os agentes estão na lista abaixo."
+        "tip": "Escolhidos para o seu tipo de site, {type}: três agentes para começar, nenhum precisa de conexão. Todos os agentes estão na lista abaixo.",
+        "use": "Usar"
       }
     },
     "presets": {
@@ -10485,6 +10492,8 @@
       "nextRun": "próxima execução: {date}",
       "nextRunSoon": "próxima execução em até um dia",
       "failed": "Não foi possível auditar {count, plural, one {# página} other {# páginas}}",
+      "noneAudited": "{count, plural, one {Não foi possível auditar a página} other {Não foi possível auditar nenhuma das # páginas}}: seu site não respondeu ou recusou nosso leitor",
+      "letIn": "Como permitir o Ansvisor",
       "viewPages": "Ver páginas",
       "viewIssues": "Ver problemas →",
       "setUp": "Configurar",
@@ -10571,6 +10580,8 @@
       "missingLabel": "ausente",
       "notAnswered": "Seu site não respondeu; verificando novamente em alguns minutos.",
       "notAnsweredLabel": "não lido",
+      "walled": "A proteção contra bots do seu site recusou nosso leitor, então isto não foi lido. <link>Permitir o AnsvisorBot</link>",
+      "walledLabel": "bloqueado",
       "notCountedLabel": "não conta",
       "open": "Abrir",
       "openLabel": "Abrir {name} (nova aba)",
@@ -10611,6 +10622,26 @@
     "noBrand": "Selecione uma marca primeiro.",
     "urlRequired": "Insira uma URL para a Auditoria.",
     "failed": "A Auditoria falhou. Tente novamente.",
+    "failure": {
+      "blocked": {
+        "title": "Seu site recusou nosso leitor",
+        "body": "Um firewall ou uma proteção contra bots no seu site interrompeu a leitura, então a página não foi pontuada. Os rastreadores de IA podem ser bloqueados da mesma forma."
+      },
+      "notFound": {
+        "title": "Esta página não existe",
+        "body": "Seu site respondeu que a página não existe. Confira o endereço e audite a página certa."
+      },
+      "noAnswer": {
+        "title": "Seu site não respondeu",
+        "body": "Ele não respondeu a tempo ou retornou um erro de servidor, então a página não foi pontuada. Tente novamente em alguns minutos."
+      },
+      "other": {
+        "title": "A Auditoria não pôde ser concluída",
+        "body": "Tente novamente em alguns minutos."
+      },
+      "notCharged": "Esta Auditoria não foi descontada das auditorias do seu plano.",
+      "guide": "Como permitir o Ansvisor"
+    },
     "takingLongerThanExpected": "Esta Auditoria está demorando mais do que o esperado.",
     "checkAgain": "Verificar novamente",
     "scoreChange": "{change} desde {date}",
@@ -11559,6 +11590,7 @@
       "lastAnswer": "Última resposta",
       "none": "Nenhuma ainda",
       "empty": "Ainda não há Prompts monitorados em nenhuma plataforma de IA neste período.",
+      "emptyPaused": "O rastreamento desta marca está pausado, então nenhuma resposta é esperada neste período.",
       "loadFailed": "Não foi possível carregar a saúde dos dados",
       "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
       "pausedNote": "Um Prompt pausado por um tempo pode aparecer como faltando nesses dias. As respostas de hoje contam conforme chegam, nunca como faltando.",
@@ -20019,7 +20051,11 @@
         "trafficSub": "Google Analytics · em relação a {month}",
         "trafficNew": "Novo",
         "trafficConnect": "Conecte o Google Analytics para ver",
-        "trafficConnectLink": "Conectar"
+        "trafficConnectLink": "Conectar",
+        "revenue": "Receita de IA das páginas alteradas",
+        "revenueSub": "{purchases, plural, one {# compra} other {# compras}} · {month}: {before}",
+        "revenueAbout": "Sobre a receita de IA",
+        "revenueTip": "Compras e receita de compras de visitas vindas de IA que chegaram às páginas alteradas neste mês, segundo o Google Analytics. Na moeda da sua propriedade do Analytics e sem ajuste por outras mudanças."
       },
       "method": {
         "baseline": "Linha de base: 14 dias antes do lançamento",
@@ -20232,6 +20268,7 @@
     "copyLink": "Copiar link",
     "linkCopied": "Link copiado. Ele abre o relatório para as pessoas do seu workspace.",
     "copyLinkFailed": "Não foi possível copiar o link. Abra o relatório e copie o endereço dele.",
+    "share": "Compartilhar",
     "selectDates": "Selecione uma data de início e fim",
     "templateLabel": "Modelo",
     "templates": {
@@ -20381,6 +20418,37 @@
     "citationEvidence": "Evidências de citações",
     "citationEvidenceDescription": "As URLs mais citadas pelas respostas de IA neste período e quais Prompts monitorados as exibiram.",
     "newCount": "+{count} novas"
+  },
+  "reportShare": {
+    "title": "Compartilhar este relatório",
+    "description": "Qualquer pessoa com o link pode ler este relatório sem entrar, até ele expirar ou você desativá-lo. Ela não vê mais nada do seu workspace.",
+    "lasts": "Validade do link",
+    "days": "{days} dias",
+    "create": "Criar link",
+    "newLink": "Novo link de compartilhamento",
+    "copy": "Copiar",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar o link. Selecione e copie você mesmo.",
+    "copyNow": "Copie agora: não guardamos o link em si, então ele não pode ser mostrado de novo. Você sempre pode criar um novo.",
+    "links": "Links para este relatório",
+    "none": "Nenhum link ainda.",
+    "made": "Criado em {date}",
+    "expires": "expira em {date}",
+    "expired": "expirado",
+    "off": "desativado",
+    "turnOff": "Desativar",
+    "revoked": "Link desativado",
+    "revokeFailed": "Não foi possível desativar o link. Tente novamente.",
+    "createFailed": "Não foi possível criar o link. Tente novamente.",
+    "notAllowed": "Somente Admins e Managers com acesso a esta marca podem compartilhar seus relatórios.",
+    "public": {
+      "metaTitle": "Relatório compartilhado",
+      "unavailableTitle": "Este link de relatório não funciona",
+      "unavailableBody": "Ele pode ter expirado ou sido desativado. Peça um novo link a quem o enviou.",
+      "failedTitle": "Não foi possível abrir este relatório",
+      "failedBody": "Algo deu errado do nosso lado. Tente novamente em alguns minutos.",
+      "byAnsvisor": "Relatório feito com Ansvisor"
+    }
   },
   "settings": {
     "billingStatus": {
@@ -21326,7 +21394,7 @@
         "customStart": "1 marca e 3.000 Prompts para começar, mais por contrato",
         "allEngines": "Todos os mecanismos de resposta, Claude por contrato",
         "unlimitedContent": "Briefings de conteúdo, oportunidades e auditorias de site ilimitados",
-        "ssoSupport": "SSO / SAML, suporte prioritário e SLA",
+        "ssoSupport": "SSO / SAML sob solicitação, suporte prioritário e SLA",
         "invoiceApi": "Pagamento por fatura e acesso à API",
         "ownKeys": "Suas próprias chaves de IA: OpenAI, Anthropic, Google, Azure ou OpenRouter"
       },
@@ -22655,11 +22723,39 @@
       },
       "columns": {
         "brand": "Marca",
+        "client": "Cliente",
+        "owner": "Responsável",
         "visibility": "Visibilidade · {weeks} semanas",
         "change": "Variação",
         "lost": "Prompts perdidos",
         "actions": "Ações abertas",
-        "report": "Último relatório"
+        "report": "Último relatório",
+        "edit": "Editar"
+      },
+      "filters": {
+        "client": "Filtrar por cliente",
+        "owner": "Filtrar por responsável",
+        "allClients": "Todos os clientes",
+        "noClient": "Sem cliente",
+        "anyone": "Qualquer pessoa",
+        "noOwner": "Sem responsável",
+        "clear": "Limpar filtros",
+        "empty": "Nenhuma marca corresponde a estes filtros."
+      },
+      "details": {
+        "edit": "Editar cliente e responsável de {name}",
+        "title": "{name}: cliente e responsável",
+        "description": "Agrupe as marcas por cliente, indique quem cuida de cada uma e filtre o Portfolio por qualquer um dos dois.",
+        "client": "Cliente",
+        "clientPlaceholder": "ex.: Acme Group",
+        "owner": "Responsável",
+        "noOwner": "Sem responsável",
+        "cancel": "Cancelar",
+        "save": "Salvar",
+        "saved": "Salvo",
+        "failed": "Não foi possível salvar. Tente novamente.",
+        "invalid": "Confira o nome do cliente (até 80 caracteres) e o responsável.",
+        "notAllowed": "Somente Admins e Managers com acesso a esta marca podem alterar isso."
       },
       "openBrand": "Abrir a Visibilidade de {name}",
       "rowFailed": "Não foi possível ler os números desta marca",
@@ -23110,7 +23206,7 @@
       "custom_reports": "Relatórios personalizados",
       "api_access": "Acesso à API",
       "white_label": "White label",
-      "sso_saml": "SSO / SAML"
+      "sso_saml": "SSO / SAML (sob solicitação)"
     }
   },
   "marketing": {

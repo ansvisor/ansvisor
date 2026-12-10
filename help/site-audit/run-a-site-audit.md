@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [site audit, run audit, audit a page, auto-audit, audit settings, audit again, bulk audit, audit all, your language]
 synonyms: [page audit, check my page, scan a page, AI readiness check]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -50,6 +50,10 @@ Click **This batch** to list only the pages in the bulk audit on **Pages**, and 
 ## The Pages list during a bulk audit
 
 While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again.
+
+## When an audit can't read the page
+
+An audit that couldn't read its page says why instead of showing a report. **Your site turned our reader away** means a firewall or bot protection on your site stopped the read, and AI crawlers may be stopped the same way: **How to let Ansvisor in** opens the guide. **This page isn't there** means your site answered that the page doesn't exist; check the address. **Your site didn't answer** means it was slow or answered with a server error; try again in a few minutes. A failed audit doesn't use one of your plan's audits.
 
 ## Auditing a page again
 

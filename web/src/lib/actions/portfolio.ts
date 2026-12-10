@@ -1,10 +1,18 @@
 'use server';
 
 import { dbClient } from '@/lib/supabase/scoped';
+import { createClient } from '@/lib/supabase/server';
+import { isManager } from '@/lib/session-role';
+import { assertWritable } from '@/lib/subscription-guard';
 import { OPEN_ACTION_STATUSES, type ActionStatus } from '@/lib/action-center/registry';
 import { parseLostPrompts, summarizeLost } from '@/lib/lost-prompts';
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
-import { weekWindows, type DayRange, type PortfolioBrand } from '@/lib/portfolio';
+import {
+  normalizeClientGroup,
+  weekWindows,
+  type DayRange,
+  type PortfolioBrand,
+} from '@/lib/portfolio';
 
 /**
  * Portfolio (development plan, item 06): each of the account's brands with
@@ -33,6 +41,8 @@ interface BrandRow {
   logo_url: string | null;
   is_active: boolean | null;
   is_demo: boolean | null;
+  client_group: string | null;
+  owner_id: string | null;
   brand_domains: { domain: string; is_primary: boolean | null }[] | null;
 }
 
@@ -103,6 +113,8 @@ async function brandFigures(
     domain: (domains.find((d) => d.is_primary) ?? domains[0])?.domain ?? null,
     logoUrl: brand.logo_url,
     isActive: brand.is_active !== false,
+    clientGroup: brand.client_group ?? null,
+    ownerId: brand.owner_id ?? null,
   };
   try {
     const [trend, lost, actions, report] = await Promise.all([
@@ -154,7 +166,9 @@ export async function getPortfolio(): Promise<PortfolioBrand[]> {
   if (!orgId) return [];
   const { data, error } = await supabase
     .from('brands')
-    .select('id, name, logo_url, is_active, is_demo, brand_domains(domain, is_primary)')
+    .select(
+      'id, name, logo_url, is_active, is_demo, client_group, owner_id, brand_domains(domain, is_primary)',
+    )
     .eq('organization_id', orgId)
     .order('name');
   if (error) throw new Error(error.message);
@@ -169,4 +183,66 @@ export async function getPortfolio(): Promise<PortfolioBrand[]> {
     );
   }
   return out;
+}
+
+export type PortfolioDetailsResult =
+  | { ok: true; clientGroup: string | null; ownerId: string | null }
+  | { ok: false; failure: 'notAllowed' | 'invalid' };
+
+/**
+ * A brand's client group and owner (00600), set from Portfolio by an Admin
+ * or a Manager who can reach the brand. An empty client group clears it; the
+ * owner must be a member of the brand's workspace, or null for no one.
+ */
+export async function setPortfolioDetails(
+  brandId: string,
+  details: { clientGroup: string | null; ownerId: string | null },
+): Promise<PortfolioDetailsResult> {
+  await assertWritable({ brandId });
+  const rawGroup = (details.clientGroup ?? '').trim();
+  const clientGroup = normalizeClientGroup(rawGroup);
+  if (rawGroup && !clientGroup) return { ok: false, failure: 'invalid' };
+  const ownerId = details.ownerId || null;
+  if (ownerId !== null && typeof ownerId !== 'string') return { ok: false, failure: 'invalid' };
+
+  const supabase = await createClient();
+  if (!(await isManager(supabase))) return { ok: false, failure: 'notAllowed' };
+  // The person's own workspace (their own profile row), and their brand access.
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('organization_id')
+    .single();
+  if (profileError) throw new Error(profileError.message);
+  const orgId = profile?.organization_id as string | undefined;
+  if (!orgId) return { ok: false, failure: 'notAllowed' };
+  const { data: allowed, error: accessError } = await supabase.rpc('can_access_brand', {
+    p_brand_id: brandId,
+  });
+  if (accessError) throw new Error(accessError.message);
+  if (allowed !== true) return { ok: false, failure: 'notAllowed' };
+
+  if (ownerId) {
+    // Members' profiles are each their own to read (RLS): the owner is checked
+    // with the service role, held to the person's own workspace.
+    const { supabaseAdmin } = await import('@/lib/supabase/admin');
+    const { data: member, error: memberError } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('id', ownerId)
+      .eq('organization_id', orgId)
+      .maybeSingle();
+    if (memberError) throw new Error(memberError.message);
+    if (!member) return { ok: false, failure: 'invalid' };
+  }
+
+  // The person's own write: brand settings are Admins' and Managers' (RLS).
+  const { data, error } = await supabase
+    .from('brands')
+    .update({ client_group: clientGroup, owner_id: ownerId })
+    .eq('id', brandId)
+    .eq('organization_id', orgId)
+    .select('id');
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) return { ok: false, failure: 'notAllowed' };
+  return { ok: true, clientGroup, ownerId };
 }

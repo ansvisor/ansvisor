@@ -1434,7 +1434,7 @@
         },
         {
           "heading": "Start here",
-          "text": "Above the filters, **Start here** shows three ready-to-use agents to begin with, picked for the site type of the brand you have open. None needs a connection to set up, so a first run can start at once. The **(i)** beside the title says which site type they're for.\n\n- **E-commerce**: Product Answer Pages, Seasonal Prompt Planner and Competitor Watch.\n- **B2B SaaS**: Alternatives & Comparison Pages, Integration Questions and Competitor Watch.\n- **B2C**: Social-proof Pages, Brand Facts Guardian and Citation Win-back.\n\nClick an agent's name to jump to its full card in the list below. Admins and Managers can click **Use this agent** right there. The full list stays below, as it was."
+          "text": "Above the filters, **Start here** shows three ready-to-use agents to begin with, picked for the site type of the brand you have open. None needs a connection to set up, so a first run can start at once. The **(i)** beside the title says which site type they're for.\n\n- **E-commerce**: Product Answer Pages, Seasonal Prompt Planner and Competitor Watch.\n- **B2B SaaS**: Alternatives & Comparison Pages, Integration Questions and Competitor Watch.\n- **B2C**: Social-proof Pages, Brand Facts Guardian and Citation Win-back.\n\nClick an agent's name to jump to its full card in the list below, which says what it does. Admins and Managers can click **Use** right there. The full list stays below, as it was."
         },
         {
           "heading": "Onboarding & Help",
@@ -5939,7 +5939,10 @@
         "snapshot",
         "site audit score",
         "mention evidence",
-        "newest first"
+        "newest first",
+        "share link",
+        "read-only link",
+        "turn off link"
       ],
       "synonyms": [
         "monthly report",
@@ -5951,10 +5954,13 @@
         "plus or minus",
         "weekly report agent",
         "automatic report",
-        "recurring report"
+        "recurring report",
+        "send report to client",
+        "public link",
+        "link for my board"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -5982,7 +5988,11 @@
         },
         {
           "heading": "Share or download from the list",
-          "text": "Each report's **⋯** menu also has **Copy link** and **Download PDF**. **Copy link** copies the report's address: it opens the report for people in your workspace, who sign in to see it. Reports have no public link, so to send one to a client, download the PDF. **Download PDF** saves the same PDF as the report's own page, with your white label kit if you use one."
+          "text": "Each report's **⋯** menu also has **Copy link** and **Download PDF**. **Copy link** copies the report's address: it opens the report for people in your workspace, who sign in to see it. To send a report to someone outside your workspace, use **Share** on the report's page. **Download PDF** saves the same PDF as the report's own page, with your white label kit if you use one."
+        },
+        {
+          "heading": "Share a read-only link",
+          "text": "Admins and Managers can send a report to a client or a board without giving them a seat. Open the report, click **Share**, pick how long the link lasts (**7 days**, **30 days** or **90 days**) and click **Create link**. Copy the address right away: Ansvisor keeps only a fingerprint of it, so it can't be shown again, but you can always create another. Anyone with the link reads that report without signing in, can download its PDF, and sees nothing else in your workspace. With white label in use, the shared report carries your agency's look; without it, it says it was made with Ansvisor. Under **Links to this report**, each link shows when it was created and when it expires. **Turn off** stops a link at once; an expired or turned-off link says it no longer works."
         },
         {
           "heading": "Templates",
@@ -6036,17 +6046,22 @@
         "not measurable",
         "checkpoints",
         "control prompts",
-        "export csv"
+        "export csv",
+        "ai revenue",
+        "purchases",
+        "revenue from ai"
       ],
       "synonyms": [
         "did it work",
         "results of my changes",
         "impact report",
         "proof of results",
-        "what changed after publishing"
+        "what changed after publishing",
+        "how much money did ai bring",
+        "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -6063,6 +6078,10 @@
         {
           "heading": "Read the page",
           "text": "The cards count the changes shipped this month, and **Improved** out of the changes with a verdict of Medium or High confidence. Low confidence and **Not measurable** changes are listed in the table but not counted. **AI traffic to changed pages** compares the AI visits those pages had this month and last month, from Google Analytics.\n\nPercentages and lifts are shown to one decimal. Filter the table by outcome, and click a change to see its windows, numbers, other changes on the same prompts and each checkpoint. A change is **Not measurable** when, for example, too few similar prompts exist to compare.\n\nA month with more than 500 changes lists its first 500, and says so; the cards count only those."
+        },
+        {
+          "heading": "AI revenue from changed pages",
+          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card doesn't show."
         },
         {
           "heading": "Export",
@@ -7215,7 +7234,8 @@
         "AI Overviews",
         "AI Mode",
         "Googlebot",
-        "Mark fixed"
+        "Mark fixed",
+        "AnsvisorBot"
       ],
       "synonyms": [
         "audit results",
@@ -7259,7 +7279,7 @@
         "lastmod"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -7322,6 +7342,10 @@
           "text": "**AI bot access** checks robots.txt for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot and Google-Extended, then asks the page once as each of the first five, to catch a CDN or firewall that turns them away. Open it to see each bot's answer: the page's status, such as 200 or 403, **robots.txt** when robots.txt keeps it out, or **Allowed**. Google-Extended has no crawler of its own, so only robots.txt counts for it.\n\nA bot robots.txt keeps out, by name or with \"User-agent: *\", fails. A bot only your CDN or firewall refuses warns: a firewall that checks a crawler's own addresses can still let the real one in. A slow answer isn't a block. If every bot asked gets in, it passes, even when robots.txt only has \"User-agent: *\". If your site refuses Ansvisor's own request, robots.txt decides, and one that doesn't name the AI bots warns."
         },
         {
+          "heading": "Let Ansvisor's own request in",
+          "text": "Ansvisor's own request in **AI bot access**, like its other reads of your site, comes as AnsvisorBot. When your firewall or CDN turns it away, the AI bots can't be tested. The AnsvisorBot page in Ansvisor's documentation shows how to let it in through robots.txt, Cloudflare or another firewall."
+        },
+        {
           "heading": "Main text without JavaScript",
           "text": "**Main text without JavaScript** checks how much of the page's main text is in the HTML an AI bot gets before any JavaScript runs. AI crawlers such as GPTBot, ClaudeBot and PerplexityBot don't run JavaScript, so text that only appears once it runs is text they never see. It compares the page as a browser shows it with the HTML the first AI bot let in got during **AI bot access**, so a site that prerenders pages for bots is read as the bots get it. Menus and footers don't count. 10% or less missing passes, up to 30% raises a warning, and more fails. Open it to see the share and the first passages missing. When no AI bot was let in, or the bot got a bot-protection check such as \"Checking your browser\" instead of the page, it shows n/a."
         },
@@ -7357,7 +7381,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -7386,6 +7410,10 @@
         {
           "heading": "The Pages list during a bulk audit",
           "text": "While audits run, the **Pages** list updates in place: each page's status changes on its row, and the rows you loaded with **Load more** stay where they are. Your selection stays too, however many pages it holds. A page leaves the selection only when its audit starts, since a page being audited can't be audited again."
+        },
+        {
+          "heading": "When an audit can't read the page",
+          "text": "An audit that couldn't read its page says why instead of showing a report. **Your site turned our reader away** means a firewall or bot protection on your site stopped the read, and AI crawlers may be stopped the same way: **How to let Ansvisor in** opens the guide. **This page isn't there** means your site answered that the page doesn't exist; check the address. **Your site didn't answer** means it was slow or answered with a server error; try again in a few minutes. A failed audit doesn't use one of your plan's audits."
         },
         {
           "heading": "Auditing a page again",
@@ -7466,7 +7494,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. When a run couldn't audit any of its pages, the line says so in red, with **How to let Ansvisor in**, instead of counting zero pages. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",
@@ -7482,7 +7510,7 @@
         },
         {
           "heading": "Site trust",
-          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
+          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nA check your site's bot protection turned away says **blocked**, with **Let AnsvisorBot in**.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
         },
         {
           "heading": "Why a page is in Issues",
