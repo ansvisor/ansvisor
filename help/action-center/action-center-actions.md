@@ -1,15 +1,15 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, went live, mark as live, start measuring, measure my change, when did it go live, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+keywords: [actions, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
+sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
@@ -129,6 +129,14 @@ Setting an action to **Completed**, in the action, from a row's menu or on the B
 **Start measuring** completes the action and adds the change to **What Ansvisor did for you**. Its target prompts are compared, the 14 days before that day against the days after, with similar prompts nothing touched: an early direction at day 7, a verdict at day 14, then days 30 and 90. It uses your tracking data, so it costs nothing extra. A verdict needs at least 3 target prompts; the dialog says when there are fewer.
 
 **I made no change, just complete** only completes it; closing the dialog changes nothing. An action already measured, such as one whose page your CMS confirmed, keeps that measurement.
+
+## Proof: what the change did
+
+Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as "This change raised visibility by 6.2 points", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.
+
+When a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.
+
+On the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict.
 
 ## Add an action yourself
 

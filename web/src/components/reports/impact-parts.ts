@@ -26,6 +26,15 @@ export const PILL =
 export const signed = (value: number) =>
   value > 0 ? `+${value}` : value < 0 ? `−${Math.abs(value)}` : '0';
 
+/**
+ * A signed number in the reader's language (`locale` an Intl locale:
+ * intlLocaleOf): "+6.2" in English, "+6,2" in Turkish, "−3" and "0" as signed.
+ */
+export const signedIn = (value: number, locale: string) =>
+  value === 0
+    ? '0'
+    : `${value > 0 ? '+' : '−'}${Math.abs(value).toLocaleString(locale, { maximumFractionDigits: 1 })}`;
+
 /** The words of Reports' impact page (reports.impact). */
 export type ImpactWords = ReturnType<typeof useTranslations<'reports.impact'>>;
 

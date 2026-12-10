@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { getTodayStart, type TodayStart } from '@/lib/actions/today-start';
@@ -279,7 +280,19 @@ export function TodayPage() {
               // What the one open count holds (AC-01): "2 on hold · 5 yours".
               note: ready?.openBreakdown ? tLoop('openBreakdown', ready.openBreakdown) : null,
             },
-            done: { value: count(ready?.doneThisWeek, 'doneWeek') },
+            done: {
+              value: count(ready?.doneThisWeek, 'doneWeek'),
+              // Shipped changes the impact ledger is still measuring (Proof Engine PR 3).
+              note: ready?.measuring ? (
+                <Link
+                  href="/dashboard/reports/impact"
+                  data-loop-measuring
+                  className="underline underline-offset-2 hover:text-foreground"
+                >
+                  {tLoop('measuring', { count: ready.measuring })}
+                </Link>
+              ) : null,
+            },
             results: {
               value:
                 standing.status === 'ready' && standing.data ? (

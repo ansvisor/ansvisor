@@ -732,6 +732,21 @@ describe('Action Center › Today', () => {
     expect(text('[data-loop-step="prompts"]')).toBe('1 · Prompts12 tracked');
   });
 
+  it('says how many shipped changes are being measured under Done, linked to Reports (Proof Engine PR 3)', async () => {
+    reads.getTodayOverview.mockResolvedValue({ ...overview, measuring: 2 });
+    await draw();
+    expect(text('[data-loop-step="done"]')).toBe('4 · Done1 this week2 changes being measured');
+    expect(container.querySelector('[data-loop-measuring]')?.getAttribute('href')).toBe(
+      '/dashboard/reports/impact',
+    );
+  });
+
+  it('says nothing more under Done with none being measured', async () => {
+    reads.getTodayOverview.mockResolvedValue({ ...overview, measuring: 0 });
+    await draw();
+    expect(text('[data-loop-step="done"]')).toBe('4 · Done1 this week');
+  });
+
   it('says Paused for a paused brand’s prompts, not 0 tracked', async () => {
     brandActive = false;
     try {

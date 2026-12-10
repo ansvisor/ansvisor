@@ -1235,6 +1235,33 @@
         "failed": "Impossibile avviare la misurazione e l'azione non è stata modificata. Riprova."
       }
     },
+    "proof": {
+      "title": "Prova",
+      "shipped": "Online dal {date, date, medium}",
+      "interval": "Intervallo al 90%: da {low} a {high} pt",
+      "line": {
+        "improved": "Questa modifica ha aumentato {metric, select, citations {le citazioni} other {la visibilità}} di {points, number} punti.",
+        "declined": "{metric, select, citations {Le citazioni sono scese} other {La visibilità è scesa}} di {points, number} punti dopo questa modifica.",
+        "flat": "Per ora nessuna variazione significativa {metric, select, citations {delle citazioni} other {della visibilità}}.",
+        "early": "{direction}. Il verdetto arriva il {date, date, medium}.",
+        "waiting": "Misurazione in corso: una prima tendenza il {early, date, medium}, un verdetto il {verdict, date, medium}."
+      },
+      "targets": "Prompt obiettivo",
+      "control": "Prompt simili non modificati",
+      "net": "Effetto netto",
+      "prompts": "{count, plural, one {# prompt} other {# prompt}}",
+      "hint": {
+        "highNeeds": "Una confidenza alta richiede almeno {needed} prompt obiettivo.",
+        "morePrompts": "{count, plural, =0 {Aggiungi prompt su questo argomento} one {Aggiungi # altro prompt su questo argomento} other {Aggiungi altri # prompt su questo argomento}} perché la tua prossima modifica possa essere misurata: un verdetto ne richiede almeno {needed}.",
+        "fix": {
+          "too_few_controls": "Monitora più prompt di questo brand che nessuna modifica tocca: sono il termine di confronto.",
+          "too_few_runs": "Servono almeno 3 giorni monitorati prima e dopo la modifica: continua a monitorare questi prompt.",
+          "overlapping_change": "Dai a ogni modifica i suoi prompt, oppure distanzia le modifiche sugli stessi prompt."
+        }
+      },
+      "promptIdeas": "Idee per i prompt",
+      "inReports": "Vedi nei report"
+    },
     "tabs": {
       "playbookDone": "Tutti i passaggi completati",
       "label": "Sezioni del Centro azioni",
@@ -1302,6 +1329,7 @@
         "open": "{count} aperte",
         "openBreakdown": "{onHold} in attesa · {mine} Suoi",
         "doneWeek": "{count} questa settimana",
+        "measuring": "{count, plural, one {# modifica in misurazione} other {# modifiche in misurazione}}",
         "noChange": "nessuna modifica",
         "tomorrow": "Domani"
       },
@@ -2586,6 +2614,12 @@
         "inProgress": "{count} in corso",
         "inProgressHint": "Azioni su cui qualcuno sta lavorando. Clicca per elencarle.",
         "bar": "{atRisk} a rischio, {opportunities} opportunità, {other} altre"
+      },
+      "proofTag": {
+        "proven": "Provato {value} pt",
+        "provenHint": "Misurato rispetto a prompt simili non modificati, con confidenza media o alta.",
+        "measuring": "In misurazione",
+        "measuringHint": "La modifica è online: il verdetto arriva al giorno 14."
       },
       "newMark": {
         "label": "Nuovo",

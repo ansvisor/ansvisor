@@ -456,3 +456,22 @@ describe('ActionTable boxes', () => {
     expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], false);
   });
 });
+
+describe('ActionTable proof tags (Proof Engine PR 3)', () => {
+  it('says Proven with the net effect, or Measuring, beside the status', () => {
+    render({
+      actions: [action, { ...action, id: 'a2', actionNo: 8 }, { ...action, id: 'a3', actionNo: 9 }],
+      proofs: { a1: { kind: 'proven', effect: 6.2 }, a2: { kind: 'measuring' } },
+    });
+    const tags = [...container.querySelectorAll<HTMLElement>('[data-proof-tag]')];
+    expect(tags.map((tag) => tag.textContent)).toEqual(['Proven +6.2 pts', 'Measuring']);
+    expect(tags[0].title).toBe(
+      'Measured against similar untouched prompts, with Medium or High confidence.',
+    );
+  });
+
+  it('shows none before they are read', () => {
+    render();
+    expect(container.querySelector('[data-proof-tag]')).toBeNull();
+  });
+});

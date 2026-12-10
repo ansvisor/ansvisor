@@ -1235,6 +1235,33 @@
         "failed": "Não foi possível começar a medir, e a ação não foi alterada. Tente novamente."
       }
     },
+    "proof": {
+      "title": "Prova",
+      "shipped": "No ar desde {date, date, medium}",
+      "interval": "Intervalo de 90%: {low} a {high} pts",
+      "line": {
+        "improved": "Esta mudança aumentou {metric, select, citations {as citações} other {a visibilidade}} em {points, number} pontos.",
+        "declined": "{metric, select, citations {As citações caíram} other {A visibilidade caiu}} {points, number} pontos depois desta mudança.",
+        "flat": "Até agora, nenhuma mudança significativa {metric, select, citations {nas citações} other {na visibilidade}}.",
+        "early": "{direction}. O veredito chega em {date, date, medium}.",
+        "waiting": "Medindo: uma primeira tendência em {early, date, medium} e um veredito em {verdict, date, medium}."
+      },
+      "targets": "Prompts-alvo",
+      "control": "Prompts semelhantes inalterados",
+      "net": "Efeito líquido",
+      "prompts": "{count, plural, one {# prompt} other {# prompts}}",
+      "hint": {
+        "highNeeds": "Confiança alta exige pelo menos {needed} prompts-alvo.",
+        "morePrompts": "{count, plural, =0 {Adicione prompts sobre este tema} one {Adicione mais # prompt sobre este tema} other {Adicione mais # prompts sobre este tema}} para que sua próxima mudança possa ser medida: um veredito precisa de pelo menos {needed}.",
+        "fix": {
+          "too_few_controls": "Monitore mais prompts desta marca que nenhuma mudança toca: eles são a comparação.",
+          "too_few_runs": "São necessários pelo menos 3 dias monitorados antes e depois da mudança: continue monitorando estes prompts.",
+          "overlapping_change": "Dê a cada mudança seus próprios prompts ou espace as mudanças nos mesmos prompts."
+        }
+      },
+      "promptIdeas": "Ideias de prompts",
+      "inReports": "Ver em Relatórios"
+    },
     "tabs": {
       "playbookDone": "Todas as etapas concluídas",
       "label": "Seções da Central de ações",
@@ -1302,6 +1329,7 @@
         "open": "{count} em aberto",
         "openBreakdown": "{onHold} em espera · {mine} seus",
         "doneWeek": "{count} esta semana",
+        "measuring": "{count, plural, one {# mudança sendo medida} other {# mudanças sendo medidas}}",
         "noChange": "sem alterações",
         "tomorrow": "Amanhã"
       },
@@ -2586,6 +2614,12 @@
         "inProgress": "{count} em andamento",
         "inProgressHint": "Ações em que alguém está trabalhando. Clique para listá-las.",
         "bar": "{atRisk} em risco, {opportunities} oportunidades, {other} outras"
+      },
+      "proofTag": {
+        "proven": "Comprovado {value} pts",
+        "provenHint": "Medido em relação a prompts semelhantes inalterados, com confiança média ou alta.",
+        "measuring": "Medindo",
+        "measuringHint": "A mudança está no ar: o veredito chega no dia 14."
       },
       "newMark": {
         "label": "Nova",
