@@ -59,6 +59,9 @@ const { detection, noise } = resolve();
 // listed — so it stays here.
 const MOVER_LIMIT = 3;
 
+// Prompts a brand-wide fall names as its targets: what its action is about.
+const FALLEN_PROMPT_LIMIT = 50;
+
 // Cloro scraper platforms, as stored in prompt_results.platform. Keep in
 // sync with SCRAPER_TASK_TYPES in ../cloro-scraper.js (minus shopping,
 // which is excluded from Insights per #155). Meta AI (`meta-ai-web`) is left
@@ -526,6 +529,45 @@ export function classifyVisibilityFall({ from, to, promptCount, outage = false }
   return null;
 }
 
+/**
+ * The prompts behind a brand-wide fall: those whose AI Visibility Score fell
+ * by at least `minFall` points week over week, the biggest fall first, as a
+ * signal's targets. A fall names them so its action is about named prompts,
+ * not "your visibility" (AC maturity plan, PR 3: an action without targets
+ * stays a signal). A prompt with no answers this week (paused, removed) isn't
+ * one: nothing says it fell.
+ *
+ * @param {Map<string, {score: number}>} cur
+ * @param {Map<string, {score: number}>} prev
+ * @param {Map<string, {text?: string}>} promptById
+ * @returns {{ id: string, label: string, before: number, now: number }[]}
+ */
+export function fallenPrompts(
+  cur,
+  prev,
+  promptById,
+  { minFall = detection.moverMinGain, limit = FALLEN_PROMPT_LIMIT } = {},
+) {
+  const fallen = [];
+  for (const [promptId, now] of cur) {
+    const before = prev.get(promptId);
+    if (!before) continue;
+    const fall = round1(before.score - now.score);
+    if (fall < minFall) continue;
+    fallen.push({
+      id: promptId,
+      label: promptById.get(promptId)?.text ?? '',
+      before: round1(before.score),
+      now: round1(now.score),
+      fall,
+    });
+  }
+  return fallen
+    .sort((a, b) => b.fall - a.fall || a.id.localeCompare(b.id))
+    .slice(0, limit)
+    .map(({ fall: _fall, ...target }) => target);
+}
+
 export async function computePulseMetrics(brandId, { windowDays = 1, now = new Date() } = {}) {
   // Daily KPI windows anchor to the tracking-run ledger — the exact same
   // windows the Insights 24h view resolves (getTrackingWindow) — so the
@@ -692,6 +734,7 @@ export async function computePulseMetrics(brandId, { windowDays = 1, now = new D
       from: prevWeekRate.rate,
       to: weekRate.rate,
       drop: fall.drop,
+      targets: fallenPrompts(weekPromptAvg, prevWeekPromptAvg, promptById),
     });
   }
 

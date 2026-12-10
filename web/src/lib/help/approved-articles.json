@@ -55,6 +55,9 @@
         "manual action",
         "added by hand",
         "missing actions",
+        "why no action",
+        "finding stays a signal",
+        "held as a signal",
         "start here",
         "open actions",
         "at risk",
@@ -111,6 +114,10 @@
         {
           "heading": "New and closed actions",
           "text": "The **Open actions** card reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
+        },
+        {
+          "heading": "When a finding becomes an action",
+          "text": "The nightly run opens an action only when it can say four things:\n\n- **What it is about**: the prompts, pages, topics, competitors, sites or search queries, by name. \"Your visibility fell\" alone names nothing.\n- **Where**: a page's address, a suggested new page, the site to be mentioned on, or the AI answers of the prompts it names.\n- **Done when**: how you, or Ansvisor, know the work is finished.\n- **Evidence**: the signals it was found from.\n\nA finding that can't say all four stays a signal on the **Signals** tab, and the next finding in line takes its place that night. It is checked again each night as more data arrives. A drop across your brand names the prompts that fell most, so its action says which answers to win back."
         },
         {
           "heading": "Action codes",

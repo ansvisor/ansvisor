@@ -72,6 +72,7 @@ const {
   attachLostCitationEvidence,
   attachMentionEvidence,
   attachTrafficEvidence,
+  fromPulseEntry,
   keepRecordedEvidence,
 } = await import('./record.js');
 
@@ -96,6 +97,34 @@ beforeEach(() => {
   competitorRead = { calls: [], result: new Map(), fail: false };
   mentionRead = { calls: [], result: [], fail: false };
   trafficRead = { calls: [], fail: false };
+});
+
+describe('a brand-wide fall', () => {
+  // The prompts that fell most are its targets: its action names them (AC
+  // maturity plan, PR 3).
+  it.each(['sharp_drop', 'visibility_slipping'])('%s keeps the prompts that fell', (type) => {
+    const targets = [{ id: 'p1', label: 'Best coffee subscription?', before: 40, now: 10 }];
+    expect(fromPulseEntry({ type, key: type, from: 30, to: 12, drop: 18, targets })).toMatchObject({
+      kind: type,
+      payload: { targets },
+      previousValue: 30,
+      currentValue: 12,
+      changeValue: -18,
+    });
+  });
+
+  it('names none when no prompt fell enough', () => {
+    expect(
+      fromPulseEntry({
+        type: 'sharp_drop',
+        key: 'sharp_drop',
+        from: 30,
+        to: 12,
+        drop: 18,
+        targets: [],
+      }).payload,
+    ).toEqual({});
+  });
 });
 
 describe('attachLostCitationEvidence', () => {

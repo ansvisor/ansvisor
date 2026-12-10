@@ -129,7 +129,9 @@ const signal = (over = {}) => ({
   kind: 'sharp_drop',
   impact: 'high',
   kpi_keys: ['ai_visibility'],
-  payload: {},
+  // The prompt that fell: a drop names it, so its action can be published
+  // (net-action.js).
+  payload: { targets: [{ id: 'p-fell', label: 'Best AI rank tracker?' }] },
   previous_value: 40,
   current_value: 20,
   change_value: -20,
@@ -178,15 +180,16 @@ describe('generateActionsForBrand', () => {
       .rows.map((r) => r.task_key);
     expect(keys).toContain('validate_ai_visibility');
     expect(keys.at(-1)).toBe('measure_action_outcome');
-    // Each with its template's check (AC-010); the analysis none.
+    // Each with its template's check (AC-010); the analysis none, only what
+    // it names (the prompt that fell).
     const rows = writes.inserted.find((w) => w.table === 'action_tasks').rows;
-    expect(rows.find((r) => r.task_key === 'validate_ai_visibility').details).toEqual({
+    expect(rows.find((r) => r.task_key === 'validate_ai_visibility').details).toMatchObject({
       check: 'rerun',
       source: 'template',
     });
     const analysis = rows.find((r) => r.task_key.startsWith('analyze_'));
     expect(analysis).toBeDefined();
-    expect(analysis.details).toBeNull();
+    expect(analysis.details).not.toHaveProperty('check');
   });
 
   /**
@@ -263,10 +266,21 @@ describe('generateActionsForBrand', () => {
   it('makes one action of two similar prompts with the same root cause', async () => {
     const writes = mockDb({
       signals: [
-        signal({ id: 'best', payload: { promptText: 'What is the best AI rank tracker?' } }),
+        signal({
+          id: 'best',
+          payload: {
+            promptText: 'What is the best AI rank tracker?',
+            targets: [{ id: 'p-best', label: 'What is the best AI rank tracker?' }],
+          },
+        }),
         signal({
           id: 'accurate',
-          payload: { promptText: 'What are the most accurate AI rank tracker tools?' },
+          payload: {
+            promptText: 'What are the most accurate AI rank tracker tools?',
+            targets: [
+              { id: 'p-accurate', label: 'What are the most accurate AI rank tracker tools?' },
+            ],
+          },
         }),
       ],
     });
@@ -377,6 +391,7 @@ describe('generateActionsForBrand', () => {
       refreshed: 0,
       resting: 0,
       ineligible: 0,
+      held: 0,
       capped: 0,
       queued: 0,
       waiting: 0,
@@ -681,7 +696,11 @@ describe('the task plan the action is created with', () => {
   /** Task Library acceptance tests 1 and 2: G17 without Search Console gets
    *  no Search Console task; with it, the planner may include one. */
   const underperforming = () =>
-    signal({ kind: 'content_underperforming', impact: 'medium', payload: { targets: [] } });
+    signal({
+      kind: 'content_underperforming',
+      impact: 'medium',
+      payload: { targets: [{ id: 'https://brand.example/guide', label: 'The guide' }] },
+    });
 
   it('plans a Search Console task for a brand that has Search Console', async () => {
     const writes = mockDb({ signals: [underperforming()] });
@@ -1114,6 +1133,83 @@ describe('the task plan the action is created with', () => {
  * forgotten, because the next cycle was built from whatever happened to be
  * open on the night the slot freed up.
  */
+/**
+ * The net action rule (net-action.js, AC maturity plan PR 3): an action that
+ * can't name its targets, a place, a done-when or its evidence isn't
+ * published. Its finding stays a signal.
+ */
+describe('the net action rule', () => {
+  /** A brand-wide drop with no prompt that fell enough to name. */
+  const namesNothing = () => signal({ id: 'vague', payload: {} });
+
+  it('holds an action that names no target: its finding stays a signal', async () => {
+    const writes = mockDb({ signals: [namesNothing()] });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 0, held: 1, capped: 0, queued: 1, waiting: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+    expect(writes.inserted.find((w) => w.table === 'action_tasks')).toBeUndefined();
+    // Its signal stays open, linked to nothing; its candidate keeps waiting.
+    expect(writes.updated.find((w) => w.table === 'signals')).toBeUndefined();
+    expect(writes.upserted.find((w) => w.table === 'action_signals')).toBeUndefined();
+    expect(
+      writes.updated.some((w) => w.table === 'action_candidates' && w.patch.status === 'promoted'),
+    ).toBe(false);
+    expect(writes.inserted.find((w) => w.table === 'action_candidates').rows[0]).toMatchObject({
+      definition_id: 'recover_visibility',
+      status: 'waiting',
+      signal_ids: ['vague'],
+    });
+  });
+
+  it("gives a held action's slot to the next in line", async () => {
+    const spent = Array.from({ length: maxNewActionsPerDay - 1 }, (_, i) => ({
+      id: `spent-${i}`,
+      dedup_key: `unrelated-${i}`,
+      status: 'new',
+      created_at: NOW.toISOString(),
+    }));
+    const writes = mockDb({
+      signals: [
+        namesNothing(),
+        signal({
+          id: 'gemini',
+          kind: 'platform_gap',
+          impact: 'low',
+          payload: {
+            targets: [{ id: 'gemini-web', label: 'gemini-web' }],
+            platform: 'gemini-web',
+            bestPlatform: 'chatgpt-web',
+          },
+        }),
+      ],
+      activeActions: spent,
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary).toMatchObject({ created: 1, held: 1, capped: 0 });
+    const actions = writes.inserted.filter((w) => w.table === 'actions');
+    expect(actions).toHaveLength(1);
+    expect(actions[0].rows[0].kind).toBe('expand_platform_visibility');
+  });
+
+  it("keeps on the created event whether its steps name their targets, to measure each kind's gap", async () => {
+    const writes = mockDb({ signals: [signal()] });
+
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    const created = writes.inserted.find(
+      (w) => w.table === 'action_events' && w.rows[0].event === 'created',
+    );
+    expect(created.rows[0].data.named).toEqual({
+      steps: expect.any(Boolean),
+      address: expect.any(Boolean),
+    });
+  });
+});
+
 describe('the candidate queue', () => {
   const queueWrites = (writes) => [
     ...writes.inserted.filter((w) => w.table === 'action_candidates'),
