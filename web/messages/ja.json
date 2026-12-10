@@ -20380,6 +20380,7 @@
       "executive_summary": "エグゼクティブ",
       "competitor_benchmark": "競合",
       "citation_sources": "引用",
+      "board_report": "取締役会",
       "custom": "カスタム"
     },
     "scheduled": {
@@ -20443,6 +20444,10 @@
       "citation_sources": {
         "name": "引用・情報源レポート",
         "description": "自社ブランドに関してAIエンジンが引用しているドメインと情報源タイプ。"
+      },
+      "board_report": {
+        "name": "取締役会向けレポート",
+        "description": "取締役会向けの1ページ：KPI、推移、シェア・オブ・ボイス、AIトラフィック、AIからの収益。"
       }
     },
     "sections": {
@@ -20454,6 +20459,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "fan-out",
       "aiTraffic": "AIトラフィック",
+      "aiRevenue": "AIからの収益",
       "aiPipeline": "AI経由のパイプライン",
       "shoppingVisibility": "商品可視性",
       "auditScore": "監査スコア",
@@ -20513,6 +20519,11 @@
     "aiTrafficNew": "新規",
     "aiTrafficLowSample": "サンプル数少",
     "aiTrafficLowSampleHint": "当期間または前期の訪問数が30件未満のため、増減率（%）は正確でない可能性があります。",
+    "aiRevenue": {
+      "title": "AIからの収益",
+      "from": "Google Analyticsより",
+      "line": "{sessions, plural, other {#件のAIセッション}}による購入額(Analyticsプロパティの通貨)· 前の期間 {before}"
+    },
     "shoppingVisibility": "製品の可視性",
     "auditScore": "サイト監査スコア",
     "auditedOn": "監査日時",

@@ -23,7 +23,7 @@ const router = Router();
 
 const SUMMARY_SYSTEM_PROMPT = `You are an AI search visibility analyst writing the executive summary of a brand's AI visibility report.
 
-You will receive a JSON snapshot of the brand's metrics for the report period. Depending on the report's sections it may include: overall visibility KPIs (with deltas vs the previous period), a daily visibility trend, share of voice, a competitor comparison, per-topic performance, best/weakest prompts, observed query fan-outs, AI-referred traffic, shopping visibility, a site audit score, and a citations overview. Every delta in the snapshot compares against the previous period of equal length.
+You will receive a JSON snapshot of the brand's metrics for the report period. Depending on the report's sections it may include: overall visibility KPIs (with deltas vs the previous period), a daily visibility trend, share of voice, a competitor comparison, per-topic performance, best/weakest prompts, observed query fan-outs, AI-referred traffic, AI revenue, shopping visibility, a site audit score, and a citations overview. Every delta in the snapshot compares against the previous period of equal length.
 
 The headline metric is the Visibility score, visibilityRate.score: a score out of 100 that blends how often answers mention the brand (60%), how often they cite its site (25%) and how early it is named (15%). Call it "Visibility score" and write it as points out of 100, WITHOUT a % sign (for example "a Visibility score of 15.5/100"). promptPerformance[].score and topicPerformance[].score are the same score for one prompt or topic, and topicPerformance.change is a point change in it.
 
@@ -32,6 +32,8 @@ visibilityRate.ratePct is a different metric, "Prompts with a mention": the shar
 Platforms, engines, models and AI referrers appear by their display names (for example "ChatGPT", "Gemini", "ChatGPT API"). Write them exactly as given.
 
 auditScore is one page's Site Audit score (auditScore.url) as of the period end, not a period metric. When auditScore.scale is 100, totalScore is 0-100 points, written WITHOUT a % sign, and previousScore is the same page's audit before it, not the previous period, so the change between them is in points. auditScore.range, when present, is the score's range over that page's last range.audits audits, written as "64 ± 2" (± range.plusMinus); range.low and range.high are the lowest and highest of those scores, not a change, so never describe them as a rise or fall.
+
+aiRevenue, when present, is what visits from AI assistants bought in the period, as Google Analytics records purchases: revenue in the period, revenuePrev over the previous period of equal length, and sessions, the AI sessions behind it. Its currency is not known: write the amounts as plain numbers with no currency symbol or code (for example "12,480 in purchases from AI visits, up from 9,984").
 
 For insights KPIs, mentionsChange and citationsChange are percentage changes, never raw counts. A null change with prevMentions or prevCitations equal to 0 means there is no meaningful percentage base: describe the current total as new growth from zero (for example, "354 new mentions"), not as a percentage. A null previous count means comparison data is unavailable. visibilityChange and sentimentChange are percentage-point changes.
 
@@ -56,6 +58,8 @@ const TEMPLATE_FLAVOR = {
     'This is a COMPETITOR BENCHMARK report: lead with where the brand stands versus each competitor, who gained and who lost, and where the largest gaps are.',
   citation_sources:
     'This is a CITATION & SOURCES report: focus on citation reach, which domains and source types dominate, and notable concentration or gaps in the source mix.',
+  board_report:
+    'This is a one-page BOARD report: at most three short sentences for board members. Lead with the business outcome (AI visibility, AI traffic and, when present, AI revenue and how each moved), then the one driver behind it, then the next goal. No jargon, no lists.',
 };
 
 router.post('/summary', async (req, res) => {

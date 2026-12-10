@@ -19994,6 +19994,7 @@
       "executive_summary": "Executive",
       "competitor_benchmark": "Competitors",
       "citation_sources": "Citations",
+      "board_report": "Board",
       "custom": "Custom"
     },
     "scheduled": {
@@ -20057,6 +20058,10 @@
       "citation_sources": {
         "name": "Citation & Sources Report",
         "description": "Which domains and source types AI engines cite around your brand."
+      },
+      "board_report": {
+        "name": "Board Report",
+        "description": "One page for your board: KPIs, trend, share of voice, AI traffic and AI revenue."
       }
     },
     "sections": {
@@ -20068,6 +20073,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "AI Traffic",
+      "aiRevenue": "AI revenue",
       "aiPipeline": "AI-sourced pipeline",
       "shoppingVisibility": "Product Visibility",
       "auditScore": "Audit Score",
@@ -20127,6 +20133,11 @@
     "aiTrafficNew": "new",
     "aiTrafficLowSample": "Low sample",
     "aiTrafficLowSampleHint": "Fewer than 30 visits in this period or the one before, so a % change would mislead.",
+    "aiRevenue": {
+      "title": "AI revenue",
+      "from": "From Google Analytics",
+      "line": "What {sessions, plural, one {# AI session} other {# AI sessions}} bought, in the Analytics property's currency · {before} the period before"
+    },
     "shoppingVisibility": "Product Visibility",
     "auditScore": "Site Audit Score",
     "auditedOn": "Audited on",

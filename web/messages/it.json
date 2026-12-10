@@ -20390,6 +20390,7 @@
       "executive_summary": "Direzionale",
       "competitor_benchmark": "Concorrenza",
       "citation_sources": "Citazioni",
+      "board_report": "CdA",
       "custom": "Personalizzato"
     },
     "scheduled": {
@@ -20453,6 +20454,10 @@
       "citation_sources": {
         "name": "Report su Citazioni e fonti",
         "description": "Quali domini e tipi di fonti vengono citati dai motori di IA per il tuo brand."
+      },
+      "board_report": {
+        "name": "Report per il CdA",
+        "description": "Una pagina per il consiglio di amministrazione: KPI, trend, share of voice, traffico IA e ricavi da IA."
       }
     },
     "sections": {
@@ -20464,6 +20469,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Traffico IA",
+      "aiRevenue": "Ricavi da IA",
       "aiPipeline": "Pipeline generata da IA",
       "shoppingVisibility": "Visibilità del prodotto",
       "auditScore": "Punteggio Audit",
@@ -20523,6 +20529,11 @@
     "aiTrafficNew": "nuovo",
     "aiTrafficLowSample": "Campione ridotto",
     "aiTrafficLowSampleHint": "Meno di 30 visite in questo periodo o in quello precedente, quindi una variazione in % potrebbe trarre in inganno.",
+    "aiRevenue": {
+      "title": "Ricavi da IA",
+      "from": "Da Google Analytics",
+      "line": "Ciò che hanno acquistato {sessions, plural, one {# sessione IA} other {# sessioni IA}}, nella valuta della proprietà Analytics · {before} il periodo precedente"
+    },
     "shoppingVisibility": "Visibilità dei prodotti",
     "auditScore": "Punteggio Audit del sito",
     "auditedOn": "Data dell'Audit",

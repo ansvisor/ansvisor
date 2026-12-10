@@ -20366,6 +20366,7 @@
       "executive_summary": "تنفيذي",
       "competitor_benchmark": "المنافسون",
       "citation_sources": "الاقتباسات",
+      "board_report": "مجلس الإدارة",
       "custom": "مخصص"
     },
     "scheduled": {
@@ -20429,6 +20430,10 @@
       "citation_sources": {
         "name": "تقرير الاقتباسات والمصادر",
         "description": "النطاقات وأنواع المصادر التي تقتبسها محركات الذكاء الاصطناعي حول علامتك التجارية."
+      },
+      "board_report": {
+        "name": "تقرير مجلس الإدارة",
+        "description": "صفحة واحدة لمجلس الإدارة: مؤشرات الأداء والاتجاه وحصة الظهور وزيارات الذكاء الاصطناعي وإيراداته."
       }
     },
     "sections": {
@@ -20440,6 +20445,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "fan-out",
       "aiTraffic": "زيارات الذكاء الاصطناعي",
+      "aiRevenue": "إيرادات الذكاء الاصطناعي",
       "aiPipeline": "المسار البيعي عبر الذكاء الاصطناعي",
       "shoppingVisibility": "ظهور المنتجات",
       "auditScore": "درجة التدقيق",
@@ -20499,6 +20505,11 @@
     "aiTrafficNew": "جديد",
     "aiTrafficLowSample": "عينة منخفضة",
     "aiTrafficLowSampleHint": "أقل من 30 زيارة في هذه الفترة أو الفترة السابقة، لذا فإن نسبة التغيير المئوية قد تكون مضللة.",
+    "aiRevenue": {
+      "title": "إيرادات الذكاء الاصطناعي",
+      "from": "من Google Analytics",
+      "line": "ما اشترته {sessions, plural, zero {# جلسة} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} من الذكاء الاصطناعي، بعملة موقع Analytics · {before} في الفترة السابقة"
+    },
     "shoppingVisibility": "ظهور المنتجات",
     "auditScore": "درجة تدقيق الموقع",
     "auditedOn": "تم التدقيق في",

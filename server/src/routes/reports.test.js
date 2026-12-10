@@ -107,6 +107,14 @@ describe('POST /summary', () => {
     expect(sent.visibilityRate).toEqual(snapshot.visibilityRate);
   });
 
+  it('writes the board report short, and AI revenue without a currency (growth plan item 17)', async () => {
+    const { status } = await summarize({ brandId: 'b1', snapshot, template: 'board_report' });
+    expect(status).toBe(200);
+    const { system } = generateText.mock.calls[0][0];
+    expect(system).toContain('one-page BOARD report');
+    expect(system).toContain('no currency symbol or code');
+  });
+
   it('refuses a request without a snapshot', async () => {
     const { status } = await summarize({ brandId: 'b1' });
     expect(status).toBe(400);

@@ -1,7 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ChartColumn, FileText, Link as LinkIcon, Loader2, Swords } from 'lucide-react';
+import {
+  ChartColumn,
+  FileText,
+  Link as LinkIcon,
+  Loader2,
+  Presentation,
+  Swords,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   REPORT_TEMPLATE_CARDS,
@@ -14,14 +21,16 @@ const ICONS: Record<ReportTemplateId, typeof FileText> = {
   executive_summary: FileText,
   competitor_benchmark: Swords,
   citation_sources: LinkIcon,
+  board_report: Presentation,
 };
 
 /**
  * The templates as cards above the list (the owner's mockup, 2026-11-30):
  * each with its icon, name and period, and Generate, which makes one over
- * its default period with its default sections. Three to a row where there
- * is room for them, one under another where there isn't. `generating` is
- * the card whose report is being made: every card waits meanwhile.
+ * its default period with its default sections. Four to a row where there
+ * is room for them, two where there is less, one under another on a narrow
+ * screen. `generating` is the card whose report is being made: every card
+ * waits meanwhile.
  */
 export function TemplateCards({
   onGenerate,
@@ -38,7 +47,7 @@ export function TemplateCards({
   );
   return (
     <div className="@container" role="group" aria-label={t('templateLabel')}>
-      <div className="grid gap-3 @4xl:grid-cols-3">
+      <div className="grid gap-3 @2xl:grid-cols-2 @6xl:grid-cols-4">
         {cards.map((tpl) => {
           const Icon = ICONS[tpl.id];
           const name = t(`templates.${tpl.id}.name`);

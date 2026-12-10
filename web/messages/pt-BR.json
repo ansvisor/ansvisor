@@ -20386,6 +20386,7 @@
       "executive_summary": "Executivo",
       "competitor_benchmark": "Concorrentes",
       "citation_sources": "Citações",
+      "board_report": "Conselho",
       "custom": "Personalizado"
     },
     "scheduled": {
@@ -20449,6 +20450,10 @@
       "citation_sources": {
         "name": "Relatório de Citações e fontes",
         "description": "Quais domínios e tipos de fonte os mecanismos de IA citam sobre a sua marca."
+      },
+      "board_report": {
+        "name": "Relatório para o conselho",
+        "description": "Uma página para o seu conselho: KPIs, tendência, share of voice, tráfego de IA e receita de IA."
       }
     },
     "sections": {
@@ -20460,6 +20465,7 @@
       "promptPerformance": "Prompts",
       "queryFanout": "Fan-out",
       "aiTraffic": "Tráfego de IA",
+      "aiRevenue": "Receita de IA",
       "aiPipeline": "Pipeline originado por IA",
       "shoppingVisibility": "Visibilidade de produtos",
       "auditScore": "Pontuação da Auditoria",
@@ -20519,6 +20525,11 @@
     "aiTrafficNew": "novo",
     "aiTrafficLowSample": "Amostra baixa",
     "aiTrafficLowSampleHint": "Menos de 30 visitas neste período ou no anterior; portanto, uma alteração percentual seria imprecisa.",
+    "aiRevenue": {
+      "title": "Receita de IA",
+      "from": "Do Google Analytics",
+      "line": "O que {sessions, plural, one {# sessão de IA} other {# sessões de IA}} comprou, na moeda da propriedade do Analytics · {before} no período anterior"
+    },
     "shoppingVisibility": "Visibilidade do produto",
     "auditScore": "Pontuação da Auditoria do site",
     "auditedOn": "Auditado em",

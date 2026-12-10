@@ -39,6 +39,7 @@ import { visibilityKpis } from '@/lib/reports/visibility-kpis';
 import type { ScoreRange } from '@/lib/audit/score-range';
 import { reportLook, type ReportBranding } from '@/lib/white-label/kit';
 import { LEADERBOARD_MIN_PROMPTS, leaderboardRows } from '@/lib/reports/leaderboard';
+import { formatAmount } from '@/lib/traffic-ai-value';
 
 // Word-splitting hyphenation looks broken in tables; wrap whole words only.
 Font.registerHyphenationCallback((word) => [word]);
@@ -663,6 +664,27 @@ export function ReportPdfDocument({
                 ))}
               </View>
             )}
+          </View>
+        )}
+
+        {/* What AI visits bought, from Google Analytics (growth plan item 17) */}
+        {payload.aiRevenue && (
+          <View style={styles.section} wrap={false}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
+              <Text style={styles.sectionTitle}>
+                AI Revenue — {formatAmount(payload.aiRevenue.revenue)}
+              </Text>
+              <View style={{ marginBottom: 6 }}>
+                <DeltaText
+                  value={percentChange(payload.aiRevenue.revenue, payload.aiRevenue.revenuePrev)}
+                />
+              </View>
+            </View>
+            <Text style={{ fontSize: 8, color: MUTED }}>
+              From Google Analytics · {formatNumber(payload.aiRevenue.sessions)} AI sessions ·{' '}
+              {formatAmount(payload.aiRevenue.revenuePrev)} the period before · in the Analytics
+              property&apos;s currency
+            </Text>
           </View>
         )}
 
