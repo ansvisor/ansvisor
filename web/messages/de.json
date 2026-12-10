@@ -2833,6 +2833,30 @@
           "more": "{shown} von {total} angezeigt",
           "empty": "Für diese Aktion wurden keine Einträge erfasst."
         },
+        "targets": {
+          "title": "Prompts und Seiten",
+          "infoLabel": "Über Prompts und Seiten",
+          "info": "Die Prompts jedes Themas: an wie vielen der Tage, an denen eine Plattform in den letzten 7 Tagen geantwortet hat, die KI Sie genannt oder zitiert hat. An Ihrer Stelle zitiert: die Websites, die die KI in Antworten ohne Zitat von Ihnen zitiert hat. Seiten: Ihre Seiten, die mit diesen Prompts verknüpft sind.",
+          "window": "Letzte 7 Tage ({from}–{to})",
+          "evidence": "{platforms, plural, one {# Plattform} other {# Plattformen}} · {prompts, plural, one {# Prompt} other {# Prompts}} · {answers, plural, one {# Antwort} other {# Antworten}} · Sie sind in {seen}",
+          "topicLine": "{prompts, plural, one {# Prompt} other {# Prompts}} · {answers, plural, one {# Antwort} other {# Antworten}} · Sie sind in {seen}",
+          "topicPages": "{count, plural, one {# Seite} other {# Seiten}}",
+          "topicNoPage": "noch keine Seite",
+          "noTopic": "Kein Thema",
+          "seeAll": "Alle Prompts ansehen",
+          "prompt": "Prompt",
+          "citedInstead": "An Ihrer Stelle zitiert",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: an {seen} von {days} Tagen gesehen",
+          "noAnswers": "Noch keine Antworten in den letzten 7 Tagen",
+          "pages": "Seiten für diese Prompts",
+          "noPages": "Mit diesen Prompts ist noch keine Seite verknüpft.",
+          "otherPages": "Weitere Seiten, die diese Aktion nennt",
+          "morePrompts": "+{count, plural, one {# Prompt} other {# Prompts}}",
+          "fewerPrompts": "Weniger anzeigen",
+          "positions": "Positionen für {prompt} ansehen",
+          "positionsShort": "Positionen ansehen"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",

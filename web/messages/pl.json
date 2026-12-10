@@ -2833,6 +2833,30 @@
           "more": "Wyświetlanie {shown} z {total}",
           "empty": "Brak zarejestrowanych danych dla tej akcji."
         },
+        "targets": {
+          "title": "Prompty i strony",
+          "infoLabel": "O promptach i stronach",
+          "info": "Prompty każdego tematu: w ilu z dni, w których każda platforma odpowiadała w ostatnich 7 dniach, AI wymieniła lub zacytowała Twoją markę. Cytowane zamiast Ciebie: strony cytowane przez AI w odpowiedziach, które Cię nie cytowały. Strony: Twoje strony powiązane z tymi promptami.",
+          "window": "Ostatnie 7 dni ({from}–{to})",
+          "evidence": "{platforms, plural, one {# platforma} few {# platformy} many {# platform} other {# platformy}} · {prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} · {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} · jesteś w {seen}",
+          "topicLine": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} · {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} · jesteś w {seen}",
+          "topicPages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
+          "topicNoPage": "jeszcze bez strony",
+          "noTopic": "Bez tematu",
+          "seeAll": "Zobacz wszystkie prompty",
+          "prompt": "Prompt",
+          "citedInstead": "Cytowane zamiast Ciebie",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: widoczne w {seen} z {days} dni",
+          "noAnswers": "Brak odpowiedzi w ostatnich 7 dniach",
+          "pages": "Strony dla tych promptów",
+          "noPages": "Z tymi promptami nie jest jeszcze powiązana żadna strona.",
+          "otherPages": "Inne strony wskazane przez tę akcję",
+          "morePrompts": "+{count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}",
+          "fewerPrompts": "Pokaż mniej",
+          "positions": "Zobacz pozycje dla {prompt}",
+          "positionsShort": "Zobacz pozycje"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",

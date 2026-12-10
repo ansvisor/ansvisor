@@ -1,16 +1,96 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
-synonyms: [recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
+keywords:
+  [
+    actions,
+    board,
+    board view,
+    kanban,
+    list view,
+    in review,
+    move an action,
+    jira,
+    linear,
+    notion,
+    copy as ticket,
+    today,
+    todays focus,
+    agent work,
+    i approve first,
+    agent starts on its own,
+    action status,
+    assign action,
+    dismiss action,
+    export actions,
+    top actions,
+    run agent,
+    run with chat,
+    runs on this action,
+    agent run status,
+    stale actions,
+    still relevant,
+    replaced actions,
+    no new actions,
+    confidence,
+    sort actions,
+    recently updated,
+    action number,
+    find action by number,
+    action code,
+    previously,
+    translated,
+    your language,
+    new since your last visit,
+    closed this week,
+    refreshed this week,
+    deleted actions,
+    delete several actions,
+    bulk delete,
+    select all actions,
+    new action,
+    add an action,
+    manual action,
+    added by hand,
+    missing actions,
+    start here,
+    open actions,
+    at risk,
+    opportunities,
+    topic prompts,
+    prompts and pages,
+    cited in your place,
+    days seen,
+    pages for these prompts,
+  ]
+synonyms:
+  [
+    recommendations,
+    issue tracker,
+    create a ticket,
+    project management tool,
+    work items,
+    to-dos,
+    action list,
+    let an agent do this,
+    agent on an action,
+    what should I do today,
+    what to do first,
+    who starts agent work,
+    order actions,
+    newest first,
+    oldest first,
+  ]
 plan: all
 updated: 2026-12-10
 last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js]
+sources:
+  [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js]
 ---
+
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
 
 ## Today's focus
@@ -137,6 +217,17 @@ An open action's tabs:
 - **History**: every change, from status and assignee changes to tasks updated or sent.
 
 The title's count, **Why this action?**, the **Goal**'s "5 of 7 prompts" and the AI searches a month all count the same prompts as the **Affected** tab, so the monthly searches are the sum of its rows.
+
+## A topic action's prompts and pages
+
+An action about topics, such as "Create content for 3 topics", names the work behind each topic. On **Overview**, **Prompts and pages** sums up the last 7 days in one line, then gives one line per topic. **See every prompt** opens the **Affected** tab, where each topic lists:
+
+- **Its prompts**, the least seen first, five at a time.
+- **One column per platform**: the days AI named or cited you, out of the days it answered. **2/7** means 2 of 7 days.
+- **Cited in your place**: the sites AI cited in answers that didn't cite you.
+- **Pages for these prompts**: your pages linked to them. "No page is linked to these prompts yet" means the work starts with a page.
+
+The counts come from your own tracking, so they read the same for every kind of site.
 
 ## A goal date that has passed
 

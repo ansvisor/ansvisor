@@ -2834,6 +2834,30 @@
           "more": "Showing {shown} of {total}",
           "empty": "Nothing recorded to list for this action."
         },
+        "targets": {
+          "title": "Prompts and pages",
+          "infoLabel": "About prompts and pages",
+          "info": "Each topic's prompts, with the days AI named or cited you on each platform, out of the days it answered, in the last 7 days. Cited in your place: the sites AI cited in answers that didn't cite you. Pages: your pages linked to these prompts.",
+          "window": "Last 7 days ({from}–{to})",
+          "evidence": "{platforms, plural, one {# platform} other {# platforms}} · {prompts, plural, one {# prompt} other {# prompts}} · {answers, plural, one {# answer} other {# answers}} · you're in {seen}",
+          "topicLine": "{prompts, plural, one {# prompt} other {# prompts}} · {answers, plural, one {# answer} other {# answers}} · you're in {seen}",
+          "topicPages": "{count, plural, one {# page} other {# pages}}",
+          "topicNoPage": "no page yet",
+          "noTopic": "No topic",
+          "seeAll": "See every prompt",
+          "prompt": "Prompt",
+          "citedInstead": "Cited in your place",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: seen on {seen} of {days} days",
+          "noAnswers": "No answers in the last 7 days yet",
+          "pages": "Pages for these prompts",
+          "noPages": "No page is linked to these prompts yet.",
+          "otherPages": "Other pages this action names",
+          "morePrompts": "+{count, plural, one {# prompt} other {# prompts}}",
+          "fewerPrompts": "Show fewer",
+          "positions": "See positions for {prompt}",
+          "positionsShort": "See positions"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",

@@ -2833,6 +2833,30 @@
           "more": "يتم عرض {shown} من أصل {total}",
           "empty": "لا يوجد ما يمكن إدراجه لهذا الإجراء."
         },
+        "targets": {
+          "title": "الـ Prompts والصفحات",
+          "infoLabel": "حول الـ Prompts والصفحات",
+          "info": "Prompts كل موضوع: من بين الأيام التي أجابت فيها كل منصة خلال آخر 7 أيام، كم يومًا ذكرك الذكاء الاصطناعي أو استشهد بك. مُستشهد به مكانك: المواقع التي استشهد بها الذكاء الاصطناعي في إجابات لم تستشهد بك. الصفحات: صفحاتك المرتبطة بهذه الـ Prompts.",
+          "window": "آخر 7 أيام ({from}–{to})",
+          "evidence": "{platforms, plural, zero {ولا منصة} one {منصة واحدة} two {منصتان} few {# منصات} many {# منصة} other {# منصة}} · {prompts, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} · {answers, plural, zero {ولا إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}} · تظهر في {seen}",
+          "topicLine": "{prompts, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} · {answers, plural, zero {ولا إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}} · تظهر في {seen}",
+          "topicPages": "{count, plural, zero {ولا صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
+          "topicNoPage": "لا صفحة بعد",
+          "noTopic": "بلا موضوع",
+          "seeAll": "عرض كل الـ Prompts",
+          "prompt": "Prompt",
+          "citedInstead": "مُستشهد به مكانك",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: ظهرت في {seen} من {days} أيام",
+          "noAnswers": "لا إجابات بعد خلال آخر 7 أيام",
+          "pages": "صفحات هذه الـ Prompts",
+          "noPages": "لا توجد صفحة مرتبطة بهذه الـ Prompts بعد.",
+          "otherPages": "صفحات أخرى يذكرها هذا الإجراء",
+          "morePrompts": "+{count, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}",
+          "fewerPrompts": "عرض أقل",
+          "positions": "عرض مواضع {prompt}",
+          "positionsShort": "عرض المواضع"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",

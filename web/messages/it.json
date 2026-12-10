@@ -2833,6 +2833,30 @@
           "more": "Mostrati {shown} di {total}",
           "empty": "Nessun elemento registrato da mostrare per questa azione."
         },
+        "targets": {
+          "title": "Prompt e pagine",
+          "infoLabel": "Informazioni su prompt e pagine",
+          "info": "I prompt di ogni argomento: dei giorni in cui ogni piattaforma ha risposto negli ultimi 7 giorni, in quanti l'IA ti ha nominato o citato. Citato al tuo posto: i siti citati dall'IA nelle risposte che non ti citano. Pagine: le tue pagine collegate a questi prompt.",
+          "window": "Ultimi 7 giorni ({from}–{to})",
+          "evidence": "{platforms, plural, one {# piattaforma} other {# piattaforme}} · {prompts, plural, one {# Prompt} other {# Prompts}} · {answers, plural, one {# risposta} other {# risposte}} · sei presente in {seen}",
+          "topicLine": "{prompts, plural, one {# Prompt} other {# Prompts}} · {answers, plural, one {# risposta} other {# risposte}} · sei presente in {seen}",
+          "topicPages": "{count, plural, one {# pagina} other {# pagine}}",
+          "topicNoPage": "ancora nessuna pagina",
+          "noTopic": "Nessun argomento",
+          "seeAll": "Vedi tutti i prompt",
+          "prompt": "Prompt",
+          "citedInstead": "Citato al tuo posto",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: visto in {seen} giorni su {days}",
+          "noAnswers": "Ancora nessuna risposta negli ultimi 7 giorni",
+          "pages": "Pagine per questi prompt",
+          "noPages": "Nessuna pagina è ancora collegata a questi prompt.",
+          "otherPages": "Altre pagine indicate da questa azione",
+          "morePrompts": "+{count, plural, one {# Prompt} other {# Prompts}}",
+          "fewerPrompts": "Mostra meno",
+          "positions": "Vedi posizioni per {prompt}",
+          "positionsShort": "Vedi posizioni"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
