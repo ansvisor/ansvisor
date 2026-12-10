@@ -73,6 +73,7 @@ function mockDb({
         return builder;
       },
       in: () => builder,
+      neq: () => builder,
       gte: () => builder,
       order: () => builder,
       limit: () => builder,
@@ -1946,5 +1947,113 @@ describe('AI traffic steps that name their targets', () => {
     expect(traffic.title).toBe('Read the AI visits to /pricing');
     expect(JSON.stringify(traffic.details)).toContain('fell from 40 to 12');
     expect(JSON.stringify(traffic.details)).toContain('ChatGPT');
+  });
+});
+
+/** AC queue 3: a competitor action's steps name its lead, and the brand's page for it. */
+describe('competitor steps that name their targets', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes where the competitor leads, and the page the prompt targets', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'lead',
+          kind: 'competitor_leads',
+          impact: 'medium',
+          previous_value: 40,
+          current_value: 95,
+          payload: {
+            competitorName: 'Rival One',
+            competitorId: 'c1',
+            entity: 'competitors',
+            targets: [{ id: 'c1', label: 'Rival One' }],
+            positions: [
+              {
+                promptId: P1,
+                promptText: 'best crm for agencies',
+                platform: 'chatgpt-web',
+                competitor: { now: 1.5, before: 2 },
+                you: { now: null, before: 4 },
+              },
+            ],
+            winningSources: [{ domain: 'reviews.example', answers: 7, answersRead: 12 }],
+          },
+        }),
+      ],
+      tables: {
+        prompts: [{ id: P1, text: 'best crm for agencies' }],
+        prompt_target_urls: [
+          { prompt_id: P1, url: 'https://site.example/guides/crm', created_at: '2026-12-01' },
+        ],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const visibility = tasks.find((row) => row.task_key === 'analyze_competitor_visibility');
+    expect(JSON.stringify(visibility.details)).toContain(
+      'Rival One has 95 mentions in AI answers, you have 40',
+    );
+    const optimize = tasks.find((row) => row.task_key === 'optimize_content');
+    expect(optimize.title).toBe('Update /guides/crm to answer “best crm for agencies”');
+  });
+});
+
+describe('third-party source steps that name their site', () => {
+  const P1 = '11111111-1111-4111-8111-111111111111';
+
+  it('writes the site, its figures and pages, and the competitor named there', async () => {
+    const writes = mockDb({
+      signals: [
+        signal({
+          id: 'source',
+          kind: 'competitor_winning_source',
+          impact: 'medium',
+          previous_value: 0,
+          current_value: 14,
+          change_value: 9,
+          payload: {
+            domain: 'reviews.example',
+            prompts: 4,
+            results: 14,
+            role: 'review',
+            entity: 'sources',
+            targets: [{ id: 'reviews.example', label: 'reviews.example' }],
+            exampleUrls: [{ url: 'https://reviews.example/best-crm', answers: 8 }],
+            examplePrompts: [{ id: P1, text: 'best crm for agencies', answers: 6 }],
+          },
+        }),
+      ],
+      tables: {
+        prompt_results: [
+          {
+            competitor_mentions: [{ competitor_id: 'c1', mention_count: 2 }],
+            citations: [{ url: 'https://www.reviews.example/best-crm' }],
+          },
+        ],
+        competitors: [{ id: 'c1', name: 'Rival One' }],
+      },
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+
+    expect(summary.created).toBe(1);
+    const tasks = writes.inserted.find((w) => w.table === 'action_tasks').rows;
+    const analyze = tasks.find((row) => row.task_key === 'analyze_third_party_sources');
+    expect(analyze.title).toBe('See how AI answers use reviews.example');
+    const how = JSON.stringify(analyze.details);
+    expect(how).toContain(
+      'reviews.example is cited in 14 AI answers to your prompts: none names you, and a competitor is named in 9',
+    );
+    expect(how).toContain('Rival One is named in 1 of the 1 latest answers citing reviews.example');
+    const path = tasks.find((row) => row.task_key === 'identify_inclusion_path');
+    expect(JSON.stringify(path.details)).toContain(
+      'Check whether you have a listing on reviews.example',
+    );
+    const outreach = tasks.find((row) => row.task_key === 'prepare_outreach');
+    expect(JSON.stringify(outreach.details)).toContain('reviews.example/best-crm');
   });
 });

@@ -541,4 +541,244 @@ export default {
   },
   'review_link_plan.doneWhen':
     'Ha conservado los enlaces sugeridos que encajan y descartado el resto.',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': {
+    one: '{competitor} tiene {them} mención en respuestas de IA; usted, {you}',
+    other: '{competitor} tiene {them} menciones en respuestas de IA; usted, {you}',
+  },
+  'rival.figure.cited': {
+    one: '{competitor} se cita en {them} respuesta; usted, en {you}',
+    other: '{competitor} se cita en {them} respuestas; usted, en {you}',
+  },
+  'rival.figure.rose': {
+    one: '{competitor} pasó de {before} a {now} mención',
+    other: '{competitor} pasó de {before} a {now} menciones',
+  },
+  'rival.figure.surge':
+    '{competitor} subió su puntuación de visibilidad de {before} a {now} en una semana',
+  'rival.figure.crossed':
+    '{competitor} tiene una puntuación de visibilidad de {them}, por encima de la suya ({you})',
+  'rival.lead':
+    'En las respuestas a {leadQ}{leadOn}, se menciona a {competitor} en la posición {them} de media, y a usted en la {you}',
+  'rival.lead.absent':
+    'En las respuestas a {leadQ}{leadOn}, se menciona a {competitor} en la posición {them} de media, y a usted no se le menciona',
+  'rival.sources': {
+    one: '{sources} es la fuente más citada en las respuestas que mencionan a {competitor} y no a usted',
+    other:
+      '{sources} son las fuentes más citadas en las respuestas que mencionan a {competitor} y no a usted',
+  },
+  'rival.cited':
+    'La página {rivalPage} de {competitor} se citó por primera vez en las respuestas a sus Prompts el {day}',
+  'rival.changed': '{competitor} cambió {rivalPage} el {day}',
+  'rival.changed.checks': '{competitor} cambió {rivalPage} el {day} y añadió {checks}',
+
+  'analyze_competitor_visibility.title.rival':
+    'Ver dónde se menciona a {competitor} antes que a usted',
+  'analyze_competitor_visibility.where': 'Competidores',
+  'analyze_competitor_visibility.how.prompts':
+    'Abrir los Prompts en los que se menciona a {competitor} y no a usted',
+  'analyze_competitor_visibility.doneWhen.rival':
+    'Puede enumerar los Prompts en los que se menciona a {competitor} y no a usted.',
+
+  'analyze_competitor_content.title.rival': 'Leer las páginas que la IA cita para {competitor}',
+  'analyze_competitor_content.title.rivalPageOnly':
+    'Leer la página citada de {competitor}, {rivalPage}',
+  'analyze_competitor_content.where': 'Competidores',
+  'analyze_competitor_content.how.openRival': 'Abrir las páginas que la IA cita para {competitor}',
+
+  'validate_competitive_gap.title.rival': 'Volver a comprobar la diferencia con {competitor}',
+  'validate_competitive_gap.where': 'Competidores',
+  'validate_competitive_gap.how.wait': 'Esperar dos semanas después de publicar los cambios',
+  'validate_competitive_gap.how.compare':
+    'Comparar con el momento en que se abrió la acción: {figure}',
+  'validate_competitive_gap.doneWhen.rival':
+    'Se le menciona al menos tantas veces como a {competitor}.',
+
+  'prioritize_targets.rival.title': 'Empezar por {leadQ}, donde {competitor} tiene más ventaja',
+  'prioritize_targets.rival.where': 'Competidores',
+  'prioritize_targets.rival.how.others': {
+    one: 'Después, el otro Prompt en el que va por delante',
+    other:
+      'Después, los otros {n} Prompts en los que va por delante, empezando por la mayor ventaja',
+  },
+  'prioritize_targets.rival.doneWhen': 'Tiene el orden en el que abordar los Prompts.',
+
+  'analyze_competitor_citations.title': 'Ver qué fuentes citan a {competitor} y no a usted',
+  'analyze_competitor_citations.where': 'Citas',
+  'analyze_competitor_citations.how.open':
+    'Abrir las respuestas a {q}{on} que mencionan a {competitor} y no a usted',
+  'analyze_competitor_citations.how.openRival':
+    'Abrir las respuestas que mencionan a {competitor} y no a usted',
+  'analyze_competitor_citations.how.note':
+    'Anotar de quién son las páginas que citan: una publicación, un sitio de reseñas, un foro o el propio {competitor}',
+  'analyze_competitor_citations.doneWhen': 'Sabe qué fuentes citan a {competitor} y no a usted.',
+
+  'identify_citation_gaps.title.sources':
+    'Averiguar qué se dice en {sources} sobre {competitor} y no sobre usted',
+  'identify_citation_gaps.title': 'Encontrar las fuentes que citan a {competitor} y nunca a usted',
+  'identify_citation_gaps.where': 'Citas',
+  'identify_citation_gaps.how.each':
+    'En cada una, encontrar las páginas que mencionan a {competitor}',
+  'identify_citation_gaps.how.missing': 'Anotar lo que dicen de {competitor} y no dicen de usted',
+  'identify_citation_gaps.doneWhen':
+    'Tiene, para cada fuente, la página que menciona a {competitor} y lo que dice.',
+
+  'identify_target_sources.title': 'Elegir las fuentes que ganar primero, empezando por {source}',
+  'identify_target_sources.how.first': {
+    one: '{source} se cita en {n} de las {read} respuestas que mencionan a {competitor} y no a usted',
+    other:
+      '{source} se cita en {n} de las {read} respuestas que mencionan a {competitor} y no a usted',
+  },
+  'identify_target_sources.how.firstAny':
+    '{source} es la fuente más citada en las respuestas que mencionan a {competitor} y no a usted',
+  'identify_target_sources.how.others': 'Después, {others}',
+  'identify_target_sources.how.kind':
+    'Anotar qué tipo de sitio es cada una: una publicación, un sitio de reseñas, un foro o una obra de referencia',
+  'identify_target_sources.doneWhen': 'Tiene las fuentes que abordar, en orden.',
+
+  'strengthen_reference_asset.title.page':
+    'Convertir {page} en la página que las fuentes puedan citar sobre {q}',
+  'strengthen_reference_asset.title': 'Crear una página que las fuentes puedan citar sobre {q}',
+  'strengthen_reference_asset.how.sources':
+    'Añadir los datos y comparaciones por los que se cita a {competitor} en {sources}',
+  'strengthen_reference_asset.how.facts':
+    'Añadir datos, cifras y comparaciones que otros puedan citar',
+  'strengthen_reference_asset.how.public':
+    'Mantenerla pública, actualizada y fácil de citar, y publicarla',
+  'strengthen_reference_asset.doneWhen.page':
+    '{page} tiene datos que una fuente puede citar sobre {q}.',
+  'strengthen_reference_asset.doneWhen':
+    'Una de sus páginas tiene datos que una fuente puede citar sobre {q}.',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    one: '{site} se cita en {n} respuesta de IA a sus Prompts, y esa respuesta no lo menciona',
+    other: '{site} se cita en {n} respuestas de IA a sus Prompts, y ninguna lo menciona',
+  },
+  'source.figure.rival': {
+    one: '{site} se cita en {n} respuesta de IA a sus Prompts: menciona a un competidor y no a usted',
+    other:
+      '{site} se cita en {n} respuestas de IA a sus Prompts: ninguna lo menciona, y {rivalOnly} mencionan a un competidor',
+  },
+  'source.figure.rare': {
+    one: '{site} se cita en {n} respuesta de IA a sus Prompts, y se le menciona en {withBrand}',
+    other:
+      '{site} se cita en {n} respuestas de IA a sus Prompts, y se le menciona en {withBrand} de ellas',
+  },
+  'source.rival': {
+    one: 'Se menciona a {competitor} en {n} de las {read} respuestas más recientes que citan {site}',
+    other:
+      'Se menciona a {competitor} en {n} de las {read} respuestas más recientes que citan {site}',
+  },
+  'source.pages': {
+    one: 'La página que la IA cita allí: {sitePages}',
+    other: 'Las páginas que la IA más cita allí: {sitePages}',
+  },
+
+  'analyze_third_party_sources.title': 'Ver cómo usan {site} las respuestas de IA',
+  'analyze_third_party_sources.how.prompts': 'Leer las respuestas a {list} que citan este sitio',
+  'analyze_third_party_sources.how.read':
+    'Leer las respuestas que citan este sitio y lo que toman de él',
+  'analyze_third_party_sources.how.others': {
+    one: 'Después, hacer lo mismo con el otro sitio',
+    other: 'Después, hacer lo mismo con los otros {n} sitios',
+  },
+  'analyze_third_party_sources.doneWhen': 'Sabe qué páginas de {site} cita la IA y qué dicen.',
+
+  'identify_inclusion_path.title': 'Encontrar una vía legítima para aparecer en {site}',
+  'identify_inclusion_path.how.role.publication':
+    'Buscar sus propias vías de entrada: una página para colaboradores o artículos invitados, una convocatoria de comentarios de expertos o un formulario de corrección',
+  'identify_inclusion_path.how.role.community':
+    'Encontrar los hilos que citan las respuestas y dónde una marca puede responder con su propio nombre',
+  'identify_inclusion_path.how.role.social':
+    'Encontrar las publicaciones y los creadores que la IA cita allí, y qué podría publicar usted sobre los mismos temas',
+  'identify_inclusion_path.how.role.review':
+    'Comprobar si tiene una ficha en {site}: reclamarla o crearla, y pedir reseñas a sus clientes como el sitio lo permita',
+  'identify_inclusion_path.how.role.reference':
+    'Leer cómo decide qué incluir: no puede añadirse usted mismo, pero las fuentes independientes sobre usted ayudan',
+  'identify_inclusion_path.how.role.any':
+    'Buscar cómo llega una marca a aparecer en él: una ficha, una página de colaboradores o una página que compare opciones',
+  'identify_inclusion_path.how.rules':
+    'Leer sus normas sobre marcas y autopromoción antes de empezar',
+  'identify_inclusion_path.doneWhen':
+    'Sabe cómo una marca como la suya llega a aparecer en {site} y cuáles son sus normas.',
+
+  'prepare_contribution.title': 'Preparar lo que añadiría a {site}',
+  'prepare_contribution.how.role.publication':
+    'Redactar un comentario de experto o una propuesta de tema, con datos que solo usted tiene',
+  'prepare_contribution.how.role.community':
+    'Redactar una respuesta útil al hilo principal, diciendo quién es usted',
+  'prepare_contribution.how.role.social':
+    'Redactar una publicación que ayude primero y nombre su marca con claridad',
+  'prepare_contribution.how.role.review':
+    'Preparar su ficha: qué hace, para quién es, precios y capturas de pantalla',
+  'prepare_contribution.how.role.reference':
+    'Reunir los artículos y reseñas independientes que hablan de su marca',
+  'prepare_contribution.how.role.any':
+    'Redactar lo que añadiría, útil para sus lectores antes de hablar de usted',
+  'prepare_contribution.how.prompt': 'Hacer que responda a {q}',
+  'prepare_contribution.how.page': 'Respaldarlo con su página {page}',
+  'prepare_contribution.doneWhen': 'Tiene un borrador listo para {site}.',
+
+  'prepare_outreach.title': 'Preparar su solicitud a {site}',
+  'prepare_outreach.how.what': 'Decir qué añadiría y cómo ayuda a sus lectores',
+  'prepare_outreach.how.page': 'Indicar la página en la que encajaría: {sitePage}',
+  'prepare_outreach.how.channel':
+    'Planear enviarla a través de la página de envíos o de contacto del propio sitio',
+  'prepare_outreach.doneWhen': 'Su solicitud a {site} está lista para enviar.',
+
+  'execute_outreach.title': 'Enviar su solicitud a {site}',
+  'execute_outreach.how.channel':
+    'Enviarla a través de la página de envíos o de contacto del propio sitio',
+  'execute_outreach.how.note': 'Anotar la fecha y lo que envió',
+  'execute_outreach.doneWhen': 'Su solicitud a {site} está enviada.',
+
+  'track_third_party_status.title': 'Hacer seguimiento de su solicitud a {site}',
+  'track_third_party_status.how.wait': 'Volver a comprobar al cabo de dos semanas',
+  'track_third_party_status.how.note':
+    'Anotar si lo añadieron, lo rechazaron o le pidieron más información',
+  'track_third_party_status.doneWhen': 'Sabe en qué punto está su solicitud a {site}.',
+
+  'validate_third_party_presence.title':
+    'Comprobar que ahora se le menciona en las respuestas que citan {site}',
+  'validate_third_party_presence.where': 'Citas',
+  'validate_third_party_presence.how.wait': 'Esperar dos semanas después de aparecer en {site}',
+  'validate_third_party_presence.how.compare':
+    'Comparar con el momento en que se abrió la acción: {figure}',
+  'validate_third_party_presence.doneWhen':
+    'Se le menciona en al menos una respuesta de IA que cita {site}.',
+
+  'validate_third_party_citation.title':
+    'Comprobar que se le menciona en más respuestas que citan {site}',
+  'validate_third_party_citation.where': 'Citas',
+  'validate_third_party_citation.how.wait': 'Esperar dos semanas después de sus cambios en {site}',
+  'validate_third_party_citation.how.compare':
+    'Comparar con el momento en que se abrió la acción: {figure}',
+  'validate_third_party_citation.doneWhen':
+    'Se le menciona en más respuestas de IA que citan {site}.',
+  'validate_third_party_citation.doneWhen.more': {
+    one: 'Se le menciona en más de {n} respuesta de IA que cita {site}.',
+    other: 'Se le menciona en más de {n} respuestas de IA que citan {site}.',
+  },
+
+  'identify_target_sources.site.title': 'Elegir el sitio con el que empezar: {site}',
+  'analyze_competitor_content.site.title': 'Ver qué dice {site} sobre {competitor}',
+  'analyze_competitor_content.site.how.openPage':
+    'Abrir {sitePage} y encontrar dónde menciona a {competitor}',
+  'analyze_competitor_content.site.how.open':
+    'En {site}, encontrar las páginas que mencionan a {competitor}',
+  'analyze_competitor_content.site.how.list':
+    'Enumerar lo que dicen sobre {competitor}: datos, comparaciones, precios, reseñas',
+  'analyze_competitor_content.site.how.keep':
+    'Quedarse con los tres puntos en los que usted podría igualarlo allí',
+  'analyze_competitor_content.site.doneWhen':
+    'Tiene tres puntos que {site} dice sobre {competitor} y no sobre usted.',
+  'identify_citation_gaps.site.title': 'Encontrar las páginas de {site} que lo dejan fuera',
+  'identify_citation_gaps.site.how.each':
+    'En cada una, anotar qué marcas menciona y qué dice de ellas',
+  'identify_citation_gaps.site.doneWhen':
+    'Sabe qué páginas de {site} cita la IA sin mencionarlo a usted, y a quién mencionan en su lugar.',
+  'strengthen_reference_asset.how.site':
+    'Añadir datos, cifras y comparaciones que {site} pueda citar',
 };

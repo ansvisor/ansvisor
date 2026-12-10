@@ -407,4 +407,170 @@ export default {
   'review_link_plan.how.reason.new_page': '{linkTarget} 是新页面，AI 还没有为其带来访问',
   'review_link_plan.how.others': { other: '用同样的方法检查其余 {n} 个建议链接，不合适的就删掉' },
   'review_link_plan.doneWhen': '您已保留合适的建议链接，并删掉了其余链接。',
+
+  // The competitor tasks (AC queue 3; en.js explains the values).
+  'rival.figure.mentions': { other: '{competitor} 在 AI 回答中的提及次数为 {them}，您为 {you}' },
+  'rival.figure.cited': { other: '{competitor} 在 {them} 条回答中被引用，您在 {you} 条中被引用' },
+  'rival.figure.rose': { other: '{competitor} 的提及次数从 {before} 增至 {now}' },
+  'rival.figure.surge': '{competitor} 的可见度得分在一周内从 {before} 升至 {now}',
+  'rival.figure.crossed': '{competitor} 的可见度得分为 {them}，高于您的 {you}',
+  'rival.lead': '在 {leadQ} 的回答{leadOn}中，{competitor} 的平均排名为 {them}，您为 {you}',
+  'rival.lead.absent':
+    '在 {leadQ} 的回答{leadOn}中，{competitor} 的平均排名为 {them}，而您未被提及',
+  'rival.sources': { other: '在提及 {competitor} 却未提及您的回答中，被引用最多的是 {sources}' },
+  'rival.cited': '{competitor} 的页面 {rivalPage} 于 {day} 首次在您的 Prompt 回答中被引用',
+  'rival.changed': '{competitor} 于 {day} 修改了 {rivalPage}',
+  'rival.changed.checks': '{competitor} 于 {day} 修改了 {rivalPage}，新增了 {checks}',
+
+  'analyze_competitor_visibility.title.rival': '查看 {competitor} 在哪些地方排在您前面被提及',
+  'analyze_competitor_visibility.where': '竞争对手',
+  'analyze_competitor_visibility.how.prompts': '打开 {competitor} 被提及而您未被提及的 Prompt',
+  'analyze_competitor_visibility.doneWhen.rival':
+    '您能列出 {competitor} 被提及而您未被提及的 Prompt。',
+
+  'analyze_competitor_content.title.rival': '阅读 AI 为 {competitor} 引用的页面',
+  'analyze_competitor_content.title.rivalPageOnly': '阅读 {competitor} 被引用的页面 {rivalPage}',
+  'analyze_competitor_content.where': '竞争对手',
+  'analyze_competitor_content.how.openRival': '打开 AI 为 {competitor} 引用的页面',
+
+  'validate_competitive_gap.title.rival': '再次检查与 {competitor} 的差距',
+  'validate_competitive_gap.where': '竞争对手',
+  'validate_competitive_gap.how.wait': '更改上线后等待两周',
+  'validate_competitive_gap.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_competitive_gap.doneWhen.rival': '您被提及的频率至少与 {competitor} 一样高。',
+
+  'prioritize_targets.rival.title': '从 {competitor} 领先最多的 {leadQ} 开始',
+  'prioritize_targets.rival.where': '竞争对手',
+  'prioritize_targets.rival.how.others': {
+    other: '然后处理它领先的其余 {n} 个 Prompt，领先幅度最大的优先',
+  },
+  'prioritize_targets.rival.doneWhen': '您已确定要处理的 Prompt 及其顺序。',
+
+  'analyze_competitor_citations.title': '查看哪些来源引用了 {competitor} 却未引用您',
+  'analyze_competitor_citations.where': '引用',
+  'analyze_competitor_citations.how.open':
+    '打开 {q} 的回答{on}中提及 {competitor} 却未提及您的回答',
+  'analyze_competitor_citations.how.openRival': '打开提及 {competitor} 却未提及您的回答',
+  'analyze_competitor_citations.how.note':
+    '记下它们引用的页面属于谁：媒体、评测网站、论坛，还是 {competitor} 自己',
+  'analyze_competitor_citations.doneWhen': '您知道哪些来源引用了 {competitor} 却未引用您。',
+
+  'identify_citation_gaps.title.sources': '找出 {sources} 提到 {competitor} 而未提到您的内容',
+  'identify_citation_gaps.title': '找出引用 {competitor} 却从未引用您的来源',
+  'identify_citation_gaps.where': '引用',
+  'identify_citation_gaps.how.each': '在每个来源上，找到提及 {competitor} 的页面',
+  'identify_citation_gaps.how.missing': '记下它们对 {competitor} 说了什么、而对您没有说的内容',
+  'identify_citation_gaps.doneWhen': '对每个来源，您都掌握了提及 {competitor} 的页面及其内容。',
+
+  'identify_target_sources.title': '选出要优先争取的来源，从 {source} 开始',
+  'identify_target_sources.how.first': {
+    other: '在提及 {competitor} 却未提及您的 {read} 条回答中，有 {n} 条引用了 {source}',
+  },
+  'identify_target_sources.how.firstAny':
+    '在提及 {competitor} 却未提及您的回答中，{source} 被引用最多',
+  'identify_target_sources.how.others': '然后是 {others}',
+  'identify_target_sources.how.kind': '记下每个网站的类型：媒体、评测网站、论坛或参考资料',
+  'identify_target_sources.doneWhen': '您已确定要处理的来源及其顺序。',
+
+  'strengthen_reference_asset.title.page': '让 {page} 成为来源在 {q} 上可以引用的页面',
+  'strengthen_reference_asset.title': '打造一个来源在 {q} 上可以引用的页面',
+  'strengthen_reference_asset.how.sources': '补充 {sources} 引用 {competitor} 时所依据的事实和对比',
+  'strengthen_reference_asset.how.facts': '补充他人可以引用的事实、数据和对比',
+  'strengthen_reference_asset.how.public': '保持页面公开、及时更新且易于引用，然后发布',
+  'strengthen_reference_asset.doneWhen.page': '{page} 上有来源可在 {q} 上引用的事实。',
+  'strengthen_reference_asset.doneWhen': '您有一个页面包含来源可在 {q} 上引用的事实。',
+
+  // The third-party source tasks (AC queue 4; en.js explains the values).
+  'source.figure.absent': {
+    other: '在您的 Prompt 的 AI 回答中，有 {n} 条引用了 {site}，但没有一条提及您',
+  },
+  'source.figure.rival': {
+    other:
+      '在您的 Prompt 的 AI 回答中，有 {n} 条引用了 {site}：没有一条提及您，其中 {rivalOnly} 条提及了竞争对手',
+  },
+  'source.figure.rare': {
+    other: '在您的 Prompt 的 AI 回答中，有 {n} 条引用了 {site}，其中 {withBrand} 条提及了您',
+  },
+  'source.rival': { other: '在引用 {site} 的最近 {read} 条回答中，有 {n} 条提及了 {competitor}' },
+  'source.pages': { other: 'AI 在该网站引用最多的页面：{sitePages}' },
+
+  'analyze_third_party_sources.title': '查看 AI 回答如何使用 {site}',
+  'analyze_third_party_sources.how.prompts': '在 {list} 的回答中，阅读引用了该网站的回答',
+  'analyze_third_party_sources.how.read': '阅读引用该网站的回答，以及它们从中引用了什么',
+  'analyze_third_party_sources.how.others': { other: '然后对其余 {n} 个网站做同样的事' },
+  'analyze_third_party_sources.doneWhen':
+    '您知道 AI 引用了 {site} 的哪些页面，以及这些页面说了什么。',
+
+  'identify_inclusion_path.title': '找到登上 {site} 的正当途径',
+  'identify_inclusion_path.how.role.publication':
+    '寻找该网站自己的渠道：投稿或客座文章页面、专家评论征集，或更正表单',
+  'identify_inclusion_path.how.role.community':
+    '找到回答所引用的帖子，以及品牌可以以自身名义回答的地方',
+  'identify_inclusion_path.how.role.social':
+    '找到 AI 在该平台引用的帖子和创作者，以及您可以就相同主题发布的内容',
+  'identify_inclusion_path.how.role.review':
+    '检查您在 {site} 上是否有品牌页面：认领或创建该页面，并按网站允许的方式请客户撰写评价',
+  'identify_inclusion_path.how.role.reference':
+    '了解它如何决定收录内容：您无法自行添加，但关于您的独立来源会有帮助',
+  'identify_inclusion_path.how.role.any':
+    '了解品牌如何登上该网站：品牌页面、投稿页面，或比较各种选择的页面',
+  'identify_inclusion_path.how.rules': '开始之前，先阅读该网站关于品牌和自我推广的规则',
+  'identify_inclusion_path.doneWhen': '您知道像您这样的品牌如何登上 {site}，以及它的规则。',
+
+  'prepare_contribution.title': '准备要在 {site} 上添加的内容',
+  'prepare_contribution.how.role.publication': '撰写专家评论或选题提案的草稿，加入只有您掌握的事实',
+  'prepare_contribution.how.role.community': '为最重要的帖子撰写一条有帮助的回答草稿，并说明您是谁',
+  'prepare_contribution.how.role.social': '撰写一篇先提供帮助、并清楚写出您品牌名称的帖子草稿',
+  'prepare_contribution.how.role.review': '准备您的品牌页面：您做什么、面向谁、价格和截图',
+  'prepare_contribution.how.role.reference': '收集报道您品牌的独立文章和评测',
+  'prepare_contribution.how.role.any': '撰写您要添加的内容草稿，先让它对读者有用，再提及您',
+  'prepare_contribution.how.prompt': '让它回答 {q}',
+  'prepare_contribution.how.page': '用您的页面 {page} 作为支撑',
+  'prepare_contribution.doneWhen': '您已为 {site} 准备好草稿。',
+
+  'prepare_outreach.title': '准备您给 {site} 的请求',
+  'prepare_outreach.how.what': '说明您要添加什么，以及它如何帮助该网站的读者',
+  'prepare_outreach.how.page': '指出适合放入的页面：{sitePage}',
+  'prepare_outreach.how.channel': '计划通过该网站自己的投稿页面或联系页面发送',
+  'prepare_outreach.doneWhen': '您给 {site} 的请求已准备好发送。',
+
+  'execute_outreach.title': '向 {site} 发送您的请求',
+  'execute_outreach.how.channel': '通过该网站自己的投稿页面或联系页面发送',
+  'execute_outreach.how.note': '记下发送日期和内容',
+  'execute_outreach.doneWhen': '您给 {site} 的请求已发送。',
+
+  'track_third_party_status.title': '跟进您给 {site} 的请求',
+  'track_third_party_status.how.wait': '两周后再查看',
+  'track_third_party_status.how.note': '记下您是被添加、被拒绝，还是被要求提供更多信息',
+  'track_third_party_status.doneWhen': '您知道给 {site} 的请求进展如何。',
+
+  'validate_third_party_presence.title': '检查引用 {site} 的回答现在是否提及您',
+  'validate_third_party_presence.where': '引用',
+  'validate_third_party_presence.how.wait': '登上 {site} 后等待两周',
+  'validate_third_party_presence.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_third_party_presence.doneWhen': '至少有一条引用 {site} 的 AI 回答提及您。',
+
+  'validate_third_party_citation.title': '检查引用 {site} 并提及您的回答是否变多',
+  'validate_third_party_citation.where': '引用',
+  'validate_third_party_citation.how.wait': '在 {site} 上做出更改后等待两周',
+  'validate_third_party_citation.how.compare': '与行动开启时进行对比：{figure}',
+  'validate_third_party_citation.doneWhen': '引用 {site} 并提及您的 AI 回答变多了。',
+  'validate_third_party_citation.doneWhen.more': {
+    other: '引用 {site} 并提及您的 AI 回答超过 {n} 条。',
+  },
+
+  'identify_target_sources.site.title': '选择要先处理的网站：{site}',
+  'analyze_competitor_content.site.title': '查看 {site} 对 {competitor} 说了什么',
+  'analyze_competitor_content.site.how.openPage': '打开 {sitePage}，找到提及 {competitor} 的位置',
+  'analyze_competitor_content.site.how.open': '在 {site} 上找到提及 {competitor} 的页面',
+  'analyze_competitor_content.site.how.list':
+    '列出它们对 {competitor} 的描述：事实、对比、价格、评价',
+  'analyze_competitor_content.site.how.keep': '留下您在那里也能做到的三点',
+  'analyze_competitor_content.site.doneWhen':
+    '您掌握了 {site} 对 {competitor} 说了、却没有对您说的三点内容。',
+  'identify_citation_gaps.site.title': '找出 {site} 上遗漏您的页面',
+  'identify_citation_gaps.site.how.each': '在每个页面上，记下它提及了哪些品牌，以及对它们说了什么',
+  'identify_citation_gaps.site.doneWhen':
+    '您知道 AI 引用了 {site} 的哪些页面却未提及您，以及这些页面提及了谁。',
+  'strengthen_reference_asset.how.site': '补充 {site} 可以引用的事实、数据和对比',
 };
