@@ -51,7 +51,7 @@ Above the filters, **Start here** shows three ready-to-use agents to begin with,
 - **B2B SaaS**: Alternatives & Comparison Pages, Integration Questions and Competitor Watch.
 - **B2C**: Social-proof Pages, Brand Facts Guardian and Citation Win-back.
 
-Click an agent's name to jump to its full card in the list below. Admins and Managers can click **Use this agent** right there. The full list stays below, as it was.
+Click an agent's name to jump to its full card in the list below, which says what it does. Admins and Managers can click **Use** right there. The full list stays below, as it was.
 
 ## Onboarding & Help
 

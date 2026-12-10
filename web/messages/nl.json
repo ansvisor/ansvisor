@@ -9183,7 +9183,8 @@
       "startHere": {
         "title": "Begin hier",
         "tipLabel": "Waarom deze agents",
-        "tip": "Gekozen voor uw type site, {type}: drie agents om mee te beginnen, geen enkele heeft een koppeling nodig. Alle agents staan in de lijst hieronder."
+        "tip": "Gekozen voor uw type site, {type}: drie agents om mee te beginnen, geen enkele heeft een koppeling nodig. Alle agents staan in de lijst hieronder.",
+        "use": "Gebruiken"
       }
     },
     "presets": {

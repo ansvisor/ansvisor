@@ -9175,7 +9175,8 @@
       "startHere": {
         "title": "Buradan başlayın",
         "tipLabel": "Neden bu yapay zeka ajanları",
-        "tip": "Site türünüz için seçildi ({type}): başlamak için üç yapay zeka ajanı, hiçbiri bağlantı kurmayı gerektirmez. Tüm ajanlar aşağıdaki listede."
+        "tip": "Site türünüz için seçildi ({type}): başlamak için üç yapay zeka ajanı, hiçbiri bağlantı kurmayı gerektirmez. Tüm ajanlar aşağıdaki listede.",
+        "use": "Kullan"
       }
     },
     "presets": {
