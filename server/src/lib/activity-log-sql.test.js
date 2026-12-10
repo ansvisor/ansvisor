@@ -29,13 +29,13 @@ describe('workspace_activity_log', () => {
     expect(sql).not.toMatch(/update public\.workspace_activity_log/i);
   });
 
-  it('has the columns the page reads, a person set to null when deleted, and a workspace’s cascade', () => {
+  it('has the columns the page reads, a person or a brand set to null when deleted, and a workspace’s cascade', () => {
     const table = sql.match(
       /create table if not exists public\.workspace_activity_log \((.*?)\);/,
     )[1];
     for (const column of [
       'organization_id uuid not null references public.organizations (id) on delete cascade',
-      'brand_id uuid,',
+      'brand_id uuid references public.brands (id) on delete set null',
       'actor_id uuid references public.profiles (id) on delete set null',
       'action text not null',
       'target_type text',
@@ -45,11 +45,17 @@ describe('workspace_activity_log', () => {
     ]) {
       expect(table).toContain(column);
     }
-    // A brand's rows outlive it: "Brand deleted" stays readable.
-    expect(table).not.toMatch(/brand_id uuid references/);
+    // A row outlives its prompt or draft.
+    expect(table).not.toMatch(/target_id uuid references/);
+    // The set nulls look their rows up by index.
+    for (const column of ['actor_id', 'brand_id']) {
+      expect(sql).toContain(
+        `on public.workspace_activity_log (${column}) where ${column} is not null;`,
+      );
+    }
   });
 
-  it('refuses every update, delete and truncate but the purge, a deleted workspace and a deleted person', () => {
+  it('refuses every update, delete and truncate but the purge, a deleted workspace, person or brand', () => {
     for (const trigger of [
       `append_only before update or delete on ${LOG} for each row`,
       `no_truncate before truncate on ${LOG} for each statement`,
@@ -69,9 +75,9 @@ describe('workspace_activity_log', () => {
     expect(fn).toContain(
       'ifnotexists(select1frompublic.organizationsowhereo.id=old.organization_id)thenreturnold;endif;endif;',
     );
-    // A person deleted: actor_id to null, nothing else changed.
+    // A person or a brand deleted: actor_id or brand_id to null, nothing else changed.
     expect(fn).toContain(
-      "iftg_op='UPDATE'andold.actor_idisnotnullandnew.actor_idisnulland(to_jsonb(new)-'actor_id')=(to_jsonb(old)-'actor_id')thenreturnnew;endif;raiseexception",
+      "iftg_op='UPDATE'and(new.actor_idisnotdistinctfromold.actor_idornew.actor_idisnull)and(new.brand_idisnotdistinctfromold.brand_idornew.brand_idisnull)and(new.actor_idisdistinctfromold.actor_idornew.brand_idisdistinctfromold.brand_id)and(to_jsonb(new)-'actor_id'-'brand_id')=(to_jsonb(old)-'actor_id'-'brand_id')thenreturnnew;endif;raiseexception",
     );
     // The service role reads and inserts, nothing more; people read; no policy writes.
     expect(sql).toMatch(
@@ -106,11 +112,11 @@ describe('workspace_activity_log', () => {
     expect(server).toMatch(/pruneWorkspaceActivity\(\)\.catch/);
   });
 
-  it("lets the workspace's Admins read its rows, and nobody else", () => {
+  it("lets the workspace's Admins read its rows of the brands they can access, and nobody else", () => {
     expect(sql).toMatch(new RegExp(`alter table ${LOG} enable row level security;`));
     const policy = sql.match(/create policy "workspace_activity_log: admin select" (.*?);/)[1];
     expect(policy).toBe(
-      "on public.workspace_activity_log for select to authenticated using ( organization_id in ( select p.organization_id from public.profiles p where p.id = auth.uid() and p.role = 'admin' ) )",
+      "on public.workspace_activity_log for select to authenticated using ( organization_id in ( select p.organization_id from public.profiles p where p.id = auth.uid() and p.role = 'admin' ) and ( brand_id in (select public.user_brand_ids()) or (brand_id is null and (select public.user_has_all_brands())) ) )",
     );
   });
 

@@ -66,10 +66,11 @@ describe('DELETE /api/brands/:id', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ deleted: true });
     expect(deleteBrand).toHaveBeenCalledWith('b1');
-    // The activity log (00602): in the caller's workspace, with the brand's name.
+    // The activity log (00602): in the caller's workspace, with the brand's name. No
+    // brand_id: the brand is gone, and its foreign key would refuse the row.
     expect(recordActivity).toHaveBeenCalledWith({
       orgId: 'o1',
-      brandId: 'b1',
+      brandId: null,
       actorId: 'u1',
       action: 'brand.deleted',
       target: { type: 'brand', id: 'b1' },

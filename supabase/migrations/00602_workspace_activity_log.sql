@@ -11,28 +11,33 @@
 -- Built as Ads' log is (00530):
 --
 --   * Append-only, Admins and the service role included: the trigger refuses
---     every update, delete and truncate. Three ways out, each narrow:
+--     every update, delete and truncate. Four ways out, each narrow:
 --       - purge_workspace_activity_log(), the retention purge: rows older
 --         than 18 months, for the service role only (the API server's daily
 --         run calls it);
 --       - the workspace itself deleted: its rows go with it (the foreign
 --         key's cascade, once the organization is gone);
 --       - a person deleted: actor_id is set to null and nothing else changes
---         (the foreign key's set null). The row stays.
---   * brand_id and target_id have no foreign key: a row outlives its brand,
---     prompt or draft, so "Brand deleted" stays readable.
+--         (the foreign key's set null). The row stays;
+--       - a brand deleted: brand_id is set to null and nothing else changes
+--         (the foreign key's set null). The row stays, readable to those who
+--         see every brand, as a workspace row is; brand.created and
+--         brand.deleted keep its name in details. "Brand deleted" is written
+--         with no brand_id: the brand is gone by then, and target_id names it.
+--   * target_id has no foreign key: a row outlives its prompt or draft.
 --   * details is short and safe: ids, counts, a role, a provider, a name of
 --     a brand or a title. Never a token, a key or a person's details: the
 --     check below refuses the obvious keys and e-mail addresses, the helpers
 --     more.
---   * An Admin of the workspace reads its rows (Admins see every brand). Only
---     the server inserts.
+--   * An Admin of the workspace reads its rows, a brand's rows while they can
+--     access the brand, a row with no brand while they see every brand (as
+--     Ads' log, 00530; Admins see every brand). Only the server inserts.
 
 create table if not exists public.workspace_activity_log (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations (id) on delete cascade,
-  -- Null for a workspace change (the team, the CMS connection of a workspace).
-  brand_id uuid,
+  -- Null for a workspace change (the team), and once the brand is deleted.
+  brand_id uuid references public.brands (id) on delete set null,
   -- The person who made the change; null once their account is deleted.
   actor_id uuid references public.profiles (id) on delete set null,
   -- team.member_invited, brand.created, prompt.bulk_deleted…
@@ -62,13 +67,16 @@ create index if not exists workspace_activity_log_organization_created_idx
   on public.workspace_activity_log (organization_id, created_at desc, id desc);
 create index if not exists workspace_activity_log_actor_created_idx
   on public.workspace_activity_log (organization_id, actor_id, created_at desc);
--- The foreign key's set null, when a person is deleted.
+-- The foreign keys' set null, when a person or a brand is deleted.
 create index if not exists workspace_activity_log_actor_idx
   on public.workspace_activity_log (actor_id)
   where actor_id is not null;
+create index if not exists workspace_activity_log_brand_idx
+  on public.workspace_activity_log (brand_id)
+  where brand_id is not null;
 
 comment on table public.workspace_activity_log is
-  'The workspace''s activity log (00602): one row per change to the team, brands, prompts and the CMS: who, what, its target and short safe details. Append-only: the trigger refuses every update, delete and truncate, but for purge_workspace_activity_log() (rows older than 18 months), the workspace''s own deletion and a deleted person''s actor_id set to null. Admins read the workspace''s rows; the server inserts.';
+  'The workspace''s activity log (00602): one row per change to the team, brands, prompts and the CMS: who, what, its target and short safe details. Append-only: the trigger refuses every update, delete and truncate, but for purge_workspace_activity_log() (rows older than 18 months), the workspace''s own deletion, and actor_id or brand_id set to null when the person or the brand is deleted. Admins read the workspace''s rows of the brands they can access; the server inserts.';
 
 -- ─── Append-only ────────────────────────────────────────────────────────────
 
@@ -89,11 +97,13 @@ begin
       return old;
     end if;
   end if;
-  -- A person deleted: the foreign key's set null on actor_id, and nothing else.
+  -- A person or a brand deleted: the foreign keys' set null on actor_id or
+  -- brand_id, and nothing else.
   if tg_op = 'UPDATE'
-    and old.actor_id is not null
-    and new.actor_id is null
-    and (to_jsonb(new) - 'actor_id') = (to_jsonb(old) - 'actor_id') then
+    and (new.actor_id is not distinct from old.actor_id or new.actor_id is null)
+    and (new.brand_id is not distinct from old.brand_id or new.brand_id is null)
+    and (new.actor_id is distinct from old.actor_id or new.brand_id is distinct from old.brand_id)
+    and (to_jsonb(new) - 'actor_id' - 'brand_id') = (to_jsonb(old) - 'actor_id' - 'brand_id') then
     return new;
   end if;
   raise exception 'The workspace activity log is append-only: its rows cannot be changed or deleted'
@@ -155,8 +165,9 @@ revoke all on table public.workspace_activity_log from anon, authenticated, serv
 grant select on table public.workspace_activity_log to authenticated;
 grant select, insert on table public.workspace_activity_log to service_role;
 
--- The workspace's Admins, while they belong to it. Admins see every brand
--- (user_has_all_brands), so a brand's rows need no more.
+-- The workspace's Admins, while they belong to it; a brand's rows only while
+-- they can access the brand, a row with no brand while they see every brand,
+-- as Ads' log (00530). Admins see every brand (user_has_all_brands).
 drop policy if exists "workspace_activity_log: admin select" on public.workspace_activity_log;
 create policy "workspace_activity_log: admin select"
   on public.workspace_activity_log
@@ -168,6 +179,10 @@ create policy "workspace_activity_log: admin select"
       from public.profiles p
       where p.id = auth.uid()
         and p.role = 'admin'
+    )
+    and (
+      brand_id in (select public.user_brand_ids())
+      or (brand_id is null and (select public.user_has_all_brands()))
     )
   );
 

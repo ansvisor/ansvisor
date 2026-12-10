@@ -50,11 +50,12 @@ router.delete('/:id', async (req, res) => {
       return res.status(403).json({ error: 'Only admins can delete a brand.' });
     }
 
-    // Logged once it is gone (00602), with its name: the brand row isn't there to read then.
+    // Logged once it is gone (00602), with its name: the brand row isn't there to read then,
+    // so the row has no brand_id (its foreign key would refuse it); target_id names the brand.
     const job = deleteBrand(brandId).then(() =>
       recordActivity({
         orgId,
-        brandId,
+        brandId: null,
         actorId: req.user.id,
         action: 'brand.deleted',
         target: { type: 'brand', id: brandId },

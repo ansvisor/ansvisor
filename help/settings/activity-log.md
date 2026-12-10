@@ -30,4 +30,4 @@ Pick a **Person**, a **Type** (Team, Brands, Prompts or CMS) and **From** and **
 
 ## How long changes are kept
 
-Each change is kept for 18 months, then removed. Nobody can edit or delete a change in the log, admins included. A person who left the workspace shows as **Former member**.
+Each change is kept for 18 months, then removed. Nobody can edit or delete a change in the log, admins included. A person who left the workspace shows as **Former member**. When a brand is deleted, its changes stay in the log, without its name; only the rows of its creation and deletion still name it.
