@@ -650,6 +650,160 @@ export async function getCitationGaps(
   return { gapDomains, byCompetitor, competitors, ourAnswerCount, totalAnswers, lowVisibility };
 }
 
+// ─── Outreach list (growth plan items 13–14) ─────────────────────────────────
+
+/** A page of an outreach site, cited in that many of the site's answers. */
+export interface CitationOutreachPage {
+  url: string;
+  title: string;
+  answers: number;
+}
+
+/** A prompt an outreach site was cited on, in that many of its answers. */
+export interface CitationOutreachPrompt {
+  id: string;
+  text: string;
+  answers: number;
+}
+
+/**
+ * A third-party site AI answers cite when they name a competitor and leave
+ * the brand out, and never where the brand is (Competitor Gaps' rule).
+ */
+export interface CitationOutreachRow {
+  domain: string;
+  category: SourceCategory;
+  /** Answers citing it that name a competitor and not the brand. */
+  answers: number;
+  /** When one of those answers was last given; null when none is left to read. */
+  lastSeen: string | null;
+  /** The competitors those answers name. */
+  competitors: string[];
+  /** Its pages cited most (20 at most), and how many it has in all. */
+  pages: CitationOutreachPage[];
+  pageCount: number;
+  /** The prompts it was cited on most (20 at most), and how many in all. */
+  prompts: CitationOutreachPrompt[];
+  promptCount: number;
+}
+
+export interface CitationOutreach {
+  rows: CitationOutreachRow[];
+  /** Sites that qualify in all; the list stops at OUTREACH_MAX_ROWS. */
+  total: number;
+}
+
+const OUTREACH_MAX_ROWS = 200;
+
+interface OutreachDbRow {
+  domain: string;
+  answers: number;
+  last_seen: string | null;
+  competitors: string[] | null;
+  pages: unknown;
+  page_count: number;
+  prompts: unknown;
+  prompt_count: number;
+  total_domains: number;
+}
+
+/** The function's jsonb lists, read defensively: an entry without its key is dropped. */
+function outreachPages(value: unknown): CitationOutreachPage[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const page = entry as { url?: unknown; title?: unknown; answers?: unknown };
+    if (typeof page?.url !== 'string' || !page.url) return [];
+    return [
+      {
+        url: page.url,
+        title: typeof page.title === 'string' ? page.title : '',
+        answers: Number(page.answers ?? 0),
+      },
+    ];
+  });
+}
+
+function outreachPrompts(value: unknown): CitationOutreachPrompt[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const prompt = entry as { id?: unknown; text?: unknown; answers?: unknown };
+    if (typeof prompt?.id !== 'string' || typeof prompt.text !== 'string') return [];
+    return [{ id: prompt.id, text: prompt.text, answers: Number(prompt.answers ?? 0) }];
+  });
+}
+
+/**
+ * The Citations Outreach list: the third-party sites AI answers cite next to
+ * a competitor and never next to the brand, with their pages, the prompts
+ * they were cited on, the competitors named, the answers and when last seen
+ * (citation_outreach, 00601). Only what the answers cite: no contact details.
+ *
+ * The sites are Competitor Gaps' (the same rule and daily rollups), over the
+ * same whole UTC days as the other tabs; a single-prompt filter, or 24h before
+ * the brand's first completed run, reads the days the filters cover. Read as
+ * the member: the function checks the brand is theirs.
+ */
+export async function getCitationOutreach(
+  brandId: string,
+  filters: CitationsFilters,
+): Promise<CitationOutreach> {
+  const supabase = await dbClient();
+
+  const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
+    supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
+    // With the merged ones' (00543): the kept competitor's sites too.
+    competitorDomainRows(supabase, brandId),
+    rollupWindow(supabase, brandId, filters),
+  ]);
+  const brandDomains = (brandDomainRows ?? [])
+    .map((r) => normalizeDomain((r as { domain: string }).domain))
+    .filter(Boolean);
+  const competitorDomains = (competitorRows ?? [])
+    .map((r) => normalizeDomain(r.domain))
+    .filter(Boolean);
+
+  // Days, as the rollups read them; without a rollup window, the days the
+  // filters' own range covers.
+  let days: DayWindow;
+  if (window) {
+    days = window;
+  } else {
+    const { from, to } = resolveDateRange(filters);
+    days = { dayFrom: from?.slice(0, 10), dayTo: to?.slice(0, 10) };
+  }
+
+  const { data, error } = await supabase.rpc('citation_outreach', {
+    p_brand_id: brandId,
+    p_day_from: days.dayFrom,
+    p_day_to: days.dayTo,
+    p_models: modelFilterList(filters.platforms) ?? undefined,
+    p_regions: filters.regions && filters.regions.length > 0 ? filters.regions : undefined,
+    p_topic_ids: filters.topicIds && filters.topicIds.length > 0 ? filters.topicIds : undefined,
+    p_prompt_ids: filters.promptIds && filters.promptIds.length > 0 ? filters.promptIds : undefined,
+    p_brand_domains: brandDomains,
+    p_competitor_domains: competitorDomains,
+    p_min_answers: GAP_MIN_COMPETITOR_ANSWERS,
+    p_limit: OUTREACH_MAX_ROWS,
+  });
+  if (error) throw new Error(error.message);
+
+  const dbRows = (data as OutreachDbRow[] | null) ?? [];
+  const classifyCtx = { brandDomains, competitorDomains };
+  const rows: CitationOutreachRow[] = dbRows.map((row) => ({
+    domain: row.domain,
+    category: classifyDomain(row.domain, classifyCtx),
+    answers: Number(row.answers),
+    lastSeen: row.last_seen ?? null,
+    competitors: row.competitors ?? [],
+    pages: outreachPages(row.pages),
+    pageCount: Number(row.page_count),
+    prompts: outreachPrompts(row.prompts),
+    promptCount: Number(row.prompt_count),
+  }));
+
+  return { rows, total: Number(dbRows[0]?.total_domains ?? 0) };
+}
+
 // ─── Existence check (#485) ───────────────────────────────────────────────────
 
 /**

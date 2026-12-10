@@ -1086,6 +1086,7 @@
       "competitors": "Der Mitbewerbervergleich konnte nicht geladen werden",
       "trend": "Der Sichtbarkeitstrend konnte nicht geladen werden",
       "gaps": "Die Mitbewerberlücken konnten nicht geladen werden",
+      "outreach": "Die Outreach-Liste konnte nicht geladen werden",
       "sections": "Einige Abschnitte konnten nicht geladen werden und werden daher ausgelassen."
     },
     "askWhy": "Im Chat nach dem Grund fragen",
@@ -19420,7 +19421,24 @@
       "checkFailedToast": "Zitierungsdaten konnten nicht überprüft werden. Bitte versuchen Sie es erneut.",
       "exportFailed": "Die CSV-Datei konnte nicht exportiert werden. Bitte versuchen Sie es erneut.",
       "typesNotExportable": "Quellentypen sind eine Diagrammaufschlüsselung und nicht exportierbar – wechseln Sie zu Domains, URLs oder Wettbewerber-Lücken, um zu exportieren.",
-      "tabGaps": "Wettbewerber-Lücken"
+      "tabGaps": "Wettbewerber-Lücken",
+      "tabOutreach": "Outreach-Liste",
+      "outreach": {
+        "lead": "Websites, die KI neben Ihren Wettbewerbern zitiert, aber nie neben Ihnen.",
+        "method": "Dieselben Websites wie bei Wettbewerber-Lücken: in mindestens 2 Antworten zitiert, die einen Wettbewerber nennen und Sie nicht, und in keiner Antwort, in der Sie vorkommen. Jede Zeile zeigt die zitierten Seiten, die Prompts, bei denen sie zitiert wurden, und die genannten Wettbewerber. Ansvisor liest nur, was KI-Antworten zitieren, niemals Kontaktdaten.",
+        "showing": "Top {shown} von {total} Websites",
+        "empty": "Keine Outreach-Websites für diese Filter",
+        "emptyBody": "Jede Website, die neben einem Wettbewerber zitiert wird, wird auch dort zitiert, wo Sie vorkommen, oder es gibt noch nicht genug Daten.",
+        "more": "+{count} weitere",
+        "cited": "In {count, plural, one {# Antwort} other {# Antworten}} zitiert",
+        "columns": {
+          "site": "Website",
+          "pages": "Zitierte Seiten",
+          "prompts": "Prompts",
+          "competitors": "Genannte Wettbewerber",
+          "answers": "Antworten · zuletzt zitiert"
+        }
+      }
     }
   },
   "shopping": {

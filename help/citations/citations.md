@@ -1,11 +1,11 @@
 ---
 title: Visibility’s Citations tab
 route: /dashboard/citations
-keywords: [citations, source classes, earned media, gap sites, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
+keywords: [citations, source classes, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-12-08
+updated: 2026-12-10
+last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -54,7 +54,7 @@ This card lists the main forums and review sites of each market your answers wer
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Source Types**. It opens on **URLs**.
+The **Top Sources** card has five tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list** and **Source Types**. It opens on **URLs**.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -63,7 +63,7 @@ Above the Domains and URLs tables, four buttons choose which sources they list:
 - **Third-Party**: every other site.
 - **All** (the default): every source.
 
-The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Source Types**.
+The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list** or **Source Types**.
 
 ## The Domains tab
 
@@ -82,6 +82,18 @@ The **URLs** tab ranks each cited page by its citations, with **Platforms**, **U
 
 The tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page.
 
+## The Outreach list tab
+
+The **Outreach list** tab turns the gap sites into a work list. It lists the same sites as **Competitor Gaps**: third-party sites cited in at least two answers that name a competitor and not you, and never in an answer where you appear. It shows up to 200 sites, most cited first, with these columns:
+
+- **Site**: the domain, its source type and a link that opens it.
+- **Pages cited**: the site's pages those answers cite, most cited first.
+- **Prompts**: the tracked prompts those answers came from.
+- **Competitors named**: the competitors those answers name.
+- **Answers · last cited**: how many answers cite the site, and when it was last cited.
+
+It follows the page's filters, not the source choice. Ansvisor reads only what AI answers cite: it never collects contact details such as e-mail addresses.
+
 ## Search domains and URLs
 
 Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again.
@@ -93,6 +105,7 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 - **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.
 - **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.
 - **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
+- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
 
 **Source Types** has no export: there the icon is greyed out, and says so when you point at it.
 
@@ -126,4 +139,4 @@ The **Source Types** tab shows the cited domains in a donut chart, with each typ
 - **See which of your pages AI cites**: pick **You** and stay on the **URLs** tab. It lists your own pages that AI cites, on which platforms and how often. Open a page to see the prompts it's cited for.
 - **Find the third-party sources AI trusts**: choose **Third-Party**. The top of the Domains and URLs lists are the sites AI leans on most for your prompts: places to be mentioned or cited.
 - **Watch your competitors' pages**: choose **Competitors** to see which competitor domains and pages AI cites in your answers.
-- **Find outreach targets**: the **Competitor Gaps** tab lists the third-party sites AI cites when it names a competitor and not you.
+- **Find outreach targets**: the **Competitor Gaps** tab lists the third-party sites AI cites when it names a competitor and not you. The **Outreach list** tab adds the pages cited and the prompts behind them, and **Export CSV** downloads it with every page's address to share with your PR or SEO team.

@@ -1086,6 +1086,7 @@
       "competitors": "无法加载竞品对比",
       "trend": "无法加载可见度趋势",
       "gaps": "无法加载竞品差距",
+      "outreach": "无法加载外联列表",
       "sections": "部分内容无法加载，已暂时略过。"
     },
     "askWhy": "向 Chat 咨询原因",
@@ -19358,7 +19359,24 @@
       "checkFailedToast": "无法检查引用数据。请重试。",
       "exportFailed": "无法导出 CSV。请重试。",
       "typesNotExportable": "来源类型是图表分解视图，无法导出——请切换到域名、URL 或竞品差距后再导出。",
-      "tabGaps": "竞品差距"
+      "tabGaps": "竞品差距",
+      "tabOutreach": "外联列表",
+      "outreach": {
+        "lead": "AI 在您的竞争对手旁引用、却从未在您旁边引用的网站。",
+        "method": "与竞品差距中的网站相同:在至少 2 条提及竞争对手但未提及您的回答中被引用,且从未出现在包含您的回答中。每一行显示被引用的页面、引用它们的 Prompt 以及被提及的竞争对手。Ansvisor 只读取 AI 回答所引用的内容,从不读取联系方式。",
+        "showing": "{total} 个网站中的前 {shown} 个",
+        "empty": "这些筛选条件下没有外联网站",
+        "emptyBody": "所有在竞争对手旁被引用的网站也在包含您的回答中被引用,或者目前数据不足。",
+        "more": "另外 {count} 个",
+        "cited": "在 {count, plural, other {# 条回答}}中被引用",
+        "columns": {
+          "site": "网站",
+          "pages": "被引用页面",
+          "prompts": "Prompt",
+          "competitors": "被提及的竞争对手",
+          "answers": "回答 · 最近引用"
+        }
+      }
     }
   },
   "shopping": {

@@ -18,6 +18,7 @@ const reads = vi.hoisted(() => ({
   getMentionsOverview: vi.fn(),
   listMentions: vi.fn(),
   getCitationsOverview: vi.fn(),
+  getCitationOutreach: vi.fn(),
   getTopics: vi.fn(),
 }));
 vi.mock('@/lib/actions/tracking', () => ({
@@ -36,6 +37,7 @@ vi.mock('@/lib/actions/mentions', () => ({
 vi.mock('@/lib/actions/citations', () => ({
   brandHasCitations: vi.fn(),
   getCitationGaps: vi.fn(),
+  getCitationOutreach: reads.getCitationOutreach,
   getCitationsOverview: reads.getCitationsOverview,
 }));
 vi.mock('@/lib/actions/topic', () => ({ getTopics: reads.getTopics }));
@@ -143,6 +145,15 @@ describe('POST /api/visibility/read', () => {
     const res = await post({ read: 'citationsOverview', args: [BRAND, { datePreset: '24h' }] });
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: 'Failed to load' });
+  });
+
+  it("runs Citations' Outreach list with the tab's filters", async () => {
+    const filters = { datePreset: '30d', platforms: ['claude'] };
+    reads.getCitationOutreach.mockResolvedValue({ rows: [], total: 0 });
+    const res = await post({ read: 'citationOutreach', args: [BRAND, filters] });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ data: { rows: [], total: 0 } });
+    expect(reads.getCitationOutreach).toHaveBeenCalledWith(BRAND, filters);
   });
 
   it("runs Product Visibility's reads, with their filters", async () => {

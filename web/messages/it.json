@@ -1086,6 +1086,7 @@
       "competitors": "Impossibile caricare il confronto con i concorrenti",
       "trend": "Impossibile caricare il trend di Visibilità",
       "gaps": "Impossibile caricare i gap rispetto ai concorrenti",
+      "outreach": "Impossibile caricare la lista di outreach",
       "sections": "Impossibile caricare alcune sezioni, quindi sono state omesse."
     },
     "askWhy": "Chiedi il perché alla Chat",
@@ -19419,7 +19420,24 @@
       "checkFailedToast": "Impossibile verificare la presenza di dati sulle Citazioni. Riprova.",
       "exportFailed": "Impossibile esportare il file CSV. Riprova.",
       "typesNotExportable": "Tipi di fonte è una suddivisione grafica e non è esportabile: passa a Domini, URL o Gap dei concorrenti per esportare.",
-      "tabGaps": "Gap dei concorrenti"
+      "tabGaps": "Gap dei concorrenti",
+      "tabOutreach": "Lista di outreach",
+      "outreach": {
+        "lead": "Siti che l'IA cita accanto ai tuoi concorrenti, mai accanto a te.",
+        "method": "Gli stessi siti di Gap dei concorrenti: citati in almeno 2 risposte che nominano un concorrente e non te, e in nessuna risposta in cui compari. Ogni riga mostra le pagine citate, i Prompt in cui sono state citate e i concorrenti nominati. Ansvisor legge solo ciò che citano le risposte dell'IA, mai i dati di contatto.",
+        "showing": "I primi {shown} di {total} siti",
+        "empty": "Nessun sito di outreach per questi filtri",
+        "emptyBody": "Ogni sito citato accanto a un concorrente è citato anche dove compari tu, oppure non ci sono ancora dati sufficienti.",
+        "more": "+{count} altri",
+        "cited": "Citato in {count, plural, one {# risposta} other {# risposte}}",
+        "columns": {
+          "site": "Sito",
+          "pages": "Pagine citate",
+          "prompts": "Prompt",
+          "competitors": "Concorrenti nominati",
+          "answers": "Risposte · ultima citazione"
+        }
+      }
     }
   },
   "shopping": {
