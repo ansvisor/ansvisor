@@ -765,7 +765,15 @@ const FAMILIES = [
             kind,
             'queries',
             rows,
-            (q) => ({ id: q.query, label: q.query, prompts: q.prompts }),
+            // How many answers ran it, and how many of those name a
+            // competitor and not the brand, for the steps (AC queue 5).
+            (q) => ({
+              id: q.query,
+              label: q.query,
+              prompts: q.prompts,
+              answers: q.results,
+              competitorOnly: q.competitor_only,
+            }),
             AI,
           ),
         );
@@ -803,6 +811,14 @@ const FAMILIES = [
             impressions: q.cur_impressions,
             clicks: q.cur_clicks,
             prompt: String(texts.get(promptId) ?? '').slice(0, 160),
+            // For the steps (AC queue 5): the matched prompt, to read back as
+            // the brand's own and its Target URL; the average position; and
+            // last week's clicks, which a decline is measured against.
+            promptId: promptId ?? null,
+            position: Number.isFinite(Number(q.cur_position))
+              ? Math.round(Number(q.cur_position) * 10) / 10
+              : null,
+            prevClicks: q.prev_clicks ?? null,
           }),
           GSC,
         ),

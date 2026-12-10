@@ -1,7 +1,7 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed]
+keywords: [tasks, task status, send to webhook, confirm send, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language, suggested address, new page address, topic prompts, closest page, technical fix, robots.txt, blocked bots, gptbot, canonical tag, broken page, redirect, structured data, internal links, failing checks, target urls, link from, ai traffic, ai visits, google analytics, key events, engaged sessions, bridge links, product pages, competitor, competitor ahead, competitor sources, cited sources, target url, visibility score, third-party sites, review sites, forums, outreach, get listed, search console, google searches, impressions, clicks, click rate, fan-out searches]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
 updated: 2026-12-10
@@ -9,7 +9,7 @@ last_checked: 2026-12-10
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/tasks/page-facts.js, server/src/lib/action-center/tasks/work-context.js, server/src/lib/action-center/tasks/traffic-facts.js, server/src/lib/action-center/tasks/competitor-facts.js, server/src/lib/action-center/tasks/source-facts.js, server/src/lib/action-center/tasks/search-facts.js]
 ---
 Each action comes with tasks: concrete steps such as "Update /subscriptions to answer “Is a coffee subscription worth it?”" or "Add structured data to these pages". You find them on the action's **Tasks** tab. A new action's tasks name the prompt, page or competitor they are about, and come with **Where**, **How** and **Done when** already filled in from what the action found.
 
@@ -86,6 +86,16 @@ An action about a site AI answers cite, such as a review site or a forum, names 
 - **How to get on it**: a step that fits the kind of site, such as claiming a listing on a review site or answering a thread on a forum.
 
 Requests go through the site's own submission or contact page. No step names a person or an address to write to.
+
+## Tasks for a search action
+
+An action about Google searches from **Google Search Console** names the searches, the first three and how many more, with what was measured for the first in the last week:
+
+- **Impressions and clicks**, and, after a drop, the clicks the week before.
+- **Average position**, and the share of searchers who click your result next to the share that usually does at that position.
+- **Your prompt**: the tracked prompt the search matches, and the page its **Target URL** names.
+
+An action about **fan-out searches**, the web searches AI runs while answering your prompts, names each search, how many of your prompts' answers ran it, the prompts, and the competitor named most where it ran.
 
 ## The language tasks are written in
 

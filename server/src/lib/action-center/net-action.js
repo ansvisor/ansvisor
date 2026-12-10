@@ -42,15 +42,18 @@ export const NET_ACTION_PARTS = Object.freeze([
  * do (AC queue 1, 12-10: the technical and Site Audit fixes; 1b adds the
  * content gap, outdated content and internal link fixes; queue 2 the AI
  * traffic and Google Analytics ones; queue 3 the competitor ones; queue 4
- * the third-party source ones).
+ * the third-party source ones; queue 5 the Search Console and fan-out ones).
  */
 export const STEPS_REQUIRED = Object.freeze(
   new Set([
+    'align_search_and_ai_content',
     'bridge_links',
     'capture_ai_traffic',
+    'capture_fanout_opportunities',
     'close_citation_gap',
     'close_competitor_gap',
     'compete_on_high_value_prompts',
+    'convert_search_demand',
     'earn_third_party_citations',
     'earn_third_party_presence',
     'fix_broken_citation_targets',
@@ -63,11 +66,14 @@ export const STEPS_REQUIRED = Object.freeze(
     'fix_outdated_content',
     'fix_structured_data',
     'fix_underperforming_ai_landing_pages',
+    'improve_low_ctr_pages',
     'product_pages_optimize',
     'protect_ai_traffic_pages',
     'protect_converting_ai_pages',
+    'protect_organic_on_ai_pages',
     'recover_after_competitor_gains',
     'recover_ai_traffic',
+    'recover_search_performance',
     'respond_to_competitor_momentum',
     'scale_ai_landing_pages',
   ]),

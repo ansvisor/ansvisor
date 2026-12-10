@@ -89,16 +89,7 @@ function actionFor(definition, { count, siteType, work }) {
  * held for. Each comes off this list in the PR that makes its steps name its
  * target, which then enforces the check for it.
  */
-const STEPS_NOT_NAMED_YET = [
-  'align_search_and_ai_content',
-  'capture_fanout_opportunities',
-  'convert_search_demand',
-  'expand_country_visibility',
-  'improve_low_ctr_pages',
-  'protect_organic_on_ai_pages',
-  'recover_search_performance',
-  'review_paid_overlap',
-];
+const STEPS_NOT_NAMED_YET = ['expand_country_visibility', 'review_paid_overlap'];
 
 describe('every definition, through the net action rule', () => {
   const cases = definitions.flatMap((definition) =>
@@ -199,7 +190,7 @@ describe('netAction', () => {
       named: { steps: false, address: true },
     });
     // Another kind, not yet required: measured only.
-    expect(netAction({ ...action, kind: 'improve_low_ctr_pages' }).missing).toEqual([]);
+    expect(netAction({ ...action, kind: 'review_paid_overlap' }).missing).toEqual([]);
   });
 
   it('requires steps only of kinds whose steps name their targets', () => {

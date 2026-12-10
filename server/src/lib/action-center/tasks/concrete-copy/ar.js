@@ -697,4 +697,80 @@ export default {
   'identify_citation_gaps.site.doneWhen':
     'تعرف أي صفحات {site} يستشهد بها الذكاء الاصطناعي دون أن تذكرك، ومن تذكر بدلًا منك.',
   'strengthen_reference_asset.how.site': 'أضف حقائق وأرقامًا ومقارنات يمكن لـ {site} اقتباسها',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    one: 'حصل الاستعلام {query} في Google خلال الأسبوع الماضي على {impressions} من مرات الظهور و{clicks} نقرة',
+    other:
+      'حصل الاستعلام {query} في Google خلال الأسبوع الماضي على {impressions} من مرات الظهور و{clicks} من النقرات',
+  },
+  'search.position': 'متوسط ترتيب نتيجتك {position}',
+  'search.ctr':
+    'ينقر {ctr}% من الباحثين على نتيجتك، بينما ينقر عادةً نحو {expected}% في هذا الترتيب',
+  'search.decline': {
+    one: 'انخفضت النقرات من {before} إلى {now} مقارنةً بالأسبوع السابق',
+    other: 'انخفضت النقرات من {before} إلى {now} مقارنةً بالأسبوع السابق',
+  },
+  'search.prompt': 'يطابق هذا الاستعلام الـ Prompt الخاص بك: {prompt}',
+  'search.figure.fanout': {
+    one: 'بحث الذكاء الاصطناعي عن {query} أثناء الإجابة عن {n} من الـ Prompts الخاصة بك، ولا تذكرك تلك الإجابة',
+    other:
+      'بحث الذكاء الاصطناعي عن {query} أثناء الإجابة عن {n} من الـ Prompts الخاصة بك، ولا تذكرك أي من تلك الإجابات',
+  },
+  'search.rival': {
+    one: 'يُذكر {competitor} في {n} من أحدث الإجابات التي بُحث فيها عن {query}، وعددها {read}',
+    other: 'يُذكر {competitor} في {n} من أحدث الإجابات التي بُحث فيها عن {query}، وعددها {read}',
+  },
+  'search.others': 'ثم {queries}',
+  'queries.more': { one: '{list} و{n} آخر', other: '{list} و{n} أخرى' },
+  'search.others.count': {
+    one: 'ثم الاستعلام الآخر',
+    other: 'ثم الاستعلامات الأخرى، وعددها {n}',
+  },
+
+  'analyze_gsc_demand.title': 'معرفة كيف يبحث الناس عن {query} في Google',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'تعرف كم مرة يُبحث عن {query}، وكم مرة يُنقر على نتيجتك، وأي Prompt يتتبع هذا الاستعلام.',
+
+  'analyze_gsc_ctr.title': 'معرفة لماذا ينقر قليل من الباحثين عن {query} على نتيجتك',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search': 'ابحث عن {query} في Google واقرأ عنوان نتيجتك ووصفها',
+  'analyze_gsc_ctr.how.compare':
+    'قارنهما بالنتائج التي تظهر فوق نتيجتك: ما الذي تَعِد به ولا تَعِد به نتيجتك؟',
+  'analyze_gsc_ctr.doneWhen': 'تعرف ما الذي ستغيّره في العنوان والوصف من أجل {query}.',
+
+  'map_queries_to_prompts.title': 'ربط كل استعلام بالـ Prompt الذي يتتبعه',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': 'يطابق {query} الـ Prompt الخاص بك: {prompt}',
+  'map_queries_to_prompts.how.none': 'لا يوجد Prompt لـ {query} بعد: أضف Prompt يطرح هذا السؤال',
+  'map_queries_to_prompts.how.rest': {
+    one: 'تحقق من الاستعلام الآخر بالطريقة نفسها',
+    other: 'تحقق من الاستعلامات الأخرى بالطريقة نفسها، وعددها {n}',
+  },
+  'map_queries_to_prompts.doneWhen': 'لكل استعلام Prompt يتتبعه في إجابات الذكاء الاصطناعي.',
+
+  'validate_gsc.title': 'التحقق من نقرات Google على {query}',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'انتظر أسبوعين بعد نشر تغييراتك',
+  'validate_gsc.how.compare': 'قارن بما كان عليه الوضع عند فتح الإجراء: {figure}',
+  'validate_gsc.doneWhen': 'تبقى النقرات على {query} كما هي أو تزداد.',
+  'validate_gsc.doneWhen.back': {
+    one: 'عادت النقرات على {query} إلى {clicksBefore} في الأسبوع.',
+    other: 'عادت النقرات على {query} إلى {clicksBefore} في الأسبوع.',
+  },
+  'validate_gsc.doneWhen.ctr': 'ينقر أكثر من {ctr}% من الباحثين عن {query} على نتيجتك.',
+
+  'analyze_fanout_gap.title': 'معرفة ما يجده الذكاء الاصطناعي عندما يبحث عن {query}',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'أجرى الذكاء الاصطناعي هذا البحث أثناء الإجابة عن {list}',
+  'analyze_fanout_gap.how.pages':
+    'افتح تلك الإجابات ودوّن الصفحات التي وجدها البحث، وما إذا كانت إحداها صفحتك',
+  'analyze_fanout_gap.doneWhen':
+    'تعرف الصفحات التي يجدها الذكاء الاصطناعي لـ {query}، وما إذا كانت إحداها صفحتك.',
+
+  'prioritize_targets.search.title': 'البدء بالاستعلام {query}',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'لديك الاستعلامات التي ستعمل عليها مرتبة.',
 };

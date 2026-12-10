@@ -776,4 +776,85 @@ export default {
     'U weet welke pagina’s van {site} AI citeert zonder u te noemen, en wie ze in plaats daarvan noemen.',
   'strengthen_reference_asset.how.site':
     'Voeg feiten, cijfers en vergelijkingen toe die {site} zou kunnen citeren',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    one: '{query} had de afgelopen week {impressions} vertoningen en {clicks} klik in Google',
+    other: '{query} had de afgelopen week {impressions} vertoningen en {clicks} klikken in Google',
+  },
+  'search.position': 'Uw resultaat staat gemiddeld op positie {position}',
+  'search.ctr':
+    '{ctr}% van de zoekers klikt op uw resultaat, terwijl op die positie gewoonlijk zo’n {expected}% dat doet',
+  'search.decline': {
+    one: 'Het aantal klikken daalde van {before} naar {now} ten opzichte van de week ervoor',
+    other: 'Het aantal klikken daalde van {before} naar {now} ten opzichte van de week ervoor',
+  },
+  'search.prompt': 'De zoekopdracht past bij uw prompt {prompt}',
+  'search.figure.fanout': {
+    one: 'AI zocht naar {query} bij het beantwoorden van {n} van uw prompts, en dat antwoord noemt u niet',
+    other:
+      'AI zocht naar {query} bij het beantwoorden van {n} van uw prompts, en geen van die antwoorden noemt u',
+  },
+  'search.rival': {
+    one: '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden waarvoor naar {query} werd gezocht',
+    other:
+      '{competitor} wordt genoemd in {n} van de {read} recentste antwoorden waarvoor naar {query} werd gezocht',
+  },
+  'search.others': 'Daarna {queries}',
+  'queries.more': { one: '{list} en nog {n}', other: '{list} en nog {n}' },
+  'search.others.count': {
+    one: 'Daarna de andere zoekopdracht',
+    other: 'Daarna de {n} andere zoekopdrachten',
+  },
+
+  'analyze_gsc_demand.title': 'Bekijk hoe mensen in Google naar {query} zoeken',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    'U weet hoe vaak mensen naar {query} zoeken, hoe vaak ze op uw resultaat klikken en welke prompt de zoekopdracht volgt.',
+
+  'analyze_gsc_ctr.title': 'Zoek uit waarom weinig zoekers op uw resultaat voor {query} klikken',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Zoek {query} in Google en lees de titel en beschrijving van uw resultaat',
+  'analyze_gsc_ctr.how.compare':
+    'Vergelijk ze met de resultaten boven het uwe: wat beloven zij dat het uwe niet belooft?',
+  'analyze_gsc_ctr.doneWhen':
+    'U weet wat u aan uw titel en beschrijving voor {query} moet veranderen.',
+
+  'map_queries_to_prompts.title': 'Koppel elke zoekopdracht aan de prompt die deze volgt',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': '{query} past bij uw prompt {prompt}',
+  'map_queries_to_prompts.how.none':
+    '{query} heeft nog geen prompt: voeg er een toe die deze vraag stelt',
+  'map_queries_to_prompts.how.rest': {
+    one: 'Controleer de andere zoekopdracht op dezelfde manier',
+    other: 'Controleer de {n} andere zoekopdrachten op dezelfde manier',
+  },
+  'map_queries_to_prompts.doneWhen':
+    'Elke zoekopdracht heeft een prompt die deze in AI-antwoorden volgt.',
+
+  'validate_gsc.title': 'Controleer de Google-klikken op {query}',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Wacht twee weken nadat uw wijzigingen live staan',
+  'validate_gsc.how.compare': 'Vergelijk met het moment waarop de actie werd geopend: {figure}',
+  'validate_gsc.doneWhen': 'Het aantal klikken op {query} blijft gelijk of groeit.',
+  'validate_gsc.doneWhen.back': {
+    one: 'Het aantal klikken op {query} is terug op {clicksBefore} per week.',
+    other: 'Het aantal klikken op {query} is terug op {clicksBefore} per week.',
+  },
+  'validate_gsc.doneWhen.ctr': 'Meer dan {ctr}% van de zoekers klikt op uw resultaat voor {query}.',
+
+  'analyze_fanout_gap.title': 'Bekijk wat AI vindt als het naar {query} zoekt',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts':
+    'AI voerde deze zoekopdracht uit bij het beantwoorden van {list}',
+  'analyze_fanout_gap.how.pages':
+    'Open die antwoorden en noteer welke pagina’s de zoekopdracht vond, en of er een van u bij zit',
+  'analyze_fanout_gap.doneWhen':
+    'U weet welke pagina’s AI vindt voor {query}, en of er een van u bij zit.',
+
+  'prioritize_targets.search.title': 'Begin met de zoekopdracht {query}',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'U hebt de volgorde waarin u de zoekopdrachten aanpakt.',
 };

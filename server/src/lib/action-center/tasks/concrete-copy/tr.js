@@ -790,4 +790,79 @@ export default {
     '{site} sitesinin hangi sayfalarının sizi anmadan AI yanıtlarında kaynak gösterildiğini ve bu sayfaların sizin yerinize kimleri andığını biliyorsunuz.',
   'strengthen_reference_asset.how.site':
     '{site} sitesinin alıntılayabileceği bilgiler, rakamlar ve karşılaştırmalar ekleyin',
+
+  // The search tasks (AC queue 5; en.js explains the values).
+  'search.figure.gsc': {
+    other:
+      '{query} sorgusu son bir haftada Google’da {impressions} gösterim ve {clicks} tıklama aldı',
+  },
+  'search.position': 'Sonucunuzun ortalama konumu: {position}',
+  'search.ctr':
+    'Arama yapanların %{ctr} kadarı sonucunuza tıklıyor; bu konumda bu oran genellikle %{expected} civarında',
+  'search.decline': {
+    other: 'Tıklamalar bir önceki haftaya göre düştü: {before} iken {now} oldu',
+  },
+  'search.prompt': "Bu sorgu, {prompt} Prompt'unuzla eşleşiyor",
+  'search.figure.fanout': {
+    other:
+      "AI, Prompt'larınızdan {n} tanesine yanıt verirken {query} sorgusuyla arama yaptı ve sizi anan yanıt yok",
+  },
+  'search.rival': {
+    other:
+      '{query} sorgusuyla arama yapılan son {read} yanıtın {n} tanesinde {competitor} markası anılıyor',
+  },
+  'search.others': 'Ardından şunlara geçin: {queries}',
+  'queries.more': { other: '{list} ve {n} sorgu daha' },
+  'search.others.count': {
+    other: 'Ardından diğer {n} sorguya geçin',
+  },
+
+  'analyze_gsc_demand.title': 'Google’da {query} sorgusunun nasıl arandığını görün',
+  'analyze_gsc_demand.where': 'Google Search Console',
+  'analyze_gsc_demand.doneWhen':
+    "{query} sorgusunun ne sıklıkla arandığını, sonucunuza ne sıklıkla tıklandığını ve bu sorguyu hangi Prompt'un takip ettiğini biliyorsunuz.",
+
+  'analyze_gsc_ctr.title': '{query} sorgusunda sonucunuza neden az kişinin tıkladığını bulun',
+  'analyze_gsc_ctr.where': 'Google Search Console',
+  'analyze_gsc_ctr.how.search':
+    'Google’da {query} araması yapın ve sonucunuzun başlığını ve açıklamasını okuyun',
+  'analyze_gsc_ctr.how.compare':
+    'Bunları sizinkinin üstündeki sonuçlarla karşılaştırın: onlar, sizin sonucunuzun vaat etmediği neyi vaat ediyor?',
+  'analyze_gsc_ctr.doneWhen':
+    '{query} için başlığınızda ve açıklamanızda neyi değiştireceğinizi biliyorsunuz.',
+
+  'map_queries_to_prompts.title': 'Her sorguyu, onu takip eden Prompt ile eşleştirin',
+  'map_queries_to_prompts.where': 'Prompts',
+  'map_queries_to_prompts.how.match': "{query} sorgusu, {prompt} Prompt'unuzla eşleşiyor",
+  'map_queries_to_prompts.how.none':
+    '{query} sorgusu için henüz bir Prompt yok: bu soruyu soran bir Prompt ekleyin',
+  'map_queries_to_prompts.how.rest': {
+    other: 'Diğer {n} sorguyu da aynı şekilde kontrol edin',
+  },
+  'map_queries_to_prompts.doneWhen':
+    "Her sorgunun, onu AI yanıtlarında takip eden bir Prompt'u var.",
+
+  'validate_gsc.title': '{query} sorgusundaki Google tıklamalarını kontrol edin',
+  'validate_gsc.where': 'Google Search Console',
+  'validate_gsc.how.wait': 'Değişiklikleriniz yayına girdikten sonra iki hafta bekleyin',
+  'validate_gsc.how.compare': 'Aksiyon açıldığındaki durumla karşılaştırın: {figure}',
+  'validate_gsc.doneWhen': '{query} sorgusundaki tıklamalar aynı kalıyor ya da artıyor.',
+  'validate_gsc.doneWhen.back': {
+    other: '{query} sorgusundaki tıklamalar yeniden haftada {clicksBefore} düzeyine döndü.',
+  },
+  'validate_gsc.doneWhen.ctr':
+    '{query} sorgusunda arama yapanların %{ctr} oranından fazlası sonucunuza tıklıyor.',
+
+  'analyze_fanout_gap.title': 'AI {query} sorgusuyla arama yaptığında nelerin çıktığını görün',
+  'analyze_fanout_gap.where': 'Prompts',
+  'analyze_fanout_gap.how.prompts': 'AI bu aramayı {list} için yanıt verirken yaptı',
+  'analyze_fanout_gap.how.pages':
+    'Bu yanıtları açın; aramada çıkan sayfaları ve aralarında sizin sayfanızın olup olmadığını not edin',
+  'analyze_fanout_gap.doneWhen':
+    'AI {query} sorgusuyla arama yaptığında hangi sayfaların çıktığını ve aralarında sizin sayfanızın olup olmadığını biliyorsunuz.',
+
+  'prioritize_targets.search.title': '{query} sorgusuyla başlayın',
+  'prioritize_targets.search.where': 'Google Search Console',
+  'prioritize_targets.search.where.fanout': 'Prompts',
+  'prioritize_targets.search.doneWhen': 'Üzerinde çalışacağınız sorgular sıralı olarak elinizde.',
 };
