@@ -61,7 +61,10 @@ let root: Root;
 const fetchMock = vi.fn(async () => Response.json({ ok: true, ...listResult([]) }));
 
 async function settle() {
-  await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  // A menu moves the focus a frame after it opens or closes: wait for that frame too.
+  await act(
+    async () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))),
+  );
 }
 async function render(
   role: TeamRole = 'manager',

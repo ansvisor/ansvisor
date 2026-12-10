@@ -3010,6 +3010,13 @@
             "no_title": "Görev gönderilmeden önce bir metin içermelidir.",
             "no_webhook": "Bu markanın etkin bir webhook'u yok. İçerik → Webhook Ayarları bölümünden bir tane ayarlayın.",
             "webhook_failed": "Webhook görevi kabul etmedi. Ayarlarını kontrol edip tekrar deneyin."
+          },
+          "confirm": {
+            "title": "Bu görev iş akışınıza gönderilsin mi?",
+            "body": "Görev {host} adresindeki webhook'unuza gider ve iş akışınız hemen işleme alabilir. Ansvisor gönderimi geri alamaz.",
+            "bodyNoHost": "Görev bağlı webhook'unuza gider ve iş akışınız hemen işleme alabilir. Ansvisor gönderimi geri alamaz.",
+            "cancel": "İptal",
+            "send": "Gönder"
           }
         },
         "regenerate": {
@@ -8592,7 +8599,13 @@
       "usageCap": "Planınızın AI kullanımını harcar: çalıştırma başına aylık AI sınırınızın en fazla {cap} kadarı.",
       "usageAverage": "Son 30 günde her çalıştırması yaklaşık {average} kullandı.",
       "ownKey": "Planınızın AI kullanımına değil, {provider} anahtarınıza faturalandırılır.",
-      "cancel": "İptal"
+      "cancel": "İptal",
+      "estimate": "Tahmin: aylık AI sınırınızın yaklaşık {estimate} kadarı",
+      "estimateLabel": "Tahmin nasıl hesaplanır",
+      "estimateTip": "{runs, plural, one {Şimdi çalıştır ile bir çalıştırma başlar.} other {Şimdi çalıştır ile her markada bir tane olmak üzere # çalıştırma başlar.}} Bir çalıştırma ortalamadan daha fazla ya da daha az kullanabilir.",
+      "noEstimate": "Henüz tahmin yok: dayanak olacak son 30 günde çalıştırması yok.",
+      "left": "Aylık AI sınırınızın {left} kadarı kaldı.",
+      "leftShort": "Aylık AI sınırınızın yalnızca {left} kadarı kaldı, tahminden az."
     },
     "skills": {
       "winback": "Kaybedilen Atıfları geri kazan",
@@ -15188,8 +15201,8 @@
     "connectWorkflow": "İş akışı bağla",
     "sendConfirm": {
       "title": "{count, plural, one {Bu fırsat} other {# fırsat}} iş akışınıza gönderilsin mi?",
-      "body": "{count, plural, one {Fırsat} other {Fırsatlar}} {host} adresindeki webhook'unuza gider ve iş akışınız hemen işleme alabilir.",
-      "bodyNoHost": "{count, plural, one {Fırsat} other {Fırsatlar}} bağlı webhook'unuza gider ve iş akışınız hemen işleme alabilir.",
+      "body": "{count, plural, one {Fırsat} other {Fırsatlar}} {host} adresindeki webhook'unuza gider ve iş akışınız hemen işleme alabilir. Ansvisor gönderimi geri alamaz.",
+      "bodyNoHost": "{count, plural, one {Fırsat} other {Fırsatlar}} bağlı webhook'unuza gider ve iş akışınız hemen işleme alabilir. Ansvisor gönderimi geri alamaz.",
       "send": "Gönder"
     },
     "generateBrief": "Brief oluştur",

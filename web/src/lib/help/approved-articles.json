@@ -453,6 +453,8 @@
       "keywords": [
         "tasks",
         "task status",
+        "send to webhook",
+        "confirm send",
         "check now",
         "regenerate tasks",
         "done when",
@@ -472,7 +474,7 @@
         "task checks"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -500,7 +502,7 @@
         },
         {
           "heading": "Hand a task on",
-          "text": "From a task you can:\n\n- **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.\n- **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.\n- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers."
+          "text": "From a task you can:\n\n- **Create content** or **Optimize page**: open a draft in the Content Editor for this task. **Open draft** returns to it, and marking the draft ready completes the task.\n- **Send to Content**: send a content task to Content as an opportunity, where a brief can be written for it.\n- **Send to webhook**: post the task to the brand's webhook, for a workflow outside Ansvisor. It asks first, naming the webhook's site, such as hooks.zapier.com, since Ansvisor can't undo the send. Set it up under **Content › Webhook Settings** with the **Action Center task sent** event selected. It's for admins and managers."
         },
         {
           "heading": "Files attached from Chat",
@@ -1262,6 +1264,8 @@
         "edit agent",
         "delete agent",
         "run now",
+        "run now cost",
+        "run now estimate",
         "pause agent",
         "resume agent",
         "archive agent",
@@ -1498,7 +1502,11 @@
         },
         {
           "heading": "Run, pause and archive",
-          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first: how many brands get a run, and whether your plan's AI usage or your own key pays. Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
+          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first, with how many brands get a run and what it may use (see **What Run now may use**). Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
+        },
+        {
+          "heading": "What Run now may use",
+          "text": "**Run now** queues one run for each brand in the agent's scope that you may use. Before it starts, it says how many brands get a run and what pays: your plan's AI usage, or your own key, by its provider.\n\nOn your plan's AI usage it shows an **Estimate**: about how much of your monthly AI limit this Run now may use. It's what the agent's runs used on average over the last 30 days, times its runs; the **(i)** beside it says so. A run can use more or less, up to its **Max per run**. Below it, the question says how much of your monthly AI limit is left, in amber when that's less than the estimate.\n\nAn agent with no runs in the last 30 days shows **No estimate yet**. On your own key, or for the **AEO Operator**, there is no estimate."
         },
         {
           "heading": "Create an agent",
@@ -3965,7 +3973,7 @@
         },
         {
           "heading": "Quick actions on a row",
-          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site; with no webhook set up for opportunities, **Connect a workflow** opens **Webhook Settings** instead;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
+          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site: Ansvisor can't undo a send. Without a webhook, **Connect a workflow** opens **Webhook Settings**;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
         },
         {
           "heading": "Work on many at once",

@@ -3010,6 +3010,13 @@
             "no_title": "任务需要先填写文本才能发送。",
             "no_webhook": "该品牌没有已启用的 Webhook。请在“内容 → Webhook 设置”中进行配置。",
             "webhook_failed": "Webhook 未接收该任务。请检查其设置后重试。"
+          },
+          "confirm": {
+            "title": "要将此任务发送到您的工作流吗？",
+            "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+            "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+            "cancel": "取消",
+            "send": "发送"
           }
         },
         "regenerate": {
@@ -8548,7 +8555,13 @@
       "usageCap": "消耗您套餐的 AI 用量：每次运行最多占每月 AI 额度的 {cap}。",
       "usageAverage": "过去 30 天内，每次运行约消耗 {average}。",
       "ownKey": "费用计入您的 {provider} 密钥，而非套餐的 AI 用量。",
-      "cancel": "取消"
+      "cancel": "取消",
+      "estimate": "估算：约占每月 AI 额度的 {estimate}",
+      "estimateLabel": "估算方式",
+      "estimateTip": "{runs, plural, other {立即运行会排入 # 次运行，每个品牌一次。}}每次运行的用量可能高于或低于平均值。",
+      "noEstimate": "暂无估算：过去 30 天内没有可参考的运行。",
+      "left": "每月 AI 额度还剩 {left}。",
+      "leftShort": "每月 AI 额度仅剩 {left}，低于估算。"
     },
     "skills": {
       "winback": "赢回丢失的引用",
@@ -15141,8 +15154,8 @@
     "connectWorkflow": "连接工作流",
     "sendConfirm": {
       "title": "要将 {count, plural, other {# 个机会}}发送到您的工作流吗？",
-      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。",
-      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。",
+      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
+      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。Ansvisor 无法撤销此次发送。",
       "send": "发送"
     },
     "generateBrief": "生成简报",

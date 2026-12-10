@@ -10,8 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { InfoTip } from '@/components/settings/info-tip';
+import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import type { AgentListItem } from '@/lib/chat/agents';
-import { averageShare, percentOf } from '@/lib/chat/agent-view';
+import { aiLimitLeft, percentOf, runNowEstimate } from '@/lib/chat/agent-view';
+import { cn } from '@/lib/utils';
 
 /** What Run now's question reads of the agent: its card's or its page's facts. */
 export type RunAsk = Pick<AgentListItem, 'id' | 'name'> &
@@ -23,9 +26,12 @@ export type RunAsk = Pick<AgentListItem, 'id' | 'name'> &
  * Run now asks first (UX-03): it queues one run a brand and spends AI usage.
  * The question says on how many brands, and what pays: the workspace's own
  * key, by provider, or the plan's AI usage, with the most one run may use of
- * the monthly limit (the agent's Max per run) and what its runs used lately.
- * No figure the agent doesn't carry is made up: an unmetered plan or an
- * Operator (whose budget is a day's) gets the plain line.
+ * the monthly limit (the agent's Max per run). Then an estimate: what its
+ * runs used on average over the last 30 days times the runs it queues, and
+ * what is left of the limit, or "no estimate yet" without such runs; how
+ * it's made sits behind an (i). No figure the agent doesn't carry is made
+ * up: an unmetered plan or an Operator (whose budget is a day's) gets the
+ * plain line.
  */
 export function RunNowDialog({
   ask,
@@ -49,6 +55,9 @@ export function RunNowDialog({
     : null;
   // Metered (a 30-day share was read) and a per-run cap: the most one run may use.
   const cap = !provider && usage && !ask?.operator && (ask?.maxRunShare ?? 0) > 0;
+  const estimate = ask ? runNowEstimate(ask) : null;
+  // What's left of the limit, as the header meter read it; a line kept while it's read.
+  const left = aiLimitLeft(useAiUsage().usage);
 
   return (
     <Dialog open={ask !== null} onOpenChange={(open) => !open && !busy && onCancel()}>
@@ -67,9 +76,35 @@ export function RunNowDialog({
           {(ask?.runBrands ?? 0) > 0 && (
             <li data-slot="agent-run-brands">{t('brands', { count: ask?.runBrands ?? 0 })}</li>
           )}
-          {cap && usage && usage.runs > 0 && (
-            <li data-slot="agent-run-average">
-              {t('usageAverage', { average: percentOf(averageShare(usage.share, usage.runs)) })}
+          {estimate?.kind === 'share' && (
+            <li data-slot="agent-run-estimate" className="flex items-center gap-1.5">
+              <span>{t('estimate', { estimate: percentOf(estimate.share) })}</span>
+              <InfoTip
+                label={t('estimateLabel')}
+                text={[
+                  t('usageAverage', { average: percentOf(estimate.perRun) }),
+                  t('estimateTip', { runs: estimate.runs }),
+                ]}
+              />
+            </li>
+          )}
+          {estimate?.kind === 'none' && <li data-slot="agent-run-estimate">{t('noEstimate')}</li>}
+          {estimate && left !== null && (
+            <li
+              data-slot="agent-run-left"
+              // Kept, unseen, while the meter is read, so nothing moves when it comes.
+              aria-hidden={left === undefined || undefined}
+              className={cn(
+                left === undefined && 'invisible',
+                estimate.kind === 'share' &&
+                  left !== undefined &&
+                  estimate.share > left &&
+                  'text-amber-700 dark:text-amber-400',
+              )}
+            >
+              {left !== undefined && estimate.kind === 'share' && estimate.share > left
+                ? t('leftShort', { left: percentOf(left) })
+                : t('left', { left: percentOf(left ?? 0) })}
             </li>
           )}
         </ul>

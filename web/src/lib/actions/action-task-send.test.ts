@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-let configs: { id: string; events?: string[] }[] = [];
+let configs: { webhook_url?: string; events?: string[] }[] = [];
 let filters: [string, unknown][] = [];
 let selected = '';
 vi.mock('@/lib/supabase/server', () => ({
@@ -18,7 +18,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'https://api.example' }));
 
-const { hasActiveWebhook, sendActionTask } = await import('./action-task-send');
+const { getTaskWebhook, sendActionTask } = await import('./action-task-send');
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -26,19 +26,29 @@ afterEach(() => {
   filters = [];
 });
 
-describe('hasActiveWebhook', () => {
-  it('asks only whether an active one exists, never for its secret', async () => {
-    configs = [{ id: 'w1', events: ['action_task.sent'] }];
-    expect(await hasActiveWebhook('b1')).toBe(true);
-    expect(selected).toBe('id, events');
+describe('getTaskWebhook', () => {
+  it('says whether an active one takes tasks, and only its host, never its secret', async () => {
+    configs = [
+      {
+        webhook_url: 'https://hooks.zapier.com/hooks/catch/123/abc?token=x',
+        events: ['action_task.sent'],
+      },
+    ];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: true, host: 'hooks.zapier.com' });
+    expect(selected).toBe('webhook_url, events');
     expect(filters).toEqual([
       ['brand_id', 'b1'],
       ['is_active', true],
     ]);
-    configs = [{ id: 'w1', events: ['opportunity.sent'] }];
-    expect(await hasActiveWebhook('b1')).toBe(false);
+    configs = [{ webhook_url: 'https://hooks.zapier.com/x', events: ['opportunity.sent'] }];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: false, host: null });
     configs = [];
-    expect(await hasActiveWebhook('b1')).toBe(false);
+    expect(await getTaskWebhook('b1')).toEqual({ ready: false, host: null });
+  });
+
+  it('is ready without a host when the address is unreadable', async () => {
+    configs = [{ webhook_url: 'not a url', events: ['action_task.sent'] }];
+    expect(await getTaskWebhook('b1')).toEqual({ ready: true, host: null });
   });
 });
 

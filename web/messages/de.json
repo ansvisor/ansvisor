@@ -3010,6 +3010,13 @@
             "no_title": "Die Aufgabe benötigt Text, bevor sie gesendet werden kann.",
             "no_webhook": "Diese Marke hat keinen aktiven Webhook. Richten Sie einen unter Inhalte → Webhook-Einstellungen ein.",
             "webhook_failed": "Der Webhook hat die Aufgabe nicht akzeptiert. Prüfen Sie die Einstellungen und versuchen Sie es erneut."
+          },
+          "confirm": {
+            "title": "Diese Aufgabe an Ihren Workflow senden?",
+            "body": "Sie geht an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+            "bodyNoHost": "Sie geht an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+            "cancel": "Abbrechen",
+            "send": "Senden"
           }
         },
         "regenerate": {
@@ -8610,7 +8617,13 @@
       "usageCap": "Verbraucht die KI-Nutzung Ihres Tarifs: höchstens {cap} Ihres monatlichen KI-Limits pro Durchlauf.",
       "usageAverage": "Seine Durchläufe haben in den letzten 30 Tagen jeweils etwa {average} verbraucht.",
       "ownKey": "Wird über Ihren {provider}-Schlüssel abgerechnet, nicht über die KI-Nutzung Ihres Tarifs.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "estimate": "Schätzung: etwa {estimate} Ihres monatlichen KI-Limits",
+      "estimateLabel": "Wie die Schätzung entsteht",
+      "estimateTip": "{runs, plural, one {Jetzt ausführen startet einen Durchlauf.} other {Jetzt ausführen startet # Durchläufe, einen pro Marke.}} Ein Durchlauf kann mehr oder weniger als der Durchschnitt verbrauchen.",
+      "noEstimate": "Noch keine Schätzung: Es gibt keine Durchläufe aus den letzten 30 Tagen als Grundlage.",
+      "left": "{left} Ihres monatlichen KI-Limits sind noch übrig.",
+      "leftShort": "Nur noch {left} Ihres monatlichen KI-Limits übrig, weniger als die Schätzung."
     },
     "skills": {
       "winback": "Verlorene Zitierungen zurückgewinnen",
@@ -15203,8 +15216,8 @@
     "connectWorkflow": "Workflow verbinden",
     "sendConfirm": {
       "title": "{count, plural, one {Diese Chance} other {# Chancen}} an Ihren Workflow senden?",
-      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten.",
-      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten.",
+      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
+      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten. Ansvisor kann das Senden nicht rückgängig machen.",
       "send": "Senden"
     },
     "generateBrief": "Briefing erstellen",

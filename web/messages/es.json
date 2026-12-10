@@ -3010,6 +3010,13 @@
             "no_title": "La tarea necesita texto para poder enviarse.",
             "no_webhook": "Esta marca no tiene ningún webhook activo. Configure uno en Contenido → Ajustes de webhook.",
             "webhook_failed": "El webhook no aceptó la tarea. Compruebe su configuración e inténtelo de nuevo."
+          },
+          "confirm": {
+            "title": "¿Enviar esta tarea a su flujo de trabajo?",
+            "body": "Se envía a su webhook en {host}, y su flujo de trabajo puede procesarla de inmediato. Ansvisor no puede deshacer el envío.",
+            "bodyNoHost": "Se envía a su webhook conectado, y su flujo de trabajo puede procesarla de inmediato. Ansvisor no puede deshacer el envío.",
+            "cancel": "Cancelar",
+            "send": "Enviar"
           }
         },
         "regenerate": {
@@ -8604,7 +8611,13 @@
       "usageCap": "Consume el uso de IA de su plan: como máximo el {cap} de su límite mensual de IA por ejecución.",
       "usageAverage": "Sus ejecuciones usaron alrededor del {average} cada una en los últimos 30 días.",
       "ownKey": "Se factura a su clave de {provider}, no al uso de IA de su plan.",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "estimate": "Estimación: alrededor del {estimate} de su límite mensual de IA",
+      "estimateLabel": "Cómo se calcula la estimación",
+      "estimateTip": "{runs, plural, one {Ejecutar ahora pone en cola una ejecución.} other {Ejecutar ahora pone en cola # ejecuciones, una por marca.}} Una ejecución puede usar más o menos que el promedio.",
+      "noEstimate": "Aún no hay estimación: no tiene ejecuciones en los últimos 30 días en las que basarse.",
+      "left": "Le queda el {left} de su límite mensual de IA.",
+      "leftShort": "Solo le queda el {left} de su límite mensual de IA, menos que la estimación."
     },
     "skills": {
       "winback": "Recuperar Citas perdidas",
@@ -15197,8 +15210,8 @@
     "connectWorkflow": "Conectar un flujo de trabajo",
     "sendConfirm": {
       "title": "¿Enviar {count, plural, one {esta oportunidad} other {# oportunidades}} a su flujo de trabajo?",
-      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
-      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
+      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato. Ansvisor no puede deshacer el envío.",
+      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato. Ansvisor no puede deshacer el envío.",
       "send": "Enviar"
     },
     "generateBrief": "Crear brief",
