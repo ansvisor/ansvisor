@@ -10805,6 +10805,110 @@
     "viewRow": {
       "failed": "{label} (non riuscito)",
       "warning": "{label} (avviso)"
+    },
+    "targetPrompts": {
+      "title": "Prompt obiettivo",
+      "infoLabel": "Informazioni sui Prompt obiettivo",
+      "info": {
+        "ecommerce": "Le domande che gli acquirenti fanno all'IA e a cui questa pagina dovrebbe rispondere, e se lo fa. I Prompt monitorati compaiono qui quando sono collegati a questa pagina o quando è la pagina più vicina alle loro parole. I Prompt suggeriti corrispondono ai suoi sottotitoli, al suo titolo o alle etichette del catalogo. Nulla attende le risposte dell'IA: la visibilità si riempie man mano che il monitoraggio procede.",
+        "b2b": "Le domande che i responsabili d'acquisto fanno all'IA e a cui questa pagina dovrebbe rispondere, e se lo fa. I Prompt monitorati compaiono qui quando sono collegati a questa pagina o quando è la pagina più vicina alle loro parole. I Prompt suggeriti corrispondono ai suoi sottotitoli o al suo titolo. Nulla attende le risposte dell'IA: la visibilità si riempie man mano che il monitoraggio procede.",
+        "b2c": "Le domande che i clienti fanno all'IA e a cui questa pagina dovrebbe rispondere, e se lo fa. I Prompt monitorati compaiono qui quando sono collegati a questa pagina o quando è la pagina più vicina alle loro parole. I Prompt suggeriti corrispondono ai suoi sottotitoli o al suo titolo. Nulla attende le risposte dell'IA: la visibilità si riempie man mano che il monitoraggio procede.",
+        "app": "Le domande che le persone fanno all'IA su app come la tua e a cui questa pagina dovrebbe rispondere, e se lo fa. I Prompt monitorati compaiono qui quando sono collegati a questa pagina o quando è la pagina più vicina alle loro parole. I Prompt suggeriti corrispondono ai suoi sottotitoli o al suo titolo. Nulla attende le risposte dell'IA: la visibilità si riempie man mano che il monitoraggio procede.",
+        "neutral": "Le domande che le persone fanno all'IA e a cui questa pagina dovrebbe rispondere, e se lo fa. I Prompt monitorati compaiono qui quando sono collegati a questa pagina o quando è la pagina più vicina alle loro parole. I Prompt suggeriti corrispondono ai suoi sottotitoli o al suo titolo. Nulla attende le risposte dell'IA: la visibilità si riempie man mano che il monitoraggio procede."
+      },
+      "loadFailed": "Impossibile caricare i Prompt obiettivo.",
+      "retry": "Riprova",
+      "aimed": {
+        "heading": "Mirati a questa pagina · monitorati",
+        "prompt": "Prompt",
+        "answers": "La pagina risponde?",
+        "visibility": "Visibilità ({days} giorni)",
+        "visibilityLabel": "Informazioni sulla visibilità",
+        "visibilityInfo": "Risposte che citano il tuo brand, su tutte le risposte a questo Prompt su ogni piattaforma negli ultimi {days} giorni. Si riempie man mano che il monitoraggio procede.",
+        "noAnswers": "Ancora nessuna risposta",
+        "source": {
+          "linked": "Collegato a questa pagina",
+          "matched": "Pagina più vicina alle sue parole"
+        },
+        "more": "{count, plural, one {Un altro Prompt è mirato} other {Altri # Prompt sono mirati}} a questa pagina."
+      },
+      "empty": {
+        "noTracked": {
+          "ecommerce": "Non monitori ancora nessun Prompt. Monitora qui sotto una domanda di acquisto suggerita per vedere se questa pagina risponde.",
+          "b2b": "Non monitori ancora nessun Prompt. Monitora qui sotto una domanda di un acquirente suggerita per vedere se questa pagina risponde.",
+          "b2c": "Non monitori ancora nessun Prompt. Monitora qui sotto una domanda di un cliente suggerita per vedere se questa pagina risponde.",
+          "app": "Non monitori ancora nessun Prompt. Monitora qui sotto una domanda suggerita sulla tua app per vedere se questa pagina risponde.",
+          "neutral": "Non monitori ancora nessun Prompt. Monitora qui sotto un Prompt suggerito per vedere se questa pagina risponde."
+        },
+        "none": {
+          "ecommerce": "Nessuno dei tuoi Prompt monitorati è ancora mirato a questa pagina. Monitora qui sotto una domanda di acquisto suggerita, o mira uno dei tuoi a questa pagina.",
+          "b2b": "Nessuno dei tuoi Prompt monitorati è ancora mirato a questa pagina. Monitora qui sotto una domanda di un acquirente suggerita, o mira uno dei tuoi a questa pagina.",
+          "b2c": "Nessuno dei tuoi Prompt monitorati è ancora mirato a questa pagina. Monitora qui sotto una domanda di un cliente suggerita, o mira uno dei tuoi a questa pagina.",
+          "app": "Nessuno dei tuoi Prompt monitorati è ancora mirato a questa pagina. Monitora qui sotto una domanda suggerita sulla tua app, o mira uno dei tuoi a questa pagina.",
+          "neutral": "Nessuno dei tuoi Prompt monitorati è ancora mirato a questa pagina. Monitora un suggerimento qui sotto, o mira uno dei tuoi a questa pagina."
+        }
+      },
+      "answer": {
+        "yes": "Sì",
+        "partly": "In parte",
+        "no": "No",
+        "unknown": "Rifai l’audit per vederlo",
+        "unknownLabel": "Perché non c’è una risposta",
+        "unknownInfo": "Questo audit è di prima che Ansvisor conservasse la struttura della pagina. Rifai l'audit della pagina per vedere se risponde a ogni Prompt.",
+        "underHeading": "{tag} «{heading}»",
+        "intro": "testo iniziale",
+        "rest": "solo nel menu o nel piè di pagina",
+        "notOnPage": "non è nella pagina",
+        "missing": "Manca: {words}",
+        "infoLabel": "Come viene letto",
+        "info": "Letto dalla pagina scaricata da questo audit, in base alle parole del Prompt. Sì: una sezione della pagina ne contiene la maggior parte. In parte: la pagina ne contiene circa la metà, oppure compaiono solo nel menu o nel piè di pagina. No: la pagina non le contiene."
+      },
+      "fix": {
+        "label": "Come rispondere",
+        "ecommerce": "Aggiungi una breve guida all'acquisto sopra o sotto i prodotti: la domanda come sottotitolo e una risposta diretta sotto, con taglie, usi o prezzi dove aiutano.",
+        "b2b": "Aggiungi una sezione con la domanda come sottotitolo e una risposta diretta sotto: per chi è, come funziona e come si confronta, con una prova.",
+        "b2c": "Aggiungi una sezione domande e risposte con la domanda come sottotitolo e una risposta diretta: il prezzo o la fascia di prezzo, le zone servite e come prenotare.",
+        "app": "Aggiungi una sezione con la domanda come sottotitolo e una risposta diretta: come lo fa l'app, in pochi passaggi, con uno screenshot.",
+        "neutral": "Aggiungi una sezione con la domanda come sottotitolo e una risposta diretta nelle prime frasi."
+      },
+      "suggested": {
+        "heading": "Suggeriti · non ancora monitorati",
+        "why": "Perché questa pagina",
+        "demand": "Domanda mensile",
+        "demandLabel": "Informazioni sulla domanda mensile",
+        "demandInfo": "Le ricerche mensili stimate del Prompt, quando note.",
+        "track": "Monitora",
+        "trackLabel": "Informazioni su Monitora",
+        "trackInfo": "Monitora aggiunge il Prompt ai tuoi Prompt monitorati e lo collega a questa pagina. Conta nel limite di Prompt del tuo piano; se il piano è pieno, attende un posto libero.",
+        "reason": {
+          "analytics": "Analytics: i visitatori arrivano su questa pagina per questo",
+          "category": "Categoria del catalogo «{label}»",
+          "product": "Prodotto «{label}»",
+          "topic": "Il suo argomento «{label}» è nei sottotitoli",
+          "heading": "Sottotitolo «{heading}»",
+          "title": "Il titolo della pagina contiene le sue parole",
+          "text": "Il testo della pagina contiene le sue parole"
+        },
+        "empty": "Nessun Prompt suggerito corrisponde ancora a questa pagina.",
+        "open": "Apri i suggerimenti",
+        "more": "Mostra altri {count}",
+        "less": "Mostra meno",
+        "tracked": "Monitorato e collegato a questa pagina.",
+        "trackedWaiting": "Salvato e collegato a questa pagina. Attende un posto libero nel tuo piano.",
+        "trackedNotLinked": "Monitorato, ma non è stato possibile collegarlo a questa pagina.",
+        "trackFailed": "Impossibile monitorare questo Prompt."
+      },
+      "aim": {
+        "button": "Mira a questa pagina",
+        "placeholder": "Scegli un Prompt monitorato",
+        "search": "Cerca Prompt",
+        "empty": "Nessun Prompt trovato.",
+        "aim": "Mira",
+        "cancel": "Annulla",
+        "done": "Mirato a questa pagina.",
+        "already": "Questo Prompt è già mirato a questa pagina.",
+        "failed": "Impossibile mirare questo Prompt a questa pagina."
+      }
     }
   },
   "auditGoogle": {
