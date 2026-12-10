@@ -86,24 +86,18 @@ function agentScripts({ brandId, now }) {
     );
   const asOf = (rows) =>
     rows.reduce((latest, r) => (r.created_at > latest ? r.created_at : latest), '');
-  const runOf = (i) => S.runResults(results, [i]);
-  // The latest check whose answers were in by `at` (each takes under two hours).
-  const checkBefore = (at) => {
-    let i = LATEST;
-    while (i > 1 && ctx.starts[i].getTime() + 2 * HOUR_MS > at.getTime()) i -= 1;
-    return i;
-  };
-
-  // ── Visibility watch: Mondays and Thursdays at 08:00, on the latest check ───
+  // ── Visibility watch: Mondays and Thursdays at 08:00, on the day's check ────
+  // Tracking runs daily, at 06:00: the day's answers are in by 08:00.
   const watchRuns = lastSlots(now, [1, 4], 8, 3).map((slot) => {
-    const i = checkBefore(slot);
-    const now_ = S.brandStats(runOf(i));
-    const before = S.brandStats(runOf(i - 1));
+    const latest = S.lastDays(results, slot, 1);
+    const previous = S.dayOf(results, slot, 1);
+    const now_ = S.brandStats(latest);
+    const before = S.brandStats(previous);
     const moved = PLATFORMS.map((p) => ({
       name: platformName(p.id),
       change:
-        S.brandStats(runOf(i).filter((r) => r.model_used === p.id)).mentionRate -
-        S.brandStats(runOf(i - 1).filter((r) => r.model_used === p.id)).mentionRate,
+        S.brandStats(latest.filter((r) => r.model_used === p.id)).mentionRate -
+        S.brandStats(previous.filter((r) => r.model_used === p.id)).mentionRate,
     })).sort((a, b) => Math.abs(b.change) - Math.abs(a.change))[0];
     const change = Math.round((now_.mentionRate - before.mentionRate) * 10) / 10;
     return {
@@ -111,8 +105,8 @@ function agentScripts({ brandId, now }) {
       trigger: 'schedule',
       at: slot,
       workingMs: 24_000,
-      dataAsOf: asOf(runOf(i)),
-      steps: [read('Read Visibility', 'Latest check', runOf(i).length, 'get_visibility')],
+      dataAsOf: asOf(latest),
+      steps: [read('Read Visibility', 'Latest check', latest.length, 'get_visibility')],
       answer: [
         `**Brewline is named in ${pct(now_.mentionRate)} of AI answers** in this check (${change >= 0 ? '+' : ''}${change} points against the one before). Its AI Visibility Score is ${now_.score}.`,
         '',
@@ -120,26 +114,29 @@ function agentScripts({ brandId, now }) {
           ? `${moved.name} moved most: ${moved.change > 0 ? 'up' : 'down'} ${Math.abs(Math.round(moved.change * 10) / 10)} points.`
           : 'No platform moved by 5 points or more, so there is nothing to act on.',
       ].join('\n'),
-      sources: [{ label: 'Visibility', count: runOf(i).length }],
+      sources: [{ label: 'Visibility', count: latest.length }],
     };
   });
 
   // ── Citation win-back: on a signal; the latest one waits for a draft's OK ───
-  const recent = S.runResults(results, [LATEST - 2, LATEST - 1, LATEST]);
-  const recentIds = new Set(recent.map((r) => r.id));
-  const ownCited = citations.filter(
-    (c) => recentIds.has(c.prompt_result_id) && c.domain === BRAND.domain,
-  ).length;
-  const forumCited = citations.filter(
-    (c) => recentIds.has(c.prompt_result_id) && c.domain === 'brewersforum.example',
-  ).length;
+  // Each read the 9 days up to its run.
+  const doneAt = at(LATEST - 2, 5, 6 * 24 * 60);
+  const waitingAt = at(LATEST, 4, 3 * 60);
+  const doneRows = S.lastDays(results, doneAt, 9);
+  const waitingRows = S.lastDays(results, waitingAt, 9);
+  const cited = (rows, domain) => {
+    const ids = new Set(rows.map((r) => r.id));
+    return citations.filter((c) => ids.has(c.prompt_result_id) && c.domain === domain).length;
+  };
+  const ownCited = cited(doneRows, BRAND.domain);
+  const forumCited = cited(waitingRows, 'brewersforum.example');
   const winbackRuns = [
     {
       key: 'winback:done',
       trigger: 'signal',
-      at: at(LATEST - 2, 5, 6 * 24 * 60),
+      at: doneAt,
       workingMs: 41_000,
-      dataAsOf: asOf(S.runResults(results, [LATEST - 2])),
+      dataAsOf: asOf(doneRows),
       outcome: { outcome: 'improved', confidence: 'medium' },
       steps: [
         read('Read Citations', 'Last 9 days', ownCited, 'get_citations'),
@@ -158,12 +155,12 @@ function agentScripts({ brandId, now }) {
     {
       key: 'winback:waiting',
       trigger: 'signal',
-      at: at(LATEST, 4, 3 * 60),
+      at: waitingAt,
       workingMs: 33_000,
-      dataAsOf: asOf(runOf(LATEST)),
+      dataAsOf: asOf(waitingRows),
       steps: [read('Read Citations', 'Last 9 days', forumCited, 'get_citations')],
       answer: [
-        `brewersforum.example is cited ${forumCited} times in answers to your prompts over the last three checks, but its threads link to other roasters, not to brewline.example.`,
+        `brewersforum.example is cited ${forumCited} times in answers to your prompts over the last 9 days, but its threads link to other roasters, not to brewline.example.`,
         '',
         'A short FAQ on cold brew at home would give those threads a page of yours to link to. I wrote it and need your OK to save it as a draft in Content.',
       ].join('\n'),
@@ -188,12 +185,11 @@ function agentScripts({ brandId, now }) {
     },
   ];
 
-  // ── Competitor watch: Mondays at 09:00, on the last two checks ─────────────
+  // ── Competitor watch: Mondays at 09:00, on the last 7 days ─────────────────
   const leaderOf = (rows) =>
     [...S.competitorStats(rows).values()].sort((a, b) => b.mentionRate - a.mentionRate)[0];
   const competitorRuns = lastSlots(now, [1], 9, 2).map((slot) => {
-    const i = checkBefore(slot);
-    const rows = S.runResults(results, [i - 1, i]);
+    const rows = S.lastDays(results, slot, 7);
     const leader = leaderOf(rows);
     const own = S.brandStats(rows);
     return {
@@ -220,8 +216,7 @@ function agentScripts({ brandId, now }) {
 
   // ── Weekly report: Fridays at 16:00, paused by hand after two of them ──────
   const reportRuns = lastSlots(now, [5], 16, 2, 1).map((slot) => {
-    const i = checkBefore(slot);
-    const rows = S.runResults(results, [i - 1, i]);
+    const rows = S.lastDays(results, slot, 7);
     const own = S.brandStats(rows);
     return {
       key: `report:${slot.toISOString().slice(0, 10)}`,

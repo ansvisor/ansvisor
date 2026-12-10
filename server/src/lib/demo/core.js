@@ -11,7 +11,11 @@
  * by the same functions the nightly run calls; nothing here writes one.
  *
  * Lean on purpose, as every no-card signup gets a demo: 12 prompts, 4
- * engines, a run every 3 days over a month (480 short answers).
+ * engines and 30 days of answers (1,440 short ones), as tracking runs daily.
+ * The month's runs, every 3 days, anchor the Action Center's story and when
+ * Chat and the agents were asked; the other days (FILL_DAYS) are tracked as
+ * any day is, so the daily views (Visibility › Lost's day and 7 days) have
+ * every day.
  */
 
 import supabaseAdmin from '../../config/supabase.js';
@@ -44,6 +48,21 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Tracked runs, every RUN_EVERY_DAYS days back from the latest. */
 export const RUNS = 10;
 export const RUN_EVERY_DAYS = 3;
+/** The days tracked, the latest run's day included. */
+export const TRACKED_DAYS = 30;
+/** The days from the first run to the latest. */
+const SPAN_DAYS = (RUNS - 1) * RUN_EVERY_DAYS;
+/**
+ * The tracked days that aren't a run's (days before the latest run's day),
+ * the earliest first. Their answers come after the runs' in `results`, so
+ * runResults (stats.js) still slices a run's own.
+ */
+export const FILL_DAYS = Array.from(
+  { length: TRACKED_DAYS },
+  (_, i) => TRACKED_DAYS - 1 - i,
+).filter((daysAgo) => daysAgo > SPAN_DAYS || daysAgo % RUN_EVERY_DAYS !== 0);
+/** The answers of one day's tracking: every prompt on every engine. */
+export const ANSWERS_PER_RUN = PROMPTS.length * PLATFORMS.length;
 /** When the nightly run starts (UTC hour), as the self-hosted cron's default. */
 const RUN_HOUR_UTC = 6;
 /** Seconds between two answers of a run: 48 answers take 20 minutes. */
@@ -61,6 +80,62 @@ const FANOUT_EVERY_RUNS = 7;
 const REGION = 'US';
 const LOCATION_CODE = 2840;
 const SEED = 'brewline';
+
+/**
+ * Visibility › Lost's story. With answers every day, random ones seldom
+ * leave Brewline out of a prompt's answers for a whole week, so a few
+ * prompts on one engine are written to. Weeks count back from the latest
+ * day: 0 is the last 7 days, 1 the 7 before, 2 the 7 before those.
+ * - gone: first in weeks 1 and 2, without `lead`; in week 0 never named, and
+ *   `lead` first. Lost lists it as gone, `lead` in its place.
+ * - dropped: the same, but named third in week 0, behind `lead`.
+ * - back: first in week 2, never named in week 1, first again in week 0: won back.
+ */
+export const LOST_SCRIPT = [
+  { prompt: 'espresso', platform: 'chatgpt-web', kind: 'gone', lead: 'northbound' },
+  { prompt: 'single-origin', platform: 'google-aimode', kind: 'gone', lead: 'northbound' },
+  { prompt: 'buy-online', platform: 'gemini-web', kind: 'gone', lead: 'kettle' },
+  { prompt: 'decaf', platform: 'chatgpt-web', kind: 'dropped', lead: 'northbound' },
+  { prompt: 'gift', platform: 'google-aio', kind: 'back' },
+  { prompt: 'worth-it', platform: 'google-aimode', kind: 'back' },
+];
+
+/**
+ * The Action Center's weak prompts (its prompt_visibility_gap action) stay
+ * weak: named on ChatGPT alone in the 7 days before the action was raised
+ * and in the 7 after it was closed (days before the latest run), so it
+ * measures no meaningful change, as the demo shows one action that didn't
+ * move its numbers (action-center.js ACTION_PLAN, weak-prompts).
+ */
+export const FLAT_SCRIPT = {
+  prompts: ['best-subscriptions', 'low-acid'],
+  platform: 'chatgpt-web',
+  days: [
+    [19, 25],
+    [8, 14],
+  ],
+};
+
+/**
+ * How LOST_SCRIPT and FLAT_SCRIPT write a prompt's answer on one engine,
+ * `daysAgo` days before the latest run: where Brewline is named (`first`,
+ * `third` or `absent`), the competitor named first, and the one left out.
+ * Null when the answer is left to chance.
+ */
+export function scriptedAnswer(promptKey, platformId, daysAgo) {
+  if (
+    FLAT_SCRIPT.prompts.includes(promptKey) &&
+    FLAT_SCRIPT.days.some(([from, to]) => daysAgo >= from && daysAgo <= to)
+  ) {
+    return { brand: platformId === FLAT_SCRIPT.platform ? 'first' : 'absent' };
+  }
+  const line = LOST_SCRIPT.find((l) => l.prompt === promptKey && l.platform === platformId);
+  const week = Math.floor(daysAgo / 7);
+  if (!line || week > 2) return null;
+  if (line.kind === 'back') return { brand: week === 1 ? 'absent' : 'first' };
+  if (week > 0) return { brand: 'first', without: line.lead };
+  return { brand: line.kind === 'gone' ? 'absent' : 'third', lead: line.lead };
+}
 
 /** How much more (or less) often a prompt's answers name Brewline. */
 const PROMPT_BIAS = {
@@ -98,11 +173,9 @@ export function latestRunStart(now) {
   return day;
 }
 
-/** When the demo's first answer was given: the first run's first answer. */
+/** When the demo's first answer was given: the first tracked day's first answer. */
 export function firstAnswerAt(now) {
-  return new Date(
-    latestRunStart(now).getTime() - (RUNS - 1) * RUN_EVERY_DAYS * DAY_MS + ANSWER_GAP_MS,
-  );
+  return new Date(latestRunStart(now).getTime() - (TRACKED_DAYS - 1) * DAY_MS + ANSWER_GAP_MS);
 }
 
 function priceText(amount) {
@@ -179,20 +252,32 @@ function answerProducts(prompt, { brandNamed, competitorsNamed }, rng) {
  * One tracked answer: what the engine returned, in its own shape, before
  * tracking parses it.
  */
-function rawAnswer(prompt, platform, { run, progress, index }) {
-  const rng = seededRandom(`${SEED}:${run}:${prompt.key}:${platform.id}`);
+function rawAnswer(prompt, platform, { run, seed, daysAgo, progress, index }) {
+  const rng = seededRandom(`${SEED}:${seed}:${prompt.key}:${platform.id}`);
+  const script = scriptedAnswer(prompt.key, platform.id, daysAgo);
 
   const mentionChance =
     platform.mention[0] +
     (platform.mention[1] - platform.mention[0]) * progress +
     (PROMPT_BIAS[prompt.key] ?? 0);
-  const brandNamed = Boolean(prompt.namesBrand) || rng.chance(mentionChance);
+  const brandNamed = script
+    ? script.brand !== 'absent'
+    : Boolean(prompt.namesBrand) || rng.chance(mentionChance);
   const competitorsNamed = COMPETITORS.filter(
-    (c) => (prompt.namesBrand && c.key === 'northbound') || rng.chance(c.presence),
+    (c) =>
+      c.key !== script?.without &&
+      (c.key === script?.lead ||
+        (prompt.namesBrand && c.key === 'northbound') ||
+        rng.chance(c.presence)),
   );
-  // An answer names two brands at least.
+  // An answer names two brands at least; Brewline named third, two rivals before it.
   for (const competitor of COMPETITORS) {
-    if (competitorsNamed.length + (brandNamed ? 1 : 0) >= 2) break;
+    const enough =
+      script?.brand === 'third'
+        ? competitorsNamed.length >= 2
+        : competitorsNamed.length + (brandNamed ? 1 : 0) >= 2;
+    if (enough) break;
+    if (competitor.key === script?.without) continue;
     if (!competitorsNamed.includes(competitor)) competitorsNamed.push(competitor);
   }
 
@@ -204,22 +289,37 @@ function rawAnswer(prompt, platform, { run, progress, index }) {
 
   let named = rng
     .shuffle(competitorsNamed)
-    .map((c) => ({ name: c.name, trait: rng.pick(c.traits) }));
+    .map((c) => ({ key: c.key, name: c.name, trait: rng.pick(c.traits) }));
+  if (script?.lead) {
+    named = [
+      ...named.filter((c) => c.key === script.lead),
+      ...named.filter((c) => c.key !== script.lead),
+    ];
+  }
   if (brandNamed) {
     const own = { name: BRAND.name, trait: rng.pick(BRAND_TRAITS[sentiment]) };
     // Named first more often as the month goes on: the demo's visibility climbs.
-    const at = rng.chance(0.25 + 0.35 * progress) ? 0 : rng.int(0, named.length);
+    let at;
+    if (script?.brand === 'first') at = 0;
+    else if (script?.brand === 'third') at = 2;
+    else at = rng.chance(0.25 + 0.35 * progress) ? 0 : rng.int(0, named.length);
     named = [...named.slice(0, at), own, ...named.slice(at)];
   }
 
   const sources = answerSources(prompt, platform, { brandNamed, competitorsNamed, progress }, rng);
   const raw = { text: answerText(prompt, named, rng), sources };
 
-  if (platform.fanout && (run + index) % FANOUT_EVERY_RUNS === 0) {
+  // On the month's runs only, so the demo keeps the sample of searches it had.
+  if (platform.fanout && run !== null && (run + index) % FANOUT_EVERY_RUNS === 0) {
     raw.searchQueries = rng.shuffle(prompt.searches).slice(0, rng.int(1, prompt.searches.length));
   }
 
-  if (prompt.shopping && run >= RUNS - SHOPPING_RUNS && CARD_PLATFORMS.has(platform.id)) {
+  // Since the first of the last SHOPPING_RUNS runs, the days between them too.
+  if (
+    prompt.shopping &&
+    daysAgo <= (SHOPPING_RUNS - 1) * RUN_EVERY_DAYS &&
+    CARD_PLATFORMS.has(platform.id)
+  ) {
     const products = rng.chance(0.75)
       ? answerProducts(prompt, { brandNamed, competitorsNamed }, rng)
       : [];
@@ -245,8 +345,8 @@ export function coreRows({ brandId, now }) {
     { length: RUNS },
     (_, i) => new Date(latest.getTime() - (RUNS - 1 - i) * RUN_EVERY_DAYS * DAY_MS),
   );
-  // The brand was set up a few days before its first run.
-  const since = new Date(runStarts[0].getTime() - 5 * DAY_MS).toISOString();
+  // The brand was set up a few days before its first answers.
+  const since = new Date(firstAnswerAt(now).getTime() - 5 * DAY_MS).toISOString();
 
   const brand = {
     name: BRAND.name,
@@ -335,20 +435,44 @@ export function coreRows({ brandId, now }) {
     };
   });
 
+  // The runs, then the days between them: each day's tracking, keyed as the
+  // run it is (`3`) or the day it fills (`d4`, four days before the latest).
+  const days = [
+    ...runStarts.map((startedAt, run) => ({
+      run,
+      key: String(run),
+      startedAt,
+      daysAgo: (RUNS - 1 - run) * RUN_EVERY_DAYS,
+    })),
+    ...FILL_DAYS.map((daysAgo) => ({
+      run: null,
+      key: `d${daysAgo}`,
+      startedAt: new Date(latest.getTime() - daysAgo * DAY_MS),
+      daysAgo,
+    })),
+  ];
+
   const runs = [];
   const results = [];
   const citations = [];
   const shoppingCards = [];
-  runStarts.forEach((startedAt, run) => {
-    const progress = run / (RUNS - 1);
+  days.forEach(({ run, key, startedAt, daysAgo }) => {
+    // The days before the first run are as the first run.
+    const progress = Math.max(0, SPAN_DAYS - daysAgo) / SPAN_DAYS;
     let at = startedAt.getTime();
     for (const [index, prompt] of PROMPTS.entries()) {
       for (const platform of PLATFORMS) {
         at += ANSWER_GAP_MS;
         const createdAt = new Date(at).toISOString();
-        const resultId = id(`result:${run}:${prompt.key}:${platform.id}`);
+        const resultId = id(`result:${key}:${prompt.key}:${platform.id}`);
         const promptId = id(`prompt:${prompt.key}`);
-        const { raw, sentiment } = rawAnswer(prompt, platform, { run, progress, index });
+        const { raw, sentiment } = rawAnswer(prompt, platform, {
+          run,
+          seed: key,
+          daysAgo,
+          progress,
+          index,
+        });
         const aiResponse = parseScraperResponse(raw, platform.id);
         const metrics = parseResponse(aiResponse, brandInfo, sentiment, tracked);
         results.push({
@@ -381,17 +505,18 @@ export function coreRows({ brandId, now }) {
     }
     const completedAt = new Date(at + 2 * 60 * 1000).toISOString();
     runs.push({
-      id: id(`run:${run}`),
+      id: id(`run:${key}`),
       brand_id: brandId,
       source: 'cron',
       started_at: startedAt.toISOString(),
       completed_at: completedAt,
-      result_count: PROMPTS.length * PLATFORMS.length,
+      result_count: ANSWERS_PER_RUN,
       created_at: startedAt.toISOString(),
     });
   });
 
-  const lastChecked = runs.at(-1).completed_at;
+  // The latest run's: the runs come first, in order.
+  const lastChecked = runs[RUNS - 1].completed_at;
   const platforms = PLATFORMS.map((p) => ({
     id: id(`platform:${p.id}`),
     brand_id: brandId,
