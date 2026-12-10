@@ -8575,7 +8575,13 @@
       "usageCap": "플랜의 AI 사용량을 사용합니다. 실행당 월간 AI 한도의 최대 {cap}입니다.",
       "usageAverage": "최근 30일 동안 실행당 약 {average}를 사용했습니다.",
       "ownKey": "플랜의 AI 사용량이 아니라 회원님의 {provider} 키로 청구됩니다.",
-      "cancel": "취소"
+      "cancel": "취소",
+      "estimate": "예상: 월간 AI 한도의 약 {estimate}",
+      "estimateLabel": "예상치 계산 방식",
+      "estimateTip": "{runs, plural, other {지금 실행은(는) 실행 #회를 대기열에 넣습니다(브랜드마다 1회).}} 실행마다 평균보다 많거나 적게 사용할 수 있습니다.",
+      "noEstimate": "아직 예상치가 없습니다. 참고할 최근 30일간의 실행이 없습니다.",
+      "left": "월간 AI 한도가 {left} 남아 있습니다.",
+      "leftShort": "월간 AI 한도가 {left}만 남아 예상치보다 적습니다."
     },
     "skills": {
       "winback": "손실된 인용 되찾기",

@@ -8609,7 +8609,13 @@
       "usageCap": "Consuma l'utilizzo IA del tuo piano: al massimo il {cap} del limite mensile IA per esecuzione.",
       "usageAverage": "Le sue esecuzioni hanno usato circa il {average} ciascuna negli ultimi 30 giorni.",
       "ownKey": "Fatturato sulla tua chiave {provider}, non sull'utilizzo IA del piano.",
-      "cancel": "Annulla"
+      "cancel": "Annulla",
+      "estimate": "Stima: circa il {estimate} del limite mensile IA",
+      "estimateLabel": "Come viene calcolata la stima",
+      "estimateTip": "{runs, plural, one {Esegui ora avvia un'esecuzione.} other {Esegui ora avvia # esecuzioni, una per brand.}} Un'esecuzione può usare più o meno della media.",
+      "noEstimate": "Ancora nessuna stima: non ha esecuzioni negli ultimi 30 giorni su cui basarsi.",
+      "left": "Resta il {left} del limite mensile IA.",
+      "leftShort": "Resta solo il {left} del limite mensile IA, meno della stima."
     },
     "skills": {
       "winback": "Recupera le citazioni perse",

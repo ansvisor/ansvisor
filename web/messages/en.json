@@ -8240,7 +8240,13 @@
       "usageCap": "Uses your plan's AI usage: at most {cap} of your monthly AI limit a run.",
       "usageAverage": "Its runs used about {average} each over the last 30 days.",
       "ownKey": "Billed to your {provider} key, not your plan's AI usage.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "estimate": "Estimate: about {estimate} of your monthly AI limit",
+      "estimateLabel": "How the estimate is made",
+      "estimateTip": "{runs, plural, one {Run now queues one run.} other {Run now queues # runs, one a brand.}} A run can use more or less than the average.",
+      "noEstimate": "No estimate yet: it has no runs in the last 30 days to go by.",
+      "left": "{left} of your monthly AI limit is left.",
+      "leftShort": "Only {left} of your monthly AI limit is left, less than the estimate."
     },
     "skills": {
       "winback": "Win back lost citations",

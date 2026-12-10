@@ -8594,7 +8594,13 @@
       "usageCap": "Zużywa limit AI Twojego planu: maksymalnie {cap} miesięcznego limitu AI na uruchomienie.",
       "usageAverage": "W ciągu ostatnich 30 dni każde jego uruchomienie zużyło około {average}.",
       "ownKey": "Rozliczane na Twoim kluczu {provider}, a nie z limitu AI Twojego planu.",
-      "cancel": "Anuluj"
+      "cancel": "Anuluj",
+      "estimate": "Szacunek: około {estimate} miesięcznego limitu AI",
+      "estimateLabel": "Jak liczony jest szacunek",
+      "estimateTip": "{runs, plural, one {Uruchom teraz dodaje jedno uruchomienie.} few {Uruchom teraz dodaje # uruchomienia, po jednym na markę.} many {Uruchom teraz dodaje # uruchomień, po jednym na markę.} other {Uruchom teraz dodaje # uruchomienia, po jednym na markę.}} Jedno uruchomienie może zużyć więcej lub mniej niż średnia.",
+      "noEstimate": "Brak szacunku: w ciągu ostatnich 30 dni nie było uruchomień, na których można by się oprzeć.",
+      "left": "Pozostało {left} miesięcznego limitu AI.",
+      "leftShort": "Pozostało tylko {left} miesięcznego limitu AI, mniej niż szacunek."
     },
     "skills": {
       "winback": "Odzyskaj utracone cytowania",

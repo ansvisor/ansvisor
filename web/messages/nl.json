@@ -8600,7 +8600,13 @@
       "usageCap": "Verbruikt het AI-gebruik van uw abonnement: hoogstens {cap} van uw maandelijkse AI-limiet per uitvoering.",
       "usageAverage": "Zijn uitvoeringen gebruikten de afgelopen 30 dagen elk ongeveer {average}.",
       "ownKey": "Gefactureerd via uw {provider}-sleutel, niet via het AI-gebruik van uw abonnement.",
-      "cancel": "Annuleren"
+      "cancel": "Annuleren",
+      "estimate": "Schatting: ongeveer {estimate} van uw maandelijkse AI-limiet",
+      "estimateLabel": "Hoe de schatting tot stand komt",
+      "estimateTip": "{runs, plural, one {Nu uitvoeren start één uitvoering.} other {Nu uitvoeren start # uitvoeringen, één per merk.}} Een uitvoering kan meer of minder dan het gemiddelde gebruiken.",
+      "noEstimate": "Nog geen schatting: er zijn geen uitvoeringen uit de afgelopen 30 dagen om op te baseren.",
+      "left": "Er is nog {left} van uw maandelijkse AI-limiet over.",
+      "leftShort": "Er is nog maar {left} van uw maandelijkse AI-limiet over, minder dan de schatting."
     },
     "skills": {
       "winback": "Verloren citaten herwinnen",

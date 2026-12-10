@@ -8548,7 +8548,13 @@
       "usageCap": "消耗您套餐的 AI 用量：每次运行最多占每月 AI 额度的 {cap}。",
       "usageAverage": "过去 30 天内，每次运行约消耗 {average}。",
       "ownKey": "费用计入您的 {provider} 密钥，而非套餐的 AI 用量。",
-      "cancel": "取消"
+      "cancel": "取消",
+      "estimate": "估算：约占每月 AI 额度的 {estimate}",
+      "estimateLabel": "估算方式",
+      "estimateTip": "{runs, plural, other {立即运行会排入 # 次运行，每个品牌一次。}}每次运行的用量可能高于或低于平均值。",
+      "noEstimate": "暂无估算：过去 30 天内没有可参考的运行。",
+      "left": "每月 AI 额度还剩 {left}。",
+      "leftShort": "每月 AI 额度仅剩 {left}，低于估算。"
     },
     "skills": {
       "winback": "赢回丢失的引用",

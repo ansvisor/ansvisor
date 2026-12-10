@@ -8610,7 +8610,13 @@
       "usageCap": "Verbraucht die KI-Nutzung Ihres Tarifs: höchstens {cap} Ihres monatlichen KI-Limits pro Durchlauf.",
       "usageAverage": "Seine Durchläufe haben in den letzten 30 Tagen jeweils etwa {average} verbraucht.",
       "ownKey": "Wird über Ihren {provider}-Schlüssel abgerechnet, nicht über die KI-Nutzung Ihres Tarifs.",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "estimate": "Schätzung: etwa {estimate} Ihres monatlichen KI-Limits",
+      "estimateLabel": "Wie die Schätzung entsteht",
+      "estimateTip": "{runs, plural, one {Jetzt ausführen startet einen Durchlauf.} other {Jetzt ausführen startet # Durchläufe, einen pro Marke.}} Ein Durchlauf kann mehr oder weniger als der Durchschnitt verbrauchen.",
+      "noEstimate": "Noch keine Schätzung: Es gibt keine Durchläufe aus den letzten 30 Tagen als Grundlage.",
+      "left": "{left} Ihres monatlichen KI-Limits sind noch übrig.",
+      "leftShort": "Nur noch {left} Ihres monatlichen KI-Limits übrig, weniger als die Schätzung."
     },
     "skills": {
       "winback": "Verlorene Zitierungen zurückgewinnen",

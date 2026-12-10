@@ -8599,7 +8599,13 @@
       "usageCap": "プランのAI利用枠を使用します。1回の実行で月間AI利用枠の最大{cap}です。",
       "usageAverage": "過去30日間、1回の実行あたり約{average}を使用しました。",
       "ownKey": "プランのAI利用枠ではなく、お客様の{provider}キーに請求されます。",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "estimate": "見積もり：月間AI利用枠の約{estimate}",
+      "estimateLabel": "見積もりの算出方法",
+      "estimateTip": "{runs, plural, other {今すぐ実行で#回の実行がキューに入ります（ブランドごとに1回）。}}1回の実行で平均より多く、または少なく使用することがあります。",
+      "noEstimate": "まだ見積もりはありません。参考にできる過去30日間の実行がありません。",
+      "left": "月間AI利用枠の残りは{left}です。",
+      "leftShort": "月間AI利用枠の残りは{left}のみで、見積もりを下回っています。"
     },
     "skills": {
       "winback": "失われた引用を取り戻す",

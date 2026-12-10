@@ -8613,7 +8613,13 @@
       "usageCap": "Utilise l'usage IA de votre forfait : au plus {cap} de votre limite mensuelle d'IA par exécution.",
       "usageAverage": "Ses exécutions ont utilisé environ {average} chacune ces 30 derniers jours.",
       "ownKey": "Facturé sur votre clé {provider}, pas sur l'usage IA de votre forfait.",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "estimate": "Estimation : environ {estimate} de votre limite mensuelle d'IA",
+      "estimateLabel": "Comment l'estimation est calculée",
+      "estimateTip": "{runs, plural, one {Exécuter maintenant lance une exécution.} other {Exécuter maintenant lance # exécutions, une par marque.}} Une exécution peut utiliser plus ou moins que la moyenne.",
+      "noEstimate": "Pas encore d'estimation : aucune exécution ces 30 derniers jours sur laquelle s'appuyer.",
+      "left": "Il reste {left} de votre limite mensuelle d'IA.",
+      "leftShort": "Il ne reste que {left} de votre limite mensuelle d'IA, moins que l'estimation."
     },
     "skills": {
       "winback": "Récupérer les Citations perdues",
