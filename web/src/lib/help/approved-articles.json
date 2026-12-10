@@ -499,7 +499,14 @@
         "internal links",
         "failing checks",
         "target urls",
-        "link from"
+        "link from",
+        "ai traffic",
+        "ai visits",
+        "google analytics",
+        "key events",
+        "engaged sessions",
+        "bridge links",
+        "product pages"
       ],
       "synonyms": [
         "steps",
@@ -521,6 +528,10 @@
         {
           "heading": "Tasks for a topic",
           "text": "A topic action's tasks name its prompts: the first three, and how many more. A page to write gets **Where** \"New page · suggested address\", such as /guides/cold-brew. **Why** says no page on your site is linked to those prompts yet and, when one of your pages comes close, names it so you can check it first. A task links that page to the new one.\n\nThe address uses the folder your site keeps such pages in, such as /blog, else one that fits the page and the **Site type** in the brand settings. The brief plans its shape, such as a comparison table or steps in order. The draft asks for the proof your kind of site needs: products and prices for a store, who it's for and a customer example for B2B, price, where it's available and how to book for a B2C service, screenshots for an app."
+        },
+        {
+          "heading": "Tasks for an AI traffic action",
+          "text": "An action about AI visits names its pages by path, and what the night measured on them:\n\n- **AI visits**: how the first page's AI visits moved, such as \"fell from 40 to 12\", and the platforms that sent most of them.\n- **Google Analytics**: the share of AI visits that engaged and the key events per 100 visits, next to the whole site's. A page only the tracking snippet measures shows its visits only.\n- **Prompts**: the prompts whose **Target URLs** include the pages. For product pages, the prompts each product is asked in most.\n- **Bridge links**: each suggested link, the page it goes on, the page it points to, its link text and why.\n\nThese come from what **AI Referral Traffic** and Google Analytics already counted: nothing is fetched again. An AI traffic action whose tasks can't name a page stays a signal."
         },
         {
           "heading": "Tasks for a technical fix",
