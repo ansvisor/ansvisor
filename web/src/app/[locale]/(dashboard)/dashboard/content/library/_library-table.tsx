@@ -48,6 +48,7 @@ import {
   DraftMethodBadge,
   DraftStatusBadge,
 } from '@/components/content/draft-badges';
+import { ClientApprovalBadge } from '@/components/content/client-approval';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { assigneeLabel, labelInitials } from '@/lib/action-center/display';
 import {
@@ -239,6 +240,8 @@ export function LibraryTable({
                   ) : (
                     <DraftStatusBadge status={draft.status} />
                   )}
+                  {/* The client's latest answer (00606), beside the status it never changes. */}
+                  {draft.clientApproval && <ClientApprovalBadge approval={draft.clientApproval} />}
                   {sent && <CmsStatusMark status={sent} />}
                 </span>
                 {shopping && <ShoppingPathMark shopping={draft.shopping} />}

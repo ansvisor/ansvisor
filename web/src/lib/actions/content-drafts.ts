@@ -155,6 +155,7 @@ import { refreshYears } from '@/lib/content/current-year';
 import { withContentDom } from '@/lib/content/server-dom';
 import { readDraftBriefWith, readDraftSourcesWith } from '@/lib/content/draft-reads';
 import { actionCodeNo } from '@/lib/action-center/action-ref';
+import { latestApprovals, type ClientApproval } from '@/lib/content/client-approval';
 
 /** The number a draft's action's code shows ("03", actionCodeNo), as its "AC-{no}" chips read it. */
 const draftActionNo = (action: { action_no: number; brand_no?: number | null }) =>
@@ -235,6 +236,50 @@ async function readShoppingChecks(
   return checks;
 }
 
+/** The newest client answers (00606) the Library reads for a brand: about one per draft answered. */
+const APPROVALS_READ = 1000;
+
+/**
+ * Each of the brand's drafts' latest client answer (00606), by draft id, in
+ * one read of its newest answers through the member's session. Read apart
+ * from the drafts, so the Library still lists them when the answers can't
+ * be read (00606 not applied yet, or a read that fails): none is then shown.
+ */
+async function readClientApprovals(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+): Promise<Map<string, ClientApproval>> {
+  try {
+    const { data, error } = await supabase
+      .from('content_client_reviews')
+      .select('draft_id, decision, created_at, content_drafts!inner(brand_id)')
+      .eq('content_drafts.brand_id', brandId)
+      .order('created_at', { ascending: false })
+      .limit(APPROVALS_READ);
+    return error ? new Map() : latestApprovals(data ?? []);
+  } catch {
+    return new Map();
+  }
+}
+
+/** A draft's latest client answer (00606), as readClientApprovals reads it: null for none. */
+async function readClientApproval(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+): Promise<ClientApproval | null> {
+  try {
+    const { data, error } = await supabase
+      .from('content_client_reviews')
+      .select('draft_id, decision, created_at')
+      .eq('draft_id', id)
+      .order('created_at', { ascending: false })
+      .limit(1);
+    return error ? null : (latestApprovals(data ?? []).get(id) ?? null);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The brand's drafts for the Library, the latest LIBRARY_LIMIT, with who
  * started each, and each tab's count of all its drafts.
@@ -256,7 +301,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
   const rows = draftsRes.data ?? [];
   const me = userRes.data.user?.id ?? null;
 
-  const [people, checks] = await Promise.all([
+  const [people, checks, approvals] = await Promise.all([
     // A profile is readable only by its owner, so other members are named
     // through the same reader as Action Center's assignees.
     readAssignees(
@@ -268,6 +313,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
       supabase,
       rows.flatMap((row) => (row.shopping_built ? [row.id] : [])),
     ),
+    readClientApprovals(supabase, brandId),
   ]);
 
   const drafts = rows.map(
@@ -291,6 +337,7 @@ export async function getContentDrafts(brandId: string): Promise<ContentLibrary>
         row.action_id && row.actions
           ? { id: row.action_id, number: draftActionNo(row.actions) }
           : null,
+      clientApproval: approvals.get(row.id) ?? null,
     }),
   );
   // Under the cap the rows are every draft; at it, each tab is counted on its own.
@@ -369,7 +416,7 @@ export async function getContentDraft(id: string): Promise<ContentDraft | null> 
   // Who reads it: whether the chat that made it is theirs (W4-16). The
   // brand's banned phrases, through the draft (its brand, as the member may
   // read it): a read that fails leaves the rule out, never the draft.
-  const [userRes, read, contentRules, opening] = await Promise.all([
+  const [userRes, read, contentRules, opening, clientApproval] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from('content_drafts').select(DRAFT_COLUMNS).eq('id', id).maybeSingle(),
     supabase
@@ -382,6 +429,7 @@ export async function getContentDraft(id: string): Promise<ContentDraft | null> 
         () => [],
       ),
     readOpening(supabase, id),
+    readClientApproval(supabase, id),
   ]);
   // The web ahead of 00448: the draft without it, as not left out.
   const { data, error } = missingSchemaLeftOut(read.error)
@@ -425,6 +473,7 @@ export async function getContentDraft(id: string): Promise<ContentDraft | null> 
     schemaLeftOut: 'schema_left_out' in data && data.schema_left_out === true,
     bannedPhrases: contentRules,
     ...opening,
+    clientApproval,
   };
 }
 

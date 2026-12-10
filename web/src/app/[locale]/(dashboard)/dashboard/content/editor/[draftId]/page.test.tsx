@@ -226,6 +226,15 @@ vi.mock('@/lib/download', () => ({ saveBlob }));
 const readDraftCms = vi.hoisted(() => vi.fn(async () => null as unknown));
 const sendPagesToCms = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/content/cms-send-client', () => ({ readDraftCms, sendPagesToCms }));
+// Client approval (00606): the draft's answers and links, none unless a test says.
+const getDraftClientReviews = vi.hoisted(() => vi.fn(async (): Promise<unknown[]> => []));
+const getDraftShareLinks = vi.hoisted(() => vi.fn(async (): Promise<unknown[]> => []));
+vi.mock('@/lib/actions/content-share', () => ({
+  getDraftClientReviews,
+  getDraftShareLinks,
+  createDraftShareLink: vi.fn(),
+  revokeDraftShareLink: vi.fn(),
+}));
 // The brand's Webflow connection (#1331, phase 2): none here.
 vi.mock('@/lib/webflow-client', () => ({
   readWebflow: async () => ({ ok: true, configured: false, connection: null }),
@@ -587,6 +596,41 @@ describe('the content editor', () => {
     expect(container.querySelector('[role="toolbar"]')!.textContent).toContain(
       '0 / 960–1,440 characters · 0 words',
     );
+  });
+
+  it('shows the client’s latest answer beside the status, and its answers on a click (00606)', async () => {
+    getDraftClientReviews.mockResolvedValue([
+      {
+        id: 'r1',
+        decision: 'changes_requested',
+        comment: 'Shorten the intro.',
+        reviewerName: null,
+        createdAt: '2026-12-10T09:00:00Z',
+      },
+    ]);
+    getContentDraft.mockResolvedValue(
+      draft({ clientApproval: { decision: 'approved', at: '2026-12-09T09:00:00Z' } }),
+    );
+    await renderPage();
+    const [, tags] = container.querySelector('header')!.children;
+    const badge = tags.querySelector<HTMLButtonElement>('[data-testid="client-approval-badge"]')!;
+    expect(badge.textContent).toBe('Approved');
+    expect(button('Share for approval')).toBeDefined();
+
+    await act(async () => badge.click());
+    expect(getDraftClientReviews).toHaveBeenCalledWith('d1');
+    expect(document.querySelector('[data-testid="client-answers"]')!.textContent).toContain(
+      'Shorten the intro.',
+    );
+    // The newer answer read in the dialog takes the badge's place.
+    expect(badge.textContent).toBe('Changes requested');
+  });
+
+  it('shows no client badge without an answer, and no approval link to a member', async () => {
+    getContentDraft.mockResolvedValue(draft());
+    await renderPage('analyst');
+    expect(container.querySelector('[data-testid="client-approval-badge"]')).toBeNull();
+    expect(button('Share for approval')).toBeUndefined();
   });
 
   describe('the page type', () => {

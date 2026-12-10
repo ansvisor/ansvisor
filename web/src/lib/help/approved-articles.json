@@ -3818,7 +3818,7 @@
         "finish a page"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -3830,7 +3830,11 @@
         },
         {
           "heading": "The header",
-          "text": "Beside the back arrow, **+** (New content) starts another page. The header shows the title, which you can click to rename the page, whether your changes are saved and, after **Saved**, the month's AI usage as a small ring (for example **AI 4.7%**; click it for this page's share). Under them come the page type, the author, the method and status, a **Rules** chip with how many rules the page meets now (for example **13/15 rules**; click it to open the rules) and the **Quality** score. On a page that optimizes a live one, a chip counts the cited passages kept. A draft from the Action Center ends the row with **From Action AC-…**, which opens its action.\n\nOn the right are **Next** (hover it for the step) and the buttons **History**, **Copy HTML**, **Export**, **Send to CMS** (the paper-plane icon, for admins and managers) and **Mark ready**."
+          "text": "Beside the back arrow, **+** (New content) starts another page. The header shows the title, which you can click to rename the page, whether your changes are saved and, after **Saved**, the month's AI usage as a small ring (for example **AI 4.7%**; click it for this page's share). Under them come the page type, the author, the method and status, a **Rules** chip with how many rules the page meets now (for example **13/15 rules**; click it to open the rules) and the **Quality** score. On a page that optimizes a live one, a chip counts the cited passages kept. A draft from the Action Center ends the row with **From Action AC-…**, which opens its action."
+        },
+        {
+          "heading": "Header buttons",
+          "text": "On the right are **Next** (hover it for the step) and the buttons **History**, **Copy HTML**, **Export**, **Send to CMS** (the paper-plane icon, for admins and managers), **Share for approval** (the person-with-a-check icon, for admins and managers) and **Mark ready**. Once a client has answered through an approval link, **Approved** or **Changes requested** shows next to the status; click it to read the answers."
         },
         {
           "heading": "AI search readiness (Site Audit estimate)",
@@ -3951,7 +3955,7 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-10",
       "sections": [
         {
           "heading": null,
@@ -3967,7 +3971,7 @@
         },
         {
           "heading": "Columns",
-          "text": "The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Status and Updated. Point at a date to see the day the draft was created too. A draft made outside the Content Editor says where under By: in Chat, Action Center, Agent or MCP. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run."
+          "text": "The columns are Content, Type, Method (Create or Optimize), By (you, the Content Agent or a teammate), Status and Updated. Point at a date to see the day the draft was created too. A draft made outside the Content Editor says where under By: in Chat, Action Center, Agent or MCP. A draft made in your own chat has **Open chat**, and the editor shows **From chat** with its title. While the Content Agent writes a draft, its Status reads **Agent writing…**, and **Agent failed** if it couldn't finish; where your workspace has Chat, each comes with the same dot Chat shows for a run. A draft shared for client approval shows the client's latest answer, **Approved** or **Changes requested**, beside its status."
         },
         {
           "heading": "Filters",
