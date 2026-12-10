@@ -15687,6 +15687,30 @@
     "newSignal": "检测到新信号",
     "newSignalScoreRose": "之前已完成，且其机会自那时起持续增长：评分从 {from} 升至 {to}。",
     "newSignalGainLost": "之前已完成，但成效未能保持：在优化后这些 Prompt 上的可见度为 {after}%，而目前为 {now}%。",
+    "maturity": {
+      "badge": "预览",
+      "badgeHint": "在第一周的 AI 回答陆续到来期间按需求排序。现在就可以开始。",
+      "previewTitle": "预览 · {days}/{need} 天",
+      "previewInfoLabel": "预览如何排序",
+      "previewInfo": "目前按需求排序：人们向 AI 提出这些问题的频率、Ansvisor 为你推荐的 Prompt，以及首批回答中被引用的竞争对手。单日的回答只是噪声，因此要等到每个跟踪的 Prompt 在每个平台上都有 {need} 天的回答，排序才会确定。之后由你自己的可见度决定顺序，并由此提示说明哪些发生了变化。",
+      "previewExample": {
+        "ecommerce": "对于商店，需求是购物者向 AI 询问你所售同类商品的频率。",
+        "b2b": "对于 B2B 企业，需求是采购方请 AI 查找或比较与你类似的解决方案的频率。",
+        "b2c": "对于面向消费者的服务，需求是人们向 AI 询问与你类似的服务的频率。",
+        "app": "对于应用，需求是人们向 AI 寻找与你的应用功能相同的应用的频率。",
+        "none": "需求是人们向 AI 提出你所跟踪问题的频率。"
+      },
+      "previewLine": "{left, plural, =0 {下次运行时将根据 AI 回答确定排序。} other {# 天后将根据 AI 回答确定排序。}}现在就可以开始其中任何一个。",
+      "firmTitle": "已确定 · {need} 天的回答",
+      "movedDown": "“{title}”从第 {from} 位降至第 {to} 位：{reason}",
+      "movedUp": "“{title}”从第 {from} 位升至第 {to} 位：{reason}",
+      "reasonSeen": "在其 {prompts} 个 Prompt 中，你已在 {seen} 个中出现。",
+      "reasonFew": "在其 {prompts} 个 Prompt 中，你只在 {seen} 个中出现。",
+      "reasonUnseen": "在其 {prompts} 个 Prompt 中，你尚未出现在任何一个中。",
+      "reasonUnseenRival": "在其 {prompts} 个 Prompt 中，你尚未出现在任何一个中，而 {competitor} 出现了。",
+      "reasonOthers": "计入回答后，其他需求的得分更高。",
+      "moreMoved": "另有 {count} 个机会的排名发生了变化。"
+    },
     "noWorkflowConnected": "未连接工作流。",
     "selectBrand": "请选择品牌以查看内容机会。"
   },

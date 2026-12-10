@@ -15744,6 +15744,30 @@
     "newSignal": "Novo sinal detectado",
     "newSignalScoreRose": "Concluída anteriormente, e sua oportunidade cresceu desde então: a pontuação subiu de {from} para {to}.",
     "newSignalGainLost": "Concluída anteriormente, mas o ganho não se manteve: a Visibilidade nestes prompts era de {after}% após o trabalho e agora é de {now}%.",
+    "maturity": {
+      "badge": "Prévia",
+      "badgeHint": "Ordenada pela demanda enquanto chegam as respostas de IA da sua primeira semana. Você já pode começá-la.",
+      "previewTitle": "Prévia · {days}/{need} dias",
+      "previewInfoLabel": "Como a prévia é ordenada",
+      "previewInfo": "Por enquanto, elas são ordenadas pela demanda: com que frequência as pessoas fazem essas perguntas à IA, os prompts que o Ansvisor sugere a você e os concorrentes citados nas primeiras respostas. Respostas de um único dia são ruído, então a ordem espera até cada prompt monitorado ter respostas em {need} dias em cada plataforma. Depois, a sua própria visibilidade define a ordem, e este aviso diz o que mudou.",
+      "previewExample": {
+        "ecommerce": "Para uma loja, demanda é com que frequência os compradores perguntam à IA sobre o tipo de coisa que você vende.",
+        "b2b": "Para uma empresa B2B, demanda é com que frequência os compradores pedem à IA para encontrar ou comparar soluções como a sua.",
+        "b2c": "Para um serviço ao consumidor, demanda é com que frequência as pessoas perguntam à IA sobre um serviço como o seu.",
+        "app": "Para um app, demanda é com que frequência as pessoas pedem à IA um app que faça o que o seu faz.",
+        "none": "Demanda é com que frequência as pessoas fazem à IA as perguntas que você monitora."
+      },
+      "previewLine": "{left, plural, =0 {A ordem se firma com as respostas de IA na próxima execução.} one {A ordem se firma com as respostas de IA em # dia.} other {A ordem se firma com as respostas de IA em # dias.}} Você já pode começar qualquer uma.",
+      "firmTitle": "Confirmado · {need} dias de respostas",
+      "movedDown": "“{title}” caiu da {from}ª para a {to}ª posição: {reason}",
+      "movedUp": "“{title}” subiu da {from}ª para a {to}ª posição: {reason}",
+      "reasonSeen": "você já aparece em {seen} dos seus {prompts, plural, one {# prompt} other {# prompts}}.",
+      "reasonFew": "você aparece em só {seen} dos seus {prompts, plural, one {# prompt} other {# prompts}}.",
+      "reasonUnseen": "{prompts, plural, one {você ainda não aparece no seu prompt} other {você ainda não aparece em nenhum dos seus # prompts}}.",
+      "reasonUnseenRival": "{prompts, plural, one {você ainda não aparece no seu prompt} other {você ainda não aparece em nenhum dos seus # prompts}}; {competitor} aparece.",
+      "reasonOthers": "outras necessidades pontuaram mais alto quando as respostas foram contadas.",
+      "moreMoved": "{count, plural, one {Mais # oportunidade mudou de posição.} other {Mais # oportunidades mudaram de posição.}}"
+    },
     "noWorkflowConnected": "Nenhum fluxo de trabalho conectado.",
     "selectBrand": "Selecione uma marca para ver as oportunidades de conteúdo."
   },

@@ -15749,6 +15749,30 @@
     "newSignal": "Neues Signal erkannt",
     "newSignalScoreRose": "Zuvor abgeschlossen, und die Opportunity ist seitdem gewachsen: Der Score ist von {from} auf {to} gestiegen.",
     "newSignalGainLost": "Zuvor abgeschlossen, aber der Gewinn hielt nicht an: Die Sichtbarkeit bei diesen Prompts lag nach der Bearbeitung bei {after}% und beträgt jetzt {now}%.",
+    "maturity": {
+      "badge": "Vorschau",
+      "badgeHint": "Nach Nachfrage gereiht, während die KI-Antworten Ihrer ersten Woche eingehen. Sie können sie schon jetzt starten.",
+      "previewTitle": "Vorschau · {days}/{need} Tage",
+      "previewInfoLabel": "Wie die Vorschau gereiht wird",
+      "previewInfo": "Vorerst sind sie nach Nachfrage gereiht: wie oft Menschen KI diese Fragen stellen, die Prompts, die Ansvisor Ihnen vorschlägt, und die Wettbewerber, die in den ersten Antworten zitiert werden. Die Antworten eines einzigen Tages sind Rauschen, daher wartet die Reihenfolge, bis jeder getrackte Prompt auf jeder Plattform an {need} Tagen Antworten hat. Dann bestimmt Ihre eigene Sichtbarkeit die Reihenfolge, und dieser Hinweis sagt, was sich verschoben hat.",
+      "previewExample": {
+        "ecommerce": "Für einen Shop ist Nachfrage, wie oft Kunden KI nach der Art von Dingen fragen, die Sie verkaufen.",
+        "b2b": "Für ein B2B-Unternehmen ist Nachfrage, wie oft Einkäufer KI bitten, Lösungen wie Ihre zu finden oder zu vergleichen.",
+        "b2c": "Für einen Service für Verbraucher ist Nachfrage, wie oft Menschen KI nach einem Service wie Ihrem fragen.",
+        "app": "Für eine App ist Nachfrage, wie oft Menschen KI nach einer App fragen, die kann, was Ihre kann.",
+        "none": "Nachfrage ist, wie oft Menschen KI die Fragen stellen, die Sie tracken."
+      },
+      "previewLine": "{left, plural, =0 {Die Reihenfolge wird beim nächsten Lauf mit KI-Antworten festgelegt.} one {Die Reihenfolge wird in # Tag mit KI-Antworten festgelegt.} other {Die Reihenfolge wird in # Tagen mit KI-Antworten festgelegt.}} Sie können jede davon schon jetzt starten.",
+      "firmTitle": "Festgelegt · Antworten aus {need} Tagen",
+      "movedDown": "„{title}“ ist von Platz {from} auf Platz {to} gefallen: {reason}",
+      "movedUp": "„{title}“ ist von Platz {from} auf Platz {to} gestiegen: {reason}",
+      "reasonSeen": "Sie erscheinen bereits bei {seen} von {prompts, plural, one {# Prompt} other {# Prompts}}.",
+      "reasonFew": "Sie erscheinen nur bei {seen} von {prompts, plural, one {# Prompt} other {# Prompts}}.",
+      "reasonUnseen": "{prompts, plural, one {Bei seinem Prompt erscheinen Sie noch nicht} other {Bei keinem seiner # Prompts erscheinen Sie bisher}}.",
+      "reasonUnseenRival": "{prompts, plural, one {Bei seinem Prompt erscheinen Sie noch nicht} other {Bei keinem seiner # Prompts erscheinen Sie bisher}}, {competitor} schon.",
+      "reasonOthers": "Andere Bedarfe schnitten höher ab, sobald die Antworten gezählt wurden.",
+      "moreMoved": "{count, plural, one {# weitere Chance hat den Platz gewechselt.} other {# weitere Chancen haben den Platz gewechselt.}}"
+    },
     "noWorkflowConnected": "Kein Workflow verbunden.",
     "selectBrand": "Wählen Sie eine Marke, um Content-Chancen zu sehen."
   },

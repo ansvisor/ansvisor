@@ -15752,6 +15752,30 @@
     "newSignal": "Nouveau signal détecté",
     "newSignalScoreRose": "Terminée plus tôt, et son opportunité a grandi depuis : le score est passé de {from} à {to}.",
     "newSignalGainLost": "Terminée plus tôt, mais le gain ne s'est pas maintenu : la Visibilité sur ces Prompts était de {after} % après le travail et est de {now} % actuellement.",
+    "maturity": {
+      "badge": "Aperçu",
+      "badgeHint": "Classée selon la demande pendant que les réponses IA de votre première semaine arrivent. Vous pouvez déjà la lancer.",
+      "previewTitle": "Aperçu · {days}/{need} jours",
+      "previewInfoLabel": "Comment l'aperçu est classé",
+      "previewInfo": "Pour l'instant, elles sont classées selon la demande : la fréquence à laquelle les gens posent ces questions à l'IA, les prompts qu'Ansvisor vous suggère et les concurrents cités dans les premières réponses. Les réponses d'une seule journée sont du bruit : le classement attend que chaque prompt suivi ait des réponses sur {need} jours sur chaque plateforme. Ensuite, votre propre visibilité fixe l'ordre, et cet avis indique ce qui a bougé.",
+      "previewExample": {
+        "ecommerce": "Pour une boutique, la demande est la fréquence à laquelle les acheteurs interrogent l'IA sur le type d'articles que vous vendez.",
+        "b2b": "Pour une entreprise B2B, la demande est la fréquence à laquelle les acheteurs demandent à l'IA de trouver ou comparer des solutions comme la vôtre.",
+        "b2c": "Pour un service grand public, la demande est la fréquence à laquelle les gens interrogent l'IA sur un service comme le vôtre.",
+        "app": "Pour une application, la demande est la fréquence à laquelle les gens demandent à l'IA une application qui fait ce que fait la vôtre.",
+        "none": "La demande est la fréquence à laquelle les gens posent à l'IA les questions que vous suivez."
+      },
+      "previewLine": "{left, plural, =0 {Le classement se confirme avec les réponses IA au prochain passage.} one {Le classement se confirme avec les réponses IA dans # jour.} other {Le classement se confirme avec les réponses IA dans # jours.}} Vous pouvez déjà lancer n'importe laquelle.",
+      "firmTitle": "Confirmé · {need} jours de réponses",
+      "movedDown": "« {title} » est descendue de la place {from} à la place {to} : {reason}",
+      "movedUp": "« {title} » est montée de la place {from} à la place {to} : {reason}",
+      "reasonSeen": "vous apparaissez déjà pour {seen} de ses {prompts, plural, one {# prompt} other {# prompts}}.",
+      "reasonFew": "vous n'apparaissez que pour {seen} de ses {prompts, plural, one {# prompt} other {# prompts}}.",
+      "reasonUnseen": "{prompts, plural, one {vous n'apparaissez pas encore pour son prompt} other {vous n'apparaissez encore pour aucun de ses # prompts}}.",
+      "reasonUnseenRival": "{prompts, plural, one {vous n'apparaissez pas encore pour son prompt} other {vous n'apparaissez encore pour aucun de ses # prompts}}, {competitor} si.",
+      "reasonOthers": "d'autres besoins ont obtenu un meilleur score une fois les réponses comptées.",
+      "moreMoved": "{count, plural, one {# autre opportunité a changé de place.} other {# autres opportunités ont changé de place.}}"
+    },
     "noWorkflowConnected": "Aucun workflow connecté.",
     "selectBrand": "Sélectionnez une marque pour voir les opportunités de contenu."
   },

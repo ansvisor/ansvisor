@@ -162,6 +162,8 @@ import { exportFileName } from '@/lib/white-label/export-name';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { ContentHeader } from '@/components/content/content-header';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
+import { MaturityNotice, PreviewBadge } from '@/components/content/maturity-notice';
+import type { OpportunityMaturity } from '@/lib/content/maturity';
 import { useFirstRun } from '@/hooks/use-first-run';
 
 const GENERATION_STORAGE_KEY = 'aeo:content-generation';
@@ -367,6 +369,8 @@ function OpportunityTextCell({
             />
           }
         >
+          {/* Written from demand in the brand's first week (maturity.ts). */}
+          {opp.sourceData?.preview && <PreviewBadge className="me-1.5" />}
           {opp.sourceData?.reopened && opp.status === 'new' && (
             <Badge
               variant="outline"
@@ -580,6 +584,8 @@ export default function ContentPage() {
     filters: {},
     version: 0,
   });
+  // Preview → Firm (maturity.ts), read with the list so its notice comes in with the rows.
+  const [maturity, setMaturity] = useState<OpportunityMaturity | null>(null);
 
   const loadData = useCallback(
     async (silent = false, isCancelled?: () => boolean) => {
@@ -588,6 +594,7 @@ export default function ContentPage() {
         setOpportunities([]);
         setTotal(0);
         setOpenCount(0);
+        setMaturity(null);
         setLoading(false);
         return;
       }
@@ -604,6 +611,7 @@ export default function ContentPage() {
         setOpportunities(data.opportunities);
         setTotal(data.total);
         setOpenCount(data.open ?? data.total);
+        setMaturity(data.maturity ?? null);
         setListRead((read) => ({ filters: listFilters, version: read.version + 1 }));
         return data.total;
       } catch (err) {
@@ -1396,6 +1404,8 @@ export default function ContentPage() {
           {/* No number cards: the page opens on the opportunities (owner,
               9 Dec 2026). The plan's monthly allowance stays, where it has one. */}
           <ContentUsageCard usage={contentUsage} className="sm:max-w-md" />
+          {/* The brand's first week: a preview ranked on demand, then what firming up moved. */}
+          <MaturityNotice maturity={maturity} siteType={activeBrand?.siteType} />
 
           <Card data-tour="content">
             <CardHeader className="pb-3">

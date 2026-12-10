@@ -15358,6 +15358,30 @@
     "newSignal": "New signal detected",
     "newSignalScoreRose": "Completed earlier, and its opportunity has grown since: the score rose from {from} to {to}.",
     "newSignalGainLost": "Completed earlier, but the gain did not hold: visibility on these prompts was {after}% after the work and is {now}% now.",
+    "maturity": {
+      "badge": "Preview",
+      "badgeHint": "Ranked on demand while your first week of AI answers comes in. You can start it now.",
+      "previewTitle": "Preview · {days}/{need} days",
+      "previewInfoLabel": "How the preview is ranked",
+      "previewInfo": "For now these are ranked on demand: how often people ask AI these questions, the prompts Ansvisor suggests to you, and competitors cited in the first answers. One day of answers is noise, so the ranking waits until every tracked prompt has answers on {need} days on each platform. Then your own visibility sets the order, and this notice says what moved.",
+      "previewExample": {
+        "ecommerce": "For a store, demand is how often shoppers ask AI about the kinds of things you sell.",
+        "b2b": "For a B2B company, demand is how often buyers ask AI to find or compare solutions like yours.",
+        "b2c": "For a consumer service, demand is how often people ask AI about a service like yours.",
+        "app": "For an app, demand is how often people ask AI for an app that does what yours does.",
+        "none": "Demand is how often people ask AI the questions you track."
+      },
+      "previewLine": "{left, plural, =0 {The ranking firms up with AI answers at the next run.} one {The ranking firms up with AI answers in # day.} other {The ranking firms up with AI answers in # days.}} You can start any of them now.",
+      "firmTitle": "Firm · {need} days of answers",
+      "movedDown": "“{title}” moved down from #{from} to #{to}: {reason}",
+      "movedUp": "“{title}” moved up from #{from} to #{to}: {reason}",
+      "reasonSeen": "you already show up for {seen} of its {prompts, plural, one {# prompt} other {# prompts}}.",
+      "reasonFew": "you show up for only {seen} of its {prompts, plural, one {# prompt} other {# prompts}}.",
+      "reasonUnseen": "you don't show up for {prompts, plural, one {its prompt} other {any of its # prompts}} yet.",
+      "reasonUnseenRival": "you don't show up for {prompts, plural, one {its prompt} other {any of its # prompts}} yet; {competitor} does.",
+      "reasonOthers": "other needs scored higher once the answers were counted.",
+      "moreMoved": "{count, plural, one {# more opportunity changed place.} other {# more opportunities changed place.}}"
+    },
     "noWorkflowConnected": "No workflow connected.",
     "selectBrand": "Select a brand to view content opportunities."
   },

@@ -15738,6 +15738,30 @@
     "newSignal": "新しいシグナルを検出しました",
     "newSignalScoreRose": "以前に完了しましたが、その後オポチュニティが拡大しました。スコアが{from}から{to}に上昇しました。",
     "newSignalGainLost": "以前に完了しましたが、効果は維持されませんでした。これらのPromptsでの可視性は対応後に{after}%でしたが、現在は{now}%です。",
+    "maturity": {
+      "badge": "プレビュー",
+      "badgeHint": "最初の1週間のAI回答が集まるまで、需要に基づいて並べています。今すぐ始めることもできます。",
+      "previewTitle": "プレビュー · {days}/{need}日",
+      "previewInfoLabel": "プレビューの並び順について",
+      "previewInfo": "現時点では需要に基づいて並べています。人々がこれらの質問をAIにどれだけ尋ねているか、Ansvisorが提案するPrompt、最初の回答で引用された競合です。1日分の回答はノイズが多いため、追跡中のすべてのPromptが各プラットフォームで{need}日分の回答を得るまで並び順は確定しません。その後はあなた自身の可視性で並び順が決まり、この通知で何が動いたかをお知らせします。",
+      "previewExample": {
+        "ecommerce": "ストアの場合、需要とは、買い物客があなたが販売しているような商品についてAIに尋ねる頻度です。",
+        "b2b": "B2B企業の場合、需要とは、購買担当者があなたのようなソリューションを探したり比較したりするためにAIに尋ねる頻度です。",
+        "b2c": "消費者向けサービスの場合、需要とは、人々があなたのようなサービスについてAIに尋ねる頻度です。",
+        "app": "アプリの場合、需要とは、人々があなたのアプリと同じことができるアプリをAIに尋ねる頻度です。",
+        "none": "需要とは、追跡している質問を人々がAIに尋ねる頻度です。"
+      },
+      "previewLine": "{left, plural, =0 {次回の実行でAI回答により並び順が確定します。} other {あと#日でAI回答により並び順が確定します。}}今すぐどれでも始められます。",
+      "firmTitle": "確定 · {need}日分の回答",
+      "movedDown": "「{title}」が{from}位から{to}位に下がりました：{reason}",
+      "movedUp": "「{title}」が{from}位から{to}位に上がりました：{reason}",
+      "reasonSeen": "{prompts}件のPromptのうち{seen}件ですでに表示されています。",
+      "reasonFew": "{prompts}件のPromptのうち{seen}件でしか表示されていません。",
+      "reasonUnseen": "{prompts}件のPromptのいずれにもまだ表示されていません。",
+      "reasonUnseenRival": "{prompts}件のPromptのいずれにもまだ表示されていませんが、{competitor}は表示されています。",
+      "reasonOthers": "回答を集計したところ、ほかのニーズのスコアが高くなりました。",
+      "moreMoved": "ほかに{count}件の機会の順位が変わりました。"
+    },
     "noWorkflowConnected": "ワークフローが接続されていません。",
     "selectBrand": "ブランドを選択すると、コンテンツのオポチュニティを表示します。"
   },

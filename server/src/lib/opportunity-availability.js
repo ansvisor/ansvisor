@@ -8,7 +8,10 @@
  * an open opportunity, so it can offer that one instead. The run's own
  * duplicate checks (CONTENT-004, same question) may still take a few more.
  * `angles` counts the covered needs a request may write another angle on
- * once the open ones run out (opportunity-angles.js).
+ * once the open ones run out (opportunity-angles.js). In a brand's first
+ * week (opportunity-preview.js) a need is written from demand, so every one
+ * without an opportunity is open, and none has an angle yet: an angle is for
+ * a need the brand is barely seen for, which answers haven't shown.
  */
 
 import supabaseAdmin from '../config/supabase.js';
@@ -21,6 +24,9 @@ import {
 } from './opportunity-limits.js';
 import { angleCandidates } from './opportunity-angles.js';
 import { round } from './priority-core.js';
+import { loadBrandAnswerDays } from './brand-answer-days.js';
+import { isPreview, opportunityMaturity } from './opportunity-preview.js';
+import { logger } from './logger.js';
 
 /** The no-topic scope's key in `topics`. */
 export const NO_TOPIC = 'none';
@@ -31,15 +37,22 @@ export const NO_TOPIC = 'none';
  *   opportunities: { id: string, status: string, cluster_id: string, related_cluster_ids?: string[] }[],
  *   promptMetrics: Map<string, { cells: number, visibility: number }>,
  *   now?: number,
+ *   preview?: boolean,
  * }} input - `promptMetrics`: each prompt's answers in the window
- *   (brand_prompt_opportunity_metrics)
+ *   (brand_prompt_opportunity_metrics); `preview`: the brand's first week
  * @returns {{
  *   needs: number, open: number, covered: number, noAnswers: number, angles: number,
  *   topics: Record<string, { open: number, covered: number, noAnswers: number, angles: number }>,
  *   promptOpportunity: Record<string, string>,
  * }}
  */
-export function needAvailability({ clusters, opportunities, promptMetrics, now = Date.now() }) {
+export function needAvailability({
+  clusters,
+  opportunities,
+  promptMetrics,
+  now = Date.now(),
+  preview = false,
+}) {
   const covered = coveredClusterIds(opportunities, now);
   // Each need's answers and visibility, weighted by answers, as the generator's.
   const candidates = clusters.map((c) => {
@@ -52,7 +65,7 @@ export function needAvailability({ clusters, opportunities, promptMetrics, now =
     return { id: c.id, score: 0, metrics: { tested: tested.length, visibility } };
   });
   const angleIds = new Set(
-    angleCandidates(candidates, opportunities, { covered, now }).map((c) => c.id),
+    preview ? [] : angleCandidates(candidates, opportunities, { covered, now }).map((c) => c.id),
   );
 
   const total = { open: 0, covered: 0, noAnswers: 0, angles: 0 };
@@ -70,7 +83,7 @@ export function needAvailability({ clusters, opportunities, promptMetrics, now =
       state = 'covered';
       const id = openOpportunityOn(opportunities, c.id);
       if (id) for (const p of c.prompt_ids) promptOpportunity[p] = id;
-    } else if (candidates[i].metrics.tested > 0) {
+    } else if (preview || candidates[i].metrics.tested > 0) {
       state = 'open';
     }
     topic[state] += 1;
@@ -88,17 +101,27 @@ export async function loadNeedAvailability(brandId) {
   const since = new Date(Date.now() - OPPORTUNITY_WINDOW_DAYS * 86_400_000)
     .toISOString()
     .slice(0, 10);
-  const [clusters, opportunities, metrics] = await Promise.all([
+  const [clusters, opportunities, metrics, answerDays] = await Promise.all([
     loadClusters(brandId),
     loadClusterOpportunities(brandId),
     supabaseAdmin.rpc('brand_prompt_opportunity_metrics', {
       p_brand_id: brandId,
       p_since: since,
     }),
+    // Unread, the counts are as they always were (firm).
+    loadBrandAnswerDays(brandId).catch((err) => {
+      logger.warn({ err, brandId }, '[opportunities] answer days unread for availability');
+      return null;
+    }),
   ]);
   if (metrics.error) throw new Error(metrics.error.message);
   const promptMetrics = new Map(
     (metrics.data || []).map((m) => [m.prompt_id, { cells: m.cells, visibility: m.visibility }]),
   );
-  return needAvailability({ clusters, opportunities, promptMetrics });
+  const preview =
+    opportunityMaturity({
+      answerDays,
+      rankedOnAnswers: opportunities.some((o) => !isPreview(o)),
+    }) === 'preview';
+  return needAvailability({ clusters, opportunities, promptMetrics, preview });
 }
