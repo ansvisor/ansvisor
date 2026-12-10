@@ -20601,6 +20601,45 @@
       "byAnsvisor": "Raport przygotowany w Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Wersja robocza do zatwierdzenia",
+      "intro": "Ta wersja robocza została Ci udostępniona do zatwierdzenia. Przeczytaj ją, a potem zatwierdź lub poproś o zmiany.",
+      "introFrom": "{company} udostępnia Ci tę wersję roboczą do zatwierdzenia. Przeczytaj ją, a potem zatwierdź lub poproś o zmiany.",
+      "expires": "Ten link działa do {date}.",
+      "jumpToAnswer": "Przejdź do odpowiedzi",
+      "untitled": "Wersja robocza bez tytułu",
+      "answerTitle": "Twoja odpowiedź",
+      "answerHint": "Zatwierdź wersję roboczą w obecnej postaci albo napisz zespołowi, co zmienić.",
+      "approve": "Zatwierdź",
+      "requestChanges": "Poproś o zmiany",
+      "commentLabel": "Co powinno się zmienić?",
+      "commentOptional": "Komentarz (opcjonalnie)",
+      "commentRequired": "Komentarz jest wymagany: napisz, co i gdzie zmienić.",
+      "approvePlaceholder": "Wszystko, o czym zespół powinien wiedzieć",
+      "changesPlaceholder": "Na przykład: skróć wstęp i dodaj nasze czasy dostawy do FAQ.",
+      "nameLabel": "Twoje imię (opcjonalnie)",
+      "nameHint": "Aby zespół wiedział, kto odpowiedział. Nigdy nie prosimy o Twój e-mail ani inne dane kontaktowe.",
+      "send": "Wyślij odpowiedź",
+      "sentApproved": "Dziękujemy: zatwierdzono tę wersję roboczą i zespół to widzi.",
+      "sentChanges": "Dziękujemy: Twój komentarz został wysłany do zespołu.",
+      "lastApproved": "Zatwierdzono tę wersję roboczą {date}.",
+      "lastChanges": "Poproszono o zmiany {date}.",
+      "answerAgain": "Dopóki link działa, możesz wysłać kolejną odpowiedź.",
+      "failedInvalid": "Dodaj komentarz, który mówi, co zmienić (do 2000 znaków).",
+      "failedUnavailable": "Ten link już nie działa, więc Twoja odpowiedź nie została wysłana. Poproś osobę, która go wysłała, o nowy link.",
+      "failedRateLimited": "Zbyt wiele odpowiedzi w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie.",
+      "failedReadOnly": "Ten obszar roboczy nie może teraz przyjmować odpowiedzi. Daj znać osobie, która wysłała link.",
+      "failedSend": "Nie udało się wysłać odpowiedzi. Spróbuj ponownie.",
+      "unavailableTitle": "Ten link do wersji roboczej nie działa",
+      "unavailableBody": "Mógł wygasnąć lub zostać wyłączony. Poproś osobę, która go wysłała, o nowy link.",
+      "busyTitle": "Zbyt wiele żądań",
+      "busyBody": "Ten link został otwarty zbyt wiele razy w ciągu minuty. Odczekaj chwilę, a potem odśwież stronę.",
+      "failedTitle": "Nie udało się otworzyć tej wersji roboczej",
+      "failedBody": "Coś poszło nie tak po naszej stronie. Spróbuj ponownie za kilka minut.",
+      "byAnsvisor": "Udostępniono przez Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Anulowany",

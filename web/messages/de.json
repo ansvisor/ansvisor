@@ -20617,6 +20617,45 @@
       "byAnsvisor": "Bericht erstellt mit Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Entwurf zur Freigabe",
+      "intro": "Dieser Entwurf wurde zur Freigabe mit Ihnen geteilt. Lesen Sie ihn, und geben Sie ihn dann frei oder fordern Sie Änderungen an.",
+      "introFrom": "{company} hat diesen Entwurf zur Freigabe mit Ihnen geteilt. Lesen Sie ihn, und geben Sie ihn dann frei oder fordern Sie Änderungen an.",
+      "expires": "Dieser Link funktioniert bis {date}.",
+      "jumpToAnswer": "Zu Ihrer Antwort",
+      "untitled": "Entwurf ohne Titel",
+      "answerTitle": "Ihre Antwort",
+      "answerHint": "Geben Sie den Entwurf so frei, wie er ist, oder sagen Sie dem Team, was es ändern soll.",
+      "approve": "Freigeben",
+      "requestChanges": "Änderungen anfordern",
+      "commentLabel": "Was soll sich ändern?",
+      "commentOptional": "Kommentar (optional)",
+      "commentRequired": "Ein Kommentar ist nötig: Sagen Sie, was sich wo ändern soll.",
+      "approvePlaceholder": "Alles, was das Team wissen sollte",
+      "changesPlaceholder": "Zum Beispiel: Kürzen Sie die Einleitung, und ergänzen Sie unsere Lieferzeiten in den FAQ.",
+      "nameLabel": "Ihr Name (optional)",
+      "nameHint": "Damit das Team weiß, wer geantwortet hat. Wir fragen nie nach Ihrer E-Mail-Adresse oder anderen Kontaktdaten.",
+      "send": "Antwort senden",
+      "sentApproved": "Danke: Sie haben diesen Entwurf freigegeben, und das Team sieht es.",
+      "sentChanges": "Danke: Ihr Kommentar wurde an das Team gesendet.",
+      "lastApproved": "Sie haben diesen Entwurf am {date} freigegeben.",
+      "lastChanges": "Sie haben am {date} Änderungen angefordert.",
+      "answerAgain": "Solange der Link funktioniert, können Sie eine weitere Antwort senden.",
+      "failedInvalid": "Fügen Sie einen Kommentar hinzu, der sagt, was sich ändern soll (bis zu 2.000 Zeichen).",
+      "failedUnavailable": "Dieser Link funktioniert nicht mehr, daher wurde Ihre Antwort nicht gesendet. Bitten Sie den Absender um einen neuen Link.",
+      "failedRateLimited": "Zu viele Antworten in kurzer Zeit. Warten Sie ein paar Minuten, und versuchen Sie es dann erneut.",
+      "failedReadOnly": "Dieser Workspace kann gerade keine Antworten annehmen. Sagen Sie der Person Bescheid, die Ihnen den Link geschickt hat.",
+      "failedSend": "Ihre Antwort konnte nicht gesendet werden. Versuchen Sie es erneut.",
+      "unavailableTitle": "Dieser Entwurfslink funktioniert nicht",
+      "unavailableBody": "Er ist vielleicht abgelaufen oder wurde deaktiviert. Bitten Sie den Absender um einen neuen Link.",
+      "busyTitle": "Zu viele Anfragen",
+      "busyBody": "Dieser Link wurde innerhalb einer Minute zu oft geöffnet. Warten Sie einen Moment, und laden Sie die Seite dann neu.",
+      "failedTitle": "Dieser Entwurf konnte nicht geöffnet werden",
+      "failedBody": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
+      "byAnsvisor": "Geteilt mit Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Gekündigt",

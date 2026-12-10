@@ -20555,6 +20555,45 @@
       "byAnsvisor": "使用 Ansvisor 制作的报告"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "待你审批的草稿",
+      "intro": "这份草稿已共享给你审批。请阅读后批准，或提出修改意见。",
+      "introFrom": "{company} 已将这份草稿共享给你审批。请阅读后批准，或提出修改意见。",
+      "expires": "此链接有效期至 {date}。",
+      "jumpToAnswer": "前往你的回复",
+      "untitled": "无标题草稿",
+      "answerTitle": "你的回复",
+      "answerHint": "按现状批准草稿，或告诉团队需要修改什么。",
+      "approve": "批准",
+      "requestChanges": "要求修改",
+      "commentLabel": "需要修改什么？",
+      "commentOptional": "评论（可选）",
+      "commentRequired": "需要填写评论：说明要修改什么、在哪里修改。",
+      "approvePlaceholder": "团队需要知道的任何事项",
+      "changesPlaceholder": "例如：缩短引言，并在常见问题中补充我们的配送时间。",
+      "nameLabel": "你的姓名（可选）",
+      "nameHint": "让团队知道是谁回复的。我们从不索取你的电子邮件或其他联系方式。",
+      "send": "发送回复",
+      "sentApproved": "谢谢：你已批准这份草稿，团队可以看到。",
+      "sentChanges": "谢谢：你的评论已发送给团队。",
+      "lastApproved": "你已于 {date} 批准这份草稿。",
+      "lastChanges": "你已于 {date} 要求修改。",
+      "answerAgain": "链接有效期间，你可以再次发送回复。",
+      "failedInvalid": "请添加一条说明修改内容的评论，最多 2000 个字符。",
+      "failedUnavailable": "此链接已失效，你的回复未发送。请向发送者索取新链接。",
+      "failedRateLimited": "短时间内回复过多。请等几分钟后重试。",
+      "failedReadOnly": "此工作区目前无法接收回复。请告知发送链接的人。",
+      "failedSend": "无法发送你的回复。请重试。",
+      "unavailableTitle": "此草稿链接无法使用",
+      "unavailableBody": "它可能已过期或已被关闭。请向发送者索取新链接。",
+      "busyTitle": "请求过多",
+      "busyBody": "此链接在一分钟内被打开的次数过多。请稍等片刻，然后重新加载页面。",
+      "failedTitle": "无法打开这份草稿",
+      "failedBody": "我们这边出了问题。请几分钟后重试。",
+      "byAnsvisor": "通过 Ansvisor 共享"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "已取消",

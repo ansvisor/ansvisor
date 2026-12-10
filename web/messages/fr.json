@@ -20620,6 +20620,45 @@
       "byAnsvisor": "Rapport réalisé avec Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Brouillon à valider",
+      "intro": "Ce brouillon a été partagé avec vous pour validation. Lisez-le, puis validez-le ou demandez des modifications.",
+      "introFrom": "{company} a partagé ce brouillon avec vous pour validation. Lisez-le, puis validez-le ou demandez des modifications.",
+      "expires": "Ce lien fonctionne jusqu'au {date}.",
+      "jumpToAnswer": "Aller à votre réponse",
+      "untitled": "Brouillon sans titre",
+      "answerTitle": "Votre réponse",
+      "answerHint": "Validez le brouillon tel quel, ou dites à l'équipe ce qu'il faut modifier.",
+      "approve": "Valider",
+      "requestChanges": "Demander des modifications",
+      "commentLabel": "Que faut-il modifier ?",
+      "commentOptional": "Commentaire (facultatif)",
+      "commentRequired": "Un commentaire est nécessaire : dites ce qu'il faut modifier, et où.",
+      "approvePlaceholder": "Tout ce que l'équipe devrait savoir",
+      "changesPlaceholder": "Par exemple : raccourcissez l'introduction et ajoutez nos délais de livraison à la FAQ.",
+      "nameLabel": "Votre nom (facultatif)",
+      "nameHint": "Pour que l'équipe sache qui a répondu. Nous ne demandons jamais votre adresse e-mail ni d'autres coordonnées.",
+      "send": "Envoyer la réponse",
+      "sentApproved": "Merci : vous avez validé ce brouillon, et l'équipe peut le voir.",
+      "sentChanges": "Merci : votre commentaire a été envoyé à l'équipe.",
+      "lastApproved": "Vous avez validé ce brouillon le {date}.",
+      "lastChanges": "Vous avez demandé des modifications le {date}.",
+      "answerAgain": "Vous pouvez envoyer une autre réponse tant que le lien fonctionne.",
+      "failedInvalid": "Ajoutez un commentaire qui dit ce qu'il faut modifier, en 2 000 caractères maximum.",
+      "failedUnavailable": "Ce lien ne fonctionne plus, votre réponse n'a donc pas été envoyée. Demandez un nouveau lien à la personne qui vous l'a envoyé.",
+      "failedRateLimited": "Trop de réponses en peu de temps. Patientez quelques minutes, puis réessayez.",
+      "failedReadOnly": "Cet espace de travail ne peut pas recevoir de réponses pour le moment. Prévenez la personne qui vous a envoyé le lien.",
+      "failedSend": "Impossible d'envoyer votre réponse. Réessayez.",
+      "unavailableTitle": "Ce lien de brouillon ne fonctionne pas",
+      "unavailableBody": "Il a peut-être expiré ou été désactivé. Demandez un nouveau lien à la personne qui vous l'a envoyé.",
+      "busyTitle": "Trop de demandes",
+      "busyBody": "Ce lien a été ouvert trop de fois en une minute. Patientez un instant, puis rechargez la page.",
+      "failedTitle": "Impossible d'ouvrir ce brouillon",
+      "failedBody": "Un problème est survenu de notre côté. Réessayez dans quelques minutes.",
+      "byAnsvisor": "Partagé avec Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Annulé",

@@ -20220,6 +20220,45 @@
       "byAnsvisor": "Report made with Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Draft for your approval",
+      "intro": "This draft was shared with you for approval. Read it, then approve it or ask for changes.",
+      "introFrom": "{company} shared this draft with you for approval. Read it, then approve it or ask for changes.",
+      "expires": "This link works until {date}.",
+      "jumpToAnswer": "Go to your answer",
+      "untitled": "Untitled draft",
+      "answerTitle": "Your answer",
+      "answerHint": "Approve the draft as it is, or tell the team what to change.",
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "commentLabel": "What should change?",
+      "commentOptional": "Comment (optional)",
+      "commentRequired": "A comment is needed: say what to change, and where.",
+      "approvePlaceholder": "Anything the team should know",
+      "changesPlaceholder": "For example: shorten the introduction, and add our delivery times to the FAQ.",
+      "nameLabel": "Your name (optional)",
+      "nameHint": "So the team knows who answered. We never ask for your e-mail or other contact details.",
+      "send": "Send answer",
+      "sentApproved": "Thanks: you approved this draft, and the team can see it.",
+      "sentChanges": "Thanks: your comment was sent to the team.",
+      "lastApproved": "You approved this draft on {date}.",
+      "lastChanges": "You asked for changes on {date}.",
+      "answerAgain": "You can send another answer while the link works.",
+      "failedInvalid": "Add a comment that says what to change, in up to 2,000 characters.",
+      "failedUnavailable": "This link no longer works, so your answer wasn't sent. Ask the person who sent it for a new one.",
+      "failedRateLimited": "Too many answers in a short time. Wait a few minutes and try again.",
+      "failedReadOnly": "This workspace can't take answers right now. Let the person who sent the link know.",
+      "failedSend": "Couldn't send your answer. Try again.",
+      "unavailableTitle": "This draft link doesn't work",
+      "unavailableBody": "It may have expired or been turned off. Ask the person who sent it for a new link.",
+      "busyTitle": "Too many requests",
+      "busyBody": "This link was opened too many times in a minute. Wait a moment, then reload the page.",
+      "failedTitle": "This draft couldn't be opened",
+      "failedBody": "Something went wrong on our side. Try again in a few minutes.",
+      "byAnsvisor": "Shared with Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Canceled",

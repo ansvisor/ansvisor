@@ -136,6 +136,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // An add-on pack (CHAT-18): only on an active, paid plan.
   'add-ons.ts:startAddOnPurchase':
     'checks the plan itself (subscription_status active), answering trial or no_plan',
+  // Client approval (00606): a client answers a shared draft without signing in.
+  'content-share-answer.ts:answerSharedDraft':
+    "no one is signed in (a client's answer through a draft's share link): it checks the draft's workspace plan itself (subscriptionActiveFor), answering readOnly",
 };
 
 /** Actions that take a brand's own id under another name: file:function → the parameter. */

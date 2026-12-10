@@ -20612,6 +20612,45 @@
       "byAnsvisor": "Relatório feito com Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Rascunho para sua aprovação",
+      "intro": "Este rascunho foi compartilhado com você para aprovação. Leia e depois aprove ou peça alterações.",
+      "introFrom": "{company} compartilhou este rascunho com você para aprovação. Leia e depois aprove ou peça alterações.",
+      "expires": "Este link funciona até {date}.",
+      "jumpToAnswer": "Ir para sua resposta",
+      "untitled": "Rascunho sem título",
+      "answerTitle": "Sua resposta",
+      "answerHint": "Aprove o rascunho como está ou diga à equipe o que mudar.",
+      "approve": "Aprovar",
+      "requestChanges": "Pedir alterações",
+      "commentLabel": "O que deve mudar?",
+      "commentOptional": "Comentário (opcional)",
+      "commentRequired": "É preciso um comentário: diga o que mudar e onde.",
+      "approvePlaceholder": "Qualquer coisa que a equipe deva saber",
+      "changesPlaceholder": "Por exemplo: encurte a introdução e adicione nossos prazos de entrega às perguntas frequentes.",
+      "nameLabel": "Seu nome (opcional)",
+      "nameHint": "Para a equipe saber quem respondeu. Nunca pedimos seu e-mail nem outros dados de contato.",
+      "send": "Enviar resposta",
+      "sentApproved": "Obrigado: você aprovou este rascunho, e a equipe pode ver isso.",
+      "sentChanges": "Obrigado: seu comentário foi enviado à equipe.",
+      "lastApproved": "Você aprovou este rascunho em {date}.",
+      "lastChanges": "Você pediu alterações em {date}.",
+      "answerAgain": "Você pode enviar outra resposta enquanto o link funcionar.",
+      "failedInvalid": "Adicione um comentário que diga o que mudar, com até 2.000 caracteres.",
+      "failedUnavailable": "Este link não funciona mais, então sua resposta não foi enviada. Peça um novo link a quem o enviou.",
+      "failedRateLimited": "Respostas demais em pouco tempo. Aguarde alguns minutos e tente novamente.",
+      "failedReadOnly": "Este workspace não pode receber respostas agora. Avise quem enviou o link.",
+      "failedSend": "Não foi possível enviar sua resposta. Tente novamente.",
+      "unavailableTitle": "Este link de rascunho não funciona",
+      "unavailableBody": "Ele pode ter expirado ou sido desativado. Peça um novo link a quem o enviou.",
+      "busyTitle": "Solicitações demais",
+      "busyBody": "Este link foi aberto vezes demais em um minuto. Aguarde um momento e recarregue a página.",
+      "failedTitle": "Não foi possível abrir este rascunho",
+      "failedBody": "Algo deu errado do nosso lado. Tente novamente em alguns minutos.",
+      "byAnsvisor": "Compartilhado com Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Cancelado",

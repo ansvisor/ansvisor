@@ -20602,6 +20602,45 @@
       "byAnsvisor": "Rapor Ansvisor ile hazırlandı"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Onayınıza sunulan taslak",
+      "intro": "Bu taslak onayınız için sizinle paylaşıldı. Okuyun, sonra onaylayın ya da değişiklik isteyin.",
+      "introFrom": "{company} bu taslağı onayınız için sizinle paylaştı. Okuyun, sonra onaylayın ya da değişiklik isteyin.",
+      "expires": "Bu link {date} tarihine kadar çalışır.",
+      "jumpToAnswer": "Cevabınıza gidin",
+      "untitled": "Başlıksız taslak",
+      "answerTitle": "Cevabınız",
+      "answerHint": "Taslağı olduğu gibi onaylayın ya da ekibe neyin değişmesi gerektiğini yazın.",
+      "approve": "Onayla",
+      "requestChanges": "Değişiklik iste",
+      "commentLabel": "Ne değişmeli?",
+      "commentOptional": "Yorum (isteğe bağlı)",
+      "commentRequired": "Yorum gerekli: neyin, nerede değişmesi gerektiğini yazın.",
+      "approvePlaceholder": "Ekibin bilmesi gereken bir şey varsa",
+      "changesPlaceholder": "Örneğin: girişi kısaltın ve SSS'ye teslimat sürelerimizi ekleyin.",
+      "nameLabel": "Adınız (isteğe bağlı)",
+      "nameHint": "Ekip kimin cevap verdiğini bilsin diye. E-posta adresinizi ya da başka iletişim bilgilerinizi asla istemiyoruz.",
+      "send": "Cevabı gönder",
+      "sentApproved": "Teşekkürler: bu taslağı onayladınız, ekip cevabınızı görebilir.",
+      "sentChanges": "Teşekkürler: yorumunuz ekibe gönderildi.",
+      "lastApproved": "Bu taslağı {date} tarihinde onayladınız.",
+      "lastChanges": "{date} tarihinde değişiklik istediniz.",
+      "answerAgain": "Link çalıştığı sürece yeni bir cevap gönderebilirsiniz.",
+      "failedInvalid": "Neyin değişmesi gerektiğini söyleyen, en fazla 2.000 karakterlik bir yorum ekleyin.",
+      "failedUnavailable": "Bu link artık çalışmıyor, bu yüzden cevabınız gönderilmedi. Linki gönderen kişiden yenisini isteyin.",
+      "failedRateLimited": "Kısa sürede çok fazla cevap gönderildi. Birkaç dakika bekleyip tekrar deneyin.",
+      "failedReadOnly": "Bu çalışma alanı şu anda cevap alamıyor. Linki gönderen kişiye haber verin.",
+      "failedSend": "Cevabınız gönderilemedi. Tekrar deneyin.",
+      "unavailableTitle": "Bu taslak linki çalışmıyor",
+      "unavailableBody": "Süresi dolmuş ya da kapatılmış olabilir. Linki gönderen kişiden yenisini isteyin.",
+      "busyTitle": "Çok fazla istek",
+      "busyBody": "Bu link bir dakika içinde çok fazla açıldı. Biraz bekleyin, sonra sayfayı yenileyin.",
+      "failedTitle": "Bu taslak açılamadı",
+      "failedBody": "Bizim tarafımızda bir sorun oldu. Birkaç dakika sonra tekrar deneyin.",
+      "byAnsvisor": "Ansvisor ile paylaşıldı"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "İptal edildi",

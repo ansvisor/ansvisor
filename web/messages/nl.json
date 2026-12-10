@@ -20607,6 +20607,45 @@
       "byAnsvisor": "Rapport gemaakt met Ansvisor"
     }
   },
+  "contentApproval": {
+    "public": {
+      "metaTitle": "Concept ter goedkeuring",
+      "intro": "Dit concept is met je gedeeld ter goedkeuring. Lees het en keur het daarna goed of vraag om wijzigingen.",
+      "introFrom": "{company} heeft dit concept met je gedeeld ter goedkeuring. Lees het en keur het daarna goed of vraag om wijzigingen.",
+      "expires": "Deze link werkt tot {date}.",
+      "jumpToAnswer": "Naar je antwoord",
+      "untitled": "Concept zonder titel",
+      "answerTitle": "Je antwoord",
+      "answerHint": "Keur het concept goed zoals het is, of vertel het team wat er moet veranderen.",
+      "approve": "Goedkeuren",
+      "requestChanges": "Wijzigingen vragen",
+      "commentLabel": "Wat moet er veranderen?",
+      "commentOptional": "Opmerking (optioneel)",
+      "commentRequired": "Een opmerking is nodig: zeg wat er moet veranderen, en waar.",
+      "approvePlaceholder": "Alles wat het team moet weten",
+      "changesPlaceholder": "Bijvoorbeeld: maak de inleiding korter en zet onze levertijden in de FAQ.",
+      "nameLabel": "Je naam (optioneel)",
+      "nameHint": "Zodat het team weet wie er antwoordde. We vragen nooit om je e-mailadres of andere contactgegevens.",
+      "send": "Antwoord versturen",
+      "sentApproved": "Bedankt: je hebt dit concept goedgekeurd, en het team kan dat zien.",
+      "sentChanges": "Bedankt: je opmerking is naar het team gestuurd.",
+      "lastApproved": "Je hebt dit concept op {date} goedgekeurd.",
+      "lastChanges": "Je hebt op {date} om wijzigingen gevraagd.",
+      "answerAgain": "Zolang de link werkt, kun je nog een antwoord sturen.",
+      "failedInvalid": "Voeg een opmerking toe die zegt wat er moet veranderen, van maximaal 2.000 tekens.",
+      "failedUnavailable": "Deze link werkt niet meer, dus je antwoord is niet verstuurd. Vraag de afzender om een nieuwe link.",
+      "failedRateLimited": "Te veel antwoorden in korte tijd. Wacht een paar minuten en probeer het opnieuw.",
+      "failedReadOnly": "Deze workspace kan nu geen antwoorden ontvangen. Laat het de afzender van de link weten.",
+      "failedSend": "Je antwoord kon niet worden verstuurd. Probeer het opnieuw.",
+      "unavailableTitle": "Deze conceptlink werkt niet",
+      "unavailableBody": "Hij is misschien verlopen of uitgezet. Vraag de afzender om een nieuwe link.",
+      "busyTitle": "Te veel verzoeken",
+      "busyBody": "Deze link is binnen een minuut te vaak geopend. Wacht even en laad de pagina daarna opnieuw.",
+      "failedTitle": "Dit concept kon niet worden geopend",
+      "failedBody": "Er ging iets mis aan onze kant. Probeer het over een paar minuten opnieuw.",
+      "byAnsvisor": "Gedeeld met Ansvisor"
+    }
+  },
   "settings": {
     "billingStatus": {
       "canceled": "Opgezegd",

@@ -4729,6 +4729,122 @@ export type Database = {
           },
         ]
       }
+      content_client_reviews: {
+        Row: {
+          comment: string
+          created_at: string
+          decision: string
+          draft_id: string
+          id: string
+          link_id: string | null
+          reviewer_name: string | null
+        }
+        Insert: {
+          comment?: string
+          created_at?: string
+          decision: string
+          draft_id: string
+          id?: string
+          link_id?: string | null
+          reviewer_name?: string | null
+        }
+        Update: {
+          comment?: string
+          created_at?: string
+          decision?: string
+          draft_id?: string
+          id?: string
+          link_id?: string | null
+          reviewer_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_client_reviews_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "content_drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_client_reviews_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "content_share_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_share_links: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          draft_id: string
+          expires_at: string
+          hit_count: number
+          hit_window: string | null
+          id: string
+          organization_id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          draft_id: string
+          expires_at: string
+          hit_count?: number
+          hit_window?: string | null
+          id?: string
+          organization_id: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          draft_id?: string
+          expires_at?: string
+          hit_count?: number
+          hit_window?: string | null
+          id?: string
+          organization_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_share_links_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_share_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_share_links_draft_id_fkey"
+            columns: ["draft_id"]
+            isOneToOne: false
+            referencedRelation: "content_drafts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_share_links_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_shopping_checks: {
         Row: {
           bad: Json
