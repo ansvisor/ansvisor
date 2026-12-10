@@ -54,6 +54,8 @@ export const SKIPPED = {
     "A CMS connection holds a Composio account's ids, which reach a real CMS account; the demo's Webflow shows as connected from the web's own list (web lib/demo/integrations.ts), and nothing is ever sent.",
   content_draft_deliveries:
     "Drafts sent to a webhook or a CMS: a demo brand never sends anything out (its drafts are the Content module's).",
+  content_share_links:
+    "A draft's client approval links (00606): made with an Admin's or a Manager's click, which is refused on a demo brand, so it has none and no client is ever sent a demo draft.",
   catalog_images:
     'Product images: the demo shows none, so no page of it ever loads an image from outside.',
   catalog_orders:

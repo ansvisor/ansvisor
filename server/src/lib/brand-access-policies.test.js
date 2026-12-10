@@ -60,6 +60,9 @@ const SERVER_ONLY = [
   'cited_page_features',
   'cloro_pending_tasks',
   'competitor_timeline_scans',
+  // A Content draft's client approval links (00606): the web's server reads them by
+  // their token's hash, or after the member's own draft read and brand access.
+  'content_share_links',
   // The brands whose Topics and Perception reads use the summed rollups (00536).
   'fast_rollups_ready',
   'insights_rollup_rebuilds',
