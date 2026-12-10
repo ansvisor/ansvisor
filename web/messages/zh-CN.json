@@ -2833,6 +2833,30 @@
           "more": "显示 {shown} / {total}",
           "empty": "此操作暂无记录可列出。"
         },
+        "targets": {
+          "title": "Prompt 与页面",
+          "infoLabel": "关于 Prompt 与页面",
+          "info": "每个主题的 Prompt：过去 7 天中，各平台给出回答的日子里，AI 提及或引用您的天数。代替您被引用：在未引用您的回答中 AI 引用的网站。页面：与这些 Prompt 关联的您的页面。",
+          "window": "过去 7 天（{from}–{to}）",
+          "evidence": "{platforms, plural, other {# 个平台}} · {prompts, plural, other {# 个 Prompt}} · {answers, plural, other {# 条回答}} · 其中 {seen} 条出现您",
+          "topicLine": "{prompts, plural, other {# 个 Prompt}} · {answers, plural, other {# 条回答}} · 其中 {seen} 条出现您",
+          "topicPages": "{count, plural, other {# 个页面}}",
+          "topicNoPage": "暂无页面",
+          "noTopic": "无主题",
+          "seeAll": "查看全部 Prompt",
+          "prompt": "Prompt",
+          "citedInstead": "代替您被引用",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}：{days} 天中有 {seen} 天出现",
+          "noAnswers": "过去 7 天暂无回答",
+          "pages": "这些 Prompt 的页面",
+          "noPages": "这些 Prompt 尚未关联任何页面。",
+          "otherPages": "此行动提到的其他页面",
+          "morePrompts": "+{count, plural, other {# 个 Prompt}}",
+          "fewerPrompts": "收起",
+          "positions": "查看 {prompt} 的排名",
+          "positionsShort": "查看排名"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, other {# 个 Prompt}}",

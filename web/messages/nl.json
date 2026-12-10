@@ -2833,6 +2833,30 @@
           "more": "{shown} van {total} weergegeven",
           "empty": "Niets geregistreerd om weer te geven voor deze actie."
         },
+        "targets": {
+          "title": "Prompts en pagina's",
+          "infoLabel": "Over prompts en pagina's",
+          "info": "De prompts van elk onderwerp: op hoeveel van de dagen dat elk platform de afgelopen 7 dagen antwoordde, AI u noemde of citeerde. In uw plaats geciteerd: de sites die AI citeerde in antwoorden die u niet citeerden. Pagina's: uw pagina's die aan deze prompts gekoppeld zijn.",
+          "window": "Afgelopen 7 dagen ({from}–{to})",
+          "evidence": "{platforms, plural, one {# platform} other {# platforms}} · {prompts, plural, one {# Prompt} other {# Prompts}} · {answers, plural, one {# antwoord} other {# antwoorden}} · u staat in {seen}",
+          "topicLine": "{prompts, plural, one {# Prompt} other {# Prompts}} · {answers, plural, one {# antwoord} other {# antwoorden}} · u staat in {seen}",
+          "topicPages": "{count, plural, one {# pagina} other {# pagina's}}",
+          "topicNoPage": "nog geen pagina",
+          "noTopic": "Geen onderwerp",
+          "seeAll": "Alle prompts bekijken",
+          "prompt": "Prompt",
+          "citedInstead": "In uw plaats geciteerd",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: gezien op {seen} van {days} dagen",
+          "noAnswers": "Nog geen antwoorden in de afgelopen 7 dagen",
+          "pages": "Pagina's voor deze prompts",
+          "noPages": "Er is nog geen pagina aan deze prompts gekoppeld.",
+          "otherPages": "Andere pagina's die deze actie noemt",
+          "morePrompts": "+{count, plural, one {# Prompt} other {# Prompts}}",
+          "fewerPrompts": "Minder tonen",
+          "positions": "Posities bekijken voor {prompt}",
+          "positionsShort": "Posities bekijken"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, one {# prompt} other {# prompts}}",

@@ -2833,6 +2833,30 @@
           "more": "{total} değerden {shown} kadarı gösteriliyor",
           "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi."
         },
+        "targets": {
+          "title": "Promptlar ve sayfalar",
+          "infoLabel": "Promptlar ve sayfalar hakkında",
+          "info": "Her konunun promptları: son 7 günde her platformun yanıt verdiği günlerin kaçında yapay zekâ sizi andı ya da size atıf verdi. Yerinize atıf alan: size atıf vermeyen yanıtlarda atıf alan siteler. Sayfalar: bu promptlara bağlı sayfalarınız.",
+          "window": "Son 7 gün ({from}–{to})",
+          "evidence": "{platforms, plural, one {# platform} other {# platform}} · {prompts, plural, one {# prompt} other {# prompt}} · {answers, plural, one {# yanıt} other {# yanıt}} · {seen} yanıtta görünüyorsunuz",
+          "topicLine": "{prompts, plural, one {# prompt} other {# prompt}} · {answers, plural, one {# yanıt} other {# yanıt}} · {seen} yanıtta görünüyorsunuz",
+          "topicPages": "{count, plural, one {# sayfa} other {# sayfa}}",
+          "topicNoPage": "henüz sayfa yok",
+          "noTopic": "Konusuz",
+          "seeAll": "Tüm promptları gör",
+          "prompt": "Prompt",
+          "citedInstead": "Yerinize atıf alan",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: {days} günün {seen} gününde görünüyorsunuz",
+          "noAnswers": "Son 7 günde henüz yanıt yok",
+          "pages": "Bu promptların sayfaları",
+          "noPages": "Bu promptlara henüz bir sayfa bağlı değil.",
+          "otherPages": "Aksiyonun andığı diğer sayfalar",
+          "morePrompts": "+{count, plural, one {# prompt} other {# prompt}}",
+          "fewerPrompts": "Daha az göster",
+          "positions": "{prompt} için konumları gör",
+          "positionsShort": "Konumları gör"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, one {# prompt} other {# prompt}}",

@@ -103,6 +103,7 @@ import { useActionExport } from './action-export-buttons';
 import { RunAgentPopover, useCanRunAgent } from './run-agent-button';
 import { SupportingSignals } from './supporting-signals';
 import { AffectedTab } from './affected-tab';
+import { TopicTargetsSummary, useActionTargets } from './topic-targets';
 import { affectedCounts, affectedTotal, type Affected } from '@/lib/action-center/affected';
 import { useActionStory } from './use-action-story';
 import { goalDatePassed, type ActionStory } from '@/lib/action-center/story';
@@ -323,6 +324,9 @@ export function ActionDrawer({
   // and the Why and Goal they tell (AC-003), as the History drawer reads them.
   // Its written title, "why" and goal in the reader's language (LOC-010).
   const shownAction = useActionAiText([action]);
+
+  // A topic action's prompts per topic, their visibility and pages (AC maturity PR 1).
+  const targets = useActionTargets(brandId, action);
 
   const { affected, volumes, story, ready } = useActionStory(
     brandId,
@@ -957,6 +961,12 @@ export function ActionDrawer({
                     <Separator />
                   </>
                 )}
+                {targets && targets.topics.length > 0 && (
+                  <>
+                    <TopicTargetsSummary targets={targets} onShowAll={() => setTab('affected')} />
+                    <Separator />
+                  </>
+                )}
                 <section>
                   <p className="text-xs font-medium text-muted-foreground">
                     {t('drawer.doneWhen')}
@@ -1110,7 +1120,7 @@ export function ActionDrawer({
                 ) : null}
               </>
             ) : tab === 'affected' && affected ? (
-              <AffectedTab affected={affected} volumes={volumes} />
+              <AffectedTab affected={affected} volumes={volumes} targets={targets} />
             ) : tab === 'tasks' && !tasksBeside ? (
               tasksSection(detail)
             ) : tab === 'signals' ? (

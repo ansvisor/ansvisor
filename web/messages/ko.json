@@ -2833,6 +2833,30 @@
           "more": "{total}개 중 {shown}개 표시 중",
           "empty": "이 작업에 대해 기록된 항목이 없습니다."
         },
+        "targets": {
+          "title": "Prompt 및 페이지",
+          "infoLabel": "Prompt 및 페이지 정보",
+          "info": "각 주제의 Prompt: 최근 7일 동안 각 플랫폼이 답변한 날 중 AI가 브랜드를 언급하거나 인용한 날의 수입니다. 대신 인용된 사이트: 브랜드를 인용하지 않은 답변에서 AI가 인용한 사이트입니다. 페이지: 이 Prompt에 연결된 브랜드 페이지입니다.",
+          "window": "최근 7일 ({from}–{to})",
+          "evidence": "{platforms, plural, other {플랫폼 #개}} · {prompts, plural, other {Prompt #개}} · {answers, plural, other {답변 #개}} · 그중 {seen}개에 노출",
+          "topicLine": "{prompts, plural, other {Prompt #개}} · {answers, plural, other {답변 #개}} · 그중 {seen}개에 노출",
+          "topicPages": "{count, plural, other {#개 페이지}}",
+          "topicNoPage": "아직 페이지 없음",
+          "noTopic": "주제 없음",
+          "seeAll": "모든 Prompt 보기",
+          "prompt": "Prompt",
+          "citedInstead": "대신 인용된 사이트",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: {days}일 중 {seen}일 노출",
+          "noAnswers": "최근 7일 동안 아직 답변 없음",
+          "pages": "이 Prompt의 페이지",
+          "noPages": "이 Prompt에 연결된 페이지가 아직 없습니다.",
+          "otherPages": "이 액션이 지정한 기타 페이지",
+          "morePrompts": "+{count, plural, other {Prompt #개}}",
+          "fewerPrompts": "간단히 보기",
+          "positions": "{prompt}의 순위 보기",
+          "positionsShort": "순위 보기"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, other {#개 Prompt}}",

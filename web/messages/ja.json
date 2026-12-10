@@ -2833,6 +2833,30 @@
           "more": "{total}件中{shown}件を表示中",
           "empty": "このアクションに表示する記録はありません。"
         },
+        "targets": {
+          "title": "Promptとページ",
+          "infoLabel": "Promptとページについて",
+          "info": "各トピックのPrompt: 過去7日間に各プラットフォームが回答した日のうち、AIがあなたに言及または引用した日数です。代わりに引用されたサイト: あなたを引用しなかった回答でAIが引用したサイトです。ページ: これらのPromptに紐づくあなたのページです。",
+          "window": "過去7日間（{from}〜{to}）",
+          "evidence": "{platforms, plural, other {#件のプラットフォーム}} · {prompts, plural, other {# 件のPrompt}} · {answers, plural, other {#件の回答}} · うち{seen}件に表示",
+          "topicLine": "{prompts, plural, other {# 件のPrompt}} · {answers, plural, other {#件の回答}} · うち{seen}件に表示",
+          "topicPages": "{count, plural, other {# ページ}}",
+          "topicNoPage": "ページはまだありません",
+          "noTopic": "トピックなし",
+          "seeAll": "すべてのPromptを表示",
+          "prompt": "Prompt",
+          "citedInstead": "代わりに引用されたサイト",
+          "days": "{seen}/{days}",
+          "daysTitle": "{platform}: {days}日中{seen}日表示",
+          "noAnswers": "過去7日間の回答はまだありません",
+          "pages": "これらのPromptのページ",
+          "noPages": "これらのPromptに紐づくページはまだありません。",
+          "otherPages": "このアクションが示すその他のページ",
+          "morePrompts": "+{count, plural, other {# 件のPrompt}}",
+          "fewerPrompts": "表示を減らす",
+          "positions": "{prompt}の順位を表示",
+          "positionsShort": "順位を表示"
+        },
         "story": {
           "subject": {
             "prompts": "{count, plural, other {#件のPrompt}}",

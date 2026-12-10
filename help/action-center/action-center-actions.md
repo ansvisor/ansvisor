@@ -11,6 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js]
 ---
+
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
 
 ## Today's focus
@@ -137,6 +138,17 @@ An open action's tabs:
 - **History**: every change, from status and assignee changes to tasks updated or sent.
 
 The title's count, **Why this action?**, the **Goal**'s "5 of 7 prompts" and the AI searches a month all count the same prompts as the **Affected** tab, so the monthly searches are the sum of its rows.
+
+## A topic action's prompts and pages
+
+An action about topics, such as "Create content for 3 topics", names the work behind each topic. On **Overview**, **Prompts and pages** sums up the last 7 days in one line, then gives one line per topic. **See every prompt** opens the **Affected** tab, where each topic lists:
+
+- **Its prompts**, the least seen first, five at a time.
+- **One column per platform**: the days AI named or cited you, out of the days it answered. **2/7** means 2 of 7 days.
+- **Cited in your place**: the sites AI cited in answers that didn't cite you.
+- **Pages for these prompts**: your pages linked to them. "No page is linked to these prompts yet" means the work starts with a page.
+
+The counts come from your own tracking, so they read the same for every kind of site.
 
 ## A goal date that has passed
 
