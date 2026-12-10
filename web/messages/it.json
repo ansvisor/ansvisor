@@ -22709,11 +22709,39 @@
       },
       "columns": {
         "brand": "Brand",
+        "client": "Cliente",
+        "owner": "Responsabile",
         "visibility": "Visibilità · {weeks} settimane",
         "change": "Variazione",
         "lost": "Prompt persi",
         "actions": "Azioni aperte",
-        "report": "Ultimo report"
+        "report": "Ultimo report",
+        "edit": "Modifica"
+      },
+      "filters": {
+        "client": "Filtra per cliente",
+        "owner": "Filtra per responsabile",
+        "allClients": "Tutti i clienti",
+        "noClient": "Nessun cliente",
+        "anyone": "Chiunque",
+        "noOwner": "Nessun responsabile",
+        "clear": "Cancella filtri",
+        "empty": "Nessun brand corrisponde a questi filtri."
+      },
+      "details": {
+        "edit": "Modifica cliente e responsabile di {name}",
+        "title": "{name}: cliente e responsabile",
+        "description": "Raggruppa i brand per cliente, indica chi segue ciascuno e filtra il Portfolio per l'uno o l'altro.",
+        "client": "Cliente",
+        "clientPlaceholder": "es. Acme Group",
+        "owner": "Responsabile",
+        "noOwner": "Nessun responsabile",
+        "cancel": "Annulla",
+        "save": "Salva",
+        "saved": "Salvato",
+        "failed": "Impossibile salvare. Riprova.",
+        "invalid": "Controlla il nome del cliente (massimo 80 caratteri) e il responsabile.",
+        "notAllowed": "Solo Admin e Manager con accesso a questo brand possono modificarlo."
       },
       "openBrand": "Apri la Visibilità di {name}",
       "rowFailed": "Impossibile leggere i dati di questo brand",

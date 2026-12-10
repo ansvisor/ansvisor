@@ -10,17 +10,25 @@ import type { PortfolioBrand } from '@/lib/portfolio';
  * screen, for an account with two brands or more, and nothing for one.
  */
 
-const { getPortfolio, push, replace, store } = vi.hoisted(() => ({
-  getPortfolio: vi.fn(),
-  push: vi.fn(),
-  replace: vi.fn(),
-  store: {
-    brands: [] as { id: string; isDemo: boolean }[],
-    loaded: true,
-    setActiveBrand: vi.fn(),
-  },
-}));
-vi.mock('@/lib/actions/portfolio', () => ({ getPortfolio }));
+const { getPortfolio, setPortfolioDetails, listMembers, role, push, replace, store } = vi.hoisted(
+  () => ({
+    getPortfolio: vi.fn(),
+    setPortfolioDetails: vi.fn(),
+    listMembers: vi.fn(),
+    role: { canManage: true },
+    push: vi.fn(),
+    replace: vi.fn(),
+    store: {
+      brands: [] as { id: string; isDemo: boolean }[],
+      loaded: true,
+      setActiveBrand: vi.fn(),
+    },
+  }),
+);
+vi.mock('@/lib/actions/portfolio', () => ({ getPortfolio, setPortfolioDetails }));
+vi.mock('@/lib/actions/team', () => ({ listMembers }));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => store }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push, replace }) }));
 
@@ -35,6 +43,8 @@ const row = (name: string, over: Partial<PortfolioBrand> = {}): PortfolioBrand =
   domain: `${name.toLowerCase()}.example`,
   logoUrl: null,
   isActive: true,
+  clientGroup: null,
+  ownerId: null,
   visibility: 40,
   trend: [38, 39, 41, 40],
   change: -1,
@@ -88,6 +98,11 @@ beforeEach(() => {
   store.loaded = true;
   store.setActiveBrand.mockReset();
   getPortfolio.mockReset().mockResolvedValue(BRANDS);
+  setPortfolioDetails.mockReset();
+  listMembers
+    .mockReset()
+    .mockResolvedValue([{ userId: 'u1', fullName: 'Ayşe Demir', email: 'ayse@agency.example' }]);
+  role.canManage = true;
   push.mockReset();
   replace.mockReset();
 });
@@ -192,5 +207,61 @@ describe('PortfolioPage', () => {
     expect(container.textContent).toBe('');
     expect(getPortfolio).not.toHaveBeenCalled();
     expect(replace).toHaveBeenCalledWith('/dashboard/insights');
+  });
+
+  it("shows each brand's client and owner, and offers filters once a brand has one", async () => {
+    await render();
+    expect(container.querySelector('[data-testid="portfolio-filters"]')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+    getPortfolio.mockResolvedValue([
+      { ...BRANDS[0], clientGroup: 'Acme Group', ownerId: 'u1' },
+      ...BRANDS.slice(1),
+    ]);
+    await render();
+    const orkide = container.querySelector('tr[data-brand="orkide"]')!;
+    expect(orkide.querySelector('[data-col="client"]')?.textContent).toBe('Acme Group');
+    expect(orkide.querySelector('[data-col="owner"]')?.textContent).toBe('Ayşe Demir');
+    const sedir = container.querySelector('tr[data-brand="sedir"]')!;
+    expect(sedir.querySelector('[data-col="client"]')?.textContent).toBe('—');
+    expect(container.querySelector('[data-testid="portfolio-filters"]')).not.toBeNull();
+  });
+
+  it("lets a manager set a brand's client and owner without opening the brand", async () => {
+    setPortfolioDetails.mockResolvedValue({ ok: true, clientGroup: 'Acme Group', ownerId: null });
+    await render();
+    const edit = container.querySelector<HTMLButtonElement>(
+      'tr[data-brand="orkide"] [data-action="portfolio.details"]',
+    )!;
+    await act(async () => edit.click());
+    expect(push).not.toHaveBeenCalled();
+    const input = document.body.querySelector<HTMLInputElement>(
+      '[data-action="portfolio.details.client"]',
+    )!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(
+        input,
+        'Acme Group',
+      );
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () =>
+      document.body
+        .querySelector<HTMLButtonElement>('[data-action="portfolio.details.save"]')!
+        .click(),
+    );
+    expect(setPortfolioDetails).toHaveBeenCalledWith('orkide', {
+      clientGroup: 'Acme Group',
+      ownerId: null,
+    });
+    expect(
+      container.querySelector('tr[data-brand="orkide"] [data-col="client"]')?.textContent,
+    ).toBe('Acme Group');
+  });
+
+  it('offers no editing to someone who is not a manager', async () => {
+    role.canManage = false;
+    await render();
+    expect(container.querySelector('[data-action="portfolio.details"]')).toBeNull();
   });
 });

@@ -51,6 +51,10 @@ export interface PortfolioBrand {
   domain: string | null;
   logoUrl: string | null;
   isActive: boolean;
+  /** The client the agency groups it under (00600); null for none. */
+  clientGroup: string | null;
+  /** The member who looks after it (00600); null for no one. */
+  ownerId: string | null;
   /** This week's AI visibility score; null with no answers this week. */
   visibility: number | null;
   /** The score of each of the last weeks, oldest first. */
@@ -124,4 +128,63 @@ export function summarizePortfolio(brands: PortfolioBrand[]): PortfolioSummary {
     lostPrompts: numbers((b) => b.lostPrompts).reduce((a, b) => a + b, 0),
     openActions: numbers((b) => b.openActions).reduce((a, b) => a + b, 0),
   };
+}
+
+// ─── Client groups and owners (00600) ───────────────────────────────────────
+
+/** The longest client group a brand takes, as the database checks it. */
+export const CLIENT_GROUP_MAX = 80;
+
+/** A client group as stored: spaces collapsed and trimmed; null for none or too long. */
+export function normalizeClientGroup(input: string | null | undefined): string | null {
+  const group = (input ?? '').replace(/\s+/g, ' ').trim();
+  return group && group.length <= CLIENT_GROUP_MAX ? group : null;
+}
+
+/** The client groups in use, each once, in the person's alphabetical order. */
+export function clientGroups(
+  brands: Pick<PortfolioBrand, 'clientGroup'>[],
+  locale: string,
+): string[] {
+  const groups = new Map<string, string>();
+  for (const { clientGroup } of brands) {
+    if (clientGroup && !groups.has(clientGroup.toLocaleLowerCase(locale))) {
+      groups.set(clientGroup.toLocaleLowerCase(locale), clientGroup);
+    }
+  }
+  return [...groups.values()].sort((a, b) => a.localeCompare(b, locale, { sensitivity: 'base' }));
+}
+
+/**
+ * A filter's two fixed choices: every brand, or the brands with no value.
+ * Not words a client group could be ("All", "None").
+ */
+export const ALL = '__all__';
+export const NONE = '__none__';
+
+export interface PortfolioFilter {
+  /** ALL, NONE (no client group) or a client group. */
+  client: string;
+  /** ALL, NONE (no owner) or a member's id. */
+  owner: string;
+}
+
+export const NO_FILTER: PortfolioFilter = { client: ALL, owner: ALL };
+
+/** The brands a filter keeps; a client group matches whatever its case. */
+export function filterPortfolio(
+  brands: PortfolioBrand[],
+  filter: PortfolioFilter,
+  locale: string,
+): PortfolioBrand[] {
+  const client = filter.client.toLocaleLowerCase(locale);
+  return brands.filter((brand) => {
+    const group = brand.clientGroup?.toLocaleLowerCase(locale) ?? null;
+    const clientOk =
+      filter.client === ALL || (filter.client === NONE ? group === null : group === client);
+    const ownerOk =
+      filter.owner === ALL ||
+      (filter.owner === NONE ? brand.ownerId === null : brand.ownerId === filter.owner);
+    return clientOk && ownerOk;
+  });
 }

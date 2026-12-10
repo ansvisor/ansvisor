@@ -22713,11 +22713,39 @@
       },
       "columns": {
         "brand": "Marque",
+        "client": "Client",
+        "owner": "Responsable",
         "visibility": "Visibilité · {weeks} semaines",
         "change": "Évolution",
         "lost": "Prompts perdus",
         "actions": "Actions ouvertes",
-        "report": "Dernier rapport"
+        "report": "Dernier rapport",
+        "edit": "Modifier"
+      },
+      "filters": {
+        "client": "Filtrer par client",
+        "owner": "Filtrer par responsable",
+        "allClients": "Tous les clients",
+        "noClient": "Sans client",
+        "anyone": "Tout le monde",
+        "noOwner": "Sans responsable",
+        "clear": "Effacer les filtres",
+        "empty": "Aucune marque ne correspond à ces filtres."
+      },
+      "details": {
+        "edit": "Modifier le client et le responsable de {name}",
+        "title": "{name} : client et responsable",
+        "description": "Regroupez les marques par client, indiquez qui s'occupe de chacune, puis filtrez le Portfolio selon l'un ou l'autre.",
+        "client": "Client",
+        "clientPlaceholder": "ex. Acme Group",
+        "owner": "Responsable",
+        "noOwner": "Aucun responsable",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saved": "Enregistré",
+        "failed": "Impossible d'enregistrer. Réessayez.",
+        "invalid": "Vérifiez le nom du client (80 caractères max.) et le responsable.",
+        "notAllowed": "Seuls les Admins et Managers ayant accès à cette marque peuvent la modifier."
       },
       "openBrand": "Ouvrir la Visibilité de {name}",
       "rowFailed": "Impossible de lire les chiffres de cette marque",

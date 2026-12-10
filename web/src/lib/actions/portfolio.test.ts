@@ -18,6 +18,8 @@ const BRANDS = [
     logo_url: null,
     is_active: true,
     is_demo: false,
+    client_group: 'Sedir Group',
+    owner_id: 'u-ayse',
     brand_domains: [
       { domain: 'blog.sedir.example', is_primary: false },
       { domain: 'sedir.example', is_primary: true },
@@ -113,7 +115,54 @@ vi.mock('@/lib/lost-prompts', async (load) => ({
       : null,
 }));
 
-const { getPortfolio } = await import('./portfolio');
+// setPortfolioDetails: the person's own client, role, plan check, and the members check.
+let manager: boolean;
+let brandAllowed: boolean;
+let memberFound: boolean;
+let written: { row: Record<string, unknown>; filters: [string, unknown][] }[];
+let memberFilters: [string, unknown][];
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: async () => ({
+    from: (table: string) => {
+      if (table === 'profiles') {
+        return {
+          select: () => ({
+            single: async () => ({ data: { organization_id: 'org-1' }, error: null }),
+          }),
+        };
+      }
+      return {
+        update: (row: Record<string, unknown>) => {
+          const entry = { row, filters: [] as [string, unknown][] };
+          written.push(entry);
+          const chain = {
+            eq: (column: string, value: unknown) => (entry.filters.push([column, value]), chain),
+            select: async () => ({ data: [{ id: 'b-sedir' }], error: null }),
+          };
+          return chain;
+        },
+      };
+    },
+    rpc: async () => ({ data: brandAllowed, error: null }),
+  }),
+}));
+vi.mock('@/lib/session-role', () => ({ isManager: async () => manager }));
+const assertWritable = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/subscription-guard', () => ({ assertWritable }));
+vi.mock('@/lib/supabase/admin', () => ({
+  supabaseAdmin: {
+    from: () => {
+      const chain = {
+        select: () => chain,
+        eq: (column: string, value: unknown) => (memberFilters.push([column, value]), chain),
+        maybeSingle: async () => ({ data: memberFound ? { id: 'u-ayse' } : null, error: null }),
+      };
+      return chain;
+    },
+  },
+}));
+
+const { getPortfolio, setPortfolioDetails } = await import('./portfolio');
 
 beforeEach(() => {
   queries = [];
@@ -138,6 +187,8 @@ describe('getPortfolio', () => {
       domain: 'sedir.example',
       logoUrl: null,
       isActive: true,
+      clientGroup: 'Sedir Group',
+      ownerId: 'u-ayse',
       visibility: 24,
       trend: [36, 36, 36, 24],
       change: -12,
@@ -148,6 +199,9 @@ describe('getPortfolio', () => {
     });
     expect(brands[1]).toMatchObject({
       isActive: false,
+      // Never grouped or given an owner.
+      clientGroup: null,
+      ownerId: null,
       visibility: 30,
       trend: [null, null, null, 30],
       // No answers last week: nothing to compare with.
@@ -191,5 +245,72 @@ describe('getPortfolio', () => {
     spy.mockRestore();
     expect(brands[0]).toMatchObject({ id: 'b-sedir', failed: true, visibility: null });
     expect(brands[1]).toMatchObject({ id: 'b-orkide', failed: false, visibility: 30 });
+  });
+});
+
+describe('setPortfolioDetails', () => {
+  beforeEach(() => {
+    manager = true;
+    brandAllowed = true;
+    memberFound = true;
+    written = [];
+    memberFilters = [];
+    assertWritable.mockReset();
+  });
+
+  it("saves a brand's client group, tidied, and its owner, a member of the workspace", async () => {
+    expect(
+      await setPortfolioDetails('b-sedir', { clientGroup: '  Sedir   Group ', ownerId: 'u-ayse' }),
+    ).toEqual({ ok: true, clientGroup: 'Sedir Group', ownerId: 'u-ayse' });
+    expect(assertWritable).toHaveBeenCalledWith({ brandId: 'b-sedir' });
+    expect(memberFilters).toEqual([
+      ['id', 'u-ayse'],
+      ['organization_id', 'org-1'],
+    ]);
+    expect(written).toEqual([
+      {
+        row: { client_group: 'Sedir Group', owner_id: 'u-ayse' },
+        filters: [
+          ['id', 'b-sedir'],
+          ['organization_id', 'org-1'],
+        ],
+      },
+    ]);
+  });
+
+  it('clears both with empty values', async () => {
+    expect(await setPortfolioDetails('b-sedir', { clientGroup: '  ', ownerId: null })).toEqual({
+      ok: true,
+      clientGroup: null,
+      ownerId: null,
+    });
+    expect(memberFilters).toHaveLength(0);
+    expect(written[0].row).toEqual({ client_group: null, owner_id: null });
+  });
+
+  it('refuses a client group too long, or an owner from outside the workspace', async () => {
+    expect(
+      await setPortfolioDetails('b-sedir', { clientGroup: 'x'.repeat(81), ownerId: null }),
+    ).toEqual({ ok: false, failure: 'invalid' });
+    memberFound = false;
+    expect(
+      await setPortfolioDetails('b-sedir', { clientGroup: null, ownerId: 'u-elsewhere' }),
+    ).toEqual({ ok: false, failure: 'invalid' });
+    expect(written).toHaveLength(0);
+  });
+
+  it('refuses someone who is not a manager, or a brand out of their reach', async () => {
+    manager = false;
+    expect(await setPortfolioDetails('b-sedir', { clientGroup: 'A', ownerId: null })).toEqual({
+      ok: false,
+      failure: 'notAllowed',
+    });
+    manager = true;
+    brandAllowed = false;
+    expect(await setPortfolioDetails('b-sedir', { clientGroup: 'A', ownerId: null })).toEqual({
+      ok: false,
+      failure: 'notAllowed',
+    });
+    expect(written).toHaveLength(0);
   });
 });

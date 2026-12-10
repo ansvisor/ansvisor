@@ -22699,11 +22699,39 @@
       },
       "columns": {
         "brand": "ブランド",
+        "client": "クライアント",
+        "owner": "担当者",
         "visibility": "視認性 · {weeks}週間",
         "change": "変化",
         "lost": "失ったプロンプト",
         "actions": "未完了のアクション",
-        "report": "最新のレポート"
+        "report": "最新のレポート",
+        "edit": "編集"
+      },
+      "filters": {
+        "client": "クライアントで絞り込む",
+        "owner": "担当者で絞り込む",
+        "allClients": "すべてのクライアント",
+        "noClient": "クライアントなし",
+        "anyone": "全員",
+        "noOwner": "担当者なし",
+        "clear": "フィルターをクリア",
+        "empty": "このフィルターに一致するブランドはありません。"
+      },
+      "details": {
+        "edit": "{name}のクライアントと担当者を編集",
+        "title": "{name}：クライアントと担当者",
+        "description": "ブランドをクライアントごとにまとめ、それぞれの担当者を決めて、どちらかでPortfolioを絞り込めます。",
+        "client": "クライアント",
+        "clientPlaceholder": "例：Acme Group",
+        "owner": "担当者",
+        "noOwner": "担当者なし",
+        "cancel": "キャンセル",
+        "save": "保存",
+        "saved": "保存しました",
+        "failed": "保存できませんでした。もう一度お試しください。",
+        "invalid": "クライアント名（80文字以内）と担当者を確認してください。",
+        "notAllowed": "このブランドへのアクセス権を持つAdminとManagerだけが変更できます。"
       },
       "openBrand": "{name}の視認性を開く",
       "rowFailed": "このブランドの数値を読み込めませんでした",

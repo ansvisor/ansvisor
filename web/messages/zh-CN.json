@@ -22648,11 +22648,39 @@
       },
       "columns": {
         "brand": "品牌",
+        "client": "客户",
+        "owner": "负责人",
         "visibility": "可见度 · {weeks} 周",
         "change": "变化",
         "lost": "失去的提示词",
         "actions": "未完成行动",
-        "report": "最新报告"
+        "report": "最新报告",
+        "edit": "编辑"
+      },
+      "filters": {
+        "client": "按客户筛选",
+        "owner": "按负责人筛选",
+        "allClients": "所有客户",
+        "noClient": "无客户",
+        "anyone": "任何人",
+        "noOwner": "无负责人",
+        "clear": "清除筛选",
+        "empty": "没有符合这些筛选条件的品牌。"
+      },
+      "details": {
+        "edit": "编辑 {name} 的客户和负责人",
+        "title": "{name}：客户和负责人",
+        "description": "按客户对品牌分组，指定每个品牌的负责人，然后按其中任一项筛选 Portfolio。",
+        "client": "客户",
+        "clientPlaceholder": "例如 Acme Group",
+        "owner": "负责人",
+        "noOwner": "无负责人",
+        "cancel": "取消",
+        "save": "保存",
+        "saved": "已保存",
+        "failed": "无法保存。请重试。",
+        "invalid": "请检查客户名称（最多 80 个字符）和负责人。",
+        "notAllowed": "只有可访问此品牌的 Admin 和 Manager 才能更改。"
       },
       "openBrand": "打开 {name} 的可见度",
       "rowFailed": "无法读取该品牌的数据",

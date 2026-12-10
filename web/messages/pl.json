@@ -22694,11 +22694,39 @@
       },
       "columns": {
         "brand": "Marka",
+        "client": "Klient",
+        "owner": "Opiekun",
         "visibility": "Widoczność · {weeks} tyg.",
         "change": "Zmiana",
         "lost": "Utracone prompty",
         "actions": "Otwarte działania",
-        "report": "Ostatni raport"
+        "report": "Ostatni raport",
+        "edit": "Edytuj"
+      },
+      "filters": {
+        "client": "Filtruj według klienta",
+        "owner": "Filtruj według opiekuna",
+        "allClients": "Wszyscy klienci",
+        "noClient": "Bez klienta",
+        "anyone": "Każdy",
+        "noOwner": "Bez opiekuna",
+        "clear": "Wyczyść filtry",
+        "empty": "Żadna marka nie pasuje do tych filtrów."
+      },
+      "details": {
+        "edit": "Edytuj klienta i opiekuna marki {name}",
+        "title": "{name}: klient i opiekun",
+        "description": "Grupuj marki według klienta, wskaż, kto zajmuje się każdą z nich, a potem filtruj Portfolio według jednego lub drugiego.",
+        "client": "Klient",
+        "clientPlaceholder": "np. Acme Group",
+        "owner": "Opiekun",
+        "noOwner": "Bez opiekuna",
+        "cancel": "Anuluj",
+        "save": "Zapisz",
+        "saved": "Zapisano",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+        "invalid": "Sprawdź nazwę klienta (do 80 znaków) i opiekuna.",
+        "notAllowed": "Zmienić to mogą tylko Admini i Managerowie z dostępem do tej marki."
       },
       "openBrand": "Otwórz Widoczność marki {name}",
       "rowFailed": "Nie udało się odczytać danych tej marki",
