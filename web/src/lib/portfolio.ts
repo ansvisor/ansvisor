@@ -1,4 +1,9 @@
 import type { Brand } from '@/types';
+import {
+  REPORT_TEMPLATE_CARDS,
+  type ReportTemplateDef,
+  type ReportTemplateId,
+} from '@/lib/reports/templates';
 
 /**
  * Portfolio (development plan, item 06): every brand of the account on one
@@ -221,4 +226,81 @@ export function filterPortfolio(
       (filter.owner === NONE ? brand.ownerId === null : brand.ownerId === filter.owner);
     return clientOk && ownerOk;
   });
+}
+
+// ─── Bulk actions (growth plan item 20) ─────────────────────────────────────
+
+export type PortfolioBulkAction = 'pause' | 'report';
+
+/**
+ * One brand's result: done; skipped (a pause of a brand already paused); or
+ * failed, because the person may not change it or it went wrong.
+ */
+export type PortfolioBulkResult =
+  | { outcome: 'done' }
+  | { outcome: 'skipped' }
+  | { outcome: 'failed'; reason: 'notAllowed' | 'error' };
+
+/**
+ * Brands worked on at once, as the page caps its reads (AT_ONCE): a pause is
+ * one small write; a report reads the brand's whole period and asks AI for
+ * its summary, so two at a time.
+ */
+export const BULK_AT_ONCE: Record<PortfolioBulkAction, number> = { pause: 4, report: 2 };
+
+/** The templates a bulk report offers: the Reports page's cards. */
+export function isBulkReportTemplate(id: unknown): id is ReportTemplateId {
+  return typeof id === 'string' && (REPORT_TEMPLATE_CARDS as readonly string[]).includes(id);
+}
+
+const PRESET_DAYS: Record<ReportTemplateDef['defaultPreset'], number> = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+};
+
+/**
+ * A template's default period as a Reports card's Generate makes it: the
+ * last 7, 30 or 90 days up to now.
+ */
+export function templatePeriod(
+  preset: ReportTemplateDef['defaultPreset'],
+  now: Date,
+): { dateFrom: string; dateTo: string } {
+  return {
+    dateFrom: new Date(now.getTime() - PRESET_DAYS[preset] * DAY_MS).toISOString(),
+    dateTo: now.toISOString(),
+  };
+}
+
+/**
+ * Works through `items` at most `atOnce` at a time, in order, the next
+ * starting as one finishes, and hands each one's result to `onResult` as it
+ * comes. Work that throws gives `failed` (logged): it never stops the rest.
+ */
+export async function runFewAtATime<T, R>(
+  items: readonly T[],
+  atOnce: number,
+  work: (item: T) => Promise<R>,
+  failed: R,
+  onResult: (item: T, result: R) => void = () => {},
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      let result: R;
+      try {
+        result = await work(items[index]);
+      } catch (err) {
+        console.error('[portfolio] bulk action failed', err);
+        result = failed;
+      }
+      results[index] = result;
+      onResult(items[index], result);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(Math.max(1, atOnce), items.length) }, worker));
+  return results;
 }
