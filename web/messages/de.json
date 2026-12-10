@@ -601,16 +601,6 @@
       "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut.",
       "startingTitle": "Ihre kostenlose Testphase wird gestartet…",
       "startingText": "{days} Tage, keine Karte nötig. Das dauert nur ein paar Sekunden."
-    },
-    "connectSite": {
-      "trackingStarted": "Ihr erster Tracking-Lauf hat begonnen.",
-      "title": "Verbinden Sie Ihre Website",
-      "intro": "Eine Zeile im Head-Bereich Ihrer Website erfasst Besuche von ChatGPT, Gemini, Perplexity und anderen KI-Assistenten sowie deren Zielseiten. Ohne sie bleibt der KI-Traffic leer. Dies ist optional: Sie können sie später hinzufügen.",
-      "found": "Auf {domain} gefunden. KI-Besuche werden im KI-Traffic angezeigt, sobald sie eintreffen.",
-      "tagManager": "Verwenden Sie einen Tag-Manager? Fügen Sie sie dort ein: Der KI-Traffic zeigt sie nach dem ersten KI-Besuch an.",
-      "done": "Fertig, weiter zu meinem Dashboard",
-      "later": "Ich mache das später",
-      "laterNote": "Dies bleibt an erster Stelle unter „Einrichtung abschließen“ auf dem Tab „Heute“ im Aktionszentrum."
     }
   },
   "planOffer": {

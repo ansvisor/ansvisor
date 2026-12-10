@@ -601,16 +601,6 @@
       "workspaceFailed": "未能设置您的工作区。请重试。",
       "startingTitle": "正在开始您的免费试用…",
       "startingText": "{days} 天，无需银行卡。只需几秒钟。"
-    },
-    "connectSite": {
-      "trackingStarted": "您的首次跟踪已启动。",
-      "title": "关联您的网站",
-      "intro": "在网站的 head 中添加一行代码，即可统计来自 ChatGPT、Gemini、Perplexity 及其他 AI 助手的访问量及其着陆页面。如果不添加，AI 流量将保持为空。此项为可选操作：您可以稍后添加。",
-      "found": "已在 {domain} 上找到。AI 访问将在产生后立即显示在“AI 流量”中。",
-      "tagManager": "使用的是标签管理器？您也可以将其添加到那里：“AI 流量”将在收到首次 AI 访问后显示。",
-      "done": "完成，前往我的仪表盘",
-      "later": "稍后再做",
-      "laterNote": "它会保留在“操作中心”的“今日”标签页中的“完成设置”首位。"
     }
   },
   "planOffer": {

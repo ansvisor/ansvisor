@@ -129,7 +129,7 @@ export async function markGettingStartedPageOpened(
   }
 }
 
-/** Skip an optional step (Search Console, Analytics). It counts as complete. */
+/** Skip an optional step (Search Console, Analytics, the AI Traffic snippet). It counts as complete. */
 export async function skipGettingStartedStep(brandId: string, step: string): Promise<void> {
   await assertWritable({ brandId });
   if (!GETTING_STARTED_STEPS.some((s) => s.key === step && s.optional)) {

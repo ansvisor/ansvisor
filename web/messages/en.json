@@ -602,16 +602,6 @@
       "workspaceFailed": "We couldn't set up your workspace. Please try again.",
       "startingTitle": "Starting your free trial…",
       "startingText": "{days} days, no card needed. This takes a few seconds."
-    },
-    "connectSite": {
-      "trackingStarted": "Your first tracking run has started.",
-      "title": "Connect your site",
-      "intro": "One line in your site's head counts visits from ChatGPT, Gemini, Perplexity and other AI assistants, and the pages they land on. Without it, AI Traffic stays empty. It's optional: you can add it later.",
-      "found": "Found on {domain}. AI visits show in AI Traffic as they arrive.",
-      "tagManager": "Using a tag manager? Add it there: AI Traffic shows it after the first AI visit.",
-      "done": "Done, go to my dashboard",
-      "later": "I'll do it later",
-      "laterNote": "It stays first in Finish setting up, on the Action Center's Today tab."
     }
   },
   "planOffer": {

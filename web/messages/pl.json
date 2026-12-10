@@ -601,16 +601,6 @@
       "workspaceFailed": "Nie udało się skonfigurować Twojego obszaru roboczego. Spróbuj ponownie.",
       "startingTitle": "Uruchamiamy bezpłatny okres próbny…",
       "startingText": "{days} dni, bez karty. To potrwa kilka sekund."
-    },
-    "connectSite": {
-      "trackingStarted": "Twoje pierwsze śledzenie zostało rozpoczęte.",
-      "title": "Połącz swoją witrynę",
-      "intro": "Jedna linijka w sekcji head Twojej witryny zlicza wizyty z narzędzi ChatGPT, Gemini, Perplexity i innych asystentów AI oraz strony, na które trafiają. Bez niej sekcja AI Traffic pozostanie pusta. To opcjonalne: możesz dodać ją później.",
-      "found": "Znaleziono na {domain}. Wizyty AI pojawią się w AI Traffic, gdy tylko nastąpią.",
-      "tagManager": "Używasz menedżera tagów? Dodaj go tam: AI Traffic wyświetli dane po pierwszej wizycie z AI.",
-      "done": "Gotowe, przejdź do panelu",
-      "later": "Zrobię to później",
-      "laterNote": "Pozostanie to na pierwszym miejscu w sekcji Dokończ konfigurację, na karcie Dzisiaj w Centrum akcji."
     }
   },
   "planOffer": {

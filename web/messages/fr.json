@@ -601,16 +601,6 @@
       "workspaceFailed": "Impossible de configurer votre espace de travail. Veuillez réessayer.",
       "startingTitle": "Démarrage de votre essai gratuit…",
       "startingText": "{days} jours, sans carte. Cela prend quelques secondes."
-    },
-    "connectSite": {
-      "trackingStarted": "Votre première analyse de suivi a commencé.",
-      "title": "Connectez votre site",
-      "intro": "Une seule ligne dans l'en-tête de votre site comptabilise les visites provenant de ChatGPT, Gemini, Perplexity et d'autres assistants d'IA, ainsi que leurs pages de destination. Sans elle, Analyse du trafic IA reste vide. C'est facultatif : vous pouvez l'ajouter plus tard.",
-      "found": "Trouvé sur {domain}. Les visites de l'IA apparaîtront dans Analyse du trafic IA au fur et à mesure de leur arrivée.",
-      "tagManager": "Vous utilisez un gestionnaire de balises ? Ajoutez-le là-bas : Analyse du trafic IA l'affichera après la première visite de l'IA.",
-      "done": "Terminé, aller à mon tableau de bord",
-      "later": "Je le ferai plus tard",
-      "laterNote": "Elle reste en tête de « Terminer la configuration », dans l'onglet Aujourd'hui du Centre d'actions."
     }
   },
   "planOffer": {
