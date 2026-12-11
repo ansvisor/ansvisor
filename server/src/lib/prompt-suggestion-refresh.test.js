@@ -207,6 +207,62 @@ describe('refreshBrandSuggestions', () => {
     ).rejects.toThrow('model down');
   });
 
+  it('asks and keeps nothing of a stage when none is picked, as before', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
+    for (const [{ system }] of generateObject.mock.calls) {
+      expect(system).toContain(
+        '- Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.',
+      );
+      expect(system).toContain('preserving its intent exactly');
+      expect(system).not.toContain('FUNNEL STAGE');
+    }
+    expect(inserted.every((row) => !Object.hasOwn(row, 'funnel_stage'))).toBe(true);
+  });
+
+  it('asks every part for the stage picked, each at its own angle, and keeps it on each row', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: growth, stage: 'learn' });
+    const systems = generateObject.mock.calls.map(([args]) => args.system);
+    expect(systems).toHaveLength(4);
+    for (const system of systems) {
+      expect(system).toContain('- FUNNEL STAGE: every prompt must be a LEARN');
+      expect(system).not.toContain('- Diversity: mix');
+      // Search Console's queries keep their subject, asked at the stage.
+      expect(system).toContain('preserving its subject exactly, asked for the funnel stage');
+    }
+    expect(systems[0]).toContain("Most of this part's prompts are how-to questions");
+    expect(systems[2]).toContain("Most of this part's prompts are problem-solving questions");
+    expect(inserted).toHaveLength(100);
+    expect(new Set(inserted.map((row) => row.funnel_stage))).toEqual(new Set(['learn']));
+  });
+
+  it('asks each suggestion’s stage when balanced, and keeps only a stage it knows', async () => {
+    const stages = ['learn', 'compare', 'choose', 'tofu'];
+    generateObject.mockImplementation(async ({ system }) => {
+      const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+      return {
+        object: {
+          suggestions: partList(part).map((s, i) => ({ ...s, stage: stages[i % 4] })),
+        },
+        usage: {},
+      };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter, stage: 'balanced' });
+    const [{ system, schema }] = generateObject.mock.calls[0];
+    expect(system).toContain('about a third of the prompts for each stage');
+    const one = { ...partList(1)[0] };
+    const answer = (stage) => ({
+      suggestions: Array.from({ length: 15 }, () => ({ ...one, stage })),
+    });
+    expect(schema.safeParse(answer('choose')).success).toBe(true);
+    expect(schema.safeParse(answer(undefined)).success).toBe(false);
+    expect(inserted.slice(0, 4).map((row) => row.funnel_stage)).toEqual([
+      'learn',
+      'compare',
+      'choose',
+      null,
+    ]);
+  });
+
   it('makes no topic for suggestions: only a topic the brand has gives its id', async () => {
     topicRows = [{ id: 't-shoes', name: 'Running Shoes' }];
     // The new list names the brand's topic in its own words, and two it hasn't.

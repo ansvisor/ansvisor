@@ -44,6 +44,12 @@ import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
 import { yearRule } from '../lib/current-year.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import {
+  STAGE_NEW_ANGLES_RULE,
+  suggestionStageSchema,
+  topicPromptStages,
+  topicStageRule,
+} from '../lib/suggestion-funnel-stage.js';
+import {
   DEFAULT_TOPIC_PROMPT_COUNT,
   NEW_ANGLES_RULE,
   buyingPositions,
@@ -101,12 +107,16 @@ function refuseNoTopics(res) {
   return res.status(409).json({ error: NO_TOPICS_REFUSAL, code: 'no_topics' });
 }
 
-/** A refresh's body: the language to write in, when the person picked one. */
+/**
+ * A refresh's body: the language to write in, and the funnel stage to write
+ * for (lib/suggestion-funnel-stage.js), when the person picked them.
+ */
 const refreshBodySchema = z.object({
   language: z
     .string()
     .refine((code) => Object.hasOwn(LANGUAGE_NAMES, code))
     .optional(),
+  stage: suggestionStageSchema.optional(),
 });
 
 router.post(
@@ -117,12 +127,13 @@ router.post(
       const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
       await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
       const body = refreshBodySchema.safeParse(req.body ?? {});
-      if (!body.success) return res.status(400).json({ error: 'Unknown language' });
+      if (!body.success) return res.status(400).json({ error: 'Unknown language or stage' });
       if (!(await brandHasTopics(req.params.brandId))) return refuseNoTopics(res);
       const suggestionsNow = await refreshBrandSuggestions(req.params.brandId, {
         orgId: brand.organization_id,
         log: req.log,
         language: body.data.language,
+        stage: body.data.stage,
       });
       return res.json({ suggestions: suggestionsNow });
     } catch (error) {
@@ -598,6 +609,12 @@ Based on this brand's industry and context, generate 10 short, generic search pr
  * For an online store (siteType 'ecommerce'), at least 2 of every 5
  * prompts are buying questions (setup-buying-questions.js), and `buying`
  * lists their 0-based positions in `prompts`.
+ *
+ * `stage` ("By topic"): the funnel stage the prompts are written for, or
+ * "balanced", a third of each in stage order (lib/suggestion-funnel-stage.js);
+ * each topic then comes back with `stages`, one a prompt. A store's buying
+ * questions go at Learn, and are 4 of every 5 at Choose. Without it, as
+ * before.
  */
 router.post('/from-topics', async (req, res) => {
   try {
@@ -607,12 +624,14 @@ router.post('/from-topics', async (req, res) => {
     }
     // A model writing prompts: admins and managers, who set brands up (2026-11-03).
     if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL))) return;
-    const { brandName, industry, description, topics, language, siteType, brandId } = parsed.data;
+    const { brandName, industry, description, topics, language, siteType, brandId, stage } =
+      parsed.data;
     const count = parsed.data.count ?? DEFAULT_TOPIC_PROMPT_COUNT;
     const langName = getLanguageName(language);
-    const store = siteType === 'ecommerce';
+    // A Learn question is asked before shopping: no buying ones at that stage.
+    const store = siteType === 'ecommerce' && stage !== 'learn';
     const buyingRule = store
-      ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
+      ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count, fifths: stage === 'choose' ? 4 : 2 })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
       : '';
 
     // The brand's id came from the request: its access first (404 / 403),
@@ -623,7 +642,7 @@ router.post('/from-topics', async (req, res) => {
       tracked = await readTrackedPrompts({ brandId, orgId, topics });
     }
     const trackedPart = tracked ? trackedPromptsPart(tracked.byTopic) : '';
-    const anglesRule = trackedPart ? `\n${NEW_ANGLES_RULE}` : '';
+    const anglesRule = trackedPart ? `\n${stage ? STAGE_NEW_ANGLES_RULE : NEW_ANGLES_RULE}` : '';
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
     const aiModel = resolveModel(promptModel);
@@ -646,7 +665,11 @@ ${yearRule()}
 - Do NOT use the brand name "${brandName}" in the prompts.
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
-- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.${anglesRule}${buyingRule}
+${
+  stage
+    ? topicStageRule(stage, count)
+    : '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.'
+}${anglesRule}${buyingRule}
 IMPORTANT: All prompts MUST be written in ${langName}.`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
@@ -661,12 +684,11 @@ Return the exact topic names as provided above.`,
       { attempts: 3, baseDelayMs: 500, label: 'prompts-from-topics' },
     );
 
-    const written = store
-      ? object.topicPrompts.map((t) => ({
-          ...t,
-          buying: buyingPositions(t.buying, t.prompts.length),
-        }))
-      : object.topicPrompts;
+    const written = object.topicPrompts.map((t) => ({
+      ...t,
+      ...(store ? { buying: buyingPositions(t.buying, t.prompts.length) } : {}),
+      ...(stage ? { stages: topicPromptStages(stage, t.prompts.length) } : {}),
+    }));
     if (!tracked) return res.json({ topicPrompts: written });
     // A store's buying positions move with their prompts as repeats go.
     const { topicPrompts, dropped } = dropRepeats(written, tracked.texts);

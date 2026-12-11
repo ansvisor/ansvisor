@@ -288,6 +288,56 @@ Return the exact topic names as provided above.`);
     expect(schema().safeParse(answer([10])).success).toBe(false);
   });
 
+  it('asks every prompt for the stage picked, and says each one’s stage', async () => {
+    generateObject.mockResolvedValue({
+      object: { topicPrompts: [{ topic: 'Polo yaka tişört', prompts: prompts(5) }] },
+    });
+    const res = await fromTopics({ stage: 'compare' });
+    expect(res.status).toBe(200);
+    expect(system()).toContain('- FUNNEL STAGE: every prompt must be a COMPARE');
+    expect(system()).not.toContain('- Make prompts diverse');
+    const { topicPrompts } = await res.json();
+    expect(topicPrompts[0].stages).toEqual(Array(5).fill('compare'));
+    expect((await fromTopics({ stage: 'tofu' })).status).toBe(400);
+  });
+
+  it('asks a balanced topic in stage order, and keeps each stage on its prompt as repeats go', async () => {
+    tracked({
+      topics: [{ id: 't1', name: 'Polo yaka tişört' }],
+      prompts: [{ text: 'Polo yaka tişört nasıl ütülenir', topic_id: 't1' }],
+    });
+    const written = prompts(10);
+    written[0] = 'POLO YAKA TİŞÖRT NASIL ÜTÜLENİR?';
+    generateObject.mockResolvedValue({
+      object: { topicPrompts: [{ topic: 'Polo yaka tişört', prompts: written }] },
+    });
+    const res = await fromTopics({ count: 10, brandId: BRAND, stage: 'balanced' });
+    expect(system()).toContain('first 3 for LEARN, then 3 for COMPARE, then 4 for CHOOSE');
+    expect(system()).toContain('Write NEW prompts for the funnel stage asked');
+    const { topicPrompts } = await res.json();
+    expect(topicPrompts[0].prompts).toEqual(written.slice(1));
+    expect(topicPrompts[0].stages).toEqual([
+      'learn',
+      'learn',
+      'compare',
+      'compare',
+      'compare',
+      'choose',
+      'choose',
+      'choose',
+      'choose',
+    ]);
+  });
+
+  it('asks a store no buying questions at Learn, and 4 of every 5 at Choose', async () => {
+    const learn = await fromTopics({ siteType: 'ecommerce', stage: 'learn' });
+    expect((await learn.json()).topicPrompts[0]).not.toHaveProperty('buying');
+    expect(system()).not.toContain('online store');
+    generateObject.mockClear();
+    await fromTopics({ siteType: 'ecommerce', stage: 'choose', count: 10 });
+    expect(system()).toContain("at least 8 of each topic's 10 prompts must be BUYING questions");
+  });
+
   it('writes no context for a brand whose topics track nothing yet', async () => {
     tracked({ topics: [{ id: 't1', name: 'Polo yaka tişört' }], prompts: [] });
     await fromTopics({ brandId: BRAND });
