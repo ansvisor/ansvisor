@@ -2505,7 +2505,7 @@ export default function PromptsPage() {
                       onChange={setRegionFilter}
                     />
                   ) : regionsFor !== activeBrandId && matrixLocations(allPrompts).length > 1 ? (
-                    <Skeleton data-location-filter-pending className="h-8 w-44" />
+                    <Skeleton data-location-filter-pending className="h-8 w-32" />
                   ) : null
                 }
                 // The status line's quiet notes: the plan's prompt locations
@@ -4700,7 +4700,9 @@ function AllPromptsTab({
           filter's note and, at the right, the prompts missing volume and
           competition. The line sits apart from the filters, with the table. */}
       <CardHeader className="gap-2 pb-2">
-        <div className="flex flex-wrap items-center gap-2" data-filter-row>
+        {/* 6px apart, so the filters, Columns and Prompt öner fit one line at
+            1440px with the menu open (owner, 12 Dec 2026). */}
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2" data-filter-row>
           <div
             role="group"
             aria-label={tLocations('view')}
@@ -4729,11 +4731,9 @@ function AllPromptsTab({
             onValueChange={(v) => onStatusFilterChange((v as PromptStatusFilter | null) ?? 'all')}
             items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
           >
-            <SelectTrigger
-              // "Waiting for a spot" needs the room.
-              className="h-8 w-40 text-xs"
-              aria-label={tStatus('label')}
-            >
+            {/* Each filter is as wide as its choice (owner, 12 Dec 2026), so
+                Columns and Prompt öner fit on the filters' row. */}
+            <SelectTrigger className="h-8 text-xs" aria-label={tStatus('label')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -4750,7 +4750,7 @@ function AllPromptsTab({
               value={workFilter}
               onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
             >
-              <SelectTrigger className="h-8 w-32 text-xs">
+              <SelectTrigger className="h-8 text-xs">
                 <SelectValue placeholder={tPrompts('workFilter.all')}>
                   {(value) =>
                     tPrompts(WORK_FILTER_LABELS[(value as string) ?? 'all'] ?? 'workFilter.all')
@@ -4780,7 +4780,7 @@ function AllPromptsTab({
             items={performanceItems}
           >
             <SelectTrigger
-              className="h-8 w-32 text-xs"
+              className="h-8 text-xs"
               aria-label={tPerformance('label')}
               title={tPerformance('title')}
             >
@@ -4800,7 +4800,7 @@ function AllPromptsTab({
             items={stageItems}
           >
             <SelectTrigger
-              className="h-8 w-36 text-xs"
+              className="h-8 text-xs"
               aria-label={tFunnel('filter')}
               title={tStage('title')}
             >
@@ -4835,16 +4835,6 @@ function AllPromptsTab({
               ))}
             </SelectContent>
           </Select>
-          {/* Search gives up its width first, so Columns stays on the row. */}
-          <div className="relative min-w-28 max-w-60 flex-1">
-            <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tCommon('searchPrompts')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-8 h-8 text-xs"
-            />
-          </div>
           {layout === 'table' && (
             <ColumnsPanel
               brandId={activeBrandId}
@@ -4874,6 +4864,18 @@ function AllPromptsTab({
               ) : null}
             </Button>
           )}
+          {/* Search last, at the right and wider (owner, 12 Dec 2026): too wide
+              for what's left of the filters' line, it goes under them, and
+              shares that line with Prompt öner when the window is narrower. */}
+          <div data-search className="relative ms-auto w-full sm:w-80">
+            <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              placeholder={tCommon('searchPrompts')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="ps-8 h-8 text-xs"
+            />
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">

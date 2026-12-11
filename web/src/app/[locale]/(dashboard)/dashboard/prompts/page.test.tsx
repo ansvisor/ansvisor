@@ -2603,6 +2603,26 @@ describe('the Prompt column: always readable, in full', () => {
     expect(row.textContent).not.toContain('Full text');
   });
 
+  it('keeps Columns on the filters’ line and puts the search last, at the right and wider (owner, 12 Dec 2026)', async () => {
+    await render(false);
+    const row = container.querySelector('[data-filter-row]')!;
+    const search = row
+      .querySelector('input[placeholder="Search prompts…"]')!
+      .closest('[data-search]')!;
+    expect(row.lastElementChild).toBe(search);
+    expect(search.className).toContain('ms-auto');
+    expect(search.className).toContain('sm:w-80');
+    // Columns comes before it, on the filters' line.
+    const columns = [...row.querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith('Columns'),
+    )!;
+    expect(columns.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // No filter keeps a fixed width: each is as wide as its choice.
+    for (const trigger of row.querySelectorAll('[data-slot="select-trigger"]')) {
+      expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
+    }
+  });
+
   it('keeps the checkbox and the prompt pinned on the left, on the card’s background, at least 320px wide', async () => {
     await render(false);
     const table = container.querySelector('table')!;
