@@ -11,8 +11,8 @@ import {
 
 /**
  * POST /api/stripe/add-card's body: the plan, its period, and when it starts:
- * `now` (paid today, its limits open) or `later` (Starter on the card at the
- * trial's end; the trial keeps its limits).
+ * `now` (paid today, its limits open) or `later` (that plan and period on the
+ * card at the trial's end; the trial keeps its limits until then).
  */
 const addCardSchema = z.object({
   planId: z.enum(['starter', 'growth']),

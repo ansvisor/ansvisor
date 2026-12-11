@@ -27,7 +27,7 @@ export function daysLeft(endsAt: string, now = Date.now()): number {
  * The band across the top of the dashboard while the trial runs without a
  * card (00582): days left and its limits, and, for an admin, Start your plan
  * (StartPlanDialog). Amber in its last days. With a card saved, it says when
- * Starter starts. It doesn't close: the trial's end is what it's for. Other
+ * the plan starts. It doesn't close: the trial's end is what it's for. Other
  * members are told to ask an admin; nothing on the demo brand.
  */
 export function NoCardTrialBanner() {

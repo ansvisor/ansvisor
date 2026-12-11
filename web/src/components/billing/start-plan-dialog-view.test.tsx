@@ -75,6 +75,17 @@ describe('StartPlanDialog', () => {
     expect(plan('Growth').textContent).toContain('$2,390 / year');
   });
 
+  it('names the plan picked on Just save a card, the one that starts when the trial ends', async () => {
+    await render();
+    const saveCard = () =>
+      [...document.querySelectorAll<HTMLElement>('button')].find((b) =>
+        b.textContent?.startsWith('Just save a card'),
+      )!;
+    expect(saveCard().textContent).toBe('Just save a card: Starter starts when the trial ends');
+    await act(async () => plan('Growth').click());
+    expect(saveCard().textContent).toBe('Just save a card: Growth starts when the trial ends');
+  });
+
   it("links to every plan's details on Billing, closing the dialog", async () => {
     await render();
     const link = document.querySelector<HTMLAnchorElement>('[data-plan-details]')!;

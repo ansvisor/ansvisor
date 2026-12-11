@@ -53,8 +53,8 @@ export function dollars(value: number): string {
  * A free trial without a card (00582) starts its plan here
  * (api/stripe/add-card): Starter or Growth, monthly or yearly, paid today, and
  * the plan's own limits open. Or the card is just saved, the trial keeps its
- * limits, and Starter starts on it at the trial's end. With a card saved
- * already, starting is charged on it with no Checkout.
+ * limits, and the plan and period picked start on it at the trial's end. With
+ * a card saved already, starting is charged on it with no Checkout.
  */
 export function StartPlanDialog({
   open,
@@ -187,7 +187,7 @@ export function StartPlanDialog({
           </Button>
           {!cardSaved && (
             <Button variant="ghost" onClick={() => void go('later')} disabled={busy !== null}>
-              {busy === 'later' ? t('working') : t('saveCard')}
+              {busy === 'later' ? t('working') : t('saveCard', { plan: planName })}
             </Button>
           )}
           {/* Every plan's details, on Billing's Plans tab; closes the dialog, so

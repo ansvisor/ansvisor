@@ -1561,9 +1561,7 @@ export default function OnboardingPage() {
     );
   };
 
-  // The prompts offered, and the ticked ones: only those are saved, and they
-  // count toward the plan.
-  const offeredPrompts = topicPrompts.reduce((sum, tp) => sum + tp.prompts.length, 0);
+  // The ticked prompts: only those are saved, and they count toward the plan.
   const totalPrompts = pickedCount(topicPrompts);
   // Prompts this brand may track before hitting the org's plan cap (null =
   // unknown or unlimited); past it, the rest are saved waiting for a spot
@@ -2021,47 +2019,8 @@ export default function OnboardingPage() {
                   </div>
                 )}
 
-                <div className="mb-4">
-                  <p className="text-sm font-medium">
-                    {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
-                  </p>
-                  {promptLimit !== null ? (
-                    <div
-                      data-slot="prompt-meter"
-                      className="mt-2 rounded-lg border bg-muted/30 px-3 py-2.5"
-                    >
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span data-slot="prompt-count">
-                          {tPrompts.rich('meter', {
-                            trial: onTrial ? 'yes' : 'no',
-                            picked: totalPrompts,
-                            cap: promptLimit,
-                            b: (chunks) => <b className="font-semibold">{chunks}</b>,
-                          })}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {tPrompts('left', { count: Math.max(0, promptLimit - totalPrompts) })}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className={cn(
-                            'h-full rounded-full transition-all',
-                            overPrompts > 0 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-500',
-                          )}
-                          style={{
-                            width: `${promptLimit > 0 ? Math.min(100, (totalPrompts / promptLimit) * 100) : 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-                      {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-                    </p>
-                  )}
-                </div>
-
+                {/* No prompt meter here (owner, 12 Dec 2026): Your tracking plan
+                    beside the list counts the ticked prompts against the plan. */}
                 <PromptStagesLine groups={topicPrompts} />
 
                 <div className="rounded-lg border">

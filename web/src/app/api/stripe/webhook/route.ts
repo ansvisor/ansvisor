@@ -10,6 +10,7 @@ import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
 import { ADD_CARD_METADATA_KEY, finishAddCard } from '@/lib/billing/no-card-add-card';
+import { updatedSubscriptionPlan } from '@/lib/billing/no-card-trial';
 import { applyTrialFirstMonthOffer } from '@/lib/billing/trial-offer';
 import { sendBillingEvent } from '@/lib/billing/trial-events';
 import { sendGa4Purchase } from '@/lib/ga4/purchase';
@@ -166,8 +167,10 @@ export async function POST(req: NextRequest) {
           // while it trials: paid on a saved card at its end, they lift.
           if (subscription.status !== 'trialing') updates.trial_without_card = false;
 
-          // Update plan if metadata has plan_id
-          const newPlanId = subscription.metadata.plan_id;
+          // Update plan if metadata has plan_id, except while a trial without
+          // a card runs: a card saved for Growth names it at once, and the
+          // trial keeps Starter's limits until it ends.
+          const newPlanId = updatedSubscriptionPlan(subscription);
           if (newPlanId) {
             updates.plan = newPlanId;
           }
@@ -189,7 +192,7 @@ export async function POST(req: NextRequest) {
             .eq('stripe_customer_id', customerId);
 
           const planChanged = Boolean(orgBefore && newPlanId && newPlanId !== orgBefore.plan);
-          if (orgBefore && planChanged) {
+          if (orgBefore && planChanged && newPlanId) {
             // Plan changed — re-align prompts. Handles both expansion
             // (Starter → Growth: 2 → 5 engines) and contraction
             // (Growth → Starter: 4 → 2 engines). Issue #79.
