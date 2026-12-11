@@ -17872,10 +17872,7 @@
       "noMatch": "Nessun suggerimento corrisponde a questo filtro.",
       "impressions": "{impressions} impr./mese",
       "dismissOne": "Scarta suggerimento",
-      "newSuggestionsTitle": "Ottieni nuovi suggerimenti di prompt",
-      "newTopics": "Nuovi argomenti",
-      "newTopicsTitle": "Ottieni nuovi suggerimenti di argomenti",
-      "findingTopics": "Ricerca argomenti…"
+      "newSuggestionsTitle": "Ottieni nuovi suggerimenti di prompt"
     },
     "discover": {
       "title": "Scopri nuove aree",
@@ -17884,7 +17881,9 @@
       "refreshing": "Ricerca argomenti…",
       "refreshFailed": "Impossibile ottenere nuove idee di argomenti. Riprova.",
       "noneFound": "Nessuna nuova idea di argomento per ora. Riprova più tardi.",
-      "hide": "Nascondi. Nuovi argomenti la riporta.",
+      "find": "Trova nuovi argomenti",
+      "slim": "Trova argomenti che i tuoi prompt non coprono ancora.",
+      "hide": "Nascondi le idee. Trova nuovi argomenti le riporta.",
       "fromCatalog": "Dal tuo catalogo",
       "catalogTitle": "Una categoria del tuo catalogo con prodotti disponibili che nessuno dei tuoi argomenti copre ancora.",
       "fromResearch": "Ricerca IA",

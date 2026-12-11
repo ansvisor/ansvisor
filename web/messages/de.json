@@ -17873,10 +17873,7 @@
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
       "impressions": "{impressions} Impr./Mon.",
       "dismissOne": "Vorschlag verwerfen",
-      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen",
-      "newTopics": "Neue Themen",
-      "newTopicsTitle": "Neue Themenvorschläge holen",
-      "findingTopics": "Themen werden gesucht…"
+      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen"
     },
     "discover": {
       "title": "Neue Bereiche entdecken",
@@ -17885,7 +17882,9 @@
       "refreshing": "Themen werden gesucht…",
       "refreshFailed": "Neue Themenideen konnten nicht geladen werden. Versuchen Sie es erneut.",
       "noneFound": "Gerade keine neuen Themenideen. Versuchen Sie es später erneut.",
-      "hide": "Ausblenden. Neue Themen holt die Karte zurück.",
+      "find": "Neue Themen finden",
+      "slim": "Finden Sie Themen, die Ihre Prompts noch nicht abdecken.",
+      "hide": "Ideen ausblenden. Neue Themen finden holt sie zurück.",
       "fromCatalog": "Aus Ihrem Katalog",
       "catalogTitle": "Eine Kategorie Ihres Katalogs mit Produkten auf Lager, die noch keines Ihrer Themen abdeckt.",
       "fromResearch": "KI-Recherche",

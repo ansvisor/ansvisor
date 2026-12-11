@@ -17868,10 +17868,7 @@
       "noMatch": "Nenhuma sugestão corresponde a este filtro.",
       "impressions": "{impressions} impr./mês",
       "dismissOne": "Descartar sugestão",
-      "newSuggestionsTitle": "Obter novas sugestões de prompts",
-      "newTopics": "Novos tópicos",
-      "newTopicsTitle": "Obter novas sugestões de tópicos",
-      "findingTopics": "Buscando tópicos…"
+      "newSuggestionsTitle": "Obter novas sugestões de prompts"
     },
     "discover": {
       "title": "Descubra novas áreas",
@@ -17880,7 +17877,9 @@
       "refreshing": "Buscando tópicos…",
       "refreshFailed": "Não foi possível obter novas ideias de tópicos. Tente novamente.",
       "noneFound": "Nenhuma nova ideia de tópico agora. Tente mais tarde.",
-      "hide": "Ocultar. Novos tópicos traz de volta.",
+      "find": "Encontrar novos tópicos",
+      "slim": "Encontre tópicos que seus prompts ainda não cobrem.",
+      "hide": "Ocultar as ideias. Encontrar novos tópicos as traz de volta.",
       "fromCatalog": "Do seu catálogo",
       "catalogTitle": "Uma categoria do seu catálogo com produtos em estoque que nenhum dos seus tópicos cobre ainda.",
       "fromResearch": "Pesquisa com IA",

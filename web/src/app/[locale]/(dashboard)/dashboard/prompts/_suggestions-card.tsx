@@ -366,10 +366,6 @@ interface Props {
   limitActions?: React.ReactNode;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
-  /** "New topics": fresh topic ideas in "Discover new areas"; the button shows only with it. */
-  onNewTopics?: () => void;
-  /** New topic ideas are being found. */
-  newTopicsBusy?: boolean;
 }
 
 /** The most suggestions trackSuggestions takes in one call. */
@@ -426,8 +422,6 @@ export function SuggestionsCard({
   sourceStates,
   limitActions,
   onCountChange,
-  onNewTopics,
-  newTopicsBusy = false,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
   const tStage = useTranslations('prompts.suggestions.stage');
@@ -838,7 +832,9 @@ export function SuggestionsCard({
   return (
     <Card id="prompt-opportunities">
       <CardHeader className="pb-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        {/* Title, and the search at the right on its line (owner, 11 Dec
+            2026): longer, centred on the title and its line. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
@@ -855,75 +851,81 @@ export function SuggestionsCard({
             </div>
             <p className="text-xs text-muted-foreground">{t('description')}</p>
           </div>
-
           {loaded && suggestions.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-80 lg:w-96" data-slot="suggestions-search">
+              <SearchIcon className="absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder={tCommon('searchPrompts')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="h-9 ps-8 text-sm"
+              />
+            </div>
+          )}
+        </div>
+        {loaded && suggestions.length > 0 && (
+          // What narrows the list on the left, the language beside the
+          // sources; what writes or acts on it at the right.
+          <div data-slot="suggestions-toolbar" className="mt-3 flex flex-wrap items-center gap-2">
+            <Select
+              value={sourceFilter}
+              onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
+            >
+              <SelectTrigger className="h-8 w-44 text-xs">
+                <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+                <SelectValue placeholder={t('filters.all')}>
+                  {(value) => filterLabel((value as SourceFilter) ?? 'all')}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {filters.map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {filterLabel(key)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {languagePicker}
+
+            {showStageFilter && (
               <Select
-                value={sourceFilter}
-                onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
+                value={stageFilter}
+                onValueChange={(v) => setStageFilter((v as FunnelStage | 'all') ?? 'all')}
               >
-                <SelectTrigger className="h-8 w-44 text-xs">
-                  <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-                  <SelectValue placeholder={t('filters.all')}>
-                    {(value) => filterLabel((value as SourceFilter) ?? 'all')}
+                <SelectTrigger
+                  className="h-8 w-44 text-xs"
+                  aria-label={tFunnel('filter')}
+                  data-slot="suggestion-stage-filter"
+                >
+                  <SelectValue placeholder={tStage('filterAll')}>
+                    {(value) =>
+                      !value || value === 'all'
+                        ? tStage('filterAll')
+                        : stageName(value as FunnelStage)
+                    }
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {filters.map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {filterLabel(key)}
+                  <SelectItem value="all">
+                    {tStage('filterAll')}
+                    <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
+                      {suggestions.length}
+                    </span>
+                  </SelectItem>
+                  {FUNNEL_STAGES.map((stage) => (
+                    <SelectItem key={stage} value={stage}>
+                      {stageName(stage)}
+                      <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
+                        {stageCounts[stage]}
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+            )}
 
-              {showStageFilter && (
-                <Select
-                  value={stageFilter}
-                  onValueChange={(v) => setStageFilter((v as FunnelStage | 'all') ?? 'all')}
-                >
-                  <SelectTrigger
-                    className="h-8 w-44 text-xs"
-                    aria-label={tFunnel('filter')}
-                    data-slot="suggestion-stage-filter"
-                  >
-                    <SelectValue placeholder={tStage('filterAll')}>
-                      {(value) =>
-                        !value || value === 'all'
-                          ? tStage('filterAll')
-                          : stageName(value as FunnelStage)
-                      }
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">
-                      {tStage('filterAll')}
-                      <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
-                        {suggestions.length}
-                      </span>
-                    </SelectItem>
-                    {FUNNEL_STAGES.map((stage) => (
-                      <SelectItem key={stage} value={stage}>
-                        {stageName(stage)}
-                        <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
-                          {stageCounts[stage]}
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-
-              <div className="relative w-52">
-                <SearchIcon className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder={tCommon('searchPrompts')}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="h-8 ps-8 text-xs"
-                />
-              </div>
-
+            <div className="ms-auto flex flex-wrap items-center gap-2">
               {canUseHub && (
                 <Button
                   onClick={guard(() => setHubOpen(true), { action: tActions('suggestPrompts') })}
@@ -950,8 +952,6 @@ export function SuggestionsCard({
                   {t('byTopic.button')}
                 </Button>
               )}
-
-              {languagePicker}
 
               {canManage && isLocked && (
                 // A read-only workspace gets the upgrade dialog, not the menu.
@@ -1046,25 +1046,6 @@ export function SuggestionsCard({
                 </DropdownMenu>
               )}
 
-              {canManage && onNewTopics && (
-                <Button
-                  onClick={guard(onNewTopics, { action: tActions('suggestTopics') })}
-                  disabled={newTopicsBusy}
-                  size="sm"
-                  variant="outline"
-                  className="gap-2"
-                  title={t('newTopicsTitle')}
-                  data-action="suggestions.newTopics"
-                >
-                  {newTopicsBusy ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  {newTopicsBusy ? t('findingTopics') : t('newTopics')}
-                </Button>
-              )}
-
               {canManage && (
                 <Button
                   onClick={guard(() => setConfirmAdd(true), { action: tActions('addPrompts') })}
@@ -1103,8 +1084,8 @@ export function SuggestionsCard({
                 </Button>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </CardHeader>
       <Dialog open={confirmAdd} onOpenChange={setConfirmAdd}>
         <DialogContent>
@@ -1294,10 +1275,16 @@ export function SuggestionsCard({
             )}
           </div>
         ) : (
-          <div className="space-y-2">
+          // The rows scroll inside the card, under their headings, so the
+          // title, search and toolbar above stay in view down a long list, as
+          // Tracked Prompts' do (owner, 11 Dec 2026).
+          <div
+            data-slot="suggestions-scroll"
+            className="max-h-[calc(100dvh-12rem)] space-y-2 overflow-auto"
+          >
             {/* Column headings, so the source column reads as a column rather
                 than as loose badges beside the text. */}
-            <div className="hidden gap-3 px-3 text-xs text-muted-foreground sm:grid sm:grid-cols-[2.25rem_1fr_18rem_5rem]">
+            <div className="sticky top-0 z-10 hidden gap-3 bg-card px-3 py-1 text-xs text-muted-foreground sm:grid sm:grid-cols-[2.25rem_1fr_18rem_5rem]">
               <span />
               <span>{tCommon('prompt')}</span>
               <span>{t('source')}</span>
