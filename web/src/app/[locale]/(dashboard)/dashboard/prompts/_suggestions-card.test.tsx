@@ -426,6 +426,63 @@ describe('SuggestionsCard — estimated volume', () => {
   });
 });
 
+describe('SuggestionsCard — label colours', () => {
+  async function renderOne(s: PromptSuggestion) {
+    actions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [s], stale: false });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const badge = (text: string) =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="badge"]')].find(
+      (b) => b.textContent?.trim() === text,
+    );
+
+  it('colours each source by where it comes from, gold for your topic and catalog, and leaves numbers plain', async () => {
+    await renderOne({
+      ...suggestion(1),
+      topicName: 'Kids clothing',
+      source: 'gsc',
+      sourceData: {
+        query: 'kids trousers',
+        impressions: 1240,
+        clicks: 12,
+        avgPosition: 8.4,
+        badge: 'capture_demand',
+        competitionIndex: 30,
+      },
+    });
+    expect(badge('Kids clothing')!.className).toContain('bg-gold/12');
+    expect(badge('Google Search Console')!.className).toContain('bg-emerald-50');
+    expect(badge('DataForSEO')!.className).toContain('bg-violet-50');
+    // Ansvisor Agents, the impressions and the goal keep the plain outline.
+    for (const plain of ['Ansvisor Agents', '1,240 impr/mo', 'Capture demand']) {
+      expect(badge(plain)!.className).not.toMatch(/bg-(gold|emerald|violet|orange|teal)/);
+    }
+  });
+
+  it("marks a catalog suggestion's category and badge gold, as the brand's own", async () => {
+    await renderOne({
+      ...suggestion(2),
+      source: 'catalog',
+      sourceData: {
+        category: 'Trousers',
+        products: 42,
+        priceLow: null,
+        priceHigh: null,
+        priceUnder: null,
+        currency: null,
+      },
+    });
+    expect(badge('Trousers')!.className).toContain('bg-gold/12');
+    expect(badge('Product catalog')!.className).toContain('bg-gold/12');
+  });
+});
+
 describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
   const button = (name: string) =>
     [...container.querySelectorAll<HTMLButtonElement>('button')].find(
