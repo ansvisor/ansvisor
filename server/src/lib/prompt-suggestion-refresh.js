@@ -20,6 +20,12 @@ import {
 import { RELEVANCE_SCALE, ratingCostUsd, toRelevance } from './suggestion-relevance.js';
 import { yearRule } from './current-year.js';
 import { isLiveBusinessHubRow } from './business-hub/topic-prompts.js';
+import {
+  FUNNEL_STAGES,
+  funnelStageOf,
+  stagePartLine,
+  stageRule,
+} from './suggestion-funnel-stage.js';
 
 export async function loadSuggestionContext(brandId) {
   const [
@@ -297,6 +303,33 @@ const ratedSuggestionSchema = z.object({
     .max(SUGGESTIONS_PER_CALL),
 });
 
+/**
+ * A "balanced" refresh's suggestions (suggestion-funnel-stage.js) also say
+ * the funnel stage each was written for.
+ */
+function withStage(schema) {
+  return z.object({
+    suggestions: z
+      .array(
+        schema.shape.suggestions.element.extend({
+          stage: z
+            .enum(FUNNEL_STAGES)
+            .describe('The funnel stage this prompt was written for: learn, compare or choose'),
+        }),
+      )
+      .min(MIN_SUGGESTIONS)
+      .max(SUGGESTIONS_PER_CALL),
+  });
+}
+const stagedNewSuggestionSchema = withStage(newSuggestionSchema);
+const stagedRatedSuggestionSchema = withStage(ratedSuggestionSchema);
+
+/** The schema a part's answer takes: with relevance when it is rated, a stage when balanced. */
+function suggestionSchema({ rate, stage }) {
+  if (stage === 'balanced') return rate ? stagedRatedSuggestionSchema : stagedNewSuggestionSchema;
+  return rate ? ratedSuggestionSchema : newSuggestionSchema;
+}
+
 const SUGGESTION_TTL_HOURS = 48;
 
 /** Model calls one part of a refresh may make (withRetry's attempts). */
@@ -350,11 +383,13 @@ async function settleRating(log, reservation, { modelId, attempts, usage }) {
  * lean (PART_FOCUS). A part that fails is left out as long as one wrote a
  * list; with none, the first failure is thrown. `language`, a code the
  * person picked for this refresh, is the one they are written in; without
- * it, the brand's.
+ * it, the brand's. `stage`, a funnel stage or "balanced" the person picked
+ * (suggestion-funnel-stage.js), shapes how they are asked; without it, the
+ * parts mix every intent, as before.
  */
 async function generateSuggestions(
   brandId,
-  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language },
+  { orgId, log, target = SUGGESTIONS_PER_REFRESH, language, stage },
 ) {
   const ctx = await loadSuggestionContext(brandId);
   const langName = getLanguageName(language || ctx.brand.language);
@@ -397,6 +432,7 @@ async function generateSuggestions(
         aiModel,
         part,
         parts,
+        stage,
         gscCandidates: partOf(gscCandidates, part, parts),
         gaCandidates: partOf(gaCandidates, part, parts),
         catalogCandidates: partOf(catalogCandidates, part, parts),
@@ -438,6 +474,7 @@ async function generatePart({
   aiModel,
   part,
   parts,
+  stage,
   gscCandidates,
   gaCandidates,
   catalogCandidates,
@@ -464,15 +501,23 @@ ${yearRule()}
 - relevance: a whole number 0-${RELEVANCE_SCALE}. ${RELEVANCE_SCALE} = the brand's core offering, 6 = adjacent but a realistic fit, below 6 = off its business. Be strict.`
       : ''
   }
-- Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.${
+${
+  stage
+    ? stageRule(stage)
+    : '- Diversity: mix comparison, how-to, best-of, recommendation, and problem-solving intents.'
+}${
     parts > 1
       ? `
-- This is part ${part + 1} of ${parts} of one list, written side by side. Most of this part's prompts are ${PART_FOCUS[part % PART_FOCUS.length]}; the other parts cover the other kinds.`
+${
+  stage
+    ? stagePartLine(stage, part, parts)
+    : `- This is part ${part + 1} of ${parts} of one list, written side by side. Most of this part's prompts are ${PART_FOCUS[part % PART_FOCUS.length]}; the other parts cover the other kinds.`
+}`
       : ''
   }${
     gscCandidates.length
       ? `
-- REAL SEARCH DEMAND: a list of actual Google Search Console queries for this brand is provided — proven demand the brand does not track yet. Derive at least ${Math.min(MIN_FROM_SEARCH_CONSOLE, gscCandidates.length)} suggestions from those queries: rephrase each raw query as a natural question a user would ask an AI assistant, preserving its intent exactly (never invent a different topic). For each such suggestion set sourceQuery to the EXACT original query string, verbatim. Never set sourceQuery on suggestions that did not come from that list.`
+- REAL SEARCH DEMAND: a list of actual Google Search Console queries for this brand is provided — proven demand the brand does not track yet. Derive at least ${Math.min(MIN_FROM_SEARCH_CONSOLE, gscCandidates.length)} suggestions from those queries: rephrase each raw query as a natural question a user would ask an AI assistant, preserving its ${stage ? 'subject exactly, asked for the funnel stage' : 'intent exactly'} (never invent a different topic). For each such suggestion set sourceQuery to the EXACT original query string, verbatim. Never set sourceQuery on suggestions that did not come from that list.`
       : ''
   }${
     gaCandidates.length
@@ -591,7 +636,7 @@ Suggest the next ${SUGGESTIONS_PER_CALL} prompts this brand should start trackin
         attempts += 1;
         return generateObject({
           model: aiModel,
-          schema: rate ? ratedSuggestionSchema : newSuggestionSchema,
+          schema: suggestionSchema({ rate, stage }),
           system,
           prompt: userPrompt,
         });
@@ -721,12 +766,15 @@ async function replaceNewSuggestions(brandId, generated, log) {
  * an opportunity (auto-prompt-suggestions.js).
  *
  * @param {string} brandId
- * @param {{ orgId: string, log: import('pino').Logger, plan?: object, language?: string }} opts
+ * @param {{ orgId: string, log: import('pino').Logger, plan?: object, language?: string, stage?: string }} opts
  *   `plan`: the organization's, when the caller has it; else it is read.
  *   `language`: the code the suggestions are written in; else the brand's.
+ *   `stage`: the funnel stage they are written for, or "balanced"
+ *   (suggestion-funnel-stage.js); each row then keeps its stage. Without
+ *   it, as before: no stage asked, none kept.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
-export async function refreshBrandSuggestions(brandId, { orgId, log, plan, language }) {
+export async function refreshBrandSuggestions(brandId, { orgId, log, plan, language, stage }) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
   const {
@@ -741,6 +789,7 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan, langu
     log,
     target: suggestionTarget(orgPlan),
     language,
+    stage,
   });
 
   const expiresAt = new Date(Date.now() + SUGGESTION_TTL_HOURS * 60 * 60 * 1000).toISOString();
@@ -846,6 +895,9 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan, langu
               : null,
       status: 'new',
       expires_at: expiresAt,
+      // Only when a stage was asked: a refresh without one writes its rows
+      // as before. "Balanced" keeps the stage the model gave each.
+      ...(stage ? { funnel_stage: stage === 'balanced' ? funnelStageOf(s.stage) : stage } : {}),
     });
   }
 
