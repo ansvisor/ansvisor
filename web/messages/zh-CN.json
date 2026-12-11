@@ -17542,6 +17542,7 @@
       "opportunityLevelTip": "根据预估 AI 搜索量评定的机会等级：高 = 每月 {high}+ 次，中 = 每月 {min}–{high} 次。低置信度的估算值本身不分配等级。",
       "analyzing": "正在分析...",
       "analyzingProgress": "正在分析 {done}/{total}...",
+      "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示搜索量和竞争度。",
       "analysesLeft": "剩余分析 {remaining}/{limit} 次",
       "refreshing": "正在刷新...",
       "refresh": "刷新搜索量",

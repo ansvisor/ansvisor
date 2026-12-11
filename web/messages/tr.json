@@ -17589,6 +17589,7 @@
       "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz.",
       "analyzing": "Analiz ediliyor...",
       "analyzingProgress": "Analiz ediliyor {done}/{total}...",
+      "cellAnalyzingHint": "Hacim ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
       "analysesLeft": "{remaining}/{limit} analiz kaldı",
       "refreshing": "Yenileniyor...",
       "refresh": "Hacimleri yenile",

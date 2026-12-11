@@ -17588,6 +17588,7 @@
       "opportunityLevelTip": "Poziom potencjału na podstawie szacowanego wolumenu AI: Wysoki = {high}+/mies., Średni = {min}–{high}/mies. Szacunek o niskim poziomie ufności sam z siebie nie otrzymuje poziomu.",
       "analyzing": "Analizowanie...",
       "analyzingProgress": "Analizowanie {done}/{total}...",
+      "cellAnalyzingHint": "Wolumen i konkurencja pojawią się, gdy analiza dotrze do tego Promptu.",
       "analysesLeft": "Pozostało analiz: {remaining}/{limit}",
       "refreshing": "Odświeżanie...",
       "refresh": "Odśwież wolumeny",

@@ -17207,6 +17207,7 @@
       "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself.",
       "analyzing": "Analyzing...",
       "analyzingProgress": "Analyzing {done}/{total}...",
+      "cellAnalyzingHint": "Volume and competition fill in as the analysis reaches this prompt.",
       "analysesLeft": "{remaining}/{limit} analyses left",
       "refreshing": "Refreshing...",
       "refresh": "Refresh Volumes",

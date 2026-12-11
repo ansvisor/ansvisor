@@ -17598,6 +17598,7 @@
       "opportunityLevelTip": "Nivel de oportunidad a partir del volumen estimado de IA: Alto = {high}+/mes, Medio = {min}–{high}/mes. Una estimación con baja confianza no recibe ningún nivel por sí misma.",
       "analyzing": "Analizando...",
       "analyzingProgress": "Analizando {done}/{total}...",
+      "cellAnalyzingHint": "El volumen y la competencia aparecerán cuando el análisis llegue a este Prompt.",
       "analysesLeft": "Quedan {remaining}/{limit} análisis",
       "refreshing": "Actualizando...",
       "refresh": "Actualizar volúmenes",

@@ -17569,6 +17569,7 @@
       "opportunityLevelTip": "예상 AI 검색량에 따른 기회 수준: 높음 = 월 {high}건 이상, 보통 = 월 {min}–{high}건. 신뢰도가 낮은 추정치에는 자체 등급이 부여되지 않습니다.",
       "analyzing": "분석 중...",
       "analyzingProgress": "분석 중 {done}/{total}...",
+      "cellAnalyzingHint": "분석이 이 Prompt에 도달하면 검색량과 경쟁도가 표시됩니다.",
       "analysesLeft": "분석 {remaining}/{limit}회 남음",
       "refreshing": "새로 고치는 중...",
       "refresh": "검색량 새로 고침",
