@@ -258,6 +258,7 @@ const { toast } = await import('sonner');
 const { SetupDailyLimitError } = await import('@/lib/ai-brand-setup');
 // The brand's saved topics: Coffee, unless a test says none.
 const getTopics = vi.mocked((await import('@/lib/actions/topic')).getTopics);
+const createTopics = vi.mocked((await import('@/lib/actions/topic')).createTopics);
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -494,6 +495,121 @@ describe('the prompts step', () => {
     expect(text()).toContain('Your plan can track 10 more prompts: the other 1 will be saved');
     expect(count().textContent).toBe('11 of 10');
     expect(count().className).toContain('text-amber-700 dark:text-amber-400');
+  });
+});
+
+/**
+ * Back on Topics, then Continue (owner, 12 Dec 2026): the prompts made
+ * already stay as they are, ticks and prompts typed in with them, and only
+ * topics with none yet get new ones; the day's generations aren't spent again.
+ */
+describe('going back to Topics', () => {
+  const savedTopics = (...names: string[]) =>
+    names.map((name, i) => ({ id: `t${i}`, brandId: 'b1', name, isActive: true, createdAt: '' }));
+  /** Types into the field with this placeholder, then presses Enter. */
+  async function enter(placeholder: string, value: string) {
+    const input = container.querySelector<HTMLInputElement>(`input[placeholder="${placeholder}"]`)!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+  }
+  const boxes = () => [...container.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')];
+  /** Continue on the prompts step: what it saves, each ticked prompt's topic and text. */
+  async function saved() {
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    return vi
+      .mocked(savePromptSet)
+      .mock.calls.at(-1)![0]
+      .prompts.map((p) => [p.category, p.text]);
+  }
+  /** On the prompts step, then Back to the topics. */
+  async function backToTopics() {
+    await act(async () => button('Back')!.click());
+    expect(text()).toContain('Choose topics to monitor');
+  }
+
+  beforeEach(() => {
+    getTopics.mockResolvedValueOnce(savedTopics('Beans', 'Brewing'));
+    setup.generatePromptsFromTopics.mockImplementation(
+      async (_brand: unknown, topics: string[]) => ({
+        topicPrompts: topics.map((topic) => ({
+          topic,
+          prompts: [1, 2, 3, 4, 5].map((n) => `${topic} question ${n}`),
+        })),
+      }),
+    );
+  });
+
+  it('keeps the prompts as they are on the same topics, with no second generation', async () => {
+    await render();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(text()).toContain('Choose your prompts');
+    // The first topic is open: its first prompt unticked, and one typed in.
+    await act(async () => boxes()[0].click());
+    await enter('Enter new prompt...', 'My own question about beans');
+    await backToTopics();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(text()).toContain('Choose your prompts');
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
+    // The topics saved already aren't saved again.
+    expect(createTopics).toHaveBeenCalledOnce();
+    expect(boxes()[0].getAttribute('aria-checked')).toBe('false');
+    const prompts = await saved();
+    expect(prompts).toHaveLength(10);
+    expect(prompts).not.toContainEqual(['Beans', 'Beans question 1']);
+    expect(prompts).toContainEqual(['Beans', 'My own question about beans']);
+  });
+
+  it('writes prompts only for a topic added, after the others, ticked as its share', async () => {
+    await render();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    await act(async () => boxes()[0].click());
+    await backToTopics();
+    await enter('Add custom topic...', 'Gifts');
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledTimes(2);
+    expect(setup.generatePromptsFromTopics.mock.calls[1][1]).toEqual(['Gifts']);
+    expect(createTopics).toHaveBeenLastCalledWith('b1', ['Beans', 'Brewing', 'Gifts']);
+    expect(boxes()[0].getAttribute('aria-checked')).toBe('false');
+    // The first 15 spread over three topics of five: all five of the new one.
+    const prompts = await saved();
+    expect(prompts.map(([topic]) => topic)).toEqual([
+      ...Array(4).fill('Beans'),
+      ...Array(5).fill('Brewing'),
+      ...Array(5).fill('Gifts'),
+    ]);
+    expect(prompts).not.toContainEqual(['Beans', 'Beans question 1']);
+  });
+
+  it('drops the prompts of a topic unticked, writing none', async () => {
+    await render();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    await backToTopics();
+    await act(async () => button('Brewing')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(text()).toContain('Choose your prompts');
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
+    expect(createTopics).toHaveBeenLastCalledWith('b1', ['Beans']);
+    expect(text()).not.toContain('Brewing');
+    expect((await saved()).map(([topic]) => topic)).toEqual(Array(5).fill('Beans'));
+  });
+
+  it("keeps the prompts made when a new topic's can't be written, with an empty group for it", async () => {
+    await render();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    await backToTopics();
+    setup.generatePromptsFromTopics.mockRejectedValueOnce(new Error('Server error: 500'));
+    await enter('Add custom topic...', 'Gifts');
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(setup.generatePromptsFromTopics.mock.calls[1][1]).toEqual(['Gifts']);
+    expect(text()).toContain("Couldn't generate prompt suggestions right now");
+    expect(text()).toContain('Gifts0 of 0 ticked');
+    expect(await saved()).toHaveLength(10);
   });
 });
 

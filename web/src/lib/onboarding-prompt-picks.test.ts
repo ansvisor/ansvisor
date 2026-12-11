@@ -3,11 +3,14 @@ import {
   canPickMore,
   clearPicks,
   defaultPickCount,
+  keepTopicPrompts,
   mixedByStage,
   pickAll,
   pickedCount,
   promptRoom,
+  sameTopics,
   tipLimit,
+  topicsWithoutPrompts,
   withDefaultPicks,
 } from './onboarding-prompt-picks';
 
@@ -206,5 +209,84 @@ describe('prompts written for funnel stages', () => {
 
   it('adds no stage key to prompts written without one', () => {
     expect(withDefaultPicks([group('T', 2)])[0].prompts[0]).toEqual({ text: 'T 1', picked: true });
+  });
+});
+
+/**
+ * Back on Topics, then Continue (owner, 12 Dec 2026): the prompts made
+ * already stay as they are, and only topics with none yet get new ones.
+ */
+describe('going back to Topics', () => {
+  const five = ['a', 'b', 'c', 'd', 'e'];
+  /** The step as first made: five topics of five prompts, 15 ticked. */
+  const made = () => withDefaultPicks(five.map((t) => group(t, 5)));
+
+  it('writes prompts only for topics with none on the step, an empty group included', () => {
+    const groups = [...made().slice(0, 2), { topic: 'c', prompts: [] }];
+    expect(topicsWithoutPrompts(groups, ['a', 'b', 'c', 'f'])).toEqual(['c', 'f']);
+    expect(topicsWithoutPrompts(made(), five)).toEqual([]);
+  });
+
+  it('saves the topics again only when they changed', () => {
+    expect(sameTopics(null, five)).toBe(false);
+    expect(sameTopics(five, [...five].reverse())).toBe(true);
+    expect(sameTopics(five, five.slice(1))).toBe(false);
+    expect(sameTopics(five, [...five.slice(1), 'f'])).toBe(false);
+  });
+
+  it('keeps the same topics as they are: ticks and prompts typed in', () => {
+    const groups = made();
+    groups[0].prompts[0].picked = false;
+    groups[1].prompts.push({ text: 'my own', picked: true });
+    const kept = keepTopicPrompts(groups, five);
+    expect(kept).toEqual(groups);
+    expect(kept[0]).toBe(groups[0]);
+    expect(pickedCount(kept)).toBe(15);
+  });
+
+  it('drops the groups of topics no longer selected, and follows the order selected', () => {
+    const kept = keepTopicPrompts(made(), ['c', 'a']);
+    expect(kept.map((g) => g.topic)).toEqual(['c', 'a']);
+    expect(tickedPerTopic(kept)).toEqual([3, 3]);
+  });
+
+  it('adds a new topic in its place, ticked as its share of the first ticks', () => {
+    const kept = keepTopicPrompts(made(), [...five, 'f'], [group('f', 5)], 50);
+    expect(kept.map((g) => g.topic)).toEqual([...five, 'f']);
+    // 15 spread over six topics: three each for the first three, two for the rest.
+    expect(tickedPerTopic(kept)).toEqual([3, 3, 3, 3, 3, 2]);
+    // Two kept: 15 spread over three topics is five each, so the new one gets five.
+    const between = keepTopicPrompts(made(), ['a', 'f', 'b'], [group('f', 5)], 50);
+    expect(between.map((g) => g.topic)).toEqual(['a', 'f', 'b']);
+    expect(tickedPerTopic(between)).toEqual([3, 5, 3]);
+  });
+
+  it("ticks no new prompt past the plan's room", () => {
+    expect(tickedPerTopic(keepTopicPrompts(made(), [...five, 'f'], [group('f', 5)], 16))).toEqual([
+      3, 3, 3, 3, 3, 1,
+    ]);
+    expect(tickedPerTopic(keepTopicPrompts(made(), [...five, 'f'], [group('f', 5)], 10))).toEqual([
+      3, 3, 3, 3, 3, 0,
+    ]);
+  });
+
+  it('ticks as at first when nothing was made yet', () => {
+    const written = five.map((t) => group(t, 5));
+    expect(keepTopicPrompts([], five, written, 10)).toEqual(
+      withDefaultPicks(written, defaultPickCount(10)),
+    );
+    expect(keepTopicPrompts([], five, written, null)).toEqual(withDefaultPicks(written));
+  });
+
+  it('takes a group written under another name in its turn, and any extra after the rest', () => {
+    const kept = keepTopicPrompts(made().slice(0, 1), ['a', 'f'], [group('F', 2), group('g', 1)]);
+    expect(kept.map((g) => g.topic)).toEqual(['a', 'F', 'g']);
+  });
+
+  it('gives a new topic an empty group when none was written, keeping the rest', () => {
+    const kept = keepTopicPrompts(made(), ['a', 'f']);
+    expect(kept.map((g) => g.topic)).toEqual(['a', 'f']);
+    expect(kept[1].prompts).toEqual([]);
+    expect(tickedPerTopic(kept)).toEqual([3, 0]);
   });
 });
