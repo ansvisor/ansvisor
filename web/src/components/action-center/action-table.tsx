@@ -539,8 +539,10 @@ export function ActionTable({
   const ticked = checkedIds ? ids.filter((id) => checkedIds.has(id)).length : 0;
 
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table>
+    // On the list's card (owner, 11 Dec 2026): the rows scroll inside it under
+    // a header that stays, so the card's filters stay in view down the list.
+    <div data-slot="action-table">
+      <Table stickyHeader scrollHint>
         <TableHeader>
           <TableRow>
             {checkedIds && onCheckedChange && (
