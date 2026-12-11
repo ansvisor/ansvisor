@@ -8,7 +8,7 @@ import {
   STATE_MAX_BYTES,
   focusColumn,
   isCardHidden,
-  FIRST_MOVES_CARD,
+  FIRST_MOVES_OPEN,
   isHiddenKey,
   isNavArea,
   jsonbTextBytes,
@@ -64,7 +64,9 @@ describe('the names the state accepts', () => {
     for (const key of [
       'setup',
       'prompts_check',
-      FIRST_MOVES_CARD,
+      FIRST_MOVES_OPEN,
+      // The key the band hid under before it started as one line (12 Dec 2026).
+      'first-moves',
       skipKey(A1),
       skipKey(A1.toUpperCase()),
       topicKey('  Hiking backpacks '),
