@@ -18,7 +18,11 @@ export function OnboardingFrame({
   badge?: React.ReactNode;
   /** Setup's named steps, across the card's top (SetupSteps). */
   steps?: React.ReactNode;
-  /** Sized to the step's own content column, so no step floats in empty card. */
+  /**
+   * Sized to the step's own content column, so no step floats in empty card.
+   * 'wide' is setup's steps 1-5: one size on each, height too, so the card
+   * doesn't jump from step to step (owner, 12 Dec 2026).
+   */
   width: 'narrow' | 'medium' | 'wide';
   children: React.ReactNode;
 }) {
@@ -41,10 +45,14 @@ export function OnboardingFrame({
           card: md:pt-16 keeps the card under it, never beneath it. */}
       <div className="relative flex min-h-svh flex-col md:px-8 md:pt-16 md:pb-8">
         <div
+          data-slot="onboarding-card"
           className={cn(
             // The outline is stronger in dark, where the default one is lost on the backdrop.
-            'm-auto w-full bg-background md:rounded-2xl md:border md:shadow-2xl dark:border-white/20',
-            width === 'wide' && 'md:max-w-5xl',
+            'm-auto flex w-full flex-col bg-background md:rounded-2xl md:border md:shadow-2xl dark:border-white/20',
+            // About the Topics step's height, kept inside the screen (6rem: the
+            // padding above and below): a shorter step grows (flex-1) to it,
+            // its footer on the card's bottom; a longer one grows the card.
+            width === 'wide' && 'md:max-w-5xl md:min-h-[min(46rem,calc(100svh-6rem))]',
             width === 'medium' && 'md:max-w-3xl',
             width === 'narrow' && 'md:max-w-xl',
           )}
