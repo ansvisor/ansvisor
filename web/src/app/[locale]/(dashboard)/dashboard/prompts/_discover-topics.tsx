@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Loader2, RefreshCw, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { Check, Loader2, RefreshCw, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
@@ -173,8 +173,10 @@ export function DiscoverTopicsCard({
   const { ideas, loaded, hidden, refreshing, refresh, hide, remove, restore } = topicIdeas;
   const [showAll, setShowAll] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  // The topic just added, said in the card (mockup section 3) until the next step.
+  const [done, setDone] = useState<Added | null>(null);
 
-  if (!loaded || hidden || ideas.length === 0) return null;
+  if (!loaded || hidden || (ideas.length === 0 && !done)) return null;
   const open = ideas.find((idea) => idea.id === openId) ?? null;
   const shown = showAll ? ideas : ideas.slice(0, SHOWN);
   const more = ideas.length - SHOWN;
@@ -193,9 +195,11 @@ export function DiscoverTopicsCard({
       <div className="flex items-center gap-2">
         <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
         <h2 className="text-sm font-semibold">{t('title')}</h2>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {t('count', { count: ideas.length })}
-        </span>
+        {ideas.length > 0 && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {t('count', { count: ideas.length })}
+          </span>
+        )}
         <span className="flex-1" />
         <HeaderIconAction label={refreshing ? t('refreshing') : t('refresh')}>
           <Button
@@ -228,14 +232,31 @@ export function DiscoverTopicsCard({
         </HeaderIconAction>
       </div>
 
+      {done && !open && (
+        <p
+          data-discover-added
+          className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-gold/10 px-3 py-2 text-sm"
+        >
+          <Check className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
+          <span>{t('added', { topic: done.topic.name, count: done.added })}</span>
+          <Link
+            href={`/dashboard/prompts/topics/${encodeURIComponent(done.topic.id)}`}
+            className="font-semibold underline underline-offset-2"
+          >
+            {t('openTopic')}
+          </Link>
+        </p>
+      )}
+
       {open ? (
         <IdeaPrompts
           key={open.id}
           brandId={brandId}
           idea={open}
           onCancel={() => setOpenId(null)}
-          onAdded={() => {
+          onAdded={(added) => {
             setOpenId(null);
+            setDone(added.waiting === 0 ? added : null);
             remove(open.id);
             onAdded?.();
           }}
@@ -254,6 +275,7 @@ export function DiscoverTopicsCard({
                 onOpen={guard(
                   () => {
                     track('discover_topic_prompts_opened', { source: idea.source });
+                    setDone(null);
                     setOpenId(idea.id);
                   },
                   { action: tActions('generatePrompts') },
@@ -354,6 +376,9 @@ function IdeaRow({
   );
 }
 
+/** A topic added with its prompts: none waiting for a spot when the card says so. */
+type Added = { topic: { id: string; name: string }; added: number; waiting: number };
+
 type Written =
   | { kind: 'writing' }
   | { kind: 'failed' }
@@ -374,7 +399,7 @@ function IdeaPrompts({
   brandId: string;
   idea: TopicSuggestion;
   onCancel: () => void;
-  onAdded: () => void;
+  onAdded: (added: Added) => void;
   onGone: () => void;
 }) {
   const t = useTranslations('prompts.discover');
@@ -426,19 +451,9 @@ function IdeaPrompts({
         prompts: result.added + result.waiting,
       });
       room.reload();
-      if (!showWaiting('discover_topic', result.added, result.waiting)) {
-        toast.success(t('added', { topic: result.topic.name, count: result.added }), {
-          action: (
-            <Link
-              href={`/dashboard/prompts/topics/${encodeURIComponent(result.topic.id)}`}
-              className="text-sm font-semibold underline underline-offset-2"
-            >
-              {t('openTopic')}
-            </Link>
-          ),
-        });
-      }
-      onAdded();
+      // Past the plan's spots the waiting note says what happened; else the card does.
+      showWaiting('discover_topic', result.added, result.waiting);
+      onAdded({ topic: result.topic, added: result.added, waiting: result.waiting });
       return;
     }
     if (result?.error === 'gone') {

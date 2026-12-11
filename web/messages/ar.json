@@ -17807,7 +17807,7 @@
       "buyingTitle": "يُسأل قبل الشراء مباشرة: تقارن الإجابة بين العلامات التجارية والمتاجر.",
       "add": "{count, plural, =0 {إضافة الموضوع} zero {إضافة الموضوع} one {إضافة الموضوع وPrompt واحد} two {إضافة الموضوع واثنين من الـ Prompts} few {إضافة الموضوع و# Prompts} many {إضافة الموضوع و# Prompt} other {إضافة الموضوع و# Prompt}}",
       "adding": "جارٍ الإضافة…",
-      "added": "أُضيف «{topic}» مع {count, plural, zero {لا Prompts} one {Prompt واحد} two {اثنين من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}.",
+      "added": "أُضيف «{topic}» و{count, plural, zero {لا Prompts} one {Prompt واحد} two {اثنان من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}. تصل الإجابات الأولى خلال 24 ساعة.",
       "openTopic": "فتح الموضوع",
       "noneNew": "أنت تتتبع بالفعل كل Prompt كتبناه له.",
       "noneAdded": "تعذّرت إضافة أي منها: أنت تتتبعها بالفعل. لم يُحفظ شيء.",

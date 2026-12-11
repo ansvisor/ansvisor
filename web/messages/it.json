@@ -17831,7 +17831,7 @@
       "buyingTitle": "Chiesto subito prima di comprare: la risposta confronta brand e negozi.",
       "add": "{count, plural, =0 {Aggiungi argomento} one {Aggiungi argomento e # prompt} other {Aggiungi argomento e # prompt}}",
       "adding": "Aggiunta…",
-      "added": "“{topic}” aggiunto con {count, plural, one {# prompt} other {# prompt}}.",
+      "added": "“{topic}” e {count, plural, one {# prompt} other {# prompt}} aggiunti. Le prime risposte arrivano entro 24 ore.",
       "openTopic": "Apri argomento",
       "noneNew": "Monitori già ogni prompt che abbiamo scritto per questo argomento.",
       "noneAdded": "Nessuno è stato aggiunto: li monitori già. Non è stato salvato nulla.",

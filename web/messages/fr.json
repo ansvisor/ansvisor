@@ -17835,7 +17835,7 @@
       "buyingTitle": "Posée juste avant d'acheter : la réponse compare les marques et les boutiques.",
       "add": "{count, plural, =0 {Ajouter le sujet} one {Ajouter le sujet et # Prompt} other {Ajouter le sujet et # Prompts}}",
       "adding": "Ajout…",
-      "added": "« {topic} » ajouté avec {count, plural, one {# Prompt} other {# Prompts}}.",
+      "added": "« {topic} » et {count, plural, one {# Prompt} other {# Prompts}} ajoutés. Les premières réponses arrivent sous 24 heures.",
       "openTopic": "Ouvrir le sujet",
       "noneNew": "Vous suivez déjà chaque Prompt que nous avons rédigé pour ce sujet.",
       "noneAdded": "Aucun n'a pu être ajouté : vous les suivez déjà. Rien n'a été enregistré.",

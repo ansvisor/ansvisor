@@ -17827,7 +17827,7 @@
       "buyingTitle": "Feita logo antes de comprar: a resposta compara marcas e lojas.",
       "add": "{count, plural, =0 {Adicionar tópico} one {Adicionar tópico e # prompt} other {Adicionar tópico e # prompts}}",
       "adding": "Adicionando…",
-      "added": "“{topic}” adicionado com {count, plural, one {# prompt} other {# prompts}}.",
+      "added": "“{topic}” e {count, plural, one {# prompt} other {# prompts}} adicionados. As primeiras respostas chegam em até 24 horas.",
       "openTopic": "Abrir tópico",
       "noneNew": "Você já acompanha todos os prompts que escrevemos para este tópico.",
       "noneAdded": "Nenhum pôde ser adicionado: você já os acompanha. Nada foi salvo.",

@@ -17816,7 +17816,7 @@
       "buyingTitle": "Pytanie tuż przed zakupem: odpowiedź porównuje marki i sklepy.",
       "add": "{count, plural, =0 {Dodaj temat} one {Dodaj temat i # prompt} few {Dodaj temat i # prompty} many {Dodaj temat i # promptów} other {Dodaj temat i # prompta}}",
       "adding": "Dodawanie…",
-      "added": "„{topic}” dodano z {count, plural, one {# promptem} few {# promptami} many {# promptami} other {# prompta}}.",
+      "added": "Dodano „{topic}” i {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}. Pierwsze odpowiedzi pojawią się w ciągu 24 godzin.",
       "openTopic": "Otwórz temat",
       "noneNew": "Monitorujesz już każdy prompt, który dla niego napisaliśmy.",
       "noneAdded": "Nie udało się dodać żadnego: już je monitorujesz. Nic nie zostało zapisane.",

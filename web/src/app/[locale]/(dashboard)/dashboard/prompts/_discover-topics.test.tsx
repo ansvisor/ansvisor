@@ -208,7 +208,12 @@ describe('DiscoverTopicsCard', () => {
       FIVE[3].text,
       FIVE[4].text,
     ]);
-    expect(actions.toast.success).toHaveBeenCalled();
+    expect(container.querySelector('[data-discover-added]')?.textContent).toContain(
+      '“School uniforms” and 4 prompts added. First answers come within 24 hours.',
+    );
+    expect(container.querySelector('[data-discover-added] a')?.getAttribute('href')).toBe(
+      '/dashboard/prompts/topics/topic-new',
+    );
     expect(onAdded).toHaveBeenCalled();
     expect(ideaNames()).not.toContain('School uniforms');
     expect(card()?.textContent).toContain('9 ideas');

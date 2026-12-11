@@ -17817,7 +17817,7 @@
       "buyingTitle": "Satın almadan hemen önce sorulur: cevap markaları ve mağazaları karşılaştırır.",
       "add": "{count, plural, =0 {Konuyu ekle} one {Konuyu ve # prompt'u ekle} other {Konuyu ve # prompt'u ekle}}",
       "adding": "Ekleniyor…",
-      "added": "“{topic}” {count, plural, one {# prompt} other {# prompt}} ile eklendi.",
+      "added": "“{topic}” ve {count, plural, one {# prompt} other {# prompt}} eklendi. İlk cevaplar 24 saat içinde gelir.",
       "openTopic": "Konuyu aç",
       "noneNew": "Bu konu için yazdığımız her prompt'u zaten takip ediyorsunuz.",
       "noneAdded": "Bunlar eklenemedi: hepsini zaten takip ediyorsunuz. Hiçbir şey kaydedilmedi.",

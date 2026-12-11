@@ -17770,7 +17770,7 @@
       "buyingTitle": "购买前一刻会问的问题：回答会比较品牌和商店。",
       "add": "{count, plural, =0 {添加主题} other {添加主题和 # 个 Prompt}}",
       "adding": "正在添加…",
-      "added": "已添加“{topic}”及 {count, plural, other {# 个 Prompt}}。",
+      "added": "已添加“{topic}”和 {count, plural, other {# 个 Prompt}}。首批回答会在 24 小时内到来。",
       "openTopic": "打开主题",
       "noneNew": "我们为它编写的每个 Prompt 你都已在追踪。",
       "noneAdded": "无法添加任何一个：你已在追踪它们。未保存任何内容。",

@@ -17435,7 +17435,7 @@
       "buyingTitle": "Asked right before buying: the answer compares brands and stores.",
       "add": "{count, plural, =0 {Add topic} one {Add topic and # prompt} other {Add topic and # prompts}}",
       "adding": "Adding…",
-      "added": "“{topic}” added with {count, plural, one {# prompt} other {# prompts}}.",
+      "added": "“{topic}” and {count, plural, one {# prompt} other {# prompts}} added. First answers come within 24 hours.",
       "openTopic": "Open topic",
       "noneNew": "You track every prompt we wrote for it already.",
       "noneAdded": "None of these could be added: you track them already. Nothing was saved.",

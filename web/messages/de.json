@@ -17832,7 +17832,7 @@
       "buyingTitle": "Direkt vor dem Kauf gefragt: Die Antwort vergleicht Marken und Shops.",
       "add": "{count, plural, =0 {Thema hinzufügen} one {Thema und # Prompt hinzufügen} other {Thema und # Prompts hinzufügen}}",
       "adding": "Wird hinzugefügt…",
-      "added": "„{topic}“ mit {count, plural, one {# Prompt} other {# Prompts}} hinzugefügt.",
+      "added": "„{topic}“ und {count, plural, one {# Prompt} other {# Prompts}} hinzugefügt. Die ersten Antworten kommen innerhalb von 24 Stunden.",
       "openTopic": "Thema öffnen",
       "noneNew": "Sie verfolgen jeden Prompt, den wir dafür geschrieben haben, bereits.",
       "noneAdded": "Keiner davon konnte hinzugefügt werden: Sie verfolgen sie bereits. Nichts wurde gespeichert.",

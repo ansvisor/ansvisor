@@ -17822,7 +17822,7 @@
       "buyingTitle": "Gevraagd vlak voor de aankoop: het antwoord vergelijkt merken en winkels.",
       "add": "{count, plural, =0 {Onderwerp toevoegen} one {Onderwerp en # prompt toevoegen} other {Onderwerp en # prompts toevoegen}}",
       "adding": "Toevoegen…",
-      "added": "‘{topic}’ toegevoegd met {count, plural, one {# prompt} other {# prompts}}.",
+      "added": "‘{topic}’ en {count, plural, one {# prompt} other {# prompts}} toegevoegd. De eerste antwoorden komen binnen 24 uur.",
       "openTopic": "Onderwerp openen",
       "noneNew": "Je volgt elke prompt die we ervoor schreven al.",
       "noneAdded": "Geen enkele kon worden toegevoegd: je volgt ze al. Er is niets opgeslagen.",

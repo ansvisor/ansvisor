@@ -17821,7 +17821,7 @@
       "buyingTitle": "購入直前に聞かれる質問です。回答はブランドやショップを比較します。",
       "add": "{count, plural, =0 {トピックを追加} other {トピックと#件のPromptを追加}}",
       "adding": "追加しています…",
-      "added": "「{topic}」を{count, plural, other {#件のPrompt}}とともに追加しました。",
+      "added": "「{topic}」と{count, plural, other {#件のPrompt}}を追加しました。最初の回答は24時間以内に届きます。",
       "openTopic": "トピックを開く",
       "noneNew": "このトピック用に作成したPromptはすべて追跡済みです。",
       "noneAdded": "追加できたものはありません。すでに追跡済みです。何も保存されていません。",
