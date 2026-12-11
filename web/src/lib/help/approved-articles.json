@@ -6,6 +6,8 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "filters stay in view",
+        "scroll the list",
         "went live",
         "mark as live",
         "start measuring",
@@ -130,7 +132,7 @@
         },
         {
           "heading": "Filters",
-          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
+          "text": "The list's white card holds its filters: the category chips, **List** / **Board** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
         },
         {
           "heading": "New and closed actions",
