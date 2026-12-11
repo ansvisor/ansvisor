@@ -4,14 +4,14 @@ route: /dashboard/settings/billing
 keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan]
 synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay]
 plan: starter
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
-app_version: 0.3.0
+app_version: 0.4.0
 approved: false
 sources: [web/src/components/settings/billing-section.tsx, web/src/components/settings/plan-switcher.tsx, web/src/components/settings/ai-usage-card.tsx, web/src/components/settings/invoice-list.tsx]
 ---
-**Settings › Plans & billing** starts with a summary of your plan, then three views: **Add-ons**, **Plans** and **Invoices**. Ansvisor Cloud only.
+**Settings › Plans & billing** starts with a summary of your plan, then three views: **Plans**, **Add-ons** and **Invoices**. It opens on **Plans**. Ansvisor Cloud only.
 
 ## The summary
 
@@ -21,7 +21,7 @@ The card at the top shows your plan, its status, its price and when it renews (o
 
 ## The views
 
-**Add-ons** sells slots, extra brands and AI usage top-ups. **Plans** lists the plans: switch **Monthly** or **Annual**, hover a line with a dashed underline for its details, and use a plan's button to change to it. **Cancel Subscription** is the small link at the bottom. **Invoices** lists your invoices, how many on its tab, each with a download. The page remembers the view you picked when you reload it.
+**Plans** lists the plans: switch **Monthly** or **Annual**, hover a line with a dashed underline for its details, and use a plan's button to change to it. **Cancel Subscription** is the small link at the bottom. **Add-ons** sells slots, extra brands and AI usage top-ups; links to add-ons from elsewhere in the app open it. **Invoices** lists your invoices, how many on its tab, each with a download. The page remembers the view you picked when you reload it.
 
 ## Who can change the plan
 

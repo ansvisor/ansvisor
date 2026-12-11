@@ -65,7 +65,7 @@ function statusLabel(status: string, t: (key: string) => string) {
 }
 
 /** Billing's views under the summary card. */
-const BILLING_TABS = ['addons', 'plans', 'invoices'] as const;
+const BILLING_TABS = ['plans', 'addons', 'invoices'] as const;
 type BillingTab = (typeof BILLING_TABS)[number];
 
 /** The address's `?view=`, which keeps the view picked across a reload. */
@@ -113,9 +113,9 @@ export function BillingSection() {
   const [addOnsView, setAddOnsView] = useState<PlanAddOnsView | null>(null);
   // Manage billing: Stripe's billing page.
   const { handleOpenPortal, portalLoading } = useBillingPortal();
-  // The view under the summary card: the one the address asks for, else the
-  // one picked; with neither, Plans while no plan runs or it is set to end,
-  // else Add-ons. All three stay mounted, so each reads as it did on one page.
+  // The view under the summary card: the one picked, else the one the address
+  // asks for, else Plans, the first. All three stay mounted, so each reads as
+  // it did on one page.
   const [linked] = useState(linkedTab);
   const [picked, setPicked] = useState<BillingTab | null>(null);
   const [invoiceCount, setInvoiceCount] = useState<number | null>(null);
@@ -234,8 +234,7 @@ export function BillingSection() {
   // No plan was ever started: no plan to name, and the cards offer the free
   // trial beside Buy now. (An Enterprise plan set up without Stripe is active.)
   const noPlanYet = ended && neverSubscribed;
-  const tab: BillingTab =
-    picked ?? linked ?? (ended || subscription.cancelAtPeriodEnd ? 'plans' : 'addons');
+  const tab: BillingTab = picked ?? linked ?? 'plans';
   // Choosing a plan, or changing it.
   const planTitle = noPlanYet
     ? tOffer('chooseHowToStart')
@@ -348,8 +347,8 @@ export function BillingSection() {
         className="scroll-mt-6 gap-5"
       >
         <TabsList variant="area" aria-label={t('billingTabs.label')}>
-          <TabsTrigger value="addons">{t('billingTabs.addOns')}</TabsTrigger>
           <TabsTrigger value="plans">{t('billingTabs.plans')}</TabsTrigger>
+          <TabsTrigger value="addons">{t('billingTabs.addOns')}</TabsTrigger>
           <TabsTrigger value="invoices">
             {t('billingTabs.invoices')}
             {invoiceCount != null && invoiceCount > 0 && (
@@ -357,13 +356,6 @@ export function BillingSection() {
             )}
           </TabsTrigger>
         </TabsList>
-
-        {/* Growth's extra tracking, brands and AI top-ups (00546), one cart;
-            then the AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
-        <TabsContent value="addons" keepMounted className="space-y-6">
-          <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
-          <AddOnsCard />
-        </TabsContent>
 
         {/* Choosing a plan, or changing it, and cancelling. */}
         <TabsContent value="plans" keepMounted className="space-y-4">
@@ -378,6 +370,13 @@ export function BillingSection() {
             organizationId={organizationId}
             trialOffered={noPlanYet}
           />
+        </TabsContent>
+
+        {/* Growth's extra tracking, brands and AI top-ups (00546), one cart;
+            then the AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
+        <TabsContent value="addons" keepMounted className="space-y-6">
+          <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
+          <AddOnsCard />
         </TabsContent>
 
         <TabsContent value="invoices" keepMounted>
