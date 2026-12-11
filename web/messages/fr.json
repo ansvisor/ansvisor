@@ -4885,7 +4885,14 @@
       "allWaiting": "{count, plural, one {# Prompt enregistré} other {# Prompts enregistrés}} dans {topic}, en attente car votre forfait est plein.",
       "some": "{added} ajouté(s) à {topic}, {waiting} en attente car votre forfait est plein."
     },
-    "openTopic": "Ouvrir le sujet"
+    "openTopic": "Ouvrir le sujet",
+    "newAreas": {
+      "eyebrow": "Prochaine étape",
+      "title": "Ouvrez un nouveau domaine",
+      "catalog": "Votre catalogue compte {count, plural, one {# catégorie} other {# catégories}} qu'aucun sujet ne couvre. Ajoutez un sujet et voyez si les réponses IA vous y montrent aussi.",
+      "ideas": "{count, plural, one {# idée de sujet est prête} other {# idées de sujets sont prêtes}}, par exemple {names}. Ajoutez un sujet et voyez si les réponses IA vous y montrent aussi.",
+      "open": "Voir les idées de sujets"
+    }
   },
   "agent": {
     "newChat": "Nouvelle discussion",
@@ -17845,7 +17852,10 @@
       "noneAdded": "Aucun n'a pu être ajouté : vous les suivez déjà. Rien n'a été enregistré.",
       "addFailed": "Ajout impossible, rien n'a été enregistré. Réessayez.",
       "forbidden": "Seul un Admin ou un Manager peut ajouter des sujets.",
-      "gone": "Cette idée a déjà été ajoutée ou écartée."
+      "gone": "Cette idée a déjà été ajoutée ou écartée.",
+      "fromSearches": "Des recherches IA",
+      "searchesTitle": "Une recherche faite par les moteurs IA en répondant à vos Prompts.",
+      "whySearch": "L'IA a recherché « {query} » {count, plural, one {# fois} other {# fois}} en répondant à vos Prompts."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17877,7 +17887,17 @@
       "fewer": "Afficher moins",
       "emptyBody": "Générez des idées de sujets IA adaptées à votre marque et à votre secteur. Les sujets déjà suivis sont exclus automatiquement.",
       "emptyBodyReadOnly": "Aucune suggestion de sujet n'a encore été générée pour cette marque.",
-      "addOne": "Ajouter aux sujets suivis"
+      "addOne": "Ajouter aux sujets suivis",
+      "strip": {
+        "count": "{count, plural, one {# nouvelle idée de sujet} other {# nouvelles idées de sujets}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Voir les suggestions"
+      },
+      "fanout": {
+        "badge": "Des recherches IA",
+        "tooltip": "Suggéré à partir des recherches faites par les moteurs d'IA en répondant à vos Prompts : un thème recherché à plusieurs reprises, qu'aucun de vos sujets ne couvre encore.",
+        "evidence": "L'IA a recherché « {query} » {count, plural, one {# fois} other {# fois}} en répondant à vos Prompts, et aucun sujet ne le couvre encore."
+      }
     },
     "header": {
       "title": "Prompts",

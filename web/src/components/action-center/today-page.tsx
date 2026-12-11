@@ -32,6 +32,7 @@ import { FocusSection } from './today/focus-section';
 import { SetupSection, type SetupReopen } from './today/setup-section';
 import { SinceSection } from './today/since-section';
 import { TopicCard } from './today/topic-card';
+import { NewAreasStep } from './today/new-areas-step';
 import { WaitingSection } from './today/waiting-section';
 import {
   EndedAside,
@@ -404,6 +405,8 @@ export function TodayPage() {
             title={week ? tFocus('weekTitle') : undefined}
           />
           {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
+          {/* A brand's first days, before "New area to track" (from day 14). */}
+          <NewAreasStep brandId={brandId} />
           {!setupInPlaybook && (
             <SetupSection
               brandId={brandId}

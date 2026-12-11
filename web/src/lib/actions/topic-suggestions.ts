@@ -42,15 +42,26 @@ export interface GaTopicSourceData {
 }
 
 /**
+ * The AI search behind a topic suggested from it (2026-12-11): a search AI
+ * engines made while answering the brand's prompts, and in how many answers.
+ */
+export interface FanoutTopicSourceData {
+  query: string;
+  answers: number;
+}
+
+/**
  * Where a suggestion comes from, with its evidence: the model's idea, or the
- * brand's own data (its catalog, Search Console or GA4). The evidence is
- * null on a database without 00525, which stores none.
+ * brand's own data (its catalog, Search Console, GA4, or the searches AI
+ * engines made answering its prompts). The evidence is null on a database
+ * without 00525, which stores none.
  */
 export type TopicSuggestionSourced =
   | { source: 'llm'; sourceData: null }
   | { source: 'catalog'; sourceData: CatalogTopicSourceData | null }
   | { source: 'gsc'; sourceData: GscTopicSourceData | null }
-  | { source: 'ga'; sourceData: GaTopicSourceData | null };
+  | { source: 'ga'; sourceData: GaTopicSourceData | null }
+  | { source: 'fanout'; sourceData: FanoutTopicSourceData | null };
 
 export type TopicSuggestionSource = TopicSuggestionSourced['source'];
 
@@ -75,7 +86,13 @@ interface SuggestionRow {
 }
 
 /** The measured first, as the refresh writes them, then the model's ideas. */
-const SOURCE_ORDER: Record<TopicSuggestionSource, number> = { catalog: 0, gsc: 1, ga: 2, llm: 3 };
+const SOURCE_ORDER: Record<TopicSuggestionSource, number> = {
+  catalog: 0,
+  gsc: 1,
+  ga: 2,
+  fanout: 3,
+  llm: 4,
+};
 
 /** A row's source and its evidence, only in its own shape; anything else is the model's idea. */
 function sourcedOf(row: SuggestionRow): TopicSuggestionSourced {
@@ -110,6 +127,14 @@ function sourcedOf(row: SuggestionRow): TopicSuggestionSourced {
           page !== null && sessions !== null
             ? { page, ...(title ? { title } : {}), sessions }
             : null,
+      };
+    }
+    case 'fanout': {
+      const query = text('query');
+      const answers = count('answers');
+      return {
+        source: 'fanout',
+        sourceData: query !== null && answers !== null ? { query, answers } : null,
       };
     }
     default:

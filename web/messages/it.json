@@ -4881,7 +4881,14 @@
       "allWaiting": "{count, plural, one {# prompt salvato} other {# prompt salvati}} in {topic}, in attesa perché il tuo piano è pieno.",
       "some": "{added} aggiunti a {topic}, {waiting} in attesa perché il tuo piano è pieno."
     },
-    "openTopic": "Apri l'argomento"
+    "openTopic": "Apri l'argomento",
+    "newAreas": {
+      "eyebrow": "Prossimo passo",
+      "title": "Apri una nuova area",
+      "catalog": "Il tuo catalogo ha {count, plural, one {# categoria} other {# categorie}} che nessun argomento copre. Aggiungi un argomento e scopri se le risposte IA ti mostrano anche lì.",
+      "ideas": "{count, plural, one {# idea di argomento è pronta} other {# idee di argomenti sono pronte}}, ad esempio {names}. Aggiungi un argomento e scopri se le risposte IA ti mostrano anche lì.",
+      "open": "Vedi idee di argomenti"
+    }
   },
   "agent": {
     "newChat": "Nuova chat",
@@ -17841,7 +17848,10 @@
       "noneAdded": "Nessuno è stato aggiunto: li monitori già. Non è stato salvato nulla.",
       "addFailed": "Impossibile aggiungerli, quindi non è stato salvato nulla. Riprova.",
       "forbidden": "Solo un Admin o un Manager può aggiungere argomenti.",
-      "gone": "Questa idea è già stata aggiunta o scartata."
+      "gone": "Questa idea è già stata aggiunta o scartata.",
+      "fromSearches": "Dalle ricerche IA",
+      "searchesTitle": "Una ricerca fatta dai motori IA rispondendo ai tuoi prompt.",
+      "whySearch": "L'IA ha cercato “{query}” {count, plural, one {# volta} other {# volte}} rispondendo ai tuoi prompt."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17873,7 +17883,17 @@
       "fewer": "Mostra meno",
       "emptyBody": "Genera idee di argomenti IA su misura per il tuo brand e settore. Gli argomenti che già monitori sono esclusi automaticamente.",
       "emptyBodyReadOnly": "Per questo brand non sono ancora stati generati suggerimenti di argomenti.",
-      "addOne": "Aggiungi agli argomenti monitorati"
+      "addOne": "Aggiungi agli argomenti monitorati",
+      "strip": {
+        "count": "{count, plural, one {# nuova idea di argomento} other {# nuove idee di argomenti}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Vai ai suggerimenti"
+      },
+      "fanout": {
+        "badge": "Dalle ricerche IA",
+        "tooltip": "Suggerito dalle ricerche fatte dai motori di IA rispondendo ai tuoi prompt: un tema cercato più volte, che nessuno dei tuoi argomenti copre ancora.",
+        "evidence": "L'IA ha cercato “{query}” {count, plural, one {# volta} other {# volte}} rispondendo ai tuoi prompt, e nessun argomento lo copre ancora."
+      }
     },
     "header": {
       "title": "Prompts",

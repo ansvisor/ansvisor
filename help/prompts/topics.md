@@ -1,7 +1,7 @@
 ---
 title: Topics tab for prompts grouped by theme
 route: /dashboard/prompts/topics
-keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
+keywords: [topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
 updated: 2026-12-11
@@ -9,7 +9,7 @@ last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js]
+sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, server/src/lib/topic-ideas.js]
 ---
 **Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.
 
@@ -63,15 +63,17 @@ A topic's page shows all of its results, not only the date range picked on the T
 
 ## Topic Suggestions
 
-The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.
+The **Topic Suggestions** card starts folded and remembers whether you left it open. Folded with ideas waiting, it names them, the strongest first: for example **4 new topic ideas · School uniforms, Kids swimwear, +2**. Admins and managers also see **Go to suggestions**, which opens **Discover new areas** on the **Suggestions** tab: there one click writes an idea's prompts and adds the topic with them.
 
-Admins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.
+Open the card for the ideas in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.
+
+Admins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A topic added with **+** starts empty: assign prompts to it to track it.
 
 ## What topic ideas look like
 
-Each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.
+A new brand gets its first ideas by itself once its first AI answers are in. After that, each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. On an online shop, at least a third are the product categories it sells. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.
 
-Ideas from your own data come first, each with a badge and a line saying why. AI research fills the rest of the 10.
+Ideas from your own data come first, each with a badge and a line saying why: your catalog's, Search Console's and GA4's, then those from AI searches. AI research fills the rest of the 10.
 
 ## Ideas from your own data
 
@@ -79,9 +81,13 @@ Ideas from your own data come first, each with a badge and a line saying why. AI
 - **Search Console**: with Search Console connected in **Settings › Integrations**, searches that showed your site on Google at least 30 times in the last 28 days and that none of your topics or prompts covers. Up to three topics, each naming its strongest search and how often it showed your site.
 - **Google Analytics (GA4)**: with Google Analytics connected, pages of your site with at least 10 visits in the last 28 days whose subject none of your topics or prompts covers. Up to two topics, each naming its busiest page and its visits.
 
+## Ideas from AI searches
+
+Ideas can also come from the searches AI engines made while answering your prompts: a search made in at least two answers over the last 30 days, whose theme no topic covers. They come after your own data's, marked **From AI searches**, with the search and how many times AI made it.
+
 ## New area to track
 
-On the Action Center's **Today** tab, admins and managers may also see **New area to track**: a topic worth adding, with why and **Suggest 5 prompts**.
+On the Action Center's **Today** tab, admins and managers may also see **Open a new area** in a brand's first two weeks, then **New area to track**: a topic worth adding, with why and **Suggest 5 prompts**.
 
 ## Add and rename topics
 

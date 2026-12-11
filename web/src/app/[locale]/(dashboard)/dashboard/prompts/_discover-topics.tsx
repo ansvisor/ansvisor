@@ -3,11 +3,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Check, Loader2, RefreshCw, ShoppingBag, Sparkles, X } from 'lucide-react';
+import {
+  BarChart3,
+  Check,
+  Loader2,
+  RefreshCw,
+  Search,
+  SearchCheck,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
-import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
+import { LABEL_ICON, LABEL_TONE, type LabelTone } from '@/lib/label-tones';
 import { cn } from '@/lib/utils';
+import { DISCOVER_TOPICS_ID, byIdeaStrength } from '@/lib/topic-ideas';
 import {
   dismissTopicSuggestion,
   getTopicSuggestions,
@@ -42,9 +53,6 @@ import { Input } from '@/components/ui/input';
 /** Ideas shown before "Show N more". */
 const SHOWN = 2;
 
-/** Measured ideas first: the brand's own data, then the model's research. */
-const SOURCE_RANK: Record<TopicSuggestion['source'], number> = { catalog: 0, llm: 1 };
-
 const hiddenKey = (brandId: string) => `aeo:discover-topics-hidden:${brandId}`;
 
 export interface TopicIdeas {
@@ -75,6 +83,10 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
   useEffect(() => {
     let stored = false;
     try {
+      // A link to the card (the Topics tab's strip, Today) brings it back.
+      if (window.location.hash === `#${DISCOVER_TOPICS_ID}`) {
+        localStorage.removeItem(hiddenKey(brandId));
+      }
       stored = localStorage.getItem(hiddenKey(brandId)) === '1';
     } catch {
       // Storage unavailable (private mode): the card shows.
@@ -143,15 +155,7 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
     [],
   );
 
-  const ideas = useMemo(
-    () =>
-      loaded
-        ? [...state.ideas].sort(
-            (a, b) => (SOURCE_RANK[a.source] ?? 9) - (SOURCE_RANK[b.source] ?? 9),
-          )
-        : [],
-    [loaded, state],
-  );
+  const ideas = useMemo(() => (loaded ? byIdeaStrength(state.ideas) : []), [loaded, state]);
   return { ideas, loaded, refreshing, hidden, refresh, hide, remove, restore };
 }
 
@@ -175,6 +179,13 @@ export function DiscoverTopicsCard({
   const [openId, setOpenId] = useState<string | null>(null);
   // The topic just added, said in the card (mockup section 3) until the next step.
   const [done, setDone] = useState<Added | null>(null);
+  const shows = loaded && !hidden && ideas.length > 0;
+  // Reached by its link: in view once it shows.
+  useEffect(() => {
+    if (shows && window.location.hash === `#${DISCOVER_TOPICS_ID}`) {
+      document.getElementById(DISCOVER_TOPICS_ID)?.scrollIntoView({ block: 'start' });
+    }
+  }, [shows]);
 
   if (!loaded || hidden || (ideas.length === 0 && !done)) return null;
   const open = ideas.find((idea) => idea.id === openId) ?? null;
@@ -191,7 +202,11 @@ export function DiscoverTopicsCard({
   };
 
   return (
-    <Card data-slot="discover-topics" className="mb-4 gap-0 px-4 py-3">
+    <Card
+      id={DISCOVER_TOPICS_ID}
+      data-slot="discover-topics"
+      className="mb-4 scroll-mt-20 gap-0 px-4 py-3"
+    >
       <div className="flex items-center gap-2">
         <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
         <h2 className="text-sm font-semibold">{t('title')}</h2>
@@ -304,18 +319,50 @@ export function DiscoverTopicsCard({
   );
 }
 
-/** Where an idea comes from, as a label in its source's colour. */
+/**
+ * Where an idea comes from, as a label in its source's colour: the catalog
+ * gold, Search Console green, GA4 orange, the AI engines' own searches green
+ * with a plain search icon (the owner's mockup, 2026-12-11), the model's
+ * research plain grey.
+ */
 function ReasonBadge({ idea }: { idea: TopicSuggestion }) {
   const t = useTranslations('prompts.discover');
-  if (idea.source === 'catalog') {
+  const tSource = useTranslations('prompts.topicSuggestions');
+  const label: { Icon: typeof Search; tone: LabelTone; text: string; title: string } | null =
+    idea.source === 'catalog'
+      ? { Icon: ShoppingBag, tone: 'yours', text: t('fromCatalog'), title: t('catalogTitle') }
+      : idea.source === 'gsc'
+        ? {
+            Icon: SearchCheck,
+            tone: 'searchConsole',
+            text: tSource('gsc.badge'),
+            title: tSource('gsc.tooltip'),
+          }
+        : idea.source === 'ga'
+          ? {
+              Icon: BarChart3,
+              tone: 'analytics',
+              text: tSource('ga.badge'),
+              title: tSource('ga.tooltip'),
+            }
+          : idea.source === 'fanout'
+            ? {
+                Icon: Search,
+                tone: 'searchConsole',
+                text: t('fromSearches'),
+                title: t('searchesTitle'),
+              }
+            : null;
+  if (label) {
     return (
       <Badge
         variant="outline"
-        className={cn('gap-1 text-xs font-normal', LABEL_TONE.yours)}
-        title={t('catalogTitle')}
+        className={cn('gap-1 text-xs font-normal', LABEL_TONE[label.tone])}
+        title={label.title}
+        data-source={idea.source}
       >
-        <ShoppingBag className={cn('h-3 w-3', LABEL_ICON.yours)} />
-        {t('fromCatalog')}
+        <label.Icon className={cn('h-3 w-3', LABEL_ICON[label.tone])} />
+        {label.text}
       </Badge>
     );
   }
@@ -341,9 +388,31 @@ function IdeaRow({
 }) {
   const t = useTranslations('prompts.discover');
   const tSuggestions = useTranslations('prompts.suggestions');
-  const why = idea.sourceData
-    ? t('whyCatalog', { inStock: idea.sourceData.inStock, category: idea.sourceData.category })
-    : (idea.reason ?? t('whyResearch'));
+  const tSource = useTranslations('prompts.topicSuggestions');
+  // The measured idea's own numbers; the model's reason otherwise.
+  const measured = (() => {
+    if (!idea.sourceData) return null;
+    switch (idea.source) {
+      case 'catalog':
+        return t('whyCatalog', {
+          inStock: idea.sourceData.inStock,
+          category: idea.sourceData.category,
+        });
+      case 'gsc':
+        return tSource('gsc.evidence', {
+          query: idea.sourceData.query,
+          impressions: idea.sourceData.impressions,
+        });
+      case 'ga':
+        return tSource('ga.evidence', {
+          page: idea.sourceData.title ?? idea.sourceData.page,
+          sessions: idea.sourceData.sessions,
+        });
+      case 'fanout':
+        return t('whySearch', { query: idea.sourceData.query, count: idea.sourceData.answers });
+    }
+  })();
+  const why = measured ?? idea.reason ?? t('whyResearch');
   return (
     <li
       data-discover-idea={idea.id}

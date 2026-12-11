@@ -74,7 +74,7 @@ let baseUrl;
 beforeEach(async () => {
   vi.clearAllMocks();
   vi.resetModules();
-  db = { inserts: [], deletes: [], insertError: null, insertErrors: [], topics: [] };
+  db = { inserts: [], deletes: [], insertError: null, insertErrors: [], topics: [], fanout: [] };
   getCatalogTopicCandidates.mockResolvedValue([]);
   vi.doMock('../lib/catalog-suggestions.js', () => ({ getCatalogTopicCandidates }));
   getDataTopicCandidates.mockResolvedValue([]);
@@ -103,7 +103,16 @@ beforeEach(async () => {
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), fatal: vi.fn() };
     return { default: logger, logger };
   });
-  vi.doMock('../config/supabase.js', () => ({ default: { from: (name) => table(name) } }));
+  vi.doMock('../config/supabase.js', () => ({
+    default: {
+      from: (name) => table(name),
+      // The brand's fan-out searches: [prompt id, search, answers] per prompt.
+      rpc: vi.fn(async (fn, args) => {
+        db.rpcCalls = [...(db.rpcCalls ?? []), [fn, args]];
+        return { data: db.fanout, error: null };
+      }),
+    },
+  }));
 
   const { default: router } = await import('./topics.js');
   const app = express();
@@ -267,6 +276,91 @@ describe('topic suggestions from the catalog (AC plan P-8)', () => {
       ['Office Coffee', 'catalog'],
       ['Coffee subscriptions', 'llm'],
     ]);
+  });
+});
+
+describe("topic suggestions from the AI engines' searches (2026-12-11)", () => {
+  it('lists the searches the answers made most, summed across prompts', async () => {
+    db.fanout = [
+      ['p1', 'school uniforms for girls', 3],
+      ['p2', 'School  uniforms for girls', 2],
+      ['p1', 'kids raincoats', 2],
+    ];
+    expect((await refresh()).status).toBe(200);
+    const [fn, args] = db.rpcCalls[0];
+    expect(fn).toBe('brand_prompt_fanout_queries');
+    expect(args).toMatchObject({ p_brand_id: 'b1', p_min_answers: 2 });
+    const { webResearch } = await import('../lib/web-research.js');
+    const research = webResearch.mock.calls[0][1];
+    expect(research).toContain('Searches AI engines made while answering');
+    expect(research.indexOf('"school uniforms for girls" (5)')).toBeLessThan(
+      research.indexOf('"kids raincoats" (2)'),
+    );
+    const { schema, prompt } = generateObject.mock.calls[0][0];
+    expect(prompt).toContain('"kids raincoats" (2)');
+    expect(
+      schema.safeParse({
+        topics: [{ name: 'A', fromSearch: 'x' }, { name: 'B', fromSearch: null }, { name: 'C' }],
+      }).success,
+    ).toBe(true);
+  });
+
+  it('keeps the search behind an idea, and puts those after the catalog and before the rest', async () => {
+    db.fanout = [['p1', 'kids raincoats', 4]];
+    getCatalogTopicCandidates.mockResolvedValue([
+      { name: 'Tents', category: 'Tents', categoryId: 'c1', products: 9, inStock: 7 },
+    ]);
+    generateObject.mockResolvedValue({
+      object: {
+        topics: [
+          { name: 'Party outfits', fromSearch: null },
+          { name: 'Raincoats', fromSearch: 'Kids Raincoats' },
+          { name: 'Gift ideas', fromSearch: 'a search not listed' },
+        ],
+      },
+    });
+
+    expect((await refresh()).status).toBe(200);
+    expect(db.inserts[0].map((r) => [r.name, r.source])).toEqual([
+      ['Tents', 'catalog'],
+      ['Raincoats', 'fanout'],
+      ['Party outfits', 'llm'],
+      ['Gift ideas', 'llm'],
+    ]);
+    expect(db.inserts[0][1].source_data).toEqual({ query: 'kids raincoats', answers: 4 });
+    expect(db.inserts[0][2]).not.toHaveProperty('source_data');
+    expect(db.inserts[0][2]).not.toHaveProperty('fromSearch');
+  });
+
+  it('puts them after Search Console and GA4, before the model research', async () => {
+    db.fanout = [['p1', 'kids raincoats', 4]];
+    getDataTopicCandidates.mockResolvedValue([
+      { name: 'School uniforms', source: 'gsc', query: 'school uniform girls', impressions: 1240 },
+    ]);
+    generateObject.mockResolvedValue({
+      object: {
+        topics: [
+          { name: 'Party outfits', fromSearch: null },
+          { name: 'Raincoats', fromSearch: 'kids raincoats' },
+          { name: 'Gift ideas', fromSearch: null },
+        ],
+      },
+    });
+
+    expect((await refresh()).status).toBe(200);
+    expect(db.inserts[0].map((r) => [r.name, r.source])).toEqual([
+      ['School uniforms', 'gsc'],
+      ['Raincoats', 'fanout'],
+      ['Party outfits', 'llm'],
+      ['Gift ideas', 'llm'],
+    ]);
+  });
+
+  it('asks as before when no search was made twice', async () => {
+    expect((await refresh()).status).toBe(200);
+    const { webResearch } = await import('../lib/web-research.js');
+    expect(webResearch.mock.calls[0][1]).not.toContain('Searches AI engines made');
+    expect(generateObject.mock.calls[0][0].prompt).toBe('research');
   });
 });
 

@@ -4875,7 +4875,14 @@
       "allWaiting": "{count, plural, one {Zapisano # prompt} few {Zapisano # prompty} many {Zapisano # promptów} other {Zapisano # prompta}} do {topic}, oczekuje, bo Twój plan jest pełny.",
       "some": "Dodano {added} do {topic}, {waiting} oczekuje, bo Twój plan jest pełny."
     },
-    "openTopic": "Otwórz temat"
+    "openTopic": "Otwórz temat",
+    "newAreas": {
+      "eyebrow": "Następny krok",
+      "title": "Otwórz nowy obszar",
+      "catalog": "Twój katalog ma {count, plural, one {# kategorię} few {# kategorie} many {# kategorii} other {# kategorii}}, których nie obejmuje żaden temat. Dodaj temat i sprawdź, czy odpowiedzi AI pokazują Cię także tam.",
+      "ideas": "Gotowe pomysły na tematy: {count, plural, one {#} few {#} many {#} other {#}}, np. {names}. Dodaj temat i sprawdź, czy odpowiedzi AI pokazują Cię także tam.",
+      "open": "Zobacz pomysły na tematy"
+    }
   },
   "agent": {
     "newChat": "Nowy czat",
@@ -17826,7 +17833,10 @@
       "noneAdded": "Nie udało się dodać żadnego: już je monitorujesz. Nic nie zostało zapisane.",
       "addFailed": "Nie udało się ich dodać, więc nic nie zostało zapisane. Spróbuj ponownie.",
       "forbidden": "Tylko Admin lub Manager może dodawać tematy.",
-      "gone": "Ten pomysł został już dodany lub odrzucony."
+      "gone": "Ten pomysł został już dodany lub odrzucony.",
+      "fromSearches": "Z wyszukiwań AI",
+      "searchesTitle": "Wyszukiwanie, które silniki AI wykonały, odpowiadając na Twoje prompty.",
+      "whySearch": "AI szukało „{query}” {count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}, odpowiadając na Twoje prompty."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17858,7 +17868,17 @@
       "fewer": "Pokaż mniej",
       "emptyBody": "Wygeneruj pomysły AI na tematy dopasowane do Twojej marki i branży. Tematy, które już śledzisz, są automatycznie pomijane.",
       "emptyBodyReadOnly": "Dla tej marki nie wygenerowano jeszcze sugestii tematów.",
-      "addOne": "Dodaj do śledzonych tematów"
+      "addOne": "Dodaj do śledzonych tematów",
+      "strip": {
+        "count": "{count, plural, one {# nowy pomysł na temat} few {# nowe pomysły na tematy} many {# nowych pomysłów na tematy} other {# nowego pomysłu na temat}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Przejdź do sugestii"
+      },
+      "fanout": {
+        "badge": "Z wyszukiwań AI",
+        "tooltip": "Zaproponowane na podstawie wyszukiwań, które silniki AI wykonały, odpowiadając na Twoje prompty: temat wyszukiwany wielokrotnie, którego żaden z Twoich tematów jeszcze nie obejmuje.",
+        "evidence": "AI szukało „{query}” {count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}, odpowiadając na Twoje prompty, a żaden temat jeszcze go nie obejmuje."
+      }
     },
     "header": {
       "title": "Prompts",

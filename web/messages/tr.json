@@ -4873,7 +4873,14 @@
       "allWaiting": "{count, plural, one {# prompt} other {# prompt}} {topic} konusuna kaydedildi, planınız dolu olduğu için bekliyor.",
       "some": "{topic} konusuna {added} eklendi, {waiting} tanesi planınız dolu olduğu için bekliyor."
     },
-    "openTopic": "Konuyu aç"
+    "openTopic": "Konuyu aç",
+    "newAreas": {
+      "eyebrow": "Bir sonraki adım",
+      "title": "Yeni bir alan açın",
+      "catalog": "Kataloğunuzda konusu olmayan {count, plural, one {# kategori} other {# kategori}} var. Bir konu ekleyin, AI cevaplarında orada da görünüp görünmediğinizi görün.",
+      "ideas": "{count, plural, one {# konu önerisi} other {# konu önerisi}} hazır, örneğin {names}. Bir konu ekleyin, AI cevaplarında orada da görünüp görünmediğinizi görün.",
+      "open": "Konu önerilerini gör"
+    }
   },
   "agent": {
     "newChat": "Yeni sohbet",
@@ -17827,7 +17834,10 @@
       "noneAdded": "Bunlar eklenemedi: hepsini zaten takip ediyorsunuz. Hiçbir şey kaydedilmedi.",
       "addFailed": "Eklenemedi, hiçbir şey kaydedilmedi. Tekrar deneyin.",
       "forbidden": "Konu eklemeyi yalnızca Admin veya Manager yapabilir.",
-      "gone": "Bu öneri zaten eklenmiş ya da kapatılmış."
+      "gone": "Bu öneri zaten eklenmiş ya da kapatılmış.",
+      "fromSearches": "AI aramalarından",
+      "searchesTitle": "AI motorlarının prompt'larınıza cevap verirken yaptığı bir arama.",
+      "whySearch": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17859,7 +17869,17 @@
       "fewer": "Daha az göster",
       "emptyBody": "Markanıza ve sektörünüze uygun AI konu fikirleri üretin. Zaten takip ettiğiniz konular otomatik hariç tutulur.",
       "emptyBodyReadOnly": "Bu marka için henüz konu önerisi üretilmedi.",
-      "addOne": "Takip edilen konulara ekle"
+      "addOne": "Takip edilen konulara ekle",
+      "strip": {
+        "count": "{count, plural, one {# yeni konu önerisi} other {# yeni konu önerisi}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Önerilere git"
+      },
+      "fanout": {
+        "badge": "AI aramalarından",
+        "tooltip": "AI motorlarının prompt'larınıza cevap verirken yaptığı aramalardan önerildi: tekrar tekrar aranan, henüz hiçbir konunuzun kapsamadığı bir tema.",
+        "evidence": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı; henüz hiçbir konunuz bunu kapsamıyor."
+      }
     },
     "header": {
       "title": "Prompts",

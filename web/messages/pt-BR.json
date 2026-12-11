@@ -4883,7 +4883,14 @@
       "allWaiting": "{count, plural, one {# prompt salvo} other {# prompts salvos}} em {topic}, aguardando porque seu plano está cheio.",
       "some": "{added} adicionados a {topic}, {waiting} aguardando porque seu plano está cheio."
     },
-    "openTopic": "Abrir o tópico"
+    "openTopic": "Abrir o tópico",
+    "newAreas": {
+      "eyebrow": "Próximo passo",
+      "title": "Abra uma nova área",
+      "catalog": "Seu catálogo tem {count, plural, one {# categoria} other {# categorias}} que nenhum tópico cobre. Adicione um tópico e veja se as respostas de IA mostram você lá também.",
+      "ideas": "{count, plural, one {# ideia de tópico está pronta} other {# ideias de tópicos estão prontas}}, como {names}. Adicione um tópico e veja se as respostas de IA mostram você lá também.",
+      "open": "Ver ideias de tópicos"
+    }
   },
   "agent": {
     "newChat": "Nova conversa",
@@ -17837,7 +17844,10 @@
       "noneAdded": "Nenhum pôde ser adicionado: você já os acompanha. Nada foi salvo.",
       "addFailed": "Não foi possível adicionar, então nada foi salvo. Tente novamente.",
       "forbidden": "Somente um Admin ou um Manager pode adicionar tópicos.",
-      "gone": "Esta ideia já foi adicionada ou dispensada."
+      "gone": "Esta ideia já foi adicionada ou dispensada.",
+      "fromSearches": "De buscas de IA",
+      "searchesTitle": "Uma busca feita pelos motores de IA ao responder aos seus prompts.",
+      "whySearch": "A IA buscou “{query}” {count, plural, one {# vez} other {# vezes}} ao responder aos seus prompts."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17869,7 +17879,17 @@
       "fewer": "Mostrar menos",
       "emptyBody": "Gere ideias de tópicos de IA sob medida para a sua marca e setor. Tópicos que você já rastreia são excluídos automaticamente.",
       "emptyBodyReadOnly": "Ainda não foram geradas sugestões de tópicos para esta marca.",
-      "addOne": "Adicionar aos tópicos rastreados"
+      "addOne": "Adicionar aos tópicos rastreados",
+      "strip": {
+        "count": "{count, plural, one {# nova ideia de tópico} other {# novas ideias de tópicos}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Ir para sugestões"
+      },
+      "fanout": {
+        "badge": "De buscas de IA",
+        "tooltip": "Sugerido a partir das buscas que os mecanismos de IA fizeram ao responder aos seus prompts: um tema buscado várias vezes, que nenhum dos seus tópicos cobre ainda.",
+        "evidence": "A IA buscou “{query}” {count, plural, one {# vez} other {# vezes}} ao responder aos seus prompts, e nenhum tópico o cobre ainda."
+      }
     },
     "header": {
       "title": "Prompts",

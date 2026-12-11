@@ -4856,7 +4856,14 @@
       "allWaiting": "{topic}에 {count, plural, other {#개 Prompt}}가 저장되었으며, 플랜 한도가 다 차서 대기 중입니다.",
       "some": "{topic}에 {added}개가 추가되었으며, 플랜 한도가 다 차서 {waiting}개는 대기 중입니다."
     },
-    "openTopic": "토픽 열기"
+    "openTopic": "토픽 열기",
+    "newAreas": {
+      "eyebrow": "다음 단계",
+      "title": "새 영역 열기",
+      "catalog": "카탈로그에 어떤 토픽에도 포함되지 않은 카테고리가 {count, plural, other {#개}} 있습니다. 토픽을 추가하고 AI 답변에서 그곳에도 노출되는지 확인하세요.",
+      "ideas": "{names} 등 토픽 아이디어 {count, plural, other {#개}}가 준비되었습니다. 토픽을 추가하고 AI 답변에서 그곳에도 노출되는지 확인하세요.",
+      "open": "토픽 아이디어 보기"
+    }
   },
   "agent": {
     "newChat": "새 채팅",
@@ -17807,7 +17814,10 @@
       "noneAdded": "추가된 항목이 없습니다. 이미 추적 중입니다. 아무것도 저장되지 않았습니다.",
       "addFailed": "추가하지 못해 아무것도 저장되지 않았습니다. 다시 시도하세요.",
       "forbidden": "토픽은 Admin 또는 Manager만 추가할 수 있습니다.",
-      "gone": "이 아이디어는 이미 추가되었거나 닫혔습니다."
+      "gone": "이 아이디어는 이미 추가되었거나 닫혔습니다.",
+      "fromSearches": "AI 검색에서",
+      "searchesTitle": "AI 엔진이 Prompt에 답하면서 한 검색입니다.",
+      "whySearch": "AI가 Prompt에 답하면서 ‘{query}’를 {count, plural, other {#번}} 검색했습니다."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17839,7 +17849,17 @@
       "fewer": "간략히 보기",
       "emptyBody": "내 브랜드와 업계에 맞춘 AI 주제 아이디어를 생성합니다. 이미 추적 중인 주제는 자동으로 제외됩니다.",
       "emptyBodyReadOnly": "이 브랜드의 주제 추천이 아직 생성되지 않았습니다.",
-      "addOne": "추적 주제에 추가"
+      "addOne": "추적 주제에 추가",
+      "strip": {
+        "count": "{count, plural, other {새 토픽 아이디어 #개}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "제안으로 이동"
+      },
+      "fanout": {
+        "badge": "AI 검색에서",
+        "tooltip": "AI 엔진이 Prompt에 답하면서 한 검색에서 제안: 여러 번 검색된 주제이며, 아직 어떤 주제에도 포함되지 않았습니다.",
+        "evidence": "AI가 Prompt에 답하면서 ‘{query}’를 {count, plural, other {#번}} 검색했습니다. 아직 어떤 주제에도 포함되지 않았습니다."
+      }
     },
     "header": {
       "title": "Prompts",

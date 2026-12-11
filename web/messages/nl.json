@@ -4881,7 +4881,14 @@
       "allWaiting": "{count, plural, one {# prompt} other {# prompts}} opgeslagen in {topic}, wachtend omdat uw abonnement vol is.",
       "some": "{added} toegevoegd aan {topic}, {waiting} wachtend omdat uw abonnement vol is."
     },
-    "openTopic": "Onderwerp openen"
+    "openTopic": "Onderwerp openen",
+    "newAreas": {
+      "eyebrow": "Volgende stap",
+      "title": "Open een nieuw gebied",
+      "catalog": "Je catalogus heeft {count, plural, one {# categorie} other {# categorieën}} die geen onderwerp dekt. Voeg een onderwerp toe en zie of AI-antwoorden je daar ook tonen.",
+      "ideas": "{count, plural, one {# onderwerpidee staat} other {# onderwerpideeën staan}} klaar, zoals {names}. Voeg een onderwerp toe en zie of AI-antwoorden je daar ook tonen.",
+      "open": "Onderwerpideeën bekijken"
+    }
   },
   "agent": {
     "newChat": "Nieuwe chat",
@@ -17832,7 +17839,10 @@
       "noneAdded": "Geen enkele kon worden toegevoegd: je volgt ze al. Er is niets opgeslagen.",
       "addFailed": "Toevoegen lukte niet, dus er is niets opgeslagen. Probeer het opnieuw.",
       "forbidden": "Alleen een Admin of een Manager kan onderwerpen toevoegen.",
-      "gone": "Dit idee is al toegevoegd of afgewezen."
+      "gone": "Dit idee is al toegevoegd of afgewezen.",
+      "fromSearches": "Uit AI-zoekopdrachten",
+      "searchesTitle": "Een zoekopdracht die AI-engines deden bij het beantwoorden van je prompts.",
+      "whySearch": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17864,7 +17874,17 @@
       "fewer": "Minder tonen",
       "emptyBody": "Genereer AI-onderwerpideeën, afgestemd op uw merk en branche. Onderwerpen die u al volgt worden automatisch uitgesloten.",
       "emptyBodyReadOnly": "Voor dit merk zijn nog geen onderwerpsuggesties gegenereerd.",
-      "addOne": "Toevoegen aan gevolgde onderwerpen"
+      "addOne": "Toevoegen aan gevolgde onderwerpen",
+      "strip": {
+        "count": "{count, plural, one {# nieuw onderwerpidee} other {# nieuwe onderwerpideeën}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Naar suggesties"
+      },
+      "fanout": {
+        "badge": "Uit AI-zoekopdrachten",
+        "tooltip": "Voorgesteld op basis van de zoekopdrachten die AI-engines deden bij het beantwoorden van je prompts: een thema waarop ze steeds weer zochten en dat nog geen van je onderwerpen dekt.",
+        "evidence": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts, en nog geen enkel onderwerp dekt het."
+      }
     },
     "header": {
       "title": "Prompts",

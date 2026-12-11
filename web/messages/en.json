@@ -4861,7 +4861,14 @@
       "allWaiting": "{count, plural, one {# prompt} other {# prompts}} saved to {topic}, waiting because your plan is full.",
       "some": "{added} added to {topic}, {waiting} waiting because your plan is full."
     },
-    "openTopic": "Open the topic"
+    "openTopic": "Open the topic",
+    "newAreas": {
+      "eyebrow": "Next step",
+      "title": "Open a new area",
+      "catalog": "Your catalog has {count, plural, one {# category} other {# categories}} no topic covers. Add a topic and see whether AI answers show you there too.",
+      "ideas": "{count, plural, one {# topic idea is} other {# topic ideas are}} ready, such as {names}. Add a topic and see whether AI answers show you there too.",
+      "open": "See topic ideas"
+    }
   },
   "agent": {
     "newChat": "New chat",
@@ -17445,7 +17452,10 @@
       "noneAdded": "None of these could be added: you track them already. Nothing was saved.",
       "addFailed": "Couldn't add them, so nothing was saved. Try again.",
       "forbidden": "Only an admin or a manager can add topics.",
-      "gone": "This idea was already added or dismissed."
+      "gone": "This idea was already added or dismissed.",
+      "fromSearches": "From AI searches",
+      "searchesTitle": "A search AI engines made while answering your prompts.",
+      "whySearch": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17477,7 +17487,17 @@
       "fewer": "Show fewer",
       "emptyBody": "Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.",
       "emptyBodyReadOnly": "No topic suggestions have been generated for this brand yet.",
-      "addOne": "Add to tracked topics"
+      "addOne": "Add to tracked topics",
+      "strip": {
+        "count": "{count, plural, one {# new topic idea} other {# new topic ideas}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Go to suggestions"
+      },
+      "fanout": {
+        "badge": "From AI searches",
+        "tooltip": "Suggested from the searches AI engines made while answering your prompts: a theme they searched again and again, which none of your topics covers yet.",
+        "evidence": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts, and no topic covers it yet."
+      }
     },
     "header": {
       "title": "Prompts",

@@ -108,6 +108,8 @@ vi.mock('../lib/site-pages.js', () => ({ refreshSitePages: vi.fn(async () => {})
 const firstSuggestPrompts = vi.hoisted(() => vi.fn());
 const autoSuggestPrompts = vi.hoisted(() => vi.fn());
 vi.mock('../lib/auto-prompt-suggestions.js', () => ({ autoSuggestPrompts, firstSuggestPrompts }));
+const firstTopicIdeas = vi.hoisted(() => vi.fn());
+vi.mock('../lib/topic-ideas.js', () => ({ firstTopicIdeas }));
 vi.mock('../lib/target-url-stats.js', () => ({ updateTargetUrlStats: vi.fn() }));
 vi.mock('../lib/citation-rows.js', () => ({ persistCitationRows: vi.fn() }));
 
@@ -129,6 +131,7 @@ beforeEach(() => {
   db.stampedBeforeToday = null;
   db.profile = null;
   firstSuggestPrompts.mockReset().mockResolvedValue({ refreshed: false });
+  firstTopicIdeas.mockReset().mockResolvedValue({ written: false });
   autoSuggestPrompts.mockReset().mockResolvedValue({ refreshed: false });
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
   refreshRunDays.mockReset().mockResolvedValue(true);
@@ -201,8 +204,19 @@ describe('processTrackingJob, the first prompt suggestions', () => {
     expect(plan.limits.features).toContain('prompt_suggestions');
   });
 
+  it('writes the first topic ideas then too', async () => {
+    await fullRun();
+    expect(firstTopicIdeas).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      expect.objectContaining({ subscriptionStatus: 'trialing' }),
+    );
+    const [, { plan }] = firstTopicIdeas.mock.calls[0];
+    expect(plan.limits.features).toContain('topic_suggestions');
+  });
+
   it('leaves them to the nightly check on a cron run', async () => {
     await fullRun('cron');
     expect(firstSuggestPrompts).not.toHaveBeenCalled();
+    expect(firstTopicIdeas).not.toHaveBeenCalled();
   });
 });

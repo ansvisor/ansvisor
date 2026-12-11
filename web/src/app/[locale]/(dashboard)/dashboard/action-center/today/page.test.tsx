@@ -120,6 +120,7 @@ const reads = vi.hoisted(() => ({
   getTodayLastWeek: vi.fn(),
   getTodayEnded: vi.fn(),
   getTodayTopic: vi.fn(),
+  getTodayNewAreas: vi.fn(),
   openTopicCard: vi.fn(),
   writeTopicPrompts: vi.fn(),
   trackTopicPrompts: vi.fn(),
@@ -130,6 +131,7 @@ vi.mock('@/lib/actions/today-topic', () => ({
   writeTopicPrompts: reads.writeTopicPrompts,
   trackTopicPrompts: reads.trackTopicPrompts,
 }));
+vi.mock('@/lib/actions/today-new-areas', () => ({ getTodayNewAreas: reads.getTodayNewAreas }));
 vi.mock('@/lib/actions/today-week', () => ({
   getTodayLastWeek: reads.getTodayLastWeek,
   getTodayEnded: reads.getTodayEnded,
@@ -357,6 +359,7 @@ beforeEach(() => {
   reads.hideCard.mockResolvedValue({ ok: true });
   reads.showCard.mockResolvedValue({ ok: true });
   reads.getTodayTopic.mockResolvedValue(null);
+  reads.getTodayNewAreas.mockResolvedValue(null);
   chats = [
     {
       id: 'c1',
@@ -1668,6 +1671,68 @@ describe('Action Center › Today', () => {
       await draw();
       expect(titles()).toContain("Today's focus");
       expect(reads.getTodayEnded).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Open a new area, a brand's first days (topic suggestions mockup, 2026-12-11)", () => {
+    const step = () => container.querySelector('[data-today-part="new-areas"]');
+
+    it('names the catalog categories no topic covers and links to the ideas', async () => {
+      reads.getTodayNewAreas.mockResolvedValue({
+        total: 4,
+        catalog: 2,
+        names: ['School uniforms', 'Kids swimwear'],
+      });
+      await draw();
+      expect(reads.getTodayNewAreas).toHaveBeenCalledWith('b1');
+      expect(step()!.textContent).toContain('Next step');
+      expect(step()!.textContent).toContain('Open a new area');
+      expect(step()!.textContent).toContain(
+        'Your catalog has 2 categories no topic covers. Add a topic and see whether AI answers show you there too.',
+      );
+      expect(step()!.querySelector('a')?.getAttribute('href')).toBe(
+        '/dashboard/prompts/suggestions#discover-topics',
+      );
+      expect(track).toHaveBeenCalledWith('today_new_areas_shown', { catalog: true });
+    });
+
+    it('names the ideas when none is from the catalog', async () => {
+      reads.getTodayNewAreas.mockResolvedValue({
+        total: 3,
+        catalog: 0,
+        names: ['Raincoats', 'Organic cotton'],
+      });
+      await draw();
+      expect(step()!.textContent).toContain(
+        '3 topic ideas are ready, such as Raincoats, Organic cotton.',
+      );
+    });
+
+    it('hides for the person for 30 days with Not now', async () => {
+      reads.getTodayNewAreas.mockResolvedValue({ total: 1, catalog: 0, names: ['Raincoats'] });
+      await draw();
+      await act(async () =>
+        [...step()!.querySelectorAll('button')].find((b) => b.textContent === 'Not now')!.click(),
+      );
+      expect(step()).toBeNull();
+      const [brand, key, until] = reads.hideCard.mock.calls.at(-1)!;
+      expect([brand, key]).toEqual(['b1', 'new-areas']);
+      expect(
+        Date.parse(String(until instanceof Date ? until.toISOString() : until)),
+      ).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+    });
+
+    it('is only for admins and managers, and not read without Prompts on the menu', async () => {
+      canManage = false;
+      await draw();
+      expect(step()).toBeNull();
+      expect(reads.getTodayNewAreas).not.toHaveBeenCalled();
+      act(() => root.unmount());
+      root = createRoot(container);
+      canManage = true;
+      hidden = new Set(['prompts']);
+      await draw();
+      expect(reads.getTodayNewAreas).not.toHaveBeenCalled();
     });
   });
 
