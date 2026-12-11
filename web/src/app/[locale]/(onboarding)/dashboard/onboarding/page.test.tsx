@@ -307,8 +307,14 @@ async function render() {
 }
 
 const text = () => container.textContent ?? '';
-const button = (name: string) =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+const button = (name: string | RegExp) =>
+  [...container.querySelectorAll('button')].find((b) => {
+    const label = b.textContent?.trim() ?? '';
+    return typeof name === 'string' ? label === name : name.test(label);
+  });
+// The Topics and Prompts steps' main buttons say how many they go on with.
+const TOPICS_NEXT = /^Continue with \d+ topics?$/;
+const PROMPTS_NEXT = /^Continue with \d+ prompts?$/;
 
 describe('setup suggestions used up for the day', () => {
   it('says so on the competitors step, with no Try again', async () => {
@@ -334,7 +340,7 @@ describe('setup suggestions used up for the day', () => {
   it('says on the prompts step to add your own to each topic to continue', async () => {
     setup.generatePromptsFromTopics.mockRejectedValue(new SetupDailyLimitError('limit'));
     await render();
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
     expect(text()).toContain(
       'Setup suggestions are used up for today. Add your own prompts to each topic below to continue.',
@@ -364,11 +370,17 @@ describe('the prompts step', () => {
       })),
     });
     await render();
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '15 of 20 prompts ticked',
+      '15 of 50 prompts on your plan',
     );
+    // A meter of the plan's room, with what is left; no empty "Topic" header row.
+    expect(container.querySelector('[data-slot="prompt-meter"]')?.textContent).toContain('35 left');
+    expect([...container.querySelectorAll('span')].some((el) => el.textContent === 'Topic')).toBe(
+      false,
+    );
+    expect(button(PROMPTS_NEXT)?.textContent).toBe('Continue with 15 prompts');
     // No free trial here: the plain title.
     expect(text()).toContain('Your prompt list');
     expect(text()).not.toContain('free trial');
@@ -385,10 +397,10 @@ describe('the prompts step', () => {
     ]);
     await act(async () => boxes()[0].click());
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '14 of 20 prompts ticked',
+      '14 of 50 prompts on your plan',
     );
     const { savePromptSet } = await import('@/lib/actions/prompt');
-    await act(async () => button('Continue')!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
     const saved = vi.mocked(savePromptSet).mock.calls[0][0].prompts.map((p) => p.text);
     expect(saved).toHaveLength(14);
     expect(saved).not.toContain('Best beans question 1');
@@ -405,9 +417,9 @@ describe('the prompts step', () => {
       })),
     });
     await render();
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '10 of 20 prompts ticked',
+      '10 of 10 prompts on your plan',
     );
     expect(text()).not.toContain('saved as waiting');
     const unticked = container.querySelector<HTMLButtonElement>(
@@ -455,7 +467,7 @@ describe('topic suggestions', () => {
       language: 'en',
     });
     expect(topicRows()).toEqual(['Espresso', 'Cold brew']);
-    expect(button('Looks good')!.disabled).toBe(false);
+    expect(button(TOPICS_NEXT)!.disabled).toBe(false);
   });
 
   it('says behind (i) by the title that prompts sit under topics and come next, with the plan cap', async () => {
@@ -1478,12 +1490,12 @@ describe('setup after purchase', () => {
     // Onboarding stays as it is: left half-way, setup resumes from the brand's own data.
     expect(db.log).toEqual(['createBrand']);
     expect(text()).toContain('Choose topics to monitor');
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
     // The plan is a free trial: the list says so.
     expect(text()).toContain('Your free trial prompt list');
     // The prompts are made for the plan's engines (Growth's), as the alignment leaves them.
-    await act(async () => button('Continue')!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
     await act(async () => {});
     expect(vi.mocked(savePromptSet).mock.calls[0][0].prompts[0].platforms.length).toBeGreaterThan(
       2,
@@ -1564,8 +1576,8 @@ describe('setup after purchase', () => {
     // The workspace takes the brand's name, once the brand is there.
     // Onboarding stays open as it was: nothing written to the profile before Finish.
     expect(db.log).toEqual(['createBrand', { organizations: { name: 'Acme' } }]);
-    await act(async () => button('Looks good')!.click());
-    await act(async () => button('Continue')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
     await act(async () => {});
     // The prompts on the plan bought (Growth's engines), not Starter's.
     expect(vi.mocked(savePromptSet).mock.calls[0][0].prompts[0].platforms.length).toBeGreaterThan(
@@ -1707,7 +1719,7 @@ describe('setup after purchase', () => {
       expect(text()).toContain('Choose topics to monitor');
       lapse();
       vi.stubGlobal('location', { href: '' });
-      await act(async () => button('Looks good')!.click());
+      await act(async () => button(TOPICS_NEXT)!.click());
       const { createTopics } = await import('@/lib/actions/topic');
       expect(createTopics).not.toHaveBeenCalled();
       expect(window.location.href).toBe('/dashboard/settings/billing');
