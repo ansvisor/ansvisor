@@ -24098,50 +24098,62 @@
     "options": {
       "shelf": {
         "name": "Entrer dans les rayons shopping de l'IA",
+        "short": "Shopping IA",
         "about": "Quand on demande à l'IA quoi acheter, elle affiche un rayon de produits. Placez vos produits dedans."
       },
       "category": {
         "name": "Gagner les questions de catégorie",
+        "short": "Catégorie",
         "about": "Soyez la boutique que l'IA cite quand on l'interroge sur une catégorie, et non sur un produit."
       },
       "rival": {
         "name": "Battre votre rival",
+        "short": "Battre le rival",
         "about": "Comblez l'écart sur les prompts où un concurrent vous devance de peu."
       },
       "compare": {
         "name": "Vous démarquer dans les comparaisons",
+        "short": "Comparatifs",
         "about": "Soyez la réponse quand on demande à l'IA de vous comparer à d'autres ou de citer des alternatives."
       },
       "lists": {
         "name": "Figurer dans les listes et guides « meilleurs »",
+        "short": "Classements",
         "about": "L'IA construit ses réponses « meilleurs outils » à partir de listes et de guides. Soyez-y."
       },
       "demand": {
         "name": "Transformer les visites de l'IA en démos et inscriptions",
+        "short": "Démos et inscriptions",
         "about": "Orientez les personnes que l'IA amène sur votre site vers vos pages de démo et d'inscription."
       },
       "recommend": {
         "name": "Arriver en premier sur les questions de recommandation",
+        "short": "Recommandations",
         "about": "Soyez celui que l'IA cite en premier quand on demande qui choisir."
       },
       "trust": {
         "name": "Renforcer vos signaux de confiance",
+        "short": "Confiance",
         "about": "Rendez plus positif ce que l'IA dit de vous, à partir des sources qu'elle lit."
       },
       "consumer_rival": {
         "name": "Battre votre rival",
+        "short": "Battre le rival",
         "about": "Comblez l'écart sur les prompts où un concurrent vous devance de peu."
       },
       "best": {
         "name": "Figurer dans les listes « meilleure application »",
+        "short": "Meilleures apps",
         "about": "Soyez dans les listes que l'IA lit quand on cherche la meilleure application pour quelque chose."
       },
       "features": {
         "name": "Répondre aux questions sur les fonctionnalités avec vos pages",
+        "short": "Fonctionnalités",
         "about": "Ayez une page que l'IA peut citer pour chaque fonctionnalité demandée."
       },
       "alt": {
         "name": "Être l'alternative à une application rivale",
+        "short": "Alternative",
         "about": "Soyez la réponse quand on demande à l'IA une alternative à un concurrent."
       }
     },

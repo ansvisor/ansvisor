@@ -24089,50 +24089,62 @@
     "options": {
       "shelf": {
         "name": "Entrar en los estantes de compras de la IA",
+        "short": "Compras con IA",
         "about": "Cuando la gente pregunta a la IA qué comprar, esta muestra un estante de productos. Consiga que sus productos estén en él."
       },
       "category": {
         "name": "Ganar las preguntas de categoría",
+        "short": "Categoría",
         "about": "Sea la tienda que la IA nombra cuando le preguntan por una categoría, no por un producto."
       },
       "rival": {
         "name": "Superar a su rival",
+        "short": "Superar al rival",
         "about": "Cierre la brecha en los prompts donde un competidor le lleva poca ventaja."
       },
       "compare": {
         "name": "Destacar en las comparaciones",
+        "short": "Comparaciones",
         "about": "Sea la respuesta cuando le piden a la IA que le compare con otros o que nombre alternativas."
       },
       "lists": {
         "name": "Entrar en las listas y guías de «los mejores»",
+        "short": "Mejores listas",
         "about": "La IA construye sus respuestas de «mejores herramientas» a partir de listas y guías. Esté en ellas."
       },
       "demand": {
         "name": "Convertir las visitas de la IA en demos y registros",
+        "short": "Demos y registros",
         "about": "Lleve a las personas que la IA envía a su sitio hasta sus páginas de demo y de registro."
       },
       "recommend": {
         "name": "Ser el primero en las preguntas de recomendación",
+        "short": "Recomendaciones",
         "about": "Sea el que la IA nombra primero cuando le preguntan a quién elegir."
       },
       "trust": {
         "name": "Reforzar sus señales de confianza",
+        "short": "Confianza",
         "about": "Haga que lo que la IA dice de usted sea más positivo, a partir de las fuentes que lee."
       },
       "consumer_rival": {
         "name": "Superar a su rival",
+        "short": "Superar al rival",
         "about": "Cierre la brecha en los prompts donde un competidor le lleva poca ventaja."
       },
       "best": {
         "name": "Entrar en las listas de «mejor app»",
+        "short": "Mejores apps",
         "about": "Esté en las listas que la IA lee cuando le piden la mejor app para algo."
       },
       "features": {
         "name": "Responder las preguntas de funciones con sus páginas",
+        "short": "Funciones",
         "about": "Tenga una página que la IA pueda citar para cada función por la que preguntan."
       },
       "alt": {
         "name": "Ser la alternativa a una app rival",
+        "short": "Alternativa",
         "about": "Sea la respuesta cuando le piden a la IA una alternativa a un competidor."
       }
     },

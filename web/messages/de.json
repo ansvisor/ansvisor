@@ -24095,50 +24095,62 @@
     "options": {
       "shelf": {
         "name": "In die KI-Shopping-Regale kommen",
+        "short": "KI-Shopping",
         "about": "Wenn Menschen die KI fragen, was sie kaufen sollen, zeigt sie ein Regal mit Produkten. Bringen Sie Ihre Produkte dorthin."
       },
       "category": {
         "name": "Die Kategoriefragen gewinnen",
+        "short": "Kategorie",
         "about": "Seien Sie der Shop, den die KI nennt, wenn nach einer Kategorie gefragt wird, nicht nach einem Produkt."
       },
       "rival": {
         "name": "Ihren Rivalen schlagen",
+        "short": "Rivalen schlagen",
         "about": "Schließen Sie die Lücke bei den Prompts, bei denen ein Mitbewerber knapp vor Ihnen liegt."
       },
       "compare": {
         "name": "In Vergleichen herausstechen",
+        "short": "Vergleiche",
         "about": "Seien Sie die Antwort, wenn Menschen die KI bitten, Sie mit anderen zu vergleichen oder Alternativen zu nennen."
       },
       "lists": {
         "name": "In die „Beste“-Listen und Ratgeber kommen",
+        "short": "Bestenlisten",
         "about": "Die KI baut ihre „beste Tools“-Antworten aus Listen und Ratgebern. Seien Sie dabei."
       },
       "demand": {
         "name": "KI-Besuche in Demos und Anmeldungen verwandeln",
+        "short": "Demos & Anmeldungen",
         "about": "Leiten Sie die Menschen, die die KI auf Ihre Website bringt, weiter zu Ihren Demo- und Anmeldeseiten."
       },
       "recommend": {
         "name": "Bei Empfehlungsfragen an erster Stelle stehen",
+        "short": "Empfehlungen",
         "about": "Seien Sie die erste Wahl, die die KI nennt, wenn Menschen fragen, wen sie wählen sollen."
       },
       "trust": {
         "name": "Ihre Vertrauenssignale stärken",
+        "short": "Vertrauen",
         "about": "Sorgen Sie dafür, dass das, was die KI über Sie sagt, positiver wird, und zwar aus den Quellen, die sie liest."
       },
       "consumer_rival": {
         "name": "Ihren Rivalen schlagen",
+        "short": "Rivalen schlagen",
         "about": "Schließen Sie die Lücke bei den Prompts, bei denen ein Mitbewerber knapp vor Ihnen liegt."
       },
       "best": {
         "name": "In die „Beste App“-Listen kommen",
+        "short": "Beste Apps",
         "about": "Seien Sie auf den Listen, die die KI liest, wenn Menschen nach der besten App für etwas fragen."
       },
       "features": {
         "name": "Funktionsfragen mit Ihren Seiten beantworten",
+        "short": "Funktionen",
         "about": "Haben Sie für jede Funktion, nach der gefragt wird, eine Seite, die die KI zitieren kann."
       },
       "alt": {
         "name": "Die Alternative zu einer Rival-App sein",
+        "short": "Alternative",
         "about": "Seien Sie die Antwort, wenn Menschen die KI nach einer Alternative zu einem Mitbewerber fragen."
       }
     },
