@@ -510,12 +510,14 @@ export default function NewBrandPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text }) => ({
+          .map(({ text, stage }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
             models: activeModels.map((m) => m.id),
             isActive: true,
+            // The stage it was written for, kept on the prompt (00610).
+            funnelStage: stage ?? null,
           })),
       );
 

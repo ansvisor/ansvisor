@@ -87,7 +87,7 @@ describe('a waiting prompt is not tracked and not counted', () => {
   });
 });
 
-describe('import_prompts (00535)', () => {
+describe('import_prompts (00535, 00610)', () => {
   const fn = lastDefinition('import_prompts');
 
   it('replaces the 4-argument version with an optional p_over_limit, skip by default', () => {
@@ -114,9 +114,16 @@ describe('import_prompts (00535)', () => {
       'v_over := v_over or (p_max_locations <> -1 and v_used + v_cost > p_max_locations);',
     );
     expect(fn).toContain("exit when v_over and p_over_limit = 'skip';");
-    expect(fn).toContain('v_regions, not v_over, case when v_over then now() end )');
+    expect(fn).toContain('v_regions, not v_over, case when v_over then now() end,');
     expect(fn).toContain('if not v_over then v_used := v_used + v_cost; end if;');
     expect(fn).toContain('waiting := v_over;');
+  });
+
+  it('keeps each row’s funnel stage when it is one of the three (00610)', () => {
+    expect(fn).toContain('is_active, waiting_since, funnel_stage)');
+    expect(fn).toContain(
+      "case when v_row ->> 'funnel_stage' in ('learn', 'compare', 'choose') then v_row ->> 'funnel_stage' end )",
+    );
   });
 
   it('runs for signed-in people and the server, never anon', () => {

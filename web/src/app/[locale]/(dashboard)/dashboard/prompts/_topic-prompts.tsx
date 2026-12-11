@@ -254,6 +254,8 @@ export function GenerateByTopic({
           platforms: allowedScraperIds,
           models: allowedModelIds,
           regions: [region],
+          // The stage it was written for, kept on the prompt (00610).
+          ...(item.stage ? { funnelStage: item.stage } : {}),
         })),
       );
       if ('error' in result) {
