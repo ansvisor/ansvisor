@@ -11,7 +11,7 @@ import {
 import { cn } from '@/lib/utils';
 
 /**
- * Setup's right-hand summary: what the brand will track, filling in as the
+ * Setup's summary beside the steps: what the brand will track, filling in as the
  * steps are done (brand, market, topics, prompts, competitors), the AI
  * platforms it is asked on, and how many answers a day that makes. People
  * see what they are building, not a page of tips.
