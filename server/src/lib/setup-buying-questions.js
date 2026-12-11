@@ -56,9 +56,14 @@ export function buyingTopicsKeepRule(store) {
   return '';
 }
 
-/** The rule for an online store's prompts, a line of /prompts/from-topics' rules. */
-export function buyingPromptsRule({ brandName, langName }) {
-  return `- This brand is an online store: at least 2 of each topic's 5 prompts must be BUYING questions a shopper asks right before buying, where the answer compares brands and stores:
+/**
+ * The rule for an online store's prompts, a line of /prompts/from-topics'
+ * rules: 2 of every 5 a topic gets (setup's 5, or the 10 or 25 "By topic"
+ * may ask for).
+ */
+export function buyingPromptsRule({ brandName, langName, perTopic = 5 }) {
+  const buying = Math.ceil((perTopic * 2) / 5);
+  return `- This brand is an online store: at least ${buying} of each topic's ${perTopic} prompts must be BUYING questions a shopper asks right before buying, where the answer compares brands and stores:
 ${BUYING_KINDS.replace(/^- /gm, '  - ')}
   Generic, never the name "${brandName}", written as shoppers who speak ${langName} would ask.`;
 }
