@@ -30,6 +30,8 @@ const db = vi.hoisted(() => ({
     plan: string;
     name?: string;
     stripe_subscription_id?: string | null;
+    trial_without_card?: boolean;
+    no_card_trial_plan?: string | null;
   } | null,
   // The person's organization: none yet for a new account.
   orgId: 'org-1' as string | null,
