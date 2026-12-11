@@ -458,12 +458,19 @@ describe('topic suggestions', () => {
     expect(button('Looks good')!.disabled).toBe(false);
   });
 
-  it('says beside them that prompts sit under topics and come next, with the plan cap', async () => {
+  it('says behind (i) by the title that prompts sit under topics and come next, with the plan cap', async () => {
     getTopics.mockResolvedValueOnce([]);
     const answer = suggestLater();
     await render();
     await answer();
-    expect(text()).toContain('How it works');
+    // The tips sit behind (i) beside the title; the right side shows the
+    // tracking plan instead.
+    expect(container.querySelector('h1 [data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'How it works',
+    );
+    expect(container.querySelector('[data-slot="tracking-plan"]')?.textContent).toContain(
+      'Your tracking plan',
+    );
     expect(text()).toContain('Prompts sit under topics');
     expect(text()).toContain('Pick topics for a quick start');
     expect(text()).toContain(

@@ -601,6 +601,14 @@
     "finishFailed": "We konden de configuratie niet afronden. Probeer het opnieuw.",
     "planLapsed": "Uw abonnement is niet meer actief, waardoor de configuratie is gepauzeerd. Kies een abonnement onder Facturatie en stel vervolgens uw merk in.",
     "managePlan": "Uw abonnement beheren",
+    "trackingPlan": {
+      "title": "Uw trackingplan",
+      "subtitle": "Vult zich stap voor stap",
+      "promptsOf": "{count} van {cap}",
+      "next": "Volgende",
+      "platforms": "AI-platforms",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag."
+    },
     "steps": {
       "label": "Stap {current} van {total}",
       "brand": "Merk",
