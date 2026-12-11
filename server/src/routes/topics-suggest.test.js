@@ -98,6 +98,23 @@ describe('POST /api/topics/suggest', () => {
     ).toBe(true);
   });
 
+  it('asks for the 5 most important topics for setup, and keeps at most 5', async () => {
+    const names = ['Espresso', 'Cold brew', 'Decaf', 'Oat milk', 'Grinders', 'Kettles', 'Filters'];
+    generateObject.mockResolvedValue({ object: { topics: names.map((name) => ({ name })) } });
+
+    const res = await suggest({ brandName: 'Acme Coffee', website: 'acme.com' });
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).topics.map((topic) => topic.name)).toEqual(names.slice(0, 5));
+    expect(webResearch.mock.calls[0][1]).toContain('Find the 5 most relevant TOPICS');
+    const { system, schema } = generateObject.mock.calls[0][0];
+    expect(system).toMatch(/^Extract the 5 most important AEO tracking topics/);
+    // Three still show; fewer runs the research again.
+    const of = (n) => ({ topics: Array.from({ length: n }, (_, i) => ({ name: `Topic ${i}` })) });
+    expect(schema.safeParse(of(3)).success).toBe(true);
+    expect(schema.safeParse(of(2)).success).toBe(false);
+  });
+
   describe("an online store's buying topics", () => {
     beforeEach(() => {
       generateObject.mockResolvedValue({ object: { topics: [{ name: 'Polo yaka tişört' }] } });
