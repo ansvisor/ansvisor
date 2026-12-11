@@ -4735,7 +4735,7 @@
         },
         {
           "heading": "Step 3: Topics",
-          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. All five come checked.\n\nUncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nFor an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.\n\nWith five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy and hard to read."
+          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. All five come checked.\n\nUncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.\n\nWith five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
         },
         {
           "heading": "Step 4: Prompts",
@@ -5737,7 +5737,7 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -5761,7 +5761,11 @@
         },
         {
           "heading": "Topic Suggestions",
-          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
+          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it."
+        },
+        {
+          "heading": "What topic ideas look like",
+          "text": "Each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. On an online shop, at least a third are the product categories it sells. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
         },
         {
           "heading": "New area to track",

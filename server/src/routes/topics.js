@@ -24,11 +24,14 @@ const router = Router();
 const topicIdea = z.object({
   name: z
     .string()
-    .describe('A concise topic name (3-8 words) relevant to the brand for AEO tracking'),
+    .describe(
+      'A short topic name: a category or area of 1-3 words, never a question or a sentence',
+    ),
 });
 
+/** The model picks its list; a short answer still shows, fewer runs the research again. */
 const topicSchema = z.object({
-  topics: z.array(topicIdea).min(6).max(12),
+  topics: z.array(topicIdea).min(3).max(12),
 });
 
 /**
@@ -37,10 +40,37 @@ const topicSchema = z.object({
  */
 const SETUP_TOPIC_COUNT = 5;
 
-/** Setup's list: the model picks its five; a short answer still shows. */
-const setupTopicSchema = z.object({
-  topics: z.array(topicIdea).min(3).max(12),
-});
+/**
+ * How many topic suggestions a refresh writes at most (the owner,
+ * 2026-12-11): ten, the measured ones (catalog) first, then the model's.
+ * Fewer when good ideas run out.
+ */
+export const REFRESH_TOPIC_COUNT = 10;
+
+/** How many of the brand's topic names the model is told not to repeat. */
+const AVOID_NAMES_MAX = 150;
+
+/**
+ * What a topic is, for both phases (the owner, 2026-12-11): a short category
+ * or area, the way a person files prompts, never a question; the questions
+ * are its prompts.
+ */
+const SHORT_TOPIC_RULE =
+  'Each topic is a short category or area of 1-3 words, such as a product category ("Running shoes", "School uniforms") or a field ("Email marketing", "AEO"). Never a question or a sentence: the questions come later, as the topic\'s prompts.';
+
+/**
+ * The names the brand already has or decided on: the model is told not to
+ * suggest them again, nor a synonym or near-duplicate of them, which an exact
+ * match after the fact can't catch.
+ */
+function formatAvoidNames(names) {
+  const list = [...new Set((names ?? []).map((n) => String(n).trim()).filter(Boolean))].slice(
+    0,
+    AVOID_NAMES_MAX,
+  );
+  if (!list.length) return '';
+  return `\nThe brand already tracks or has decided on these topics. Do NOT suggest any of them again, nor a synonym or near-duplicate of one (for example "Kids apparel" when "Kids clothing" is listed):\n${list.map((n) => `  • ${n}`).join('\n')}\n`;
+}
 
 /**
  * Tracked-data signals for topic generation (#463 follow-up): high-volume /
@@ -174,7 +204,8 @@ async function generateTopicIdeas({
   language,
   signals,
   store,
-  count,
+  count = REFRESH_TOPIC_COUNT,
+  avoid,
 }) {
   const langName = getLanguageName(language);
   const topicModel = process.env.TOPIC_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
@@ -182,17 +213,18 @@ async function generateTopicIdeas({
   const researchPrompt = `Search the web and research "${brandName}" (${website || 'no website provided'}).
 Industry: ${industry || 'Not specified'}
 Description: ${description || 'Not specified'}
-${formatTopicSignals(signals)}
-Find ${count ? `the ${count} most relevant` : '8-12 relevant'} TOPICS that this brand should track for Answer Engine Optimization (AEO). Topics should represent key areas where users might ask AI assistants about this brand or its industry.
+${formatTopicSignals(signals)}${formatAvoidNames(avoid)}
+Find the ${count} most relevant TOPICS that this brand should track for Answer Engine Optimization (AEO). Topics should represent key areas where users might ask AI assistants about this brand or its industry.
 
 IMPORTANT: Do NOT include the brand name "${brandName}" in any topic. Topics must be generic industry terms.
 
+${SHORT_TOPIC_RULE}
+
 Good topics examples:
-- "Best [product category] tools"
-- "[Industry] best practices"
-- "[Product category] comparison"
-- "[Specific feature] solutions"
-- "[Use case] automation"
+- "[Product category]", such as "Running shoes"
+- "[Field or discipline]", such as "Email marketing"
+- "[Use case]", such as "Invoice automation"
+- "[Problem area]", such as "Data privacy"
 
 Each topic must focus on a SINGLE concept. Do NOT combine two ideas with "and" or "&" in a single topic. For example, instead of "Fabric types and care", create two separate topics: "Fabric types" and "Fabric care".
 
@@ -212,8 +244,8 @@ IMPORTANT: Generate all topic names in ${langName}.`;
 
       return generateObject({
         model: resolveModel(topicModel),
-        schema: count ? setupTopicSchema : topicSchema,
-        system: `Extract ${count ? `the ${count} most important ` : ''}AEO tracking topics from the research below. Each topic should be concise (3-8 words) and represent an area where AI assistants might mention or discuss "${brandName}". Do NOT include the brand name "${brandName}" in any topic — keep them generic. Include a mix of: competitive comparisons, product/service features, industry trends, use cases, and problem-solving topics. Each topic MUST focus on a single concept — never combine two ideas with "and" or "&".${buyingTopicsKeepRule(store)} IMPORTANT: All topic names MUST be written in ${langName}.`,
+        schema: topicSchema,
+        system: `Extract the ${count} most important AEO tracking topics from the research below. ${SHORT_TOPIC_RULE} Each represents an area where AI assistants might mention or discuss "${brandName}". Do NOT include the brand name "${brandName}" in any topic — keep them generic. Include a mix of: competitive comparisons, product/service features, industry trends, use cases, and problem-solving topics. Each topic MUST focus on a single concept — never combine two ideas with "and" or "&".${buyingTopicsKeepRule(store)} IMPORTANT: All topic names MUST be written in ${langName}.`,
         prompt: research.text,
       });
     },
@@ -226,7 +258,7 @@ IMPORTANT: Generate all topic names in ${langName}.`;
   return object.topics
     .map((topic) => ({ ...topic, name: boundedTopicName(topic.name) }))
     .filter((topic) => topic.name)
-    .slice(0, count ?? undefined);
+    .slice(0, count);
 }
 
 /** Generating topic ideas costs AI: admins and managers start it (2026-10-29). */
@@ -322,7 +354,13 @@ router.post(
         .single();
       if (!brand) return res.status(404).json({ error: 'Brand not found' });
 
-      const [{ data: primaryDomain }, signals, catalogTopics] = await Promise.all([
+      const [
+        { data: primaryDomain },
+        signals,
+        catalogTopics,
+        { data: existingTopics },
+        { data: decided },
+      ] = await Promise.all([
         supabaseAdmin
           .from('brand_domains')
           .select('domain')
@@ -333,7 +371,14 @@ router.post(
         loadTopicSignals(brandId),
         // [] without a catalog, or when every category has a topic.
         getCatalogTopicCandidates(brandId),
+        supabaseAdmin.from('topics').select('name').eq('brand_id', brandId),
+        supabaseAdmin
+          .from('topic_suggestions')
+          .select('name')
+          .eq('brand_id', brandId)
+          .in('status', ['dismissed', 'added']),
       ]);
+      const takenNames = [...(existingTopics || []), ...(decided || [])].map((r) => r.name);
 
       const ideas = await generateTopicIdeas({
         ...boundedBrandSetup({
@@ -344,29 +389,21 @@ router.post(
         }),
         language: brand.language,
         signals,
+        // Told up front, so no synonym of a topic the brand has comes back.
+        avoid: takenNames,
       });
 
-      const [{ data: existingTopics }, { data: decided }] = await Promise.all([
-        supabaseAdmin.from('topics').select('name').eq('brand_id', brandId),
-        supabaseAdmin
-          .from('topic_suggestions')
-          .select('name')
-          .eq('brand_id', brandId)
-          .in('status', ['dismissed', 'added']),
-      ]);
-      const taken = new Set(
-        [...(existingTopics || []), ...(decided || [])].map((r) => r.name.trim().toLowerCase()),
-      );
-
+      const taken = new Set(takenNames.map((name) => name.trim().toLowerCase()));
       const seen = new Set();
-      const fresh = [...catalogTopics.map((t) => ({ ...t, source: 'catalog' })), ...ideas].filter(
-        (t) => {
+      // The catalog's first: measured, then the model's, ten at most.
+      const fresh = [...catalogTopics.map((t) => ({ ...t, source: 'catalog' })), ...ideas]
+        .filter((t) => {
           const key = t.name.trim().toLowerCase();
           if (!key || taken.has(key) || seen.has(key)) return false;
           seen.add(key);
           return true;
-        },
-      );
+        })
+        .slice(0, REFRESH_TOPIC_COUNT);
 
       // Replace the undecided batch wholesale — same behavior as prompt
       // suggestions refresh. Dismissed/added rows are never touched. The new

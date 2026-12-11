@@ -157,13 +157,48 @@ describe('topic suggestions from the catalog (AC plan P-8)', () => {
     inStock: 7,
   };
 
-  it("asks the research for 8-12 topics, not setup's five", async () => {
+  it("asks the research for ten short topics, not setup's five", async () => {
     expect((await refresh()).status).toBe(200);
+    const { webResearch } = await import('../lib/web-research.js');
+    const research = webResearch.mock.calls[0][1];
+    expect(research).toContain('Find the 10 most relevant TOPICS');
+    expect(research).toContain('a short category or area of 1-3 words');
     const { system, schema } = generateObject.mock.calls[0][0];
-    expect(system).toMatch(/^Extract AEO tracking topics/);
+    expect(system).toMatch(/^Extract the 10 most important AEO tracking topics/);
+    expect(system).toContain('Never a question or a sentence');
+    // A short answer still shows; fewer than three runs the research again.
     const of = (n) => ({ topics: Array.from({ length: n }, (_, i) => ({ name: `Topic ${i}` })) });
-    expect(schema.safeParse(of(5)).success).toBe(false);
-    expect(schema.safeParse(of(6)).success).toBe(true);
+    expect(schema.safeParse(of(2)).success).toBe(false);
+    expect(schema.safeParse(of(3)).success).toBe(true);
+  });
+
+  it("tells the model the brand's topics, so no synonym of one comes back", async () => {
+    db.topics = [{ name: 'Kids clothing' }, { name: 'School uniforms' }];
+    expect((await refresh()).status).toBe(200);
+    const { webResearch } = await import('../lib/web-research.js');
+    const research = webResearch.mock.calls[0][1];
+    expect(research).toContain('nor a synonym or near-duplicate of one');
+    expect(research).toContain('• Kids clothing');
+    expect(research).toContain('• School uniforms');
+  });
+
+  it("writes ten at most, the catalog's first", async () => {
+    getCatalogTopicCandidates.mockResolvedValue(
+      ['Tents', 'Sleeping bags', 'Lanterns'].map((name, i) => ({
+        ...tents,
+        name,
+        categoryId: `c-${i}`,
+      })),
+    );
+    generateObject.mockResolvedValue({
+      object: { topics: Array.from({ length: 12 }, (_, i) => ({ name: `Idea ${i + 1}` })) },
+    });
+
+    expect((await refresh()).status).toBe(200);
+    const names = db.inserts[0].map((r) => r.name);
+    expect(names).toHaveLength(10);
+    expect(names.slice(0, 3)).toEqual(['Tents', 'Sleeping bags', 'Lanterns']);
+    expect(names.at(-1)).toBe('Idea 7');
   });
 
   it('puts the categories no topic covers first, each with its category', async () => {

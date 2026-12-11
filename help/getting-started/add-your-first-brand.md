@@ -79,9 +79,9 @@ On **Choose topics to monitor**, Ansvisor uses your brand details and an AI mode
 
 Uncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.
 
-For an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.
+Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.
 
-With five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy and hard to read.
+With five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
 
 ## Step 4: Prompts
 
