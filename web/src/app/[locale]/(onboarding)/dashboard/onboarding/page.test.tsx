@@ -231,15 +231,17 @@ vi.mock('@/i18n/navigation', () => ({ useRouter: () => stable.router }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => stable.store }));
 vi.mock('@/components/onboarding/onboarding-frame', () => ({
   OnboardingFrame: ({
+    width,
     badge,
     steps,
     children,
   }: {
+    width: string;
     badge?: ReactNode;
     steps?: ReactNode;
     children: ReactNode;
   }) => (
-    <div>
+    <div data-slot="onboarding-card" data-width={width}>
       {badge}
       {steps}
       {children}
@@ -1622,6 +1624,59 @@ describe('setup after purchase', () => {
       'Back',
       'Start tracking with 1 competitor',
     ]);
+  });
+
+  it('shows every step in the same wide card, its footer on the bottom', async () => {
+    createBrand.mockResolvedValueOnce({
+      brand: {
+        id: 'b1',
+        organizationId: 'org-1',
+        name: 'Acme',
+        slug: 'acme',
+        region: 'US',
+        language: 'en',
+        domains: [{ id: 'd1', brandId: 'b1', domain: 'acme.com', isPrimary: true }],
+      },
+    });
+    setup.suggestTopics.mockResolvedValue({ topics: ['Espresso'] });
+    setup.generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Espresso', prompts: ['Best espresso beans?'] }],
+    });
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    vi.mocked(savePromptSet).mockResolvedValueOnce({} as never);
+    // The step fills the card (a column) and its footer sits on the bottom:
+    // by its own auto margin, or by the content above it taking the room.
+    const expectSameCard = (title: string) => {
+      expect(text()).toContain(title);
+      const card = container.querySelector<HTMLElement>('[data-slot="onboarding-card"]')!;
+      expect(card.dataset.width).toBe('wide');
+      const footer = card.querySelector('[data-slot="setup-footer"]')!;
+      const step = footer.parentElement!;
+      expect(step.parentElement).toBe(card);
+      expect(step.className.split(' ')).toEqual(
+        expect.arrayContaining(['flex', 'flex-1', 'flex-col']),
+      );
+      expect(step.lastElementChild).toBe(footer);
+      expect(
+        footer.classList.contains('mt-auto') ||
+          footer.previousElementSibling!.classList.contains('flex-1'),
+      ).toBe(true);
+    };
+    await render();
+
+    expectSameCard('Set up your brand');
+    await type('brandName', 'Acme');
+    await type('website', 'acme.com');
+    await act(async () => button('Continue')!.click());
+    expectSameCard('Select your target market');
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expectSameCard('Choose topics to monitor');
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expectSameCard('Choose your prompts');
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    await act(async () => {});
+    expectSameCard('Add your competitors');
   });
 
   it('opens at the website step, never the plan step, with five steps', async () => {
