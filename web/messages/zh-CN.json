@@ -18833,14 +18833,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "查看查询和展示数据，找出高机会 Prompt。",
-        "ga": "了解用户意图和行为，发现相关 Prompt。",
-        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。",
-        "catalog": "发现与您的品类和畅销商品相关的购物问题。"
+        "answers": "你的品牌、你跟踪的 Prompt，以及 AI 回答中出现的竞争对手。",
+        "dataforseo": "每条建议的搜索量和竞争程度。",
+        "gsc": "也根据带人来到你网站的搜索推荐主题和 Prompt。",
+        "ga": "也根据人们在你网站上访问的页面推荐主题和 Prompt。",
+        "catalog": "为尚无主题的类目推荐主题，并针对畅销商品推荐购买类问题。"
       },
       "hide": "隐藏数据源",
-      "title": "启用更智能的 Prompt 建议",
-      "body": "关联您的数据源，发现最有价值的 Prompt 机会。",
       "connectAll": "关联数据源",
       "secure": "您的数据安全，绝不会被共享。",
       "connected": "已关联",
@@ -18849,7 +18848,23 @@
       "mapProperty": "映射资源",
       "catalogName": "产品目录",
       "addFeed": "添加数据源",
-      "connect": "关联"
+      "connect": "关联",
+      "answersName": "你的 AI 回答和竞争对手",
+      "searchDataName": "我们的搜索数据（DataForSEO）",
+      "line": {
+        "ready": "建议已就绪：",
+        "from": "来自{sources}。",
+        "invite": "{missing, select, both {同时连接 GSC 和 GA4，Ansvisor 还会利用你网站的搜索和访问数据来提供建议。} gsc {同时连接 GSC，Ansvisor 还会利用你网站的搜索数据来提供建议。} ga {同时连接 GA4，Ansvisor 还会利用你网站的访问数据来提供建议。} other {}}",
+        "details": "详情",
+        "alwaysOn": "始终开启",
+        "byConnecting": "连接后添加",
+        "answers": "你的 AI 回答",
+        "competitors": "竞争对手",
+        "dataforseo": "我们的搜索数据",
+        "catalog": "你的商品目录",
+        "gsc": "你的 Search Console",
+        "ga": "你的 GA4"
+      }
     },
     "volumeChart": {
       "empty": "暂无搜索量数据",

@@ -18498,14 +18498,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "See query and impression data to find high-opportunity prompts.",
-        "ga": "Understand user intent and behaviour to uncover relevant prompts.",
-        "dataforseo": "Uncover keyword and SERP data to find content gaps.",
-        "catalog": "Find the buying questions shoppers ask about your categories and best-selling products."
+        "answers": "Your brand, the prompts you track and the competitors in AI answers.",
+        "dataforseo": "Search volume and competition for each suggestion.",
+        "gsc": "Topic and prompt suggestions from the searches that bring people to your site, too.",
+        "ga": "Topic and prompt suggestions from the pages people visit on your site, too.",
+        "catalog": "Topics from categories no topic covers, and buying questions about your best sellers."
       },
       "hide": "Hide data sources",
-      "title": "Enable smarter prompt suggestions",
-      "body": "Connect your data sources to surface the most valuable prompt opportunities.",
       "connectAll": "Connect data sources",
       "secure": "Your data is secure and never shared.",
       "connected": "Connected",
@@ -18514,7 +18513,23 @@
       "mapProperty": "Map property",
       "catalogName": "Product catalog",
       "addFeed": "Add feed",
-      "connect": "Connect"
+      "connect": "Connect",
+      "answersName": "Your AI answers and competitors",
+      "searchDataName": "Our search data (DataForSEO)",
+      "line": {
+        "ready": "Suggestions ready:",
+        "from": "from {sources}.",
+        "invite": "{missing, select, both {Connect GSC and GA4 too; Ansvisor will also use your site's searches and visits to suggest.} gsc {Connect GSC too; Ansvisor will also use your site's searches to suggest.} ga {Connect GA4 too; Ansvisor will also use your site's visits to suggest.} other {}}",
+        "details": "Details",
+        "alwaysOn": "Always on",
+        "byConnecting": "Add by connecting",
+        "answers": "your AI answers",
+        "competitors": "competitors",
+        "dataforseo": "our search data",
+        "catalog": "your catalog",
+        "gsc": "your Search Console",
+        "ga": "your GA4"
+      }
     },
     "volumeChart": {
       "empty": "No volume data available",

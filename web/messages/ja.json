@@ -18884,14 +18884,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "クエリとインプレッションのデータから、オポチュニティの高いPromptを見つけます。",
-        "ga": "ユーザーのインテントと行動を理解し、関連するPromptを見つけます。",
-        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。",
-        "catalog": "カテゴリーや売れ筋商品について、購入前の質問を見つけます。"
+        "answers": "ブランド、追跡中のPrompt、AI回答に登場する競合。",
+        "dataforseo": "各提案の検索ボリュームと競合度。",
+        "gsc": "サイトへの検索からもトピックとPromptを提案します。",
+        "ga": "サイトで閲覧されているページからもトピックとPromptを提案します。",
+        "catalog": "トピックのないカテゴリからトピックを、売れ筋商品から購入に関する質問を提案します。"
       },
       "hide": "データソースを非表示",
-      "title": "より賢いPrompt提案を有効にする",
-      "body": "データソースを連携して、最も価値のあるPromptのオポチュニティを見つけましょう。",
       "connectAll": "データソースを連携",
       "secure": "データは安全に保護され、共有されることはありません。",
       "connected": "連携済み",
@@ -18900,7 +18899,23 @@
       "mapProperty": "プロパティをマッピング",
       "catalogName": "商品カタログ",
       "addFeed": "フィードを追加",
-      "connect": "連携"
+      "connect": "連携",
+      "answersName": "AI回答と競合",
+      "searchDataName": "当社の検索データ（DataForSEO）",
+      "line": {
+        "ready": "提案の準備ができました：",
+        "from": "{sources}をもとにしています。",
+        "invite": "{missing, select, both {GSCとGA4も連携すると、サイトへの検索と訪問も活用して提案します。} gsc {GSCも連携すると、サイトへの検索も活用して提案します。} ga {GA4も連携すると、サイトへの訪問も活用して提案します。} other {}}",
+        "details": "詳細",
+        "alwaysOn": "常にオン",
+        "byConnecting": "連携して追加",
+        "answers": "AI回答",
+        "competitors": "競合",
+        "dataforseo": "当社の検索データ",
+        "catalog": "カタログ",
+        "gsc": "Search Console",
+        "ga": "GA4"
+      }
     },
     "volumeChart": {
       "empty": "ボリュームデータがありません",

@@ -18880,14 +18880,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Yüksek fırsatlı Prompt'ları bulmak için sorgu ve gösterim verilerini görün.",
-        "ga": "Alakalı Prompt'ları ortaya çıkarmak için kullanıcı niyetini ve davranışını anlayın.",
-        "dataforseo": "İçerik boşluklarını bulmak için anahtar kelime ve SERP verilerini ortaya çıkarın.",
-        "catalog": "Kategorileriniz ve en çok satan ürünleriniz için alışveriş sorularını ortaya çıkarın."
+        "answers": "Markanız, takip ettiğiniz prompt'lar ve AI cevaplarında geçen rakipler.",
+        "dataforseo": "Her öneri için arama hacmi ve rekabet.",
+        "gsc": "Sitenize gelen aramalardan da yararlanarak konu ve prompt önerisi.",
+        "ga": "Sitenize gelen ziyaretlerden de yararlanarak konu ve prompt önerisi.",
+        "catalog": "Konusu olmayan kategorilerden konu, en çok satanlardan satın alma soruları."
       },
       "hide": "Veri kaynaklarını gizle",
-      "title": "Daha akıllı Prompt önerilerini etkinleştirin",
-      "body": "En değerli Prompt fırsatlarını ortaya çıkarmak için veri kaynaklarınızı bağlayın.",
       "connectAll": "Veri kaynaklarını bağla",
       "secure": "Verileriniz güvendedir ve asla paylaşılmaz.",
       "connected": "Bağlı",
@@ -18896,7 +18895,23 @@
       "mapProperty": "Mülkü eşle",
       "catalogName": "Ürün kataloğu",
       "addFeed": "Feed ekle",
-      "connect": "Bağla"
+      "connect": "Bağla",
+      "answersName": "AI cevaplarınız ve rakipleriniz",
+      "searchDataName": "Arama verimiz (DataForSEO)",
+      "line": {
+        "ready": "Öneriler hazır:",
+        "from": "{sources} geliyor.",
+        "invite": "{missing, select, both {GSC ve GA4'ü de bağlayın; Ansvisor sitenize gelen aramalardan ve ziyaretlerden de yararlanarak öneri sunsun.} gsc {GSC'yi de bağlayın; Ansvisor sitenize gelen aramalardan da yararlanarak öneri sunsun.} ga {GA4'ü de bağlayın; Ansvisor sitenize gelen ziyaretlerden de yararlanarak öneri sunsun.} other {}}",
+        "details": "Ayrıntılar",
+        "alwaysOn": "Her zaman açık",
+        "byConnecting": "Bağlayarak ekleyin",
+        "answers": "AI cevaplarınızdan",
+        "competitors": "rakiplerinizden",
+        "dataforseo": "arama verimizden",
+        "catalog": "kataloğunuzdan",
+        "gsc": "Search Console'unuzdan",
+        "ga": "GA4'ünüzden"
+      }
     },
     "volumeChart": {
       "empty": "Hacim verisi yok",
