@@ -18201,6 +18201,7 @@
       "added": "Aggiunto",
       "labels": {
         "topic": "Argomento",
+        "stage": "Fase",
         "status": "Stato",
         "work": "Lavoro",
         "visibility": "Visibilità",
@@ -18238,6 +18239,7 @@
         "locationLimit": "Al massimo {count} colonne di località."
       },
       "tips": {
+        "stage": "La fase del funnel del prompt, in base al suo intento: TOFU (Imparare), MOFU (Confrontare) o BOFU (Scegliere). Passa sopra un codice per vederne le domande. Un trattino finché il volume del prompt non viene analizzato.",
         "status": "Nuovo: aggiunto nelle ultime 24 ore. Attivo: attualmente monitorato. In pausa: non monitorato.",
         "work": "Il tuo lavoro sui Contenuti per questo prompt.",
         "visibility": "Punteggio da 0 a 100 nell'intervallo {range}: menzioni 60%, citazioni 25%, posizione 15%.",
@@ -18375,6 +18377,16 @@
       "none": "Nessun prompt risulta {label} in questo intervallo.",
       "showAll": "Mostra tutto il rendimento",
       "order": "Prima i più arretrati: in ritardo o assenti sulla maggior parte delle piattaforme IA, poi la posizione media peggiore."
+    },
+    "stage": {
+      "title": "Prompt per fase del funnel, in base al loro intento: Imparare (TOFU), Confrontare (MOFU) e Scegliere (BOFU), ognuna con i suoi prompt e la loro visibilità media nell'intervallo.",
+      "all": "Tutte le fasi",
+      "none": "Ancora senza fase",
+      "noneHint": "La fase di un prompt viene dal suo intento, letto quando se ne analizza il volume.",
+      "summary": "{count} · visibilità {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Ogni prompt qui ha una fase.} other {Nessun prompt in {label} qui.}}",
+      "showAll": "Mostra tutte le fasi"
     },
     "content": {
       "create": "Crea contenuto",

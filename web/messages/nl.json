@@ -18192,6 +18192,7 @@
       "added": "Toegevoegd",
       "labels": {
         "topic": "Onderwerp",
+        "stage": "Fase",
         "status": "Status",
         "work": "Werk",
         "visibility": "Zichtbaarheid",
@@ -18229,6 +18230,7 @@
         "locationLimit": "Maximaal {count} locatiekolommen."
       },
       "tips": {
+        "stage": "De funnelfase van de prompt, op basis van de intentie: TOFU (Leren), MOFU (Vergelijken) of BOFU (Kiezen). Beweeg over een code om de vragen te zien. Een streepje tot het volume van de prompt is geanalyseerd.",
         "status": "Nieuw: toegevoegd in de afgelopen 24 uur. Actief: wordt gevolgd. Gepauzeerd: wordt niet gevolgd.",
         "work": "Uw contentwerkzaamheden voor deze prompt.",
         "visibility": "Score van 0 tot 100 over het {range}: vermeldingen 60%, citaten 25%, positie 15%.",
@@ -18366,6 +18368,16 @@
       "none": "Geen enkele prompt is {label} in dit bereik.",
       "showAll": "Toon alle prestaties",
       "order": "Grootste achterstand eerst: laat of ontbrekend op de meeste AI-platforms, daarna de slechtste gemiddelde positie."
+    },
+    "stage": {
+      "title": "Prompts per funnelfase, op basis van hun intentie: Leren (TOFU), Vergelijken (MOFU) en Kiezen (BOFU), elk met de prompts en hun gemiddelde zichtbaarheid in het bereik.",
+      "all": "Alle fasen",
+      "none": "Nog geen fase",
+      "noneHint": "De fase van een prompt komt uit de intentie, die wordt gelezen bij de volumeanalyse.",
+      "summary": "{count} · zichtbaarheid {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Elke prompt hier heeft een fase.} other {Geen prompts in {label} hier.}}",
+      "showAll": "Toon alle fasen"
     },
     "content": {
       "create": "Content maken",

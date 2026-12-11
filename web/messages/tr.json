@@ -18187,6 +18187,7 @@
       "added": "Eklendi",
       "labels": {
         "topic": "Konu",
+        "stage": "Aşama",
         "status": "Durum",
         "work": "Çalışma",
         "visibility": "Görünürlük",
@@ -18224,6 +18225,7 @@
         "locationLimit": "En fazla {count} konum sütunu."
       },
       "tips": {
+        "stage": "Prompt'un niyetine göre huni aşaması: TOFU (Öğren), MOFU (Karşılaştır) veya BOFU (Seç). Kodun üstüne gelince hangi sorular olduğu görünür. Prompt'un hacmi analiz edilene kadar çizgi görünür.",
         "status": "Yeni: son 24 saat içinde eklendi. Etkin: takip ediliyor. Duraklatıldı: takip edilmiyor.",
         "work": "Bu prompt üzerindeki içerik çalışmanız.",
         "visibility": "{range} boyunca 0 ile 100 arası puan: bahsedilmeler %60, atıflar %25, konum %15.",
@@ -18361,6 +18363,16 @@
       "none": "Bu aralıkta {label} durumunda olan prompt yok.",
       "showAll": "Tüm performansı göster",
       "order": "En geride olanlar önce: en çok AI platformunda geç veya eksik olanlar, ardından ortalama konumu daha kötü olanlar."
+    },
+    "stage": {
+      "title": "Prompt'lar niyetlerine göre huni aşamalarında: Öğren (TOFU), Karşılaştır (MOFU) ve Seç (BOFU); her biri prompt sayısı ve seçili aralıktaki ortalama görünürlüğüyle.",
+      "all": "Tüm aşamalar",
+      "none": "Aşaması yok",
+      "noneHint": "Prompt'un aşaması niyetinden gelir; niyet, hacmi analiz edilince okunur.",
+      "summary": "{count} · görünürlük {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Buradaki her prompt'un bir aşaması var.} other {Burada {label} aşamasında prompt yok.}}",
+      "showAll": "Tüm aşamaları göster"
     },
     "content": {
       "create": "İçerik oluştur",

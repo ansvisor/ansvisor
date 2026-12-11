@@ -18202,6 +18202,7 @@
       "added": "Hinzugefügt",
       "labels": {
         "topic": "Thema",
+        "stage": "Phase",
         "status": "Status",
         "work": "Arbeit",
         "visibility": "Sichtbarkeit",
@@ -18239,6 +18240,7 @@
         "locationLimit": "Maximal {count} Standortspalten."
       },
       "tips": {
+        "stage": "Die Funnel-Phase des Prompts nach seiner Absicht: TOFU (Lernen), MOFU (Vergleichen) oder BOFU (Auswählen). Fahren Sie über ein Kürzel, um seine Fragen zu sehen. Ein Strich, bis das Volumen des Prompts analysiert ist.",
         "status": "Neu: in den letzten 24 Stunden hinzugefügt. Aktiv: wird getrackt. Pausiert: wird nicht getrackt.",
         "work": "Ihre Inhalte-Arbeit an diesem Prompt.",
         "visibility": "Wert von 0 bis 100 über den {range}: Erwähnungen 60 %, Zitierungen 25 %, Position 15 %.",
@@ -18376,6 +18378,16 @@
       "none": "In diesem Zeitraum ist kein Prompt {label}.",
       "showAll": "Gesamte Performance anzeigen",
       "order": "Größter Rückstand zuerst: spät oder gar nicht auf den meisten KI-Plattformen, danach schlechtere durchschnittliche Position."
+    },
+    "stage": {
+      "title": "Prompts nach Funnel-Phase, aus ihrer Absicht: Lernen (TOFU), Vergleichen (MOFU) und Auswählen (BOFU), jeweils mit ihren Prompts und deren durchschnittlicher Sichtbarkeit im Zeitraum.",
+      "all": "Alle Phasen",
+      "none": "Noch keine Phase",
+      "noneHint": "Die Phase eines Prompts kommt aus seiner Absicht, die bei der Volumenanalyse gelesen wird.",
+      "summary": "{count} · Sichtbarkeit {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Jeder Prompt hier hat eine Phase.} other {Hier gibt es keine Prompts in {label}.}}",
+      "showAll": "Alle Phasen anzeigen"
     },
     "content": {
       "create": "Inhalte erstellen",

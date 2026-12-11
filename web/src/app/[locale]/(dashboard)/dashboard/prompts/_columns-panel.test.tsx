@@ -81,13 +81,13 @@ afterEach(() => {
 describe('ColumnsPanel', () => {
   it('shows every column on by default, and saves a hidden one for the person', async () => {
     await open();
-    expect(container.textContent).toContain('Columns · 12');
+    expect(container.textContent).toContain('Columns · 13');
     expect(document.body.textContent).toContain('Saved for you only.');
     const competition = item('Competition').querySelector('[role="checkbox"]') as HTMLElement;
     expect(competition.getAttribute('aria-checked')).toBe('true');
     await act(async () => competition.click());
     expect(views.mine?.hidden).toEqual(['competition']);
-    expect(container.textContent).toContain('Columns · 11');
+    expect(container.textContent).toContain('Columns · 12');
     // Saved once, a moment after the last change.
     expect(actions.savePromptTableView).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(700));
@@ -100,11 +100,11 @@ describe('ColumnsPanel', () => {
 
   it('moves a column with its arrows', async () => {
     await open();
-    const up = document.querySelector('button[aria-label="Move Status up"]') as HTMLButtonElement;
+    const up = document.querySelector('button[aria-label="Move Stage up"]') as HTMLButtonElement;
     await act(async () => up.click());
-    expect(views.mine?.order.slice(0, 2)).toEqual(['status', 'topic']);
+    expect(views.mine?.order.slice(0, 2)).toEqual(['stage', 'topic']);
     expect(
-      (document.querySelector('button[aria-label="Move Status up"]') as HTMLButtonElement).disabled,
+      (document.querySelector('button[aria-label="Move Stage up"]') as HTMLButtonElement).disabled,
     ).toBe(true);
   });
 

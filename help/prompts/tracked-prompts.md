@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns]
+keywords: [tracked prompts, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, funnel stage, stage filter, stage column, tofu, mofu, bofu]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-11
@@ -81,7 +81,7 @@ Prompts show in full, wrapping onto as many lines as they need, in the table and
 
 ## Choose your columns
 
-**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.
+**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Stage** column shows its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
 
@@ -115,6 +115,18 @@ The **Performance** filter groups prompts by where your brand is named in their 
 - **Missing**: named in fewer than half the answers.
 
 Late and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu.
+
+## Filter by funnel stage
+
+Each prompt falls into a funnel stage by its intent, as on **Visibility**:
+
+- **Learn · TOFU**: how-to, what-is and problem-solving questions.
+- **Compare · MOFU**: comparisons and X vs Y questions.
+- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.
+
+The stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility over the range, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.
+
+A prompt gets its stage when its volume is analyzed. Until then it sits under **No stage yet**, and its **Stage** cell shows a dash. Hover a stage code in the table for its questions.
 
 ## Platforms in the positions panel
 

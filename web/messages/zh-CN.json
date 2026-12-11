@@ -18140,6 +18140,7 @@
       "added": "添加时间",
       "labels": {
         "topic": "主题",
+        "stage": "阶段",
         "status": "状态",
         "work": "工作",
         "visibility": "可见度",
@@ -18177,6 +18178,7 @@
         "locationLimit": "最多 {count} 个位置列。"
       },
       "tips": {
+        "stage": "按意图划分的 Prompt 漏斗阶段：TOFU（了解）、MOFU（比较）或 BOFU（选择）。将鼠标悬停在代码上可查看其问题类型。在 Prompt 的搜索量分析完成前显示为“—”。",
         "status": "新增：过去 24 小时内添加。活跃：正在跟踪。已暂停：未跟踪。",
         "work": "您针对此 Prompt 的内容优化工作。",
         "visibility": "{range} 内从 0 到 100 的得分：提及占 60%，引用占 25%，排名占 15%。",
@@ -18314,6 +18316,16 @@
       "none": "在此范围内没有处于“{label}”状态的 Prompt。",
       "showAll": "显示全部表现",
       "order": "差距最大优先：在最多 AI 平台上处于偏后或缺失状态，其次按平均排名较差者排序。"
+    },
+    "stage": {
+      "title": "按意图划分的漏斗阶段 Prompt：了解（TOFU）、比较（MOFU）和选择（BOFU），每个阶段显示其 Prompt 数量及所选范围内的平均可见度。",
+      "all": "全部阶段",
+      "none": "暂无阶段",
+      "noneHint": "Prompt 的阶段来自其意图，意图在分析搜索量时读取。",
+      "summary": "{count} · 可见度 {visibility}",
+      "cell": "{stage}：{hint}",
+      "empty": "{stage, select, none {这里的每个 Prompt 都有阶段。} other {这里没有处于{label}的 Prompt。}}",
+      "showAll": "显示全部阶段"
     },
     "content": {
       "create": "创建内容",

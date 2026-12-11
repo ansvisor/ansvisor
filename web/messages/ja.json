@@ -18191,6 +18191,7 @@
       "added": "追加日時",
       "labels": {
         "topic": "トピック",
+        "stage": "ステージ",
         "status": "ステータス",
         "work": "作業",
         "visibility": "可視性",
@@ -18228,6 +18229,7 @@
         "locationLimit": "地域列は最大{count}個までです。"
       },
       "tips": {
+        "stage": "意図に基づくPromptのファネルステージ：TOFU（学ぶ）、MOFU（比較する）、BOFU（選ぶ）。コードにカーソルを合わせると質問の種類が表示されます。Promptのボリュームが分析されるまでは「—」です。",
         "status": "新規: 過去24時間以内に追加。アクティブ: 追跡中。一時停止: 追跡停止中。",
         "work": "このPromptに対するコンテンツ施策です。",
         "visibility": "{range}の0〜100のスコア（言及 60%、引用 25%、掲載順位 15%）。",
@@ -18365,6 +18367,16 @@
       "none": "この期間中に「{label}」のPromptはありません。",
       "showAll": "すべてのパフォーマンスを表示",
       "order": "遅れが大きい順：最も多くのAIプラットフォームで遅れて言及されているか言及されていないPrompt、次に平均掲載順位が低いPromptを優先。"
+    },
+    "stage": {
+      "title": "意図に基づくファネルステージ別のPrompt：学ぶ（TOFU）、比較する（MOFU）、選ぶ（BOFU）。各ステージのPrompt数と、期間内の平均可視性を表示します。",
+      "all": "すべてのステージ",
+      "none": "ステージなし",
+      "noneHint": "Promptのステージは意図から決まり、意図はボリューム分析時に読み取られます。",
+      "summary": "{count} · 可視性 {visibility}",
+      "cell": "{stage}：{hint}",
+      "empty": "{stage, select, none {ここにあるPromptにはすべてステージがあります。} other {ここに{label}のPromptはありません。}}",
+      "showAll": "すべてのステージを表示"
     },
     "content": {
       "create": "コンテンツを作成",

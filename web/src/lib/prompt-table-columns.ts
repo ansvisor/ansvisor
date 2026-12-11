@@ -10,6 +10,7 @@ import type { LocationMetric } from '@/lib/prompt-location-matrix';
 /** Today's columns, in today's order: the default view. */
 export const PROMPT_COLUMNS = [
   'topic',
+  'stage',
   'status',
   'work',
   'visibility',

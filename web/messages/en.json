@@ -17805,6 +17805,7 @@
       "added": "Added",
       "labels": {
         "topic": "Topic",
+        "stage": "Stage",
         "status": "Status",
         "work": "Work",
         "visibility": "Visibility",
@@ -17842,6 +17843,7 @@
         "locationLimit": "{count} location columns at most."
       },
       "tips": {
+        "stage": "The prompt's funnel stage, by its intent: TOFU (Learn), MOFU (Compare) or BOFU (Choose). Hover a code for its questions. A dash until the prompt's volume is analyzed.",
         "status": "New: added in the last 24 hours. Active: being tracked. Paused: not tracked.",
         "work": "Your content work on this prompt.",
         "visibility": "Score from 0 to 100 over the {range}: mentions 60%, citations 25%, position 15%.",
@@ -17979,6 +17981,16 @@
       "none": "No prompts are {label} in this range.",
       "showAll": "Show all performance",
       "order": "Furthest behind first: late or missing on the most AI platforms, then the worse average position."
+    },
+    "stage": {
+      "title": "Prompts by funnel stage, from their intent: Learn (TOFU), Compare (MOFU) and Choose (BOFU), each with its prompts and their average visibility over the range.",
+      "all": "All stages",
+      "none": "No stage yet",
+      "noneHint": "A prompt's stage comes from its intent, read when its volume is analyzed.",
+      "summary": "{count} · visibility {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Every prompt here has a stage.} other {No {label} prompts here.}}",
+      "showAll": "Show all stages"
     },
     "content": {
       "create": "Create content",

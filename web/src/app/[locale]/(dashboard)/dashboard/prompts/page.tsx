@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
@@ -76,6 +76,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -255,6 +256,13 @@ import {
   visibleColumns,
   type PromptColumnId,
 } from '@/lib/prompt-table-columns';
+import { stageOfIntent } from '@/lib/funnel-stages';
+import {
+  STAGE_FILTERS,
+  matchesStage,
+  stageSummaries,
+  type StageFilter,
+} from '@/lib/prompt-stage-filter';
 import {
   awaitsFirstAnswers,
   matrixLocations,
@@ -3476,6 +3484,8 @@ function AllPromptsTab({
   const tErrors = useTranslations('prompts.errors');
   const serverError = useServerErrorText();
   const tPerformance = useTranslations('prompts.performance');
+  const tStage = useTranslations('prompts.stage');
+  const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
@@ -3950,6 +3960,8 @@ function AllPromptsTab({
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilter>('all');
+  // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
+  const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
   // Custom tags (#2151, #2378): any set of them, all or any matching.
   const [tagFilter, setTagFilter] = useState<string[]>([]);
@@ -4165,20 +4177,67 @@ function AllPromptsTab({
     if (live.length !== tagFilter.length) setTagFilter(live);
   }
 
+  // Each prompt's funnel stage, by the intent its volume analysis read; none until then.
+  const stageOf = useCallback(
+    (p: Prompt) => stageOfIntent(volumeByPromptId.get(p.id)?.intent),
+    [volumeByPromptId],
+  );
+  // The two menus count for each other: Performance out of the stage picked,
+  // the stages out of the performance picked.
+  const staged = useMemo(
+    () =>
+      stageFilter === 'all'
+        ? searched
+        : searched.filter((p) => matchesStage(stageOf(p), stageFilter)),
+    [searched, stageFilter, stageOf],
+  );
+  const stageSummary = useMemo(
+    () =>
+      stageSummaries(
+        performanceFilter === 'all'
+          ? searched
+          : searched.filter((p) => positions[p.id]?.performance === performanceFilter),
+        stageOf,
+        // A prompt with no answers in the range shows a dash, so it isn't averaged in.
+        (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
+      ),
+    [searched, performanceFilter, positions, stageOf, visibility],
+  );
+  const stageName = (stage: StageFilter) =>
+    stage === 'all' || stage === 'none'
+      ? tStage(stage)
+      : tFunnel('stageLabel', {
+          name: tFunnel(`stage.${stage}.name`),
+          code: tFunnel(`stage.${stage}.code`),
+        });
+  // The trigger names the choice; the menu adds its prompts and their average
+  // visibility, which wait for the volumes: until then no prompt has a stage.
+  const stageItems = STAGE_FILTERS.map((value) => ({ value, label: stageName(value) }));
+  const stageNumbers = (value: StageFilter) => {
+    if (volumesPending) return null;
+    const { count, visibility: average } = stageSummary[value];
+    return average === null || value === 'all' || value === 'none'
+      ? format.number(count)
+      : tStage('summary', {
+          count: format.number(count),
+          visibility: format.number(average, { maximumFractionDigits: 0 }),
+        });
+  };
+
   const performanceCounts = useMemo(() => {
     const counts: Record<PerformanceFilter, number> = {
-      all: searched.length,
+      all: staged.length,
       best: 0,
       good: 0,
       late: 0,
       missing: 0,
     };
-    for (const p of searched) {
+    for (const p of staged) {
       const performance = positions[p.id]?.performance;
       if (performance) counts[performance] += 1;
     }
     return counts;
-  }, [searched, positions]);
+  }, [staged, positions]);
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -4194,8 +4253,8 @@ function AllPromptsTab({
   const filtered = useMemo(() => {
     const list =
       performanceFilter === 'all'
-        ? [...searched]
-        : searched.filter((p) => positions[p.id]?.performance === performanceFilter);
+        ? [...staged]
+        : staged.filter((p) => positions[p.id]?.performance === performanceFilter);
     if (latenessOrder) {
       // Equally far behind: the more visible prompt first, as the table opens.
       const score = (p: Prompt) => visibility[p.id]?.score ?? 0;
@@ -4224,7 +4283,7 @@ function AllPromptsTab({
     // on Insights opens this table to show them.
     return isAllPromptsSortKey(rawSort) ? sorted : newFirst(sorted, now);
   }, [
-    searched,
+    staged,
     performanceFilter,
     latenessOrder,
     rawSort,
@@ -4241,7 +4300,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${activeSort}::${dir}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${stageFilter}::${activeSort}::${dir}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(() => countByStatus(allRows, now), [allRows, now]);
@@ -4368,6 +4427,11 @@ function AllPromptsTab({
   // The columns, by id, in today's order; the view picks and orders them (PROMPT-015a).
   const headCells: Record<PromptColumnId, React.ReactNode> = {
     topic: <TableHead key="topic">{tColumns('labels.topic')}</TableHead>,
+    stage: (
+      <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
+        {tColumns('labels.stage')}
+      </ColHead>
+    ),
     status: (
       <ColHead key="status" className="text-center" tooltip={tTips('status')}>
         {tColumns('labels.status')}
@@ -4586,6 +4650,47 @@ function AllPromptsTab({
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={stageFilter}
+            onValueChange={(v) => setStageFilter((v as StageFilter | null) ?? 'all')}
+            items={stageItems}
+          >
+            <SelectTrigger
+              className="h-8 w-36 text-xs"
+              aria-label={tFunnel('filter')}
+              title={tStage('title')}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {stageItems.map((item) => (
+                <Fragment key={item.value}>
+                  {item.value === 'none' && <SelectSeparator />}
+                  <SelectItem
+                    value={item.value}
+                    title={
+                      item.value === 'all'
+                        ? undefined
+                        : item.value === 'none'
+                          ? tStage('noneHint')
+                          : tFunnel(`stage.${item.value}.hint`)
+                    }
+                  >
+                    <span>{item.label}</span>
+                    {stageNumbers(item.value) !== null && (
+                      <span
+                        data-stage-numbers
+                        className="ms-auto ps-4 text-xs text-muted-foreground tabular-nums"
+                      >
+                        {stageNumbers(item.value)}
+                      </span>
+                    )}
+                  </SelectItem>
+                  {item.value === 'all' && <SelectSeparator />}
+                </Fragment>
               ))}
             </SelectContent>
           </Select>
@@ -4829,6 +4934,7 @@ function AllPromptsTab({
             <TableBody>
               {pageRows.map((p) => {
                 const vol = volumeByPromptId.get(p.id);
+                const stage = stageOfIntent(vol?.intent);
                 const vis = visibility[p.id];
                 const status = promptStatus(p, now);
                 // With no answers (in a location column, or at all), it waits for
@@ -4873,6 +4979,25 @@ function AllPromptsTab({
                         <span className="text-xs text-muted-foreground inline-block align-middle">
                           —
                         </span>
+                      )}
+                    </TableCell>
+                  ),
+                  stage: (
+                    <TableCell key="stage" className="text-center">
+                      {volumesPending ? (
+                        <Skeleton data-volume-pending className="mx-auto h-4 w-10" />
+                      ) : stage ? (
+                        <span
+                          className="text-xs font-medium text-muted-foreground"
+                          title={tStage('cell', {
+                            stage: stageName(stage),
+                            hint: tFunnel(`stage.${stage}.hint`),
+                          })}
+                        >
+                          {tFunnel(`stage.${stage}.code`)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
                       )}
                     </TableCell>
                   ),
@@ -5223,7 +5348,19 @@ function AllPromptsTab({
           />
         )}
         {filtered.length === 0 &&
-          (performanceFilter !== 'all' && searched.length > 0 ? (
+          (stageFilter !== 'all' && searched.length > 0 && staged.length === 0 ? (
+            // Rows are there, just none at this stage: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tStage('empty', { stage: stageFilter, label: stageName(stageFilter) })}{' '}
+              <button
+                type="button"
+                onClick={() => setStageFilter('all')}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tStage('showAll')}
+              </button>
+            </div>
+          ) : performanceFilter !== 'all' && staged.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
             <div className="py-10 text-center text-sm text-muted-foreground">
               {tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}

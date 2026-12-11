@@ -18196,6 +18196,7 @@
       "added": "Añadido",
       "labels": {
         "topic": "Tema",
+        "stage": "Etapa",
         "status": "Estado",
         "work": "Trabajo",
         "visibility": "Visibilidad",
@@ -18233,6 +18234,7 @@
         "locationLimit": "{count} columnas de ubicación como máximo."
       },
       "tips": {
+        "stage": "La etapa del embudo del prompt, según su intención: TOFU (Aprender), MOFU (Comparar) o BOFU (Elegir). Pase el cursor sobre un código para ver sus preguntas. Un guion hasta que se analice el volumen del prompt.",
         "status": "Nuevo: añadido en las últimas 24 horas. Activo: en seguimiento. En pausa: sin seguimiento.",
         "work": "Su trabajo de Contenido en este prompt.",
         "visibility": "Puntuación de 0 a 100 durante el {range}: menciones 60 %, citas 25 %, posición 15 %.",
@@ -18370,6 +18372,16 @@
       "none": "Ningún prompt está {label} en este intervalo.",
       "showAll": "Mostrar todo el rendimiento",
       "order": "Los más rezagados primero: ausentes o en últimas posiciones en la mayoría de plataformas de IA, seguidos de la peor posición media."
+    },
+    "stage": {
+      "title": "Prompts por etapa del embudo, según su intención: Aprender (TOFU), Comparar (MOFU) y Elegir (BOFU), cada una con sus prompts y su visibilidad media en el intervalo.",
+      "all": "Todas las etapas",
+      "none": "Sin etapa aún",
+      "noneHint": "La etapa de un prompt viene de su intención, que se lee al analizar su volumen.",
+      "summary": "{count} · visibilidad {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Todos los prompts de aquí tienen etapa.} other {No hay prompts de {label} aquí.}}",
+      "showAll": "Mostrar todas las etapas"
     },
     "content": {
       "create": "Crear contenido",
