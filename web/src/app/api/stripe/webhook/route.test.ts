@@ -345,6 +345,30 @@ describe('customer.subscription.updated', () => {
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('trial_without_card');
   });
 
+  it('keeps a trial without a card on its plan while it trials, a card saved for Growth or not (00582)', async () => {
+    // A card saved for Growth switches the trial's price and plan_id at once.
+    const savedForGrowth = (status: string) => ({
+      ...subscription(status, 1_800_000_000),
+      metadata: { organization_id: 'org1', plan_id: 'growth', no_card_trial: 'true' },
+    });
+    await deliver('customer.subscription.updated', savedForGrowth('trialing'));
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('plan');
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('trial_without_card');
+    expect(align).not.toHaveBeenCalled();
+
+    // The trial ends and Growth is paid: its plan and limits open.
+    db.update.mockClear();
+    await deliver('customer.subscription.updated', savedForGrowth('active'), {
+      status: 'trialing',
+    });
+    expect(db.update.mock.calls[0][0]).toMatchObject({
+      subscription_status: 'active',
+      plan: 'growth',
+      trial_without_card: false,
+    });
+    expect(align).toHaveBeenCalledWith('org1', 'growth');
+  });
+
   it('leaves the status to the subscription on a $0 invoice, as a trial starts with (00582)', async () => {
     await deliver('invoice.payment_succeeded', { customer: 'cus1', amount_paid: 0 });
     expect(db.update).not.toHaveBeenCalled();

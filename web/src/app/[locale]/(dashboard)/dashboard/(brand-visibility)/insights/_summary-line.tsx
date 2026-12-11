@@ -33,8 +33,9 @@ import {
  * as the score and the rank are the cards' and the goal's right there. Ask
  * why and Copy still take the whole line, the score and the rank included.
  *
- * `full`, while the person has hidden the band, shows the whole line as it
- * was before the band: the score and the rank too, each with its label.
+ * `full`, while the band is folded (as it starts, until the person opens it),
+ * shows the whole line as it was before the band: the score and the rank
+ * too, each with its label.
  */
 export function SummaryLine({
   since,
@@ -162,6 +163,9 @@ export function SummaryLine({
     );
   }
 
+  // With nothing moved to show (a first measurement) the note leads, Ask why
+  // and Copy after it, not pushed to the right, where it wrapped oddly in the
+  // band's narrow column (owner, 12 Dec 2026).
   return (
     <section
       aria-label={t('label')}
@@ -170,7 +174,7 @@ export function SummaryLine({
     >
       {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
       {factNodes}
-      <span className="flex-1" />
+      {shown.length > 0 && <span className="flex-1" />}
       {contextNode}
       {askWhy}
       {copyButton}

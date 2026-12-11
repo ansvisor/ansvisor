@@ -247,18 +247,31 @@ describe('hideCard', () => {
 });
 
 describe('the Overview’s "What to do first" band', () => {
-  it('hides for good, beside the person’s other cards, and shows again', async () => {
+  it('is kept open for good, beside the person’s other cards, and folded again', async () => {
     db.row = { hidden: { setup: null } };
-    expect(await hideCard(BRAND, 'first-moves', null)).toEqual({ ok: true });
-    expect(db.upserts[0].row.hidden).toEqual({ setup: null, 'first-moves': null });
+    expect(await hideCard(BRAND, 'first-moves-open', null)).toEqual({ ok: true });
+    expect(db.upserts[0].row.hidden).toEqual({ setup: null, 'first-moves-open': null });
     db.row = { hidden: db.upserts[0].row.hidden };
-    expect(await showCard(BRAND, 'first-moves')).toEqual({ ok: true });
+    expect(await showCard(BRAND, 'first-moves-open')).toEqual({ ok: true });
     expect(db.upserts[1].row.hidden).toEqual({ setup: null });
   });
 
-  it('is read back as hidden', async () => {
-    db.row = { nav_seen: {}, focus: [], hidden: { 'first-moves': null } };
-    expect((await readUserBrandState(BRAND))!.hidden).toEqual({ 'first-moves': null });
+  it('is read back as open', async () => {
+    db.row = { nav_seen: {}, focus: [], hidden: { 'first-moves-open': null } };
+    expect((await readUserBrandState(BRAND))!.hidden).toEqual({ 'first-moves-open': null });
+  });
+
+  it('still accepts the key it hid under before it started as one line', async () => {
+    // A page loaded before the release still saves, and a rollback finds it;
+    // the band no longer reads it (FIRST_MOVES_OPEN).
+    db.row = { nav_seen: {}, focus: [], hidden: { setup: null, 'first-moves': null } };
+    expect((await readUserBrandState(BRAND))!.hidden).toEqual({ setup: null, 'first-moves': null });
+    expect(await hideCard(BRAND, 'first-moves-open', null)).toEqual({ ok: true });
+    expect(db.upserts[0].row.hidden).toEqual({
+      setup: null,
+      'first-moves': null,
+      'first-moves-open': null,
+    });
   });
 });
 

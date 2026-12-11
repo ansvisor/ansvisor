@@ -19,8 +19,11 @@ import { NO_CARD_METADATA_KEY } from './no-card-trial';
  *   it's on), and the plan's own limits open. Nothing changes unless it's
  *   paid.
  * - `later`: the card is saved and the trial goes on with its smaller limits;
- *   Starter starts on the card when the trial ends (with the first-month
- *   offer, while it's on), instead of the trial being canceled.
+ *   the plan chosen starts on the card when the trial ends, billed as chosen
+ *   (a monthly plan with the first-month offer, while it's on), instead of
+ *   the trial being canceled (owner, 2026-12-12). The trial is Starter
+ *   monthly: another plan or period switches its price now, charged only at
+ *   the trial's end (saveForTrialEnd).
  *
  * Stripe Checkout in setup mode takes the card (addCardSessionParams); its
  * return page (api/stripe/add-card) and the webhook's
@@ -36,18 +39,11 @@ export type AddCardPlan = 'starter' | 'growth';
 export type AddCardInterval = 'month' | 'year';
 export type AddCardStart = 'now' | 'later';
 
-/** The plan that starts, how it's billed, and when. `later` is Starter, monthly. */
+/** The plan that starts, how it's billed, and when: today, or when the trial ends. */
 export interface AddCardChoice {
   planId: AddCardPlan;
   interval: AddCardInterval;
   start: AddCardStart;
-}
-
-/** A `later` card starts Starter monthly at the trial's end, whatever was asked. */
-export function normalizeChoice(choice: AddCardChoice): AddCardChoice {
-  return choice.start === 'later'
-    ? { planId: 'starter', interval: 'month', start: 'later' }
-    : choice;
 }
 
 /** The Checkout Session that takes the card: setup mode, the choice in its metadata. */
@@ -64,7 +60,7 @@ export function addCardSessionParams({
   userId: string;
   appUrl: string;
 }): NonNullable<Parameters<typeof stripe.checkout.sessions.create>[0]> {
-  const { planId, interval, start } = normalizeChoice(choice);
+  const { planId, interval, start } = choice;
   const metadata = {
     [ADD_CARD_METADATA_KEY]: 'true',
     organization_id: organizationId,
@@ -199,8 +195,51 @@ async function startNow(
 }
 
 /**
+ * Saves the card for the trial's end: the plan chosen starts on it then. The
+ * trial is Starter monthly; another plan or period switches its price now,
+ * with no proration, so nothing is charged until the trial ends, and then
+ * the plan chosen is. Its plan_id follows, which the webhook leaves alone
+ * while the trial runs (updatedSubscriptionPlan): the trial keeps Starter and
+ * its limits until it ends. Only while the subscription trials.
+ */
+async function saveForTrialEnd(
+  org: { stripe_customer_id: string; stripe_subscription_id: string },
+  { planId, interval }: { planId: AddCardPlan; interval: AddCardInterval },
+  paymentMethod: string,
+): Promise<AddCardResult> {
+  const subscription = await stripe.subscriptions.retrieve(org.stripe_subscription_id);
+  const item = planItemOf(subscription.items.data);
+  const priceId = priceIdFor(planId, interval);
+  if (!priceId) console.error('[add-card] Missing the price for', planId, interval);
+  const switchTo =
+    subscription.status === 'trialing' && item && priceId && item.price.id !== priceId
+      ? { itemId: item.id, priceId }
+      : null;
+  // The period that starts: the one chosen, or the trial's own (monthly).
+  const discounts = await firstMonthDiscount(switchTo ? interval : 'month', org.stripe_customer_id);
+  const newPeriod = switchTo !== null && item?.price.recurring?.interval !== interval;
+
+  await stripe.subscriptions.update(org.stripe_subscription_id, {
+    default_payment_method: paymentMethod,
+    ...(switchTo
+      ? {
+          items: [{ id: switchTo.itemId, price: switchTo.priceId }],
+          proration_behavior: 'none' as const,
+          // Another period would move the billing date to today; the trial's
+          // own end, given again, keeps the trial and the first charge there.
+          ...(newPeriod && subscription.trial_end ? { trial_end: subscription.trial_end } : {}),
+          metadata: { plan_id: planId },
+        }
+      : {}),
+    ...(discounts ? { discounts } : {}),
+  });
+  return { kind: 'saved' };
+}
+
+/**
  * Finishes a card added in Checkout. A `now` card starts the plan; a `later`
- * one is saved for Starter at the trial's end. Never twice for one session.
+ * one is saved for the plan chosen to start at the trial's end. Never twice
+ * for one session.
  */
 export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
   const session = await stripe.checkout.sessions.retrieve(sessionId, {
@@ -211,12 +250,12 @@ export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
   if (meta[ADD_CARD_METADATA_KEY] !== 'true') return { kind: 'none' };
 
   const planId = asPlan(meta.plan_id);
-  const choice = planId
-    ? normalizeChoice({
+  const choice: AddCardChoice | null = planId
+    ? {
         planId,
         interval: meta.interval === 'year' ? 'year' : 'month',
         start: meta.start === 'now' ? 'now' : 'later',
-      })
+      }
     : null;
   const customerId = idOf(session.customer as string | { id: string } | null);
   const setupIntent = session.setup_intent as Stripe.SetupIntent | string | null;
@@ -244,23 +283,16 @@ export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
   ).select('id');
   if (!claimed?.length) return { kind: 'none' };
 
-  // The card becomes the customer's and the subscription's: Starter starts on
-  // it when the trial ends, rather than the trial being canceled.
+  // The card becomes the customer's and the subscription's: the plan chosen
+  // starts on it when the trial ends, rather than the trial being canceled.
   await stripe.customers.update(customerId, {
     invoice_settings: { default_payment_method: paymentMethod },
   });
 
-  let result: AddCardResult;
-  if (choice.start === 'now') {
-    result = await startNow(org, choice, paymentMethod);
-  } else {
-    const discounts = await firstMonthDiscount('month', customerId);
-    await stripe.subscriptions.update(org.stripe_subscription_id, {
-      default_payment_method: paymentMethod,
-      ...(discounts ? { discounts } : {}),
-    });
-    result = { kind: 'saved' };
-  }
+  const result =
+    choice.start === 'now'
+      ? await startNow(org, choice, paymentMethod)
+      : await saveForTrialEnd(org, choice, paymentMethod);
 
   if (meta.user_id) {
     await capturePostHog('trial_card_added', meta.user_id, {

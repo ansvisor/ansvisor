@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-12
@@ -107,11 +107,11 @@ Each topic's prompts are written for the three steps people take before they buy
 - **Compare · MOFU**: people comparing options.
 - **Choose · BOFU**: people ready to pick one.
 
-Each prompt shows its stage beside it, and a line above the list names the three, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage.
+Each prompt shows its stage beside it. Above the list, a sentence introduces the three, shown together on the line under it, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage.
 
-## The prompt bar
+## Your prompt count
 
-Above the prompt list, a bar counts your ticked prompts against your plan's room, such as **12 of 25 prompts on your free trial**, and says how many are left. It turns amber once you tick more than there is room for. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**.
+**Your tracking plan**, beside the prompt list, counts your ticked prompts against your plan's room, such as **Prompts 12 of 25**. The count turns amber once you tick more than there is room for, and a note above the list says how many will be saved as waiting. With **Add Brand**, a line above the list counts them instead, such as **12 of 20 prompts ticked**. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**.
 
 ## Tick or untick every prompt at once
 

@@ -60,6 +60,9 @@ export function TrackingPlanPanel({
     },
     { key: 'competitors', at: 5, value: competitors > 0 ? String(competitors) : '' },
   ] as const;
+  // More prompts ticked than the plan has room for: their count turns amber,
+  // as the prompt meter it replaces did (owner, 12 Dec 2026).
+  const overCap = promptCap !== null && prompts > promptCap;
 
   return (
     <aside data-slot="tracking-plan" className="rounded-xl border bg-card p-5 lg:sticky lg:top-10">
@@ -100,6 +103,7 @@ export function TrackingPlanPanel({
                 className={cn(
                   'max-w-[60%] truncate text-end',
                   done || (on && value) ? 'font-medium' : 'text-xs text-muted-foreground',
+                  key === 'prompts' && overCap && 'text-amber-700 dark:text-amber-400',
                 )}
               >
                 {value || (at === step + 1 ? t('next') : '')}

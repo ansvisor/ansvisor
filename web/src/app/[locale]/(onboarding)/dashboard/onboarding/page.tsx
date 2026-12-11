@@ -162,10 +162,14 @@ type TopicPromptsData = TopicPromptPicks;
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-// Card width per step, matched to each step's content column; unlisted steps are forms.
+// Card width per step. Setup's steps all take the Topics step's card, one size
+// on every step, so the tracking plan beside each form has room (owner, 12 Dec 2026).
 const STEP_FRAME_WIDTH: Record<number, 'medium' | 'wide'> = {
+  1: 'wide',
+  2: 'wide',
   3: 'wide',
   4: 'wide',
+  5: 'wide',
   [PLAN_STEP]: 'medium',
 };
 
@@ -1533,9 +1537,7 @@ export default function OnboardingPage() {
     );
   };
 
-  // The prompts offered, and the ticked ones: only those are saved, and they
-  // count toward the plan.
-  const offeredPrompts = topicPrompts.reduce((sum, tp) => sum + tp.prompts.length, 0);
+  // The ticked prompts: only those are saved, and they count toward the plan.
   const totalPrompts = pickedCount(topicPrompts);
   // Prompts this brand may track before hitting the org's plan cap (null =
   // unknown or unlimited); past it, the rest are saved waiting for a spot
@@ -1609,7 +1611,7 @@ export default function OnboardingPage() {
 
     if (step === 1) {
       return (
-        <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
+        <div className="flex flex-1 flex-col items-center gap-6 p-6 md:p-10">
           <div className="grid w-full max-w-4xl grid-cols-1 gap-10 lg:grid-cols-5">
             <div className="flex w-full flex-col gap-6 lg:col-span-3">
               <div className="flex flex-col items-center gap-2 text-center">
@@ -1666,10 +1668,12 @@ export default function OnboardingPage() {
           </div>
 
           {/* Setup's footer: Back on the left (none on the first step), the
-              step's main button on the right, in the same place on every step. */}
+              step's main button on the right, in the same place on every step:
+              on the card's bottom (mt-auto here, the step's content flex-1 on
+              steps 3-5) when the step is shorter than the card. */}
           <div
             data-slot="setup-footer"
-            className="flex w-full max-w-4xl items-center justify-end border-t pt-5"
+            className="mt-auto flex w-full max-w-4xl items-center justify-end border-t pt-5"
           >
             <Button
               disabled={!brandName.trim() || !website.trim()}
@@ -1699,7 +1703,7 @@ export default function OnboardingPage() {
 
     if (step === 2) {
       return (
-        <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
+        <div className="flex flex-1 flex-col items-center gap-6 p-6 md:p-10">
           <div className="grid w-full max-w-4xl grid-cols-1 gap-10 lg:grid-cols-5">
             <div className="flex w-full flex-col gap-6 lg:col-span-3">
               <BrandHeader name={brandName} domain={domain} />
@@ -1784,7 +1788,7 @@ export default function OnboardingPage() {
 
           <div
             data-slot="setup-footer"
-            className="flex w-full max-w-4xl items-center justify-between border-t pt-5"
+            className="mt-auto flex w-full max-w-4xl items-center justify-between border-t pt-5"
           >
             <button
               onClick={() => setStep(1)}
@@ -1812,7 +1816,7 @@ export default function OnboardingPage() {
 
     if (step === 3) {
       return (
-        <div className="flex flex-col p-6 md:p-10">
+        <div className="flex flex-1 flex-col p-6 md:p-10">
           <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 
@@ -1958,7 +1962,7 @@ export default function OnboardingPage() {
 
     if (step === 4) {
       return (
-        <div className="flex flex-col p-6 md:p-10">
+        <div className="flex flex-1 flex-col p-6 md:p-10">
           <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 
@@ -1991,47 +1995,8 @@ export default function OnboardingPage() {
                   </div>
                 )}
 
-                <div className="mb-4">
-                  <p className="text-sm font-medium">
-                    {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
-                  </p>
-                  {promptLimit !== null ? (
-                    <div
-                      data-slot="prompt-meter"
-                      className="mt-2 rounded-lg border bg-muted/30 px-3 py-2.5"
-                    >
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span data-slot="prompt-count">
-                          {tPrompts.rich('meter', {
-                            trial: onTrial ? 'yes' : 'no',
-                            picked: totalPrompts,
-                            cap: promptLimit,
-                            b: (chunks) => <b className="font-semibold">{chunks}</b>,
-                          })}
-                        </span>
-                        <span className="text-muted-foreground">
-                          {tPrompts('left', { count: Math.max(0, promptLimit - totalPrompts) })}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className={cn(
-                            'h-full rounded-full transition-all',
-                            overPrompts > 0 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-500',
-                          )}
-                          style={{
-                            width: `${promptLimit > 0 ? Math.min(100, (totalPrompts / promptLimit) * 100) : 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-                      {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-                    </p>
-                  )}
-                </div>
-
+                {/* No prompt meter here (owner, 12 Dec 2026): Your tracking plan
+                    beside the list counts the ticked prompts against the plan. */}
                 <PromptStagesLine groups={topicPrompts} />
 
                 <div className="rounded-lg border">
@@ -2099,7 +2064,7 @@ export default function OnboardingPage() {
       const hasSelectedCompetitors = selectedCompetitorCount > 0;
 
       return (
-        <div className="flex flex-col p-6 md:p-10">
+        <div className="flex flex-1 flex-col p-6 md:p-10">
           <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 

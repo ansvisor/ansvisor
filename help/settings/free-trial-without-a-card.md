@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [plan prices, see all plan details, yearly saving, free trial, trial starts by itself, no card, without a card, start your plan, platforms in the trial, google ai mode in the trial, save a card, trial ends, trial limits]
 synonyms: [no credit card, no credit card needed to start, trial without payment, add card later, unlock more prompts, end trial early]
 plan: starter
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -25,4 +25,4 @@ Click **Start your plan**, pick Starter or Growth, monthly or yearly, and click 
 
 ## Just save a card
 
-**Just save a card** keeps the trial as it is. When it ends, Starter starts on that card. Without a card, the trial ends and the workspace turns read-only: you can still look around, and choosing a plan in **Settings › Plans & billing** opens it again.
+**Just save a card** keeps the trial as it is. The button names the plan you picked, Starter or Growth. When the trial ends, that plan starts on the card, monthly or yearly as you picked, and its first payment is taken then (a monthly plan's first month is 50% off while the offer is on). Until then the trial keeps its limits, and **Settings › Billing** shows that plan with its price and the day the trial ends. Without a card, the trial ends and the workspace turns read-only: you can still look around, and choosing a plan in **Settings › Plans & billing** opens it again.
