@@ -722,6 +722,10 @@ describe('topic suggestions', () => {
     expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe('MarketNext');
     await act(async () => button('Continue')!.click());
     expect(text()).toContain('Select your target market');
+    // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
+    expect(text()).toContain(
+      'The language your prompts are asked in. Pick the one your customers use with AI.',
+    );
     expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe(
       'MarketUnited States · EN',
     );

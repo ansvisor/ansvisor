@@ -534,6 +534,7 @@
       "marketTitle": "Sélectionnez votre marché cible",
       "marketIntro": "Choisissez la région et la langue utilisées par votre audience. Cela nous aide à fournir des données de visibilité IA plus précises.",
       "stateHelp": "Adapte les réponses de l'IA à cet État. Laissez vide pour obtenir des résultats nationaux.",
+      "languageHelp": "La langue dans laquelle vos prompts sont posés. Choisissez celle que vos clients utilisent avec l'IA.",
       "settingUp": "Configuration en cours...",
       "generatingPrompts": "Génération des Prompts...",
       "savingPrompts": "Enregistrement des Prompts...",
@@ -23219,6 +23220,7 @@
         "region": "Région",
         "state": "État (facultatif)",
         "stateHint": "Localise les réponses de l'IA pour cet État. Laissez vide pour des résultats à l'échelle nationale.",
+        "languageHint": "La langue dans laquelle vos prompts sont posés. Choisissez celle que vos clients utilisent avec l'IA.",
         "language": "Langue",
         "settingUp": "Configuration en cours..."
       },

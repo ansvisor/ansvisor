@@ -216,6 +216,10 @@ describe("the new brand page's market step", () => {
     await reachMarket('acme.com');
     expect(container.textContent).toContain('United States');
     expect(container.textContent).toContain('English (en)');
+    // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
+    expect(container.textContent).toContain(
+      'The language your prompts are asked in. Pick the one your customers use with AI.',
+    );
     await clickContinue();
     expect(brandActions.createBrand).toHaveBeenCalledWith(
       expect.objectContaining({ region: 'US', language: 'en' }),

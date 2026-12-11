@@ -975,6 +975,8 @@ export default function NewBrandPage() {
                   ))}
                 </SelectContent>
               </Select>
+              {/* The prompts' language, not the app's (owner, 12 Dec 2026). */}
+              <p className="text-xs text-muted-foreground">{t('step2.languageHint')}</p>
             </div>
 
             <Button
