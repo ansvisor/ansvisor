@@ -5,7 +5,7 @@
   "urlFetchWhitelist": ["https://app.ansvisor.com/"],
   "dataStudio": {
     "name": "Ansvisor — AI Visibility Metrics",
-    "logoUrl": "https://github.com/ansvisor.png",
+    "logoUrl": "https://app.ansvisor.com/ansvisor-logo.png",
     "company": "Ansvisor",
     "companyUrl": "https://www.ansvisor.com",
     "addonUrl": "https://www.ansvisor.com",
