@@ -24088,50 +24088,62 @@
     "options": {
       "shelf": {
         "name": "Yapay zekâ alışveriş raflarına girin",
+        "short": "AI alışveriş",
         "about": "İnsanlar yapay zekâya ne alacaklarını sorduğunda o bir ürün rafı gösterir. Ürünlerinizi o rafa taşıyın."
       },
       "category": {
         "name": "Kategori sorularını kazanın",
+        "short": "Kategori",
         "about": "Bir ürün değil bir kategori sorulduğunda yapay zekânın adını andığı mağaza olun."
       },
       "rival": {
         "name": "Rakibinizi geçin",
+        "short": "Rakibi geç",
         "about": "Bir rakibin sizin hemen önünde olduğu prompt'larda farkı kapatın."
       },
       "compare": {
         "name": "Karşılaştırmalarda öne çıkın",
+        "short": "Karşılaştırma",
         "about": "İnsanlar yapay zekâdan sizi başkalarıyla karşılaştırmasını ya da alternatif saymasını istediğinde yanıt siz olun."
       },
       "lists": {
         "name": "\"En iyi\" listelerine ve rehberlerine girin",
+        "short": "En iyi listeler",
         "about": "Yapay zekâ \"en iyi araçlar\" yanıtlarını listelerden ve rehberlerden oluşturur. Onlarda yer alın."
       },
       "demand": {
         "name": "Yapay zekâ ziyaretlerini demo ve kayıtlara çevirin",
+        "short": "Demo ve kayıt",
         "about": "Yapay zekânın sitenize getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin."
       },
       "recommend": {
         "name": "Öneri sorularında ilk sırada olun",
+        "short": "Öneriler",
         "about": "İnsanlar kimi seçeceklerini sorduğunda yapay zekânın ilk andığı isim olun."
       },
       "trust": {
         "name": "Güven sinyallerinizi güçlendirin",
+        "short": "Güven",
         "about": "Yapay zekânın okuduğu kaynaklardan yola çıkarak sizin hakkınızda söylediklerini daha olumlu hale getirin."
       },
       "consumer_rival": {
         "name": "Rakibinizi geçin",
+        "short": "Rakibi geç",
         "about": "Bir rakibin sizin hemen önünde olduğu prompt'larda farkı kapatın."
       },
       "best": {
         "name": "\"En iyi uygulama\" listelerine girin",
+        "short": "En iyi uygulama",
         "about": "İnsanlar bir iş için en iyi uygulamayı sorduğunda yapay zekânın okuduğu listelerde yer alın."
       },
       "features": {
         "name": "Özellik sorularını sayfalarınızla yanıtlayın",
+        "short": "Özellikler",
         "about": "Sorulan her özellik için yapay zekânın alıntılayabileceği bir sayfanız olsun."
       },
       "alt": {
         "name": "Rakip bir uygulamanın alternatifi olun",
+        "short": "Alternatif",
         "about": "İnsanlar yapay zekâdan bir rakibe alternatif istediğinde yanıt siz olun."
       }
     },

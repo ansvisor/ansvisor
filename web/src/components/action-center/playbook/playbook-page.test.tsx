@@ -411,11 +411,24 @@ describe('PlaybookPage', () => {
     await render();
     const options = [...container.querySelectorAll('[data-goal-option]')];
     expect(options.map((o) => o.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
-    expect(q('[data-goal-option="rival"]')?.textContent).toContain('Recommended');
-    // Not on the recommended goal: why it's recommended.
-    expect(q('[data-goal-options] ~ [data-reason]')?.textContent).toBe(
+    // One or two words each (owner, 11 Dec 2026); the recommended one has a star.
+    expect(options.map((o) => o.textContent)).toEqual([
+      'AI shopping',
+      'Category',
+      'Beat rivalRecommended',
+    ]);
+    // The details open on hover, and are each button's description: why the
+    // recommended goal is recommended, and that the steps done are kept.
+    const about = (key: string) =>
+      q(`#${q(`[data-goal-option="${key}"]`)!.getAttribute('aria-describedby')}`)!;
+    expect(about('rival').querySelector('[data-reason]')?.textContent).toBe(
       'We recommend "Beat your rival": 42% of the AI searches behind your prompts compare brands.',
     );
+    expect(about('rival').textContent).toContain("The steps you've done are kept.");
+    expect(about('shelf').textContent).toContain('Get onto AI shopping shelves');
+    expect(about('shelf').textContent).not.toContain('kept');
+    await click(q('[data-goal-option="shelf"]'));
+    expect(actions.startPlaybook).not.toHaveBeenCalled();
     await click(q('[data-goal-option="rival"]'));
     expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'rival');
     expect(toast.success).toHaveBeenCalledWith("Goal changed. The steps you've done are kept.");

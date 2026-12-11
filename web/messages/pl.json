@@ -24087,50 +24087,62 @@
     "options": {
       "shelf": {
         "name": "Trafić na półki zakupowe AI",
+        "short": "Zakupy z AI",
         "about": "Gdy ludzie pytają AI, co kupić, pokazuje ona półkę z produktami. Umieść na niej swoje produkty."
       },
       "category": {
         "name": "Wygrać pytania o kategorie",
+        "short": "Kategoria",
         "about": "Bądź sklepem, który AI wymienia, gdy pytają o kategorię, a nie o jeden produkt."
       },
       "rival": {
         "name": "Pokonać rywala",
+        "short": "Pokonaj rywala",
         "about": "Zmniejsz dystans w promptach, w których konkurent jest tuż przed Tobą."
       },
       "compare": {
         "name": "Wyróżnić się w porównaniach",
+        "short": "Porównania",
         "about": "Bądź odpowiedzią, gdy ludzie proszą AI o porównanie Cię z innymi lub o wskazanie alternatyw."
       },
       "lists": {
         "name": "Trafić na listy i poradniki „najlepszych”",
+        "short": "Najlepsze listy",
         "about": "AI buduje odpowiedzi o „najlepszych narzędziach” z list i poradników. Znajdź się w nich."
       },
       "demand": {
         "name": "Zamienić wizyty z AI w demo i rejestracje",
+        "short": "Dema i rejestracje",
         "about": "Kieruj osoby, które AI przyprowadza na Twoją stronę, do stron demo i rejestracji."
       },
       "recommend": {
         "name": "Być pierwszym w pytaniach o rekomendacje",
+        "short": "Rekomendacje",
         "about": "Bądź tym, kogo AI wymienia jako pierwszego, gdy ludzie pytają, kogo wybrać."
       },
       "trust": {
         "name": "Wzmocnić sygnały zaufania",
+        "short": "Zaufanie",
         "about": "Spraw, by to, co AI mówi o Tobie, było bardziej pozytywne, w oparciu o źródła, które czyta."
       },
       "consumer_rival": {
         "name": "Pokonać rywala",
+        "short": "Pokonaj rywala",
         "about": "Zmniejsz dystans w promptach, w których konkurent jest tuż przed Tobą."
       },
       "best": {
         "name": "Trafić na listy „najlepszych aplikacji”",
+        "short": "Najlepsze aplikacje",
         "about": "Znajdź się na listach, które AI czyta, gdy ludzie pytają o najlepszą aplikację do czegoś."
       },
       "features": {
         "name": "Odpowiadać na pytania o funkcje swoimi stronami",
+        "short": "Funkcje",
         "about": "Miej stronę, którą AI może zacytować, dla każdej funkcji, o którą pytają."
       },
       "alt": {
         "name": "Być alternatywą dla aplikacji rywala",
+        "short": "Alternatywa",
         "about": "Bądź odpowiedzią, gdy ludzie pytają AI o alternatywę dla konkurenta."
       }
     },
