@@ -17673,7 +17673,7 @@
         "categoryLabel": "فئة من كتالوجك: {category}"
       },
       "addAll": "إضافة الكل",
-      "newSuggestions": "Prompts جديدة",
+      "newSuggestions": "ابحث عن Prompts جديدة",
       "language": {
         "label": "اللغة",
         "title": "اللغة التي تُكتب بها الاقتراحات الجديدة. تبدأ بلغة محتوى علامتك التجارية."
@@ -17762,7 +17762,32 @@
         "noneAdded": "لم تتم إضافة أي شيء: هذه الـ Prompts قيد التتبع بالفعل.",
         "addFailed": "تعذرت إضافة الـ Prompts. حاول مجددًا.",
         "trackingNow": "جارٍ تتبعها الآن.",
-        "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية."
+        "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية.",
+        "stage": "مرحلة القمع",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, zero {# Prompts} one {Prompt واحد} two {Promptان} few {# Prompts} many {# Prompt} other {# Prompt}}:"
+      },
+      "stage": {
+        "menuTitle": "ما الـ Prompts التي نبحث عنها؟",
+        "balanced": "مختلط",
+        "balancedHint": "العدد نفسه من كل مرحلة",
+        "recommended": "موصى به",
+        "aboutLabel": "ما هي TOFU وMOFU وBOFU؟",
+        "about": "TOFU وMOFU وBOFU هي الخطوات التي يمر بها الناس قبل الشراء. TOFU: يتعرّفون على حاجة. MOFU: يقارنون الخيارات. BOFU: هم مستعدون لاختيار واحد. مجموعة Prompts الجيدة تضم الثلاث، لترى أين يتجاهلك الذكاء الاصطناعي.",
+        "who": {
+          "learn": "أشخاص يتعرّفون على حاجة.",
+          "compare": "أشخاص يقارنون الخيارات.",
+          "choose": "أشخاص مستعدون للاختيار."
+        },
+        "example": {
+          "learn": "«ما هو … وكيف يعمل؟»",
+          "compare": "«X أم Y: أيهما أفضل؟»",
+          "choose": "«أفضل … للفرق الصغيرة»"
+        },
+        "sources": "المصادر نفسها كما من قبل؛ يتغير نوع السؤال فقط.",
+        "refreshed": "اقتراحات جديدة لمرحلة {stage}",
+        "filterAll": "كل المراحل",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "مساعدو الذكاء الاصطناعي",

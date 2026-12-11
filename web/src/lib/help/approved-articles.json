@@ -5612,7 +5612,14 @@
         "discover new areas",
         "new topics",
         "new prompts",
-        "get prompt ideas"
+        "get prompt ideas",
+        "funnel stage",
+        "tofu",
+        "mofu",
+        "bofu",
+        "balanced",
+        "mixed",
+        "find new prompts"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5623,7 +5630,10 @@
         "prompts for a topic",
         "suggestions in the wrong language",
         "prompts in turkish",
-        "empty topics from suggestions"
+        "empty topics from suggestions",
+        "top of funnel prompts",
+        "bottom of funnel prompts",
+        "prompts by buyer stage"
       ],
       "plan": "all",
       "updated": "2026-12-11",
@@ -5646,7 +5656,7 @@
         },
         {
           "heading": "Discover new areas",
-          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**."
+          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **Find New Prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**."
         },
         {
           "heading": "Add a topic with its prompts",
@@ -5658,15 +5668,15 @@
         },
         {
           "heading": "A brand without topics",
-          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
+          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **Find New Prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **New prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "The language suggestions are written in",
-          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
+          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **Find New Prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
         },
         {
           "heading": "New suggestions on their own",
@@ -5683,6 +5693,10 @@
         {
           "heading": "More prompts for a large topic",
           "text": "A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked."
+        },
+        {
+          "heading": "Suggestions for a funnel stage",
+          "text": "Every new list is written for the stages of the buyer's funnel, the ones the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU**, people learning about a need; **Compare · MOFU**, people comparing options; and **Choose · BOFU**, people ready to pick one.\n\n- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick one stage, shown with an example question. The choice isn't kept.\n- **Generate Suggestions**, and the first list a brand gets, write **Mixed**.\n- In **By topic**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.\n\nEach new suggestion wears its stage; **All stages**, beside the sources filter, narrows the list to one. The stage only shapes how each question is asked, not the data sources used."
         },
         {
           "heading": "Add every suggestion at once",

@@ -637,6 +637,31 @@ describe('refreshPromptSuggestions', () => {
     expect(bodies).toEqual([{ language: 'tr' }, {}]);
   });
 
+  it('asks for the funnel stage picked, and reads each suggestion’s stage', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({
+        suggestions: [
+          {
+            id: 's1',
+            brand_id: 'b1',
+            suggested_text: 'How do I pick a CRM?',
+            funnel_stage: 'learn',
+          },
+          { id: 's2', brand_id: 'b1', suggested_text: 'Best CRM tools?', funnel_stage: 'tofu' },
+          { id: 's3', brand_id: 'b1', suggested_text: 'CRM for startups' },
+        ],
+      }),
+    );
+    const result = await refreshPromptSuggestions('b1', undefined, 'balanced');
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(JSON.parse(String(calls.at(-1)![1].body))).toEqual({ stage: 'balanced' });
+    expect(result.ok && result.suggestions.map((x) => x.funnelStage)).toEqual([
+      'learn',
+      null,
+      null,
+    ]);
+  });
+
   it('says the brand needs a topic first', async () => {
     fetchMock.mockResolvedValueOnce(
       json(

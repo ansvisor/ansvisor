@@ -17663,7 +17663,7 @@
         "categoryLabel": "내 카탈로그의 카테고리: {category}"
       },
       "addAll": "모두 추가",
-      "newSuggestions": "새 Prompt",
+      "newSuggestions": "새 Prompt 찾기",
       "language": {
         "label": "언어",
         "title": "새 제안이 작성되는 언어입니다. 처음에는 브랜드의 콘텐츠 언어로 설정됩니다."
@@ -17752,7 +17752,32 @@
         "noneAdded": "추가된 항목이 없습니다. 이 Prompt들은 이미 추적 중입니다.",
         "addFailed": "Prompt를 추가할 수 없습니다. 다시 시도해 주세요.",
         "trackingNow": "지금 추적을 시작합니다.",
-        "trackingNext": "다음 추적 실행 시 첫 번째 답변이 수집됩니다."
+        "trackingNext": "다음 추적 실행 시 첫 번째 답변이 수집됩니다.",
+        "stage": "퍼널 단계",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, other {Prompt #개}}:"
+      },
+      "stage": {
+        "menuTitle": "어떤 Prompt를 찾을까요?",
+        "balanced": "혼합",
+        "balancedHint": "각 단계에서 같은 수만큼",
+        "recommended": "추천",
+        "aboutLabel": "TOFU, MOFU, BOFU란?",
+        "about": "TOFU, MOFU, BOFU는 사람들이 구매 전에 거치는 단계입니다. TOFU: 필요를 알아봅니다. MOFU: 선택지를 비교합니다. BOFU: 하나를 고를 준비가 되었습니다. 좋은 Prompt 세트는 세 단계를 모두 담아, AI가 어디서 귀사를 빠뜨리는지 보여 줍니다.",
+        "who": {
+          "learn": "필요를 알아보는 사람들.",
+          "compare": "선택지를 비교하는 사람들.",
+          "choose": "고를 준비가 된 사람들."
+        },
+        "example": {
+          "learn": "“…란 무엇이고 어떻게 작동하나요?”",
+          "compare": "“X와 Y 중 무엇이 더 나은가요?”",
+          "choose": "“소규모 팀을 위한 최고의 …”"
+        },
+        "sources": "출처는 이전과 같고, 질문의 종류만 바뀝니다.",
+        "refreshed": "{stage} 단계의 새 추천",
+        "filterAll": "모든 단계",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI 어시스턴트",

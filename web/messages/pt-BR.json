@@ -17693,7 +17693,7 @@
         "categoryLabel": "Categoria do seu catálogo: {category}"
       },
       "addAll": "Adicionar tudo",
-      "newSuggestions": "Novos prompts",
+      "newSuggestions": "Encontrar novos prompts",
       "language": {
         "label": "Idioma",
         "title": "O idioma em que as novas sugestões são escritas. Começa no idioma de conteúdo da sua marca."
@@ -17782,7 +17782,32 @@
         "noneAdded": "Nada foi adicionado: estes Prompts já estão sendo monitorados.",
         "addFailed": "Não foi possível adicionar os Prompts. Tente novamente.",
         "trackingNow": "Monitorando agora.",
-        "trackingNext": "Eles receberão as primeiras respostas na próxima execução de monitoramento."
+        "trackingNext": "Eles receberão as primeiras respostas na próxima execução de monitoramento.",
+        "stage": "Etapa do funil",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menuTitle": "Quais prompts devemos encontrar?",
+        "balanced": "Misto",
+        "balancedHint": "A mesma quantidade de cada etapa",
+        "recommended": "Recomendado",
+        "aboutLabel": "O que são TOFU, MOFU e BOFU?",
+        "about": "TOFU, MOFU e BOFU são as etapas antes de uma compra. TOFU: as pessoas conhecem uma necessidade. MOFU: comparam opções. BOFU: estão prontas para escolher. Um bom conjunto de prompts tem as três, para você ver onde a IA deixa você de fora.",
+        "who": {
+          "learn": "Pessoas aprendendo sobre uma necessidade.",
+          "compare": "Pessoas comparando opções.",
+          "choose": "Pessoas prontas para escolher."
+        },
+        "example": {
+          "learn": "“O que é … e como funciona?”",
+          "compare": "“X ou Y: qual é melhor?”",
+          "choose": "“Melhor … para equipes pequenas”"
+        },
+        "sources": "As mesmas fontes de antes; só muda o tipo de pergunta.",
+        "refreshed": "Novas sugestões para {stage}",
+        "filterAll": "Todas as etapas",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Assistentes de IA",

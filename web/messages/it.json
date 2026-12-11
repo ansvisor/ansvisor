@@ -17697,7 +17697,7 @@
         "categoryLabel": "Categoria dal tuo catalogo: {category}"
       },
       "addAll": "Aggiungi tutto",
-      "newSuggestions": "Nuovi prompt",
+      "newSuggestions": "Trova nuovi prompt",
       "language": {
         "label": "Lingua",
         "title": "La lingua in cui sono scritti i nuovi suggerimenti. Parte dalla lingua dei contenuti del tuo brand."
@@ -17786,7 +17786,32 @@
         "noneAdded": "Nessun elemento aggiunto: questi prompt sono già monitorati.",
         "addFailed": "Impossibile aggiungere i prompt. Riprova.",
         "trackingNow": "Monitoraggio avviato.",
-        "trackingNext": "Riceveranno le prime risposte con la prossima esecuzione del monitoraggio."
+        "trackingNext": "Riceveranno le prime risposte con la prossima esecuzione del monitoraggio.",
+        "stage": "Fase del funnel",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompt}}:"
+      },
+      "stage": {
+        "menuTitle": "Quali prompt cerchiamo?",
+        "balanced": "Misto",
+        "balancedHint": "Lo stesso numero per ogni fase",
+        "recommended": "Consigliato",
+        "aboutLabel": "Cosa sono TOFU, MOFU e BOFU?",
+        "about": "TOFU, MOFU e BOFU sono i passi prima di un acquisto. TOFU: si scopre un bisogno. MOFU: si confrontano le opzioni. BOFU: si è pronti a sceglierne una. Un buon set di prompt li copre tutti e tre, così vedi dove l'AI ti lascia fuori.",
+        "who": {
+          "learn": "Persone che si informano su un bisogno.",
+          "compare": "Persone che confrontano le opzioni.",
+          "choose": "Persone pronte a sceglierne una."
+        },
+        "example": {
+          "learn": "«Cos'è … e come funziona?»",
+          "compare": "«X o Y: quale è meglio?»",
+          "choose": "«Il miglior … per piccoli team»"
+        },
+        "sources": "Le stesse fonti di prima; cambia solo il tipo di domanda.",
+        "refreshed": "Nuovi suggerimenti per {stage}",
+        "filterAll": "Tutte le fasi",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Assistenti IA",

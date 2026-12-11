@@ -17688,7 +17688,7 @@
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "addAll": "Alles toevoegen",
-      "newSuggestions": "Nieuwe prompts",
+      "newSuggestions": "Nieuwe prompts vinden",
       "language": {
         "label": "Taal",
         "title": "De taal waarin nieuwe suggesties worden geschreven. Begint bij de contenttaal van je merk."
@@ -17777,7 +17777,32 @@
         "noneAdded": "Er is niets toegevoegd: deze prompts worden al gevolgd.",
         "addFailed": "Kon de prompts niet toevoegen. Probeer het opnieuw.",
         "trackingNow": "Worden nu gevolgd.",
-        "trackingNext": "Ze krijgen hun eerste antwoorden bij de volgende trackingsessie."
+        "trackingNext": "Ze krijgen hun eerste antwoorden bij de volgende trackingsessie.",
+        "stage": "Funnelfase",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menuTitle": "Welke prompts zoeken we?",
+        "balanced": "Gemengd",
+        "balancedHint": "Evenveel uit elke fase",
+        "recommended": "Aanbevolen",
+        "aboutLabel": "Wat zijn TOFU, MOFU en BOFU?",
+        "about": "TOFU, MOFU en BOFU zijn de stappen vóór een aankoop. TOFU: men leert over een behoefte. MOFU: men vergelijkt opties. BOFU: men is klaar om te kiezen. Een goede promptset heeft ze alle drie, zodat u ziet waar AI u overslaat.",
+        "who": {
+          "learn": "Mensen die zich over een behoefte informeren.",
+          "compare": "Mensen die opties vergelijken.",
+          "choose": "Mensen die klaar zijn om te kiezen."
+        },
+        "example": {
+          "learn": "“Wat is … en hoe werkt het?”",
+          "compare": "“X of Y: wat is beter?”",
+          "choose": "“De beste … voor kleine teams”"
+        },
+        "sources": "Dezelfde bronnen als eerst; alleen het soort vraag verandert.",
+        "refreshed": "Nieuwe suggesties voor {stage}",
+        "filterAll": "Alle fases",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI-assistenten",

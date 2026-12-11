@@ -17683,7 +17683,7 @@
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
       },
       "addAll": "Tümünü Ekle",
-      "newSuggestions": "Yeni prompt'lar",
+      "newSuggestions": "Yeni prompt bul",
       "language": {
         "label": "Dil",
         "title": "Yeni önerilerin yazılacağı dil. Markanızın içerik diliyle başlar."
@@ -17772,7 +17772,32 @@
         "noneAdded": "Hiçbir şey eklenmedi: bu prompt'lar zaten takip ediliyor.",
         "addFailed": "Prompt'lar eklenemedi. Tekrar deneyin.",
         "trackingNow": "Şimdi takip ediliyor.",
-        "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar."
+        "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar.",
+        "stage": "Huni aşaması",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# Prompt} other {# Prompt}}:"
+      },
+      "stage": {
+        "menuTitle": "Hangi promptları bulalım?",
+        "balanced": "Karışık",
+        "balancedHint": "Her aşamadan eşit sayıda",
+        "recommended": "Önerilen",
+        "aboutLabel": "TOFU, MOFU ve BOFU nedir?",
+        "about": "TOFU, MOFU ve BOFU, insanların satın almadan önce geçtiği adımlardır. TOFU: bir ihtiyacı öğrenirler. MOFU: seçenekleri karşılaştırırlar. BOFU: birini seçmeye hazırdırlar. İyi bir prompt seti üçünü de içerir; böylece AI'ın sizi nerede dışarıda bıraktığını görürsünüz.",
+        "who": {
+          "learn": "Bir ihtiyacı öğrenmeye çalışanlar.",
+          "compare": "Seçenekleri karşılaştıranlar.",
+          "choose": "Birini seçmeye hazır olanlar."
+        },
+        "example": {
+          "learn": "“… nedir, nasıl çalışır?”",
+          "compare": "“X mi Y mi daha iyi?”",
+          "choose": "“Küçük ekipler için en iyi …”"
+        },
+        "sources": "Kaynaklar aynı; yalnızca sorunun türü değişir.",
+        "refreshed": "{stage} için yeni öneriler",
+        "filterAll": "Tüm aşamalar",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI asistanları",

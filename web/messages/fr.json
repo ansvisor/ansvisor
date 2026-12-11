@@ -17701,7 +17701,7 @@
         "categoryLabel": "Catégorie de votre catalogue : {category}"
       },
       "addAll": "Tout ajouter",
-      "newSuggestions": "Nouveaux Prompts",
+      "newSuggestions": "Trouver de nouveaux Prompts",
       "language": {
         "label": "Langue",
         "title": "La langue des nouvelles suggestions. Elle part de la langue de contenu de votre marque."
@@ -17790,7 +17790,32 @@
         "noneAdded": "Rien n'a été ajouté : ces prompts sont déjà suivis.",
         "addFailed": "Impossible d'ajouter les prompts. Veuillez réessayer.",
         "trackingNow": "Suivi en cours.",
-        "trackingNext": "Leurs premières réponses apparaîtront lors de la prochaine exécution du suivi."
+        "trackingNext": "Leurs premières réponses apparaîtront lors de la prochaine exécution du suivi.",
+        "stage": "Étape du tunnel",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# Prompt} other {# Prompts}} :"
+      },
+      "stage": {
+        "menuTitle": "Quels Prompts chercher ?",
+        "balanced": "Mixte",
+        "balancedHint": "Autant de chaque étape",
+        "recommended": "Recommandé",
+        "aboutLabel": "Que sont TOFU, MOFU et BOFU ?",
+        "about": "TOFU, MOFU et BOFU sont les étapes avant un achat. TOFU : on découvre un besoin. MOFU : on compare les options. BOFU : on est prêt à choisir. Un bon ensemble de Prompts couvre les trois, pour voir où l'IA vous laisse de côté.",
+        "who": {
+          "learn": "Des personnes qui découvrent un besoin.",
+          "compare": "Des personnes qui comparent les options.",
+          "choose": "Des personnes prêtes à choisir."
+        },
+        "example": {
+          "learn": "« Qu'est-ce que … et comment ça marche ? »",
+          "compare": "« X ou Y : lequel est le meilleur ? »",
+          "choose": "« Le meilleur … pour les petites équipes »"
+        },
+        "sources": "Les mêmes sources qu'avant ; seul le type de question change.",
+        "refreshed": "Nouvelles suggestions pour {stage}",
+        "filterAll": "Toutes les étapes",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Assistants IA",
