@@ -17840,6 +17840,16 @@
         "tooltip": "Zasugerowano na podstawie Twojego katalogu produktów: kategoria z dostępnymi produktami, której nie obejmuje jeszcze żaden z Twoich tematów.",
         "evidence": "Z kategorii „{category}” w Twoim katalogu: {inStock, plural, one {# dostępny produkt} few {# dostępne produkty} many {# dostępnych produktów} other {# dostępnego produktu}}, a żaden temat jeszcze jej nie obejmuje."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Zasugerowano na podstawie Twojego Google Search Console: wyszukiwania, w których Twoja witryna pojawia się w Google, a których nie obejmuje jeszcze żaden z Twoich tematów.",
+        "evidence": "Wyszukiwania „{query}” wyświetliły Twoją witrynę w Google {impressions, plural, one {# raz} few {# razy} many {# razy} other {# razy}} w ciągu ostatnich 28 dni, a żaden temat jeszcze ich nie obejmuje."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Zasugerowano na podstawie Twojego Google Analytics (GA4): odwiedzana strona Twojej witryny, której tematyki nie obejmuje jeszcze żaden z Twoich tematów.",
+        "evidence": "Twoja strona „{page}” miała {sessions, plural, one {# wizytę} few {# wizyty} many {# wizyt} other {# wizyty}} w ciągu ostatnich 28 dni, a żaden temat jeszcze nie obejmuje jej tematyki."
+      },
       "refreshed": "Sugestie tematów odświeżone",
       "refreshFailed": "Odświeżanie nie powiodło się",
       "added": "Dodano „{name}” do Twoich tematów",
@@ -17859,6 +17869,11 @@
         "count": "{count, plural, one {# nowy pomysł na temat} few {# nowe pomysły na tematy} many {# nowych pomysłów na tematy} other {# nowego pomysłu na temat}}",
         "names": "· {names}{more, plural, =0 {} other {, +#}}",
         "open": "Przejdź do sugestii"
+      },
+      "fanout": {
+        "badge": "Z wyszukiwań AI",
+        "tooltip": "Zaproponowane na podstawie wyszukiwań, które silniki AI wykonały, odpowiadając na Twoje prompty: temat wyszukiwany wielokrotnie, którego żaden z Twoich tematów jeszcze nie obejmuje.",
+        "evidence": "AI szukało „{query}” {count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}, odpowiadając na Twoje prompty, a żaden temat jeszcze go nie obejmuje."
       }
     },
     "header": {

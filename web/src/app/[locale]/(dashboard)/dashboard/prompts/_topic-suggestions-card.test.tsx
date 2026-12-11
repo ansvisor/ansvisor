@@ -152,6 +152,65 @@ describe('TopicSuggestionsCard — categories from the catalog (AC plan P-8)', (
     expect(idea.textContent).not.toContain('Product catalog');
     // Added and dismissed as any idea.
     expect(catalog.querySelectorAll('button')).toHaveLength(2);
+    // Cream and gold, as the Suggestions tab marks the catalog.
+    const badge = catalog.querySelector('[data-source="catalog"]')!;
+    expect(badge.className).toContain('border-gold/35');
+    expect(badge.className).toContain('bg-gold/12');
+    expect(badge.querySelector('svg')!.getAttribute('class')).toContain('text-gold-foreground');
+  });
+});
+
+describe("TopicSuggestionsCard — topics from the brand's Search Console and GA4", () => {
+  const fromData = [
+    {
+      id: 't1',
+      name: 'Cold brew',
+      source: 'gsc',
+      sourceData: { query: 'cold brew ratio', impressions: 1240 },
+    },
+    {
+      id: 't2',
+      name: 'Latte art',
+      source: 'ga',
+      sourceData: { page: '/guides/latte-art', title: 'How to pour latte art', sessions: 320 },
+    },
+    {
+      id: 't3',
+      name: 'Milk frothers',
+      source: 'ga',
+      sourceData: { page: '/guides/milk-frothers', sessions: 1 },
+    },
+    { id: 't4', name: 'Office coffee' },
+  ];
+
+  it('marks a topic from Search Console in green, with its search and impressions', async () => {
+    await render(true, fromData);
+    const row = container.querySelectorAll('li')[0];
+    const badge = row.querySelector('[data-source="gsc"]')!;
+    expect(badge.textContent).toBe('Search Console');
+    expect(badge.className).toContain('bg-emerald-50');
+    expect(badge.className).toContain('dark:bg-emerald-950/40');
+    expect(badge.getAttribute('title')).toContain('Google Search Console');
+    expect(badge.querySelector('svg')!.getAttribute('class')).toContain('text-emerald-600');
+    expect(row.textContent).toContain(
+      'Searches for “cold brew ratio” showed your site 1,240 times on Google in the last 28 days, and no topic covers them yet.',
+    );
+  });
+
+  it("marks a topic from GA4 in orange, with its page's title and visits", async () => {
+    await render(true, fromData);
+    const [, titled, untitled, idea] = [...container.querySelectorAll('li')];
+    const badge = titled.querySelector('[data-source="ga"]')!;
+    expect(badge.textContent).toBe('Google Analytics (GA4)');
+    expect(badge.className).toContain('bg-orange-50');
+    expect(badge.className).toContain('dark:text-orange-200');
+    expect(badge.querySelector('svg')!.getAttribute('class')).toContain('text-orange-600');
+    expect(titled.textContent).toContain(
+      'Your page “How to pour latte art” had 320 visits in the last 28 days, and no topic covers its subject yet.',
+    );
+    // A page that couldn't be read is named by its address.
+    expect(untitled.textContent).toContain('Your page “/guides/milk-frothers” had 1 visit');
+    expect(idea.querySelector('[data-source]')).toBeNull();
   });
 });
 

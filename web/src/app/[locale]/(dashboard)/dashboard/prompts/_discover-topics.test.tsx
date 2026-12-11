@@ -51,17 +51,29 @@ let container: HTMLDivElement;
 let root: Root;
 const onAdded = vi.fn();
 
-const idea = (id: string, name: string, source: 'llm' | 'catalog' | 'fanout' = 'llm') => ({
+const EVIDENCE = {
+  llm: () => null,
+  catalog: (id: string, name: string) => ({
+    category: name,
+    categoryId: `c-${id}`,
+    products: 50,
+    inStock: 42,
+  }),
+  fanout: (_id: string, name: string) => ({ query: `${name.toLowerCase()} for kids`, answers: 6 }),
+  gsc: (_id: string, name: string) => ({ query: `${name.toLowerCase()} uk`, impressions: 1240 }),
+  ga: (_id: string, name: string) => ({
+    page: `/guides/${name.toLowerCase().replace(/ /g, '-')}`,
+    sessions: 320,
+  }),
+};
+
+const idea = (id: string, name: string, source: keyof typeof EVIDENCE = 'llm') => ({
   id,
   brandId: 'b1',
   name,
   reason: null,
   source,
-  sourceData:
-    source === 'catalog'
-      ? { category: name, categoryId: `c-${id}`, products: 50, inStock: 42 }
-      : null,
-  search: source === 'fanout' ? { query: `${name.toLowerCase()} for kids`, answers: 6 } : null,
+  sourceData: EVIDENCE[source](id, name),
   status: 'new',
   generatedAt: '2026-12-11T00:00:00Z',
 });
@@ -164,6 +176,24 @@ describe('DiscoverTopicsCard', () => {
     expect(row.textContent).toContain(
       'AI searched “raincoats for kids” 6 times while answering your prompts.',
     );
+  });
+
+  it("marks Search Console's and GA4's ideas in their colours, with their numbers", async () => {
+    await render([
+      idea('f1', 'Raincoats', 'fanout'),
+      idea('a1', 'Latte art', 'ga'),
+      idea('g1', 'Cold brew', 'gsc'),
+    ]);
+    expect(ideaNames()).toEqual(['Cold brew', 'Latte art']);
+    const gsc = container.querySelector('[data-discover-idea="g1"]')!;
+    expect(gsc.querySelector('[data-source="gsc"]')?.textContent).toBe('Search Console');
+    expect(gsc.querySelector('[data-source="gsc"]')?.className).toContain('emerald');
+    expect(gsc.textContent).toContain(
+      'Searches for “cold brew uk” showed your site 1,240 times on Google in the last 28 days',
+    );
+    const ga = container.querySelector('[data-discover-idea="a1"]')!;
+    expect(ga.querySelector('[data-source="ga"]')?.className).toContain('orange');
+    expect(ga.textContent).toContain('Your page “/guides/latte-art” had 320 visits');
   });
 
   it('reads the ideas only once the prompt list has its own', async () => {

@@ -3,10 +3,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Check, Loader2, RefreshCw, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
+import {
+  BarChart3,
+  Check,
+  Loader2,
+  RefreshCw,
+  Search,
+  SearchCheck,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
-import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
+import { LABEL_ICON, LABEL_TONE, type LabelTone } from '@/lib/label-tones';
 import { cn } from '@/lib/utils';
 import { DISCOVER_TOPICS_ID, byIdeaStrength } from '@/lib/topic-ideas';
 import {
@@ -309,31 +319,50 @@ export function DiscoverTopicsCard({
   );
 }
 
-/** Where an idea comes from, as a label in its source's colour. */
+/**
+ * Where an idea comes from, as a label in its source's colour: the catalog
+ * gold, Search Console green, GA4 orange, the AI engines' own searches green
+ * with a plain search icon (the owner's mockup, 2026-12-11), the model's
+ * research plain grey.
+ */
 function ReasonBadge({ idea }: { idea: TopicSuggestion }) {
   const t = useTranslations('prompts.discover');
-  if (idea.source === 'catalog') {
+  const tSource = useTranslations('prompts.topicSuggestions');
+  const label: { Icon: typeof Search; tone: LabelTone; text: string; title: string } | null =
+    idea.source === 'catalog'
+      ? { Icon: ShoppingBag, tone: 'yours', text: t('fromCatalog'), title: t('catalogTitle') }
+      : idea.source === 'gsc'
+        ? {
+            Icon: SearchCheck,
+            tone: 'searchConsole',
+            text: tSource('gsc.badge'),
+            title: tSource('gsc.tooltip'),
+          }
+        : idea.source === 'ga'
+          ? {
+              Icon: BarChart3,
+              tone: 'analytics',
+              text: tSource('ga.badge'),
+              title: tSource('ga.tooltip'),
+            }
+          : idea.source === 'fanout'
+            ? {
+                Icon: Search,
+                tone: 'searchConsole',
+                text: t('fromSearches'),
+                title: t('searchesTitle'),
+              }
+            : null;
+  if (label) {
     return (
       <Badge
         variant="outline"
-        className={cn('gap-1 text-xs font-normal', LABEL_TONE.yours)}
-        title={t('catalogTitle')}
+        className={cn('gap-1 text-xs font-normal', LABEL_TONE[label.tone])}
+        title={label.title}
+        data-source={idea.source}
       >
-        <ShoppingBag className={cn('h-3 w-3', LABEL_ICON.yours)} />
-        {t('fromCatalog')}
-      </Badge>
-    );
-  }
-  if (idea.source === 'fanout') {
-    // Green as a search is elsewhere: what people (here, AI engines) look for.
-    return (
-      <Badge
-        variant="outline"
-        className={cn('gap-1 text-xs font-normal', LABEL_TONE.searchConsole)}
-        title={t('searchesTitle')}
-      >
-        <Search className={cn('h-3 w-3', LABEL_ICON.searchConsole)} />
-        {t('fromSearches')}
+        <label.Icon className={cn('h-3 w-3', LABEL_ICON[label.tone])} />
+        {label.text}
       </Badge>
     );
   }
@@ -359,11 +388,31 @@ function IdeaRow({
 }) {
   const t = useTranslations('prompts.discover');
   const tSuggestions = useTranslations('prompts.suggestions');
-  const why = idea.sourceData
-    ? t('whyCatalog', { inStock: idea.sourceData.inStock, category: idea.sourceData.category })
-    : idea.search
-      ? t('whySearch', { query: idea.search.query, count: idea.search.answers })
-      : (idea.reason ?? t('whyResearch'));
+  const tSource = useTranslations('prompts.topicSuggestions');
+  // The measured idea's own numbers; the model's reason otherwise.
+  const measured = (() => {
+    if (!idea.sourceData) return null;
+    switch (idea.source) {
+      case 'catalog':
+        return t('whyCatalog', {
+          inStock: idea.sourceData.inStock,
+          category: idea.sourceData.category,
+        });
+      case 'gsc':
+        return tSource('gsc.evidence', {
+          query: idea.sourceData.query,
+          impressions: idea.sourceData.impressions,
+        });
+      case 'ga':
+        return tSource('ga.evidence', {
+          page: idea.sourceData.title ?? idea.sourceData.page,
+          sessions: idea.sourceData.sessions,
+        });
+      case 'fanout':
+        return t('whySearch', { query: idea.sourceData.query, count: idea.sourceData.answers });
+    }
+  })();
+  const why = measured ?? idea.reason ?? t('whyResearch');
   return (
     <li
       data-discover-idea={idea.id}

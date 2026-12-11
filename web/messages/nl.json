@@ -17846,6 +17846,16 @@
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Voorgesteld vanuit uw Google Search Console: zoekopdrachten waarbij uw site in Google verschijnt en die nog door geen van uw onderwerpen worden gedekt.",
+        "evidence": "Zoekopdrachten naar \"{query}\" toonden uw site de afgelopen 28 dagen {impressions, plural, one {# keer} other {# keer}} in Google, en nog geen enkel onderwerp dekt ze."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Voorgesteld vanuit uw Google Analytics (GA4): een bezochte pagina van uw site waarvan de inhoud nog door geen van uw onderwerpen wordt gedekt.",
+        "evidence": "Uw pagina \"{page}\" had de afgelopen 28 dagen {sessions, plural, one {# bezoek} other {# bezoeken}}, en nog geen enkel onderwerp dekt de inhoud ervan."
+      },
       "refreshed": "Onderwerpsuggesties vernieuwd",
       "refreshFailed": "Vernieuwen mislukt",
       "added": "\"{name}\" toegevoegd aan uw onderwerpen",
@@ -17865,6 +17875,11 @@
         "count": "{count, plural, one {# nieuw onderwerpidee} other {# nieuwe onderwerpideeën}}",
         "names": "· {names}{more, plural, =0 {} other {, +#}}",
         "open": "Naar suggesties"
+      },
+      "fanout": {
+        "badge": "Uit AI-zoekopdrachten",
+        "tooltip": "Voorgesteld op basis van de zoekopdrachten die AI-engines deden bij het beantwoorden van je prompts: een thema waarop ze steeds weer zochten en dat nog geen van je onderwerpen dekt.",
+        "evidence": "AI zocht {count, plural, one {# keer} other {# keer}} op ‘{query}’ bij het beantwoorden van je prompts, en nog geen enkel onderwerp dekt het."
       }
     },
     "header": {

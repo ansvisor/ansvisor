@@ -17,6 +17,9 @@ import {
   ChevronRight,
   ShoppingBag,
   ArrowRight,
+  Search,
+  SearchCheck,
+  BarChart3,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -29,7 +32,7 @@ import {
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
-import { LABEL_ICON } from '@/lib/label-tones';
+import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { DISCOVER_TOPICS_HREF, byIdeaStrength } from '@/lib/topic-ideas';
 import { cn } from '@/lib/utils';
 import { SuggestionsLoadError } from './_suggestions-load-error';
@@ -56,6 +59,20 @@ const SHOWN = 6;
 /** Ideas the closed card names before "+N". */
 const NAMED = 2;
 
+/**
+ * The badge of an idea from the brand's own data (the owner's topic plan,
+ * 2026-12-11), in the colour the Suggestions tab gives the same source: the
+ * catalog cream and gold, Search Console green, GA4 orange, and the AI
+ * engines' own searches green as in the owner's mockup, with a plain search
+ * icon. The model's ideas have none.
+ */
+const SOURCE_BADGES = {
+  catalog: { Icon: ShoppingBag, tone: LABEL_TONE.yours, icon: LABEL_ICON.yours },
+  gsc: { Icon: SearchCheck, tone: LABEL_TONE.searchConsole, icon: LABEL_ICON.searchConsole },
+  ga: { Icon: BarChart3, tone: LABEL_TONE.analytics, icon: LABEL_ICON.analytics },
+  fanout: { Icon: Search, tone: LABEL_TONE.searchConsole, icon: LABEL_ICON.searchConsole },
+} as const;
+
 export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = false }: Props) {
   const [suggestions, setSuggestions] = useState<TopicSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
@@ -76,7 +93,6 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = f
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   const tManagers = useTranslations('managersOnly');
-  const tCatalog = useTranslations('prompts.topicSuggestions.catalog');
   const t = useTranslations('prompts.topicSuggestions');
   const tSuggestions = useTranslations('prompts.suggestions');
 
@@ -179,6 +195,39 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = f
         toast.error(tSuggestions('dismissFailed'));
       })
       .finally(() => setPendingId(null));
+  };
+
+  /** Why an idea is suggested, in the brand's own numbers; null for the model's. */
+  const evidence = (s: TopicSuggestion): string | null => {
+    switch (s.source) {
+      case 'catalog':
+        return s.sourceData
+          ? t('catalog.evidence', {
+              category: s.sourceData.category,
+              inStock: s.sourceData.inStock,
+            })
+          : null;
+      case 'gsc':
+        return s.sourceData
+          ? t('gsc.evidence', {
+              query: s.sourceData.query,
+              impressions: s.sourceData.impressions,
+            })
+          : null;
+      case 'ga':
+        return s.sourceData
+          ? t('ga.evidence', {
+              page: s.sourceData.title ?? s.sourceData.page,
+              sessions: s.sourceData.sessions,
+            })
+          : null;
+      case 'fanout':
+        return s.sourceData
+          ? t('fanout.evidence', { query: s.sourceData.query, count: s.sourceData.answers })
+          : null;
+      default:
+        return null;
+    }
   };
 
   const hiddenCount = Math.max(0, suggestions.length - SHOWN);
@@ -315,18 +364,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = f
             <ul className="grid sm:grid-cols-2" data-slot="topic-suggestions-grid">
               {shown.map((s) => {
                 const busy = pendingId === s.id;
-                // Why it's suggested: the catalog's evidence, then the reason.
-                const detail = [
-                  s.sourceData
-                    ? tCatalog('evidence', {
-                        category: s.sourceData.category,
-                        inStock: s.sourceData.inStock,
-                      })
-                    : null,
-                  s.reason,
-                ]
-                  .filter(Boolean)
-                  .join(' ');
+                // Why it's suggested: the data's evidence, then the reason.
+                const detail = [evidence(s), s.reason].filter(Boolean).join(' ');
+                const badge = s.source === 'llm' ? null : SOURCE_BADGES[s.source];
                 return (
                   <li
                     key={s.id}
@@ -335,15 +375,17 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted, ready = f
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <p className="text-sm leading-snug break-words">{s.name}</p>
-                        {/* A category of the brand's catalog no topic covers (AC plan P-8). */}
-                        {s.sourceData && (
+                        {/* From the brand's own data: a catalog category (AC plan P-8),
+                            Search Console searches or GA4 pages no topic covers. */}
+                        {badge && (
                           <Badge
                             variant="outline"
-                            className="gap-1.5 bg-card text-xs font-normal"
-                            title={tCatalog('tooltip')}
+                            className={cn('gap-1.5 text-xs font-normal', badge.tone)}
+                            title={t(`${s.source}.tooltip`)}
+                            data-source={s.source}
                           >
-                            <ShoppingBag className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                            {tCatalog('badge')}
+                            <badge.Icon className={cn('h-3.5 w-3.5', badge.icon)} />
+                            {t(`${s.source}.badge`)}
                           </Badge>
                         )}
                       </div>

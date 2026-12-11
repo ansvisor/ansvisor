@@ -9,8 +9,11 @@
 export const DISCOVER_TOPICS_ID = 'discover-topics';
 export const DISCOVER_TOPICS_HREF = `/dashboard/prompts/suggestions#${DISCOVER_TOPICS_ID}`;
 
-/** Measured ideas first: the brand's catalog, then the AI engines' own searches, then the model's research. */
-const SOURCE_RANK: Record<string, number> = { catalog: 0, fanout: 1, llm: 2 };
+/**
+ * Measured ideas first, as the refresh writes them: the brand's catalog,
+ * Search Console, GA4, the AI engines' own searches, then the model's research.
+ */
+const SOURCE_RANK: Record<string, number> = { catalog: 0, gsc: 1, ga: 2, fanout: 3, llm: 4 };
 
 /** The ideas strongest first; the order they came in otherwise. */
 export function byIdeaStrength<T extends { source: string }>(ideas: readonly T[]): T[] {

@@ -17459,6 +17459,16 @@
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Suggested from your Google Search Console: searches that show your site on Google, which none of your topics covers yet.",
+        "evidence": "Searches for “{query}” showed your site {impressions, plural, one {# time} other {# times}} on Google in the last 28 days, and no topic covers them yet."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Suggested from your Google Analytics (GA4): a page of your site people visit, whose subject none of your topics covers yet.",
+        "evidence": "Your page “{page}” had {sessions, plural, one {# visit} other {# visits}} in the last 28 days, and no topic covers its subject yet."
+      },
       "refreshed": "Topic suggestions refreshed",
       "refreshFailed": "Refresh failed",
       "added": "\"{name}\" added to your topics",
@@ -17478,6 +17488,11 @@
         "count": "{count, plural, one {# new topic idea} other {# new topic ideas}}",
         "names": "· {names}{more, plural, =0 {} other {, +#}}",
         "open": "Go to suggestions"
+      },
+      "fanout": {
+        "badge": "From AI searches",
+        "tooltip": "Suggested from the searches AI engines made while answering your prompts: a theme they searched again and again, which none of your topics covers yet.",
+        "evidence": "AI searched “{query}” {count, plural, one {once} other {# times}} while answering your prompts, and no topic covers it yet."
       }
     },
     "header": {

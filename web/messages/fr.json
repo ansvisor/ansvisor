@@ -17859,6 +17859,16 @@
         "tooltip": "Suggéré à partir de votre catalogue de produits : une catégorie avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
         "evidence": "Issu de la catégorie « {category} » de votre catalogue : {inStock, plural, one {# produit} other {# produits}} en stock, et aucun sujet ne la couvre encore."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Suggéré à partir de votre Google Search Console : des recherches qui affichent votre site sur Google et qu'aucun de vos sujets ne couvre encore.",
+        "evidence": "Les recherches « {query} » ont affiché votre site sur Google {impressions, plural, one {# fois} other {# fois}} au cours des 28 derniers jours, et aucun sujet ne les couvre encore."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Suggéré à partir de votre Google Analytics (GA4) : une page de votre site que les gens visitent et dont aucun de vos sujets ne couvre encore le thème.",
+        "evidence": "Votre page « {page} » a reçu {sessions, plural, one {# visite} other {# visites}} au cours des 28 derniers jours, et aucun sujet ne couvre encore son thème."
+      },
       "refreshed": "Suggestions de sujets actualisées",
       "refreshFailed": "Échec de l'actualisation",
       "added": "« {name} » ajouté à vos sujets",
@@ -17878,6 +17888,11 @@
         "count": "{count, plural, one {# nouvelle idée de sujet} other {# nouvelles idées de sujets}}",
         "names": "· {names}{more, plural, =0 {} other {, +#}}",
         "open": "Voir les suggestions"
+      },
+      "fanout": {
+        "badge": "Des recherches IA",
+        "tooltip": "Suggéré à partir des recherches faites par les moteurs d'IA en répondant à vos Prompts : un thème recherché à plusieurs reprises, qu'aucun de vos sujets ne couvre encore.",
+        "evidence": "L'IA a recherché « {query} » {count, plural, one {# fois} other {# fois}} en répondant à vos Prompts, et aucun sujet ne le couvre encore."
       }
     },
     "header": {

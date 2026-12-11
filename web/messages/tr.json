@@ -17841,6 +17841,16 @@
         "tooltip": "Ürün kataloğunuzdan önerildi: Henüz hiçbir konunuzun kapsamadığı ve stokta ürünleri bulunan bir kategori.",
         "evidence": "Kataloğunuzun “{category}” kategorisinden: Stokta {inStock, plural, one {# ürün} other {# ürün}} var ve henüz hiçbir konu bunu kapsamıyor."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Google Search Console'unuzdan önerildi: Sitenizi Google'da gösteren ve henüz hiçbir konunuzun kapsamadığı aramalar.",
+        "evidence": "“{query}” aramaları son 28 günde sitenizi Google'da {impressions, plural, one {# kez} other {# kez}} gösterdi; henüz hiçbir konunuz bunları kapsamıyor."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Google Analytics'inizden (GA4) önerildi: Sitenizde ziyaret edilen ve konusunu henüz hiçbir konunuzun kapsamadığı bir sayfa.",
+        "evidence": "“{page}” sayfanız son 28 günde {sessions, plural, one {# ziyaret} other {# ziyaret}} aldı; konusunu henüz hiçbir konunuz kapsamıyor."
+      },
       "refreshed": "Konu önerileri yenilendi",
       "refreshFailed": "Yenilenemedi",
       "added": "\"{name}\" konularınıza eklendi",
@@ -17860,6 +17870,11 @@
         "count": "{count, plural, one {# yeni konu önerisi} other {# yeni konu önerisi}}",
         "names": "· {names}{more, plural, =0 {} other {, +#}}",
         "open": "Önerilere git"
+      },
+      "fanout": {
+        "badge": "AI aramalarından",
+        "tooltip": "AI motorlarının prompt'larınıza cevap verirken yaptığı aramalardan önerildi: tekrar tekrar aranan, henüz hiçbir konunuzun kapsamadığı bir tema.",
+        "evidence": "AI, prompt'larınıza cevap verirken “{query}” diye {count, plural, one {# kez} other {# kez}} arama yaptı; henüz hiçbir konunuz bunu kapsamıyor."
       }
     },
     "header": {
