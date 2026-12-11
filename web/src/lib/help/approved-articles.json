@@ -4228,7 +4228,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -4236,7 +4236,7 @@
         },
         {
           "heading": "Filter by what to do",
-          "text": "Above the list, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter."
+          "text": "At the top of the list's white card, under **Priority list** and the **List | Board** switch, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch and these filters stay in view as you go down the list."
         },
         {
           "heading": "When a page is losing ground",

@@ -101,7 +101,9 @@ export function PlanTable({
   const week = weekEnd(now);
 
   return (
-    <Table>
+    // On the list's card: the rows scroll inside it under a header that stays
+    // (owner, 11 Dec 2026), so the card's tabs and chips stay in view.
+    <Table stickyHeader scrollHint>
       <TableHeader>
         <TableRow>
           <TableHead className="w-10 ps-6">#</TableHead>
