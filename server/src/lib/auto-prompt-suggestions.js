@@ -57,6 +57,13 @@ export function suggestionsDue({ waiting, lastGeneratedAt, now = Date.now() }) {
 }
 
 /**
+ * The funnel stage the lists written on their own are for: "balanced", a
+ * third of each stage, as Find New Prompts' recommended choice, so every new
+ * suggestion says its stage (owner, 11 Dec 2026).
+ */
+const AUTO_STAGE = 'balanced';
+
+/**
  * Whether the plan renewed since the brand's last list: it never had one, or
  * the last came before the current billing period began (quotaPeriodStart).
  *
@@ -118,7 +125,12 @@ export async function autoSuggestPrompts(brandId, { orgId, plan, result, log, no
         : null;
     if (!reason) return { refreshed: false };
 
-    const suggestions = await refreshBrandSuggestions(brandId, { orgId, log, plan });
+    const suggestions = await refreshBrandSuggestions(brandId, {
+      orgId,
+      log,
+      plan,
+      stage: AUTO_STAGE,
+    });
     log.info(
       { brandId, count: suggestions.length, reason },
       reason === 'renewal'
@@ -174,7 +186,12 @@ export async function firstSuggestPrompts(brandId, { orgId, plan, subscriptionSt
     }
     if (!(topicsRead.data ?? []).length || (everRead.count ?? 0) > 0) return { refreshed: false };
 
-    const suggestions = await refreshBrandSuggestions(brandId, { orgId, log, plan });
+    const suggestions = await refreshBrandSuggestions(brandId, {
+      orgId,
+      log,
+      plan,
+      stage: AUTO_STAGE,
+    });
     log.info(
       { brandId, count: suggestions.length, reason: 'first' },
       '[auto-suggestions] first answers in: first suggestions written',
