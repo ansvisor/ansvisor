@@ -6,6 +6,8 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "filters stay in view",
+        "scroll the list",
         "went live",
         "mark as live",
         "start measuring",
@@ -130,7 +132,7 @@
         },
         {
           "heading": "Filters",
-          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
+          "text": "The list's white card holds its filters: the category chips, **List** / **Board** and the sort on top, then **Priority**, **Status** (including **Open** and **Stale**), **Assignee** and search. The rows scroll inside the card, so the filters and column titles stay in view down the list. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products. From a Visibility card's **N open actions · View**, a **KPI** chip lists only the actions for that KPI; its **×** takes it off."
         },
         {
           "heading": "New and closed actions",
@@ -336,6 +338,8 @@
       "route": "/dashboard/action-center/signals",
       "keywords": [
         "signals",
+        "filters stay in view",
+        "scroll the list",
         "what changed",
         "visibility drop",
         "lost citation",
@@ -358,7 +362,7 @@
         },
         {
           "heading": "Cards and filters",
-          "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nFilter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view."
+          "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nThe list's white card holds its filters: the categories (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit), **Platform** and search. The rows scroll inside it, so the filters stay in view. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view."
         },
         {
           "heading": "Signal status",
@@ -4089,6 +4093,8 @@
       "route": "/dashboard/content",
       "keywords": [
         "content opportunities",
+        "filters stay in view",
+        "scroll the list",
         "opportunity score",
         "impact",
         "visibility gap",
@@ -4136,7 +4142,7 @@
         },
         {
           "heading": "Filter, sort and export",
-          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see."
+          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.\n- Archived opportunities stay hidden unless you filter to them.\n- Rows scroll inside the card, so the search and filters stay in view.\n- Most filters and the order stay in the address, so a link opens the same view; topic and search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity matching the filters and search, not only the page you see."
         },
         {
           "heading": "Quick actions on a row",
@@ -4228,7 +4234,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -4236,7 +4242,7 @@
         },
         {
           "heading": "Filter by what to do",
-          "text": "Above the list, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter."
+          "text": "At the top of the list's white card, under **Priority list** and the **List | Board** switch, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch and these filters stay in view as you go down the list."
         },
         {
           "heading": "When a page is losing ground",
@@ -4673,6 +4679,23 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
+        "funnel stage",
+        "tofu",
+        "mofu",
+        "bofu",
+        "learn compare choose",
+        "prompt bar",
+        "prompts left",
+        "your tracking plan",
+        "answers a day",
+        "continue button",
+        "back button",
+        "setup steps",
+        "step names",
+        "where am i in setup",
+        "limited usage",
+        "trial limits during setup",
+        "plan badge",
         "add brand",
         "first paid month",
         "trial discount",
@@ -4709,7 +4732,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
+          "text": "When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, named across the top of the card: **Brand**, **Market**, **Topics**, **Prompts** and **Competitors**. Done steps are ticked, and the one you're on is in gold. Each step's main button, such as **Continue**, sits at the bottom right, with **Back** at the bottom left. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped."
         },
         {
           "heading": "On the cloud: the trial starts by itself",
@@ -4740,12 +4763,24 @@
           "text": "On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWhen you add a brand with **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish, a .de site on Germany and German. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.\n\nYour choice decides:\n\n- the language your suggested topics and prompts are written in, and so the language AI engines answer in;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nChanged after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later."
         },
         {
+          "heading": "Your tracking plan",
+          "text": "Beside every setup step, **Your tracking plan** sums up what you are setting up: your brand, market, topics, prompts and competitors, ticked as each step is done, then the AI platforms your plan asks. Before you pick prompts, it shows your plan's room, such as **up to 25**, and that the first answers arrive within minutes of finishing. On the Topics and Prompts steps it counts your prompts (such as **12 of 25**) and the answers a day they make, such as **12 prompts × 3 platforms: 36 answers a day**. On the last step it says **Ready**. What topics and prompts are sits behind the **(i)** beside the Topics title."
+        },
+        {
           "heading": "Step 3: Topics",
-          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. All five come checked.\n\nUncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.\n\nWith five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
+          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. Grey rows hold their place while it looks. All five come checked.\n\nUncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 5 topics** moves on.\n\nTopics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.\n\nWith five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy."
         },
         {
           "heading": "Step 4: Prompts",
           "text": "On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
+        },
+        {
+          "heading": "Prompts for every step before people buy",
+          "text": "Each topic's prompts are written for the three steps people take before they buy, as the **Funnel stage** filter on **Visibility** names them:\n\n- **Learn · TOFU**: people learning about a need.\n- **Compare · MOFU**: people comparing options.\n- **Choose · BOFU**: people ready to pick one.\n\nEach prompt shows its stage beside it, and a line above the list names the three, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage."
+        },
+        {
+          "heading": "The prompt bar",
+          "text": "Above the prompt list, a bar counts your ticked prompts against your plan's room, such as **12 of 25 prompts on your free trial**, and says how many are left. It turns amber once you tick more than there is room for. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**."
         },
         {
           "heading": "Tick or untick every prompt at once",
@@ -4753,7 +4788,7 @@
         },
         {
           "heading": "Step 5: Competitors",
-          "text": "On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
+          "text": "On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. While it looks, grey rows hold the list's place. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The line under it says your plan, or free trial, is active: the first answers arrive within minutes. Competitor tracking is on every plan.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
         },
         {
           "heading": "Online stores: your product feed",
@@ -4765,7 +4800,11 @@
         },
         {
           "heading": "Set up your brand with a plan active",
-          "text": "Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. Admins who want to change or cancel the plan first use **Manage your plan** under the steps: it opens Billing, and setup waits for half an hour. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing."
+          "text": "Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing."
+        },
+        {
+          "heading": "Your plan during setup",
+          "text": "The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. A free trial without a card adds **Limited usage**: click it to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner."
         },
         {
           "heading": "A brand set up before choosing a plan",
@@ -4926,6 +4965,7 @@
       "title": "Switch between light and dark mode",
       "route": "/dashboard",
       "keywords": [
+        "theme during setup",
         "dark mode",
         "light mode",
         "theme",
@@ -4938,6 +4978,9 @@
         "pop-up"
       ],
       "synonyms": [
+        "which one is selected",
+        "selected filter",
+        "list or board selected",
         "change colors",
         "warm colors",
         "cream background",
@@ -4958,7 +5001,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -4986,7 +5029,11 @@
         },
         {
           "heading": "The menu's open page",
-          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
+          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
+        },
+        {
+          "heading": "Choices and filters",
+          "text": "Rows of choices, filter chips and the **List** / **Board** switch show the one you're on as a white chip with a thin gold edge, with no band behind the row. It stands out on the page and on a white card alike, so you always see which filter or view is on. Dark mode is unchanged."
         },
         {
           "heading": "Number cards",
@@ -4998,7 +5045,7 @@
         },
         {
           "heading": "Switch the mode",
-          "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
+          "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.\n\nDuring setup, before the main menu is there, a sun and moon switch sits in the top-right corner, beside **Sign out**.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
         },
         {
           "heading": "The account menu",
@@ -5579,8 +5626,16 @@
         "suggestion language",
         "discover new areas",
         "new topics",
+        "find new topics",
         "new prompts",
-        "get prompt ideas"
+        "get prompt ideas",
+        "funnel stage",
+        "tofu",
+        "mofu",
+        "bofu",
+        "balanced",
+        "mixed",
+        "find new prompts"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5591,7 +5646,10 @@
         "prompts for a topic",
         "suggestions in the wrong language",
         "prompts in turkish",
-        "empty topics from suggestions"
+        "empty topics from suggestions",
+        "top of funnel prompts",
+        "bottom of funnel prompts",
+        "prompts by buyer stage"
       ],
       "plan": "all",
       "updated": "2026-12-11",
@@ -5614,7 +5672,7 @@
         },
         {
           "heading": "Discover new areas",
-          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**."
+          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back."
         },
         {
           "heading": "Add a topic with its prompts",
@@ -5626,15 +5684,19 @@
         },
         {
           "heading": "A brand without topics",
-          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
+          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **Find New Prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **New prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+        },
+        {
+          "heading": "Where the controls are",
+          "text": "The search sits at the right of the card's title. The row below holds the sources filter, the language and the stage filter on the left, and the buttons on the right. In a long list, the rows scroll inside the card, so the title, search and buttons stay in view."
         },
         {
           "heading": "The language suggestions are written in",
-          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
+          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **Find New Prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
         },
         {
           "heading": "New suggestions on their own",
@@ -5651,6 +5713,10 @@
         {
           "heading": "More prompts for a large topic",
           "text": "A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked."
+        },
+        {
+          "heading": "Suggestions for a funnel stage",
+          "text": "Every new list is written for the stages of the buyer's funnel, the ones the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU**, people learning about a need; **Compare · MOFU**, people comparing options; and **Choose · BOFU**, people ready to pick one.\n\n- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick one stage, shown with an example question. The choice isn't kept.\n- **Generate Suggestions**, and the first list a brand gets, write **Mixed**.\n- In **By topic**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.\n\nEach new suggestion wears its stage; **All stages**, beside the sources filter, narrows the list to one. The stage only shapes how each question is asked, not the data sources used."
         },
         {
           "heading": "Add every suggestion at once",
@@ -5817,6 +5883,8 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "search prompts",
+        "where is search",
         "suggest prompts",
         "get prompt suggestions",
         "prompt ideas",
@@ -5861,7 +5929,18 @@
         "prompts by work status",
         "move a prompt to in progress",
         "scroll sideways",
-        "hidden columns"
+        "hidden columns",
+        "platforms column",
+        "which platforms a prompt runs on",
+        "platform logos",
+        "set work status",
+        "work column hidden",
+        "funnel stage",
+        "stage filter",
+        "stage column",
+        "tofu",
+        "mofu",
+        "bofu"
       ],
       "synonyms": [
         "prompt list",
@@ -5906,7 +5985,7 @@
         },
         {
           "heading": "Rows without figures",
-          "text": "When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. Those prompts are tracked as usual; only these two columns wait for a volume check. Admins and managers click **Analyze** to run it. A new brand's first check starts by itself and shows its progress there instead.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
+          "text": "When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. They are tracked as usual; only these columns wait for a volume check: **Analyze**, for admins and managers, or a new brand's first check. While it runs, their cells say **Analyzing...** until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
           "heading": "Read each prompt in full",
@@ -5914,7 +5993,7 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "See prompts as a board",
@@ -5937,12 +6016,16 @@
           "text": "The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:\n\n- **Best**: named in the first third of the brands an answer lists.\n- **Good**: named in the middle third.\n- **Late**: named in the last third.\n- **Missing**: named in fewer than half the answers.\n\nLate and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu."
         },
         {
+          "heading": "Filter by funnel stage",
+          "text": "Each prompt falls into a funnel stage by its intent, as on **Visibility**:\n\n- **Learn · TOFU**: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**: comparisons and X vs Y questions.\n- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.\n\nThe stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.\n\nA prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions."
+        },
+        {
           "heading": "Platforms in the positions panel",
-          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day."
+          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them. Open a platform to see every day in the range on its own row: the date, whether you were mentioned and cited, and how many runs that day had, lined up in the same columns from day to day.\n\nThe panel's header shows the prompt's work status beside its topic; admins and managers change it there."
         },
         {
           "heading": "Organize with tags",
-          "text": "Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.\n\nTo tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.\n\nThe **Tags** filter beside the search box narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It combines with search and the other filters."
+          "text": "Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.\n\nTo tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.\n\nThe **Tags** filter, in the filter row, narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It combines with other filters and the search, at the right under them."
         },
         {
           "heading": "Tracking slots per platform",
@@ -5954,7 +6037,7 @@
         },
         {
           "heading": "Open a prompt or act on it",
-          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Work** cell shows a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
+          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
         }
       ]
     },

@@ -357,7 +357,7 @@ export function LocationFilter({
       onValueChange={(v) => onChange(!v || v === '__all__' ? '' : String(v))}
       items={items}
     >
-      <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('label')}>
+      <SelectTrigger className="h-8 text-xs" aria-label={t('label')}>
         <SelectValue placeholder={t('all')}>
           {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v), locale) : t('all'))}
         </SelectValue>

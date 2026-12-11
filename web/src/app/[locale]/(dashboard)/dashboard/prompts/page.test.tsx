@@ -392,16 +392,32 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
     withImproving({ p1: AC12 });
   });
 
-  it('shows it under the Work chip only on rows whose Improve action is still tracked', async () => {
+  it('shows it under the position only on rows whose Improve action is still tracked', async () => {
     await render(false);
     // It comes with the table's read: no read of its own, a page or a row at a time.
     expect(improving.getImprovingPrompts).not.toHaveBeenCalled();
     expect(actions.getPromptsPageData).toHaveBeenCalledTimes(1);
     expect(links()).toHaveLength(1);
-    const cell = links()[0].closest('td')!;
-    expect(cell.closest('tr')!.textContent).toContain(prompt.text);
-    expect(cell.querySelector('[aria-label="Set work status"]')).not.toBeNull();
+    // Work starts hidden: the link sits in the Positions cell.
+    expect(links()[0].closest('td')).toBe(cellOf(prompt, 'Positions'));
     expect(links()[0].title).toBe('Open the Improve tab · AC-12 is still being tracked');
+  });
+
+  it('shows it under the Work chip once Work is shown, and only there', async () => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, other] }],
+      visibility: {},
+      positions: {},
+      improving: { p1: AC12 },
+      tableViews: { mine: { order: ['work', 'positions'], hidden: [] }, brand: null },
+    });
+    await render(false);
+    expect(links()).toHaveLength(1);
+    const cell = links()[0].closest('td')!;
+    expect(cell).toBe(cellOf(prompt, 'Work'));
+    expect(cell.querySelector('[aria-label="Set work status"]')).not.toBeNull();
   });
 
   it("opens the prompt's panel on its Improve tab", async () => {
@@ -419,6 +435,82 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
     await render(false);
     expect(links()).toHaveLength(0);
     expect(container.textContent).not.toContain('Improving');
+  });
+});
+
+describe('the Platforms column, with the work status in the row menu and the panel', () => {
+  const three: Prompt = {
+    ...prompt,
+    id: 'p2',
+    text: 'Best espresso beans?',
+    platforms: ['chatgpt', 'gemini', 'google-aio'],
+  };
+  const five: Prompt = {
+    ...prompt,
+    id: 'p3',
+    text: 'Coffee beans delivered weekly?',
+    platforms: ['copilot', 'google-aio', 'chatgpt', 'google-ai-mode', 'gemini'],
+  };
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, three, five] }],
+      visibility: {},
+      positions: {},
+    });
+  });
+  const names = (p: Prompt) =>
+    [...cellOf(p, 'Platforms').querySelectorAll('[data-platforms] > [title]')].map((el) =>
+      el.getAttribute('title'),
+    );
+
+  it("shows each prompt's platforms as logos, named on hover, where Work was", async () => {
+    await render(false);
+    const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+    expect(heads).toContain('Platforms');
+    expect(heads).not.toContain('Work');
+    expect(names(prompt)).toEqual(['ChatGPT']);
+    expect(names(three)).toEqual(['ChatGPT', 'Gemini', 'Google AI Overviews']);
+  });
+
+  it('shows three logos on one line, in a fixed order, and the rest as +N more', async () => {
+    await render(false);
+    expect(names(five)).toEqual(['ChatGPT', 'Gemini', 'Google AI Overviews']);
+    const more = cellOf(five, 'Platforms').querySelector('[data-platforms-more]');
+    expect(more?.textContent).toBe('+2 more');
+    expect(more?.getAttribute('aria-label')).toBe(
+      'Also tracked on: Google AI Mode, Microsoft Copilot',
+    );
+    expect(cellOf(three, 'Platforms').querySelector('[data-platforms-more]')).toBeNull();
+  });
+
+  it('sets the work status from the row menu', async () => {
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    vi.mocked(workflow.setPromptWorkStatus).mockResolvedValue(undefined);
+    await render(false);
+    const trigger = container.querySelector<HTMLElement>(
+      `[aria-label="Actions for ${prompt.text}"]`,
+    )!;
+    await act(async () => trigger.click());
+    const item = (text: string) =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+        (el) => el.textContent === text,
+      );
+    await act(async () => item('Set work status')!.click());
+    await act(async () => item('In progress')!.click());
+    expect(workflow.setPromptWorkStatus).toHaveBeenCalledWith('p1', 'in_progress');
+  });
+
+  it('hands the panel the work status, to set in its header', async () => {
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    vi.mocked(workflow.setPromptWorkStatus).mockResolvedValue(undefined);
+    query.search = 'positions=p2';
+    await render(false);
+    expect(sheet.props).toMatchObject({ prompt: { id: 'p2' }, workStatus: null });
+    await act(async () => (sheet.props!.onWorkStatusChange as (s: string | null) => void)('done'));
+    expect(workflow.setPromptWorkStatus).toHaveBeenCalledWith('p2', 'done');
+    expect(sheet.props?.workStatus).toBe('done');
   });
 });
 
@@ -1775,6 +1867,29 @@ describe('the prompts missing volume and competition', () => {
     expect(analyzeButton()).toBeNull();
   });
 
+  it('shows the cells it is filling in as on their way, not a dash, while it runs', async () => {
+    withPrompts([prompt, second], { volumes: [analyzed] });
+    volumes.startPromptVolumeAnalysis.mockReturnValue(new Promise(() => {}));
+    await render(false);
+    expect(cellOf(second, 'Volume').textContent).toBe('—');
+    expect(container.querySelector('[data-volume-analyzing]')).toBeNull();
+
+    await act(async () => analyzeButton()!.click());
+    const volume = cellOf(second, 'Volume').querySelector('[data-volume-analyzing]');
+    expect(volume?.textContent).toBe('Analyzing...');
+    expect(volume?.getAttribute('title')).toBe(
+      'Volume and competition fill in as the analysis reaches this prompt.',
+    );
+    expect(
+      cellOf(second, 'Competition').querySelector(
+        '[data-volume-analyzing][aria-label="Analyzing..."]',
+      ),
+    ).not.toBeNull();
+    // A prompt with its volume keeps it.
+    expect(cellOf(prompt, 'Volume').querySelector('[data-volume-analyzing]')).toBeNull();
+    expect(cellOf(prompt, 'Competition').querySelector('[data-volume-analyzing]')).toBeNull();
+  });
+
   it('offers no Analyze to a member, or once the month’s analyses are used up', async () => {
     role.canManage = false;
     await render(false);
@@ -2488,6 +2603,26 @@ describe('the Prompt column: always readable, in full', () => {
     expect(row.textContent).not.toContain('Full text');
   });
 
+  it('keeps Columns on the filters’ line and puts the search last, at the right and wider (owner, 12 Dec 2026)', async () => {
+    await render(false);
+    const row = container.querySelector('[data-filter-row]')!;
+    const search = row
+      .querySelector('input[placeholder="Search prompts…"]')!
+      .closest('[data-search]')!;
+    expect(row.lastElementChild).toBe(search);
+    expect(search.className).toContain('ms-auto');
+    expect(search.className).toContain('sm:w-80');
+    // Columns comes before it, on the filters' line.
+    const columns = [...row.querySelectorAll('button')].find((b) =>
+      b.textContent?.startsWith('Columns'),
+    )!;
+    expect(columns.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // No filter keeps a fixed width: each is as wide as its choice.
+    for (const trigger of row.querySelectorAll('[data-slot="select-trigger"]')) {
+      expect(trigger.className).not.toMatch(/(^|\s)w-\d/);
+    }
+  });
+
   it('keeps the checkbox and the prompt pinned on the left, on the card’s background, at least 320px wide', async () => {
     await render(false);
     const table = container.querySelector('table')!;
@@ -2751,5 +2886,151 @@ describe('the Prompt Volumes card', () => {
     expect(card().querySelector('[role="tablist"]')).toBeNull();
     expect(rows()).toEqual([expect.stringContaining(prompt.text)]);
     expect(card().textContent).not.toContain('Prompts with highest estimated AI search demand');
+  });
+});
+
+describe('the funnel stage filter and the Stage column', () => {
+  const learnA: Prompt = { ...prompt, id: 'p1', text: 'How do I brew cold brew?' };
+  const learnB: Prompt = { ...prompt, id: 'p2', text: 'What is a flat white?' };
+  const choose: Prompt = { ...prompt, id: 'p3', text: 'Best coffee subscription?' };
+  const unstaged: Prompt = { ...prompt, id: 'p4', text: 'Decaf options?' };
+  const withIntent = (p: Prompt, intent: string) => ({ ...volumeOf(p, 400), intent });
+  const answers = (score: number) => ({
+    avgVisibility: score,
+    avgVisibilityVisible: score,
+    totalMentions: 1,
+    totalCitations: 0,
+    runs: 2,
+    visibleRuns: 1,
+    visibilityRate: 50,
+    score,
+    mentionAnswers: 1,
+    citationAnswers: 0,
+    positionFactor: null,
+    lastRunAt: '2026-11-16T09:00:00.000Z',
+  });
+  const at = (performance: string) => ({ avg: null, delta: null, dots: [], performance });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      // No volume for the fourth: its intent isn't read yet.
+      volumes: [
+        withIntent(learnA, 'how-to'),
+        withIntent(learnB, 'what-is'),
+        withIntent(choose, 'best-top'),
+      ],
+      quota: null,
+      promptSets: [{ prompts: [learnA, learnB, choose, unstaged] }],
+      visibility: { p1: answers(40), p2: answers(60), p3: answers(10) },
+      positions: { p1: at('good'), p2: at('missing'), p3: at('missing') },
+    });
+  });
+
+  const shown = () =>
+    [learnA, learnB, choose, unstaged].filter((p) => container.textContent?.includes(p.text));
+  const trigger = (label: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.getAttribute('aria-label') === label,
+    )!;
+  const openMenu = async (label: string) => {
+    await act(async () => trigger(label).click());
+  };
+  // A menu's options; a menu closed before stays in the page here, so by its first option.
+  const options = (first: string) =>
+    [...document.querySelectorAll<HTMLElement>('[role="listbox"]')]
+      .map((list) => [...list.querySelectorAll('[role="option"]')].map((el) => el.textContent))
+      .find((texts) => texts[0]?.startsWith(first));
+  const pick = async (name: string) => {
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.startsWith(name),
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+  };
+
+  it('shows each prompt’s stage as its code, its name and questions on hover', async () => {
+    await render(false);
+    expect(cellOf(learnA, 'Stage').textContent).toBe('TOFU');
+    expect(cellOf(learnA, 'Stage').querySelector('[title]')?.getAttribute('title')).toBe(
+      'Learn · TOFU: How-to, what-is and problem-solving questions',
+    );
+    expect(cellOf(choose, 'Stage').textContent).toBe('BOFU');
+    expect(cellOf(unstaged, 'Stage').textContent).toBe('—');
+  });
+
+  it('gives each stage its prompts and their average visibility', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages4',
+      'Learn · TOFU2 · visibility 50',
+      'Compare · MOFU0',
+      'Choose · BOFU1 · visibility 10',
+      'No stage yet1',
+    ]);
+  });
+
+  it('narrows the table to a stage, and counts with the Performance filter', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    await pick('Learn · TOFU');
+    expect(shown()).toEqual([learnA, learnB]);
+    expect(trigger('Funnel stage').textContent).toContain('Learn · TOFU');
+
+    // Performance counts out of the stage, and the stages out of the performance.
+    await openMenu('Performance');
+    expect(options('All performance')).toContain('Missing · 1');
+    await pick('Missing');
+    expect(shown()).toEqual([learnB]);
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages2',
+      'Learn · TOFU1 · visibility 60',
+      'Compare · MOFU0',
+      'Choose · BOFU1 · visibility 10',
+      'No stage yet0',
+    ]);
+  });
+
+  it('keeps the prompts with no stage yet apart', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    await pick('No stage yet');
+    expect(shown()).toEqual([unstaged]);
+  });
+
+  it('shows the stage a prompt was written for until its intent is read, then the intent’s', async () => {
+    // Added from a staged suggestion (00610): Compare, its intent not read yet.
+    // The first was written for Compare too, but its intent reads Learn.
+    const written: Prompt = { ...unstaged, funnelStage: 'compare' };
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [withIntent(learnA, 'how-to')],
+      quota: null,
+      promptSets: [{ prompts: [{ ...learnA, funnelStage: 'compare' }, written] }],
+      visibility: {},
+      positions: {},
+    });
+    await render(false);
+    expect(cellOf(written, 'Stage').textContent).toBe('MOFU');
+    expect(cellOf(learnA, 'Stage').textContent).toBe('TOFU');
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages2',
+      'Learn · TOFU1',
+      'Compare · MOFU1',
+      'Choose · BOFU0',
+      'No stage yet0',
+    ]);
+  });
+
+  it('says when a stage has no prompts here, and leads back to all of them', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    await pick('Compare · MOFU');
+    expect(container.textContent).toContain('No Compare · MOFU prompts here.');
+    await act(async () => button('Show all stages')!.click());
+    expect(shown()).toEqual([learnA, learnB, choose, unstaged]);
   });
 });

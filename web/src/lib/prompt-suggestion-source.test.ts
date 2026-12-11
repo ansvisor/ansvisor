@@ -5,6 +5,7 @@ import {
   catalogProductSourceData,
   catalogSourceData,
   fromBusinessHub,
+  columnRefused,
   fromCatalog,
   fromYourData,
   gaSourceData,
@@ -251,5 +252,17 @@ describe('sourceDataRefused', () => {
     ).toBe(true);
     expect(sourceDataRefused({ code: '23505', message: 'duplicate key' })).toBe(false);
     expect(sourceDataRefused(null)).toBe(false);
+  });
+});
+
+describe('columnRefused', () => {
+  it('reads only the column named as refused', () => {
+    const missing = {
+      code: 'PGRST204',
+      message: "Could not find the 'funnel_stage' column of 'prompts' in the schema cache",
+    };
+    expect(columnRefused(missing, 'funnel_stage')).toBe(true);
+    expect(columnRefused(missing, 'source_data')).toBe(false);
+    expect(columnRefused({ code: '23505', message: 'funnel_stage' }, 'funnel_stage')).toBe(false);
   });
 });

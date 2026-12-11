@@ -526,6 +526,22 @@ describe('the actions list', () => {
     expect(exportButton()).not.toBeNull();
   });
 
+  it("holds its categories, view, sort, filters and search on the list's card, above the rows (owner, 11 Dec 2026)", async () => {
+    await render();
+    const card = container.querySelector('[data-slot="actions-list"]')!;
+    expect(card).not.toBeNull();
+    const toolbar = card.querySelector('[data-slot="actions-toolbar"]')!;
+    expect(toolbar).not.toBeNull();
+    // The category chips and the List / Board switch.
+    expect(toolbar.querySelectorAll('button[aria-pressed]').length).toBeGreaterThanOrEqual(3);
+    expect(toolbar.querySelector('[data-action="actions.view.board"]')).not.toBeNull();
+    // The search, on the card too.
+    expect(toolbar.querySelector('input')).not.toBeNull();
+    // The toolbar comes first, the rows after it, in the same card.
+    expect(card.firstElementChild).toBe(toolbar);
+    expect(table.props).not.toBeNull();
+  });
+
   it('reads the list again when the first run finishes, and once more for the first actions', async () => {
     await render();
     expect(getActions).toHaveBeenCalledTimes(1);

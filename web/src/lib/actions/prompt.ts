@@ -68,10 +68,12 @@ import {
 } from '@/lib/prompt-writes';
 import { captureForSessionUser } from '@/lib/posthog-server';
 import {
+  columnRefused,
   sourceDataRefused,
   validPromptSourceData,
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
+import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
@@ -96,7 +98,15 @@ function mapPromptRow(row: Record<string, unknown>): Prompt {
     createdAt: row.created_at as string,
     // Only a prompt waiting for a spot (00535) carries it.
     ...(row.waiting_since ? { waitingSince: row.waiting_since as string } : {}),
+    // Only one written for a stage (00610) carries it; none before 00610.
+    ...stageField(row.funnel_stage),
   };
+}
+
+/** A prompt's funnel stage, when its row names a known one. */
+function stageField(value: unknown): { funnelStage?: FunnelStage } {
+  const stage = parseFunnelStage(typeof value === 'string' ? value : null);
+  return stage ? { funnelStage: stage } : {};
 }
 
 function mapPromptSetRow(
@@ -167,6 +177,12 @@ export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   );
 }
 
+/** A prompt's funnel_stage column, when it was written for a known stage (00610). */
+function stageColumn(value: string | null | undefined): { funnel_stage?: FunnelStage } {
+  const stage = parseFunnelStage(value);
+  return stage ? { funnel_stage: stage } : {};
+}
+
 interface SavePromptSetInput {
   brandId: string;
   name: string;
@@ -176,6 +192,8 @@ interface SavePromptSetInput {
     platforms: string[];
     models?: string[];
     isActive?: boolean;
+    /** The funnel stage it was written for, in setup (prompts.funnel_stage, 00610). */
+    funnelStage?: FunnelStage | null;
   }[];
 }
 
@@ -293,6 +311,8 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
     );
 
     const rows = [];
+    /** Each row's funnel stage, by place (00610). */
+    const stages: (FunnelStage | null | undefined)[] = [];
     let activeSeen = 0;
     for (const p of input.prompts) {
       const active = p.isActive ?? true;
@@ -315,12 +335,21 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
         models: filtered.models,
         ...(waits ? waitingPromptColumns() : { is_active: active }),
       });
+      stages.push(p.funnelStage);
     }
 
-    const { data: prompts, error: promptError } = await supabase
+    let { data: prompts, error: promptError } = await supabase
       .from('prompts')
-      .insert(rows)
+      .insert(rows.map((row, i) => ({ ...row, ...stageColumn(stages[i]) })))
       .select();
+    // Before 00610 the stages aren't kept; the prompts are saved anyway.
+    if (columnRefused(promptError, 'funnel_stage')) {
+      console.warn('[prompts] funnel_stage not kept:', promptError?.message);
+      ({ data: prompts, error: promptError } = await supabase
+        .from('prompts')
+        .insert(rows)
+        .select());
+    }
 
     if (promptError) return { error: promptError.message };
     insertedPrompts = (prompts as Record<string, unknown>[]) ?? [];
@@ -929,6 +958,11 @@ interface AddPromptInput {
    * (prompts.source_data, 00525); kept only in its own shape.
    */
   sourceData?: PromptSourceData | null;
+  /**
+   * The funnel stage it was written for, for a prompt accepted from a staged
+   * suggestion (prompts.funnel_stage, 00610).
+   */
+  funnelStage?: FunnelStage | null;
 }
 
 /**
@@ -1022,18 +1056,32 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     ...(waiting ? waitingPromptColumns() : { is_active: true }),
   };
   // Only a catalog suggestion's prompt names the column, so every other add
-  // works on a database without 00525 too.
+  // works on a database without 00525 too; a staged one's stage likewise
+  // (00610).
   const sourceData = validPromptSourceData(input.sourceData);
-  const insert = (withSource: boolean) =>
+  const stage = parseFunnelStage(input.funnelStage);
+  let withSource = !!sourceData;
+  let withStage = !!stage;
+  const insert = () =>
     supabase
       .from('prompts')
-      .insert(withSource && sourceData ? { ...row, source_data: sourceData } : row)
+      .insert({
+        ...row,
+        ...(withSource ? { source_data: sourceData } : {}),
+        ...(withStage ? { funnel_stage: stage } : {}),
+      })
       .select()
       .single();
-  let { data, error } = await insert(true);
-  if (sourceData && sourceDataRefused(error)) {
+  let { data, error } = await insert();
+  if (withSource && sourceDataRefused(error)) {
     console.warn('[prompts] source_data not kept:', error?.message);
-    ({ data, error } = await insert(false));
+    withSource = false;
+    ({ data, error } = await insert());
+  }
+  if (withStage && columnRefused(error, 'funnel_stage')) {
+    console.warn('[prompts] funnel_stage not kept:', error?.message);
+    withStage = false;
+    ({ data, error } = await insert());
   }
 
   if (error || !data) {

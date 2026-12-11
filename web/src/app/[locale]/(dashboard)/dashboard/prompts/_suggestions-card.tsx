@@ -29,9 +29,22 @@ import {
   Package,
   Building2,
   Tags,
+  ChevronDown,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { StageBadge } from '@/components/prompts/stage-badge';
+import { InfoTip } from '@/components/settings/info-tip';
+import { FUNNEL_STAGES, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
   Select,
   SelectContent,
@@ -353,10 +366,6 @@ interface Props {
   limitActions?: React.ReactNode;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
-  /** "New topics": fresh topic ideas in "Discover new areas"; the button shows only with it. */
-  onNewTopics?: () => void;
-  /** New topic ideas are being found. */
-  newTopicsBusy?: boolean;
 }
 
 /** The most suggestions trackSuggestions takes in one call. */
@@ -413,10 +422,10 @@ export function SuggestionsCard({
   sourceStates,
   limitActions,
   onCountChange,
-  onNewTopics,
-  newTopicsBusy = false,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
+  const tStage = useTranslations('prompts.suggestions.stage');
+  const tFunnel = useTranslations('insights.funnel');
   const tEvidence = useTranslations('prompts.suggestions.evidence');
   const tCommon = useTranslations('common');
   const serverError = useServerErrorText();
@@ -443,6 +452,8 @@ export function SuggestionsCard({
   const firstListAsked = useRef(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  // The funnel stage the list is narrowed to, offered once a suggestion has one.
+  const [stageFilter, setStageFilter] = useState<FunnelStage | 'all'>('all');
   // ChatGPT Business Hub's topics (BUSINESS_HUB_ENABLED, read with the list).
   const [businessHub, setBusinessHub] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
@@ -577,12 +588,17 @@ export function SuggestionsCard({
 
   // `first`: the list a first visit writes by itself. A brand without a
   // topic then waits quietly for one, rather than opening a dialog unasked.
-  const runRefresh = async (first: boolean) => {
+  // `stage`: picked from Find New Prompts' menu, the funnel stage the list
+  // is written for, or "balanced", a third of each. Every other way to a new
+  // list asks for "balanced" too, so each new suggestion says its stage
+  // (owner, 11 Dec 2026).
+  const runRefresh = async (first: boolean, stage?: SuggestionStage) => {
     setRefreshing(true);
     try {
       const fresh = await refreshPromptSuggestions(
         brandId,
         language === brandLanguage ? undefined : language,
+        stage,
       );
       if (!fresh.ok) {
         if (fresh.failure === NO_TOPICS) {
@@ -591,10 +607,18 @@ export function SuggestionsCard({
         return;
       }
       setSuggestions(fresh.suggestions);
+      // A new list starts on every stage: the one narrowed to may have none now.
+      setStageFilter('all');
       setEverGenerated(true);
       setLoaded(true);
       setError(null);
-      toast.success(first ? t('firstListReady') : t('refreshed'));
+      toast.success(
+        first
+          ? t('firstListReady')
+          : stage && stage !== 'balanced'
+            ? t('stage.refreshed', { stage: stageName(stage) })
+            : t('refreshed'),
+      );
     } catch {
       // The request to Next itself failed: production hides why.
       failureToast('failed');
@@ -602,7 +626,13 @@ export function SuggestionsCard({
       setRefreshing(false);
     }
   };
-  const handleRefresh = () => runRefresh(false);
+  const handleRefresh = () => runRefresh(false, 'balanced');
+  // A stage's name as the toast and the stage filter say it.
+  const stageName = (stage: FunnelStage) =>
+    tFunnel('stageLabel', {
+      name: tFunnel(`stage.${stage}.name`),
+      code: tFunnel(`stage.${stage}.code`),
+    });
 
   // A first visit with no list yet writes the first one, once, for those who
   // may generate suggestions in a workspace that isn't read-only.
@@ -611,13 +641,14 @@ export function SuggestionsCard({
     if (!canManage || isLocked || refreshing) return;
     if (suggestions.some((s) => s.source !== 'business_hub')) return;
     firstListAsked.current = true;
-    void runRefresh(true);
+    void runRefresh(true, 'balanced');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, everGenerated, canManage, isLocked]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return suggestions.filter((s) => {
+      if (stageFilter !== 'all' && s.funnelStage !== stageFilter) return false;
       if (sourceFilter === 'data' && !fromYourData(s)) return false;
       if (sourceFilter === 'gsc' && !gscSourceData(s)) return false;
       if (sourceFilter === 'ga' && !gaSourceData(s)) return false;
@@ -634,7 +665,16 @@ export function SuggestionsCard({
         (s.reason ?? '').toLowerCase().includes(q)
       );
     });
-  }, [suggestions, sourceFilter, search, editedTexts]);
+  }, [suggestions, sourceFilter, stageFilter, search, editedTexts]);
+
+  // Suggestions at each stage: the stage filter is offered once one has a stage.
+  const stageCounts = useMemo(() => {
+    const counts: Record<FunnelStage, number> = { learn: 0, compare: 0, choose: 0 };
+    for (const s of suggestions) if (s.funnelStage) counts[s.funnelStage] += 1;
+    return counts;
+  }, [suggestions]);
+  const showStageFilter =
+    stageFilter !== 'all' || FUNNEL_STAGES.some((stage) => stageCounts[stage] > 0);
 
   // Shopping is offered once the catalog gave a suggestion (ECOM-003, P-8),
   // and ChatGPT Business Hub once its topics gave one, or a link asked for either.
@@ -792,7 +832,9 @@ export function SuggestionsCard({
   return (
     <Card id="prompt-opportunities">
       <CardHeader className="pb-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        {/* Title, and the search at the right on its line (owner, 11 Dec
+            2026): longer, centred on the title and its line. */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
@@ -809,38 +851,81 @@ export function SuggestionsCard({
             </div>
             <p className="text-xs text-muted-foreground">{t('description')}</p>
           </div>
-
           {loaded && suggestions.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-80 lg:w-96" data-slot="suggestions-search">
+              <SearchIcon className="absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder={tCommon('searchPrompts')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="h-9 ps-8 text-sm"
+              />
+            </div>
+          )}
+        </div>
+        {loaded && suggestions.length > 0 && (
+          // What narrows the list on the left, the language beside the
+          // sources; what writes or acts on it at the right.
+          <div data-slot="suggestions-toolbar" className="mt-3 flex flex-wrap items-center gap-2">
+            <Select
+              value={sourceFilter}
+              onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
+            >
+              <SelectTrigger className="h-8 w-44 text-xs">
+                <Filter className="h-3.5 w-3.5 text-muted-foreground" />
+                <SelectValue placeholder={t('filters.all')}>
+                  {(value) => filterLabel((value as SourceFilter) ?? 'all')}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {filters.map((key) => (
+                  <SelectItem key={key} value={key}>
+                    {filterLabel(key)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {languagePicker}
+
+            {showStageFilter && (
               <Select
-                value={sourceFilter}
-                onValueChange={(v) => setSourceFilter((v as SourceFilter) ?? 'all')}
+                value={stageFilter}
+                onValueChange={(v) => setStageFilter((v as FunnelStage | 'all') ?? 'all')}
               >
-                <SelectTrigger className="h-8 w-44 text-xs">
-                  <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-                  <SelectValue placeholder={t('filters.all')}>
-                    {(value) => filterLabel((value as SourceFilter) ?? 'all')}
+                <SelectTrigger
+                  className="h-8 w-44 text-xs"
+                  aria-label={tFunnel('filter')}
+                  data-slot="suggestion-stage-filter"
+                >
+                  <SelectValue placeholder={tStage('filterAll')}>
+                    {(value) =>
+                      !value || value === 'all'
+                        ? tStage('filterAll')
+                        : stageName(value as FunnelStage)
+                    }
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {filters.map((key) => (
-                    <SelectItem key={key} value={key}>
-                      {filterLabel(key)}
+                  <SelectItem value="all">
+                    {tStage('filterAll')}
+                    <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
+                      {suggestions.length}
+                    </span>
+                  </SelectItem>
+                  {FUNNEL_STAGES.map((stage) => (
+                    <SelectItem key={stage} value={stage}>
+                      {stageName(stage)}
+                      <span className="ms-auto ps-3 text-muted-foreground tabular-nums">
+                        {stageCounts[stage]}
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+            )}
 
-              <div className="relative w-52">
-                <SearchIcon className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                <Input
-                  placeholder={tCommon('searchPrompts')}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="h-8 ps-8 text-xs"
-                />
-              </div>
-
+            <div className="ms-auto flex flex-wrap items-center gap-2">
               {canUseHub && (
                 <Button
                   onClick={guard(() => setHubOpen(true), { action: tActions('suggestPrompts') })}
@@ -868,43 +953,97 @@ export function SuggestionsCard({
                 </Button>
               )}
 
-              {languagePicker}
-
-              {canManage && (
+              {canManage && isLocked && (
+                // A read-only workspace gets the upgrade dialog, not the menu.
                 <Button
                   onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
-                  disabled={refreshing}
                   size="sm"
-                  variant="outline"
                   className="gap-2"
                   title={t('newSuggestionsTitle')}
+                  data-action="suggestions.findPrompts"
                 >
-                  {refreshing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-3.5 w-3.5" />
-                  )}
-                  {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {t('newSuggestions')}
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                 </Button>
               )}
-
-              {canManage && onNewTopics && (
-                <Button
-                  onClick={guard(onNewTopics, { action: tActions('suggestTopics') })}
-                  disabled={newTopicsBusy}
-                  size="sm"
-                  variant="outline"
-                  className="gap-2"
-                  title={t('newTopicsTitle')}
-                  data-action="suggestions.newTopics"
-                >
-                  {newTopicsBusy ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  {newTopicsBusy ? t('findingTopics') : t('newTopics')}
-                </Button>
+              {canManage && !isLocked && (
+                // Find New Prompts (owner, 11 Dec 2026): a click asks which
+                // prompts to find, Mixed first (a third of each stage, each
+                // suggestion tagged with its stage), then one stage alone, each
+                // with who asks it and an example. The (i) says what the
+                // stages are.
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    disabled={refreshing}
+                    render={
+                      <Button
+                        size="sm"
+                        className="gap-2"
+                        title={t('newSuggestionsTitle')}
+                        data-action="suggestions.findPrompts"
+                      />
+                    }
+                  >
+                    {refreshing ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    )}
+                    {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
+                    <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-80" data-slot="find-prompts-menu">
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="flex items-center justify-between gap-2">
+                        {tStage('menuTitle')}
+                        <InfoTip label={tStage('aboutLabel')} text={tStage('about')} />
+                      </DropdownMenuLabel>
+                      <DropdownMenuItem
+                        data-stage="balanced"
+                        className="items-start py-1.5"
+                        onClick={guard(() => void runRefresh(false, 'balanced'), {
+                          action: tActions('suggestPrompts'),
+                        })}
+                      >
+                        <span className="grid min-w-0 gap-0.5">
+                          <span className="flex items-center gap-2 text-[13px] font-medium">
+                            {tStage('balanced')}
+                            <Badge variant="secondary" className="text-[11px] font-medium">
+                              {tStage('recommended')}
+                            </Badge>
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {tStage('balancedHint')}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    {FUNNEL_STAGES.map((stage) => (
+                      <DropdownMenuItem
+                        key={stage}
+                        data-stage={stage}
+                        className="items-start py-1.5"
+                        onClick={guard(() => void runRefresh(false, stage), {
+                          action: tActions('suggestPrompts'),
+                        })}
+                      >
+                        <span className="grid min-w-0 justify-items-start gap-1">
+                          <StageBadge stage={stage} />
+                          <span className="text-xs text-muted-foreground">
+                            {tStage(`who.${stage}`)}
+                          </span>
+                          <span className="text-xs italic text-foreground/80">
+                            {tStage(`example.${stage}`)}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <p className="px-2 py-1.5 text-xs text-muted-foreground">{tStage('sources')}</p>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
 
               {canManage && (
@@ -945,8 +1084,8 @@ export function SuggestionsCard({
                 </Button>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </CardHeader>
       <Dialog open={confirmAdd} onOpenChange={setConfirmAdd}>
         <DialogContent>
@@ -1136,10 +1275,16 @@ export function SuggestionsCard({
             )}
           </div>
         ) : (
-          <div className="space-y-2">
+          // The rows scroll inside the card, under their headings, so the
+          // title, search and toolbar above stay in view down a long list, as
+          // Tracked Prompts' do (owner, 11 Dec 2026).
+          <div
+            data-slot="suggestions-scroll"
+            className="max-h-[calc(100dvh-12rem)] space-y-2 overflow-auto"
+          >
             {/* Column headings, so the source column reads as a column rather
                 than as loose badges beside the text. */}
-            <div className="hidden gap-3 px-3 text-xs text-muted-foreground sm:grid sm:grid-cols-[2.25rem_1fr_18rem_5rem]">
+            <div className="sticky top-0 z-10 hidden gap-3 bg-card px-3 py-1 text-xs text-muted-foreground sm:grid sm:grid-cols-[2.25rem_1fr_18rem_5rem]">
               <span />
               <span>{tCommon('prompt')}</span>
               <span>{t('source')}</span>
@@ -1192,6 +1337,8 @@ export function SuggestionsCard({
                               {s.topicName}
                             </Badge>
                           )}
+                          {/* The funnel stage it was written for, when New prompts asked one. */}
+                          {s.funnelStage && <StageBadge stage={s.funnelStage} />}
                           {/* What a catalog suggestion is about: its product or its category. */}
                           {product ? (
                             <Badge

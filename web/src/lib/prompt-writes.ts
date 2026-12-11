@@ -7,6 +7,7 @@ import { isValidLocation, locationCode } from '@/lib/region';
 import { brandSetIds } from '@/lib/prompt-pause';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
 import type { Plan } from '@/config/plans';
+import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 
 /**
  * Saving new prompts for a brand (PROMPT-005's import, Chat's and MCP's
@@ -104,6 +105,8 @@ export interface ImportPromptRow {
   platforms: string[];
   models: string[];
   regions: string[];
+  /** The funnel stage it was written for ("By topic"), kept on the prompt (00610). */
+  funnelStage?: FunnelStage | null;
 }
 
 /** One saved row: tracked, or waiting for a spot when the plan's locations ran out. */
@@ -228,6 +231,8 @@ export async function importPromptRowsWith(
       platforms: r.platforms,
       models: r.models,
       regions: r.regions,
+      // Unknown to import_prompts before 00610, and so left out there.
+      funnel_stage: parseFunnelStage(r.funnelStage) ?? '',
     })),
   });
   if (error) return { error: error.message };

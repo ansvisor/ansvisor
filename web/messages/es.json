@@ -248,7 +248,12 @@
     "dialogTitle": "Iniciar su plan",
     "dialogBody": "El plan comienza hoy y sus límites se desbloquean al instante. Sus marcas, Prompts y resultados se mantienen como están.",
     "planLabel": "Plan",
-    "planLimits": "{prompts} Prompts · {platforms} plataformas",
+    "planPrice": "${price}<unit> / {interval, select, year {año} other {mes}}</unit>",
+    "planPrompts": "{count} Prompts",
+    "planPlatforms": "{count, plural, one {# plataforma de IA} other {# plataformas de IA}}",
+    "planBrands": "{count, plural, one {# marca} other {# marcas}}",
+    "yearlySave": "Ahorra un {percent} % al año",
+    "planDetails": "Ver todos los detalles de los planes",
     "intervalLabel": "Periodo de facturación",
     "monthly": "Mensual",
     "yearly": "Anual",
@@ -532,13 +537,15 @@
       "settingUp": "Configurando...",
       "generatingPrompts": "Generando Prompts...",
       "savingPrompts": "Guardando Prompts...",
-      "tipsTitle": "Consejos para la selección de temas",
-      "tip1Title": "Se crean 5 Prompts por tema",
-      "tip1Body": "Puede seleccionar hasta 10 temas y luego elegir los Prompts que desea monitorizar.{limit, select, known { Su plan monitoriza hasta {prompts} Prompts.} other {}} Podrá añadir más en cualquier momento desde el panel.",
-      "tip2Title": "Piense como sus clientes",
-      "tip2Body": "Utilice términos que su audiencia buscaría al buscar productos o servicios como los suyos.",
-      "tip3Title": "Sea breve",
-      "tip3Body": "Los temas deben ser concisos; los convertiremos en Prompts detallados en el siguiente paso.",
+      "tipsTitle": "Cómo funciona",
+      "tip1Title": "Los Prompts se agrupan por temas",
+      "tip1Body": "Un Prompt es una pregunta que la gente hace a una IA, como ChatGPT. Ansvisor agrupa sus Prompts por temas.",
+      "tip2Title": "Elija temas para empezar rápido",
+      "tip2Body": "Los temas sugeridos vienen marcados: consérvelos, desmarque los que no encajen o añada los suyos. Podrá cambiarlos más tarde en la página Prompts.",
+      "tip3Title": "Después, sugerencias de Prompts",
+      "tip3Body": "En el siguiente paso, Ansvisor sugiere cinco Prompts por tema y marca algunos por usted.{limit, select, known { Su plan monitoriza hasta {prompts} Prompts.} other {}} Más sugerencias le esperan en la página Prompts.",
+      "promptListTitle": "{trial, select, yes {Su lista de Prompts de la prueba gratuita} other {Su lista de Prompts}}",
+      "competitorsIntro": "Monitorizaremos con qué frecuencia aparecen sus competidores junto a su marca en las respuestas de la IA. También puede añadir competidores manualmente aquí.",
       "noPrompts": "Aún no se han generado Prompts.",
       "topicSuggestFailed": "No se pudieron obtener sugerencias de temas en este momento; añada los suyos arriba.",
       "promptSuggestFailed": "No se pudieron generar sugerencias de Prompts en este momento; añada los suyos a cada tema a continuación para continuar.",
@@ -546,6 +553,7 @@
       "tryAgain": "Reintentar",
       "continue": "Continuar",
       "looksGood": "Se ve bien",
+      "continueTopics": "Continuar con {count, plural, one {# tema} other {# temas}}",
       "topicLoading1": "Investigando temas para su marca...",
       "topicLoading2": "Analizando el panorama de su sector...",
       "topicLoading3": "Identificando temas clave y tendencias...",
@@ -572,11 +580,15 @@
       "saveCompetitorsFailed": "No se pudieron guardar los competidores. Inténtelo de nuevo."
     },
     "prompts": {
+      "stagesLine": "Los prompts de cada tema cubren los tres pasos antes de comprar:",
       "removeTopic": "Eliminar tema",
       "newPromptPlaceholder": "Introduzca un nuevo Prompt...",
       "title": "Elija sus Prompts",
       "intro": "Marque las preguntas que desea monitorizar: algunas de cada tema ya vienen marcadas. Una vez iniciado el seguimiento, Ansvisor las formula a diario en las plataformas de IA. Añada las suyas propias bajo cualquier tema.",
       "count": "{picked} de {total, plural, one {# Prompt marcado} other {# Prompts marcados}}",
+      "continue": "Continuar con {count, plural, one {# Prompt} other {# Prompts}}",
+      "meter": "{trial, select, yes {<b>{picked}</b> de {cap} Prompts en su prueba gratuita} other {<b>{picked}</b> de {cap} Prompts en su plan}}",
+      "left": "quedan {count}",
       "topicCount": "{picked} de {total} marcados",
       "selectAll": "Seleccionar todo",
       "clear": "Desmarcar todo",
@@ -590,10 +602,37 @@
     },
     "trackingStarts": "A continuación, elija cómo empezar. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita o adquiera un plan} other {cuando elija un plan}}.",
     "saved": "Configuración guardada. El seguimiento comenzará {trial, select, yes {cuando inicie la prueba gratuita o adquiera un plan} other {cuando elija un plan}}.",
-    "trackingStartsNow": "Su plan está activo. El seguimiento comenzará tan pronto como termine.",
+    "trackingStartsNow": "{trial, select, yes {Su prueba gratuita está activa.} other {Su plan está activo.}} El seguimiento comenzará tan pronto como termine y las primeras respuestas llegarán en minutos.",
     "finishFailed": "No pudimos finalizar la configuración. Inténtelo de nuevo.",
     "planLapsed": "Su plan ya no está activo, por lo que la configuración se ha pausado. Elija un plan en Facturación y, a continuación, configure su marca.",
     "managePlan": "Gestionar su plan",
+    "trackingPlan": {
+      "title": "Su plan de seguimiento",
+      "subtitle": "Se completa paso a paso",
+      "promptsOf": "{count} de {cap}",
+      "next": "Siguiente",
+      "upTo": "hasta {cap}",
+      "ready": "Listo",
+      "firstAnswers": "Las primeras respuestas llegan pocos minutos después de terminar.",
+      "platforms": "Plataformas de IA",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# respuesta} other {# respuestas}} al día."
+    },
+    "steps": {
+      "label": "Paso {current} de {total}",
+      "brand": "Marca",
+      "market": "Mercado",
+      "topics": "Temas",
+      "prompts": "Prompts",
+      "competitors": "Competidores",
+      "plan": "Plan"
+    },
+    "badge": {
+      "trial": "Prueba gratuita de {days} días",
+      "limited": "Uso limitado",
+      "limitsTitle": "Su prueba gratuita incluye",
+      "fullLimits": "Inicie su plan cuando quiera para abrir todos sus límites.",
+      "plan": "Plan {plan}"
+    },
     "start": {
       "title": "¿Cómo desea empezar?",
       "intro": "{trial, select, nocard {La prueba gratuita de {days} días no requiere tarjeta y no se le cobra nada.} yes {Con la prueba gratuita de {days} días, añade una tarjeta y no se le cobrará nada hasta que finalice. Cancele en cualquier momento.} other {Elija un plan y añada una tarjeta. Cancele en cualquier momento.}} Después configure su marca y comenzará su seguimiento.",
@@ -17596,6 +17635,7 @@
       "opportunityLevelTip": "Nivel de oportunidad a partir del volumen estimado de IA: Alto = {high}+/mes, Medio = {min}–{high}/mes. Una estimación con baja confianza no recibe ningún nivel por sí misma.",
       "analyzing": "Analizando...",
       "analyzingProgress": "Analizando {done}/{total}...",
+      "cellAnalyzingHint": "El volumen y la competencia aparecerán cuando el análisis llegue a este Prompt.",
       "analysesLeft": "Quedan {remaining}/{limit} análisis",
       "refreshing": "Actualizando...",
       "refresh": "Actualizar volúmenes",
@@ -17653,7 +17693,7 @@
         "categoryLabel": "Categoría de su catálogo: {category}"
       },
       "addAll": "Añadir todas",
-      "newSuggestions": "Nuevos prompts",
+      "newSuggestions": "Buscar nuevos prompts",
       "language": {
         "label": "Idioma",
         "title": "El idioma en que se escriben las nuevas sugerencias. Empieza con el idioma de contenido de tu marca."
@@ -17742,7 +17782,32 @@
         "noneAdded": "No se añadió nada: estos Prompts ya están en seguimiento.",
         "addFailed": "No se pudieron añadir los Prompts. Inténtelo de nuevo.",
         "trackingNow": "Iniciando seguimiento ahora.",
-        "trackingNext": "Obtendrán sus primeras respuestas en la próxima ejecución de seguimiento."
+        "trackingNext": "Obtendrán sus primeras respuestas en la próxima ejecución de seguimiento.",
+        "stage": "Etapa del embudo",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menuTitle": "¿Qué prompts buscamos?",
+        "balanced": "Mixto",
+        "balancedHint": "La misma cantidad de cada etapa",
+        "recommended": "Recomendado",
+        "aboutLabel": "¿Qué son TOFU, MOFU y BOFU?",
+        "about": "TOFU, MOFU y BOFU son los pasos que da la gente antes de comprar. TOFU: conoce una necesidad. MOFU: compara opciones. BOFU: está lista para elegir una. Un buen conjunto de prompts tiene las tres, para que vea dónde la IA lo deja fuera.",
+        "who": {
+          "learn": "Personas que se informan sobre una necesidad.",
+          "compare": "Personas que comparan opciones.",
+          "choose": "Personas listas para elegir una."
+        },
+        "example": {
+          "learn": "«¿Qué es … y cómo funciona?»",
+          "compare": "«X o Y: ¿cuál es mejor?»",
+          "choose": "«El mejor … para equipos pequeños»"
+        },
+        "sources": "Las mismas fuentes que antes; solo cambia el tipo de pregunta.",
+        "refreshed": "Nuevas sugerencias para {stage}",
+        "filterAll": "Todas las etapas",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Asistentes de IA",
@@ -17803,10 +17868,7 @@
       "noMatch": "Ninguna sugerencia coincide con este filtro.",
       "impressions": "{impressions} impr./mes",
       "dismissOne": "Descartar sugerencia",
-      "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts",
-      "newTopics": "Nuevos temas",
-      "newTopicsTitle": "Obtener nuevas sugerencias de temas",
-      "findingTopics": "Buscando temas…"
+      "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts"
     },
     "discover": {
       "title": "Descubre nuevas áreas",
@@ -17815,7 +17877,9 @@
       "refreshing": "Buscando temas…",
       "refreshFailed": "No se pudieron obtener nuevas ideas de temas. Inténtalo de nuevo.",
       "noneFound": "No hay nuevas ideas de temas ahora. Inténtalo más tarde.",
-      "hide": "Ocultar. Nuevos temas la trae de vuelta.",
+      "find": "Buscar nuevos temas",
+      "slim": "Encuentre temas que sus prompts aún no cubren.",
+      "hide": "Ocultar las ideas. Buscar nuevos temas las trae de vuelta.",
       "fromCatalog": "De tu catálogo",
       "catalogTitle": "Una categoría de tu catálogo con productos en stock que ninguno de tus temas cubre aún.",
       "fromResearch": "Investigación con IA",
@@ -18196,7 +18260,9 @@
       "added": "Añadido",
       "labels": {
         "topic": "Tema",
+        "stage": "Etapa",
         "status": "Estado",
+        "platforms": "Plataformas",
         "work": "Trabajo",
         "visibility": "Visibilidad",
         "mentions": "Menciones",
@@ -18233,7 +18299,9 @@
         "locationLimit": "{count} columnas de ubicación como máximo."
       },
       "tips": {
+        "stage": "La etapa del embudo del prompt, según su intención: TOFU (Aprender), MOFU (Comparar) o BOFU (Elegir). Pase el cursor sobre un código para ver sus preguntas. Hasta que se analice su volumen, un prompt añadido desde una sugerencia muestra la etapa para la que se escribió; los demás, un guion.",
         "status": "Nuevo: añadido en las últimas 24 horas. Activo: en seguimiento. En pausa: sin seguimiento.",
+        "platforms": "Las plataformas de IA en las que se monitoriza este Prompt. Pase el cursor sobre un logo para ver su nombre.",
         "work": "Su trabajo de Contenido en este prompt.",
         "visibility": "Puntuación de 0 a 100 durante el {range}: menciones 60 %, citas 25 %, posición 15 %.",
         "mentions": "Con qué frecuencia las respuestas de IA mencionaron su marca durante el {range}.",
@@ -18370,6 +18438,16 @@
       "none": "Ningún prompt está {label} en este intervalo.",
       "showAll": "Mostrar todo el rendimiento",
       "order": "Los más rezagados primero: ausentes o en últimas posiciones en la mayoría de plataformas de IA, seguidos de la peor posición media."
+    },
+    "stage": {
+      "title": "Prompts por etapa del embudo, según su intención: Aprender (TOFU), Comparar (MOFU) y Elegir (BOFU), cada una con sus prompts y su visibilidad media en el intervalo.",
+      "all": "Todas las etapas",
+      "none": "Sin etapa aún",
+      "noneHint": "La etapa de un prompt viene de su intención, que se lee al analizar su volumen. Hasta entonces, un prompt añadido desde una sugerencia muestra la etapa para la que se escribió.",
+      "summary": "{count} · visibilidad {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Todos los prompts de aquí tienen etapa.} other {No hay prompts de {label} aquí.}}",
+      "showAll": "Mostrar todas las etapas"
     },
     "content": {
       "create": "Crear contenido",
@@ -18869,6 +18947,8 @@
       "visibilityTitle": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited} · cobertura {rate}% ({visible}/{runs} ejecuciones)",
       "visibilityTitleFactor": "Mencionada en {mentioned} de {runs} respuestas ({range}) · citada en {cited} · factor de posición {factor} · cobertura {rate}% ({visible}/{runs} ejecuciones)",
       "viewPositions": "Ver posiciones de {prompt}",
+      "morePlatforms": "+{count} más",
+      "morePlatformsLabel": "También se sigue en: {names}",
       "seePositions": "Ver posiciones",
       "selectRow": "Seleccionar {prompt}",
       "waitForSelected": "Espere a los Prompts seleccionados",
@@ -24061,50 +24141,62 @@
     "options": {
       "shelf": {
         "name": "Entrar en los estantes de compras de la IA",
+        "short": "Compras con IA",
         "about": "Cuando la gente pregunta a la IA qué comprar, esta muestra un estante de productos. Consiga que sus productos estén en él."
       },
       "category": {
         "name": "Ganar las preguntas de categoría",
+        "short": "Categoría",
         "about": "Sea la tienda que la IA nombra cuando le preguntan por una categoría, no por un producto."
       },
       "rival": {
         "name": "Superar a su rival",
+        "short": "Superar al rival",
         "about": "Cierre la brecha en los prompts donde un competidor le lleva poca ventaja."
       },
       "compare": {
         "name": "Destacar en las comparaciones",
+        "short": "Comparaciones",
         "about": "Sea la respuesta cuando le piden a la IA que le compare con otros o que nombre alternativas."
       },
       "lists": {
         "name": "Entrar en las listas y guías de «los mejores»",
+        "short": "Mejores listas",
         "about": "La IA construye sus respuestas de «mejores herramientas» a partir de listas y guías. Esté en ellas."
       },
       "demand": {
         "name": "Convertir las visitas de la IA en demos y registros",
+        "short": "Demos y registros",
         "about": "Lleve a las personas que la IA envía a su sitio hasta sus páginas de demo y de registro."
       },
       "recommend": {
         "name": "Ser el primero en las preguntas de recomendación",
+        "short": "Recomendaciones",
         "about": "Sea el que la IA nombra primero cuando le preguntan a quién elegir."
       },
       "trust": {
         "name": "Reforzar sus señales de confianza",
+        "short": "Confianza",
         "about": "Haga que lo que la IA dice de usted sea más positivo, a partir de las fuentes que lee."
       },
       "consumer_rival": {
         "name": "Superar a su rival",
+        "short": "Superar al rival",
         "about": "Cierre la brecha en los prompts donde un competidor le lleva poca ventaja."
       },
       "best": {
         "name": "Entrar en las listas de «mejor app»",
+        "short": "Mejores apps",
         "about": "Esté en las listas que la IA lee cuando le piden la mejor app para algo."
       },
       "features": {
         "name": "Responder las preguntas de funciones con sus páginas",
+        "short": "Funciones",
         "about": "Tenga una página que la IA pueda citar para cada función por la que preguntan."
       },
       "alt": {
         "name": "Ser la alternativa a una app rival",
+        "short": "Alternativa",
         "about": "Sea la respuesta cuando le piden a la IA una alternativa a un competidor."
       }
     },

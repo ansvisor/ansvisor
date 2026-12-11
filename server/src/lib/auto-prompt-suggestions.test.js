@@ -115,6 +115,7 @@ describe('autoSuggestPrompts', () => {
       orgId: 'o1',
       log,
       plan,
+      stage: 'balanced',
     });
   });
 
@@ -179,6 +180,7 @@ describe('firstSuggestPrompts', () => {
       orgId: 'o1',
       log,
       plan,
+      stage: 'balanced',
     });
   });
 

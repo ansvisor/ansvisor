@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { promptsFromTopicsSchema } from './brand-setup-input.js';
+import { suggestionStageSchema } from './suggestion-funnel-stage.js';
 
 /**
  * "By topic" on Prompt Suggestions, at a topic's scale (the owner,
@@ -39,12 +40,14 @@ const READ_PAGE = 1000;
 
 /**
  * The body of /prompts/from-topics: setup's, with an optional count (5, 10
- * or 25; anything else is refused) and the brand whose topics they are.
+ * or 25; anything else is refused), the brand whose topics they are, and
+ * the funnel stage they are written for (suggestion-funnel-stage.js).
  */
 export const topicPromptsBodySchema = promptsFromTopicsSchema
   .extend({
     count: z.literal(TOPIC_PROMPT_COUNTS).optional(),
     brandId: z.guid().optional(),
+    stage: suggestionStageSchema.optional(),
   })
   .refine(
     (body) => body.topics.length * (body.count ?? DEFAULT_TOPIC_PROMPT_COUNT) <= PROMPTS_PER_CALL,
@@ -123,15 +126,18 @@ const topicKey = (name) =>
 /**
  * The prompts written, without those that repeat a tracked prompt or one
  * written before them in the same answer; `dropped` counts them. A store's
- * `buying` positions follow their prompts to where they are kept.
+ * `buying` positions, and each prompt's funnel stage (`stages`), follow
+ * their prompts to where they are kept.
  */
 export function dropRepeats(topicPrompts, trackedTexts) {
   const seen = new Set(trackedTexts.map(promptRepeatKey).filter(Boolean));
   let dropped = 0;
   const groups = topicPrompts.map((group) => {
     const buying = Array.isArray(group.buying) ? new Set(group.buying) : null;
+    const stages = Array.isArray(group.stages) ? group.stages : null;
     const prompts = [];
     const keptBuying = [];
+    const keptStages = [];
     group.prompts.forEach((text, i) => {
       const key = promptRepeatKey(text);
       if (!key || seen.has(key)) {
@@ -140,9 +146,15 @@ export function dropRepeats(topicPrompts, trackedTexts) {
       }
       seen.add(key);
       if (buying?.has(i)) keptBuying.push(prompts.length);
+      if (stages) keptStages.push(stages[i] ?? null);
       prompts.push(text);
     });
-    return buying ? { ...group, prompts, buying: keptBuying } : { ...group, prompts };
+    return {
+      ...group,
+      prompts,
+      ...(buying ? { buying: keptBuying } : {}),
+      ...(stages ? { stages: keptStages } : {}),
+    };
   });
   return { topicPrompts: groups, dropped };
 }

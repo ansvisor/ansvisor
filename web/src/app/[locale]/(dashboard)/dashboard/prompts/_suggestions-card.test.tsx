@@ -81,7 +81,6 @@ async function render(
   count: number,
   onAddTopic?: () => void,
   read: { everGenerated?: boolean } = {},
-  more: { onNewTopics?: () => void; newTopicsBusy?: boolean } = {},
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -101,7 +100,6 @@ async function render(
             onAddTopic={onAddTopic}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
-            {...more}
           />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
@@ -146,12 +144,14 @@ afterEach(() => {
 });
 
 describe('SuggestionsCard — Add All', () => {
-  it('sits between New prompts and Clear All', async () => {
+  it('sits between Find New Prompts and Clear All', async () => {
     await render(3);
-    const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
+    const labels = [...container.querySelectorAll('button')].map(
+      (b) => b.textContent || b.getAttribute('aria-label'),
+    );
     const at = (label: string) => labels.indexOf(label);
-    expect(at('New prompts')).toBeGreaterThan(-1);
-    expect(at('Add All')).toBe(at('New prompts') + 1);
+    expect(at('Find New Prompts')).toBeGreaterThan(-1);
+    expect(at('Add All')).toBe(at('Find New Prompts') + 1);
     expect(at('Clear All')).toBe(at('Add All') + 1);
   });
 
@@ -501,7 +501,9 @@ describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Adding prompts needs a plan');
     await act(async () => button('Dismiss suggestion').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing suggestions needs a plan');
-    await act(async () => button('New prompts').click());
+    // No menu: Find New Prompts opens the upgrade dialog at once.
+    await act(async () => button('Find New Prompts').click());
+    expect(document.body.querySelector('[data-slot="find-prompts-menu"]')).toBeNull();
     expect(openUpgrade).toHaveBeenLastCalledWith('Suggesting prompts needs a plan');
 
     expect(openUpgrade).toHaveBeenCalledTimes(4);
@@ -561,10 +563,13 @@ describe('SuggestionsCard on a brand without topics', () => {
     expect(addTopicHref()).toBe('/dashboard/prompts/topics?new=1');
   });
 
-  it('asks for a topic first when New prompts finds none, and keeps the list', async () => {
+  it('asks for a topic first when Find New Prompts finds none, and keeps the list', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_topics' });
     await render(2);
-    await act(async () => button('New prompts').click());
+    await act(async () => button('Find New Prompts').click());
+    await act(async () =>
+      document.body.querySelector<HTMLElement>('[role="menuitem"][data-stage="balanced"]')!.click(),
+    );
     expect(askedForTopic()).toBe(true);
     expect(rows()).toHaveLength(2);
   });
@@ -662,7 +667,7 @@ describe('SuggestionsCard by role', () => {
   it('shows an analyst Dismiss and Clear All, but no way to add a prompt', async () => {
     viewer.role = 'analyst';
     await render(2);
-    expect(labels()).not.toContain('New prompts');
+    expect(labels()).not.toContain('Find New Prompts');
     expect(labels()).not.toContain('Add All');
     expect(labels()).not.toContain('Add to tracked prompts');
     expect(labels()).toContain('Clear All');
@@ -697,7 +702,7 @@ describe('SuggestionsCard by role', () => {
     viewer.role = 'manager';
     await render(1);
     for (const label of [
-      'New prompts',
+      'Find New Prompts',
       'Add All',
       'Clear All',
       'Add to tracked prompts',
@@ -708,28 +713,45 @@ describe('SuggestionsCard by role', () => {
   });
 });
 
-describe('SuggestionsCard — New prompts and New topics (2026-12-11)', () => {
+/**
+ * The new layout (owner, 11 Dec 2026): the search at the right of the
+ * title, longer; the language beside the sources; New topics gone to
+ * Discover new areas (Find New Topics); the rows scrolling inside the card
+ * under their headings, so the title, search and toolbar stay in view.
+ */
+describe('SuggestionsCard — layout (2026-12-11)', () => {
   const titled = (text: string) =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === text);
 
-  it('names each by what it brings, and New topics sits beside New prompts', async () => {
+  it('puts the search on the title’s line, the language beside the sources, and no New topics', async () => {
     viewer.role = 'manager';
-    const onNewTopics = vi.fn();
-    await render(1, undefined, {}, { onNewTopics });
-    expect(titled('New prompts')?.title).toBe('Get new prompt suggestions');
-    const newTopics = titled('New topics')!;
-    expect(newTopics.title).toBe('Get new topic suggestions');
-    expect(titled('New prompts')?.nextElementSibling).toBe(newTopics);
-    await act(async () => newTopics.click());
-    expect(onNewTopics).toHaveBeenCalledOnce();
+    await render(3);
+    const header = container.querySelector('[data-slot="card-header"]')!;
+    const search = header.querySelector('[data-slot="suggestions-search"]')!;
+    expect(search.querySelector('input')?.placeholder).toMatch(/^Search prompts/);
+    // On the title's row, not in the toolbar below it.
+    expect(search.parentElement?.textContent).toContain('Prompt Suggestions');
+    const toolbar = header.querySelector('[data-slot="suggestions-toolbar"]')!;
+    expect(toolbar.contains(search)).toBe(false);
+    // The toolbar's pickers in order: the sources, then the language.
+    const pickers = [...toolbar.children].filter((el) =>
+      el.matches('[data-slot="select-trigger"], [data-slot="suggestions-language"]'),
+    );
+    expect(pickers[0].textContent).toContain('All sources');
+    expect(pickers[1].getAttribute('data-slot')).toBe('suggestions-language');
+    expect(titled('New topics')).toBeUndefined();
+    expect(titled('Find New Prompts')?.title).toBe('Get new prompt suggestions');
   });
 
-  it('shows New topics only where topic ideas are offered, and while they are found', async () => {
-    viewer.role = 'manager';
-    await render(1);
-    expect(titled('New topics')).toBeUndefined();
-    await render(1, undefined, {}, { onNewTopics: vi.fn(), newTopicsBusy: true });
-    expect(titled('Finding topics…')?.disabled).toBe(true);
+  it('scrolls the rows inside the card, under headings that stay', async () => {
+    await render(3);
+    const scroller = container.querySelector<HTMLElement>('[data-slot="suggestions-scroll"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(scroller.querySelectorAll('li')).toHaveLength(3);
+    expect(scroller.firstElementChild?.className).toContain('sticky');
+    // The toolbar is above it, not in it.
+    expect(scroller.querySelector('[data-slot="suggestions-toolbar"]')).toBeNull();
   });
 });
 
@@ -1263,7 +1285,7 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await render(0);
     expect(picker().textContent).toContain('English (en)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined);
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, 'balanced');
   });
 
   it('writes the next list in the language picked', async () => {
@@ -1278,12 +1300,116 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await pick(turkish);
     expect(picker().textContent).toContain('Turkish (tr)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr', 'balanced');
   });
 
   it('is not offered to those who cannot generate suggestions', async () => {
     viewer.role = 'analyst';
     await render(3);
     expect(container.querySelector('[data-slot="suggestions-language"]')).toBeNull();
+  });
+});
+
+/**
+ * Prompt suggestions by funnel stage (owner, 2026-12-11): Find New Prompts
+ * asks which prompts to find, Mixed (a third of each stage, recommended)
+ * first, then one stage alone, each with who asks it and an example; an (i)
+ * says what TOFU, MOFU and BOFU are. Every other way to a new list asks for
+ * Mixed too, so each new suggestion wears its stage.
+ */
+describe('SuggestionsCard — prompts for a funnel stage', () => {
+  const staged = (n: number, funnelStage: PromptSuggestion['funnelStage']): PromptSuggestion => ({
+    ...suggestion(n),
+    funnelStage,
+  });
+  const menuItems = () => [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const findPrompts = () =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'Find New Prompts')!;
+  const stageFilter = () => container.querySelector('[data-slot="suggestion-stage-filter"]');
+  const pick = async (el: Element) => {
+    await act(async () => {
+      el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      (el as HTMLElement).click();
+    });
+  };
+
+  it('asks which prompts to find: Mixed first, then each stage with who asks it and an example', async () => {
+    await render(2);
+    await act(async () => findPrompts().click());
+    expect(actions.refreshPromptSuggestions).not.toHaveBeenCalled();
+    expect(menuItems().map((item) => item.dataset.stage)).toEqual([
+      'balanced',
+      'learn',
+      'compare',
+      'choose',
+    ]);
+    expect(menuItems()[0].textContent).toContain('Mixed');
+    expect(menuItems()[0].textContent).toContain('Recommended');
+    expect(menuItems()[1].textContent).toContain('Learn · TOFU');
+    expect(menuItems()[1].textContent).toContain('People learning about a need.');
+    expect(menuItems()[3].textContent).toContain('Best … for small teams');
+    const menu = document.body.querySelector('[data-slot="find-prompts-menu"]')!;
+    expect(menu.textContent).not.toContain('No stage');
+    expect(menu.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();
+  });
+
+  it('writes the list for the stage picked, and a third of each for Mixed', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [staged(9, 'learn')],
+    });
+    await render(2);
+    await act(async () => findPrompts().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'learn')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'learn');
+    expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Learn · TOFU');
+
+    await act(async () => findPrompts().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'balanced')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'balanced');
+    expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed');
+  });
+
+  it('shows no stage label or filter while no suggestion has a stage', async () => {
+    await render(2);
+    expect(container.querySelector('li [data-stage]')).toBeNull();
+    expect(stageFilter()).toBeNull();
+  });
+
+  it('labels each suggestion with its stage, and narrows the list to one stage', async () => {
+    actions.getPromptSuggestions.mockResolvedValueOnce({
+      ok: true,
+      suggestions: [staged(1, 'learn'), staged(2, 'choose'), staged(3, null)],
+      stale: false,
+    });
+    await render(0);
+    expect(
+      [...rows()].map((row) => row.querySelector('[data-stage]')?.textContent ?? null),
+    ).toEqual(['Learn · TOFU', 'Choose · BOFU', null]);
+    expect(stageFilter()?.textContent).toContain('All stages');
+
+    await pick(stageFilter()!);
+    const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+    expect(options.map((o) => o.textContent)).toEqual([
+      'All stages3',
+      'Learn · TOFU1',
+      'Compare · MOFU0',
+      'Choose · BOFU1',
+    ]);
+    const choose = options[3];
+    await act(async () => {
+      choose.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await pick(choose);
+    expect([...rows()].map((row) => row.textContent)).toHaveLength(1);
+    expect(rows()[0].textContent).toContain('Prompt 2');
   });
 });

@@ -177,6 +177,23 @@ afterEach(() => {
 });
 
 describe('PromptPositionsSheet', () => {
+  it('shows the work status in the header, to set there for an admin or manager', async () => {
+    const onWorkStatusChange = vi.fn();
+    await open('7d', { workStatus: 'todo', onWorkStatusChange });
+    await act(async () => {});
+    const chip = document.querySelector('[data-work-status] [aria-label="Set work status"]');
+    expect(chip?.textContent).toBe('To do');
+  });
+
+  it('shows a set status only, and nothing without one, for anyone else', async () => {
+    await open('7d', { workStatus: 'done' });
+    await act(async () => {});
+    expect(document.querySelector('[data-work-status]')?.textContent).toBe('Done');
+    await open('7d', { workStatus: null });
+    await act(async () => {});
+    expect(document.querySelector('[data-work-status]')).toBeNull();
+  });
+
   it('links to the AI answers behind the positions, on the prompt page', async () => {
     await open();
     const link = [...document.querySelectorAll('a')].find(

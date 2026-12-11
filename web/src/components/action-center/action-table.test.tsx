@@ -475,3 +475,16 @@ describe('ActionTable proof tags (Proof Engine PR 3)', () => {
     expect(container.querySelector('[data-proof-tag]')).toBeNull();
   });
 });
+
+describe("on the list's card (owner, 11 Dec 2026)", () => {
+  it('scrolls its rows inside the card under a header that stays, with no frame of its own', () => {
+    render({ actions: [action] });
+    const scroller = container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(container.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+    expect(container.querySelector('[data-slot="action-table"]')!.className).not.toContain(
+      'border',
+    );
+  });
+});

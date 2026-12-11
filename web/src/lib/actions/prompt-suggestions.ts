@@ -23,6 +23,7 @@ import {
 import { NO_TOPICS, NO_TOPICS_MESSAGE } from '@/lib/topics-required';
 import { PROMPT_TEXT_MAX, cleanPromptText } from '@/lib/prompt-text';
 import { businessHubEnabled } from '@/lib/business-hub/flag';
+import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
   linkSuggestionsToTopic,
   readBrandTopics,
@@ -44,6 +45,11 @@ export interface PromptSuggestion {
   relevance: number | null;
   source: PromptSuggestionSource;
   sourceData: SuggestionSourceData | null;
+  /**
+   * The funnel stage it was written for, when New prompts asked one
+   * (00608); null or absent for one written without.
+   */
+  funnelStage?: FunnelStage | null;
   status: 'new' | 'added' | 'dismissed';
   generatedAt: string;
   expiresAt: string;
@@ -60,6 +66,7 @@ interface SuggestionRow {
   relevance?: number | null;
   source: PromptSuggestionSource;
   source_data: SuggestionSourceData | null;
+  funnel_stage?: string | null;
   status: 'new' | 'added' | 'dismissed';
   generated_at: string;
   expires_at: string;
@@ -77,6 +84,7 @@ function mapRow(row: SuggestionRow): PromptSuggestion {
     relevance: row.relevance ?? null,
     source: row.source,
     sourceData: row.source_data ?? null,
+    funnelStage: parseFunnelStage(row.funnel_stage) ?? null,
     status: row.status,
     generatedAt: row.generated_at,
     expiresAt: row.expires_at,
@@ -162,11 +170,14 @@ export type RefreshPromptSuggestionsResult =
  * or an outage read as React's #441. A brand with no topic yet gets
  * `no_topics`, before anything is generated: suggestions are prompts, which
  * are grouped under topics. `language`, a code picked on the page, is the
- * one they are written in; without it, the brand's.
+ * one they are written in; without it, the brand's. `stage`, picked from
+ * New prompts' menu, is the funnel stage they are written for (or
+ * "balanced"); without it, every stage mixed, as before.
  */
 export async function refreshPromptSuggestions(
   brandId: string,
   language?: string,
+  stage?: SuggestionStage,
 ): Promise<RefreshPromptSuggestionsResult> {
   const supabase = await createClient();
   const {
@@ -180,7 +191,8 @@ export async function refreshPromptSuggestions(
         Authorization: `Bearer ${session.access_token}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(language ? { language } : {}),
+      // Each left out when not picked: JSON drops what is undefined.
+      body: JSON.stringify({ language: language || undefined, stage }),
     });
     if (!res.ok) {
       // Read once: no_topics is this route's own, the rest are the API's shared failures.
@@ -369,9 +381,13 @@ async function promptTarget(
   return { promptSetId: ps.id, platforms, models };
 }
 
-/** The columns an accepted suggestion is read with: its prompt, topic and where it came from. */
+/**
+ * The columns an accepted suggestion is read with: its prompt, topic, where
+ * it came from and the funnel stage it was written for (00608), which the
+ * prompt keeps (00610).
+ */
 const ACCEPT_COLUMNS =
-  'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at';
+  'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at, funnel_stage';
 
 /**
  * Where a prompt accepted from this row came from (prompts.source_data,
@@ -459,6 +475,7 @@ export async function acceptSuggestion(
     text: edited ?? row.suggested_text,
     category: topic.category,
     sourceData: sourceOfRow(row),
+    funnelStage: parseFunnelStage(row.funnel_stage as string | null),
   });
   if ('error' in result) {
     // A topic made for a prompt that wasn't added would sit empty.
@@ -562,6 +579,7 @@ export async function trackSuggestions(
       text: edits.get(id) ?? (row.suggested_text as string),
       category: topic.category,
       sourceData: sourceOfRow(row),
+      funnelStage: parseFunnelStage(row.funnel_stage as string | null),
     });
     if ('error' in result) {
       if (topic.madeTopicId) await supabase.from('topics').delete().eq('id', topic.madeTopicId);

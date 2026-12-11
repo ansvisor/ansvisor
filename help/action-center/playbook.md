@@ -4,8 +4,8 @@ route: /dashboard/action-center/playbook
 keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -19,7 +19,9 @@ Before the playbook starts, a dark card with a gold dot shows the 14-day road ma
 
 ## The goal card
 
-Once started, the goal shows on a dark card with a gold dot, as **Your next goal** does on Visibility and Competitors: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**. Admins and managers can **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
+Once started, the goal shows on a short dark card with a gold dot, as **Your next goal** does on Visibility and Competitors: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**.
+
+Under the goal, admins and managers see your site type's goals as small buttons with one or two words each, such as **Comparisons**. A star marks the one Ansvisor recommends. Point at a button to see the goal's full name, what it is about and, on the recommended one, why. Press one to **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
 
 ## Looking at the goals again
 

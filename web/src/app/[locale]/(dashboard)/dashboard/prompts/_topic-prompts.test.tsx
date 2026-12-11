@@ -246,7 +246,7 @@ describe('Generate by topic — picking topics', () => {
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
       ['Coffee', 'Tea', 'Mugs'],
-      { count: 10, brandId: 'b1' },
+      { count: 10, brandId: 'b1', stage: 'balanced' },
     );
     // Ten a topic to review, and Regenerate asks for ten again.
     expect(reviewBoxes()).toHaveLength(30);
@@ -254,8 +254,74 @@ describe('Generate by topic — picking topics', () => {
       'Up to 10 new prompts for each topic you picked, none repeating what it already tracks.',
     );
     await act(async () => button('Regenerate')!.click());
-    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({ count: 10, brandId: 'b1' });
+    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({
+      count: 10,
+      brandId: 'b1',
+      stage: 'balanced',
+    });
     expect(reviewBoxes()).toHaveLength(30);
+  });
+
+  it('asks for the funnel stage picked, Mixed to start, and labels each prompt with its stage', async () => {
+    setup.generatePromptsFromTopics.mockImplementation(
+      async (_brand: unknown, topics: string[], options?: { count?: number }) => ({
+        topicPrompts: topics.map((name) => ({
+          topic: name,
+          prompts: Array.from({ length: options?.count ?? 5 }, (_, i) => `${name} idea ${i + 1}`),
+          stages: ['learn', 'compare', 'compare', 'choose', 'choose'],
+        })),
+      }),
+    );
+    await render();
+    const stageButtons = () => [
+      ...(dialog()?.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="topic-prompts-stage"] [aria-pressed]',
+      ) ?? []),
+    ];
+    // No stage-less choice: Mixed first and picked, then each stage alone.
+    expect(stageButtons().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['Mixed', 'true'],
+      ['Learn · TOFU', 'false'],
+      ['Compare · MOFU', 'false'],
+      ['Choose · BOFU', 'false'],
+    ]);
+    expect(dialog()!.textContent).toContain('An equal share of each stage');
+    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Mixed');
+
+    await act(async () => stageButtons()[1].click());
+    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Learn · TOFU');
+    await act(async () => stageButtons()[0].click());
+    await act(async () => generateButton()!.click());
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      ['Coffee', 'Tea', 'Mugs'],
+      { count: 5, brandId: 'b1', stage: 'balanced' },
+    );
+    // Each prompt wears its stage, and the list says how they fell.
+    const firstTopic = review()!.querySelectorAll('ul')[0];
+    expect(
+      [...firstTopic.querySelectorAll('li [data-stage]')].map((badge) => badge.textContent),
+    ).toEqual(['Learn', 'Compare', 'Compare', 'Choose', 'Choose']);
+    expect(review()!.querySelector('[data-stage-mix]')?.textContent).toBe(
+      '15 prompts:Learn · 3Compare · 6Choose · 6',
+    );
+    // Regenerate asks for the same stage.
+    await act(async () => button('Regenerate')!.click());
+    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({
+      count: 5,
+      brandId: 'b1',
+      stage: 'balanced',
+    });
+    // Added, each prompt keeps its stage (prompts.funnel_stage, 00610).
+    await act(async () => button('Add selected (15)')!.click());
+    const rows = promptActions.importPrompts.mock.calls[0][1];
+    expect(rows.slice(0, 5).map((r: { funnelStage?: string }) => r.funnelStage)).toEqual([
+      'learn',
+      'compare',
+      'compare',
+      'choose',
+      'choose',
+    ]);
   });
 
   it('says what the prompts asked for would use of the prompt locations left', async () => {
@@ -300,7 +366,7 @@ describe('Generate by topic — picking topics', () => {
       },
       ['Coffee', 'Tea'],
       // For the brand: the API reads its topics' tracked prompts.
-      { count: 5, brandId: 'b1' },
+      { count: 5, brandId: 'b1', stage: 'balanced' },
     );
     // The picker closes; the prompts wait for review where the suggestions are.
     expect(dialog()).toBeNull();

@@ -175,6 +175,8 @@ describe('the new brand page', () => {
     expect(suggestTopics.mock.calls[0][0].siteType).toBeUndefined();
     await clickButton('Looks good');
     expect(generatePromptsFromTopics.mock.calls[0][0]).toMatchObject({ siteType: 'ecommerce' });
+    // Mixed, as on sign-up: a third of each funnel stage (owner, 11 Dec 2026).
+    expect(generatePromptsFromTopics.mock.calls[0][2]).toEqual({ stage: 'balanced' });
   });
 
   it('goes on to the topics when the detection fails', async () => {

@@ -291,3 +291,38 @@ describe('detectSiteType', () => {
     await expect(detectSiteType('b1')).rejects.toBeInstanceOf(SetupDailyLimitError);
   });
 });
+
+describe('generatePromptsFromTopics at a funnel stage', () => {
+  it('asks for the stage picked, and reads each prompt’s stage', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        topicPrompts: [
+          { topic: 'coffee', prompts: ['a', 'b', 'c'], stages: ['learn', 'choose', 'bofu'] },
+        ],
+      }),
+    });
+    const { topicPrompts } = await generatePromptsFromTopics(
+      { brandName: 'Acme', description: '', website: '', language: 'en' },
+      ['coffee'],
+      { count: 5, brandId: 'b1', stage: 'balanced' },
+    );
+    expect(sent()).toMatchObject({ count: 5, brandId: 'b1', stage: 'balanced' });
+    expect(topicPrompts).toEqual([
+      { topic: 'coffee', prompts: ['a', 'b', 'c'], stages: ['learn', 'choose', null] },
+    ]);
+  });
+
+  it('asks no stage when none is picked, and reads none back', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ topicPrompts: [{ topic: 'coffee', prompts: ['a'] }] }),
+    });
+    const { topicPrompts } = await generatePromptsFromTopics(
+      { brandName: 'Acme', description: '', website: '', language: 'en' },
+      ['coffee'],
+    );
+    expect(sent()).not.toHaveProperty('stage');
+    expect(topicPrompts).toEqual([{ topic: 'coffee', prompts: ['a'] }]);
+  });
+});

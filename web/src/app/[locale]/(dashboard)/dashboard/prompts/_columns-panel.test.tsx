@@ -79,32 +79,37 @@ afterEach(() => {
 });
 
 describe('ColumnsPanel', () => {
-  it('shows every column on by default, and saves a hidden one for the person', async () => {
+  it('shows every column but Work on by default, and saves a hidden one for the person', async () => {
     await open();
-    expect(container.textContent).toContain('Columns · 12');
+    expect(container.textContent).toContain('Columns · 13');
+    const work = item('Work').querySelector('[role="checkbox"]') as HTMLElement;
+    expect(work.getAttribute('aria-checked')).toBe('false');
+    expect(item('Platforms').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
+      'true',
+    );
     expect(document.body.textContent).toContain('Saved for you only.');
     const competition = item('Competition').querySelector('[role="checkbox"]') as HTMLElement;
     expect(competition.getAttribute('aria-checked')).toBe('true');
     await act(async () => competition.click());
-    expect(views.mine?.hidden).toEqual(['competition']);
-    expect(container.textContent).toContain('Columns · 11');
+    expect(views.mine?.hidden).toEqual(['work', 'competition']);
+    expect(container.textContent).toContain('Columns · 12');
     // Saved once, a moment after the last change.
     expect(actions.savePromptTableView).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['competition'] },
+      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'competition'] },
       'mine',
     );
   });
 
   it('moves a column with its arrows', async () => {
     await open();
-    const up = document.querySelector('button[aria-label="Move Status up"]') as HTMLButtonElement;
+    const up = document.querySelector('button[aria-label="Move Stage up"]') as HTMLButtonElement;
     await act(async () => up.click());
-    expect(views.mine?.order.slice(0, 2)).toEqual(['status', 'topic']);
+    expect(views.mine?.order.slice(0, 2)).toEqual(['stage', 'topic']);
     expect(
-      (document.querySelector('button[aria-label="Move Status up"]') as HTMLButtonElement).disabled,
+      (document.querySelector('button[aria-label="Move Stage up"]') as HTMLButtonElement).disabled,
     ).toBe(true);
   });
 

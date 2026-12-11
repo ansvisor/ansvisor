@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
@@ -76,11 +76,19 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
 import { CompetitionBars } from '@/components/ui/competition-bars';
-import { WorkStatusBadge } from '@/components/prompts/work-status';
+import { WORK_STATUS_ORDER, WorkStatusBadge } from '@/components/prompts/work-status';
+import {
+  AIProviderAvatar,
+  getAIProviderDisplayName,
+  resolveAIProvider,
+  type AIProviderKey,
+} from '@/components/ai-provider-avatar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
@@ -93,6 +101,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { setPromptWorkStatus, type PromptWorkStatus } from '@/lib/actions/prompt-workflow';
@@ -123,6 +134,8 @@ import {
   RotateCw,
   MessageSquareText,
   Sparkles,
+  Check,
+  ListChecks,
 } from 'lucide-react';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
@@ -255,6 +268,13 @@ import {
   visibleColumns,
   type PromptColumnId,
 } from '@/lib/prompt-table-columns';
+import { stageOfIntent } from '@/lib/funnel-stages';
+import {
+  STAGE_FILTERS,
+  matchesStage,
+  stageSummaries,
+  type StageFilter,
+} from '@/lib/prompt-stage-filter';
 import {
   awaitsFirstAnswers,
   matrixLocations,
@@ -2473,6 +2493,7 @@ export default function PromptsPage() {
                   improvingRead?.brandId === activeBrandId ? improvingRead.byPrompt : NO_IMPROVING
                 }
                 volumesPending={volumesState === 'loading'}
+                volumesAnalyzing={analyzing}
                 // Location, in the table's filter row: for a brand tracked in more than one.
                 // Until the brand's locations are read, a brand whose prompts
                 // track more than one keeps the filter's place.
@@ -2484,7 +2505,7 @@ export default function PromptsPage() {
                       onChange={setRegionFilter}
                     />
                   ) : regionsFor !== activeBrandId && matrixLocations(allPrompts).length > 1 ? (
-                    <Skeleton data-location-filter-pending className="h-8 w-44" />
+                    <Skeleton data-location-filter-pending className="h-8 w-32" />
                   ) : null
                 }
                 // The status line's quiet notes: the plan's prompt locations
@@ -3100,6 +3121,83 @@ function dotDetail(
   return d.avg !== null ? t('dot.withAverage', { label, avg: d.avg.toFixed(1) }) : label;
 }
 
+/** The platforms the Platforms cell shows first, in this order; others follow. */
+const PLATFORM_MARK_ORDER: readonly AIProviderKey[] = [
+  'openai',
+  'google',
+  'googleAio',
+  'googleAiMode',
+  'perplexity',
+  'copilot',
+  'anthropic',
+  'xai',
+  'meta',
+];
+/** The logos a Platforms cell shows before "+N more". */
+const PLATFORM_MARKS_SHOWN = 3;
+
+/** A prompt's platforms, one per engine, in PLATFORM_MARK_ORDER. */
+function platformMarks(platforms: readonly string[]): AIProviderKey[] {
+  const rank = (p: AIProviderKey) => {
+    const i = PLATFORM_MARK_ORDER.indexOf(p);
+    return i === -1 ? PLATFORM_MARK_ORDER.length : i;
+  };
+  return [...new Set(platforms.map((id) => resolveAIProvider(id, id)))].sort(
+    (a, b) => rank(a) - rank(b),
+  );
+}
+
+/**
+ * The Platforms cell: the AI platforms a prompt is tracked on, as their logos
+ * in the text's colour (black on light, white on dark), one per engine; hovering
+ * a logo names it. Small and on one line, so rows line up: past three, "+N more"
+ * lists the rest on hover (owner, 2026-12-11).
+ */
+function PlatformMarks({ platforms }: { platforms: readonly string[] }) {
+  const t = useTranslations('prompts.table');
+  const providers = platformMarks(platforms);
+  if (providers.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  const shown = providers.slice(0, PLATFORM_MARKS_SHOWN);
+  const rest = providers.slice(PLATFORM_MARKS_SHOWN);
+  return (
+    <div data-platforms className="inline-flex flex-nowrap items-center gap-1.5">
+      {shown.map((provider) => (
+        <AIProviderAvatar key={provider} provider={provider} plain className="h-3 w-3" />
+      ))}
+      {rest.length > 0 && (
+        <Tooltip>
+          <TooltipTrigger
+            delay={150}
+            closeDelay={0}
+            render={
+              <button
+                type="button"
+                data-platforms-more
+                aria-label={t('morePlatformsLabel', {
+                  names: rest.map(getAIProviderDisplayName).join(', '),
+                })}
+                className="cursor-default rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              />
+            }
+          >
+            {t('morePlatforms', { count: rest.length })}
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <ul className="space-y-1">
+              {rest.map((provider) => (
+                <li key={provider} className="flex items-center gap-1.5">
+                  <AIProviderAvatar provider={provider} plain className="h-3 w-3" />
+                  {getAIProviderDisplayName(provider)}
+                </li>
+              ))}
+            </ul>
+          </TooltipContent>
+        </Tooltip>
+      )}
+    </div>
+  );
+}
+
 /** How long a row deleted from its menu can be restored (PROMPT-006). */
 const DELETE_UNDO_MS = 10_000;
 
@@ -3117,6 +3215,8 @@ function RowActionsMenu({
   brandId,
   onEdit,
   onToggleActive,
+  workStatus,
+  onWorkStatusChange,
   onImprove,
   onSuggestContent,
   onOpenSuggestion,
@@ -3130,6 +3230,9 @@ function RowActionsMenu({
   brandId: string;
   onEdit: () => void;
   onToggleActive: () => void;
+  /** The prompt's work status, set from its own submenu (the Work column starts hidden). */
+  workStatus: PromptWorkStatus | null;
+  onWorkStatusChange: (status: PromptWorkStatus | null) => void;
   onImprove: () => void;
   /** One content opportunity for this prompt (PROMPT-006). */
   onSuggestContent: () => void;
@@ -3149,6 +3252,7 @@ function RowActionsMenu({
   const tWaiting = useTranslations('prompts.waiting');
   const tSheet = useTranslations('prompts.positionsSheet');
   const tMenu = useTranslations('prompts.rowMenu');
+  const tWork = useTranslations('prompts.workStatus');
   const tCommon = useTranslations('common');
   const router = useRouter();
   // With the month's quota used up, or without an active plan, a prompt that
@@ -3198,6 +3302,26 @@ function RowActionsMenu({
               ? tWaiting('track')
               : tMenu('resume')}
         </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="gap-2">
+            <ListChecks className="h-3.5 w-3.5" />
+            {tWork('setLabel')}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {[...WORK_STATUS_ORDER, null].map((s) => (
+              <DropdownMenuItem
+                key={s ?? 'none'}
+                className="gap-2"
+                onClick={() => onWorkStatusChange(s)}
+              >
+                <Check
+                  className={cn('h-3.5 w-3.5', workStatus === s ? 'opacity-100' : 'opacity-0')}
+                />
+                {s ? tWork(s) : tWork('none')}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuItem className="gap-2" onClick={onImprove}>
           <TrendingUp className="h-3.5 w-3.5" />
           {tMenu('improve')}
@@ -3369,6 +3493,7 @@ function AllPromptsTab({
   onTableViewsChange,
   improvingSeed,
   volumesPending,
+  volumesAnalyzing = false,
   locationFilter,
   notices,
   trackNow,
@@ -3417,6 +3542,11 @@ function AllPromptsTab({
   improvingSeed: Record<string, ImprovingAction>;
   /** The volumes aren't in yet: Volume and Competition wait in their cells. */
   volumesPending: boolean;
+  /**
+   * A volume analysis is running (Analyze, or a new brand's first check):
+   * the cells it is filling in say their figures are on their way.
+   */
+  volumesAnalyzing?: boolean;
   /** The page's Location filter, in the filter row; null when there is one location. */
   locationFilter?: React.ReactNode;
   /**
@@ -3464,6 +3594,11 @@ function AllPromptsTab({
   const tManagers = useTranslations('managersOnly');
   const failureToast = useFailureToast();
   const tPrompts = useTranslations('prompts');
+  const tVolumes = useTranslations('prompts.volumeInsights');
+  // The active prompts a running analysis is filling in: their Volume and
+  // Competition cells say the figures are on their way, not a dash.
+  const volumeOnItsWay = (p: Prompt) =>
+    volumesAnalyzing && p.isActive && !volumeByPromptId.has(p.id);
   // One tooltip for every prompt and topic the table cuts short.
   const fullText = useMemo(() => createClampedTextHandle(), []);
   const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
@@ -3476,6 +3611,8 @@ function AllPromptsTab({
   const tErrors = useTranslations('prompts.errors');
   const serverError = useServerErrorText();
   const tPerformance = useTranslations('prompts.performance');
+  const tStage = useTranslations('prompts.stage');
+  const tFunnel = useTranslations('insights.funnel');
   const tStatus = useTranslations('prompts.status');
   const tWaiting = useTranslations('prompts.waiting');
   const statusLabel = (value: PromptStatusFilter) =>
@@ -3504,6 +3641,9 @@ function AllPromptsTab({
   // the brand's shared one, else today's. Read with the rows, so the table
   // opens on them.
   const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand));
+  // The Improve link sits in the Work cell; with Work hidden (the default),
+  // under the prompt's position, whose panel it opens.
+  const workShown = columns.includes('work');
   const tLocations = useTranslations('prompts.locations');
   const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
@@ -3950,6 +4090,8 @@ function AllPromptsTab({
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
   // Where the brand stands in each prompt's answers: Best, Good, Late, Missing.
   const [performanceFilter, setPerformanceFilter] = useState<PerformanceFilter>('all');
+  // The funnel stage by each prompt's intent: Learn (TOFU), Compare (MOFU), Choose (BOFU).
+  const [stageFilter, setStageFilter] = useState<StageFilter>('all');
   // Custom tags (#2151): all prompts, or only those carrying one.
   // Custom tags (#2151, #2378): any set of them, all or any matching.
   const [tagFilter, setTagFilter] = useState<string[]>([]);
@@ -3984,10 +4126,14 @@ function AllPromptsTab({
     [positionsRange],
   );
   // A brand switch or reload that drops the prompt must not leave its panel up.
-  const openPositions = useMemo(() => {
-    const p = positionsId ? prompts.find((row) => row.id === positionsId) : undefined;
-    return p ? { id: p.id, text: p.text } : null;
-  }, [positionsId, prompts]);
+  const positionsRow = useMemo(
+    () => (positionsId ? prompts.find((row) => row.id === positionsId) : undefined),
+    [positionsId, prompts],
+  );
+  const openPositions = useMemo(
+    () => (positionsRow ? { id: positionsRow.id, text: positionsRow.text } : null),
+    [positionsRow],
+  );
   // Adjust-state-during-render (as in usePagination): clear the id once the
   // list has loaded without it, so the URL drops it too.
   if (!loading && positionsId && !openPositions) setPositionsId(null);
@@ -4165,20 +4311,69 @@ function AllPromptsTab({
     if (live.length !== tagFilter.length) setTagFilter(live);
   }
 
+  // Each prompt's funnel stage, by the intent its volume analysis read. Until
+  // then, the stage it was written for, when it came from a staged suggestion,
+  // By topic or setup (00610); else none.
+  const stageOf = useCallback(
+    (p: Prompt) => stageOfIntent(volumeByPromptId.get(p.id)?.intent) ?? p.funnelStage ?? null,
+    [volumeByPromptId],
+  );
+  // The two menus count for each other: Performance out of the stage picked,
+  // the stages out of the performance picked.
+  const staged = useMemo(
+    () =>
+      stageFilter === 'all'
+        ? searched
+        : searched.filter((p) => matchesStage(stageOf(p), stageFilter)),
+    [searched, stageFilter, stageOf],
+  );
+  const stageSummary = useMemo(
+    () =>
+      stageSummaries(
+        performanceFilter === 'all'
+          ? searched
+          : searched.filter((p) => positions[p.id]?.performance === performanceFilter),
+        stageOf,
+        // A prompt with no answers in the range shows a dash, so it isn't averaged in.
+        (p) => (visibility[p.id] ? (visibility[p.id].score ?? 0) : null),
+      ),
+    [searched, performanceFilter, positions, stageOf, visibility],
+  );
+  const stageName = (stage: StageFilter) =>
+    stage === 'all' || stage === 'none'
+      ? tStage(stage)
+      : tFunnel('stageLabel', {
+          name: tFunnel(`stage.${stage}.name`),
+          code: tFunnel(`stage.${stage}.code`),
+        });
+  // The trigger names the choice; the menu adds its prompts and their average
+  // visibility, which wait for the volumes: until then no prompt has a stage.
+  const stageItems = STAGE_FILTERS.map((value) => ({ value, label: stageName(value) }));
+  const stageNumbers = (value: StageFilter) => {
+    if (volumesPending) return null;
+    const { count, visibility: average } = stageSummary[value];
+    return average === null || value === 'all' || value === 'none'
+      ? format.number(count)
+      : tStage('summary', {
+          count: format.number(count),
+          visibility: format.number(average, { maximumFractionDigits: 0 }),
+        });
+  };
+
   const performanceCounts = useMemo(() => {
     const counts: Record<PerformanceFilter, number> = {
-      all: searched.length,
+      all: staged.length,
       best: 0,
       good: 0,
       late: 0,
       missing: 0,
     };
-    for (const p of searched) {
+    for (const p of staged) {
       const performance = positions[p.id]?.performance;
       if (performance) counts[performance] += 1;
     }
     return counts;
-  }, [searched, positions]);
+  }, [staged, positions]);
   // The menu's options, each with its count, as the old "Late or missing · N" read.
   const performanceItems = PERFORMANCE_FILTERS.map((value) => ({
     value,
@@ -4194,8 +4389,8 @@ function AllPromptsTab({
   const filtered = useMemo(() => {
     const list =
       performanceFilter === 'all'
-        ? [...searched]
-        : searched.filter((p) => positions[p.id]?.performance === performanceFilter);
+        ? [...staged]
+        : staged.filter((p) => positions[p.id]?.performance === performanceFilter);
     if (latenessOrder) {
       // Equally far behind: the more visible prompt first, as the table opens.
       const score = (p: Prompt) => visibility[p.id]?.score ?? 0;
@@ -4224,7 +4419,7 @@ function AllPromptsTab({
     // on Insights opens this table to show them.
     return isAllPromptsSortKey(rawSort) ? sorted : newFirst(sorted, now);
   }, [
-    searched,
+    staged,
     performanceFilter,
     latenessOrder,
     rawSort,
@@ -4241,7 +4436,7 @@ function AllPromptsTab({
   // changes the visible row set (search text, sort column, sort direction, work
   // status filter) so usePagination jumps back to page 0 automatically when
   // any filter or sort changes — satisfying the issue's acceptance criteria.
-  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${activeSort}::${dir}`;
+  const promptsResetKey = `${search}::${statusFilter}::${workFilter}::${performanceFilter}::${stageFilter}::${activeSort}::${dir}`;
   // From every row, pending deletes included, so the title agrees with the
   // usage cards until a delete actually lands after its Undo window.
   const statusCounts = useMemo(() => countByStatus(allRows, now), [allRows, now]);
@@ -4368,9 +4563,19 @@ function AllPromptsTab({
   // The columns, by id, in today's order; the view picks and orders them (PROMPT-015a).
   const headCells: Record<PromptColumnId, React.ReactNode> = {
     topic: <TableHead key="topic">{tColumns('labels.topic')}</TableHead>,
+    stage: (
+      <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
+        {tColumns('labels.stage')}
+      </ColHead>
+    ),
     status: (
       <ColHead key="status" className="text-center" tooltip={tTips('status')}>
         {tColumns('labels.status')}
+      </ColHead>
+    ),
+    platforms: (
+      <ColHead key="platforms" tooltip={tTips('platforms')}>
+        {tColumns('labels.platforms')}
       </ColHead>
     ),
     work: (
@@ -4495,7 +4700,9 @@ function AllPromptsTab({
           filter's note and, at the right, the prompts missing volume and
           competition. The line sits apart from the filters, with the table. */}
       <CardHeader className="gap-2 pb-2">
-        <div className="flex flex-wrap items-center gap-2" data-filter-row>
+        {/* 6px apart, so the filters, Columns and Prompt öner fit one line at
+            1440px with the menu open (owner, 12 Dec 2026). */}
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2" data-filter-row>
           <div
             role="group"
             aria-label={tLocations('view')}
@@ -4524,11 +4731,9 @@ function AllPromptsTab({
             onValueChange={(v) => onStatusFilterChange((v as PromptStatusFilter | null) ?? 'all')}
             items={STATUS_FILTERS.map((value) => ({ value, label: statusLabel(value) }))}
           >
-            <SelectTrigger
-              // "Waiting for a spot" needs the room.
-              className="h-8 w-40 text-xs"
-              aria-label={tStatus('label')}
-            >
+            {/* Each filter is as wide as its choice (owner, 12 Dec 2026), so
+                Columns and Prompt öner fit on the filters' row. */}
+            <SelectTrigger className="h-8 text-xs" aria-label={tStatus('label')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -4545,7 +4750,7 @@ function AllPromptsTab({
               value={workFilter}
               onValueChange={(v) => setWorkFilter((v as typeof workFilter) ?? 'all')}
             >
-              <SelectTrigger className="h-8 w-32 text-xs">
+              <SelectTrigger className="h-8 text-xs">
                 <SelectValue placeholder={tPrompts('workFilter.all')}>
                   {(value) =>
                     tPrompts(WORK_FILTER_LABELS[(value as string) ?? 'all'] ?? 'workFilter.all')
@@ -4575,7 +4780,7 @@ function AllPromptsTab({
             items={performanceItems}
           >
             <SelectTrigger
-              className="h-8 w-32 text-xs"
+              className="h-8 text-xs"
               aria-label={tPerformance('label')}
               title={tPerformance('title')}
             >
@@ -4589,16 +4794,47 @@ function AllPromptsTab({
               ))}
             </SelectContent>
           </Select>
-          {/* Search gives up its width first, so Columns stays on the row. */}
-          <div className="relative min-w-28 max-w-60 flex-1">
-            <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder={tCommon('searchPrompts')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-8 h-8 text-xs"
-            />
-          </div>
+          <Select
+            value={stageFilter}
+            onValueChange={(v) => setStageFilter((v as StageFilter | null) ?? 'all')}
+            items={stageItems}
+          >
+            <SelectTrigger
+              className="h-8 text-xs"
+              aria-label={tFunnel('filter')}
+              title={tStage('title')}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {stageItems.map((item) => (
+                <Fragment key={item.value}>
+                  {item.value === 'none' && <SelectSeparator />}
+                  <SelectItem
+                    value={item.value}
+                    title={
+                      item.value === 'all'
+                        ? undefined
+                        : item.value === 'none'
+                          ? tStage('noneHint')
+                          : tFunnel(`stage.${item.value}.hint`)
+                    }
+                  >
+                    <span>{item.label}</span>
+                    {stageNumbers(item.value) !== null && (
+                      <span
+                        data-stage-numbers
+                        className="ms-auto ps-4 text-xs text-muted-foreground tabular-nums"
+                      >
+                        {stageNumbers(item.value)}
+                      </span>
+                    )}
+                  </SelectItem>
+                  {item.value === 'all' && <SelectSeparator />}
+                </Fragment>
+              ))}
+            </SelectContent>
+          </Select>
           {layout === 'table' && (
             <ColumnsPanel
               brandId={activeBrandId}
@@ -4628,6 +4864,18 @@ function AllPromptsTab({
               ) : null}
             </Button>
           )}
+          {/* Search last, at the right and wider (owner, 12 Dec 2026): too wide
+              for what's left of the filters' line, it goes under them, and
+              shares that line with Prompt öner when the window is narrower. */}
+          <div data-search className="relative ms-auto w-full sm:w-80">
+            <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              placeholder={tCommon('searchPrompts')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="ps-8 h-8 text-xs"
+            />
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -4829,6 +5077,7 @@ function AllPromptsTab({
             <TableBody>
               {pageRows.map((p) => {
                 const vol = volumeByPromptId.get(p.id);
+                const stage = stageOf(p);
                 const vis = visibility[p.id];
                 const status = promptStatus(p, now);
                 // With no answers (in a location column, or at all), it waits for
@@ -4876,6 +5125,25 @@ function AllPromptsTab({
                       )}
                     </TableCell>
                   ),
+                  stage: (
+                    <TableCell key="stage" className="text-center">
+                      {volumesPending ? (
+                        <Skeleton data-volume-pending className="mx-auto h-4 w-10" />
+                      ) : stage ? (
+                        <span
+                          className="text-xs font-medium text-muted-foreground"
+                          title={tStage('cell', {
+                            stage: stageName(stage),
+                            hint: tFunnel(`stage.${stage}.hint`),
+                          })}
+                        >
+                          {tFunnel(`stage.${stage}.code`)}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                  ),
                   status: (
                     <TableCell key="status" className="text-center">
                       <Badge
@@ -4891,6 +5159,11 @@ function AllPromptsTab({
                       >
                         {statusLabel(status)}
                       </Badge>
+                    </TableCell>
+                  ),
+                  platforms: (
+                    <TableCell key="platforms" className="whitespace-nowrap">
+                      <PlatformMarks platforms={p.platforms} />
                     </TableCell>
                   ),
                   work: (
@@ -4999,6 +5272,14 @@ function AllPromptsTab({
                           ) : (
                             <PositionValue cell={positions[p.id]} vis={vis} />
                           )}
+                          {!workShown && improving[p.id] && (
+                            <div>
+                              <ImprovingLink
+                                action={improving[p.id]}
+                                onOpen={() => openPositionsPanel(p.id, 'improve')}
+                              />
+                            </div>
+                          )}
                         </div>
                         <div className="w-6">
                           {/* Whenever it has answers: a prompt never named is the one to open. */}
@@ -5028,6 +5309,15 @@ function AllPromptsTab({
                           handle={volumeNote}
                           className="text-sm font-semibold"
                         />
+                      ) : volumeOnItsWay(p) ? (
+                        <span
+                          data-volume-analyzing
+                          title={tVolumes('cellAnalyzingHint')}
+                          className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                        >
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          {tVolumes('analyzing')}
+                        </span>
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
@@ -5038,6 +5328,19 @@ function AllPromptsTab({
                       <div className="flex justify-center">
                         {volumesPending ? (
                           <Skeleton data-volume-pending className="h-4 w-10" />
+                        ) : !vol && volumeOnItsWay(p) ? (
+                          // Empty bars, pulsing: the figure is on its way.
+                          <div
+                            data-volume-analyzing
+                            role="img"
+                            aria-label={tVolumes('analyzing')}
+                            title={tVolumes('cellAnalyzingHint')}
+                            className="inline-flex animate-pulse items-center gap-0.5"
+                          >
+                            {Array.from({ length: 5 }, (_, i) => (
+                              <div key={i} className="h-4 w-1 rounded-sm bg-muted-foreground/25" />
+                            ))}
+                          </div>
                         ) : (
                           <CompetitionBars
                             index={vol?.competitionIndex ?? null}
@@ -5177,6 +5480,11 @@ function AllPromptsTab({
                           onToggleActive={guard(() => void toggleActive(p), {
                             action: tActions(p.isActive ? 'pausePrompts' : 'resumePrompts'),
                           })}
+                          workStatus={statusOf(p)}
+                          onWorkStatusChange={guard(
+                            (s: PromptWorkStatus | null) => handleStatusChange(p, s),
+                            { action: tActions('setWorkStatus') },
+                          )}
                           onImprove={() => openPositionsPanel(p.id, 'improve')}
                           onSuggestContent={guard(() => void suggestContent(p), {
                             action: tActions('suggestContent'),
@@ -5223,7 +5531,19 @@ function AllPromptsTab({
           />
         )}
         {filtered.length === 0 &&
-          (performanceFilter !== 'all' && searched.length > 0 ? (
+          (stageFilter !== 'all' && searched.length > 0 && staged.length === 0 ? (
+            // Rows are there, just none at this stage: lead back to them.
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tStage('empty', { stage: stageFilter, label: stageName(stageFilter) })}{' '}
+              <button
+                type="button"
+                onClick={() => setStageFilter('all')}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {tStage('showAll')}
+              </button>
+            </div>
+          ) : performanceFilter !== 'all' && staged.length > 0 ? (
             // Rows are there, just none in this group: lead back to them.
             <div className="py-10 text-center text-sm text-muted-foreground">
               {tPerformance('none', { label: tPerformance(performanceFilter) })}{' '}
@@ -5304,6 +5624,15 @@ function AllPromptsTab({
         brandId={activeBrandId}
         onStartContent={setContentPreset}
         contentSent={contentSent}
+        workStatus={positionsRow ? statusOf(positionsRow) : null}
+        // Admins and managers set it in the header, as from the row menu.
+        onWorkStatusChange={
+          onEditPrompt && positionsRow
+            ? guard((s: PromptWorkStatus | null) => handleStatusChange(positionsRow, s), {
+                action: tActions('setWorkStatus'),
+              })
+            : undefined
+        }
       />
       <NewContentDialog
         open={contentPreset !== null}
