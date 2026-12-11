@@ -4,12 +4,12 @@ route: /dashboard/prompts/suggestions
 keywords: [prompt suggestions, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
 plan: all
-updated: 2026-12-09
-last_checked: 2026-12-08
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/prompts.mdx]
+sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts]
 ---
 **Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it.
 
@@ -23,6 +23,10 @@ Suggestions come from four sources. The sources filter (**All sources**) shows o
 - **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
+
+## Label colours
+
+Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents**, the volume and the goal labels, such as **Capture demand**, stay plain.
 
 ## Your data sources
 

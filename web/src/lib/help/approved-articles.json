@@ -5580,7 +5580,7 @@
         "empty topics from suggestions"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -5589,6 +5589,10 @@
         {
           "heading": "Where suggestions come from",
           "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+        },
+        {
+          "heading": "Label colours",
+          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents**, the volume and the goal labels, such as **Capture demand**, stay plain."
         },
         {
           "heading": "Your data sources",
