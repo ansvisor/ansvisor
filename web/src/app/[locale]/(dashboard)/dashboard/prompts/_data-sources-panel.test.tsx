@@ -125,8 +125,12 @@ describe('DataSourcesPanel — one line (topic suggestions mockup, 2026-12-11)',
     await openDetails();
     expect(details()!.getAttribute('aria-expanded')).toBe('true');
     const groups = [
-      ...container.querySelectorAll(`[id="${details()!.getAttribute('aria-controls')}"] > div`),
+      ...container.querySelectorAll(
+        `[id="${details()!.getAttribute('aria-controls')}"] [data-source-group]`,
+      ),
     ];
+    // Side by side in one row, so the cards line up when they fit.
+    expect(groups[0].parentElement).toBe(groups[1].parentElement);
     expect(
       groups.map((group) => ({
         title: group.querySelector('p')?.textContent,

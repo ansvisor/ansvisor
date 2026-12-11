@@ -372,22 +372,32 @@ export function DataSourcesPanel({
       {/* The sources' cards: those always on, then those to connect. */}
       {open && (
         <div id={detailsId} className="space-y-3 border-t px-4 py-3">
-          {[
-            { title: t('line.alwaysOn'), group: always },
-            { title: t('line.byConnecting'), group: connectable },
-          ]
-            .filter(({ group }) => group.length > 0)
-            .map(({ title, group }) => (
-              <div key={title} className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">{title}</p>
-                {/* As many cards a row as fit at a readable width; the rest wrap. */}
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
-                  {group.map((source) => (
-                    <SourceCard key={source.key} source={source} />
-                  ))}
+          {/* The groups side by side, so the cards sit in one row when they
+              fit (owner, 2026-12-11); a group that doesn't fit goes under. */}
+          <div className="flex flex-wrap gap-3">
+            {[
+              { title: t('line.alwaysOn'), group: always },
+              { title: t('line.byConnecting'), group: connectable },
+            ]
+              .filter(({ group }) => group.length > 0)
+              .map(({ title, group }) => (
+                <div
+                  key={title}
+                  data-source-group
+                  className="min-w-0 space-y-2"
+                  // Each group grows by its cards, so every card is as wide.
+                  style={{ flex: `${group.length} 1 ${group.length * 11}rem` }}
+                >
+                  <p className="text-xs font-medium text-muted-foreground">{title}</p>
+                  {/* As many cards a row as fit at a readable width; the rest wrap. */}
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+                    {group.map((source) => (
+                      <SourceCard key={source.key} source={source} />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+          </div>
           <p className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             <Lock className="size-3 shrink-0" />
             <span className="truncate">{t('secure')}</span>
