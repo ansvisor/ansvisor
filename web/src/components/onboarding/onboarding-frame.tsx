@@ -27,9 +27,13 @@ export function OnboardingFrame({
       <div
         aria-hidden
         inert
-        className="pointer-events-none fixed inset-0 hidden select-none overflow-hidden md:block"
+        className="pointer-events-none fixed inset-0 hidden select-none overflow-hidden bg-background md:block"
       >
-        <div className="h-full w-full scale-[1.02] blur-[3px]">{preview}</div>
+        {/* At the window's own size, never scaled up: a scale that hid the
+            blur's soft edge cut off the menu's left side, its headings with
+            it (owner, 12 Dec 2026). The edge blurs into the page's colour
+            under it, which the menu and the page are within a shade of. */}
+        <div className="h-full w-full blur-[3px]">{preview}</div>
         <div className="absolute inset-0 bg-background/50" />
       </div>
 
