@@ -484,3 +484,32 @@ describe('Growth add-ons through a plan change (00546)', () => {
     expect(await res.json()).toMatchObject({ addOns: { prompts: 1000, brands: 3 } });
   });
 });
+
+describe('GET, a free trial without a card (00582)', () => {
+  /** The trial's subscription after a card was saved for Growth yearly. */
+  const savedForGrowth = (status: string) => ({
+    ...subscription(status, 'year', 239000),
+    metadata: { plan_id: 'growth', no_card_trial: 'true' },
+  });
+
+  it('names the plan its card was saved for with that plan’s price, while it trials', async () => {
+    org.trial_without_card = true;
+    stripeApi.retrieve.mockResolvedValue(savedForGrowth('trialing'));
+    const res = await GET();
+    expect(await res.json()).toMatchObject({
+      planId: 'growth',
+      status: 'trialing',
+      priceAmount: 2390,
+      interval: 'year',
+    });
+  });
+
+  it('names the organization’s plan otherwise', async () => {
+    stripeApi.retrieve.mockResolvedValue(savedForGrowth('trialing'));
+    expect(await (await GET()).json()).toMatchObject({ planId: 'starter' });
+
+    org.trial_without_card = true;
+    stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
+    expect(await (await GET()).json()).toMatchObject({ planId: 'starter' });
+  });
+});

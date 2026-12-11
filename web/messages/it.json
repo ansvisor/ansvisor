@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Prova gratuita · {days, plural, one {# giorno rimanente} other {# giorni rimanenti}} · monitoraggio di {prompts} Prompt su {engines, select, aio {ChatGPT, Gemini e Google AI Overviews} other {ChatGPT e Gemini}}.",
     "bannerWarn": "La tua prova gratuita termina tra {days, plural, one {# giorno} other {# giorni}} ({date}). Avvia il tuo piano per continuare il monitoraggio.",
-    "bannerSaved": "Carta salvata · Starter inizia il {date}. Fino ad allora la prova monitora {prompts} Prompt.",
+    "bannerSaved": "Carta salvata · il tuo piano inizia il {date}. Fino ad allora la prova monitora {prompts} Prompt.",
     "askAdmin": "Per avviare il piano, chiedi a un Amministratore del tuo spazio di lavoro.",
     "startPlan": "Avvia il tuo piano",
     "dialogTitle": "Avvia il tuo piano",
@@ -260,14 +260,14 @@
     "today": "Oggi paghi ${amount}.",
     "todayOffer": "Oggi paghi ${amount}: il primo mese è scontato del 50% (poi ${full} al mese).",
     "startNow": "Avvia {plan} · ${amount} oggi",
-    "saveCard": "Salva solo una carta: Starter inizia al termine della prova",
+    "saveCard": "Salva solo una carta: {plan} inizia al termine della prova",
     "working": "Un momento…",
     "failed": "Qualcosa è andato storto. Riprova tra un momento.",
     "paymentFailed": "Il pagamento non è andato a buon fine. La tua prova continua; prova con un'altra carta.",
     "limitHow": "La tua prova gratuita monitora fino a {prompts} Prompt. Per monitorare questo, metti in pausa un Prompt che ti serve meno o avvia il tuo piano oggi.",
     "result": {
       "started": "Il tuo piano è iniziato. I suoi limiti sono sbloccati.",
-      "saved": "Carta salvata. Starter inizia al termine della tua prova.",
+      "saved": "Carta salvata. Il tuo piano inizia al termine della tua prova.",
       "payment_failed": "La tua carta è stata salvata, ma il pagamento non è andato a buon fine. La tua prova continua."
     }
   },

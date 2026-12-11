@@ -2,30 +2,57 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const stripe = vi.hoisted(() => ({
   subscriptions: { retrieve: vi.fn(), update: vi.fn() },
-  customers: { retrieve: vi.fn() },
+  customers: { retrieve: vi.fn(), update: vi.fn() },
+  checkout: { sessions: { retrieve: vi.fn() } },
 }));
 const org = vi.hoisted(() => ({
   row: {} as Record<string, unknown>,
 }));
 
-vi.mock('@/lib/stripe', () => ({ stripe, priceIdFor: () => 'price_growth_month' }));
+vi.mock('@/lib/stripe', () => ({
+  stripe,
+  priceIdFor: (planId: string, interval: string) => `price_${planId}_${interval}`,
+}));
 vi.mock('@/lib/supabase/admin', () => {
+  // A read ends in single(); a write, the card's claim among them, answers
+  // the organization's row, so the claim holds.
   const chain = {
     select: () => chain,
     update: () => chain,
     eq: () => chain,
+    is: () => chain,
     single: async () => ({ data: org.row }),
+    then: (resolve: (value: unknown) => unknown) => resolve({ data: [{ id: 'org1' }] }),
   };
   return { supabaseAdmin: { from: () => chain } };
 });
 vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: vi.fn() }));
-vi.mock('@/lib/posthog-server', () => ({ capturePostHog: vi.fn() }));
+vi.mock('@/lib/posthog-server', () => ({ capturePostHog: vi.fn(async () => undefined) }));
+vi.mock('./promo-code', () => ({ findPromotionCode: vi.fn(async () => ({ id: 'promo_first' })) }));
 
-const { addCardSessionParams, normalizeChoice, startNoCardPlanNow } =
+const { addCardSessionParams, finishAddCard, startNoCardPlanNow } =
   await import('./no-card-add-card');
+
+/** The trial's subscription: Starter monthly, trialing until its end. */
+const trialSubscription = (status = 'trialing') => ({
+  id: 'sub1',
+  status,
+  trial_end: 1_800_000_000,
+  default_payment_method: null,
+  items: {
+    data: [
+      {
+        id: 'si1',
+        metadata: {},
+        price: { id: 'price_starter_month', metadata: {}, recurring: { interval: 'month' } },
+      },
+    ],
+  },
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
   org.row = {
     id: 'org1',
     stripe_customer_id: 'cus1',
@@ -34,20 +61,20 @@ beforeEach(() => {
     trial_without_card: true,
     no_card_trial_card_at: '2026-12-04T10:00:00Z',
   };
-  stripe.subscriptions.retrieve.mockResolvedValue({
-    id: 'sub1',
-    default_payment_method: null,
-    items: { data: [{ id: 'si1', metadata: {}, price: { id: 'price_starter', metadata: {} } }] },
-  });
+  stripe.subscriptions.retrieve.mockResolvedValue(trialSubscription());
 });
 
 describe('choices', () => {
-  it('starts a saved card as Starter monthly at the end, whatever was asked', () => {
-    expect(normalizeChoice({ planId: 'growth', interval: 'year', start: 'later' })).toEqual({
-      planId: 'starter',
-      interval: 'month',
-      start: 'later',
+  it('keeps the plan and period chosen for a card saved for the trial’s end', () => {
+    const params = addCardSessionParams({
+      customerId: 'cus1',
+      organizationId: 'org1',
+      choice: { planId: 'growth', interval: 'year', start: 'later' },
+      userId: 'u1',
+      appUrl: 'https://app.test',
     });
+    expect(params.metadata).toMatchObject({ plan_id: 'growth', interval: 'year', start: 'later' });
+    expect(params.setup_intent_data?.metadata).toMatchObject({ plan_id: 'growth' });
   });
 
   it('takes the card in a setup-mode Checkout, the choice in its metadata', () => {
@@ -92,7 +119,7 @@ describe('startNoCardPlanNow', () => {
       expect.objectContaining({
         trial_end: 'now',
         payment_behavior: 'error_if_incomplete',
-        items: [{ id: 'si1', price: 'price_growth_month' }],
+        items: [{ id: 'si1', price: 'price_growth_year' }],
       }),
     );
   });
@@ -110,5 +137,97 @@ describe('startNoCardPlanNow', () => {
   it('does nothing for a trial with no saved card', async () => {
     org.row.no_card_trial_card_at = null;
     expect(await startNoCardPlanNow('org1', { planId: 'growth', interval: 'month' })).toBeNull();
+  });
+});
+
+describe('finishAddCard, a card saved for the trial’s end', () => {
+  /** Checkout's finished setup session for `later`, the plan and period in its metadata. */
+  const savedFor = (planId: string, interval: string) =>
+    stripe.checkout.sessions.retrieve.mockResolvedValue({
+      id: 'cs1',
+      mode: 'setup',
+      status: 'complete',
+      customer: 'cus1',
+      setup_intent: { payment_method: 'pm1' },
+      metadata: {
+        no_card_add_card: 'true',
+        organization_id: 'org1',
+        plan_id: planId,
+        interval,
+        start: 'later',
+        user_id: 'u1',
+      },
+    });
+
+  beforeEach(() => {
+    org.row.no_card_trial_card_at = null;
+    stripe.subscriptions.update.mockResolvedValue({ status: 'trialing' });
+  });
+
+  it('switches the trial to Growth monthly, with no proration, the trial left as it is', async () => {
+    savedFor('growth', 'month');
+    expect(await finishAddCard('cs1')).toEqual({ kind: 'saved' });
+    expect(stripe.customers.update).toHaveBeenCalledWith('cus1', {
+      invoice_settings: { default_payment_method: 'pm1' },
+    });
+    expect(stripe.subscriptions.update).toHaveBeenCalledTimes(1);
+    const [id, params] = stripe.subscriptions.update.mock.calls[0];
+    expect(id).toBe('sub1');
+    expect(params).toEqual({
+      default_payment_method: 'pm1',
+      items: [{ id: 'si1', price: 'price_growth_month' }],
+      proration_behavior: 'none',
+      metadata: { plan_id: 'growth' },
+      discounts: [{ promotion_code: 'promo_first' }],
+    });
+    // Never charged now: the trial isn't ended, nor its end moved.
+    expect(params).not.toHaveProperty('trial_end');
+    expect(params).not.toHaveProperty('payment_behavior');
+  });
+
+  it('switches it to Growth yearly with the same trial end, and no first-month offer', async () => {
+    savedFor('growth', 'year');
+    expect(await finishAddCard('cs1')).toEqual({ kind: 'saved' });
+    expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub1', {
+      default_payment_method: 'pm1',
+      items: [{ id: 'si1', price: 'price_growth_year' }],
+      proration_behavior: 'none',
+      trial_end: 1_800_000_000,
+      metadata: { plan_id: 'growth' },
+    });
+  });
+
+  it('leaves the price alone for Starter monthly, the trial’s own', async () => {
+    savedFor('starter', 'month');
+    expect(await finishAddCard('cs1')).toEqual({ kind: 'saved' });
+    expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub1', {
+      default_payment_method: 'pm1',
+      discounts: [{ promotion_code: 'promo_first' }],
+    });
+  });
+
+  it('gives no first-month offer while it is off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
+    savedFor('growth', 'month');
+    await finishAddCard('cs1');
+    expect(stripe.subscriptions.update.mock.calls[0][1]).not.toHaveProperty('discounts');
+  });
+
+  it('switches nothing on a subscription no longer trialing: only the card is saved', async () => {
+    stripe.subscriptions.retrieve.mockResolvedValue(trialSubscription('active'));
+    savedFor('growth', 'year');
+    expect(await finishAddCard('cs1')).toEqual({ kind: 'saved' });
+    const params = stripe.subscriptions.update.mock.calls[0][1];
+    expect(params).toMatchObject({ default_payment_method: 'pm1' });
+    expect(params).not.toHaveProperty('items');
+    expect(params).not.toHaveProperty('metadata');
+  });
+
+  it('touches nothing for a session whose customer is not the organization’s', async () => {
+    savedFor('growth', 'month');
+    org.row.stripe_customer_id = 'cus_other';
+    expect(await finishAddCard('cs1')).toEqual({ kind: 'none' });
+    expect(stripe.customers.update).not.toHaveBeenCalled();
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
   });
 });

@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Ücretsiz deneme · {days, plural, one {# gün} other {# gün}} kaldı · {engines, select, aio {ChatGPT, Gemini ve Google AI Overviews} other {ChatGPT ve Gemini}} üzerinde {prompts} Prompt takip ediliyor.",
     "bannerWarn": "Ücretsiz denemeniz {days, plural, one {# gün} other {# gün}} içinde ({date}) sona eriyor. Takibe devam etmek için planınızı başlatın.",
-    "bannerSaved": "Kart kaydedildi · Starter {date} tarihinde başlıyor. O zamana kadar deneme {prompts} Prompt takip eder.",
+    "bannerSaved": "Kart kaydedildi · Planınız {date} tarihinde başlıyor. O zamana kadar deneme {prompts} Prompt takip eder.",
     "askAdmin": "Planı başlatmak için çalışma alanınızın bir Admin'ine başvurun.",
     "startPlan": "Planınızı başlatın",
     "dialogTitle": "Planınızı başlatın",
@@ -260,14 +260,14 @@
     "today": "Bugün ${amount} ödersiniz.",
     "todayOffer": "Bugün ${amount} ödersiniz: ilk ayınız %50 indirimli (sonrasında ayda ${full}).",
     "startNow": "{plan} planını başlatın · bugün ${amount}",
-    "saveCard": "Yalnızca kart kaydedin: Starter, deneme bitince başlar",
+    "saveCard": "Yalnızca kart kaydedin: {plan}, deneme bitince başlar",
     "working": "Bir saniye…",
     "failed": "Bir sorun oluştu. Biraz sonra tekrar deneyin.",
     "paymentFailed": "Ödeme gerçekleşmedi. Denemeniz devam ediyor; başka bir kart deneyin.",
     "limitHow": "Ücretsiz denemeniz en fazla {prompts} Prompt takip eder. Bunu takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın ya da planınızı bugün başlatın.",
     "result": {
       "started": "Planınız başladı. Limitleri açıldı.",
-      "saved": "Kart kaydedildi. Starter, denemeniz bitince başlar.",
+      "saved": "Kart kaydedildi. Planınız, denemeniz bitince başlar.",
       "payment_failed": "Kartınız kaydedildi ancak ödeme gerçekleşmedi. Denemeniz devam ediyor."
     }
   },

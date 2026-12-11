@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Kostenlose Testversion · noch {days, plural, one {# Tag} other {# Tage}} · {prompts} Prompts werden auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}} getrackt.",
     "bannerWarn": "Ihre kostenlose Testversion endet in {days, plural, one {# Tag} other {# Tagen}} ({date}). Starten Sie Ihren Tarif, um weiter zu tracken.",
-    "bannerSaved": "Karte gespeichert · Starter beginnt am {date}. Bis dahin trackt die Testversion {prompts} Prompts.",
+    "bannerSaved": "Karte gespeichert · Ihr Tarif beginnt am {date}. Bis dahin trackt die Testversion {prompts} Prompts.",
     "askAdmin": "Wenden Sie sich an einen Admin Ihres Workspace, um den Tarif zu starten.",
     "startPlan": "Tarif starten",
     "dialogTitle": "Tarif starten",
@@ -260,14 +260,14 @@
     "today": "Sie zahlen heute ${amount}.",
     "todayOffer": "Sie zahlen heute ${amount}: Ihr erster Monat ist 50 % günstiger (danach ${full} pro Monat).",
     "startNow": "{plan} starten · heute ${amount}",
-    "saveCard": "Nur Karte speichern: Starter beginnt, wenn die Testversion endet",
+    "saveCard": "Nur Karte speichern: {plan} beginnt, wenn die Testversion endet",
     "working": "Einen Moment…",
     "failed": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal.",
     "paymentFailed": "Die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter; versuchen Sie es mit einer anderen Karte.",
     "limitHow": "Ihre kostenlose Testversion trackt bis zu {prompts} Prompts. Um diesen zu tracken, pausieren Sie einen Prompt, den Sie weniger brauchen, oder starten Sie Ihren Tarif noch heute.",
     "result": {
       "started": "Ihr Tarif hat begonnen. Seine Limits sind freigeschaltet.",
-      "saved": "Karte gespeichert. Starter beginnt, wenn Ihre Testversion endet.",
+      "saved": "Karte gespeichert. Ihr Tarif beginnt, wenn Ihre Testversion endet.",
       "payment_failed": "Ihre Karte wurde gespeichert, aber die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter."
     }
   },

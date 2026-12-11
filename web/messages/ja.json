@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
     "bannerWarn": "無料トライアルはあと{days, plural, other {#日}}（{date}）で終了します。追跡を続けるにはプランを開始してください。",
-    "bannerSaved": "カードを保存しました · Starterは{date}に開始します。それまではトライアルで{prompts}件のPromptを追跡します。",
+    "bannerSaved": "カードを保存しました · プランは{date}に開始します。それまではトライアルで{prompts}件のPromptを追跡します。",
     "askAdmin": "プランを開始するには、ワークスペースの管理者にお問い合わせください。",
     "startPlan": "プランを開始",
     "dialogTitle": "プランを開始",
@@ -260,14 +260,14 @@
     "today": "本日のお支払いは${amount}です。",
     "todayOffer": "本日のお支払いは${amount}です。初月は50%オフ（その後は月額${full}）。",
     "startNow": "{plan}を開始 · 本日${amount}",
-    "saveCard": "カードを保存するだけ：トライアル終了時にStarterが開始されます",
+    "saveCard": "カードを保存するだけ：トライアル終了時に{plan}が開始されます",
     "working": "少々お待ちください…",
     "failed": "問題が発生しました。しばらくしてからもう一度お試しください。",
     "paymentFailed": "お支払いが完了しませんでした。トライアルは継続します。別のカードをお試しください。",
     "limitHow": "無料トライアルでは最大{prompts}件のPromptを追跡できます。このPromptを追跡するには、必要性の低いPromptを一時停止するか、本日プランを開始してください。",
     "result": {
       "started": "プランが開始されました。上限が解放されています。",
-      "saved": "カードを保存しました。トライアル終了時にStarterが開始されます。",
+      "saved": "カードを保存しました。トライアル終了時にプランが開始されます。",
       "payment_failed": "カードは保存されましたが、お支払いが完了しませんでした。トライアルは継続します。"
     }
   },

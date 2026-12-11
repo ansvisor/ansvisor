@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Free trial · {days, plural, one {# day} other {# days}} left · tracking {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}.",
     "bannerWarn": "Your free trial ends in {days, plural, one {# day} other {# days}} ({date}). Start your plan to keep tracking.",
-    "bannerSaved": "Card saved · Starter starts on {date}. Until then the trial tracks {prompts} prompts.",
+    "bannerSaved": "Card saved · your plan starts on {date}. Until then the trial tracks {prompts} prompts.",
     "askAdmin": "To start the plan, ask an admin of your workspace.",
     "startPlan": "Start your plan",
     "dialogTitle": "Start your plan",
@@ -260,14 +260,14 @@
     "today": "You pay ${amount} today.",
     "todayOffer": "You pay ${amount} today: your first month is 50% off (then ${full} a month).",
     "startNow": "Start {plan} · ${amount} today",
-    "saveCard": "Just save a card: Starter starts when the trial ends",
+    "saveCard": "Just save a card: {plan} starts when the trial ends",
     "working": "One moment…",
     "failed": "Something went wrong. Try again in a moment.",
     "paymentFailed": "The payment didn't go through. Your trial goes on; try another card.",
     "limitHow": "Your free trial tracks up to {prompts} prompts. To track it, pause a prompt you need less, or start your plan today.",
     "result": {
       "started": "Your plan has started. Its limits are open.",
-      "saved": "Card saved. Starter starts when your trial ends.",
+      "saved": "Card saved. Your plan starts when your trial ends.",
       "payment_failed": "Your card was saved, but the payment didn't go through. Your trial goes on."
     }
   },
