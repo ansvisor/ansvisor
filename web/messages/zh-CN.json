@@ -601,6 +601,13 @@
     "finishFailed": "未能完成设置。请重试。",
     "planLapsed": "您的方案已失效，设置已暂停。请在“账单”中选择一个方案，然后设置您的品牌。",
     "managePlan": "管理您的方案",
+    "badge": {
+      "trial": "{days} 天免费试用",
+      "limited": "用量有限",
+      "limitsTitle": "您的免费试用包含",
+      "fullLimits": "随时开始您的方案，即可解锁全部额度。",
+      "plan": "{plan} 方案"
+    },
     "start": {
       "title": "您想如何开始？",
       "intro": "{trial, select, nocard {{days} 天免费试用无需绑定卡片，也不会扣费。} yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。随时可以取消。} other {选择方案并绑定卡片。随时可以取消。}}然后设置您的品牌，即可启动跟踪。",

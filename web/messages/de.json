@@ -601,6 +601,13 @@
     "finishFailed": "Die Einrichtung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
     "planLapsed": "Ihr Paket ist nicht mehr aktiv, daher ist die Einrichtung pausiert. Wählen Sie unter „Abrechnung“ ein Paket aus und richten Sie dann Ihre Marke ein.",
     "managePlan": "Ihr Paket verwalten",
+    "badge": {
+      "trial": "{days}-tägige kostenlose Testversion",
+      "limited": "Eingeschränkte Nutzung",
+      "limitsTitle": "Ihre kostenlose Testversion umfasst",
+      "fullLimits": "Starten Sie Ihren Tarif jederzeit, um alle Limits freizuschalten.",
+      "plan": "Tarif {plan}"
+    },
     "start": {
       "title": "Wie möchten Sie starten?",
       "intro": "{trial, select, nocard {Für die kostenlose {days}-Tage-Testversion brauchen Sie keine Karte, und es wird nichts berechnet.} yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet. Jederzeit kündbar.} other {Wählen Sie einen Tarif und hinterlegen Sie eine Karte. Jederzeit kündbar.}} Richten Sie dann Ihre Marke ein und das Tracking beginnt.",

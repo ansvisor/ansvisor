@@ -51,6 +51,7 @@ import {
   isCloud,
   isSubscriptionActive,
   NO_CARD_TRIAL,
+  PLANS,
   SUBSCRIBABLE_PLANS,
   getPlan,
   toPlanId,
@@ -69,6 +70,7 @@ import {
 } from '@/components/billing/plan-start';
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
+import { OnboardingPlanBadge } from '@/components/onboarding/plan-badge';
 import { setPersonProperties, track } from '@/lib/analytics';
 
 /**
@@ -99,7 +101,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, CreditCard, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
@@ -298,6 +300,25 @@ export default function OnboardingPage() {
   const [managesPlan, setManagesPlan] = useState(false);
   // The organization's plan is a free trial: the prompt list says so.
   const [onTrial, setOnTrial] = useState(false);
+  // The card's plan badge: a trial without a card (its limits, from the plan
+  // it was started from), or the plan's name.
+  const [trialLimited, setTrialLimited] = useState(false);
+  const [trialPlan, setTrialPlan] = useState<'starter' | 'growth'>(NO_CARD_TRIAL.startPlan);
+  const [orgPlan, setOrgPlan] = useState<PlanId | null>(null);
+  const notePlan = (
+    org: {
+      plan?: string | null;
+      trial_without_card?: boolean | null;
+      no_card_trial_plan?: string | null;
+    } | null,
+  ) => {
+    if (!org) return;
+    if (org.plan) setOrgPlan(toPlanId(org.plan));
+    setTrialLimited(Boolean(org.trial_without_card));
+    if (org.no_card_trial_plan === 'starter' || org.no_card_trial_plan === 'growth') {
+      setTrialPlan(org.no_card_trial_plan);
+    }
+  };
 
   // Setup after purchase whose plan lapsed meanwhile (a trial canceled, a
   // payment failed): setup's writes would refuse it, so nothing is written.
@@ -609,10 +630,13 @@ export default function OnboardingPage() {
             // Check subscription status — if not active/trialing, show plan selection
             const { data: org } = await supabase
               .from('organizations')
-              .select('subscription_status, plan, stripe_subscription_id')
+              .select(
+                'subscription_status, plan, stripe_subscription_id, trial_without_card, no_card_trial_plan',
+              )
               .eq('id', profile.organization_id)
               .single();
             if (org?.plan) setCurrentPlanId(toPlanId(org.plan));
+            notePlan(org);
             const subStatus = org?.subscription_status;
             setOnTrial(subStatus === 'trialing');
             if (subStatus !== 'active' && subStatus !== 'trialing') {
@@ -690,11 +714,14 @@ export default function OnboardingPage() {
           if (isCloud()) {
             const { data: org } = await supabase
               .from('organizations')
-              .select('subscription_status, plan, stripe_subscription_id')
+              .select(
+                'subscription_status, plan, stripe_subscription_id, trial_without_card, no_card_trial_plan',
+              )
               .eq('id', profile.organization_id)
               .single();
             subscriptionStatus = org?.subscription_status ?? null;
             setOnTrial(subscriptionStatus === 'trialing');
+            notePlan(org);
             everSubscribed = Boolean(org?.stripe_subscription_id);
             if (org && planLapsed({ cloud: true, subscriptionStatus, everSubscribed })) {
               router.push('/dashboard');
@@ -2393,6 +2420,19 @@ export default function OnboardingPage() {
   return (
     <OnboardingFrame
       width={initialLoading ? 'narrow' : (STEP_FRAME_WIDTH[step] ?? 'narrow')}
+      // Setup after purchase (steps 1-5): the plan it sets up on, and the
+      // admin's way to Billing first ("Manage your plan").
+      badge={
+        !initialLoading && afterPurchase && step < PLAN_STEP ? (
+          <OnboardingPlanBadge
+            trial={onTrial}
+            trialLimited={onTrial && trialLimited}
+            trialPlan={trialPlan}
+            planName={orgPlan ? PLANS[orgPlan].name : null}
+            onManagePlan={managesPlan ? openBillingFirst : null}
+          />
+        ) : null
+      }
       preview={
         resumedPreview && !brandName ? (
           <DashboardPreview {...resumedPreview} promptCount={0} />
@@ -2410,22 +2450,6 @@ export default function OnboardingPage() {
       }
     >
       {renderStep()}
-      {/* On setup's own steps (1-5), not the plan step. In the corner, just
-          above Sign out (the layout's), so the card keeps one way on. */}
-      {!initialLoading && afterPurchase && managesPlan && step < PLAN_STEP && (
-        <a
-          href={SETUP_BILLING_HREF}
-          data-slot="manage-plan"
-          onClick={(e) => {
-            e.preventDefault();
-            openBillingFirst();
-          }}
-          className="fixed bottom-16 end-6 z-50 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <CreditCard className="h-3.5 w-3.5" />
-          {tSetup('managePlan')}
-        </a>
-      )}
     </OnboardingFrame>
   );
 }

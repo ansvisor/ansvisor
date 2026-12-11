@@ -601,6 +601,13 @@
     "finishFailed": "Nie udało się dokończyć konfiguracji. Spróbuj ponownie.",
     "planLapsed": "Twój plan nie jest już aktywny, więc konfiguracja została wstrzymana. Wybierz plan w sekcji Płatności, a następnie skonfiguruj swoją markę.",
     "managePlan": "Zarządzaj swoim planem",
+    "badge": {
+      "trial": "Bezpłatny okres próbny: {days} dni",
+      "limited": "Ograniczone użycie",
+      "limitsTitle": "Twój bezpłatny okres próbny obejmuje",
+      "fullLimits": "Uruchom swój plan w dowolnej chwili, aby odblokować wszystkie limity.",
+      "plan": "Plan {plan}"
+    },
     "start": {
       "title": "Jak chcesz zacząć?",
       "intro": "{trial, select, nocard {{days}-dniowy bezpłatny okres próbny nie wymaga karty i nic nie zostanie naliczone.} yes {W ramach {days}-dniowego bezpłatnego okresu próbnego dodajesz kartę i nic nie zostanie naliczone do jego zakończenia. Możesz anulować w dowolnym momencie.} other {Wybierz plan i dodaj kartę. Możesz anulować w dowolnym momencie.}} Następnie skonfiguruj swoją markę, a jej śledzenie się rozpocznie.",

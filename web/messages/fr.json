@@ -601,6 +601,13 @@
     "finishFailed": "Impossible de finaliser la configuration. Veuillez réessayer.",
     "planLapsed": "Votre forfait n'est plus actif, la configuration est donc suspendue. Choisissez un forfait dans Facturation, puis configurez votre marque.",
     "managePlan": "Gérer votre forfait",
+    "badge": {
+      "trial": "Essai gratuit de {days} jours",
+      "limited": "Usage limité",
+      "limitsTitle": "Votre essai gratuit comprend",
+      "fullLimits": "Démarrez votre forfait à tout moment pour ouvrir toutes ses limites.",
+      "plan": "Forfait {plan}"
+    },
     "start": {
       "title": "Comment souhaitez-vous commencer ?",
       "intro": "{trial, select, nocard {L'essai gratuit de {days} jours ne nécessite aucune carte, et rien n'est débité.} yes {Avec l'essai gratuit de {days} jours, vous renseignez une carte et rien n'est débité avant la fin. Résiliez à tout moment.} other {Choisissez un forfait et ajoutez une carte. Résiliez à tout moment.}} Configurez ensuite votre marque pour lancer son suivi.",

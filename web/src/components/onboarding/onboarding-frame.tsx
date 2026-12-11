@@ -1,4 +1,3 @@
-import { ThemeChoice } from '@/components/onboarding/theme-choice';
 import { cn } from '@/lib/utils';
 
 /**
@@ -10,9 +9,12 @@ import { cn } from '@/lib/utils';
 export function OnboardingFrame({
   preview,
   width,
+  badge,
   children,
 }: {
   preview: React.ReactNode;
+  /** The card's top right: the plan setup is on (OnboardingPlanBadge). */
+  badge?: React.ReactNode;
   /** Sized to the step's own content column, so no step floats in empty card. */
   width: 'narrow' | 'medium' | 'wide';
   children: React.ReactNode;
@@ -28,10 +30,9 @@ export function OnboardingFrame({
         <div className="absolute inset-0 bg-background/50" />
       </div>
 
-      {/* Light or dark, in the corner on every step: never a step of its own. */}
-      <ThemeChoice className="relative z-10 px-4 pt-3 md:fixed md:end-4 md:top-4 md:p-0" />
-
-      <div className="relative flex min-h-svh flex-col md:p-8">
+      {/* The top corner (light or dark, Sign out: the layout's) sits above the
+          card: md:pt-16 keeps the card under it, never beneath it. */}
+      <div className="relative flex min-h-svh flex-col md:px-8 md:pt-16 md:pb-8">
         <div
           className={cn(
             // The outline is stronger in dark, where the default one is lost on the backdrop.
@@ -41,6 +42,7 @@ export function OnboardingFrame({
             width === 'narrow' && 'md:max-w-xl',
           )}
         >
+          {badge && <div className="flex justify-end px-5 pt-4 md:px-6 md:pt-5">{badge}</div>}
           {children}
         </div>
       </div>
