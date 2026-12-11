@@ -17693,7 +17693,7 @@
         "categoryLabel": "Categoria do seu catálogo: {category}"
       },
       "addAll": "Adicionar tudo",
-      "newSuggestions": "Novos prompts",
+      "newSuggestions": "Encontrar novos prompts",
       "language": {
         "label": "Idioma",
         "title": "O idioma em que as novas sugestões são escritas. Começa no idioma de conteúdo da sua marca."
@@ -17784,19 +17784,27 @@
         "trackingNow": "Monitorando agora.",
         "trackingNext": "Eles receberão as primeiras respostas na próxima execução de monitoramento.",
         "stage": "Etapa do funil",
-        "stageOptional": "Opcional",
-        "stageAll": "Todas",
-        "stageAllHint": "Como sempre: todas as etapas misturadas",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
       },
       "stage": {
-        "menu": "Escolher uma etapa do funil",
-        "menuTitle": "Para qual etapa são as sugestões?",
-        "none": "Sem etapa",
-        "noneHint": "Como sempre: todas as etapas misturadas",
-        "balanced": "Equilibrado",
+        "menuTitle": "Quais prompts devemos encontrar?",
+        "balanced": "Misto",
         "balancedHint": "A mesma quantidade de cada etapa",
+        "recommended": "Recomendado",
+        "aboutLabel": "O que são TOFU, MOFU e BOFU?",
+        "about": "TOFU, MOFU e BOFU são as etapas antes de uma compra. TOFU: as pessoas conhecem uma necessidade. MOFU: comparam opções. BOFU: estão prontas para escolher. Um bom conjunto de prompts tem as três, para você ver onde a IA deixa você de fora.",
+        "who": {
+          "learn": "Pessoas aprendendo sobre uma necessidade.",
+          "compare": "Pessoas comparando opções.",
+          "choose": "Pessoas prontas para escolher."
+        },
+        "example": {
+          "learn": "“O que é … e como funciona?”",
+          "compare": "“X ou Y: qual é melhor?”",
+          "choose": "“Melhor … para equipes pequenas”"
+        },
+        "sources": "As mesmas fontes de antes; só muda o tipo de pergunta.",
         "refreshed": "Novas sugestões para {stage}",
         "filterAll": "Todas as etapas",
         "countLabel": "{name} · {count}"

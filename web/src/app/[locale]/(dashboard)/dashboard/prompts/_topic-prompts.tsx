@@ -23,7 +23,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { StageBadge } from '@/components/prompts/stage-badge';
-import { FUNNEL_STAGES, SUGGESTION_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
+import { FUNNEL_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
 import { getPromptCountByTopic, getTopics } from '@/lib/actions/topic';
 import { importPrompts } from '@/lib/actions/prompt';
 import {
@@ -56,10 +56,13 @@ import {
  * Nothing is saved until Add selected. For admins and managers, as the API
  * allows; a plan that isn't active opens the upgrade dialog instead.
  *
- * A funnel stage may be picked too (owner, 2026-12-11): Learn, Compare,
- * Choose, or Balanced, a third of each. Each prompt written then wears its
- * stage on review. All, the start, writes them as before.
+ * A funnel stage is picked too (owner, 2026-12-11): Mixed, the start, a
+ * third of each, or Learn, Compare or Choose alone. Each prompt written then
+ * wears its stage on review.
  */
+
+/** The stages as the picker lists them: Mixed, the start, then each alone. */
+const MIXED_FIRST: readonly SuggestionStage[] = ['balanced', ...FUNNEL_STAGES];
 
 interface Generated {
   /** Whose: another brand's never show on this one. */
@@ -68,8 +71,8 @@ interface Generated {
   topics: Topic[];
   /** The prompts asked for each, as Regenerate asks again. */
   count: TopicPromptCount;
-  /** The funnel stage asked, as Regenerate asks again; undefined for all. */
-  stage?: SuggestionStage;
+  /** The funnel stage asked, as Regenerate asks again. */
+  stage: SuggestionStage;
   items: TopicPromptItem[];
 }
 
@@ -130,8 +133,8 @@ export function GenerateByTopic({
   const [tracked, setTracked] = useState<Record<string, number>>({});
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
   const [perTopic, setPerTopic] = useState<TopicPromptCount>(PROMPTS_PER_TOPIC);
-  // The funnel stage to write for; undefined for all, as before.
-  const [stage, setStage] = useState<SuggestionStage | undefined>(undefined);
+  // The funnel stage to write for: Mixed, a third of each, to start.
+  const [stage, setStage] = useState<SuggestionStage>('balanced');
   const [generating, setGenerating] = useState(false);
   const [adding, setAdding] = useState(false);
   const [results, setGenerated] = useState<Generated | null>(null);
@@ -179,7 +182,7 @@ export function GenerateByTopic({
   const generate = async (
     forTopics: Topic[],
     count: TopicPromptCount,
-    forStage: SuggestionStage | undefined,
+    forStage: SuggestionStage,
   ) => {
     if (!brand || forTopics.length === 0 || generating) return false;
     setGenerating(true);
@@ -223,12 +226,8 @@ export function GenerateByTopic({
           name: tFunnel(`stage.${value}.name`),
           code: tFunnel(`stage.${value}.code`),
         });
-  const stageHint = (value: SuggestionStage | undefined) =>
-    value === undefined
-      ? t('stageAllHint')
-      : value === 'balanced'
-        ? tStage('balancedHint')
-        : tFunnel(`stage.${value}.hint`);
+  const stageHint = (value: SuggestionStage) =>
+    value === 'balanced' ? tStage('balancedHint') : tFunnel(`stage.${value}.hint`);
   const pickedLine = t('pickedCount', { topics: picked.size, prompts: toWrite });
 
   const selected = generated?.items.filter((item) => item.on) ?? [];
@@ -406,16 +405,16 @@ export function GenerateByTopic({
               </div>
               <div className="space-y-1.5 pt-1 text-xs" data-slot="topic-prompts-stage">
                 <p id={stageLabelId} className="font-medium text-muted-foreground">
-                  {t('stage')} <span className="font-normal">{t('stageOptional')}</span>
+                  {t('stage')}
                 </p>
                 <div
                   role="group"
                   aria-labelledby={stageLabelId}
                   className="inline-flex flex-wrap gap-0.5 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
                 >
-                  {[undefined, ...SUGGESTION_STAGES].map((value) => (
+                  {MIXED_FIRST.map((value) => (
                     <button
-                      key={value ?? 'all'}
+                      key={value}
                       type="button"
                       aria-pressed={stage === value}
                       title={stageHint(value)}
@@ -425,7 +424,7 @@ export function GenerateByTopic({
                         stage === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
                       )}
                     >
-                      {value === undefined ? t('stageAll') : stageName(value)}
+                      {stageName(value)}
                     </button>
                   ))}
                 </div>
@@ -433,9 +432,7 @@ export function GenerateByTopic({
               </div>
               <div className="space-y-0.5" aria-live="polite">
                 <p className="text-xs text-muted-foreground">
-                  {stage
-                    ? t('pickedWithStage', { picked: pickedLine, stage: stageName(stage) })
-                    : pickedLine}
+                  {t('pickedWithStage', { picked: pickedLine, stage: stageName(stage) })}
                 </p>
                 {/* What adding them all would use of the plan's prompt locations, as on review. */}
                 <PromptRoomLine count={toWrite} left={roomLeft} className="block" />

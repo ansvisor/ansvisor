@@ -246,7 +246,7 @@ describe('Generate by topic — picking topics', () => {
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
       ['Coffee', 'Tea', 'Mugs'],
-      { count: 10, brandId: 'b1' },
+      { count: 10, brandId: 'b1', stage: 'balanced' },
     );
     // Ten a topic to review, and Regenerate asks for ten again.
     expect(reviewBoxes()).toHaveLength(30);
@@ -254,11 +254,15 @@ describe('Generate by topic — picking topics', () => {
       'Up to 10 new prompts for each topic you picked, none repeating what it already tracks.',
     );
     await act(async () => button('Regenerate')!.click());
-    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({ count: 10, brandId: 'b1' });
+    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({
+      count: 10,
+      brandId: 'b1',
+      stage: 'balanced',
+    });
     expect(reviewBoxes()).toHaveLength(30);
   });
 
-  it('asks for the funnel stage picked, All to start, and labels each prompt with its stage', async () => {
+  it('asks for the funnel stage picked, Mixed to start, and labels each prompt with its stage', async () => {
     setup.generatePromptsFromTopics.mockImplementation(
       async (_brand: unknown, topics: string[], options?: { count?: number }) => ({
         topicPrompts: topics.map((name) => ({
@@ -269,20 +273,24 @@ describe('Generate by topic — picking topics', () => {
       }),
     );
     await render();
-    const stageButton = (label: string) =>
-      [...(dialog()?.querySelectorAll<HTMLButtonElement>('[aria-pressed]') ?? [])].find(
-        (b) => b.textContent === label,
-      );
-    expect(
-      ['All', 'Learn · TOFU', 'Compare · MOFU', 'Choose · BOFU', 'Balanced'].map((label) =>
-        stageButton(label)?.getAttribute('aria-pressed'),
-      ),
-    ).toEqual(['true', 'false', 'false', 'false', 'false']);
-    expect(dialog()!.textContent).toContain('Every stage mixed, as usual');
-
-    await act(async () => stageButton('Balanced')!.click());
+    const stageButtons = () => [
+      ...(dialog()?.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="topic-prompts-stage"] [aria-pressed]',
+      ) ?? []),
+    ];
+    // No stage-less choice: Mixed first and picked, then each stage alone.
+    expect(stageButtons().map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
+      ['Mixed', 'true'],
+      ['Learn · TOFU', 'false'],
+      ['Compare · MOFU', 'false'],
+      ['Choose · BOFU', 'false'],
+    ]);
     expect(dialog()!.textContent).toContain('An equal share of each stage');
-    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Balanced');
+    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Mixed');
+
+    await act(async () => stageButtons()[1].click());
+    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Learn · TOFU');
+    await act(async () => stageButtons()[0].click());
     await act(async () => generateButton()!.click());
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
       expect.anything(),
@@ -348,7 +356,7 @@ describe('Generate by topic — picking topics', () => {
       },
       ['Coffee', 'Tea'],
       // For the brand: the API reads its topics' tracked prompts.
-      { count: 5, brandId: 'b1' },
+      { count: 5, brandId: 'b1', stage: 'balanced' },
     );
     // The picker closes; the prompts wait for review where the suggestions are.
     expect(dialog()).toBeNull();

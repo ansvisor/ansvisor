@@ -17698,7 +17698,7 @@
         "categoryLabel": "Kategorie aus Ihrem Katalog: {category}"
       },
       "addAll": "Alle hinzufügen",
-      "newSuggestions": "Neue Prompts",
+      "newSuggestions": "Neue Prompts finden",
       "language": {
         "label": "Sprache",
         "title": "Die Sprache, in der neue Vorschläge geschrieben werden. Sie startet mit der Inhaltssprache Ihrer Marke."
@@ -17789,19 +17789,27 @@
         "trackingNow": "Werden jetzt getrackt.",
         "trackingNext": "Erste Antworten werden beim nächsten Tracking-Durchlauf erfasst.",
         "stage": "Funnel-Phase",
-        "stageOptional": "Optional",
-        "stageAll": "Alle",
-        "stageAllHint": "Wie gewohnt: alle Phasen gemischt",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, one {# Prompt} other {# Prompts}}:"
       },
       "stage": {
-        "menu": "Funnel-Phase wählen",
-        "menuTitle": "Für welche Phase sind die Vorschläge?",
-        "none": "Ohne Phase",
-        "noneHint": "Wie gewohnt: alle Phasen gemischt",
-        "balanced": "Ausgewogen",
+        "menuTitle": "Welche Prompts sollen wir finden?",
+        "balanced": "Gemischt",
         "balancedHint": "Aus jeder Phase gleich viele",
+        "recommended": "Empfohlen",
+        "aboutLabel": "Was sind TOFU, MOFU und BOFU?",
+        "about": "TOFU, MOFU und BOFU sind die Schritte vor einem Kauf. TOFU: Man lernt einen Bedarf kennen. MOFU: Man vergleicht Optionen. BOFU: Man ist bereit, eine zu wählen. Ein gutes Prompt-Set deckt alle drei ab, damit Sie sehen, wo KI Sie auslässt.",
+        "who": {
+          "learn": "Menschen, die sich über einen Bedarf informieren.",
+          "compare": "Menschen, die Optionen vergleichen.",
+          "choose": "Menschen, die bereit sind, eine zu wählen."
+        },
+        "example": {
+          "learn": "„Was ist … und wie funktioniert es?“",
+          "compare": "„X oder Y: Was ist besser?“",
+          "choose": "„Das beste … für kleine Teams“"
+        },
+        "sources": "Dieselben Quellen wie bisher; nur die Art der Frage ändert sich.",
         "refreshed": "Neue Vorschläge für {stage}",
         "filterAll": "Alle Phasen",
         "countLabel": "{name} · {count}"

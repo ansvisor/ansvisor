@@ -29,7 +29,6 @@ import {
   Package,
   Building2,
   Tags,
-  Check,
   ChevronDown,
 } from 'lucide-react';
 import { Filter, Languages } from 'lucide-react';
@@ -44,6 +43,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { StageBadge } from '@/components/prompts/stage-badge';
+import { InfoTip } from '@/components/settings/info-tip';
 import { FUNNEL_STAGES, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
   Select,
@@ -594,8 +594,10 @@ export function SuggestionsCard({
 
   // `first`: the list a first visit writes by itself. A brand without a
   // topic then waits quietly for one, rather than opening a dialog unasked.
-  // `stage`: picked from New prompts' menu, the funnel stage the list is
-  // written for; New prompts itself asks none, as before.
+  // `stage`: picked from Find New Prompts' menu, the funnel stage the list
+  // is written for, or "balanced", a third of each. Every other way to a new
+  // list asks for "balanced" too, so each new suggestion says its stage
+  // (owner, 11 Dec 2026).
   const runRefresh = async (first: boolean, stage?: SuggestionStage) => {
     setRefreshing(true);
     try {
@@ -619,7 +621,7 @@ export function SuggestionsCard({
       toast.success(
         first
           ? t('firstListReady')
-          : stage
+          : stage && stage !== 'balanced'
             ? t('stage.refreshed', { stage: stageName(stage) })
             : t('refreshed'),
       );
@@ -630,15 +632,13 @@ export function SuggestionsCard({
       setRefreshing(false);
     }
   };
-  const handleRefresh = () => runRefresh(false);
-  // A stage's name as New prompts' menu and the stage filter say it.
-  const stageName = (stage: SuggestionStage) =>
-    stage === 'balanced'
-      ? tStage('balanced')
-      : tFunnel('stageLabel', {
-          name: tFunnel(`stage.${stage}.name`),
-          code: tFunnel(`stage.${stage}.code`),
-        });
+  const handleRefresh = () => runRefresh(false, 'balanced');
+  // A stage's name as the toast and the stage filter say it.
+  const stageName = (stage: FunnelStage) =>
+    tFunnel('stageLabel', {
+      name: tFunnel(`stage.${stage}.name`),
+      code: tFunnel(`stage.${stage}.code`),
+    });
 
   // A first visit with no list yet writes the first one, once, for those who
   // may generate suggestions in a workspace that isn't read-only.
@@ -647,7 +647,7 @@ export function SuggestionsCard({
     if (!canManage || isLocked || refreshing) return;
     if (suggestions.some((s) => s.source !== 'business_hub')) return;
     firstListAsked.current = true;
-    void runRefresh(true);
+    void runRefresh(true, 'balanced');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, everGenerated, canManage, isLocked]);
 
@@ -953,17 +953,37 @@ export function SuggestionsCard({
 
               {languagePicker}
 
-              {canManage && (
-                // New prompts as before, and beside it a menu that writes the
-                // list for one funnel stage, or a third of each.
-                <span className="inline-flex shrink-0">
-                  <Button
-                    onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
+              {canManage && isLocked && (
+                // A read-only workspace gets the upgrade dialog, not the menu.
+                <Button
+                  onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
+                  size="sm"
+                  className="gap-2"
+                  title={t('newSuggestionsTitle')}
+                  data-action="suggestions.findPrompts"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  {t('newSuggestions')}
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                </Button>
+              )}
+              {canManage && !isLocked && (
+                // Find New Prompts (owner, 11 Dec 2026): a click asks which
+                // prompts to find, Mixed first (a third of each stage, each
+                // suggestion tagged with its stage), then one stage alone, each
+                // with who asks it and an example. The (i) says what the
+                // stages are.
+                <DropdownMenu>
+                  <DropdownMenuTrigger
                     disabled={refreshing}
-                    size="sm"
-                    variant="outline"
-                    className="gap-2 rounded-e-none"
-                    title={t('newSuggestionsTitle')}
+                    render={
+                      <Button
+                        size="sm"
+                        className="gap-2"
+                        title={t('newSuggestionsTitle')}
+                        data-action="suggestions.findPrompts"
+                      />
+                    }
                   >
                     {refreshing ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -971,74 +991,59 @@ export function SuggestionsCard({
                       <RefreshCw className="h-3.5 w-3.5" />
                     )}
                     {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
-                  </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      disabled={refreshing}
-                      render={
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          aria-label={tStage('menu')}
-                          title={tStage('menu')}
-                          className="rounded-s-none border-s-0 px-1.5"
-                        />
-                      }
-                    >
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-72">
-                      <DropdownMenuGroup>
-                        <DropdownMenuLabel>{tStage('menuTitle')}</DropdownMenuLabel>
-                        <DropdownMenuItem
-                          className="items-start py-1.5"
-                          onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
-                        >
-                          <Check className="mt-0.5 h-3.5 w-3.5" />
-                          <span className="grid min-w-0 gap-0.5">
-                            <span className="text-[13px] font-medium">{tStage('none')}</span>
-                            <span className="text-xs text-muted-foreground">
-                              {tStage('noneHint')}
-                            </span>
-                          </span>
-                        </DropdownMenuItem>
-                      </DropdownMenuGroup>
-                      <DropdownMenuSeparator />
-                      {FUNNEL_STAGES.map((stage) => (
-                        <DropdownMenuItem
-                          key={stage}
-                          data-stage={stage}
-                          className="items-start py-1.5 ps-7"
-                          onClick={guard(() => void runRefresh(false, stage), {
-                            action: tActions('suggestPrompts'),
-                          })}
-                        >
-                          <span className="grid min-w-0 justify-items-start gap-1">
-                            <StageBadge stage={stage} />
-                            <span className="text-xs text-muted-foreground">
-                              {tFunnel(`stage.${stage}.hint`)}
-                            </span>
-                          </span>
-                        </DropdownMenuItem>
-                      ))}
-                      <DropdownMenuSeparator />
+                    <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-80" data-slot="find-prompts-menu">
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="flex items-center justify-between gap-2">
+                        {tStage('menuTitle')}
+                        <InfoTip label={tStage('aboutLabel')} text={tStage('about')} />
+                      </DropdownMenuLabel>
                       <DropdownMenuItem
                         data-stage="balanced"
-                        className="items-start py-1.5 ps-7"
+                        className="items-start py-1.5"
                         onClick={guard(() => void runRefresh(false, 'balanced'), {
                           action: tActions('suggestPrompts'),
                         })}
                       >
                         <span className="grid min-w-0 gap-0.5">
-                          <span className="text-[13px] font-medium">{tStage('balanced')}</span>
+                          <span className="flex items-center gap-2 text-[13px] font-medium">
+                            {tStage('balanced')}
+                            <Badge variant="secondary" className="text-[11px] font-medium">
+                              {tStage('recommended')}
+                            </Badge>
+                          </span>
                           <span className="text-xs text-muted-foreground">
                             {tStage('balancedHint')}
                           </span>
                         </span>
                       </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </span>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    {FUNNEL_STAGES.map((stage) => (
+                      <DropdownMenuItem
+                        key={stage}
+                        data-stage={stage}
+                        className="items-start py-1.5"
+                        onClick={guard(() => void runRefresh(false, stage), {
+                          action: tActions('suggestPrompts'),
+                        })}
+                      >
+                        <span className="grid min-w-0 justify-items-start gap-1">
+                          <StageBadge stage={stage} />
+                          <span className="text-xs text-muted-foreground">
+                            {tStage(`who.${stage}`)}
+                          </span>
+                          <span className="text-xs italic text-foreground/80">
+                            {tStage(`example.${stage}`)}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <p className="px-2 py-1.5 text-xs text-muted-foreground">{tStage('sources')}</p>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
 
               {canManage && onNewTopics && (

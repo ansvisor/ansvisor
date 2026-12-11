@@ -17687,7 +17687,7 @@
         "categoryLabel": "カタログのカテゴリー: {category}"
       },
       "addAll": "すべて追加",
-      "newSuggestions": "新しいPrompt",
+      "newSuggestions": "新しいPromptを探す",
       "language": {
         "label": "言語",
         "title": "新しい提案を書く言語です。最初はブランドのコンテンツ言語になります。"
@@ -17778,19 +17778,27 @@
         "trackingNow": "現在追跡を実行中です。",
         "trackingNext": "次回の追跡実行時に最初の回答が取得されます。",
         "stage": "ファネルのステージ",
-        "stageOptional": "任意",
-        "stageAll": "すべて",
-        "stageAllHint": "通常どおり：すべてのステージを混ぜる",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, other {#件のPrompt}}："
       },
       "stage": {
-        "menu": "ファネルのステージを選ぶ",
-        "menuTitle": "どのステージ向けの提案にしますか？",
-        "none": "ステージを指定しない",
-        "noneHint": "通常どおり：すべてのステージを混ぜる",
-        "balanced": "バランス",
+        "menuTitle": "どんなPromptを探しますか？",
+        "balanced": "ミックス",
         "balancedHint": "各ステージから同じ数ずつ",
+        "recommended": "おすすめ",
+        "aboutLabel": "TOFU・MOFU・BOFUとは？",
+        "about": "TOFU・MOFU・BOFUは、人が購入前にたどるステップです。TOFU：ニーズについて調べる。MOFU：選択肢を比べる。BOFU：一つを選ぶ準備ができている。良いPromptセットには3つすべてが含まれ、AIがどこであなたを外しているかがわかります。",
+        "who": {
+          "learn": "ニーズについて調べている人。",
+          "compare": "選択肢を比べている人。",
+          "choose": "選ぶ準備ができている人。"
+        },
+        "example": {
+          "learn": "「…とは？どう機能する？」",
+          "compare": "「XとY、どちらが良い？」",
+          "choose": "「小規模チーム向けのおすすめ…」"
+        },
+        "sources": "情報源はこれまでと同じで、変わるのは質問の種類だけです。",
         "refreshed": "{stage}向けの新しい提案",
         "filterAll": "すべてのステージ",
         "countLabel": "{name} · {count}"

@@ -17682,7 +17682,7 @@
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
       },
       "addAll": "Dodaj wszystko",
-      "newSuggestions": "Nowe prompty",
+      "newSuggestions": "Znajdź nowe prompty",
       "language": {
         "label": "Język",
         "title": "Język, w którym powstają nowe sugestie. Domyślnie język treści Twojej marki."
@@ -17773,19 +17773,27 @@
         "trackingNow": "Trwa ich śledzenie.",
         "trackingNext": "Otrzymają pierwsze odpowiedzi przy następnym uruchomieniu śledzenia.",
         "stage": "Etap lejka",
-        "stageOptional": "Opcjonalnie",
-        "stageAll": "Wszystkie",
-        "stageAllHint": "Jak zwykle: wszystkie etapy razem",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}:"
       },
       "stage": {
-        "menu": "Wybierz etap lejka",
-        "menuTitle": "Dla którego etapu są sugestie?",
-        "none": "Bez etapu",
-        "noneHint": "Jak zwykle: wszystkie etapy razem",
-        "balanced": "Zrównoważone",
+        "menuTitle": "Jakie prompty mamy znaleźć?",
+        "balanced": "Mieszane",
         "balancedHint": "Tyle samo z każdego etapu",
+        "recommended": "Polecane",
+        "aboutLabel": "Czym są TOFU, MOFU i BOFU?",
+        "about": "TOFU, MOFU i BOFU to kroki przed zakupem. TOFU: ludzie poznają potrzebę. MOFU: porównują opcje. BOFU: są gotowi wybrać. Dobry zestaw promptów ma wszystkie trzy, więc widzisz, gdzie AI Cię pomija.",
+        "who": {
+          "learn": "Osoby poznające swoją potrzebę.",
+          "compare": "Osoby porównujące opcje.",
+          "choose": "Osoby gotowe wybrać."
+        },
+        "example": {
+          "learn": "„Co to jest … i jak działa?”",
+          "compare": "„X czy Y: co jest lepsze?”",
+          "choose": "„Najlepszy … dla małych zespołów”"
+        },
+        "sources": "Te same źródła co wcześniej; zmienia się tylko rodzaj pytania.",
         "refreshed": "Nowe sugestie dla etapu {stage}",
         "filterAll": "Wszystkie etapy",
         "countLabel": "{name} · {count}"

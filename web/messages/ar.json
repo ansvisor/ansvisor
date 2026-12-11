@@ -17673,7 +17673,7 @@
         "categoryLabel": "فئة من كتالوجك: {category}"
       },
       "addAll": "إضافة الكل",
-      "newSuggestions": "Prompts جديدة",
+      "newSuggestions": "ابحث عن Prompts جديدة",
       "language": {
         "label": "اللغة",
         "title": "اللغة التي تُكتب بها الاقتراحات الجديدة. تبدأ بلغة محتوى علامتك التجارية."
@@ -17764,19 +17764,27 @@
         "trackingNow": "جارٍ تتبعها الآن.",
         "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية.",
         "stage": "مرحلة القمع",
-        "stageOptional": "اختياري",
-        "stageAll": "الكل",
-        "stageAllHint": "كالمعتاد: كل المراحل معًا",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, zero {# Prompts} one {Prompt واحد} two {Promptان} few {# Prompts} many {# Prompt} other {# Prompt}}:"
       },
       "stage": {
-        "menu": "اختر مرحلة من القمع",
-        "menuTitle": "لأي مرحلة هذه الاقتراحات؟",
-        "none": "بلا مرحلة",
-        "noneHint": "كالمعتاد: كل المراحل معًا",
-        "balanced": "متوازن",
+        "menuTitle": "ما الـ Prompts التي نبحث عنها؟",
+        "balanced": "مختلط",
         "balancedHint": "العدد نفسه من كل مرحلة",
+        "recommended": "موصى به",
+        "aboutLabel": "ما هي TOFU وMOFU وBOFU؟",
+        "about": "TOFU وMOFU وBOFU هي الخطوات التي يمر بها الناس قبل الشراء. TOFU: يتعرّفون على حاجة. MOFU: يقارنون الخيارات. BOFU: هم مستعدون لاختيار واحد. مجموعة Prompts الجيدة تضم الثلاث، لترى أين يتجاهلك الذكاء الاصطناعي.",
+        "who": {
+          "learn": "أشخاص يتعرّفون على حاجة.",
+          "compare": "أشخاص يقارنون الخيارات.",
+          "choose": "أشخاص مستعدون للاختيار."
+        },
+        "example": {
+          "learn": "«ما هو … وكيف يعمل؟»",
+          "compare": "«X أم Y: أيهما أفضل؟»",
+          "choose": "«أفضل … للفرق الصغيرة»"
+        },
+        "sources": "المصادر نفسها كما من قبل؛ يتغير نوع السؤال فقط.",
         "refreshed": "اقتراحات جديدة لمرحلة {stage}",
         "filterAll": "كل المراحل",
         "countLabel": "{name} · {count}"

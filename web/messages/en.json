@@ -17301,7 +17301,7 @@
         "categoryLabel": "Category from your catalog: {category}"
       },
       "addAll": "Add All",
-      "newSuggestions": "New prompts",
+      "newSuggestions": "Find New Prompts",
       "language": {
         "label": "Language",
         "title": "The language new suggestions are written in. It starts on your brand's content language."
@@ -17392,19 +17392,27 @@
         "trackingNow": "Tracking them now.",
         "trackingNext": "They get their first answers with the next tracking run.",
         "stage": "Funnel stage",
-        "stageOptional": "Optional",
-        "stageAll": "All",
-        "stageAllHint": "Every stage mixed, as usual",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
       },
       "stage": {
-        "menu": "Pick a funnel stage",
-        "menuTitle": "Which stage are the suggestions for?",
-        "none": "No stage",
-        "noneHint": "As usual: every stage mixed",
-        "balanced": "Balanced",
+        "menuTitle": "Which prompts should we find?",
+        "balanced": "Mixed",
         "balancedHint": "An equal share of each stage",
+        "recommended": "Recommended",
+        "aboutLabel": "What are TOFU, MOFU and BOFU?",
+        "about": "TOFU, MOFU and BOFU are the steps people take before they buy. TOFU: they learn about a need. MOFU: they compare options. BOFU: they're ready to pick one. A good prompt set has all three, so you see where AI leaves you out.",
+        "who": {
+          "learn": "People learning about a need.",
+          "compare": "People comparing options.",
+          "choose": "People ready to pick one."
+        },
+        "example": {
+          "learn": "“What is … and how does it work?”",
+          "compare": "“X vs Y: which is better?”",
+          "choose": "“Best … for small teams”"
+        },
+        "sources": "Same sources as before; only the kind of question changes.",
         "refreshed": "New suggestions for {stage}",
         "filterAll": "All stages",
         "countLabel": "{name} · {count}"

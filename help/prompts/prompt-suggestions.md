@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced]
+keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage]
 plan: all
 updated: 2026-12-11
@@ -36,7 +36,7 @@ A line above the list says where your suggestions come from now: your AI answers
 
 ## Discover new areas
 
-Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.
+Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **Find New Prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.
 
 ## Add a topic with its prompts
 
@@ -55,21 +55,21 @@ Each row names the category or the product it's about; hover **Product catalog**
 
 ## A brand without topics
 
-Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI.
+Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **Find New Prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI.
 
 ## Add, dismiss or refresh suggestions
 
-Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
+Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
-Suggestions stay until a new list replaces them. Click **New prompts** for fresh ideas, for example after you change your content.
+Suggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
 
 ## The language suggestions are written in
 
-Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
+Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **Find New Prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
 
 ## New suggestions on their own
 
@@ -95,12 +95,13 @@ A topic can grow to hundreds of prompts, so you never need a new topic to add mo
 
 ## Suggestions for a funnel stage
 
-You can ask for prompts at one stage of the buyer's funnel, the stages the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU** (how-to, what-is and problem-solving questions), **Compare · MOFU** (comparisons and X vs Y) and **Choose · BOFU** (best-of and recommendations). **Balanced** writes an equal share of each.
+Every new list is written for the stages of the buyer's funnel, the ones the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU**, people learning about a need; **Compare · MOFU**, people comparing options; and **Choose · BOFU**, people ready to pick one.
 
-- **New prompts** works as before. The arrow beside it opens a menu: pick a stage, or **Balanced**, to write the next list for it. The choice isn't kept.
-- In **By topic**, **Funnel stage** is optional, and **All** writes as before. On an online shop, **Learn** has no buying questions and **Choose** has more.
+- **Find New Prompts** asks which prompts to find. **Mixed**, the recommended choice, writes an equal share of each stage. Or pick one stage, shown with an example question. The choice isn't kept.
+- **Generate Suggestions**, and the first list a brand gets, write **Mixed**.
+- In **By topic**, **Funnel stage** starts on **Mixed**. On an online shop, **Learn** has no buying questions and **Choose** has more.
 
-Prompts written for a stage wear its label, and **All stages**, beside the sources filter, narrows the list to one. Your data sources are used as always: the stage only shapes how each question is asked.
+Each new suggestion wears its stage; **All stages**, beside the sources filter, narrows the list to one. The stage only shapes how each question is asked, not the data sources used.
 
 ## Add every suggestion at once
 

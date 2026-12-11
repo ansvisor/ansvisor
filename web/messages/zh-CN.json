@@ -17636,7 +17636,7 @@
         "categoryLabel": "目录分类：{category}"
       },
       "addAll": "全部添加",
-      "newSuggestions": "新 Prompt",
+      "newSuggestions": "查找新 Prompt",
       "language": {
         "label": "语言",
         "title": "新建议使用的语言。默认是您品牌的内容语言。"
@@ -17727,19 +17727,27 @@
         "trackingNow": "正在立即跟踪。",
         "trackingNext": "它们将在下一次跟踪运行时获取首批回答。",
         "stage": "漏斗阶段",
-        "stageOptional": "可选",
-        "stageAll": "全部",
-        "stageAllHint": "照常：各阶段混合",
         "pickedWithStage": "{picked} · {stage}",
         "stageMix": "{count, plural, other {# 个 Prompt}}："
       },
       "stage": {
-        "menu": "选择漏斗阶段",
-        "menuTitle": "建议用于哪个阶段？",
-        "none": "不指定阶段",
-        "noneHint": "照常：各阶段混合",
-        "balanced": "均衡",
+        "menuTitle": "要查找哪类 Prompt？",
+        "balanced": "混合",
         "balancedHint": "每个阶段数量相同",
+        "recommended": "推荐",
+        "aboutLabel": "什么是 TOFU、MOFU 和 BOFU？",
+        "about": "TOFU、MOFU 和 BOFU 是人们购买前经历的步骤。TOFU：了解某个需求。MOFU：比较各种选择。BOFU：准备好选定一个。好的 Prompt 组合三者兼有，让您看到 AI 在哪里遗漏了您。",
+        "who": {
+          "learn": "正在了解某个需求的人。",
+          "compare": "正在比较选择的人。",
+          "choose": "准备好做出选择的人。"
+        },
+        "example": {
+          "learn": "“……是什么？如何运作？”",
+          "compare": "“X 和 Y：哪个更好？”",
+          "choose": "“适合小团队的最佳……”"
+        },
+        "sources": "来源与之前相同，只是问题类型不同。",
         "refreshed": "{stage} 的新建议",
         "filterAll": "全部阶段",
         "countLabel": "{name} · {count}"
