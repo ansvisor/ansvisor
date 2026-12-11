@@ -1,11 +1,11 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -98,6 +98,10 @@ On **Choose your prompts**, Ansvisor writes five starter prompts for each topic 
 Tick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.
 
 Keep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own.
+
+## Going back to Topics
+
+Go **Back** from Prompts to Topics, and the prompts you have stay, with your ticks and the ones you added. **Continue** then writes new prompts only for a topic you added, and drops those of a topic you unchecked.
 
 ## Prompts for every step before people buy
 

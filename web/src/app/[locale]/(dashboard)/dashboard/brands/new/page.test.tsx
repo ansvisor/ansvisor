@@ -295,6 +295,18 @@ describe("the new brand page's prompts step", () => {
     expect(prompts.map((p: { text: string }) => p.text)).toEqual(['best coffee beans']);
   });
 
+  it('keeps the prompts on Back → Looks good with the same topics, writing none again (owner, 12 Dec 2026)', async () => {
+    const { createTopics } = await import('@/lib/actions/topic');
+    await reachPrompts();
+    await act(async () => boxes()[1].click());
+    await clickButton('Back');
+    await clickButton('Looks good');
+    expect(generatePromptsFromTopics).toHaveBeenCalledOnce();
+    expect(createTopics).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain('1 of 2 prompts ticked');
+    expect([...boxes()].map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+  });
+
   it('cannot continue with nothing ticked', async () => {
     await reachPrompts();
     await act(async () => boxes()[0].click());

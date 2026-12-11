@@ -134,12 +134,14 @@ import { useExploreDemo, usePreloadDemo } from '@/hooks/use-explore-demo';
 import { wantsDemoAhead } from '@/lib/demo/demo-ahead';
 import { OnboardingFrame } from '@/components/onboarding/onboarding-frame';
 import {
-  defaultPickCount,
+  keepTopicPrompts,
   pickedCount,
   promptRoom,
+  sameTopics,
   tipLimit,
-  withDefaultPicks,
+  topicsWithoutPrompts,
   type TopicPromptPicks,
+  type WrittenTopicPrompts,
 } from '@/lib/onboarding-prompt-picks';
 
 // ── Brand header (Steps 2-4) ───────────────────────────────────────────────────
@@ -261,6 +263,9 @@ export default function OnboardingPage() {
   const [loadingPrompts, setLoadingPrompts] = useState(false);
   const [promptGenError, setPromptGenError] = useState<SuggestFailure | null>(null);
   const [topicSaveError, setTopicSaveError] = useState(false);
+  // The topics last saved (createTopics), so Back → Continue with the same
+  // ones saves nothing again; null until saved, or after a save failed.
+  const savedTopics = useRef<string[] | null>(null);
   const [promptCapacity, setPromptCapacity] = useState<{
     maxPrompts: number;
     used: number;
@@ -946,6 +951,8 @@ export default function OnboardingPage() {
         }
         if (brand.language !== createdBrand.language || brand.region !== createdBrand.region) {
           setSuggestedTopics([]);
+          // The prompts made already go too: they are written again, in the new language.
+          setTopicPrompts([]);
           askTopics = true;
         }
         setCreatedBrand(brand);
@@ -1025,20 +1032,31 @@ export default function OnboardingPage() {
     setTopicSaveError(false);
     setPromptGenError(null);
     const topicNames = Array.from(selectedTopics);
+    // Back on Topics, then Continue (owner, 12 Dec 2026): the prompts made
+    // already stay as they are, ticks and prompts typed in with them, and
+    // only topics with none yet get new ones. Writing them all again lost
+    // the person's choices and spent another of the day's generations.
+    const toWrite = topicsWithoutPrompts(topicPrompts, topicNames);
 
     // Save topics to DB first, with its own error handling. createTopics
     // deletes the brand's existing topics before inserting the new ones, so
     // a failure here must keep the user on this step to retry rather than
     // falling through to the prompt-generation catch below — otherwise the
     // brand is left with zero topics while the wizard blames prompt
-    // generation and advances anyway.
-    try {
-      await createTopics(createdBrand.id, topicNames);
-    } catch (err) {
-      console.error('Topic save error:', err);
-      setTopicSaveError(true);
-      setLoadingPrompts(false);
-      return;
+    // generation and advances anyway. The same topics saved already are
+    // left as they are.
+    if (!sameTopics(savedTopics.current, topicNames)) {
+      // Until saved: a failure may have deleted the old ones.
+      savedTopics.current = null;
+      try {
+        await createTopics(createdBrand.id, topicNames);
+        savedTopics.current = topicNames;
+      } catch (err) {
+        console.error('Topic save error:', err);
+        setTopicSaveError(true);
+        setLoadingPrompts(false);
+        return;
+      }
     }
 
     try {
@@ -1046,21 +1064,27 @@ export default function OnboardingPage() {
       // it, so none start out waiting for a spot. Unread, 15 as usual.
       // Written Mixed (owner, 11 Dec 2026): a third of each funnel stage,
       // each prompt labelled Learn · TOFU, Compare · MOFU or Choose · BOFU.
-      const [{ topicPrompts: generated }, capacity] = await Promise.all([
-        generatePromptsFromTopics(
-          {
-            brandName: brandName.trim(),
-            description: description.trim(),
-            website: domain,
-            language,
-          },
-          topicNames,
-          { stage: 'balanced' },
-        ),
-        promptCapacity ?? getPromptCapacity(createdBrand.id).catch(() => null),
-      ]);
-      if (capacity) setPromptCapacity(capacity);
-      setTopicPrompts(withDefaultPicks(generated, defaultPickCount(promptRoom(capacity))));
+      let written: WrittenTopicPrompts[] = [];
+      let capacity = promptCapacity;
+      if (toWrite.length > 0) {
+        const [{ topicPrompts: generated }, read] = await Promise.all([
+          generatePromptsFromTopics(
+            {
+              brandName: brandName.trim(),
+              description: description.trim(),
+              website: domain,
+              language,
+            },
+            toWrite,
+            { stage: 'balanced' },
+          ),
+          promptCapacity ?? getPromptCapacity(createdBrand.id).catch(() => null),
+        ]);
+        written = generated;
+        capacity = read;
+        if (read) setPromptCapacity(read);
+      }
+      setTopicPrompts(keepTopicPrompts(topicPrompts, topicNames, written, promptRoom(capacity)));
       track('onboarding_step_completed', {
         step: 3,
         step_name: 'topics',
@@ -1071,11 +1095,11 @@ export default function OnboardingPage() {
     } catch (err) {
       console.error('Prompt generation error:', err);
       // #379 — don't strand the user on the topics step behind a bare toast:
-      // advance with empty per-topic groups so the manual add inputs are
-      // usable, and explain inline. Continue stays disabled until they add
-      // at least one prompt.
+      // advance with empty groups for the topics with no prompts (the ones
+      // made already stay) so the manual add inputs are usable, and explain
+      // inline. Continue stays disabled until a prompt is ticked.
       setPromptGenError(suggestFailure(err));
-      setTopicPrompts(topicNames.map((topic) => ({ topic, prompts: [] })));
+      setTopicPrompts(keepTopicPrompts(topicPrompts, topicNames));
       setStep(4);
     } finally {
       setLoadingPrompts(false);

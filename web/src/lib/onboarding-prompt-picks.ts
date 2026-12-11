@@ -15,6 +15,13 @@ export interface TopicPromptPicks {
   prompts: PromptPick[];
 }
 
+/** A topic's prompts as written (generatePromptsFromTopics), none ticked yet. */
+export interface WrittenTopicPrompts {
+  topic: string;
+  prompts: string[];
+  stages?: (FunnelStage | null)[];
+}
+
 /**
  * A topic's prompts, stage by stage in turn (Learn, Compare, Choose, then
  * again), each stage's in their order: the first three are one of each, so
@@ -45,7 +52,7 @@ export function mixedByStage(
  * (mixedByStage), so those ticked cover Learn, Compare and Choose.
  */
 export function withDefaultPicks(
-  groups: { topic: string; prompts: string[]; stages?: (FunnelStage | null)[] }[],
+  groups: WrittenTopicPrompts[],
   count: number = DEFAULT_PICKED_PROMPTS,
 ): TopicPromptPicks[] {
   const ticked = groups.map(() => 0);
@@ -94,6 +101,74 @@ export function defaultPickCount(room: number | null): number {
 /** The ticked prompts: the ones the step saves, and counts toward the plan. */
 export function pickedCount(groups: TopicPromptPicks[]): number {
   return groups.reduce((sum, group) => sum + group.prompts.filter((p) => p.picked).length, 0);
+}
+
+/**
+ * Whether the topics are the ones saved already, in any order: Back on
+ * Topics, then Continue, saves them again only when they changed. Null:
+ * none saved yet, or a save that failed half-way.
+ */
+export function sameTopics(saved: readonly string[] | null, topics: readonly string[]): boolean {
+  return saved !== null && saved.length === topics.length && topics.every((t) => saved.includes(t));
+}
+
+/**
+ * The topics selected with no prompts on the prompts step yet: the only ones
+ * Continue on Topics writes prompts for (owner, 12 Dec 2026), so going back
+ * spends no second AI generation on the list made already. A topic whose
+ * prompts couldn't be written has an empty group, so it is asked again.
+ */
+export function topicsWithoutPrompts(groups: TopicPromptPicks[], topics: string[]): string[] {
+  return topics.filter((topic) => !groups.some((g) => g.topic === topic && g.prompts.length > 0));
+}
+
+/**
+ * The prompts step's groups for the topics selected, in their order (owner,
+ * 12 Dec 2026): a topic with prompts on the step keeps its group as it is,
+ * ticks and prompts typed in with it; the others take theirs from `written`
+ * (by name, else in turn, for a name the model changed), or an empty one when
+ * none was written (the writing failed). Groups of topics no longer selected
+ * go. The new groups are ticked as at first: their share of the first ticks
+ * spread over every topic, but no more than the plan's `room` (promptRoom)
+ * leaves after the prompts ticked already, so none start out waiting for a
+ * spot. With nothing on the step yet, withDefaultPicks(written,
+ * defaultPickCount(room)).
+ */
+export function keepTopicPrompts(
+  groups: TopicPromptPicks[],
+  topics: string[],
+  written: WrittenTopicPrompts[] = [],
+  room: number | null = null,
+): TopicPromptPicks[] {
+  const toWrite = topicsWithoutPrompts(groups, topics);
+  // Written under another name than asked: taken in turn, any left after the rest.
+  const renamed = written.filter((g) => !toWrite.includes(g.topic));
+  const slots: ({ kept: TopicPromptPicks } | { added: WrittenTopicPrompts })[] = topics.map(
+    (topic) => {
+      const kept = groups.find((g) => g.topic === topic && g.prompts.length > 0);
+      if (kept) return { kept };
+      const added = written.find((g) => g.topic === topic) ?? renamed.shift();
+      return { added: added ?? { topic, prompts: [] } };
+    },
+  );
+  slots.push(...renamed.map((added) => ({ added })));
+
+  const kept = slots.flatMap((slot) => ('kept' in slot ? [slot.kept] : []));
+  const added = slots.flatMap((slot) => ('added' in slot ? [slot.added] : []));
+  const share = pickedCount(
+    withDefaultPicks(
+      slots.map((slot) =>
+        'kept' in slot
+          ? { topic: slot.kept.topic, prompts: slot.kept.prompts.map((p) => p.text) }
+          : slot.added,
+      ),
+      defaultPickCount(room),
+    ).filter((_, i) => 'added' in slots[i]),
+  );
+  const count = room === null ? share : Math.min(share, Math.max(0, room - pickedCount(kept)));
+  const ticked = withDefaultPicks(added, count);
+  let next = 0;
+  return slots.map((slot) => ('kept' in slot ? slot.kept : ticked[next++]));
 }
 
 /**

@@ -23,13 +23,15 @@ import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
   canPickMore,
   clearPicks,
-  defaultPickCount,
+  keepTopicPrompts,
   pickAll,
   pickedCount,
   promptRoom,
+  sameTopics,
   tipLimit,
-  withDefaultPicks,
+  topicsWithoutPrompts,
   type TopicPromptPicks,
+  type WrittenTopicPrompts,
 } from '@/lib/onboarding-prompt-picks';
 import { getFaviconUrl } from '@/lib/favicon';
 import { DEFAULT_MARKET, marketFromDomain } from '@/lib/market-from-domain';
@@ -202,6 +204,9 @@ export default function NewBrandPage() {
   // Step 4
   const [topicPrompts, setTopicPrompts] = useState<TopicPromptPicks[]>([]);
   const [loadingPrompts, setLoadingPrompts] = useState(false);
+  // The topics last saved (createTopics), so Back → Continue with the same
+  // ones saves nothing again; null until saved, or after a save failed.
+  const savedTopics = useRef<string[] | null>(null);
   const [promptCapacity, setPromptCapacity] = useState<{
     maxPrompts: number;
     used: number;
@@ -355,6 +360,8 @@ export default function NewBrandPage() {
           );
           brand = { ...brand, domains };
         }
+        // The prompts made already are written again, in the new language.
+        if (language !== createdBrand.language) setTopicPrompts([]);
 
         setCreatedBrand(brand);
         updateBrandInStore(brand.id, brand);
@@ -470,26 +477,42 @@ export default function NewBrandPage() {
     setLoadingPrompts(true);
     try {
       const topicNames = Array.from(selectedTopics);
-      await createTopics(createdBrand.id, topicNames);
+      // Back on Topics, then Continue (owner, 12 Dec 2026): as on sign-up,
+      // the prompts made already stay, ticks and prompts typed in with them,
+      // and only topics with none yet get new ones; the same topics saved
+      // already aren't saved again.
+      const toWrite = topicsWithoutPrompts(topicPrompts, topicNames);
+      if (!sameTopics(savedTopics.current, topicNames)) {
+        // Until saved: a failure may have deleted the old ones.
+        savedTopics.current = null;
+        await createTopics(createdBrand.id, topicNames);
+        savedTopics.current = topicNames;
+      }
 
-      const [{ topicPrompts: generated }, capacity] = await Promise.all([
-        generatePromptsFromTopics(
-          {
-            brandName: brandName.trim(),
-            description: description.trim(),
-            website: domain,
-            language,
-            // Read from its home page by now: an online store gets buying questions.
-            siteType: setupSiteType(createdBrand.siteType),
-          },
-          topicNames,
-          // Mixed, as on sign-up: a third of each funnel stage, each labelled.
-          { stage: 'balanced' },
-        ),
-        getPromptCapacity(createdBrand.id).catch(() => null),
-      ]);
-      if (capacity) setPromptCapacity(capacity);
-      setTopicPrompts(withDefaultPicks(generated, defaultPickCount(promptRoom(capacity))));
+      let written: WrittenTopicPrompts[] = [];
+      let capacity = promptCapacity;
+      if (toWrite.length > 0) {
+        const [{ topicPrompts: generated }, read] = await Promise.all([
+          generatePromptsFromTopics(
+            {
+              brandName: brandName.trim(),
+              description: description.trim(),
+              website: domain,
+              language,
+              // Read from its home page by now: an online store gets buying questions.
+              siteType: setupSiteType(createdBrand.siteType),
+            },
+            toWrite,
+            // Mixed, as on sign-up: a third of each funnel stage, each labelled.
+            { stage: 'balanced' },
+          ),
+          getPromptCapacity(createdBrand.id).catch(() => null),
+        ]);
+        written = generated;
+        capacity = read;
+        if (read) setPromptCapacity(read);
+      }
+      setTopicPrompts(keepTopicPrompts(topicPrompts, topicNames, written, promptRoom(capacity)));
       setStep(4);
     } catch (err) {
       console.error('Prompt generation error:', err);
