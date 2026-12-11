@@ -75,7 +75,7 @@ Changed after going **Back**, the brand is updated too, and topics are suggested
 
 ## Step 3: Topics
 
-On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. All five come checked.
+On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. While it looks, grey rows hold the list's place under a line saying what it is doing. All five come checked.
 
 Uncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.
 
@@ -103,7 +103,7 @@ When you add a brand with **Add Brand**, **Select all** and **Clear** above the 
 
 ## Step 5: Competitors
 
-On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.
+On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. While it looks, grey rows hold the list's place. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.
 
 Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The line under it says your plan, or free trial, is active: the first answers arrive within minutes. Competitor tracking is on every plan.
 

@@ -472,6 +472,18 @@ describe('topic suggestions', () => {
     expect(text()).not.toContain('from the dashboard');
   });
 
+  it('show grey rows shaped like the list while they load, under what Ansvisor is doing', async () => {
+    getTopics.mockResolvedValueOnce([]);
+    const answer = suggestLater();
+    await render();
+    const skeleton = container.querySelector('[data-slot="suggestion-skeleton"]');
+    expect(skeleton?.getAttribute('aria-busy')).toBe('true');
+    expect(skeleton?.querySelectorAll('[aria-hidden="true"].rounded-lg')).toHaveLength(5);
+    expect(skeleton?.querySelector('[role="status"]')?.textContent).not.toBe('');
+    await answer();
+    expect(container.querySelector('[data-slot="suggestion-skeleton"]')).toBeNull();
+  });
+
   it("come all ticked, so a person only unticks the ones they don't want", async () => {
     getTopics.mockResolvedValueOnce([]);
     const five = ['Espresso', 'Cold brew', 'Decaf', 'Oat milk', 'Grinders'];
