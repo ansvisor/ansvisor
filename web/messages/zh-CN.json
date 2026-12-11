@@ -601,6 +601,14 @@
     "finishFailed": "未能完成设置。请重试。",
     "planLapsed": "您的方案已失效，设置已暂停。请在“账单”中选择一个方案，然后设置您的品牌。",
     "managePlan": "管理您的方案",
+    "trackingPlan": {
+      "title": "您的跟踪计划",
+      "subtitle": "随步骤逐步完成",
+      "promptsOf": "{count}/{cap}",
+      "next": "下一步",
+      "platforms": "AI 平台",
+      "answers": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。"
+    },
     "steps": {
       "label": "第 {current} 步，共 {total} 步",
       "brand": "品牌",

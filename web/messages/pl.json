@@ -601,6 +601,14 @@
     "finishFailed": "Nie udało się dokończyć konfiguracji. Spróbuj ponownie.",
     "planLapsed": "Twój plan nie jest już aktywny, więc konfiguracja została wstrzymana. Wybierz plan w sekcji Płatności, a następnie skonfiguruj swoją markę.",
     "managePlan": "Zarządzaj swoim planem",
+    "trackingPlan": {
+      "title": "Twój plan śledzenia",
+      "subtitle": "Uzupełnia się krok po kroku",
+      "promptsOf": "{count} z {cap}",
+      "next": "Dalej",
+      "platforms": "Platformy AI",
+      "answers": "Prompty: {prompts} × platformy: {platforms} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} dziennie."
+    },
     "steps": {
       "label": "Krok {current} z {total}",
       "brand": "Marka",
