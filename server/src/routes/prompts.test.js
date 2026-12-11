@@ -6,8 +6,9 @@ const source = readFileSync(fileURLToPath(new URL('./prompts.js', import.meta.ur
 
 describe('topic prompt examples', () => {
   it('keeps every documented example within the prompt schema bounds', () => {
+    // One topic's prompts, shared by the plain and the store's schema.
     const schema = source.match(
-      /const topicPromptSchema[\s\S]*?prompts: z\.array\(z\.string\(\)\.min\((\d+)\)\.max\((\d+)\)/,
+      /const topicPrompt = z\.object\([\s\S]*?prompts: z\.array\(z\.string\(\)\.min\((\d+)\)\.max\((\d+)\)/,
     );
     expect(schema).not.toBeNull();
     const bounds = { min: Number(schema[1]), max: Number(schema[2]) };
