@@ -23715,50 +23715,62 @@
     "options": {
       "shelf": {
         "name": "Get onto AI shopping shelves",
+        "short": "AI shopping",
         "about": "When people ask AI what to buy, it shows a shelf of products. Get your products onto it."
       },
       "category": {
         "name": "Win the category questions",
+        "short": "Category",
         "about": "Be the store AI names when people ask about a category, not one product."
       },
       "rival": {
         "name": "Beat your rival",
+        "short": "Beat rival",
         "about": "Close the gap on the prompts where a competitor is just ahead of you."
       },
       "compare": {
         "name": "Stand out in comparisons",
+        "short": "Comparisons",
         "about": "Be the answer when people ask AI to compare you with others or to name alternatives."
       },
       "lists": {
         "name": "Get onto the \"best\" lists and guides",
+        "short": "Best lists",
         "about": "AI builds its \"best tools\" answers from lists and guides. Be on them."
       },
       "demand": {
         "name": "Turn AI visits into demos and sign-ups",
+        "short": "Demos & sign-ups",
         "about": "Send the people AI brings to your site on to your demo and sign-up pages."
       },
       "recommend": {
         "name": "Be first in recommendation questions",
+        "short": "Recommendations",
         "about": "Be the one AI names first when people ask who to choose."
       },
       "trust": {
         "name": "Strengthen your trust signals",
+        "short": "Trust signals",
         "about": "Make what AI says about you more positive, from the sources it reads."
       },
       "consumer_rival": {
         "name": "Beat your rival",
+        "short": "Beat rival",
         "about": "Close the gap on the prompts where a competitor is just ahead of you."
       },
       "best": {
         "name": "Get onto the \"best app\" lists",
+        "short": "Best-app lists",
         "about": "Be on the lists AI reads when people ask for the best app for something."
       },
       "features": {
         "name": "Answer feature questions with your pages",
+        "short": "Feature answers",
         "about": "Have a page AI can quote for each feature people ask about."
       },
       "alt": {
         "name": "Be the alternative to a rival app",
+        "short": "Alternative",
         "about": "Be the answer when people ask AI for an alternative to a competitor."
       }
     },

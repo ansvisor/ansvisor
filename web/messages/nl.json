@@ -24097,50 +24097,62 @@
     "options": {
       "shelf": {
         "name": "In de AI-shoppingschappen komen",
+        "short": "AI-shopping",
         "about": "Als mensen AI vragen wat ze moeten kopen, toont die een schap met producten. Zorg dat uw producten daarop staan."
       },
       "category": {
         "name": "De categorievragen winnen",
+        "short": "Categorie",
         "about": "Wees de winkel die AI noemt als mensen naar een categorie vragen, niet naar één product."
       },
       "rival": {
         "name": "Uw rivaal verslaan",
+        "short": "Rivaal verslaan",
         "about": "Dicht de kloof bij de prompts waar een concurrent net voor u staat."
       },
       "compare": {
         "name": "Opvallen in vergelijkingen",
+        "short": "Vergelijkingen",
         "about": "Wees het antwoord als mensen AI vragen u met anderen te vergelijken of alternatieven te noemen."
       },
       "lists": {
         "name": "In de \"beste\"-lijsten en gidsen komen",
+        "short": "Beste lijsten",
         "about": "AI bouwt zijn \"beste tools\"-antwoorden op uit lijsten en gidsen. Sta erop."
       },
       "demand": {
         "name": "AI-bezoeken omzetten in demo's en aanmeldingen",
+        "short": "Demo's en aanmeldingen",
         "about": "Stuur de mensen die AI naar uw site brengt door naar uw demo- en aanmeldpagina's."
       },
       "recommend": {
         "name": "De eerste zijn bij aanbevelingsvragen",
+        "short": "Aanbevelingen",
         "about": "Wees degene die AI als eerste noemt als mensen vragen wie ze moeten kiezen."
       },
       "trust": {
         "name": "Uw vertrouwenssignalen versterken",
+        "short": "Vertrouwen",
         "about": "Maak wat AI over u zegt positiever, vanuit de bronnen die het leest."
       },
       "consumer_rival": {
         "name": "Uw rivaal verslaan",
+        "short": "Rivaal verslaan",
         "about": "Dicht de kloof bij de prompts waar een concurrent net voor u staat."
       },
       "best": {
         "name": "In de \"beste app\"-lijsten komen",
+        "short": "Beste apps",
         "about": "Sta op de lijsten die AI leest als mensen naar de beste app voor iets vragen."
       },
       "features": {
         "name": "Functievragen beantwoorden met uw pagina's",
+        "short": "Functies",
         "about": "Heb voor elke functie waar naar gevraagd wordt een pagina die AI kan citeren."
       },
       "alt": {
         "name": "Het alternatief voor een rivaliserende app zijn",
+        "short": "Alternatief",
         "about": "Wees het antwoord als mensen AI om een alternatief voor een concurrent vragen."
       }
     },
