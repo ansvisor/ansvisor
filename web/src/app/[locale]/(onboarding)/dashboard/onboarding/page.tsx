@@ -51,6 +51,7 @@ import {
   isCloud,
   isSubscriptionActive,
   NO_CARD_TRIAL,
+  PLANS,
   SUBSCRIBABLE_PLANS,
   getPlan,
   toPlanId,
@@ -69,6 +70,12 @@ import {
 } from '@/components/billing/plan-start';
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
+import { OnboardingPlanBadge } from '@/components/onboarding/plan-badge';
+import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-steps';
+import { SuggestionSkeleton } from '@/components/onboarding/suggestion-skeleton';
+import { TrackingPlanPanel } from '@/components/onboarding/tracking-plan-panel';
+import { InfoTip } from '@/components/settings/info-tip';
+import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
 import { setPersonProperties, track } from '@/lib/analytics';
 
 /**
@@ -77,6 +84,15 @@ import { setPersonProperties, track } from '@/lib/analytics';
  * step, right after the competitors, for a brand set up under the old order.
  */
 const PLAN_STEP = 6;
+/** Setup's steps by name, in order; the plan step only on the 6-step path. */
+const SETUP_STEPS: SetupStepName[] = [
+  'brand',
+  'market',
+  'topics',
+  'prompts',
+  'competitors',
+  'plan',
+];
 
 const ONBOARDING_STEP_NAMES: Record<number, string> = {
   1: 'brand_setup',
@@ -99,7 +115,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, Globe, Loader2, Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
@@ -125,28 +141,6 @@ import {
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
-
-// ── Step indicator ─────────────────────────────────────────────────────────────
-
-function StepDots({ current, total }: { current: number; total: number }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {Array.from({ length: total }, (_, i) => (
-        <div
-          key={i}
-          className={cn(
-            'h-1.5 rounded-full transition-all',
-            i + 1 === current
-              ? 'w-6 bg-foreground'
-              : i + 1 < current
-                ? 'w-1.5 bg-foreground'
-                : 'w-1.5 bg-muted-foreground/30',
-          )}
-        />
-      ))}
-    </div>
-  );
-}
 
 // ── Brand header (Steps 2-4) ───────────────────────────────────────────────────
 
@@ -197,6 +191,7 @@ const COMPETITOR_LOADING_KEYS = [
 export default function OnboardingPage() {
   const router = useRouter();
   const tWizard = useTranslations('brands.wizard');
+  const tNewBrand = useTranslations('brands.new');
   const tOffer = useTranslations('planOffer');
   const tPlans = useTranslations('readOnly.plans');
   const tWaiting = useTranslations('prompts.waiting');
@@ -296,6 +291,27 @@ export default function OnboardingPage() {
   // The admin, who manages the plan: in setup after purchase, "Manage your
   // plan" puts setup off for a while and opens Billing.
   const [managesPlan, setManagesPlan] = useState(false);
+  // The organization's plan is a free trial: the prompt list says so.
+  const [onTrial, setOnTrial] = useState(false);
+  // The card's plan badge: a trial without a card (its limits, from the plan
+  // it was started from), or the plan's name.
+  const [trialLimited, setTrialLimited] = useState(false);
+  const [trialPlan, setTrialPlan] = useState<'starter' | 'growth'>(NO_CARD_TRIAL.startPlan);
+  const [orgPlan, setOrgPlan] = useState<PlanId | null>(null);
+  const notePlan = (
+    org: {
+      plan?: string | null;
+      trial_without_card?: boolean | null;
+      no_card_trial_plan?: string | null;
+    } | null,
+  ) => {
+    if (!org) return;
+    if (org.plan) setOrgPlan(toPlanId(org.plan));
+    setTrialLimited(Boolean(org.trial_without_card));
+    if (org.no_card_trial_plan === 'starter' || org.no_card_trial_plan === 'growth') {
+      setTrialPlan(org.no_card_trial_plan);
+    }
+  };
 
   // Setup after purchase whose plan lapsed meanwhile (a trial canceled, a
   // payment failed): setup's writes would refuse it, so nothing is written.
@@ -607,11 +623,15 @@ export default function OnboardingPage() {
             // Check subscription status — if not active/trialing, show plan selection
             const { data: org } = await supabase
               .from('organizations')
-              .select('subscription_status, plan, stripe_subscription_id')
+              .select(
+                'subscription_status, plan, stripe_subscription_id, trial_without_card, no_card_trial_plan',
+              )
               .eq('id', profile.organization_id)
               .single();
             if (org?.plan) setCurrentPlanId(toPlanId(org.plan));
+            notePlan(org);
             const subStatus = org?.subscription_status;
+            setOnTrial(subStatus === 'trialing');
             if (subStatus !== 'active' && subStatus !== 'trialing') {
               setOrganizationId(profile.organization_id);
               // No plan ever and no brand of its own (the sample brand
@@ -687,10 +707,14 @@ export default function OnboardingPage() {
           if (isCloud()) {
             const { data: org } = await supabase
               .from('organizations')
-              .select('subscription_status, plan, stripe_subscription_id')
+              .select(
+                'subscription_status, plan, stripe_subscription_id, trial_without_card, no_card_trial_plan',
+              )
               .eq('id', profile.organization_id)
               .single();
             subscriptionStatus = org?.subscription_status ?? null;
+            setOnTrial(subscriptionStatus === 'trialing');
+            notePlan(org);
             everSubscribed = Boolean(org?.stripe_subscription_id);
             if (org && planLapsed({ cloud: true, subscriptionStatus, everSubscribed })) {
               router.push('/dashboard');
@@ -1020,6 +1044,8 @@ export default function OnboardingPage() {
     try {
       // The plan's room, read alongside: the prompts ticked at first fit in
       // it, so none start out waiting for a spot. Unread, 15 as usual.
+      // Written Mixed (owner, 11 Dec 2026): a third of each funnel stage,
+      // each prompt labelled Learn · TOFU, Compare · MOFU or Choose · BOFU.
       const [{ topicPrompts: generated }, capacity] = await Promise.all([
         generatePromptsFromTopics(
           {
@@ -1029,6 +1055,7 @@ export default function OnboardingPage() {
             language,
           },
           topicNames,
+          { stage: 'balanced' },
         ),
         promptCapacity ?? getPromptCapacity(createdBrand.id).catch(() => null),
       ]);
@@ -1066,12 +1093,14 @@ export default function OnboardingPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text }) => ({
+          .map(({ text, stage }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
             models: activeModels.map((m) => m.id),
             isActive: true,
+            // The stage it was written for, kept on the prompt (00610).
+            funnelStage: stage ?? null,
           })),
       );
 
@@ -1540,6 +1569,31 @@ export default function OnboardingPage() {
     }
   }
 
+  // The plan's AI platforms: a trial without a card tracks its own few.
+  const planPlatformIds: readonly string[] =
+    onTrial && trialLimited
+      ? trialPlan === 'growth'
+        ? NO_CARD_TRIAL.growthScrapers
+        : (PLANS.starter.limits.allowedScrapers ?? [])
+      : activeScrapers.map((s) => s.id);
+  const trackingPlan = (
+    <TrackingPlanPanel
+      step={step}
+      brand={brandName}
+      // The market once picked (the step after Brand), not the default before.
+      market={
+        step >= 2
+          ? `${REGIONS.find((r) => r.code === region)?.label ?? region} · ${language.toUpperCase()}`
+          : ''
+      }
+      topics={selectedTopics.size}
+      prompts={step >= 4 ? totalPrompts : 0}
+      promptCap={promptLimit}
+      competitors={suggestedCompetitors.filter((c) => c.selected).length}
+      platforms={planPlatformIds}
+    />
+  );
+
   const renderStep = () => {
     // ── Loading state ──
 
@@ -1556,84 +1610,87 @@ export default function OnboardingPage() {
     if (step === 1) {
       return (
         <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
-          <div className="flex w-full max-w-md flex-col gap-6">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Globe className="h-6 w-6" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.brandTitle')}</h1>
-              <p className="text-sm text-muted-foreground">{tSetup('setup.brandIntro')}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="brandName">Brand name</Label>
-                <Input
-                  id="brandName"
-                  placeholder="e.g. Acme Corp"
-                  value={brandName}
-                  onChange={(e) => setBrandName(e.target.value)}
-                  autoFocus
-                />
+          <div className="grid w-full max-w-4xl grid-cols-1 gap-10 lg:grid-cols-5">
+            <div className="flex w-full flex-col gap-6 lg:col-span-3">
+              <div className="flex flex-col items-center gap-2 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <Globe className="h-6 w-6" />
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.brandTitle')}</h1>
+                <p className="text-sm text-muted-foreground">{tSetup('setup.brandIntro')}</p>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="website">Website</Label>
-                <div className="flex">
-                  <span className="inline-flex items-center rounded-s-md border border-e-0 bg-muted px-3 text-sm text-muted-foreground">
-                    https://
-                  </span>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="brandName">{tNewBrand('step1.brandName')}</Label>
                   <Input
-                    id="website"
-                    placeholder="example.com"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    className="rounded-s-none"
+                    id="brandName"
+                    placeholder={tNewBrand('step1.brandNamePlaceholder')}
+                    value={brandName}
+                    onChange={(e) => setBrandName(e.target.value)}
+                    autoFocus
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="website">{tNewBrand('step1.website')}</Label>
+                  <div className="flex">
+                    <span className="inline-flex items-center rounded-s-md border border-e-0 bg-muted px-3 text-sm text-muted-foreground">
+                      https://
+                    </span>
+                    <Input
+                      id="website"
+                      placeholder={tNewBrand('step1.websitePlaceholder')}
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      className="rounded-s-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">
+                    Describe your brand <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Textarea
+                    id="description"
+                    placeholder={tSetup('setup.descriptionPlaceholder')}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={3}
                   />
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description">
-                  Describe your brand <span className="text-muted-foreground">(optional)</span>
-                </Label>
-                <Textarea
-                  id="description"
-                  placeholder={tSetup('setup.descriptionPlaceholder')}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                />
-                <ul className="text-xs text-muted-foreground space-y-1 list-disc ms-4">
-                  <li>What industry are you in?</li>
-                  <li>Who is your target audience?</li>
-                </ul>
-              </div>
-
-              <Button
-                className="w-full"
-                disabled={!brandName.trim() || !website.trim()}
-                onClick={() => {
-                  track('onboarding_step_completed', {
-                    step: 1,
-                    step_name: 'brand_setup',
-                    brand_name: brandName.trim(),
-                    brand_domain: domain,
-                    has_description: description.trim().length > 0,
-                    ...setupFlowProps(afterPurchase),
-                  });
-                  setPersonProperties({
-                    company_url: domain,
-                  });
-                  setStep(2);
-                }}
-              >
-                {tSetup('setup.continue')}
-              </Button>
             </div>
+            <div className="lg:col-span-2">{trackingPlan}</div>
           </div>
 
-          <StepDots current={1} total={totalSteps} />
+          {/* Setup's footer: Back on the left (none on the first step), the
+              step's main button on the right, in the same place on every step. */}
+          <div
+            data-slot="setup-footer"
+            className="flex w-full max-w-4xl items-center justify-end border-t pt-5"
+          >
+            <Button
+              disabled={!brandName.trim() || !website.trim()}
+              onClick={() => {
+                track('onboarding_step_completed', {
+                  step: 1,
+                  step_name: 'brand_setup',
+                  brand_name: brandName.trim(),
+                  brand_domain: domain,
+                  has_description: description.trim().length > 0,
+                  ...setupFlowProps(afterPurchase),
+                });
+                setPersonProperties({
+                  company_url: domain,
+                });
+                setStep(2);
+              }}
+            >
+              {tSetup('setup.continue')}
+            </Button>
+          </div>
         </div>
       );
     }
@@ -1643,97 +1700,92 @@ export default function OnboardingPage() {
     if (step === 2) {
       return (
         <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
-          <div className="flex w-full max-w-md flex-col gap-6">
-            <BrandHeader name={brandName} domain={domain} />
+          <div className="grid w-full max-w-4xl grid-cols-1 gap-10 lg:grid-cols-5">
+            <div className="flex w-full flex-col gap-6 lg:col-span-3">
+              <BrandHeader name={brandName} domain={domain} />
 
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.marketTitle')}</h1>
-              <p className="text-sm text-muted-foreground mt-1">{tSetup('setup.marketIntro')}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Region</Label>
-                <Select
-                  items={REGION_ITEMS}
-                  value={region}
-                  onValueChange={(v) => {
-                    if (!v) return;
-                    setRegion(v);
-                    if (v !== 'US') setUsState('');
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {REGIONS.map((r) => (
-                      <SelectItem key={r.code} value={r.code}>
-                        {r.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.marketTitle')}</h1>
+                <p className="text-sm text-muted-foreground mt-1">{tSetup('setup.marketIntro')}</p>
               </div>
 
-              {region === 'US' && (
+              <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>State (optional)</Label>
+                  <Label>{tNewBrand('step2.region')}</Label>
                   <Select
-                    items={stateItems}
-                    value={usState || 'nationwide'}
-                    onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                    items={REGION_ITEMS}
+                    value={region}
+                    onValueChange={(v) => {
+                      if (!v) return;
+                      setRegion(v);
+                      if (v !== 'US') setUsState('');
+                    }}
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="nationwide">{tSetup('setup.nationwide')}</SelectItem>
-                      {US_STATES.map((s) => (
-                        <SelectItem key={s.code} value={s.code}>
-                          {s.label}
+                      {REGIONS.map((r) => (
+                        <SelectItem key={r.code} value={r.code}>
+                          {r.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">{tSetup('setup.stateHelp')}</p>
                 </div>
-              )}
 
-              <div className="space-y-2">
-                <Label>Language</Label>
-                <Select
-                  items={LANGUAGE_ITEMS}
-                  value={language}
-                  onValueChange={(v) => v && setLanguage(v)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {LANGUAGES.map((l) => (
-                      <SelectItem key={l.code} value={l.code}>
-                        {l.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Button className="w-full" onClick={handleCreateOrgAndBrand} disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                    {tSetup('setup.settingUp')}
-                  </>
-                ) : (
-                  tSetup('setup.continue')
+                {region === 'US' && (
+                  <div className="space-y-2">
+                    <Label>{tNewBrand('step2.state')}</Label>
+                    <Select
+                      items={stateItems}
+                      value={usState || 'nationwide'}
+                      onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="nationwide">{tSetup('setup.nationwide')}</SelectItem>
+                        {US_STATES.map((s) => (
+                          <SelectItem key={s.code} value={s.code}>
+                            {s.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground">{tSetup('setup.stateHelp')}</p>
+                  </div>
                 )}
-              </Button>
+
+                <div className="space-y-2">
+                  <Label>{tNewBrand('step2.language')}</Label>
+                  <Select
+                    items={LANGUAGE_ITEMS}
+                    value={language}
+                    onValueChange={(v) => v && setLanguage(v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LANGUAGES.map((l) => (
+                        <SelectItem key={l.code} value={l.code}>
+                          {l.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
             </div>
+            <div className="lg:col-span-2">{trackingPlan}</div>
           </div>
 
-          <div className="flex w-full max-w-md items-center justify-between">
+          <div
+            data-slot="setup-footer"
+            className="flex w-full max-w-4xl items-center justify-between border-t pt-5"
+          >
             <button
               onClick={() => setStep(1)}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -1741,8 +1793,16 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={2} total={totalSteps} />
-            <div className="w-12" />
+            <Button onClick={handleCreateOrgAndBrand} disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {tSetup('setup.settingUp')}
+                </>
+              ) : (
+                tSetup('setup.continue')
+              )}
+            </Button>
           </div>
         </div>
       );
@@ -1759,9 +1819,21 @@ export default function OnboardingPage() {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
               <div className="lg:col-span-3 space-y-6">
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight">Choose topics to monitor</h1>
+                  <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+                    {tNewBrand('step3.title')}
+                    <InfoTip
+                      label={tSetup('setup.tipsTitle')}
+                      text={[
+                        `${tSetup('setup.tip1Title')}: ${tSetup('setup.tip1Body')}`,
+                        `${tSetup('setup.tip2Title')}: ${tSetup('setup.tip2Body')}`,
+                        `${tSetup('setup.tip3Title')}: ${tSetup('setup.tip3Body', tipLimit(promptCapacity))}`,
+                      ]}
+                    />
+                  </h1>
                   <div className="flex items-center gap-2 mt-3">
-                    <span className="text-sm text-muted-foreground">Select up to 10 topics</span>
+                    <span className="text-sm text-muted-foreground">
+                      {tNewBrand('step3.selectUpTo')}
+                    </span>
                     <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all"
@@ -1774,12 +1846,7 @@ export default function OnboardingPage() {
                 </div>
 
                 {loadingTopics ? (
-                  <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
-                    <Sparkles className="h-5 w-5 animate-pulse" />
-                    <span key={topicLoadingMsg} className="text-sm animate-in fade-in duration-500">
-                      {topicLoadingMsg}
-                    </span>
-                  </div>
+                  <SuggestionSkeleton message={topicLoadingMsg} />
                 ) : (
                   <div className="space-y-2">
                     {topicSuggestError && (
@@ -1852,61 +1919,16 @@ export default function OnboardingPage() {
                     Couldn&apos;t save your topics — please try again.
                   </div>
                 )}
-
-                <Button
-                  className="w-full"
-                  disabled={selectedTopics.size === 0 || loadingPrompts || loadingTopics}
-                  onClick={handleGeneratePrompts}
-                >
-                  {loadingPrompts ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {tSetup('setup.generatingPrompts')}
-                    </>
-                  ) : (
-                    tSetup('setup.looksGood')
-                  )}
-                </Button>
               </div>
 
-              <div className="lg:col-span-2">
-                <div className="rounded-xl border bg-card p-5 sticky top-10">
-                  <h3 className="text-sm font-semibold mb-4">{tSetup('setup.tipsTitle')}</h3>
-                  <div className="space-y-4">
-                    <div className="flex gap-3">
-                      <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">{tSetup('setup.tip1Title')}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip1Body', tipLimit(promptCapacity))}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">{tSetup('setup.tip2Title')}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip2Body')}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">{tSetup('setup.tip3Title')}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip3Body')}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <div className="lg:col-span-2">{trackingPlan}</div>
             </div>
           </div>
 
-          <div className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8">
+          <div
+            data-slot="setup-footer"
+            className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8 border-t pt-5"
+          >
             <button
               onClick={() => setStep(2)}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -1914,8 +1936,19 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={3} total={totalSteps} />
-            <div className="w-12" />
+            <Button
+              disabled={selectedTopics.size === 0 || loadingPrompts || loadingTopics}
+              onClick={handleGeneratePrompts}
+            >
+              {loadingPrompts ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {tSetup('setup.generatingPrompts')}
+                </>
+              ) : (
+                tSetup('setup.continueTopics', { count: selectedTopics.size })
+              )}
+            </Button>
           </div>
         </div>
       );
@@ -1929,63 +1962,112 @@ export default function OnboardingPage() {
           <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold tracking-tight">{tPrompts('title')}</h1>
-              <p className="text-sm text-muted-foreground mt-1">{tPrompts('intro')}</p>
-            </div>
-
-            {promptGenError && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                {promptGenError === 'dailyLimit' ? (
-                  tWizard('promptSuggestionsUsedUp')
-                ) : (
-                  <>{tSetup('setup.promptSuggestFailed')}</>
-                )}
-              </div>
-            )}
-
-            {overPrompts > 0 && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                {tWaiting('brandNote', { room: promptLimit ?? 0, count: overPrompts })}
-              </div>
-            )}
-
-            {saveError && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                {saveError}
-              </div>
-            )}
-
-            <div className="mb-4">
-              <p className="text-sm font-medium">Your Prompt List</p>
-              <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-                {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-              </p>
-            </div>
-
-            <div className="rounded-lg border">
-              <div className="flex items-center gap-4 px-4 py-2.5 border-b bg-muted/50 text-xs font-medium text-muted-foreground">
-                <span className="flex-1">Topic</span>
-              </div>
-              {topicPrompts.map((tp, idx) => (
-                <TopicAccordion
-                  key={`${tp.topic}-${idx}`}
-                  data={tp}
-                  defaultOpen={idx === 0}
-                  onRemoveTopic={() => removeTopic(idx)}
-                  onAddPrompt={(p) => addPromptToTopic(idx, p)}
-                  onTogglePrompt={(pi) => togglePrompt(idx, pi)}
-                />
-              ))}
-              {topicPrompts.length === 0 && (
-                <div className="py-8 text-center text-sm text-muted-foreground">
-                  {tSetup('setup.noPrompts')}
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
+              <div className="lg:col-span-3">
+                <div className="mb-6">
+                  <h1 className="text-2xl font-bold tracking-tight">{tPrompts('title')}</h1>
+                  <p className="text-sm text-muted-foreground mt-1">{tPrompts('intro')}</p>
                 </div>
-              )}
-            </div>
 
+                {promptGenError && (
+                  <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                    {promptGenError === 'dailyLimit' ? (
+                      tWizard('promptSuggestionsUsedUp')
+                    ) : (
+                      <>{tSetup('setup.promptSuggestFailed')}</>
+                    )}
+                  </div>
+                )}
+
+                {overPrompts > 0 && (
+                  <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                    {tWaiting('brandNote', { room: promptLimit ?? 0, count: overPrompts })}
+                  </div>
+                )}
+
+                {saveError && (
+                  <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                    {saveError}
+                  </div>
+                )}
+
+                <div className="mb-4">
+                  <p className="text-sm font-medium">
+                    {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
+                  </p>
+                  {promptLimit !== null ? (
+                    <div
+                      data-slot="prompt-meter"
+                      className="mt-2 rounded-lg border bg-muted/30 px-3 py-2.5"
+                    >
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span data-slot="prompt-count">
+                          {tPrompts.rich('meter', {
+                            trial: onTrial ? 'yes' : 'no',
+                            picked: totalPrompts,
+                            cap: promptLimit,
+                            b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                          })}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {tPrompts('left', { count: Math.max(0, promptLimit - totalPrompts) })}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className={cn(
+                            'h-full rounded-full transition-all',
+                            overPrompts > 0 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-500',
+                          )}
+                          style={{
+                            width: `${promptLimit > 0 ? Math.min(100, (totalPrompts / promptLimit) * 100) : 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <p data-slot="prompt-count" className="text-xs text-muted-foreground">
+                      {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
+                    </p>
+                  )}
+                </div>
+
+                <PromptStagesLine groups={topicPrompts} />
+
+                <div className="rounded-lg border">
+                  {topicPrompts.map((tp, idx) => (
+                    <TopicAccordion
+                      key={`${tp.topic}-${idx}`}
+                      data={tp}
+                      defaultOpen={idx === 0}
+                      onRemoveTopic={() => removeTopic(idx)}
+                      onAddPrompt={(p) => addPromptToTopic(idx, p)}
+                      onTogglePrompt={(pi) => togglePrompt(idx, pi)}
+                    />
+                  ))}
+                  {topicPrompts.length === 0 && (
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                      {tSetup('setup.noPrompts')}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="lg:col-span-2">{trackingPlan}</div>
+            </div>
+          </div>
+
+          <div
+            data-slot="setup-footer"
+            className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8 border-t pt-5"
+          >
+            <button
+              onClick={() => setStep(3)}
+              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {tSetup('setup.back')}
+            </button>
             <Button
-              className="mt-6 w-full"
               onClick={handleSavePromptsAndContinue}
               disabled={isLoading || totalPrompts === 0}
             >
@@ -1995,21 +2077,9 @@ export default function OnboardingPage() {
                   {tSetup('setup.savingPrompts')}
                 </>
               ) : (
-                tSetup('setup.continue')
+                tPrompts('continue', { count: totalPrompts })
               )}
             </Button>
-          </div>
-
-          <div className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8">
-            <button
-              onClick={() => setStep(3)}
-              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {tSetup('setup.back')}
-            </button>
-            <StepDots current={4} total={totalSteps} />
-            <div className="w-12" />
           </div>
         </div>
       );
@@ -2030,174 +2100,149 @@ export default function OnboardingPage() {
 
       return (
         <div className="flex flex-col p-6 md:p-10">
-          <div className="mx-auto w-full max-w-lg flex-1">
+          <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold tracking-tight">Add your competitors</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                We&apos;ll track how often competitors appear alongside your brand in AI responses.
-              </p>
-            </div>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
+              <div className="lg:col-span-3">
+                <div className="mb-6">
+                  <h1 className="text-2xl font-bold tracking-tight">{tNewBrand('step5.title')}</h1>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {tSetup('setup.competitorsIntro')}
+                  </p>
+                </div>
 
-            {ecommerceDetected && <EcommerceNote brandName={brandName.trim()} />}
+                {ecommerceDetected && <EcommerceNote brandName={brandName.trim()} />}
 
-            {/* First, and outside the loading state: people arrive knowing their
+                {/* First, and outside the loading state: people arrive knowing their
                 rivals and should not have to wait for, or scroll past, ours. */}
-            <div className="mb-6 space-y-2">
-              <p className="text-sm text-muted-foreground">Know your competitors? Add them here.</p>
-              <div className="flex items-center gap-2">
-                <Input
-                  placeholder={tSetup('setup.companyName')}
-                  value={competitorName}
-                  onChange={(e) => setCompetitorName(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
-                  className="text-sm"
-                />
-                <Input
-                  placeholder="domain.com"
-                  value={competitorDomain}
-                  onChange={(e) => setCompetitorDomain(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
-                  className="text-sm"
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={addManualCompetitor}
-                  disabled={!competitorName.trim()}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+                <div className="mb-6 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder={tSetup('setup.companyName')}
+                      value={competitorName}
+                      onChange={(e) => setCompetitorName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
+                      className="text-sm"
+                    />
+                    <Input
+                      placeholder={tNewBrand('step5.domainPlaceholder')}
+                      value={competitorDomain}
+                      onChange={(e) => setCompetitorDomain(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
+                      className="text-sm"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={addManualCompetitor}
+                      disabled={!competitorName.trim()}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
 
-            {loadingCompetitors ? (
-              <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
-                <Sparkles className="h-5 w-5 animate-pulse" />
-                <span
-                  key={competitorLoadingMsg}
-                  className="text-sm animate-in fade-in duration-500"
-                >
-                  {competitorLoadingMsg}
-                </span>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {competitorSuggestError && (
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                    <span>
-                      {competitorSuggestError === 'dailyLimit' ? (
-                        tWizard('suggestionsUsedUp')
-                      ) : (
-                        <>
-                          Couldn&apos;t fetch competitor suggestions right now — add your own above.
-                        </>
-                      )}
-                    </span>
-                    {competitorSuggestError !== 'dailyLimit' && (
-                      <Button variant="outline" size="sm" onClick={fetchCompetitorSuggestions}>
-                        {tSetup('setup.tryAgain')}
-                      </Button>
+                {loadingCompetitors ? (
+                  <SuggestionSkeleton message={competitorLoadingMsg} />
+                ) : (
+                  <div className="space-y-4">
+                    {competitorSuggestError && (
+                      <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                        <span>
+                          {competitorSuggestError === 'dailyLimit' ? (
+                            tWizard('suggestionsUsedUp')
+                          ) : (
+                            <>
+                              Couldn&apos;t fetch competitor suggestions right now — add your own
+                              above.
+                            </>
+                          )}
+                        </span>
+                        {competitorSuggestError !== 'dailyLimit' && (
+                          <Button variant="outline" size="sm" onClick={fetchCompetitorSuggestions}>
+                            {tSetup('setup.tryAgain')}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                    {suggestedCompetitors.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                          {tSetup('setup.competitorsToTrack')}
+                        </p>
+                        {suggestedCompetitors.map((c, idx) => (
+                          <div
+                            key={`${c.domain}-${idx}`}
+                            className={cn(
+                              'flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors',
+                              c.selected
+                                ? 'border-primary/50 bg-primary/5'
+                                : 'border-border hover:bg-muted/50',
+                            )}
+                            onClick={() => toggleCompetitor(idx)}
+                          >
+                            <div
+                              className={cn(
+                                'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
+                                c.selected
+                                  ? 'bg-primary border-primary text-primary-foreground'
+                                  : 'border-muted-foreground/30',
+                              )}
+                            >
+                              {c.selected && <Check className="h-3 w-3" />}
+                            </div>
+                            {c.domain && (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={getFaviconUrl(c.domain)}
+                                alt=""
+                                className="h-5 w-5 rounded-sm"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).style.display = 'none';
+                                }}
+                              />
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">{c.name}</p>
+                              {c.domain && (
+                                <p className="text-xs text-muted-foreground truncate">{c.domain}</p>
+                              )}
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeCompetitor(idx);
+                              }}
+                              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {isCloud() && (
+                      <p
+                        data-slot="tracking-starts"
+                        className="text-center text-xs text-muted-foreground"
+                      >
+                        {afterPurchase
+                          ? tSetup('trackingStartsNow', { trial: onTrial ? 'yes' : 'no' })
+                          : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })}
+                      </p>
                     )}
                   </div>
                 )}
-                {suggestedCompetitors.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      {tSetup('setup.competitorsToTrack')}
-                    </p>
-                    {suggestedCompetitors.map((c, idx) => (
-                      <div
-                        key={`${c.domain}-${idx}`}
-                        className={cn(
-                          'flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors',
-                          c.selected
-                            ? 'border-primary/50 bg-primary/5'
-                            : 'border-border hover:bg-muted/50',
-                        )}
-                        onClick={() => toggleCompetitor(idx)}
-                      >
-                        <div
-                          className={cn(
-                            'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
-                            c.selected
-                              ? 'bg-primary border-primary text-primary-foreground'
-                              : 'border-muted-foreground/30',
-                          )}
-                        >
-                          {c.selected && <Check className="h-3 w-3" />}
-                        </div>
-                        {c.domain && (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={getFaviconUrl(c.domain)}
-                            alt=""
-                            className="h-5 w-5 rounded-sm"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{c.name}</p>
-                          {c.domain && (
-                            <p className="text-xs text-muted-foreground truncate">{c.domain}</p>
-                          )}
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeCompetitor(idx);
-                          }}
-                          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <Button
-                  className="w-full"
-                  onClick={handleFinish}
-                  disabled={savingCompetitors || !hasSelectedCompetitors}
-                >
-                  {savingCompetitors ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {tSetup('setup.finishingSetup')}
-                    </>
-                  ) : hasSelectedCompetitors ? (
-                    // On the cloud, tracking starts with the plan step's
-                    // Checkout (the trial or a plan bought), not here; with
-                    // a plan active already, it starts here.
-                    tSetup(
-                      isCloud() && !afterPurchase
-                        ? 'competitors.continue'
-                        : 'competitors.startTracking',
-                      { count: selectedCompetitorCount },
-                    )
-                  ) : (
-                    'Add a competitor to continue'
-                  )}
-                </Button>
-                {isCloud() && (
-                  <p
-                    data-slot="tracking-starts"
-                    className="text-center text-xs text-muted-foreground"
-                  >
-                    {afterPurchase
-                      ? tSetup('trackingStartsNow')
-                      : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })}
-                  </p>
-                )}
               </div>
-            )}
+              <div className="lg:col-span-2">{trackingPlan}</div>
+            </div>
           </div>
 
-          <div className="flex mx-auto w-full max-w-lg items-center justify-between mt-8">
+          <div
+            data-slot="setup-footer"
+            className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8 border-t pt-5"
+          >
             <button
               onClick={() => setStep(4)}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -2205,8 +2250,31 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={5} total={totalSteps} />
-            <div className="w-12" />
+            {!loadingCompetitors && (
+              <Button
+                onClick={handleFinish}
+                disabled={savingCompetitors || !hasSelectedCompetitors}
+              >
+                {savingCompetitors ? (
+                  <>
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                    {tSetup('setup.finishingSetup')}
+                  </>
+                ) : hasSelectedCompetitors ? (
+                  // On the cloud, tracking starts with the plan step's
+                  // Checkout (the trial or a plan bought), not here; with
+                  // a plan active already, it starts here.
+                  tSetup(
+                    isCloud() && !afterPurchase
+                      ? 'competitors.continue'
+                      : 'competitors.startTracking',
+                    { count: selectedCompetitorCount },
+                  )
+                ) : (
+                  'Add a competitor to continue'
+                )}
+              </Button>
+            )}
           </div>
         </div>
       );
@@ -2379,7 +2447,6 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={PLAN_STEP} total={totalSteps} />
             <div className="w-12" />
           </div>
         )}
@@ -2392,6 +2459,29 @@ export default function OnboardingPage() {
   return (
     <OnboardingFrame
       width={initialLoading ? 'narrow' : (STEP_FRAME_WIDTH[step] ?? 'narrow')}
+      // Setup after purchase (steps 1-5): the plan it sets up on, and the
+      // admin's way to Billing first ("Manage your plan").
+      badge={
+        !initialLoading && afterPurchase && step < PLAN_STEP ? (
+          <OnboardingPlanBadge
+            trial={onTrial}
+            trialLimited={onTrial && trialLimited}
+            trialPlan={trialPlan}
+            planName={orgPlan ? PLANS[orgPlan].name : null}
+            onManagePlan={managesPlan ? openBillingFirst : null}
+          />
+        ) : null
+      }
+      // Setup's named steps on every step, the plan step too unless it is the
+      // first screen (nothing comes before it there).
+      steps={
+        !initialLoading &&
+        step >= 1 &&
+        step <= totalSteps &&
+        !(step === PLAN_STEP && startFirst) ? (
+          <SetupSteps current={step} steps={SETUP_STEPS.slice(0, totalSteps)} />
+        ) : null
+      }
       preview={
         resumedPreview && !brandName ? (
           <DashboardPreview {...resumedPreview} promptCount={0} />
@@ -2409,22 +2499,6 @@ export default function OnboardingPage() {
       }
     >
       {renderStep()}
-      {/* On setup's own steps (1-5), not the plan step. */}
-      {!initialLoading && afterPurchase && managesPlan && step < PLAN_STEP && (
-        <div className="flex justify-center px-6 pb-6">
-          <a
-            href={SETUP_BILLING_HREF}
-            data-slot="manage-plan"
-            onClick={(e) => {
-              e.preventDefault();
-              openBillingFirst();
-            }}
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {tSetup('managePlan')}
-          </a>
-        </div>
-      )}
     </OnboardingFrame>
   );
 }

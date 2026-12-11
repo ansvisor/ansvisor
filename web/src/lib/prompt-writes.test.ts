@@ -137,3 +137,37 @@ describe('addTopicPromptsWith', () => {
     );
   });
 });
+
+/**
+ * A row written for a funnel stage ("By topic") goes to import_prompts with
+ * it, which keeps it on the prompt (00610); none for a row without one or
+ * with one the app doesn't know.
+ */
+describe('importPromptRowsWith', () => {
+  it('sends each row’s funnel stage', async () => {
+    const { importPromptRowsWith } = await import('./prompt-writes');
+    plan.maxPrompts = 10;
+    const sent: Row[] = [];
+    const run = db.rpcs.import_prompts;
+    db.rpcs.import_prompts = (args) => {
+      sent.push(...(args.p_rows as Row[]));
+      return run(args);
+    };
+    const row = (idx: number, text: string, funnelStage?: string) => ({
+      idx,
+      text,
+      topic: 'Pricing',
+      platforms: ['chatgpt-web'],
+      models: [],
+      regions: ['US'],
+      ...(funnelStage ? { funnelStage: funnelStage as 'choose' } : {}),
+    });
+    const result = await importPromptRowsWith(client(), BRAND, [
+      row(0, 'Best CRM under $50 a month', 'choose'),
+      row(1, 'What is a CRM and who needs one?'),
+      row(2, 'CRM or a spreadsheet for a small team?', 'bogus'),
+    ]);
+    expect('imported' in result && result.imported).toHaveLength(3);
+    expect(sent.map((r) => r.funnel_stage)).toEqual(['choose', '', '']);
+  });
+});

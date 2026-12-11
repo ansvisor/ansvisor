@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-11
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
 ---
-When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, named across the top of the card: **Brand**, **Market**, **Topics**, **Prompts** and **Competitors**. Done steps are ticked, and the one you're on is in gold. Each step's main button, such as **Continue**, sits at the bottom right, with **Back** at the bottom left. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
 ## On the cloud: the trial starts by itself
 
@@ -73,11 +73,15 @@ Your choice decides:
 
 Changed after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later.
 
+## Your tracking plan
+
+Beside every setup step, **Your tracking plan** sums up what you are setting up: your brand, market, topics, prompts and competitors, ticked as each step is done, then the AI platforms your plan asks. Before you pick prompts, it shows your plan's room, such as **up to 25**, and that the first answers arrive within minutes of finishing. On the Topics and Prompts steps it counts your prompts (such as **12 of 25**) and the answers a day they make, such as **12 prompts × 3 platforms: 36 answers a day**. On the last step it says **Ready**. What topics and prompts are sits behind the **(i)** beside the Topics title.
+
 ## Step 3: Topics
 
-On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. All five come checked.
+On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. Grey rows hold their place while it looks. All five come checked.
 
-Uncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.
+Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 5 topics** moves on.
 
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.
 
@@ -95,6 +99,20 @@ Tick more than your plan has room for, and the rest are saved as waiting: not tr
 
 Keep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own.
 
+## Prompts for every step before people buy
+
+Each topic's prompts are written for the three steps people take before they buy, as the **Funnel stage** filter on **Visibility** names them:
+
+- **Learn · TOFU**: people learning about a need.
+- **Compare · MOFU**: people comparing options.
+- **Choose · BOFU**: people ready to pick one.
+
+Each prompt shows its stage beside it, and a line above the list names the three, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage.
+
+## The prompt bar
+
+Above the prompt list, a bar counts your ticked prompts against your plan's room, such as **12 of 25 prompts on your free trial**, and says how many are left. It turns amber once you tick more than there is room for. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**.
+
 ## Tick or untick every prompt at once
 
 When you add a brand with **Add Brand**, **Select all** and **Clear** above the prompt list tick or untick every prompt. Each topic has its own **Select all** and **Clear** beside its count, so you don't have to open it first.
@@ -103,9 +121,9 @@ When you add a brand with **Add Brand**, **Select all** and **Clear** above the 
 
 ## Step 5: Competitors
 
-On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.
+On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. While it looks, grey rows hold the list's place. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.
 
-Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.
+Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The line under it says your plan, or free trial, is active: the first answers arrive within minutes. Competitor tracking is on every plan.
 
 If your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings.
 
@@ -123,8 +141,12 @@ You'll find it among the **Setup** steps of your **Playbook** in the Action Cent
 
 ## Set up your brand with a plan active
 
-Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. Admins who want to change or cancel the plan first use **Manage your plan** under the steps: it opens Billing, and setup waits for half an hour. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing.
+Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing.
 
+
+## Your plan during setup
+
+The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. A free trial without a card adds **Limited usage**: click it to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner.
 ## A brand set up before choosing a plan
 
 If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Explore a sample brand first →** under the plans keeps your brand saved until you pick a plan.

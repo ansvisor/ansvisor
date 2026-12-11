@@ -16,6 +16,7 @@ import { createClient } from '@/lib/supabase/client';
 import { BROWSER_API_BASE_URL } from '@/config/api';
 import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
+import { parseFunnelStage, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 
 const API_BASE = BROWSER_API_BASE_URL;
 
@@ -143,6 +144,8 @@ export async function suggestTopics(params: BrandSetupParams): Promise<SuggestTo
 export interface TopicPromptGroup {
   topic: string;
   prompts: string[];
+  /** Each prompt's funnel stage, in order, when a stage was asked. */
+  stages?: (FunnelStage | null)[];
 }
 
 export interface GeneratePromptsResult {
@@ -168,6 +171,11 @@ export interface GeneratePromptsOptions {
    * come back with fewer. Setup has no brand yet.
    */
   brandId?: string;
+  /**
+   * The funnel stage they are written for, or "balanced" ("By topic", owner
+   * 2026-12-11): each group then says each prompt's stage. Setup asks none.
+   */
+  stage?: SuggestionStage;
 }
 
 /** Topics one call takes for `count` prompts each: at most PROMPTS_PER_CALL prompts. */
@@ -189,7 +197,7 @@ export function topicsPerCall(count?: TopicPromptCount): number {
 export async function generatePromptsFromTopics(
   params: BrandSetupParams,
   topics: string[],
-  { count, brandId }: GeneratePromptsOptions = {},
+  { count, brandId, stage }: GeneratePromptsOptions = {},
 ): Promise<GeneratePromptsResult> {
   const authorization = await getAuthHeader();
   const perCall = topicsPerCall(count);
@@ -215,15 +223,21 @@ export async function generatePromptsFromTopics(
           // Left out by setup: JSON drops what is undefined.
           count,
           brandId,
+          stage,
         }),
       });
 
       if (!res.ok) throw await failure(res, 'Failed to generate prompts');
       const data = await res.json();
-      return (data.topicPrompts || []).map((tp: { topic: string; prompts: string[] }) => ({
-        topic: tp.topic,
-        prompts: tp.prompts,
-      }));
+      return (data.topicPrompts || []).map(
+        (tp: { topic: string; prompts: string[]; stages?: unknown }) => ({
+          topic: tp.topic,
+          prompts: tp.prompts,
+          ...(Array.isArray(tp.stages)
+            ? { stages: tp.stages.map((s) => parseFunnelStage(String(s)) ?? null) }
+            : {}),
+        }),
+      );
     }),
   );
   return { topicPrompts: groups.flat() };

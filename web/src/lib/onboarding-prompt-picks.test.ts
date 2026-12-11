@@ -3,6 +3,7 @@ import {
   canPickMore,
   clearPicks,
   defaultPickCount,
+  mixedByStage,
   pickAll,
   pickedCount,
   promptRoom,
@@ -136,5 +137,74 @@ describe('tipLimit', () => {
   it('names no number while unread or unlimited', () => {
     expect(tipLimit(null)).toEqual({ limit: 'none', prompts: 0 });
     expect(tipLimit({ maxPrompts: -1, used: 3 })).toEqual({ limit: 'none', prompts: 0 });
+  });
+});
+
+/**
+ * Setup's prompts are written Mixed (owner, 11 Dec 2026): a third of each
+ * funnel stage, in stage order. Mixed by stage in turn, the ones ticked
+ * first cover Learn, Compare and Choose, and each keeps its stage.
+ */
+describe('prompts written for funnel stages', () => {
+  const staged = (topic: string) => ({
+    topic,
+    prompts: ['L1', 'C1', 'C2', 'B1', 'B2'].map((p) => `${topic} ${p}`),
+    stages: ['learn', 'compare', 'compare', 'choose', 'choose'] as const,
+  });
+
+  it('puts one of each stage first, then the rest in turn', () => {
+    const { prompts, stages } = staged('T');
+    expect(mixedByStage(prompts, [...stages]).map((p) => p.stage)).toEqual([
+      'learn',
+      'compare',
+      'choose',
+      'compare',
+      'choose',
+    ]);
+    expect(mixedByStage(prompts, [...stages]).map((p) => p.text)).toEqual([
+      'T L1',
+      'T C1',
+      'T B1',
+      'T C2',
+      'T B2',
+    ]);
+  });
+
+  it('keeps the order without stages, and puts a stageless prompt last in its turn', () => {
+    expect(mixedByStage(['a', 'b'])).toEqual([
+      { text: 'a', stage: null },
+      { text: 'b', stage: null },
+    ]);
+    expect(mixedByStage(['a', 'b', 'c'], ['choose', null, 'learn']).map((p) => p.text)).toEqual([
+      'c',
+      'a',
+      'b',
+    ]);
+  });
+
+  it('ticks every stage first in each topic, and each prompt keeps its stage', () => {
+    const groups = ['A', 'B', 'C', 'D', 'E'].map((t) => {
+      const g = staged(t);
+      return { ...g, stages: [...g.stages] };
+    });
+    const picks = withDefaultPicks(groups, 15);
+    for (const topic of picks) {
+      expect(topic.prompts.filter((p) => p.picked).map((p) => p.stage)).toEqual([
+        'learn',
+        'compare',
+        'choose',
+      ]);
+    }
+    // Select all and Clear keep each prompt's stage.
+    expect(pickAll(picks, null)[0].prompts.map((p) => p.stage)).toEqual(
+      picks[0].prompts.map((p) => p.stage),
+    );
+    expect(clearPicks(picks)[0].prompts.map((p) => p.stage)).toEqual(
+      picks[0].prompts.map((p) => p.stage),
+    );
+  });
+
+  it('adds no stage key to prompts written without one', () => {
+    expect(withDefaultPicks([group('T', 2)])[0].prompts[0]).toEqual({ text: 'T 1', picked: true });
   });
 });

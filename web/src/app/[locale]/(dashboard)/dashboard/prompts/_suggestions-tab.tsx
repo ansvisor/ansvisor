@@ -103,8 +103,6 @@ export function SuggestionsTab({
           setListRead(brandId);
           onCountChange?.(count);
         }}
-        onNewTopics={topicIdeasAllowed ? () => void topicIdeas.refresh() : undefined}
-        newTopicsBusy={topicIdeas.refreshing}
       />
     </>
   );

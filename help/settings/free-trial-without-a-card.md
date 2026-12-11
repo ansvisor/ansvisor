@@ -1,11 +1,11 @@
 ---
 title: The free trial without a card
 route: /dashboard/settings/billing
-keywords: [free trial, trial starts by itself, no card, without a card, start your plan, platforms in the trial, google ai mode in the trial, save a card, trial ends, trial limits]
+keywords: [plan prices, see all plan details, yearly saving, free trial, trial starts by itself, no card, without a card, start your plan, platforms in the trial, google ai mode in the trial, save a card, trial ends, trial limits]
 synonyms: [no credit card, no credit card needed to start, trial without payment, add card later, unlock more prompts, end trial early]
 plan: starter
-updated: 2026-12-07
-last_checked: 2026-12-07
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -21,7 +21,7 @@ While the trial runs, a band at the top of each page shows how many days are lef
 
 ## Start your plan
 
-Click **Start your plan**, pick Starter or Growth, monthly or yearly, and click **Start … today**. You add a card, today's payment is taken (a monthly plan's first month is 50% off while the offer is on), and the plan's full limits open at once. Reaching the trial's prompt limit offers the same button. So do the platforms the trial doesn't track, such as Google AI Mode, in a prompt's **See positions**: they say *Opens when your plan starts*.
+Click **Start your plan**, pick Starter or Growth, monthly or yearly, and click **Start … today**. Each plan's card shows its price and its prompts, AI platforms and brands; **Yearly** says what a year saves. **See all plan details** opens **Settings › Billing** on its **Plans** tab. You add a card, today's payment is taken (a monthly plan's first month is 50% off while the offer is on), and the plan's full limits open at once. Reaching the trial's prompt limit offers the same button. So do the platforms the trial doesn't track, such as Google AI Mode, in a prompt's **See positions**: they say *Opens when your plan starts*.
 
 ## Just save a card
 

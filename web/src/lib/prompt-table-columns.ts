@@ -10,7 +10,9 @@ import type { LocationMetric } from '@/lib/prompt-location-matrix';
 /** Today's columns, in today's order: the default view. */
 export const PROMPT_COLUMNS = [
   'topic',
+  'stage',
   'status',
+  'platforms',
   'work',
   'visibility',
   'mentions',
@@ -54,7 +56,15 @@ export function isLocationColumn(id: string): id is LocationColumnId {
   return LOCATION_COLUMN.test(id);
 }
 
-export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = { order: [...PROMPT_COLUMNS], hidden: [] };
+/**
+ * Work starts hidden (owner, 2026-12-11): few teams track content work in the
+ * table, so Platforms takes its place; the row menu and the positions panel
+ * set the work status, and Columns shows Work again.
+ */
+export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
+  order: [...PROMPT_COLUMNS],
+  hidden: ['work'],
+};
 
 const KNOWN = new Set<string>(PROMPT_COLUMNS);
 const isColumn = (id: unknown): id is TableColumnId =>

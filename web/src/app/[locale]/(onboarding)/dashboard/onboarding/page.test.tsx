@@ -30,6 +30,8 @@ const db = vi.hoisted(() => ({
     plan: string;
     name?: string;
     stripe_subscription_id?: string | null;
+    trial_without_card?: boolean;
+    no_card_trial_plan?: string | null;
   } | null,
   // The person's organization: none yet for a new account.
   orgId: 'org-1' as string | null,
@@ -228,7 +230,21 @@ const stable = vi.hoisted(() => ({
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => stable.router }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => stable.store }));
 vi.mock('@/components/onboarding/onboarding-frame', () => ({
-  OnboardingFrame: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  OnboardingFrame: ({
+    badge,
+    steps,
+    children,
+  }: {
+    badge?: ReactNode;
+    steps?: ReactNode;
+    children: ReactNode;
+  }) => (
+    <div>
+      {badge}
+      {steps}
+      {children}
+    </div>
+  ),
 }));
 vi.mock('@/components/onboarding/dashboard-preview', () => ({ DashboardPreview: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -291,8 +307,14 @@ async function render() {
 }
 
 const text = () => container.textContent ?? '';
-const button = (name: string) =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
+const button = (name: string | RegExp) =>
+  [...container.querySelectorAll('button')].find((b) => {
+    const label = b.textContent?.trim() ?? '';
+    return typeof name === 'string' ? label === name : name.test(label);
+  });
+// The Topics and Prompts steps' main buttons say how many they go on with.
+const TOPICS_NEXT = /^Continue with \d+ topics?$/;
+const PROMPTS_NEXT = /^Continue with \d+ prompts?$/;
 
 describe('setup suggestions used up for the day', () => {
   it('says so on the competitors step, with no Try again', async () => {
@@ -318,7 +340,7 @@ describe('setup suggestions used up for the day', () => {
   it('says on the prompts step to add your own to each topic to continue', async () => {
     setup.generatePromptsFromTopics.mockRejectedValue(new SetupDailyLimitError('limit'));
     await render();
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
     expect(text()).toContain(
       'Setup suggestions are used up for today. Add your own prompts to each topic below to continue.',
@@ -348,11 +370,20 @@ describe('the prompts step', () => {
       })),
     });
     await render();
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '15 of 20 prompts ticked',
+      '15 of 50 prompts on your plan',
     );
+    // A meter of the plan's room, with what is left; no empty "Topic" header row.
+    expect(container.querySelector('[data-slot="prompt-meter"]')?.textContent).toContain('35 left');
+    expect([...container.querySelectorAll('span')].some((el) => el.textContent === 'Topic')).toBe(
+      false,
+    );
+    expect(button(PROMPTS_NEXT)?.textContent).toBe('Continue with 15 prompts');
+    // No free trial here: the plain title.
+    expect(text()).toContain('Your prompt list');
+    expect(text()).not.toContain('free trial');
     expect(text()).toContain('4 of 5 ticked');
     expect(text()).toContain('3 of 5 ticked');
     // The first topic is open: its first four ticked, its fifth not.
@@ -366,15 +397,71 @@ describe('the prompts step', () => {
     ]);
     await act(async () => boxes()[0].click());
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '14 of 20 prompts ticked',
+      '14 of 50 prompts on your plan',
     );
     const { savePromptSet } = await import('@/lib/actions/prompt');
-    await act(async () => button('Continue')!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
     const saved = vi.mocked(savePromptSet).mock.calls[0][0].prompts.map((p) => p.text);
     expect(saved).toHaveLength(14);
     expect(saved).not.toContain('Best beans question 1');
     expect(saved).not.toContain('Best beans question 5');
     expect(saved).toContain('Best gifts question 3');
+  });
+  it('asks for prompts Mixed by funnel stage, and labels each with its stage (owner, 11 Dec 2026)', async () => {
+    setup.generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [
+        {
+          topic: 'Beans',
+          prompts: [
+            'What is single origin?',
+            'Arabica vs robusta',
+            'Beans vs pods',
+            'Best beans 2027',
+            'Best beans for espresso',
+          ],
+          stages: ['learn', 'compare', 'compare', 'choose', 'choose'],
+        },
+      ],
+    });
+    await render();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(Array),
+      { stage: 'balanced' },
+    );
+    // The line above the list names the three stages, with what they mean behind the (i).
+    const line = container.querySelector('[data-slot="prompt-stages"]')!;
+    expect(line.textContent).toContain(
+      "Each topic's prompts cover the three steps before people buy:",
+    );
+    expect([...line.querySelectorAll('[data-stage]')].map((b) => b.textContent)).toEqual([
+      'Learn · TOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+    ]);
+    expect(line.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();
+    // Each prompt wears its stage, one of each first.
+    const rows = [...container.querySelectorAll('[data-slot="prompt-pick"]')];
+    expect(rows.map((row) => row.querySelector('[data-stage]')?.textContent)).toEqual([
+      'Learn · TOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+    ]);
+    expect(rows[2].textContent).toContain('Best beans 2027');
+    // Saved, each ticked prompt keeps its stage (prompts.funnel_stage, 00610).
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    const saved = vi.mocked(savePromptSet).mock.calls.at(-1)![0].prompts;
+    expect(saved.map((p) => [p.text, p.funnelStage])).toEqual([
+      ['What is single origin?', 'learn'],
+      ['Arabica vs robusta', 'compare'],
+      ['Best beans 2027', 'choose'],
+      ['Beans vs pods', 'compare'],
+      ['Best beans for espresso', 'choose'],
+    ]);
   });
   it('ticks no more than the plan has room for, so no note shows until more are ticked', async () => {
     const { getPromptCapacity } = await import('@/lib/actions/prompt');
@@ -386,9 +473,9 @@ describe('the prompts step', () => {
       })),
     });
     await render();
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '10 of 20 prompts ticked',
+      '10 of 10 prompts on your plan',
     );
     expect(text()).not.toContain('saved as waiting');
     const unticked = container.querySelector<HTMLButtonElement>(
@@ -436,7 +523,40 @@ describe('topic suggestions', () => {
       language: 'en',
     });
     expect(topicRows()).toEqual(['Espresso', 'Cold brew']);
-    expect(button('Looks good')!.disabled).toBe(false);
+    expect(button(TOPICS_NEXT)!.disabled).toBe(false);
+  });
+
+  it('says behind (i) by the title that prompts sit under topics and come next, with the plan cap', async () => {
+    getTopics.mockResolvedValueOnce([]);
+    const answer = suggestLater();
+    await render();
+    await answer();
+    // The tips sit behind (i) beside the title; the right side shows the
+    // tracking plan instead.
+    expect(container.querySelector('h1 [data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'How it works',
+    );
+    expect(container.querySelector('[data-slot="tracking-plan"]')?.textContent).toContain(
+      'Your tracking plan',
+    );
+    expect(text()).toContain('Prompts sit under topics');
+    expect(text()).toContain('Pick topics for a quick start');
+    expect(text()).toContain(
+      'Next, Ansvisor suggests five prompts for each topic and ticks some for you. Your plan tracks up to 50 prompts. More suggestions wait on the Prompts page.',
+    );
+    expect(text()).not.toContain('from the dashboard');
+  });
+
+  it('show grey rows shaped like the list while they load, under what Ansvisor is doing', async () => {
+    getTopics.mockResolvedValueOnce([]);
+    const answer = suggestLater();
+    await render();
+    const skeleton = container.querySelector('[data-slot="suggestion-skeleton"]');
+    expect(skeleton?.getAttribute('aria-busy')).toBe('true');
+    expect(skeleton?.querySelectorAll('[aria-hidden="true"].rounded-lg')).toHaveLength(5);
+    expect(skeleton?.querySelector('[role="status"]')?.textContent).not.toBe('');
+    await answer();
+    expect(container.querySelector('[data-slot="suggestion-skeleton"]')).toBeNull();
   });
 
   it("come all ticked, so a person only unticks the ones they don't want", async () => {
@@ -469,8 +589,15 @@ describe('topic suggestions', () => {
     expect(text()).toContain('Set up your brand');
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
+    // The tracking plan sits beside every step, from the first (mockup, 11 Dec 2026).
+    const plan = () => container.querySelector('[data-slot="tracking-plan"]');
+    expect(plan()?.querySelector('[data-row="brand"]')?.textContent).toBe('BrandAcme');
+    expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe('MarketNext');
     await act(async () => button('Continue')!.click());
     expect(text()).toContain('Select your target market');
+    expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe(
+      'MarketUnited States · EN',
+    );
     await act(async () => button('Continue')!.click());
     await act(async () => {});
     expect(text()).toContain('Choose topics to monitor');
@@ -617,10 +744,17 @@ describe('the plan step', () => {
     await act(async () => {});
     expect(text()).toContain('Choose how to start');
     expect(text()).not.toContain('What do you work on?');
-    // The step dots: six, the plan's the current one.
-    const dots = [...container.querySelector('.w-6.bg-foreground')!.parentElement!.children];
-    expect(dots).toHaveLength(6);
-    expect(dots.findIndex((dot) => dot.classList.contains('w-6'))).toBe(5);
+    // The named steps: six, the plan's the current one.
+    const steps = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
+    expect(steps.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
+      'Brand',
+      'Market',
+      'Topics',
+      'Prompts',
+      'Competitors',
+      'Plan',
+    ]);
+    expect(steps.findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(5);
     // Today's flow: no setup after purchase, and its events as they were.
     expect(finishSetup).not.toHaveBeenCalled();
     expect(container.querySelector('[data-slot="manage-plan"]')).toBeNull();
@@ -982,9 +1116,9 @@ describe('the plan step', () => {
         'Start 7-day free trial',
       ]);
       expect(modeButtons('trial').every((b) => !b.disabled)).toBe(true);
-      // Nothing before it, and no brand yet: no Back, no step dots, no brand line.
+      // Nothing before it, and no brand yet: no Back, no steps, no brand line.
       expect(button('Back')).toBeUndefined();
-      expect(container.querySelector('.w-6.bg-foreground')).toBeNull();
+      expect(container.querySelector('[data-slot="setup-steps"]')).toBeNull();
       expect(container.querySelector('[data-slot="ready-to-track"]')).toBeNull();
       expect(text()).not.toContain('Set up your brand');
       // Opening it makes no organization (someone with an invitation leaves
@@ -1316,9 +1450,7 @@ describe('the plan step', () => {
 });
 
 describe('setup after purchase', () => {
-  const stepDots = () => [
-    ...container.querySelector('.w-6.bg-foreground')!.parentElement!.children,
-  ];
+  const stepDots = () => [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
   async function type(id: string, value: string) {
     const input = container.querySelector<HTMLInputElement>(`#${id}`)!;
     await act(async () => {
@@ -1353,6 +1485,27 @@ describe('setup after purchase', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it("keeps each step's main button in the footer, right of Back", async () => {
+    await render();
+    expect(text()).toContain('Set up your brand');
+    // The first step: no Back, its button alone on the footer's right.
+    let footer = container.querySelector('[data-slot="setup-footer"]')!;
+    expect([...footer.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Continue']);
+
+    db.onboarded = false;
+    db.ownBrand = true;
+    db.promptSets = [{ id: 's1' }];
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    expect(text()).toContain('Add your competitors');
+    footer = container.querySelector('[data-slot="setup-footer"]')!;
+    expect([...footer.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Back',
+      'Start tracking with 1 competitor',
+    ]);
   });
 
   it('opens at the website step, never the plan step, with five steps', async () => {
@@ -1400,18 +1553,23 @@ describe('setup after purchase', () => {
     // Onboarding stays as it is: left half-way, setup resumes from the brand's own data.
     expect(db.log).toEqual(['createBrand']);
     expect(text()).toContain('Choose topics to monitor');
-    await act(async () => button('Looks good')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
+    // The plan is a free trial: the list says so.
+    expect(text()).toContain('Your free trial prompt list');
     // The prompts are made for the plan's engines (Growth's), as the alignment leaves them.
-    await act(async () => button('Continue')!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
     await act(async () => {});
     expect(vi.mocked(savePromptSet).mock.calls[0][0].prompts[0].platforms.length).toBeGreaterThan(
       2,
     );
     expect(text()).toContain('Add your competitors');
+    expect(text()).toContain(
+      "We'll track how often competitors appear alongside your brand in AI answers. You can also add competitors manually here.",
+    );
     expect(stepDots()).toHaveLength(5);
     expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
-      'Your plan is active. Tracking starts as soon as you finish.',
+      'Your free trial plan is active. Tracking starts as soon as you finish, and the first answers arrive within minutes.',
     );
     expect(button('Continue with 1 competitor')).toBeUndefined();
 
@@ -1481,8 +1639,8 @@ describe('setup after purchase', () => {
     // The workspace takes the brand's name, once the brand is there.
     // Onboarding stays open as it was: nothing written to the profile before Finish.
     expect(db.log).toEqual(['createBrand', { organizations: { name: 'Acme' } }]);
-    await act(async () => button('Looks good')!.click());
-    await act(async () => button('Continue')!.click());
+    await act(async () => button(TOPICS_NEXT)!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
     await act(async () => {});
     // The prompts on the plan bought (Growth's engines), not Starter's.
     expect(vi.mocked(savePromptSet).mock.calls[0][0].prompts[0].platforms.length).toBeGreaterThan(
@@ -1624,7 +1782,7 @@ describe('setup after purchase', () => {
       expect(text()).toContain('Choose topics to monitor');
       lapse();
       vi.stubGlobal('location', { href: '' });
-      await act(async () => button('Looks good')!.click());
+      await act(async () => button(TOPICS_NEXT)!.click());
       const { createTopics } = await import('@/lib/actions/topic');
       expect(createTopics).not.toHaveBeenCalled();
       expect(window.location.href).toBe('/dashboard/settings/billing');
@@ -1682,6 +1840,18 @@ describe('setup after purchase', () => {
     expect(toast.error).toHaveBeenLastCalledWith("We couldn't finish setup. Please try again.");
   });
 
+  it('says a paid plan is active, with no free trial in the words', async () => {
+    db.org = { subscription_status: 'active', plan: 'growth' };
+    db.onboarded = false;
+    db.ownBrand = true;
+    db.promptSets = [{ id: 's1' }];
+    await render();
+    expect(text()).toContain('Add your competitors');
+    expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
+      'Your plan is active. Tracking starts as soon as you finish, and the first answers arrive within minutes.',
+    );
+  });
+
   describe('"Manage your plan"', () => {
     const link = () => container.querySelector<HTMLAnchorElement>('[data-slot="manage-plan"]');
     afterEach(() => {
@@ -1691,6 +1861,13 @@ describe('setup after purchase', () => {
     it('offers its admin Billing first: setup put off for half an hour, then Billing opens', async () => {
       await render();
       expect(text()).toContain('Set up your brand');
+      // One way on in the card: no hint list under the description, and the
+      // link sits under the plan in the card's top right, not under the steps.
+      expect(text()).not.toContain('What industry are you in?');
+      expect(text()).not.toContain('Who is your target audience?');
+      const badge = container.querySelector('[data-slot="plan-badge"]')!;
+      expect(badge.textContent).toContain('7-day free trial');
+      expect(badge.contains(link())).toBe(true);
       expect(link()?.textContent).toBe('Manage your plan');
       expect(link()?.getAttribute('href')).toBe('/dashboard/settings/billing');
       expect(document.cookie).not.toContain('ansvisor_setup_deferred');
@@ -1712,6 +1889,39 @@ describe('setup after purchase', () => {
       await render();
       expect(text()).toContain('Add your competitors');
       expect(link()?.textContent).toBe('Manage your plan');
+    });
+
+    it("shows a trial without a card's limits, with the way to Billing among them", async () => {
+      db.org = {
+        subscription_status: 'trialing',
+        plan: 'growth',
+        trial_without_card: true,
+        no_card_trial_plan: 'growth',
+      };
+      await render();
+      const badge = container.querySelector('[data-slot="plan-badge"]')!;
+      expect(badge.textContent).toContain('7-day free trial');
+      expect(badge.textContent).toContain('Limited usage');
+      expect(link()).toBeNull();
+      await act(async () =>
+        container.querySelector<HTMLElement>('[data-slot="trial-limits"]')!.click(),
+      );
+      expect(document.body.textContent).toContain('Your free trial includes');
+      expect(document.body.textContent).toContain('25 prompts');
+      expect(document.body.textContent).toContain('1 brand');
+      expect(document.body.textContent).toContain('ChatGPT, Gemini, and Google AI Overviews');
+      expect(document.querySelector('[data-slot="manage-plan"]')?.textContent).toBe(
+        'Manage your plan',
+      );
+    });
+
+    it('names a paid plan, with no trial in the words', async () => {
+      db.org = { subscription_status: 'active', plan: 'growth' };
+      await render();
+      const badge = container.querySelector('[data-slot="plan-badge"]')!;
+      expect(badge.textContent).toContain('Growth plan');
+      expect(badge.textContent).not.toContain('trial');
+      expect(badge.contains(link())).toBe(true);
     });
 
     it('is not offered to a manager, who cannot change the plan', async () => {
@@ -1739,7 +1949,7 @@ describe('setup after purchase', () => {
       await render();
       expect(text()).toContain('Add your competitors');
       expect(stepDots()).toHaveLength(5);
-      expect(stepDots().findIndex((dot) => dot.classList.contains('w-6'))).toBe(4);
+      expect(stepDots().findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(4);
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Start tracking with 1 competitor')!.click());
       expect(finishSetup).toHaveBeenCalledWith('b1');

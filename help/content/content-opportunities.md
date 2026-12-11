@@ -1,7 +1,7 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week]
+keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
 updated: 2026-12-10
@@ -41,8 +41,9 @@ Ansvisor writes each opportunity's title and reason in English. When your interf
 - **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.
 - **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.
 - Archived opportunities stay hidden unless you filter to them.
-- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.
-- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see.
+- Rows scroll inside the card, so the search and filters stay in view.
+- Most filters and the order stay in the address, so a link opens the same view; topic and search don't.
+- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity matching the filters and search, not only the page you see.
 
 ## Quick actions on a row
 

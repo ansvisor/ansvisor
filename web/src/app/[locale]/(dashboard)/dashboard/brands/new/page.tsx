@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
+import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
 import { syncDomains } from '@/lib/actions/brand-domain';
 import { createTopics } from '@/lib/actions/topic';
 import { getPromptCapacity, savePromptSet } from '@/lib/actions/prompt';
@@ -482,6 +483,8 @@ export default function NewBrandPage() {
             siteType: setupSiteType(createdBrand.siteType),
           },
           topicNames,
+          // Mixed, as on sign-up: a third of each funnel stage, each labelled.
+          { stage: 'balanced' },
         ),
         getPromptCapacity(createdBrand.id).catch(() => null),
       ]);
@@ -507,12 +510,14 @@ export default function NewBrandPage() {
       const allPrompts = topicPrompts.flatMap((tp) =>
         tp.prompts
           .filter((p) => p.picked)
-          .map(({ text }) => ({
+          .map(({ text, stage }) => ({
             text,
             category: tp.topic,
             platforms: activeScrapers.map((s) => s.id),
             models: activeModels.map((m) => m.id),
             isActive: true,
+            // The stage it was written for, kept on the prompt (00610).
+            funnelStage: stage ?? null,
           })),
       );
 
@@ -1192,6 +1197,8 @@ export default function NewBrandPage() {
               </Button>
             </div>
           </div>
+
+          <PromptStagesLine groups={topicPrompts} />
 
           <div className="rounded-lg border">
             <div className="flex items-center gap-4 px-4 py-2.5 border-b bg-muted/50 text-xs font-medium text-muted-foreground">

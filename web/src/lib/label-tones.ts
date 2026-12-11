@@ -27,3 +27,17 @@ export const LABEL_ICON = {
 } as const;
 
 export type LabelTone = keyof typeof LABEL_TONE;
+
+/**
+ * The colour of a funnel stage's label on a prompt suggestion written for
+ * it (owner, 2026-12-11): one quiet tone a stage, from the first question
+ * to the purchase, apart from the source colours above.
+ */
+export const STAGE_TONE = {
+  learn:
+    'border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200',
+  compare:
+    'border-indigo-200 bg-indigo-50 text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/40 dark:text-indigo-200',
+  choose:
+    'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200',
+} as const;

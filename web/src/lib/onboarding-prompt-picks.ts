@@ -1,9 +1,13 @@
+import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
+
 /** How many of the suggested prompts the onboarding prompts step ticks at first. */
 export const DEFAULT_PICKED_PROMPTS = 15;
 
 export interface PromptPick {
   text: string;
   picked: boolean;
+  /** The funnel stage it was written for; none for a prompt typed in. */
+  stage?: FunnelStage | null;
 }
 
 export interface TopicPromptPicks {
@@ -12,13 +16,36 @@ export interface TopicPromptPicks {
 }
 
 /**
+ * A topic's prompts, stage by stage in turn (Learn, Compare, Choose, then
+ * again), each stage's in their order: the first three are one of each, so
+ * the prompts ticked first cover every stage. Without stages, as written.
+ */
+export function mixedByStage(
+  prompts: string[],
+  stages?: (FunnelStage | null)[],
+): { text: string; stage: FunnelStage | null }[] {
+  const items = prompts.map((text, i) => ({ text, stage: stages?.[i] ?? null }));
+  if (!stages) return items;
+  const queues = [...FUNNEL_STAGES, null].map((stage) =>
+    items.filter((item) => item.stage === stage),
+  );
+  const mixed: typeof items = [];
+  for (let rank = 0; mixed.length < items.length; rank++) {
+    for (const queue of queues) if (rank < queue.length) mixed.push(queue[rank]);
+  }
+  return mixed;
+}
+
+/**
  * The prompts step's checklist from the generated groups: `count` prompts
  * ticked, a topic at a time (each topic's first prompt, then each one's
  * second, and so on), so every topic starts with some and the person
- * unticks the rest of what they don't want.
+ * unticks the rest of what they don't want. Written for funnel stages
+ * (owner, 11 Dec 2026), each topic's prompts are mixed by stage first
+ * (mixedByStage), so those ticked cover Learn, Compare and Choose.
  */
 export function withDefaultPicks(
-  groups: { topic: string; prompts: string[] }[],
+  groups: { topic: string; prompts: string[]; stages?: (FunnelStage | null)[] }[],
   count: number = DEFAULT_PICKED_PROMPTS,
 ): TopicPromptPicks[] {
   const ticked = groups.map(() => 0);
@@ -36,7 +63,11 @@ export function withDefaultPicks(
   }
   return groups.map((group, i) => ({
     topic: group.topic,
-    prompts: group.prompts.map((text, rank) => ({ text, picked: rank < ticked[i] })),
+    prompts: mixedByStage(group.prompts, group.stages).map(({ text, stage }, rank) => ({
+      text,
+      picked: rank < ticked[i],
+      ...(stage ? { stage } : {}),
+    })),
   }));
 }
 
@@ -91,7 +122,7 @@ export function pickAll(
   }
   return groups.map((group, i) => ({
     topic: group.topic,
-    prompts: group.prompts.map((p, rank) => ({ text: p.text, picked: ticked[i][rank] })),
+    prompts: group.prompts.map((p, rank) => ({ ...p, picked: ticked[i][rank] })),
   }));
 }
 
@@ -102,7 +133,7 @@ export function clearPicks(groups: TopicPromptPicks[], topicIndex?: number): Top
       ? group
       : {
           topic: group.topic,
-          prompts: group.prompts.map((p) => ({ text: p.text, picked: false })),
+          prompts: group.prompts.map((p) => ({ ...p, picked: false })),
         },
   );
 }

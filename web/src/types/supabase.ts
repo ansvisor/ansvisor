@@ -8034,6 +8034,7 @@ export type Database = {
           created_at: string
           est_volume: number | null
           expires_at: string
+          funnel_stage: string | null
           generated_at: string
           id: string
           reason: string | null
@@ -8051,6 +8052,7 @@ export type Database = {
           created_at?: string
           est_volume?: number | null
           expires_at?: string
+          funnel_stage?: string | null
           generated_at?: string
           id?: string
           reason?: string | null
@@ -8068,6 +8070,7 @@ export type Database = {
           created_at?: string
           est_volume?: number | null
           expires_at?: string
+          funnel_stage?: string | null
           generated_at?: string
           id?: string
           reason?: string | null
@@ -8252,6 +8255,7 @@ export type Database = {
         Row: {
           category: string | null
           created_at: string
+          funnel_stage: string | null
           id: string
           is_active: boolean
           models: string[]
@@ -8269,6 +8273,7 @@ export type Database = {
         Insert: {
           category?: string | null
           created_at?: string
+          funnel_stage?: string | null
           id?: string
           is_active?: boolean
           models?: string[]
@@ -8286,6 +8291,7 @@ export type Database = {
         Update: {
           category?: string | null
           created_at?: string
+          funnel_stage?: string | null
           id?: string
           is_active?: boolean
           models?: string[]

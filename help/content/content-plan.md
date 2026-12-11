@@ -4,8 +4,8 @@ route: /dashboard/content/plan
 keywords: [content plan, priority list, priority score, create optimize protect, losing ground, board view, draft status, shopping opportunities tab, filters, preview]
 synonyms: [what to write next, content roadmap, content priorities, editorial plan, kanban]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,14 +15,14 @@ The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what
 
 ## Filter by what to do
 
-Above the list, four small filters show how many rows each holds. The **(i)** beside them says what each means:
+At the top of the list's white card, under **Priority list** and the **List | Board** switch, four small filters show how many rows each holds. The **(i)** beside them says what each means:
 
 - **Create**: new pages AI needs, that is open opportunities with no page on your site yet.
 - **Optimize**: pages losing ground, and opportunities to improve a page you already have.
 - **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.
 - **Priority**: rows your team marked as a priority.
 
-Click one to filter the list to it, and click it again to clear the filter.
+Click one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch and these filters stay in view as you go down the list.
 
 ## When a page is losing ground
 

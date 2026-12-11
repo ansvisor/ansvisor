@@ -22,6 +22,8 @@ import { PromptRoomLine } from '@/components/prompts/prompt-room';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import { StageBadge } from '@/components/prompts/stage-badge';
+import { FUNNEL_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
 import { getPromptCountByTopic, getTopics } from '@/lib/actions/topic';
 import { importPrompts } from '@/lib/actions/prompt';
 import {
@@ -53,7 +55,14 @@ import {
  * ones under their topic, Regenerate writes them again, Dismiss drops them.
  * Nothing is saved until Add selected. For admins and managers, as the API
  * allows; a plan that isn't active opens the upgrade dialog instead.
+ *
+ * A funnel stage is picked too (owner, 2026-12-11): Mixed, the start, a
+ * third of each, or Learn, Compare or Choose alone. Each prompt written then
+ * wears its stage on review.
  */
+
+/** The stages as the picker lists them: Mixed, the start, then each alone. */
+const MIXED_FIRST: readonly SuggestionStage[] = ['balanced', ...FUNNEL_STAGES];
 
 interface Generated {
   /** Whose: another brand's never show on this one. */
@@ -62,6 +71,8 @@ interface Generated {
   topics: Topic[];
   /** The prompts asked for each, as Regenerate asks again. */
   count: TopicPromptCount;
+  /** The funnel stage asked, as Regenerate asks again. */
+  stage: SuggestionStage;
   items: TopicPromptItem[];
 }
 
@@ -103,6 +114,8 @@ export function GenerateByTopic({
   onNoTopics: () => void;
 }) {
   const t = useTranslations('prompts.suggestions.byTopic');
+  const tStage = useTranslations('prompts.suggestions.stage');
+  const tFunnel = useTranslations('insights.funnel');
   const tActions = useTranslations('readOnly.actions');
   const serverError = useServerErrorText();
   const { guard } = useUpgradeGate();
@@ -112,6 +125,7 @@ export function GenerateByTopic({
   const showWaiting = useWaitingForSpotToast();
   const headingId = useId();
   const countLabelId = useId();
+  const stageLabelId = useId();
 
   // The brand's topics, read each time the picker opens; null while reading.
   const [topics, setTopics] = useState<Topic[] | null>(null);
@@ -119,6 +133,8 @@ export function GenerateByTopic({
   const [tracked, setTracked] = useState<Record<string, number>>({});
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
   const [perTopic, setPerTopic] = useState<TopicPromptCount>(PROMPTS_PER_TOPIC);
+  // The funnel stage to write for: Mixed, a third of each, to start.
+  const [stage, setStage] = useState<SuggestionStage>('balanced');
   const [generating, setGenerating] = useState(false);
   const [adding, setAdding] = useState(false);
   const [results, setGenerated] = useState<Generated | null>(null);
@@ -159,17 +175,22 @@ export function GenerateByTopic({
   if (!canManage) return null;
 
   /**
-   * Ask for `count` prompts a topic, for the brand: the API leaves out any
-   * repeating a prompt it tracks. The list replaces any before it.
+   * Ask for `count` prompts a topic, for the brand, at `forStage` when one
+   * is picked: the API leaves out any repeating a prompt it tracks. The
+   * list replaces any before it.
    */
-  const generate = async (forTopics: Topic[], count: TopicPromptCount) => {
+  const generate = async (
+    forTopics: Topic[],
+    count: TopicPromptCount,
+    forStage: SuggestionStage,
+  ) => {
     if (!brand || forTopics.length === 0 || generating) return false;
     setGenerating(true);
     try {
       const { topicPrompts } = await generatePromptsFromTopics(
         brandParams(brand),
         forTopics.map((topic) => topic.name),
-        { count, brandId },
+        { count, brandId, stage: forStage },
       );
       const items = matchTopicPrompts(forTopics, topicPrompts, { perTopic: count });
       if (items.length === 0) {
@@ -179,7 +200,7 @@ export function GenerateByTopic({
         toast.error(allTracked ? t('allTracked') : t('failed'));
         return false;
       }
-      setGenerated({ brandId, topics: forTopics, count, items });
+      setGenerated({ brandId, topics: forTopics, count, stage: forStage, items });
       toast.success(t('generated', { count: items.length }));
       return true;
     } catch (err) {
@@ -194,8 +215,20 @@ export function GenerateByTopic({
   const toWrite = picked.size * perTopic;
 
   const submitPicker = async () => {
-    if (await generate(pickedTopics, perTopic)) onOpenChange(false);
+    if (await generate(pickedTopics, perTopic, stage)) onOpenChange(false);
   };
+
+  // A stage's name as the picker and the count line say it.
+  const stageName = (value: SuggestionStage) =>
+    value === 'balanced'
+      ? tStage('balanced')
+      : tFunnel('stageLabel', {
+          name: tFunnel(`stage.${value}.name`),
+          code: tFunnel(`stage.${value}.code`),
+        });
+  const stageHint = (value: SuggestionStage) =>
+    value === 'balanced' ? tStage('balancedHint') : tFunnel(`stage.${value}.hint`);
+  const pickedLine = t('pickedCount', { topics: picked.size, prompts: toWrite });
 
   const selected = generated?.items.filter((item) => item.on) ?? [];
 
@@ -221,6 +254,8 @@ export function GenerateByTopic({
           platforms: allowedScraperIds,
           models: allowedModelIds,
           regions: [region],
+          // The stage it was written for, kept on the prompt (00610).
+          ...(item.stage ? { funnelStage: item.stage } : {}),
         })),
       );
       if ('error' in result) {
@@ -370,9 +405,36 @@ export function GenerateByTopic({
                   ))}
                 </div>
               </div>
+              <div className="space-y-1.5 pt-1 text-xs" data-slot="topic-prompts-stage">
+                <p id={stageLabelId} className="font-medium text-muted-foreground">
+                  {t('stage')}
+                </p>
+                <div
+                  role="group"
+                  aria-labelledby={stageLabelId}
+                  className="inline-flex flex-wrap gap-0.5 rounded-lg border bg-transparent p-0.5 dark:bg-muted/40"
+                >
+                  {MIXED_FIRST.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={stage === value}
+                      title={stageHint(value)}
+                      onClick={() => setStage(value)}
+                      className={cn(
+                        'h-6 rounded-md px-2.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        stage === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
+                      )}
+                    >
+                      {stageName(value)}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-muted-foreground">{stageHint(stage)}</p>
+              </div>
               <div className="space-y-0.5" aria-live="polite">
                 <p className="text-xs text-muted-foreground">
-                  {t('pickedCount', { topics: picked.size, prompts: toWrite })}
+                  {t('pickedWithStage', { picked: pickedLine, stage: stageName(stage) })}
                 </p>
                 {/* What adding them all would use of the plan's prompt locations, as on review. */}
                 <PromptRoomLine count={toWrite} left={roomLeft} className="block" />
@@ -416,6 +478,21 @@ export function GenerateByTopic({
             <p className="text-xs text-muted-foreground">
               {t('reviewDescription', { count: generated.count })}
             </p>
+            {/* Balanced: how the prompts written fell over the stages. */}
+            {generated.stage === 'balanced' && (
+              <p className="flex flex-wrap items-center gap-1.5 pt-1 text-xs" data-stage-mix>
+                <span className="text-muted-foreground">
+                  {t('stageMix', { count: generated.items.length })}
+                </span>
+                {FUNNEL_STAGES.map((value) => (
+                  <StageBadge
+                    key={value}
+                    stage={value}
+                    count={generated.items.filter((item) => item.stage === value).length}
+                  />
+                ))}
+              </p>
+            )}
           </div>
 
           {groups.map((group) => (
@@ -444,6 +521,7 @@ export function GenerateByTopic({
                       edited={item.text !== item.original}
                       onChange={(text) => setItem(item.key, { text })}
                     />
+                    {item.stage && <StageBadge stage={item.stage} short className="ms-auto" />}
                   </li>
                 ))}
               </ul>
@@ -469,9 +547,12 @@ export function GenerateByTopic({
               variant="outline"
               className="gap-2"
               disabled={adding || generating}
-              onClick={guard(() => void generate(generated.topics, generated.count), {
-                action: tActions('generatePrompts'),
-              })}
+              onClick={guard(
+                () => void generate(generated.topics, generated.count, generated.stage),
+                {
+                  action: tActions('generatePrompts'),
+                },
+              )}
             >
               {generating ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

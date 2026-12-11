@@ -248,7 +248,12 @@
     "dialogTitle": "Planınızı başlatın",
     "dialogBody": "Plan bugün başlar ve limitleri hemen açılır. Markalarınız, Prompt'larınız ve sonuçlarınız olduğu gibi kalır.",
     "planLabel": "Plan",
-    "planLimits": "{prompts} Prompt · {platforms} platform",
+    "planPrice": "${price}<unit> / {interval, select, year {yıl} other {ay}}</unit>",
+    "planPrompts": "{count} Prompt",
+    "planPlatforms": "{count} AI platformu",
+    "planBrands": "{count} marka",
+    "yearlySave": "Yıllıkta %{percent} tasarruf",
+    "planDetails": "Tüm plan ayrıntılarını gör",
     "intervalLabel": "Faturalandırma dönemi",
     "monthly": "Aylık",
     "yearly": "Yıllık",
@@ -532,13 +537,15 @@
       "settingUp": "Ayarlanıyor...",
       "generatingPrompts": "Prompt'lar oluşturuluyor...",
       "savingPrompts": "Prompt'lar kaydediliyor...",
-      "tipsTitle": "Konu Seçimi İpuçları",
-      "tip1Title": "Konu başına 5 Prompt oluşturulur",
-      "tip1Body": "En fazla 10 konu seçebilir, ardından takip edilecek Prompt'ları belirleyebilirsiniz.{limit, select, known { Planınız en fazla {prompts} Prompt takip eder.} other {}} Panodan dilediğiniz zaman daha fazlasını ekleyebilirsiniz.",
-      "tip2Title": "Müşterileriniz gibi düşünün",
-      "tip2Body": "Hedef kitlenizin sizinkine benzer ürün veya hizmetleri ararken kullanacağı terimleri kullanın.",
-      "tip3Title": "Kısa tutun",
-      "tip3Body": "Konular kısa ve öz olmalıdır — sonraki adımda bunları ayrıntılı Prompt'lara dönüştüreceğiz.",
+      "tipsTitle": "Nasıl çalışır",
+      "tip1Title": "Prompt'lar konuların altında toplanır",
+      "tip1Body": "Prompt, insanların ChatGPT gibi yapay zekâ asistanlarına sorduğu bir sorudur. Ansvisor Prompt'larınızı konuların altında toplar.",
+      "tip2Title": "Hızlı başlangıç için konu seçin",
+      "tip2Body": "Önerilen konular işaretli gelir: tutun, uymayanların işaretini kaldırın ya da kendi konunuzu ekleyin. Konuları sonra Prompts sayfasında değiştirebilirsiniz.",
+      "tip3Title": "Sonra Prompt önerileri gelir",
+      "tip3Body": "Sonraki adımda Ansvisor her konu için beş Prompt önerir ve bazılarını sizin için işaretler.{limit, select, known { Planınız en fazla {prompts} Prompt takip eder.} other {}} Daha fazla öneri Prompts sayfasında sizi bekler.",
+      "promptListTitle": "{trial, select, yes {Ücretsiz deneme Prompt listeniz} other {Prompt listeniz}}",
+      "competitorsIntro": "Rakiplerin yapay zekâ cevaplarında markanızla birlikte ne sıklıkla geçtiğini takip edeceğiz. Rakiplerinizi buraya kendiniz de ekleyebilirsiniz.",
       "noPrompts": "Henüz Prompt oluşturulmadı.",
       "topicSuggestFailed": "Şu anda konu önerileri alınamadı — yukarıdan kendinizinkileri ekleyin.",
       "promptSuggestFailed": "Şu anda Prompt önerileri oluşturulamadı — devam etmek için aşağıdaki her konuya kendinizinkileri ekleyin.",
@@ -546,6 +553,7 @@
       "tryAgain": "Tekrar dene",
       "continue": "Devam et",
       "looksGood": "Harika görünüyor",
+      "continueTopics": "{count, plural, one {# konu} other {# konu}} ile devam et",
       "topicLoading1": "Markanız için konular araştırılıyor...",
       "topicLoading2": "Sektörünüzün genel durumu analiz ediliyor...",
       "topicLoading3": "Önemli temalar ve trendler belirleniyor...",
@@ -572,11 +580,15 @@
       "saveCompetitorsFailed": "Rakipler kaydedilemedi. Tekrar deneyin."
     },
     "prompts": {
+      "stagesLine": "Her konunun promptları, insanların satın almadan önceki üç adımını kapsar:",
       "removeTopic": "Konuyu kaldır",
       "newPromptPlaceholder": "Yeni prompt girin...",
       "title": "Prompt'larınızı seçin",
       "intro": "Takip etmek istediğiniz soruları işaretleyin: her konudan bazıları işaretli gelir. Takip başladığında Ansvisor bu soruları AI platformlarında günlük olarak sorar. Herhangi bir konunun altına kendi sorularınızı ekleyin.",
       "count": "{picked} / {total, plural, one {# prompt} other {# prompt}} işaretlendi",
+      "continue": "{count, plural, one {# prompt} other {# prompt}} ile devam et",
+      "meter": "{trial, select, yes {Ücretsiz denemenizde <b>{picked}</b> / {cap} prompt} other {Planınızda <b>{picked}</b> / {cap} prompt}}",
+      "left": "{count} kaldı",
       "topicCount": "{picked} / {total} işaretlendi",
       "selectAll": "Tümünü seç",
       "clear": "Temizle",
@@ -590,10 +602,37 @@
     },
     "trackingStarts": "Ardından, nasıl başlamak istediğinizi seçin. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
     "saved": "Kurulum kaydedildi. Takip, {trial, select, yes {ücretsiz denemeyi başlattığınızda veya bir plan satın aldığınızda} other {bir plan seçtiğinizde}} başlar.",
-    "trackingStartsNow": "Planınız aktif. Takip, siz tamamlar tamamlamaz başlar.",
+    "trackingStartsNow": "{trial, select, yes {Ücretsiz deneme planınız aktif.} other {Planınız aktif.}} Takip, siz tamamlar tamamlamaz başlar; ilk cevaplar dakikalar içinde gelir.",
     "finishFailed": "Kurulum tamamlanamadı. Lütfen tekrar deneyin.",
     "planLapsed": "Planınız artık aktif değil, bu nedenle kurulum duraklatıldı. Faturalandırma bölümünden bir plan seçin, ardından markanızı kurun.",
     "managePlan": "Planınızı yönetin",
+    "trackingPlan": {
+      "title": "Takip planınız",
+      "subtitle": "Adım adım oluşuyor",
+      "promptsOf": "{count}/{cap}",
+      "next": "Sıradaki",
+      "upTo": "en fazla {cap}",
+      "ready": "Hazır",
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
+      "platforms": "AI platformları",
+      "answers": "{prompts} Prompt × {platforms} platform: günde {answers} cevap."
+    },
+    "steps": {
+      "label": "Adım {current}/{total}",
+      "brand": "Marka",
+      "market": "Pazar",
+      "topics": "Konular",
+      "prompts": "Prompt'lar",
+      "competitors": "Rakipler",
+      "plan": "Plan"
+    },
+    "badge": {
+      "trial": "{days} günlük ücretsiz deneme",
+      "limited": "Sınırlı kullanım",
+      "limitsTitle": "Ücretsiz denemeniz şunları içerir",
+      "fullLimits": "Tüm limitleri açmak için planınızı istediğiniz zaman başlatın.",
+      "plan": "{plan} planı"
+    },
     "start": {
       "title": "Nasıl başlamak istersiniz?",
       "intro": "{trial, select, nocard {{days} günlük ücretsiz deneme kart gerektirmez ve hiçbir ücret alınmaz.} yes {{days} günlük ücretsiz denemede bir kart eklersiniz ve deneme süresi bitene kadar hiçbir ücret alınmaz. İstediğiniz zaman iptal edin.} other {Bir plan seçin ve bir kart ekleyin. İstediğiniz zaman iptal edin.}} Ardından markanızı kurun ve takibi başlasın.",
@@ -17587,6 +17626,7 @@
       "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz.",
       "analyzing": "Analiz ediliyor...",
       "analyzingProgress": "Analiz ediliyor {done}/{total}...",
+      "cellAnalyzingHint": "Hacim ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
       "analysesLeft": "{remaining}/{limit} analiz kaldı",
       "refreshing": "Yenileniyor...",
       "refresh": "Hacimleri yenile",
@@ -17644,7 +17684,7 @@
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
       },
       "addAll": "Tümünü Ekle",
-      "newSuggestions": "Yeni prompt'lar",
+      "newSuggestions": "Yeni prompt bul",
       "language": {
         "label": "Dil",
         "title": "Yeni önerilerin yazılacağı dil. Markanızın içerik diliyle başlar."
@@ -17733,7 +17773,32 @@
         "noneAdded": "Hiçbir şey eklenmedi: bu prompt'lar zaten takip ediliyor.",
         "addFailed": "Prompt'lar eklenemedi. Tekrar deneyin.",
         "trackingNow": "Şimdi takip ediliyor.",
-        "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar."
+        "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar.",
+        "stage": "Huni aşaması",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# Prompt} other {# Prompt}}:"
+      },
+      "stage": {
+        "menuTitle": "Hangi promptları bulalım?",
+        "balanced": "Karışık",
+        "balancedHint": "Her aşamadan eşit sayıda",
+        "recommended": "Önerilen",
+        "aboutLabel": "TOFU, MOFU ve BOFU nedir?",
+        "about": "TOFU, MOFU ve BOFU, insanların satın almadan önce geçtiği adımlardır. TOFU: bir ihtiyacı öğrenirler. MOFU: seçenekleri karşılaştırırlar. BOFU: birini seçmeye hazırdırlar. İyi bir prompt seti üçünü de içerir; böylece AI'ın sizi nerede dışarıda bıraktığını görürsünüz.",
+        "who": {
+          "learn": "Bir ihtiyacı öğrenmeye çalışanlar.",
+          "compare": "Seçenekleri karşılaştıranlar.",
+          "choose": "Birini seçmeye hazır olanlar."
+        },
+        "example": {
+          "learn": "“… nedir, nasıl çalışır?”",
+          "compare": "“X mi Y mi daha iyi?”",
+          "choose": "“Küçük ekipler için en iyi …”"
+        },
+        "sources": "Kaynaklar aynı; yalnızca sorunun türü değişir.",
+        "refreshed": "{stage} için yeni öneriler",
+        "filterAll": "Tüm aşamalar",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI asistanları",
@@ -17794,10 +17859,7 @@
       "noMatch": "Bu filtreye uyan öneri yok.",
       "impressions": "{impressions} gösterim/ay",
       "dismissOne": "Öneriyi reddet",
-      "newSuggestionsTitle": "Yeni prompt önerileri getir",
-      "newTopics": "Yeni konular",
-      "newTopicsTitle": "Yeni konu önerileri getir",
-      "findingTopics": "Konular bulunuyor…"
+      "newSuggestionsTitle": "Yeni prompt önerileri getir"
     },
     "discover": {
       "title": "Yeni alanlar keşfet",
@@ -17806,7 +17868,9 @@
       "refreshing": "Konular bulunuyor…",
       "refreshFailed": "Yeni konu önerileri alınamadı. Tekrar deneyin.",
       "noneFound": "Şu an yeni konu önerisi yok. Daha sonra tekrar deneyin.",
-      "hide": "Gizle. Yeni konular ile geri gelir.",
+      "find": "Yeni konu bul",
+      "slim": "Promptlarınızın henüz kapsamadığı konuları bulun.",
+      "hide": "Fikirleri gizle. Yeni konu bul ile geri gelir.",
       "fromCatalog": "Kataloğunuzdan",
       "catalogTitle": "Kataloğunuzda stokta ürünü olan ve hiçbir konunuzun kapsamadığı bir kategori.",
       "fromResearch": "AI araştırması",
@@ -18187,7 +18251,9 @@
       "added": "Eklendi",
       "labels": {
         "topic": "Konu",
+        "stage": "Aşama",
         "status": "Durum",
+        "platforms": "Platformlar",
         "work": "Çalışma",
         "visibility": "Görünürlük",
         "mentions": "Bahsedilmeler",
@@ -18224,7 +18290,9 @@
         "locationLimit": "En fazla {count} konum sütunu."
       },
       "tips": {
+        "stage": "Prompt'un niyetine göre huni aşaması: TOFU (Öğren), MOFU (Karşılaştır) veya BOFU (Seç). Kodun üstüne gelince hangi sorular olduğu görünür. Hacmi analiz edilene kadar bir öneriden eklenen prompt yazıldığı aşamayı, diğerleri çizgi gösterir.",
         "status": "Yeni: son 24 saat içinde eklendi. Etkin: takip ediliyor. Duraklatıldı: takip edilmiyor.",
+        "platforms": "Bu Prompt'un takip edildiği yapay zekâ platformları. Adını görmek için logonun üzerine gelin.",
         "work": "Bu prompt üzerindeki içerik çalışmanız.",
         "visibility": "{range} boyunca 0 ile 100 arası puan: bahsedilmeler %60, atıflar %25, konum %15.",
         "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",
@@ -18361,6 +18429,16 @@
       "none": "Bu aralıkta {label} durumunda olan prompt yok.",
       "showAll": "Tüm performansı göster",
       "order": "En geride olanlar önce: en çok AI platformunda geç veya eksik olanlar, ardından ortalama konumu daha kötü olanlar."
+    },
+    "stage": {
+      "title": "Prompt'lar niyetlerine göre huni aşamalarında: Öğren (TOFU), Karşılaştır (MOFU) ve Seç (BOFU); her biri prompt sayısı ve seçili aralıktaki ortalama görünürlüğüyle.",
+      "all": "Tüm aşamalar",
+      "none": "Aşaması yok",
+      "noneHint": "Prompt'un aşaması niyetinden gelir; niyet, hacmi analiz edilince okunur. O zamana kadar bir öneriden eklenen prompt, yazıldığı aşamayı gösterir.",
+      "summary": "{count} · görünürlük {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Buradaki her prompt'un bir aşaması var.} other {Burada {label} aşamasında prompt yok.}}",
+      "showAll": "Tüm aşamaları göster"
     },
     "content": {
       "create": "İçerik oluştur",
@@ -18860,6 +18938,8 @@
       "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · kapsam %{rate} ({visible}/{runs} çalıştırma)",
       "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor} · kapsam %{rate} ({visible}/{runs} çalıştırma)",
       "viewPositions": "{prompt} için pozisyonları gör",
+      "morePlatforms": "+{count} daha",
+      "morePlatformsLabel": "Şunlarda da izleniyor: {names}",
       "seePositions": "Pozisyonları gör",
       "selectRow": "{prompt} öğesini seç",
       "waitForSelected": "Seçili Prompt'ları bekleyin",
@@ -24052,50 +24132,62 @@
     "options": {
       "shelf": {
         "name": "Yapay zekâ alışveriş raflarına girin",
+        "short": "AI alışveriş",
         "about": "İnsanlar yapay zekâya ne alacaklarını sorduğunda o bir ürün rafı gösterir. Ürünlerinizi o rafa taşıyın."
       },
       "category": {
         "name": "Kategori sorularını kazanın",
+        "short": "Kategori",
         "about": "Bir ürün değil bir kategori sorulduğunda yapay zekânın adını andığı mağaza olun."
       },
       "rival": {
         "name": "Rakibinizi geçin",
+        "short": "Rakibi geç",
         "about": "Bir rakibin sizin hemen önünde olduğu prompt'larda farkı kapatın."
       },
       "compare": {
         "name": "Karşılaştırmalarda öne çıkın",
+        "short": "Karşılaştırma",
         "about": "İnsanlar yapay zekâdan sizi başkalarıyla karşılaştırmasını ya da alternatif saymasını istediğinde yanıt siz olun."
       },
       "lists": {
         "name": "\"En iyi\" listelerine ve rehberlerine girin",
+        "short": "En iyi listeler",
         "about": "Yapay zekâ \"en iyi araçlar\" yanıtlarını listelerden ve rehberlerden oluşturur. Onlarda yer alın."
       },
       "demand": {
         "name": "Yapay zekâ ziyaretlerini demo ve kayıtlara çevirin",
+        "short": "Demo ve kayıt",
         "about": "Yapay zekânın sitenize getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin."
       },
       "recommend": {
         "name": "Öneri sorularında ilk sırada olun",
+        "short": "Öneriler",
         "about": "İnsanlar kimi seçeceklerini sorduğunda yapay zekânın ilk andığı isim olun."
       },
       "trust": {
         "name": "Güven sinyallerinizi güçlendirin",
+        "short": "Güven",
         "about": "Yapay zekânın okuduğu kaynaklardan yola çıkarak sizin hakkınızda söylediklerini daha olumlu hale getirin."
       },
       "consumer_rival": {
         "name": "Rakibinizi geçin",
+        "short": "Rakibi geç",
         "about": "Bir rakibin sizin hemen önünde olduğu prompt'larda farkı kapatın."
       },
       "best": {
         "name": "\"En iyi uygulama\" listelerine girin",
+        "short": "En iyi uygulama",
         "about": "İnsanlar bir iş için en iyi uygulamayı sorduğunda yapay zekânın okuduğu listelerde yer alın."
       },
       "features": {
         "name": "Özellik sorularını sayfalarınızla yanıtlayın",
+        "short": "Özellikler",
         "about": "Sorulan her özellik için yapay zekânın alıntılayabileceği bir sayfanız olsun."
       },
       "alt": {
         "name": "Rakip bir uygulamanın alternatifi olun",
+        "short": "Alternatif",
         "about": "İnsanlar yapay zekâdan bir rakibe alternatif istediğinde yanıt siz olun."
       }
     },

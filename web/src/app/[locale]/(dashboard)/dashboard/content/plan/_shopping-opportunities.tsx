@@ -9,7 +9,6 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -115,12 +114,14 @@ export function ShoppingOpportunitiesView({
 }) {
   const t = useTranslations('contentEditor.plan.shopping');
   return (
-    <Card className="py-0" data-slot="shopping-opportunities">
-      <CardContent className="px-0">
+    // On the Plan's list card, under its tabs: no frame of its own, its rows
+    // scrolling under a header that stays (owner, 11 Dec 2026).
+    <div data-slot="shopping-opportunities">
+      <div>
         {rows.length === 0 ? (
           <p className="px-6 py-8 text-center text-sm text-muted-foreground">{t('empty')}</p>
         ) : (
-          <Table>
+          <Table stickyHeader scrollHint>
             <TableHeader>
               <TableRow>
                 <TableHead className="ps-6">{t('columns.page')}</TableHead>
@@ -190,8 +191,8 @@ export function ShoppingOpportunitiesView({
             </TableBody>
           </Table>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 

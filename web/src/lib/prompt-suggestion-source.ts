@@ -242,6 +242,21 @@ export function promptSourceData(
 }
 
 /**
+ * Whether a write was refused for naming `column` on a database without it
+ * yet (an unknown column) or against its check: the caller writes again
+ * without it, so the prompt is still added.
+ */
+export function columnRefused(
+  error: { code?: string; message?: string } | null | undefined,
+  column: string,
+): boolean {
+  return (
+    ['42703', 'PGRST204', '23514'].includes(error?.code ?? '') &&
+    (error?.message ?? '').includes(column)
+  );
+}
+
+/**
  * A prompt's source the database turned down: one without 00525 has no
  * prompts.source_data (PGRST204 on a write, the web deployed ahead of its
  * migration), or its check refused it (23514). The prompt is then added
@@ -250,10 +265,7 @@ export function promptSourceData(
 export function sourceDataRefused(
   error: { code?: string; message?: string } | null | undefined,
 ): boolean {
-  return (
-    ['42703', 'PGRST204', '23514'].includes(error?.code ?? '') &&
-    (error?.message ?? '').includes('source_data')
-  );
+  return columnRefused(error, 'source_data');
 }
 
 /**

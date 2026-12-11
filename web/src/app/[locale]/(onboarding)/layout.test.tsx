@@ -33,8 +33,8 @@ const redirect = vi.fn((url: string) => {
 });
 vi.mock('next/navigation', () => ({ redirect: (url: string) => redirect(url) }));
 vi.mock('@/components/providers/auth-provider', () => ({ AuthProvider: () => null }));
-vi.mock('@/components/auth/onboarding-sign-out-button', () => ({
-  OnboardingSignOutButton: () => null,
+vi.mock('@/components/onboarding/onboarding-corner', () => ({
+  OnboardingCorner: () => null,
 }));
 // Once per account, in the background: its own tests.
 const sendSignupEventOnce = vi.fn();

@@ -33,6 +33,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
+import { WorkStatusBadge } from '@/components/prompts/work-status';
+import type { PromptWorkStatus } from '@/lib/actions/prompt-workflow';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -103,6 +105,10 @@ interface Props {
   onStartContent?: (preset: DialogPreset) => void;
   /** Bumped when Start sent a draft (Agent or Team): the content step looks for it again. */
   contentSent?: number;
+  /** The prompt's work status, shown in the header beside its topic. */
+  workStatus?: PromptWorkStatus | null;
+  /** Sets it from the header (admins and managers); without it the status only shows. */
+  onWorkStatusChange?: (status: PromptWorkStatus | null) => void;
 }
 
 const DAYS_PAGE = 10;
@@ -185,6 +191,8 @@ export function PromptPositionsSheet({
   brandId,
   onStartContent,
   contentSent = 0,
+  workStatus = null,
+  onWorkStatusChange,
 }: Props) {
   const locale = useLocale();
   const t = useTranslations('prompts.positionsSheet');
@@ -290,6 +298,11 @@ export function PromptPositionsSheet({
                 <Badge variant="outline" className="text-[11px] text-muted-foreground">
                   {data.prompt.topicName}
                 </Badge>
+              )}
+              {(onWorkStatusChange || workStatus) && (
+                <span data-work-status>
+                  <WorkStatusBadge status={workStatus} onChange={onWorkStatusChange} />
+                </span>
               )}
               {data.improving && (
                 // An Improve action sent for this prompt is still being
