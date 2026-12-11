@@ -628,7 +628,7 @@
     },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
-      "limited": "Beperkt gebruik",
+      "trialAria": "Gratis proefperiode van {days} dagen: bekijk wat deze bevat",
       "limitsTitle": "Uw gratis proefperiode bevat",
       "fullLimits": "Start uw abonnement wanneer u wilt om alle limieten te openen.",
       "plan": "Abonnement {plan}"

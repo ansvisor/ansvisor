@@ -628,7 +628,7 @@
     },
     "badge": {
       "trial": "{days}-tägige kostenlose Testversion",
-      "limited": "Eingeschränkte Nutzung",
+      "trialAria": "{days}-tägige kostenlose Testversion: sehen Sie, was sie umfasst",
       "limitsTitle": "Ihre kostenlose Testversion umfasst",
       "fullLimits": "Starten Sie Ihren Tarif jederzeit, um alle Limits freizuschalten.",
       "plan": "Tarif {plan}"

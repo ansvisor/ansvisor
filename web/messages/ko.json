@@ -628,7 +628,7 @@
     },
     "badge": {
       "trial": "{days}일 무료 체험",
-      "limited": "사용 제한",
+      "trialAria": "{days}일 무료 체험: 포함 항목 보기",
       "limitsTitle": "무료 체험 포함 항목",
       "fullLimits": "언제든지 플랜을 시작하면 모든 한도가 열립니다.",
       "plan": "{plan} 플랜"

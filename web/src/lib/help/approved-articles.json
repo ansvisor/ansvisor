@@ -4693,7 +4693,7 @@
         "setup steps",
         "step names",
         "where am i in setup",
-        "limited usage",
+        "what the trial includes",
         "trial limits during setup",
         "plan badge",
         "add brand",
@@ -4728,7 +4728,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -4804,7 +4804,7 @@
         },
         {
           "heading": "Your plan during setup",
-          "text": "The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. A free trial without a card adds **Limited usage**: click it to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner."
+          "text": "The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. On a free trial without a card, click **7-day free trial**, or the (i) in it, to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner."
         },
         {
           "heading": "A brand set up before choosing a plan",

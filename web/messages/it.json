@@ -628,7 +628,7 @@
     },
     "badge": {
       "trial": "Prova gratuita di {days} giorni",
-      "limited": "Uso limitato",
+      "trialAria": "Prova gratuita di {days} giorni: scopri cosa include",
       "limitsTitle": "La tua prova gratuita include",
       "fullLimits": "Avvia il tuo piano quando vuoi per sbloccare tutti i limiti.",
       "plan": "Piano {plan}"

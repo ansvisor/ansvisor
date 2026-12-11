@@ -628,7 +628,7 @@
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
-      "limited": "Sınırlı kullanım",
+      "trialAria": "{days} günlük ücretsiz deneme: neleri içerdiğini görün",
       "limitsTitle": "Ücretsiz denemeniz şunları içerir",
       "fullLimits": "Tüm limitleri açmak için planınızı istediğiniz zaman başlatın.",
       "plan": "{plan} planı"
