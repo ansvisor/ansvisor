@@ -189,6 +189,7 @@ const COMPETITOR_LOADING_KEYS = [
 export default function OnboardingPage() {
   const router = useRouter();
   const tWizard = useTranslations('brands.wizard');
+  const tNewBrand = useTranslations('brands.new');
   const tOffer = useTranslations('planOffer');
   const tPlans = useTranslations('readOnly.plans');
   const tWaiting = useTranslations('prompts.waiting');
@@ -1801,7 +1802,7 @@ export default function OnboardingPage() {
               <div className="lg:col-span-3 space-y-6">
                 <div>
                   <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                    Choose topics to monitor
+                    {tNewBrand('step3.title')}
                     <InfoTip
                       label={tSetup('setup.tipsTitle')}
                       text={[
@@ -1812,7 +1813,9 @@ export default function OnboardingPage() {
                     />
                   </h1>
                   <div className="flex items-center gap-2 mt-3">
-                    <span className="text-sm text-muted-foreground">Select up to 10 topics</span>
+                    <span className="text-sm text-muted-foreground">
+                      {tNewBrand('step3.selectUpTo')}
+                    </span>
                     <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all"
@@ -1930,7 +1933,7 @@ export default function OnboardingPage() {
                   {tSetup('setup.generatingPrompts')}
                 </>
               ) : (
-                tSetup('setup.looksGood')
+                tSetup('setup.continueTopics', { count: selectedTopics.size })
               )}
             </Button>
           </div>
@@ -1979,15 +1982,44 @@ export default function OnboardingPage() {
                   <p className="text-sm font-medium">
                     {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
                   </p>
-                  <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-                    {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-                  </p>
+                  {promptLimit !== null ? (
+                    <div
+                      data-slot="prompt-meter"
+                      className="mt-2 rounded-lg border bg-muted/30 px-3 py-2.5"
+                    >
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span data-slot="prompt-count">
+                          {tPrompts.rich('meter', {
+                            trial: onTrial ? 'yes' : 'no',
+                            picked: totalPrompts,
+                            cap: promptLimit,
+                            b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                          })}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {tPrompts('left', { count: Math.max(0, promptLimit - totalPrompts) })}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className={cn(
+                            'h-full rounded-full transition-all',
+                            overPrompts > 0 ? 'bg-amber-500' : 'bg-emerald-600 dark:bg-emerald-500',
+                          )}
+                          style={{
+                            width: `${promptLimit > 0 ? Math.min(100, (totalPrompts / promptLimit) * 100) : 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <p data-slot="prompt-count" className="text-xs text-muted-foreground">
+                      {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
+                    </p>
+                  )}
                 </div>
 
                 <div className="rounded-lg border">
-                  <div className="flex items-center gap-4 px-4 py-2.5 border-b bg-muted/50 text-xs font-medium text-muted-foreground">
-                    <span className="flex-1">Topic</span>
-                  </div>
                   {topicPrompts.map((tp, idx) => (
                     <TopicAccordion
                       key={`${tp.topic}-${idx}`}
@@ -2030,7 +2062,7 @@ export default function OnboardingPage() {
                   {tSetup('setup.savingPrompts')}
                 </>
               ) : (
-                tSetup('setup.continue')
+                tPrompts('continue', { count: totalPrompts })
               )}
             </Button>
           </div>
