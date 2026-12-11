@@ -4965,6 +4965,9 @@
         "pop-up"
       ],
       "synonyms": [
+        "which one is selected",
+        "selected filter",
+        "list or board selected",
         "change colors",
         "warm colors",
         "cream background",
@@ -5013,7 +5016,11 @@
         },
         {
           "heading": "The menu's open page",
-          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
+          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
+        },
+        {
+          "heading": "Choices and filters",
+          "text": "Rows of choices, filter chips and the **List** / **Board** switch show the one you're on as a white chip with a thin gold edge, with no band behind the row. It stands out on the page and on a white card alike, so you always see which filter or view is on. Dark mode is unchanged."
         },
         {
           "heading": "Number cards",
