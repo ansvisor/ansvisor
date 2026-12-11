@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [brand visibility, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-11
+updated: 2026-12-12
 last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
@@ -32,7 +32,11 @@ A self-hosted instance also has **Test Single Prompt** and **Run All**, for admi
 
 ## What to do first
 
-Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.
+Under the filters, a dark card with a gold dot shows what to do first. It starts as one line: your Visibility score and rank, what moved, and **Ask why in Chat** on its right. **Show suggestions** opens your next goal and **Do these first**; **Hide suggestions** (the eye icon) folds it back into one line. It stays as you leave it, open or one line, per brand, on all devices.
+
+## Your next goal and first moves
+
+**Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.
 
 **Do these first** lists up to three moves:
 
@@ -42,15 +46,13 @@ Under the filters, a dark card with a gold dot shows what to do first. **Your ne
 
 A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
 
-**Hide suggestions** (the eye icon) leaves the summary line, **Ask why in Chat** on its right; **Show suggestions** undoes it. It stays hidden per brand, on all devices.
-
 ## Your goal's period
 
 Your next goal names the period it's set over, such as **Your next goal · last 24 hours**. Over the same date range, **Competitors** sets the same goal, and the range carries between the two pages: **Head-to-Head** opens Competitors on this range, and **Open this period on Visibility** there opens this tab on its range. With a topic, region or AI model filter on, the goal adds **with your filters**: it's set over the filtered answers, like the **Leaderboard** below it, while Competitors has no filters, so its goal can differ.
 
 ## The summary line
 
-Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. With the band hidden, the line also shows your Visibility score and rank.
+Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. While the card is one line, the line also shows your Visibility score and rank.
 
 ## The key metric cards
 

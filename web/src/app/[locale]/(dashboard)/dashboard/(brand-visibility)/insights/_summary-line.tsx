@@ -33,8 +33,9 @@ import {
  * as the score and the rank are the cards' and the goal's right there. Ask
  * why and Copy still take the whole line, the score and the rank included.
  *
- * `full`, while the person has hidden the band, shows the whole line as it
- * was before the band: the score and the rank too, each with its label.
+ * `full`, while the band is folded (as it starts, until the person opens it),
+ * shows the whole line as it was before the band: the score and the rank
+ * too, each with its label.
  */
 export function SummaryLine({
   since,

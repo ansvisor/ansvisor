@@ -268,7 +268,7 @@ beforeEach(() => {
   actions.getBrandFilterOptions.mockClear();
   actions.getInsightsOpportunities.mockClear();
   userState.hidden = {};
-  window.localStorage.removeItem('ansvisor:first-moves-hidden:b1');
+  window.localStorage.removeItem('ansvisor:first-moves-open:b1');
   userState.readUserBrandState.mockReset();
   userState.readUserBrandState.mockImplementation(async () => ({
     navSeen: {},
@@ -899,6 +899,8 @@ describe('what to do first', () => {
     container.querySelector<HTMLButtonElement>(`button[data-action="visibility.${name}"]`);
 
   beforeEach(() => {
+    // The band starts as one line (12 Dec 2026): these look inside it, opened before.
+    userState.hidden = { 'first-moves-open': null };
     // The mock's own type has room for no suggestion (an empty list).
     actions.getInsightsOpportunities.mockResolvedValueOnce({
       suggestions: [suggested('a'), suggested('b')],
@@ -1081,18 +1083,55 @@ describe('what to do first', () => {
     expect(container.textContent).toContain('SUMMARY');
   });
 
-  describe('hidden by the person', () => {
+  describe('one line until the person opens it', () => {
     const hidden = () => container.querySelector('[data-slot="first-moves-hidden"]');
     const hide = () =>
       container.querySelector<HTMLButtonElement>('button[aria-label="Hide suggestions"]');
+    /** The page closed and opened again: the band's own read, Opportunities', comes once. */
+    const again = async () => {
+      act(() => root.unmount());
+      root = createRoot(container);
+      actions.getInsightsOpportunities.mockResolvedValueOnce({
+        suggestions: [suggested('a'), suggested('b')],
+        trackedTopicIds: ['t1', 't2'],
+        contentUsage: null,
+      } as never);
+      await render();
+    };
+
+    it('starts as one line with no choice kept, and Show suggestions opens it and keeps it', async () => {
+      userState.hidden = {};
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(userState.readUserBrandState).toHaveBeenCalledWith('b1');
+      expect(band()).toBeNull();
+      expect(container.querySelector('[data-slot="first-moves-goal"]')).toBeNull();
+      expect(container.textContent).not.toContain('Your next goal');
+      // Folded, it keeps the band's dark goal card, narrower, with the summary line.
+      expect(hidden()!.hasAttribute('data-goal-card')).toBe(true);
+      expect(hidden()!.textContent).toContain('SUMMARY');
+      expect(action('firstMovesShow')!.textContent).toBe('Show suggestions');
+      await act(async () => action('firstMovesShow')!.click());
+      expect(userState.hideCard).toHaveBeenCalledWith('b1', 'first-moves-open', null);
+      expect(hidden()).toBeNull();
+      expect(band()).not.toBeNull();
+      expect(document.activeElement).toBe(hide());
+    });
+
+    it('stays open on the next visit when the person opened it', async () => {
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(band()).not.toBeNull();
+      expect(hidden()).toBeNull();
+      expect(container.querySelector('[data-slot="first-moves-goal"]')).not.toBeNull();
+    });
 
     it('Hide folds the whole band, the goal too, into the summary line, kept for the person', async () => {
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
-      expect(userState.readUserBrandState).toHaveBeenCalledWith('b1');
       expect(hide()!.getAttribute('data-action')).toBe('visibility.firstMovesHide');
       await act(async () => hide()!.click());
-      expect(userState.hideCard).toHaveBeenCalledWith('b1', 'first-moves', null);
+      expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves-open');
       expect(band()).toBeNull();
       expect(container.querySelector('[data-slot="first-moves-goal"]')).toBeNull();
       expect(container.textContent).not.toContain('Your next goal');
@@ -1102,38 +1141,46 @@ describe('what to do first', () => {
       expect(document.activeElement).toBe(action('firstMovesShow'));
     });
 
-    it('stays hidden on the next visit, and Show suggestions brings it back', async () => {
+    it('stays one line on the next visit when the person hid it', async () => {
+      // As hidden before it started as one line, too.
       userState.hidden = { 'first-moves': null };
-      actions.getInsightsData.mockResolvedValue(withFirstMoves());
-      await render();
-      expect(band()).toBeNull();
-      // Folded, it keeps the band's dark goal card, narrower.
-      expect(hidden()!.hasAttribute('data-goal-card')).toBe(true);
-      expect(action('firstMovesShow')!.textContent).toBe('Show suggestions');
-      await act(async () => action('firstMovesShow')!.click());
-      expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves');
-      expect(hidden()).toBeNull();
-      expect(band()).not.toBeNull();
-      expect(document.activeElement).toBe(hide());
-    });
-
-    it('opens folded on the way back, before the saved choice is read again', async () => {
-      window.localStorage.setItem('ansvisor:first-moves-hidden:b1', '1');
-      userState.readUserBrandState.mockImplementation(() => new Promise(() => {}));
+      window.localStorage.setItem('ansvisor:first-moves-open:b1', '0');
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
       expect(band()).toBeNull();
       expect(hidden()).not.toBeNull();
     });
 
+    it('is one line before the kept choice is read, unless this browser knows it open', async () => {
+      userState.readUserBrandState.mockImplementation(() => new Promise(() => {}));
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(band()).toBeNull();
+      expect(hidden()).not.toBeNull();
+
+      window.localStorage.setItem('ansvisor:first-moves-open:b1', '1');
+      await again();
+      expect(band()).not.toBeNull();
+      expect(hidden()).toBeNull();
+    });
+
     it('goes back, with a toast, when the choice does not save', async () => {
       const { toast } = await import('sonner');
-      userState.hideCard.mockResolvedValue({ ok: false, error: 'failed' });
+      userState.showCard.mockResolvedValue({ ok: false, error: 'failed' });
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
       await act(async () => hide()!.click());
       expect(band()).not.toBeNull();
       expect(toast.error).toHaveBeenCalledWith("Couldn't hide the suggestions. Try again.");
+
+      userState.hidden = {};
+      userState.hideCard.mockResolvedValue({ ok: false, error: 'failed' });
+      window.localStorage.removeItem('ansvisor:first-moves-open:b1');
+      await again();
+      await act(async () => action('firstMovesShow')!.click());
+      expect(band()).toBeNull();
+      expect(hidden()).not.toBeNull();
+      expect(toast.error).toHaveBeenCalledWith("Couldn't show the suggestions. Try again.");
     });
   });
 });

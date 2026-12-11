@@ -20,23 +20,25 @@ import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { trendLines } from '@/lib/insights-trend';
 import { numberFormat } from '@/lib/number-format';
-import { FIRST_MOVES_CARD, isCardHidden } from '@/lib/user-brand-state';
+import { FIRST_MOVES_OPEN, isCardHidden } from '@/lib/user-brand-state';
 import { cn } from '@/lib/utils';
 import { SummaryLine } from './_summary-line';
 import { useWriteTopicContent } from './_use-write-content';
 
 /**
- * Whether the person hid "What to do first" on the brand, and Hide and Show
- * to change it: their own UI state (user_brand_state.hidden, `first-moves`),
+ * Whether "What to do first" is folded into one line on the brand for the
+ * person, and Hide and Show to change it. It starts folded until they open it
+ * (the owner, 12 Dec 2026), so what is kept is the opening: their own UI
+ * state (user_brand_state.hidden, `first-moves-open`, see FIRST_MOVES_OPEN),
  * so it holds on every device. Read when the brand opens, with the page's
  * other reads. Until that answer, the last one known in this browser stands
- * (kept per brand in localStorage), so a band the person hid doesn't flash
- * open on the way back to the page. A change shows at once and goes back,
- * with a toast, when it doesn't save.
+ * (kept per brand in localStorage), and with none it is one line, so the
+ * band never flashes open on the way to the page. A change shows at once
+ * and goes back, with a toast, when it doesn't save.
  */
-const rememberKey = (brandId: string) => `ansvisor:first-moves-hidden:${brandId}`;
+const rememberKey = (brandId: string) => `ansvisor:first-moves-open:${brandId}`;
 
-/** The answer last known in this browser, or null. */
+/** Whether the band was open, as last known in this browser, or null. */
 function remembered(brandId: string | undefined): boolean | null {
   if (!brandId || typeof window === 'undefined') return null;
   try {
@@ -47,9 +49,9 @@ function remembered(brandId: string | undefined): boolean | null {
   }
 }
 
-function remember(brandId: string, hidden: boolean) {
+function remember(brandId: string, open: boolean) {
   try {
-    window.localStorage.setItem(rememberKey(brandId), hidden ? '1' : '0');
+    window.localStorage.setItem(rememberKey(brandId), open ? '1' : '0');
   } catch {
     // Private mode or storage full: the server's answer still comes.
   }
@@ -61,9 +63,9 @@ export function useFirstMovesHidden(brandId: string | undefined): {
   show: () => void;
 } {
   const t = useTranslations('insights.firstMoves');
-  const [kept, setKept] = useState<{ brandId: string; hidden: boolean } | null>(() => {
+  const [kept, setKept] = useState<{ brandId: string; open: boolean } | null>(() => {
     const known = remembered(brandId);
-    return brandId && known !== null ? { brandId, hidden: known } : null;
+    return brandId && known !== null ? { brandId, open: known } : null;
   });
   useEffect(() => {
     if (!brandId) return;
@@ -71,9 +73,10 @@ export function useFirstMovesHidden(brandId: string | undefined): {
     readUserBrandState(brandId)
       .then((state) => {
         if (live && state) {
-          const hidden = isCardHidden(state.hidden, FIRST_MOVES_CARD);
-          remember(brandId, hidden);
-          setKept({ brandId, hidden });
+          // The open key is kept as a hidden card's is (FIRST_MOVES_OPEN).
+          const open = isCardHidden(state.hidden, FIRST_MOVES_OPEN);
+          remember(brandId, open);
+          setKept({ brandId, open });
         }
       })
       .catch(() => {});
@@ -81,29 +84,29 @@ export function useFirstMovesHidden(brandId: string | undefined): {
       live = false;
     };
   }, [brandId]);
-  const hidden =
-    kept?.brandId === brandId ? (kept?.hidden ?? false) : (remembered(brandId) ?? false);
+  const open = kept?.brandId === brandId ? (kept?.open ?? false) : (remembered(brandId) ?? false);
 
   const change = async (next: boolean) => {
     if (!brandId) return;
-    setKept({ brandId, hidden: next });
+    setKept({ brandId, open: next });
     remember(brandId, next);
     let saved = false;
     try {
+      // The other way round from a hidden card: opening keeps the key, hiding drops it.
       const result = next
-        ? await hideCard(brandId, FIRST_MOVES_CARD, null)
-        : await showCard(brandId, FIRST_MOVES_CARD);
+        ? await hideCard(brandId, FIRST_MOVES_OPEN, null)
+        : await showCard(brandId, FIRST_MOVES_OPEN);
       saved = result.ok;
     } catch {
       saved = false;
     }
     if (!saved) {
-      setKept((now) => (now?.brandId === brandId ? { brandId, hidden: !next } : now));
+      setKept((now) => (now?.brandId === brandId ? { brandId, open: !next } : now));
       remember(brandId, !next);
-      toast.error(t(next ? 'hideFailed' : 'showFailed'));
+      toast.error(t(next ? 'showFailed' : 'hideFailed'));
     }
   };
-  return { hidden, hide: () => void change(true), show: () => void change(false) };
+  return { hidden: !open, hide: () => void change(false), show: () => void change(true) };
 }
 
 /**
@@ -120,7 +123,8 @@ export function useFirstMovesHidden(brandId: string | undefined): {
  *
  * Hide (an icon at its top-end corner) folds the whole band, the goal too,
  * into the summary line as it was before the band, with Show suggestions at
- * its end to bring it back (the owner, 1 Dec 2026).
+ * its end to bring it back (the owner, 1 Dec 2026). It starts folded, until
+ * the person opens it (the owner, 12 Dec 2026: more elegant).
  */
 export function FirstMovesBand({
   brandId,
@@ -173,7 +177,7 @@ export function FirstMovesBand({
   handled: ReadonlySet<string>;
   /** Review & track: Opportunities opens the item with this key. */
   onReview: (key: string) => void;
-  /** The person hid the band (useFirstMovesHidden). */
+  /** Folded: how it starts, until the person opens it (useFirstMovesHidden). */
   hidden?: boolean;
   onHide?: () => void;
   onShow?: () => void;
@@ -243,8 +247,8 @@ export function FirstMovesBand({
     return summaryLine('rounded-xl border bg-card px-3.5 py-2.5');
   }
 
-  // Hidden: the summary line as it was before the band, and Show suggestions,
-  // on the same dark goal card as the band, only narrower (the owner, 5 Dec 2026).
+  // Folded (how it starts): the summary line as it was before the band, and Show
+  // suggestions, on the same dark goal card as the band, only narrower (the owner, 5 Dec 2026).
   if (hidden) {
     return (
       <GoalCard data-slot="first-moves-hidden" className="px-3.5 py-2.5 sm:px-3.5 sm:py-2.5">
