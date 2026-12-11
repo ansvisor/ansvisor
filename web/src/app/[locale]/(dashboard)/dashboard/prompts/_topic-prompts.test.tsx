@@ -312,6 +312,16 @@ describe('Generate by topic — picking topics', () => {
       brandId: 'b1',
       stage: 'balanced',
     });
+    // Added, each prompt keeps its stage (prompts.funnel_stage, 00610).
+    await act(async () => button('Add selected (15)')!.click());
+    const rows = promptActions.importPrompts.mock.calls[0][1];
+    expect(rows.slice(0, 5).map((r: { funnelStage?: string }) => r.funnelStage)).toEqual([
+      'learn',
+      'compare',
+      'compare',
+      'choose',
+      'choose',
+    ]);
   });
 
   it('says what the prompts asked for would use of the prompt locations left', async () => {

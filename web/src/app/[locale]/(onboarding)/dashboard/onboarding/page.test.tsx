@@ -451,6 +451,17 @@ describe('the prompts step', () => {
       'Choose · BOFU',
     ]);
     expect(rows[2].textContent).toContain('Best beans 2027');
+    // Saved, each ticked prompt keeps its stage (prompts.funnel_stage, 00610).
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    const saved = vi.mocked(savePromptSet).mock.calls.at(-1)![0].prompts;
+    expect(saved.map((p) => [p.text, p.funnelStage])).toEqual([
+      ['What is single origin?', 'learn'],
+      ['Arabica vs robusta', 'compare'],
+      ['Best beans 2027', 'choose'],
+      ['Beans vs pods', 'compare'],
+      ['Best beans for espresso', 'choose'],
+    ]);
   });
   it('ticks no more than the plan has room for, so no note shows until more are ticked', async () => {
     const { getPromptCapacity } = await import('@/lib/actions/prompt');

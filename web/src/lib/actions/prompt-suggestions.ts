@@ -381,9 +381,13 @@ async function promptTarget(
   return { promptSetId: ps.id, platforms, models };
 }
 
-/** The columns an accepted suggestion is read with: its prompt, topic and where it came from. */
+/**
+ * The columns an accepted suggestion is read with: its prompt, topic, where
+ * it came from and the funnel stage it was written for (00608), which the
+ * prompt keeps (00610).
+ */
 const ACCEPT_COLUMNS =
-  'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at';
+  'id, brand_id, suggested_text, topic_id, topic_name, source, source_data, generated_at, funnel_stage';
 
 /**
  * Where a prompt accepted from this row came from (prompts.source_data,
@@ -471,6 +475,7 @@ export async function acceptSuggestion(
     text: edited ?? row.suggested_text,
     category: topic.category,
     sourceData: sourceOfRow(row),
+    funnelStage: parseFunnelStage(row.funnel_stage as string | null),
   });
   if ('error' in result) {
     // A topic made for a prompt that wasn't added would sit empty.
@@ -574,6 +579,7 @@ export async function trackSuggestions(
       text: edits.get(id) ?? (row.suggested_text as string),
       category: topic.category,
       sourceData: sourceOfRow(row),
+      funnelStage: parseFunnelStage(row.funnel_stage as string | null),
     });
     if ('error' in result) {
       if (topic.madeTopicId) await supabase.from('topics').delete().eq('id', topic.madeTopicId);

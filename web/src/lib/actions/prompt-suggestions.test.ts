@@ -21,6 +21,10 @@ let removedTopics: string[] = [];
 let categories: (string | undefined)[] = [];
 /** Each added prompt's source (prompts.source_data, 00525), in order. */
 let sources: unknown[] = [];
+/** Each added prompt's funnel stage (prompts.funnel_stage, 00610), in order. */
+let stages: unknown[] = [];
+/** Suggestions written for a funnel stage (00608), by id: their stage. */
+let stagedRows: Record<string, string> = {};
 /** Suggestions drawn from the catalog, by id: their source_data. */
 let catalogRows: Record<string, unknown> = {};
 /** ChatGPT Business Hub suggestions (00527), by id: their topic name. */
@@ -53,6 +57,7 @@ vi.mock('@/lib/supabase/server', () => ({
           ? { topic: hubRows[id], periodEnd: null, enteredAt: GENERATED_AT }
           : (catalogRows[id] ?? null),
         generated_at: GENERATED_AT,
+        funnel_stage: stagedRows[id] ?? null,
       });
       const row = () =>
         table === 'prompt_sets' ? { id: 'ps1' } : { platforms: ['chatgpt-web'], models: [] };
@@ -120,12 +125,15 @@ vi.mock('@/lib/actions/prompt', () => ({
       text,
       category,
       sourceData,
+      funnelStage,
     }: {
       text: string;
       category?: string;
       sourceData?: unknown;
+      funnelStage?: unknown;
     }) => {
       categories.push(category);
+      stages.push(funnelStage);
       if (slotsLeft <= 0 && waitWhenFull) {
         added.push(text);
         sources.push(sourceData);
@@ -176,6 +184,8 @@ beforeEach(() => {
   removedTopics = [];
   categories = [];
   sources = [];
+  stages = [];
+  stagedRows = {};
   catalogRows = {};
   hubRows = {};
   topicNames = {};
@@ -250,6 +260,20 @@ describe('trackSuggestions', () => {
     expect((await trackSuggestions(many)).error).toBeDefined();
     expect((await trackSuggestions('s1' as unknown as string[])).error).toBeDefined();
     expect(added).toEqual([]);
+  });
+});
+
+/**
+ * A prompt added from a suggestion written for a funnel stage keeps that
+ * stage (prompts.funnel_stage, 00610), with + and with Add All; one
+ * written without a stage, or with one the app doesn't know, keeps none.
+ */
+describe('adding a staged suggestion', () => {
+  it('keeps the stage it was written for, with + and with Add All', async () => {
+    stagedRows = { s1: 'choose', s2: 'learn', s3: 'bogus' };
+    await acceptSuggestion('s1');
+    await trackSuggestions(['s2', 's3', 's4']);
+    expect(stages).toEqual(['choose', 'learn', undefined, undefined]);
   });
 });
 
