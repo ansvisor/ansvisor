@@ -99,7 +99,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, CreditCard, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
@@ -296,6 +296,8 @@ export default function OnboardingPage() {
   // The admin, who manages the plan: in setup after purchase, "Manage your
   // plan" puts setup off for a while and opens Billing.
   const [managesPlan, setManagesPlan] = useState(false);
+  // The organization's plan is a free trial: the prompt list says so.
+  const [onTrial, setOnTrial] = useState(false);
 
   // Setup after purchase whose plan lapsed meanwhile (a trial canceled, a
   // payment failed): setup's writes would refuse it, so nothing is written.
@@ -612,6 +614,7 @@ export default function OnboardingPage() {
               .single();
             if (org?.plan) setCurrentPlanId(toPlanId(org.plan));
             const subStatus = org?.subscription_status;
+            setOnTrial(subStatus === 'trialing');
             if (subStatus !== 'active' && subStatus !== 'trialing') {
               setOrganizationId(profile.organization_id);
               // No plan ever and no brand of its own (the sample brand
@@ -691,6 +694,7 @@ export default function OnboardingPage() {
               .eq('id', profile.organization_id)
               .single();
             subscriptionStatus = org?.subscription_status ?? null;
+            setOnTrial(subscriptionStatus === 'trialing');
             everSubscribed = Boolean(org?.stripe_subscription_id);
             if (org && planLapsed({ cloud: true, subscriptionStatus, everSubscribed })) {
               router.push('/dashboard');
@@ -1604,10 +1608,6 @@ export default function OnboardingPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
                 />
-                <ul className="text-xs text-muted-foreground space-y-1 list-disc ms-4">
-                  <li>What industry are you in?</li>
-                  <li>Who is your target audience?</li>
-                </ul>
               </div>
 
               <Button
@@ -1878,7 +1878,7 @@ export default function OnboardingPage() {
                       <div>
                         <p className="text-sm font-medium">{tSetup('setup.tip1Title')}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip1Body', tipLimit(promptCapacity))}
+                          {tSetup('setup.tip1Body')}
                         </p>
                       </div>
                     </div>
@@ -1896,7 +1896,7 @@ export default function OnboardingPage() {
                       <div>
                         <p className="text-sm font-medium">{tSetup('setup.tip3Title')}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip3Body')}
+                          {tSetup('setup.tip3Body', tipLimit(promptCapacity))}
                         </p>
                       </div>
                     </div>
@@ -1957,7 +1957,9 @@ export default function OnboardingPage() {
             )}
 
             <div className="mb-4">
-              <p className="text-sm font-medium">Your Prompt List</p>
+              <p className="text-sm font-medium">
+                {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
+              </p>
               <p data-slot="prompt-count" className="text-xs text-muted-foreground">
                 {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
               </p>
@@ -2036,7 +2038,7 @@ export default function OnboardingPage() {
             <div className="mb-6">
               <h1 className="text-2xl font-bold tracking-tight">Add your competitors</h1>
               <p className="text-sm text-muted-foreground mt-1">
-                We&apos;ll track how often competitors appear alongside your brand in AI responses.
+                {tSetup('setup.competitorsIntro')}
               </p>
             </div>
 
@@ -2045,7 +2047,6 @@ export default function OnboardingPage() {
             {/* First, and outside the loading state: people arrive knowing their
                 rivals and should not have to wait for, or scroll past, ours. */}
             <div className="mb-6 space-y-2">
-              <p className="text-sm text-muted-foreground">Know your competitors? Add them here.</p>
               <div className="flex items-center gap-2">
                 <Input
                   placeholder={tSetup('setup.companyName')}
@@ -2189,7 +2190,7 @@ export default function OnboardingPage() {
                     className="text-center text-xs text-muted-foreground"
                   >
                     {afterPurchase
-                      ? tSetup('trackingStartsNow')
+                      ? tSetup('trackingStartsNow', { trial: onTrial ? 'yes' : 'no' })
                       : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })}
                   </p>
                 )}
@@ -2409,21 +2410,21 @@ export default function OnboardingPage() {
       }
     >
       {renderStep()}
-      {/* On setup's own steps (1-5), not the plan step. */}
+      {/* On setup's own steps (1-5), not the plan step. In the corner, just
+          above Sign out (the layout's), so the card keeps one way on. */}
       {!initialLoading && afterPurchase && managesPlan && step < PLAN_STEP && (
-        <div className="flex justify-center px-6 pb-6">
-          <a
-            href={SETUP_BILLING_HREF}
-            data-slot="manage-plan"
-            onClick={(e) => {
-              e.preventDefault();
-              openBillingFirst();
-            }}
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            {tSetup('managePlan')}
-          </a>
-        </div>
+        <a
+          href={SETUP_BILLING_HREF}
+          data-slot="manage-plan"
+          onClick={(e) => {
+            e.preventDefault();
+            openBillingFirst();
+          }}
+          className="fixed bottom-16 end-6 z-50 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <CreditCard className="h-3.5 w-3.5" />
+          {tSetup('managePlan')}
+        </a>
       )}
     </OnboardingFrame>
   );

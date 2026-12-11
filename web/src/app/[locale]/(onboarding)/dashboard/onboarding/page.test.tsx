@@ -353,6 +353,9 @@ describe('the prompts step', () => {
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
       '15 of 20 prompts ticked',
     );
+    // No free trial here: the plain title.
+    expect(text()).toContain('Your prompt list');
+    expect(text()).not.toContain('free trial');
     expect(text()).toContain('4 of 5 ticked');
     expect(text()).toContain('3 of 5 ticked');
     // The first topic is open: its first four ticked, its fifth not.
@@ -437,6 +440,20 @@ describe('topic suggestions', () => {
     });
     expect(topicRows()).toEqual(['Espresso', 'Cold brew']);
     expect(button('Looks good')!.disabled).toBe(false);
+  });
+
+  it('says beside them that prompts sit under topics and come next, with the plan cap', async () => {
+    getTopics.mockResolvedValueOnce([]);
+    const answer = suggestLater();
+    await render();
+    await answer();
+    expect(text()).toContain('How it works');
+    expect(text()).toContain('Prompts sit under topics');
+    expect(text()).toContain('Pick topics for a quick start');
+    expect(text()).toContain(
+      'Next, Ansvisor suggests five prompts for each topic and ticks some for you. Your plan tracks up to 50 prompts. More suggestions wait on the Prompts page.',
+    );
+    expect(text()).not.toContain('from the dashboard');
   });
 
   it("come all ticked, so a person only unticks the ones they don't want", async () => {
@@ -1402,6 +1419,8 @@ describe('setup after purchase', () => {
     expect(text()).toContain('Choose topics to monitor');
     await act(async () => button('Looks good')!.click());
     expect(text()).toContain('Choose your prompts');
+    // The plan is a free trial: the list says so.
+    expect(text()).toContain('Your free trial prompt list');
     // The prompts are made for the plan's engines (Growth's), as the alignment leaves them.
     await act(async () => button('Continue')!.click());
     await act(async () => {});
@@ -1409,9 +1428,12 @@ describe('setup after purchase', () => {
       2,
     );
     expect(text()).toContain('Add your competitors');
+    expect(text()).toContain(
+      "We'll track how often competitors appear alongside your brand in AI answers. You can also add competitors manually here.",
+    );
     expect(stepDots()).toHaveLength(5);
     expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
-      'Your plan is active. Tracking starts as soon as you finish.',
+      'Your free trial plan is active. Tracking starts as soon as you finish, and the first answers arrive within minutes.',
     );
     expect(button('Continue with 1 competitor')).toBeUndefined();
 
@@ -1682,6 +1704,18 @@ describe('setup after purchase', () => {
     expect(toast.error).toHaveBeenLastCalledWith("We couldn't finish setup. Please try again.");
   });
 
+  it('says a paid plan is active, with no free trial in the words', async () => {
+    db.org = { subscription_status: 'active', plan: 'growth' };
+    db.onboarded = false;
+    db.ownBrand = true;
+    db.promptSets = [{ id: 's1' }];
+    await render();
+    expect(text()).toContain('Add your competitors');
+    expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
+      'Your plan is active. Tracking starts as soon as you finish, and the first answers arrive within minutes.',
+    );
+  });
+
   describe('"Manage your plan"', () => {
     const link = () => container.querySelector<HTMLAnchorElement>('[data-slot="manage-plan"]');
     afterEach(() => {
@@ -1691,6 +1725,11 @@ describe('setup after purchase', () => {
     it('offers its admin Billing first: setup put off for half an hour, then Billing opens', async () => {
       await render();
       expect(text()).toContain('Set up your brand');
+      // One way on in the card: no hint list under the description, and the
+      // link sits in the corner with Sign out, not under the steps.
+      expect(text()).not.toContain('What industry are you in?');
+      expect(text()).not.toContain('Who is your target audience?');
+      expect(link()?.className).toContain('fixed');
       expect(link()?.textContent).toBe('Manage your plan');
       expect(link()?.getAttribute('href')).toBe('/dashboard/settings/billing');
       expect(document.cookie).not.toContain('ansvisor_setup_deferred');
