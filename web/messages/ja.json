@@ -610,6 +610,9 @@
       "subtitle": "ステップごとに完成します",
       "promptsOf": "{count}/{cap}",
       "next": "次へ",
+      "upTo": "最大{cap}件",
+      "ready": "準備完了",
+      "firstAnswers": "完了後、数分で最初の回答が届きます。",
       "platforms": "AIプラットフォーム",
       "answers": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。"
     },

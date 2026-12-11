@@ -610,6 +610,9 @@
       "subtitle": "Se construit au fil des étapes",
       "promptsOf": "{count} sur {cap}",
       "next": "Ensuite",
+      "upTo": "jusqu’à {cap}",
+      "ready": "Prêt",
+      "firstAnswers": "Les premières réponses arrivent quelques minutes après la fin.",
       "platforms": "Plateformes d’IA",
       "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plateforme} other {# plateformes}} : {answers, plural, one {# réponse} other {# réponses}} par jour."
     },

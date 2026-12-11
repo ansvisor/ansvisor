@@ -610,6 +610,9 @@
       "subtitle": "단계마다 채워집니다",
       "promptsOf": "{count}/{cap}",
       "next": "다음",
+      "upTo": "최대 {cap}개",
+      "ready": "준비 완료",
+      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다.",
       "platforms": "AI 플랫폼",
       "answers": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개."
     },

@@ -610,6 +610,9 @@
       "subtitle": "تكتمل خطوة بخطوة",
       "promptsOf": "{count} من {cap}",
       "next": "التالي",
+      "upTo": "حتى {cap}",
+      "ready": "جاهزة",
+      "firstAnswers": "تصل الإجابات الأولى خلال دقائق من الانتهاء.",
       "platforms": "منصات الذكاء الاصطناعي",
       "answers": "{prompts} Prompt × {platforms} منصة: {answers} إجابة يوميًا."
     },

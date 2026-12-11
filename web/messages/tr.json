@@ -610,6 +610,9 @@
       "subtitle": "Adım adım oluşuyor",
       "promptsOf": "{count}/{cap}",
       "next": "Sıradaki",
+      "upTo": "en fazla {cap}",
+      "ready": "Hazır",
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
       "platforms": "AI platformları",
       "answers": "{prompts} Prompt × {platforms} platform: günde {answers} cevap."
     },

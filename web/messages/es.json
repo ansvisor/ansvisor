@@ -610,6 +610,9 @@
       "subtitle": "Se completa paso a paso",
       "promptsOf": "{count} de {cap}",
       "next": "Siguiente",
+      "upTo": "hasta {cap}",
+      "ready": "Listo",
+      "firstAnswers": "Las primeras respuestas llegan pocos minutos después de terminar.",
       "platforms": "Plataformas de IA",
       "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# respuesta} other {# respuestas}} al día."
     },
