@@ -374,18 +374,22 @@ describe('the prompts step', () => {
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
-    expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '15 of 50 prompts on your plan',
+    expect(text()).toContain(
+      'Tick the questions to track. Ansvisor asks them on the AI platforms every day.',
     );
-    // A meter of the plan's room, with what is left; no empty "Topic" header row.
-    expect(container.querySelector('[data-slot="prompt-meter"]')?.textContent).toContain('35 left');
+    // No meter or list title above the list (owner, 12 Dec 2026): Your
+    // tracking plan counts the ticked prompts against the plan's room.
+    expect(container.querySelector('[data-slot="prompt-meter"]')).toBeNull();
+    expect(container.querySelector('[data-slot="prompt-count"]')).toBeNull();
+    expect(text()).not.toContain('Your prompt list');
+    expect(text()).not.toContain('free trial');
+    const prompts = () => container.querySelector<HTMLElement>('[data-row="prompts"]')!;
+    expect(prompts().textContent).toBe('Prompts15 of 50');
+    // No empty "Topic" header row.
     expect([...container.querySelectorAll('span')].some((el) => el.textContent === 'Topic')).toBe(
       false,
     );
     expect(button(PROMPTS_NEXT)?.textContent).toBe('Continue with 15 prompts');
-    // No free trial here: the plain title.
-    expect(text()).toContain('Your prompt list');
-    expect(text()).not.toContain('free trial');
     expect(text()).toContain('4 of 5 ticked');
     expect(text()).toContain('3 of 5 ticked');
     // The first topic is open: its first four ticked, its fifth not.
@@ -398,9 +402,7 @@ describe('the prompts step', () => {
       'false',
     ]);
     await act(async () => boxes()[0].click());
-    expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '14 of 50 prompts on your plan',
-    );
+    expect(prompts().textContent).toBe('Prompts14 of 50');
     const { savePromptSet } = await import('@/lib/actions/prompt');
     await act(async () => button(PROMPTS_NEXT)!.click());
     const saved = vi.mocked(savePromptSet).mock.calls[0][0].prompts.map((p) => p.text);
@@ -432,17 +434,21 @@ describe('the prompts step', () => {
       expect.any(Array),
       { stage: 'balanced' },
     );
-    // The line above the list names the three stages, with what they mean behind the (i).
+    // Above the list, a sentence names the three stages; the three sit together
+    // on the line under it, with what they mean behind the (i) (owner, 12 Dec 2026).
     const line = container.querySelector('[data-slot="prompt-stages"]')!;
-    expect(line.textContent).toContain(
+    const [sentence, badges] = [...line.children];
+    expect(sentence.textContent).toBe(
       "Each topic's prompts cover the three steps before people buy:",
     );
-    expect([...line.querySelectorAll('[data-stage]')].map((b) => b.textContent)).toEqual([
+    expect(sentence.querySelector('[data-stage]')).toBeNull();
+    expect(badges.getAttribute('data-slot')).toBe('prompt-stage-badges');
+    expect([...badges.querySelectorAll('[data-stage]')].map((b) => b.textContent)).toEqual([
       'Learn · TOFU',
       'Compare · MOFU',
       'Choose · BOFU',
     ]);
-    expect(line.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();
+    expect(badges.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();
     // Each prompt wears its stage, one of each first.
     const rows = [...container.querySelectorAll('[data-slot="prompt-pick"]')];
     expect(rows.map((row) => row.querySelector('[data-stage]')?.textContent)).toEqual([
@@ -476,15 +482,18 @@ describe('the prompts step', () => {
     });
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
-    expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
-      '10 of 10 prompts on your plan',
-    );
+    // Your tracking plan's count, amber once past the plan's room.
+    const count = () => container.querySelector('[data-row="prompts"] span:last-child')!;
+    expect(count().textContent).toBe('10 of 10');
+    expect(count().className).not.toContain('amber');
     expect(text()).not.toContain('saved as waiting');
     const unticked = container.querySelector<HTMLButtonElement>(
       '[role="checkbox"][aria-checked="false"]',
     )!;
     await act(async () => unticked.click());
     expect(text()).toContain('Your plan can track 10 more prompts: the other 1 will be saved');
+    expect(count().textContent).toBe('11 of 10');
+    expect(count().className).toContain('text-amber-700 dark:text-amber-400');
   });
 });
 
@@ -1610,8 +1619,12 @@ describe('setup after purchase', () => {
     expect(text()).toContain('Choose topics to monitor');
     await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
-    // The plan is a free trial: the list says so.
-    expect(text()).toContain('Your free trial prompt list');
+    // No free trial meter above the list (owner, 12 Dec 2026): Your tracking
+    // plan counts the prompt against the trial's room.
+    expect(container.querySelector('[data-slot="prompt-meter"]')).toBeNull();
+    expect(container.querySelector('[data-row="prompts"]')?.textContent).toMatch(
+      /^Prompts1 of \d+$/,
+    );
     // The prompts are made for the plan's engines (Growth's), as the alignment leaves them.
     await act(async () => button(PROMPTS_NEXT)!.click());
     await act(async () => {});

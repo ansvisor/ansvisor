@@ -4685,6 +4685,7 @@
         "bofu",
         "learn compare choose",
         "prompt bar",
+        "prompt count",
         "prompts left",
         "your tracking plan",
         "answers a day",
@@ -4728,7 +4729,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -4776,11 +4777,11 @@
         },
         {
           "heading": "Prompts for every step before people buy",
-          "text": "Each topic's prompts are written for the three steps people take before they buy, as the **Funnel stage** filter on **Visibility** names them:\n\n- **Learn · TOFU**: people learning about a need.\n- **Compare · MOFU**: people comparing options.\n- **Choose · BOFU**: people ready to pick one.\n\nEach prompt shows its stage beside it, and a line above the list names the three, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage."
+          "text": "Each topic's prompts are written for the three steps people take before they buy, as the **Funnel stage** filter on **Visibility** names them:\n\n- **Learn · TOFU**: people learning about a need.\n- **Compare · MOFU**: people comparing options.\n- **Choose · BOFU**: people ready to pick one.\n\nEach prompt shows its stage beside it. Above the list, a sentence introduces the three, shown together on the line under it, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage."
         },
         {
-          "heading": "The prompt bar",
-          "text": "Above the prompt list, a bar counts your ticked prompts against your plan's room, such as **12 of 25 prompts on your free trial**, and says how many are left. It turns amber once you tick more than there is room for. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**."
+          "heading": "Your prompt count",
+          "text": "**Your tracking plan**, beside the prompt list, counts your ticked prompts against your plan's room, such as **Prompts 12 of 25**. The count turns amber once you tick more than there is room for, and a note above the list says how many will be saved as waiting. With **Add Brand**, a line above the list counts them instead, such as **12 of 20 prompts ticked**. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**."
         },
         {
           "heading": "Tick or untick every prompt at once",
