@@ -73,6 +73,8 @@ import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { OnboardingPlanBadge } from '@/components/onboarding/plan-badge';
 import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-steps';
 import { SuggestionSkeleton } from '@/components/onboarding/suggestion-skeleton';
+import { TrackingPlanPanel } from '@/components/onboarding/tracking-plan-panel';
+import { InfoTip } from '@/components/settings/info-tip';
 import { setPersonProperties, track } from '@/lib/analytics';
 
 /**
@@ -1560,6 +1562,26 @@ export default function OnboardingPage() {
     }
   }
 
+  // The plan's AI platforms: a trial without a card tracks its own few.
+  const planPlatformIds: readonly string[] =
+    onTrial && trialLimited
+      ? trialPlan === 'growth'
+        ? NO_CARD_TRIAL.growthScrapers
+        : (PLANS.starter.limits.allowedScrapers ?? [])
+      : activeScrapers.map((s) => s.id);
+  const trackingPlan = (
+    <TrackingPlanPanel
+      step={step}
+      brand={brandName}
+      market={`${REGIONS.find((r) => r.code === region)?.label ?? region} · ${language.toUpperCase()}`}
+      topics={selectedTopics.size}
+      prompts={step >= 4 ? totalPrompts : 0}
+      promptCap={promptLimit}
+      competitors={suggestedCompetitors.filter((c) => c.selected).length}
+      platforms={planPlatformIds}
+    />
+  );
+
   const renderStep = () => {
     // ── Loading state ──
 
@@ -1779,7 +1801,17 @@ export default function OnboardingPage() {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
               <div className="lg:col-span-3 space-y-6">
                 <div>
-                  <h1 className="text-2xl font-bold tracking-tight">Choose topics to monitor</h1>
+                  <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+                    Choose topics to monitor
+                    <InfoTip
+                      label={tSetup('setup.tipsTitle')}
+                      text={[
+                        `${tSetup('setup.tip1Title')}: ${tSetup('setup.tip1Body')}`,
+                        `${tSetup('setup.tip2Title')}: ${tSetup('setup.tip2Body')}`,
+                        `${tSetup('setup.tip3Title')}: ${tSetup('setup.tip3Body', tipLimit(promptCapacity))}`,
+                      ]}
+                    />
+                  </h1>
                   <div className="flex items-center gap-2 mt-3">
                     <span className="text-sm text-muted-foreground">Select up to 10 topics</span>
                     <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
@@ -1869,40 +1901,7 @@ export default function OnboardingPage() {
                 )}
               </div>
 
-              <div className="lg:col-span-2">
-                <div className="rounded-xl border bg-card p-5 sticky top-10">
-                  <h3 className="text-sm font-semibold mb-4">{tSetup('setup.tipsTitle')}</h3>
-                  <div className="space-y-4">
-                    <div className="flex gap-3">
-                      <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">{tSetup('setup.tip1Title')}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip1Body')}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">{tSetup('setup.tip2Title')}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip2Body')}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-sm font-medium">{tSetup('setup.tip3Title')}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip3Body', tipLimit(promptCapacity))}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <div className="lg:col-span-2">{trackingPlan}</div>
             </div>
           </div>
 
@@ -1943,61 +1942,66 @@ export default function OnboardingPage() {
           <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold tracking-tight">{tPrompts('title')}</h1>
-              <p className="text-sm text-muted-foreground mt-1">{tPrompts('intro')}</p>
-            </div>
-
-            {promptGenError && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                {promptGenError === 'dailyLimit' ? (
-                  tWizard('promptSuggestionsUsedUp')
-                ) : (
-                  <>{tSetup('setup.promptSuggestFailed')}</>
-                )}
-              </div>
-            )}
-
-            {overPrompts > 0 && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                {tWaiting('brandNote', { room: promptLimit ?? 0, count: overPrompts })}
-              </div>
-            )}
-
-            {saveError && (
-              <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                {saveError}
-              </div>
-            )}
-
-            <div className="mb-4">
-              <p className="text-sm font-medium">
-                {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
-              </p>
-              <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-                {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-              </p>
-            </div>
-
-            <div className="rounded-lg border">
-              <div className="flex items-center gap-4 px-4 py-2.5 border-b bg-muted/50 text-xs font-medium text-muted-foreground">
-                <span className="flex-1">Topic</span>
-              </div>
-              {topicPrompts.map((tp, idx) => (
-                <TopicAccordion
-                  key={`${tp.topic}-${idx}`}
-                  data={tp}
-                  defaultOpen={idx === 0}
-                  onRemoveTopic={() => removeTopic(idx)}
-                  onAddPrompt={(p) => addPromptToTopic(idx, p)}
-                  onTogglePrompt={(pi) => togglePrompt(idx, pi)}
-                />
-              ))}
-              {topicPrompts.length === 0 && (
-                <div className="py-8 text-center text-sm text-muted-foreground">
-                  {tSetup('setup.noPrompts')}
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
+              <div className="lg:col-span-3">
+                <div className="mb-6">
+                  <h1 className="text-2xl font-bold tracking-tight">{tPrompts('title')}</h1>
+                  <p className="text-sm text-muted-foreground mt-1">{tPrompts('intro')}</p>
                 </div>
-              )}
+
+                {promptGenError && (
+                  <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                    {promptGenError === 'dailyLimit' ? (
+                      tWizard('promptSuggestionsUsedUp')
+                    ) : (
+                      <>{tSetup('setup.promptSuggestFailed')}</>
+                    )}
+                  </div>
+                )}
+
+                {overPrompts > 0 && (
+                  <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                    {tWaiting('brandNote', { room: promptLimit ?? 0, count: overPrompts })}
+                  </div>
+                )}
+
+                {saveError && (
+                  <div className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                    {saveError}
+                  </div>
+                )}
+
+                <div className="mb-4">
+                  <p className="text-sm font-medium">
+                    {tSetup('setup.promptListTitle', { trial: onTrial ? 'yes' : 'no' })}
+                  </p>
+                  <p data-slot="prompt-count" className="text-xs text-muted-foreground">
+                    {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border">
+                  <div className="flex items-center gap-4 px-4 py-2.5 border-b bg-muted/50 text-xs font-medium text-muted-foreground">
+                    <span className="flex-1">Topic</span>
+                  </div>
+                  {topicPrompts.map((tp, idx) => (
+                    <TopicAccordion
+                      key={`${tp.topic}-${idx}`}
+                      data={tp}
+                      defaultOpen={idx === 0}
+                      onRemoveTopic={() => removeTopic(idx)}
+                      onAddPrompt={(p) => addPromptToTopic(idx, p)}
+                      onTogglePrompt={(pi) => togglePrompt(idx, pi)}
+                    />
+                  ))}
+                  {topicPrompts.length === 0 && (
+                    <div className="py-8 text-center text-sm text-muted-foreground">
+                      {tSetup('setup.noPrompts')}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="lg:col-span-2">{trackingPlan}</div>
             </div>
           </div>
 

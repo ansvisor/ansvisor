@@ -601,6 +601,14 @@
     "finishFailed": "Impossibile completare la configurazione. Riprova.",
     "planLapsed": "Il tuo piano non è più attivo, quindi la configurazione è in pausa. Scegli un piano in Fatturazione, poi configura il tuo brand.",
     "managePlan": "Gestisci il tuo piano",
+    "trackingPlan": {
+      "title": "Il tuo piano di monitoraggio",
+      "subtitle": "Si completa passo dopo passo",
+      "promptsOf": "{count} di {cap}",
+      "next": "Prossimo",
+      "platforms": "Piattaforme IA",
+      "answers": "{prompts, plural, one {# prompt} other {# prompt}} × {platforms, plural, one {# piattaforma} other {# piattaforme}}: {answers, plural, one {# risposta} other {# risposte}} al giorno."
+    },
     "steps": {
       "label": "Passo {current} di {total}",
       "brand": "Brand",

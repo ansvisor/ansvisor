@@ -601,6 +601,14 @@
     "finishFailed": "Impossible de finaliser la configuration. Veuillez réessayer.",
     "planLapsed": "Votre forfait n'est plus actif, la configuration est donc suspendue. Choisissez un forfait dans Facturation, puis configurez votre marque.",
     "managePlan": "Gérer votre forfait",
+    "trackingPlan": {
+      "title": "Votre plan de suivi",
+      "subtitle": "Se construit au fil des étapes",
+      "promptsOf": "{count} sur {cap}",
+      "next": "Ensuite",
+      "platforms": "Plateformes d’IA",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plateforme} other {# plateformes}} : {answers, plural, one {# réponse} other {# réponses}} par jour."
+    },
     "steps": {
       "label": "Étape {current} sur {total}",
       "brand": "Marque",

@@ -601,6 +601,14 @@
     "finishFailed": "No pudimos finalizar la configuración. Inténtelo de nuevo.",
     "planLapsed": "Su plan ya no está activo, por lo que la configuración se ha pausado. Elija un plan en Facturación y, a continuación, configure su marca.",
     "managePlan": "Gestionar su plan",
+    "trackingPlan": {
+      "title": "Su plan de seguimiento",
+      "subtitle": "Se completa paso a paso",
+      "promptsOf": "{count} de {cap}",
+      "next": "Siguiente",
+      "platforms": "Plataformas de IA",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# respuesta} other {# respuestas}} al día."
+    },
     "steps": {
       "label": "Paso {current} de {total}",
       "brand": "Marca",

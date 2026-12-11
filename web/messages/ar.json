@@ -601,6 +601,14 @@
     "finishFailed": "تعذر علينا إكمال الإعداد. يُرجى المحاولة مرة أخرى.",
     "planLapsed": "خطتك لم تعد نشطة، لذا تم إيقاف الإعداد مؤقتًا. اختر خطة في الفوترة، ثم قم بإعداد علامتك التجارية.",
     "managePlan": "إدارة خطتك",
+    "trackingPlan": {
+      "title": "خطة التتبع",
+      "subtitle": "تكتمل خطوة بخطوة",
+      "promptsOf": "{count} من {cap}",
+      "next": "التالي",
+      "platforms": "منصات الذكاء الاصطناعي",
+      "answers": "{prompts} Prompt × {platforms} منصة: {answers} إجابة يوميًا."
+    },
     "steps": {
       "label": "الخطوة {current} من {total}",
       "brand": "العلامة التجارية",

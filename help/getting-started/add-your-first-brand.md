@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-11
@@ -72,6 +72,10 @@ Your choice decides:
 - the competitors suggested in step 5.
 
 Changed after going **Back**, the brand is updated too, and topics are suggested again. You can track prompts in more locations later.
+
+## Your tracking plan
+
+On the **Topics** and **Prompts** steps, **Your tracking plan** on the right sums up what you are setting up: your brand, market, topics, prompts (such as **12 of 25**) and competitors, ticked as each step is done, then the AI platforms your plan asks. Once you pick prompts, it says how many answers a day they make, such as **12 prompts × 3 platforms: 36 answers a day**. What topics and prompts are sits behind the **(i)** beside the title.
 
 ## Step 3: Topics
 
