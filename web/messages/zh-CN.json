@@ -18218,7 +18218,7 @@
         "locationLimit": "最多 {count} 个位置列。"
       },
       "tips": {
-        "stage": "按意图划分的 Prompt 漏斗阶段：TOFU（了解）、MOFU（比较）或 BOFU（选择）。将鼠标悬停在代码上可查看其问题类型。在 Prompt 的搜索量分析完成前显示为“—”。",
+        "stage": "按意图划分的 Prompt 漏斗阶段：TOFU（了解）、MOFU（比较）或 BOFU（选择）。将鼠标悬停在代码上可查看其问题类型。在搜索量分析完成前，从建议中添加的 Prompt 显示其编写时针对的阶段，其他显示为“—”。",
         "status": "新增：过去 24 小时内添加。活跃：正在跟踪。已暂停：未跟踪。",
         "platforms": "跟踪此 Prompt 的 AI 平台。将鼠标悬停在标志上可查看名称。",
         "work": "您针对此 Prompt 的内容优化工作。",
@@ -18362,7 +18362,7 @@
       "title": "按意图划分的漏斗阶段 Prompt：了解（TOFU）、比较（MOFU）和选择（BOFU），每个阶段显示其 Prompt 数量及所选范围内的平均可见度。",
       "all": "全部阶段",
       "none": "暂无阶段",
-      "noneHint": "Prompt 的阶段来自其意图，意图在分析搜索量时读取。",
+      "noneHint": "Prompt 的阶段来自其意图，意图在分析搜索量时读取。在此之前，从建议中添加的 Prompt 显示其编写时针对的阶段。",
       "summary": "{count} · 可见度 {visibility}",
       "cell": "{stage}：{hint}",
       "empty": "{stage, select, none {这里的每个 Prompt 都有阶段。} other {这里没有处于{label}的 Prompt。}}",

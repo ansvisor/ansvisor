@@ -18274,7 +18274,7 @@
         "locationLimit": "{count} columnas de ubicación como máximo."
       },
       "tips": {
-        "stage": "La etapa del embudo del prompt, según su intención: TOFU (Aprender), MOFU (Comparar) o BOFU (Elegir). Pase el cursor sobre un código para ver sus preguntas. Un guion hasta que se analice el volumen del prompt.",
+        "stage": "La etapa del embudo del prompt, según su intención: TOFU (Aprender), MOFU (Comparar) o BOFU (Elegir). Pase el cursor sobre un código para ver sus preguntas. Hasta que se analice su volumen, un prompt añadido desde una sugerencia muestra la etapa para la que se escribió; los demás, un guion.",
         "status": "Nuevo: añadido en las últimas 24 horas. Activo: en seguimiento. En pausa: sin seguimiento.",
         "platforms": "Las plataformas de IA en las que se monitoriza este Prompt. Pase el cursor sobre un logo para ver su nombre.",
         "work": "Su trabajo de Contenido en este prompt.",
@@ -18418,7 +18418,7 @@
       "title": "Prompts por etapa del embudo, según su intención: Aprender (TOFU), Comparar (MOFU) y Elegir (BOFU), cada una con sus prompts y su visibilidad media en el intervalo.",
       "all": "Todas las etapas",
       "none": "Sin etapa aún",
-      "noneHint": "La etapa de un prompt viene de su intención, que se lee al analizar su volumen.",
+      "noneHint": "La etapa de un prompt viene de su intención, que se lee al analizar su volumen. Hasta entonces, un prompt añadido desde una sugerencia muestra la etapa para la que se escribió.",
       "summary": "{count} · visibilidad {visibility}",
       "cell": "{stage}: {hint}",
       "empty": "{stage, select, none {Todos los prompts de aquí tienen etapa.} other {No hay prompts de {label} aquí.}}",

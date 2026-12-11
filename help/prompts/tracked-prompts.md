@@ -124,9 +124,9 @@ Each prompt falls into a funnel stage by its intent, as on **Visibility**:
 - **Compare · MOFU**: comparisons and X vs Y questions.
 - **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.
 
-The stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility over the range, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.
+The stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.
 
-A prompt gets its stage when its volume is analyzed. Until then it sits under **No stage yet**, and its **Stage** cell shows a dash. Hover a stage code in the table for its questions.
+A prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions.
 
 ## Platforms in the positions panel
 

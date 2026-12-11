@@ -18280,7 +18280,7 @@
         "locationLimit": "Maximal {count} Standortspalten."
       },
       "tips": {
-        "stage": "Die Funnel-Phase des Prompts nach seiner Absicht: TOFU (Lernen), MOFU (Vergleichen) oder BOFU (Auswählen). Fahren Sie über ein Kürzel, um seine Fragen zu sehen. Ein Strich, bis das Volumen des Prompts analysiert ist.",
+        "stage": "Die Funnel-Phase des Prompts nach seiner Absicht: TOFU (Lernen), MOFU (Vergleichen) oder BOFU (Auswählen). Fahren Sie über ein Kürzel, um seine Fragen zu sehen. Bis das Volumen analysiert ist, zeigt ein aus einem Vorschlag hinzugefügter Prompt die Phase, für die er geschrieben wurde; andere zeigen einen Strich.",
         "status": "Neu: in den letzten 24 Stunden hinzugefügt. Aktiv: wird getrackt. Pausiert: wird nicht getrackt.",
         "platforms": "Die KI-Plattformen, auf denen dieser Prompt getrackt wird. Fahren Sie über ein Logo, um den Namen zu sehen.",
         "work": "Ihre Inhalte-Arbeit an diesem Prompt.",
@@ -18424,7 +18424,7 @@
       "title": "Prompts nach Funnel-Phase, aus ihrer Absicht: Lernen (TOFU), Vergleichen (MOFU) und Auswählen (BOFU), jeweils mit ihren Prompts und deren durchschnittlicher Sichtbarkeit im Zeitraum.",
       "all": "Alle Phasen",
       "none": "Noch keine Phase",
-      "noneHint": "Die Phase eines Prompts kommt aus seiner Absicht, die bei der Volumenanalyse gelesen wird.",
+      "noneHint": "Die Phase eines Prompts kommt aus seiner Absicht, die bei der Volumenanalyse gelesen wird. Bis dahin zeigt ein aus einem Vorschlag hinzugefügter Prompt die Phase, für die er geschrieben wurde.",
       "summary": "{count} · Sichtbarkeit {visibility}",
       "cell": "{stage}: {hint}",
       "empty": "{stage, select, none {Jeder Prompt hier hat eine Phase.} other {Hier gibt es keine Prompts in {label}.}}",

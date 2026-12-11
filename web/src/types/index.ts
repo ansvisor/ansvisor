@@ -1,3 +1,5 @@
+import type { FunnelStage } from '@/lib/funnel-stages';
+
 export interface Organization {
   id: string;
   name: string;
@@ -89,6 +91,11 @@ export interface Prompt {
    * limit, inactive and not tracked. Absent when it isn't waiting.
    */
   waitingSince?: string | null;
+  /**
+   * The funnel stage it was written for, when it was added from a staged
+   * suggestion, By topic or setup (00610). Absent otherwise.
+   */
+  funnelStage?: FunnelStage | null;
 }
 
 export interface Topic {

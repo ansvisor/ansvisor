@@ -72,6 +72,7 @@ import {
   validPromptSourceData,
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
+import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
@@ -96,7 +97,15 @@ function mapPromptRow(row: Record<string, unknown>): Prompt {
     createdAt: row.created_at as string,
     // Only a prompt waiting for a spot (00535) carries it.
     ...(row.waiting_since ? { waitingSince: row.waiting_since as string } : {}),
+    // Only one written for a stage (00610) carries it; none before 00610.
+    ...stageField(row.funnel_stage),
   };
+}
+
+/** A prompt's funnel stage, when its row names a known one. */
+function stageField(value: unknown): { funnelStage?: FunnelStage } {
+  const stage = parseFunnelStage(typeof value === 'string' ? value : null);
+  return stage ? { funnelStage: stage } : {};
 }
 
 function mapPromptSetRow(

@@ -2981,6 +2981,30 @@ describe('the funnel stage filter and the Stage column', () => {
     expect(shown()).toEqual([unstaged]);
   });
 
+  it('shows the stage a prompt was written for until its intent is read, then the intent’s', async () => {
+    // Added from a staged suggestion (00610): Compare, its intent not read yet.
+    // The first was written for Compare too, but its intent reads Learn.
+    const written: Prompt = { ...unstaged, funnelStage: 'compare' };
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [withIntent(learnA, 'how-to')],
+      quota: null,
+      promptSets: [{ prompts: [{ ...learnA, funnelStage: 'compare' }, written] }],
+      visibility: {},
+      positions: {},
+    });
+    await render(false);
+    expect(cellOf(written, 'Stage').textContent).toBe('MOFU');
+    expect(cellOf(learnA, 'Stage').textContent).toBe('TOFU');
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages2',
+      'Learn · TOFU1',
+      'Compare · MOFU1',
+      'Choose · BOFU0',
+      'No stage yet0',
+    ]);
+  });
+
   it('says when a stage has no prompts here, and leads back to all of them', async () => {
     await render(false);
     await openMenu('Funnel stage');

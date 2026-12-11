@@ -4311,9 +4311,11 @@ function AllPromptsTab({
     if (live.length !== tagFilter.length) setTagFilter(live);
   }
 
-  // Each prompt's funnel stage, by the intent its volume analysis read; none until then.
+  // Each prompt's funnel stage, by the intent its volume analysis read. Until
+  // then, the stage it was written for, when it came from a staged suggestion,
+  // By topic or setup (00610); else none.
   const stageOf = useCallback(
-    (p: Prompt) => stageOfIntent(volumeByPromptId.get(p.id)?.intent),
+    (p: Prompt) => stageOfIntent(volumeByPromptId.get(p.id)?.intent) ?? p.funnelStage ?? null,
     [volumeByPromptId],
   );
   // The two menus count for each other: Performance out of the stage picked,
@@ -5073,7 +5075,7 @@ function AllPromptsTab({
             <TableBody>
               {pageRows.map((p) => {
                 const vol = volumeByPromptId.get(p.id);
-                const stage = stageOfIntent(vol?.intent);
+                const stage = stageOf(p);
                 const vis = visibility[p.id];
                 const status = promptStatus(p, now);
                 // With no answers (in a location column, or at all), it waits for
