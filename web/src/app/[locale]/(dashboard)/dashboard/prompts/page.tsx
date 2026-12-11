@@ -80,7 +80,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { CompetitionBars } from '@/components/ui/competition-bars';
-import { WorkStatusBadge } from '@/components/prompts/work-status';
+import { WORK_STATUS_ORDER, WorkStatusBadge } from '@/components/prompts/work-status';
+import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
@@ -93,6 +94,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { setPromptWorkStatus, type PromptWorkStatus } from '@/lib/actions/prompt-workflow';
@@ -123,6 +127,8 @@ import {
   RotateCw,
   MessageSquareText,
   Sparkles,
+  Check,
+  ListChecks,
 } from 'lucide-react';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
@@ -3101,6 +3107,23 @@ function dotDetail(
   return d.avg !== null ? t('dot.withAverage', { label, avg: d.avg.toFixed(1) }) : label;
 }
 
+/**
+ * The Platforms cell: the AI platforms a prompt is tracked on, as their logos
+ * in one colour (black on light, white on dark), one per engine; hovering a
+ * logo names it.
+ */
+function PlatformMarks({ platforms }: { platforms: readonly string[] }) {
+  const providers = [...new Set(platforms.map((id) => resolveAIProvider(id, id)))];
+  if (providers.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  return (
+    <div data-platforms className="inline-flex flex-wrap items-center justify-center gap-1.5">
+      {providers.map((provider) => (
+        <AIProviderAvatar key={provider} provider={provider} plain className="h-3.5 w-3.5" />
+      ))}
+    </div>
+  );
+}
+
 /** How long a row deleted from its menu can be restored (PROMPT-006). */
 const DELETE_UNDO_MS = 10_000;
 
@@ -3118,6 +3141,8 @@ function RowActionsMenu({
   brandId,
   onEdit,
   onToggleActive,
+  workStatus,
+  onWorkStatusChange,
   onImprove,
   onSuggestContent,
   onOpenSuggestion,
@@ -3131,6 +3156,9 @@ function RowActionsMenu({
   brandId: string;
   onEdit: () => void;
   onToggleActive: () => void;
+  /** The prompt's work status, set from its own submenu (the Work column starts hidden). */
+  workStatus: PromptWorkStatus | null;
+  onWorkStatusChange: (status: PromptWorkStatus | null) => void;
   onImprove: () => void;
   /** One content opportunity for this prompt (PROMPT-006). */
   onSuggestContent: () => void;
@@ -3150,6 +3178,7 @@ function RowActionsMenu({
   const tWaiting = useTranslations('prompts.waiting');
   const tSheet = useTranslations('prompts.positionsSheet');
   const tMenu = useTranslations('prompts.rowMenu');
+  const tWork = useTranslations('prompts.workStatus');
   const tCommon = useTranslations('common');
   const router = useRouter();
   // With the month's quota used up, or without an active plan, a prompt that
@@ -3199,6 +3228,26 @@ function RowActionsMenu({
               ? tWaiting('track')
               : tMenu('resume')}
         </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="gap-2">
+            <ListChecks className="h-3.5 w-3.5" />
+            {tWork('setLabel')}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            {[...WORK_STATUS_ORDER, null].map((s) => (
+              <DropdownMenuItem
+                key={s ?? 'none'}
+                className="gap-2"
+                onClick={() => onWorkStatusChange(s)}
+              >
+                <Check
+                  className={cn('h-3.5 w-3.5', workStatus === s ? 'opacity-100' : 'opacity-0')}
+                />
+                {s ? tWork(s) : tWork('none')}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <DropdownMenuItem className="gap-2" onClick={onImprove}>
           <TrendingUp className="h-3.5 w-3.5" />
           {tMenu('improve')}
@@ -3516,6 +3565,9 @@ function AllPromptsTab({
   // the brand's shared one, else today's. Read with the rows, so the table
   // opens on them.
   const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand));
+  // The Improve link sits in the Work cell; with Work hidden (the default),
+  // under the prompt's position, whose panel it opens.
+  const workShown = columns.includes('work');
   const tLocations = useTranslations('prompts.locations');
   const tBoard = useTranslations('prompts.board');
   const tMetrics = useTranslations('prompts.locations.metrics');
@@ -3996,10 +4048,14 @@ function AllPromptsTab({
     [positionsRange],
   );
   // A brand switch or reload that drops the prompt must not leave its panel up.
-  const openPositions = useMemo(() => {
-    const p = positionsId ? prompts.find((row) => row.id === positionsId) : undefined;
-    return p ? { id: p.id, text: p.text } : null;
-  }, [positionsId, prompts]);
+  const positionsRow = useMemo(
+    () => (positionsId ? prompts.find((row) => row.id === positionsId) : undefined),
+    [positionsId, prompts],
+  );
+  const openPositions = useMemo(
+    () => (positionsRow ? { id: positionsRow.id, text: positionsRow.text } : null),
+    [positionsRow],
+  );
   // Adjust-state-during-render (as in usePagination): clear the id once the
   // list has loaded without it, so the URL drops it too.
   if (!loading && positionsId && !openPositions) setPositionsId(null);
@@ -4383,6 +4439,11 @@ function AllPromptsTab({
     status: (
       <ColHead key="status" className="text-center" tooltip={tTips('status')}>
         {tColumns('labels.status')}
+      </ColHead>
+    ),
+    platforms: (
+      <ColHead key="platforms" className="text-center" tooltip={tTips('platforms')}>
+        {tColumns('labels.platforms')}
       </ColHead>
     ),
     work: (
@@ -4905,6 +4966,11 @@ function AllPromptsTab({
                       </Badge>
                     </TableCell>
                   ),
+                  platforms: (
+                    <TableCell key="platforms" className="text-center">
+                      <PlatformMarks platforms={p.platforms} />
+                    </TableCell>
+                  ),
                   work: (
                     <TableCell key="work" className="text-center">
                       <div className="inline-flex flex-col items-center gap-0.5">
@@ -5010,6 +5076,14 @@ function AllPromptsTab({
                             noAnswers('positions')
                           ) : (
                             <PositionValue cell={positions[p.id]} vis={vis} />
+                          )}
+                          {!workShown && improving[p.id] && (
+                            <div>
+                              <ImprovingLink
+                                action={improving[p.id]}
+                                onOpen={() => openPositionsPanel(p.id, 'improve')}
+                              />
+                            </div>
                           )}
                         </div>
                         <div className="w-6">
@@ -5211,6 +5285,11 @@ function AllPromptsTab({
                           onToggleActive={guard(() => void toggleActive(p), {
                             action: tActions(p.isActive ? 'pausePrompts' : 'resumePrompts'),
                           })}
+                          workStatus={statusOf(p)}
+                          onWorkStatusChange={guard(
+                            (s: PromptWorkStatus | null) => handleStatusChange(p, s),
+                            { action: tActions('setWorkStatus') },
+                          )}
                           onImprove={() => openPositionsPanel(p.id, 'improve')}
                           onSuggestContent={guard(() => void suggestContent(p), {
                             action: tActions('suggestContent'),
@@ -5338,6 +5417,15 @@ function AllPromptsTab({
         brandId={activeBrandId}
         onStartContent={setContentPreset}
         contentSent={contentSent}
+        workStatus={positionsRow ? statusOf(positionsRow) : null}
+        // Admins and managers set it in the header, as from the row menu.
+        onWorkStatusChange={
+          onEditPrompt && positionsRow
+            ? guard((s: PromptWorkStatus | null) => handleStatusChange(positionsRow, s), {
+                action: tActions('setWorkStatus'),
+              })
+            : undefined
+        }
       />
       <NewContentDialog
         open={contentPreset !== null}

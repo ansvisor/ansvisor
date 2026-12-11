@@ -392,16 +392,32 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
     withImproving({ p1: AC12 });
   });
 
-  it('shows it under the Work chip only on rows whose Improve action is still tracked', async () => {
+  it('shows it under the position only on rows whose Improve action is still tracked', async () => {
     await render(false);
     // It comes with the table's read: no read of its own, a page or a row at a time.
     expect(improving.getImprovingPrompts).not.toHaveBeenCalled();
     expect(actions.getPromptsPageData).toHaveBeenCalledTimes(1);
     expect(links()).toHaveLength(1);
-    const cell = links()[0].closest('td')!;
-    expect(cell.closest('tr')!.textContent).toContain(prompt.text);
-    expect(cell.querySelector('[aria-label="Set work status"]')).not.toBeNull();
+    // Work starts hidden: the link sits in the Positions cell.
+    expect(links()[0].closest('td')).toBe(cellOf(prompt, 'Positions'));
     expect(links()[0].title).toBe('Open the Improve tab · AC-12 is still being tracked');
+  });
+
+  it('shows it under the Work chip once Work is shown, and only there', async () => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, other] }],
+      visibility: {},
+      positions: {},
+      improving: { p1: AC12 },
+      tableViews: { mine: { order: ['work', 'positions'], hidden: [] }, brand: null },
+    });
+    await render(false);
+    expect(links()).toHaveLength(1);
+    const cell = links()[0].closest('td')!;
+    expect(cell).toBe(cellOf(prompt, 'Work'));
+    expect(cell.querySelector('[aria-label="Set work status"]')).not.toBeNull();
   });
 
   it("opens the prompt's panel on its Improve tab", async () => {
@@ -419,6 +435,65 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
     await render(false);
     expect(links()).toHaveLength(0);
     expect(container.textContent).not.toContain('Improving');
+  });
+});
+
+describe('the Platforms column, with the work status in the row menu and the panel', () => {
+  const three: Prompt = {
+    ...prompt,
+    id: 'p2',
+    text: 'Best espresso beans?',
+    platforms: ['chatgpt', 'gemini', 'google-aio'],
+  };
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [prompt, three] }],
+      visibility: {},
+      positions: {},
+    });
+  });
+  const names = (p: Prompt) =>
+    [...cellOf(p, 'Platforms').querySelectorAll('[data-platforms] > [title]')].map((el) =>
+      el.getAttribute('title'),
+    );
+
+  it("shows each prompt's platforms as logos, named on hover, where Work was", async () => {
+    await render(false);
+    const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
+    expect(heads).toContain('Platforms');
+    expect(heads).not.toContain('Work');
+    expect(names(prompt)).toEqual(['ChatGPT']);
+    expect(names(three)).toEqual(['ChatGPT', 'Gemini', 'Google AI Overviews']);
+  });
+
+  it('sets the work status from the row menu', async () => {
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    vi.mocked(workflow.setPromptWorkStatus).mockResolvedValue(undefined);
+    await render(false);
+    const trigger = container.querySelector<HTMLElement>(
+      `[aria-label="Actions for ${prompt.text}"]`,
+    )!;
+    await act(async () => trigger.click());
+    const item = (text: string) =>
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+        (el) => el.textContent === text,
+      );
+    await act(async () => item('Set work status')!.click());
+    await act(async () => item('In progress')!.click());
+    expect(workflow.setPromptWorkStatus).toHaveBeenCalledWith('p1', 'in_progress');
+  });
+
+  it('hands the panel the work status, to set in its header', async () => {
+    const workflow = await import('@/lib/actions/prompt-workflow');
+    vi.mocked(workflow.setPromptWorkStatus).mockResolvedValue(undefined);
+    query.search = 'positions=p2';
+    await render(false);
+    expect(sheet.props).toMatchObject({ prompt: { id: 'p2' }, workStatus: null });
+    await act(async () => (sheet.props!.onWorkStatusChange as (s: string | null) => void)('done'));
+    expect(workflow.setPromptWorkStatus).toHaveBeenCalledWith('p2', 'done');
+    expect(sheet.props?.workStatus).toBe('done');
   });
 });
 
