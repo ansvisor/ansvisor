@@ -71,6 +71,7 @@ import {
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { OnboardingPlanBadge } from '@/components/onboarding/plan-badge';
+import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-steps';
 import { setPersonProperties, track } from '@/lib/analytics';
 
 /**
@@ -79,6 +80,15 @@ import { setPersonProperties, track } from '@/lib/analytics';
  * step, right after the competitors, for a brand set up under the old order.
  */
 const PLAN_STEP = 6;
+/** Setup's steps by name, in order; the plan step only on the 6-step path. */
+const SETUP_STEPS: SetupStepName[] = [
+  'brand',
+  'market',
+  'topics',
+  'prompts',
+  'competitors',
+  'plan',
+];
 
 const ONBOARDING_STEP_NAMES: Record<number, string> = {
   1: 'brand_setup',
@@ -127,28 +137,6 @@ import {
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
-
-// ── Step indicator ─────────────────────────────────────────────────────────────
-
-function StepDots({ current, total }: { current: number; total: number }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {Array.from({ length: total }, (_, i) => (
-        <div
-          key={i}
-          className={cn(
-            'h-1.5 rounded-full transition-all',
-            i + 1 === current
-              ? 'w-6 bg-foreground'
-              : i + 1 < current
-                ? 'w-1.5 bg-foreground'
-                : 'w-1.5 bg-muted-foreground/30',
-          )}
-        />
-      ))}
-    </div>
-  );
-}
 
 // ── Brand header (Steps 2-4) ───────────────────────────────────────────────────
 
@@ -1659,8 +1647,6 @@ export default function OnboardingPage() {
               </Button>
             </div>
           </div>
-
-          <StepDots current={1} total={totalSteps} />
         </div>
       );
     }
@@ -1768,7 +1754,6 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={2} total={totalSteps} />
             <div className="w-12" />
           </div>
         </div>
@@ -1941,7 +1926,6 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={3} total={totalSteps} />
             <div className="w-12" />
           </div>
         </div>
@@ -2037,7 +2021,6 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={4} total={totalSteps} />
             <div className="w-12" />
           </div>
         </div>
@@ -2233,7 +2216,6 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={5} total={totalSteps} />
             <div className="w-12" />
           </div>
         </div>
@@ -2407,7 +2389,6 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <StepDots current={PLAN_STEP} total={totalSteps} />
             <div className="w-12" />
           </div>
         )}
@@ -2431,6 +2412,16 @@ export default function OnboardingPage() {
             planName={orgPlan ? PLANS[orgPlan].name : null}
             onManagePlan={managesPlan ? openBillingFirst : null}
           />
+        ) : null
+      }
+      // Setup's named steps on every step, the plan step too unless it is the
+      // first screen (nothing comes before it there).
+      steps={
+        !initialLoading &&
+        step >= 1 &&
+        step <= totalSteps &&
+        !(step === PLAN_STEP && startFirst) ? (
+          <SetupSteps current={step} steps={SETUP_STEPS.slice(0, totalSteps)} />
         ) : null
       }
       preview={

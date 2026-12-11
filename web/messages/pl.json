@@ -601,6 +601,15 @@
     "finishFailed": "Nie udało się dokończyć konfiguracji. Spróbuj ponownie.",
     "planLapsed": "Twój plan nie jest już aktywny, więc konfiguracja została wstrzymana. Wybierz plan w sekcji Płatności, a następnie skonfiguruj swoją markę.",
     "managePlan": "Zarządzaj swoim planem",
+    "steps": {
+      "label": "Krok {current} z {total}",
+      "brand": "Marka",
+      "market": "Rynek",
+      "topics": "Tematy",
+      "prompts": "Prompty",
+      "competitors": "Konkurenci",
+      "plan": "Plan"
+    },
     "badge": {
       "trial": "Bezpłatny okres próbny: {days} dni",
       "limited": "Ograniczone użycie",

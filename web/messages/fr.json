@@ -601,6 +601,15 @@
     "finishFailed": "Impossible de finaliser la configuration. Veuillez réessayer.",
     "planLapsed": "Votre forfait n'est plus actif, la configuration est donc suspendue. Choisissez un forfait dans Facturation, puis configurez votre marque.",
     "managePlan": "Gérer votre forfait",
+    "steps": {
+      "label": "Étape {current} sur {total}",
+      "brand": "Marque",
+      "market": "Marché",
+      "topics": "Thèmes",
+      "prompts": "Prompts",
+      "competitors": "Concurrents",
+      "plan": "Forfait"
+    },
     "badge": {
       "trial": "Essai gratuit de {days} jours",
       "limited": "Usage limité",

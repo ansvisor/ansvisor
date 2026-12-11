@@ -601,6 +601,15 @@
     "finishFailed": "Die Einrichtung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
     "planLapsed": "Ihr Paket ist nicht mehr aktiv, daher ist die Einrichtung pausiert. Wählen Sie unter „Abrechnung“ ein Paket aus und richten Sie dann Ihre Marke ein.",
     "managePlan": "Ihr Paket verwalten",
+    "steps": {
+      "label": "Schritt {current} von {total}",
+      "brand": "Marke",
+      "market": "Markt",
+      "topics": "Themen",
+      "prompts": "Prompts",
+      "competitors": "Wettbewerber",
+      "plan": "Tarif"
+    },
     "badge": {
       "trial": "{days}-tägige kostenlose Testversion",
       "limited": "Eingeschränkte Nutzung",
