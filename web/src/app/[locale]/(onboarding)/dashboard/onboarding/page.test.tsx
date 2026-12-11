@@ -1393,6 +1393,27 @@ describe('setup after purchase', () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps each step's main button in the footer, right of Back", async () => {
+    await render();
+    expect(text()).toContain('Set up your brand');
+    // The first step: no Back, its button alone on the footer's right.
+    let footer = container.querySelector('[data-slot="setup-footer"]')!;
+    expect([...footer.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Continue']);
+
+    db.onboarded = false;
+    db.ownBrand = true;
+    db.promptSets = [{ id: 's1' }];
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    expect(text()).toContain('Add your competitors');
+    footer = container.querySelector('[data-slot="setup-footer"]')!;
+    expect([...footer.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+      'Back',
+      'Start tracking with 1 competitor',
+    ]);
+  });
+
   it('opens at the website step, never the plan step, with five steps', async () => {
     const push = vi.spyOn(stable.router, 'push');
     await render();

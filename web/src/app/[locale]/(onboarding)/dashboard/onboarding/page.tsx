@@ -1624,28 +1624,34 @@ export default function OnboardingPage() {
                   rows={3}
                 />
               </div>
-
-              <Button
-                className="w-full"
-                disabled={!brandName.trim() || !website.trim()}
-                onClick={() => {
-                  track('onboarding_step_completed', {
-                    step: 1,
-                    step_name: 'brand_setup',
-                    brand_name: brandName.trim(),
-                    brand_domain: domain,
-                    has_description: description.trim().length > 0,
-                    ...setupFlowProps(afterPurchase),
-                  });
-                  setPersonProperties({
-                    company_url: domain,
-                  });
-                  setStep(2);
-                }}
-              >
-                {tSetup('setup.continue')}
-              </Button>
             </div>
+          </div>
+
+          {/* Setup's footer: Back on the left (none on the first step), the
+              step's main button on the right, in the same place on every step. */}
+          <div
+            data-slot="setup-footer"
+            className="flex w-full max-w-md items-center justify-end border-t pt-5"
+          >
+            <Button
+              disabled={!brandName.trim() || !website.trim()}
+              onClick={() => {
+                track('onboarding_step_completed', {
+                  step: 1,
+                  step_name: 'brand_setup',
+                  brand_name: brandName.trim(),
+                  brand_domain: domain,
+                  has_description: description.trim().length > 0,
+                  ...setupFlowProps(afterPurchase),
+                });
+                setPersonProperties({
+                  company_url: domain,
+                });
+                setStep(2);
+              }}
+            >
+              {tSetup('setup.continue')}
+            </Button>
           </div>
         </div>
       );
@@ -1732,21 +1738,13 @@ export default function OnboardingPage() {
                   </SelectContent>
                 </Select>
               </div>
-
-              <Button className="w-full" onClick={handleCreateOrgAndBrand} disabled={isLoading}>
-                {isLoading ? (
-                  <>
-                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                    {tSetup('setup.settingUp')}
-                  </>
-                ) : (
-                  tSetup('setup.continue')
-                )}
-              </Button>
             </div>
           </div>
 
-          <div className="flex w-full max-w-md items-center justify-between">
+          <div
+            data-slot="setup-footer"
+            className="flex w-full max-w-md items-center justify-between border-t pt-5"
+          >
             <button
               onClick={() => setStep(1)}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -1754,7 +1752,16 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <div className="w-12" />
+            <Button onClick={handleCreateOrgAndBrand} disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {tSetup('setup.settingUp')}
+                </>
+              ) : (
+                tSetup('setup.continue')
+              )}
+            </Button>
           </div>
         </div>
       );
@@ -1864,21 +1871,6 @@ export default function OnboardingPage() {
                     Couldn&apos;t save your topics — please try again.
                   </div>
                 )}
-
-                <Button
-                  className="w-full"
-                  disabled={selectedTopics.size === 0 || loadingPrompts || loadingTopics}
-                  onClick={handleGeneratePrompts}
-                >
-                  {loadingPrompts ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {tSetup('setup.generatingPrompts')}
-                    </>
-                  ) : (
-                    tSetup('setup.looksGood')
-                  )}
-                </Button>
               </div>
 
               <div className="lg:col-span-2">
@@ -1918,7 +1910,10 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          <div className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8">
+          <div
+            data-slot="setup-footer"
+            className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8 border-t pt-5"
+          >
             <button
               onClick={() => setStep(2)}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -1926,7 +1921,19 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <div className="w-12" />
+            <Button
+              disabled={selectedTopics.size === 0 || loadingPrompts || loadingTopics}
+              onClick={handleGeneratePrompts}
+            >
+              {loadingPrompts ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {tSetup('setup.generatingPrompts')}
+                </>
+              ) : (
+                tSetup('setup.looksGood')
+              )}
+            </Button>
           </div>
         </div>
       );
@@ -1996,9 +2003,20 @@ export default function OnboardingPage() {
                 </div>
               )}
             </div>
+          </div>
 
+          <div
+            data-slot="setup-footer"
+            className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8 border-t pt-5"
+          >
+            <button
+              onClick={() => setStep(3)}
+              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {tSetup('setup.back')}
+            </button>
             <Button
-              className="mt-6 w-full"
               onClick={handleSavePromptsAndContinue}
               disabled={isLoading || totalPrompts === 0}
             >
@@ -2011,17 +2029,6 @@ export default function OnboardingPage() {
                 tSetup('setup.continue')
               )}
             </Button>
-          </div>
-
-          <div className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8">
-            <button
-              onClick={() => setStep(3)}
-              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {tSetup('setup.back')}
-            </button>
-            <div className="w-12" />
           </div>
         </div>
       );
@@ -2169,31 +2176,6 @@ export default function OnboardingPage() {
                     ))}
                   </div>
                 )}
-
-                <Button
-                  className="w-full"
-                  onClick={handleFinish}
-                  disabled={savingCompetitors || !hasSelectedCompetitors}
-                >
-                  {savingCompetitors ? (
-                    <>
-                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      {tSetup('setup.finishingSetup')}
-                    </>
-                  ) : hasSelectedCompetitors ? (
-                    // On the cloud, tracking starts with the plan step's
-                    // Checkout (the trial or a plan bought), not here; with
-                    // a plan active already, it starts here.
-                    tSetup(
-                      isCloud() && !afterPurchase
-                        ? 'competitors.continue'
-                        : 'competitors.startTracking',
-                      { count: selectedCompetitorCount },
-                    )
-                  ) : (
-                    'Add a competitor to continue'
-                  )}
-                </Button>
                 {isCloud() && (
                   <p
                     data-slot="tracking-starts"
@@ -2208,7 +2190,10 @@ export default function OnboardingPage() {
             )}
           </div>
 
-          <div className="flex mx-auto w-full max-w-lg items-center justify-between mt-8">
+          <div
+            data-slot="setup-footer"
+            className="flex mx-auto w-full max-w-lg items-center justify-between mt-8 border-t pt-5"
+          >
             <button
               onClick={() => setStep(4)}
               className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -2216,7 +2201,31 @@ export default function OnboardingPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               {tSetup('setup.back')}
             </button>
-            <div className="w-12" />
+            {!loadingCompetitors && (
+              <Button
+                onClick={handleFinish}
+                disabled={savingCompetitors || !hasSelectedCompetitors}
+              >
+                {savingCompetitors ? (
+                  <>
+                    <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                    {tSetup('setup.finishingSetup')}
+                  </>
+                ) : hasSelectedCompetitors ? (
+                  // On the cloud, tracking starts with the plan step's
+                  // Checkout (the trial or a plan bought), not here; with
+                  // a plan active already, it starts here.
+                  tSetup(
+                    isCloud() && !afterPurchase
+                      ? 'competitors.continue'
+                      : 'competitors.startTracking',
+                    { count: selectedCompetitorCount },
+                  )
+                ) : (
+                  'Add a competitor to continue'
+                )}
+              </Button>
+            )}
           </div>
         </div>
       );
