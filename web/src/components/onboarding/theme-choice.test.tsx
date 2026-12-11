@@ -26,17 +26,19 @@ function render() {
 }
 
 describe('ThemeChoice', () => {
-  it('shows the current theme, switches at once, and says where to change it later', () => {
+  it('shows the current theme as two icons and switches at once; the hint is on hover', () => {
     const { container, unmount } = render();
     const group = container.querySelector('[role="radiogroup"]')!;
     expect(group.getAttribute('aria-label')).toBe('Theme');
+    // Two icons, named for screen readers; the hint shows on hover.
     const [light, dark] = [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    expect(light.textContent).toBe('Light');
+    expect(light.textContent).toBe('');
+    expect(light.getAttribute('aria-label')).toBe('Light');
     expect(dark.getAttribute('aria-checked')).toBe('true');
     expect(light.getAttribute('aria-checked')).toBe('false');
     act(() => light.click());
     expect(theme.setTheme).toHaveBeenCalledWith('light');
-    expect(container.textContent).toContain('next to the logo in the menu');
+    expect(container.textContent).not.toContain('next to the logo in the menu');
     unmount();
   });
 });
