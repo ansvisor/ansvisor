@@ -7932,7 +7932,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-09",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -7976,7 +7976,7 @@
         },
         {
           "heading": "The answers behind a card",
-          "text": "Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there."
+          "text": "Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there. Each prompt counts once a day on each platform and location: if it got two answers the same day (UTC), the later one is counted and listed."
         },
         {
           "heading": "Open actions on a card",

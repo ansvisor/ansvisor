@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [brand visibility, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-09
+updated: 2026-12-11
 last_checked: 2026-12-08
 owner: Cihan
 app_version: 0.3.0
@@ -76,7 +76,7 @@ When answers came in but none names you yet, **Net sentiment**, **Avg. position*
 
 ## The answers behind a card
 
-Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there.
+Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there. Each prompt counts once a day on each platform and location: if it got two answers the same day (UTC), the later one is counted and listed.
 
 ## Open actions on a card
 

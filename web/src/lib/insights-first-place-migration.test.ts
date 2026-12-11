@@ -164,9 +164,10 @@ describe('the reads', () => {
     // 00592 (the funnel stage filter) gives the reads a last argument,
     // p_intents; 00593 rewrites some of their day bounds; 00595 has the
     // refresh set Lost this week's stored view aside; 00596 reads the KPI
-    // series' competitor mentions faster.
+    // series' competitor mentions faster; 00609 has the refresh count one
+    // answer a day.
     const later: Record<string, RegExp> = {
-      refresh_insights_daily: /^00595_/,
+      refresh_insights_daily: /^(00595|00609)_/,
       insights_aggregates_daily: /^0059[23]_/,
       insights_aggregates: /^00592_/,
       insights_kpi_series: /^0059[236]_/,
