@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Check, Loader2, RefreshCw, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { Check, Loader2, RefreshCw, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { track } from '@/lib/analytics';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { cn } from '@/lib/utils';
+import { DISCOVER_TOPICS_ID, byIdeaStrength } from '@/lib/topic-ideas';
 import {
   dismissTopicSuggestion,
   getTopicSuggestions,
@@ -42,9 +43,6 @@ import { Input } from '@/components/ui/input';
 /** Ideas shown before "Show N more". */
 const SHOWN = 2;
 
-/** Measured ideas first: the brand's own data, then the model's research. */
-const SOURCE_RANK: Record<TopicSuggestion['source'], number> = { catalog: 0, llm: 1 };
-
 const hiddenKey = (brandId: string) => `aeo:discover-topics-hidden:${brandId}`;
 
 export interface TopicIdeas {
@@ -75,6 +73,10 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
   useEffect(() => {
     let stored = false;
     try {
+      // A link to the card (the Topics tab's strip, Today) brings it back.
+      if (window.location.hash === `#${DISCOVER_TOPICS_ID}`) {
+        localStorage.removeItem(hiddenKey(brandId));
+      }
       stored = localStorage.getItem(hiddenKey(brandId)) === '1';
     } catch {
       // Storage unavailable (private mode): the card shows.
@@ -143,15 +145,7 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
     [],
   );
 
-  const ideas = useMemo(
-    () =>
-      loaded
-        ? [...state.ideas].sort(
-            (a, b) => (SOURCE_RANK[a.source] ?? 9) - (SOURCE_RANK[b.source] ?? 9),
-          )
-        : [],
-    [loaded, state],
-  );
+  const ideas = useMemo(() => (loaded ? byIdeaStrength(state.ideas) : []), [loaded, state]);
   return { ideas, loaded, refreshing, hidden, refresh, hide, remove, restore };
 }
 
@@ -175,6 +169,13 @@ export function DiscoverTopicsCard({
   const [openId, setOpenId] = useState<string | null>(null);
   // The topic just added, said in the card (mockup section 3) until the next step.
   const [done, setDone] = useState<Added | null>(null);
+  const shows = loaded && !hidden && ideas.length > 0;
+  // Reached by its link: in view once it shows.
+  useEffect(() => {
+    if (shows && window.location.hash === `#${DISCOVER_TOPICS_ID}`) {
+      document.getElementById(DISCOVER_TOPICS_ID)?.scrollIntoView({ block: 'start' });
+    }
+  }, [shows]);
 
   if (!loaded || hidden || (ideas.length === 0 && !done)) return null;
   const open = ideas.find((idea) => idea.id === openId) ?? null;
@@ -191,7 +192,11 @@ export function DiscoverTopicsCard({
   };
 
   return (
-    <Card data-slot="discover-topics" className="mb-4 gap-0 px-4 py-3">
+    <Card
+      id={DISCOVER_TOPICS_ID}
+      data-slot="discover-topics"
+      className="mb-4 scroll-mt-20 gap-0 px-4 py-3"
+    >
       <div className="flex items-center gap-2">
         <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
         <h2 className="text-sm font-semibold">{t('title')}</h2>
@@ -319,6 +324,19 @@ function ReasonBadge({ idea }: { idea: TopicSuggestion }) {
       </Badge>
     );
   }
+  if (idea.source === 'fanout') {
+    // Green as a search is elsewhere: what people (here, AI engines) look for.
+    return (
+      <Badge
+        variant="outline"
+        className={cn('gap-1 text-xs font-normal', LABEL_TONE.searchConsole)}
+        title={t('searchesTitle')}
+      >
+        <Search className={cn('h-3 w-3', LABEL_ICON.searchConsole)} />
+        {t('fromSearches')}
+      </Badge>
+    );
+  }
   return (
     <Badge
       variant="outline"
@@ -343,7 +361,9 @@ function IdeaRow({
   const tSuggestions = useTranslations('prompts.suggestions');
   const why = idea.sourceData
     ? t('whyCatalog', { inStock: idea.sourceData.inStock, category: idea.sourceData.category })
-    : (idea.reason ?? t('whyResearch'));
+    : idea.search
+      ? t('whySearch', { query: idea.search.query, count: idea.search.answers })
+      : (idea.reason ?? t('whyResearch'));
   return (
     <li
       data-discover-idea={idea.id}

@@ -18,6 +18,7 @@ import { hasFeature, getPlan, isCloud, applyNoCardTrial } from '../config/plans.
 import { applyPlanOverrides, applyTrialAiBudget } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
 import { autoSuggestPrompts, firstSuggestPrompts } from '../lib/auto-prompt-suggestions.js';
+import { firstTopicIdeas } from '../lib/topic-ideas.js';
 import { refreshPromptClusters } from '../lib/prompt-clusters.js';
 import { refreshSitePages } from '../lib/site-pages.js';
 import { updateTargetUrlStats } from '../lib/target-url-stats.js';
@@ -1116,6 +1117,12 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
       if (isFullRun && source !== 'cron') {
         firstSuggestPrompts(brandId, {
           orgId: brand.organization_id,
+          plan: suggestionPlan,
+          subscriptionStatus: org?.subscription_status ?? null,
+          log: logger,
+        });
+        // And its first topic ideas, with the searches these answers made.
+        firstTopicIdeas(brandId, {
           plan: suggestionPlan,
           subscriptionStatus: org?.subscription_status ?? null,
           log: logger,

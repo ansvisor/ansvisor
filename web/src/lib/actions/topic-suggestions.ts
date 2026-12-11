@@ -20,14 +20,26 @@ export interface CatalogTopicSourceData {
   inStock: number;
 }
 
+/**
+ * The AI search behind a topic suggested from it (2026-12-11): a search AI
+ * engines made while answering the brand's prompts, and in how many answers.
+ */
+export interface SearchTopicSourceData {
+  query: string;
+  answers: number;
+}
+
 export interface TopicSuggestion {
   id: string;
   brandId: string;
   name: string;
   reason: string | null;
-  /** The model's idea, or a category of the brand's catalog (00525). */
-  source: 'llm' | 'catalog';
+  /** The model's idea, a category of the brand's catalog (00525), or an AI search's theme. */
+  source: 'llm' | 'catalog' | 'fanout';
+  /** A catalog idea's category. */
   sourceData: CatalogTopicSourceData | null;
+  /** An idea from an AI search: that search. */
+  search: SearchTopicSourceData | null;
   status: 'new' | 'added' | 'dismissed';
   generatedAt: string;
 }
@@ -37,8 +49,8 @@ interface SuggestionRow {
   brand_id: string;
   name: string;
   reason: string | null;
-  source: 'llm' | 'catalog';
-  source_data?: CatalogTopicSourceData | null;
+  source: 'llm' | 'catalog' | 'fanout';
+  source_data?: Record<string, unknown> | null;
   status: 'new' | 'added' | 'dismissed';
   generated_at: string;
 }
@@ -53,7 +65,11 @@ function mapRow(row: SuggestionRow): TopicSuggestion {
     // Only a catalog row carries its category, and only in its shape.
     sourceData:
       row.source === 'catalog' && typeof row.source_data?.category === 'string'
-        ? row.source_data
+        ? (row.source_data as unknown as CatalogTopicSourceData)
+        : null,
+    search:
+      row.source === 'fanout' && typeof row.source_data?.query === 'string'
+        ? { query: row.source_data.query, answers: Number(row.source_data.answers) || 0 }
         : null,
     status: row.status,
     generatedAt: row.generated_at,

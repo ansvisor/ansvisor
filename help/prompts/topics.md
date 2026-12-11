@@ -1,7 +1,7 @@
 ---
 title: Topics tab for prompts grouped by theme
 route: /dashboard/prompts/topics
-keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
+keywords: [topics, topic, add topic, go to suggestions, from ai searches, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
 updated: 2026-12-11
@@ -9,7 +9,7 @@ last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js]
+sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, server/src/lib/topic-ideas.js]
 ---
 **Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.
 
@@ -63,19 +63,25 @@ A topic's page shows all of its results, not only the date range picked on the T
 
 ## Topic Suggestions
 
-The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.
+The **Topic Suggestions** card starts folded and remembers whether you left it open. Folded with ideas waiting, it names them, the strongest first: for example **4 new topic ideas · School uniforms, Kids swimwear, +2**. Admins and managers also see **Go to suggestions**, which opens **Discover new areas** on the **Suggestions** tab: there one click writes an idea's prompts and adds the topic with them.
 
-Admins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.
+Open the card for the ideas in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.
+
+Admins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A topic added with **+** starts empty: assign prompts to it to track it.
 
 ## What topic ideas look like
 
-Each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. On an online shop, at least a third are the product categories it sells. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.
+A new brand gets its first ideas by itself once its first AI answers are in. After that, each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. On an online shop, at least a third are the product categories it sells. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.
+
+## Where topic ideas come from
 
 On an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category.
 
+Ideas can also come from the searches AI engines made while answering your prompts: a search made in at least two answers over the last 30 days, whose theme no topic covers. They come next, marked **From AI searches**, with the search and how many times AI made it.
+
 ## New area to track
 
-On the Action Center's **Today** tab, admins and managers may also see **New area to track**: a topic worth adding, with why and **Suggest 5 prompts**.
+On the Action Center's **Today** tab, admins and managers may also see **Open a new area** in a brand's first two weeks, then **New area to track**: a topic worth adding, with why and **Suggest 5 prompts**.
 
 ## Add and rename topics
 

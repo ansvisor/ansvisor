@@ -789,9 +789,14 @@ export function TopicsTab({
         </div>
       ) : null}
 
-      {/* Topic Suggestions (#463) — collapsed strip by default; loads its
-          persisted rows only when expanded and never generates on page load. */}
-      <TopicSuggestionsCard brandId={activeBrandId} canManage={canManage} onAccepted={loadData} />
+      {/* Topic Suggestions (#463) — collapsed by default, naming the open
+          ideas once the tab's data is in; never generates on page load. */}
+      <TopicSuggestionsCard
+        brandId={activeBrandId}
+        canManage={canManage}
+        onAccepted={loadData}
+        ready={!loading}
+      />
 
       {/* Leaderboard */}
       <Card>

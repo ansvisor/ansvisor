@@ -4874,7 +4874,14 @@
       "allWaiting": "{count, plural, other {#件のPrompt}}を{topic}に保存しました。プランが上限に達しているため待機中です。",
       "some": "{added}件を{topic}に追加しました。プランが上限に達しているため、{waiting}件は待機中です。"
     },
-    "openTopic": "トピックを開く"
+    "openTopic": "トピックを開く",
+    "newAreas": {
+      "eyebrow": "次のステップ",
+      "title": "新しい領域を開く",
+      "catalog": "カタログに、どのトピックにも含まれないカテゴリが{count, plural, other {#件}}あります。トピックを追加して、AIの回答でそこにも表示されるか確認しましょう。",
+      "ideas": "{names}など、{count, plural, other {#件}}のトピック案が用意できています。トピックを追加して、AIの回答でそこにも表示されるか確認しましょう。",
+      "open": "トピック案を見る"
+    }
   },
   "agent": {
     "newChat": "新しいチャット",
@@ -17827,7 +17834,10 @@
       "noneAdded": "追加できたものはありません。すでに追跡済みです。何も保存されていません。",
       "addFailed": "追加できなかったため、何も保存されていません。もう一度お試しください。",
       "forbidden": "トピックを追加できるのはAdminまたはManagerのみです。",
-      "gone": "このアイデアはすでに追加または却下されています。"
+      "gone": "このアイデアはすでに追加または却下されています。",
+      "fromSearches": "AI検索から",
+      "searchesTitle": "AIエンジンがPromptに回答する際に行った検索です。",
+      "whySearch": "AIはPromptに回答する際に「{query}」を{count, plural, other {#回}}検索しました。"
     },
     "topicSuggestions": {
       "catalog": {
@@ -17849,7 +17859,12 @@
       "fewer": "表示を減らす",
       "emptyBody": "ブランドと業界に合わせたAIのトピック案を生成します。すでに追跡中のトピックは自動的に除外されます。",
       "emptyBodyReadOnly": "このブランドのトピック提案はまだ生成されていません。",
-      "addOne": "追跡トピックに追加"
+      "addOne": "追跡トピックに追加",
+      "strip": {
+        "count": "{count, plural, other {新しいトピック案 #件}}",
+        "names": "· {names}{more, plural, =0 {} other {、+#}}",
+        "open": "提案へ移動"
+      }
     },
     "header": {
       "title": "Prompts",

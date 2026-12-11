@@ -23,6 +23,11 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/actions/topic-suggestions', () => actions);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -51,10 +56,17 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function render(
-  canManage: boolean,
-  ideas: { id: string; name: string; source?: string; sourceData?: unknown }[] = [],
-) {
+type Idea = { id: string; name: string; source?: string; sourceData?: unknown };
+
+async function render(canManage: boolean, ideas: Idea[] = []) {
+  await mount(canManage, ideas);
+  // Collapsed at first: opening it reads the ideas.
+  await act(async () => container.querySelector<HTMLElement>('[aria-expanded]')!.click());
+  await act(async () => {});
+}
+
+/** The card as the tab renders it, closed; `ready` once the tab's own data is in. */
+async function mount(canManage: boolean, ideas: Idea[], ready = false) {
   actions.getTopicSuggestions.mockResolvedValue({
     ok: true,
     suggestions: ideas.map((idea) => ({
@@ -72,13 +84,16 @@ async function render(
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <TopicSuggestionsCard brandId="b1" canManage={canManage} onAccepted={onAccepted} />
+          <TopicSuggestionsCard
+            brandId="b1"
+            canManage={canManage}
+            onAccepted={onAccepted}
+            ready={ready}
+          />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
   });
-  // Collapsed at first: opening it reads the ideas.
-  await act(async () => container.querySelector<HTMLElement>('[aria-expanded]')!.click());
   await act(async () => {});
 }
 
@@ -172,7 +187,9 @@ describe("TopicSuggestionsCard — the mockup's layout", () => {
     expect(count()).toBe('3');
     await act(async () => header.click());
     expect(header.getAttribute('aria-expanded')).toBe('false');
-    expect(count()).toBe('3');
+    expect(header.querySelector('[data-topic-ideas-strip]')?.textContent).toContain(
+      '3 new topic ideas',
+    );
     expect(rows()).toHaveLength(0);
   });
 
@@ -244,5 +261,45 @@ describe("TopicSuggestionsCard — the mockup's layout", () => {
     expect(actions.dismissTopicSuggestion).not.toHaveBeenCalled();
     expect(actions.refreshTopicSuggestions).not.toHaveBeenCalled();
     expect(rows()).toHaveLength(1);
+  });
+});
+
+describe('TopicSuggestionsCard — the open strip (topic suggestions mockup, 2026-12-11)', () => {
+  const strip = () => container.querySelector('[data-topic-ideas-strip]');
+  const link = () => container.querySelector<HTMLAnchorElement>('a[href*="discover-topics"]');
+
+  it('reads nothing until the tab has its data, then names the ideas, measured first', async () => {
+    const four = [
+      { id: 'a', name: 'Organic cotton' },
+      { id: 'b', name: 'School uniforms', source: 'catalog' },
+      { id: 'c', name: 'Raincoats', source: 'fanout' },
+      { id: 'd', name: 'Size guide' },
+    ];
+    await mount(true, four, false);
+    expect(actions.getTopicSuggestions).not.toHaveBeenCalled();
+    expect(strip()).toBeNull();
+
+    await mount(true, four, true);
+    expect(actions.getTopicSuggestions).toHaveBeenCalledWith('b1');
+    expect(strip()?.textContent).toBe('4 new topic ideas· School uniforms, Raincoats, +2');
+    expect(link()?.getAttribute('href')).toBe('/dashboard/prompts/suggestions#discover-topics');
+    expect(link()?.textContent).toBe('Go to suggestions');
+  });
+
+  it('names one idea without a "+"', async () => {
+    await mount(true, [{ id: 'a', name: 'Raincoats' }], true);
+    expect(strip()?.textContent).toBe('1 new topic idea· Raincoats');
+  });
+
+  it("gives an analyst the names, not the link: the ideas' card is a manager's", async () => {
+    await mount(false, [{ id: 'a', name: 'Raincoats' }], true);
+    expect(strip()).not.toBeNull();
+    expect(link()).toBeNull();
+  });
+
+  it('is the closed line as before without ideas', async () => {
+    await mount(true, [], true);
+    expect(strip()).toBeNull();
+    expect(container.textContent).toContain('Topic Suggestions');
   });
 });

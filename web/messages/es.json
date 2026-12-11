@@ -4879,7 +4879,14 @@
       "allWaiting": "{count, plural, one {# prompt guardado} other {# prompts guardados}} en {topic}, en espera porque su plan está completo.",
       "some": "{added} añadidos a {topic}, {waiting} en espera porque su plan está completo."
     },
-    "openTopic": "Abrir el tema"
+    "openTopic": "Abrir el tema",
+    "newAreas": {
+      "eyebrow": "Siguiente paso",
+      "title": "Abre un área nueva",
+      "catalog": "Tu catálogo tiene {count, plural, one {# categoría} other {# categorías}} que ningún tema cubre. Añade un tema y comprueba si las respuestas de IA también te muestran ahí.",
+      "ideas": "{count, plural, one {# idea de tema está lista} other {# ideas de temas están listas}}, como {names}. Añade un tema y comprueba si las respuestas de IA también te muestran ahí.",
+      "open": "Ver ideas de temas"
+    }
   },
   "agent": {
     "newChat": "Nuevo chat",
@@ -17832,7 +17839,10 @@
       "noneAdded": "No se pudo añadir ninguno: ya los sigues. No se guardó nada.",
       "addFailed": "No se pudieron añadir, así que no se guardó nada. Inténtalo de nuevo.",
       "forbidden": "Solo un Admin o un Manager puede añadir temas.",
-      "gone": "Esta idea ya se añadió o se descartó."
+      "gone": "Esta idea ya se añadió o se descartó.",
+      "fromSearches": "De búsquedas de IA",
+      "searchesTitle": "Una búsqueda que hicieron los motores de IA al responder a tus prompts.",
+      "whySearch": "La IA buscó «{query}» {count, plural, one {# vez} other {# veces}} al responder a tus prompts."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17854,7 +17864,12 @@
       "fewer": "Mostrar menos",
       "emptyBody": "Genere ideas de temas de IA adaptadas a su marca y sector. Los temas que ya sigue se excluyen automáticamente.",
       "emptyBodyReadOnly": "Aún no se han generado sugerencias de temas para esta marca.",
-      "addOne": "Añadir a temas en seguimiento"
+      "addOne": "Añadir a temas en seguimiento",
+      "strip": {
+        "count": "{count, plural, one {# idea de tema nueva} other {# ideas de temas nuevas}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Ir a sugerencias"
+      }
     },
     "header": {
       "title": "Prompts",

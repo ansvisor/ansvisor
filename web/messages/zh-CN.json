@@ -4829,7 +4829,14 @@
       "allWaiting": "已将 {count, plural, other {# 个 Prompt}} 保存至 {topic}，因您的套餐已满而处于等待状态。",
       "some": "已添加 {added} 个至 {topic}，{waiting} 个因您的套餐已满而处于等待状态。"
     },
-    "openTopic": "打开主题"
+    "openTopic": "打开主题",
+    "newAreas": {
+      "eyebrow": "下一步",
+      "title": "开拓新领域",
+      "catalog": "你的商品目录中有 {count, plural, other {# 个类别}}还没有主题覆盖。添加一个主题，看看 AI 回答是否也在那里展示你。",
+      "ideas": "已有 {count, plural, other {# 个主题建议}}，例如 {names}。添加一个主题，看看 AI 回答是否也在那里展示你。",
+      "open": "查看主题建议"
+    }
   },
   "agent": {
     "newChat": "新对话",
@@ -17776,7 +17783,10 @@
       "noneAdded": "无法添加任何一个：你已在追踪它们。未保存任何内容。",
       "addFailed": "添加失败，因此未保存任何内容。请重试。",
       "forbidden": "只有 Admin 或 Manager 可以添加主题。",
-      "gone": "这个想法已被添加或忽略。"
+      "gone": "这个想法已被添加或忽略。",
+      "fromSearches": "来自 AI 搜索",
+      "searchesTitle": "AI 引擎在回答你的 Prompt 时进行的搜索。",
+      "whySearch": "AI 在回答你的 Prompt 时搜索了“{query}”{count, plural, other {# 次}}。"
     },
     "topicSuggestions": {
       "catalog": {
@@ -17798,7 +17808,12 @@
       "fewer": "收起",
       "emptyBody": "生成适合您品牌和行业的 AI 主题创意。已追踪的主题会自动排除。",
       "emptyBodyReadOnly": "尚未为此品牌生成主题建议。",
-      "addOne": "添加到已追踪主题"
+      "addOne": "添加到已追踪主题",
+      "strip": {
+        "count": "{count, plural, other {# 个新主题建议}}",
+        "names": "· {names}{more, plural, =0 {} other {、+#}}",
+        "open": "前往建议"
+      }
     },
     "header": {
       "title": "Prompts",

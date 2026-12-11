@@ -4885,7 +4885,14 @@
       "allWaiting": "{count, plural, one {# Prompt} other {# Prompts}} in {topic} gespeichert, wartend, weil Ihr Tarif voll ist.",
       "some": "{added} zu {topic} hinzugefügt, {waiting} warten, weil Ihr Tarif voll ist."
     },
-    "openTopic": "Thema öffnen"
+    "openTopic": "Thema öffnen",
+    "newAreas": {
+      "eyebrow": "Nächster Schritt",
+      "title": "Erschließen Sie einen neuen Bereich",
+      "catalog": "Ihr Katalog hat {count, plural, one {# Kategorie} other {# Kategorien}} ohne Thema. Fügen Sie ein Thema hinzu und sehen Sie, ob KI-Antworten Sie auch dort zeigen.",
+      "ideas": "{count, plural, one {# Themenidee ist} other {# Themenideen sind}} bereit, etwa {names}. Fügen Sie ein Thema hinzu und sehen Sie, ob KI-Antworten Sie auch dort zeigen.",
+      "open": "Themenideen ansehen"
+    }
   },
   "agent": {
     "newChat": "Neuer Chat",
@@ -17838,7 +17845,10 @@
       "noneAdded": "Keiner davon konnte hinzugefügt werden: Sie verfolgen sie bereits. Nichts wurde gespeichert.",
       "addFailed": "Hinzufügen fehlgeschlagen, nichts wurde gespeichert. Versuchen Sie es erneut.",
       "forbidden": "Nur ein Admin oder ein Manager kann Themen hinzufügen.",
-      "gone": "Diese Idee wurde bereits hinzugefügt oder verworfen."
+      "gone": "Diese Idee wurde bereits hinzugefügt oder verworfen.",
+      "fromSearches": "Aus KI-Suchen",
+      "searchesTitle": "Eine Suche, die KI-Engines beim Beantworten Ihrer Prompts durchgeführt haben.",
+      "whySearch": "Die KI hat beim Beantworten Ihrer Prompts {count, plural, one {einmal} other {# Mal}} nach „{query}“ gesucht."
     },
     "topicSuggestions": {
       "catalog": {
@@ -17860,7 +17870,12 @@
       "fewer": "Weniger anzeigen",
       "emptyBody": "Erzeugen Sie KI-Themenideen passend zu Ihrer Marke und Branche. Bereits getrackte Themen werden automatisch ausgeschlossen.",
       "emptyBodyReadOnly": "Für diese Marke wurden noch keine Themenvorschläge erzeugt.",
-      "addOne": "Zu getrackten Themen hinzufügen"
+      "addOne": "Zu getrackten Themen hinzufügen",
+      "strip": {
+        "count": "{count, plural, one {# neue Themenidee} other {# neue Themenideen}}",
+        "names": "· {names}{more, plural, =0 {} other {, +#}}",
+        "open": "Zu den Vorschlägen"
+      }
     },
     "header": {
       "title": "Prompts",

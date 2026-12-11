@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [prompt suggestions, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas]
+keywords: [from ai searches, prompt suggestions, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
 plan: all
 updated: 2026-12-11
@@ -34,7 +34,9 @@ The panel above the list shows the data sources behind your suggestions and whet
 
 ## Discover new areas
 
-Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first, such as **From your catalog**, then **AI research**. Two show, and **Show N more** shows the rest. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.
+Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.
+
+## Add a topic with its prompts
 
 **Get prompt ideas** writes five prompts for a topic, all ticked. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.
 

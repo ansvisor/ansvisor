@@ -51,7 +51,7 @@ let container: HTMLDivElement;
 let root: Root;
 const onAdded = vi.fn();
 
-const idea = (id: string, name: string, source: 'llm' | 'catalog' = 'llm') => ({
+const idea = (id: string, name: string, source: 'llm' | 'catalog' | 'fanout' = 'llm') => ({
   id,
   brandId: 'b1',
   name,
@@ -61,6 +61,7 @@ const idea = (id: string, name: string, source: 'llm' | 'catalog' = 'llm') => ({
     source === 'catalog'
       ? { category: name, categoryId: `c-${id}`, products: 50, inStock: 42 }
       : null,
+  search: source === 'fanout' ? { query: `${name.toLowerCase()} for kids`, answers: 6 } : null,
   status: 'new',
   generatedAt: '2026-12-11T00:00:00Z',
 });
@@ -153,6 +154,16 @@ describe('DiscoverTopicsCard', () => {
 
     await click(button('Show less'));
     expect(ideaNames()).toHaveLength(2);
+  });
+
+  it('puts ideas from AI searches after the catalog, with the search', async () => {
+    await render([idea('l1', 'Size guide'), idea('f1', 'Raincoats', 'fanout'), ...TEN.slice(2, 3)]);
+    expect(ideaNames()).toEqual(['School uniforms', 'Raincoats']);
+    const row = container.querySelector('[data-discover-idea="f1"]')!;
+    expect(row.textContent).toContain('From AI searches');
+    expect(row.textContent).toContain(
+      'AI searched “raincoats for kids” 6 times while answering your prompts.',
+    );
   });
 
   it('reads the ideas only once the prompt list has its own', async () => {
