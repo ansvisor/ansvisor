@@ -248,7 +248,12 @@
     "dialogTitle": "Uruchom swój plan",
     "dialogBody": "Plan zaczyna się dziś, a jego limity od razu się odblokowują. Twoje marki, Prompty i wyniki pozostają bez zmian.",
     "planLabel": "Plan",
-    "planLimits": "Prompty: {prompts} · platformy: {platforms}",
+    "planPrice": "${price}<unit> / {interval, select, year {rok} other {mies.}}</unit>",
+    "planPrompts": "Prompty: {count}",
+    "planPlatforms": "{count, plural, one {# platforma AI} few {# platformy AI} many {# platform AI} other {# platformy AI}}",
+    "planBrands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marki}}",
+    "yearlySave": "Rocznie oszczędzasz {percent}%",
+    "planDetails": "Zobacz szczegóły wszystkich planów",
     "intervalLabel": "Okres rozliczeniowy",
     "monthly": "Miesięcznie",
     "yearly": "Rocznie",
@@ -532,13 +537,15 @@
       "settingUp": "Konfigurowanie...",
       "generatingPrompts": "Generowanie Prompts...",
       "savingPrompts": "Zapisywanie Prompts...",
-      "tipsTitle": "Wskazówki dotyczące wyboru tematów",
-      "tip1Title": "Tworzonych jest 5 Prompts na temat",
-      "tip1Body": "Możesz wybrać maksymalnie 10 tematów, a następnie Prompty do śledzenia.{limit, select, known { Twój plan śledzi maksymalnie {prompts} Promptów.} other {}} Więcej możesz dodać w dowolnym momencie z poziomu panelu.",
-      "tip2Title": "Pomyśl jak Twoi klienci",
-      "tip2Body": "Używaj terminów, których Twoi odbiorcy użyliby, szukając produktów lub usług takich jak Twoje.",
-      "tip3Title": "Zadbaj o zwięzłość",
-      "tip3Body": "Tematy powinny być zwięzłe — w następnym kroku przekształcimy je w szczegółowe Prompts.",
+      "tipsTitle": "Jak to działa",
+      "tip1Title": "Prompty są pogrupowane w tematy",
+      "tip1Body": "Prompt to pytanie, które ludzie zadają AI, np. ChatGPT. Ansvisor grupuje Twoje Prompty w tematy.",
+      "tip2Title": "Wybierz tematy, aby szybko zacząć",
+      "tip2Body": "Sugerowane tematy są już zaznaczone: zostaw je, odznacz niepasujące lub dodaj własne. Możesz je później zmienić na stronie Prompts.",
+      "tip3Title": "Potem sugestie Promptów",
+      "tip3Body": "W następnym kroku Ansvisor zaproponuje pięć Promptów dla każdego tematu i zaznaczy kilka za Ciebie.{limit, select, known { Twój plan śledzi maksymalnie {prompts} Promptów.} other {}} Więcej sugestii czeka na stronie Prompts.",
+      "promptListTitle": "{trial, select, yes {Twoja lista Promptów na bezpłatny okres próbny} other {Twoja lista Promptów}}",
+      "competitorsIntro": "Będziemy śledzić, jak często konkurenci pojawiają się obok Twojej marki w odpowiedziach AI. Możesz też dodać konkurentów ręcznie tutaj.",
       "noPrompts": "Nie wygenerowano jeszcze żadnych Prompts.",
       "topicSuggestFailed": "Nie udało się teraz pobrać sugestii tematów — dodaj własne powyżej.",
       "promptSuggestFailed": "Nie udało się teraz wygenerować sugestii Prompts — dodaj własne do każdego tematu poniżej, aby kontynuować.",
@@ -546,6 +553,7 @@
       "tryAgain": "Spróbuj ponownie",
       "continue": "Kontynuuj",
       "looksGood": "Wygląda dobrze",
+      "continueTopics": "Kontynuuj z {count, plural, one {# tematem} few {# tematami} many {# tematami} other {# tematami}}",
       "topicLoading1": "Wyszukiwanie tematów dla Twojej marki...",
       "topicLoading2": "Analizowanie Twojej branży...",
       "topicLoading3": "Identyfikowanie kluczowych tematów i trendów...",
@@ -577,6 +585,9 @@
       "title": "Wybierz swoje Prompty",
       "intro": "Zaznacz pytania, które chcesz śledzić: część z każdego tematu jest już zaznaczona. Po rozpoczęciu śledzenia Ansvisor zadaje je na platformach AI codziennie. Możesz dodać własne w dowolnym temacie.",
       "count": "Zaznaczono {picked} z {total, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptów}}",
+      "continue": "Kontynuuj z {count, plural, one {# Promptem} few {# Promptami} many {# Promptami} other {# Promptami}}",
+      "meter": "{trial, select, yes {<b>{picked}</b> z {cap} promptów w bezpłatnym okresie próbnym} other {<b>{picked}</b> z {cap} promptów w Twoim planie}}",
+      "left": "pozostało {count}",
       "topicCount": "Zaznaczono {picked} z {total}",
       "selectAll": "Zaznacz wszystko",
       "clear": "Odznacz wszystko",
@@ -590,10 +601,37 @@
     },
     "trackingStarts": "Następnie wybierz sposób rozpoczęcia. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego lub zakupie planu} other {po wybraniu planu}}.",
     "saved": "Konfiguracja zapisana. Śledzenie rozpocznie się {trial, select, yes {po rozpoczęciu bezpłatnego okresu próbnego lub zakupie planu} other {po wybraniu planu}}.",
-    "trackingStartsNow": "Twój plan jest aktywny. Śledzenie rozpocznie się zaraz po zakończeniu.",
+    "trackingStartsNow": "{trial, select, yes {Twój bezpłatny okres próbny jest aktywny.} other {Twój plan jest aktywny.}} Śledzenie rozpocznie się zaraz po zakończeniu, a pierwsze odpowiedzi pojawią się w ciągu kilku minut.",
     "finishFailed": "Nie udało się dokończyć konfiguracji. Spróbuj ponownie.",
     "planLapsed": "Twój plan nie jest już aktywny, więc konfiguracja została wstrzymana. Wybierz plan w sekcji Płatności, a następnie skonfiguruj swoją markę.",
     "managePlan": "Zarządzaj swoim planem",
+    "trackingPlan": {
+      "title": "Twój plan śledzenia",
+      "subtitle": "Uzupełnia się krok po kroku",
+      "promptsOf": "{count} z {cap}",
+      "next": "Dalej",
+      "upTo": "do {cap}",
+      "ready": "Gotowy",
+      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu.",
+      "platforms": "Platformy AI",
+      "answers": "Prompty: {prompts} × platformy: {platforms} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} dziennie."
+    },
+    "steps": {
+      "label": "Krok {current} z {total}",
+      "brand": "Marka",
+      "market": "Rynek",
+      "topics": "Tematy",
+      "prompts": "Prompty",
+      "competitors": "Konkurenci",
+      "plan": "Plan"
+    },
+    "badge": {
+      "trial": "Bezpłatny okres próbny: {days} dni",
+      "limited": "Ograniczone użycie",
+      "limitsTitle": "Twój bezpłatny okres próbny obejmuje",
+      "fullLimits": "Uruchom swój plan w dowolnej chwili, aby odblokować wszystkie limity.",
+      "plan": "Plan {plan}"
+    },
     "start": {
       "title": "Jak chcesz zacząć?",
       "intro": "{trial, select, nocard {{days}-dniowy bezpłatny okres próbny nie wymaga karty i nic nie zostanie naliczone.} yes {W ramach {days}-dniowego bezpłatnego okresu próbnego dodajesz kartę i nic nie zostanie naliczone do jego zakończenia. Możesz anulować w dowolnym momencie.} other {Wybierz plan i dodaj kartę. Możesz anulować w dowolnym momencie.}} Następnie skonfiguruj swoją markę, a jej śledzenie się rozpocznie.",
@@ -17586,6 +17624,7 @@
       "opportunityLevelTip": "Poziom potencjału na podstawie szacowanego wolumenu AI: Wysoki = {high}+/mies., Średni = {min}–{high}/mies. Szacunek o niskim poziomie ufności sam z siebie nie otrzymuje poziomu.",
       "analyzing": "Analizowanie...",
       "analyzingProgress": "Analizowanie {done}/{total}...",
+      "cellAnalyzingHint": "Wolumen i konkurencja pojawią się, gdy analiza dotrze do tego Promptu.",
       "analysesLeft": "Pozostało analiz: {remaining}/{limit}",
       "refreshing": "Odświeżanie...",
       "refresh": "Odśwież wolumeny",
@@ -18187,6 +18226,7 @@
       "labels": {
         "topic": "Temat",
         "status": "Status",
+        "platforms": "Platformy",
         "work": "Praca",
         "visibility": "Widoczność",
         "mentions": "Wzmianki",
@@ -18224,6 +18264,7 @@
       },
       "tips": {
         "status": "Nowe: dodane w ciągu ostatnich 24 godzin. Aktywne: obecnie śledzone. Wstrzymane: nieśledzone.",
+        "platforms": "Platformy AI, na których śledzony jest ten Prompt. Najedź na logo, aby zobaczyć nazwę.",
         "work": "Prace nad treścią dla tego promptu.",
         "visibility": "Wynik od 0 do 100 w okresie: {range}. Wzmianki 60%, cytowania 25%, pozycja 15%.",
         "mentions": "Jak często odpowiedzi AI wymieniały Twoją markę w okresie: {range}.",
@@ -18859,6 +18900,8 @@
       "visibilityTitle": "Wspomniano w {mentioned} z {runs} odpowiedzi ({range}) · zacytowano w {cited} · pokrycie {rate}% ({visible}/{runs} uruchomień)",
       "visibilityTitleFactor": "Wspomniano w {mentioned} z {runs} odpowiedzi ({range}) · zacytowano w {cited} · współczynnik pozycji {factor} · pokrycie {rate}% ({visible}/{runs} uruchomień)",
       "viewPositions": "Zobacz pozycje dla: {prompt}",
+      "morePlatforms": "+{count} więcej",
+      "morePlatformsLabel": "Śledzony też na: {names}",
       "seePositions": "Zobacz pozycje",
       "selectRow": "Zaznacz: {prompt}",
       "waitForSelected": "Poczekaj na zaznaczone Prompty",
@@ -24051,50 +24094,62 @@
     "options": {
       "shelf": {
         "name": "Trafić na półki zakupowe AI",
+        "short": "Zakupy z AI",
         "about": "Gdy ludzie pytają AI, co kupić, pokazuje ona półkę z produktami. Umieść na niej swoje produkty."
       },
       "category": {
         "name": "Wygrać pytania o kategorie",
+        "short": "Kategoria",
         "about": "Bądź sklepem, który AI wymienia, gdy pytają o kategorię, a nie o jeden produkt."
       },
       "rival": {
         "name": "Pokonać rywala",
+        "short": "Pokonaj rywala",
         "about": "Zmniejsz dystans w promptach, w których konkurent jest tuż przed Tobą."
       },
       "compare": {
         "name": "Wyróżnić się w porównaniach",
+        "short": "Porównania",
         "about": "Bądź odpowiedzią, gdy ludzie proszą AI o porównanie Cię z innymi lub o wskazanie alternatyw."
       },
       "lists": {
         "name": "Trafić na listy i poradniki „najlepszych”",
+        "short": "Najlepsze listy",
         "about": "AI buduje odpowiedzi o „najlepszych narzędziach” z list i poradników. Znajdź się w nich."
       },
       "demand": {
         "name": "Zamienić wizyty z AI w demo i rejestracje",
+        "short": "Dema i rejestracje",
         "about": "Kieruj osoby, które AI przyprowadza na Twoją stronę, do stron demo i rejestracji."
       },
       "recommend": {
         "name": "Być pierwszym w pytaniach o rekomendacje",
+        "short": "Rekomendacje",
         "about": "Bądź tym, kogo AI wymienia jako pierwszego, gdy ludzie pytają, kogo wybrać."
       },
       "trust": {
         "name": "Wzmocnić sygnały zaufania",
+        "short": "Zaufanie",
         "about": "Spraw, by to, co AI mówi o Tobie, było bardziej pozytywne, w oparciu o źródła, które czyta."
       },
       "consumer_rival": {
         "name": "Pokonać rywala",
+        "short": "Pokonaj rywala",
         "about": "Zmniejsz dystans w promptach, w których konkurent jest tuż przed Tobą."
       },
       "best": {
         "name": "Trafić na listy „najlepszych aplikacji”",
+        "short": "Najlepsze aplikacje",
         "about": "Znajdź się na listach, które AI czyta, gdy ludzie pytają o najlepszą aplikację do czegoś."
       },
       "features": {
         "name": "Odpowiadać na pytania o funkcje swoimi stronami",
+        "short": "Funkcje",
         "about": "Miej stronę, którą AI może zacytować, dla każdej funkcji, o którą pytają."
       },
       "alt": {
         "name": "Być alternatywą dla aplikacji rywala",
+        "short": "Alternatywa",
         "about": "Bądź odpowiedzią, gdy ludzie pytają AI o alternatywę dla konkurenta."
       }
     },

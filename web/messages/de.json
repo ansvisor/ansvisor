@@ -248,7 +248,12 @@
     "dialogTitle": "Tarif starten",
     "dialogBody": "Der Tarif beginnt heute und seine Limits werden sofort freigeschaltet. Ihre Marken, Prompts und Ergebnisse bleiben unverändert.",
     "planLabel": "Tarif",
-    "planLimits": "{prompts} Prompts · {platforms} Plattformen",
+    "planPrice": "${price}<unit> / {interval, select, year {Jahr} other {Monat}}</unit>",
+    "planPrompts": "{count} Prompts",
+    "planPlatforms": "{count, plural, one {# KI-Plattform} other {# KI-Plattformen}}",
+    "planBrands": "{count, plural, one {# Marke} other {# Marken}}",
+    "yearlySave": "Jährlich {percent} % sparen",
+    "planDetails": "Alle Plandetails ansehen",
     "intervalLabel": "Abrechnungszeitraum",
     "monthly": "Monatlich",
     "yearly": "Jährlich",
@@ -532,13 +537,15 @@
       "settingUp": "Wird eingerichtet...",
       "generatingPrompts": "Prompts werden generiert...",
       "savingPrompts": "Prompts werden gespeichert...",
-      "tipsTitle": "Tipps zur Themenauswahl",
-      "tip1Title": "Pro Thema werden 5 Prompts erstellt",
-      "tip1Body": "Sie können bis zu 10 Themen auswählen und dann die Prompts zum Tracken wählen.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere können jederzeit im Dashboard hinzugefügt werden.",
-      "tip2Title": "Denken Sie wie Ihre Kunden",
-      "tip2Body": "Verwenden Sie Begriffe, nach denen Ihre Zielgruppe suchen würde, wenn sie Produkte oder Dienstleistungen wie Ihre sucht.",
-      "tip3Title": "Halten Sie es kurz",
-      "tip3Body": "Themen sollten prägnant sein – im nächsten Schritt machen wir daraus detaillierte Prompts.",
+      "tipsTitle": "So funktioniert es",
+      "tip1Title": "Prompts gehören zu Themen",
+      "tip1Body": "Ein Prompt ist eine Frage, die Menschen einer KI wie ChatGPT stellen. Ansvisor ordnet Ihre Prompts Themen zu.",
+      "tip2Title": "Themen wählen für einen schnellen Start",
+      "tip2Body": "Die vorgeschlagenen Themen sind schon angehakt: Behalten Sie sie, entfernen Sie unpassende oder fügen Sie eigene hinzu. Auf der Seite Prompts können Sie sie später ändern.",
+      "tip3Title": "Als Nächstes: Prompt-Vorschläge",
+      "tip3Body": "Im nächsten Schritt schlägt Ansvisor fünf Prompts pro Thema vor und hakt einige für Sie an.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere Vorschläge warten auf der Seite Prompts.",
+      "promptListTitle": "{trial, select, yes {Ihre Prompt-Liste für die kostenlose Testphase} other {Ihre Prompt-Liste}}",
+      "competitorsIntro": "Wir tracken, wie oft Wettbewerber in KI-Antworten neben Ihrer Marke erscheinen. Sie können Wettbewerber hier auch selbst hinzufügen.",
       "noPrompts": "Noch keine Prompts generiert.",
       "topicSuggestFailed": "Themenvorschläge konnten gerade nicht geladen werden – fügen Sie oben Ihre eigenen hinzu.",
       "promptSuggestFailed": "Prompt-Vorschläge konnten gerade nicht generiert werden – fügen Sie unten zu jedem Thema eigene hinzu, um fortzufahren.",
@@ -546,6 +553,7 @@
       "tryAgain": "Erneut versuchen",
       "continue": "Weiter",
       "looksGood": "Sieht gut aus",
+      "continueTopics": "Mit {count, plural, one {# Thema} other {# Themen}} fortfahren",
       "topicLoading1": "Themen für Ihre Marke werden recherchiert...",
       "topicLoading2": "Ihre Branchenlandschaft wird analysiert...",
       "topicLoading3": "Wichtige Themen und Trends werden identifiziert...",
@@ -577,6 +585,9 @@
       "title": "Wählen Sie Ihre Prompts",
       "intro": "Markieren Sie die Fragen, die Sie erfassen möchten: Einige aus jedem Thema sind bereits ausgewählt. Sobald das Tracking beginnt, stellt Ansvisor diese täglich auf den KI-Plattformen. Fügen Sie unter jedem Thema eigene hinzu.",
       "count": "{picked} von {total, plural, one {# Prompt} other {# Prompts}} ausgewählt",
+      "continue": "Mit {count, plural, one {# Prompt} other {# Prompts}} fortfahren",
+      "meter": "{trial, select, yes {<b>{picked}</b> von {cap} Prompts in Ihrer kostenlosen Testphase} other {<b>{picked}</b> von {cap} Prompts in Ihrem Plan}}",
+      "left": "{count} übrig",
       "topicCount": "{picked} von {total} ausgewählt",
       "selectAll": "Alle auswählen",
       "clear": "Auswahl aufheben",
@@ -590,10 +601,37 @@
     },
     "trackingStarts": "Wählen Sie als Nächstes, wie Sie starten möchten. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten oder ein Paket kaufen} other {wenn Sie ein Paket auswählen}}.",
     "saved": "Einrichtung gespeichert. Das Tracking beginnt, {trial, select, yes {wenn Sie die kostenlose Testversion starten oder ein Paket kaufen} other {wenn Sie ein Paket auswählen}}.",
-    "trackingStartsNow": "Ihr Paket ist aktiv. Das Tracking beginnt, sobald Sie fertig sind.",
+    "trackingStartsNow": "{trial, select, yes {Ihre kostenlose Testphase ist aktiv.} other {Ihr Paket ist aktiv.}} Das Tracking beginnt, sobald Sie fertig sind, und die ersten Antworten kommen innerhalb von Minuten.",
     "finishFailed": "Die Einrichtung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
     "planLapsed": "Ihr Paket ist nicht mehr aktiv, daher ist die Einrichtung pausiert. Wählen Sie unter „Abrechnung“ ein Paket aus und richten Sie dann Ihre Marke ein.",
     "managePlan": "Ihr Paket verwalten",
+    "trackingPlan": {
+      "title": "Ihr Tracking-Plan",
+      "subtitle": "Entsteht Schritt für Schritt",
+      "promptsOf": "{count} von {cap}",
+      "next": "Als Nächstes",
+      "upTo": "bis zu {cap}",
+      "ready": "Bereit",
+      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss.",
+      "platforms": "KI-Plattformen",
+      "answers": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}}: {answers, plural, one {# Antwort} other {# Antworten}} pro Tag."
+    },
+    "steps": {
+      "label": "Schritt {current} von {total}",
+      "brand": "Marke",
+      "market": "Markt",
+      "topics": "Themen",
+      "prompts": "Prompts",
+      "competitors": "Wettbewerber",
+      "plan": "Tarif"
+    },
+    "badge": {
+      "trial": "{days}-tägige kostenlose Testversion",
+      "limited": "Eingeschränkte Nutzung",
+      "limitsTitle": "Ihre kostenlose Testversion umfasst",
+      "fullLimits": "Starten Sie Ihren Tarif jederzeit, um alle Limits freizuschalten.",
+      "plan": "Tarif {plan}"
+    },
     "start": {
       "title": "Wie möchten Sie starten?",
       "intro": "{trial, select, nocard {Für die kostenlose {days}-Tage-Testversion brauchen Sie keine Karte, und es wird nichts berechnet.} yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet. Jederzeit kündbar.} other {Wählen Sie einen Tarif und hinterlegen Sie eine Karte. Jederzeit kündbar.}} Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
@@ -17602,6 +17640,7 @@
       "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe.",
       "analyzing": "Analyse läuft...",
       "analyzingProgress": "Analyse {done}/{total}...",
+      "cellAnalyzingHint": "Volumen und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
       "analysesLeft": "{remaining}/{limit} Analysen übrig",
       "refreshing": "Wird aktualisiert...",
       "refresh": "Volumen aktualisieren",
@@ -18203,6 +18242,7 @@
       "labels": {
         "topic": "Thema",
         "status": "Status",
+        "platforms": "Plattformen",
         "work": "Arbeit",
         "visibility": "Sichtbarkeit",
         "mentions": "Erwähnungen",
@@ -18240,6 +18280,7 @@
       },
       "tips": {
         "status": "Neu: in den letzten 24 Stunden hinzugefügt. Aktiv: wird getrackt. Pausiert: wird nicht getrackt.",
+        "platforms": "Die KI-Plattformen, auf denen dieser Prompt getrackt wird. Fahren Sie über ein Logo, um den Namen zu sehen.",
         "work": "Ihre Inhalte-Arbeit an diesem Prompt.",
         "visibility": "Wert von 0 bis 100 über den {range}: Erwähnungen 60 %, Zitierungen 25 %, Position 15 %.",
         "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",
@@ -18875,6 +18916,8 @@
       "visibilityTitle": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
       "visibilityTitleFactor": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Positionsfaktor {factor} · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
       "viewPositions": "Positionen für {prompt} ansehen",
+      "morePlatforms": "+{count} weitere",
+      "morePlatformsLabel": "Auch verfolgt auf: {names}",
       "seePositions": "Positionen ansehen",
       "selectRow": "{prompt} auswählen",
       "waitForSelected": "Auf die ausgewählten Prompts warten",
@@ -24067,50 +24110,62 @@
     "options": {
       "shelf": {
         "name": "In die KI-Shopping-Regale kommen",
+        "short": "KI-Shopping",
         "about": "Wenn Menschen die KI fragen, was sie kaufen sollen, zeigt sie ein Regal mit Produkten. Bringen Sie Ihre Produkte dorthin."
       },
       "category": {
         "name": "Die Kategoriefragen gewinnen",
+        "short": "Kategorie",
         "about": "Seien Sie der Shop, den die KI nennt, wenn nach einer Kategorie gefragt wird, nicht nach einem Produkt."
       },
       "rival": {
         "name": "Ihren Rivalen schlagen",
+        "short": "Rivalen schlagen",
         "about": "Schließen Sie die Lücke bei den Prompts, bei denen ein Mitbewerber knapp vor Ihnen liegt."
       },
       "compare": {
         "name": "In Vergleichen herausstechen",
+        "short": "Vergleiche",
         "about": "Seien Sie die Antwort, wenn Menschen die KI bitten, Sie mit anderen zu vergleichen oder Alternativen zu nennen."
       },
       "lists": {
         "name": "In die „Beste“-Listen und Ratgeber kommen",
+        "short": "Bestenlisten",
         "about": "Die KI baut ihre „beste Tools“-Antworten aus Listen und Ratgebern. Seien Sie dabei."
       },
       "demand": {
         "name": "KI-Besuche in Demos und Anmeldungen verwandeln",
+        "short": "Demos & Anmeldungen",
         "about": "Leiten Sie die Menschen, die die KI auf Ihre Website bringt, weiter zu Ihren Demo- und Anmeldeseiten."
       },
       "recommend": {
         "name": "Bei Empfehlungsfragen an erster Stelle stehen",
+        "short": "Empfehlungen",
         "about": "Seien Sie die erste Wahl, die die KI nennt, wenn Menschen fragen, wen sie wählen sollen."
       },
       "trust": {
         "name": "Ihre Vertrauenssignale stärken",
+        "short": "Vertrauen",
         "about": "Sorgen Sie dafür, dass das, was die KI über Sie sagt, positiver wird, und zwar aus den Quellen, die sie liest."
       },
       "consumer_rival": {
         "name": "Ihren Rivalen schlagen",
+        "short": "Rivalen schlagen",
         "about": "Schließen Sie die Lücke bei den Prompts, bei denen ein Mitbewerber knapp vor Ihnen liegt."
       },
       "best": {
         "name": "In die „Beste App“-Listen kommen",
+        "short": "Beste Apps",
         "about": "Seien Sie auf den Listen, die die KI liest, wenn Menschen nach der besten App für etwas fragen."
       },
       "features": {
         "name": "Funktionsfragen mit Ihren Seiten beantworten",
+        "short": "Funktionen",
         "about": "Haben Sie für jede Funktion, nach der gefragt wird, eine Seite, die die KI zitieren kann."
       },
       "alt": {
         "name": "Die Alternative zu einer Rival-App sein",
+        "short": "Alternative",
         "about": "Seien Sie die Antwort, wenn Menschen die KI nach einer Alternative zu einem Mitbewerber fragen."
       }
     },

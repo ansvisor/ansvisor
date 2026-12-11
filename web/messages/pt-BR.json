@@ -248,7 +248,12 @@
     "dialogTitle": "Iniciar seu plano",
     "dialogBody": "O plano começa hoje e os limites dele são liberados na hora. Suas marcas, Prompts e resultados continuam como estão.",
     "planLabel": "Plano",
-    "planLimits": "{prompts} Prompts · {platforms} plataformas",
+    "planPrice": "${price}<unit> / {interval, select, year {ano} other {mês}}</unit>",
+    "planPrompts": "{count} Prompts",
+    "planPlatforms": "{count, plural, one {# plataforma de IA} other {# plataformas de IA}}",
+    "planBrands": "{count, plural, one {# marca} other {# marcas}}",
+    "yearlySave": "Economize {percent}% no anual",
+    "planDetails": "Ver todos os detalhes dos planos",
     "intervalLabel": "Período de cobrança",
     "monthly": "Mensal",
     "yearly": "Anual",
@@ -532,13 +537,15 @@
       "settingUp": "Configurando...",
       "generatingPrompts": "Gerando prompts...",
       "savingPrompts": "Salvando prompts...",
-      "tipsTitle": "Dicas para seleção de tópicos",
-      "tip1Title": "5 prompts são criados por tópico",
-      "tip1Body": "Você pode selecionar até 10 tópicos e depois escolher os Prompts a monitorar.{limit, select, known { Seu plano monitora até {prompts} Prompts.} other {}} Outros podem ser adicionados a qualquer momento no painel.",
-      "tip2Title": "Pense como seus clientes",
-      "tip2Body": "Use termos que seu público pesquisaria ao procurar produtos ou serviços como os seus.",
-      "tip3Title": "Seja breve",
-      "tip3Body": "Os tópicos devem ser concisos — nós os transformaremos em prompts detalhados na próxima etapa.",
+      "tipsTitle": "Como funciona",
+      "tip1Title": "Os Prompts ficam agrupados em tópicos",
+      "tip1Body": "Um Prompt é uma pergunta que as pessoas fazem a uma IA, como o ChatGPT. O Ansvisor agrupa seus Prompts em tópicos.",
+      "tip2Title": "Escolha tópicos para começar rápido",
+      "tip2Body": "Os tópicos sugeridos já vêm marcados: mantenha-os, desmarque os que não se encaixam ou adicione os seus. Você pode alterá-los depois na página Prompts.",
+      "tip3Title": "Em seguida, sugestões de Prompts",
+      "tip3Body": "Na próxima etapa, o Ansvisor sugere cinco Prompts por tópico e marca alguns para você.{limit, select, known { Seu plano monitora até {prompts} Prompts.} other {}} Mais sugestões esperam por você na página Prompts.",
+      "promptListTitle": "{trial, select, yes {Sua lista de Prompts do teste grátis} other {Sua lista de Prompts}}",
+      "competitorsIntro": "Vamos monitorar com que frequência os concorrentes aparecem ao lado da sua marca nas respostas de IA. Você também pode adicionar concorrentes manualmente aqui.",
       "noPrompts": "Nenhum prompt gerado ainda.",
       "topicSuggestFailed": "Não foi possível obter sugestões de tópicos agora — adicione os seus acima.",
       "promptSuggestFailed": "Não foi possível gerar sugestões de prompts agora — adicione os seus em cada tópico abaixo para continuar.",
@@ -546,6 +553,7 @@
       "tryAgain": "Tentar novamente",
       "continue": "Continuar",
       "looksGood": "Parece bom",
+      "continueTopics": "Continuar com {count, plural, one {# tópico} other {# tópicos}}",
       "topicLoading1": "Pesquisando tópicos para sua marca...",
       "topicLoading2": "Analisando o panorama do seu setor...",
       "topicLoading3": "Identificando os principais temas e tendências...",
@@ -577,6 +585,9 @@
       "title": "Escolha seus prompts",
       "intro": "Marque as perguntas que você quer monitorar: algumas de cada tópico já vêm marcadas. Assim que o monitoramento começar, a Ansvisor fará essas perguntas nas plataformas de IA diariamente. Adicione as suas próprias em qualquer tópico.",
       "count": "{picked} de {total, plural, one {# prompt marcado} other {# prompts marcados}}",
+      "continue": "Continuar com {count, plural, one {# prompt} other {# prompts}}",
+      "meter": "{trial, select, yes {<b>{picked}</b> de {cap} prompts no seu teste grátis} other {<b>{picked}</b> de {cap} prompts no seu plano}}",
+      "left": "restam {count}",
       "topicCount": "{picked} de {total} marcados",
       "selectAll": "Marcar todos",
       "clear": "Desmarcar todos",
@@ -590,10 +601,37 @@
     },
     "trackingStarts": "Em seguida, escolha como deseja começar. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
     "saved": "Configuração salva. O monitoramento começa {trial, select, yes {quando você iniciar o teste grátis ou assinar um plano} other {quando você escolher um plano}}.",
-    "trackingStartsNow": "Seu plano está ativo. O monitoramento começa assim que você concluir.",
+    "trackingStartsNow": "{trial, select, yes {Seu teste grátis está ativo.} other {Seu plano está ativo.}} O monitoramento começa assim que você concluir, e as primeiras respostas chegam em minutos.",
     "finishFailed": "Não foi possível concluir a configuração. Tente novamente.",
     "planLapsed": "Seu plano não está mais ativo, portanto a configuração foi pausada. Escolha um plano em Faturamento e depois configure sua marca.",
     "managePlan": "Gerenciar seu plano",
+    "trackingPlan": {
+      "title": "Seu plano de acompanhamento",
+      "subtitle": "Se completa a cada etapa",
+      "promptsOf": "{count} de {cap}",
+      "next": "Próxima",
+      "upTo": "até {cap}",
+      "ready": "Pronto",
+      "firstAnswers": "As primeiras respostas chegam poucos minutos depois de concluir.",
+      "platforms": "Plataformas de IA",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# resposta} other {# respostas}} por dia."
+    },
+    "steps": {
+      "label": "Etapa {current} de {total}",
+      "brand": "Marca",
+      "market": "Mercado",
+      "topics": "Tópicos",
+      "prompts": "Prompts",
+      "competitors": "Concorrentes",
+      "plan": "Plano"
+    },
+    "badge": {
+      "trial": "Teste grátis de {days} dias",
+      "limited": "Uso limitado",
+      "limitsTitle": "Seu teste grátis inclui",
+      "fullLimits": "Inicie seu plano quando quiser para liberar todos os limites.",
+      "plan": "Plano {plan}"
+    },
     "start": {
       "title": "Como você deseja começar?",
       "intro": "{trial, select, nocard {O teste grátis de {days} dias não exige cartão, e nada é cobrado.} yes {Com o teste grátis de {days} dias, você adiciona um cartão e nada é cobrado até o término. Cancele a qualquer momento.} other {Escolha um plano e adicione um cartão. Cancele a qualquer momento.}} Depois configure sua marca, e o monitoramento dela começará.",
@@ -17597,6 +17635,7 @@
       "opportunityLevelTip": "Nível de oportunidade a partir do volume estimado de IA: Alto = {high}+/mês, Médio = {min}–{high}/mês. Uma estimativa de baixa confiança não recebe um nível por si só.",
       "analyzing": "Analisando...",
       "analyzingProgress": "Analisando {done}/{total}...",
+      "cellAnalyzingHint": "Volume e concorrência aparecem quando a análise chegar a este Prompt.",
       "analysesLeft": "Restam {remaining}/{limit} análises",
       "refreshing": "Atualizando...",
       "refresh": "Atualizar volumes",
@@ -18198,6 +18237,7 @@
       "labels": {
         "topic": "Tópico",
         "status": "Status",
+        "platforms": "Plataformas",
         "work": "Trabalho",
         "visibility": "Visibilidade",
         "mentions": "Menções",
@@ -18235,6 +18275,7 @@
       },
       "tips": {
         "status": "Novo: adicionado nas últimas 24 horas. Ativo: sendo monitorado. Pausado: não monitorado.",
+        "platforms": "As plataformas de IA em que este Prompt é monitorado. Passe o cursor sobre um logo para ver o nome.",
         "work": "Seu trabalho de Conteúdo neste prompt.",
         "visibility": "Pontuação de 0 a 100 durante o {range}: Menções 60%, Citações 25%, posição 15%.",
         "mentions": "Com que frequência as respostas de IA mencionaram sua marca durante o {range}.",
@@ -18870,6 +18911,8 @@
       "visibilityTitle": "Mencionada em {mentioned} de {runs} respostas ({range}) · citada em {cited} · cobertura {rate}% ({visible}/{runs} execuções)",
       "visibilityTitleFactor": "Mencionada em {mentioned} de {runs} respostas ({range}) · citada em {cited} · fator de posição {factor} · cobertura {rate}% ({visible}/{runs} execuções)",
       "viewPositions": "Ver posições de {prompt}",
+      "morePlatforms": "+{count} mais",
+      "morePlatformsLabel": "Também acompanhado em: {names}",
       "seePositions": "Ver posições",
       "selectRow": "Selecionar {prompt}",
       "waitForSelected": "Aguarde os Prompts selecionados",
@@ -24062,50 +24105,62 @@
     "options": {
       "shelf": {
         "name": "Entrar nas prateleiras de compras da IA",
+        "short": "Compras com IA",
         "about": "Quando as pessoas perguntam à IA o que comprar, ela mostra uma prateleira de produtos. Coloque seus produtos nela."
       },
       "category": {
         "name": "Vencer as perguntas de categoria",
+        "short": "Categoria",
         "about": "Seja a loja que a IA cita quando perguntam sobre uma categoria, e não sobre um produto."
       },
       "rival": {
         "name": "Superar seu rival",
+        "short": "Vencer o rival",
         "about": "Feche a distância nos prompts em que um concorrente está logo à sua frente."
       },
       "compare": {
         "name": "Se destacar nas comparações",
+        "short": "Comparações",
         "about": "Seja a resposta quando pedem à IA para comparar você com outros ou citar alternativas."
       },
       "lists": {
         "name": "Entrar nas listas e guias de \"melhores\"",
+        "short": "Melhores listas",
         "about": "A IA monta suas respostas de \"melhores ferramentas\" a partir de listas e guias. Esteja nelas."
       },
       "demand": {
         "name": "Transformar visitas da IA em demos e cadastros",
+        "short": "Demos e cadastros",
         "about": "Leve as pessoas que a IA traz ao seu site até as suas páginas de demo e de cadastro."
       },
       "recommend": {
         "name": "Ser o primeiro nas perguntas de recomendação",
+        "short": "Recomendações",
         "about": "Seja o nome que a IA cita primeiro quando perguntam quem escolher."
       },
       "trust": {
         "name": "Fortalecer seus sinais de confiança",
+        "short": "Confiança",
         "about": "Faça o que a IA diz sobre você ficar mais positivo, a partir das fontes que ela lê."
       },
       "consumer_rival": {
         "name": "Superar seu rival",
+        "short": "Vencer o rival",
         "about": "Feche a distância nos prompts em que um concorrente está logo à sua frente."
       },
       "best": {
         "name": "Entrar nas listas de \"melhor app\"",
+        "short": "Melhores apps",
         "about": "Esteja nas listas que a IA lê quando pedem o melhor app para algo."
       },
       "features": {
         "name": "Responder às perguntas sobre recursos com suas páginas",
+        "short": "Recursos",
         "about": "Tenha uma página que a IA possa citar para cada recurso sobre o qual perguntam."
       },
       "alt": {
         "name": "Ser a alternativa a um app rival",
+        "short": "Alternativa",
         "about": "Seja a resposta quando pedem à IA uma alternativa a um concorrente."
       }
     },

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
 import { AuthProvider } from '@/components/providers/auth-provider';
-import { OnboardingSignOutButton } from '@/components/auth/onboarding-sign-out-button';
+import { OnboardingCorner } from '@/components/onboarding/onboarding-corner';
 import { NewUserTheme } from '@/components/theme/new-user-theme';
 import { isCloud } from '@/config/plans';
 import { evaluateSubscriptionAccess } from '@/lib/billing/subscription-access';
@@ -77,7 +77,7 @@ export default async function OnboardingLayout({ children }: { children: React.R
       <NewUserTheme />
       {/* GA4's sign_up and trial_start, once per account (cloud with GA4 only). */}
       {ga4MeasurementId() && <Ga4Events />}
-      <OnboardingSignOutButton />
+      <OnboardingCorner />
       {children}
     </>
   );

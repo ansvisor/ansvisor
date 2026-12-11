@@ -248,7 +248,12 @@
     "dialogTitle": "プランを開始",
     "dialogBody": "プランは本日開始され、上限がすぐに解放されます。ブランド、Prompt、結果はそのまま残ります。",
     "planLabel": "プラン",
-    "planLimits": "{prompts}件のPrompt · {platforms}プラットフォーム",
+    "planPrice": "${price}<unit> / {interval, select, year {年} other {月}}</unit>",
+    "planPrompts": "{count}件のPrompt",
+    "planPlatforms": "{count}個のAIプラットフォーム",
+    "planBrands": "{count}ブランド",
+    "yearlySave": "年払いで{percent}%お得",
+    "planDetails": "すべてのプラン詳細を見る",
     "intervalLabel": "請求期間",
     "monthly": "月払い",
     "yearly": "年払い",
@@ -532,13 +537,15 @@
       "settingUp": "設定中...",
       "generatingPrompts": "Promptを生成中...",
       "savingPrompts": "Promptを保存中...",
-      "tipsTitle": "トピック選びのヒント",
-      "tip1Title": "1つのトピックにつき5つのPromptが作成されます",
-      "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加可能です。",
-      "tip2Title": "顧客の視点で考える",
-      "tip2Body": "貴社のような商品やサービスを探す際にターゲット層が検索しそうな言葉を使用してください。",
-      "tip3Title": "簡潔にまとめる",
-      "tip3Body": "トピックは簡潔にしてください。次のステップで詳細なPromptに変換されます。",
+      "tipsTitle": "使い方",
+      "tip1Title": "Promptはトピックごとにまとまります",
+      "tip1Body": "Promptとは、ChatGPTなどのAIに人々が尋ねる質問です。AnsvisorはPromptをトピックごとにまとめます。",
+      "tip2Title": "トピックを選んですぐに始めましょう",
+      "tip2Body": "提案されたトピックはチェック済みです。そのまま使うか、合わないものを外すか、独自のトピックを追加してください。あとからPromptsページで変更できます。",
+      "tip3Title": "次はPromptの提案です",
+      "tip3Body": "次のステップでは、Ansvisorがトピックごとに5つのPromptを提案し、いくつかをチェックしておきます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}さらに多くの提案がPromptsページにあります。",
+      "promptListTitle": "{trial, select, yes {無料トライアルのPromptリスト} other {Promptリスト}}",
+      "competitorsIntro": "AIの回答で、競合があなたのブランドと一緒にどれくらい登場するかを追跡します。ここで競合を手動で追加することもできます。",
       "noPrompts": "生成されたPromptはまだありません。",
       "topicSuggestFailed": "現在トピックの提案を取得できません。上記から独自に追加してください。",
       "promptSuggestFailed": "現在Promptの提案を生成できません。続行するには、以下の各トピックに独自に追加してください。",
@@ -546,6 +553,7 @@
       "tryAgain": "再試行",
       "continue": "続ける",
       "looksGood": "問題ありません",
+      "continueTopics": "{count, plural, other {#件のトピック}}で続ける",
       "topicLoading1": "ブランドに関するトピックを調査中...",
       "topicLoading2": "業界の動向を分析中...",
       "topicLoading3": "主要なテーマとトレンドを特定中...",
@@ -577,6 +585,9 @@
       "title": "Promptを選択",
       "intro": "追跡したい質問にチェックを入れます。各トピックからいくつかがあらかじめ選択されています。追跡が開始されると、Ansvisorが毎日AIプラットフォーム上でそれらを質問します。どのトピックの下にでも独自に追加できます。",
       "count": "{total, plural, other {#件のPrompt}}中{picked}件選択済み",
+      "continue": "{count, plural, other {#件のPrompt}}で続ける",
+      "meter": "{trial, select, yes {無料トライアルの{cap}件中 <b>{picked}</b>件のPrompt} other {プランの{cap}件中 <b>{picked}</b>件のPrompt}}",
+      "left": "残り{count}件",
       "topicCount": "{total}件中{picked}件選択済み",
       "selectAll": "すべて選択",
       "clear": "選択を解除",
@@ -590,10 +601,37 @@
     },
     "trackingStarts": "次に、開始方法を選択してください。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
     "saved": "設定を保存しました。追跡は{trial, select, yes {無料トライアルを開始するかプランを購入した時} other {プランを選択した時}}に開始されます。",
-    "trackingStartsNow": "プランは有効です。完了次第、追跡が開始されます。",
+    "trackingStartsNow": "{trial, select, yes {無料トライアルプランが有効です。} other {プランは有効です。}}完了次第、追跡が開始され、数分以内に最初の回答が届きます。",
     "finishFailed": "設定を完了できませんでした。もう一度お試しください。",
     "planLapsed": "プランが無効になっているため、設定は一時停止しています。「請求」でプランを選択してから、ブランドを設定してください。",
     "managePlan": "プランを管理",
+    "trackingPlan": {
+      "title": "トラッキングプラン",
+      "subtitle": "ステップごとに完成します",
+      "promptsOf": "{count}/{cap}",
+      "next": "次へ",
+      "upTo": "最大{cap}件",
+      "ready": "準備完了",
+      "firstAnswers": "完了後、数分で最初の回答が届きます。",
+      "platforms": "AIプラットフォーム",
+      "answers": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。"
+    },
+    "steps": {
+      "label": "ステップ {current}/{total}",
+      "brand": "ブランド",
+      "market": "市場",
+      "topics": "トピック",
+      "prompts": "Prompt",
+      "competitors": "競合",
+      "plan": "プラン"
+    },
+    "badge": {
+      "trial": "{days}日間の無料トライアル",
+      "limited": "利用制限あり",
+      "limitsTitle": "無料トライアルの内容",
+      "fullLimits": "いつでもプランを開始して、すべての上限を開放できます。",
+      "plan": "{plan}プラン"
+    },
     "start": {
       "title": "どのように開始しますか？",
       "intro": "{trial, select, nocard {{days}日間の無料トライアルはカード不要で、請求は発生しません。} yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。いつでもキャンセルできます。} other {プランを選択し、カードを登録してください。いつでもキャンセルできます。}}その後ブランドを設定すると、追跡が開始されます。",
@@ -17591,6 +17629,7 @@
       "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。",
       "analyzing": "分析中...",
       "analyzingProgress": "分析中 {done}/{total}...",
+      "cellAnalyzingHint": "分析がこのPromptに到達すると、ボリュームと競合度が表示されます。",
       "analysesLeft": "残り分析 {remaining}/{limit}回",
       "refreshing": "更新中...",
       "refresh": "ボリュームを更新",
@@ -18192,6 +18231,7 @@
       "labels": {
         "topic": "トピック",
         "status": "ステータス",
+        "platforms": "プラットフォーム",
         "work": "作業",
         "visibility": "可視性",
         "mentions": "メンション",
@@ -18229,6 +18269,7 @@
       },
       "tips": {
         "status": "新規: 過去24時間以内に追加。アクティブ: 追跡中。一時停止: 追跡停止中。",
+        "platforms": "このPromptを追跡しているAIプラットフォームです。ロゴにカーソルを合わせると名前が表示されます。",
         "work": "このPromptに対するコンテンツ施策です。",
         "visibility": "{range}の0〜100のスコア（言及 60%、引用 25%、掲載順位 15%）。",
         "mentions": "{range}でAIの回答があなたのブランドに言及した頻度です。",
@@ -18864,6 +18905,8 @@
       "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · カバレッジ{rate}%（{visible}/{runs}回）",
       "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor} · カバレッジ{rate}%（{visible}/{runs}回）",
       "viewPositions": "{prompt}の順位を表示",
+      "morePlatforms": "+{count} 件",
+      "morePlatformsLabel": "ほかの追跡先: {names}",
       "seePositions": "順位を見る",
       "selectRow": "{prompt}を選択",
       "waitForSelected": "選択したPromptの完了をお待ちください",
@@ -24056,50 +24099,62 @@
     "options": {
       "shelf": {
         "name": "AIのショッピング棚に載る",
+        "short": "AIショッピング",
         "about": "何を買うべきかAIに尋ねると、商品の棚が表示されます。その棚に自社商品を載せましょう。"
       },
       "category": {
         "name": "カテゴリの質問で勝つ",
+        "short": "カテゴリー",
         "about": "1つの商品ではなくカテゴリについて尋ねられたとき、AIが挙げるストアになりましょう。"
       },
       "rival": {
         "name": "ライバルに勝つ",
+        "short": "競合に勝つ",
         "about": "競合がわずかに先行しているPromptsの差を縮めます。"
       },
       "compare": {
         "name": "比較で目立つ",
+        "short": "比較",
         "about": "他社との比較や代替案をAIに尋ねられたとき、答えに選ばれる存在になりましょう。"
       },
       "lists": {
         "name": "「ベスト」リストやガイドに載る",
+        "short": "ベストリスト",
         "about": "AIは「おすすめツール」の回答をリストやガイドから作ります。そこに載りましょう。"
       },
       "demand": {
         "name": "AI経由の訪問をデモ申込や登録につなげる",
+        "short": "デモと登録",
         "about": "AIがサイトに連れてきた人を、デモや登録のページへ案内します。"
       },
       "recommend": {
         "name": "おすすめの質問で1番目に挙がる",
+        "short": "おすすめ",
         "about": "誰を選ぶべきか尋ねられたとき、AIが最初に挙げる存在になりましょう。"
       },
       "trust": {
         "name": "信頼のシグナルを強化する",
+        "short": "信頼性",
         "about": "AIが読む情報ソースを通じて、AIがあなたについて語る内容をより好意的にします。"
       },
       "consumer_rival": {
         "name": "ライバルに勝つ",
+        "short": "競合に勝つ",
         "about": "競合がわずかに先行しているPromptsの差を縮めます。"
       },
       "best": {
         "name": "「ベストアプリ」リストに載る",
+        "short": "ベストアプリ",
         "about": "何かに最適なアプリを尋ねられたときにAIが読むリストに載りましょう。"
       },
       "features": {
         "name": "機能の質問に自社ページで答える",
+        "short": "機能",
         "about": "尋ねられる機能ごとに、AIが引用できるページを用意します。"
       },
       "alt": {
         "name": "ライバルアプリの代替になる",
+        "short": "代替アプリ",
         "about": "競合の代替案をAIに尋ねられたとき、答えに選ばれる存在になりましょう。"
       }
     },
