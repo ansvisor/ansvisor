@@ -75,6 +75,7 @@ import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-st
 import { SuggestionSkeleton } from '@/components/onboarding/suggestion-skeleton';
 import { TrackingPlanPanel } from '@/components/onboarding/tracking-plan-panel';
 import { InfoTip } from '@/components/settings/info-tip';
+import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
 import { setPersonProperties, track } from '@/lib/analytics';
 
 /**
@@ -1043,6 +1044,8 @@ export default function OnboardingPage() {
     try {
       // The plan's room, read alongside: the prompts ticked at first fit in
       // it, so none start out waiting for a spot. Unread, 15 as usual.
+      // Written Mixed (owner, 11 Dec 2026): a third of each funnel stage,
+      // each prompt labelled Learn · TOFU, Compare · MOFU or Choose · BOFU.
       const [{ topicPrompts: generated }, capacity] = await Promise.all([
         generatePromptsFromTopics(
           {
@@ -1052,6 +1055,7 @@ export default function OnboardingPage() {
             language,
           },
           topicNames,
+          { stage: 'balanced' },
         ),
         promptCapacity ?? getPromptCapacity(createdBrand.id).catch(() => null),
       ]);
@@ -2025,6 +2029,8 @@ export default function OnboardingPage() {
                     </p>
                   )}
                 </div>
+
+                <PromptStagesLine groups={topicPrompts} />
 
                 <div className="rounded-lg border">
                   {topicPrompts.map((tp, idx) => (

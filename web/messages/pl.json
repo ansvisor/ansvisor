@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Nie udało się zapisać konkurentów. Spróbuj ponownie."
     },
     "prompts": {
+      "stagesLine": "Prompty każdego tematu obejmują trzy kroki przed zakupem:",
       "removeTopic": "Usuń temat",
       "newPromptPlaceholder": "Wpisz nowy Prompt...",
       "title": "Wybierz swoje Prompty",

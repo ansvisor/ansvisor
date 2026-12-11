@@ -407,6 +407,51 @@ describe('the prompts step', () => {
     expect(saved).not.toContain('Best beans question 5');
     expect(saved).toContain('Best gifts question 3');
   });
+  it('asks for prompts Mixed by funnel stage, and labels each with its stage (owner, 11 Dec 2026)', async () => {
+    setup.generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [
+        {
+          topic: 'Beans',
+          prompts: [
+            'What is single origin?',
+            'Arabica vs robusta',
+            'Beans vs pods',
+            'Best beans 2027',
+            'Best beans for espresso',
+          ],
+          stages: ['learn', 'compare', 'compare', 'choose', 'choose'],
+        },
+      ],
+    });
+    await render();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(Array),
+      { stage: 'balanced' },
+    );
+    // The line above the list names the three stages, with what they mean behind the (i).
+    const line = container.querySelector('[data-slot="prompt-stages"]')!;
+    expect(line.textContent).toContain(
+      "Each topic's prompts cover the three steps before people buy:",
+    );
+    expect([...line.querySelectorAll('[data-stage]')].map((b) => b.textContent)).toEqual([
+      'Learn · TOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+    ]);
+    expect(line.querySelector('[aria-label="What are TOFU, MOFU and BOFU?"]')).not.toBeNull();
+    // Each prompt wears its stage, one of each first.
+    const rows = [...container.querySelectorAll('[data-slot="prompt-pick"]')];
+    expect(rows.map((row) => row.querySelector('[data-stage]')?.textContent)).toEqual([
+      'Learn · TOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+      'Compare · MOFU',
+      'Choose · BOFU',
+    ]);
+    expect(rows[2].textContent).toContain('Best beans 2027');
+  });
   it('ticks no more than the plan has room for, so no note shows until more are ticked', async () => {
     const { getPromptCapacity } = await import('@/lib/actions/prompt');
     vi.mocked(getPromptCapacity).mockResolvedValueOnce({ maxPrompts: 50, used: 40 });

@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "競合を保存できませんでした。もう一度お試しください。"
     },
     "prompts": {
+      "stagesLine": "各トピックのPromptは、購入前の3つのステップをカバーします：",
       "removeTopic": "トピックを削除",
       "newPromptPlaceholder": "新しいPromptを入力...",
       "title": "Promptを選択",

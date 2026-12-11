@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-11
@@ -98,6 +98,16 @@ On **Choose your prompts**, Ansvisor writes five starter prompts for each topic 
 Tick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.
 
 Keep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own.
+
+## Prompts for every step before people buy
+
+Each topic's prompts are written for the three steps people take before they buy, as the **Funnel stage** filter on **Visibility** names them:
+
+- **Learn · TOFU**: people learning about a need.
+- **Compare · MOFU**: people comparing options.
+- **Choose · BOFU**: people ready to pick one.
+
+Each prompt shows its stage beside it, and a line above the list names the three, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage.
 
 ## The prompt bar
 

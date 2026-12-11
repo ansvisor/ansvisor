@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Rakipler kaydedilemedi. Tekrar deneyin."
     },
     "prompts": {
+      "stagesLine": "Her konunun promptları, insanların satın almadan önceki üç adımını kapsar:",
       "removeTopic": "Konuyu kaldır",
       "newPromptPlaceholder": "Yeni prompt girin...",
       "title": "Prompt'larınızı seçin",

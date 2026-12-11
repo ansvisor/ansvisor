@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Impossible d'enregistrer les concurrents. Réessayez."
     },
     "prompts": {
+      "stagesLine": "Les Prompts de chaque sujet couvrent les trois étapes avant un achat :",
       "removeTopic": "Supprimer le thème",
       "newPromptPlaceholder": "Saisissez un nouveau prompt...",
       "title": "Choisissez vos prompts",

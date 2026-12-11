@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Kan de concurrenten niet opslaan. Probeer het opnieuw."
     },
     "prompts": {
+      "stagesLine": "De prompts van elk onderwerp dekken de drie stappen vóór een aankoop:",
       "removeTopic": "Onderwerp verwijderen",
       "newPromptPlaceholder": "Voer nieuwe prompt in...",
       "title": "Kies uw prompts",

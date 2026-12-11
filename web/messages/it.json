@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Impossibile salvare i concorrenti. Riprova."
     },
     "prompts": {
+      "stagesLine": "I prompt di ogni argomento coprono i tre passi prima di un acquisto:",
       "removeTopic": "Rimuovi argomento",
       "newPromptPlaceholder": "Inserisci un nuovo prompt...",
       "title": "Scegli i tuoi prompt",

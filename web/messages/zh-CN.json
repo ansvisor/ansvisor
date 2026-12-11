@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "无法保存竞争对手。请重试。"
     },
     "prompts": {
+      "stagesLine": "每个主题的 Prompt 覆盖购买前的三个步骤：",
       "removeTopic": "移除主题",
       "newPromptPlaceholder": "输入新 Prompt...",
       "title": "选择您的 Prompt",
