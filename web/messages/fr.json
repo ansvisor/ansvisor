@@ -17967,7 +17967,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, one {# suivi} other {# suivis}}",
-        "locationsLeft": "{count, plural, =0 {Plus aucun emplacement de Prompts sur votre forfait} one {# emplacement de Prompts restant sur votre forfait} other {# emplacements de Prompts restants sur votre forfait}}"
+        "locationsLeft": "{count, plural, =0 {Plus rien de libre sur votre forfait} one {# restant sur votre forfait} other {# restants sur votre forfait}}",
+        "locationsLeftLabel": "Ce qui reste sur votre forfait",
+        "locationsLeftTip": "Le nombre de Prompts que votre forfait peut encore suivre. Chaque Prompt compte une fois par emplacement qu'il suit. Les Prompts en pause ne comptent pas."
       },
       "tabs": {
         "prompts": "Prompts",

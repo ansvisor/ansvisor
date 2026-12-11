@@ -17963,7 +17963,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, one {# monitorato} other {# monitorati}}",
-        "locationsLeft": "{count, plural, =0 {Nessuna posizione dei prompt rimasta nel piano} one {# posizione dei prompt rimasta nel piano} other {# posizioni dei prompt rimaste nel piano}}"
+        "locationsLeft": "{count, plural, =0 {Nessun posto rimasto nel piano} one {# rimasto nel piano} other {# rimasti nel piano}}",
+        "locationsLeftLabel": "Cosa resta nel piano",
+        "locationsLeftTip": "Quanti prompt in più il piano può monitorare. Ogni prompt conta una volta per ogni posizione che monitora. I prompt in pausa non contano."
       },
       "tabs": {
         "prompts": "Prompts",

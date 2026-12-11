@@ -1532,10 +1532,19 @@ describe('the header', () => {
     expect(usagePanel()).toBeNull();
   });
 
-  it('says under the title how many are tracked, and the prompt locations left on the plan', async () => {
+  it('says under the title how many are tracked, and what is left on the plan, short, with an (i) (owner, 12 Dec 2026)', async () => {
     usageReads();
     await render(false);
-    expect(summary()?.textContent).toBe('1 tracked·40 prompt locations left on your plan');
+    const parts = [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map(
+      (el) => el.textContent,
+    );
+    expect(parts).toEqual(['1 tracked', '·40 left on your plan']);
+    // What it counts, behind the (i): no "prompt locations" in the line itself.
+    const tip = summary()!.querySelector('[data-slot="info-tip"]')!;
+    expect(tip.getAttribute('aria-label')).toBe("What's left on your plan");
+    expect(summary()!.querySelector('[data-slot="info-tip-text"]')?.textContent).toBe(
+      "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count.",
+    );
   });
 
   it('says only how many are tracked with no limit to count against', async () => {
@@ -1551,6 +1560,7 @@ describe('the header', () => {
     );
     await render(false);
     expect(summary()?.textContent).toBe('1 tracked');
+    expect(summary()?.querySelector('[data-slot="info-tip"]')).toBeNull();
   });
 
   it('holds Plan & usage and Show usage in "…", and no Manage prompts', async () => {

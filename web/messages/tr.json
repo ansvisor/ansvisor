@@ -17949,7 +17949,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# takip ediliyor}}",
-        "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı} one {Planınızda # prompt konumu kaldı} other {Planınızda # prompt konumu kaldı}}"
+        "locationsLeft": "{count, plural, =0 {Planınızda yer kalmadı} other {Planınızda # yer kaldı}}",
+        "locationsLeftLabel": "Planınızda kalan yer",
+        "locationsLeftTip": "Planınızın daha kaç prompt izleyebileceği. Her prompt, izlediği her konum için bir kez sayılır. Duraklatılan promptlar sayılmaz."
       },
       "tabs": {
         "prompts": "Prompts",

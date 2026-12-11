@@ -17929,7 +17929,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {#개 추적 중}}",
-        "locationsLeft": "{count, plural, =0 {플랜에 남은 Prompt 위치가 없습니다} other {플랜에 Prompt 위치 #개 남음}}"
+        "locationsLeft": "{count, plural, =0 {플랜에 남은 자리가 없습니다} other {플랜에 #개 남음}}",
+        "locationsLeftLabel": "플랜에 남은 자리",
+        "locationsLeftTip": "플랜에서 더 추적할 수 있는 Prompt 수입니다. 각 Prompt는 추적하는 위치마다 한 번씩 계산됩니다. 일시 중지된 Prompt는 계산되지 않습니다."
       },
       "tabs": {
         "prompts": "Prompts",

@@ -17964,7 +17964,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# getrackt}}",
-        "locationsLeft": "{count, plural, =0 {Keine Prompt-Standorte mehr in Ihrem Tarif frei} one {# Prompt-Standort in Ihrem Tarif frei} other {# Prompt-Standorte in Ihrem Tarif frei}}"
+        "locationsLeft": "{count, plural, =0 {Nichts mehr in Ihrem Tarif frei} other {# in Ihrem Tarif frei}}",
+        "locationsLeftLabel": "Was in Ihrem Tarif frei ist",
+        "locationsLeftTip": "Wie viele Prompts Ihr Tarif noch verfolgen kann. Jeder Prompt zählt einmal für jeden Standort, den er verfolgt. Pausierte Prompts zählen nicht."
       },
       "tabs": {
         "prompts": "Prompts",

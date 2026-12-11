@@ -17954,7 +17954,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# gevolgd}}",
-        "locationsLeft": "{count, plural, =0 {Geen promptlocaties meer over in uw abonnement} one {Nog # promptlocatie over in uw abonnement} other {Nog # promptlocaties over in uw abonnement}}"
+        "locationsLeft": "{count, plural, =0 {Niets meer over in uw abonnement} other {Nog # over in uw abonnement}}",
+        "locationsLeftLabel": "Wat er over is in uw abonnement",
+        "locationsLeftTip": "Hoeveel prompts uw abonnement nog kan volgen. Elke prompt telt één keer voor elke locatie die hij volgt. Gepauzeerde prompts tellen niet mee."
       },
       "tabs": {
         "prompts": "Prompts",
