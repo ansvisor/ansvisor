@@ -248,7 +248,12 @@
     "dialogTitle": "Start your plan",
     "dialogBody": "The plan starts today and its limits open at once. Your brands, prompts and results stay as they are.",
     "planLabel": "Plan",
-    "planLimits": "{prompts} prompts · {platforms} platforms",
+    "planPrice": "${price}<unit> / {interval, select, year {year} other {month}}</unit>",
+    "planPrompts": "{count} prompts",
+    "planPlatforms": "{count, plural, one {# AI platform} other {# AI platforms}}",
+    "planBrands": "{count, plural, one {# brand} other {# brands}}",
+    "yearlySave": "Yearly saves {percent}%",
+    "planDetails": "See all plan details",
     "intervalLabel": "Billing period",
     "monthly": "Monthly",
     "yearly": "Yearly",
@@ -533,13 +538,15 @@
       "settingUp": "Setting up...",
       "generatingPrompts": "Generating prompts...",
       "savingPrompts": "Saving prompts...",
-      "tipsTitle": "Topic Selection Tips",
-      "tip1Title": "5 prompts are created per topic",
-      "tip1Body": "You can select up to 10 topics, then pick the prompts to track.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More can be added anytime from the dashboard.",
-      "tip2Title": "Think like your customers",
-      "tip2Body": "Use terms your audience would search for when looking for products or services like yours.",
-      "tip3Title": "Keep it short",
-      "tip3Body": "Topics should be concise — we'll turn them into detailed prompts in the next step.",
+      "tipsTitle": "How it works",
+      "tip1Title": "Prompts sit under topics",
+      "tip1Body": "A prompt is a question people ask AI, such as ChatGPT. Ansvisor groups your prompts under topics.",
+      "tip2Title": "Pick topics for a quick start",
+      "tip2Body": "The suggested topics come ticked: keep them, untick any that don't fit or add your own. You can change them later on the Prompts page.",
+      "tip3Title": "Prompt suggestions come next",
+      "tip3Body": "Next, Ansvisor suggests five prompts for each topic and ticks some for you.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More suggestions wait on the Prompts page.",
+      "promptListTitle": "{trial, select, yes {Your free trial prompt list} other {Your prompt list}}",
+      "competitorsIntro": "We'll track how often competitors appear alongside your brand in AI answers. You can also add competitors manually here.",
       "noPrompts": "No prompts generated yet.",
       "topicSuggestFailed": "Couldn't fetch topic suggestions right now — add your own above.",
       "promptSuggestFailed": "Couldn't generate prompt suggestions right now — add your own to each topic below to continue.",
@@ -547,6 +554,7 @@
       "tryAgain": "Try again",
       "continue": "Continue",
       "looksGood": "Looks good",
+      "continueTopics": "Continue with {count, plural, one {# topic} other {# topics}}",
       "topicLoading1": "Researching topics for your brand...",
       "topicLoading2": "Analyzing your industry landscape...",
       "topicLoading3": "Identifying key themes and trends...",
@@ -578,6 +586,9 @@
       "title": "Choose your prompts",
       "intro": "Tick the questions you want to track: some from each topic come ticked. Once tracking starts, Ansvisor asks them on the AI platforms daily. Add your own under any topic.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
+      "continue": "Continue with {count, plural, one {# prompt} other {# prompts}}",
+      "meter": "{trial, select, yes {<b>{picked}</b> of {cap} prompts on your free trial} other {<b>{picked}</b> of {cap} prompts on your plan}}",
+      "left": "{count} left",
       "topicCount": "{picked} of {total} ticked",
       "selectAll": "Select all",
       "clear": "Clear",
@@ -591,10 +602,37 @@
     },
     "trackingStarts": "Next, choose how to start. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
     "saved": "Setup saved. Tracking starts {trial, select, yes {when you start the free trial or buy a plan} other {when you choose a plan}}.",
-    "trackingStartsNow": "Your plan is active. Tracking starts as soon as you finish.",
+    "trackingStartsNow": "{trial, select, yes {Your free trial plan is active.} other {Your plan is active.}} Tracking starts as soon as you finish, and the first answers arrive within minutes.",
     "finishFailed": "We couldn't finish setup. Please try again.",
     "planLapsed": "Your plan isn't active any more, so setup is paused. Choose a plan in Billing, then set up your brand.",
     "managePlan": "Manage your plan",
+    "trackingPlan": {
+      "title": "Your tracking plan",
+      "subtitle": "Builds as you go",
+      "promptsOf": "{count} of {cap}",
+      "next": "Next",
+      "upTo": "up to {cap}",
+      "ready": "Ready",
+      "firstAnswers": "First answers arrive within minutes of finishing.",
+      "platforms": "AI platforms",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day."
+    },
+    "steps": {
+      "label": "Step {current} of {total}",
+      "brand": "Brand",
+      "market": "Market",
+      "topics": "Topics",
+      "prompts": "Prompts",
+      "competitors": "Competitors",
+      "plan": "Plan"
+    },
+    "badge": {
+      "trial": "{days}-day free trial",
+      "limited": "Limited usage",
+      "limitsTitle": "Your free trial includes",
+      "fullLimits": "Start your plan any time to open its full limits.",
+      "plan": "{plan} plan"
+    },
     "start": {
       "title": "How do you want to start?",
       "intro": "{trial, select, nocard {The {days}-day free trial needs no card, and nothing is charged.} yes {With the {days}-day free trial, you add a card and nothing is charged until it ends. Cancel any time.} other {Pick a plan and add a card. Cancel any time.}} Then set up your brand, and its tracking starts.",
@@ -17205,6 +17243,7 @@
       "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself.",
       "analyzing": "Analyzing...",
       "analyzingProgress": "Analyzing {done}/{total}...",
+      "cellAnalyzingHint": "Volume and competition fill in as the analysis reaches this prompt.",
       "analysesLeft": "{remaining}/{limit} analyses left",
       "refreshing": "Refreshing...",
       "refresh": "Refresh Volumes",
@@ -17823,6 +17862,7 @@
       "labels": {
         "topic": "Topic",
         "status": "Status",
+        "platforms": "Platforms",
         "work": "Work",
         "visibility": "Visibility",
         "mentions": "Mentions",
@@ -17860,6 +17900,7 @@
       },
       "tips": {
         "status": "New: added in the last 24 hours. Active: being tracked. Paused: not tracked.",
+        "platforms": "The AI platforms this prompt is tracked on. Hover a logo for its name.",
         "work": "Your content work on this prompt.",
         "visibility": "Score from 0 to 100 over the {range}: mentions 60%, citations 25%, position 15%.",
         "mentions": "How often AI answers named your brand over the {range}.",
@@ -18495,6 +18536,8 @@
       "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · coverage {rate}% ({visible}/{runs} runs)",
       "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor} · coverage {rate}% ({visible}/{runs} runs)",
       "viewPositions": "View positions for {prompt}",
+      "morePlatforms": "+{count} more",
+      "morePlatformsLabel": "Also tracked on: {names}",
       "seePositions": "See positions",
       "selectRow": "Select {prompt}",
       "waitForSelected": "Wait for the selected prompts",
@@ -23692,50 +23735,62 @@
     "options": {
       "shelf": {
         "name": "Get onto AI shopping shelves",
+        "short": "AI shopping",
         "about": "When people ask AI what to buy, it shows a shelf of products. Get your products onto it."
       },
       "category": {
         "name": "Win the category questions",
+        "short": "Category",
         "about": "Be the store AI names when people ask about a category, not one product."
       },
       "rival": {
         "name": "Beat your rival",
+        "short": "Beat rival",
         "about": "Close the gap on the prompts where a competitor is just ahead of you."
       },
       "compare": {
         "name": "Stand out in comparisons",
+        "short": "Comparisons",
         "about": "Be the answer when people ask AI to compare you with others or to name alternatives."
       },
       "lists": {
         "name": "Get onto the \"best\" lists and guides",
+        "short": "Best lists",
         "about": "AI builds its \"best tools\" answers from lists and guides. Be on them."
       },
       "demand": {
         "name": "Turn AI visits into demos and sign-ups",
+        "short": "Demos & sign-ups",
         "about": "Send the people AI brings to your site on to your demo and sign-up pages."
       },
       "recommend": {
         "name": "Be first in recommendation questions",
+        "short": "Recommendations",
         "about": "Be the one AI names first when people ask who to choose."
       },
       "trust": {
         "name": "Strengthen your trust signals",
+        "short": "Trust signals",
         "about": "Make what AI says about you more positive, from the sources it reads."
       },
       "consumer_rival": {
         "name": "Beat your rival",
+        "short": "Beat rival",
         "about": "Close the gap on the prompts where a competitor is just ahead of you."
       },
       "best": {
         "name": "Get onto the \"best app\" lists",
+        "short": "Best-app lists",
         "about": "Be on the lists AI reads when people ask for the best app for something."
       },
       "features": {
         "name": "Answer feature questions with your pages",
+        "short": "Feature answers",
         "about": "Have a page AI can quote for each feature people ask about."
       },
       "alt": {
         "name": "Be the alternative to a rival app",
+        "short": "Alternative",
         "about": "Be the answer when people ask AI for an alternative to a competitor."
       }
     },

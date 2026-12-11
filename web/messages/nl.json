@@ -248,7 +248,12 @@
     "dialogTitle": "Uw abonnement starten",
     "dialogBody": "Het abonnement begint vandaag en de limieten worden direct vrijgegeven. Uw merken, Prompts en resultaten blijven zoals ze zijn.",
     "planLabel": "Abonnement",
-    "planLimits": "{prompts} Prompts · {platforms} platforms",
+    "planPrice": "${price}<unit> / {interval, select, year {jaar} other {maand}}</unit>",
+    "planPrompts": "{count} Prompts",
+    "planPlatforms": "{count, plural, one {# AI-platform} other {# AI-platforms}}",
+    "planBrands": "{count, plural, one {# merk} other {# merken}}",
+    "yearlySave": "Jaarlijks {percent}% besparen",
+    "planDetails": "Alle plandetails bekijken",
     "intervalLabel": "Factureringsperiode",
     "monthly": "Maandelijks",
     "yearly": "Jaarlijks",
@@ -532,13 +537,15 @@
       "settingUp": "Instellen...",
       "generatingPrompts": "Prompts genereren...",
       "savingPrompts": "Prompts opslaan...",
-      "tipsTitle": "Tips voor het selecteren van onderwerpen",
-      "tip1Title": "Er worden 5 prompts per onderwerp gemaakt",
-      "tip1Body": "U kunt maximaal 10 onderwerpen selecteren en daarna de Prompts kiezen die u wilt volgen.{limit, select, known { Uw abonnement volgt maximaal {prompts} Prompts.} other {}} Meer kunnen op elk moment worden toegevoegd vanuit het dashboard.",
-      "tip2Title": "Denk als uw klanten",
-      "tip2Body": "Gebruik termen die uw doelgroep zou zoeken bij het vinden van producten of diensten zoals die van u.",
-      "tip3Title": "Houd het kort",
-      "tip3Body": "Onderwerpen moeten beknopt zijn — we zetten ze in de volgende stap om in gedetailleerde prompts.",
+      "tipsTitle": "Zo werkt het",
+      "tip1Title": "Prompts vallen onder onderwerpen",
+      "tip1Body": "Een Prompt is een vraag die mensen aan AI stellen, zoals ChatGPT. Ansvisor groepeert uw Prompts per onderwerp.",
+      "tip2Title": "Kies onderwerpen voor een snelle start",
+      "tip2Body": "De voorgestelde onderwerpen zijn al aangevinkt: houd ze, vink uit wat niet past of voeg uw eigen toe. U kunt ze later wijzigen op de pagina Prompts.",
+      "tip3Title": "Daarna: voorgestelde Prompts",
+      "tip3Body": "In de volgende stap stelt Ansvisor vijf Prompts per onderwerp voor en vinkt er een paar voor u aan.{limit, select, known { Uw abonnement volgt maximaal {prompts} Prompts.} other {}} Meer suggesties wachten op de pagina Prompts.",
+      "promptListTitle": "{trial, select, yes {Uw Prompt-lijst voor de gratis proefperiode} other {Uw Prompt-lijst}}",
+      "competitorsIntro": "We volgen hoe vaak concurrenten naast uw merk verschijnen in AI-antwoorden. U kunt concurrenten hier ook zelf toevoegen.",
       "noPrompts": "Nog geen prompts gegenereerd.",
       "topicSuggestFailed": "Kon op dit moment geen onderwerpsuggesties ophalen — voeg hierboven uw eigen onderwerpen toe.",
       "promptSuggestFailed": "Kon op dit moment geen promptsuggesties genereren — voeg hieronder uw eigen prompts toe aan elk onderwerp om door te gaan.",
@@ -546,6 +553,7 @@
       "tryAgain": "Opnieuw proberen",
       "continue": "Doorgaan",
       "looksGood": "Ziet er goed uit",
+      "continueTopics": "Doorgaan met {count, plural, one {# onderwerp} other {# onderwerpen}}",
       "topicLoading1": "Onderwerpen onderzoeken voor uw merk...",
       "topicLoading2": "Uw branchelandschap analyseren...",
       "topicLoading3": "Belangrijke thema's en trends identificeren...",
@@ -577,6 +585,9 @@
       "title": "Kies uw prompts",
       "intro": "Vink de vragen aan die u wilt volgen: per onderwerp zijn er al enkele aangevinkt. Zodra het volgen start, stelt Ansvisor ze dagelijks op de AI-platforms. Voeg gerust uw eigen vragen toe onder elk onderwerp.",
       "count": "{picked} van {total, plural, one {# prompt} other {# prompts}} aangevinkt",
+      "continue": "Doorgaan met {count, plural, one {# prompt} other {# prompts}}",
+      "meter": "{trial, select, yes {<b>{picked}</b> van {cap} prompts in uw gratis proefperiode} other {<b>{picked}</b> van {cap} prompts in uw plan}}",
+      "left": "nog {count}",
       "topicCount": "{picked} van {total} aangevinkt",
       "selectAll": "Alles aanvinken",
       "clear": "Alles uitvinken",
@@ -590,10 +601,37 @@
     },
     "trackingStarts": "Kies vervolgens hoe u wilt starten. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
     "saved": "Instellingen opgeslagen. Het volgen start {trial, select, yes {wanneer u de gratis proefperiode start of een abonnement aanschaft} other {wanneer u een abonnement kiest}}.",
-    "trackingStartsNow": "Uw abonnement is actief. Het volgen start zodra u klaar bent.",
+    "trackingStartsNow": "{trial, select, yes {Uw gratis proefperiode is actief.} other {Uw abonnement is actief.}} Het volgen start zodra u klaar bent en de eerste antwoorden komen binnen enkele minuten binnen.",
     "finishFailed": "We konden de configuratie niet afronden. Probeer het opnieuw.",
     "planLapsed": "Uw abonnement is niet meer actief, waardoor de configuratie is gepauzeerd. Kies een abonnement onder Facturatie en stel vervolgens uw merk in.",
     "managePlan": "Uw abonnement beheren",
+    "trackingPlan": {
+      "title": "Uw trackingplan",
+      "subtitle": "Vult zich stap voor stap",
+      "promptsOf": "{count} van {cap}",
+      "next": "Volgende",
+      "upTo": "tot {cap}",
+      "ready": "Klaar",
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
+      "platforms": "AI-platforms",
+      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag."
+    },
+    "steps": {
+      "label": "Stap {current} van {total}",
+      "brand": "Merk",
+      "market": "Markt",
+      "topics": "Onderwerpen",
+      "prompts": "Prompts",
+      "competitors": "Concurrenten",
+      "plan": "Abonnement"
+    },
+    "badge": {
+      "trial": "Gratis proefperiode van {days} dagen",
+      "limited": "Beperkt gebruik",
+      "limitsTitle": "Uw gratis proefperiode bevat",
+      "fullLimits": "Start uw abonnement wanneer u wilt om alle limieten te openen.",
+      "plan": "Abonnement {plan}"
+    },
     "start": {
       "title": "Hoe wilt u starten?",
       "intro": "{trial, select, nocard {Voor de gratis proefperiode van {days} dagen is geen betaalkaart nodig en wordt er niets in rekening gebracht.} yes {Bij de gratis proefperiode van {days} dagen voegt u een betaalkaart toe en wordt er niets in rekening gebracht tot deze afloopt. Altijd opzegbaar.} other {Kies een abonnement en voeg een betaalkaart toe. Altijd opzegbaar.}} Stel vervolgens uw merk in en het volgen begint.",
@@ -17592,6 +17630,7 @@
       "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau.",
       "analyzing": "Analyseren...",
       "analyzingProgress": "Analyseren {done}/{total}...",
+      "cellAnalyzingHint": "Volume en concurrentie verschijnen zodra de analyse deze Prompt bereikt.",
       "analysesLeft": "Nog {remaining}/{limit} analyses",
       "refreshing": "Vernieuwen...",
       "refresh": "Volumes vernieuwen",
@@ -18210,6 +18249,7 @@
       "labels": {
         "topic": "Onderwerp",
         "status": "Status",
+        "platforms": "Platforms",
         "work": "Werk",
         "visibility": "Zichtbaarheid",
         "mentions": "Vermeldingen",
@@ -18247,6 +18287,7 @@
       },
       "tips": {
         "status": "Nieuw: toegevoegd in de afgelopen 24 uur. Actief: wordt gevolgd. Gepauzeerd: wordt niet gevolgd.",
+        "platforms": "De AI-platforms waarop deze Prompt wordt gevolgd. Beweeg over een logo voor de naam.",
         "work": "Uw contentwerkzaamheden voor deze prompt.",
         "visibility": "Score van 0 tot 100 over het {range}: vermeldingen 60%, citaten 25%, positie 15%.",
         "mentions": "Hoe vaak AI-antwoorden uw merk noemden over het {range}.",
@@ -18882,6 +18923,8 @@
       "visibilityTitle": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · dekking {rate}% ({visible}/{runs} runs)",
       "visibilityTitleFactor": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · positiefactor {factor} · dekking {rate}% ({visible}/{runs} runs)",
       "viewPositions": "Posities voor {prompt} bekijken",
+      "morePlatforms": "+{count} meer",
+      "morePlatformsLabel": "Ook gevolgd op: {names}",
       "seePositions": "Posities bekijken",
       "selectRow": "{prompt} selecteren",
       "waitForSelected": "Wacht op de geselecteerde Prompts",
@@ -24074,50 +24117,62 @@
     "options": {
       "shelf": {
         "name": "In de AI-shoppingschappen komen",
+        "short": "AI-shopping",
         "about": "Als mensen AI vragen wat ze moeten kopen, toont die een schap met producten. Zorg dat uw producten daarop staan."
       },
       "category": {
         "name": "De categorievragen winnen",
+        "short": "Categorie",
         "about": "Wees de winkel die AI noemt als mensen naar een categorie vragen, niet naar één product."
       },
       "rival": {
         "name": "Uw rivaal verslaan",
+        "short": "Rivaal verslaan",
         "about": "Dicht de kloof bij de prompts waar een concurrent net voor u staat."
       },
       "compare": {
         "name": "Opvallen in vergelijkingen",
+        "short": "Vergelijkingen",
         "about": "Wees het antwoord als mensen AI vragen u met anderen te vergelijken of alternatieven te noemen."
       },
       "lists": {
         "name": "In de \"beste\"-lijsten en gidsen komen",
+        "short": "Beste lijsten",
         "about": "AI bouwt zijn \"beste tools\"-antwoorden op uit lijsten en gidsen. Sta erop."
       },
       "demand": {
         "name": "AI-bezoeken omzetten in demo's en aanmeldingen",
+        "short": "Demo's en aanmeldingen",
         "about": "Stuur de mensen die AI naar uw site brengt door naar uw demo- en aanmeldpagina's."
       },
       "recommend": {
         "name": "De eerste zijn bij aanbevelingsvragen",
+        "short": "Aanbevelingen",
         "about": "Wees degene die AI als eerste noemt als mensen vragen wie ze moeten kiezen."
       },
       "trust": {
         "name": "Uw vertrouwenssignalen versterken",
+        "short": "Vertrouwen",
         "about": "Maak wat AI over u zegt positiever, vanuit de bronnen die het leest."
       },
       "consumer_rival": {
         "name": "Uw rivaal verslaan",
+        "short": "Rivaal verslaan",
         "about": "Dicht de kloof bij de prompts waar een concurrent net voor u staat."
       },
       "best": {
         "name": "In de \"beste app\"-lijsten komen",
+        "short": "Beste apps",
         "about": "Sta op de lijsten die AI leest als mensen naar de beste app voor iets vragen."
       },
       "features": {
         "name": "Functievragen beantwoorden met uw pagina's",
+        "short": "Functies",
         "about": "Heb voor elke functie waar naar gevraagd wordt een pagina die AI kan citeren."
       },
       "alt": {
         "name": "Het alternatief voor een rivaliserende app zijn",
+        "short": "Alternatief",
         "about": "Wees het antwoord als mensen AI om een alternatief voor een concurrent vragen."
       }
     },

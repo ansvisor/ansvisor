@@ -248,7 +248,12 @@
     "dialogTitle": "开始您的方案",
     "dialogBody": "方案今天开始，其额度立即开放。您的品牌、Prompt 和结果保持不变。",
     "planLabel": "方案",
-    "planLimits": "{prompts} 个 Prompt · {platforms} 个平台",
+    "planPrice": "${price}<unit> / {interval, select, year {年} other {月}}</unit>",
+    "planPrompts": "{count} 个 Prompt",
+    "planPlatforms": "{count} 个 AI 平台",
+    "planBrands": "{count} 个品牌",
+    "yearlySave": "按年付费节省 {percent}%",
+    "planDetails": "查看所有套餐详情",
     "intervalLabel": "计费周期",
     "monthly": "按月付费",
     "yearly": "按年付费",
@@ -532,13 +537,15 @@
       "settingUp": "正在设置...",
       "generatingPrompts": "正在生成 Prompt...",
       "savingPrompts": "正在保存 Prompt...",
-      "tipsTitle": "主题选择提示",
-      "tip1Title": "每个主题将创建 5 个 Prompt",
-      "tip1Body": "最多可选择 10 个主题，然后选择要跟踪的 Prompt。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}您可以随时在控制面板中添加更多。",
-      "tip2Title": "像客户一样思考",
-      "tip2Body": "使用受众在寻找与您类似的产品或服务时会搜索的词汇。",
-      "tip3Title": "保持简短",
-      "tip3Body": "主题应简明扼要——我们将在下一步中把它们转化为详细的 Prompt。",
+      "tipsTitle": "运作方式",
+      "tip1Title": "Prompt 按主题归类",
+      "tip1Body": "Prompt 是人们向 ChatGPT 等 AI 提出的问题。Ansvisor 会把您的 Prompt 按主题归类。",
+      "tip2Title": "选择主题，快速开始",
+      "tip2Body": "建议的主题已默认勾选：可以保留，取消不合适的，或添加您自己的主题。之后可在 Prompts 页面更改。",
+      "tip3Title": "接下来是 Prompt 建议",
+      "tip3Body": "下一步，Ansvisor 会为每个主题建议 5 个 Prompt，并为您勾选其中一部分。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}更多建议可在 Prompts 页面查看。",
+      "promptListTitle": "{trial, select, yes {您的免费试用 Prompt 列表} other {您的 Prompt 列表}}",
+      "competitorsIntro": "我们会跟踪竞争对手在 AI 回答中与您的品牌一同出现的频率。您也可以在此手动添加竞争对手。",
       "noPrompts": "尚未生成 Prompt。",
       "topicSuggestFailed": "目前无法获取主题建议——请在上方自行添加。",
       "promptSuggestFailed": "目前无法生成 Prompt 建议——请在下方为每个主题自行添加以继续。",
@@ -546,6 +553,7 @@
       "tryAgain": "重试",
       "continue": "继续",
       "looksGood": "看起来不错",
+      "continueTopics": "包含 {count, plural, other {# 个主题}}并继续",
       "topicLoading1": "正在为您的品牌研究主题...",
       "topicLoading2": "正在分析您的行业格局...",
       "topicLoading3": "正在识别核心主题与趋势...",
@@ -577,6 +585,9 @@
       "title": "选择您的 Prompt",
       "intro": "勾选您想要跟踪的问题：每个主题下已预先勾选部分问题。跟踪启动后，Ansvisor 将每天在各大 AI 平台上提问这些问题。您也可以在任何主题下添加自定义问题。",
       "count": "已勾选 {picked} / {total, plural, other {# 个 Prompt}}",
+      "continue": "包含 {count, plural, other {# 个 Prompt}}并继续",
+      "meter": "{trial, select, yes {免费试用 {cap} 个 Prompt 中的 <b>{picked}</b> 个} other {方案 {cap} 个 Prompt 中的 <b>{picked}</b> 个}}",
+      "left": "剩余 {count} 个",
       "topicCount": "已勾选 {picked} / {total} 个",
       "selectAll": "全选",
       "clear": "全部取消",
@@ -590,10 +601,37 @@
     },
     "trackingStarts": "接下来，请选择开始方式。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
     "saved": "设置已保存。跟踪将在{trial, select, yes {您开启免费试用或购买方案时} other {您选择方案时}}开始。",
-    "trackingStartsNow": "您的方案已生效。设置完成后将立即开始跟踪。",
+    "trackingStartsNow": "{trial, select, yes {您的免费试用方案已生效。} other {您的方案已生效。}}设置完成后将立即开始跟踪，几分钟内即可收到首批回答。",
     "finishFailed": "未能完成设置。请重试。",
     "planLapsed": "您的方案已失效，设置已暂停。请在“账单”中选择一个方案，然后设置您的品牌。",
     "managePlan": "管理您的方案",
+    "trackingPlan": {
+      "title": "您的跟踪计划",
+      "subtitle": "随步骤逐步完成",
+      "promptsOf": "{count}/{cap}",
+      "next": "下一步",
+      "upTo": "最多 {cap} 个",
+      "ready": "已就绪",
+      "firstAnswers": "完成后几分钟内即可收到首批回答。",
+      "platforms": "AI 平台",
+      "answers": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。"
+    },
+    "steps": {
+      "label": "第 {current} 步，共 {total} 步",
+      "brand": "品牌",
+      "market": "市场",
+      "topics": "主题",
+      "prompts": "Prompt",
+      "competitors": "竞争对手",
+      "plan": "方案"
+    },
+    "badge": {
+      "trial": "{days} 天免费试用",
+      "limited": "用量有限",
+      "limitsTitle": "您的免费试用包含",
+      "fullLimits": "随时开始您的方案，即可解锁全部额度。",
+      "plan": "{plan} 方案"
+    },
     "start": {
       "title": "您想如何开始？",
       "intro": "{trial, select, nocard {{days} 天免费试用无需绑定卡片，也不会扣费。} yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。随时可以取消。} other {选择方案并绑定卡片。随时可以取消。}}然后设置您的品牌，即可启动跟踪。",
@@ -17540,6 +17578,7 @@
       "opportunityLevelTip": "根据预估 AI 搜索量评定的机会等级：高 = 每月 {high}+ 次，中 = 每月 {min}–{high} 次。低置信度的估算值本身不分配等级。",
       "analyzing": "正在分析...",
       "analyzingProgress": "正在分析 {done}/{total}...",
+      "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示搜索量和竞争度。",
       "analysesLeft": "剩余分析 {remaining}/{limit} 次",
       "refreshing": "正在刷新...",
       "refresh": "刷新搜索量",
@@ -18158,6 +18197,7 @@
       "labels": {
         "topic": "主题",
         "status": "状态",
+        "platforms": "平台",
         "work": "工作",
         "visibility": "可见度",
         "mentions": "提及次数",
@@ -18195,6 +18235,7 @@
       },
       "tips": {
         "status": "新增：过去 24 小时内添加。活跃：正在跟踪。已暂停：未跟踪。",
+        "platforms": "跟踪此 Prompt 的 AI 平台。将鼠标悬停在标志上可查看名称。",
         "work": "您针对此 Prompt 的内容优化工作。",
         "visibility": "{range} 内从 0 到 100 的得分：提及占 60%，引用占 25%，排名占 15%。",
         "mentions": "{range} 内 AI 回答提及您品牌的频次。",
@@ -18830,6 +18871,8 @@
       "visibilityTitle": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
       "visibilityTitleFactor": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 位置系数 {factor} · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
       "viewPositions": "查看{prompt}的排名位置",
+      "morePlatforms": "+{count} 个",
+      "morePlatformsLabel": "也在以下平台追踪：{names}",
       "seePositions": "查看排名位置",
       "selectRow": "选择{prompt}",
       "waitForSelected": "请等待所选 Prompt 完成",
@@ -24022,50 +24065,62 @@
     "options": {
       "shelf": {
         "name": "登上 AI 购物货架",
+        "short": "AI 购物",
         "about": "当人们问 AI 该买什么时，它会展示一排商品。让您的商品出现在其中。"
       },
       "category": {
         "name": "赢得品类问题",
+        "short": "品类",
         "about": "当人们问的是某个品类而不是某件商品时，成为 AI 点名的那家店。"
       },
       "rival": {
         "name": "超越您的对手",
+        "short": "超越对手",
         "about": "缩小在竞争对手略微领先的 Prompts 上的差距。"
       },
       "compare": {
         "name": "在对比中脱颖而出",
+        "short": "对比",
         "about": "当人们让 AI 把您与其他品牌对比或列出替代选择时，成为答案。"
       },
       "lists": {
         "name": "登上“最佳”榜单和指南",
+        "short": "最佳榜单",
         "about": "AI 会根据榜单和指南生成“最佳工具”的回答。让自己出现在其中。"
       },
       "demand": {
         "name": "把 AI 访问转化为演示申请和注册",
+        "short": "演示与注册",
         "about": "把 AI 带到您网站的人引导到演示和注册页面。"
       },
       "recommend": {
         "name": "在推荐类问题中排第一",
+        "short": "推荐",
         "about": "当人们问该选谁时，成为 AI 第一个点名的那个。"
       },
       "trust": {
         "name": "加强您的信任信号",
+        "short": "信任",
         "about": "通过 AI 读取的来源，让 AI 对您的评价更加正面。"
       },
       "consumer_rival": {
         "name": "超越您的对手",
+        "short": "超越对手",
         "about": "缩小在竞争对手略微领先的 Prompts 上的差距。"
       },
       "best": {
         "name": "登上“最佳应用”榜单",
+        "short": "最佳应用",
         "about": "出现在 AI 在人们询问某类用途的最佳应用时会读取的榜单中。"
       },
       "features": {
         "name": "用您的页面回答功能问题",
+        "short": "功能",
         "about": "为人们询问的每项功能准备一个 AI 可以引用的页面。"
       },
       "alt": {
         "name": "成为竞品应用的替代选择",
+        "short": "替代方案",
         "about": "当人们让 AI 推荐某个竞争对手的替代品时，成为答案。"
       }
     },

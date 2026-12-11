@@ -1,11 +1,11 @@
 ---
 title: Switch between light and dark mode
 route: /dashboard
-keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
+keywords: [theme during setup, dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
 synonyms: [change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -55,7 +55,7 @@ Every dialog has the same shape: a title, one sentence on what happens, and **Ca
 
 The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.
 
-While you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.
+During setup, before the main menu is there, a sun and moon switch sits in the top-right corner, beside **Sign out**.
 
 Your choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch.
 

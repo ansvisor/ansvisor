@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chargeToday, dollars } from './start-plan-dialog';
+import { chargeToday, dollars, yearlySavingPercent } from './start-plan-dialog';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -21,5 +21,13 @@ describe('dollars', () => {
     expect(dollars(49)).toBe('49');
     expect(dollars(24.5)).toBe('24.50');
     expect(dollars(2390)).toBe('2,390');
+  });
+});
+
+describe('yearlySavingPercent', () => {
+  it('says what a year saves on twelve months, in whole percent', () => {
+    // 470 against 12 × 49 = 588; 2,390 against 12 × 249 = 2,988.
+    expect(yearlySavingPercent('starter')).toBe(20);
+    expect(yearlySavingPercent('growth')).toBe(20);
   });
 });
