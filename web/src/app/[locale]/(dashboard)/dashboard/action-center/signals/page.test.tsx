@@ -200,6 +200,28 @@ describe('what the page says about its signals', () => {
   });
 });
 
+describe("the list's card (owner, 11 Dec 2026)", () => {
+  const SEARCH = messages.actionCenter.signalsPage.filters.search;
+
+  it('holds the categories, filters and search above the rows, as Actions does', async () => {
+    await render();
+    const card = container.querySelector('[data-slot="signals-list"]')!;
+    expect(card).not.toBeNull();
+    const toolbar = card.querySelector('[data-slot="signals-toolbar"]')!;
+    expect(card.firstElementChild).toBe(toolbar);
+    // The category chips, the four filters and the search, all on the card.
+    expect(toolbar.textContent).toContain(messages.actionCenter.signalsPage.allSignals);
+    expect(toolbar.querySelectorAll('[data-slot="select-trigger"]').length).toBe(4);
+    expect(toolbar.querySelector(`input[placeholder="${SEARCH}"]`)).not.toBeNull();
+  });
+
+  it('keeps the card when nothing matches, saying so under the filters', async () => {
+    await render('/dashboard/action-center/signals?q=nothing%20like%20this');
+    const card = container.querySelector('[data-slot="signals-list"]')!;
+    expect(card.textContent).toContain(messages.actionCenter.signalsPage.noResults);
+  });
+});
+
 /**
  * The redesign's header: one title for the Action Center with this tab's
  * line under it, and at the tabs' right the date range and Export CSV, an
