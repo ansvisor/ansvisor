@@ -4091,6 +4091,8 @@
       "route": "/dashboard/content",
       "keywords": [
         "content opportunities",
+        "filters stay in view",
+        "scroll the list",
         "opportunity score",
         "impact",
         "visibility gap",
@@ -4138,7 +4140,7 @@
         },
         {
           "heading": "Filter, sort and export",
-          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see."
+          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.\n- Archived opportunities stay hidden unless you filter to them.\n- Rows scroll inside the card, so the search and filters stay in view.\n- Most filters and the order stay in the address, so a link opens the same view; topic and search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity matching the filters and search, not only the page you see."
         },
         {
           "heading": "Quick actions on a row",

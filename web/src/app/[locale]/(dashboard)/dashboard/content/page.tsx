@@ -1848,8 +1848,11 @@ export default function ContentPage() {
                 <>
                   {/* Below this width the table scrolls sideways rather than
                       squeezing the action titles out of sight; 1024px still fits
-                      it with the sidebar open. */}
-                  <Table className="min-w-[720px] table-fixed">
+                      it with the sidebar open. The rows scroll inside the card
+                      under a header that stays, so the search and filters above
+                      stay in view down the list, as on Content Plan (owner,
+                      12 Dec 2026). */}
+                  <Table stickyHeader scrollHint className="min-w-[720px] table-fixed">
                     <TableHeader>
                       <TableRow>
                         {/* Every bulk action is for admins and managers, so the others

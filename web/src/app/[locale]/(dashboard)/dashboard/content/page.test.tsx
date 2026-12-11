@@ -533,6 +533,23 @@ describe('the Impact column (owner, 10 Dec 2026)', () => {
   });
 });
 
+describe('the search and filters stay in view (owner, 12 Dec 2026)', () => {
+  it('scrolls the rows inside the card under a header that stays, below the filters', async () => {
+    await render(false);
+    const scroller = container.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(scroller.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+    // The search and the filters sit on the same card, above the rows.
+    const card = scroller.closest('[data-tour="content"]')!;
+    const search = card.querySelector('input[placeholder="Search opportunities"]')!;
+    expect(search).not.toBeNull();
+    expect(
+      search.compareDocumentPosition(scroller) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+});
+
 describe('Content Opportunities on an active plan', () => {
   it('runs the actions', async () => {
     await render(false);
