@@ -120,6 +120,26 @@ describe('POST /api/prompts/from-topics', () => {
     expect(system()).toMatch(/IMPORTANT: All prompts MUST be written in Turkish\.$/);
   });
 
+  it("says which of a store's prompts are buying questions, each once and in range", async () => {
+    const prompts = Array.from({ length: 5 }, (_, i) => `Polo yaka tişört sorusu numara ${i}`);
+    generateObject.mockResolvedValue({
+      object: { topicPrompts: [{ topic: 'Polo yaka tişört', prompts, buying: [3, 1, 3, 7] }] },
+    });
+
+    const res = await fromTopics({ siteType: 'ecommerce' });
+    const { topicPrompts } = await res.json();
+    expect(topicPrompts[0].buying).toEqual([1, 3]);
+    expect(system()).toContain('In "buying", list the 0-based positions');
+    const { schema } = generateObject.mock.calls[0][0];
+    expect(schema.safeParse({ topicPrompts: [{ topic: 'x', prompts }] }).success).toBe(false);
+  });
+
+  it('writes no buying positions for another kind of site', async () => {
+    const res = await fromTopics({ siteType: 'b2b' });
+    const { topicPrompts } = await res.json();
+    expect(topicPrompts[0]).not.toHaveProperty('buying');
+  });
+
   it('keeps the rules as they were for another kind of site, or none', async () => {
     await fromTopics({ siteType: 'b2b' });
     await fromTopics({});
@@ -180,7 +200,10 @@ Return the exact topic names as provided above.`);
     expect(system()).toContain('Generate exactly 25 search prompts per topic');
     expect(system()).toContain("at least 10 of each topic's 25 prompts must be BUYING questions");
     expect(userPrompt()).toContain('Generate 25 search prompts for each of these topics:');
-    const answer = (n) => ({ topicPrompts: [{ topic: 'Polo yaka tişört', prompts: prompts(n) }] });
+    // A store's answer says its buying questions too, by position among the 25.
+    const answer = (n) => ({
+      topicPrompts: [{ topic: 'Polo yaka tişört', prompts: prompts(n), buying: [0, 24] }],
+    });
     expect(schema().safeParse(answer(25)).success).toBe(true);
     expect(schema().safeParse(answer(5)).success).toBe(false);
   });
@@ -237,6 +260,32 @@ Return the exact topic names as provided above.`);
     expect(await res.json()).toEqual({
       topicPrompts: [{ topic: 'Polo yaka tişört', prompts: ['Polo yaka tişört nasıl yıkanır'] }],
     });
+  });
+
+  it('asks a store’s buying positions over the count, and keeps them on their prompts as repeats go', async () => {
+    tracked({
+      topics: [{ id: 't1', name: 'Polo yaka tişört' }],
+      prompts: [{ text: 'En iyi polo yaka tişört markaları', topic_id: 't1' }],
+    });
+    const written = prompts(10);
+    written[0] = 'EN İYİ POLO YAKA TİŞÖRT MARKALARI?';
+    generateObject.mockResolvedValue({
+      object: {
+        topicPrompts: [{ topic: 'Polo yaka tişört', prompts: written, buying: [0, 3, 9, 9, 12] }],
+      },
+    });
+    const res = await fromTopics({ count: 10, brandId: BRAND, siteType: 'ecommerce' });
+    const { topicPrompts } = await res.json();
+    // The first repeated a tracked prompt: the rest move up one place, and so do their positions.
+    expect(topicPrompts[0].prompts).toEqual(written.slice(1));
+    expect(topicPrompts[0].buying).toEqual([2, 8]);
+    expect(system()).toContain("at least 4 of each topic's 10 prompts must be BUYING questions");
+    expect(system()).toContain('In "buying", list the 0-based positions');
+    const answer = (buying) => ({
+      topicPrompts: [{ topic: 'Polo yaka tişört', prompts: prompts(10), buying }],
+    });
+    expect(schema().safeParse(answer([9])).success).toBe(true);
+    expect(schema().safeParse(answer([10])).success).toBe(false);
   });
 
   it('writes no context for a brand whose topics track nothing yet', async () => {

@@ -11,8 +11,9 @@ const schemaSource = readFileSync(
 
 describe('topic prompt examples', () => {
   it('keeps every documented example within the prompt schema bounds', () => {
+    // One topic's prompts, shared by the plain and the store's schema.
     const schema = schemaSource.match(
-      /function topicPromptSchema[\s\S]*?prompts: z\.array\(z\.string\(\)\.min\((\d+)\)\.max\((\d+)\)/,
+      /function topicPrompt\(count\)[\s\S]*?prompts: z\.array\(z\.string\(\)\.min\((\d+)\)\.max\((\d+)\)/,
     );
     expect(schema).not.toBeNull();
     const bounds = { min: Number(schema[1]), max: Number(schema[2]) };

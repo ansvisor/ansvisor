@@ -54,16 +54,48 @@ export const topicPromptsBodySchema = promptsFromTopicsSchema
     },
   );
 
-/** The model's answer: `count` prompts for each topic. */
-export function topicPromptSchema(count = DEFAULT_TOPIC_PROMPT_COUNT) {
+/** One topic's prompts in the model's answer: `count` of them. */
+function topicPrompt(count) {
+  return z.object({
+    topic: z.string(),
+    prompts: z.array(z.string().min(30).max(100)).length(count),
+  });
+}
+
+/**
+ * The model's answer: `count` prompts for each topic. An online store's
+ * (`store`) also says which of each topic's prompts are buying questions,
+ * by their 0-based positions, so the Suggestions tab's discover card can
+ * mark them "Buying" (topic suggestions mockup, 2026-12-11).
+ */
+export function topicPromptSchema(count = DEFAULT_TOPIC_PROMPT_COUNT, { store = false } = {}) {
+  const one = topicPrompt(count);
   return z.object({
     topicPrompts: z.array(
-      z.object({
-        topic: z.string(),
-        prompts: z.array(z.string().min(30).max(100)).length(count),
-      }),
+      store
+        ? one.extend({
+            buying: z
+              .array(
+                z
+                  .number()
+                  .int()
+                  .min(0)
+                  .max(count - 1),
+              )
+              .max(count)
+              .describe("0-based positions in this topic's prompts of the BUYING questions"),
+          })
+        : one,
     ),
   });
+}
+
+/** The buying positions the model gave, each once and within the topic's `count` prompts. */
+export function buyingPositions(buying, count) {
+  if (!Array.isArray(buying)) return [];
+  return [...new Set(buying)]
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < count)
+    .sort((a, b) => a - b);
 }
 
 /**
@@ -90,23 +122,28 @@ const topicKey = (name) =>
 
 /**
  * The prompts written, without those that repeat a tracked prompt or one
- * written before them in the same answer; `dropped` counts them.
+ * written before them in the same answer; `dropped` counts them. A store's
+ * `buying` positions follow their prompts to where they are kept.
  */
 export function dropRepeats(topicPrompts, trackedTexts) {
   const seen = new Set(trackedTexts.map(promptRepeatKey).filter(Boolean));
   let dropped = 0;
-  const groups = topicPrompts.map((group) => ({
-    ...group,
-    prompts: group.prompts.filter((text) => {
+  const groups = topicPrompts.map((group) => {
+    const buying = Array.isArray(group.buying) ? new Set(group.buying) : null;
+    const prompts = [];
+    const keptBuying = [];
+    group.prompts.forEach((text, i) => {
       const key = promptRepeatKey(text);
       if (!key || seen.has(key)) {
         dropped += 1;
-        return false;
+        return;
       }
       seen.add(key);
-      return true;
-    }),
-  }));
+      if (buying?.has(i)) keptBuying.push(prompts.length);
+      prompts.push(text);
+    });
+    return buying ? { ...group, prompts, buying: keptBuying } : { ...group, prompts };
+  });
   return { topicPrompts: groups, dropped };
 }
 

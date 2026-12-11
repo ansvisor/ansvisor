@@ -5566,7 +5566,11 @@
         "generate by topic",
         "edit suggestion",
         "regenerate prompts",
-        "suggestion language"
+        "suggestion language",
+        "discover new areas",
+        "new topics",
+        "new prompts",
+        "get prompt ideas"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5591,8 +5595,16 @@
           "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
         },
         {
+          "heading": "Label colours",
+          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents**, the volume and the goal labels, such as **Capture demand**, stay plain."
+        },
+        {
           "heading": "Your data sources",
           "text": "The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**."
+        },
+        {
+          "heading": "Discover new areas",
+          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first, such as **From your catalog**, then **AI research**. Two show, and **Show N more** shows the rest. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.\n\n**Get prompt ideas** writes five prompts for a topic, all ticked. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. Their first answers come within 24 hours. **Cancel** saves nothing.\n\nYou never need a new topic to add prompts: the suggestions below go to the topics you have."
         },
         {
           "heading": "Shopping suggestions from your catalog",
@@ -5600,15 +5612,15 @@
         },
         {
           "heading": "A brand without topics",
-          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New suggestions** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
+          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **New prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "The language suggestions are written in",
-          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New suggestions**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
+          "text": "Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**."
         },
         {
           "heading": "New suggestions on their own",
@@ -5828,7 +5840,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -5880,7 +5892,7 @@
         },
         {
           "heading": "Get prompt suggestions",
-          "text": "**Suggest prompts**, right of **Columns** in the filter row, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or generate **New suggestions**."
+          "text": "**Suggest prompts**, right of **Columns** in the filter row, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or get **New prompts**."
         },
         {
           "heading": "What the Runs column counts",

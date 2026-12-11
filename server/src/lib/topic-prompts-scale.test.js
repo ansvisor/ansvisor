@@ -11,6 +11,7 @@ vi.mock('../config/supabase.js', () => ({ default: supabase }));
 
 const {
   EXISTING_PROMPTS_CONTEXT,
+  buyingPositions,
   dropRepeats,
   promptRepeatKey,
   readTrackedPrompts,
@@ -108,6 +109,43 @@ describe('the model’s answer', () => {
   });
 });
 
+describe('a store’s buying positions', () => {
+  const prompts = (n) => Array.from({ length: n }, (_, i) => `best coffee subscription idea ${i}`);
+  const answer = (n, buying) => ({
+    topicPrompts: [{ topic: 'Coffee', prompts: prompts(n), buying }],
+  });
+
+  it('are asked of a store only, and range over the count asked', () => {
+    // Setup's store: 5 prompts, positions 0 to 4, at most 5 of them.
+    const five = topicPromptSchema(5, { store: true });
+    expect(five.safeParse(answer(5, [0, 4])).success).toBe(true);
+    expect(five.safeParse(answer(5, [5])).success).toBe(false);
+    expect(
+      five.safeParse({ topicPrompts: [{ topic: 'Coffee', prompts: prompts(5) }] }).success,
+    ).toBe(false);
+    // 25 a topic: positions up to 24.
+    const many = topicPromptSchema(25, { store: true });
+    expect(many.safeParse(answer(25, [0, 9, 24])).success).toBe(true);
+    expect(many.safeParse(answer(25, [25])).success).toBe(false);
+    expect(
+      many.safeParse(
+        answer(
+          25,
+          Array.from({ length: 26 }, () => 0),
+        ),
+      ).success,
+    ).toBe(false);
+    // Another kind of site has none to give.
+    expect(topicPromptSchema(10).shape.topicPrompts.element.shape).not.toHaveProperty('buying');
+  });
+
+  it('keeps each position once, within the topic’s prompts, in order', () => {
+    expect(buyingPositions([3, 1, 3, 7, -1, 1.5], 5)).toEqual([1, 3]);
+    expect(buyingPositions([24, 0, 12], 25)).toEqual([0, 12, 24]);
+    expect(buyingPositions(undefined, 5)).toEqual([]);
+  });
+});
+
 describe('promptRepeatKey', () => {
   it('ignores case, punctuation and spacing', () => {
     expect(promptRepeatKey('  Best CRM, for small   businesses?! ')).toBe(
@@ -161,6 +199,27 @@ describe('dropRepeats', () => {
       { topic: 'Bebek giyim', prompts: ['Organik pamuk bebek tulumu nereden alınır'] },
     ]);
     expect(dropped).toBe(3);
+  });
+
+  it('moves a store’s buying positions with their prompts', () => {
+    const { topicPrompts } = dropRepeats(
+      [
+        {
+          topic: 'Coffee',
+          prompts: ['best coffee beans', 'coffee vs tea', 'where to buy coffee', 'coffee mugs'],
+          buying: [0, 2],
+        },
+      ],
+      ['Best coffee beans!'],
+    );
+    // The first was tracked already: "where to buy coffee" is now second.
+    expect(topicPrompts).toEqual([
+      {
+        topic: 'Coffee',
+        prompts: ['coffee vs tea', 'where to buy coffee', 'coffee mugs'],
+        buying: [1],
+      },
+    ]);
   });
 
   it('keeps every prompt when none repeats', () => {

@@ -81,6 +81,7 @@ async function render(
   count: number,
   onAddTopic?: () => void,
   read: { everGenerated?: boolean } = {},
+  more: { onNewTopics?: () => void; newTopicsBusy?: boolean } = {},
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -100,6 +101,7 @@ async function render(
             onAddTopic={onAddTopic}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
+            {...more}
           />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
@@ -144,12 +146,12 @@ afterEach(() => {
 });
 
 describe('SuggestionsCard — Add All', () => {
-  it('sits between New suggestions and Clear All', async () => {
+  it('sits between New prompts and Clear All', async () => {
     await render(3);
     const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
     const at = (label: string) => labels.indexOf(label);
-    expect(at('New suggestions')).toBeGreaterThan(-1);
-    expect(at('Add All')).toBe(at('New suggestions') + 1);
+    expect(at('New prompts')).toBeGreaterThan(-1);
+    expect(at('Add All')).toBe(at('New prompts') + 1);
     expect(at('Clear All')).toBe(at('Add All') + 1);
   });
 
@@ -426,6 +428,63 @@ describe('SuggestionsCard — estimated volume', () => {
   });
 });
 
+describe('SuggestionsCard — label colours', () => {
+  async function renderOne(s: PromptSuggestion) {
+    actions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [s], stale: false });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const badge = (text: string) =>
+    [...container.querySelectorAll<HTMLElement>('[data-slot="badge"]')].find(
+      (b) => b.textContent?.trim() === text,
+    );
+
+  it('colours each source by where it comes from, gold for your topic and catalog, and leaves numbers plain', async () => {
+    await renderOne({
+      ...suggestion(1),
+      topicName: 'Kids clothing',
+      source: 'gsc',
+      sourceData: {
+        query: 'kids trousers',
+        impressions: 1240,
+        clicks: 12,
+        avgPosition: 8.4,
+        badge: 'capture_demand',
+        competitionIndex: 30,
+      },
+    });
+    expect(badge('Kids clothing')!.className).toContain('bg-gold/12');
+    expect(badge('Google Search Console')!.className).toContain('bg-emerald-50');
+    expect(badge('DataForSEO')!.className).toContain('bg-violet-50');
+    // Ansvisor Agents, the impressions and the goal keep the plain outline.
+    for (const plain of ['Ansvisor Agents', '1,240 impr/mo', 'Capture demand']) {
+      expect(badge(plain)!.className).not.toMatch(/bg-(gold|emerald|violet|orange|teal)/);
+    }
+  });
+
+  it("marks a catalog suggestion's category and badge gold, as the brand's own", async () => {
+    await renderOne({
+      ...suggestion(2),
+      source: 'catalog',
+      sourceData: {
+        category: 'Trousers',
+        products: 42,
+        priceLow: null,
+        priceHigh: null,
+        priceUnder: null,
+        currency: null,
+      },
+    });
+    expect(badge('Trousers')!.className).toContain('bg-gold/12');
+    expect(badge('Product catalog')!.className).toContain('bg-gold/12');
+  });
+});
+
 describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
   const button = (name: string) =>
     [...container.querySelectorAll<HTMLButtonElement>('button')].find(
@@ -442,7 +501,7 @@ describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Adding prompts needs a plan');
     await act(async () => button('Dismiss suggestion').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing suggestions needs a plan');
-    await act(async () => button('New suggestions').click());
+    await act(async () => button('New prompts').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Suggesting prompts needs a plan');
 
     expect(openUpgrade).toHaveBeenCalledTimes(4);
@@ -502,10 +561,10 @@ describe('SuggestionsCard on a brand without topics', () => {
     expect(addTopicHref()).toBe('/dashboard/prompts/topics?new=1');
   });
 
-  it('asks for a topic first when New suggestions finds none, and keeps the list', async () => {
+  it('asks for a topic first when New prompts finds none, and keeps the list', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_topics' });
     await render(2);
-    await act(async () => button('New suggestions').click());
+    await act(async () => button('New prompts').click());
     expect(askedForTopic()).toBe(true);
     expect(rows()).toHaveLength(2);
   });
@@ -603,7 +662,7 @@ describe('SuggestionsCard by role', () => {
   it('shows an analyst Dismiss and Clear All, but no way to add a prompt', async () => {
     viewer.role = 'analyst';
     await render(2);
-    expect(labels()).not.toContain('New suggestions');
+    expect(labels()).not.toContain('New prompts');
     expect(labels()).not.toContain('Add All');
     expect(labels()).not.toContain('Add to tracked prompts');
     expect(labels()).toContain('Clear All');
@@ -638,7 +697,7 @@ describe('SuggestionsCard by role', () => {
     viewer.role = 'manager';
     await render(1);
     for (const label of [
-      'New suggestions',
+      'New prompts',
       'Add All',
       'Clear All',
       'Add to tracked prompts',
@@ -646,6 +705,31 @@ describe('SuggestionsCard by role', () => {
     ]) {
       expect(labels(), label).toContain(label);
     }
+  });
+});
+
+describe('SuggestionsCard — New prompts and New topics (2026-12-11)', () => {
+  const titled = (text: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === text);
+
+  it('names each by what it brings, and New topics sits beside New prompts', async () => {
+    viewer.role = 'manager';
+    const onNewTopics = vi.fn();
+    await render(1, undefined, {}, { onNewTopics });
+    expect(titled('New prompts')?.title).toBe('Get new prompt suggestions');
+    const newTopics = titled('New topics')!;
+    expect(newTopics.title).toBe('Get new topic suggestions');
+    expect(titled('New prompts')?.nextElementSibling).toBe(newTopics);
+    await act(async () => newTopics.click());
+    expect(onNewTopics).toHaveBeenCalledOnce();
+  });
+
+  it('shows New topics only where topic ideas are offered, and while they are found', async () => {
+    viewer.role = 'manager';
+    await render(1);
+    expect(titled('New topics')).toBeUndefined();
+    await render(1, undefined, {}, { onNewTopics: vi.fn(), newTopicsBusy: true });
+    expect(titled('Finding topics…')?.disabled).toBe(true);
   });
 });
 

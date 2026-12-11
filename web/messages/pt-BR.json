@@ -17647,7 +17647,7 @@
         "categoryLabel": "Categoria do seu catálogo: {category}"
       },
       "addAll": "Adicionar tudo",
-      "newSuggestions": "Novas sugestões",
+      "newSuggestions": "Novos prompts",
       "language": {
         "label": "Idioma",
         "title": "O idioma em que as novas sugestões são escritas. Começa no idioma de conteúdo da sua marca."
@@ -17796,7 +17796,48 @@
       "source": "Fonte",
       "noMatch": "Nenhuma sugestão corresponde a este filtro.",
       "impressions": "{impressions} impr./mês",
-      "dismissOne": "Descartar sugestão"
+      "dismissOne": "Descartar sugestão",
+      "newSuggestionsTitle": "Obter novas sugestões de prompts",
+      "newTopics": "Novos tópicos",
+      "newTopicsTitle": "Obter novas sugestões de tópicos",
+      "findingTopics": "Buscando tópicos…"
+    },
+    "discover": {
+      "title": "Descubra novas áreas",
+      "count": "{count, plural, one {# ideia} other {# ideias}}",
+      "refresh": "Obter novas ideias de tópicos",
+      "refreshing": "Buscando tópicos…",
+      "refreshFailed": "Não foi possível obter novas ideias de tópicos. Tente novamente.",
+      "noneFound": "Nenhuma nova ideia de tópico agora. Tente mais tarde.",
+      "hide": "Ocultar. Novos tópicos traz de volta.",
+      "fromCatalog": "Do seu catálogo",
+      "catalogTitle": "Uma categoria do seu catálogo com produtos em estoque que nenhum dos seus tópicos cobre ainda.",
+      "fromResearch": "Pesquisa com IA",
+      "researchTitle": "Encontrado por uma pesquisa com IA sobre sua marca e seu setor.",
+      "whyCatalog": "{inStock, plural, one {# produto} other {# produtos}} em estoque na sua categoria “{category}”; nenhum dos seus tópicos a cobre.",
+      "whyResearch": "Uma pesquisa com IA sobre sua marca e seu setor encontrou; nenhum dos seus tópicos cobre.",
+      "getPrompts": "Obter ideias de prompts",
+      "more": "Mostrar mais {count}",
+      "less": "Mostrar menos",
+      "newTopic": "Novo tópico",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "writing": "Escrevendo prompts para este tópico…",
+      "writeFailed": "Não foi possível escrever os prompts agora.",
+      "tryAgain": "Tentar novamente",
+      "cancel": "Cancelar",
+      "pickHint": "Todos marcados: desmarque o que não quiser e edite o texto se precisar.",
+      "editPrompt": "Editar prompt",
+      "buying": "Compra",
+      "buyingTitle": "Feita logo antes de comprar: a resposta compara marcas e lojas.",
+      "add": "{count, plural, =0 {Adicionar tópico} one {Adicionar tópico e # prompt} other {Adicionar tópico e # prompts}}",
+      "adding": "Adicionando…",
+      "added": "“{topic}” e {count, plural, one {# prompt} other {# prompts}} adicionados. As primeiras respostas chegam em até 24 horas.",
+      "openTopic": "Abrir tópico",
+      "noneNew": "Você já acompanha todos os prompts que escrevemos para este tópico.",
+      "noneAdded": "Nenhum pôde ser adicionado: você já os acompanha. Nada foi salvo.",
+      "addFailed": "Não foi possível adicionar, então nada foi salvo. Tente novamente.",
+      "forbidden": "Somente um Admin ou um Manager pode adicionar tópicos.",
+      "gone": "Esta ideia já foi adicionada ou dispensada."
     },
     "topicSuggestions": {
       "catalog": {

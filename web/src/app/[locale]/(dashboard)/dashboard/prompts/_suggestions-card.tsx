@@ -42,6 +42,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
+import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
 import { guessedVolumeEstimate } from '@/lib/volume-estimate';
 import {
   EstimateNoteTooltip,
@@ -243,8 +244,11 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
             impressions: formatNumber(gsc.impressions),
           })}
         >
-          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-            <SearchCheck className="h-3.5 w-3.5 text-blue-500" />
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.searchConsole)}
+          >
+            <SearchCheck className={cn('h-3.5 w-3.5', LABEL_ICON.searchConsole)} />
             Google Search Console
           </Badge>
         </HoverTip>
@@ -254,8 +258,11 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
           never touched would be decoration claiming to be provenance. */}
       {gsc?.competitionIndex != null && (
         <HoverTip content={tSource('dataForSeoTip', { index: gsc.competitionIndex })}>
-          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-            <Radar className="h-3.5 w-3.5 text-violet-500" />
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.dataForSeo)}
+          >
+            <Radar className={cn('h-3.5 w-3.5', LABEL_ICON.dataForSeo)} />
             DataForSEO
           </Badge>
         </HoverTip>
@@ -268,24 +275,30 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
               : tSource('gaTip', { page: ga.landingPage })
           }
         >
-          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-            <BarChart3 className="h-3.5 w-3.5 text-amber-500" />
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.analytics)}
+          >
+            <BarChart3 className={cn('h-3.5 w-3.5', LABEL_ICON.analytics)} />
             Google Analytics (GA4)
           </Badge>
         </HoverTip>
       )}
       {catalogTip && (
         <HoverTip content={catalogTip}>
-          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-            <ShoppingBag className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          <Badge variant="outline" className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.yours)}>
+            <ShoppingBag className={cn('h-3.5 w-3.5', LABEL_ICON.yours)} />
             {tCatalog('badge')}
           </Badge>
         </HoverTip>
       )}
       {hubTip && (
         <HoverTip content={hubTip}>
-          <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
-            <Building2 className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+          <Badge
+            variant="outline"
+            className={cn('gap-1.5 text-xs font-normal', LABEL_TONE.businessHub)}
+          >
+            <Building2 className={cn('h-3.5 w-3.5', LABEL_ICON.businessHub)} />
             {tHub('badge')}
           </Badge>
         </HoverTip>
@@ -340,6 +353,10 @@ interface Props {
   limitActions?: React.ReactNode;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
+  /** "New topics": fresh topic ideas in "Discover new areas"; the button shows only with it. */
+  onNewTopics?: () => void;
+  /** New topic ideas are being found. */
+  newTopicsBusy?: boolean;
 }
 
 /** The most suggestions trackSuggestions takes in one call. */
@@ -396,6 +413,8 @@ export function SuggestionsCard({
   sourceStates,
   limitActions,
   onCountChange,
+  onNewTopics,
+  newTopicsBusy = false,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
   const tEvidence = useTranslations('prompts.suggestions.evidence');
@@ -858,6 +877,7 @@ export function SuggestionsCard({
                   size="sm"
                   variant="outline"
                   className="gap-2"
+                  title={t('newSuggestionsTitle')}
                 >
                   {refreshing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -865,6 +885,25 @@ export function SuggestionsCard({
                     <RefreshCw className="h-3.5 w-3.5" />
                   )}
                   {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
+                </Button>
+              )}
+
+              {canManage && onNewTopics && (
+                <Button
+                  onClick={guard(onNewTopics, { action: tActions('suggestTopics') })}
+                  disabled={newTopicsBusy}
+                  size="sm"
+                  variant="outline"
+                  className="gap-2"
+                  title={t('newTopicsTitle')}
+                  data-action="suggestions.newTopics"
+                >
+                  {newTopicsBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  {newTopicsBusy ? t('findingTopics') : t('newTopics')}
                 </Button>
               )}
 
@@ -1145,8 +1184,11 @@ export function SuggestionsCard({
                         />
                         <div className="flex flex-wrap items-center gap-1.5">
                           {s.topicName && (
-                            <Badge variant="outline" className="gap-1 text-xs font-normal">
-                              <Tag className="h-3 w-3" />
+                            <Badge
+                              variant="outline"
+                              className={cn('gap-1 text-xs font-normal', LABEL_TONE.yours)}
+                            >
+                              <Tag className={cn('h-3 w-3', LABEL_ICON.yours)} />
                               {s.topicName}
                             </Badge>
                           )}
@@ -1154,20 +1196,26 @@ export function SuggestionsCard({
                           {product ? (
                             <Badge
                               variant="outline"
-                              className="max-w-[16rem] gap-1 text-xs font-normal"
+                              className={cn(
+                                'max-w-[16rem] gap-1 text-xs font-normal',
+                                LABEL_TONE.yours,
+                              )}
                               title={t('catalog.productLabel', { product: product.product })}
                             >
-                              <Package className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                              <Package className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
                               <span className="truncate">{product.product}</span>
                             </Badge>
                           ) : (
                             category && (
                               <Badge
                                 variant="outline"
-                                className="max-w-[16rem] gap-1 text-xs font-normal"
+                                className={cn(
+                                  'max-w-[16rem] gap-1 text-xs font-normal',
+                                  LABEL_TONE.yours,
+                                )}
                                 title={t('catalog.categoryLabel', { category: category.category })}
                               >
-                                <ShoppingBag className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                <ShoppingBag className={cn('h-3 w-3 shrink-0', LABEL_ICON.yours)} />
                                 <span className="truncate">{category.category}</span>
                               </Badge>
                             )

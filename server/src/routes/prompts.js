@@ -46,6 +46,7 @@ import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import {
   DEFAULT_TOPIC_PROMPT_COUNT,
   NEW_ANGLES_RULE,
+  buyingPositions,
   dropRepeats,
   readTrackedPrompts,
   topicPromptSchema,
@@ -584,7 +585,7 @@ Based on this brand's industry and context, generate 10 short, generic search pr
 /**
  * POST /api/prompts/from-topics
  * Body: { brandName, industry, description?, topics: string[], siteType?, count?, brandId? }
- * Returns: { topicPrompts: [{ topic, prompts: string[] }] }
+ * Returns: { topicPrompts: [{ topic, prompts: string[], buying? }] }
  *
  * `count` prompts a topic: 5, 10 or 25 (5 when left out), at most
  * PROMPTS_PER_CALL a call (lib/topic-prompts-scale.js). With `brandId`
@@ -595,7 +596,8 @@ Based on this brand's industry and context, generate 10 short, generic search pr
  * written as before.
  *
  * For an online store (siteType 'ecommerce'), at least 2 of every 5
- * prompts are buying questions (setup-buying-questions.js).
+ * prompts are buying questions (setup-buying-questions.js), and `buying`
+ * lists their 0-based positions in `prompts`.
  */
 router.post('/from-topics', async (req, res) => {
   try {
@@ -608,10 +610,10 @@ router.post('/from-topics', async (req, res) => {
     const { brandName, industry, description, topics, language, siteType, brandId } = parsed.data;
     const count = parsed.data.count ?? DEFAULT_TOPIC_PROMPT_COUNT;
     const langName = getLanguageName(language);
-    const buyingRule =
-      siteType === 'ecommerce'
-        ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count })}`
-        : '';
+    const store = siteType === 'ecommerce';
+    const buyingRule = store
+      ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
+      : '';
 
     // The brand's id came from the request: its access first (404 / 403),
     // and the reads are held to the caller's organization as well.
@@ -634,7 +636,7 @@ router.post('/from-topics', async (req, res) => {
       () =>
         generateObject({
           model: aiModel,
-          schema: topicPromptSchema(count),
+          schema: topicPromptSchema(count, { store }),
           system: `You are an AEO (Answer Engine Optimization) expert. Generate exactly ${count} search prompts per topic that real users would type into AI search engines.
 
 RULES:
@@ -659,8 +661,15 @@ Return the exact topic names as provided above.`,
       { attempts: 3, baseDelayMs: 500, label: 'prompts-from-topics' },
     );
 
-    if (!tracked) return res.json({ topicPrompts: object.topicPrompts });
-    const { topicPrompts, dropped } = dropRepeats(object.topicPrompts, tracked.texts);
+    const written = store
+      ? object.topicPrompts.map((t) => ({
+          ...t,
+          buying: buyingPositions(t.buying, t.prompts.length),
+        }))
+      : object.topicPrompts;
+    if (!tracked) return res.json({ topicPrompts: written });
+    // A store's buying positions move with their prompts as repeats go.
+    const { topicPrompts, dropped } = dropRepeats(written, tracked.texts);
     if (dropped > 0) req.log.info({ dropped, count }, 'prompts-from-topics: repeats dropped');
     return res.json({ topicPrompts });
   } catch (error) {
