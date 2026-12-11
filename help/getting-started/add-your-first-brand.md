@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-12
@@ -45,9 +45,9 @@ Not ready to add a card? Under the plans, select **Explore a sample brand first 
 
 On the sample brand, a dark band across the top, with a gold dot like ansvisor.com's, says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead.
 
-## The preview beside the steps
+## The preview behind the steps
 
-Next to the setup steps, a preview of your dashboard fills in as you go: your brand, topics and competitors. In its menu, **Prompts** is marked the same way as the page you're on in the real menu. That's where the wizard takes you when you finish.
+Behind the setup card, a blurred preview of your dashboard fills in as you go: your brand, topics and competitors. It has the same menu and page layout as the app. In its menu, **Prompts** is marked the same way as the page you're on in the real menu. That's where the wizard takes you when you finish.
 
 ## Step 1: Brand basics
 
@@ -150,7 +150,7 @@ Whenever your workspace has an active plan or free trial but no brand of its own
 
 ## Your plan during setup
 
-The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. A free trial without a card adds **Limited usage**: click it to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner.
+The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. On a free trial without a card, click **7-day free trial**, or the (i) in it, to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner.
 ## A brand set up before choosing a plan
 
 If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Explore a sample brand first →** under the plans keeps your brand saved until you pick a plan.

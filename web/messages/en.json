@@ -626,7 +626,7 @@
     },
     "badge": {
       "trial": "{days}-day free trial",
-      "limited": "Limited usage",
+      "trialAria": "{days}-day free trial: see what it includes",
       "limitsTitle": "Your free trial includes",
       "fullLimits": "Start your plan any time to open its full limits.",
       "plan": "{plan} plan"

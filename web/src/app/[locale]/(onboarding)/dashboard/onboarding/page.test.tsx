@@ -2051,6 +2051,11 @@ describe('setup after purchase', () => {
       expect(text()).not.toContain('Who is your target audience?');
       const badge = container.querySelector('[data-slot="plan-badge"]')!;
       expect(badge.textContent).toContain('7-day free trial');
+      // A trial with a card: the pill is a plain label, with no (i) and no
+      // limits to open; the only icon is the link's arrow.
+      expect(badge.querySelector('button')).toBeNull();
+      expect(badge.querySelectorAll('svg')).toHaveLength(1);
+      expect(link()!.querySelector('svg')).not.toBeNull();
       expect(badge.contains(link())).toBe(true);
       expect(link()?.textContent).toBe('Manage your plan');
       expect(link()?.getAttribute('href')).toBe('/dashboard/settings/billing');
@@ -2075,7 +2080,9 @@ describe('setup after purchase', () => {
       expect(link()?.textContent).toBe('Manage your plan');
     });
 
-    it("shows a trial without a card's limits, with the way to Billing among them", async () => {
+    // The pill itself opens a trial without a card's limits, with an (i) in
+    // it, and no "Limited usage" line under it (owner, 12 Dec 2026).
+    it("opens a trial without a card's limits from its pill, with the way to Billing among them", async () => {
       db.org = {
         subscription_status: 'trialing',
         plan: 'growth',
@@ -2084,12 +2091,16 @@ describe('setup after purchase', () => {
       };
       await render();
       const badge = container.querySelector('[data-slot="plan-badge"]')!;
-      expect(badge.textContent).toContain('7-day free trial');
-      expect(badge.textContent).toContain('Limited usage');
+      expect(badge.textContent).toBe('7-day free trial');
+      expect(badge.textContent).not.toContain('Limited usage');
+      const pill = badge.querySelector<HTMLButtonElement>('[data-slot="trial-limits"]')!;
+      expect(pill.tagName).toBe('BUTTON');
+      expect(pill.textContent).toBe('7-day free trial');
+      expect(pill.getAttribute('aria-label')).toBe('7-day free trial: see what it includes');
+      expect(pill.querySelector('svg')).not.toBeNull();
       expect(link()).toBeNull();
-      await act(async () =>
-        container.querySelector<HTMLElement>('[data-slot="trial-limits"]')!.click(),
-      );
+      expect(document.body.textContent).not.toContain('Your free trial includes');
+      await act(async () => pill.click());
       expect(document.body.textContent).toContain('Your free trial includes');
       expect(document.body.textContent).toContain('25 prompts');
       expect(document.body.textContent).toContain('1 brand');
@@ -2105,6 +2116,7 @@ describe('setup after purchase', () => {
       const badge = container.querySelector('[data-slot="plan-badge"]')!;
       expect(badge.textContent).toContain('Growth plan');
       expect(badge.textContent).not.toContain('trial');
+      expect(badge.querySelector('[data-slot="trial-limits"]')).toBeNull();
       expect(badge.contains(link())).toBe(true);
     });
 
