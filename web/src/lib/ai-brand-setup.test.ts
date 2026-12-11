@@ -15,6 +15,7 @@ const {
   suggestCompetitors,
   suggestFailure,
   suggestTopics,
+  topicsPerCall,
 } = await import('./ai-brand-setup');
 
 /** Setup's suggestion calls send no more than the API takes (#1611 follow-up). */
@@ -146,6 +147,39 @@ describe('prompts for many topics', () => {
       expect(body.description).toBe(`${'d'.repeat(1999)}☕`);
       expect(body.industry).toHaveLength(BRAND_SETUP_LIMITS.industry);
     }
+  });
+
+  it('asks setup’s call as before: no count, no brand, 20 topics a call', async () => {
+    fetchMock.mockImplementation(api);
+    await generatePromptsFromTopics(long, topics);
+    for (const [, init] of fetchMock.mock.calls) {
+      const body = JSON.parse(init.body);
+      expect(body).not.toHaveProperty('count');
+      expect(body).not.toHaveProperty('brandId');
+    }
+    expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).topics.length)).toEqual([
+      20, 1,
+    ]);
+  });
+
+  it('asks "By topic"’s count for its brand, in calls of at most 100 prompts', async () => {
+    expect([undefined, 5, 10, 25].map((count) => topicsPerCall(count as 5 | undefined))).toEqual([
+      20, 20, 10, 4,
+    ]);
+    fetchMock.mockImplementation(api);
+    const nine = topics.slice(0, 9);
+    const { topicPrompts } = await generatePromptsFromTopics(long, nine, {
+      count: 25,
+      brandId: 'b1',
+    });
+    const bodies = fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body));
+    expect(bodies.map((body) => body.topics)).toEqual([
+      nine.slice(0, 4),
+      nine.slice(4, 8),
+      nine.slice(8),
+    ]);
+    expect(bodies.every((body) => body.count === 25 && body.brandId === 'b1')).toBe(true);
+    expect(topicPrompts.map((group) => group.topic)).toEqual(nine);
   });
 
   it('fails when a batch fails, and asks nothing for no topics', async () => {
