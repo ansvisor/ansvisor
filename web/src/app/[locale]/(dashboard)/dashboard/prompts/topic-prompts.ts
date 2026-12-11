@@ -1,6 +1,13 @@
+import type { TopicPromptCount } from '@/lib/ai-brand-setup';
 import { cleanPromptText } from '@/lib/prompt-text';
 
-/** How many prompts Generate by topic asks for each topic, as the API writes them. */
+/** The prompts a topic Generate by topic offers to write, as the API takes them. */
+export const TOPIC_PROMPT_COUNTS: readonly TopicPromptCount[] = [5, 10, 25];
+
+/**
+ * How many prompts Generate by topic asks for each topic to start with;
+ * the person may pick 10 or 25 instead (TOPIC_PROMPT_COUNTS).
+ */
 export const PROMPTS_PER_TOPIC = 5;
 
 /** One prompt written for a topic, as Generate by topic lists it for review. */
@@ -25,12 +32,13 @@ const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ')
  * topic it was asked for: matched by name, case and spacing aside, else by
  * its place when every topic came back (the API answers in the order asked).
  * A group that matches no topic is left out rather than saved under a name
- * the brand doesn't have. At most PROMPTS_PER_TOPIC a topic, empty ones left out.
+ * the brand doesn't have. At most `perTopic` a topic (the count asked),
+ * empty ones left out.
  */
 export function matchTopicPrompts(
   topics: readonly { id: string; name: string }[],
   groups: readonly { topic: string; prompts: readonly string[] }[],
-  round: number = Date.now(),
+  { perTopic = PROMPTS_PER_TOPIC, round = Date.now() }: { perTopic?: number; round?: number } = {},
 ): TopicPromptItem[] {
   const byName = new Map(topics.map((topic) => [nameKey(topic.name), topic]));
   const used = new Set<string>();
@@ -44,7 +52,7 @@ export function matchTopicPrompts(
     const texts = (Array.isArray(group.prompts) ? group.prompts : [])
       .map(cleanPromptText)
       .filter((text): text is string => text !== null)
-      .slice(0, PROMPTS_PER_TOPIC);
+      .slice(0, perTopic);
     texts.forEach((text, j) => {
       items.push({
         key: `${round}:${topic.id}:${j}`,

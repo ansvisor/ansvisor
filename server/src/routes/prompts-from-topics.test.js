@@ -5,19 +5,23 @@ import express from 'express';
  * POST /api/prompts/from-topics, setup's prompts step: for an online store
  * (siteType 'ecommerce'), at least 2 of each topic's 5 prompts are buying
  * questions (Lacoste setup, 1 Dec 2026); the rules are otherwise the same.
- * The model is a stub; its instructions are what is checked.
+ * "By topic" on Prompt Suggestions asks 5, 10 or 25 a topic for a brand:
+ * its topics' tracked prompts go to the model, and repeats are dropped
+ * (lib/topic-prompts-scale.js). The model is a stub; its instructions are
+ * what is checked.
  */
 
 const generateObject = vi.fn();
 vi.mock('ai', () => ({ generateObject, NoObjectGeneratedError: class extends Error {} }));
-vi.mock('../config/supabase.js', () => ({ default: { from: vi.fn() } }));
+const supabase = vi.hoisted(() => ({ from: vi.fn() }));
+vi.mock('../config/supabase.js', () => ({ default: supabase }));
 vi.mock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn(() => 'model') }));
 vi.mock('../lib/retry.js', () => ({ withRetry: (fn) => fn() }));
 // The caller is an admin (the role rule's own tests: costly-roles.test.js).
 vi.mock('../lib/access.js', () => ({
   MANAGER_ROLES: ['admin', 'manager'],
   allowRole: vi.fn(async () => true),
-  assertBrandAccess: vi.fn(),
+  assertBrandAccess: vi.fn(async () => ({ orgId: 'o1' })),
   assertRole: vi.fn(),
 }));
 vi.mock('../lib/plan-guard.js', () => ({
@@ -31,12 +35,42 @@ vi.mock('../lib/plan-guard.js', () => ({
 }));
 
 const { default: router } = await import('./prompts.js');
+const { assertBrandAccess } = await import('../lib/access.js');
+
+const BRAND = '6f1c2b8e-3a4d-4e5f-8a9b-0c1d2e3f4a5b';
+
+/** A query answering `answer` whatever it's asked, its calls kept. */
+function query(answer, calls = []) {
+  const builder = new Proxy(
+    {},
+    {
+      get(_target, method) {
+        if (method === 'then') return (resolve) => resolve(answer);
+        return (...args) => {
+          calls.push([method, ...args]);
+          return builder;
+        };
+      },
+    },
+  );
+  return builder;
+}
+
+/** The brand's topics and tracked prompts, as the database answers. */
+function tracked({ topics = [], prompts = [] } = {}) {
+  const calls = { topics: [], prompts: [] };
+  supabase.from.mockImplementation((table) =>
+    query({ data: table === 'topics' ? topics : prompts, error: null }, calls[table]),
+  );
+  return calls;
+}
 
 let server;
 let baseUrl;
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  supabase.from.mockReset();
   generateObject.mockResolvedValue({
     object: { topicPrompts: [{ topic: 'Polo yaka tişört', prompts: [] }] },
   });
@@ -68,6 +102,10 @@ const fromTopics = (body) =>
     }),
   });
 const system = () => generateObject.mock.calls[0][0].system;
+const userPrompt = () => generateObject.mock.calls[0][0].prompt;
+const schema = () => generateObject.mock.calls[0][0].schema;
+const prompts = (n, prefix = 'polo yaka tişört önerisi') =>
+  Array.from({ length: n }, (_, i) => `${prefix} numara ${i + 1} için arama`);
 
 describe('POST /api/prompts/from-topics', () => {
   it("asks an online store's buying questions, 2 of each topic's 5", async () => {
@@ -91,5 +129,130 @@ describe('POST /api/prompts/from-topics', () => {
         '- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.\nIMPORTANT:',
       );
     }
+  });
+
+  it('writes setup’s prompts exactly as before: 5 a topic, nothing read, nothing dropped', async () => {
+    generateObject.mockResolvedValue({
+      object: {
+        topicPrompts: [{ topic: 'Polo yaka tişört', prompts: ['same prompt', 'same prompt'] }],
+      },
+    });
+    const res = await fromTopics({});
+    expect(res.status).toBe(200);
+    // What the model wrote comes back as it is, a repeat too.
+    expect(await res.json()).toEqual({
+      topicPrompts: [{ topic: 'Polo yaka tişört', prompts: ['same prompt', 'same prompt'] }],
+    });
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(assertBrandAccess).not.toHaveBeenCalled();
+    expect(system()).toMatch(
+      /^You are an AEO \(Answer Engine Optimization\) expert\. Generate exactly 5 search prompts per topic/,
+    );
+    expect(system()).not.toContain('tracked prompts');
+    expect(userPrompt()).toBe(`Brand: Lacoste
+Industry: Not specified
+Description: Not specified
+Language: Turkish — write ALL prompts in this language.
+
+Generate 5 search prompts for each of these topics:
+1. Polo yaka tişört
+
+Return the exact topic names as provided above.`);
+    const answer = (n) => ({ topicPrompts: [{ topic: 'Polo yaka tişört', prompts: prompts(n) }] });
+    expect(schema().safeParse(answer(5)).success).toBe(true);
+    expect(schema().safeParse(answer(10)).success).toBe(false);
+  });
+
+  it('refuses a count other than 5, 10 or 25, and more than 100 prompts a call', async () => {
+    for (const count of [3, 7, 50, '10']) {
+      expect((await fromTopics({ count })).status).toBe(400);
+    }
+    const topics = (n) => Array.from({ length: n }, (_, i) => `Topic ${i + 1}`);
+    expect((await fromTopics({ count: 25, topics: topics(5) })).status).toBe(400);
+    expect((await fromTopics({ count: 10, topics: topics(11) })).status).toBe(400);
+    expect((await fromTopics({ brandId: 'not-a-brand' })).status).toBe(400);
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it('asks for the count picked, and scales a store’s buying questions with it', async () => {
+    const res = await fromTopics({ count: 25, siteType: 'ecommerce' });
+    expect(res.status).toBe(200);
+    expect(system()).toContain('Generate exactly 25 search prompts per topic');
+    expect(system()).toContain("at least 10 of each topic's 25 prompts must be BUYING questions");
+    expect(userPrompt()).toContain('Generate 25 search prompts for each of these topics:');
+    const answer = (n) => ({ topicPrompts: [{ topic: 'Polo yaka tişört', prompts: prompts(n) }] });
+    expect(schema().safeParse(answer(25)).success).toBe(true);
+    expect(schema().safeParse(answer(5)).success).toBe(false);
+  });
+
+  it('gives the model the topic’s tracked prompts, read within the caller’s organization', async () => {
+    const calls = tracked({
+      topics: [{ id: 't1', name: 'Polo yaka tişört' }],
+      prompts: [
+        { text: 'En iyi polo yaka tişört markaları', topic_id: 't1' },
+        { text: 'Erkek polo tişört kumaş seçimi', topic_id: 't1' },
+        { text: 'Another topic’s prompt', topic_id: 't9' },
+      ],
+    });
+    const res = await fromTopics({ count: 10, brandId: BRAND });
+    expect(res.status).toBe(200);
+    expect(assertBrandAccess).toHaveBeenCalledExactlyOnceWith(BRAND, 'u1');
+    expect(calls.prompts).toContainEqual(['eq', 'prompt_sets.brand_id', BRAND]);
+    expect(calls.prompts).toContainEqual(['eq', 'prompt_sets.brands.organization_id', 'o1']);
+    expect(calls.topics).toContainEqual(['eq', 'brands.organization_id', 'o1']);
+    expect(system()).toContain(
+      "- Some topics already have tracked prompts, listed under them below. Write NEW prompts from angles they don't cover yet: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. Never repeat or rephrase a listed prompt.\nIMPORTANT:",
+    );
+    expect(userPrompt()).toContain(`1. Polo yaka tişört
+
+Prompts these topics already track (write different ones):
+Polo yaka tişört:
+- En iyi polo yaka tişört markaları
+- Erkek polo tişört kumaş seçimi
+
+Return the exact topic names as provided above.`);
+    expect(userPrompt()).not.toContain('Another topic’s prompt');
+  });
+
+  it('drops a prompt the brand already tracks, written another way', async () => {
+    tracked({
+      topics: [{ id: 't1', name: 'Polo yaka tişört' }],
+      prompts: [{ text: 'En iyi polo yaka tişört markaları', topic_id: 't1' }],
+    });
+    generateObject.mockResolvedValue({
+      object: {
+        topicPrompts: [
+          {
+            topic: 'Polo yaka tişört',
+            prompts: [
+              'EN İYİ POLO YAKA TİŞÖRT MARKALARI?',
+              'Polo yaka tişört nasıl yıkanır',
+              'polo yaka tişört nasıl yıkanır!',
+            ],
+          },
+        ],
+      },
+    });
+    const res = await fromTopics({ brandId: BRAND });
+    expect(await res.json()).toEqual({
+      topicPrompts: [{ topic: 'Polo yaka tişört', prompts: ['Polo yaka tişört nasıl yıkanır'] }],
+    });
+  });
+
+  it('writes no context for a brand whose topics track nothing yet', async () => {
+    tracked({ topics: [{ id: 't1', name: 'Polo yaka tişört' }], prompts: [] });
+    await fromTopics({ brandId: BRAND });
+    expect(system()).not.toContain('tracked prompts');
+    expect(userPrompt()).not.toContain('already track');
+  });
+
+  it('answers as access does for a brand the caller can’t reach, and writes nothing', async () => {
+    assertBrandAccess.mockRejectedValueOnce(
+      Object.assign(new Error('Brand not found'), { status: 404 }),
+    );
+    const res = await fromTopics({ brandId: BRAND });
+    expect(res.status).toBe(404);
+    expect(supabase.from).not.toHaveBeenCalled();
+    expect(generateObject).not.toHaveBeenCalled();
   });
 });
