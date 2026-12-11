@@ -606,6 +606,9 @@
       "subtitle": "Entsteht Schritt für Schritt",
       "promptsOf": "{count} von {cap}",
       "next": "Als Nächstes",
+      "upTo": "bis zu {cap}",
+      "ready": "Bereit",
+      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss.",
       "platforms": "KI-Plattformen",
       "answers": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}}: {answers, plural, one {# Antwort} other {# Antworten}} pro Tag."
     },

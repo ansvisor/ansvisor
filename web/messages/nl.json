@@ -606,6 +606,9 @@
       "subtitle": "Vult zich stap voor stap",
       "promptsOf": "{count} van {cap}",
       "next": "Volgende",
+      "upTo": "tot {cap}",
+      "ready": "Klaar",
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
       "platforms": "AI-platforms",
       "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag."
     },

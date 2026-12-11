@@ -607,6 +607,9 @@
       "subtitle": "Builds as you go",
       "promptsOf": "{count} of {cap}",
       "next": "Next",
+      "upTo": "up to {cap}",
+      "ready": "Ready",
+      "firstAnswers": "First answers arrive within minutes of finishing.",
       "platforms": "AI platforms",
       "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day."
     },

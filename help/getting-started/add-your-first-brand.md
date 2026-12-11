@@ -75,7 +75,7 @@ Changed after going **Back**, the brand is updated too, and topics are suggested
 
 ## Your tracking plan
 
-On the **Topics** and **Prompts** steps, **Your tracking plan** on the right sums up what you are setting up: your brand, market, topics, prompts (such as **12 of 25**) and competitors, ticked as each step is done, then the AI platforms your plan asks. Once you pick prompts, it says how many answers a day they make, such as **12 prompts × 3 platforms: 36 answers a day**. What topics and prompts are sits behind the **(i)** beside the title.
+Beside every setup step, **Your tracking plan** sums up what you are setting up: your brand, market, topics, prompts and competitors, ticked as each step is done, then the AI platforms your plan asks. Before you pick prompts, it shows your plan's room, such as **up to 25**, and that the first answers arrive within minutes of finishing. On the Topics and Prompts steps it counts your prompts (such as **12 of 25**) and the answers a day they make, such as **12 prompts × 3 platforms: 36 answers a day**. On the last step it says **Ready**. What topics and prompts are sits behind the **(i)** beside the Topics title.
 
 ## Step 3: Topics
 

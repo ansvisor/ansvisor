@@ -190,6 +190,7 @@ const COMPETITOR_LOADING_KEYS = [
 export default function OnboardingPage() {
   const router = useRouter();
   const tWizard = useTranslations('brands.wizard');
+  const tNewBrand = useTranslations('brands.new');
   const tOffer = useTranslations('planOffer');
   const tPlans = useTranslations('readOnly.plans');
   const tWaiting = useTranslations('prompts.waiting');
@@ -1573,7 +1574,12 @@ export default function OnboardingPage() {
     <TrackingPlanPanel
       step={step}
       brand={brandName}
-      market={`${REGIONS.find((r) => r.code === region)?.label ?? region} · ${language.toUpperCase()}`}
+      // The market once picked (the step after Brand), not the default before.
+      market={
+        step >= 2
+          ? `${REGIONS.find((r) => r.code === region)?.label ?? region} · ${language.toUpperCase()}`
+          : ''
+      }
       topics={selectedTopics.size}
       prompts={step >= 4 ? totalPrompts : 0}
       promptCap={promptLimit}
@@ -1598,63 +1604,66 @@ export default function OnboardingPage() {
     if (step === 1) {
       return (
         <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
-          <div className="flex w-full max-w-md flex-col gap-6">
-            <div className="flex flex-col items-center gap-2 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Globe className="h-6 w-6" />
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.brandTitle')}</h1>
-              <p className="text-sm text-muted-foreground">{tSetup('setup.brandIntro')}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="brandName">Brand name</Label>
-                <Input
-                  id="brandName"
-                  placeholder="e.g. Acme Corp"
-                  value={brandName}
-                  onChange={(e) => setBrandName(e.target.value)}
-                  autoFocus
-                />
+          <div className="grid w-full max-w-4xl grid-cols-1 gap-10 lg:grid-cols-5">
+            <div className="flex w-full flex-col gap-6 lg:col-span-3">
+              <div className="flex flex-col items-center gap-2 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                  <Globe className="h-6 w-6" />
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.brandTitle')}</h1>
+                <p className="text-sm text-muted-foreground">{tSetup('setup.brandIntro')}</p>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="website">Website</Label>
-                <div className="flex">
-                  <span className="inline-flex items-center rounded-s-md border border-e-0 bg-muted px-3 text-sm text-muted-foreground">
-                    https://
-                  </span>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="brandName">{tNewBrand('step1.brandName')}</Label>
                   <Input
-                    id="website"
-                    placeholder="example.com"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    className="rounded-s-none"
+                    id="brandName"
+                    placeholder={tNewBrand('step1.brandNamePlaceholder')}
+                    value={brandName}
+                    onChange={(e) => setBrandName(e.target.value)}
+                    autoFocus
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="website">{tNewBrand('step1.website')}</Label>
+                  <div className="flex">
+                    <span className="inline-flex items-center rounded-s-md border border-e-0 bg-muted px-3 text-sm text-muted-foreground">
+                      https://
+                    </span>
+                    <Input
+                      id="website"
+                      placeholder={tNewBrand('step1.websitePlaceholder')}
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      className="rounded-s-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">
+                    Describe your brand <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Textarea
+                    id="description"
+                    placeholder={tSetup('setup.descriptionPlaceholder')}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={3}
                   />
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description">
-                  Describe your brand <span className="text-muted-foreground">(optional)</span>
-                </Label>
-                <Textarea
-                  id="description"
-                  placeholder={tSetup('setup.descriptionPlaceholder')}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                />
-              </div>
             </div>
+            <div className="lg:col-span-2">{trackingPlan}</div>
           </div>
 
           {/* Setup's footer: Back on the left (none on the first step), the
               step's main button on the right, in the same place on every step. */}
           <div
             data-slot="setup-footer"
-            className="flex w-full max-w-md items-center justify-end border-t pt-5"
+            className="flex w-full max-w-4xl items-center justify-end border-t pt-5"
           >
             <Button
               disabled={!brandName.trim() || !website.trim()}
@@ -1685,88 +1694,91 @@ export default function OnboardingPage() {
     if (step === 2) {
       return (
         <div className="flex flex-col items-center justify-center gap-6 p-6 md:p-10">
-          <div className="flex w-full max-w-md flex-col gap-6">
-            <BrandHeader name={brandName} domain={domain} />
+          <div className="grid w-full max-w-4xl grid-cols-1 gap-10 lg:grid-cols-5">
+            <div className="flex w-full flex-col gap-6 lg:col-span-3">
+              <BrandHeader name={brandName} domain={domain} />
 
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.marketTitle')}</h1>
-              <p className="text-sm text-muted-foreground mt-1">{tSetup('setup.marketIntro')}</p>
-            </div>
-
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Region</Label>
-                <Select
-                  items={REGION_ITEMS}
-                  value={region}
-                  onValueChange={(v) => {
-                    if (!v) return;
-                    setRegion(v);
-                    if (v !== 'US') setUsState('');
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {REGIONS.map((r) => (
-                      <SelectItem key={r.code} value={r.code}>
-                        {r.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight">{tSetup('setup.marketTitle')}</h1>
+                <p className="text-sm text-muted-foreground mt-1">{tSetup('setup.marketIntro')}</p>
               </div>
 
-              {region === 'US' && (
+              <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>State (optional)</Label>
+                  <Label>{tNewBrand('step2.region')}</Label>
                   <Select
-                    items={stateItems}
-                    value={usState || 'nationwide'}
-                    onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                    items={REGION_ITEMS}
+                    value={region}
+                    onValueChange={(v) => {
+                      if (!v) return;
+                      setRegion(v);
+                      if (v !== 'US') setUsState('');
+                    }}
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="nationwide">{tSetup('setup.nationwide')}</SelectItem>
-                      {US_STATES.map((s) => (
-                        <SelectItem key={s.code} value={s.code}>
-                          {s.label}
+                      {REGIONS.map((r) => (
+                        <SelectItem key={r.code} value={r.code}>
+                          {r.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">{tSetup('setup.stateHelp')}</p>
                 </div>
-              )}
 
-              <div className="space-y-2">
-                <Label>Language</Label>
-                <Select
-                  items={LANGUAGE_ITEMS}
-                  value={language}
-                  onValueChange={(v) => v && setLanguage(v)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {LANGUAGES.map((l) => (
-                      <SelectItem key={l.code} value={l.code}>
-                        {l.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {region === 'US' && (
+                  <div className="space-y-2">
+                    <Label>{tNewBrand('step2.state')}</Label>
+                    <Select
+                      items={stateItems}
+                      value={usState || 'nationwide'}
+                      onValueChange={(v) => setUsState(!v || v === 'nationwide' ? '' : v)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="nationwide">{tSetup('setup.nationwide')}</SelectItem>
+                        {US_STATES.map((s) => (
+                          <SelectItem key={s.code} value={s.code}>
+                            {s.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground">{tSetup('setup.stateHelp')}</p>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <Label>{tNewBrand('step2.language')}</Label>
+                  <Select
+                    items={LANGUAGE_ITEMS}
+                    value={language}
+                    onValueChange={(v) => v && setLanguage(v)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LANGUAGES.map((l) => (
+                        <SelectItem key={l.code} value={l.code}>
+                          {l.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
+            <div className="lg:col-span-2">{trackingPlan}</div>
           </div>
 
           <div
             data-slot="setup-footer"
-            className="flex w-full max-w-md items-center justify-between border-t pt-5"
+            className="flex w-full max-w-4xl items-center justify-between border-t pt-5"
           >
             <button
               onClick={() => setStep(1)}
@@ -2049,142 +2061,148 @@ export default function OnboardingPage() {
 
       return (
         <div className="flex flex-col p-6 md:p-10">
-          <div className="mx-auto w-full max-w-lg flex-1">
+          <div className="mx-auto w-full max-w-4xl flex-1">
             <BrandHeader name={brandName} domain={domain} />
 
-            <div className="mb-6">
-              <h1 className="text-2xl font-bold tracking-tight">Add your competitors</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                {tSetup('setup.competitorsIntro')}
-              </p>
-            </div>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
+              <div className="lg:col-span-3">
+                <div className="mb-6">
+                  <h1 className="text-2xl font-bold tracking-tight">{tNewBrand('step5.title')}</h1>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {tSetup('setup.competitorsIntro')}
+                  </p>
+                </div>
 
-            {ecommerceDetected && <EcommerceNote brandName={brandName.trim()} />}
+                {ecommerceDetected && <EcommerceNote brandName={brandName.trim()} />}
 
-            {/* First, and outside the loading state: people arrive knowing their
+                {/* First, and outside the loading state: people arrive knowing their
                 rivals and should not have to wait for, or scroll past, ours. */}
-            <div className="mb-6 space-y-2">
-              <div className="flex items-center gap-2">
-                <Input
-                  placeholder={tSetup('setup.companyName')}
-                  value={competitorName}
-                  onChange={(e) => setCompetitorName(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
-                  className="text-sm"
-                />
-                <Input
-                  placeholder="domain.com"
-                  value={competitorDomain}
-                  onChange={(e) => setCompetitorDomain(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
-                  className="text-sm"
-                />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={addManualCompetitor}
-                  disabled={!competitorName.trim()}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+                <div className="mb-6 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder={tSetup('setup.companyName')}
+                      value={competitorName}
+                      onChange={(e) => setCompetitorName(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
+                      className="text-sm"
+                    />
+                    <Input
+                      placeholder={tNewBrand('step5.domainPlaceholder')}
+                      value={competitorDomain}
+                      onChange={(e) => setCompetitorDomain(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && addManualCompetitor()}
+                      className="text-sm"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={addManualCompetitor}
+                      disabled={!competitorName.trim()}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
 
-            {loadingCompetitors ? (
-              <SuggestionSkeleton message={competitorLoadingMsg} />
-            ) : (
-              <div className="space-y-4">
-                {competitorSuggestError && (
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-                    <span>
-                      {competitorSuggestError === 'dailyLimit' ? (
-                        tWizard('suggestionsUsedUp')
-                      ) : (
-                        <>
-                          Couldn&apos;t fetch competitor suggestions right now — add your own above.
-                        </>
-                      )}
-                    </span>
-                    {competitorSuggestError !== 'dailyLimit' && (
-                      <Button variant="outline" size="sm" onClick={fetchCompetitorSuggestions}>
-                        {tSetup('setup.tryAgain')}
-                      </Button>
+                {loadingCompetitors ? (
+                  <SuggestionSkeleton message={competitorLoadingMsg} />
+                ) : (
+                  <div className="space-y-4">
+                    {competitorSuggestError && (
+                      <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                        <span>
+                          {competitorSuggestError === 'dailyLimit' ? (
+                            tWizard('suggestionsUsedUp')
+                          ) : (
+                            <>
+                              Couldn&apos;t fetch competitor suggestions right now — add your own
+                              above.
+                            </>
+                          )}
+                        </span>
+                        {competitorSuggestError !== 'dailyLimit' && (
+                          <Button variant="outline" size="sm" onClick={fetchCompetitorSuggestions}>
+                            {tSetup('setup.tryAgain')}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                    {suggestedCompetitors.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                          {tSetup('setup.competitorsToTrack')}
+                        </p>
+                        {suggestedCompetitors.map((c, idx) => (
+                          <div
+                            key={`${c.domain}-${idx}`}
+                            className={cn(
+                              'flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors',
+                              c.selected
+                                ? 'border-primary/50 bg-primary/5'
+                                : 'border-border hover:bg-muted/50',
+                            )}
+                            onClick={() => toggleCompetitor(idx)}
+                          >
+                            <div
+                              className={cn(
+                                'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
+                                c.selected
+                                  ? 'bg-primary border-primary text-primary-foreground'
+                                  : 'border-muted-foreground/30',
+                              )}
+                            >
+                              {c.selected && <Check className="h-3 w-3" />}
+                            </div>
+                            {c.domain && (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={getFaviconUrl(c.domain)}
+                                alt=""
+                                className="h-5 w-5 rounded-sm"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).style.display = 'none';
+                                }}
+                              />
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">{c.name}</p>
+                              {c.domain && (
+                                <p className="text-xs text-muted-foreground truncate">{c.domain}</p>
+                              )}
+                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeCompetitor(idx);
+                              }}
+                              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {isCloud() && (
+                      <p
+                        data-slot="tracking-starts"
+                        className="text-center text-xs text-muted-foreground"
+                      >
+                        {afterPurchase
+                          ? tSetup('trackingStartsNow', { trial: onTrial ? 'yes' : 'no' })
+                          : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })}
+                      </p>
                     )}
                   </div>
                 )}
-                {suggestedCompetitors.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                      {tSetup('setup.competitorsToTrack')}
-                    </p>
-                    {suggestedCompetitors.map((c, idx) => (
-                      <div
-                        key={`${c.domain}-${idx}`}
-                        className={cn(
-                          'flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition-colors',
-                          c.selected
-                            ? 'border-primary/50 bg-primary/5'
-                            : 'border-border hover:bg-muted/50',
-                        )}
-                        onClick={() => toggleCompetitor(idx)}
-                      >
-                        <div
-                          className={cn(
-                            'flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors',
-                            c.selected
-                              ? 'bg-primary border-primary text-primary-foreground'
-                              : 'border-muted-foreground/30',
-                          )}
-                        >
-                          {c.selected && <Check className="h-3 w-3" />}
-                        </div>
-                        {c.domain && (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={getFaviconUrl(c.domain)}
-                            alt=""
-                            className="h-5 w-5 rounded-sm"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium truncate">{c.name}</p>
-                          {c.domain && (
-                            <p className="text-xs text-muted-foreground truncate">{c.domain}</p>
-                          )}
-                        </div>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removeCompetitor(idx);
-                          }}
-                          className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-destructive"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {isCloud() && (
-                  <p
-                    data-slot="tracking-starts"
-                    className="text-center text-xs text-muted-foreground"
-                  >
-                    {afterPurchase
-                      ? tSetup('trackingStartsNow', { trial: onTrial ? 'yes' : 'no' })
-                      : tSetup('trackingStarts', { trial: trialDays != null ? 'yes' : 'no' })}
-                  </p>
-                )}
               </div>
-            )}
+              <div className="lg:col-span-2">{trackingPlan}</div>
+            </div>
           </div>
 
           <div
             data-slot="setup-footer"
-            className="flex mx-auto w-full max-w-lg items-center justify-between mt-8 border-t pt-5"
+            className="flex mx-auto w-full max-w-4xl items-center justify-between mt-8 border-t pt-5"
           >
             <button
               onClick={() => setStep(4)}

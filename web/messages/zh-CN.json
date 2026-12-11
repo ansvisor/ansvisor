@@ -606,6 +606,9 @@
       "subtitle": "随步骤逐步完成",
       "promptsOf": "{count}/{cap}",
       "next": "下一步",
+      "upTo": "最多 {cap} 个",
+      "ready": "已就绪",
+      "firstAnswers": "完成后几分钟内即可收到首批回答。",
       "platforms": "AI 平台",
       "answers": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。"
     },

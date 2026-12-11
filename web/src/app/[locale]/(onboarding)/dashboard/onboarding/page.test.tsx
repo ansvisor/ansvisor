@@ -521,8 +521,15 @@ describe('topic suggestions', () => {
     expect(text()).toContain('Set up your brand');
     await type('brandName', 'Acme');
     await type('website', 'acme.com');
+    // The tracking plan sits beside every step, from the first (mockup, 11 Dec 2026).
+    const plan = () => container.querySelector('[data-slot="tracking-plan"]');
+    expect(plan()?.querySelector('[data-row="brand"]')?.textContent).toBe('BrandAcme');
+    expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe('MarketNext');
     await act(async () => button('Continue')!.click());
     expect(text()).toContain('Select your target market');
+    expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe(
+      'MarketUnited States · EN',
+    );
     await act(async () => button('Continue')!.click());
     await act(async () => {});
     expect(text()).toContain('Choose topics to monitor');

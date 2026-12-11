@@ -59,10 +59,27 @@ describe('TrackingPlanPanel', () => {
     unmount();
   });
 
-  it('says nothing about answers before there are prompts', () => {
-    const { container, unmount } = render({ step: 3, prompts: 0 });
+  it('before there are prompts, shows the plan’s room and when answers come', () => {
+    const { container, unmount } = render({ step: 1, market: '', topics: 0, prompts: 0 });
     expect(container.querySelector('[data-slot="answers-a-day"]')).toBeNull();
-    expect(row(container, 'prompts').textContent).toBe('PromptsNext');
+    expect(row(container, 'brand').dataset.done).toBeUndefined();
+    expect(row(container, 'market').textContent).toBe('MarketNext');
+    expect(row(container, 'topics').textContent).toBe('Topics');
+    expect(row(container, 'prompts').textContent).toBe('Promptsup to 25');
+    expect(container.querySelector('[data-slot="first-answers"]')?.textContent).toBe(
+      'First answers arrive within minutes of finishing.',
+    );
+    expect(container.textContent).toContain('Builds as you go');
+    unmount();
+  });
+
+  it('is ready on the last step, with the competitors picked', () => {
+    const { container, unmount } = render({ step: 5, competitors: 4 });
+    expect(container.textContent).toContain('Ready');
+    expect(row(container, 'prompts').dataset.done).toBe('true');
+    expect(row(container, 'competitors').textContent).toBe('Competitors4');
+    expect(container.querySelector('[data-slot="answers-a-day"]')).toBeNull();
+    expect(container.querySelector('[data-slot="first-answers"]')).not.toBeNull();
     unmount();
   });
 });
