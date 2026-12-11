@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [prompt bar, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-11
@@ -81,7 +81,7 @@ Beside every setup step, **Your tracking plan** sums up what you are setting up:
 
 On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. Grey rows hold their place while it looks. All five come checked.
 
-Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.
+Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 5 topics** moves on.
 
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.
 
@@ -98,6 +98,10 @@ On **Choose your prompts**, Ansvisor writes five starter prompts for each topic 
 Tick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.
 
 Keep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own.
+
+## The prompt bar
+
+Above the prompt list, a bar counts your ticked prompts against your plan's room, such as **12 of 25 prompts on your free trial**, and says how many are left. It turns amber once you tick more than there is room for. The button at the bottom right says how many prompts you go on with, such as **Continue with 12 prompts**.
 
 ## Tick or untick every prompt at once
 
