@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-11
@@ -123,8 +123,12 @@ You'll find it among the **Setup** steps of your **Playbook** in the Action Cent
 
 ## Set up your brand with a plan active
 
-Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. Admins who want to change or cancel the plan first use **Manage your plan**, above **Sign out**: it opens Billing, and setup waits for half an hour. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing.
+Whenever your workspace has an active plan or free trial but no brand of its own, admins and managers go straight to the setup wizard when they open Ansvisor: after checkout on the first screen, after buying from the sample brand, or once the only brand was deleted. On the last step, **Start tracking with N competitors** finishes the brand, fits its prompts to your plan and starts its first run at once, then opens **Prompts › Tracked Prompts** with the run's progress. If you leave part-way, you pick up where you stopped. If the trial is canceled, the plan ends or a payment fails before you finish, Ansvisor opens read-only instead, so you can choose a plan in Billing.
 
+
+## Your plan during setup
+
+The card's top right shows the plan you set up on: **7-day free trial**, or its name, such as **Growth plan**. A free trial without a card adds **Limited usage**: click it to see its limits, such as 25 prompts and 1 brand. Admins who want to change or cancel the plan first use **Manage your plan**, under the plan or among those limits: it opens Billing, and setup waits for half an hour. **Sign out** is in the page's top-right corner.
 ## A brand set up before choosing a plan
 
 If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Explore a sample brand first →** under the plans keeps your brand saved until you pick a plan.

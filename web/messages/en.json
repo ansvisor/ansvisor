@@ -602,6 +602,13 @@
     "finishFailed": "We couldn't finish setup. Please try again.",
     "planLapsed": "Your plan isn't active any more, so setup is paused. Choose a plan in Billing, then set up your brand.",
     "managePlan": "Manage your plan",
+    "badge": {
+      "trial": "{days}-day free trial",
+      "limited": "Limited usage",
+      "limitsTitle": "Your free trial includes",
+      "fullLimits": "Start your plan any time to open its full limits.",
+      "plan": "{plan} plan"
+    },
     "start": {
       "title": "How do you want to start?",
       "intro": "{trial, select, nocard {The {days}-day free trial needs no card, and nothing is charged.} yes {With the {days}-day free trial, you add a card and nothing is charged until it ends. Cancel any time.} other {Pick a plan and add a card. Cancel any time.}} Then set up your brand, and its tracking starts.",

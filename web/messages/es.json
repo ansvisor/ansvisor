@@ -601,6 +601,13 @@
     "finishFailed": "No pudimos finalizar la configuración. Inténtelo de nuevo.",
     "planLapsed": "Su plan ya no está activo, por lo que la configuración se ha pausado. Elija un plan en Facturación y, a continuación, configure su marca.",
     "managePlan": "Gestionar su plan",
+    "badge": {
+      "trial": "Prueba gratuita de {days} días",
+      "limited": "Uso limitado",
+      "limitsTitle": "Su prueba gratuita incluye",
+      "fullLimits": "Inicie su plan cuando quiera para abrir todos sus límites.",
+      "plan": "Plan {plan}"
+    },
     "start": {
       "title": "¿Cómo desea empezar?",
       "intro": "{trial, select, nocard {La prueba gratuita de {days} días no requiere tarjeta y no se le cobra nada.} yes {Con la prueba gratuita de {days} días, añade una tarjeta y no se le cobrará nada hasta que finalice. Cancele en cualquier momento.} other {Elija un plan y añada una tarjeta. Cancele en cualquier momento.}} Después configure su marca y comenzará su seguimiento.",

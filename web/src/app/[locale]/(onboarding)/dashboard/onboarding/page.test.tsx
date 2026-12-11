@@ -228,7 +228,12 @@ const stable = vi.hoisted(() => ({
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => stable.router }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => stable.store }));
 vi.mock('@/components/onboarding/onboarding-frame', () => ({
-  OnboardingFrame: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  OnboardingFrame: ({ badge, children }: { badge?: ReactNode; children: ReactNode }) => (
+    <div>
+      {badge}
+      {children}
+    </div>
+  ),
 }));
 vi.mock('@/components/onboarding/dashboard-preview', () => ({ DashboardPreview: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
@@ -1726,10 +1731,12 @@ describe('setup after purchase', () => {
       await render();
       expect(text()).toContain('Set up your brand');
       // One way on in the card: no hint list under the description, and the
-      // link sits in the corner with Sign out, not under the steps.
+      // link sits under the plan in the card's top right, not under the steps.
       expect(text()).not.toContain('What industry are you in?');
       expect(text()).not.toContain('Who is your target audience?');
-      expect(link()?.className).toContain('fixed');
+      const badge = container.querySelector('[data-slot="plan-badge"]')!;
+      expect(badge.textContent).toContain('7-day free trial');
+      expect(badge.contains(link())).toBe(true);
       expect(link()?.textContent).toBe('Manage your plan');
       expect(link()?.getAttribute('href')).toBe('/dashboard/settings/billing');
       expect(document.cookie).not.toContain('ansvisor_setup_deferred');
@@ -1751,6 +1758,39 @@ describe('setup after purchase', () => {
       await render();
       expect(text()).toContain('Add your competitors');
       expect(link()?.textContent).toBe('Manage your plan');
+    });
+
+    it("shows a trial without a card's limits, with the way to Billing among them", async () => {
+      db.org = {
+        subscription_status: 'trialing',
+        plan: 'growth',
+        trial_without_card: true,
+        no_card_trial_plan: 'growth',
+      };
+      await render();
+      const badge = container.querySelector('[data-slot="plan-badge"]')!;
+      expect(badge.textContent).toContain('7-day free trial');
+      expect(badge.textContent).toContain('Limited usage');
+      expect(link()).toBeNull();
+      await act(async () =>
+        container.querySelector<HTMLElement>('[data-slot="trial-limits"]')!.click(),
+      );
+      expect(document.body.textContent).toContain('Your free trial includes');
+      expect(document.body.textContent).toContain('25 prompts');
+      expect(document.body.textContent).toContain('1 brand');
+      expect(document.body.textContent).toContain('ChatGPT, Gemini, and Google AI Overviews');
+      expect(document.querySelector('[data-slot="manage-plan"]')?.textContent).toBe(
+        'Manage your plan',
+      );
+    });
+
+    it('names a paid plan, with no trial in the words', async () => {
+      db.org = { subscription_status: 'active', plan: 'growth' };
+      await render();
+      const badge = container.querySelector('[data-slot="plan-badge"]')!;
+      expect(badge.textContent).toContain('Growth plan');
+      expect(badge.textContent).not.toContain('trial');
+      expect(badge.contains(link())).toBe(true);
     });
 
     it('is not offered to a manager, who cannot change the plan', async () => {
