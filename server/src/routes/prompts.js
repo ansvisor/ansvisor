@@ -6,7 +6,6 @@ import { MANAGER_ROLES, allowRole, assertBrandAccess, assertRole } from '../lib/
 import { resolveModel } from '../lib/ai-provider.js';
 import { normalizeIntentQuery } from '../lib/intent-extraction.js';
 import { classifyAndCache } from '../lib/fanout-intent-cache.js';
-import { promptsFromTopicsSchema } from '../lib/brand-setup-input.js';
 import { LANGUAGE_NAMES, getLanguageName } from '../lib/languages.js';
 import {
   PlanLimitError,
@@ -44,6 +43,16 @@ import {
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
 import { yearRule } from '../lib/current-year.js';
 import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
+import {
+  DEFAULT_TOPIC_PROMPT_COUNT,
+  NEW_ANGLES_RULE,
+  buyingPositions,
+  dropRepeats,
+  readTrackedPrompts,
+  topicPromptSchema,
+  topicPromptsBodySchema,
+  trackedPromptsPart,
+} from '../lib/topic-prompts-scale.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   BUSINESS_HUB_ATTEMPTS,
@@ -573,60 +582,48 @@ Based on this brand's industry and context, generate 10 short, generic search pr
   }
 });
 
-const topicPrompt = z.object({
-  topic: z.string(),
-  prompts: z.array(z.string().min(30).max(100)).length(5),
-});
-
-const topicPromptSchema = z.object({ topicPrompts: z.array(topicPrompt) });
-
-/**
- * An online store's: each topic also says which of its prompts are buying
- * questions, so the Suggestions tab's discover card can mark them "Buying"
- * (topic suggestions mockup, 2026-12-11).
- */
-const storeTopicPromptSchema = z.object({
-  topicPrompts: z.array(
-    topicPrompt.extend({
-      buying: z
-        .array(z.number().int().min(0).max(4))
-        .max(5)
-        .describe("0-based positions in this topic's prompts of the BUYING questions"),
-    }),
-  ),
-});
-
-/** The positions the model gave, each once and within the topic's prompts. */
-function buyingPositions(buying, count) {
-  if (!Array.isArray(buying)) return [];
-  return [...new Set(buying)]
-    .filter((i) => Number.isInteger(i) && i >= 0 && i < count)
-    .sort((a, b) => a - b);
-}
-
 /**
  * POST /api/prompts/from-topics
- * Body: { brandName, industry, description?, topics: string[], siteType? }
+ * Body: { brandName, industry, description?, topics: string[], siteType?, count?, brandId? }
  * Returns: { topicPrompts: [{ topic, prompts: string[], buying? }] }
  *
- * For an online store (siteType 'ecommerce'), at least 2 of each topic's 5
+ * `count` prompts a topic: 5, 10 or 25 (5 when left out), at most
+ * PROMPTS_PER_CALL a call (lib/topic-prompts-scale.js). With `brandId`
+ * ("By topic" on Prompt Suggestions), the topics' tracked prompts are read
+ * here, within the caller's organization, and given to the model to write
+ * other angles; one repeating a prompt the brand tracks is dropped, so a
+ * topic may come back with fewer. Setup sends neither, and its prompts are
+ * written as before.
+ *
+ * For an online store (siteType 'ecommerce'), at least 2 of every 5
  * prompts are buying questions (setup-buying-questions.js), and `buying`
  * lists their 0-based positions in `prompts`.
  */
 router.post('/from-topics', async (req, res) => {
   try {
-    const parsed = promptsFromTopicsSchema.safeParse(req.body ?? {});
+    const parsed = topicPromptsBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
     }
     // A model writing prompts: admins and managers, who set brands up (2026-11-03).
     if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL))) return;
-    const { brandName, industry, description, topics, language, siteType } = parsed.data;
+    const { brandName, industry, description, topics, language, siteType, brandId } = parsed.data;
+    const count = parsed.data.count ?? DEFAULT_TOPIC_PROMPT_COUNT;
     const langName = getLanguageName(language);
     const store = siteType === 'ecommerce';
     const buyingRule = store
-      ? `\n${buyingPromptsRule({ brandName, langName })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
+      ? `\n${buyingPromptsRule({ brandName, langName, perTopic: count })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
       : '';
+
+    // The brand's id came from the request: its access first (404 / 403),
+    // and the reads are held to the caller's organization as well.
+    let tracked = null;
+    if (brandId) {
+      const { orgId } = await assertBrandAccess(brandId, req.user.id);
+      tracked = await readTrackedPrompts({ brandId, orgId, topics });
+    }
+    const trackedPart = tracked ? trackedPromptsPart(tracked.byTopic) : '';
+    const anglesRule = trackedPart ? `\n${NEW_ANGLES_RULE}` : '';
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
     const aiModel = resolveModel(promptModel);
@@ -639,8 +636,8 @@ router.post('/from-topics', async (req, res) => {
       () =>
         generateObject({
           model: aiModel,
-          schema: store ? storeTopicPromptSchema : topicPromptSchema,
-          system: `You are an AEO (Answer Engine Optimization) expert. Generate exactly 5 search prompts per topic that real users would type into AI search engines.
+          schema: topicPromptSchema(count, { store }),
+          system: `You are an AEO (Answer Engine Optimization) expert. Generate exactly ${count} search prompts per topic that real users would type into AI search engines.
 
 RULES:
 - Keep prompts SHORT and concise — between 30 and 100 characters. Aim for 40-80 characters.
@@ -649,29 +646,36 @@ ${yearRule()}
 - Do NOT use the brand name "${brandName}" in the prompts.
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
-- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.${buyingRule}
+- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.${anglesRule}${buyingRule}
 IMPORTANT: All prompts MUST be written in ${langName}.`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
 Description: ${description || 'Not specified'}
 Language: ${langName} — write ALL prompts in this language.
 
-Generate 5 search prompts for each of these topics:
-${topicList}
+Generate ${count} search prompts for each of these topics:
+${topicList}${trackedPart}
 
 Return the exact topic names as provided above.`,
         }),
       { attempts: 3, baseDelayMs: 500, label: 'prompts-from-topics' },
     );
 
-    const topicPrompts = store
+    const written = store
       ? object.topicPrompts.map((t) => ({
           ...t,
           buying: buyingPositions(t.buying, t.prompts.length),
         }))
       : object.topicPrompts;
+    if (!tracked) return res.json({ topicPrompts: written });
+    // A store's buying positions move with their prompts as repeats go.
+    const { topicPrompts, dropped } = dropRepeats(written, tracked.texts);
+    if (dropped > 0) req.log.info({ dropped, count }, 'prompts-from-topics: repeats dropped');
     return res.json({ topicPrompts });
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ error: error.message, code: error.code });
+    }
     req.log.error({ err: error }, 'topic prompt generation error');
     return res.status(500).json({
       error: 'Failed to generate prompts from topics',
