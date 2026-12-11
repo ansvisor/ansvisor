@@ -10669,6 +10669,10 @@ export type Database = {
         }
         Returns: Json
       }
+      prompt_results_superseded: {
+        Args: { p_brand_id: string; p_day_from: string; p_day_to: string }
+        Returns: string[]
+      }
       prompt_usage_summary: {
         Args: { p_brand_id: string }
         Returns: {

@@ -7,6 +7,8 @@ let tables: Record<string, { data: unknown; error: { message: string } | null }>
 let queries: { table: string; calls: unknown[][] }[];
 let rpcCalls: { name: string; args: Record<string, unknown> }[];
 let rpcResult: { data: unknown; error: { message: string } | null };
+/** prompt_results_superseded's answer: the answers a later one replaced on their day. */
+let replacedResult: { data: unknown; error: { message: string } | null };
 /** The answers of a read narrowed to some prompts (a funnel stage's), by those prompts. */
 let answersOf: ((promptIds: string[]) => unknown[]) | null;
 
@@ -50,7 +52,7 @@ vi.mock('@/lib/supabase/scoped', () => ({
     from: (table: string) => fakeQuery(table),
     rpc: async (name: string, args: Record<string, unknown>) => {
       rpcCalls.push({ name, args });
-      return rpcResult;
+      return name === 'prompt_results_superseded' ? replacedResult : rpcResult;
     },
   }),
 }));
@@ -83,6 +85,7 @@ beforeEach(() => {
   queries = [];
   rpcCalls = [];
   rpcResult = { data: [], error: null };
+  replacedResult = { data: [], error: null };
   answersOf = null;
   tables = {
     brands: {
@@ -227,6 +230,61 @@ describe('getInsightsAnswers', () => {
   });
 });
 
+/**
+ * One answer a day (00609): when a prompt got two answers on an engine,
+ * model and location the same UTC day, the list shows the later one, as
+ * Visibility counts it.
+ */
+describe('getInsightsAnswers, one answer a day', () => {
+  it('leaves out an answer a later one replaced on its day', async () => {
+    tables.prompt_results = {
+      data: [
+        row({ id: 'later', created_at: '2026-12-11T10:09:40.000Z' }),
+        row({ id: 'other', prompt_id: 'p2', created_at: '2026-12-11T10:09:30.000Z' }),
+        row({ id: 'earlier', created_at: '2026-12-11T10:09:10.000Z' }),
+        row({ id: 'yesterday', created_at: '2026-12-10T22:00:00.000Z' }),
+      ],
+      error: null,
+    };
+    replacedResult = { data: ['earlier'], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility');
+    expect(rpcCalls).toEqual([
+      {
+        name: 'prompt_results_superseded',
+        args: { p_brand_id: 'b1', p_day_from: '2026-12-10', p_day_to: '2026-12-11' },
+      },
+    ]);
+    expect(page.answers.map((a) => a.id)).toEqual(['later', 'other', 'yesterday']);
+  });
+
+  it('starts the next page after the last answer read, even one left out', async () => {
+    const rows = Array.from({ length: 26 }, (_, i) =>
+      row({
+        id: `r${i}`,
+        created_at: new Date(Date.UTC(2026, 11, 11, 12, 50 - i)).toISOString(),
+      }),
+    );
+    tables.prompt_results = { data: rows, error: null };
+    replacedResult = { data: ['r24'], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility');
+    expect(page.answers).toHaveLength(24);
+    expect(page.answers.map((a) => a.id)).not.toContain('r24');
+    expect(page.nextCursor).toBe(`${rows[24].created_at}|r24`);
+  });
+
+  it('asks nothing more for a page with no answers', async () => {
+    tables.prompt_results = { data: [], error: null };
+    const page = await getInsightsAnswers('b1', 'visibility');
+    expect(page.answers).toEqual([]);
+    expect(rpcCalls).toEqual([]);
+  });
+
+  it('throws when the replaced answers can’t be read', async () => {
+    replacedResult = { data: null, error: { message: 'denied' } };
+    await expect(getInsightsAnswers('b1', 'visibility')).rejects.toThrow('denied');
+  });
+});
+
 describe('getInsightsAnswers with a funnel stage', () => {
   const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 
@@ -237,7 +295,7 @@ describe('getInsightsAnswers with a funnel stage', () => {
       stage: 'choose',
       days: { dayFrom: '2026-11-14', dayTo: '2026-11-20' },
     });
-    expect(rpcCalls).toEqual([
+    expect(rpcCalls.filter((c) => c.name !== 'prompt_results_superseded')).toEqual([
       {
         name: 'insights_prompt_filter',
         args: { p_brand_id: 'b1', p_topic_id: 't1', p_intents: ['best-top', 'recommendation'] },
@@ -285,7 +343,7 @@ describe('getInsightsAnswers with a funnel stage', () => {
 
   it('ignores a stage it doesn’t know', async () => {
     await getInsightsAnswers('b1', 'visibility', { stage: 'nope' as never });
-    expect(rpcCalls).toEqual([]);
+    expect(rpcCalls.map((c) => c.name)).toEqual(['prompt_results_superseded']);
     expect(call('prompt_results', 'in')).toEqual([]);
   });
 

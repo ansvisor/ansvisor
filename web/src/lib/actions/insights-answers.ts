@@ -7,6 +7,7 @@ import type { BreakdownFilters, BreakdownMetric } from '@/lib/insights-breakdown
 import {
   afterCursorFilter,
   answersCreatedAtBounds,
+  answersUtcDays,
   chunkIds,
   emptyAnswersPage,
   encodeAnswersCursor,
@@ -38,6 +39,11 @@ import {
  * A funnel stage is its prompts, from insights_prompt_filter (00592), which
  * answers only for a brand the caller can access. They are asked for a few
  * hundred at a time, as every id goes into the URL, and the pages merged.
+ *
+ * One answer a day (00609): an answer a later one to the same prompt, engine,
+ * model and location replaced on its UTC day is left out, as the counts
+ * leave it out. A page may then show fewer than 25; the next page still
+ * starts after the last answer read.
  */
 export async function getInsightsAnswers(
   brandId: string,
@@ -118,8 +124,19 @@ export async function getInsightsAnswers(
     : await pageOf(null);
   const rows = read.slice(0, ANSWERS_PAGE_SIZE);
   const last = rows[rows.length - 1];
+  const days = answersUtcDays(rows);
+  let replaced = new Set<string>();
+  if (days) {
+    const { data: ids, error: replacedError } = await supabase.rpc('prompt_results_superseded', {
+      p_brand_id: brandId,
+      p_day_from: days.from,
+      p_day_to: days.to,
+    });
+    if (replacedError) throw new Error(replacedError.message);
+    replaced = new Set((ids ?? []) as string[]);
+  }
   return {
-    answers: rows.map((row) => mapAnswerRow(row, terms)),
+    answers: rows.filter((row) => !replaced.has(row.id)).map((row) => mapAnswerRow(row, terms)),
     nextCursor: read.length > ANSWERS_PAGE_SIZE && last ? encodeAnswersCursor(last) : null,
     pageSize: ANSWERS_PAGE_SIZE,
   };

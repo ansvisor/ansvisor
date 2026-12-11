@@ -151,6 +151,19 @@ function nextDay(day: string): string {
  */
 export const mentionedOnly = (metric: BreakdownMetric) => metric === 'mentions';
 
+/**
+ * One answer a day (00609): the UTC days a page of answers falls on, first
+ * and last, as prompt_results_superseded takes them, to leave out an answer
+ * a later one replaced on its day, as Visibility's counts do. Null for no
+ * answers.
+ */
+export function answersUtcDays(
+  rows: readonly { created_at: string }[],
+): { from: string; to: string } | null {
+  const days = rows.map((row) => new Date(row.created_at).toISOString().slice(0, 10)).sort();
+  return days.length > 0 ? { from: days[0], to: days[days.length - 1] } : null;
+}
+
 /** One prompt_results row as the action reads it. */
 export interface AnswerRow {
   id: string;
