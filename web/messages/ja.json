@@ -18869,6 +18869,8 @@
       "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · カバレッジ{rate}%（{visible}/{runs}回）",
       "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor} · カバレッジ{rate}%（{visible}/{runs}回）",
       "viewPositions": "{prompt}の順位を表示",
+      "morePlatforms": "+{count} 件",
+      "morePlatformsLabel": "ほかの追跡先: {names}",
       "seePositions": "順位を見る",
       "selectRow": "{prompt}を選択",
       "waitForSelected": "選択したPromptの完了をお待ちください",

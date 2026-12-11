@@ -18870,6 +18870,8 @@
       "visibilityTitle": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · dekking {rate}% ({visible}/{runs} runs)",
       "visibilityTitleFactor": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · positiefactor {factor} · dekking {rate}% ({visible}/{runs} runs)",
       "viewPositions": "Posities voor {prompt} bekijken",
+      "morePlatforms": "+{count} meer",
+      "morePlatformsLabel": "Ook gevolgd op: {names}",
       "seePositions": "Posities bekijken",
       "selectRow": "{prompt} selecteren",
       "waitForSelected": "Wacht op de geselecteerde Prompts",

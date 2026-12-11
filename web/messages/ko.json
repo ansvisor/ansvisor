@@ -18845,6 +18845,8 @@
       "visibilityTitle": "답변 {runs}건 중 {mentioned}건에서 언급({range}) · {cited}건에서 인용 · 커버리지 {rate}%({visible}/{runs}회 실행)",
       "visibilityTitleFactor": "답변 {runs}건 중 {mentioned}건에서 언급({range}) · {cited}건에서 인용 · 순위 계수 {factor} · 커버리지 {rate}%({visible}/{runs}회 실행)",
       "viewPositions": "{prompt} 순위 보기",
+      "morePlatforms": "+{count}개 더",
+      "morePlatformsLabel": "추가 추적 플랫폼: {names}",
       "seePositions": "순위 보기",
       "selectRow": "{prompt} 선택",
       "waitForSelected": "선택한 Prompt가 끝날 때까지 기다리세요",

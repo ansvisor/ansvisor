@@ -445,11 +445,17 @@ describe('the Platforms column, with the work status in the row menu and the pan
     text: 'Best espresso beans?',
     platforms: ['chatgpt', 'gemini', 'google-aio'],
   };
+  const five: Prompt = {
+    ...prompt,
+    id: 'p3',
+    text: 'Coffee beans delivered weekly?',
+    platforms: ['copilot', 'google-aio', 'chatgpt', 'google-ai-mode', 'gemini'],
+  };
   beforeEach(() => {
     actions.getPromptsPageData.mockResolvedValue({
       volumes: [],
       quota: null,
-      promptSets: [{ prompts: [prompt, three] }],
+      promptSets: [{ prompts: [prompt, three, five] }],
       visibility: {},
       positions: {},
     });
@@ -466,6 +472,17 @@ describe('the Platforms column, with the work status in the row menu and the pan
     expect(heads).not.toContain('Work');
     expect(names(prompt)).toEqual(['ChatGPT']);
     expect(names(three)).toEqual(['ChatGPT', 'Gemini', 'Google AI Overviews']);
+  });
+
+  it('shows three logos on one line, in a fixed order, and the rest as +N more', async () => {
+    await render(false);
+    expect(names(five)).toEqual(['ChatGPT', 'Gemini', 'Google AI Overviews']);
+    const more = cellOf(five, 'Platforms').querySelector('[data-platforms-more]');
+    expect(more?.textContent).toBe('+2 more');
+    expect(more?.getAttribute('aria-label')).toBe(
+      'Also tracked on: Google AI Mode, Microsoft Copilot',
+    );
+    expect(cellOf(three, 'Platforms').querySelector('[data-platforms-more]')).toBeNull();
   });
 
   it('sets the work status from the row menu', async () => {
