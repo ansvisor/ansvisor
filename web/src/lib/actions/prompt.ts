@@ -75,12 +75,6 @@ import {
 } from '@/lib/prompt-suggestion-source';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
 
-/** A prompt's funnel_stage column, when it was written for a known stage (00610). */
-function stageColumn(value: string | null | undefined): { funnel_stage?: FunnelStage } {
-  const stage = parseFunnelStage(value);
-  return stage ? { funnel_stage: stage } : {};
-}
-
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
 function mapPromptRow(row: Record<string, unknown>): Prompt {
@@ -173,6 +167,12 @@ export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   return (data ?? []).map((ps) =>
     mapPromptSetRow(ps as Record<string, unknown>, (ps.prompts as Record<string, unknown>[]) ?? []),
   );
+}
+
+/** A prompt's funnel_stage column, when it was written for a known stage (00610). */
+function stageColumn(value: string | null | undefined): { funnel_stage?: FunnelStage } {
+  const stage = parseFunnelStage(value);
+  return stage ? { funnel_stage: stage } : {};
 }
 
 interface SavePromptSetInput {
