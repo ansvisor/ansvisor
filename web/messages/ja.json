@@ -17641,7 +17641,7 @@
         "categoryLabel": "カタログのカテゴリー: {category}"
       },
       "addAll": "すべて追加",
-      "newSuggestions": "新しい提案",
+      "newSuggestions": "新しいPrompt",
       "language": {
         "label": "言語",
         "title": "新しい提案を書く言語です。最初はブランドのコンテンツ言語になります。"
@@ -17786,7 +17786,48 @@
       "source": "ソース",
       "noMatch": "このフィルターに一致する提案はありません。",
       "impressions": "月{impressions}回表示",
-      "dismissOne": "提案を却下"
+      "dismissOne": "提案を却下",
+      "newSuggestionsTitle": "新しいPromptの提案を取得",
+      "newTopics": "新しいトピック",
+      "newTopicsTitle": "新しいトピックの提案を取得",
+      "findingTopics": "トピックを探しています…"
+    },
+    "discover": {
+      "title": "新しい領域を見つける",
+      "count": "{count, plural, other {#件のアイデア}}",
+      "refresh": "新しいトピックのアイデアを取得",
+      "refreshing": "トピックを探しています…",
+      "refreshFailed": "新しいトピックのアイデアを取得できませんでした。もう一度お試しください。",
+      "noneFound": "現在、新しいトピックのアイデアはありません。後でもう一度お試しください。",
+      "hide": "非表示。「新しいトピック」で再表示されます。",
+      "fromCatalog": "カタログから",
+      "catalogTitle": "在庫のある商品があり、まだどのトピックにも含まれていないカタログのカテゴリです。",
+      "fromResearch": "AIリサーチ",
+      "researchTitle": "ブランドと業界に関するAIリサーチで見つかりました。",
+      "whyCatalog": "「{category}」カテゴリに在庫{inStock, plural, other {#点}}。どのトピックにも含まれていません。",
+      "whyResearch": "ブランドと業界に関するAIリサーチで見つかりました。どのトピックにも含まれていません。",
+      "getPrompts": "Promptのアイデアを取得",
+      "more": "さらに{count}件表示",
+      "less": "表示を減らす",
+      "newTopic": "新しいトピック",
+      "promptCount": "{count, plural, other {#件のPrompt}}",
+      "writing": "このトピックのPromptを作成しています…",
+      "writeFailed": "今はPromptを作成できませんでした。",
+      "tryAgain": "再試行",
+      "cancel": "キャンセル",
+      "pickHint": "すべて選択済みです。不要なものは選択を外し、テキストは編集できます。",
+      "editPrompt": "Promptを編集",
+      "buying": "購入",
+      "buyingTitle": "購入直前に聞かれる質問です。回答はブランドやショップを比較します。",
+      "add": "{count, plural, =0 {トピックを追加} other {トピックと#件のPromptを追加}}",
+      "adding": "追加しています…",
+      "added": "「{topic}」を{count, plural, other {#件のPrompt}}とともに追加しました。",
+      "openTopic": "トピックを開く",
+      "noneNew": "このトピック用に作成したPromptはすべて追跡済みです。",
+      "noneAdded": "追加できたものはありません。すでに追跡済みです。何も保存されていません。",
+      "addFailed": "追加できなかったため、何も保存されていません。もう一度お試しください。",
+      "forbidden": "トピックを追加できるのはAdminまたはManagerのみです。",
+      "gone": "このアイデアはすでに追加または却下されています。"
     },
     "topicSuggestions": {
       "catalog": {

@@ -1,0 +1,245 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../../../messages/en.json';
+import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { DiscoverTopicsCard, useTopicIdeas } from './_discover-topics';
+
+/**
+ * "Discover new areas" on Prompts › Suggestions (topic suggestions mockup,
+ * 2026-12-11): the measured ideas first, two shown and "Show N more" the
+ * rest; "Get prompt ideas" writes five, all ticked, a store's buying ones
+ * marked, and saves nothing; "Add topic and N prompts" sends the ticked
+ * texts as edited; × hides the card.
+ */
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const actions = vi.hoisted(() => ({
+  getTopicSuggestions: vi.fn(),
+  refreshTopicSuggestions: vi.fn(),
+  dismissTopicSuggestion: vi.fn(),
+  writeIdeaPrompts: vi.fn(),
+  addIdeaWithPrompts: vi.fn(),
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
+}));
+vi.mock('@/lib/actions/topic-suggestions', () => ({
+  getTopicSuggestions: actions.getTopicSuggestions,
+  refreshTopicSuggestions: actions.refreshTopicSuggestions,
+  dismissTopicSuggestion: actions.dismissTopicSuggestion,
+}));
+vi.mock('@/lib/actions/discover-topics', () => ({
+  writeIdeaPrompts: actions.writeIdeaPrompts,
+  addIdeaWithPrompts: actions.addIdeaWithPrompts,
+}));
+vi.mock('@/lib/actions/prompt', () => ({
+  getLocationQuota: async () => ({ maxPrompts: 20, used: 10 }),
+}));
+vi.mock('@/components/prompts/waiting-for-spot', () => ({
+  useWaitingForSpotToast: () => () => false,
+}));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+vi.mock('sonner', () => ({ toast: actions.toast }));
+
+let container: HTMLDivElement;
+let root: Root;
+const onAdded = vi.fn();
+
+const idea = (id: string, name: string, source: 'llm' | 'catalog' = 'llm') => ({
+  id,
+  brandId: 'b1',
+  name,
+  reason: null,
+  source,
+  sourceData:
+    source === 'catalog'
+      ? { category: name, categoryId: `c-${id}`, products: 50, inStock: 42 }
+      : null,
+  status: 'new',
+  generatedAt: '2026-12-11T00:00:00Z',
+});
+
+const TEN = [
+  idea('i1', 'Organic cotton'),
+  idea('i2', 'Size guide'),
+  idea('i3', 'School uniforms', 'catalog'),
+  idea('i4', 'Kids swimwear', 'catalog'),
+  ...['Pyjamas', 'Winter coats', 'Party outfits', 'Baby gifts', 'Raincoats', 'Sneakers'].map(
+    (name, i) => idea(`j${i}`, name),
+  ),
+];
+
+const FIVE = [
+  { text: 'best school uniform brands for primary school', buying: false },
+  { text: 'where to buy affordable school uniforms online', buying: true },
+  { text: 'what to look for in a school uniform', buying: false },
+  { text: 'stain resistant school shirt recommendations', buying: true },
+  { text: 'which size school uniform should i choose', buying: false },
+];
+
+function Harness({ ready = true }: { ready?: boolean }) {
+  const ideas = useTopicIdeas('b1', true, ready);
+  return <DiscoverTopicsCard brandId="b1" ideas={ideas} onAdded={onAdded} />;
+}
+
+async function render(ideas = TEN, ready = true) {
+  actions.getTopicSuggestions.mockResolvedValue({ ok: true, suggestions: ideas });
+  await act(async () => {
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <UpgradeDialogContext.Provider
+          value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade: vi.fn() }}
+        >
+          <Harness ready={ready} />
+        </UpgradeDialogContext.Provider>
+      </NextIntlClientProvider>,
+    );
+  });
+}
+
+const card = () => container.querySelector('[data-slot="discover-topics"]');
+const ideaNames = () =>
+  [...container.querySelectorAll('[data-discover-idea] p.font-semibold')].map((p) => p.textContent);
+const button = (text: string) =>
+  [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+const click = async (el: Element | null | undefined) => {
+  expect(el).toBeTruthy();
+  await act(async () => (el as HTMLElement).click());
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  actions.writeIdeaPrompts.mockResolvedValue({ ok: true, prompts: FIVE });
+  actions.addIdeaWithPrompts.mockResolvedValue({
+    ok: true,
+    topic: { id: 'topic-new', name: 'School uniforms' },
+    added: 4,
+    waiting: 0,
+  });
+  actions.dismissTopicSuggestion.mockResolvedValue({ success: true });
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('DiscoverTopicsCard', () => {
+  it('shows the catalog ideas first, two of ten, then all and back', async () => {
+    await render();
+
+    expect(card()?.textContent).toContain('Discover new areas');
+    expect(card()?.textContent).toContain('10 ideas');
+    expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
+    expect(card()?.textContent).toContain('From your catalog');
+    expect(card()?.textContent).toContain(
+      '42 products in stock in your “School uniforms” category',
+    );
+
+    await click(button('Show 8 more'));
+    expect(ideaNames()).toHaveLength(10);
+    expect(ideaNames().slice(2, 4)).toEqual(['Organic cotton', 'Size guide']);
+    expect(card()?.textContent).toContain('AI research');
+
+    await click(button('Show less'));
+    expect(ideaNames()).toHaveLength(2);
+  });
+
+  it('reads the ideas only once the prompt list has its own', async () => {
+    await render(TEN, false);
+    expect(actions.getTopicSuggestions).not.toHaveBeenCalled();
+    expect(card()).toBeNull();
+  });
+
+  it('shows nothing without ideas', async () => {
+    await render([]);
+    expect(card()).toBeNull();
+  });
+
+  it('writes five prompts, all ticked with the buying ones marked, and Cancel saves nothing', async () => {
+    await render();
+    await click(container.querySelector('[data-discover-idea="i3"] button'));
+
+    expect(actions.writeIdeaPrompts).toHaveBeenCalledWith('b1', 'i3');
+    const open = container.querySelector('[data-discover-open="i3"]')!;
+    expect(open.textContent).toContain('New topic');
+    expect(open.textContent).toContain('5 prompts');
+    expect(open.querySelectorAll('[data-discover-prompt]')).toHaveLength(5);
+    expect(open.querySelectorAll('[aria-checked="true"]')).toHaveLength(5);
+    const buying = [...open.querySelectorAll('[data-discover-prompt]')].filter((li) =>
+      li.textContent?.includes('Buying'),
+    );
+    expect(buying.map((li) => li.getAttribute('data-discover-prompt'))).toEqual(['1', '3']);
+    expect(button('Add topic and 5 prompts')).toBeTruthy();
+
+    await click(button('Cancel'));
+    expect(container.querySelector('[data-discover-open]')).toBeNull();
+    expect(ideaNames()).toEqual(['School uniforms', 'Kids swimwear']);
+    expect(actions.addIdeaWithPrompts).not.toHaveBeenCalled();
+  });
+
+  it('adds the topic with the ticked prompts as edited, then drops the idea', async () => {
+    await render();
+    await click(container.querySelector('[data-discover-idea="i3"] button'));
+    const open = container.querySelector('[data-discover-open="i3"]')!;
+
+    await click(open.querySelector('[data-discover-prompt="2"] [data-slot="checkbox"]'));
+    const input = open.querySelector<HTMLInputElement>('[data-discover-prompt="0"] input')!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'best school uniform brands in 2027');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await click(button('Add topic and 4 prompts'));
+
+    expect(actions.addIdeaWithPrompts).toHaveBeenCalledWith('b1', 'i3', [
+      'best school uniform brands in 2027',
+      FIVE[1].text,
+      FIVE[3].text,
+      FIVE[4].text,
+    ]);
+    expect(actions.toast.success).toHaveBeenCalled();
+    expect(onAdded).toHaveBeenCalled();
+    expect(ideaNames()).not.toContain('School uniforms');
+    expect(card()?.textContent).toContain('9 ideas');
+  });
+
+  it('keeps the idea when nothing could be added', async () => {
+    actions.addIdeaWithPrompts.mockResolvedValue({ ok: false, error: 'failed' });
+    await render();
+    await click(container.querySelector('[data-discover-idea="i3"] button'));
+    await click(button('Add topic and 5 prompts'));
+
+    expect(actions.toast.error).toHaveBeenCalledWith(
+      'Couldn’t add them, so nothing was saved. Try again.'.replace('’', "'"),
+    );
+    expect(container.querySelector('[data-discover-open="i3"]')).toBeTruthy();
+    expect(onAdded).not.toHaveBeenCalled();
+  });
+
+  it('hides with ×, remembered for the brand', async () => {
+    await render();
+    await click(
+      container.querySelector('[data-slot="discover-topics"] button[aria-label^="Hide"]'),
+    );
+    expect(card()).toBeNull();
+    expect(localStorage.getItem('aeo:discover-topics-hidden:b1')).toBe('1');
+  });
+
+  it('dismisses an idea with its ×', async () => {
+    await render();
+    await click(container.querySelector('[data-discover-idea="i3"] button[aria-label]'));
+    expect(actions.dismissTopicSuggestion).toHaveBeenCalledWith('i3');
+    expect(ideaNames()).toEqual(['Kids swimwear', 'Organic cotton']);
+  });
+});

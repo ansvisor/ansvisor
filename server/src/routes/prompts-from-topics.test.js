@@ -82,6 +82,26 @@ describe('POST /api/prompts/from-topics', () => {
     expect(system()).toMatch(/IMPORTANT: All prompts MUST be written in Turkish\.$/);
   });
 
+  it("says which of a store's prompts are buying questions, each once and in range", async () => {
+    const prompts = Array.from({ length: 5 }, (_, i) => `Polo yaka tişört sorusu numara ${i}`);
+    generateObject.mockResolvedValue({
+      object: { topicPrompts: [{ topic: 'Polo yaka tişört', prompts, buying: [3, 1, 3, 7] }] },
+    });
+
+    const res = await fromTopics({ siteType: 'ecommerce' });
+    const { topicPrompts } = await res.json();
+    expect(topicPrompts[0].buying).toEqual([1, 3]);
+    expect(system()).toContain('In "buying", list the 0-based positions');
+    const { schema } = generateObject.mock.calls[0][0];
+    expect(schema.safeParse({ topicPrompts: [{ topic: 'x', prompts }] }).success).toBe(false);
+  });
+
+  it('writes no buying positions for another kind of site', async () => {
+    const res = await fromTopics({ siteType: 'b2b' });
+    const { topicPrompts } = await res.json();
+    expect(topicPrompts[0]).not.toHaveProperty('buying');
+  });
+
   it('keeps the rules as they were for another kind of site, or none', async () => {
     await fromTopics({ siteType: 'b2b' });
     await fromTopics({});

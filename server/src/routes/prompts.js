@@ -573,22 +573,45 @@ Based on this brand's industry and context, generate 10 short, generic search pr
   }
 });
 
-const topicPromptSchema = z.object({
+const topicPrompt = z.object({
+  topic: z.string(),
+  prompts: z.array(z.string().min(30).max(100)).length(5),
+});
+
+const topicPromptSchema = z.object({ topicPrompts: z.array(topicPrompt) });
+
+/**
+ * An online store's: each topic also says which of its prompts are buying
+ * questions, so the Suggestions tab's discover card can mark them "Buying"
+ * (topic suggestions mockup, 2026-12-11).
+ */
+const storeTopicPromptSchema = z.object({
   topicPrompts: z.array(
-    z.object({
-      topic: z.string(),
-      prompts: z.array(z.string().min(30).max(100)).length(5),
+    topicPrompt.extend({
+      buying: z
+        .array(z.number().int().min(0).max(4))
+        .max(5)
+        .describe("0-based positions in this topic's prompts of the BUYING questions"),
     }),
   ),
 });
 
+/** The positions the model gave, each once and within the topic's prompts. */
+function buyingPositions(buying, count) {
+  if (!Array.isArray(buying)) return [];
+  return [...new Set(buying)]
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < count)
+    .sort((a, b) => a - b);
+}
+
 /**
  * POST /api/prompts/from-topics
  * Body: { brandName, industry, description?, topics: string[], siteType? }
- * Returns: { topicPrompts: [{ topic, prompts: string[] }] }
+ * Returns: { topicPrompts: [{ topic, prompts: string[], buying? }] }
  *
  * For an online store (siteType 'ecommerce'), at least 2 of each topic's 5
- * prompts are buying questions (setup-buying-questions.js).
+ * prompts are buying questions (setup-buying-questions.js), and `buying`
+ * lists their 0-based positions in `prompts`.
  */
 router.post('/from-topics', async (req, res) => {
   try {
@@ -600,8 +623,10 @@ router.post('/from-topics', async (req, res) => {
     if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL))) return;
     const { brandName, industry, description, topics, language, siteType } = parsed.data;
     const langName = getLanguageName(language);
-    const buyingRule =
-      siteType === 'ecommerce' ? `\n${buyingPromptsRule({ brandName, langName })}` : '';
+    const store = siteType === 'ecommerce';
+    const buyingRule = store
+      ? `\n${buyingPromptsRule({ brandName, langName })}\n- In "buying", list the 0-based positions of each topic's buying questions.`
+      : '';
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
     const aiModel = resolveModel(promptModel);
@@ -614,7 +639,7 @@ router.post('/from-topics', async (req, res) => {
       () =>
         generateObject({
           model: aiModel,
-          schema: topicPromptSchema,
+          schema: store ? storeTopicPromptSchema : topicPromptSchema,
           system: `You are an AEO (Answer Engine Optimization) expert. Generate exactly 5 search prompts per topic that real users would type into AI search engines.
 
 RULES:
@@ -639,7 +664,13 @@ Return the exact topic names as provided above.`,
       { attempts: 3, baseDelayMs: 500, label: 'prompts-from-topics' },
     );
 
-    return res.json({ topicPrompts: object.topicPrompts });
+    const topicPrompts = store
+      ? object.topicPrompts.map((t) => ({
+          ...t,
+          buying: buyingPositions(t.buying, t.prompts.length),
+        }))
+      : object.topicPrompts;
+    return res.json({ topicPrompts });
   } catch (error) {
     req.log.error({ err: error }, 'topic prompt generation error');
     return res.status(500).json({

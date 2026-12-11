@@ -17637,7 +17637,7 @@
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
       },
       "addAll": "Tümünü Ekle",
-      "newSuggestions": "Yeni öneriler",
+      "newSuggestions": "Yeni prompt'lar",
       "language": {
         "label": "Dil",
         "title": "Yeni önerilerin yazılacağı dil. Markanızın içerik diliyle başlar."
@@ -17782,7 +17782,48 @@
       "source": "Kaynak",
       "noMatch": "Bu filtreye uyan öneri yok.",
       "impressions": "{impressions} gösterim/ay",
-      "dismissOne": "Öneriyi reddet"
+      "dismissOne": "Öneriyi reddet",
+      "newSuggestionsTitle": "Yeni prompt önerileri getir",
+      "newTopics": "Yeni konular",
+      "newTopicsTitle": "Yeni konu önerileri getir",
+      "findingTopics": "Konular bulunuyor…"
+    },
+    "discover": {
+      "title": "Yeni alanlar keşfet",
+      "count": "{count, plural, one {# öneri} other {# öneri}}",
+      "refresh": "Yeni konu önerileri getir",
+      "refreshing": "Konular bulunuyor…",
+      "refreshFailed": "Yeni konu önerileri alınamadı. Tekrar deneyin.",
+      "noneFound": "Şu an yeni konu önerisi yok. Daha sonra tekrar deneyin.",
+      "hide": "Gizle. Yeni konular ile geri gelir.",
+      "fromCatalog": "Kataloğunuzdan",
+      "catalogTitle": "Kataloğunuzda stokta ürünü olan ve hiçbir konunuzun kapsamadığı bir kategori.",
+      "fromResearch": "AI araştırması",
+      "researchTitle": "Markanız ve sektörünüz üzerine AI araştırmasıyla bulundu.",
+      "whyCatalog": "“{category}” kategorinizde {inStock, plural, one {# ürün} other {# ürün}} stokta; hiçbir konunuz kapsamıyor.",
+      "whyResearch": "Markanız ve sektörünüz üzerine AI araştırması buldu; hiçbir konunuz kapsamıyor.",
+      "getPrompts": "Prompt önerisi al",
+      "more": "{count} konu daha göster",
+      "less": "Daha az göster",
+      "newTopic": "Yeni konu",
+      "promptCount": "{count, plural, one {# prompt} other {# prompt}}",
+      "writing": "Bu konu için prompt'lar yazılıyor…",
+      "writeFailed": "Prompt'lar şu an yazılamadı.",
+      "tryAgain": "Tekrar dene",
+      "cancel": "Vazgeç",
+      "pickHint": "Hepsi işaretli gelir: istemediğinizin işaretini kaldırın, metni düzenleyebilirsiniz.",
+      "editPrompt": "Prompt'u düzenle",
+      "buying": "Satın alma",
+      "buyingTitle": "Satın almadan hemen önce sorulur: cevap markaları ve mağazaları karşılaştırır.",
+      "add": "{count, plural, =0 {Konuyu ekle} one {Konuyu ve # prompt'u ekle} other {Konuyu ve # prompt'u ekle}}",
+      "adding": "Ekleniyor…",
+      "added": "“{topic}” {count, plural, one {# prompt} other {# prompt}} ile eklendi.",
+      "openTopic": "Konuyu aç",
+      "noneNew": "Bu konu için yazdığımız her prompt'u zaten takip ediyorsunuz.",
+      "noneAdded": "Bunlar eklenemedi: hepsini zaten takip ediyorsunuz. Hiçbir şey kaydedilmedi.",
+      "addFailed": "Eklenemedi, hiçbir şey kaydedilmedi. Tekrar deneyin.",
+      "forbidden": "Konu eklemeyi yalnızca Admin veya Manager yapabilir.",
+      "gone": "Bu öneri zaten eklenmiş ya da kapatılmış."
     },
     "topicSuggestions": {
       "catalog": {

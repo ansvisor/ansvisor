@@ -17652,7 +17652,7 @@
         "categoryLabel": "Kategorie aus Ihrem Katalog: {category}"
       },
       "addAll": "Alle hinzufügen",
-      "newSuggestions": "Neue Vorschläge",
+      "newSuggestions": "Neue Prompts",
       "language": {
         "label": "Sprache",
         "title": "Die Sprache, in der neue Vorschläge geschrieben werden. Sie startet mit der Inhaltssprache Ihrer Marke."
@@ -17797,7 +17797,48 @@
       "source": "Quelle",
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
       "impressions": "{impressions} Impr./Mon.",
-      "dismissOne": "Vorschlag verwerfen"
+      "dismissOne": "Vorschlag verwerfen",
+      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen",
+      "newTopics": "Neue Themen",
+      "newTopicsTitle": "Neue Themenvorschläge holen",
+      "findingTopics": "Themen werden gesucht…"
+    },
+    "discover": {
+      "title": "Neue Bereiche entdecken",
+      "count": "{count, plural, one {# Idee} other {# Ideen}}",
+      "refresh": "Neue Themenideen holen",
+      "refreshing": "Themen werden gesucht…",
+      "refreshFailed": "Neue Themenideen konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "noneFound": "Gerade keine neuen Themenideen. Versuchen Sie es später erneut.",
+      "hide": "Ausblenden. Neue Themen holt die Karte zurück.",
+      "fromCatalog": "Aus Ihrem Katalog",
+      "catalogTitle": "Eine Kategorie Ihres Katalogs mit Produkten auf Lager, die noch keines Ihrer Themen abdeckt.",
+      "fromResearch": "KI-Recherche",
+      "researchTitle": "Durch KI-Recherche zu Ihrer Marke und Branche gefunden.",
+      "whyCatalog": "{inStock, plural, one {# Produkt} other {# Produkte}} auf Lager in Ihrer Kategorie „{category}“; keines Ihrer Themen deckt sie ab.",
+      "whyResearch": "KI-Recherche zu Ihrer Marke und Branche hat es gefunden; keines Ihrer Themen deckt es ab.",
+      "getPrompts": "Prompt-Ideen holen",
+      "more": "{count} weitere anzeigen",
+      "less": "Weniger anzeigen",
+      "newTopic": "Neues Thema",
+      "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "writing": "Prompts für dieses Thema werden geschrieben…",
+      "writeFailed": "Prompts konnten gerade nicht geschrieben werden.",
+      "tryAgain": "Erneut versuchen",
+      "cancel": "Abbrechen",
+      "pickHint": "Alle ausgewählt: Wählen Sie ab, was Sie nicht möchten, und bearbeiten Sie jeden Text.",
+      "editPrompt": "Prompt bearbeiten",
+      "buying": "Kauf",
+      "buyingTitle": "Direkt vor dem Kauf gefragt: Die Antwort vergleicht Marken und Shops.",
+      "add": "{count, plural, =0 {Thema hinzufügen} one {Thema und # Prompt hinzufügen} other {Thema und # Prompts hinzufügen}}",
+      "adding": "Wird hinzugefügt…",
+      "added": "„{topic}“ mit {count, plural, one {# Prompt} other {# Prompts}} hinzugefügt.",
+      "openTopic": "Thema öffnen",
+      "noneNew": "Sie verfolgen jeden Prompt, den wir dafür geschrieben haben, bereits.",
+      "noneAdded": "Keiner davon konnte hinzugefügt werden: Sie verfolgen sie bereits. Nichts wurde gespeichert.",
+      "addFailed": "Hinzufügen fehlgeschlagen, nichts wurde gespeichert. Versuchen Sie es erneut.",
+      "forbidden": "Nur ein Admin oder ein Manager kann Themen hinzufügen.",
+      "gone": "Diese Idee wurde bereits hinzugefügt oder verworfen."
     },
     "topicSuggestions": {
       "catalog": {

@@ -17255,7 +17255,7 @@
         "categoryLabel": "Category from your catalog: {category}"
       },
       "addAll": "Add All",
-      "newSuggestions": "New suggestions",
+      "newSuggestions": "New prompts",
       "language": {
         "label": "Language",
         "title": "The language new suggestions are written in. It starts on your brand's content language."
@@ -17400,7 +17400,48 @@
       "source": "Source",
       "noMatch": "No suggestions match this filter.",
       "impressions": "{impressions} impr/mo",
-      "dismissOne": "Dismiss suggestion"
+      "dismissOne": "Dismiss suggestion",
+      "newSuggestionsTitle": "Get new prompt suggestions",
+      "newTopics": "New topics",
+      "newTopicsTitle": "Get new topic suggestions",
+      "findingTopics": "Finding topics…"
+    },
+    "discover": {
+      "title": "Discover new areas",
+      "count": "{count, plural, one {# idea} other {# ideas}}",
+      "refresh": "Get new topic ideas",
+      "refreshing": "Finding topics…",
+      "refreshFailed": "Couldn't get new topic ideas. Try again.",
+      "noneFound": "No new topic ideas right now. Try again later.",
+      "hide": "Hide. New topics brings it back.",
+      "fromCatalog": "From your catalog",
+      "catalogTitle": "A category of your catalog with products in stock that none of your topics covers yet.",
+      "fromResearch": "AI research",
+      "researchTitle": "Found by AI research on your brand and industry.",
+      "whyCatalog": "{inStock, plural, one {# product} other {# products}} in stock in your “{category}” category; none of your topics covers it.",
+      "whyResearch": "AI research on your brand and industry found it; none of your topics covers it.",
+      "getPrompts": "Get prompt ideas",
+      "more": "Show {count} more",
+      "less": "Show less",
+      "newTopic": "New topic",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "writing": "Writing prompts for this topic…",
+      "writeFailed": "Couldn't write prompts just now.",
+      "tryAgain": "Try again",
+      "cancel": "Cancel",
+      "pickHint": "All ticked: untick what you don't want, and edit any text.",
+      "editPrompt": "Edit prompt",
+      "buying": "Buying",
+      "buyingTitle": "Asked right before buying: the answer compares brands and stores.",
+      "add": "{count, plural, =0 {Add topic} one {Add topic and # prompt} other {Add topic and # prompts}}",
+      "adding": "Adding…",
+      "added": "“{topic}” added with {count, plural, one {# prompt} other {# prompts}}.",
+      "openTopic": "Open topic",
+      "noneNew": "You track every prompt we wrote for it already.",
+      "noneAdded": "None of these could be added: you track them already. Nothing was saved.",
+      "addFailed": "Couldn't add them, so nothing was saved. Try again.",
+      "forbidden": "Only an admin or a manager can add topics.",
+      "gone": "This idea was already added or dismissed."
     },
     "topicSuggestions": {
       "catalog": {

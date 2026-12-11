@@ -17590,7 +17590,7 @@
         "categoryLabel": "目录分类：{category}"
       },
       "addAll": "全部添加",
-      "newSuggestions": "新的建议",
+      "newSuggestions": "新 Prompt",
       "language": {
         "label": "语言",
         "title": "新建议使用的语言。默认是您品牌的内容语言。"
@@ -17735,7 +17735,48 @@
       "source": "来源",
       "noMatch": "没有符合此筛选条件的建议。",
       "impressions": "每月 {impressions} 次展示",
-      "dismissOne": "忽略建议"
+      "dismissOne": "忽略建议",
+      "newSuggestionsTitle": "获取新的 Prompt 建议",
+      "newTopics": "新主题",
+      "newTopicsTitle": "获取新的主题建议",
+      "findingTopics": "正在查找主题…"
+    },
+    "discover": {
+      "title": "发现新领域",
+      "count": "{count, plural, other {# 个想法}}",
+      "refresh": "获取新的主题想法",
+      "refreshing": "正在查找主题…",
+      "refreshFailed": "无法获取新的主题想法，请重试。",
+      "noneFound": "目前没有新的主题想法，请稍后再试。",
+      "hide": "隐藏。点“新主题”可再次显示。",
+      "fromCatalog": "来自你的目录",
+      "catalogTitle": "你目录中有在售库存、但尚未被任何主题覆盖的类别。",
+      "fromResearch": "AI 研究",
+      "researchTitle": "通过对你的品牌和行业的 AI 研究发现。",
+      "whyCatalog": "你的“{category}”类别中有 {inStock, plural, other {# 件}}商品在库；没有主题覆盖它。",
+      "whyResearch": "对你的品牌和行业的 AI 研究发现了它；没有主题覆盖它。",
+      "getPrompts": "获取 Prompt 想法",
+      "more": "再显示 {count} 个",
+      "less": "收起",
+      "newTopic": "新主题",
+      "promptCount": "{count, plural, other {# 个 Prompt}}",
+      "writing": "正在为此主题编写 Prompt…",
+      "writeFailed": "暂时无法编写 Prompt。",
+      "tryAgain": "重试",
+      "cancel": "取消",
+      "pickHint": "已全部勾选：取消不需要的，也可以编辑文字。",
+      "editPrompt": "编辑 Prompt",
+      "buying": "购买",
+      "buyingTitle": "购买前一刻会问的问题：回答会比较品牌和商店。",
+      "add": "{count, plural, =0 {添加主题} other {添加主题和 # 个 Prompt}}",
+      "adding": "正在添加…",
+      "added": "已添加“{topic}”及 {count, plural, other {# 个 Prompt}}。",
+      "openTopic": "打开主题",
+      "noneNew": "我们为它编写的每个 Prompt 你都已在追踪。",
+      "noneAdded": "无法添加任何一个：你已在追踪它们。未保存任何内容。",
+      "addFailed": "添加失败，因此未保存任何内容。请重试。",
+      "forbidden": "只有 Admin 或 Manager 可以添加主题。",
+      "gone": "这个想法已被添加或忽略。"
     },
     "topicSuggestions": {
       "catalog": {

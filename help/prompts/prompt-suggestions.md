@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [prompt suggestions, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language]
+keywords: [prompt suggestions, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
 plan: all
 updated: 2026-12-11
@@ -9,7 +9,7 @@ last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts]
+sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts]
 ---
 **Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it.
 
@@ -32,6 +32,14 @@ Each source's label has its own colour: **Google Search Console** green, **Googl
 
 The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
 
+## Discover new areas
+
+Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first, such as **From your catalog**, then **AI research**. Two show, and **Show N more** shows the rest. **New topics**, beside **New prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.
+
+**Get prompt ideas** writes five prompts for a topic, all ticked. On an online store, questions asked right before buying are marked **Buying**. Untick or edit any, then **Add topic and N prompts** adds the topic and those prompts together: if the prompts can't be added, neither is the topic. **Cancel** saves nothing.
+
+You never need a new topic to add prompts: the suggestions below go to the topics you have.
+
 ## Shopping suggestions from your catalog
 
 For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:
@@ -43,21 +51,21 @@ Each row names the category or the product it's about; hover **Product catalog**
 
 ## A brand without topics
 
-Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New suggestions** ask you to add a topic first and open **Prompts › Topics**, without using any AI.
+Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New prompts** ask you to add a topic first and open **Prompts › Topics**, without using any AI.
 
 ## Add, dismiss or refresh suggestions
 
-Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
+Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
-Suggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.
+Suggestions stay until a new list replaces them. Click **New prompts** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
 
 ## The language suggestions are written in
 
-Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New suggestions**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
+Suggestions are written in your brand's content language, with their topic labels and reasons. Admins and managers can pick another beside **New prompts**, or above **Generate Suggestions** when the list is empty, for example when the brand was set up in the wrong language. The language picked writes the next list on this page; new suggestions on their own keep the brand's. To change it for good, change the brand's content language in **Settings › Brands**.
 
 ## New suggestions on their own
 

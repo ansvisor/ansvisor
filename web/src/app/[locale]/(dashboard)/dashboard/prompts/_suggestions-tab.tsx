@@ -6,7 +6,11 @@ import {
   type SourceState,
   type SuggestionSourceStates,
 } from '@/lib/actions/integrations';
+import { useUserRole } from '@/hooks/use-user-role';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { DataSourcesPanel } from './_data-sources-panel';
+import { DiscoverTopicsCard, useTopicIdeas } from './_discover-topics';
 import { SuggestionsCard } from './_suggestions-card';
 
 /** A mapped source whose first sync has not landed yet. */
@@ -15,13 +19,16 @@ export function isAwaitingData(s: SourceState): boolean {
 }
 
 const POLL_MS = 30_000;
+/** The topic ideas are read after the prompt list, or after this long if the list stalls. */
+const IDEAS_AFTER_MS = 4_000;
 // A first sync takes minutes. Past this, stop polling — a sync that failed
 // would otherwise keep the page asking forever; the nightly run retries it.
 const MAX_POLLS = 20;
 
 /**
- * The Suggestions tab: the data-sources panel and the suggestion list, fed by
- * one read of which sources are connected and whether their data has landed.
+ * The Suggestions tab: the data-sources panel, "Discover new areas" (topic
+ * ideas) and the suggestion list, fed by one read of which sources are
+ * connected and whether their data has landed.
  * While a freshly mapped source is still on its first sync the read repeats,
  * so the list can offer a refresh the moment the data arrives.
  */
@@ -68,16 +75,36 @@ export function SuggestionsTab({
     setPolls(0);
   }, [brandId]);
 
+  // "Discover new areas": topic ideas for admins and managers on a plan with
+  // topic suggestions, never on the demo brand. Read once the prompt list has
+  // its own, so neither waits behind the other in the server-action queue.
+  const { canManage } = useUserRole();
+  const { canUse } = useFeatureGate();
+  const { isDemo } = useDemoBrand();
+  const topicIdeasAllowed = canManage && canUse('topic_suggestions') && !isDemo;
+  const [listRead, setListRead] = useState<string | null>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setListRead(brandId), IDEAS_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [brandId]);
+  const topicIdeas = useTopicIdeas(brandId, topicIdeasAllowed, listRead === brandId);
+
   return (
     <>
       <DataSourcesPanel states={states} />
+      <DiscoverTopicsCard brandId={brandId} ideas={topicIdeas} onAdded={onAccepted} />
       <SuggestionsCard
         brandId={brandId}
         onAccepted={onAccepted}
         onAddTopic={onAddTopic}
         sourceStates={states ?? null}
         limitActions={limitActions}
-        onCountChange={onCountChange}
+        onCountChange={(count) => {
+          setListRead(brandId);
+          onCountChange?.(count);
+        }}
+        onNewTopics={topicIdeasAllowed ? () => void topicIdeas.refresh() : undefined}
+        newTopicsBusy={topicIdeas.refreshing}
       />
     </>
   );
