@@ -297,6 +297,20 @@ describe('the Content plan', () => {
     expect(rowTexts()).toHaveLength(3);
   });
 
+  it("holds its view switch and What-to-do chips on the list's card, over rows that scroll under a header that stays (owner, 11 Dec 2026)", async () => {
+    await renderPage();
+    const card = container.querySelector('[data-slot="plan-list"]')!;
+    expect(card).not.toBeNull();
+    const toolbar = card.querySelector('[data-slot="plan-toolbar"]')!;
+    expect(card.firstElementChild).toBe(toolbar);
+    expect(toolbar.querySelector('[data-action="plan.view.board"]')).not.toBeNull();
+    expect(toolbar.contains(button('Protect'))).toBe(true);
+    // The rows are in the same card, scrolling inside it.
+    const scroller = card.querySelector<HTMLElement>('[data-slot="table-container"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(card.querySelector('table')!.className).toContain('[&_thead_th]:sticky');
+  });
+
   it('reads the other periods, a quarter too, and keeps the period in the URL', async () => {
     await renderPage();
     await act(async () => button('7 days').click());
