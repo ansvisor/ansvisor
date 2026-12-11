@@ -17732,7 +17732,24 @@
         "noneAdded": "Nic nie dodano: te Prompty są już śledzone.",
         "addFailed": "Nie udało się dodać promptów. Spróbuj ponownie.",
         "trackingNow": "Trwa ich śledzenie.",
-        "trackingNext": "Otrzymają pierwsze odpowiedzi przy następnym uruchomieniu śledzenia."
+        "trackingNext": "Otrzymają pierwsze odpowiedzi przy następnym uruchomieniu śledzenia.",
+        "stage": "Etap lejka",
+        "stageOptional": "Opcjonalnie",
+        "stageAll": "Wszystkie",
+        "stageAllHint": "Jak zwykle: wszystkie etapy razem",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}:"
+      },
+      "stage": {
+        "menu": "Wybierz etap lejka",
+        "menuTitle": "Dla którego etapu są sugestie?",
+        "none": "Bez etapu",
+        "noneHint": "Jak zwykle: wszystkie etapy razem",
+        "balanced": "Zrównoważone",
+        "balancedHint": "Tyle samo z każdego etapu",
+        "refreshed": "Nowe sugestie dla etapu {stage}",
+        "filterAll": "Wszystkie etapy",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Asystenci AI",

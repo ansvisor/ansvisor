@@ -17738,7 +17738,24 @@
         "noneAdded": "Er is niets toegevoegd: deze prompts worden al gevolgd.",
         "addFailed": "Kon de prompts niet toevoegen. Probeer het opnieuw.",
         "trackingNow": "Worden nu gevolgd.",
-        "trackingNext": "Ze krijgen hun eerste antwoorden bij de volgende trackingsessie."
+        "trackingNext": "Ze krijgen hun eerste antwoorden bij de volgende trackingsessie.",
+        "stage": "Funnelfase",
+        "stageOptional": "Optioneel",
+        "stageAll": "Alle",
+        "stageAllHint": "Zoals altijd: alle fases gemengd",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menu": "Kies een funnelfase",
+        "menuTitle": "Voor welke fase zijn de suggesties?",
+        "none": "Zonder fase",
+        "noneHint": "Zoals altijd: alle fases gemengd",
+        "balanced": "Gebalanceerd",
+        "balancedHint": "Evenveel uit elke fase",
+        "refreshed": "Nieuwe suggesties voor {stage}",
+        "filterAll": "Alle fases",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI-assistenten",

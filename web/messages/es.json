@@ -17742,7 +17742,24 @@
         "noneAdded": "No se añadió nada: estos Prompts ya están en seguimiento.",
         "addFailed": "No se pudieron añadir los Prompts. Inténtelo de nuevo.",
         "trackingNow": "Iniciando seguimiento ahora.",
-        "trackingNext": "Obtendrán sus primeras respuestas en la próxima ejecución de seguimiento."
+        "trackingNext": "Obtendrán sus primeras respuestas en la próxima ejecución de seguimiento.",
+        "stage": "Etapa del embudo",
+        "stageOptional": "Opcional",
+        "stageAll": "Todas",
+        "stageAllHint": "Como siempre: todas las etapas mezcladas",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menu": "Elegir una etapa del embudo",
+        "menuTitle": "¿Para qué etapa son las sugerencias?",
+        "none": "Sin etapa",
+        "noneHint": "Como siempre: todas las etapas mezcladas",
+        "balanced": "Equilibrado",
+        "balancedHint": "La misma cantidad de cada etapa",
+        "refreshed": "Nuevas sugerencias para {stage}",
+        "filterAll": "Todas las etapas",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Asistentes de IA",

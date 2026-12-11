@@ -17743,7 +17743,24 @@
         "noneAdded": "Nada foi adicionado: estes Prompts já estão sendo monitorados.",
         "addFailed": "Não foi possível adicionar os Prompts. Tente novamente.",
         "trackingNow": "Monitorando agora.",
-        "trackingNext": "Eles receberão as primeiras respostas na próxima execução de monitoramento."
+        "trackingNext": "Eles receberão as primeiras respostas na próxima execução de monitoramento.",
+        "stage": "Etapa do funil",
+        "stageOptional": "Opcional",
+        "stageAll": "Todas",
+        "stageAllHint": "Como sempre: todas as etapas misturadas",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menu": "Escolher uma etapa do funil",
+        "menuTitle": "Para qual etapa são as sugestões?",
+        "none": "Sem etapa",
+        "noneHint": "Como sempre: todas as etapas misturadas",
+        "balanced": "Equilibrado",
+        "balancedHint": "A mesma quantidade de cada etapa",
+        "refreshed": "Novas sugestões para {stage}",
+        "filterAll": "Todas as etapas",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Assistentes de IA",

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FUNNEL_STAGES,
   STAGE_INTENTS,
+  SUGGESTION_STAGES,
   parseFunnelStage,
   stageIntents,
   stageOfIntent,
@@ -62,5 +63,11 @@ describe('the funnel stages', () => {
     expect(OPTION_INTENTS.category).toBe(STAGE_INTENTS.learn);
     expect(OPTION_INTENTS.compare).toBe(STAGE_INTENTS.compare);
     expect(OPTION_INTENTS.shelf).toBe(STAGE_INTENTS.choose);
+  });
+});
+
+describe('the stages a suggestion may be asked for', () => {
+  it('are the three stages and balanced, as the API takes them', () => {
+    expect(SUGGESTION_STAGES).toEqual(['learn', 'compare', 'choose', 'balanced']);
   });
 });

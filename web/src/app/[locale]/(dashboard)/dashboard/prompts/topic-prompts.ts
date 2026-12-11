@@ -1,4 +1,5 @@
 import type { TopicPromptCount } from '@/lib/ai-brand-setup';
+import type { FunnelStage } from '@/lib/funnel-stages';
 import { cleanPromptText } from '@/lib/prompt-text';
 
 /** The prompts a topic Generate by topic offers to write, as the API takes them. */
@@ -23,6 +24,8 @@ export interface TopicPromptItem {
   original: string;
   /** Ticked: Add selected saves it. Every row starts ticked. */
   on: boolean;
+  /** The funnel stage it was written for, when one was asked; else null. */
+  stage: FunnelStage | null;
 }
 
 const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -33,11 +36,16 @@ const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ')
  * its place when every topic came back (the API answers in the order asked).
  * A group that matches no topic is left out rather than saved under a name
  * the brand doesn't have. At most `perTopic` a topic (the count asked),
- * empty ones left out.
+ * empty ones left out. Each keeps its funnel stage from the group's
+ * `stages`, by place, when a stage was asked.
  */
 export function matchTopicPrompts(
   topics: readonly { id: string; name: string }[],
-  groups: readonly { topic: string; prompts: readonly string[] }[],
+  groups: readonly {
+    topic: string;
+    prompts: readonly string[];
+    stages?: readonly (FunnelStage | null)[];
+  }[],
   { perTopic = PROMPTS_PER_TOPIC, round = Date.now() }: { perTopic?: number; round?: number } = {},
 ): TopicPromptItem[] {
   const byName = new Map(topics.map((topic) => [nameKey(topic.name), topic]));
@@ -49,11 +57,12 @@ export function matchTopicPrompts(
       (groups.length === topics.length ? topics[i] : undefined);
     if (!topic || used.has(topic.id)) return;
     used.add(topic.id);
-    const texts = (Array.isArray(group.prompts) ? group.prompts : [])
-      .map(cleanPromptText)
-      .filter((text): text is string => text !== null)
+    // Each text with its stage, by its place in the group, before an unusable one goes.
+    const written = (Array.isArray(group.prompts) ? group.prompts : [])
+      .map((raw, j) => ({ text: cleanPromptText(raw), stage: group.stages?.[j] ?? null }))
+      .filter((w): w is { text: string; stage: FunnelStage | null } => w.text !== null)
       .slice(0, perTopic);
-    texts.forEach((text, j) => {
+    written.forEach(({ text, stage }, j) => {
       items.push({
         key: `${round}:${topic.id}:${j}`,
         topicId: topic.id,
@@ -61,6 +70,7 @@ export function matchTopicPrompts(
         text,
         original: text,
         on: true,
+        stage,
       });
     });
   });

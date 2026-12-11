@@ -17737,7 +17737,24 @@
         "noneAdded": "追加されませんでした。これらの Prompt はすでに追跡されています。",
         "addFailed": "Prompt を追加できませんでした。もう一度お試しください。",
         "trackingNow": "現在追跡を実行中です。",
-        "trackingNext": "次回の追跡実行時に最初の回答が取得されます。"
+        "trackingNext": "次回の追跡実行時に最初の回答が取得されます。",
+        "stage": "ファネルのステージ",
+        "stageOptional": "任意",
+        "stageAll": "すべて",
+        "stageAllHint": "通常どおり：すべてのステージを混ぜる",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, other {#件のPrompt}}："
+      },
+      "stage": {
+        "menu": "ファネルのステージを選ぶ",
+        "menuTitle": "どのステージ向けの提案にしますか？",
+        "none": "ステージを指定しない",
+        "noneHint": "通常どおり：すべてのステージを混ぜる",
+        "balanced": "バランス",
+        "balancedHint": "各ステージから同じ数ずつ",
+        "refreshed": "{stage}向けの新しい提案",
+        "filterAll": "すべてのステージ",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AIアシスタント",

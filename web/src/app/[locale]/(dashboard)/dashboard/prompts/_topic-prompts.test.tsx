@@ -258,6 +258,54 @@ describe('Generate by topic — picking topics', () => {
     expect(reviewBoxes()).toHaveLength(30);
   });
 
+  it('asks for the funnel stage picked, All to start, and labels each prompt with its stage', async () => {
+    setup.generatePromptsFromTopics.mockImplementation(
+      async (_brand: unknown, topics: string[], options?: { count?: number }) => ({
+        topicPrompts: topics.map((name) => ({
+          topic: name,
+          prompts: Array.from({ length: options?.count ?? 5 }, (_, i) => `${name} idea ${i + 1}`),
+          stages: ['learn', 'compare', 'compare', 'choose', 'choose'],
+        })),
+      }),
+    );
+    await render();
+    const stageButton = (label: string) =>
+      [...(dialog()?.querySelectorAll<HTMLButtonElement>('[aria-pressed]') ?? [])].find(
+        (b) => b.textContent === label,
+      );
+    expect(
+      ['All', 'Learn · TOFU', 'Compare · MOFU', 'Choose · BOFU', 'Balanced'].map((label) =>
+        stageButton(label)?.getAttribute('aria-pressed'),
+      ),
+    ).toEqual(['true', 'false', 'false', 'false', 'false']);
+    expect(dialog()!.textContent).toContain('Every stage mixed, as usual');
+
+    await act(async () => stageButton('Balanced')!.click());
+    expect(dialog()!.textContent).toContain('An equal share of each stage');
+    expect(dialog()!.textContent).toContain('3 topics picked · 15 prompts · Balanced');
+    await act(async () => generateButton()!.click());
+    expect(setup.generatePromptsFromTopics).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      ['Coffee', 'Tea', 'Mugs'],
+      { count: 5, brandId: 'b1', stage: 'balanced' },
+    );
+    // Each prompt wears its stage, and the list says how they fell.
+    const firstTopic = review()!.querySelectorAll('ul')[0];
+    expect(
+      [...firstTopic.querySelectorAll('li [data-stage]')].map((badge) => badge.textContent),
+    ).toEqual(['Learn', 'Compare', 'Compare', 'Choose', 'Choose']);
+    expect(review()!.querySelector('[data-stage-mix]')?.textContent).toBe(
+      '15 prompts:Learn · 3Compare · 6Choose · 6',
+    );
+    // Regenerate asks for the same stage.
+    await act(async () => button('Regenerate')!.click());
+    expect(setup.generatePromptsFromTopics.mock.calls[1][2]).toEqual({
+      count: 5,
+      brandId: 'b1',
+      stage: 'balanced',
+    });
+  });
+
   it('says what the prompts asked for would use of the prompt locations left', async () => {
     roomLeft = 20;
     await render();

@@ -5580,7 +5580,12 @@
         "discover new areas",
         "new topics",
         "new prompts",
-        "get prompt ideas"
+        "get prompt ideas",
+        "funnel stage",
+        "tofu",
+        "mofu",
+        "bofu",
+        "balanced"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5591,7 +5596,10 @@
         "prompts for a topic",
         "suggestions in the wrong language",
         "prompts in turkish",
-        "empty topics from suggestions"
+        "empty topics from suggestions",
+        "top of funnel prompts",
+        "bottom of funnel prompts",
+        "prompts by buyer stage"
       ],
       "plan": "all",
       "updated": "2026-12-11",
@@ -5651,6 +5659,10 @@
         {
           "heading": "More prompts for a large topic",
           "text": "A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked."
+        },
+        {
+          "heading": "Suggestions for a funnel stage",
+          "text": "You can ask for prompts at one stage of the buyer's funnel, the stages the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU** (how-to, what-is and problem-solving questions), **Compare · MOFU** (comparisons and X vs Y) and **Choose · BOFU** (best-of and recommendations). **Balanced** writes an equal share of each.\n\n- **New prompts** works as before. The arrow beside it opens a menu: pick a stage, or **Balanced**, to write the next list for it. The choice isn't kept.\n- In **By topic**, **Funnel stage** is optional, and **All** writes as before. On an online shop, **Learn** has no buying questions and **Choose** has more.\n\nPrompts written for a stage wear its label, and **All stages**, beside the sources filter, narrows the list to one. Your data sources are used as always: the stage only shapes how each question is asked."
         },
         {
           "heading": "Add every suggestion at once",

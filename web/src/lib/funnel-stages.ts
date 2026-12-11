@@ -27,6 +27,14 @@ export const STAGE_INTENTS = {
   choose: ['best-top', 'recommendation'],
 } as const satisfies Record<FunnelStage, readonly PromptIntent[]>;
 
+/**
+ * What a person may ask new prompt suggestions for (owner, 2026-12-11):
+ * one stage, or "balanced", a third of each. The API takes the same
+ * (server/src/lib/suggestion-funnel-stage.js); without one, as before.
+ */
+export const SUGGESTION_STAGES = [...FUNNEL_STAGES, 'balanced'] as const;
+export type SuggestionStage = (typeof SUGGESTION_STAGES)[number];
+
 /** A stage from untrusted text (a URL param, a cache key); undefined for anything else. */
 export function parseFunnelStage(value: string | null | undefined): FunnelStage | undefined {
   return FUNNEL_STAGES.find((stage) => stage === value);

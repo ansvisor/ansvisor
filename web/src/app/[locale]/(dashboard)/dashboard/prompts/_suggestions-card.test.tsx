@@ -146,12 +146,15 @@ afterEach(() => {
 });
 
 describe('SuggestionsCard — Add All', () => {
-  it('sits between New prompts and Clear All', async () => {
+  it('sits between New prompts (and its stage menu) and Clear All', async () => {
     await render(3);
-    const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
+    const labels = [...container.querySelectorAll('button')].map(
+      (b) => b.textContent || b.getAttribute('aria-label'),
+    );
     const at = (label: string) => labels.indexOf(label);
     expect(at('New prompts')).toBeGreaterThan(-1);
-    expect(at('Add All')).toBe(at('New prompts') + 1);
+    expect(at('Pick a funnel stage')).toBe(at('New prompts') + 1);
+    expect(at('Add All')).toBe(at('Pick a funnel stage') + 1);
     expect(at('Clear All')).toBe(at('Add All') + 1);
   });
 
@@ -719,7 +722,8 @@ describe('SuggestionsCard — New prompts and New topics (2026-12-11)', () => {
     expect(titled('New prompts')?.title).toBe('Get new prompt suggestions');
     const newTopics = titled('New topics')!;
     expect(newTopics.title).toBe('Get new topic suggestions');
-    expect(titled('New prompts')?.nextElementSibling).toBe(newTopics);
+    // New prompts and its stage menu are one control, then New topics.
+    expect(titled('New prompts')?.parentElement?.nextElementSibling).toBe(newTopics);
     await act(async () => newTopics.click());
     expect(onNewTopics).toHaveBeenCalledOnce();
   });
@@ -1263,7 +1267,7 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await render(0);
     expect(picker().textContent).toContain('English (en)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined);
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', undefined, undefined);
   });
 
   it('writes the next list in the language picked', async () => {
@@ -1278,12 +1282,110 @@ describe('SuggestionsCard — the language suggestions are written in', () => {
     await pick(turkish);
     expect(picker().textContent).toContain('Turkish (tr)');
     await act(async () => generate().click());
-    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr');
+    expect(actions.refreshPromptSuggestions).toHaveBeenCalledWith('b1', 'tr', undefined);
   });
 
   it('is not offered to those who cannot generate suggestions', async () => {
     viewer.role = 'analyst';
     await render(3);
     expect(container.querySelector('[data-slot="suggestions-language"]')).toBeNull();
+  });
+});
+
+/**
+ * Prompt suggestions by funnel stage (owner, 2026-12-11): New prompts writes
+ * the list as before; the menu beside it writes it for one stage, or a
+ * third of each. Each suggestion written for a stage wears its label, and
+ * a stage filter is offered once one has a stage.
+ */
+describe('SuggestionsCard — prompts for a funnel stage', () => {
+  const staged = (n: number, funnelStage: PromptSuggestion['funnelStage']): PromptSuggestion => ({
+    ...suggestion(n),
+    funnelStage,
+  });
+  const stageMenu = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Pick a funnel stage"]')!;
+  const menuItems = () => [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const newPrompts = () =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === 'New prompts')!;
+  const stageFilter = () => container.querySelector('[data-slot="suggestion-stage-filter"]');
+  const pick = async (el: Element) => {
+    await act(async () => {
+      el.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      (el as HTMLElement).click();
+    });
+  };
+
+  it('writes New prompts as before, and the list for the stage picked from its menu', async () => {
+    actions.refreshPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [staged(9, 'learn')],
+    });
+    await render(2);
+    await act(async () => newPrompts().click());
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, undefined);
+    expect(toast.success).toHaveBeenLastCalledWith('Suggestions refreshed');
+
+    await act(async () => stageMenu().click());
+    expect(menuItems().map((item) => item.dataset.stage ?? 'none')).toEqual([
+      'none',
+      'learn',
+      'compare',
+      'choose',
+      'balanced',
+    ]);
+    expect(menuItems()[1].textContent).toContain('Learn · TOFU');
+    expect(menuItems()[1].textContent).toContain('How-to, what-is and problem-solving questions');
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'learn')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'learn');
+    expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Learn · TOFU');
+
+    await act(async () => stageMenu().click());
+    await act(async () =>
+      menuItems()
+        .find((item) => item.dataset.stage === 'balanced')!
+        .click(),
+    );
+    expect(actions.refreshPromptSuggestions).toHaveBeenLastCalledWith('b1', undefined, 'balanced');
+    expect(toast.success).toHaveBeenLastCalledWith('New suggestions for Balanced');
+  });
+
+  it('shows no stage label or filter while no suggestion has a stage', async () => {
+    await render(2);
+    expect(container.querySelector('li [data-stage]')).toBeNull();
+    expect(stageFilter()).toBeNull();
+  });
+
+  it('labels each suggestion with its stage, and narrows the list to one stage', async () => {
+    actions.getPromptSuggestions.mockResolvedValueOnce({
+      ok: true,
+      suggestions: [staged(1, 'learn'), staged(2, 'choose'), staged(3, null)],
+      stale: false,
+    });
+    await render(0);
+    expect(
+      [...rows()].map((row) => row.querySelector('[data-stage]')?.textContent ?? null),
+    ).toEqual(['Learn · TOFU', 'Choose · BOFU', null]);
+    expect(stageFilter()?.textContent).toContain('All stages');
+
+    await pick(stageFilter()!);
+    const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')];
+    expect(options.map((o) => o.textContent)).toEqual([
+      'All stages3',
+      'Learn · TOFU1',
+      'Compare · MOFU0',
+      'Choose · BOFU1',
+    ]);
+    const choose = options[3];
+    await act(async () => {
+      choose.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await pick(choose);
+    expect([...rows()].map((row) => row.textContent)).toHaveLength(1);
+    expect(rows()[0].textContent).toContain('Prompt 2');
   });
 });

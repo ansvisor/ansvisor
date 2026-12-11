@@ -17751,7 +17751,24 @@
         "noneAdded": "Rien n'a été ajouté : ces prompts sont déjà suivis.",
         "addFailed": "Impossible d'ajouter les prompts. Veuillez réessayer.",
         "trackingNow": "Suivi en cours.",
-        "trackingNext": "Leurs premières réponses apparaîtront lors de la prochaine exécution du suivi."
+        "trackingNext": "Leurs premières réponses apparaîtront lors de la prochaine exécution du suivi.",
+        "stage": "Étape du tunnel",
+        "stageOptional": "Facultatif",
+        "stageAll": "Toutes",
+        "stageAllHint": "Comme d’habitude : toutes les étapes mêlées",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# Prompt} other {# Prompts}} :"
+      },
+      "stage": {
+        "menu": "Choisir une étape du tunnel",
+        "menuTitle": "Pour quelle étape sont les suggestions ?",
+        "none": "Sans étape",
+        "noneHint": "Comme d’habitude : toutes les étapes mêlées",
+        "balanced": "Équilibré",
+        "balancedHint": "Autant de chaque étape",
+        "refreshed": "Nouvelles suggestions pour {stage}",
+        "filterAll": "Toutes les étapes",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "Assistants IA",

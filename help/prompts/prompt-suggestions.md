@@ -1,15 +1,15 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas]
-synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
+keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced]
+synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage]
 plan: all
 updated: 2026-12-11
 last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts]
+sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts, web/src/lib/actions/discover-topics.ts, web/src/lib/funnel-stages.ts]
 ---
 **Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts, but always 100 during the free trial), each with a topic label and a one-line reason. Your first list is written by itself a few minutes after your brand's first results come in; if it isn't there yet, your first visit to **Suggestions** writes it.
 
@@ -92,6 +92,15 @@ The prompts are listed at the top of the suggestions, grouped by topic. Untick t
 ## More prompts for a large topic
 
 A topic can grow to hundreds of prompts, so you never need a new topic to add more. **By topic** reads the prompts each topic already tracks and writes new angles: comparisons and alternatives, the best options for a use or a budget, how-tos and problems, buying decisions. A prompt that repeats one you track, even with other capitals or punctuation, is left out, so a topic may get fewer than you picked.
+
+## Suggestions for a funnel stage
+
+You can ask for prompts at one stage of the buyer's funnel, the stages the **Funnel stage** filter on **Visibility** uses: **Learn · TOFU** (how-to, what-is and problem-solving questions), **Compare · MOFU** (comparisons and X vs Y) and **Choose · BOFU** (best-of and recommendations). **Balanced** writes an equal share of each.
+
+- **New prompts** works as before. The arrow beside it opens a menu: pick a stage, or **Balanced**, to write the next list for it. The choice isn't kept.
+- In **By topic**, **Funnel stage** is optional, and **All** writes as before. On an online shop, **Learn** has no buying questions and **Choose** has more.
+
+Prompts written for a stage wear its label, and **All stages**, beside the sources filter, narrows the list to one. Your data sources are used as always: the stage only shapes how each question is asked.
 
 ## Add every suggestion at once
 

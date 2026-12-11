@@ -17723,7 +17723,24 @@
         "noneAdded": "لم تتم إضافة أي شيء: هذه الـ Prompts قيد التتبع بالفعل.",
         "addFailed": "تعذرت إضافة الـ Prompts. حاول مجددًا.",
         "trackingNow": "جارٍ تتبعها الآن.",
-        "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية."
+        "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية.",
+        "stage": "مرحلة القمع",
+        "stageOptional": "اختياري",
+        "stageAll": "الكل",
+        "stageAllHint": "كالمعتاد: كل المراحل معًا",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, zero {# Prompts} one {Prompt واحد} two {Promptان} few {# Prompts} many {# Prompt} other {# Prompt}}:"
+      },
+      "stage": {
+        "menu": "اختر مرحلة من القمع",
+        "menuTitle": "لأي مرحلة هذه الاقتراحات؟",
+        "none": "بلا مرحلة",
+        "noneHint": "كالمعتاد: كل المراحل معًا",
+        "balanced": "متوازن",
+        "balancedHint": "العدد نفسه من كل مرحلة",
+        "refreshed": "اقتراحات جديدة لمرحلة {stage}",
+        "filterAll": "كل المراحل",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "مساعدو الذكاء الاصطناعي",

@@ -17733,7 +17733,24 @@
         "noneAdded": "Hiçbir şey eklenmedi: bu prompt'lar zaten takip ediliyor.",
         "addFailed": "Prompt'lar eklenemedi. Tekrar deneyin.",
         "trackingNow": "Şimdi takip ediliyor.",
-        "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar."
+        "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar.",
+        "stage": "Huni aşaması",
+        "stageOptional": "İsteğe bağlı",
+        "stageAll": "Tümü",
+        "stageAllHint": "Her zamanki gibi: her aşamadan karışık",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# Prompt} other {# Prompt}}:"
+      },
+      "stage": {
+        "menu": "Huni aşaması seçin",
+        "menuTitle": "Öneriler hangi aşama için?",
+        "none": "Aşama seçmeden",
+        "noneHint": "Her zamanki gibi: her aşamadan karışık",
+        "balanced": "Dengeli",
+        "balancedHint": "Her aşamadan eşit sayıda",
+        "refreshed": "{stage} için yeni öneriler",
+        "filterAll": "Tüm aşamalar",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI asistanları",

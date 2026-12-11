@@ -17686,7 +17686,24 @@
         "noneAdded": "未添加任何内容：这些 Prompt 已在跟踪列表中。",
         "addFailed": "无法添加 Prompt。请重试。",
         "trackingNow": "正在立即跟踪。",
-        "trackingNext": "它们将在下一次跟踪运行时获取首批回答。"
+        "trackingNext": "它们将在下一次跟踪运行时获取首批回答。",
+        "stage": "漏斗阶段",
+        "stageOptional": "可选",
+        "stageAll": "全部",
+        "stageAllHint": "照常：各阶段混合",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, other {# 个 Prompt}}："
+      },
+      "stage": {
+        "menu": "选择漏斗阶段",
+        "menuTitle": "建议用于哪个阶段？",
+        "none": "不指定阶段",
+        "noneHint": "照常：各阶段混合",
+        "balanced": "均衡",
+        "balancedHint": "每个阶段数量相同",
+        "refreshed": "{stage} 的新建议",
+        "filterAll": "全部阶段",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI 助手",

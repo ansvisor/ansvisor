@@ -17748,7 +17748,24 @@
         "noneAdded": "Nichts hinzugefügt: Diese Prompts werden bereits getrackt.",
         "addFailed": "Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",
         "trackingNow": "Werden jetzt getrackt.",
-        "trackingNext": "Erste Antworten werden beim nächsten Tracking-Durchlauf erfasst."
+        "trackingNext": "Erste Antworten werden beim nächsten Tracking-Durchlauf erfasst.",
+        "stage": "Funnel-Phase",
+        "stageOptional": "Optional",
+        "stageAll": "Alle",
+        "stageAllHint": "Wie gewohnt: alle Phasen gemischt",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# Prompt} other {# Prompts}}:"
+      },
+      "stage": {
+        "menu": "Funnel-Phase wählen",
+        "menuTitle": "Für welche Phase sind die Vorschläge?",
+        "none": "Ohne Phase",
+        "noneHint": "Wie gewohnt: alle Phasen gemischt",
+        "balanced": "Ausgewogen",
+        "balancedHint": "Aus jeder Phase gleich viele",
+        "refreshed": "Neue Vorschläge für {stage}",
+        "filterAll": "Alle Phasen",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "KI-Assistenten",

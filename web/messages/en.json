@@ -17351,7 +17351,24 @@
         "noneAdded": "Nothing was added: these prompts are already tracked.",
         "addFailed": "Couldn't add the prompts. Try again.",
         "trackingNow": "Tracking them now.",
-        "trackingNext": "They get their first answers with the next tracking run."
+        "trackingNext": "They get their first answers with the next tracking run.",
+        "stage": "Funnel stage",
+        "stageOptional": "Optional",
+        "stageAll": "All",
+        "stageAllHint": "Every stage mixed, as usual",
+        "pickedWithStage": "{picked} · {stage}",
+        "stageMix": "{count, plural, one {# prompt} other {# prompts}}:"
+      },
+      "stage": {
+        "menu": "Pick a funnel stage",
+        "menuTitle": "Which stage are the suggestions for?",
+        "none": "No stage",
+        "noneHint": "As usual: every stage mixed",
+        "balanced": "Balanced",
+        "balancedHint": "An equal share of each stage",
+        "refreshed": "New suggestions for {stage}",
+        "filterAll": "All stages",
+        "countLabel": "{name} · {count}"
       },
       "evidence": {
         "aiAssistants": "AI assistants",
