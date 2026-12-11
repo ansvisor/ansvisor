@@ -18188,6 +18188,7 @@
       "labels": {
         "topic": "Konu",
         "status": "Durum",
+        "platforms": "Platformlar",
         "work": "Çalışma",
         "visibility": "Görünürlük",
         "mentions": "Bahsedilmeler",
@@ -18225,6 +18226,7 @@
       },
       "tips": {
         "status": "Yeni: son 24 saat içinde eklendi. Etkin: takip ediliyor. Duraklatıldı: takip edilmiyor.",
+        "platforms": "Bu Prompt'un takip edildiği yapay zekâ platformları. Adını görmek için logonun üzerine gelin.",
         "work": "Bu prompt üzerindeki içerik çalışmanız.",
         "visibility": "{range} boyunca 0 ile 100 arası puan: bahsedilmeler %60, atıflar %25, konum %15.",
         "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",

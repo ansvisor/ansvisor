@@ -17806,6 +17806,7 @@
       "labels": {
         "topic": "Topic",
         "status": "Status",
+        "platforms": "Platforms",
         "work": "Work",
         "visibility": "Visibility",
         "mentions": "Mentions",
@@ -17843,6 +17844,7 @@
       },
       "tips": {
         "status": "New: added in the last 24 hours. Active: being tracked. Paused: not tracked.",
+        "platforms": "The AI platforms this prompt is tracked on. Hover a logo for its name.",
         "work": "Your content work on this prompt.",
         "visibility": "Score from 0 to 100 over the {range}: mentions 60%, citations 25%, position 15%.",
         "mentions": "How often AI answers named your brand over the {range}.",

@@ -18203,6 +18203,7 @@
       "labels": {
         "topic": "Thema",
         "status": "Status",
+        "platforms": "Plattformen",
         "work": "Arbeit",
         "visibility": "Sichtbarkeit",
         "mentions": "Erwähnungen",
@@ -18240,6 +18241,7 @@
       },
       "tips": {
         "status": "Neu: in den letzten 24 Stunden hinzugefügt. Aktiv: wird getrackt. Pausiert: wird nicht getrackt.",
+        "platforms": "Die KI-Plattformen, auf denen dieser Prompt getrackt wird. Fahren Sie über ein Logo, um den Namen zu sehen.",
         "work": "Ihre Inhalte-Arbeit an diesem Prompt.",
         "visibility": "Wert von 0 bis 100 über den {range}: Erwähnungen 60 %, Zitierungen 25 %, Position 15 %.",
         "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",

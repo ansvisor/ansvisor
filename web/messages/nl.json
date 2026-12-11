@@ -18193,6 +18193,7 @@
       "labels": {
         "topic": "Onderwerp",
         "status": "Status",
+        "platforms": "Platforms",
         "work": "Werk",
         "visibility": "Zichtbaarheid",
         "mentions": "Vermeldingen",
@@ -18230,6 +18231,7 @@
       },
       "tips": {
         "status": "Nieuw: toegevoegd in de afgelopen 24 uur. Actief: wordt gevolgd. Gepauzeerd: wordt niet gevolgd.",
+        "platforms": "De AI-platforms waarop deze Prompt wordt gevolgd. Beweeg over een logo voor de naam.",
         "work": "Uw contentwerkzaamheden voor deze prompt.",
         "visibility": "Score van 0 tot 100 over het {range}: vermeldingen 60%, citaten 25%, positie 15%.",
         "mentions": "Hoe vaak AI-antwoorden uw merk noemden over het {range}.",

@@ -18187,6 +18187,7 @@
       "labels": {
         "topic": "Temat",
         "status": "Status",
+        "platforms": "Platformy",
         "work": "Praca",
         "visibility": "Widoczność",
         "mentions": "Wzmianki",
@@ -18224,6 +18225,7 @@
       },
       "tips": {
         "status": "Nowe: dodane w ciągu ostatnich 24 godzin. Aktywne: obecnie śledzone. Wstrzymane: nieśledzone.",
+        "platforms": "Platformy AI, na których śledzony jest ten Prompt. Najedź na logo, aby zobaczyć nazwę.",
         "work": "Prace nad treścią dla tego promptu.",
         "visibility": "Wynik od 0 do 100 w okresie: {range}. Wzmianki 60%, cytowania 25%, pozycja 15%.",
         "mentions": "Jak często odpowiedzi AI wymieniały Twoją markę w okresie: {range}.",

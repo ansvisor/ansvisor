@@ -18202,6 +18202,7 @@
       "labels": {
         "topic": "Argomento",
         "status": "Stato",
+        "platforms": "Piattaforme",
         "work": "Lavoro",
         "visibility": "Visibilità",
         "mentions": "Menzioni",
@@ -18239,6 +18240,7 @@
       },
       "tips": {
         "status": "Nuovo: aggiunto nelle ultime 24 ore. Attivo: attualmente monitorato. In pausa: non monitorato.",
+        "platforms": "Le piattaforme di IA su cui questo Prompt è monitorato. Passa sopra un logo per vederne il nome.",
         "work": "Il tuo lavoro sui Contenuti per questo prompt.",
         "visibility": "Punteggio da 0 a 100 nell'intervallo {range}: menzioni 60%, citazioni 25%, posizione 15%.",
         "mentions": "Frequenza con cui le risposte dell'IA hanno menzionato il tuo brand nell'intervallo {range}.",
