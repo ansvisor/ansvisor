@@ -17642,7 +17642,7 @@
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "addAll": "Alles toevoegen",
-      "newSuggestions": "Nieuwe suggesties",
+      "newSuggestions": "Nieuwe prompts",
       "language": {
         "label": "Taal",
         "title": "De taal waarin nieuwe suggesties worden geschreven. Begint bij de contenttaal van je merk."
@@ -17787,7 +17787,48 @@
       "source": "Bron",
       "noMatch": "Geen suggesties komen overeen met dit filter.",
       "impressions": "{impressions} vert./mnd",
-      "dismissOne": "Suggestie negeren"
+      "dismissOne": "Suggestie negeren",
+      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen",
+      "newTopics": "Nieuwe onderwerpen",
+      "newTopicsTitle": "Nieuwe onderwerpsuggesties ophalen",
+      "findingTopics": "Onderwerpen zoeken…"
+    },
+    "discover": {
+      "title": "Ontdek nieuwe gebieden",
+      "count": "{count, plural, one {# idee} other {# ideeën}}",
+      "refresh": "Nieuwe onderwerpideeën ophalen",
+      "refreshing": "Onderwerpen zoeken…",
+      "refreshFailed": "Nieuwe onderwerpideeën ophalen lukte niet. Probeer het opnieuw.",
+      "noneFound": "Nu geen nieuwe onderwerpideeën. Probeer het later opnieuw.",
+      "hide": "Verbergen. Nieuwe onderwerpen brengt hem terug.",
+      "fromCatalog": "Uit je catalogus",
+      "catalogTitle": "Een categorie uit je catalogus met producten op voorraad die nog geen van je onderwerpen dekt.",
+      "fromResearch": "AI-onderzoek",
+      "researchTitle": "Gevonden door AI-onderzoek naar je merk en branche.",
+      "whyCatalog": "{inStock, plural, one {# product} other {# producten}} op voorraad in je categorie ‘{category}’; geen van je onderwerpen dekt die.",
+      "whyResearch": "AI-onderzoek naar je merk en branche vond het; geen van je onderwerpen dekt het.",
+      "getPrompts": "Promptideeën ophalen",
+      "more": "Toon {count} meer",
+      "less": "Minder tonen",
+      "newTopic": "Nieuw onderwerp",
+      "promptCount": "{count, plural, one {# prompt} other {# prompts}}",
+      "writing": "Prompts voor dit onderwerp schrijven…",
+      "writeFailed": "Prompts schrijven lukte nu niet.",
+      "tryAgain": "Opnieuw proberen",
+      "cancel": "Annuleren",
+      "pickHint": "Alles aangevinkt: vink uit wat je niet wilt en bewerk de tekst als je wilt.",
+      "editPrompt": "Prompt bewerken",
+      "buying": "Aankoop",
+      "buyingTitle": "Gevraagd vlak voor de aankoop: het antwoord vergelijkt merken en winkels.",
+      "add": "{count, plural, =0 {Onderwerp toevoegen} one {Onderwerp en # prompt toevoegen} other {Onderwerp en # prompts toevoegen}}",
+      "adding": "Toevoegen…",
+      "added": "‘{topic}’ en {count, plural, one {# prompt} other {# prompts}} toegevoegd. De eerste antwoorden komen binnen 24 uur.",
+      "openTopic": "Onderwerp openen",
+      "noneNew": "Je volgt elke prompt die we ervoor schreven al.",
+      "noneAdded": "Geen enkele kon worden toegevoegd: je volgt ze al. Er is niets opgeslagen.",
+      "addFailed": "Toevoegen lukte niet, dus er is niets opgeslagen. Probeer het opnieuw.",
+      "forbidden": "Alleen een Admin of een Manager kan onderwerpen toevoegen.",
+      "gone": "Dit idee is al toegevoegd of afgewezen."
     },
     "topicSuggestions": {
       "catalog": {

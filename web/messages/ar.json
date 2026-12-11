@@ -17627,7 +17627,7 @@
         "categoryLabel": "فئة من كتالوجك: {category}"
       },
       "addAll": "إضافة الكل",
-      "newSuggestions": "اقتراحات جديدة",
+      "newSuggestions": "Prompts جديدة",
       "language": {
         "label": "اللغة",
         "title": "اللغة التي تُكتب بها الاقتراحات الجديدة. تبدأ بلغة محتوى علامتك التجارية."
@@ -17772,7 +17772,48 @@
       "source": "المصدر",
       "noMatch": "لا توجد اقتراحات تطابق هذا المرشّح.",
       "impressions": "{impressions} ظهور/شهر",
-      "dismissOne": "تجاهل الاقتراح"
+      "dismissOne": "تجاهل الاقتراح",
+      "newSuggestionsTitle": "احصل على اقتراحات Prompts جديدة",
+      "newTopics": "مواضيع جديدة",
+      "newTopicsTitle": "احصل على اقتراحات مواضيع جديدة",
+      "findingTopics": "جارٍ البحث عن مواضيع…"
+    },
+    "discover": {
+      "title": "اكتشف مجالات جديدة",
+      "count": "{count, plural, zero {لا أفكار} one {فكرة واحدة} two {فكرتان} few {# أفكار} many {# فكرة} other {# فكرة}}",
+      "refresh": "احصل على أفكار مواضيع جديدة",
+      "refreshing": "جارٍ البحث عن مواضيع…",
+      "refreshFailed": "تعذّر الحصول على أفكار مواضيع جديدة. حاول مرة أخرى.",
+      "noneFound": "لا توجد أفكار مواضيع جديدة الآن. حاول لاحقًا.",
+      "hide": "إخفاء. يعيدها زر مواضيع جديدة.",
+      "fromCatalog": "من الكتالوج",
+      "catalogTitle": "فئة في الكتالوج لديها منتجات متوفرة ولا يغطيها أي من مواضيعك بعد.",
+      "fromResearch": "بحث بالذكاء الاصطناعي",
+      "researchTitle": "وُجد عبر بحث بالذكاء الاصطناعي عن علامتك التجارية وقطاعك.",
+      "whyCatalog": "{inStock, plural, zero {لا منتجات متوفرة} one {منتج واحد متوفر} two {منتجان متوفران} few {# منتجات متوفرة} many {# منتجًا متوفرًا} other {# منتج متوفر}} في فئة «{category}»؛ ولا يغطيها أي من مواضيعك.",
+      "whyResearch": "وجده بحث بالذكاء الاصطناعي عن علامتك التجارية وقطاعك؛ ولا يغطيه أي من مواضيعك.",
+      "getPrompts": "احصل على أفكار Prompts",
+      "more": "عرض {count} أخرى",
+      "less": "عرض أقل",
+      "newTopic": "موضوع جديد",
+      "promptCount": "{count, plural, zero {لا Prompts} one {Prompt واحد} two {اثنان من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}",
+      "writing": "جارٍ كتابة Prompts لهذا الموضوع…",
+      "writeFailed": "تعذّرت كتابة الـ Prompts الآن.",
+      "tryAgain": "حاول مرة أخرى",
+      "cancel": "إلغاء",
+      "pickHint": "كلها محددة: ألغِ تحديد ما لا تريده، ويمكنك تعديل النص.",
+      "editPrompt": "تعديل الـ Prompt",
+      "buying": "شراء",
+      "buyingTitle": "يُسأل قبل الشراء مباشرة: تقارن الإجابة بين العلامات التجارية والمتاجر.",
+      "add": "{count, plural, =0 {إضافة الموضوع} zero {إضافة الموضوع} one {إضافة الموضوع وPrompt واحد} two {إضافة الموضوع واثنين من الـ Prompts} few {إضافة الموضوع و# Prompts} many {إضافة الموضوع و# Prompt} other {إضافة الموضوع و# Prompt}}",
+      "adding": "جارٍ الإضافة…",
+      "added": "أُضيف «{topic}» و{count, plural, zero {لا Prompts} one {Prompt واحد} two {اثنان من الـ Prompts} few {# Prompts} many {# Prompt} other {# Prompt}}. تصل الإجابات الأولى خلال 24 ساعة.",
+      "openTopic": "فتح الموضوع",
+      "noneNew": "أنت تتتبع بالفعل كل Prompt كتبناه له.",
+      "noneAdded": "تعذّرت إضافة أي منها: أنت تتتبعها بالفعل. لم يُحفظ شيء.",
+      "addFailed": "تعذّرت الإضافة، لذا لم يُحفظ شيء. حاول مرة أخرى.",
+      "forbidden": "يمكن للـ Admin أو الـ Manager فقط إضافة مواضيع.",
+      "gone": "أُضيفت هذه الفكرة أو تم تجاهلها بالفعل."
     },
     "topicSuggestions": {
       "catalog": {

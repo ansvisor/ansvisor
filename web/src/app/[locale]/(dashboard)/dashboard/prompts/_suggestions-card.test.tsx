@@ -81,6 +81,7 @@ async function render(
   count: number,
   onAddTopic?: () => void,
   read: { everGenerated?: boolean } = {},
+  more: { onNewTopics?: () => void; newTopicsBusy?: boolean } = {},
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -100,6 +101,7 @@ async function render(
             onAddTopic={onAddTopic}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
+            {...more}
           />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
@@ -144,12 +146,12 @@ afterEach(() => {
 });
 
 describe('SuggestionsCard — Add All', () => {
-  it('sits between New suggestions and Clear All', async () => {
+  it('sits between New prompts and Clear All', async () => {
     await render(3);
     const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
     const at = (label: string) => labels.indexOf(label);
-    expect(at('New suggestions')).toBeGreaterThan(-1);
-    expect(at('Add All')).toBe(at('New suggestions') + 1);
+    expect(at('New prompts')).toBeGreaterThan(-1);
+    expect(at('Add All')).toBe(at('New prompts') + 1);
     expect(at('Clear All')).toBe(at('Add All') + 1);
   });
 
@@ -499,7 +501,7 @@ describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Adding prompts needs a plan');
     await act(async () => button('Dismiss suggestion').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing suggestions needs a plan');
-    await act(async () => button('New suggestions').click());
+    await act(async () => button('New prompts').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Suggesting prompts needs a plan');
 
     expect(openUpgrade).toHaveBeenCalledTimes(4);
@@ -559,10 +561,10 @@ describe('SuggestionsCard on a brand without topics', () => {
     expect(addTopicHref()).toBe('/dashboard/prompts/topics?new=1');
   });
 
-  it('asks for a topic first when New suggestions finds none, and keeps the list', async () => {
+  it('asks for a topic first when New prompts finds none, and keeps the list', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_topics' });
     await render(2);
-    await act(async () => button('New suggestions').click());
+    await act(async () => button('New prompts').click());
     expect(askedForTopic()).toBe(true);
     expect(rows()).toHaveLength(2);
   });
@@ -660,7 +662,7 @@ describe('SuggestionsCard by role', () => {
   it('shows an analyst Dismiss and Clear All, but no way to add a prompt', async () => {
     viewer.role = 'analyst';
     await render(2);
-    expect(labels()).not.toContain('New suggestions');
+    expect(labels()).not.toContain('New prompts');
     expect(labels()).not.toContain('Add All');
     expect(labels()).not.toContain('Add to tracked prompts');
     expect(labels()).toContain('Clear All');
@@ -695,7 +697,7 @@ describe('SuggestionsCard by role', () => {
     viewer.role = 'manager';
     await render(1);
     for (const label of [
-      'New suggestions',
+      'New prompts',
       'Add All',
       'Clear All',
       'Add to tracked prompts',
@@ -703,6 +705,31 @@ describe('SuggestionsCard by role', () => {
     ]) {
       expect(labels(), label).toContain(label);
     }
+  });
+});
+
+describe('SuggestionsCard — New prompts and New topics (2026-12-11)', () => {
+  const titled = (text: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === text);
+
+  it('names each by what it brings, and New topics sits beside New prompts', async () => {
+    viewer.role = 'manager';
+    const onNewTopics = vi.fn();
+    await render(1, undefined, {}, { onNewTopics });
+    expect(titled('New prompts')?.title).toBe('Get new prompt suggestions');
+    const newTopics = titled('New topics')!;
+    expect(newTopics.title).toBe('Get new topic suggestions');
+    expect(titled('New prompts')?.nextElementSibling).toBe(newTopics);
+    await act(async () => newTopics.click());
+    expect(onNewTopics).toHaveBeenCalledOnce();
+  });
+
+  it('shows New topics only where topic ideas are offered, and while they are found', async () => {
+    viewer.role = 'manager';
+    await render(1);
+    expect(titled('New topics')).toBeUndefined();
+    await render(1, undefined, {}, { onNewTopics: vi.fn(), newTopicsBusy: true });
+    expect(titled('Finding topics…')?.disabled).toBe(true);
   });
 });
 

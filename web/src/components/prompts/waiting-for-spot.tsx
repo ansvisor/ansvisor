@@ -29,6 +29,7 @@ export type WaitingPath =
   | 'brand_page'
   | 'new_brand'
   | 'topic_card'
+  | 'discover_topic'
   | 'generate_topics'
   | 'playbook';
 

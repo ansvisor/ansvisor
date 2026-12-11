@@ -17655,7 +17655,7 @@
         "categoryLabel": "Catégorie de votre catalogue : {category}"
       },
       "addAll": "Tout ajouter",
-      "newSuggestions": "Nouvelles suggestions",
+      "newSuggestions": "Nouveaux Prompts",
       "language": {
         "label": "Langue",
         "title": "La langue des nouvelles suggestions. Elle part de la langue de contenu de votre marque."
@@ -17800,7 +17800,48 @@
       "source": "Source",
       "noMatch": "Aucune suggestion ne correspond à ce filtre.",
       "impressions": "{impressions} impr./mois",
-      "dismissOne": "Rejeter la suggestion"
+      "dismissOne": "Rejeter la suggestion",
+      "newSuggestionsTitle": "Obtenir de nouvelles suggestions de Prompts",
+      "newTopics": "Nouveaux sujets",
+      "newTopicsTitle": "Obtenir de nouvelles suggestions de sujets",
+      "findingTopics": "Recherche de sujets…"
+    },
+    "discover": {
+      "title": "Découvrir de nouveaux domaines",
+      "count": "{count, plural, one {# idée} other {# idées}}",
+      "refresh": "Obtenir de nouvelles idées de sujets",
+      "refreshing": "Recherche de sujets…",
+      "refreshFailed": "Impossible d'obtenir de nouvelles idées de sujets. Réessayez.",
+      "noneFound": "Aucune nouvelle idée de sujet pour l'instant. Réessayez plus tard.",
+      "hide": "Masquer. Nouveaux sujets la fait revenir.",
+      "fromCatalog": "De votre catalogue",
+      "catalogTitle": "Une catégorie de votre catalogue avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
+      "fromResearch": "Recherche IA",
+      "researchTitle": "Trouvé par une recherche IA sur votre marque et votre secteur.",
+      "whyCatalog": "{inStock, plural, one {# produit} other {# produits}} en stock dans votre catégorie « {category} » ; aucun de vos sujets ne la couvre.",
+      "whyResearch": "Une recherche IA sur votre marque et votre secteur l'a trouvé ; aucun de vos sujets ne le couvre.",
+      "getPrompts": "Obtenir des idées de Prompts",
+      "more": "Afficher {count} de plus",
+      "less": "Afficher moins",
+      "newTopic": "Nouveau sujet",
+      "promptCount": "{count, plural, one {# Prompt} other {# Prompts}}",
+      "writing": "Rédaction des Prompts pour ce sujet…",
+      "writeFailed": "Impossible de rédiger les Prompts pour le moment.",
+      "tryAgain": "Réessayer",
+      "cancel": "Annuler",
+      "pickHint": "Tous cochés : décochez ce que vous ne voulez pas, et modifiez le texte si besoin.",
+      "editPrompt": "Modifier le Prompt",
+      "buying": "Achat",
+      "buyingTitle": "Posée juste avant d'acheter : la réponse compare les marques et les boutiques.",
+      "add": "{count, plural, =0 {Ajouter le sujet} one {Ajouter le sujet et # Prompt} other {Ajouter le sujet et # Prompts}}",
+      "adding": "Ajout…",
+      "added": "« {topic} » et {count, plural, one {# Prompt} other {# Prompts}} ajoutés. Les premières réponses arrivent sous 24 heures.",
+      "openTopic": "Ouvrir le sujet",
+      "noneNew": "Vous suivez déjà chaque Prompt que nous avons rédigé pour ce sujet.",
+      "noneAdded": "Aucun n'a pu être ajouté : vous les suivez déjà. Rien n'a été enregistré.",
+      "addFailed": "Ajout impossible, rien n'a été enregistré. Réessayez.",
+      "forbidden": "Seul un Admin ou un Manager peut ajouter des sujets.",
+      "gone": "Cette idée a déjà été ajoutée ou écartée."
     },
     "topicSuggestions": {
       "catalog": {

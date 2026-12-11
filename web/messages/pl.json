@@ -17636,7 +17636,7 @@
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
       },
       "addAll": "Dodaj wszystko",
-      "newSuggestions": "Nowe sugestie",
+      "newSuggestions": "Nowe prompty",
       "language": {
         "label": "Język",
         "title": "Język, w którym powstają nowe sugestie. Domyślnie język treści Twojej marki."
@@ -17781,7 +17781,48 @@
       "source": "Źródło",
       "noMatch": "Żadne sugestie nie pasują do tego filtra.",
       "impressions": "{impressions} wyśw./mies.",
-      "dismissOne": "Odrzuć sugestię"
+      "dismissOne": "Odrzuć sugestię",
+      "newSuggestionsTitle": "Pobierz nowe sugestie promptów",
+      "newTopics": "Nowe tematy",
+      "newTopicsTitle": "Pobierz nowe sugestie tematów",
+      "findingTopics": "Szukanie tematów…"
+    },
+    "discover": {
+      "title": "Odkryj nowe obszary",
+      "count": "{count, plural, one {# pomysł} few {# pomysły} many {# pomysłów} other {# pomysłu}}",
+      "refresh": "Pobierz nowe pomysły na tematy",
+      "refreshing": "Szukanie tematów…",
+      "refreshFailed": "Nie udało się pobrać nowych pomysłów na tematy. Spróbuj ponownie.",
+      "noneFound": "Teraz brak nowych pomysłów na tematy. Spróbuj później.",
+      "hide": "Ukryj. Nowe tematy przywróci kartę.",
+      "fromCatalog": "Z Twojego katalogu",
+      "catalogTitle": "Kategoria Twojego katalogu z produktami na stanie, której nie obejmuje jeszcze żaden Twój temat.",
+      "fromResearch": "Badanie AI",
+      "researchTitle": "Znalezione przez badanie AI Twojej marki i branży.",
+      "whyCatalog": "{inStock, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}} na stanie w Twojej kategorii „{category}”; nie obejmuje jej żaden Twój temat.",
+      "whyResearch": "Badanie AI Twojej marki i branży to znalazło; nie obejmuje tego żaden Twój temat.",
+      "getPrompts": "Pobierz pomysły na prompty",
+      "more": "Pokaż jeszcze {count}",
+      "less": "Pokaż mniej",
+      "newTopic": "Nowy temat",
+      "promptCount": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",
+      "writing": "Piszemy prompty dla tego tematu…",
+      "writeFailed": "Nie udało się teraz napisać promptów.",
+      "tryAgain": "Spróbuj ponownie",
+      "cancel": "Anuluj",
+      "pickHint": "Wszystkie zaznaczone: odznacz to, czego nie chcesz, i edytuj tekst w razie potrzeby.",
+      "editPrompt": "Edytuj prompt",
+      "buying": "Zakup",
+      "buyingTitle": "Pytanie tuż przed zakupem: odpowiedź porównuje marki i sklepy.",
+      "add": "{count, plural, =0 {Dodaj temat} one {Dodaj temat i # prompt} few {Dodaj temat i # prompty} many {Dodaj temat i # promptów} other {Dodaj temat i # prompta}}",
+      "adding": "Dodawanie…",
+      "added": "Dodano „{topic}” i {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}. Pierwsze odpowiedzi pojawią się w ciągu 24 godzin.",
+      "openTopic": "Otwórz temat",
+      "noneNew": "Monitorujesz już każdy prompt, który dla niego napisaliśmy.",
+      "noneAdded": "Nie udało się dodać żadnego: już je monitorujesz. Nic nie zostało zapisane.",
+      "addFailed": "Nie udało się ich dodać, więc nic nie zostało zapisane. Spróbuj ponownie.",
+      "forbidden": "Tylko Admin lub Manager może dodawać tematy.",
+      "gone": "Ten pomysł został już dodany lub odrzucony."
     },
     "topicSuggestions": {
       "catalog": {

@@ -353,6 +353,10 @@ interface Props {
   limitActions?: React.ReactNode;
   /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
   onCountChange?: (count: number) => void;
+  /** "New topics": fresh topic ideas in "Discover new areas"; the button shows only with it. */
+  onNewTopics?: () => void;
+  /** New topic ideas are being found. */
+  newTopicsBusy?: boolean;
 }
 
 /** The most suggestions trackSuggestions takes in one call. */
@@ -409,6 +413,8 @@ export function SuggestionsCard({
   sourceStates,
   limitActions,
   onCountChange,
+  onNewTopics,
+  newTopicsBusy = false,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
   const tEvidence = useTranslations('prompts.suggestions.evidence');
@@ -871,6 +877,7 @@ export function SuggestionsCard({
                   size="sm"
                   variant="outline"
                   className="gap-2"
+                  title={t('newSuggestionsTitle')}
                 >
                   {refreshing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -878,6 +885,25 @@ export function SuggestionsCard({
                     <RefreshCw className="h-3.5 w-3.5" />
                   )}
                   {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
+                </Button>
+              )}
+
+              {canManage && onNewTopics && (
+                <Button
+                  onClick={guard(onNewTopics, { action: tActions('suggestTopics') })}
+                  disabled={newTopicsBusy}
+                  size="sm"
+                  variant="outline"
+                  className="gap-2"
+                  title={t('newTopicsTitle')}
+                  data-action="suggestions.newTopics"
+                >
+                  {newTopicsBusy ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  {newTopicsBusy ? t('findingTopics') : t('newTopics')}
                 </Button>
               )}
 
