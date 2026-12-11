@@ -479,7 +479,8 @@ export default function InsightsPage() {
   // Keyed on the id, not the brand object: the store hands out a new object
   // for the same brand, and a new loadData re-runs the load effect below.
   const brandId = brand?.id;
-  // Whether the person hid "What to do first" on this brand, read with the page's data.
+  // Whether "What to do first" is folded on this brand (as it starts, until the
+  // person opens it), read with the page's data.
   const firstMoves = useFirstMovesHidden(brandId);
   // The brand's open actions by KPI, for the cards' "N open actions" (a
   // failed read shows none). Read once a brand, not on every filter.
@@ -1111,7 +1112,7 @@ export default function InsightsPage() {
 
               {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
                   summary line (VIS-006) as "Since yesterday", and up to three moves, from
-                  what the page already read. Hidden, the summary line alone. */}
+                  what the page already read. Folded, as it starts, the summary line alone. */}
               <FirstMovesBand
                 brandId={brand.id}
                 period={sincePeriod(filters.datePreset)}
