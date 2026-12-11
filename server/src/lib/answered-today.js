@@ -6,7 +6,12 @@
  * same day asks only what that one left unanswered.
  *
  * This reads which of a run's prompts already have an answer today, as keys
- * of prompt × platform × location (× model for the API models).
+ * of prompt × platform × location (× model for the API models), and which
+ * were asked today and still wait for theirs (cloro_pending_tasks): a run
+ * that starts while another's answers are on their way doesn't ask them
+ * again (2026-12-11, a brand set up got 12 answers twice). A pending task
+ * older than two hours is swept (cleanupStalePendingTasks), so a task the
+ * provider never answers holds its pair at most that long.
  */
 import supabaseAdmin from '../config/supabase.js';
 
@@ -26,9 +31,10 @@ export function utcDayStart(now = new Date()) {
 }
 
 /**
- * The keys of the answers these prompts got today (UTC). Scraper answers are
+ * The keys of the answers these prompts got today (UTC), and of the scraper
+ * tasks asked for them today that are still pending. Scraper answers are
  * keyed without a model (one per engine); API-model answers with theirs.
- * Throws when the answers can't be read: the caller decides what that means.
+ * Throws when either can't be read: the caller decides what that means.
  *
  * @param {string} brandId
  * @param {string[]} promptIds
@@ -61,6 +67,30 @@ export async function answeredTodayKeys(brandId, promptIds, { apiPlatforms, now 
       }
       if (!data || data.length < PAGE) break;
     }
+    for (const key of await pendingKeys(brandId, ids, since)) keys.add(key);
+  }
+  return keys;
+}
+
+/** The keys of the scraper tasks these prompts were asked since `since` and still wait on. */
+async function pendingKeys(brandId, promptIds, since) {
+  const keys = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabaseAdmin
+      .from('cloro_pending_tasks')
+      .select('prompt_id, scraper_id, region')
+      .eq('brand_id', brandId)
+      .in('prompt_id', promptIds)
+      .gte('submitted_at', since)
+      .order('submitted_at', { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`answers pending today: ${error.message}`);
+    for (const row of data ?? []) {
+      keys.push(
+        answerKey({ promptId: row.prompt_id, platform: row.scraper_id, region: row.region }),
+      );
+    }
+    if (!data || data.length < PAGE) break;
   }
   return keys;
 }

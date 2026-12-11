@@ -113,12 +113,13 @@ vi.mock('../config/plans.js', async (importOriginal) => ({
   ...(await importOriginal()),
   isCloud: () => cloud.on,
 }));
-const answeredToday = vi.hoisted(() => ({ keys: new Set(), fail: false }));
+const answeredToday = vi.hoisted(() => ({ keys: new Set(), fail: false, gate: null }));
 vi.mock('../lib/answered-today.js', async (importOriginal) => ({
   ...(await importOriginal()),
   answeredTodayKeys: vi.fn(async () => {
+    if (answeredToday.gate) await answeredToday.gate();
     if (answeredToday.fail) throw new Error('timeout');
-    return answeredToday.keys;
+    return new Set(answeredToday.keys);
   }),
 }));
 
@@ -126,6 +127,7 @@ const { processTrackingJob } = await import('./tracking-worker.js');
 const { submitPromptTask } = await import('../lib/cloro-scraper.js');
 const { answerKey } = await import('../lib/answered-today.js');
 const { resetOutOfRunRollups } = await import('../lib/out-of-run-rollups.js');
+const { heldAnswerCount } = await import('../lib/answer-claims.js');
 
 beforeEach(() => {
   vi.stubEnv('CLORO_WEBHOOK_URL', '');
@@ -135,6 +137,7 @@ beforeEach(() => {
   cloud.on = true;
   answeredToday.keys = new Set();
   answeredToday.fail = false;
+  answeredToday.gate = null;
   vi.mocked(submitPromptTask).mockClear();
   resetOutOfRunRollups();
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
@@ -177,5 +180,44 @@ describe('one answer a day', () => {
     answeredToday.keys = new Set([answerKey({ promptId: 'p1', platform: 'chatgpt-web' })]);
     await run({});
     expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+});
+
+/**
+ * Two runs of a brand started close together (2026-12-11: setup's first run
+ * and its new prompts' run) both read today's answers before either asked
+ * anything. The second leaves out what the first is asking (answer-claims.js).
+ */
+describe('two runs of a brand at once', () => {
+  /** Holds every run at today's answers until `count` runs have read them. */
+  const readTogether = (count) => {
+    let waiting = 0;
+    let open;
+    const opened = new Promise((resolve) => (open = resolve));
+    answeredToday.gate = () => {
+      waiting += 1;
+      if (waiting === count) open();
+      return opened;
+    };
+  };
+
+  it('asks each prompt once, and frees the pairs when the runs end', async () => {
+    readTogether(2);
+    await Promise.all([run({}), run({ promptIds: ['p1', 'p2'] })]);
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+    expect(heldAnswerCount('b1')).toBe(0);
+
+    // A later run is not held back by them: today's answers decide.
+    answeredToday.gate = null;
+    vi.mocked(submitPromptTask).mockClear();
+    await run({});
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('asks both when self-hosted, as before', async () => {
+    cloud.on = false;
+    readTogether(2);
+    await Promise.all([run({}), run({})]);
+    expect(asked().sort()).toEqual(['p1', 'p1', 'p2', 'p2']);
   });
 });
