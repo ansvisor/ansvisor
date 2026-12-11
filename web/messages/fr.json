@@ -625,7 +625,7 @@
     },
     "badge": {
       "trial": "Essai gratuit de {days} jours",
-      "limited": "Usage limité",
+      "trialAria": "Essai gratuit de {days} jours : voir ce qu'il comprend",
       "limitsTitle": "Votre essai gratuit comprend",
       "fullLimits": "Démarrez votre forfait à tout moment pour ouvrir toutes ses limites.",
       "plan": "Forfait {plan}"

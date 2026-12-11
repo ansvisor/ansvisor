@@ -625,7 +625,7 @@
     },
     "badge": {
       "trial": "{days} 天免费试用",
-      "limited": "用量有限",
+      "trialAria": "{days} 天免费试用：查看包含的内容",
       "limitsTitle": "您的免费试用包含",
       "fullLimits": "随时开始您的方案，即可解锁全部额度。",
       "plan": "{plan} 方案"
