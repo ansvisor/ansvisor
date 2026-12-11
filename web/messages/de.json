@@ -17874,10 +17874,7 @@
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
       "impressions": "{impressions} Impr./Mon.",
       "dismissOne": "Vorschlag verwerfen",
-      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen",
-      "newTopics": "Neue Themen",
-      "newTopicsTitle": "Neue Themenvorschläge holen",
-      "findingTopics": "Themen werden gesucht…"
+      "newSuggestionsTitle": "Neue Prompt-Vorschläge holen"
     },
     "discover": {
       "title": "Neue Bereiche entdecken",
@@ -17886,7 +17883,9 @@
       "refreshing": "Themen werden gesucht…",
       "refreshFailed": "Neue Themenideen konnten nicht geladen werden. Versuchen Sie es erneut.",
       "noneFound": "Gerade keine neuen Themenideen. Versuchen Sie es später erneut.",
-      "hide": "Ausblenden. Neue Themen holt die Karte zurück.",
+      "find": "Neue Themen finden",
+      "slim": "Finden Sie Themen, die Ihre Prompts noch nicht abdecken.",
+      "hide": "Ideen ausblenden. Neue Themen finden holt sie zurück.",
       "fromCatalog": "Aus Ihrem Katalog",
       "catalogTitle": "Eine Kategorie Ihres Katalogs mit Produkten auf Lager, die noch keines Ihrer Themen abdeckt.",
       "fromResearch": "KI-Recherche",
@@ -18267,6 +18266,7 @@
       "added": "Hinzugefügt",
       "labels": {
         "topic": "Thema",
+        "stage": "Phase",
         "status": "Status",
         "platforms": "Plattformen",
         "work": "Arbeit",
@@ -18305,6 +18305,7 @@
         "locationLimit": "Maximal {count} Standortspalten."
       },
       "tips": {
+        "stage": "Die Funnel-Phase des Prompts nach seiner Absicht: TOFU (Lernen), MOFU (Vergleichen) oder BOFU (Auswählen). Fahren Sie über ein Kürzel, um seine Fragen zu sehen. Bis das Volumen analysiert ist, zeigt ein aus einem Vorschlag hinzugefügter Prompt die Phase, für die er geschrieben wurde; andere zeigen einen Strich.",
         "status": "Neu: in den letzten 24 Stunden hinzugefügt. Aktiv: wird getrackt. Pausiert: wird nicht getrackt.",
         "platforms": "Die KI-Plattformen, auf denen dieser Prompt getrackt wird. Fahren Sie über ein Logo, um den Namen zu sehen.",
         "work": "Ihre Inhalte-Arbeit an diesem Prompt.",
@@ -18443,6 +18444,16 @@
       "none": "In diesem Zeitraum ist kein Prompt {label}.",
       "showAll": "Gesamte Performance anzeigen",
       "order": "Größter Rückstand zuerst: spät oder gar nicht auf den meisten KI-Plattformen, danach schlechtere durchschnittliche Position."
+    },
+    "stage": {
+      "title": "Prompts nach Funnel-Phase, aus ihrer Absicht: Lernen (TOFU), Vergleichen (MOFU) und Auswählen (BOFU), jeweils mit ihren Prompts und deren durchschnittlicher Sichtbarkeit im Zeitraum.",
+      "all": "Alle Phasen",
+      "none": "Noch keine Phase",
+      "noneHint": "Die Phase eines Prompts kommt aus seiner Absicht, die bei der Volumenanalyse gelesen wird. Bis dahin zeigt ein aus einem Vorschlag hinzugefügter Prompt die Phase, für die er geschrieben wurde.",
+      "summary": "{count} · Sichtbarkeit {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Jeder Prompt hier hat eine Phase.} other {Hier gibt es keine Prompts in {label}.}}",
+      "showAll": "Alle Phasen anzeigen"
     },
     "content": {
       "create": "Inhalte erstellen",

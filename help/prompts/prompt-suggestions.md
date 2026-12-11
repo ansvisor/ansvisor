@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts]
+keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage]
 plan: all
 updated: 2026-12-11
@@ -36,7 +36,7 @@ A line above the list says where your suggestions come from now: your AI answers
 
 ## Discover new areas
 
-Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **Find New Prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**.
+Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back.
 
 ## Add a topic with its prompts
 
@@ -59,13 +59,17 @@ Suggestions are written for a brand's topics. If the brand has none, **Generate 
 
 ## Add, dismiss or refresh suggestions
 
-Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
+Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
 
 A suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.
 
 Suggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
+
+## Where the controls are
+
+The search sits at the right of the card's title. The row below holds the sources filter, the language and the stage filter on the left, and the buttons on the right. In a long list, the rows scroll inside the card, so the title, search and buttons stay in view.
 
 ## The language suggestions are written in
 

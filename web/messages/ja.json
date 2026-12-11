@@ -17863,10 +17863,7 @@
       "noMatch": "このフィルターに一致する提案はありません。",
       "impressions": "月{impressions}回表示",
       "dismissOne": "提案を却下",
-      "newSuggestionsTitle": "新しいPromptの提案を取得",
-      "newTopics": "新しいトピック",
-      "newTopicsTitle": "新しいトピックの提案を取得",
-      "findingTopics": "トピックを探しています…"
+      "newSuggestionsTitle": "新しいPromptの提案を取得"
     },
     "discover": {
       "title": "新しい領域を見つける",
@@ -17875,7 +17872,9 @@
       "refreshing": "トピックを探しています…",
       "refreshFailed": "新しいトピックのアイデアを取得できませんでした。もう一度お試しください。",
       "noneFound": "現在、新しいトピックのアイデアはありません。後でもう一度お試しください。",
-      "hide": "非表示。「新しいトピック」で再表示されます。",
+      "find": "新しいトピックを探す",
+      "slim": "Promptがまだカバーしていないトピックを見つけます。",
+      "hide": "アイデアを非表示。「新しいトピックを探す」で再表示されます。",
       "fromCatalog": "カタログから",
       "catalogTitle": "在庫のある商品があり、まだどのトピックにも含まれていないカタログのカテゴリです。",
       "fromResearch": "AIリサーチ",
@@ -18256,6 +18255,7 @@
       "added": "追加日時",
       "labels": {
         "topic": "トピック",
+        "stage": "ステージ",
         "status": "ステータス",
         "platforms": "プラットフォーム",
         "work": "作業",
@@ -18294,6 +18294,7 @@
         "locationLimit": "地域列は最大{count}個までです。"
       },
       "tips": {
+        "stage": "意図に基づくPromptのファネルステージ：TOFU（学ぶ）、MOFU（比較する）、BOFU（選ぶ）。コードにカーソルを合わせると質問の種類が表示されます。ボリュームが分析されるまでは、提案から追加したPromptには作成時のステージが、それ以外には「—」が表示されます。",
         "status": "新規: 過去24時間以内に追加。アクティブ: 追跡中。一時停止: 追跡停止中。",
         "platforms": "このPromptを追跡しているAIプラットフォームです。ロゴにカーソルを合わせると名前が表示されます。",
         "work": "このPromptに対するコンテンツ施策です。",
@@ -18432,6 +18433,16 @@
       "none": "この期間中に「{label}」のPromptはありません。",
       "showAll": "すべてのパフォーマンスを表示",
       "order": "遅れが大きい順：最も多くのAIプラットフォームで遅れて言及されているか言及されていないPrompt、次に平均掲載順位が低いPromptを優先。"
+    },
+    "stage": {
+      "title": "意図に基づくファネルステージ別のPrompt：学ぶ（TOFU）、比較する（MOFU）、選ぶ（BOFU）。各ステージのPrompt数と、期間内の平均可視性を表示します。",
+      "all": "すべてのステージ",
+      "none": "ステージなし",
+      "noneHint": "Promptのステージは意図から決まり、意図はボリューム分析時に読み取られます。それまでは、提案から追加したPromptには作成時のステージが表示されます。",
+      "summary": "{count} · 可視性 {visibility}",
+      "cell": "{stage}：{hint}",
+      "empty": "{stage, select, none {ここにあるPromptにはすべてステージがあります。} other {ここに{label}のPromptはありません。}}",
+      "showAll": "すべてのステージを表示"
     },
     "content": {
       "create": "コンテンツを作成",

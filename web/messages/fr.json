@@ -17877,10 +17877,7 @@
       "noMatch": "Aucune suggestion ne correspond à ce filtre.",
       "impressions": "{impressions} impr./mois",
       "dismissOne": "Rejeter la suggestion",
-      "newSuggestionsTitle": "Obtenir de nouvelles suggestions de Prompts",
-      "newTopics": "Nouveaux sujets",
-      "newTopicsTitle": "Obtenir de nouvelles suggestions de sujets",
-      "findingTopics": "Recherche de sujets…"
+      "newSuggestionsTitle": "Obtenir de nouvelles suggestions de Prompts"
     },
     "discover": {
       "title": "Découvrir de nouveaux domaines",
@@ -17889,7 +17886,9 @@
       "refreshing": "Recherche de sujets…",
       "refreshFailed": "Impossible d'obtenir de nouvelles idées de sujets. Réessayez.",
       "noneFound": "Aucune nouvelle idée de sujet pour l'instant. Réessayez plus tard.",
-      "hide": "Masquer. Nouveaux sujets la fait revenir.",
+      "find": "Trouver de nouveaux sujets",
+      "slim": "Trouvez des sujets que vos Prompts ne couvrent pas encore.",
+      "hide": "Masquer les idées. Trouver de nouveaux sujets les fait revenir.",
       "fromCatalog": "De votre catalogue",
       "catalogTitle": "Une catégorie de votre catalogue avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
       "fromResearch": "Recherche IA",
@@ -18270,6 +18269,7 @@
       "added": "Ajouté",
       "labels": {
         "topic": "Sujet",
+        "stage": "Étape",
         "status": "Statut",
         "platforms": "Plateformes",
         "work": "Travail",
@@ -18308,6 +18308,7 @@
         "locationLimit": "{count} colonnes de lieu au maximum."
       },
       "tips": {
+        "stage": "L'étape du tunnel du prompt, selon son intention : TOFU (Apprendre), MOFU (Comparer) ou BOFU (Choisir). Survolez un code pour voir ses questions. Tant que son volume n'est pas analysé, un prompt ajouté depuis une suggestion affiche l'étape pour laquelle il a été écrit ; les autres, un tiret.",
         "status": "Nouveau : ajouté au cours des dernières 24 heures. Actif : suivi en cours. En pause : non suivi.",
         "platforms": "Les plateformes d'IA sur lesquelles ce Prompt est suivi. Survolez un logo pour voir son nom.",
         "work": "Votre travail de Contenu sur ce prompt.",
@@ -18446,6 +18447,16 @@
       "none": "Aucun prompt n'est {label} sur cette période.",
       "showAll": "Afficher toutes les performances",
       "order": "Le plus en retard d'abord : tardif ou absent sur le plus de plateformes d'IA, puis la position moyenne la plus basse."
+    },
+    "stage": {
+      "title": "Prompts par étape du tunnel, selon leur intention : Apprendre (TOFU), Comparer (MOFU) et Choisir (BOFU), chacune avec ses prompts et leur visibilité moyenne sur la période.",
+      "all": "Toutes les étapes",
+      "none": "Pas encore d'étape",
+      "noneHint": "L'étape d'un prompt vient de son intention, lue lors de l'analyse de son volume. D'ici là, un prompt ajouté depuis une suggestion affiche l'étape pour laquelle il a été écrit.",
+      "summary": "{count} · visibilité {visibility}",
+      "cell": "{stage} : {hint}",
+      "empty": "{stage, select, none {Chaque prompt ici a une étape.} other {Aucun prompt {label} ici.}}",
+      "showAll": "Afficher toutes les étapes"
     },
     "content": {
       "create": "Créer du contenu",

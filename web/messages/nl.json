@@ -17864,10 +17864,7 @@
       "noMatch": "Geen suggesties komen overeen met dit filter.",
       "impressions": "{impressions} vert./mnd",
       "dismissOne": "Suggestie negeren",
-      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen",
-      "newTopics": "Nieuwe onderwerpen",
-      "newTopicsTitle": "Nieuwe onderwerpsuggesties ophalen",
-      "findingTopics": "Onderwerpen zoeken…"
+      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen"
     },
     "discover": {
       "title": "Ontdek nieuwe gebieden",
@@ -17876,7 +17873,9 @@
       "refreshing": "Onderwerpen zoeken…",
       "refreshFailed": "Nieuwe onderwerpideeën ophalen lukte niet. Probeer het opnieuw.",
       "noneFound": "Nu geen nieuwe onderwerpideeën. Probeer het later opnieuw.",
-      "hide": "Verbergen. Nieuwe onderwerpen brengt hem terug.",
+      "find": "Nieuwe onderwerpen vinden",
+      "slim": "Vind onderwerpen die uw prompts nog niet dekken.",
+      "hide": "Ideeën verbergen. Nieuwe onderwerpen vinden brengt ze terug.",
       "fromCatalog": "Uit je catalogus",
       "catalogTitle": "Een categorie uit je catalogus met producten op voorraad die nog geen van je onderwerpen dekt.",
       "fromResearch": "AI-onderzoek",
@@ -18257,6 +18256,7 @@
       "added": "Toegevoegd",
       "labels": {
         "topic": "Onderwerp",
+        "stage": "Fase",
         "status": "Status",
         "platforms": "Platforms",
         "work": "Werk",
@@ -18295,6 +18295,7 @@
         "locationLimit": "Maximaal {count} locatiekolommen."
       },
       "tips": {
+        "stage": "De funnelfase van de prompt, op basis van de intentie: TOFU (Leren), MOFU (Vergelijken) of BOFU (Kiezen). Beweeg over een code om de vragen te zien. Tot het volume is geanalyseerd, toont een prompt die uit een suggestie is toegevoegd de fase waarvoor hij is geschreven; andere een streepje.",
         "status": "Nieuw: toegevoegd in de afgelopen 24 uur. Actief: wordt gevolgd. Gepauzeerd: wordt niet gevolgd.",
         "platforms": "De AI-platforms waarop deze Prompt wordt gevolgd. Beweeg over een logo voor de naam.",
         "work": "Uw contentwerkzaamheden voor deze prompt.",
@@ -18433,6 +18434,16 @@
       "none": "Geen enkele prompt is {label} in dit bereik.",
       "showAll": "Toon alle prestaties",
       "order": "Grootste achterstand eerst: laat of ontbrekend op de meeste AI-platforms, daarna de slechtste gemiddelde positie."
+    },
+    "stage": {
+      "title": "Prompts per funnelfase, op basis van hun intentie: Leren (TOFU), Vergelijken (MOFU) en Kiezen (BOFU), elk met de prompts en hun gemiddelde zichtbaarheid in het bereik.",
+      "all": "Alle fasen",
+      "none": "Nog geen fase",
+      "noneHint": "De fase van een prompt komt uit de intentie, die wordt gelezen bij de volumeanalyse. Tot dan toont een prompt die uit een suggestie is toegevoegd de fase waarvoor hij is geschreven.",
+      "summary": "{count} · zichtbaarheid {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Elke prompt hier heeft een fase.} other {Geen prompts in {label} hier.}}",
+      "showAll": "Toon alle fasen"
     },
     "content": {
       "create": "Content maken",

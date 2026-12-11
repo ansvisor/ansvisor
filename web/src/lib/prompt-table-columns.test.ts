@@ -23,9 +23,11 @@ describe('readColumnsView', () => {
       order: ['visibility', 'gone', 'topic', 'status', 'mentions', 'visibility'],
       hidden: ['runs', 'nope'],
     });
-    expect(view?.order.slice(0, 6)).toEqual([
+    // Stage and Platforms, added after the view was saved, go back to their places.
+    expect(view?.order.slice(0, 7)).toEqual([
       'visibility',
       'topic',
+      'stage',
       'status',
       'platforms',
       'work',
@@ -48,8 +50,9 @@ describe('a view', () => {
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
       PROMPT_COLUMNS.filter((id) => id !== 'work'),
     );
-    expect(visibleColumns(DEFAULT_COLUMNS_VIEW).slice(0, 4)).toEqual([
+    expect(visibleColumns(DEFAULT_COLUMNS_VIEW).slice(0, 5)).toEqual([
       'topic',
+      'stage',
       'status',
       'platforms',
       'visibility',
@@ -61,7 +64,13 @@ describe('a view', () => {
       order: PROMPT_COLUMNS.filter((id) => id !== 'platforms'),
       hidden: [],
     });
-    expect(visibleColumns(saved!).slice(0, 4)).toEqual(['topic', 'status', 'platforms', 'work']);
+    expect(visibleColumns(saved!).slice(0, 5)).toEqual([
+      'topic',
+      'stage',
+      'status',
+      'platforms',
+      'work',
+    ]);
   });
 
   it('hides and shows a column', () => {
@@ -71,19 +80,20 @@ describe('a view', () => {
   });
 
   it('moves a column a step, or to where it was dropped', () => {
-    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'status', -1).order.slice(0, 2)).toEqual([
-      'status',
+    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'stage', -1).order.slice(0, 2)).toEqual([
+      'stage',
       'topic',
     ]);
     expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'topic', -1).order[0]).toBe('topic');
     expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'lastRun', 1).order.at(-1)).toBe('lastRun');
     // Dropped on a later column: after it. On an earlier one: before it.
-    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'topic', 'platforms').order.slice(0, 3)).toEqual([
+    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'topic', 'platforms').order.slice(0, 4)).toEqual([
+      'stage',
       'status',
       'platforms',
       'topic',
     ]);
-    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'volume', 'visibility').order.slice(4, 6)).toEqual([
+    expect(moveColumn(DEFAULT_COLUMNS_VIEW, 'volume', 'visibility').order.slice(5, 7)).toEqual([
       'volume',
       'visibility',
     ]);

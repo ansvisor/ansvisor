@@ -4228,7 +4228,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-11",
       "sections": [
         {
           "heading": null,
@@ -4236,7 +4236,7 @@
         },
         {
           "heading": "Filter by what to do",
-          "text": "Above the list, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter."
+          "text": "At the top of the list's white card, under **Priority list** and the **List | Board** switch, four small filters show how many rows each holds. The **(i)** beside them says what each means:\n\n- **Create**: new pages AI needs, that is open opportunities with no page on your site yet.\n- **Optimize**: pages losing ground, and opportunities to improve a page you already have.\n- **Protect**: your top pages, cited at least five times in the period and not losing ground, up to five, and opportunities to defend a page.\n- **Priority**: rows your team marked as a priority.\n\nClick one to filter the list to it, and click it again to clear the filter. The rows scroll inside the card, so the tabs, the switch and these filters stay in view as you go down the list."
         },
         {
           "heading": "When a page is losing ground",
@@ -4972,6 +4972,9 @@
         "pop-up"
       ],
       "synonyms": [
+        "which one is selected",
+        "selected filter",
+        "list or board selected",
         "change colors",
         "warm colors",
         "cream background",
@@ -5020,7 +5023,11 @@
         },
         {
           "heading": "The menu's open page",
-          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
+          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
+        },
+        {
+          "heading": "Choices and filters",
+          "text": "Rows of choices, filter chips and the **List** / **Board** switch show the one you're on as a white chip with a thin gold edge, with no band behind the row. It stands out on the page and on a white card alike, so you always see which filter or view is on. Dark mode is unchanged."
         },
         {
           "heading": "Number cards",
@@ -5613,6 +5620,7 @@
         "suggestion language",
         "discover new areas",
         "new topics",
+        "find new topics",
         "new prompts",
         "get prompt ideas",
         "funnel stage",
@@ -5658,7 +5666,7 @@
         },
         {
           "heading": "Discover new areas",
-          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **New topics**, beside **Find New Prompts**, gets up to 10 fresh ideas and brings the card back after you hide it with **×**."
+          "text": "Above the list, admins and managers see **Discover new areas**: topics your brand doesn't track yet, those from your own data first: **From your catalog**, then **From AI searches** (searches AI engines made while answering your prompts), then **AI research**. A new brand's first ideas come by themselves once its first answers are in. Two show, and **Show N more** shows the rest. Links from the Topics tab and Today bring you here. **Find New Topics**, at the card's top right, gets up to 10 fresh ideas. Hidden with **×**, or with no idea open, the card stays as one slim line with **Find New Topics**, which brings the ideas back."
         },
         {
           "heading": "Add a topic with its prompts",
@@ -5674,7 +5682,11 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…**, at the right of the card's title, to narrow the list, **+** to add a suggestion, **×** to dismiss it and **Find New Prompts** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nA suggestion's topic label becomes one of your topics only when you add one of its prompts. Suggestions you dismiss or clear leave no new topic behind.\n\nSuggestions stay until a new list replaces them. Click **Find New Prompts** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+        },
+        {
+          "heading": "Where the controls are",
+          "text": "The search sits at the right of the card's title. The row below holds the sources filter, the language and the stage filter on the left, and the buttons on the right. In a long list, the rows scroll inside the card, so the title, search and buttons stay in view."
         },
         {
           "heading": "The language suggestions are written in",
@@ -5914,7 +5926,13 @@
         "which platforms a prompt runs on",
         "platform logos",
         "set work status",
-        "work column hidden"
+        "work column hidden",
+        "funnel stage",
+        "stage filter",
+        "stage column",
+        "tofu",
+        "mofu",
+        "bofu"
       ],
       "synonyms": [
         "prompt list",
@@ -5967,7 +5985,7 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "See prompts as a board",
@@ -5988,6 +6006,10 @@
         {
           "heading": "Filter by performance",
           "text": "The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:\n\n- **Best**: named in the first third of the brands an answer lists.\n- **Good**: named in the middle third.\n- **Late**: named in the last third.\n- **Missing**: named in fewer than half the answers.\n\nLate and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu."
+        },
+        {
+          "heading": "Filter by funnel stage",
+          "text": "Each prompt falls into a funnel stage by its intent, as on **Visibility**:\n\n- **Learn · TOFU**: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**: comparisons and X vs Y questions.\n- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.\n\nThe stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.\n\nA prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions."
         },
         {
           "heading": "Platforms in the positions panel",

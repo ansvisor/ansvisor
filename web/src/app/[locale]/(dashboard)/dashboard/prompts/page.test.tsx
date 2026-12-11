@@ -2868,3 +2868,149 @@ describe('the Prompt Volumes card', () => {
     expect(card().textContent).not.toContain('Prompts with highest estimated AI search demand');
   });
 });
+
+describe('the funnel stage filter and the Stage column', () => {
+  const learnA: Prompt = { ...prompt, id: 'p1', text: 'How do I brew cold brew?' };
+  const learnB: Prompt = { ...prompt, id: 'p2', text: 'What is a flat white?' };
+  const choose: Prompt = { ...prompt, id: 'p3', text: 'Best coffee subscription?' };
+  const unstaged: Prompt = { ...prompt, id: 'p4', text: 'Decaf options?' };
+  const withIntent = (p: Prompt, intent: string) => ({ ...volumeOf(p, 400), intent });
+  const answers = (score: number) => ({
+    avgVisibility: score,
+    avgVisibilityVisible: score,
+    totalMentions: 1,
+    totalCitations: 0,
+    runs: 2,
+    visibleRuns: 1,
+    visibilityRate: 50,
+    score,
+    mentionAnswers: 1,
+    citationAnswers: 0,
+    positionFactor: null,
+    lastRunAt: '2026-11-16T09:00:00.000Z',
+  });
+  const at = (performance: string) => ({ avg: null, delta: null, dots: [], performance });
+
+  beforeEach(() => {
+    actions.getPromptsPageData.mockResolvedValue({
+      // No volume for the fourth: its intent isn't read yet.
+      volumes: [
+        withIntent(learnA, 'how-to'),
+        withIntent(learnB, 'what-is'),
+        withIntent(choose, 'best-top'),
+      ],
+      quota: null,
+      promptSets: [{ prompts: [learnA, learnB, choose, unstaged] }],
+      visibility: { p1: answers(40), p2: answers(60), p3: answers(10) },
+      positions: { p1: at('good'), p2: at('missing'), p3: at('missing') },
+    });
+  });
+
+  const shown = () =>
+    [learnA, learnB, choose, unstaged].filter((p) => container.textContent?.includes(p.text));
+  const trigger = (label: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.getAttribute('aria-label') === label,
+    )!;
+  const openMenu = async (label: string) => {
+    await act(async () => trigger(label).click());
+  };
+  // A menu's options; a menu closed before stays in the page here, so by its first option.
+  const options = (first: string) =>
+    [...document.querySelectorAll<HTMLElement>('[role="listbox"]')]
+      .map((list) => [...list.querySelectorAll('[role="option"]')].map((el) => el.textContent))
+      .find((texts) => texts[0]?.startsWith(first));
+  const pick = async (name: string) => {
+    const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((el) =>
+      el.textContent?.startsWith(name),
+    )!;
+    await act(async () => {
+      option.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => option.click());
+  };
+
+  it('shows each prompt’s stage as its code, its name and questions on hover', async () => {
+    await render(false);
+    expect(cellOf(learnA, 'Stage').textContent).toBe('TOFU');
+    expect(cellOf(learnA, 'Stage').querySelector('[title]')?.getAttribute('title')).toBe(
+      'Learn · TOFU: How-to, what-is and problem-solving questions',
+    );
+    expect(cellOf(choose, 'Stage').textContent).toBe('BOFU');
+    expect(cellOf(unstaged, 'Stage').textContent).toBe('—');
+  });
+
+  it('gives each stage its prompts and their average visibility', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages4',
+      'Learn · TOFU2 · visibility 50',
+      'Compare · MOFU0',
+      'Choose · BOFU1 · visibility 10',
+      'No stage yet1',
+    ]);
+  });
+
+  it('narrows the table to a stage, and counts with the Performance filter', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    await pick('Learn · TOFU');
+    expect(shown()).toEqual([learnA, learnB]);
+    expect(trigger('Funnel stage').textContent).toContain('Learn · TOFU');
+
+    // Performance counts out of the stage, and the stages out of the performance.
+    await openMenu('Performance');
+    expect(options('All performance')).toContain('Missing · 1');
+    await pick('Missing');
+    expect(shown()).toEqual([learnB]);
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages2',
+      'Learn · TOFU1 · visibility 60',
+      'Compare · MOFU0',
+      'Choose · BOFU1 · visibility 10',
+      'No stage yet0',
+    ]);
+  });
+
+  it('keeps the prompts with no stage yet apart', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    await pick('No stage yet');
+    expect(shown()).toEqual([unstaged]);
+  });
+
+  it('shows the stage a prompt was written for until its intent is read, then the intent’s', async () => {
+    // Added from a staged suggestion (00610): Compare, its intent not read yet.
+    // The first was written for Compare too, but its intent reads Learn.
+    const written: Prompt = { ...unstaged, funnelStage: 'compare' };
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [withIntent(learnA, 'how-to')],
+      quota: null,
+      promptSets: [{ prompts: [{ ...learnA, funnelStage: 'compare' }, written] }],
+      visibility: {},
+      positions: {},
+    });
+    await render(false);
+    expect(cellOf(written, 'Stage').textContent).toBe('MOFU');
+    expect(cellOf(learnA, 'Stage').textContent).toBe('TOFU');
+    await openMenu('Funnel stage');
+    expect(options('All stages')).toEqual([
+      'All stages2',
+      'Learn · TOFU1',
+      'Compare · MOFU1',
+      'Choose · BOFU0',
+      'No stage yet0',
+    ]);
+  });
+
+  it('says when a stage has no prompts here, and leads back to all of them', async () => {
+    await render(false);
+    await openMenu('Funnel stage');
+    await pick('Compare · MOFU');
+    expect(container.textContent).toContain('No Compare · MOFU prompts here.');
+    await act(async () => button('Show all stages')!.click());
+    expect(shown()).toEqual([learnA, learnB, choose, unstaged]);
+  });
+});

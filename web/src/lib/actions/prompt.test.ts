@@ -595,6 +595,18 @@ describe('getPromptsPageData', () => {
     expect(extras.getPromptTableViews).toHaveBeenCalledWith('b1');
   });
 
+  it('reads the stage a prompt was written for, and no other value (00610)', async () => {
+    const [p1] = promptSetRows[0].prompts as Record<string, unknown>[];
+    (promptSetRows[0].prompts as Record<string, unknown>[]).push(
+      { ...p1, id: 'p2', funnel_stage: 'choose' },
+      { ...p1, id: 'p3', funnel_stage: 'bogus' },
+    );
+    const page = await getPromptsPageData('b1');
+    const prompts = page.promptSets[0].prompts;
+    // p1: a database before 00610 has no column at all.
+    expect(prompts.map((p) => p.funnelStage)).toEqual([undefined, 'choose', undefined]);
+  });
+
   it('leaves the volumes out with volumes: false, without calling the volumes API', async () => {
     const page = await getPromptsPageData('b1', { volumes: false });
 

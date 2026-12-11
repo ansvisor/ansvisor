@@ -17839,10 +17839,7 @@
       "noMatch": "이 필터와 일치하는 추천이 없습니다.",
       "impressions": "월 노출 {impressions}회",
       "dismissOne": "추천 닫기",
-      "newSuggestionsTitle": "새 Prompt 제안 받기",
-      "newTopics": "새 토픽",
-      "newTopicsTitle": "새 토픽 제안 받기",
-      "findingTopics": "토픽을 찾는 중…"
+      "newSuggestionsTitle": "새 Prompt 제안 받기"
     },
     "discover": {
       "title": "새 영역 찾기",
@@ -17851,7 +17848,9 @@
       "refreshing": "토픽을 찾는 중…",
       "refreshFailed": "새 토픽 아이디어를 받지 못했습니다. 다시 시도하세요.",
       "noneFound": "지금은 새 토픽 아이디어가 없습니다. 나중에 다시 시도하세요.",
-      "hide": "숨기기. '새 토픽'을 누르면 다시 나타납니다.",
+      "find": "새 토픽 찾기",
+      "slim": "Prompt가 아직 다루지 않는 토픽을 찾아보세요.",
+      "hide": "아이디어 숨기기. '새 토픽 찾기'를 누르면 다시 나타납니다.",
       "fromCatalog": "내 카탈로그에서",
       "catalogTitle": "재고 상품이 있고 아직 어떤 토픽에도 포함되지 않은 카탈로그 카테고리입니다.",
       "fromResearch": "AI 리서치",
@@ -18232,6 +18231,7 @@
       "added": "추가일",
       "labels": {
         "topic": "주제",
+        "stage": "단계",
         "status": "상태",
         "platforms": "플랫폼",
         "work": "작업",
@@ -18270,6 +18270,7 @@
         "locationLimit": "위치 열은 최대 {count}개까지 가능합니다."
       },
       "tips": {
+        "stage": "의도에 따른 프롬프트의 퍼널 단계: TOFU(알아보기), MOFU(비교하기), BOFU(선택하기). 코드에 마우스를 올리면 질문 유형이 보입니다. 볼륨이 분석되기 전까지 제안에서 추가한 프롬프트에는 작성될 때의 단계가, 나머지에는 대시(—)가 표시됩니다.",
         "status": "신규: 지난 24시간 내에 추가됨. 활성: 추적 중. 일시 중지: 추적되지 않음.",
         "platforms": "이 Prompt를 추적하는 AI 플랫폼입니다. 로고에 마우스를 올리면 이름이 표시됩니다.",
         "work": "이 프롬프트에 대한 콘텐츠 작업입니다.",
@@ -18408,6 +18409,16 @@
       "none": "이 기간 동안 {label}인 Prompt가 없습니다.",
       "showAll": "전체 실적 보기",
       "order": "가장 뒤처진 순: 대다수 AI 플랫폼에서 늦게 언급되거나 누락된 순, 그다음 평균 순위가 낮은 순입니다."
+    },
+    "stage": {
+      "title": "의도에 따른 퍼널 단계별 프롬프트: 알아보기(TOFU), 비교하기(MOFU), 선택하기(BOFU). 단계마다 프롬프트 수와 기간 내 평균 가시성을 보여 줍니다.",
+      "all": "모든 단계",
+      "none": "아직 단계 없음",
+      "noneHint": "프롬프트의 단계는 의도에서 정해지며, 의도는 볼륨을 분석할 때 읽습니다. 그전까지는 제안에서 추가한 프롬프트에 작성될 때의 단계가 표시됩니다.",
+      "summary": "{count} · 가시성 {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {여기 있는 모든 프롬프트에 단계가 있습니다.} other {여기에 {label} 프롬프트가 없습니다.}}",
+      "showAll": "모든 단계 보기"
     },
     "content": {
       "create": "콘텐츠 생성",
