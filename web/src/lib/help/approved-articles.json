@@ -5879,6 +5879,8 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "search prompts",
+        "where is search",
         "suggest prompts",
         "get prompt suggestions",
         "prompt ideas",
@@ -5987,7 +5989,7 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "See prompts as a board",
@@ -6019,7 +6021,7 @@
         },
         {
           "heading": "Organize with tags",
-          "text": "Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.\n\nTo tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.\n\nThe **Tags** filter beside the search box narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It combines with search and the other filters."
+          "text": "Tags label prompts with your own words, such as a campaign or product line. A prompt carries up to 10 tags, each up to 50 characters. Admins and managers tag one from **Edit** on its **…** menu, under **Tags**: type and press Enter. Tags show beside the prompt's text in the table.\n\nTo tag many at once, tick their rows and open **Tags** in the bar that appears: **Add tags** puts them on every selected prompt, leaving one that would go over 10 alone, and **Remove tags** takes the picked tags off. The dialog says how many prompts will change before you save.\n\nThe **Tags** filter, in the filter row, narrows the table to one or more tags. With several picked, **Match all** keeps prompts carrying every one; **Match any** keeps those carrying at least one. It combines with other filters and the search, at the right under them."
         },
         {
           "heading": "Tracking slots per platform",
