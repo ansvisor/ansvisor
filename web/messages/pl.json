@@ -18250,6 +18250,7 @@
       "added": "Dodano",
       "labels": {
         "topic": "Temat",
+        "stage": "Etap",
         "status": "Status",
         "platforms": "Platformy",
         "work": "Praca",
@@ -18288,6 +18289,7 @@
         "locationLimit": "Maksymalnie {count} kolumn lokalizacji."
       },
       "tips": {
+        "stage": "Etap lejka promptu według jego intencji: TOFU (Poznaj), MOFU (Porównaj) lub BOFU (Wybierz). Najedź na kod, aby zobaczyć jego pytania. Dopóki wolumen nie zostanie przeanalizowany, prompt dodany z sugestii pokazuje etap, dla którego został napisany; pozostałe kreskę.",
         "status": "Nowe: dodane w ciągu ostatnich 24 godzin. Aktywne: obecnie śledzone. Wstrzymane: nieśledzone.",
         "platforms": "Platformy AI, na których śledzony jest ten Prompt. Najedź na logo, aby zobaczyć nazwę.",
         "work": "Prace nad treścią dla tego promptu.",
@@ -18426,6 +18428,16 @@
       "none": "Żadne Prompty nie mają statusu {label} w tym zakresie.",
       "showAll": "Pokaż pełną wydajność",
       "order": "Najbardziej w tyle na początku: późne lub brakujące na największej liczbie platform AI, a następnie gorsza średnia pozycja."
+    },
+    "stage": {
+      "title": "Prompty według etapu lejka, na podstawie intencji: Poznaj (TOFU), Porównaj (MOFU) i Wybierz (BOFU), każdy z liczbą promptów i ich średnią widocznością w zakresie.",
+      "all": "Wszystkie etapy",
+      "none": "Jeszcze bez etapu",
+      "noneHint": "Etap promptu wynika z jego intencji, odczytywanej podczas analizy wolumenu. Do tego czasu prompt dodany z sugestii pokazuje etap, dla którego został napisany.",
+      "summary": "{count} · widoczność {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Każdy prompt tutaj ma etap.} other {Brak promptów na etapie {label}.}}",
+      "showAll": "Pokaż wszystkie etapy"
     },
     "content": {
       "create": "Utwórz treść",

@@ -5926,7 +5926,13 @@
         "which platforms a prompt runs on",
         "platform logos",
         "set work status",
-        "work column hidden"
+        "work column hidden",
+        "funnel stage",
+        "stage filter",
+        "stage column",
+        "tofu",
+        "mofu",
+        "bofu"
       ],
       "synonyms": [
         "prompt list",
@@ -5979,7 +5985,7 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "See prompts as a board",
@@ -6000,6 +6006,10 @@
         {
           "heading": "Filter by performance",
           "text": "The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:\n\n- **Best**: named in the first third of the brands an answer lists.\n- **Good**: named in the middle third.\n- **Late**: named in the last third.\n- **Missing**: named in fewer than half the answers.\n\nLate and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. Clicking a free part of a row opens it too; the prompt text, checkbox and menus keep their own clicks. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu."
+        },
+        {
+          "heading": "Filter by funnel stage",
+          "text": "Each prompt falls into a funnel stage by its intent, as on **Visibility**:\n\n- **Learn · TOFU**: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**: comparisons and X vs Y questions.\n- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.\n\nThe stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.\n\nA prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions."
         },
         {
           "heading": "Platforms in the positions panel",

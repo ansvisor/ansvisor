@@ -18261,6 +18261,7 @@
       "added": "Adicionado",
       "labels": {
         "topic": "Tópico",
+        "stage": "Etapa",
         "status": "Status",
         "platforms": "Plataformas",
         "work": "Trabalho",
@@ -18299,6 +18300,7 @@
         "locationLimit": "No máximo {count} colunas de localidade."
       },
       "tips": {
+        "stage": "A etapa do funil do prompt, pela intenção: TOFU (Aprender), MOFU (Comparar) ou BOFU (Escolher). Passe o mouse sobre um código para ver as perguntas. Até o volume ser analisado, um prompt adicionado de uma sugestão mostra a etapa para a qual foi escrito; os outros, um traço.",
         "status": "Novo: adicionado nas últimas 24 horas. Ativo: sendo monitorado. Pausado: não monitorado.",
         "platforms": "As plataformas de IA em que este Prompt é monitorado. Passe o cursor sobre um logo para ver o nome.",
         "work": "Seu trabalho de Conteúdo neste prompt.",
@@ -18437,6 +18439,16 @@
       "none": "Nenhum prompt está como {label} neste intervalo.",
       "showAll": "Mostrar todo o desempenho",
       "order": "Mais atrasados primeiro: ausentes ou tardios na maioria das plataformas de IA, seguidos pela pior posição média."
+    },
+    "stage": {
+      "title": "Prompts por etapa do funil, pela intenção: Aprender (TOFU), Comparar (MOFU) e Escolher (BOFU), cada uma com seus prompts e a visibilidade média deles no intervalo.",
+      "all": "Todas as etapas",
+      "none": "Ainda sem etapa",
+      "noneHint": "A etapa de um prompt vem da intenção, lida quando o volume é analisado. Até lá, um prompt adicionado de uma sugestão mostra a etapa para a qual foi escrito.",
+      "summary": "{count} · visibilidade {visibility}",
+      "cell": "{stage}: {hint}",
+      "empty": "{stage, select, none {Todo prompt aqui tem uma etapa.} other {Nenhum prompt de {label} aqui.}}",
+      "showAll": "Mostrar todas as etapas"
     },
     "content": {
       "create": "Criar Conteúdo",
