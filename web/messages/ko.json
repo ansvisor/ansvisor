@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "경쟁사를 저장하지 못했습니다. 다시 시도해 주세요."
     },
     "prompts": {
+      "stagesLine": "각 토픽의 Prompt는 구매 전 세 단계를 모두 다룹니다:",
       "removeTopic": "주제 삭제",
       "newPromptPlaceholder": "새 Prompt 입력...",
       "title": "Prompt 선택",

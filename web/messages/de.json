@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Die Mitbewerber konnten nicht gespeichert werden. Versuchen Sie es erneut."
     },
     "prompts": {
+      "stagesLine": "Die Prompts jedes Themas decken die drei Schritte vor einem Kauf ab:",
       "removeTopic": "Thema entfernen",
       "newPromptPlaceholder": "Neuen Prompt eingeben...",
       "title": "Wählen Sie Ihre Prompts",

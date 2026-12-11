@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "Não foi possível salvar os concorrentes. Tente novamente."
     },
     "prompts": {
+      "stagesLine": "Os prompts de cada tópico cobrem as três etapas antes da compra:",
       "removeTopic": "Remover tópico",
       "newPromptPlaceholder": "Digite um novo prompt...",
       "title": "Escolha seus prompts",

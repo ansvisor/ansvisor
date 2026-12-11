@@ -581,6 +581,7 @@
       "saveCompetitorsFailed": "Couldn't save the competitors. Try again."
     },
     "prompts": {
+      "stagesLine": "Each topic's prompts cover the three steps before people buy:",
       "removeTopic": "Remove topic",
       "newPromptPlaceholder": "Enter new prompt...",
       "title": "Choose your prompts",

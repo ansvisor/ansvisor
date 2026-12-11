@@ -4673,6 +4673,11 @@
       "title": "Add your first brand",
       "route": "/dashboard/brands/new",
       "keywords": [
+        "funnel stage",
+        "tofu",
+        "mofu",
+        "bofu",
+        "learn compare choose",
         "prompt bar",
         "prompts left",
         "your tracking plan",
@@ -4762,6 +4767,10 @@
         {
           "heading": "Step 4: Prompts",
           "text": "On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
+        },
+        {
+          "heading": "Prompts for every step before people buy",
+          "text": "Each topic's prompts are written for the three steps people take before they buy, as the **Funnel stage** filter on **Visibility** names them:\n\n- **Learn · TOFU**: people learning about a need.\n- **Compare · MOFU**: people comparing options.\n- **Choose · BOFU**: people ready to pick one.\n\nEach prompt shows its stage beside it, and a line above the list names the three, with what they mean behind the **(i)**. Of a topic's five prompts, one asks to learn, two compare and two choose. The first three are one of each, so the prompts ticked at first cover every stage. A prompt you type in yourself has no stage."
         },
         {
           "heading": "The prompt bar",

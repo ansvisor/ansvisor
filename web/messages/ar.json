@@ -580,6 +580,7 @@
       "saveCompetitorsFailed": "تعذر حفظ المنافسين. يُرجى المحاولة مرة أخرى."
     },
     "prompts": {
+      "stagesLine": "تغطي Prompts كل موضوع الخطوات الثلاث قبل الشراء:",
       "removeTopic": "إزالة الموضوع",
       "newPromptPlaceholder": "أدخل Prompt جديدًا...",
       "title": "اختر Prompts الخاصة بك",
