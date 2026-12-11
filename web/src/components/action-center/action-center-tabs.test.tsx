@@ -164,13 +164,39 @@ describe('ActionCenterTabs', () => {
     expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']);
   });
 
-  it('keep the count’s room from the first paint, so the row doesn’t move when it arrives', async () => {
+  it('show the count inside the tab, beside its name, as Prompts’ tabs do (owner, 12 Dec 2026)', async () => {
+    stubAgents(1, 2);
+    await render({ chatAgentic: true });
+    const agents = [...container.querySelectorAll('nav a')].find((a) =>
+      a.textContent?.startsWith('Agents'),
+    )!;
+    const count = agents.querySelector('[data-count="agents"]')!;
+    expect(count.textContent).toBe('1');
+    // In the tab's own row, not over its corner, where it read as spilling out.
+    expect(count.className).not.toMatch(/(^|\s)absolute(\s|$)/);
+    expect(count.className).toContain('text-xs');
+  });
+
+  it('show the last count at once on the next page while it is read again, and none once it is 0', async () => {
+    // Each page draws the tabs anew.
+    const nextPage = () => {
+      act(() => root.unmount());
+      root = createRoot(container);
+    };
+    stubAgents(1, 2);
+    await render({ chatAgentic: true });
+    // The next page's read hasn't answered yet: the row keeps its count.
+    nextPage();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    );
+    await render({ chatAgentic: true });
+    expect(container.querySelector('[data-count="agents"]')?.textContent).toBe('1');
+    nextPage();
     stubAgents(0);
     await render({ chatAgentic: true });
-    const room = container.querySelector('[data-count="agents"]')!;
-    expect(room.textContent).toBe('');
-    // Over the tab's corner, taking no width: the tabs keep their place (GL-03).
-    expect(room.className).toMatch(/(^|\s)absolute(\s|$)/);
+    expect(container.querySelector('[data-count="agents"]')).toBeNull();
   });
 
   it('mark the tab of the page shown: Playbook, Today, Agents under its pages, and History on KPIs', async () => {
