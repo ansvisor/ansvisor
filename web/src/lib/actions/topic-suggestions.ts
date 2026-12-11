@@ -20,27 +20,101 @@ export interface CatalogTopicSourceData {
   inStock: number;
 }
 
-export interface TopicSuggestion {
+/**
+ * The brand's Search Console behind a topic suggested from it (topic plan
+ * item 4): the strongest search no topic covers, and its impressions over
+ * the last 28 days.
+ */
+export interface GscTopicSourceData {
+  query: string;
+  impressions: number;
+}
+
+/**
+ * The brand's GA4 behind a topic suggested from it (topic plan item 4): the
+ * busiest landing page whose subject no topic covers, its title when the
+ * page could be read, and its sessions over the last 28 days.
+ */
+export interface GaTopicSourceData {
+  page: string;
+  title?: string;
+  sessions: number;
+}
+
+/**
+ * Where a suggestion comes from, with its evidence: the model's idea, or the
+ * brand's own data (its catalog, Search Console or GA4). The evidence is
+ * null on a database without 00525, which stores none.
+ */
+export type TopicSuggestionSourced =
+  | { source: 'llm'; sourceData: null }
+  | { source: 'catalog'; sourceData: CatalogTopicSourceData | null }
+  | { source: 'gsc'; sourceData: GscTopicSourceData | null }
+  | { source: 'ga'; sourceData: GaTopicSourceData | null };
+
+export type TopicSuggestionSource = TopicSuggestionSourced['source'];
+
+export type TopicSuggestion = {
   id: string;
   brandId: string;
   name: string;
   reason: string | null;
-  /** The model's idea, or a category of the brand's catalog (00525). */
-  source: 'llm' | 'catalog';
-  sourceData: CatalogTopicSourceData | null;
   status: 'new' | 'added' | 'dismissed';
   generatedAt: string;
-}
+} & TopicSuggestionSourced;
 
 interface SuggestionRow {
   id: string;
   brand_id: string;
   name: string;
   reason: string | null;
-  source: 'llm' | 'catalog';
-  source_data?: CatalogTopicSourceData | null;
+  source: string;
+  source_data?: unknown;
   status: 'new' | 'added' | 'dismissed';
   generated_at: string;
+}
+
+/** The measured first, as the refresh writes them, then the model's ideas. */
+const SOURCE_ORDER: Record<TopicSuggestionSource, number> = { catalog: 0, gsc: 1, ga: 2, llm: 3 };
+
+/** A row's source and its evidence, only in its own shape; anything else is the model's idea. */
+function sourcedOf(row: SuggestionRow): TopicSuggestionSourced {
+  const data =
+    row.source_data && typeof row.source_data === 'object'
+      ? (row.source_data as Record<string, unknown>)
+      : {};
+  const text = (key: string) => (typeof data[key] === 'string' ? (data[key] as string) : null);
+  const count = (key: string) =>
+    typeof data[key] === 'number' && Number.isFinite(data[key]) ? (data[key] as number) : null;
+  switch (row.source) {
+    case 'catalog':
+      return {
+        source: 'catalog',
+        sourceData: text('category') === null ? null : (data as unknown as CatalogTopicSourceData),
+      };
+    case 'gsc': {
+      const query = text('query');
+      const impressions = count('impressions');
+      return {
+        source: 'gsc',
+        sourceData: query !== null && impressions !== null ? { query, impressions } : null,
+      };
+    }
+    case 'ga': {
+      const page = text('page');
+      const sessions = count('sessions');
+      const title = text('title');
+      return {
+        source: 'ga',
+        sourceData:
+          page !== null && sessions !== null
+            ? { page, ...(title ? { title } : {}), sessions }
+            : null,
+      };
+    }
+    default:
+      return { source: 'llm', sourceData: null };
+  }
 }
 
 function mapRow(row: SuggestionRow): TopicSuggestion {
@@ -49,15 +123,22 @@ function mapRow(row: SuggestionRow): TopicSuggestion {
     brandId: row.brand_id,
     name: row.name,
     reason: row.reason,
-    source: row.source,
-    // Only a catalog row carries its category, and only in its shape.
-    sourceData:
-      row.source === 'catalog' && typeof row.source_data?.category === 'string'
-        ? row.source_data
-        : null,
+    ...sourcedOf(row),
     status: row.status,
     generatedAt: row.generated_at,
   };
+}
+
+/** One batch's rows read back in no set order: the measured first, each kind as written. */
+function mapRows(rows: SuggestionRow[]): TopicSuggestion[] {
+  return rows
+    .map(mapRow)
+    .map((suggestion, index) => ({ suggestion, index }))
+    .sort(
+      (a, b) =>
+        SOURCE_ORDER[a.suggestion.source] - SOURCE_ORDER[b.suggestion.source] || a.index - b.index,
+    )
+    .map(({ suggestion }) => suggestion);
 }
 
 async function getSession() {
@@ -92,7 +173,7 @@ export async function getTopicSuggestions(brandId: string): Promise<TopicSuggest
     });
     if (!res.ok) return await responseFailure(res);
     const data = (await res.json()) as { suggestions: SuggestionRow[] };
-    return { ok: true, suggestions: data.suggestions.map(mapRow) };
+    return { ok: true, suggestions: mapRows(data.suggestions) };
   } catch {
     // No answer, or one cut off: a dropped connection or the timeout.
     return NO_ANSWER;
@@ -110,7 +191,7 @@ export async function refreshTopicSuggestions(brandId: string): Promise<TopicSug
     throw new Error(body.error || `Server error: ${res.status}`);
   }
   const data = (await res.json()) as { suggestions: SuggestionRow[] };
-  return data.suggestions.map(mapRow);
+  return mapRows(data.suggestions);
 }
 
 export async function dismissTopicSuggestion(suggestionId: string): Promise<{ success: boolean }> {

@@ -17743,6 +17743,16 @@
         "tooltip": "根据您的产品目录推荐：包含有货产品且尚无任何主题覆盖的类别。",
         "evidence": "来自您目录的“{category}”类别：有 {inStock, plural, other {# 件产品}}在售，且尚无任何主题覆盖。"
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "根据您的 Google Search Console 推荐：让您的网站出现在 Google 上、但尚无任何主题覆盖的搜索。",
+        "evidence": "过去 28 天，“{query}”的搜索让您的网站在 Google 上展示了 {impressions, plural, other {# 次}}，且尚无任何主题覆盖。"
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "根据您的 Google Analytics (GA4) 推荐：网站上有人访问、但其内容尚无任何主题覆盖的页面。",
+        "evidence": "您的页面“{page}”在过去 28 天有 {sessions, plural, other {# 次访问}}，且其内容尚无任何主题覆盖。"
+      },
       "refreshed": "主题建议已刷新",
       "refreshFailed": "刷新失败",
       "added": "已将“{name}”添加到您的主题",

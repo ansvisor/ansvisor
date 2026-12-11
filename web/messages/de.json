@@ -17805,6 +17805,16 @@
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Vorschlag aus Ihrer Google Search Console: Suchanfragen, bei denen Ihre Website bei Google erscheint und die bisher von keinem Ihrer Themen abgedeckt werden.",
+        "evidence": "Suchanfragen nach „{query}“ haben Ihre Website in den letzten 28 Tagen {impressions, plural, one {# Mal} other {# Mal}} bei Google angezeigt, und bisher deckt kein Thema sie ab."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Vorschlag aus Ihrem Google Analytics (GA4): eine besuchte Seite Ihrer Website, deren Inhalt bisher von keinem Ihrer Themen abgedeckt wird.",
+        "evidence": "Ihre Seite „{page}“ hatte in den letzten 28 Tagen {sessions, plural, one {# Besuch} other {# Besuche}}, und bisher deckt kein Thema ihren Inhalt ab."
+      },
       "refreshed": "Themenvorschläge aktualisiert",
       "refreshFailed": "Aktualisierung fehlgeschlagen",
       "added": "„{name}“ zu Ihren Themen hinzugefügt",

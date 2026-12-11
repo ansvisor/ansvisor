@@ -17800,6 +17800,16 @@
         "tooltip": "Sugerido a partir do seu catálogo de produtos: uma categoria com produtos em estoque que nenhum dos seus tópicos cobre ainda.",
         "evidence": "Da categoria “{category}” do seu catálogo: {inStock, plural, one {# produto} other {# produtos}} em estoque, e nenhum tópico a cobre ainda."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Sugerido a partir do seu Google Search Console: buscas que mostram seu site no Google e que nenhum dos seus tópicos cobre ainda.",
+        "evidence": "Buscas por “{query}” mostraram seu site no Google {impressions, plural, one {# vez} other {# vezes}} nos últimos 28 dias, e nenhum tópico as cobre ainda."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Sugerido a partir do seu Google Analytics (GA4): uma página do seu site que as pessoas visitam e cujo assunto nenhum dos seus tópicos cobre ainda.",
+        "evidence": "Sua página “{page}” teve {sessions, plural, one {# visita} other {# visitas}} nos últimos 28 dias, e nenhum tópico cobre o assunto dela ainda."
+      },
       "refreshed": "Sugestões de tópicos atualizadas",
       "refreshFailed": "Falha ao atualizar",
       "added": "«{name}» adicionado aos seus tópicos",

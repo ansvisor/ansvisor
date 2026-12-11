@@ -17799,6 +17799,16 @@
         "tooltip": "Sugerido a partir de su catálogo de productos: una categoría con productos en stock que aún no cubre ninguno de sus temas.",
         "evidence": "De la categoría “{category}” de su catálogo: {inStock, plural, one {# producto} other {# productos}} en stock, y ningún tema la cubre todavía."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Sugerido a partir de su Google Search Console: búsquedas que muestran su sitio en Google y que aún no cubre ninguno de sus temas.",
+        "evidence": "Las búsquedas de “{query}” mostraron su sitio en Google {impressions, plural, one {# vez} other {# veces}} en los últimos 28 días, y ningún tema las cubre todavía."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Sugerido a partir de su Google Analytics (GA4): una página de su sitio que la gente visita y cuyo asunto aún no cubre ninguno de sus temas.",
+        "evidence": "Su página “{page}” tuvo {sessions, plural, one {# visita} other {# visitas}} en los últimos 28 días, y ningún tema cubre todavía su asunto."
+      },
       "refreshed": "Sugerencias de temas actualizadas",
       "refreshFailed": "Error al actualizar",
       "added": "«{name}» añadido a sus temas",
