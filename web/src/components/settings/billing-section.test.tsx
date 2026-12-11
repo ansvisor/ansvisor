@@ -244,22 +244,37 @@ describe('BillingSection', () => {
       expect(selected()).toEqual(['Plans']);
     });
 
-    it('opens on Add-ons, keeps every view mounted, and Change plan moves to Plans', async () => {
+    // Owner (11 Dec 2026): Plans first, Add-ons second, and it opens on Plans.
+    it('lists Plans, Add-ons, Invoices and opens on Plans while a plan runs', async () => {
+      active();
+      await render(true);
+      expect(
+        [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map((el) => el.textContent),
+      ).toEqual(['Plans', 'Add-ons', 'Invoices']);
+      expect(selected()).toEqual(['Plans']);
+    });
+
+    it('keeps every view mounted, and Change plan moves back to Plans', async () => {
       active();
       invoices.count = 12;
       await render(true);
-      expect(selected()).toEqual(['Add-ons']);
       expect(tab('Invoices').textContent).toBe('Invoices12');
       // Each view reads as it did on one page: all three are there, two hidden.
+      expect(panelOf('plan-switcher').hasAttribute('hidden')).toBe(false);
+      expect(panelOf('plan-add-ons-card').hasAttribute('hidden')).toBe(true);
+      expect(panelOf('add-ons-card').hasAttribute('hidden')).toBe(true);
+      expect(panelOf('invoice-list').hasAttribute('hidden')).toBe(true);
+
+      await act(async () => tab('Add-ons').click());
+      expect(selected()).toEqual(['Add-ons']);
       expect(panelOf('plan-add-ons-card').hasAttribute('hidden')).toBe(false);
       expect(panelOf('add-ons-card').hasAttribute('hidden')).toBe(false);
-      expect(panelOf('plan-switcher').hasAttribute('hidden')).toBe(true);
-      expect(panelOf('invoice-list').hasAttribute('hidden')).toBe(true);
+      // The view picked is in the address, so a reload opens it again.
+      expect(new URLSearchParams(window.location.search).get('view')).toBe('addons');
 
       await act(async () => buttonIn(summary(), 'Change Plan').click());
       expect(selected()).toEqual(['Plans']);
       expect(panelOf('plan-switcher').hasAttribute('hidden')).toBe(false);
-      // The view picked is in the address, so a reload opens it again.
       expect(new URLSearchParams(window.location.search).get('view')).toBe('plans');
 
       await act(async () => tab('Invoices').click());
@@ -271,6 +286,7 @@ describe('BillingSection', () => {
       active();
       for (const [address, view] of [
         ['/dashboard/settings/billing?view=invoices', 'Invoices'],
+        ['/dashboard/settings/billing?view=addons', 'Add-ons'],
         ['/dashboard/settings/billing?add=tracking#plan-add-ons', 'Add-ons'],
         ['/dashboard/settings/billing#plan-add-ons', 'Add-ons'],
         ['/dashboard/settings/billing?checkout=canceled', 'Plans'],
