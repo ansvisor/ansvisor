@@ -7,9 +7,13 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { NO_CARD_TRIAL, PLANS } from '@/config/plans';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { SETUP_BILLING_HREF } from '@/lib/onboarding/setup-after-purchase';
+import { cn } from '@/lib/utils';
 
 const subLine =
   'inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
+
+const pill =
+  'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900';
 
 /** The AI platforms a free trial without a card tracks, by name. */
 function trialPlatformNames(plan: 'starter' | 'growth'): string[] {
@@ -20,9 +24,10 @@ function trialPlatformNames(plan: 'starter' | 'growth'): string[] {
 
 /**
  * The card's top right during setup after purchase: the plan it sets up on.
- * A free trial says so; one without a card adds "Limited usage", whose limits
- * open on a click. The admin's way to Billing first ("Manage your plan") sits
- * under it, or in the limits.
+ * A free trial says so. One without a card opens its limits from the pill
+ * itself, with an (i) in it, and no line under it (owner, 12 Dec 2026). The
+ * admin's way to Billing first ("Manage your plan") sits under the pill, or in
+ * the limits.
  */
 export function OnboardingPlanBadge({
   trial,
@@ -68,16 +73,22 @@ export function OnboardingPlanBadge({
     </a>
   );
 
+  const dot = <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />;
+
   return (
     <div data-slot="plan-badge" className="flex flex-col items-end gap-1">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:ring-amber-900">
-        <span aria-hidden className="size-1.5 rounded-full bg-amber-500" />
-        {label}
-      </span>
       {trialLimited ? (
         <Popover>
-          <PopoverTrigger data-slot="trial-limits" className={subLine}>
-            {t('limited')}
+          <PopoverTrigger
+            data-slot="trial-limits"
+            aria-label={t('trialAria', { days: TRIAL_DAYS })}
+            className={cn(
+              pill,
+              'cursor-pointer transition-colors hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none dark:hover:bg-amber-900/40 dark:focus-visible:ring-ring/50',
+            )}
+          >
+            {dot}
+            {label}
             <Info className="size-3.5" aria-hidden />
           </PopoverTrigger>
           <PopoverContent align="end" className="w-64 space-y-2 text-sm">
@@ -102,7 +113,13 @@ export function OnboardingPlanBadge({
           </PopoverContent>
         </Popover>
       ) : (
-        manage
+        <>
+          <span className={pill}>
+            {dot}
+            {label}
+          </span>
+          {manage}
+        </>
       )}
     </div>
   );

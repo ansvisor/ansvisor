@@ -625,7 +625,7 @@
     },
     "badge": {
       "trial": "Bezpłatny okres próbny: {days} dni",
-      "limited": "Ograniczone użycie",
+      "trialAria": "Bezpłatny okres próbny: {days} dni – zobacz, co obejmuje",
       "limitsTitle": "Twój bezpłatny okres próbny obejmuje",
       "fullLimits": "Uruchom swój plan w dowolnej chwili, aby odblokować wszystkie limity.",
       "plan": "Plan {plan}"

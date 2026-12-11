@@ -625,7 +625,7 @@
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",
-      "limited": "利用制限あり",
+      "trialAria": "{days}日間の無料トライアル：内容を見る",
       "limitsTitle": "無料トライアルの内容",
       "fullLimits": "いつでもプランを開始して、すべての上限を開放できます。",
       "plan": "{plan}プラン"
