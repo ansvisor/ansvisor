@@ -36,6 +36,7 @@ import {
 import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-rollups.js';
 import { slottedPlatforms } from '../config/tracking-slots.js';
 import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
+import { claimAnswers } from '../lib/answer-claims.js';
 import logger from '../lib/logger.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 
@@ -278,7 +279,17 @@ export async function pollTrackingTask({ taskId, scraperId, legacy, meta }) {
  * `attempt` is the job's attempt number (1 on its first run).
  * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal } }} opts
  */
-export async function processTrackingJob({ brandId, promptId, promptIds, source, attempt, job }) {
+export async function processTrackingJob(opts) {
+  // The answers this run claims (answer-claims.js), released however it ends.
+  const claims = [];
+  try {
+    return await trackBrand(opts, (claim) => claims.push(claim));
+  } finally {
+    for (const claim of claims) claim.release();
+  }
+}
+
+async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }, holdClaim) {
   const jobStartedAt = new Date().toISOString();
   // 1. Fetch brand info with domains
   const { data: brand, error: brandErr } = await supabaseAdmin
@@ -474,6 +485,44 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
           }),
         ),
     );
+  // A run of the brand asking right now (another job, started close to this
+  // one) holds what it asks until it ends: those pairs are left out here, and
+  // this run holds the rest. Claimed with no await since today's answers
+  // were read, so of two runs reading at once the second sees the first's.
+  if (isCloud()) {
+    const toAsk = [];
+    for (const prompt of prompts) {
+      for (const modelName of allowedModelsFor(prompt)) {
+        for (const region of locationsForModels(locationsFor(prompt))) {
+          toAsk.push(
+            answerKey({
+              promptId: prompt.id,
+              platform: resolveModelPlatform(modelName),
+              region,
+              model: modelName,
+            }),
+          );
+        }
+      }
+      for (const scraperId of allowedPlatformsFor(prompt)) {
+        for (const region of supportedScraperLocations(prompt, scraperId)) {
+          toAsk.push(answerKey({ promptId: prompt.id, platform: scraperId, region }));
+        }
+      }
+    }
+    const claim = claimAnswers(
+      brandId,
+      toAsk.filter((key) => !answeredToday.has(key)),
+    );
+    holdClaim(claim);
+    if (claim.taken.size > 0) {
+      logger.info(
+        { brandId, skipped: claim.taken.size },
+        'prompt × engine × location pairs another run is asking now, not asked again',
+      );
+    }
+    for (const key of claim.taken) answeredToday.add(key);
+  }
 
   // 4. Count total tasks: one per prompt × engine × location that engine can
   // actually run: a city only by Google's engines, a US state by every one.
