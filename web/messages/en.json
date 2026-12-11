@@ -535,6 +535,7 @@
       "marketTitle": "Select your target market",
       "marketIntro": "Pick the region and language your audience uses. This helps us deliver more accurate AI visibility data.",
       "stateHelp": "Localizes AI answers to this state. Leave empty for nationwide results.",
+      "languageHelp": "The language your prompts are asked in. Pick the one your customers use with AI.",
       "settingUp": "Setting up...",
       "generatingPrompts": "Generating prompts...",
       "savingPrompts": "Saving prompts...",
@@ -22824,6 +22825,7 @@
         "region": "Region",
         "state": "State (optional)",
         "stateHint": "Localizes AI answers to this state. Leave empty for nationwide results.",
+        "languageHint": "The language your prompts are asked in. Pick the one your customers use with AI.",
         "language": "Language",
         "settingUp": "Setting up..."
       },

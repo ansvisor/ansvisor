@@ -534,6 +534,7 @@
       "marketTitle": "选择您的目标市场",
       "marketIntro": "选择受众使用的地区和语言。这有助于我们提供更准确的 AI 可见度数据。",
       "stateHelp": "将 AI 回答本地化至该州/省。留空则显示全国范围的结果。",
+      "languageHelp": "提问提示词所用的语言。请选择您的客户使用 AI 时的语言。",
       "settingUp": "正在设置...",
       "generatingPrompts": "正在生成 Prompt...",
       "savingPrompts": "正在保存 Prompt...",
@@ -23154,6 +23155,7 @@
         "region": "地区",
         "state": "州/省（可选）",
         "stateHint": "将 AI 回答本地化至该州/省。留空则显示全国范围的结果。",
+        "languageHint": "提问提示词所用的语言。请选择您的客户使用 AI 时的语言。",
         "language": "语言",
         "settingUp": "正在设置..."
       },

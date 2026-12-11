@@ -534,6 +534,7 @@
       "marketTitle": "Wybierz rynek docelowy",
       "marketIntro": "Wybierz region i język, którymi posługują się Twoi odbiorcy. Pomoże nam to dostarczać dokładniejsze dane o widoczności w AI.",
       "stateHelp": "Lokalizuje odpowiedzi AI dla tego stanu. Pozostaw puste, aby uzyskać wyniki dla całego kraju.",
+      "languageHelp": "Język, w którym zadawane są Twoje prompty. Wybierz ten, którego Twoi klienci używają z AI.",
       "settingUp": "Konfigurowanie...",
       "generatingPrompts": "Generowanie Prompts...",
       "savingPrompts": "Zapisywanie Prompts...",
@@ -23200,6 +23201,7 @@
         "region": "Region",
         "state": "Stan / region (opcjonalnie)",
         "stateHint": "Lokalizuje odpowiedzi AI do tego stanu. Pozostaw puste, aby uzyskać wyniki dla całego kraju.",
+        "languageHint": "Język, w którym zadawane są Twoje prompty. Wybierz ten, którego Twoi klienci używają z AI.",
         "language": "Język",
         "settingUp": "Konfigurowanie..."
       },

@@ -534,6 +534,7 @@
       "marketTitle": "Selecteer uw doelmarkt",
       "marketIntro": "Kies de regio en taal die uw doelgroep gebruikt. Dit helpt ons om nauwkeurigere gegevens over AI-zichtbaarheid te leveren.",
       "stateHelp": "Lokaliseert AI-antwoorden naar deze staat. Laat leeg voor landelijke resultaten.",
+      "languageHelp": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
       "settingUp": "Instellen...",
       "generatingPrompts": "Prompts genereren...",
       "savingPrompts": "Prompts opslaan...",
@@ -23206,6 +23207,7 @@
         "region": "Regio",
         "state": "Staat/provincie (optioneel)",
         "stateHint": "Stem AI-antwoorden af op deze regio. Laat leeg voor landelijke resultaten.",
+        "languageHint": "De taal waarin je prompts worden gesteld. Kies de taal die je klanten met AI gebruiken.",
         "language": "Taal",
         "settingUp": "Instellen..."
       },

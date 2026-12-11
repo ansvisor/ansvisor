@@ -534,6 +534,7 @@
       "marketTitle": "Hedef pazarınızı seçin",
       "marketIntro": "Hedef kitlenizin kullandığı bölgeyi ve dili seçin. Bu, daha doğru AI Görünürlük verileri sunmamıza yardımcı olur.",
       "stateHelp": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
+      "languageHelp": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
       "settingUp": "Ayarlanıyor...",
       "generatingPrompts": "Prompt'lar oluşturuluyor...",
       "savingPrompts": "Prompt'lar kaydediliyor...",
@@ -23201,6 +23202,7 @@
         "region": "Bölge",
         "state": "Eyalet (isteğe bağlı)",
         "stateHint": "AI yanıtlarını bu eyalete göre yerelleştirir. Ülke genelindeki sonuçlar için boş bırakın.",
+        "languageHint": "Prompt'larınızın sorulduğu dil. Müşterilerinizin AI ile kullandığı dili seçin.",
         "language": "Dil",
         "settingUp": "Ayarlanıyor..."
       },

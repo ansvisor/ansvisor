@@ -534,6 +534,7 @@
       "marketTitle": "Wählen Sie Ihren Zielmarkt",
       "marketIntro": "Wählen Sie die Region und Sprache Ihrer Zielgruppe. So können wir genauere Daten zur KI-Sichtbarkeit liefern.",
       "stateHelp": "Lokalisiert KI-Antworten auf dieses Bundesland/diesen Staat. Für bundesweite Ergebnisse leer lassen.",
+      "languageHelp": "Die Sprache, in der Ihre Prompts gestellt werden. Wählen Sie die, die Ihre Kunden mit KI nutzen.",
       "settingUp": "Wird eingerichtet...",
       "generatingPrompts": "Prompts werden generiert...",
       "savingPrompts": "Prompts werden gespeichert...",
@@ -23216,6 +23217,7 @@
         "region": "Region",
         "state": "Bundesland/Kanton (optional)",
         "stateHint": "Lokalisiert KI-Antworten auf diese Region. Für bundesweite Ergebnisse leer lassen.",
+        "languageHint": "Die Sprache, in der Ihre Prompts gestellt werden. Wählen Sie die, die Ihre Kunden mit KI nutzen.",
         "language": "Sprache",
         "settingUp": "Wird eingerichtet..."
       },

@@ -67,7 +67,7 @@ When you add a brand with **Add Brand**, the step starts on the country your web
 
 Your choice decides:
 
-- the language your suggested topics and prompts are written in, and so the language AI engines answer in;
+- the language your topics and prompts are written and asked in: pick the one your customers use with AI;
 - the location your prompts are asked from;
 - the competitors suggested in step 5.
 
