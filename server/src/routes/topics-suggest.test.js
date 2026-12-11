@@ -125,12 +125,13 @@ describe('POST /api/topics/suggest', () => {
     });
     const brand = { brandName: 'Lacoste', website: 'lacoste.com.tr', language: 'tr' };
 
-    it('asks a third of them as buying topics for a store', async () => {
+    it('asks a third of them as the product categories a store sells, short', async () => {
       expect((await suggest({ ...brand, siteType: 'ecommerce' })).status).toBe(200);
       const { research, structuring } = asked();
       expect(research).toContain(
-        '"Lacoste" sells products online, so at least a third of the topics must be BUYING topics',
+        '"Lacoste" sells products online, so at least a third of the topics must be PRODUCT CATEGORIES it sells',
       );
+      expect(research).toContain('a category or product type of 1-3 words');
       expect(research).toContain('never the name "Lacoste"');
       expect(research).toContain('Write them in Turkish');
       expect(structuring).toContain('This brand is an online store');

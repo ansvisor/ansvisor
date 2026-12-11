@@ -30,28 +30,32 @@ export function onlineStoreSignal(siteType) {
   return siteType ? null : 'maybe';
 }
 
-/** The research prompt's rule for an online store's topics; '' when there is none. */
+/**
+ * The research prompt's rule for an online store's topics; '' when there is
+ * none. A store's topics are the product categories it sells, short like any
+ * topic (the owner, 2026-12-11: "Çocuk giyim", "Pantolon"); the buying
+ * questions about them are its prompts (buyingPromptsRule).
+ */
 export function buyingTopicsRule({ store, brandName, langName }) {
   if (store !== 'yes' && store !== 'maybe') return '';
   const lead =
     store === 'yes'
-      ? `ONLINE STORE: "${brandName}" sells products online, so at least a third of the topics must be BUYING topics`
-      : `ONLINE STORE: if your research shows "${brandName}" sells products online through its own store (product pages and a checkout), at least a third of the topics must be BUYING topics`;
+      ? `ONLINE STORE: "${brandName}" sells products online, so at least a third of the topics must be PRODUCT CATEGORIES it sells`
+      : `ONLINE STORE: if your research shows "${brandName}" sells products online through its own store (product pages and a checkout), at least a third of the topics must be PRODUCT CATEGORIES it sells`;
   const otherwise = store === 'maybe' ? `\nIf it doesn't sell online, ignore this rule.` : '';
   return `
-${lead}: what a shopper asks an AI assistant right before buying, where the answer compares brands and stores. For example:
-${BUYING_KINDS}
-Keep them generic: never the name "${brandName}". Write them in ${langName}, as shoppers there would ask.${otherwise}
+${lead}: a category or product type of 1-3 words, such as "Polo shirts", "Leather bags" or "Running shoes". Each later gets the questions a shopper asks right before buying as its prompts (the best brands, comparisons, a budget, where to buy originals, which model to choose), so the topic itself stays a short category, never a question.
+Keep them generic: never the name "${brandName}". Write them in ${langName}, as shoppers there would name them.${otherwise}
 `;
 }
 
-/** The structuring step's line, so the buying topics the research found are kept. */
+/** The structuring step's line, so the product categories the research found are kept. */
 export function buyingTopicsKeepRule(store) {
   if (store === 'yes') {
-    return ` This brand is an online store: at least a third of the topics must be buying topics (best brands for a product, comparisons, a budget, where to buy originals, which model to choose).`;
+    return ` This brand is an online store: at least a third of the topics must be product categories it sells, each a short category of 1-3 words (such as "Polo shirts"), never a buying question.`;
   }
   if (store === 'maybe') {
-    return ` If the research says the brand sells products online, at least a third of the topics must be buying topics (best brands for a product, comparisons, a budget, where to buy originals, which model to choose).`;
+    return ` If the research says the brand sells products online, at least a third of the topics must be product categories it sells, each a short category of 1-3 words (such as "Polo shirts"), never a buying question.`;
   }
   return '';
 }
