@@ -21,11 +21,14 @@ describe('onlineStoreSignal', () => {
 });
 
 describe("an online store's topics", () => {
-  it('are a third buying topics, generic and in its language', () => {
+  it('are a third the product categories it sells, short, generic and in its language', () => {
     const rule = buyingTopicsRule({ ...brand, store: 'yes' });
     expect(rule).toContain('"Lacoste" sells products online');
-    expect(rule).toContain('at least a third of the topics must be BUYING topics');
-    for (const kind of ['best brands', ' vs ', 'budget', 'original or authentic', 'which model']) {
+    expect(rule).toContain('at least a third of the topics must be PRODUCT CATEGORIES it sells');
+    expect(rule).toContain('a category or product type of 1-3 words');
+    expect(rule).toContain('never a question');
+    // The buying questions are the category's prompts, not its name.
+    for (const kind of ['best brands', 'comparisons', 'budget', 'originals', 'which model']) {
       expect(rule).toContain(kind);
     }
     expect(rule).toContain('never the name "Lacoste"');
@@ -47,6 +50,7 @@ describe("an online store's topics", () => {
 
   it('are kept by the structuring step', () => {
     expect(buyingTopicsKeepRule('yes')).toContain('at least a third of the topics');
+    expect(buyingTopicsKeepRule('yes')).toContain('never a buying question');
     expect(buyingTopicsKeepRule('maybe')).toContain('If the research says the brand sells');
   });
 });

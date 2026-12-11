@@ -422,7 +422,8 @@ export default function NewBrandPage() {
         siteType: setupSiteType(createdBrand?.siteType),
       });
       setSuggestedTopics(topics);
-      setSelectedTopics(new Set(topics.slice(0, 7)));
+      // All five come ticked: untick the ones you don't want.
+      setSelectedTopics(new Set(topics));
     } catch (err) {
       // Inline banner + Try again instead of a transient toast (#447) — a
       // toast leaves the user stranded on an empty step with no way forward.

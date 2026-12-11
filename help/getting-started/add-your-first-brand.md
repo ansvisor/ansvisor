@@ -4,12 +4,12 @@ route: /dashboard/brands/new
 keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-11
+last_checked: 2026-12-11
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/add-your-first-brand.mdx, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
+sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
 ---
 When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
@@ -75,13 +75,13 @@ Changed after going **Back**, the brand is updated too, and topics are suggested
 
 ## Step 3: Topics
 
-On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest topics: themes your customers care about. The first seven come checked.
+On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. All five come checked.
 
-Check the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.
+Uncheck any that don't apply. You can also type a topic name of your own and add it with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Looks good** moves on.
 
-For an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.
+Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.
 
-Aim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read.
+With five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
 
 ## Step 4: Prompts
 
