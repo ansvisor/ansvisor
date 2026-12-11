@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
+keywords: [setup steps, step names, where am i in setup, limited usage, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-11
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/add-your-first-brand.mdx, server/src/routes/topics.js, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
 ---
-When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
+When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, the free trial usually starts by itself; otherwise you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, named across the top of the card: **Brand**, **Market**, **Topics**, **Prompts** and **Competitors**. Done steps are ticked, and the one you're on is in gold. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
 ## On the cloud: the trial starts by itself
 

@@ -601,6 +601,15 @@
     "finishFailed": "未能完成设置。请重试。",
     "planLapsed": "您的方案已失效，设置已暂停。请在“账单”中选择一个方案，然后设置您的品牌。",
     "managePlan": "管理您的方案",
+    "steps": {
+      "label": "第 {current} 步，共 {total} 步",
+      "brand": "品牌",
+      "market": "市场",
+      "topics": "主题",
+      "prompts": "Prompt",
+      "competitors": "竞争对手",
+      "plan": "方案"
+    },
     "badge": {
       "trial": "{days} 天免费试用",
       "limited": "用量有限",

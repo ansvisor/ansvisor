@@ -601,6 +601,15 @@
     "finishFailed": "No pudimos finalizar la configuración. Inténtelo de nuevo.",
     "planLapsed": "Su plan ya no está activo, por lo que la configuración se ha pausado. Elija un plan en Facturación y, a continuación, configure su marca.",
     "managePlan": "Gestionar su plan",
+    "steps": {
+      "label": "Paso {current} de {total}",
+      "brand": "Marca",
+      "market": "Mercado",
+      "topics": "Temas",
+      "prompts": "Prompts",
+      "competitors": "Competidores",
+      "plan": "Plan"
+    },
     "badge": {
       "trial": "Prueba gratuita de {days} días",
       "limited": "Uso limitado",

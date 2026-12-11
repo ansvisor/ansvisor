@@ -601,6 +601,15 @@
     "finishFailed": "設定を完了できませんでした。もう一度お試しください。",
     "planLapsed": "プランが無効になっているため、設定は一時停止しています。「請求」でプランを選択してから、ブランドを設定してください。",
     "managePlan": "プランを管理",
+    "steps": {
+      "label": "ステップ {current}/{total}",
+      "brand": "ブランド",
+      "market": "市場",
+      "topics": "トピック",
+      "prompts": "Prompt",
+      "competitors": "競合",
+      "plan": "プラン"
+    },
     "badge": {
       "trial": "{days}日間の無料トライアル",
       "limited": "利用制限あり",

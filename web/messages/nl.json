@@ -601,6 +601,15 @@
     "finishFailed": "We konden de configuratie niet afronden. Probeer het opnieuw.",
     "planLapsed": "Uw abonnement is niet meer actief, waardoor de configuratie is gepauzeerd. Kies een abonnement onder Facturatie en stel vervolgens uw merk in.",
     "managePlan": "Uw abonnement beheren",
+    "steps": {
+      "label": "Stap {current} van {total}",
+      "brand": "Merk",
+      "market": "Markt",
+      "topics": "Onderwerpen",
+      "prompts": "Prompts",
+      "competitors": "Concurrenten",
+      "plan": "Abonnement"
+    },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
       "limited": "Beperkt gebruik",

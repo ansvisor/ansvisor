@@ -601,6 +601,15 @@
     "finishFailed": "설정을 완료하지 못했습니다. 다시 시도해 주세요.",
     "planLapsed": "플랜이 더 이상 활성 상태가 아니므로 설정이 일시 중지되었습니다. 결제에서 플랜을 선택한 후 브랜드를 설정하세요.",
     "managePlan": "플랜 관리",
+    "steps": {
+      "label": "{total}단계 중 {current}단계",
+      "brand": "브랜드",
+      "market": "시장",
+      "topics": "주제",
+      "prompts": "Prompt",
+      "competitors": "경쟁사",
+      "plan": "플랜"
+    },
     "badge": {
       "trial": "{days}일 무료 체험",
       "limited": "사용 제한",

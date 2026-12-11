@@ -230,9 +230,18 @@ const stable = vi.hoisted(() => ({
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => stable.router }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => stable.store }));
 vi.mock('@/components/onboarding/onboarding-frame', () => ({
-  OnboardingFrame: ({ badge, children }: { badge?: ReactNode; children: ReactNode }) => (
+  OnboardingFrame: ({
+    badge,
+    steps,
+    children,
+  }: {
+    badge?: ReactNode;
+    steps?: ReactNode;
+    children: ReactNode;
+  }) => (
     <div>
       {badge}
+      {steps}
       {children}
     </div>
   ),
@@ -641,10 +650,17 @@ describe('the plan step', () => {
     await act(async () => {});
     expect(text()).toContain('Choose how to start');
     expect(text()).not.toContain('What do you work on?');
-    // The step dots: six, the plan's the current one.
-    const dots = [...container.querySelector('.w-6.bg-foreground')!.parentElement!.children];
-    expect(dots).toHaveLength(6);
-    expect(dots.findIndex((dot) => dot.classList.contains('w-6'))).toBe(5);
+    // The named steps: six, the plan's the current one.
+    const steps = [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
+    expect(steps.map((li) => li.textContent?.replace(/^\d/, ''))).toEqual([
+      'Brand',
+      'Market',
+      'Topics',
+      'Prompts',
+      'Competitors',
+      'Plan',
+    ]);
+    expect(steps.findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(5);
     // Today's flow: no setup after purchase, and its events as they were.
     expect(finishSetup).not.toHaveBeenCalled();
     expect(container.querySelector('[data-slot="manage-plan"]')).toBeNull();
@@ -1006,9 +1022,9 @@ describe('the plan step', () => {
         'Start 7-day free trial',
       ]);
       expect(modeButtons('trial').every((b) => !b.disabled)).toBe(true);
-      // Nothing before it, and no brand yet: no Back, no step dots, no brand line.
+      // Nothing before it, and no brand yet: no Back, no steps, no brand line.
       expect(button('Back')).toBeUndefined();
-      expect(container.querySelector('.w-6.bg-foreground')).toBeNull();
+      expect(container.querySelector('[data-slot="setup-steps"]')).toBeNull();
       expect(container.querySelector('[data-slot="ready-to-track"]')).toBeNull();
       expect(text()).not.toContain('Set up your brand');
       // Opening it makes no organization (someone with an invitation leaves
@@ -1340,9 +1356,7 @@ describe('the plan step', () => {
 });
 
 describe('setup after purchase', () => {
-  const stepDots = () => [
-    ...container.querySelector('.w-6.bg-foreground')!.parentElement!.children,
-  ];
+  const stepDots = () => [...container.querySelectorAll('[data-slot="setup-steps"] > li')];
   async function type(id: string, value: string) {
     const input = container.querySelector<HTMLInputElement>(`#${id}`)!;
     await act(async () => {
@@ -1820,7 +1834,7 @@ describe('setup after purchase', () => {
       await render();
       expect(text()).toContain('Add your competitors');
       expect(stepDots()).toHaveLength(5);
-      expect(stepDots().findIndex((dot) => dot.classList.contains('w-6'))).toBe(4);
+      expect(stepDots().findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(4);
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Start tracking with 1 competitor')!.click());
       expect(finishSetup).toHaveBeenCalledWith('b1');

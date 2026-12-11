@@ -601,6 +601,15 @@
     "finishFailed": "Kurulum tamamlanamadı. Lütfen tekrar deneyin.",
     "planLapsed": "Planınız artık aktif değil, bu nedenle kurulum duraklatıldı. Faturalandırma bölümünden bir plan seçin, ardından markanızı kurun.",
     "managePlan": "Planınızı yönetin",
+    "steps": {
+      "label": "Adım {current}/{total}",
+      "brand": "Marka",
+      "market": "Pazar",
+      "topics": "Konular",
+      "prompts": "Prompt'lar",
+      "competitors": "Rakipler",
+      "plan": "Plan"
+    },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
       "limited": "Sınırlı kullanım",
