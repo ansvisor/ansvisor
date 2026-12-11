@@ -2,7 +2,7 @@
 title: Switch between light and dark mode
 route: /dashboard
 keywords: [theme during setup, dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
-synonyms: [change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
+synonyms: [which one is selected, selected filter, list or board selected, change colors, warm colors, cream background, stone background, beige menu, off-white menu, white menu, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, why is it light now, log out, where is settings, menu under my name]
 plan: all
 updated: 2026-12-11
 last_checked: 2026-12-11
@@ -41,7 +41,11 @@ In a menu, a drop-down or a search list, the item you're on is plain cream, like
 
 ## The menu's open page
 
-In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream.
+In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a soft cream, a shade deeper than the menu, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. A tab's own views, such as **Summary**, **Answers** and **Perception** under Mentions, show the one you're on as a white chip with a soft edge. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream.
+
+## Choices and filters
+
+Rows of choices, filter chips and the **List** / **Board** switch show the one you're on as a white chip with a thin gold edge, with no band behind the row. It stands out on the page and on a white card alike, so you always see which filter or view is on. Dark mode is unchanged.
 
 ## Number cards
 

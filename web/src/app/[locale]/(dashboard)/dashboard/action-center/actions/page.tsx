@@ -76,6 +76,7 @@ import { ActionBulkBar } from '@/components/action-center/action-bulk-bar';
 import { ActionTable } from '@/components/action-center/action-table';
 import { ActionBoard } from '@/components/action-center/action-board';
 import { BoardViewToggle } from '@/components/board/view-toggle';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import { ACTION_VIEWS, DEFAULT_ACTION_VIEW, type ActionView } from '@/lib/action-center/board';
 import { ActionDrawer } from '@/components/action-center/action-drawer';
 import { WentLiveDialog, useMarkLive } from '@/components/action-center/went-live-dialog';
@@ -1160,9 +1161,7 @@ function CategoryPill({
       aria-pressed={isActive}
       className={cn(
         'flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors',
-        isActive
-          ? 'border-foreground/20 bg-muted text-foreground'
-          : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+        isActive ? SEGMENT_ON + ' border-transparent dark:border-foreground/30' : SEGMENT_OFF,
       )}
     >
       {label}
@@ -1186,7 +1185,10 @@ function KpiPill({
   return (
     <span
       data-slot="actions-kpi-filter"
-      className="flex h-8 items-center gap-1.5 rounded-md border border-foreground/20 bg-muted ps-3 pe-1 text-xs font-medium text-foreground"
+      className={cn(
+        'flex h-8 items-center gap-1.5 rounded-md border border-transparent ps-3 pe-1 text-xs font-medium dark:border-foreground/30',
+        SEGMENT_ON,
+      )}
     >
       {label}
       <span className="text-xs text-muted-foreground">{count}</span>
