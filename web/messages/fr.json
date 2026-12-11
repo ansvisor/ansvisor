@@ -18883,6 +18883,8 @@
       "visibilityTitle": "Mentionné dans {mentioned} réponses sur {runs} ({range}) · cité dans {cited} · couverture {rate} % ({visible}/{runs} exécutions)",
       "visibilityTitleFactor": "Mentionné dans {mentioned} réponses sur {runs} ({range}) · cité dans {cited} · facteur de position {factor} · couverture {rate} % ({visible}/{runs} exécutions)",
       "viewPositions": "Voir les positions de {prompt}",
+      "morePlatforms": "+{count} de plus",
+      "morePlatformsLabel": "Suivi aussi sur : {names}",
       "seePositions": "Voir les positions",
       "selectRow": "Sélectionner {prompt}",
       "waitForSelected": "Attendez les Prompts sélectionnés",

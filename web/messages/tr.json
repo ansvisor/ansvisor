@@ -18865,6 +18865,8 @@
       "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · kapsam %{rate} ({visible}/{runs} çalıştırma)",
       "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor} · kapsam %{rate} ({visible}/{runs} çalıştırma)",
       "viewPositions": "{prompt} için pozisyonları gör",
+      "morePlatforms": "+{count} daha",
+      "morePlatformsLabel": "Şunlarda da izleniyor: {names}",
       "seePositions": "Pozisyonları gör",
       "selectRow": "{prompt} öğesini seç",
       "waitForSelected": "Seçili Prompt'ları bekleyin",

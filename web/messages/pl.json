@@ -18864,6 +18864,8 @@
       "visibilityTitle": "Wspomniano w {mentioned} z {runs} odpowiedzi ({range}) · zacytowano w {cited} · pokrycie {rate}% ({visible}/{runs} uruchomień)",
       "visibilityTitleFactor": "Wspomniano w {mentioned} z {runs} odpowiedzi ({range}) · zacytowano w {cited} · współczynnik pozycji {factor} · pokrycie {rate}% ({visible}/{runs} uruchomień)",
       "viewPositions": "Zobacz pozycje dla: {prompt}",
+      "morePlatforms": "+{count} więcej",
+      "morePlatformsLabel": "Śledzony też na: {names}",
       "seePositions": "Zobacz pozycje",
       "selectRow": "Zaznacz: {prompt}",
       "waitForSelected": "Poczekaj na zaznaczone Prompty",

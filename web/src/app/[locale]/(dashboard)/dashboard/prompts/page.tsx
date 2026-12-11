@@ -81,7 +81,13 @@ import {
 } from '@/components/ui/select';
 import { CompetitionBars } from '@/components/ui/competition-bars';
 import { WORK_STATUS_ORDER, WorkStatusBadge } from '@/components/prompts/work-status';
-import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import {
+  AIProviderAvatar,
+  getAIProviderDisplayName,
+  resolveAIProvider,
+  type AIProviderKey,
+} from '@/components/ai-provider-avatar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PromptBoard } from '@/components/prompts/prompt-board';
 import { PROMPT_LAYOUTS, type PromptLayout } from '@/lib/prompt-board';
 import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
@@ -3107,19 +3113,79 @@ function dotDetail(
   return d.avg !== null ? t('dot.withAverage', { label, avg: d.avg.toFixed(1) }) : label;
 }
 
+/** The platforms the Platforms cell shows first, in this order; others follow. */
+const PLATFORM_MARK_ORDER: readonly AIProviderKey[] = [
+  'openai',
+  'google',
+  'googleAio',
+  'googleAiMode',
+  'perplexity',
+  'copilot',
+  'anthropic',
+  'xai',
+  'meta',
+];
+/** The logos a Platforms cell shows before "+N more". */
+const PLATFORM_MARKS_SHOWN = 3;
+
+/** A prompt's platforms, one per engine, in PLATFORM_MARK_ORDER. */
+function platformMarks(platforms: readonly string[]): AIProviderKey[] {
+  const rank = (p: AIProviderKey) => {
+    const i = PLATFORM_MARK_ORDER.indexOf(p);
+    return i === -1 ? PLATFORM_MARK_ORDER.length : i;
+  };
+  return [...new Set(platforms.map((id) => resolveAIProvider(id, id)))].sort(
+    (a, b) => rank(a) - rank(b),
+  );
+}
+
 /**
  * The Platforms cell: the AI platforms a prompt is tracked on, as their logos
- * in one colour (black on light, white on dark), one per engine; hovering a
- * logo names it.
+ * in the text's colour (black on light, white on dark), one per engine; hovering
+ * a logo names it. Small and on one line, so rows line up: past three, "+N more"
+ * lists the rest on hover (owner, 2026-12-11).
  */
 function PlatformMarks({ platforms }: { platforms: readonly string[] }) {
-  const providers = [...new Set(platforms.map((id) => resolveAIProvider(id, id)))];
+  const t = useTranslations('prompts.table');
+  const providers = platformMarks(platforms);
   if (providers.length === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  const shown = providers.slice(0, PLATFORM_MARKS_SHOWN);
+  const rest = providers.slice(PLATFORM_MARKS_SHOWN);
   return (
-    <div data-platforms className="inline-flex flex-wrap items-center justify-center gap-1.5">
-      {providers.map((provider) => (
-        <AIProviderAvatar key={provider} provider={provider} plain className="h-3.5 w-3.5" />
+    <div data-platforms className="inline-flex flex-nowrap items-center gap-1.5">
+      {shown.map((provider) => (
+        <AIProviderAvatar key={provider} provider={provider} plain className="h-3 w-3" />
       ))}
+      {rest.length > 0 && (
+        <Tooltip>
+          <TooltipTrigger
+            delay={150}
+            closeDelay={0}
+            render={
+              <button
+                type="button"
+                data-platforms-more
+                aria-label={t('morePlatformsLabel', {
+                  names: rest.map(getAIProviderDisplayName).join(', '),
+                })}
+                className="cursor-default rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              />
+            }
+          >
+            {t('morePlatforms', { count: rest.length })}
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <ul className="space-y-1">
+              {rest.map((provider) => (
+                <li key={provider} className="flex items-center gap-1.5">
+                  <AIProviderAvatar provider={provider} plain className="h-3 w-3" />
+                  {getAIProviderDisplayName(provider)}
+                </li>
+              ))}
+            </ul>
+          </TooltipContent>
+        </Tooltip>
+      )}
     </div>
   );
 }
@@ -4442,7 +4508,7 @@ function AllPromptsTab({
       </ColHead>
     ),
     platforms: (
-      <ColHead key="platforms" className="text-center" tooltip={tTips('platforms')}>
+      <ColHead key="platforms" tooltip={tTips('platforms')}>
         {tColumns('labels.platforms')}
       </ColHead>
     ),
@@ -4967,7 +5033,7 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   platforms: (
-                    <TableCell key="platforms" className="text-center">
+                    <TableCell key="platforms" className="whitespace-nowrap">
                       <PlatformMarks platforms={p.platforms} />
                     </TableCell>
                   ),

@@ -18855,6 +18855,8 @@
       "visibilityTitle": "ذُكرت في {mentioned} من {runs} إجابة ({range}) · اقتُبست في {cited} · التغطية {rate}% ({visible}/{runs} تشغيل)",
       "visibilityTitleFactor": "ذُكرت في {mentioned} من {runs} إجابة ({range}) · اقتُبست في {cited} · عامل الموضع {factor} · التغطية {rate}% ({visible}/{runs} تشغيل)",
       "viewPositions": "عرض مواضع {prompt}",
+      "morePlatforms": "+{count} أخرى",
+      "morePlatformsLabel": "يُتتبَّع أيضًا على: {names}",
       "seePositions": "عرض المواضع",
       "selectRow": "تحديد {prompt}",
       "waitForSelected": "انتظر الـ Prompts المحددة",

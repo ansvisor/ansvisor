@@ -18483,6 +18483,8 @@
       "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · coverage {rate}% ({visible}/{runs} runs)",
       "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor} · coverage {rate}% ({visible}/{runs} runs)",
       "viewPositions": "View positions for {prompt}",
+      "morePlatforms": "+{count} more",
+      "morePlatformsLabel": "Also tracked on: {names}",
       "seePositions": "See positions",
       "selectRow": "Select {prompt}",
       "waitForSelected": "Wait for the selected prompts",

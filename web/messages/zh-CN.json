@@ -18818,6 +18818,8 @@
       "visibilityTitle": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
       "visibilityTitleFactor": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 位置系数 {factor} · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
       "viewPositions": "查看{prompt}的排名位置",
+      "morePlatforms": "+{count} 个",
+      "morePlatformsLabel": "也在以下平台追踪：{names}",
       "seePositions": "查看排名位置",
       "selectRow": "选择{prompt}",
       "waitForSelected": "请等待所选 Prompt 完成",
