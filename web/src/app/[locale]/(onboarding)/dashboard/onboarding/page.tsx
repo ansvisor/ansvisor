@@ -72,6 +72,7 @@ import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-not
 import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { OnboardingPlanBadge } from '@/components/onboarding/plan-badge';
 import { SetupSteps, type SetupStepName } from '@/components/onboarding/setup-steps';
+import { SuggestionSkeleton } from '@/components/onboarding/suggestion-skeleton';
 import { TrackingPlanPanel } from '@/components/onboarding/tracking-plan-panel';
 import { InfoTip } from '@/components/settings/info-tip';
 import { setPersonProperties, track } from '@/lib/analytics';
@@ -113,7 +114,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ArrowLeft, Check, Globe, Loader2, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Check, Globe, Loader2, Plus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
@@ -1825,12 +1826,7 @@ export default function OnboardingPage() {
                 </div>
 
                 {loadingTopics ? (
-                  <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
-                    <Sparkles className="h-5 w-5 animate-pulse" />
-                    <span key={topicLoadingMsg} className="text-sm animate-in fade-in duration-500">
-                      {topicLoadingMsg}
-                    </span>
-                  </div>
+                  <SuggestionSkeleton message={topicLoadingMsg} />
                 ) : (
                   <div className="space-y-2">
                     {topicSuggestError && (
@@ -2095,15 +2091,7 @@ export default function OnboardingPage() {
             </div>
 
             {loadingCompetitors ? (
-              <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
-                <Sparkles className="h-5 w-5 animate-pulse" />
-                <span
-                  key={competitorLoadingMsg}
-                  className="text-sm animate-in fade-in duration-500"
-                >
-                  {competitorLoadingMsg}
-                </span>
-              </div>
+              <SuggestionSkeleton message={competitorLoadingMsg} />
             ) : (
               <div className="space-y-4">
                 {competitorSuggestError && (
