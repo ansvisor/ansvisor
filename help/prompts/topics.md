@@ -1,7 +1,7 @@
 ---
 title: Topics tab for prompts grouped by theme
 route: /dashboard/prompts/topics
-keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
+keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics, search console topics, google analytics topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
 updated: 2026-12-11
@@ -69,9 +69,15 @@ Admins and managers use the refresh icon for new ideas, **+** to add an idea as 
 
 ## What topic ideas look like
 
-Each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. On an online shop, at least a third are the product categories it sells. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.
+Each refresh writes up to 10 ideas. Each is a short category of one to three words, such as **Running shoes** or **Email marketing**, never a question: the questions about it become its prompts. Close variants of your topics, such as **Kids apparel** beside **Kids clothing**, don't come back either.
 
-On an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category.
+Ideas from your own data come first, each with a badge and a line saying why. AI research fills the rest of the 10.
+
+## Ideas from your own data
+
+- **Product catalog**: on an online shop with a product catalog, a category with at least three products in stock that none of your topics covers yet, with how many are in stock. Adding one creates a topic named after the category, which links it to that category.
+- **Search Console**: with Search Console connected in **Settings › Integrations**, searches that showed your site on Google at least 30 times in the last 28 days and that none of your topics or prompts covers. Up to three topics, each naming its strongest search and how often it showed your site.
+- **Google Analytics (GA4)**: with Google Analytics connected, pages of your site with at least 10 visits in the last 28 days whose subject none of your topics or prompts covers. Up to two topics, each naming its busiest page and its visits.
 
 ## New area to track
 

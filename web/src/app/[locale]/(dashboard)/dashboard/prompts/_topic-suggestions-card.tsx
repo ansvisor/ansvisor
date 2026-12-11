@@ -15,6 +15,8 @@ import {
   ChevronDown,
   ChevronRight,
   ShoppingBag,
+  SearchCheck,
+  BarChart3,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -27,6 +29,7 @@ import {
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { readWithOneRetry, type ReadFailure } from '@/lib/api-failure';
+import { cn } from '@/lib/utils';
 import { SuggestionsLoadError } from './_suggestions-load-error';
 
 interface Props {
@@ -41,6 +44,26 @@ const EXPANDED_KEY = 'aeo:topic-suggestions-expanded';
 
 /** Ideas shown before "N more suggestions": three rows of two (the owner's mockup, 2026-11-30). */
 const SHOWN = 6;
+
+/**
+ * The badge of an idea from the brand's own data (the owner's topic plan,
+ * 2026-12-11), in the colour the Suggestions tab gives the same source: the
+ * catalog cream and gold, Search Console green, GA4 orange, each with its
+ * dark-theme shade. The model's ideas have none.
+ */
+const SOURCE_BADGES = {
+  catalog: { Icon: ShoppingBag, tone: 'border-gold/35 bg-gold/12', icon: 'text-gold-foreground' },
+  gsc: {
+    Icon: SearchCheck,
+    tone: 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200',
+    icon: 'text-emerald-600 dark:text-emerald-400',
+  },
+  ga: {
+    Icon: BarChart3,
+    tone: 'border-orange-200 bg-orange-50 text-orange-900 dark:border-orange-900/60 dark:bg-orange-950/40 dark:text-orange-200',
+    icon: 'text-orange-600 dark:text-orange-400',
+  },
+} as const;
 
 export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) {
   const [suggestions, setSuggestions] = useState<TopicSuggestion[]>([]);
@@ -62,7 +85,6 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   const tManagers = useTranslations('managersOnly');
-  const tCatalog = useTranslations('prompts.topicSuggestions.catalog');
   const t = useTranslations('prompts.topicSuggestions');
   const tSuggestions = useTranslations('prompts.suggestions');
 
@@ -167,6 +189,35 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
       .finally(() => setPendingId(null));
   };
 
+  /** Why an idea is suggested, in the brand's own numbers; null for the model's. */
+  const evidence = (s: TopicSuggestion): string | null => {
+    switch (s.source) {
+      case 'catalog':
+        return s.sourceData
+          ? t('catalog.evidence', {
+              category: s.sourceData.category,
+              inStock: s.sourceData.inStock,
+            })
+          : null;
+      case 'gsc':
+        return s.sourceData
+          ? t('gsc.evidence', {
+              query: s.sourceData.query,
+              impressions: s.sourceData.impressions,
+            })
+          : null;
+      case 'ga':
+        return s.sourceData
+          ? t('ga.evidence', {
+              page: s.sourceData.title ?? s.sourceData.page,
+              sessions: s.sourceData.sessions,
+            })
+          : null;
+      default:
+        return null;
+    }
+  };
+
   const hiddenCount = Math.max(0, suggestions.length - SHOWN);
   const shown = showAll ? suggestions : suggestions.slice(0, SHOWN);
 
@@ -269,18 +320,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
             <ul className="grid sm:grid-cols-2" data-slot="topic-suggestions-grid">
               {shown.map((s) => {
                 const busy = pendingId === s.id;
-                // Why it's suggested: the catalog's evidence, then the reason.
-                const detail = [
-                  s.sourceData
-                    ? tCatalog('evidence', {
-                        category: s.sourceData.category,
-                        inStock: s.sourceData.inStock,
-                      })
-                    : null,
-                  s.reason,
-                ]
-                  .filter(Boolean)
-                  .join(' ');
+                // Why it's suggested: the data's evidence, then the reason.
+                const detail = [evidence(s), s.reason].filter(Boolean).join(' ');
+                const badge = s.source === 'llm' ? null : SOURCE_BADGES[s.source];
                 return (
                   <li
                     key={s.id}
@@ -289,15 +331,17 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <p className="text-sm leading-snug break-words">{s.name}</p>
-                        {/* A category of the brand's catalog no topic covers (AC plan P-8). */}
-                        {s.sourceData && (
+                        {/* From the brand's own data: a catalog category (AC plan P-8),
+                            Search Console searches or GA4 pages no topic covers. */}
+                        {badge && (
                           <Badge
                             variant="outline"
-                            className="gap-1.5 bg-card text-xs font-normal"
-                            title={tCatalog('tooltip')}
+                            className={cn('gap-1.5 text-xs font-normal', badge.tone)}
+                            title={t(`${s.source}.tooltip`)}
+                            data-source={s.source}
                           >
-                            <ShoppingBag className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                            {tCatalog('badge')}
+                            <badge.Icon className={cn('h-3.5 w-3.5', badge.icon)} />
+                            {t(`${s.source}.badge`)}
                           </Badge>
                         )}
                       </div>

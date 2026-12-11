@@ -5,11 +5,13 @@ import express from 'express';
  * POST /api/topics/suggestions/:brandId/refresh puts the new batch in before
  * it removes the undecided one, so a failed insert leaves the list as it was
  * rather than empty. An online store's catalog adds its categories no topic
- * covers (AC plan P-8), first. The model is a stub.
+ * covers (AC plan P-8), first, then the topics from the brand's Search
+ * Console and GA4 data (topic plan item 4). The model is a stub.
  */
 
 const generateObject = vi.fn();
 const getCatalogTopicCandidates = vi.fn();
+const getDataTopicCandidates = vi.fn();
 let db;
 
 function table(name) {
@@ -75,6 +77,8 @@ beforeEach(async () => {
   db = { inserts: [], deletes: [], insertError: null, insertErrors: [], topics: [] };
   getCatalogTopicCandidates.mockResolvedValue([]);
   vi.doMock('../lib/catalog-suggestions.js', () => ({ getCatalogTopicCandidates }));
+  getDataTopicCandidates.mockResolvedValue([]);
+  vi.doMock('../lib/topic-data-suggestions.js', () => ({ getDataTopicCandidates }));
   generateObject.mockResolvedValue({
     object: { topics: [{ name: 'Coffee subscriptions' }, { name: 'Office coffee' }] },
   });
@@ -263,5 +267,130 @@ describe('topic suggestions from the catalog (AC plan P-8)', () => {
       ['Office Coffee', 'catalog'],
       ['Coffee subscriptions', 'llm'],
     ]);
+  });
+});
+
+describe("topic suggestions from the brand's Search Console and GA4 (topic plan item 4)", () => {
+  const tents = {
+    name: 'Tents',
+    category: 'Camping > Tents',
+    categoryId: 'c-tents',
+    products: 9,
+    inStock: 7,
+  };
+  const fromSearch = {
+    name: 'Cold brew',
+    source: 'gsc',
+    query: 'cold brew ratio',
+    impressions: 1240,
+  };
+  const fromPage = {
+    name: 'Latte art',
+    source: 'ga',
+    page: '/guides/latte-art',
+    title: 'How to pour latte art',
+    sessions: 320,
+  };
+
+  it("hands them the brand's names and the catalog's, with its domain", async () => {
+    db.topics = [{ name: 'Espresso' }];
+    getCatalogTopicCandidates.mockResolvedValue([tents]);
+
+    expect((await refresh()).status).toBe(200);
+    expect(getDataTopicCandidates).toHaveBeenCalledExactlyOnceWith('b1', {
+      brandName: 'Acme',
+      language: 'en',
+      domain: undefined,
+      takenNames: ['Espresso'],
+      alsoSuggested: ['Tents'],
+    });
+  });
+
+  it("writes them after the catalog's and before the model's, each with its evidence", async () => {
+    getCatalogTopicCandidates.mockResolvedValue([tents]);
+    getDataTopicCandidates.mockResolvedValue([fromSearch, fromPage]);
+
+    expect((await refresh()).status).toBe(200);
+    expect(db.inserts[0].map((row) => [row.name, row.source])).toEqual([
+      ['Tents', 'catalog'],
+      ['Cold brew', 'gsc'],
+      ['Latte art', 'ga'],
+      ['Coffee subscriptions', 'llm'],
+      ['Office coffee', 'llm'],
+    ]);
+    expect(db.inserts[0][1]).toEqual({
+      brand_id: 'b1',
+      name: 'Cold brew',
+      source: 'gsc',
+      source_data: { query: 'cold brew ratio', impressions: 1240 },
+      status: 'new',
+    });
+    expect(db.inserts[0][2].source_data).toEqual({
+      page: '/guides/latte-art',
+      title: 'How to pour latte art',
+      sessions: 320,
+    });
+  });
+
+  it("keeps a page's evidence without a title when it had none", async () => {
+    const { title, ...untitled } = fromPage;
+    expect(title).toBeTruthy();
+    getDataTopicCandidates.mockResolvedValue([untitled]);
+
+    expect((await refresh()).status).toBe(200);
+    expect(db.inserts[0][0].source_data).toEqual({ page: '/guides/latte-art', sessions: 320 });
+  });
+
+  it("lets the measured ones take the ten, the model's filling what is left", async () => {
+    getCatalogTopicCandidates.mockResolvedValue(
+      ['Tents', 'Stoves', 'Lanterns', 'Chairs', 'Tables'].map((name, i) => ({
+        ...tents,
+        name,
+        categoryId: `c-${i}`,
+      })),
+    );
+    getDataTopicCandidates.mockResolvedValue(
+      ['Hiking', 'Camping food', 'Trail maps', 'Fishing', 'Kayaks'].map((name, i) => ({
+        ...(i < 3 ? fromSearch : fromPage),
+        name,
+      })),
+    );
+
+    expect((await refresh()).status).toBe(200);
+    const sources = db.inserts[0].map((row) => row.source);
+    expect(sources).toHaveLength(10);
+    expect(sources).not.toContain('llm');
+  });
+
+  it('drops a model idea naming one of them another way, and a topic the brand has', async () => {
+    db.topics = [{ name: 'Latte art' }];
+    getDataTopicCandidates.mockResolvedValue([fromSearch, fromPage]);
+    generateObject.mockResolvedValue({
+      object: { topics: [{ name: 'Cold brews' }, { name: 'Office coffee' }] },
+    });
+
+    expect((await refresh()).status).toBe(200);
+    expect(db.inserts[0].map((row) => [row.name, row.source])).toEqual([
+      ['Cold brew', 'gsc'],
+      ['Office coffee', 'llm'],
+    ]);
+  });
+
+  it('still adds them, without their evidence, on a database without 00525', async () => {
+    getDataTopicCandidates.mockResolvedValue([fromSearch]);
+    db.insertErrors = [
+      {
+        code: '42703',
+        message: 'column "source_data" of relation "topic_suggestions" does not exist',
+      },
+    ];
+
+    expect((await refresh()).status).toBe(200);
+    expect(db.inserts[1][0]).toEqual({
+      brand_id: 'b1',
+      name: 'Cold brew',
+      source: 'gsc',
+      status: 'new',
+    });
   });
 });

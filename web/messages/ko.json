@@ -17815,6 +17815,16 @@
         "tooltip": "제품 카탈로그 기반 추천: 아직 어떤 주제에도 포함되지 않은 재고 보유 카테고리입니다.",
         "evidence": "카탈로그의 “{category}” 카테고리 기반: 재고 {inStock, plural, other {#개}} 보유 중이며, 아직 어떤 주제에도 포함되지 않았습니다."
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Google Search Console 기반 추천: Google에서 사이트가 노출되었지만 아직 어떤 주제에도 포함되지 않은 검색어입니다.",
+        "evidence": "“{query}” 검색으로 지난 28일간 사이트가 Google에 {impressions, plural, other {#회}} 노출되었으며, 아직 어떤 주제에도 포함되지 않았습니다."
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Google Analytics (GA4) 기반 추천: 방문이 있지만 그 내용이 아직 어떤 주제에도 포함되지 않은 사이트 페이지입니다.",
+        "evidence": "“{page}” 페이지는 지난 28일간 {sessions, plural, other {#회}} 방문되었으며, 그 내용은 아직 어떤 주제에도 포함되지 않았습니다."
+      },
       "refreshed": "주제 추천을 새로 고쳤습니다",
       "refreshFailed": "새로 고치지 못했습니다",
       "added": "\"{name}\"을(를) 주제에 추가했습니다",

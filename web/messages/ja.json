@@ -17839,6 +17839,16 @@
         "tooltip": "商品カタログからの提案：在庫のある商品があり、まだどのトピックでもカバーされていないカテゴリーです。",
         "evidence": "カタログの「{category}」カテゴリーから：在庫あり {inStock, plural, other {# 件の商品}}（まだどのトピックでもカバーされていません）。"
       },
+      "gsc": {
+        "badge": "Search Console",
+        "tooltip": "Google Search Console からの提案：Google でサイトが表示され、まだどのトピックでもカバーされていない検索です。",
+        "evidence": "「{query}」の検索で、過去 28 日間にサイトが Google に {impressions, plural, other {# 回}}表示されました（まだどのトピックでもカバーされていません）。"
+      },
+      "ga": {
+        "badge": "Google Analytics (GA4)",
+        "tooltip": "Google Analytics (GA4) からの提案：訪問されているサイトのページで、その内容がまだどのトピックでもカバーされていません。",
+        "evidence": "ページ「{page}」は過去 28 日間に {sessions, plural, other {# 回}}訪問されました（その内容はまだどのトピックでもカバーされていません）。"
+      },
       "refreshed": "トピックの提案を更新しました",
       "refreshFailed": "更新できませんでした",
       "added": "「{name}」をトピックに追加しました",

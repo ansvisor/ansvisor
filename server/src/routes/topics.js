@@ -13,6 +13,8 @@ import { getLanguageName } from '../lib/languages.js';
 import { sendTopicGapToActionCenter } from '../lib/action-center/from-topic-gap.js';
 import { sendTopicOpportunityToActionCenter } from '../lib/action-center/from-topic-opportunity.js';
 import { getCatalogTopicCandidates } from '../lib/catalog-suggestions.js';
+import { getDataTopicCandidates } from '../lib/topic-data-suggestions.js';
+import { SHORT_TOPIC_RULE, formatAvoidNames, sameTopicName } from '../lib/topic-names.js';
 import {
   buyingTopicsKeepRule,
   buyingTopicsRule,
@@ -42,35 +44,10 @@ const SETUP_TOPIC_COUNT = 5;
 
 /**
  * How many topic suggestions a refresh writes at most (the owner,
- * 2026-12-11): ten, the measured ones (catalog) first, then the model's.
- * Fewer when good ideas run out.
+ * 2026-12-11): ten, the measured ones (catalog, Search Console, GA4) first,
+ * then the model's. Fewer when good ideas run out.
  */
 export const REFRESH_TOPIC_COUNT = 10;
-
-/** How many of the brand's topic names the model is told not to repeat. */
-const AVOID_NAMES_MAX = 150;
-
-/**
- * What a topic is, for both phases (the owner, 2026-12-11): a short category
- * or area, the way a person files prompts, never a question; the questions
- * are its prompts.
- */
-const SHORT_TOPIC_RULE =
-  'Each topic is a short category or area of 1-3 words, such as a product category ("Running shoes", "School uniforms") or a field ("Email marketing", "AEO"). Never a question or a sentence: the questions come later, as the topic\'s prompts.';
-
-/**
- * The names the brand already has or decided on: the model is told not to
- * suggest them again, nor a synonym or near-duplicate of them, which an exact
- * match after the fact can't catch.
- */
-function formatAvoidNames(names) {
-  const list = [...new Set((names ?? []).map((n) => String(n).trim()).filter(Boolean))].slice(
-    0,
-    AVOID_NAMES_MAX,
-  );
-  if (!list.length) return '';
-  return `\nThe brand already tracks or has decided on these topics. Do NOT suggest any of them again, nor a synonym or near-duplicate of one (for example "Kids apparel" when "Kids clothing" is listed):\n${list.map((n) => `  • ${n}`).join('\n')}\n`;
-}
 
 /**
  * Tracked-data signals for topic generation (#463 follow-up): high-volume /
@@ -327,6 +304,26 @@ router.get('/suggestions/:brandId', async (req, res) => {
 });
 
 /**
+ * What a measured topic suggestion keeps as its evidence (source_data,
+ * 00525), by its source; the model's ideas keep none. topic_suggestions.source
+ * is free text, so a new kind needs no migration.
+ *   catalog  the category, its live products and how many are in stock
+ *   gsc      the strongest uncovered query and its impressions over 28 days
+ *   ga       the busiest uncovered landing page, its title when it was read,
+ *            and its sessions over 28 days
+ */
+const TOPIC_EVIDENCE = {
+  catalog: (t) => ({
+    category: t.category,
+    categoryId: t.categoryId,
+    products: t.products,
+    inStock: t.inStock,
+  }),
+  gsc: (t) => ({ query: t.query, impressions: t.impressions }),
+  ga: (t) => ({ page: t.page, ...(t.title && { title: t.title }), sessions: t.sessions }),
+};
+
+/**
  * POST /api/topics/suggestions/:brandId/refresh
  * Generates a fresh batch with the same flow onboarding uses, then persists
  * it — excluding topics the brand already tracks and names it previously
@@ -337,6 +334,13 @@ router.get('/suggestions/:brandId', async (req, res) => {
  * covers yet, named by its own name, with that category in source_data
  * (00525). Accepting one is the same as any idea: a topic of that name,
  * which the category is then linked to by its words (topic-categories.js).
+ *
+ * The brand's connected Search Console and GA4 add theirs next
+ * (topic-data-suggestions.js): a short topic for searches with real
+ * impressions, or landing pages with visits, that no topic covers, with its
+ * strongest query or busiest page in source_data. They are named while the
+ * model researches, so a refresh takes no longer; the model's ideas fill
+ * what is left of the ten.
  */
 router.post(
   '/suggestions/:brandId/refresh',
@@ -380,30 +384,51 @@ router.post(
       ]);
       const takenNames = [...(existingTopics || []), ...(decided || [])].map((r) => r.name);
 
-      const ideas = await generateTopicIdeas({
-        ...boundedBrandSetup({
-          brandName: brand.name,
-          industry: brand.industry,
-          description: brand.description,
-          website: primaryDomain?.domain,
+      const [ideas, dataTopics] = await Promise.all([
+        generateTopicIdeas({
+          ...boundedBrandSetup({
+            brandName: brand.name,
+            industry: brand.industry,
+            description: brand.description,
+            website: primaryDomain?.domain,
+          }),
+          language: brand.language,
+          signals,
+          // Told up front, so no synonym of a topic the brand has comes back.
+          avoid: takenNames,
         }),
-        language: brand.language,
-        signals,
-        // Told up front, so no synonym of a topic the brand has comes back.
-        avoid: takenNames,
-      });
+        // [] without Search Console or GA4 data, or when no topic is missing.
+        getDataTopicCandidates(brandId, {
+          brandName: brand.name,
+          language: brand.language,
+          domain: primaryDomain?.domain,
+          takenNames,
+          alsoSuggested: catalogTopics.map((t) => t.name),
+        }),
+      ]);
 
       const taken = new Set(takenNames.map((name) => name.trim().toLowerCase()));
-      const seen = new Set();
-      // The catalog's first: measured, then the model's, ten at most.
-      const fresh = [...catalogTopics.map((t) => ({ ...t, source: 'catalog' })), ...ideas]
-        .filter((t) => {
-          const key = t.name.trim().toLowerCase();
-          if (!key || taken.has(key) || seen.has(key)) return false;
-          seen.add(key);
-          return true;
-        })
-        .slice(0, REFRESH_TOPIC_COUNT);
+      const fresh = [];
+      // The measured first (the catalog's, Search Console's, GA4's), then the
+      // model's, ten at most. A name the brand has, or the batch already holds,
+      // isn't written twice; nor is one of the same words, endings aside
+      // ("Tent" beside "Tents"), unless it is a category of the catalog's.
+      for (const t of [
+        ...catalogTopics.map((c) => ({ ...c, source: 'catalog' })),
+        ...dataTopics,
+        ...ideas,
+      ]) {
+        const key = t.name.trim().toLowerCase();
+        if (!key || taken.has(key) || fresh.some((f) => f.name.trim().toLowerCase() === key))
+          continue;
+        if (
+          t.source !== 'catalog' &&
+          [...takenNames, ...fresh.map((f) => f.name)].some((name) => sameTopicName(name, t.name))
+        )
+          continue;
+        fresh.push(t);
+        if (fresh.length === REFRESH_TOPIC_COUNT) break;
+      }
 
       // Replace the undecided batch wholesale — same behavior as prompt
       // suggestions refresh. Dismissed/added rows are never touched. The new
@@ -415,29 +440,21 @@ router.post(
           supabaseAdmin
             .from('topic_suggestions')
             .insert(
-              fresh.map((t) =>
-                t.source === 'catalog'
-                  ? {
-                      brand_id: brandId,
-                      name: t.name.trim(),
-                      source: 'catalog',
-                      ...(withSource && {
-                        source_data: {
-                          category: t.category,
-                          categoryId: t.categoryId,
-                          products: t.products,
-                          inStock: t.inStock,
-                        },
-                      }),
-                      status: 'new',
-                    }
-                  : { brand_id: brandId, name: t.name.trim(), source: 'llm', status: 'new' },
-              ),
+              fresh.map((t) => {
+                const evidence = TOPIC_EVIDENCE[t.source];
+                return {
+                  brand_id: brandId,
+                  name: t.name.trim(),
+                  source: evidence ? t.source : 'llm',
+                  ...(withSource && evidence && { source_data: evidence(t) }),
+                  status: 'new',
+                };
+              }),
             )
             .select();
         let { data, error } = await insert(true);
         // A database without 00525 has no topic_suggestions.source_data: the
-        // catalog's topics go in without their category rather than not at all.
+        // measured topics go in without their evidence rather than not at all.
         if (
           ['42703', 'PGRST204'].includes(error?.code) &&
           String(error.message ?? '').includes('source_data')
