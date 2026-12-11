@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "免费试用 · 剩余 {days, plural, other {# 天}} · 正在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。",
     "bannerWarn": "您的免费试用将在 {days, plural, other {# 天}}后（{date}）结束。开始方案即可继续跟踪。",
-    "bannerSaved": "卡片已保存 · Starter 将于 {date} 开始。在此之前，试用将跟踪 {prompts} 个 Prompt。",
+    "bannerSaved": "卡片已保存 · 您的方案将于 {date} 开始。在此之前，试用将跟踪 {prompts} 个 Prompt。",
     "askAdmin": "如需开始方案，请联系工作区管理员。",
     "startPlan": "开始您的方案",
     "dialogTitle": "开始您的方案",
@@ -260,14 +260,14 @@
     "today": "您今天需支付 ${amount}。",
     "todayOffer": "您今天需支付 ${amount}：首月享 5 折优惠（之后每月 ${full}）。",
     "startNow": "开始 {plan} · 今天支付 ${amount}",
-    "saveCard": "仅保存卡片：试用结束后开始 Starter",
+    "saveCard": "仅保存卡片：试用结束后开始 {plan}",
     "working": "请稍候…",
     "failed": "出了点问题。请稍后重试。",
     "paymentFailed": "付款未成功。您的试用将继续；请换一张卡重试。",
     "limitHow": "您的免费试用最多跟踪 {prompts} 个 Prompt。如需跟踪此 Prompt，请暂停一个不太需要的 Prompt，或今天就开始您的方案。",
     "result": {
       "started": "您的方案已开始，其额度已开放。",
-      "saved": "卡片已保存。试用结束后将开始 Starter。",
+      "saved": "卡片已保存。试用结束后将开始您的方案。",
       "payment_failed": "您的卡片已保存，但付款未成功。您的试用将继续。"
     }
   },

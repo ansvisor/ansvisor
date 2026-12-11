@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Essai gratuit · {days, plural, one {# jour restant} other {# jours restants}} · suivi de {prompts} Prompts sur {engines, select, aio {ChatGPT, Gemini et Google AI Overviews} other {ChatGPT et Gemini}}.",
     "bannerWarn": "Votre essai gratuit se termine dans {days, plural, one {# jour} other {# jours}} ({date}). Démarrez votre forfait pour continuer le suivi.",
-    "bannerSaved": "Carte enregistrée · Starter démarre le {date}. D'ici là, l'essai suit {prompts} Prompts.",
+    "bannerSaved": "Carte enregistrée · votre forfait démarre le {date}. D'ici là, l'essai suit {prompts} Prompts.",
     "askAdmin": "Pour démarrer le forfait, demandez à un Administrateur de votre espace de travail.",
     "startPlan": "Démarrer votre forfait",
     "dialogTitle": "Démarrer votre forfait",
@@ -260,14 +260,14 @@
     "today": "Vous payez ${amount} aujourd'hui.",
     "todayOffer": "Vous payez ${amount} aujourd'hui : votre premier mois est à -50 % (puis ${full} par mois).",
     "startNow": "Démarrer {plan} · ${amount} aujourd'hui",
-    "saveCard": "Enregistrer simplement une carte : Starter démarre à la fin de l'essai",
+    "saveCard": "Enregistrer simplement une carte : {plan} démarre à la fin de l'essai",
     "working": "Un instant…",
     "failed": "Une erreur s'est produite. Réessayez dans un instant.",
     "paymentFailed": "Le paiement n'a pas abouti. Votre essai continue ; essayez une autre carte.",
     "limitHow": "Votre essai gratuit suit jusqu'à {prompts} Prompts. Pour suivre celui-ci, mettez en pause un Prompt moins utile ou démarrez votre forfait dès aujourd'hui.",
     "result": {
       "started": "Votre forfait a démarré. Ses limites sont débloquées.",
-      "saved": "Carte enregistrée. Starter démarre à la fin de votre essai.",
+      "saved": "Carte enregistrée. Votre forfait démarre à la fin de votre essai.",
       "payment_failed": "Votre carte a été enregistrée, mais le paiement n'a pas abouti. Votre essai continue."
     }
   },

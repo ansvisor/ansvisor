@@ -12,6 +12,7 @@ import {
   noCardTrialDailyCap,
   noCardTrialOn,
   noCardTrialRefusal,
+  updatedSubscriptionPlan,
   utcDayStart,
   type NoCardTrialDb,
 } from './no-card-trial';
@@ -138,6 +139,33 @@ describe('noCardSubscriptionParams', () => {
       metadata: { organization_id: 'org1', plan_id: 'starter', [NO_CARD_METADATA_KEY]: 'true' },
     });
     expect(params).not.toHaveProperty('default_payment_method');
+  });
+});
+
+describe('updatedSubscriptionPlan', () => {
+  const noCard = { plan_id: 'growth', [NO_CARD_METADATA_KEY]: 'true' };
+
+  it('leaves a trial without a card on its own plan while it trials, a card saved for Growth or not', () => {
+    expect(updatedSubscriptionPlan({ status: 'trialing', metadata: noCard })).toBeNull();
+  });
+
+  it('gives the plan saved for once that trial ends, paid or not', () => {
+    expect(updatedSubscriptionPlan({ status: 'active', metadata: noCard })).toBe('growth');
+    expect(updatedSubscriptionPlan({ status: 'past_due', metadata: noCard })).toBe('growth');
+  });
+
+  it("gives any other subscription its metadata's plan, trialing included", () => {
+    expect(updatedSubscriptionPlan({ status: 'trialing', metadata: { plan_id: 'growth' } })).toBe(
+      'growth',
+    );
+    // A trial started now: its flag is cleared as the plan starts.
+    expect(
+      updatedSubscriptionPlan({
+        status: 'active',
+        metadata: { plan_id: 'starter', [NO_CARD_METADATA_KEY]: '' },
+      }),
+    ).toBe('starter');
+    expect(updatedSubscriptionPlan({ status: 'active', metadata: {} })).toBeNull();
   });
 });
 

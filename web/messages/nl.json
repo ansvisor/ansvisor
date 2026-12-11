@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Gratis proefperiode · nog {days, plural, one {# dag} other {# dagen}} · {prompts} Prompts gevolgd op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}.",
     "bannerWarn": "Uw gratis proefperiode eindigt over {days, plural, one {# dag} other {# dagen}} ({date}). Start uw abonnement om te blijven volgen.",
-    "bannerSaved": "Betaalkaart opgeslagen · Starter begint op {date}. Tot dan volgt de proefperiode {prompts} Prompts.",
+    "bannerSaved": "Betaalkaart opgeslagen · uw abonnement begint op {date}. Tot dan volgt de proefperiode {prompts} Prompts.",
     "askAdmin": "Vraag een Beheerder van uw werkruimte om het abonnement te starten.",
     "startPlan": "Uw abonnement starten",
     "dialogTitle": "Uw abonnement starten",
@@ -260,14 +260,14 @@
     "today": "U betaalt vandaag ${amount}.",
     "todayOffer": "U betaalt vandaag ${amount}: u krijgt 50% korting op uw eerste maand (daarna ${full} per maand).",
     "startNow": "{plan} starten · vandaag ${amount}",
-    "saveCard": "Alleen een betaalkaart opslaan: Starter begint wanneer de proefperiode afloopt",
+    "saveCard": "Alleen een betaalkaart opslaan: {plan} begint wanneer de proefperiode afloopt",
     "working": "Een ogenblik…",
     "failed": "Er ging iets mis. Probeer het zo opnieuw.",
     "paymentFailed": "De betaling is niet gelukt. Uw proefperiode loopt door; probeer een andere betaalkaart.",
     "limitHow": "Uw gratis proefperiode volgt maximaal {prompts} Prompts. Om deze te volgen, pauzeert u een Prompt die u minder nodig hebt of start u vandaag uw abonnement.",
     "result": {
       "started": "Uw abonnement is gestart. De limieten zijn vrijgegeven.",
-      "saved": "Betaalkaart opgeslagen. Starter begint wanneer uw proefperiode afloopt.",
+      "saved": "Betaalkaart opgeslagen. Uw abonnement begint wanneer uw proefperiode afloopt.",
       "payment_failed": "Uw betaalkaart is opgeslagen, maar de betaling is niet gelukt. Uw proefperiode loopt door."
     }
   },

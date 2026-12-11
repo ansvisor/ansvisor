@@ -140,10 +140,17 @@ export async function GET() {
 
     const item = planItemOf(sub.items.data);
     const price = item?.price;
+    // A free trial without a card (00582) whose card was saved for another
+    // plan: Stripe's price is that plan's, which starts when the trial ends,
+    // so it's named with its price. The trial keeps its own limits till then.
+    const savedFor =
+      org.trial_without_card === true && sub.status === 'trialing'
+        ? sub.metadata?.plan_id
+        : undefined;
 
     return NextResponse.json({
       addOns: addOnsOf(org),
-      planId: org.plan ?? 'starter',
+      planId: savedFor || (org.plan ?? 'starter'),
       status: sub.status,
       currentPeriodEnd: periodEndIso(sub),
       cancelAtPeriodEnd: sub.cancel_at_period_end,

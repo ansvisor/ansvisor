@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "무료 체험 · {days, plural, other {#일}} 남음 · {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개 추적 중",
     "bannerWarn": "무료 체험이 {days, plural, other {#일}} 후({date})에 종료됩니다. 계속 추적하려면 플랜을 시작하세요.",
-    "bannerSaved": "카드 저장됨 · Starter는 {date}에 시작됩니다. 그때까지 체험에서 Prompt {prompts}개를 추적합니다.",
+    "bannerSaved": "카드 저장됨 · 플랜은 {date}에 시작됩니다. 그때까지 체험에서 Prompt {prompts}개를 추적합니다.",
     "askAdmin": "플랜을 시작하려면 워크스페이스 관리자에게 문의하세요.",
     "startPlan": "플랜 시작하기",
     "dialogTitle": "플랜 시작하기",
@@ -260,14 +260,14 @@
     "today": "오늘 결제 금액: ${amount}",
     "todayOffer": "오늘 결제 금액: ${amount}. 첫 달 50% 할인(이후 월 ${full}).",
     "startNow": "{plan} 시작하기 · 오늘 ${amount}",
-    "saveCard": "카드만 저장: 체험이 끝나면 Starter가 시작됩니다",
+    "saveCard": "카드만 저장: 체험이 끝나면 {plan} 플랜이 시작됩니다",
     "working": "잠시만 기다려 주세요…",
     "failed": "문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     "paymentFailed": "결제가 처리되지 않았습니다. 체험은 계속됩니다. 다른 카드로 시도해 주세요.",
     "limitHow": "무료 체험에서는 Prompt를 최대 {prompts}개까지 추적합니다. 이 Prompt를 추적하려면 덜 필요한 Prompt를 일시 중지하거나 오늘 플랜을 시작하세요.",
     "result": {
       "started": "플랜이 시작되었습니다. 한도가 열렸습니다.",
-      "saved": "카드가 저장되었습니다. 체험이 끝나면 Starter가 시작됩니다.",
+      "saved": "카드가 저장되었습니다. 체험이 끝나면 플랜이 시작됩니다.",
       "payment_failed": "카드는 저장되었지만 결제가 처리되지 않았습니다. 체험은 계속됩니다."
     }
   },

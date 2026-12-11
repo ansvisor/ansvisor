@@ -242,7 +242,7 @@
   "noCardTrial": {
     "banner": "Bezpłatny okres próbny · {days, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}} · śledzenie {prompts} Promptów w {engines, select, aio {ChatGPT, Gemini i Google AI Overviews} other {ChatGPT i Gemini}}.",
     "bannerWarn": "Twój bezpłatny okres próbny kończy się za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} ({date}). Uruchom swój plan, aby nadal śledzić.",
-    "bannerSaved": "Karta zapisana · Starter zaczyna się {date}. Do tego czasu okres próbny śledzi {prompts} Promptów.",
+    "bannerSaved": "Karta zapisana · Twój plan zaczyna się {date}. Do tego czasu okres próbny śledzi {prompts} Promptów.",
     "askAdmin": "Aby uruchomić plan, poproś Administratora swojego obszaru roboczego.",
     "startPlan": "Uruchom swój plan",
     "dialogTitle": "Uruchom swój plan",
@@ -260,14 +260,14 @@
     "today": "Dziś płacisz ${amount}.",
     "todayOffer": "Dziś płacisz ${amount}: pierwszy miesiąc jest 50% tańszy (potem ${full} miesięcznie).",
     "startNow": "Uruchom {plan} · dziś ${amount}",
-    "saveCard": "Tylko zapisz kartę: Starter zacznie się po zakończeniu okresu próbnego",
+    "saveCard": "Tylko zapisz kartę: {plan} zacznie się po zakończeniu okresu próbnego",
     "working": "Chwileczkę…",
     "failed": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
     "paymentFailed": "Płatność nie przeszła. Twój okres próbny trwa dalej; spróbuj innej karty.",
     "limitHow": "Twój bezpłatny okres próbny śledzi maksymalnie {prompts} Promptów. Aby śledzić ten Prompt, wstrzymaj inny, którego potrzebujesz mniej, lub uruchom swój plan już dziś.",
     "result": {
       "started": "Twój plan został uruchomiony. Jego limity są odblokowane.",
-      "saved": "Karta zapisana. Starter zacznie się po zakończeniu okresu próbnego.",
+      "saved": "Karta zapisana. Twój plan zacznie się po zakończeniu okresu próbnego.",
       "payment_failed": "Twoja karta została zapisana, ale płatność nie przeszła. Twój okres próbny trwa dalej."
     }
   },
