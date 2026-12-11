@@ -6,7 +6,6 @@ import { ArrowRight, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
-import { EstimateRange } from '@/components/prompts/volume-estimate';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
 import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
@@ -23,7 +22,6 @@ import { trendLines } from '@/lib/insights-trend';
 import { numberFormat } from '@/lib/number-format';
 import { FIRST_MOVES_OPEN, isCardHidden } from '@/lib/user-brand-state';
 import { cn } from '@/lib/utils';
-import { guessedVolumeEstimate } from '@/lib/volume-estimate';
 import { SummaryLine } from './_summary-line';
 import { useWriteTopicContent } from './_use-write-content';
 
@@ -508,13 +506,6 @@ export function FirstMovesBand({
       };
     }
     const { item } = move;
-    const volume = item.volume !== null && (
-      <EstimateRange
-        estimate={guessedVolumeEstimate(item.volume, null)}
-        kind={item.kind === 'topic' ? 'total' : 'prompt'}
-        perMonth
-      />
-    );
     const standing =
       item.standing.kind === 'competitor'
         ? item.standing.name
@@ -523,10 +514,12 @@ export function FirstMovesBand({
         : item.standing.kind === 'you'
           ? tOpportunities('youLead')
           : null;
+    // No search volume here: guessed for a new brand, it can read absurdly
+    // high (owner, 12 Dec 2026). Opportunities still shows it.
     const why = (
       item.kind === 'topic'
-        ? [t('untracked', { count: item.suggestionIds.length }), volume, standing]
-        : [volume, tOpportunities('notTracked')]
+        ? [t('untracked', { count: item.suggestionIds.length }), standing]
+        : [tOpportunities('notTracked')]
     ).filter(Boolean);
     return {
       title:
@@ -608,7 +601,13 @@ export function FirstMovesBand({
       {moves.length > 0 && (
         <div
           data-slot="first-moves-list"
-          className="min-w-0 border-t px-4 py-3 sm:px-5 min-[1100px]:border-t-0 min-[1100px]:border-s"
+          className={cn(
+            'min-w-0 border-t px-4 py-3 sm:px-5 min-[1100px]:border-t-0 min-[1100px]:border-s',
+            // One move sits in the middle of its column, not at the top with
+            // the goal's height empty under it (owner, 12 Dec 2026).
+            moves.length === 1 &&
+              'min-[1100px]:flex min-[1100px]:flex-col min-[1100px]:justify-center',
+          )}
         >
           <div
             className={cn(

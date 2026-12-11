@@ -163,6 +163,9 @@ export function SummaryLine({
     );
   }
 
+  // With nothing moved to show (a first measurement) the note leads, Ask why
+  // and Copy after it, not pushed to the right, where it wrapped oddly in the
+  // band's narrow column (owner, 12 Dec 2026).
   return (
     <section
       aria-label={t('label')}
@@ -171,7 +174,7 @@ export function SummaryLine({
     >
       {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
       {factNodes}
-      <span className="flex-1" />
+      {shown.length > 0 && <span className="flex-1" />}
       {contextNode}
       {askWhy}
       {copyButton}

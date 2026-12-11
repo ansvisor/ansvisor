@@ -984,6 +984,9 @@ describe('what to do first', () => {
     expect(moves()[1].textContent).toContain('You 0.6 · Profound 60.0 · your biggest topic gap');
     expect(moves()[2].textContent).toContain('Track the “AI Citations” prompts');
     expect(moves()[2].textContent).toContain("2 prompts you don't track");
+    // No search volume on the move: guessed for a new brand, it can read
+    // absurdly high (owner, 12 Dec 2026).
+    expect(moves()[2].textContent).not.toContain('/mo');
     expect(action('firstMovesPlan')!.textContent).toBe('Build my plan');
     expect(action('firstMovesContent')!.textContent).toBe('Create content');
     expect(action('firstMovesTrack')!.textContent).toBe('Review & track');
@@ -1024,6 +1027,28 @@ describe('what to do first', () => {
     actions.getInsightsData.mockResolvedValue(withFirstMoves());
     await render();
     expect(moves().map((move) => move.getAttribute('data-move'))).toEqual(['platform']);
+  });
+
+  describe('a single move', () => {
+    const list = () => container.querySelector('[data-slot="first-moves-list"]')!;
+
+    it('sits in the middle of its column, not at the top (owner, 12 Dec 2026)', async () => {
+      chatPanel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(moves()).toHaveLength(1);
+      expect(list().className).toContain('min-[1100px]:justify-center');
+    });
+
+    it('but two moves stay at the top', async () => {
+      role = 'manager';
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      const onHandled = opportunitiesCard.props!.onHandled as (ids: string[]) => void;
+      await act(async () => onHandled(['a', 'b']));
+      expect(moves()).toHaveLength(2);
+      expect(list().className).not.toContain('justify-center');
+    });
   });
 
   it('at #1 is to stay #1, with how far behind the nearest rival is', async () => {
