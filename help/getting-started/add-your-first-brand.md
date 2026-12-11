@@ -45,9 +45,9 @@ Not ready to add a card? Under the plans, select **Explore a sample brand first 
 
 On the sample brand, a dark band across the top, with a gold dot like ansvisor.com's, says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead.
 
-## The preview beside the steps
+## The preview behind the steps
 
-Next to the setup steps, a preview of your dashboard fills in as you go: your brand, topics and competitors. In its menu, **Prompts** is marked the same way as the page you're on in the real menu. That's where the wizard takes you when you finish.
+Behind the setup card, a blurred preview of your dashboard fills in as you go: your brand, topics and competitors. It has the same menu and page layout as the app. In its menu, **Prompts** is marked the same way as the page you're on in the real menu. That's where the wizard takes you when you finish.
 
 ## Step 1: Brand basics
 

@@ -54,7 +54,14 @@ import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
-import { NAV_ACTIVE, NAV_GROUP_TITLE, NAV_HOVER } from './nav-item-classes';
+import {
+  MENU_BOTTOM_BUTTON as BOTTOM_BUTTON,
+  NAV_ACTIVE,
+  NAV_GROUP_HINT,
+  NAV_GROUP_TITLE,
+  NAV_HOVER,
+  NAV_ITEM,
+} from './nav-item-classes';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
 /**
@@ -71,10 +78,6 @@ function isEditorDraftPath(pathname: string) {
     pathname.length > CONTENT_EDITOR_PATH.length + 1
   );
 }
-
-/** The bottom row's buttons (collapse, theme, pin): the menu items' gray, not the button's black. */
-const BOTTOM_BUTTON =
-  'h-8 w-8 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
 
 /**
  * The menu's viewport. Its edges fade out where items are hidden above or
@@ -452,7 +455,7 @@ export function Sidebar() {
                     {group.title && !compact && getDashboardNavGroupHint(group.title, t) && (
                       <div
                         data-nav-group-hint={group.title}
-                        className="mb-1.5 px-2 text-[11px] leading-4 text-muted-foreground"
+                        className={cn('mb-1.5 px-2', NAV_GROUP_HINT)}
                       >
                         {getDashboardNavGroupHint(group.title, t)}
                       </div>
@@ -538,7 +541,7 @@ export function Sidebar() {
                         const content = (
                           <span
                             className={cn(
-                              'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
+                              NAV_ITEM,
                               isActive ? NAV_ACTIVE : cn('text-muted-foreground', NAV_HOVER),
                               compact && 'justify-center',
                               iconName && 'relative',
