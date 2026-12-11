@@ -17605,6 +17605,7 @@
       "opportunityLevelTip": "Niveau d'opportunité issu du volume IA estimé : Élevé = {high}+/mois, Moyen = {min}–{high}/mois. Une estimation à faible confiance n'obtient aucun niveau par elle-même.",
       "analyzing": "Analyse...",
       "analyzingProgress": "Analyse {done}/{total}...",
+      "cellAnalyzingHint": "Le volume et la concurrence s'affichent dès que l'analyse atteint ce Prompt.",
       "analysesLeft": "{remaining}/{limit} analyses restantes",
       "refreshing": "Actualisation...",
       "refresh": "Actualiser les volumes",

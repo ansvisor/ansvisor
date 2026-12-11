@@ -1850,6 +1850,29 @@ describe('the prompts missing volume and competition', () => {
     expect(analyzeButton()).toBeNull();
   });
 
+  it('shows the cells it is filling in as on their way, not a dash, while it runs', async () => {
+    withPrompts([prompt, second], { volumes: [analyzed] });
+    volumes.startPromptVolumeAnalysis.mockReturnValue(new Promise(() => {}));
+    await render(false);
+    expect(cellOf(second, 'Volume').textContent).toBe('—');
+    expect(container.querySelector('[data-volume-analyzing]')).toBeNull();
+
+    await act(async () => analyzeButton()!.click());
+    const volume = cellOf(second, 'Volume').querySelector('[data-volume-analyzing]');
+    expect(volume?.textContent).toBe('Analyzing...');
+    expect(volume?.getAttribute('title')).toBe(
+      'Volume and competition fill in as the analysis reaches this prompt.',
+    );
+    expect(
+      cellOf(second, 'Competition').querySelector(
+        '[data-volume-analyzing][aria-label="Analyzing..."]',
+      ),
+    ).not.toBeNull();
+    // A prompt with its volume keeps it.
+    expect(cellOf(prompt, 'Volume').querySelector('[data-volume-analyzing]')).toBeNull();
+    expect(cellOf(prompt, 'Competition').querySelector('[data-volume-analyzing]')).toBeNull();
+  });
+
   it('offers no Analyze to a member, or once the month’s analyses are used up', async () => {
     role.canManage = false;
     await render(false);
