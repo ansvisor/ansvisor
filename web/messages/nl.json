@@ -17592,6 +17592,7 @@
       "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau.",
       "analyzing": "Analyseren...",
       "analyzingProgress": "Analyseren {done}/{total}...",
+      "cellAnalyzingHint": "Volume en concurrentie verschijnen zodra de analyse deze Prompt bereikt.",
       "analysesLeft": "Nog {remaining}/{limit} analyses",
       "refreshing": "Vernieuwen...",
       "refresh": "Volumes vernieuwen",

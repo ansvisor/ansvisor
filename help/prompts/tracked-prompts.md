@@ -67,7 +67,7 @@ Each prompt is asked once a day on each platform and location. A run started lat
 
 ## Rows without figures
 
-When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. Those prompts are tracked as usual; only these two columns wait for a volume check. Admins and managers click **Analyze** to run it. A new brand's first check starts by itself and shows its progress there instead.
+When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. They are tracked as usual; only these columns wait for a volume check: **Analyze**, for admins and managers, or a new brand's first check. While it runs, their cells say **Analyzing...** until the figures arrive.
 
 A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
 

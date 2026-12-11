@@ -17591,6 +17591,7 @@
       "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。",
       "analyzing": "分析中...",
       "analyzingProgress": "分析中 {done}/{total}...",
+      "cellAnalyzingHint": "分析がこのPromptに到達すると、ボリュームと競合度が表示されます。",
       "analysesLeft": "残り分析 {remaining}/{limit}回",
       "refreshing": "更新中...",
       "refresh": "ボリュームを更新",

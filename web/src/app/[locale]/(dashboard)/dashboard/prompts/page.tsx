@@ -2473,6 +2473,7 @@ export default function PromptsPage() {
                   improvingRead?.brandId === activeBrandId ? improvingRead.byPrompt : NO_IMPROVING
                 }
                 volumesPending={volumesState === 'loading'}
+                volumesAnalyzing={analyzing}
                 // Location, in the table's filter row: for a brand tracked in more than one.
                 // Until the brand's locations are read, a brand whose prompts
                 // track more than one keeps the filter's place.
@@ -3369,6 +3370,7 @@ function AllPromptsTab({
   onTableViewsChange,
   improvingSeed,
   volumesPending,
+  volumesAnalyzing = false,
   locationFilter,
   notices,
   trackNow,
@@ -3417,6 +3419,11 @@ function AllPromptsTab({
   improvingSeed: Record<string, ImprovingAction>;
   /** The volumes aren't in yet: Volume and Competition wait in their cells. */
   volumesPending: boolean;
+  /**
+   * A volume analysis is running (Analyze, or a new brand's first check):
+   * the cells it is filling in say their figures are on their way.
+   */
+  volumesAnalyzing?: boolean;
   /** The page's Location filter, in the filter row; null when there is one location. */
   locationFilter?: React.ReactNode;
   /**
@@ -3464,6 +3471,11 @@ function AllPromptsTab({
   const tManagers = useTranslations('managersOnly');
   const failureToast = useFailureToast();
   const tPrompts = useTranslations('prompts');
+  const tVolumes = useTranslations('prompts.volumeInsights');
+  // The active prompts a running analysis is filling in: their Volume and
+  // Competition cells say the figures are on their way, not a dash.
+  const volumeOnItsWay = (p: Prompt) =>
+    volumesAnalyzing && p.isActive && !volumeByPromptId.has(p.id);
   // One tooltip for every prompt and topic the table cuts short.
   const fullText = useMemo(() => createClampedTextHandle(), []);
   const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
@@ -5028,6 +5040,15 @@ function AllPromptsTab({
                           handle={volumeNote}
                           className="text-sm font-semibold"
                         />
+                      ) : volumeOnItsWay(p) ? (
+                        <span
+                          data-volume-analyzing
+                          title={tVolumes('cellAnalyzingHint')}
+                          className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+                        >
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          {tVolumes('analyzing')}
+                        </span>
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
@@ -5038,6 +5059,19 @@ function AllPromptsTab({
                       <div className="flex justify-center">
                         {volumesPending ? (
                           <Skeleton data-volume-pending className="h-4 w-10" />
+                        ) : !vol && volumeOnItsWay(p) ? (
+                          // Empty bars, pulsing: the figure is on its way.
+                          <div
+                            data-volume-analyzing
+                            role="img"
+                            aria-label={tVolumes('analyzing')}
+                            title={tVolumes('cellAnalyzingHint')}
+                            className="inline-flex animate-pulse items-center gap-0.5"
+                          >
+                            {Array.from({ length: 5 }, (_, i) => (
+                              <div key={i} className="h-4 w-1 rounded-sm bg-muted-foreground/25" />
+                            ))}
+                          </div>
                         ) : (
                           <CompetitionBars
                             index={vol?.competitionIndex ?? null}

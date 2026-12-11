@@ -17602,6 +17602,7 @@
       "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe.",
       "analyzing": "Analyse läuft...",
       "analyzingProgress": "Analyse {done}/{total}...",
+      "cellAnalyzingHint": "Volumen und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
       "analysesLeft": "{remaining}/{limit} Analysen übrig",
       "refreshing": "Wird aktualisiert...",
       "refresh": "Volumen aktualisieren",
