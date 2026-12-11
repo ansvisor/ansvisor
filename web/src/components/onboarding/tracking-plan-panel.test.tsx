@@ -73,6 +73,19 @@ describe('TrackingPlanPanel', () => {
     unmount();
   });
 
+  it('turns the prompt count amber past the plan’s room (owner, 12 Dec 2026)', () => {
+    const value = (container: HTMLElement) =>
+      row(container, 'prompts').querySelector('span:last-child')!;
+    const within = render({ prompts: 25 });
+    expect(value(within.container).textContent).toBe('25 of 25');
+    expect(value(within.container).className).not.toContain('amber');
+    within.unmount();
+    const over = render({ prompts: 27 });
+    expect(value(over.container).textContent).toBe('27 of 25');
+    expect(value(over.container).className).toContain('text-amber-700 dark:text-amber-400');
+    over.unmount();
+  });
+
   it('is ready on the last step, with the competitors picked', () => {
     const { container, unmount } = render({ step: 5, competitors: 4 });
     expect(container.textContent).toContain('Ready');
