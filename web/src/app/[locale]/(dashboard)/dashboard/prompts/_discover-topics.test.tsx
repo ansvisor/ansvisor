@@ -101,6 +101,11 @@ function Harness({ ready = true }: { ready?: boolean }) {
   return <DiscoverTopicsCard brandId="b1" ideas={ideas} onAdded={onAdded} />;
 }
 
+function NotAllowed() {
+  const ideas = useTopicIdeas('b1', false, true);
+  return <DiscoverTopicsCard brandId="b1" ideas={ideas} />;
+}
+
 async function render(ideas = TEN, ready = true) {
   actions.getTopicSuggestions.mockResolvedValue({ ok: true, suggestions: ideas });
   await act(async () => {
@@ -117,6 +122,8 @@ async function render(ideas = TEN, ready = true) {
 }
 
 const card = () => container.querySelector('[data-slot="discover-topics"]');
+const findTopics = () =>
+  container.querySelector<HTMLButtonElement>('[data-action="discover.findTopics"]');
 const ideaNames = () =>
   [...container.querySelectorAll('[data-discover-idea] p.font-semibold')].map((p) => p.textContent);
 const button = (text: string) =>
@@ -196,15 +203,44 @@ describe('DiscoverTopicsCard', () => {
     expect(ga.textContent).toContain('Your page “/guides/latte-art” had 320 visits');
   });
 
-  it('reads the ideas only once the prompt list has its own', async () => {
+  it('reads the ideas only once the prompt list has its own, its frame in place meanwhile', async () => {
     await render(TEN, false);
     expect(actions.getTopicSuggestions).not.toHaveBeenCalled();
+    // The frame holds the card's place, so it never drops in late and moves
+    // the list below (owner, 11 Dec 2026).
+    expect(card()?.getAttribute('data-state')).toBe('loading');
+    expect(card()?.getAttribute('aria-busy')).toBe('true');
+    expect(card()?.querySelectorAll('li [data-slot="skeleton"]').length).toBeGreaterThan(0);
+    expect(findTopics()?.disabled).toBe(true);
+  });
+
+  it('is a slim line with Find New Topics without ideas, and finds new ones', async () => {
+    await render([]);
+    expect(card()?.getAttribute('data-state')).toBe('slim');
+    expect(card()?.textContent).toContain("Find topics your prompts don't cover yet.");
+    actions.refreshTopicSuggestions.mockResolvedValue(TEN);
+    await click(findTopics());
+    expect(actions.refreshTopicSuggestions).toHaveBeenCalledWith('b1');
+    expect(card()?.getAttribute('data-state')).toBeNull();
+    expect(ideaNames()).toHaveLength(2);
+  });
+
+  it('shows nothing to someone the ideas are not for', async () => {
+    actions.getTopicSuggestions.mockResolvedValue({ ok: true, suggestions: TEN });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <NotAllowed />
+        </NextIntlClientProvider>,
+      );
+    });
     expect(card()).toBeNull();
   });
 
-  it('shows nothing without ideas', async () => {
-    await render([]);
-    expect(card()).toBeNull();
+  it('labels Find New Topics, in place of the old ↻', async () => {
+    await render();
+    expect(findTopics()?.title).toBe('Get new topic ideas');
+    expect(card()?.querySelector('button[aria-label="Get new topic ideas"]')).toBeNull();
   });
 
   it('writes five prompts, all ticked with the buying ones marked, and Cancel saves nothing', async () => {
@@ -278,7 +314,8 @@ describe('DiscoverTopicsCard', () => {
     await click(
       container.querySelector('[data-slot="discover-topics"] button[aria-label^="Hide"]'),
     );
-    expect(card()).toBeNull();
+    expect(card()?.getAttribute('data-state')).toBe('slim');
+    expect(ideaNames()).toEqual([]);
     expect(localStorage.getItem('aeo:discover-topics-hidden:b1')).toBe('1');
   });
 

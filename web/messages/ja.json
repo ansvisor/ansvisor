@@ -17862,10 +17862,7 @@
       "noMatch": "このフィルターに一致する提案はありません。",
       "impressions": "月{impressions}回表示",
       "dismissOne": "提案を却下",
-      "newSuggestionsTitle": "新しいPromptの提案を取得",
-      "newTopics": "新しいトピック",
-      "newTopicsTitle": "新しいトピックの提案を取得",
-      "findingTopics": "トピックを探しています…"
+      "newSuggestionsTitle": "新しいPromptの提案を取得"
     },
     "discover": {
       "title": "新しい領域を見つける",
@@ -17874,7 +17871,9 @@
       "refreshing": "トピックを探しています…",
       "refreshFailed": "新しいトピックのアイデアを取得できませんでした。もう一度お試しください。",
       "noneFound": "現在、新しいトピックのアイデアはありません。後でもう一度お試しください。",
-      "hide": "非表示。「新しいトピック」で再表示されます。",
+      "find": "新しいトピックを探す",
+      "slim": "Promptがまだカバーしていないトピックを見つけます。",
+      "hide": "アイデアを非表示。「新しいトピックを探す」で再表示されます。",
       "fromCatalog": "カタログから",
       "catalogTitle": "在庫のある商品があり、まだどのトピックにも含まれていないカタログのカテゴリです。",
       "fromResearch": "AIリサーチ",

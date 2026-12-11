@@ -17857,10 +17857,7 @@
       "noMatch": "Żadne sugestie nie pasują do tego filtra.",
       "impressions": "{impressions} wyśw./mies.",
       "dismissOne": "Odrzuć sugestię",
-      "newSuggestionsTitle": "Pobierz nowe sugestie promptów",
-      "newTopics": "Nowe tematy",
-      "newTopicsTitle": "Pobierz nowe sugestie tematów",
-      "findingTopics": "Szukanie tematów…"
+      "newSuggestionsTitle": "Pobierz nowe sugestie promptów"
     },
     "discover": {
       "title": "Odkryj nowe obszary",
@@ -17869,7 +17866,9 @@
       "refreshing": "Szukanie tematów…",
       "refreshFailed": "Nie udało się pobrać nowych pomysłów na tematy. Spróbuj ponownie.",
       "noneFound": "Teraz brak nowych pomysłów na tematy. Spróbuj później.",
-      "hide": "Ukryj. Nowe tematy przywróci kartę.",
+      "find": "Znajdź nowe tematy",
+      "slim": "Znajdź tematy, których Twoje prompty jeszcze nie obejmują.",
+      "hide": "Ukryj pomysły. Znajdź nowe tematy przywróci je.",
       "fromCatalog": "Z Twojego katalogu",
       "catalogTitle": "Kategoria Twojego katalogu z produktami na stanie, której nie obejmuje jeszcze żaden Twój temat.",
       "fromResearch": "Badanie AI",

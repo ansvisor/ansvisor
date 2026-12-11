@@ -81,7 +81,6 @@ async function render(
   count: number,
   onAddTopic?: () => void,
   read: { everGenerated?: boolean } = {},
-  more: { onNewTopics?: () => void; newTopicsBusy?: boolean } = {},
 ) {
   actions.getPromptSuggestions.mockResolvedValue({
     ok: true,
@@ -101,7 +100,6 @@ async function render(
             onAddTopic={onAddTopic}
             sourceStates={null}
             limitActions={<button type="button">Upgrade plan</button>}
-            {...more}
           />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
@@ -715,28 +713,45 @@ describe('SuggestionsCard by role', () => {
   });
 });
 
-describe('SuggestionsCard — Find New Prompts and New topics (2026-12-11)', () => {
+/**
+ * The new layout (owner, 11 Dec 2026): the search at the right of the
+ * title, longer; the language beside the sources; New topics gone to
+ * Discover new areas (Find New Topics); the rows scrolling inside the card
+ * under their headings, so the title, search and toolbar stay in view.
+ */
+describe('SuggestionsCard — layout (2026-12-11)', () => {
   const titled = (text: string) =>
     [...container.querySelectorAll('button')].find((b) => b.textContent === text);
 
-  it('names each by what it brings, and New topics sits beside Find New Prompts', async () => {
+  it('puts the search on the title’s line, the language beside the sources, and no New topics', async () => {
     viewer.role = 'manager';
-    const onNewTopics = vi.fn();
-    await render(1, undefined, {}, { onNewTopics });
+    await render(3);
+    const header = container.querySelector('[data-slot="card-header"]')!;
+    const search = header.querySelector('[data-slot="suggestions-search"]')!;
+    expect(search.querySelector('input')?.placeholder).toMatch(/^Search prompts/);
+    // On the title's row, not in the toolbar below it.
+    expect(search.parentElement?.textContent).toContain('Prompt Suggestions');
+    const toolbar = header.querySelector('[data-slot="suggestions-toolbar"]')!;
+    expect(toolbar.contains(search)).toBe(false);
+    // The toolbar's pickers in order: the sources, then the language.
+    const pickers = [...toolbar.children].filter((el) =>
+      el.matches('[data-slot="select-trigger"], [data-slot="suggestions-language"]'),
+    );
+    expect(pickers[0].textContent).toContain('All sources');
+    expect(pickers[1].getAttribute('data-slot')).toBe('suggestions-language');
+    expect(titled('New topics')).toBeUndefined();
     expect(titled('Find New Prompts')?.title).toBe('Get new prompt suggestions');
-    const newTopics = titled('New topics')!;
-    expect(newTopics.title).toBe('Get new topic suggestions');
-    expect(titled('Find New Prompts')?.nextElementSibling).toBe(newTopics);
-    await act(async () => newTopics.click());
-    expect(onNewTopics).toHaveBeenCalledOnce();
   });
 
-  it('shows New topics only where topic ideas are offered, and while they are found', async () => {
-    viewer.role = 'manager';
-    await render(1);
-    expect(titled('New topics')).toBeUndefined();
-    await render(1, undefined, {}, { onNewTopics: vi.fn(), newTopicsBusy: true });
-    expect(titled('Finding topics…')?.disabled).toBe(true);
+  it('scrolls the rows inside the card, under headings that stay', async () => {
+    await render(3);
+    const scroller = container.querySelector<HTMLElement>('[data-slot="suggestions-scroll"]')!;
+    expect(scroller.className).toContain('overflow-auto');
+    expect(scroller.className).toContain('max-h-[calc(100dvh-12rem)]');
+    expect(scroller.querySelectorAll('li')).toHaveLength(3);
+    expect(scroller.firstElementChild?.className).toContain('sticky');
+    // The toolbar is above it, not in it.
+    expect(scroller.querySelector('[data-slot="suggestions-toolbar"]')).toBeNull();
   });
 });
 

@@ -17863,10 +17863,7 @@
       "noMatch": "Geen suggesties komen overeen met dit filter.",
       "impressions": "{impressions} vert./mnd",
       "dismissOne": "Suggestie negeren",
-      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen",
-      "newTopics": "Nieuwe onderwerpen",
-      "newTopicsTitle": "Nieuwe onderwerpsuggesties ophalen",
-      "findingTopics": "Onderwerpen zoeken…"
+      "newSuggestionsTitle": "Nieuwe promptsuggesties ophalen"
     },
     "discover": {
       "title": "Ontdek nieuwe gebieden",
@@ -17875,7 +17872,9 @@
       "refreshing": "Onderwerpen zoeken…",
       "refreshFailed": "Nieuwe onderwerpideeën ophalen lukte niet. Probeer het opnieuw.",
       "noneFound": "Nu geen nieuwe onderwerpideeën. Probeer het later opnieuw.",
-      "hide": "Verbergen. Nieuwe onderwerpen brengt hem terug.",
+      "find": "Nieuwe onderwerpen vinden",
+      "slim": "Vind onderwerpen die uw prompts nog niet dekken.",
+      "hide": "Ideeën verbergen. Nieuwe onderwerpen vinden brengt ze terug.",
       "fromCatalog": "Uit je catalogus",
       "catalogTitle": "Een categorie uit je catalogus met producten op voorraad die nog geen van je onderwerpen dekt.",
       "fromResearch": "AI-onderzoek",

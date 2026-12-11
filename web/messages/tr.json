@@ -17858,10 +17858,7 @@
       "noMatch": "Bu filtreye uyan öneri yok.",
       "impressions": "{impressions} gösterim/ay",
       "dismissOne": "Öneriyi reddet",
-      "newSuggestionsTitle": "Yeni prompt önerileri getir",
-      "newTopics": "Yeni konular",
-      "newTopicsTitle": "Yeni konu önerileri getir",
-      "findingTopics": "Konular bulunuyor…"
+      "newSuggestionsTitle": "Yeni prompt önerileri getir"
     },
     "discover": {
       "title": "Yeni alanlar keşfet",
@@ -17870,7 +17867,9 @@
       "refreshing": "Konular bulunuyor…",
       "refreshFailed": "Yeni konu önerileri alınamadı. Tekrar deneyin.",
       "noneFound": "Şu an yeni konu önerisi yok. Daha sonra tekrar deneyin.",
-      "hide": "Gizle. Yeni konular ile geri gelir.",
+      "find": "Yeni konu bul",
+      "slim": "Promptlarınızın henüz kapsamadığı konuları bulun.",
+      "hide": "Fikirleri gizle. Yeni konu bul ile geri gelir.",
       "fromCatalog": "Kataloğunuzdan",
       "catalogTitle": "Kataloğunuzda stokta ürünü olan ve hiçbir konunuzun kapsamadığı bir kategori.",
       "fromResearch": "AI araştırması",

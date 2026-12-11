@@ -17867,10 +17867,7 @@
       "noMatch": "Ninguna sugerencia coincide con este filtro.",
       "impressions": "{impressions} impr./mes",
       "dismissOne": "Descartar sugerencia",
-      "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts",
-      "newTopics": "Nuevos temas",
-      "newTopicsTitle": "Obtener nuevas sugerencias de temas",
-      "findingTopics": "Buscando temas…"
+      "newSuggestionsTitle": "Obtener nuevas sugerencias de prompts"
     },
     "discover": {
       "title": "Descubre nuevas áreas",
@@ -17879,7 +17876,9 @@
       "refreshing": "Buscando temas…",
       "refreshFailed": "No se pudieron obtener nuevas ideas de temas. Inténtalo de nuevo.",
       "noneFound": "No hay nuevas ideas de temas ahora. Inténtalo más tarde.",
-      "hide": "Ocultar. Nuevos temas la trae de vuelta.",
+      "find": "Buscar nuevos temas",
+      "slim": "Encuentre temas que sus prompts aún no cubren.",
+      "hide": "Ocultar las ideas. Buscar nuevos temas las trae de vuelta.",
       "fromCatalog": "De tu catálogo",
       "catalogTitle": "Una categoría de tu catálogo con productos en stock que ninguno de tus temas cubre aún.",
       "fromResearch": "Investigación con IA",

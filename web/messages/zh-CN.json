@@ -17811,10 +17811,7 @@
       "noMatch": "没有符合此筛选条件的建议。",
       "impressions": "每月 {impressions} 次展示",
       "dismissOne": "忽略建议",
-      "newSuggestionsTitle": "获取新的 Prompt 建议",
-      "newTopics": "新主题",
-      "newTopicsTitle": "获取新的主题建议",
-      "findingTopics": "正在查找主题…"
+      "newSuggestionsTitle": "获取新的 Prompt 建议"
     },
     "discover": {
       "title": "发现新领域",
@@ -17823,7 +17820,9 @@
       "refreshing": "正在查找主题…",
       "refreshFailed": "无法获取新的主题想法，请重试。",
       "noneFound": "目前没有新的主题想法，请稍后再试。",
-      "hide": "隐藏。点“新主题”可再次显示。",
+      "find": "查找新主题",
+      "slim": "查找您的 Prompt 尚未覆盖的主题。",
+      "hide": "隐藏想法。点“查找新主题”可再次显示。",
       "fromCatalog": "来自你的目录",
       "catalogTitle": "你目录中有在售库存、但尚未被任何主题覆盖的类别。",
       "fromResearch": "AI 研究",

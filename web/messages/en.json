@@ -17476,10 +17476,7 @@
       "noMatch": "No suggestions match this filter.",
       "impressions": "{impressions} impr/mo",
       "dismissOne": "Dismiss suggestion",
-      "newSuggestionsTitle": "Get new prompt suggestions",
-      "newTopics": "New topics",
-      "newTopicsTitle": "Get new topic suggestions",
-      "findingTopics": "Finding topics…"
+      "newSuggestionsTitle": "Get new prompt suggestions"
     },
     "discover": {
       "title": "Discover new areas",
@@ -17488,7 +17485,9 @@
       "refreshing": "Finding topics…",
       "refreshFailed": "Couldn't get new topic ideas. Try again.",
       "noneFound": "No new topic ideas right now. Try again later.",
-      "hide": "Hide. New topics brings it back.",
+      "find": "Find New Topics",
+      "slim": "Find topics your prompts don't cover yet.",
+      "hide": "Hide the ideas. Find New Topics brings them back.",
       "fromCatalog": "From your catalog",
       "catalogTitle": "A category of your catalog with products in stock that none of your topics covers yet.",
       "fromResearch": "AI research",

@@ -7,7 +7,6 @@ import {
   BarChart3,
   Check,
   Loader2,
-  RefreshCw,
   Search,
   SearchCheck,
   ShoppingBag,
@@ -37,6 +36,7 @@ import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 
@@ -57,12 +57,14 @@ const hiddenKey = (brandId: string) => `aeo:discover-topics-hidden:${brandId}`;
 
 export interface TopicIdeas {
   ideas: TopicSuggestion[];
+  /** The card is for this person: they may add topics, on a plan with ideas. */
+  allowed: boolean;
   /** The ideas were read (or refreshed) at least once. */
   loaded: boolean;
   refreshing: boolean;
-  /** Hidden with × on this browser, until "New topics". */
+  /** Hidden with × on this browser, until Find New Topics. */
   hidden: boolean;
-  /** "New topics" and the card's refresh: ten fresh ideas, and the card shown again. */
+  /** Find New Topics: ten fresh ideas, and the card shown again. */
   refresh: () => Promise<void>;
   hide: () => void;
   remove: (id: string) => void;
@@ -156,10 +158,15 @@ export function useTopicIdeas(brandId: string, allowed: boolean, ready: boolean)
   );
 
   const ideas = useMemo(() => (loaded ? byIdeaStrength(state.ideas) : []), [loaded, state]);
-  return { ideas, loaded, refreshing, hidden, refresh, hide, remove, restore };
+  return { ideas, allowed, loaded, refreshing, hidden, refresh, hide, remove, restore };
 }
 
-/** The card; nothing while the ideas are unread, hidden, or none is open. */
+/**
+ * The card, for those it is for (owner, 11 Dec 2026): while the ideas are
+ * read, its frame with two grey rows, so it never drops in late and moves
+ * the list below; hidden with ×, or with no idea open, a slim line. Find
+ * New Topics, a labelled button, is in every one.
+ */
 export function DiscoverTopicsCard({
   brandId,
   ideas: topicIdeas,
@@ -174,7 +181,7 @@ export function DiscoverTopicsCard({
   const tActions = useTranslations('readOnly.actions');
   const tSuggestions = useTranslations('prompts.suggestions');
   const { guard } = useUpgradeGate();
-  const { ideas, loaded, hidden, refreshing, refresh, hide, remove, restore } = topicIdeas;
+  const { ideas, allowed, loaded, hidden, refreshing, refresh, hide, remove, restore } = topicIdeas;
   const [showAll, setShowAll] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   // The topic just added, said in the card (mockup section 3) until the next step.
@@ -187,7 +194,78 @@ export function DiscoverTopicsCard({
     }
   }, [shows]);
 
-  if (!loaded || hidden || (ideas.length === 0 && !done)) return null;
+  if (!allowed) return null;
+  const findTopics = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="gap-2"
+      title={t('refresh')}
+      data-action="discover.findTopics"
+      disabled={refreshing || !loaded}
+      onClick={guard(() => void refresh(), { action: tActions('suggestTopics') })}
+    >
+      {refreshing ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <Sparkles className={cn('h-3.5 w-3.5', LABEL_ICON.yours)} />
+      )}
+      {refreshing ? t('refreshing') : t('find')}
+    </Button>
+  );
+  const heading = (
+    <>
+      <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
+      <h2 className="text-sm font-semibold">{t('title')}</h2>
+    </>
+  );
+
+  if (hidden || (loaded && ideas.length === 0 && !done)) {
+    return (
+      <Card
+        id={DISCOVER_TOPICS_ID}
+        data-slot="discover-topics"
+        data-state="slim"
+        className="mb-4 scroll-mt-20 gap-0 px-4 py-2.5"
+      >
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {heading}
+          <span className="text-xs text-muted-foreground">{t('slim')}</span>
+          <span className="flex-1" />
+          {findTopics}
+        </div>
+      </Card>
+    );
+  }
+  if (!loaded) {
+    return (
+      <Card
+        id={DISCOVER_TOPICS_ID}
+        data-slot="discover-topics"
+        data-state="loading"
+        aria-busy
+        className="mb-4 scroll-mt-20 gap-0 px-4 py-3"
+      >
+        <div className="flex items-center gap-2">
+          {heading}
+          <span className="flex-1" />
+          {findTopics}
+        </div>
+        <ul className="mt-3 grid gap-2.5 md:grid-cols-2" aria-hidden>
+          {[0, 1].map((row) => (
+            <li key={row} className="space-y-2 rounded-lg border bg-card px-3.5 py-3">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-3/4" />
+            </li>
+          ))}
+        </ul>
+        {/* Where Show N more sits. */}
+        <div className="mt-2 h-8" aria-hidden />
+      </Card>
+    );
+  }
   const open = ideas.find((idea) => idea.id === openId) ?? null;
   const shown = showAll ? ideas : ideas.slice(0, SHOWN);
   const more = ideas.length - SHOWN;
@@ -208,31 +286,14 @@ export function DiscoverTopicsCard({
       className="mb-4 scroll-mt-20 gap-0 px-4 py-3"
     >
       <div className="flex items-center gap-2">
-        <Sparkles className={cn('h-4 w-4 shrink-0', LABEL_ICON.yours)} />
-        <h2 className="text-sm font-semibold">{t('title')}</h2>
+        {heading}
         {ideas.length > 0 && (
           <span className="text-xs text-muted-foreground tabular-nums">
             {t('count', { count: ideas.length })}
           </span>
         )}
         <span className="flex-1" />
-        <HeaderIconAction label={refreshing ? t('refreshing') : t('refresh')}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('refresh')}
-            disabled={refreshing}
-            onClick={guard(() => void refresh(), { action: tActions('suggestTopics') })}
-            className="text-muted-foreground"
-          >
-            {refreshing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <RefreshCw className="h-3.5 w-3.5" />
-            )}
-          </Button>
-        </HeaderIconAction>
+        {findTopics}
         <HeaderIconAction label={t('hide')}>
           <Button
             type="button"
