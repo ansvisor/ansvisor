@@ -18893,14 +18893,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Vea datos de consultas e impresiones para encontrar Prompts de alta oportunidad.",
-        "ga": "Comprenda la intención y el comportamiento del usuario para descubrir Prompts relevantes.",
-        "dataforseo": "Descubra datos de palabras clave y SERP para encontrar huecos de contenido.",
-        "catalog": "Descubra las preguntas de compra sobre sus categorías y productos más vendidos."
+        "answers": "Tu marca, los prompts que sigues y los competidores en las respuestas de IA.",
+        "dataforseo": "Volumen de búsqueda y competencia de cada sugerencia.",
+        "gsc": "Sugerencias de temas y prompts también a partir de las búsquedas que llevan gente a tu sitio.",
+        "ga": "Sugerencias de temas y prompts también a partir de las páginas que la gente visita en tu sitio.",
+        "catalog": "Temas de categorías sin tema y preguntas de compra sobre tus productos más vendidos."
       },
       "hide": "Ocultar fuentes de datos",
-      "title": "Active sugerencias de Prompts más inteligentes",
-      "body": "Conecte sus fuentes de datos para descubrir las oportunidades de Prompts más valiosas.",
       "connectAll": "Conectar fuentes de datos",
       "secure": "Sus datos están seguros y nunca se comparten.",
       "connected": "Conectada",
@@ -18909,7 +18908,23 @@
       "mapProperty": "Asignar propiedad",
       "catalogName": "Catálogo de productos",
       "addFeed": "Añadir feed",
-      "connect": "Conectar"
+      "connect": "Conectar",
+      "answersName": "Tus respuestas de IA y competidores",
+      "searchDataName": "Nuestros datos de búsqueda (DataForSEO)",
+      "line": {
+        "ready": "Sugerencias listas:",
+        "from": "de {sources}.",
+        "invite": "{missing, select, both {Conecta también GSC y GA4; Ansvisor usará además las búsquedas y visitas de tu sitio para sugerir.} gsc {Conecta también GSC; Ansvisor usará además las búsquedas de tu sitio para sugerir.} ga {Conecta también GA4; Ansvisor usará además las visitas de tu sitio para sugerir.} other {}}",
+        "details": "Detalles",
+        "alwaysOn": "Siempre activos",
+        "byConnecting": "Añade conectando",
+        "answers": "tus respuestas de IA",
+        "competitors": "competidores",
+        "dataforseo": "nuestros datos de búsqueda",
+        "catalog": "tu catálogo",
+        "gsc": "tu Search Console",
+        "ga": "tu GA4"
+      }
     },
     "volumeChart": {
       "empty": "No hay datos de volumen disponibles",

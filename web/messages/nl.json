@@ -18889,14 +18889,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
-        "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
-        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden.",
-        "catalog": "Vind de koopvragen over uw categorieën en best verkochte producten."
+        "answers": "Je merk, de prompts die je volgt en de concurrenten in AI-antwoorden.",
+        "dataforseo": "Zoekvolume en concurrentie voor elke suggestie.",
+        "gsc": "Onderwerp- en promptsuggesties ook uit de zoekopdrachten die mensen naar je site brengen.",
+        "ga": "Onderwerp- en promptsuggesties ook uit de pagina's die mensen op je site bezoeken.",
+        "catalog": "Onderwerpen uit categorieën zonder onderwerp, en koopvragen over je bestsellers."
       },
       "hide": "Gegevensbronnen verbergen",
-      "title": "Schakel slimmere Prompt-suggesties in",
-      "body": "Koppel uw gegevensbronnen om de meest waardevolle Prompt-kansen te vinden.",
       "connectAll": "Gegevensbronnen koppelen",
       "secure": "Uw gegevens zijn veilig en worden nooit gedeeld.",
       "connected": "Gekoppeld",
@@ -18905,7 +18904,23 @@
       "mapProperty": "Property koppelen",
       "catalogName": "Productcatalogus",
       "addFeed": "Feed toevoegen",
-      "connect": "Koppelen"
+      "connect": "Koppelen",
+      "answersName": "Je AI-antwoorden en concurrenten",
+      "searchDataName": "Onze zoekdata (DataForSEO)",
+      "line": {
+        "ready": "Suggesties klaar:",
+        "from": "uit {sources}.",
+        "invite": "{missing, select, both {Koppel ook GSC en GA4; dan gebruikt Ansvisor ook de zoekopdrachten en bezoeken van je site voor suggesties.} gsc {Koppel ook GSC; dan gebruikt Ansvisor ook de zoekopdrachten van je site voor suggesties.} ga {Koppel ook GA4; dan gebruikt Ansvisor ook de bezoeken van je site voor suggesties.} other {}}",
+        "details": "Details",
+        "alwaysOn": "Altijd aan",
+        "byConnecting": "Toevoegen door te koppelen",
+        "answers": "je AI-antwoorden",
+        "competitors": "concurrenten",
+        "dataforseo": "onze zoekdata",
+        "catalog": "je catalogus",
+        "gsc": "je Search Console",
+        "ga": "je GA4"
+      }
     },
     "volumeChart": {
       "empty": "Geen volumegegevens beschikbaar",

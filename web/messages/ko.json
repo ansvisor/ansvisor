@@ -18864,14 +18864,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "검색어와 노출 데이터로 기회가 큰 Prompt를 찾아보세요.",
-        "ga": "사용자 의도와 행동을 파악해 관련 Prompt를 찾아보세요.",
-        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요.",
-        "catalog": "카테고리와 인기 상품에 대한 구매 질문을 찾아요."
+        "answers": "브랜드, 추적 중인 Prompt, AI 답변에 나오는 경쟁사.",
+        "dataforseo": "각 제안의 검색량과 경쟁도.",
+        "gsc": "사이트로 유입되는 검색에서도 주제와 Prompt를 제안합니다.",
+        "ga": "사이트에서 방문하는 페이지에서도 주제와 Prompt를 제안합니다.",
+        "catalog": "주제가 없는 카테고리에서 주제를, 베스트셀러에서 구매 질문을 제안합니다."
       },
       "hide": "데이터 소스 숨기기",
-      "title": "더 똑똑한 Prompt 추천 켜기",
-      "body": "데이터 소스를 연결해 가장 가치 있는 Prompt 기회를 찾아보세요.",
       "connectAll": "데이터 소스 연결",
       "secure": "데이터는 안전하게 보호되며 공유되지 않습니다.",
       "connected": "연결됨",
@@ -18880,7 +18879,23 @@
       "mapProperty": "속성 매핑",
       "catalogName": "제품 카탈로그",
       "addFeed": "피드 추가",
-      "connect": "연결"
+      "connect": "연결",
+      "answersName": "AI 답변과 경쟁사",
+      "searchDataName": "자체 검색 데이터 (DataForSEO)",
+      "line": {
+        "ready": "제안 준비 완료:",
+        "from": "{sources}에서 나온 제안입니다.",
+        "invite": "{missing, select, both {GSC와 GA4도 연결하면 사이트의 검색과 방문 데이터도 활용해 제안합니다.} gsc {GSC도 연결하면 사이트의 검색 데이터도 활용해 제안합니다.} ga {GA4도 연결하면 사이트의 방문 데이터도 활용해 제안합니다.} other {}}",
+        "details": "자세히",
+        "alwaysOn": "항상 켜짐",
+        "byConnecting": "연결해서 추가",
+        "answers": "AI 답변",
+        "competitors": "경쟁사",
+        "dataforseo": "자체 검색 데이터",
+        "catalog": "카탈로그",
+        "gsc": "Search Console",
+        "ga": "GA4"
+      }
     },
     "volumeChart": {
       "empty": "검색량 데이터가 없습니다",

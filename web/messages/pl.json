@@ -18883,14 +18883,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Zobacz dane o zapytaniach i wyświetleniach, aby znaleźć Prompty o dużej szansie.",
-        "ga": "Zrozum intencje i zachowania użytkowników, aby odkryć trafne Prompty.",
-        "dataforseo": "Odkryj dane o słowach kluczowych i SERP, aby znaleźć luki w treściach.",
-        "catalog": "Znajdź pytania zakupowe o Twoje kategorie i najlepiej sprzedające się produkty."
+        "answers": "Twoja marka, śledzone prompty i konkurenci w odpowiedziach AI.",
+        "dataforseo": "Wolumen wyszukiwań i konkurencja dla każdej sugestii.",
+        "gsc": "Sugestie tematów i promptów także na podstawie wyszukiwań, które prowadzą ludzi do Twojej witryny.",
+        "ga": "Sugestie tematów i promptów także na podstawie stron, które ludzie odwiedzają w Twojej witrynie.",
+        "catalog": "Tematy z kategorii bez tematu i pytania zakupowe o Twoje bestsellery."
       },
       "hide": "Ukryj źródła danych",
-      "title": "Włącz trafniejsze sugestie Promptów",
-      "body": "Połącz źródła danych, aby odkryć najcenniejsze szanse na Prompty.",
       "connectAll": "Połącz źródła danych",
       "secure": "Twoje dane są bezpieczne i nigdy nie są udostępniane.",
       "connected": "Połączono",
@@ -18899,7 +18898,23 @@
       "mapProperty": "Mapuj usługę",
       "catalogName": "Katalog produktów",
       "addFeed": "Dodaj feed",
-      "connect": "Połącz"
+      "connect": "Połącz",
+      "answersName": "Twoje odpowiedzi AI i konkurenci",
+      "searchDataName": "Nasze dane wyszukiwania (DataForSEO)",
+      "line": {
+        "ready": "Sugestie gotowe:",
+        "from": "na podstawie {sources}.",
+        "invite": "{missing, select, both {Połącz też GSC i GA4; Ansvisor wykorzysta wtedy również wyszukiwania i wizyty w Twojej witrynie.} gsc {Połącz też GSC; Ansvisor wykorzysta wtedy również wyszukiwania prowadzące do Twojej witryny.} ga {Połącz też GA4; Ansvisor wykorzysta wtedy również wizyty w Twojej witrynie.} other {}}",
+        "details": "Szczegóły",
+        "alwaysOn": "Zawsze włączone",
+        "byConnecting": "Dodaj, łącząc",
+        "answers": "Twoich odpowiedzi AI",
+        "competitors": "konkurentów",
+        "dataforseo": "naszych danych wyszukiwania",
+        "catalog": "Twojego katalogu",
+        "gsc": "Twojego Search Console",
+        "ga": "Twojego GA4"
+      }
     },
     "volumeChart": {
       "empty": "Brak danych o wolumenie",

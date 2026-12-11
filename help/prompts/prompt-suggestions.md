@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions and Add All
 route: /dashboard/prompts/suggestions
-keywords: [from ai searches, prompt suggestions, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas]
+keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, new prompts, get prompt ideas]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions]
 plan: all
 updated: 2026-12-11
@@ -30,7 +30,9 @@ Each source's label has its own colour: **Google Search Console** green, **Googl
 
 ## Your data sources
 
-The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
+A line above the list says where your suggestions come from now: your AI answers and the competitors in them, our search data and, on an online shop, your product catalog. While Search Console or GA4 isn't connected, the line asks for it, with **Connect** to **Settings › Integrations**: Ansvisor then also suggests topics and prompts from your site's searches and visits.
+
+**Details** opens each source's card, those always on first, then those you connect, each with its status or **Connect**, **Map property** or **Add feed**. Hide the line with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
 
 ## Discover new areas
 

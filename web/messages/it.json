@@ -18898,14 +18898,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Vedi i dati di query e impressioni per trovare Prompt ad alta opportunità.",
-        "ga": "Capisci intento e comportamento degli utenti per scoprire Prompt rilevanti.",
-        "dataforseo": "Scopri dati su parole chiave e SERP per trovare lacune di contenuto.",
-        "catalog": "Scopri le domande di acquisto sulle tue categorie e sui prodotti più venduti."
+        "answers": "Il tuo brand, i prompt che monitori e i concorrenti nelle risposte IA.",
+        "dataforseo": "Volume di ricerca e concorrenza per ogni suggerimento.",
+        "gsc": "Suggerimenti di argomenti e prompt anche dalle ricerche che portano le persone al tuo sito.",
+        "ga": "Suggerimenti di argomenti e prompt anche dalle pagine che le persone visitano sul tuo sito.",
+        "catalog": "Argomenti dalle categorie senza argomento e domande d'acquisto sui tuoi best seller."
       },
       "hide": "Nascondi le fonti di dati",
-      "title": "Attiva suggerimenti di Prompt più intelligenti",
-      "body": "Collega le tue fonti di dati per far emergere le opportunità di Prompt più preziose.",
       "connectAll": "Collega le fonti di dati",
       "secure": "I tuoi dati sono al sicuro e non vengono mai condivisi.",
       "connected": "Collegata",
@@ -18914,7 +18913,23 @@
       "mapProperty": "Associa proprietà",
       "catalogName": "Catalogo prodotti",
       "addFeed": "Aggiungi feed",
-      "connect": "Collega"
+      "connect": "Collega",
+      "answersName": "Le tue risposte IA e i concorrenti",
+      "searchDataName": "I nostri dati di ricerca (DataForSEO)",
+      "line": {
+        "ready": "Suggerimenti pronti:",
+        "from": "arrivano {sources}.",
+        "invite": "{missing, select, both {Collega anche GSC e GA4: Ansvisor userà anche le ricerche e le visite del tuo sito per suggerire.} gsc {Collega anche GSC: Ansvisor userà anche le ricerche del tuo sito per suggerire.} ga {Collega anche GA4: Ansvisor userà anche le visite del tuo sito per suggerire.} other {}}",
+        "details": "Dettagli",
+        "alwaysOn": "Sempre attive",
+        "byConnecting": "Aggiungi collegando",
+        "answers": "dalle tue risposte IA",
+        "competitors": "dai concorrenti",
+        "dataforseo": "dai nostri dati di ricerca",
+        "catalog": "dal tuo catalogo",
+        "gsc": "dalla tua Search Console",
+        "ga": "dal tuo GA4"
+      }
     },
     "volumeChart": {
       "empty": "Nessun dato sui volumi disponibile",

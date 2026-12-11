@@ -18899,14 +18899,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
-        "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
-        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden.",
-        "catalog": "Finden Sie die Kauffragen zu Ihren Kategorien und meistverkauften Produkten."
+        "answers": "Ihre Marke, die Prompts, die Sie verfolgen, und die Wettbewerber in KI-Antworten.",
+        "dataforseo": "Suchvolumen und Wettbewerb für jeden Vorschlag.",
+        "gsc": "Themen- und Prompt-Vorschläge auch aus den Suchen, über die Menschen auf Ihre Website kommen.",
+        "ga": "Themen- und Prompt-Vorschläge auch aus den Seiten, die Menschen auf Ihrer Website besuchen.",
+        "catalog": "Themen aus Kategorien ohne Thema und Kauffragen zu Ihren Bestsellern."
       },
       "hide": "Datenquellen ausblenden",
-      "title": "Intelligentere Prompt-Vorschläge aktivieren",
-      "body": "Verbinden Sie Ihre Datenquellen, um die wertvollsten Prompt-Chancen zu finden.",
       "connectAll": "Datenquellen verbinden",
       "secure": "Ihre Daten sind sicher und werden nie geteilt.",
       "connected": "Verbunden",
@@ -18915,7 +18914,23 @@
       "mapProperty": "Property zuordnen",
       "catalogName": "Produktkatalog",
       "addFeed": "Feed hinzufügen",
-      "connect": "Verbinden"
+      "connect": "Verbinden",
+      "answersName": "Ihre KI-Antworten und Wettbewerber",
+      "searchDataName": "Unsere Suchdaten (DataForSEO)",
+      "line": {
+        "ready": "Vorschläge bereit:",
+        "from": "aus {sources}.",
+        "invite": "{missing, select, both {Verbinden Sie auch GSC und GA4; dann nutzt Ansvisor für Vorschläge auch die Suchen und Besuche auf Ihrer Website.} gsc {Verbinden Sie auch GSC; dann nutzt Ansvisor für Vorschläge auch die Suchen, die zu Ihrer Website führen.} ga {Verbinden Sie auch GA4; dann nutzt Ansvisor für Vorschläge auch die Besuche auf Ihrer Website.} other {}}",
+        "details": "Details",
+        "alwaysOn": "Immer aktiv",
+        "byConnecting": "Per Verbindung hinzufügen",
+        "answers": "Ihren KI-Antworten",
+        "competitors": "Wettbewerbern",
+        "dataforseo": "unseren Suchdaten",
+        "catalog": "Ihrem Katalog",
+        "gsc": "Ihrer Search Console",
+        "ga": "Ihrem GA4"
+      }
     },
     "volumeChart": {
       "empty": "Keine Volumendaten verfügbar",

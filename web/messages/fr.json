@@ -18902,14 +18902,13 @@
     },
     "dataSources": {
       "blurbs": {
-        "gsc": "Voyez les données de requêtes et d'impressions pour trouver des Prompts à fort potentiel.",
-        "ga": "Comprenez l'intention et le comportement des utilisateurs pour trouver des Prompts pertinents.",
-        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu.",
-        "catalog": "Trouvez les questions d'achat sur vos catégories et vos produits les plus vendus."
+        "answers": "Votre marque, les Prompts que vous suivez et les concurrents cités dans les réponses IA.",
+        "dataforseo": "Volume de recherche et concurrence pour chaque suggestion.",
+        "gsc": "Des suggestions de sujets et de Prompts tirées aussi des recherches qui mènent à votre site.",
+        "ga": "Des suggestions de sujets et de Prompts tirées aussi des pages visitées sur votre site.",
+        "catalog": "Des sujets pour les catégories sans sujet, et des questions d'achat sur vos meilleures ventes."
       },
       "hide": "Masquer les sources de données",
-      "title": "Activez des suggestions de Prompts plus fines",
-      "body": "Connectez vos sources de données pour faire ressortir les opportunités de Prompts les plus précieuses.",
       "connectAll": "Connecter les sources de données",
       "secure": "Vos données sont sécurisées et jamais partagées.",
       "connected": "Connecté",
@@ -18918,7 +18917,23 @@
       "mapProperty": "Associer la propriété",
       "catalogName": "Catalogue de produits",
       "addFeed": "Ajouter un flux",
-      "connect": "Connecter"
+      "connect": "Connecter",
+      "answersName": "Vos réponses IA et vos concurrents",
+      "searchDataName": "Nos données de recherche (DataForSEO)",
+      "line": {
+        "ready": "Suggestions prêtes :",
+        "from": "elles viennent {sources}.",
+        "invite": "{missing, select, both {Connectez aussi GSC et GA4 : Ansvisor s'appuiera également sur les recherches et les visites de votre site.} gsc {Connectez aussi GSC : Ansvisor s'appuiera également sur les recherches de votre site.} ga {Connectez aussi GA4 : Ansvisor s'appuiera également sur les visites de votre site.} other {}}",
+        "details": "Détails",
+        "alwaysOn": "Toujours actives",
+        "byConnecting": "À ajouter en connectant",
+        "answers": "de vos réponses IA",
+        "competitors": "des concurrents",
+        "dataforseo": "de nos données de recherche",
+        "catalog": "de votre catalogue",
+        "gsc": "de votre Search Console",
+        "ga": "de votre GA4"
+      }
     },
     "volumeChart": {
       "empty": "Aucune donnée de volume disponible",
