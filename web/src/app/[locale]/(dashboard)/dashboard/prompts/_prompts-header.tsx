@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
 import { useDataSourcesDismissed } from './_data-sources-panel';
+import { InfoTip } from '@/components/settings/info-tip';
 
 /**
  * The Prompts page's header pieces (the owner's one-row mockup, 2026-11-30,
@@ -38,9 +39,11 @@ import { useDataSourcesDismissed } from './_data-sources-panel';
  */
 
 /**
- * "233 tracked · 709 prompt locations left on your plan", under the Prompts
- * title: the tracked prompts (Tracked's count), and the prompt locations the
- * plan has free. Each part shows once it is known; the second is left out
+ * "233 tracked · 709 left on your plan (i)", under the Prompts title: the
+ * tracked prompts (Tracked's count), and the prompt locations the plan has
+ * free, said short with what they count behind the (i) (owner, 12 Dec 2026:
+ * "prompt locations" read as jargon there). Each part shows once it is
+ * known; the second is left out
  * with no limit (self-hosted) and once the plan ended, which the table's
  * status line says. The line keeps its height while they load, so the
  * header doesn't move.
@@ -70,6 +73,9 @@ export function PromptsSummaryLine({
           {part}
         </span>
       ))}
+      {locationsLeft !== null && (
+        <InfoTip label={t('locationsLeftLabel')} text={t('locationsLeftTip')} />
+      )}
     </p>
   );
 }

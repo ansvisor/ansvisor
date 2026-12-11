@@ -5892,6 +5892,7 @@
         "what runs means",
         "prompts tabs",
         "prompt locations left",
+        "left on your plan",
         "positions panel",
         "claude api",
         "full text",
@@ -5965,7 +5966,7 @@
         },
         {
           "heading": "The line under the title, and the counts",
-          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many prompt locations are left on it. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
+          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
         },
         {
           "heading": "Where the page's actions are",

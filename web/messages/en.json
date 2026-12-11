@@ -17567,7 +17567,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# tracked}}",
-        "locationsLeft": "{count, plural, =0 {No prompt locations left on your plan} one {# prompt location left on your plan} other {# prompt locations left on your plan}}"
+        "locationsLeft": "{count, plural, =0 {None left on your plan} other {# left on your plan}}",
+        "locationsLeftLabel": "What's left on your plan",
+        "locationsLeftTip": "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count."
       },
       "tabs": {
         "prompts": "Prompts",

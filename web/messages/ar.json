@@ -17939,7 +17939,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "المُتتبَّعة: {count, number}",
-        "locationsLeft": "{count, plural, =0 {لم يتبقَّ أي موقع Prompt في خطتك} zero {لم يتبقَّ أي موقع Prompt في خطتك} one {تبقّى موقع Prompt واحد في خطتك} two {تبقّى موقعا Prompt في خطتك} few {تبقّت # مواقع Prompt في خطتك} many {تبقّى # موقع Prompt في خطتك} other {تبقّى # موقع Prompt في خطتك}}"
+        "locationsLeft": "{count, plural, =0 {لم يتبقَّ شيء في خطتك} zero {لم يتبقَّ شيء في خطتك} one {تبقّى # في خطتك} two {تبقّى # في خطتك} few {تبقّى # في خطتك} many {تبقّى # في خطتك} other {تبقّى # في خطتك}}",
+        "locationsLeftLabel": "ما تبقّى في خطتك",
+        "locationsLeftTip": "عدد الـ Prompts الإضافية التي يمكن لخطتك تتبّعها. يُحسب كل Prompt مرة واحدة لكل موقع يتتبّعه. لا تُحسب الـ Prompts المتوقفة مؤقتًا."
       },
       "tabs": {
         "prompts": "Prompts",

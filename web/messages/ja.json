@@ -17953,7 +17953,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {#件を追跡中}}",
-        "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません} other {プランのPromptロケーションは残り#か所}}"
+        "locationsLeft": "{count, plural, =0 {プランの空きはありません} other {プランの残り#}}",
+        "locationsLeftLabel": "プランの残り",
+        "locationsLeftTip": "プランであと何件のPromptを追跡できるか。各Promptは追跡するロケーションごとに1件と数えます。一時停止中のPromptは数えません。"
       },
       "tabs": {
         "prompts": "Prompts",

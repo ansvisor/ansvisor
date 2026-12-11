@@ -17959,7 +17959,9 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, one {# monitorado} other {# monitorados}}",
-        "locationsLeft": "{count, plural, =0 {Não há locais de prompt livres no seu plano} one {Resta # local de prompt no seu plano} other {Restam # locais de prompt no seu plano}}"
+        "locationsLeft": "{count, plural, =0 {Não resta espaço no seu plano} one {Resta # no seu plano} other {Restam # no seu plano}}",
+        "locationsLeftLabel": "O que resta no seu plano",
+        "locationsLeftTip": "Quantos prompts a mais seu plano pode acompanhar. Cada prompt conta uma vez para cada local que acompanha. Prompts pausados não contam."
       },
       "tabs": {
         "prompts": "Prompts",
