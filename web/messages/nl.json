@@ -19737,7 +19737,6 @@
       "askWhyText": "Waarom zijn onze citaties veranderd? {summary}"
     },
     "sourcesTitle": "Belangrijkste bronnen",
-    "sourceTypesTitle": "Brontypen",
     "tabDomains": "Domeinen",
     "tabUrls": "URL's",
     "excludeOwnDomain": "Eigen domein uitsluiten",
@@ -19852,7 +19851,6 @@
       "searchPlaceholder": "Zoek sites of URL's…",
       "searchNoMatch": "Niets komt overeen met ‘{query}’",
       "searchClear": "Zoekopdracht wissen",
-      "noSources": "Nog geen bronvermeldingen.",
       "columns": {
         "rank": "Rang",
         "domain": "Domein",
@@ -19898,9 +19896,6 @@
       "loadFailedToast": "Kon citatiegegevens niet laden. Probeer het opnieuw.",
       "checkFailedToast": "Kon niet controleren op citatiegegevens. Probeer het opnieuw.",
       "exportFailed": "Kon de CSV niet exporteren. Probeer het opnieuw.",
-      "typesNotExportable": "Brontypen is een grafiekweergave en kan niet worden geëxporteerd — schakel over naar Domeinen, URL's of Concurrentiekloven om te exporteren.",
-      "typeDetail": "{citations, plural, one {# citatie} other {# citaties}} · {sites, plural, one {# site} other {# sites}}",
-      "typesCaption": "Het aandeel van elk type in de citaties van de periode, zoals bij Bronklassen. Overig: sites die niet in onze lijsten van forums, sociale netwerken, reviewsites, instellingen en publicaties staan.",
       "tabGaps": "Concurrentiekloven",
       "tabOutreach": "Outreachlijst",
       "outreach": {

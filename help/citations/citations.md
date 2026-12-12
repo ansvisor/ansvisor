@@ -54,7 +54,7 @@ This card lists the main forums and review sites of each market your answers wer
 
 ## Top Sources and the source choice
 
-The **Top Sources** card has five tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list** and **Source Types**. It opens on **URLs**.
+The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Outreach list**. It opens on **URLs**.
 
 Above the Domains and URLs tables, four buttons choose which sources they list:
 
@@ -63,7 +63,7 @@ Above the Domains and URLs tables, four buttons choose which sources they list:
 - **Third-Party**: every other site.
 - **All** (the default): every source.
 
-The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list** or **Source Types**.
+The choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Outreach list**.
 
 ## The Domains tab
 
@@ -113,8 +113,6 @@ Beside the source buttons, the search box narrows the Domains and URLs tables to
 - **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
 - **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.
 
-**Source Types** has no export: there the icon is greyed out, and says so when you point at it.
-
 ## Source types
 
 Ansvisor gives every cited domain one of eight types:
@@ -135,10 +133,6 @@ You and Competitor come first: a tracked competitor's domain is always Competito
 The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.
 
 A portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum.
-
-## The Source Types tab
-
-The **Source Types** tab shows the window's citations in a donut chart, with each type's share of them, as **Source classes** counts: **You** here is **Yours** there. Point at a part for its citations and sites. A line under the chart says what **Other** holds. It covers every cited domain in the window, whatever the source choice above the tables.
 
 ## How to use the tab
 

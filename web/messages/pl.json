@@ -19731,7 +19731,6 @@
       "askWhyText": "Dlaczego zmieniły się nasze cytowania? {summary}"
     },
     "sourcesTitle": "Najważniejsze źródła",
-    "sourceTypesTitle": "Typy źródeł",
     "tabDomains": "Domeny",
     "tabUrls": "Adresy URL",
     "excludeOwnDomain": "Wyklucz własną domenę",
@@ -19846,7 +19845,6 @@
       "searchPlaceholder": "Szukaj witryn lub adresów URL…",
       "searchNoMatch": "Brak wyników dla „{query}”",
       "searchClear": "Wyczyść wyszukiwanie",
-      "noSources": "Brak jeszcze źródeł cytowań.",
       "columns": {
         "rank": "Ranga",
         "domain": "Domena",
@@ -19892,9 +19890,6 @@
       "loadFailedToast": "Nie udało się załadować danych o cytowaniach. Spróbuj ponownie.",
       "checkFailedToast": "Nie udało się sprawdzić danych o cytowaniach. Spróbuj ponownie.",
       "exportFailed": "Nie udało się wyeksportować pliku CSV. Spróbuj ponownie.",
-      "typesNotExportable": "Typy źródeł to wykres podziału, którego nie można wyeksportować — przełącz na Domeny, Adresy URL lub Luki konkurencji, aby wyeksportować dane.",
-      "typeDetail": "{citations, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}} · {sites, plural, one {# witryna} few {# witryny} many {# witryn} other {# witryny}}",
-      "typesCaption": "Udział każdego typu w cytowaniach z okresu, jak w Klasach źródeł. Inne: witryny spoza naszych list forów, sieci społecznościowych, serwisów z opiniami, instytucji i publikacji.",
       "tabGaps": "Luki konkurencji",
       "tabOutreach": "Lista outreach",
       "outreach": {

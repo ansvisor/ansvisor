@@ -19350,7 +19350,6 @@
       "askWhyText": "Why did our citations change? {summary}"
     },
     "sourcesTitle": "Top Sources",
-    "sourceTypesTitle": "Source Types",
     "tabDomains": "Domains",
     "tabUrls": "URLs",
     "excludeOwnDomain": "Exclude own domain",
@@ -19465,7 +19464,6 @@
       "searchPlaceholder": "Search sites or URLs…",
       "searchNoMatch": "Nothing matches “{query}”",
       "searchClear": "Clear search",
-      "noSources": "No citation sources yet.",
       "columns": {
         "rank": "Rank",
         "domain": "Domain",
@@ -19511,9 +19509,6 @@
       "loadFailedToast": "Couldn't load citation data. Try again.",
       "checkFailedToast": "Couldn't check for citation data. Try again.",
       "exportFailed": "Couldn't export the CSV. Try again.",
-      "typesNotExportable": "Source Types is a chart breakdown, not exportable — switch to Domains, URLs, or Competitor Gaps to export.",
-      "typeDetail": "{citations, plural, one {# citation} other {# citations}} · {sites, plural, one {# site} other {# sites}}",
-      "typesCaption": "Each type's share of the period's citations, as in Source classes. Other: sites outside our lists of forums, social networks, review sites, institutions and publications.",
       "tabGaps": "Competitor Gaps",
       "tabOutreach": "Outreach list",
       "outreach": {

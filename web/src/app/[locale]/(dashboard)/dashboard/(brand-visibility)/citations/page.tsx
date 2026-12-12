@@ -3,14 +3,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
-import dynamic from 'next/dynamic';
-const DynamicSourceTypeDonutChart = dynamic(
-  () => import('./citations_charts').then((m) => m.SourceTypeDonutChartView),
-  {
-    ssr: false,
-    loading: () => <Skeleton className="h-[200px] w-full" />,
-  },
-);
 import {
   AlertCircle,
   Quote,
@@ -71,7 +63,6 @@ import {
 import { isSingleModel, modelFamilies, modelFamilyValue } from '@/lib/model-families';
 import { toCsv } from '@/lib/csv';
 import type { Topic } from '@/types';
-import { type SourceCategory } from '@/lib/citations/classify';
 import { inSourceScope } from '@/lib/citations/scope';
 import { classShares, marketUgc, sourceClass, type SourceClass } from '@/lib/citations/classes';
 import {
@@ -101,7 +92,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -120,18 +110,6 @@ import { OutreachListTab } from './_outreach-list';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
-// As the category badges (source-cells.tsx): You in ink, Social in rose.
-const CATEGORY_COLORS: Record<SourceCategory, string> = {
-  you: 'var(--primary)',
-  competitor: '#f97316',
-  editorial: '#3b82f6',
-  forum: '#22c55e',
-  social: '#f43f5e',
-  review: '#eab308',
-  institutional: '#14b8a6',
-  other: '#94a3b8',
-};
-
 /**
  * A read's filters as picked, for the tab's kept reads: a preset's dates
  * are worked out from the clock on each read, so only a custom range keeps
@@ -145,86 +123,6 @@ function pickedOf(filters: CitationsFilters): CitationsFilters {
 // ─── Filter types ─────────────────────────────────────────────────────────────
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
-
-// ─── Donut ────────────────────────────────────────────────────────────────────
-
-function ChartContainer({
-  height,
-  children,
-}: {
-  height: number;
-  children: (width: number) => React.ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () => setWidth(el.clientWidth);
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={ref} style={{ width: '100%', height }}>
-      {width > 0 && children(width)}
-    </div>
-  );
-}
-
-function SourceTypeDonut({
-  data,
-  total,
-}: {
-  data: { category: SourceCategory; count: number; citations: number; pct: number }[];
-  /** The period's citations: each part is its share of them, as Source classes. */
-  total: number;
-}) {
-  const t = useTranslations('citations');
-  if (data.length === 0 || total === 0) {
-    return (
-      <div className="flex h-[220px] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-        <Layers className="h-8 w-8 opacity-30" />
-        {t('page.noSources')}
-      </div>
-    );
-  }
-
-  const chartData = data.map((d) => ({
-    ...d,
-    fill: CATEGORY_COLORS[d.category],
-    label: t(`categories.${d.category}`),
-    detail: t('page.typeDetail', { citations: d.citations, sites: d.count }),
-  }));
-
-  return (
-    <div className="flex flex-col gap-4">
-      <ChartContainer height={200}>
-        {(width) => {
-          return <DynamicSourceTypeDonutChart width={width} chartData={chartData} />;
-        }}
-      </ChartContainer>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-        {chartData.map((d) => (
-          <li key={d.category} className="flex items-center gap-2 text-xs">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-sm"
-              style={{ background: d.fill }}
-              aria-hidden
-            />
-            <span className="truncate text-foreground">{d.label}</span>
-            <span className="ms-auto tabular-nums text-muted-foreground">{d.pct.toFixed(1)}%</span>
-          </li>
-        ))}
-      </ul>
-      {/* What the shares are of, and what Other holds (owner, 12 Dec 2026). */}
-      <p className="text-xs text-muted-foreground">{t('page.typesCaption')}</p>
-    </div>
-  );
-}
 
 // ─── Filter bar ───────────────────────────────────────────────────────────────
 
@@ -884,7 +782,7 @@ function triggerDownload(csv: string, filename: string) {
 
 const SOURCE_SCOPE_VALUES = ['own', 'competitors', 'third_party', 'all'] as const;
 
-type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach' | 'types';
+type SourceTab = 'domains' | 'urls' | 'gaps' | 'outreach';
 
 /** One cell's list for the Outreach CSV: an entry a line. */
 const csvList = (values: string[]) => values.join('\n');
@@ -1576,7 +1474,6 @@ export default function CitationsPage() {
   const exportDisabled =
     isExporting ||
     isLoading ||
-    sourceTab === 'types' ||
     (sourceTab === 'gaps' && (gapsLoading || !gaps)) ||
     (sourceTab === 'outreach' && (outreachLoading || outreachFailed || !outreach));
 
@@ -1593,12 +1490,9 @@ export default function CitationsPage() {
   return (
     <div className="space-y-6">
       {/* This tab's Export CSV, an icon named on hover in the shared header
-          beside Reports; on Source Types it says why it can't export. */}
+          beside Reports. */}
       <TabHeaderActions>
-        <HeaderIconAction
-          label={tCommon('exportCsv')}
-          reason={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}
-        >
+        <HeaderIconAction label={tCommon('exportCsv')}>
           <Button
             variant="ghost"
             size="icon"
@@ -1730,7 +1624,6 @@ export default function CitationsPage() {
                     </TabsTrigger>
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
                     <TabsTrigger value="outreach">{t('page.tabOutreach')}</TabsTrigger>
-                    <TabsTrigger value="types">{t('sourceTypesTitle')}</TabsTrigger>
                   </TabsList>
                   {/* keepMounted: data is already in memory, so mount these panels
                     once and make switching a pure CSS visibility toggle (#299).
@@ -1794,16 +1687,6 @@ export default function CitationsPage() {
                       end={outreachPager.end}
                       onPage={outreachPager.setPage}
                     />
-                  </TabsContent>
-                  <TabsContent value="types" keepMounted className="mt-4">
-                    {/* Cap the width: the donut sizes itself to its container, and
-                      an unbounded full-width chart dwarfs the legend (#486). */}
-                    <div className="mx-auto w-full max-w-md">
-                      <SourceTypeDonut
-                        data={data?.sourceTypeBreakdown ?? []}
-                        total={data?.totals.citations ?? 0}
-                      />
-                    </div>
                   </TabsContent>
                 </Tabs>
               </CardContent>

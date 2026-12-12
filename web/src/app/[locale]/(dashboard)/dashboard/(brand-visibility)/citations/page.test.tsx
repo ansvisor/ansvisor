@@ -383,14 +383,8 @@ describe("CitationsPage: what Chat's side panel sees", () => {
 describe('CitationsPage: Export CSV', () => {
   const exportIcon = () =>
     container.querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
-  const description = (el: Element) =>
-    (el.getAttribute('aria-describedby') ?? '')
-      .split(' ')
-      .map((id) => document.getElementById(id)?.textContent)
-      .join(' ')
-      .trim();
 
-  it('is an icon named on hover, and on Source Types says why it can’t export', async () => {
+  it('is an icon named on hover, open on every tab', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
     const icon = exportIcon();
@@ -399,63 +393,25 @@ describe('CitationsPage: Export CSV', () => {
     expect(icon.closest('[data-slot="header-icon-action"]')).not.toBeNull();
     expect(icon.disabled).toBe(false);
     expect(icon.hasAttribute('aria-describedby')).toBe(false);
-
-    const types = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (tab) => tab.textContent === messages.citations.sourceTypesTitle,
-    )!;
-    await act(async () => types.click());
-    expect(exportIcon().disabled).toBe(true);
-    // The reason stays reachable: as the button's description, and in the
-    // tooltip of the span that takes the focus.
-    expect(description(exportIcon())).toBe(messages.citations.page.typesNotExportable);
-    const span = exportIcon().closest<HTMLElement>('[data-slot="header-icon-action"]')!;
-    expect(span.tabIndex).toBe(0);
-    await act(async () => {
-      span.focus();
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    });
-    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(
-      `Export CSV${messages.citations.page.typesNotExportable}`,
-    );
   });
 });
 
-// Source Types counts as Source classes does: each type's share of the
-// citations, so You there is Yours here (owner, 12 Dec 2026).
-describe('CitationsPage: Source Types', () => {
-  // The donut sizes itself to its box; jsdom has no ResizeObserver.
-  beforeEach(() => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-  });
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('gives each type its share of the citations, and says what Other holds', async () => {
-    getCitationsOverview.mockResolvedValue({
-      ...overview(31),
-      sourceTypeBreakdown: [
-        { category: 'you', count: 2, citations: 16, pct: 40 },
-        { category: 'competitor', count: 1, citations: 8, pct: 20 },
-        { category: 'editorial', count: 1, citations: 8, pct: 20 },
-        { category: 'forum', count: 1, citations: 8, pct: 20 },
-      ],
-    });
+// Source Types left the card: Source classes above it holds the same shares
+// (owner, 12 Dec 2026). Every tab left exports.
+describe('CitationsPage: Top Sources tabs', () => {
+  it('lists Domains, URLs, Competitor Gaps and Outreach list', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
     await render('all');
-    const types = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (tab) => tab.textContent === messages.citations.sourceTypesTitle,
-    )!;
-    await act(async () => types.click());
-    const legend = [...container.querySelectorAll('li')].find((li) =>
-      li.textContent?.startsWith(messages.citations.categories.you),
+    const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].map(
+      (tab) => tab.textContent,
     );
-    expect(legend?.textContent).toBe(`${messages.citations.categories.you}40.0%`);
-    expect(container.textContent).toContain(messages.citations.page.typesCaption);
+    expect(tabs.slice(-2)).toEqual([
+      messages.citations.page.tabGaps,
+      messages.citations.page.tabOutreach,
+    ]);
+    expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabDomains))).toBe(true);
+    expect(tabs.some((tab) => tab?.startsWith(messages.citations.tabUrls))).toBe(true);
+    expect(tabs).not.toContain('Source Types');
   });
 });
 
