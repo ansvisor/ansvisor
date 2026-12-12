@@ -19860,6 +19860,8 @@
       "checkFailedToast": "Não foi possível verificar os dados de Citações. Tente novamente.",
       "exportFailed": "Não foi possível exportar o CSV. Tente novamente.",
       "typesNotExportable": "Tipos de fonte é um detalhamento em gráfico e não pode ser exportado. Mude para Domínios, URLs ou Lacunas de concorrentes para exportar.",
+      "typeDetail": "{citations, plural, one {# citação} other {# citações}} · {sites, plural, one {# site} other {# sites}}",
+      "typesCaption": "A participação de cada tipo nas citações do período, como em Classes de fontes. Outros: sites fora das nossas listas de fóruns, redes sociais, sites de avaliações, instituições e publicações.",
       "tabGaps": "Lacunas de concorrentes",
       "tabOutreach": "Lista de outreach",
       "outreach": {

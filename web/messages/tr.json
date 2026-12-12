@@ -19850,6 +19850,8 @@
       "checkFailedToast": "Atıf verileri kontrol edilemedi. Tekrar deneyin.",
       "exportFailed": "CSV dışa aktarılamadı. Tekrar deneyin.",
       "typesNotExportable": "Kaynak Türleri bir grafik dökümüdür ve dışa aktarılamaz — dışa aktarmak için Alan Adları, URL'ler veya Rakip Boşlukları sekmesine geçin.",
+      "typeDetail": "{citations, plural, other {# alıntı}} · {sites, plural, other {# site}}",
+      "typesCaption": "Her türün dönemdeki alıntılardaki payı, Kaynak sınıflarındaki gibi. Diğer: forum, sosyal ağ, inceleme sitesi, kurum ve yayın listelerimizde olmayan siteler.",
       "tabGaps": "Rakip Boşlukları",
       "tabOutreach": "Ulaşılacak siteler",
       "outreach": {

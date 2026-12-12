@@ -420,6 +420,45 @@ describe('CitationsPage: Export CSV', () => {
   });
 });
 
+// Source Types counts as Source classes does: each type's share of the
+// citations, so You there is Yours here (owner, 12 Dec 2026).
+describe('CitationsPage: Source Types', () => {
+  // The donut sizes itself to its box; jsdom has no ResizeObserver.
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives each type its share of the citations, and says what Other holds', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(31),
+      sourceTypeBreakdown: [
+        { category: 'you', count: 2, citations: 16, pct: 40 },
+        { category: 'competitor', count: 1, citations: 8, pct: 20 },
+        { category: 'editorial', count: 1, citations: 8, pct: 20 },
+        { category: 'forum', count: 1, citations: 8, pct: 20 },
+      ],
+    });
+    await render('all');
+    const types = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (tab) => tab.textContent === messages.citations.sourceTypesTitle,
+    )!;
+    await act(async () => types.click());
+    const legend = [...container.querySelectorAll('li')].find((li) =>
+      li.textContent?.startsWith(messages.citations.categories.you),
+    );
+    expect(legend?.textContent).toBe(`${messages.citations.categories.you}40.0%`);
+    expect(container.textContent).toContain(messages.citations.page.typesCaption);
+  });
+});
+
 // The redesign's first screen: compact filters ("Topic: All"), then a summary strip
 // ending with Ask why in Chat, as on Visibility's Overview.
 describe('CitationsPage: the filters and the summary strip', () => {

@@ -3308,7 +3308,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -3372,7 +3372,7 @@
         },
         {
           "heading": "The Source Types tab",
-          "text": "The **Source Types** tab shows the cited domains in a donut chart, with each type's share of the domains, not of the citations. It covers every cited domain in the window, whatever the source choice above the tables."
+          "text": "The **Source Types** tab shows the window's citations in a donut chart, with each type's share of them, as **Source classes** counts: **You** here is **Yours** there. Point at a part for its citations and sites. A line under the chart says what **Other** holds. It covers every cited domain in the window, whatever the source choice above the tables."
         },
         {
           "heading": "How to use the tab",

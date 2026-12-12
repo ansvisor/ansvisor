@@ -179,7 +179,8 @@ function SourceTypeDonut({
   data,
   total,
 }: {
-  data: { category: SourceCategory; count: number; pct: number }[];
+  data: { category: SourceCategory; count: number; citations: number; pct: number }[];
+  /** The period's citations: each part is its share of them, as Source classes. */
   total: number;
 }) {
   const t = useTranslations('citations');
@@ -196,6 +197,7 @@ function SourceTypeDonut({
     ...d,
     fill: CATEGORY_COLORS[d.category],
     label: t(`categories.${d.category}`),
+    detail: t('page.typeDetail', { citations: d.citations, sites: d.count }),
   }));
 
   return (
@@ -218,6 +220,8 @@ function SourceTypeDonut({
           </li>
         ))}
       </ul>
+      {/* What the shares are of, and what Other holds (owner, 12 Dec 2026). */}
+      <p className="text-xs text-muted-foreground">{t('page.typesCaption')}</p>
     </div>
   );
 }
@@ -1797,7 +1801,7 @@ export default function CitationsPage() {
                     <div className="mx-auto w-full max-w-md">
                       <SourceTypeDonut
                         data={data?.sourceTypeBreakdown ?? []}
-                        total={data?.totals.domains ?? 0}
+                        total={data?.totals.citations ?? 0}
                       />
                     </div>
                   </TabsContent>

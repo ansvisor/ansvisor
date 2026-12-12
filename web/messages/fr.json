@@ -19868,6 +19868,8 @@
       "checkFailedToast": "Impossible de vérifier les données de citations. Réessayez.",
       "exportFailed": "Impossible d'exporter le CSV. Réessayez.",
       "typesNotExportable": "Les types de sources sont une répartition graphique et ne peuvent pas être exportés. Passez à Domaines, URL ou Écarts concurrents pour exporter.",
+      "typeDetail": "{citations, plural, one {# citation} other {# citations}} · {sites, plural, one {# site} other {# sites}}",
+      "typesCaption": "La part de chaque type dans les citations de la période, comme dans Classes de sources. Autre : les sites absents de nos listes de forums, réseaux sociaux, sites d'avis, institutions et publications.",
       "tabGaps": "Écarts concurrents",
       "tabOutreach": "Liste de prospection",
       "outreach": {

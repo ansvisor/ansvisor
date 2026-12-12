@@ -103,6 +103,13 @@ function expectWholeList(overview: Awaited<ReturnType<typeof getCitationsOvervie
     overview.sourceTypeBreakdown.map((b) => [b.category, b.count]),
   );
   expect(byCategory).toMatchObject({ you: 1, competitor: 1, forum: 1, other: 2342 });
+  // Each type's share is of the citations, as Source classes counts them,
+  // not of the sites (owner, 12 Dec 2026).
+  const breakdownCitations = overview.sourceTypeBreakdown.reduce((sum, b) => sum + b.citations, 0);
+  expect(breakdownCitations).toBe(ALL_CITATIONS);
+  for (const b of overview.sourceTypeBreakdown) {
+    expect(b.pct).toBe(Math.round((b.citations / ALL_CITATIONS) * 1000) / 10);
+  }
   expect(overview.urlRows).toHaveLength(1500);
   expect(overview.totals.urls).toBe(1500);
 }
