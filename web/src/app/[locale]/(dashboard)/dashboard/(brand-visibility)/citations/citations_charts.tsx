@@ -4,10 +4,13 @@ import { PieChart, Pie, Cell, Tooltip } from 'recharts';
 
 type SourceTypeDonutChartData = {
   category: string;
-  count: number;
+  /** What each part is sized by: its citations. */
+  citations: number;
   pct: number;
   fill: string;
   label: string;
+  /** "N citations · M sites", written by the page. */
+  detail: string;
 };
 
 type SourceTypeDonutChartViewProps = {
@@ -27,7 +30,7 @@ export function SourceTypeDonutChartView({ width, chartData }: SourceTypeDonutCh
         innerRadius={size * 0.28}
         outerRadius={size * 0.44}
         paddingAngle={2}
-        dataKey="count"
+        dataKey="citations"
         nameKey="label"
       >
         {chartData.map((entry) => (
@@ -42,17 +45,13 @@ export function SourceTypeDonutChartView({ width, chartData }: SourceTypeDonutCh
             return null;
           }
 
-          const p = payload[0].payload as {
-            label: string;
-            count: number;
-            pct: number;
-          };
+          const p = payload[0].payload as SourceTypeDonutChartData;
 
           return (
             <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-sm">
               <div className="font-medium">{p.label}</div>
               <div className="text-muted-foreground">
-                {p.count} · {p.pct.toFixed(1)}%
+                {p.detail} · {p.pct.toFixed(1)}%
               </div>
             </div>
           );

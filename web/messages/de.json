@@ -19865,6 +19865,8 @@
       "checkFailedToast": "Zitierungsdaten konnten nicht überprüft werden. Bitte versuchen Sie es erneut.",
       "exportFailed": "Die CSV-Datei konnte nicht exportiert werden. Bitte versuchen Sie es erneut.",
       "typesNotExportable": "Quellentypen sind eine Diagrammaufschlüsselung und nicht exportierbar – wechseln Sie zu Domains, URLs oder Wettbewerber-Lücken, um zu exportieren.",
+      "typeDetail": "{citations, plural, one {# Zitat} other {# Zitate}} · {sites, plural, one {# Website} other {# Websites}}",
+      "typesCaption": "Anteil jedes Typs an den Zitaten des Zeitraums, wie bei den Quellenklassen. Sonstiges: Websites, die nicht in unseren Listen für Foren, soziale Netzwerke, Bewertungsseiten, Institutionen und Publikationen stehen.",
       "tabGaps": "Wettbewerber-Lücken",
       "tabOutreach": "Outreach-Liste",
       "outreach": {

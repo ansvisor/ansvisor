@@ -19803,6 +19803,8 @@
       "checkFailedToast": "无法检查引用数据。请重试。",
       "exportFailed": "无法导出 CSV。请重试。",
       "typesNotExportable": "来源类型是图表分解视图，无法导出——请切换到域名、URL 或竞品差距后再导出。",
+      "typeDetail": "{citations, plural, other {# 次引用}} · {sites, plural, other {# 个网站}}",
+      "typesCaption": "每种类型在本期引用中的占比，与来源类别的口径相同。其他：不在我们的论坛、社交网络、评测网站、机构和媒体名单中的网站。",
       "tabGaps": "竞品差距",
       "tabOutreach": "外联列表",
       "outreach": {

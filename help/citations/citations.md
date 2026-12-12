@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [citations, source classes, earned media, gap sites, outreach list, outreach targets, pages to pitch, user content, forums in your markets, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources, local forums, local news sites]
 synonyms: [owned earned social sources, which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -138,7 +138,7 @@ A portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is So
 
 ## The Source Types tab
 
-The **Source Types** tab shows the cited domains in a donut chart, with each type's share of the domains, not of the citations. It covers every cited domain in the window, whatever the source choice above the tables.
+The **Source Types** tab shows the window's citations in a donut chart, with each type's share of them, as **Source classes** counts: **You** here is **Yours** there. Point at a part for its citations and sites. A line under the chart says what **Other** holds. It covers every cited domain in the window, whatever the source choice above the tables.
 
 ## How to use the tab
 

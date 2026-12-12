@@ -80,7 +80,15 @@ export interface CitationUrlRow {
 
 export interface CitationsSourceBreakdown {
   category: SourceCategory;
+  /** The type's sites (domains). */
   count: number;
+  /** The citations of those sites. */
+  citations: number;
+  /**
+   * The type's share of the period's citations, as Source classes reads it,
+   * so "You" here is "Yours" there (owner, 12 Dec 2026). It was a share of
+   * the sites: one site of a thousand read as 0.1% beside Yours' 3%.
+   */
   pct: number;
 }
 
@@ -401,16 +409,20 @@ export async function getCitationsOverview(
 
   const citations = rows.reduce((sum, row) => sum + row.totalCitations, 0);
 
-  const categoryCounts = new Map<SourceCategory, number>();
+  const categoryCounts = new Map<SourceCategory, { sites: number; citations: number }>();
   for (const row of rows) {
-    categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + 1);
+    const entry = categoryCounts.get(row.category) ?? { sites: 0, citations: 0 };
+    entry.sites += 1;
+    entry.citations += row.totalCitations;
+    categoryCounts.set(row.category, entry);
   }
   const sourceTypeBreakdown: CitationsSourceBreakdown[] = SOURCE_CATEGORIES.map((category) => {
-    const count = categoryCounts.get(category) ?? 0;
+    const entry = categoryCounts.get(category) ?? { sites: 0, citations: 0 };
     return {
       category,
-      count,
-      pct: rows.length > 0 ? Math.round((count / rows.length) * 1000) / 10 : 0,
+      count: entry.sites,
+      citations: entry.citations,
+      pct: citations > 0 ? Math.round((entry.citations / citations) * 1000) / 10 : 0,
     };
   }).filter((b) => b.count > 0);
 
