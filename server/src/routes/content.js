@@ -36,6 +36,11 @@ import { IDEA_MAX_LENGTH } from '../lib/opportunity-generator.js';
 import { cleanStoredOpportunity } from '../lib/opportunity-text.js';
 import { sourceDataForStatus, VALID_OPPORTUNITY_STATUSES } from '../lib/opportunity-status.js';
 import {
+  OPPORTUNITY_STAGES,
+  opportunityStageOf,
+  withOpportunityStage,
+} from '../lib/opportunity-stage.js';
+import {
   openOpportunityForPrompt,
   promptClusterId,
   promptSuggestionRequest,
@@ -509,6 +514,8 @@ router.get('/brand/:brandId', async (req, res) => {
       created_from: createdFrom,
       created_to: createdTo,
       hide_on_site: hideOnSite,
+      stage,
+      with_stages: withStages,
       limit = 50,
       offset = 0,
       sort = 'score',
@@ -518,12 +525,15 @@ router.get('/brand/:brandId', async (req, res) => {
     const isoOrNull = (v) => (v && Number.isFinite(Date.parse(String(v))) ? String(v) : null);
     const fromBound = isoOrNull(createdFrom);
     const toBound = isoOrNull(createdTo);
+    // The funnel stage of its question (opportunity-stage.js), or none.
+    const stageFilter = opportunityStageOf(stage ? String(stage) : null);
     const { promptCluster, topicClusters } = await clusterScope(
       brandId,
       promptId ? String(promptId) : null,
       topicId ? String(topicId) : null,
     );
-    const applyFilters = (query) => {
+    // `staged: false` leaves the stage out, for the stage counts.
+    const applyFilters = (query, { staged = true } = {}) => {
       let filteredQuery = query.eq('brand_id', brandId);
 
       // Archived opportunities (the per-prompt backlog, #857) show only when asked for.
@@ -579,6 +589,10 @@ router.get('/brand/:brandId', async (req, res) => {
         filteredQuery = filteredQuery.or(`title.ilike.%${search}%,description.ilike.%${search}%`);
       }
 
+      if (staged && stageFilter) {
+        filteredQuery = withOpportunityStage(filteredQuery, stageFilter);
+      }
+
       return filteredQuery;
     };
 
@@ -601,6 +615,7 @@ router.get('/brand/:brandId', async (req, res) => {
 
     dataQuery = dataQuery.range(Number(offset), Number(offset) + Number(limit) - 1);
 
+    // The aggregates leave the stage out: the page shows none of them.
     const aggregateQuery = supabaseAdmin.rpc('content_opportunity_aggregates', {
       p_brand_id: brandId,
       p_status: status ? String(status) : null,
@@ -623,12 +638,33 @@ router.get('/brand/:brandId', async (req, res) => {
           supabaseAdmin.from('content_opportunities').select('id', { count: 'exact', head: true }),
         ).in('status', OPEN_OPPORTUNITY_STATUSES);
 
+    // How many each stage holds under the other filters, for the page's
+    // stage row: one count each, asked for by the page's own read only
+    // (with_stages=1), not by the Board's columns or the export.
+    const stagesQuery =
+      withStages === '1'
+        ? Promise.all(
+            OPPORTUNITY_STAGES.map((s) =>
+              withOpportunityStage(
+                applyFilters(
+                  supabaseAdmin
+                    .from('content_opportunities')
+                    .select('id', { count: 'exact', head: true }),
+                  { staged: false },
+                ),
+                s,
+              ),
+            ),
+          )
+        : Promise.resolve(null);
+
     const [
       { data, error: dataError, count },
       { data: aggregateData, error: aggregateError },
       competitors,
       { count: openCount, error: openError },
       maturity,
+      stageCounts,
     ] = await Promise.all([
       dataQuery,
       aggregateQuery,
@@ -640,6 +676,7 @@ router.get('/brand/:brandId', async (req, res) => {
         req.log.warn({ err }, 'opportunity maturity unread');
         return null;
       }),
+      stagesQuery,
     ]);
 
     if (dataError) {
@@ -653,6 +690,14 @@ router.get('/brand/:brandId', async (req, res) => {
     if (openError) {
       throw new Error(openError.message);
     }
+
+    // An aside, like the maturity: unread, the page leaves its stage row out.
+    const stageError = stageCounts?.find((r) => r.error)?.error;
+    if (stageError) req.log.warn({ err: stageError }, 'opportunity stage counts unread');
+    const stages =
+      stageCounts && !stageError
+        ? Object.fromEntries(OPPORTUNITY_STAGES.map((s, i) => [s, stageCounts[i].count || 0]))
+        : null;
 
     const aggregates = aggregateData?.[0] ?? {
       avg_score: 0,
@@ -668,6 +713,7 @@ router.get('/brand/:brandId', async (req, res) => {
       // With a status picked, its own count is the list's.
       open: status ? count || 0 : openCount || 0,
       maturity,
+      ...(withStages === '1' ? { stages } : {}),
 
       aggregates: {
         avgScore: Math.round(Number(aggregates.avg_score) || 0),

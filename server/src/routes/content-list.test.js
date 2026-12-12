@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 
 /**
- * Route-level tests for the Content Opportunities list's order.
+ * Route-level tests for the Content Opportunities list's order, filters and
+ * counts.
  *
  * One generation writes many opportunities at the same moment, often with
  * the same score, so the chosen order alone leaves ties the database may
@@ -168,6 +169,54 @@ describe('GET /brand/:brandId hide topics my site has', () => {
     await list();
 
     expect(ors).toEqual([]);
+  });
+});
+
+describe('GET /brand/:brandId funnel stage (owner, 2026-12-12)', () => {
+  const INTENT = 'source_data->>intent';
+  const NONE =
+    'source_data->>intent.is.null,source_data->>intent.not.in.(how-to,what-is,problem-solving,comparison,vs-review,best-top,recommendation)';
+  const intents = () => ins.filter(([column]) => column === INTENT).map(([, values]) => values);
+
+  it("keeps a stage's opportunities by their question's intent, on the list and its open count", async () => {
+    const res = await list('?stage=compare');
+
+    expect(res.status).toBe(200);
+    expect(intents()).toEqual([
+      ['comparison', 'vs-review'],
+      ['comparison', 'vs-review'],
+    ]);
+    await expect(res.json()).resolves.not.toHaveProperty('stages');
+  });
+
+  it('keeps the ones without a stage, a missing intent included', async () => {
+    await list('?stage=none');
+
+    expect(ors).toEqual([NONE, NONE]);
+  });
+
+  it('lists them all for a stage it does not know', async () => {
+    await list('?stage=buy');
+
+    expect(intents()).toEqual([]);
+    expect(ors).toEqual([]);
+  });
+
+  it('counts each stage under the other filters when asked, its own stage aside', async () => {
+    const res = await list('?stage=learn&with_stages=1');
+
+    await expect(res.json()).resolves.toMatchObject({
+      stages: { learn: 7, compare: 7, choose: 7, none: 7 },
+    });
+    // The list and its open count keep Learn; then one count per stage.
+    expect(intents()).toEqual([
+      ['how-to', 'what-is', 'problem-solving'],
+      ['how-to', 'what-is', 'problem-solving'],
+      ['how-to', 'what-is', 'problem-solving'],
+      ['comparison', 'vs-review'],
+      ['best-top', 'recommendation'],
+    ]);
+    expect(ors).toEqual([NONE]);
   });
 });
 
