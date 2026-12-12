@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Automatic checks (AC-010): a task checked `auto` read on its page, fetched
@@ -13,7 +13,7 @@ function table(name) {
   const q = { op: 'select', filters: [], payload: null };
   const run = () => {
     if (q.op === 'select') {
-      reads.push({ table: name, filters: q.filters });
+      reads.push({ table: name, filters: q.filters, columns: q.columns });
       return { data: db[name] ?? [], error: null };
     }
     ops.push({ table: name, op: q.op, payload: q.payload, filters: q.filters });
@@ -26,7 +26,7 @@ function table(name) {
     (kind) =>
     (...args) => (q.filters.push([kind, ...args]), chain);
   const chain = {
-    select: () => chain,
+    select: (columns) => ((q.columns = columns), chain),
     eq: (col, value) => (q.filters.push([col, value]), chain),
     in: filter('in'),
     is: filter('is'),
@@ -1303,6 +1303,37 @@ describe('sweepTaskChecks', () => {
     expect(filters).toContainEqual(['is', 'details->autoCheck->>held', null]);
     // Never a demo brand's (00380): its tasks are sample data.
     expect(filters).toContainEqual(['actions.brands.is_demo', false]);
+  });
+
+  /** Only a tracked brand's tasks (2026-12-12): on a plan, not a demo, not paused. */
+  describe('which brands', () => {
+    afterEach(() => vi.unstubAllEnvs());
+    const sweepRead = () => reads.find((r) => r.table === 'action_tasks');
+
+    it("on the cloud, never a paused brand's or one whose plan has ended", async () => {
+      vi.stubEnv('IS_CLOUD', 'true');
+      await sweepTaskChecks({ fetch: fetchOf({}), now });
+      expect(sweepRead().columns).toContain(
+        'brands!inner(is_demo, is_active, organizations!inner(subscription_status))',
+      );
+      expect(sweepRead().filters).toContainEqual(['actions.brands.is_active', true]);
+      expect(sweepRead().filters).toContainEqual([
+        'in',
+        'actions.brands.organizations.subscription_status',
+        ['active', 'trialing'],
+      ]);
+    });
+
+    it("self-hosted, never a paused brand's, with no plan to read", async () => {
+      vi.stubEnv('IS_CLOUD', 'false');
+      await sweepTaskChecks({ fetch: fetchOf({}), now });
+      expect(sweepRead().columns).toContain('brands!inner(is_demo, is_active))');
+      expect(sweepRead().filters).toContainEqual(['actions.brands.is_demo', false]);
+      expect(sweepRead().filters).toContainEqual(['actions.brands.is_active', true]);
+      expect(sweepRead().filters.map(([, column]) => column)).not.toContain(
+        'actions.brands.organizations.subscription_status',
+      );
+    });
   });
 
   it('checks at most SWEEP_PER_BRAND of one brand’s tasks a night, the others’ too', async () => {

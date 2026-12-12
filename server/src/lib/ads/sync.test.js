@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // Google Ads (and Microsoft) live, as before the ChatGPT-only launch
 // (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
@@ -188,6 +188,41 @@ describe('readSyncAccounts', () => {
     } finally {
       allLive();
     }
+  });
+});
+
+/** Only tracked brands' accounts (2026-12-12): on a plan, not a demo, not paused. */
+describe('readSyncAccounts: which brands', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const read = async () => {
+    const db = fakeDb({ ads_accounts: { data: [], error: null } });
+    await readSyncAccounts({ db, now: NOW });
+    return db.calls[0].ops;
+  };
+
+  it("on the cloud, never a paused brand's account, nor one off a plan", async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    const ops = await read();
+    expect(ops.find(([op]) => op === 'select')[1]).toContain(
+      'brands!ads_accounts_brand_id_fkey!inner(is_demo, is_active, organizations!inner(subscription_status))',
+    );
+    expect(ops).toContainEqual(['eq', 'brands.is_demo', false]);
+    expect(ops).toContainEqual(['eq', 'brands.is_active', true]);
+    expect(ops).toContainEqual([
+      'in',
+      'brands.organizations.subscription_status',
+      ['active', 'trialing'],
+    ]);
+  });
+
+  it("self-hosted, never a paused brand's account, with no plan to read", async () => {
+    vi.stubEnv('IS_CLOUD', 'false');
+    const ops = await read();
+    expect(ops.find(([op]) => op === 'select')[1]).toContain(
+      'brands!ads_accounts_brand_id_fkey!inner(is_demo, is_active)',
+    );
+    expect(ops).toContainEqual(['eq', 'brands.is_active', true]);
+    expect(ops.filter(([op]) => op === 'in').map(([, column]) => column)).toEqual(['status']);
   });
 });
 

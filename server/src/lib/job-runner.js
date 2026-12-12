@@ -16,7 +16,7 @@ import {
   registerActiveJob,
   unregisterActiveJob,
 } from './job-manager.js';
-import { brandStopReason, brandStopReasons } from './active-subscriptions.js';
+import { PAUSED_BRAND_REASON, brandStopReason, brandStopReasons } from './active-subscriptions.js';
 import { processTrackingJob } from '../workers/tracking-worker.js';
 import { processContentJob } from '../workers/content-worker.js';
 import { generatePulseForBrand } from './pulse/engine.js';
@@ -79,15 +79,17 @@ function createJobProxy(jobId, signal) {
 /**
  * Whether a claimed job may not run, cancelling it if so: its organization
  * has no active plan (2026-10-27), or its brand is a demo brand (00380),
- * whose data is sample data. Every way a job starts (the nightly run, "Run
- * now", the internal trigger, a retry, the recovery) ends in a claim, so
- * this is where tracking and content generation stop, with no Cloro, AI or
- * scraping spent and nothing counted: the job's own row is all that is left
- * (failed_reason says why). A read that fails throws, and the job retries as
- * after any failure.
+ * whose data is sample data; or, with `paused` (a tracking job), its brand
+ * was paused (2026-12-12), as after the night's run was queued: "Run now"
+ * already refuses a paused brand. Every way a job starts (the nightly run,
+ * "Run now", the internal trigger, a retry, the recovery) ends in a claim,
+ * so this is where tracking and content generation stop, with no Cloro, AI
+ * or scraping spent and nothing counted: the job's own row is all that is
+ * left (failed_reason says why). A read that fails throws, and the job
+ * retries as after any failure.
  */
-async function skipStopped(jobId, brandId) {
-  const reason = await brandStopReason(brandId);
+async function skipStopped(jobId, brandId, { paused = false } = {}) {
+  const reason = await brandStopReason(brandId, { paused });
   if (!reason) return false;
   if (await cancelClaimedJob(jobId, reason)) {
     logger.info({ jobId, brandId, reason }, 'cancelled a job that may not run');
@@ -152,7 +154,7 @@ async function attemptTrackingJob(jobId, io, priority = false) {
 
   try {
     const { brandId, promptId, promptIds, immediate } = jobRow.data;
-    if (await skipStopped(jobId, brandId)) return;
+    if (await skipStopped(jobId, brandId, { paused: true })) return;
     const proxy = createJobProxy(jobId, abortController.signal);
 
     const result = await processTrackingJob({
@@ -373,8 +375,9 @@ async function attemptContentJob(jobId, io) {
  *
  * A job that may not run is cancelled instead, saying why: its
  * organization's plan has ended (it would track, scrape or write for an
- * organization that no longer pays for it), or its brand is a demo brand.
- * Left waiting, it would only be found again the next minute.
+ * organization that no longer pays for it), its brand is a demo brand, or,
+ * for a tracking job, its brand was paused. Left waiting, it would only be
+ * found again the next minute.
  */
 export async function recoverWaitingJobs(io) {
   const jobs = (
@@ -384,13 +387,17 @@ export async function recoverWaitingJobs(io) {
     })
   ).filter((job) => !queuedJobs.has(job.id) && RECOVERABLE_TYPES.has(job.type));
   if (jobs.length === 0) return 0;
-  const reasonFor = await brandStopReasons(jobs.map((job) => job.brand_id));
+  const reasonFor = await brandStopReasons(
+    jobs.map((job) => job.brand_id),
+    { paused: true },
+  );
 
   let recovered = 0;
   let cancelled = 0;
   for (const job of jobs) {
     const reason = reasonFor(job.brand_id);
-    if (reason) {
+    // A pause stops the brand's tracking, not the writing someone asked for.
+    if (reason && (job.type === 'tracking' || reason !== PAUSED_BRAND_REASON)) {
       if (await cancelWaitingJob(job.id, reason)) cancelled++;
       continue;
     }

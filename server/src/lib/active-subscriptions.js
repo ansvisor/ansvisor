@@ -17,6 +17,13 @@
  * A demo brand (00380) is never let through, on the cloud or self-hosted:
  * its data is the sample the demo generator writes (lib/demo), and nothing
  * may track, write or spend for it. So a brand is read even self-hosted.
+ *
+ * A tracked brand (2026-12-12) is one the background work may run for: let
+ * through as above, and not paused (brands.is_active, 00020: the person's
+ * own stop). The nightly sweeps keep to tracked brands, with
+ * trackedBrandFilter for a list of ids, or onlyTrackedBrands in a query that
+ * embeds the brand. Self-hosted, a paused brand and a demo brand are the
+ * only ones left out.
  */
 
 import supabaseAdmin from '../config/supabase.js';
@@ -65,26 +72,33 @@ export async function activeOrgFilter(orgIds) {
 export const DEMO_BRAND_REASON = 'demo_brand';
 /** Why no work may start for a brand: its organization has no active plan. */
 export const SUBSCRIPTION_INACTIVE_REASON = 'subscription_inactive';
+/** Why no background work may start for a brand: it is paused (brands.is_active, 00020). */
+export const PAUSED_BRAND_REASON = 'brand_paused';
 
 /**
  * For the ids among `brandIds`, why no work may start for the brand, or null
  * when it may: DEMO_BRAND_REASON for a demo brand (on the cloud or
  * self-hosted), SUBSCRIPTION_INACTIVE_REASON for a brand whose organization
  * has no active or trialing subscription (on the cloud), or that wasn't
- * found. Throws when the brands can't be read.
+ * found. With `paused`, PAUSED_BRAND_REASON for a paused brand (on the cloud
+ * or self-hosted): for the background work, which a pause stops, not for
+ * what a person starts. Throws when the brands can't be read.
  *
  * @param {string[]} brandIds
+ * @param {{ paused?: boolean }} [options]
  * @returns {Promise<(brandId: string) => string|null>}
  */
-export async function brandStopReasons(brandIds) {
+export async function brandStopReasons(brandIds, { paused = false } = {}) {
   const ids = uniqueIds(brandIds);
   if (ids.length === 0) return () => SUBSCRIPTION_INACTIVE_REASON;
   const cloud = isCloud();
+  const columns = [
+    'id, is_demo',
+    ...(paused ? ['is_active'] : []),
+    ...(cloud ? ['organizations(subscription_status)'] : []),
+  ].join(', ');
   const { data, error } = await selectInChunks(ids, (chunk) =>
-    supabaseAdmin
-      .from('brands')
-      .select(cloud ? 'id, is_demo, organizations(subscription_status)' : 'id, is_demo')
-      .in('id', chunk),
+    supabaseAdmin.from('brands').select(columns).in('id', chunk),
   );
   if (error) throw new Error(`brands read: ${error.message}`);
   const reasons = new Map(
@@ -93,6 +107,7 @@ export async function brandStopReasons(brandIds) {
       if (cloud && !isSubscriptionActive(brand.organizations?.subscription_status)) {
         return [brand.id, SUBSCRIPTION_INACTIVE_REASON];
       }
+      if (paused && brand.is_active === false) return [brand.id, PAUSED_BRAND_REASON];
       return [brand.id, null];
     }),
   );
@@ -113,14 +128,74 @@ export async function activeBrandFilter(brandIds) {
 }
 
 /**
+ * A test for the ids among `brandIds`: whether the brand is tracked, so the
+ * background work may run for it: activeBrandFilter's test, and the brand
+ * isn't paused. Self-hosted, every brand but a paused or a demo one. Throws
+ * when the brands can't be read: a sweep that can't tell runs for nobody.
+ *
+ * @param {string[]} brandIds
+ * @returns {Promise<(brandId: string) => boolean>}
+ */
+export async function trackedBrandFilter(brandIds) {
+  const reasonFor = await brandStopReasons(brandIds, { paused: true });
+  return (brandId) => reasonFor(brandId) === null;
+}
+
+/**
+ * Whether one brand is tracked (trackedBrandFilter): for a pass that starts
+ * background work for one brand.
+ *
+ * @param {string} brandId
+ * @returns {Promise<boolean>}
+ */
+export async function isBrandTracked(brandId) {
+  return (await trackedBrandFilter([brandId]))(brandId);
+}
+
+/**
+ * The columns of a brand embedded in a query that onlyTrackedBrands keeps to
+ * tracked brands, as in `brands!inner(${trackedBrandColumns()})`: on the
+ * cloud, with its organization's subscription.
+ *
+ * @returns {string}
+ */
+export function trackedBrandColumns() {
+  return isCloud()
+    ? 'is_demo, is_active, organizations!inner(subscription_status)'
+    : 'is_demo, is_active';
+}
+
+/**
+ * `query` kept to the rows of tracked brands (trackedBrandFilter's test, in
+ * the query): the brand embedded at `path` ('brands', 'actions.brands')
+ * with `!inner` and trackedBrandColumns(). For a sweep that reads a bounded
+ * number of rows, so those of brands nothing may run for can't take the
+ * places of the rest. `subscription: false` leaves out the plan, for a sweep
+ * that records why it didn't read a workspace without one.
+ *
+ * @template Q
+ * @param {Q} query
+ * @param {string} [path]
+ * @param {{ subscription?: boolean }} [options]
+ * @returns {Q}
+ */
+export function onlyTrackedBrands(query, path = 'brands', { subscription = true } = {}) {
+  const kept = query.eq(`${path}.is_demo`, false).eq(`${path}.is_active`, true);
+  return subscription && isCloud()
+    ? kept.in(`${path}.organizations.subscription_status`, ACTIVE_SUBSCRIPTION_STATUSES)
+    : kept;
+}
+
+/**
  * Why no work may start for one brand, or null when it may (brandStopReasons):
  * for a job that starts work for one brand, and says why it didn't.
  *
  * @param {string} brandId
+ * @param {{ paused?: boolean }} [options]
  * @returns {Promise<string|null>}
  */
-export async function brandStopReason(brandId) {
-  return (await brandStopReasons([brandId]))(brandId);
+export async function brandStopReason(brandId, options) {
+  return (await brandStopReasons([brandId], options))(brandId);
 }
 
 /**

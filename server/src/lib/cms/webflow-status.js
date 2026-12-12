@@ -1,5 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { isSubscriptionActive } from '../../config/plans.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../active-subscriptions.js';
 import { logger } from '../logger.js';
 import { isWebflowConfigured } from '../composio.js';
 import { markDeliveryPublished } from '../content-published.js';
@@ -152,26 +152,26 @@ export async function checkWebflowPublished(brandId, { limit = ITEMS_ON_DEMAND }
 }
 
 /**
- * The daily check, for brands with Webflow connected (on an active
- * subscription), in a shuffled order so the deadline leaves out different
- * brands each day; one brand's failure is logged and the next goes on.
+ * The daily check, for tracked brands with Webflow connected
+ * (onlyTrackedBrands: on an active subscription; a demo brand's connection,
+ * 00380, is shown, never used; not paused), in a shuffled order so the
+ * deadline leaves out different brands each day; one brand's failure is
+ * logged and the next goes on.
  */
 export async function sweepWebflowPublished() {
   if (!isWebflowConfigured()) return { brands: 0, published: 0 };
   const started = Date.now();
-  const { data, error } = await supabaseAdmin
-    .from('brand_cms_connections')
-    .select('brand_id, brands!inner(is_demo, organizations!inner(subscription_status))')
-    // A demo brand's connection (00380) is shown, never used.
-    .eq('brands.is_demo', false)
+  const { data, error } = await onlyTrackedBrands(
+    supabaseAdmin
+      .from('brand_cms_connections')
+      .select(`brand_id, brands!inner(${trackedBrandColumns()})`),
+  )
     .eq('provider', 'webflow')
     .eq('status', 'connected')
     .not('site_id', 'is', null)
     .limit(SWEEP_CONNECTIONS);
   if (error) throw new Error(`brand_cms_connections read: ${error.message}`);
-  const due = (data ?? []).filter((row) =>
-    isSubscriptionActive(row.brands?.organizations?.subscription_status),
-  );
+  const due = data ?? [];
   for (let i = due.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [due[i], due[j]] = [due[j], due[i]];

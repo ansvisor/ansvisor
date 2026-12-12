@@ -17,8 +17,7 @@
 
 import { NoObjectGeneratedError, generateObject } from 'ai';
 import supabaseAdmin from '../../../config/supabase.js';
-import { isCloud } from '../../../config/plans.js';
-import { ACTIVE_SUBSCRIPTION_STATUSES } from '../../active-subscriptions.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../../active-subscriptions.js';
 import { logger } from '../../logger.js';
 import { resolveModel } from '../../ai-provider.js';
 import { withRetry } from '../../retry.js';
@@ -563,25 +562,21 @@ const SWEEP_LIMIT = 20;
  * Write the tasks of recent actions that have none written yet. Runs after
  * a brand's signal pass and once a day for the ones it missed. An
  * organization whose budget is spent is skipped for the rest of the sweep.
- * On the cloud, only for organizations still on a plan (2026-10-27):
- * filtered in the query, so the actions of one whose plan ended can't take
- * the sweep's places, each one only to be refused its budget.
+ * Only for tracked brands (onlyTrackedBrands): on the cloud, of
+ * organizations still on a plan (2026-10-27); never a demo brand's actions
+ * (00380), which are sample data; never a paused brand's (2026-12-12).
+ * Filtered in the query, so the actions of a brand nothing may run for
+ * can't take the sweep's places, each one only to be refused its budget.
  *
  * @param {{ brandId?: string, now?: Date, limit?: number }} [options]
  */
 export async function sweepActionTasks({ brandId, now = new Date(), limit = SWEEP_LIMIT } = {}) {
   if (!isTaskWriterEnabled()) return { skipped: 'disabled' };
-  // Never a demo brand's actions (00380): they are sample data.
-  let query = supabaseAdmin.from('actions');
-  query = isCloud()
-    ? query
-        .select(
-          'id, brand_id, kind, status, brands!inner(is_demo, organizations!inner(subscription_status))',
-        )
-        .in('brands.organizations.subscription_status', ACTIVE_SUBSCRIPTION_STATUSES)
-    : query.select('id, brand_id, kind, status, brands!inner(is_demo)');
-  query = query
-    .eq('brands.is_demo', false)
+  let query = onlyTrackedBrands(
+    supabaseAdmin
+      .from('actions')
+      .select(`id, brand_id, kind, status, brands!inner(${trackedBrandColumns()})`),
+  )
     .is('tasks_generated_at', null)
     .gte('created_at', new Date(now.getTime() - SWEEP_WINDOW_MS).toISOString())
     .not('status', 'in', '("completed","dismissed")')

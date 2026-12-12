@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import supabaseAdmin from '../../config/supabase.js';
 import { ADS_LIVE_CHANNELS, adsChannelLive } from '../../config/ads.js';
-import { isCloud } from '../../config/plans.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../active-subscriptions.js';
 import { adsEnabled } from '../ads-flag.js';
 import { logger } from '../logger.js';
 
@@ -22,7 +22,8 @@ import { logger } from '../logger.js';
  * platform that fails marks its account 'error' with a reason code
  * (SYNC_ERRORS) the Connections card words, and the next run tries it again; a sign-in or key
  * that is gone marks it 'disconnected', which isn't retried until someone
- * connects it again. Only workspaces with an active plan are read.
+ * connects it again. Only tracked brands' accounts are read (onlyTrackedBrands):
+ * of workspaces with an active plan, not a demo brand's, not a paused one's.
  *
  * Each platform registers a syncer: ({ account, window, writeDays, db }) →
  * void, called once per window, that reads it and hands its campaign days
@@ -37,8 +38,7 @@ export const CHUNK_DAYS = 7;
 export const FRESH_HOURS = 12;
 export const SCHEDULE = process.env.ADS_SYNC_SCHEDULE || '20 5 * * *';
 const WRITE_BATCH = 500;
-const ACTIVE_STATUSES = ['active', 'trialing'];
-const ORG_OF = 'organizations!ads_accounts_organization_id_fkey!inner';
+const BRAND_OF = 'brands!ads_accounts_brand_id_fkey!inner';
 
 /**
  * Why a sync failed, kept in ads_accounts.last_error for the Connections card
@@ -213,8 +213,9 @@ export async function writeSearchTermDays(accountId, rows, { db = supabaseAdmin 
 }
 
 /**
- * The accounts to sync: active or failed, of workspaces with an active plan,
- * on a platform offered now (config/ads.js ADS_LIVE_CHANNELS: a Google Ads
+ * The accounts to sync: active or failed, of tracked brands (on the cloud, of
+ * workspaces with an active plan; not a demo brand; not paused), on a
+ * platform offered now (config/ads.js ADS_LIVE_CHANNELS: a Google Ads
  * account is skipped while Google isn't live, and keeps its status).
  */
 export async function readSyncAccounts({
@@ -222,14 +223,15 @@ export async function readSyncAccounts({
   now = new Date(),
   live = ADS_LIVE_CHANNELS,
 } = {}) {
-  let query = db
-    .from('ads_accounts')
-    .select(
-      `id, organization_id, brand_id, platform, external_id, time_zone, login_customer_id, integration_account_id, status, last_synced_at, synced_through, ${ORG_OF}(subscription_status)`,
-    )
+  const query = onlyTrackedBrands(
+    db
+      .from('ads_accounts')
+      .select(
+        `id, organization_id, brand_id, platform, external_id, time_zone, login_customer_id, integration_account_id, status, last_synced_at, synced_through, ${BRAND_OF}(${trackedBrandColumns()})`,
+      ),
+  )
     .in('status', ['active', 'error'])
     .order('last_synced_at', { ascending: true, nullsFirst: true });
-  if (isCloud()) query = query.in('organizations.subscription_status', ACTIVE_STATUSES);
   const { data, error } = await query;
   if (error) throw new Error(`ads_accounts read: ${error.code ?? 'error'}`);
   const freshSince = now.getTime() - FRESH_HOURS * 3_600_000;

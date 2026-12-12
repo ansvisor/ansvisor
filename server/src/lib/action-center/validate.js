@@ -25,6 +25,7 @@
 
 import supabaseAdmin from '../../config/supabase.js';
 import { computeAiVisibilityScore } from '../../config/visibility-score.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../active-subscriptions.js';
 import { logger } from '../logger.js';
 import { resolve } from '../../config/action-engine.js';
 import {
@@ -784,6 +785,10 @@ const SWEEP_PAGE = 500;
 
 /**
  * Nightly sweep: measure every closed action whose settling period has passed.
+ * Only a tracked brand's (onlyTrackedBrands): on the cloud, on a plan; not a
+ * demo brand's, whose outcomes are written with its actions (00380); not a
+ * paused brand's, whose numbers stopped with its tracking. Left out, an
+ * action waits, and is measured once its brand is tracked again.
  *
  * Best-effort per action — one brand's missing rollup must not stop the rest
  * from being measured.
@@ -796,13 +801,13 @@ export async function sweepActionValidation({ now = new Date() } = {}) {
   // night after night, and must not crowd out the ones due.
   let afterId = null;
   for (;;) {
-    let query = supabaseAdmin
-      .from('actions')
-      .select(
-        'id, brand_id, kind, payload, kpi_keys, created_at, completed_at, validation, brands!inner(is_demo)',
-      )
-      // A demo brand's actions (00380) are sample data: their outcomes are written with them.
-      .eq('brands.is_demo', false)
+    let query = onlyTrackedBrands(
+      supabaseAdmin
+        .from('actions')
+        .select(
+          `id, brand_id, kind, payload, kpi_keys, created_at, completed_at, validation, brands!inner(${trackedBrandColumns()})`,
+        ),
+    )
       .eq('status', 'completed')
       // Never measured, or read but not for the last time yet (learning B1).
       // One measured once before the later readings came keeps its result.

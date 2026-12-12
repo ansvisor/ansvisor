@@ -52,8 +52,12 @@ const {
   clearCachedAnswers,
   isBrandActive,
   isBrandActiveCached,
+  isBrandTracked,
   isOrgActive,
   isOrgActiveCached,
+  onlyTrackedBrands,
+  trackedBrandColumns,
+  trackedBrandFilter,
 } = await import('./active-subscriptions.js');
 const { isSubscriptionActive } = await import('../config/plans.js');
 
@@ -70,11 +74,17 @@ beforeEach(() => {
       { id: 'incomplete', subscription_status: 'incomplete' },
     ],
     brands: [
-      { id: 'b-active', organizations: { subscription_status: 'active' } },
-      { id: 'b-trialing', organizations: { subscription_status: 'trialing' } },
-      { id: 'b-canceled', organizations: { subscription_status: 'canceled' } },
-      { id: 'b-orphan', organizations: null },
-      { id: 'b-demo', is_demo: true, organizations: { subscription_status: 'active' } },
+      { id: 'b-active', is_active: true, organizations: { subscription_status: 'active' } },
+      { id: 'b-trialing', is_active: true, organizations: { subscription_status: 'trialing' } },
+      { id: 'b-canceled', is_active: true, organizations: { subscription_status: 'canceled' } },
+      { id: 'b-orphan', is_active: true, organizations: null },
+      {
+        id: 'b-demo',
+        is_demo: true,
+        is_active: true,
+        organizations: { subscription_status: 'active' },
+      },
+      { id: 'b-paused', is_active: false, organizations: { subscription_status: 'active' } },
     ],
   };
 });
@@ -184,6 +194,157 @@ describe('brandStopReasons and brandStopReason', () => {
   it('reads nothing for no ids', async () => {
     expect((await brandStopReasons([]))('b-active')).toBe('subscription_inactive');
     expect(reads).toHaveLength(0);
+  });
+
+  it('stops a paused brand only when asked, after a demo brand and an ended plan', async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    rows.brands.push({
+      id: 'b-paused-canceled',
+      is_active: false,
+      organizations: { subscription_status: 'canceled' },
+    });
+    expect(await brandStopReason('b-paused')).toBe(null);
+    expect(reads[0].columns).toBe('id, is_demo, organizations(subscription_status)');
+
+    const reasonFor = await brandStopReasons(['b-paused', 'b-paused-canceled', 'b-active'], {
+      paused: true,
+    });
+    expect(['b-paused', 'b-paused-canceled', 'b-active'].map(reasonFor)).toEqual([
+      'brand_paused',
+      'subscription_inactive',
+      null,
+    ]);
+    expect(reads[1].columns).toBe('id, is_demo, is_active, organizations(subscription_status)');
+    expect(await brandStopReason('b-paused', { paused: true })).toBe('brand_paused');
+  });
+});
+
+/**
+ * A tracked brand (2026-12-12): the background work runs only for one whose
+ * organization is on a plan (cloud), that isn't a demo brand and that isn't
+ * paused (brands.is_active, 00020).
+ */
+describe('trackedBrandFilter and isBrandTracked', () => {
+  const all = ['b-active', 'b-trialing', 'b-canceled', 'b-orphan', 'b-demo', 'b-paused'];
+
+  it('on the cloud, lets through only a brand on a plan, not a demo, not paused', async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    const isTracked = await trackedBrandFilter(all);
+
+    expect(all.filter(isTracked)).toEqual(['b-active', 'b-trialing']);
+    expect(isTracked('b-missing')).toBe(false);
+    expect(reads).toEqual([
+      {
+        table: 'brands',
+        columns: 'id, is_demo, is_active, organizations(subscription_status)',
+        in: ['id', all],
+      },
+    ]);
+  });
+
+  it('self-hosted, skips the plan (there is none) and leaves out only paused and demo brands', async () => {
+    vi.stubEnv('IS_CLOUD', 'false');
+    const isTracked = await trackedBrandFilter(all);
+
+    expect(all.filter(isTracked)).toEqual(['b-active', 'b-trialing', 'b-canceled', 'b-orphan']);
+    // No organization is read: billing doesn't apply.
+    expect(reads).toEqual([
+      { table: 'brands', columns: 'id, is_demo, is_active', in: ['id', all] },
+    ]);
+  });
+
+  it('tells one brand', async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    expect(await isBrandTracked('b-trialing')).toBe(true);
+    expect(await isBrandTracked('b-paused')).toBe(false);
+    expect(await isBrandTracked('b-canceled')).toBe(false);
+    vi.stubEnv('IS_CLOUD', 'false');
+    expect(await isBrandTracked('b-canceled')).toBe(true);
+    expect(await isBrandTracked('b-paused')).toBe(false);
+    expect(await isBrandTracked('b-demo')).toBe(false);
+  });
+
+  it('lets nothing through for no ids, and throws when it cannot tell', async () => {
+    expect((await trackedBrandFilter([]))('b-active')).toBe(false);
+    expect(reads).toHaveLength(0);
+    failWith = 'statement timeout';
+    await expect(trackedBrandFilter(['b-active'])).rejects.toThrow(
+      'brands read: statement timeout',
+    );
+  });
+});
+
+/**
+ * The same test in a query, for a sweep that reads a bounded number of rows
+ * with the brand embedded.
+ */
+describe('trackedBrandColumns and onlyTrackedBrands', () => {
+  /** A query that records its filters, and keeps the rows they let through. */
+  function recordingQuery() {
+    const filters = [];
+    const query = {
+      filters,
+      eq: (column, value) => {
+        filters.push(['eq', column, value]);
+        return query;
+      },
+      in: (column, values) => {
+        filters.push(['in', column, values]);
+        return query;
+      },
+      keeps: (row) =>
+        filters.every(([kind, column, value]) => {
+          const at = column.split('.').reduce((v, key) => v?.[key], row);
+          return kind === 'eq' ? at === value : value.includes(at);
+        }),
+    };
+    return query;
+  }
+  // As the database has them: is_demo is never null (false by default).
+  const embedded = () =>
+    rows.brands.map((brand) => ({ brand_id: brand.id, brands: { is_demo: false, ...brand } }));
+
+  it('on the cloud, embeds the plan and keeps the rows trackedBrandFilter lets through', async () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    expect(trackedBrandColumns()).toBe(
+      'is_demo, is_active, organizations!inner(subscription_status)',
+    );
+    const query = onlyTrackedBrands(recordingQuery());
+    expect(query.filters).toEqual([
+      ['eq', 'brands.is_demo', false],
+      ['eq', 'brands.is_active', true],
+      ['in', 'brands.organizations.subscription_status', ['active', 'trialing']],
+    ]);
+    const isTracked = await trackedBrandFilter(rows.brands.map((b) => b.id));
+    expect(
+      embedded()
+        .filter(query.keeps)
+        .map((row) => row.brand_id),
+    ).toEqual(rows.brands.map((b) => b.id).filter(isTracked));
+  });
+
+  it('self-hosted, neither embeds nor filters the plan', async () => {
+    vi.stubEnv('IS_CLOUD', 'false');
+    expect(trackedBrandColumns()).toBe('is_demo, is_active');
+    const query = onlyTrackedBrands(recordingQuery(), 'actions.brands');
+    expect(query.filters).toEqual([
+      ['eq', 'actions.brands.is_demo', false],
+      ['eq', 'actions.brands.is_active', true],
+    ]);
+    const isTracked = await trackedBrandFilter(rows.brands.map((b) => b.id));
+    const nested = embedded().map((row) => ({ ...row, actions: { brands: row.brands } }));
+    expect(nested.filter(query.keeps).map((row) => row.brand_id)).toEqual(
+      rows.brands.map((b) => b.id).filter(isTracked),
+    );
+  });
+
+  it('leaves the plan to the sweep with subscription: false', () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    const query = onlyTrackedBrands(recordingQuery(), 'brands', { subscription: false });
+    expect(query.filters).toEqual([
+      ['eq', 'brands.is_demo', false],
+      ['eq', 'brands.is_active', true],
+    ]);
   });
 });
 
