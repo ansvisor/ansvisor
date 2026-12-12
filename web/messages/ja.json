@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "{brand} のトラッキングは一時停止中です。新しいAI回答は届かないため、数値は一時停止した時点で止まります。",
+    "bannerDated": "{brand} のトラッキングは一時停止中です。数値は{date}の最後の実行時のものです。",
     "resume": "トラッキングを再開",
     "askAdmin": "再開するには、ワークスペースの管理者にお問い合わせください。"
+  },
+  "brandFreshness": {
+    "rangeChip": "最終データ: {date}"
+  },
+  "trackingStopped": {
+    "status": "トラッキング停止中",
+    "statusLine": "{brand} · トラッキング停止中",
+    "title": {
+      "trial": "{days}日間の無料トライアルが{date}に終了したため、トラッキングを停止しました",
+      "trialUndated": "{days}日間の無料トライアルが終了したため、トラッキングを停止しました",
+      "plan": "プランが{date}に終了したため、トラッキングを停止しました",
+      "planUndated": "プランが終了したため、トラッキングを停止しました"
+    },
+    "body": "トラッキングを再開するにはプランを選択してください。選択した日の夜から、AI回答が再び届き始めます。",
+    "kept": "設定した内容はすべて残っています：ブランド、Prompt、トピック、競合、設定。",
+    "ask": "トラッキングを再開するには、ワークスペースの管理者にプランの選択を依頼してください。",
+    "askNamed": "トラッキングを再開するには、ワークスペースの管理者である{name}にプランの選択を依頼してください。"
   },
   "noCardTrial": {
     "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはプランが必要です。",
+      "stoppedTrial": "無料トライアルが終了したため、ワークスペースのトラッキングを停止しました。",
+      "stoppedPlan": "プランが終了したため、ワークスペースのトラッキングを停止しました。",
       "payment_failed": "最後のお支払いが処理されなかったため、ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはお支払い方法の更新が必要です。",
       "trial": "ブランドはまだ追跡されていません。{offer, select, both {{days}日間の無料トライアルを開始するか、今すぐ購入できます。どちらでも最初の有料月は50%オフです。} other {{days}日間の無料トライアルを開始しましょう。}}",
       "seePlans": "プランを見る"
@@ -1435,6 +1454,8 @@
         "title": "現在の状況",
         "change": "昨日比 {change}",
         "noChange": "昨日から変動なし",
+        "pausedLastRun": "トラッキング一時停止中 · 前回の実行 {date}",
+        "noRunSince": "{date}以降、新しい実行はありません",
         "behind": "{count}ブランド中{rank}位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {}}）。{name}と{gap}ポイント差。",
         "ahead": "{count}ブランド中1位（{set, select, rivals {主なライバルを含む} competitors {{min}件以上のPromptで指定された競合を含む} other {}}）。{name}に{gap}ポイント差でリード。",
         "alone": "あなたのPromptsでスコアを獲得した競合はまだいません。",
@@ -11746,6 +11767,7 @@
       "rankOf": "{count}ブランド中 #{rank}位",
       "appearedIn": "{active}件中{visible}件のPromptに出現",
       "trackedPrompts": "追跡中のPrompt",
+      "trackingPaused": "トラッキング一時停止中",
       "trackedPromptsTip": "この期間に回答されたPromptです。バーはプランの使用状況を示します。ワークスペース内の全ブランドで共有されている{limit}件中{used}件のPromptロケーションを使用中です。Promptは追跡するロケーションごとに1回カウントされます。一時停止中のPromptはカウントされません。",
       "trackedPromptsTipUnlimited": "この期間に回答されたPromptです。ご利用のプランにはPromptロケーションの上限がありません。",
       "slotsLeft": "{count, plural, other {追加可能なPrompt/ロケーションの残り: #件}}",
@@ -11758,6 +11780,7 @@
       "citations": "引用",
       "citationsTip": "回答内でページが引用された回数です。変動は前期との比較です。",
       "vsPrevious": "前期比",
+      "asOf": "{date}時点",
       "netSentiment": "ネットセンチメント",
       "netSentimentTip": "言及タブと同様に、ブランド名が挙げられた回答におけるポジティブな割合からネガティブな割合を引いた値です。",
       "sentimentSplit": "ポジティブ: {positive} · ネガティブ: {negative}",
@@ -11812,7 +11835,10 @@
       "askWhyText": "可視性が変化した理由は？ {summary}",
       "copy": "サマリーをコピー",
       "copied": "サマリーをコピーしました",
-      "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。"
+      "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。",
+      "asOf": "{date}時点",
+      "stalePaused": "トラッキングが一時停止中のため、変動は表示されません。",
+      "staleNoRun": "それ以降実行がないため、変動は表示されません。"
     },
     "platforms": {
       "title": "AIプラットフォーム別",
@@ -11895,6 +11921,7 @@
       "lowSample": "{count, plural, other {サンプル数不足 · #件の回答}}",
       "range": {
         "24h": "過去24時間",
+        "lastData": "最終データ（{date}）",
         "7d": "過去7日間",
         "30d": "過去30日間",
         "90d": "過去90日間",
@@ -11982,8 +12009,10 @@
     },
     "header": {
       "lastRun": "前回の実行: {when}",
+      "lastData": "最終データ {date}",
       "noRuns": "実行履歴なし",
       "nextRun": "次回の実行まであと{when}",
+      "trackingPaused": "トラッキング一時停止中",
       "minutes": "{n}分",
       "hours": "{n}時間",
       "days": "{n}日"
@@ -17961,6 +17990,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {#件を追跡中}}",
+        "pausedBrand": "{count, plural, other {#件のPrompt}} · トラッキング一時停止中",
         "locationsLeft": "{count, plural, =0 {プランの空きはありません} other {プランの残り#}}",
         "locationsLeftLabel": "プランの残り",
         "locationsLeftTip": "プランであと何件のPromptを追跡できるか。各Promptは追跡するロケーションごとに1件と数えます。一時停止中のPromptは数えません。"
@@ -19441,6 +19471,8 @@
     "selectToCompare": "直接比較を表示する競合他社を選択してください。",
     "windowLastDays": "{days, plural, other {スコアは過去 # 日間が対象です。}}",
     "windowLatestRun": "スコアは過去24時間（最新のトラッキング実行）を対象としています。",
+    "windowLastRun": "スコアは{date}の最後のトラッキング実行を対象としています。",
+    "windowLastRunPaused": "スコアは{date}の最後のトラッキング実行を対象としています。トラッキングは一時停止中です。",
     "seeOnVisibility": "この期間を視認性で開く",
     "windowAllTime": "スコアは追跡された全履歴を対象としています。",
     "windowSelectedRange": "スコアは選択した日付範囲を反映しています。",
@@ -19488,7 +19520,9 @@
       "planIntro": "{kind, select, level {競合他社ページで、自社は{competitor}と#{rank}で並んでいます。どちらも可視性スコアは{you}です。} other {競合他社ページで、{competitor}は可視性スコア{them}で#{rank}です。自社は{you}で、{gap}pt差です。}}",
       "planPlatform": "{platform}では、回答が{competitor}に言及したのは自社Promptの{them}、自社に言及したのは{you}です。",
       "planTopics": "{count, plural, other {相手のスコアが自社より高いトピック：{topics}。}}",
-      "planAsk": "相手を追い抜くためのプランを作成してください。差を最も早く縮めるステップを、アクションセンターに送れる形でお願いします。"
+      "planAsk": "相手を追い抜くためのプランを作成してください。差を最も早く縮めるステップを、アクションセンターに送れる形でお願いします。",
+      "waitsForResume": "次の目標は、トラッキングを再開すると再び表示されます。",
+      "waitsForRun": "次の目標は、次回のトラッキング実行後に再び表示されます。"
     },
     "road": {
       "title": "#1への道",

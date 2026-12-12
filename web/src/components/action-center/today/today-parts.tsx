@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { dayIn } from '@/lib/time-zone';
 import { RANK_MIN_PROMPTS, type TodayStanding } from '@/lib/action-center/focus';
 import type { FirstRun } from '@/hooks/use-first-run';
+import { useBrandFreshness, useStaleDay } from '@/components/providers/brand-freshness-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { TodayLoad } from './use-today';
 
@@ -189,16 +190,20 @@ export function useAnswersCell(
   };
 }
 
-/** The Results cell: the score and its change since the run before. */
+/**
+ * The Results cell: the score and its change since the run before; no
+ * change for a brand whose figures are old (lib/brand-freshness).
+ */
 export function ResultsValue({ standing }: { standing: TodayStanding }) {
   const t = useTranslations('actionCenter.today.loop');
   const tStand = useTranslations('actionCenter.today.stand');
   const { score, change } = useScore();
+  const { stale } = useBrandFreshness();
   return (
     <>
       {score(standing.score)}
       <span className="text-xs font-normal text-muted-foreground">{tStand('outOf')}</span>{' '}
-      {standing.change !== null && (
+      {standing.change !== null && !stale && (
         <span className={cn('text-[13px] font-semibold', changeTone(standing.change))}>
           {standing.change === 0 ? t('noChange') : change(standing.change)}
         </span>
@@ -211,12 +216,16 @@ export function ResultsValue({ standing }: { standing: TodayStanding }) {
  * Where you stand: the score, its change since yesterday, the brand's rank
  * among the brands its answers name, and the gap to the next one. Without
  * a score yet it says so, keeping its place in the summary row; away when
- * the read failed.
+ * the read failed. For a brand whose figures are old (lib/brand-freshness),
+ * the day of its last run, in the change's place
+ * ("tracking paused · last run Oct 8"), as in the owner's mockup of 11 Dec 2026.
  */
 export function StandSection({ load }: { load: TodayLoad<TodayStanding | null> }) {
   const t = useTranslations('actionCenter.today.stand');
   const { score, change } = useScore();
   const format = useFormatter();
+  const { stale, paused } = useBrandFreshness();
+  const staleDay = useStaleDay();
   if (load.status === 'failed') return null;
   return (
     <TodaySection part="stand" title={t('title')}>
@@ -234,13 +243,19 @@ export function StandSection({ load }: { load: TodayLoad<TodayStanding | null> }
               <span className="text-base font-semibold text-muted-foreground">
                 {t('outOf')}
               </span>{' '}
-              {load.data.change !== null && (
-                <span className={cn('text-sm font-semibold', changeTone(load.data.change))}>
-                  {load.data.change === 0
-                    ? t('noChange')
-                    : t('change', { change: change(load.data.change) })}
-                </span>
-              )}
+              {stale
+                ? staleDay && (
+                    <span data-stand="stale" className="text-sm font-medium text-muted-foreground">
+                      {t(paused ? 'pausedLastRun' : 'noRunSince', { date: staleDay })}
+                    </span>
+                  )
+                : load.data.change !== null && (
+                    <span className={cn('text-sm font-semibold', changeTone(load.data.change))}>
+                      {load.data.change === 0
+                        ? t('noChange')
+                        : t('change', { change: change(load.data.change) })}
+                    </span>
+                  )}
             </p>
             <p className="text-sm text-muted-foreground">
               {load.data.neighbour === null
@@ -254,7 +269,7 @@ export function StandSection({ load }: { load: TodayLoad<TodayStanding | null> }
                     min: RANK_MIN_PROMPTS,
                   })}
             </p>
-            {load.data.runAt && (
+            {load.data.runAt && !(stale && staleDay) && (
               <p className="text-xs text-muted-foreground">
                 {t('run', {
                   date: format.dateTime(new Date(load.data.runAt), {

@@ -40,6 +40,17 @@ vi.mock('@/lib/actions/open-actions-by-kpi', () => ({
   getOpenActionCountsByKpi: vi.fn(async () => ({})),
 }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
+// Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
+const fresh = vi.hoisted(() => ({
+  value: { stale: false, paused: false, lastDataAt: null as string | null },
+  day: null as string | null,
+}));
+vi.mock('@/components/providers/brand-freshness-provider', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBrandFreshness: () => fresh.value,
+  useStaleDay: () => fresh.day,
+  useStaleRangeLabel: () => (fresh.day ? `Last data: ${fresh.day}` : undefined),
+}));
 // What the page tells Chat's side panel, last; and the panel itself, where a test gives one.
 const chatPage = vi.hoisted(() => ({ last: undefined as unknown }));
 const chatPanel = vi.hoisted(() => ({
@@ -253,6 +264,8 @@ const retryButton = () =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry');
 
 beforeEach(() => {
+  fresh.value = { stale: false, paused: false, lastDataAt: null };
+  fresh.day = null;
   plan.isCloud = true;
   role = 'analyst';
   chatPanel.current = null;
@@ -920,6 +933,18 @@ describe('what to do first', () => {
       (d) => d.textContent === 'KPI CARDS',
     )!;
     expect(band()!.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('is the dated summary line alone for a brand whose figures are old: no goal, no moves (owner, 11 Dec 2026)', async () => {
+    fresh.value = { stale: true, paused: true, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    const stale = container.querySelector('[data-slot="first-moves-stale"]');
+    expect(stale?.textContent).toBe('SUMMARY');
+    expect(band()).toBeNull();
+    expect(container.querySelector('[data-slot="first-moves-goal"]')).toBeNull();
+    expect(moves()).toHaveLength(0);
   });
 
   it('sets the next goal as Competitors does: the brand above, the points to go and how far you are', async () => {

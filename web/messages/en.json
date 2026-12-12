@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "Tracking is paused for {brand}. No new AI answers come in, so the numbers stop where the pause began.",
+    "bannerDated": "Tracking is paused for {brand}. Its numbers are from the last run, on {date}.",
     "resume": "Resume tracking",
     "askAdmin": "To resume it, ask an admin of your workspace."
+  },
+  "brandFreshness": {
+    "rangeChip": "Last data: {date}"
+  },
+  "trackingStopped": {
+    "status": "Tracking stopped",
+    "statusLine": "{brand} · tracking stopped",
+    "title": {
+      "trial": "Your {days}-day free trial ended on {date}, so tracking stopped",
+      "trialUndated": "Your {days}-day free trial ended, so tracking stopped",
+      "plan": "Your plan ended on {date}, so tracking stopped",
+      "planUndated": "Your plan ended, so tracking stopped"
+    },
+    "body": "Choose a plan to turn tracking back on. AI answers start coming in again the night you choose it.",
+    "kept": "Everything you set up is still here: your brand, prompts, topics, competitors and settings.",
+    "ask": "To turn tracking back on, ask your workspace admin to choose a plan.",
+    "askNamed": "To turn tracking back on, ask {name}, your workspace admin, to choose a plan."
   },
   "noCardTrial": {
     "banner": "Free trial · {days, plural, one {# day} other {# days}} left · tracking {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}.",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "Your workspace is read-only. You can look around; adding, running and AI need a plan.",
+      "stoppedTrial": "Your free trial ended, so tracking stopped in your workspace.",
+      "stoppedPlan": "Your plan ended, so tracking stopped in your workspace.",
       "payment_failed": "Your last payment didn't go through, so your workspace is read-only. You can look around; adding, running and AI need the payment method updated.",
       "trial": "Your brand isn't tracked yet. {offer, select, both {Start a {days}-day free trial or buy now: your first paid month is 50% off either way.} other {Start a {days}-day free trial.}}",
       "seePlans": "See plans"
@@ -1436,6 +1455,8 @@
         "title": "Where you stand",
         "change": "{change} since yesterday",
         "noChange": "no change since yesterday",
+        "pausedLastRun": "tracking paused · last run {date}",
+        "noRunSince": "no new run since {date}",
         "behind": "#{rank} of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. {gap} points behind {name}.",
         "ahead": "#1 of {count} {set, select, rivals {with your primary rivals} competitors {with competitors named in {min}+ prompts} other {brands}}. {gap} points ahead of {name}.",
         "alone": "No competitor scored on your prompts yet.",
@@ -11388,6 +11409,7 @@
       "rankOf": "#{rank} of {count} brands",
       "appearedIn": "appeared in {visible} of {active} prompts",
       "trackedPrompts": "Tracked prompts",
+      "trackingPaused": "Tracking paused",
       "trackedPromptsTip": "Prompts answered in this period. The bar is your plan: {used} of {limit} prompt locations in use, shared by every brand in your workspace. A prompt counts once per location it tracks; paused prompts don't count.",
       "trackedPromptsTipUnlimited": "Prompts answered in this period. Your plan has no prompt location limit.",
       "slotsLeft": "{count, plural, one {# prompt/location left to add} other {# prompts/locations left to add}}",
@@ -11400,6 +11422,7 @@
       "citations": "Citations",
       "citationsTip": "Times answers cited your pages. The change is against the previous period.",
       "vsPrevious": "vs previous period",
+      "asOf": "as of {date}",
       "netSentiment": "Net sentiment",
       "netSentimentTip": "Positive minus negative share of the answers that name your brand, as on the Mentions tab.",
       "sentimentSplit": "{positive} pos · {negative} neg",
@@ -11455,7 +11478,10 @@
       "askWhyText": "Why did our visibility change? {summary}",
       "copy": "Copy summary",
       "copied": "Summary copied",
-      "copyFailed": "Couldn't copy the summary. Select the text and copy it instead."
+      "copyFailed": "Couldn't copy the summary. Select the text and copy it instead.",
+      "asOf": "As of {date}",
+      "stalePaused": "Tracking is paused, so no change is shown.",
+      "staleNoRun": "No run since then, so no change is shown."
     },
     "platforms": {
       "title": "By AI platform",
@@ -11538,6 +11564,7 @@
       "lowSample": "{count, plural, one {low sample · # answer} other {low sample · # answers}}",
       "range": {
         "24h": "last 24 hours",
+        "lastData": "last data, {date}",
         "7d": "last 7 days",
         "30d": "last 30 days",
         "90d": "last 90 days",
@@ -11625,8 +11652,10 @@
     },
     "header": {
       "lastRun": "Last run {when}",
+      "lastData": "Last data {date}",
       "noRuns": "No runs yet",
       "nextRun": "next run in {when}",
+      "trackingPaused": "tracking paused",
       "minutes": "{n}m",
       "hours": "{n}h",
       "days": "{n}d"
@@ -17575,6 +17604,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# tracked}}",
+        "pausedBrand": "{count, plural, one {# prompt} other {# prompts}} · tracking paused",
         "locationsLeft": "{count, plural, =0 {None left on your plan} other {# left on your plan}}",
         "locationsLeftLabel": "What's left on your plan",
         "locationsLeftTip": "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count."
@@ -19055,6 +19085,8 @@
     "selectToCompare": "Select a competitor to see head-to-head comparison.",
     "windowLastDays": "{days, plural, one {Scores cover the last day.} other {Scores cover the last # days.}}",
     "windowLatestRun": "Scores cover the last 24 hours: your latest tracking run.",
+    "windowLastRun": "Scores cover the last tracking run, on {date}.",
+    "windowLastRunPaused": "Scores cover the last tracking run, on {date}. Tracking is paused.",
     "seeOnVisibility": "Open this period on Visibility",
     "windowAllTime": "Scores cover all tracked history.",
     "windowSelectedRange": "Scores reflect the selected date range.",
@@ -19102,7 +19134,9 @@
       "planIntro": "{kind, select, level {On Competitors we're level with {competitor} at #{rank}: both on a Visibility score of {you}.} other {On Competitors {competitor} is #{rank} with a Visibility score of {them}; we're on {you}, {gap} pts behind.}}",
       "planPlatform": "On {platform}, answers name {competitor} in {them} of our prompts and us in {you}.",
       "planTopics": "{count, plural, one {They score higher than us on the topic {topics}.} other {They score higher than us on the topics {topics}.}}",
-      "planAsk": "Build me a plan to pass them: the steps that close the gap fastest, ready to send to the Action Center."
+      "planAsk": "Build me a plan to pass them: the steps that close the gap fastest, ready to send to the Action Center.",
+      "waitsForResume": "Your next goal comes back once tracking resumes.",
+      "waitsForRun": "Your next goal comes back with the next tracking run."
     },
     "road": {
       "title": "Road to #1",

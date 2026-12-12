@@ -4,8 +4,8 @@ route: /dashboard/action-center/today
 keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -31,6 +31,10 @@ Under the loop strip sit two cards (stacked on a narrow screen):
 - **Where you stand**: your Visibility score out of 100 from the latest run, dated, its change since the run before, your rank among primary rivals (marked **Direct competitor**) or, with none marked, competitors named in 10+ prompts, and the gap to the next brand. Before a score is in, it says so.
 
 Each card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Chat** in the header, on every page.
+
+## A paused brand, or no new run
+
+For a paused brand, or one whose last run finished more than 36 hours ago, **Where you stand** shows the day of that run in place of the change, and **Results** in the loop shows the score without one: nothing new came in to move it. A paused brand's **Prompts** cell says **Paused**.
 
 ## Since yesterday and Today's focus
 
@@ -97,4 +101,4 @@ On your Monday, or once today's focus is finished, admins and managers may see *
 
 ## After a plan or trial ends
 
-Today is read-only: what your trial found, the focus waiting for a plan, what is saved for you, and **Choose a plan**.
+Tracking stops, and Today shows one card instead: your plan or free trial ended, with **See plans** for an admin. Everything you set up stays, and a plan brings Today back.

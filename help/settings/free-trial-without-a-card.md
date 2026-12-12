@@ -9,7 +9,7 @@ last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [docs/faq.mdx, web/src/components/auth/sign-up-form.tsx]
+sources: [docs/faq.mdx, web/src/components/auth/sign-up-form.tsx, web/src/components/billing/tracking-stopped.tsx]
 ---
 When the free trial starts without a card, it starts by itself right after you sign up: no plan to pick first. You set up your brand, and its tracking starts. The trial tracks fewer prompts than the plan, on ChatGPT and Gemini, for one brand, and also Google AI Overviews, as Growth's trial. If the day's no-card trials are all taken, you choose how to start instead, and the trial takes a card. Agents and the API aren't part of it.
 
@@ -25,4 +25,4 @@ Click **Start your plan**, pick Starter or Growth, monthly or yearly, and click 
 
 ## Just save a card
 
-**Just save a card** keeps the trial as it is. The button names the plan you picked, Starter or Growth. When the trial ends, that plan starts on the card, monthly or yearly as you picked, and its first payment is taken then (a monthly plan's first month is 50% off while the offer is on). Until then the trial keeps its limits, and **Settings › Billing** shows that plan with its price and the day the trial ends. Without a card, the trial ends and the workspace turns read-only: you can still look around, and choosing a plan in **Settings › Plans & billing** opens it again.
+**Just save a card** keeps the trial as it is. The button names the plan you picked, Starter or Growth. When the trial ends, that plan starts on the card, monthly or yearly as you picked, and its first payment is taken then (a monthly plan's first month is 50% off while the offer is on). Until then the trial keeps its limits, and **Settings › Billing** shows that plan with its price and the day the trial ends. Without a card, the trial ends and tracking stops: a red band says so, and the data pages show one card, *Your 7-day free trial ended*, with **See plans**. Everything you set up stays, and choosing a plan brings the answers back from that night.

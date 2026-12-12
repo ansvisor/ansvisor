@@ -221,6 +221,40 @@ describe('Headline', () => {
   });
 });
 
+/**
+ * A brand whose figures are old (paused, or no run in 36 hours,
+ * lib/brand-freshness): the figures stay, with no change and no mover,
+ * since nothing came in to move them.
+ */
+describe('figures that are old', () => {
+  it('leave the change and the mover out of the summary', () => {
+    render(<Headline overview={overview} brand="Ansvisor" stale />);
+    const [summary] = container.querySelectorAll('p');
+    expect(summary.textContent).toContain('Net sentiment is +34');
+    expect(summary.textContent).not.toContain('↓');
+    expect(summary.textContent).not.toContain('Gemini (−18)');
+    expect(summary.textContent).toContain(
+      'AI usually names Ansvisor next to Profound and Peec AI.',
+    );
+  });
+
+  it('show each figure without its change', () => {
+    render(<OverviewKpis overview={overview} brand="Ansvisor" stale />);
+    const text = container.textContent;
+    expect(text).toContain('times responses named Ansvisor');
+    expect(text).not.toContain('260+30%');
+    expect(text).not.toContain('25.0%+5');
+    expect(text).not.toContain('+34−6');
+  });
+
+  it('show each platform without its change', () => {
+    render(<PlatformTable rows={overview.platforms} stale />);
+    const rows = [...container.querySelectorAll('tbody tr')];
+    expect(rows[1].textContent).toContain('−6');
+    expect(rows[1].textContent).not.toContain('↓ 18');
+  });
+});
+
 describe('OverviewKpis', () => {
   it('shows each figure with its change and context', () => {
     render(<OverviewKpis overview={overview} brand="Ansvisor" />);

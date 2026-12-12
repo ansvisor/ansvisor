@@ -6,9 +6,10 @@ import messages from '../../../../messages/en.json';
 
 /**
  * The dashboard's subscription gate on Ansvisor Cloud: a workspace whose plan
- * isn't active opens read-only (the page, with the band across the top);
- * only an admin of a new account that never subscribed goes back to
- * onboarding's plan step.
+ * isn't active opens read-only (the page, with the band across the top), or,
+ * once its plan or free trial ended, with "tracking stopped" in place of its
+ * data pages; only an admin of a new account that never subscribed goes back
+ * to onboarding's plan step.
  */
 
 // An in-memory localStorage for the brand store: the test environment has none.
@@ -114,13 +115,15 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// The page open (without its locale): a data page unless a test says otherwise.
+const nav = vi.hoisted(() => ({ path: '/dashboard/insights' }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
       {children}
     </a>
   ),
-  usePathname: () => '/dashboard/insights',
+  usePathname: () => nav.path,
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock('@/lib/demo/demo-client', () => ({
@@ -259,7 +262,7 @@ async function open(page: ReactNode = <p>Page content</p>): Promise<string | nul
   }
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         {tree}
       </NextIntlClientProvider>,
     );
@@ -297,6 +300,7 @@ beforeEach(() => {
     },
   );
   later.tasks.length = 0;
+  nav.path = '/dashboard/insights';
   profile = { organization_id: 'org1', onboarding_completed: true, role: 'admin' };
   org = {
     plan: 'starter',
@@ -356,23 +360,73 @@ describe('the dashboard layout', () => {
     expect(main.textContent).toContain('Page content');
   });
 
-  it('opens read-only for an admin whose plan ended, with the band and See plans', async () => {
+  it('stops tracking for an admin whose plan ended: the card in place of a data page, and the red band', async () => {
     org = { ...org, subscription_status: 'canceled' };
     expect(await open()).toBeNull();
     expect(redirect).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('Page content');
+    expect(container.textContent).not.toContain('Page content');
+    const card = container.querySelector('[data-slot="tracking-stopped"]');
+    expect(card?.querySelector('h2')?.textContent).toBe('Your plan ended, so tracking stopped');
+    expect(card?.querySelector('[data-action="tracking-stopped.see-plans"]')?.textContent).toBe(
+      'See plans',
+    );
+    expect(card?.textContent).toContain('Everything you set up is still here');
+    expect(container.querySelector('h1')?.textContent).toBe('Visibility');
+    expect(band()?.getAttribute('data-tone')).toBe('stopped');
     expect(band()?.textContent).toContain(
-      'Your workspace is read-only. You can look around; adding, running and AI need a plan.',
+      'Your plan ended, so tracking stopped in your workspace.',
     );
     expect(band()?.querySelector('button')?.textContent).toBe('See plans');
   });
+
+  it('says a free trial without a card ended unpaid, with its day', async () => {
+    org = {
+      ...org,
+      subscription_status: 'canceled',
+      no_card_trial_started_at: '2026-12-01T12:00:00Z',
+      subscription_ends_at: '2026-12-08T12:00:00Z',
+    };
+    expect(await open()).toBeNull();
+    expect(container.querySelector('[data-slot="tracking-stopped"] h2')?.textContent).toBe(
+      'Your 7-day free trial ended on December 8, so tracking stopped',
+    );
+    expect(band()?.textContent).toContain(
+      'Your free trial ended, so tracking stopped in your workspace.',
+    );
+  });
+
+  it('asks another member whose plan ended to have the admin choose one', async () => {
+    profile = { ...profile, role: 'analyst' };
+    org = { ...org, subscription_status: 'canceled' };
+    owner = { full_name: 'Jane Owner' };
+    expect(await open()).toBeNull();
+    const card = container.querySelector('[data-slot="tracking-stopped"]');
+    expect(card?.textContent).toContain(
+      'To turn tracking back on, ask Jane Owner, your workspace admin, to choose a plan.',
+    );
+    expect(card?.querySelector('button')).toBeNull();
+  });
+
+  it.each(['/dashboard/settings/billing', '/dashboard/settings', '/dashboard/help'])(
+    'opens %s as it is once tracking stopped, under the band',
+    async (path) => {
+      nav.path = path;
+      org = { ...org, subscription_status: 'canceled' };
+      expect(await open()).toBeNull();
+      expect(container.textContent).toContain('Page content');
+      expect(container.querySelector('[data-slot="tracking-stopped"]')).toBeNull();
+      expect(band()?.getAttribute('data-tone')).toBe('stopped');
+    },
+  );
 
   it('opens read-only for another member, naming the admin to ask', async () => {
     profile = { ...profile, role: 'analyst' };
     org = { ...org, subscription_status: 'past_due' };
     owner = { full_name: 'Jane Owner' };
     expect(await open()).toBeNull();
+    // A payment being retried keeps the data pages, read-only.
     expect(container.textContent).toContain('Page content');
+    expect(band()?.getAttribute('data-tone')).toBe('read-only');
     expect(band()?.textContent).toContain(
       'Ask Jane Owner, your workspace admin, to update the payment method.',
     );
@@ -722,6 +776,7 @@ describe('the dashboard layout and the choice first (onboarding, card first)', (
     'opens read-only, Billing included, for a new admin whose trial is %s before setup is finished',
     async (status) => {
       // Onboarding open from sign-up until Finish; the trial started from the choice.
+      nav.path = '/dashboard/settings/billing';
       profile = { ...profile, onboarding_completed: false };
       org = { ...org, subscription_status: status, stripe_subscription_id: 'sub_1' };
       orgBrands = [];
@@ -759,6 +814,9 @@ describe('the dashboard layout and a plan that lapsed before setup was finished'
       [true, false].map((onboarded) => ({ status, setup, onboarded })),
     ),
   );
+  beforeEach(() => {
+    nav.path = '/dashboard/settings/billing';
+  });
 
   it.each(cases)(
     'opens read-only, Billing included, for an admin: plan $status, setup $setup, onboarded $onboarded',

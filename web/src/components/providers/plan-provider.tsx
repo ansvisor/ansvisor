@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import { PLANS, type PlanId } from '@/config/plans';
+import type { PlanEnd } from '@/lib/billing/tracking-stopped';
 import { effectivePlanIdForBrand, isDemoSelected } from '@/lib/demo/demo-brand';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -55,6 +56,12 @@ interface PlanContextValue {
   noCardTrial: boolean;
   /** Whether that trial has a card saved for Starter at its end. */
   trialCardSaved: boolean;
+  /**
+   * Once the plan isn't active: whether a free trial ended unpaid or the
+   * plan did, and when, for the "tracking stopped" card (planEndOf). Null
+   * while the plan is active, and self-hosted.
+   */
+  planEnd: PlanEnd | null;
 }
 
 const PlanContext = createContext<PlanContextValue>({
@@ -70,6 +77,7 @@ const PlanContext = createContext<PlanContextValue>({
   workspaceName: null,
   noCardTrial: false,
   trialCardSaved: false,
+  planEnd: null,
 });
 
 export function PlanProvider({
@@ -83,6 +91,7 @@ export function PlanProvider({
   workspaceName = null,
   noCardTrial = false,
   trialCardSaved = false,
+  planEnd = null,
   children,
 }: {
   planId: PlanId;
@@ -95,6 +104,7 @@ export function PlanProvider({
   workspaceName?: string | null;
   noCardTrial?: boolean;
   trialCardSaved?: boolean;
+  planEnd?: PlanEnd | null;
   children: React.ReactNode;
 }) {
   const isCloud = process.env.NEXT_PUBLIC_IS_CLOUD === 'true';
@@ -123,6 +133,7 @@ export function PlanProvider({
         workspaceName,
         noCardTrial: isCloud && noCardTrial,
         trialCardSaved: isCloud && noCardTrial && trialCardSaved,
+        planEnd: isCloud && !subscriptionActive ? planEnd : null,
       }}
     >
       {children}

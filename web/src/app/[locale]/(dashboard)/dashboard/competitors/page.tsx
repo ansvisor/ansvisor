@@ -63,6 +63,11 @@ import { viewRows } from '@/lib/chat/page-view';
 import { MODEL_LABELS } from '@/config/platform-labels';
 import { PLANS } from '@/config/plans';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import {
+  useBrandFreshness,
+  useStaleDay,
+  useStaleRangeLabel,
+} from '@/components/providers/brand-freshness-provider';
 import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
 import type { Brand, Competitor } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -1798,6 +1803,11 @@ export default function CompetitorsPage() {
   // The brand's first run while it goes on: the cards' "No data" and an
   // empty head-to-head are answers on their way, and the page says so.
   const firstRun = useFirstRun();
+  // A brand whose figures are old (paused, or no run for 36 hours): the
+  // scores say their day, and no change or next goal shows (lib/brand-freshness).
+  const freshness = useBrandFreshness();
+  const staleDay = useStaleDay();
+  const staleRangeLabel = useStaleRangeLabel();
 
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
@@ -2497,6 +2507,7 @@ export default function CompetitorsPage() {
             to={dateTo}
             onFromChange={setDateFrom}
             onToChange={setDateTo}
+            latestRunLabel={staleRangeLabel}
           />
           {comparisonLoading && (
             <Loader2
@@ -2546,20 +2557,27 @@ export default function CompetitorsPage() {
       ) : (
         <>
           {firstRun && <FirstRunEmptyState run={firstRun} />}
-          {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026). */}
-          {(goal || road) && (
-            <div className="space-y-3">
-              {goal && (
-                <NextGoalCard
-                  goal={goal}
-                  period={rangePresetPhrase(datePreset, common)}
-                  platform={goalPlatform}
-                  topics={goalTopics}
-                  onCompare={showCompetitor}
-                />
-              )}
-              {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
-            </div>
+          {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026).
+              Old figures have none: nothing came in to aim from, and the page says when it will. */}
+          {freshness.stale && (goal || road) ? (
+            <p data-slot="goal-waits" className="text-sm text-muted-foreground">
+              {t(freshness.paused ? 'goal.waitsForResume' : 'goal.waitsForRun')}
+            </p>
+          ) : (
+            (goal || road) && (
+              <div className="space-y-3">
+                {goal && (
+                  <NextGoalCard
+                    goal={goal}
+                    period={rangePresetPhrase(datePreset, common)}
+                    platform={goalPlatform}
+                    topics={goalTopics}
+                    onCompare={showCompetitor}
+                  />
+                )}
+                {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
+              </div>
+            )
           )}
 
           {/* Competitor List */}
@@ -2610,7 +2628,11 @@ export default function CompetitorsPage() {
                   : datePreset === 'custom'
                     ? t('windowSelectedRange')
                     : datePreset === '24h'
-                      ? t('windowLatestRun')
+                      ? staleDay
+                        ? t(freshness.paused ? 'windowLastRunPaused' : 'windowLastRun', {
+                            date: staleDay,
+                          })
+                        : t('windowLatestRun')
                       : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
               </p>
               {hint && (
@@ -2703,7 +2725,7 @@ export default function CompetitorsPage() {
                               rank={rank}
                               lowSample={lowSample}
                               period={periodWords}
-                              change={ownEntry?.scoreChange ?? null}
+                              change={freshness.stale ? null : (ownEntry?.scoreChange ?? null)}
                               periodKind={periodKind}
                             />
                           ) : (

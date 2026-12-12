@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "{brand} 的追踪已暂停。不会再收到新的 AI 回答，因此数据停留在暂停开始时。",
+    "bannerDated": "{brand} 的追踪已暂停。数据来自 {date} 的最后一次运行。",
     "resume": "恢复追踪",
     "askAdmin": "如需恢复，请联系工作区管理员。"
+  },
+  "brandFreshness": {
+    "rangeChip": "最新数据：{date}"
+  },
+  "trackingStopped": {
+    "status": "追踪已停止",
+    "statusLine": "{brand} · 追踪已停止",
+    "title": {
+      "trial": "您的 {days} 天免费试用已于 {date} 结束，追踪已停止",
+      "trialUndated": "您的 {days} 天免费试用已结束，追踪已停止",
+      "plan": "您的方案已于 {date} 结束，追踪已停止",
+      "planUndated": "您的方案已结束，追踪已停止"
+    },
+    "body": "选择方案即可重新开启追踪。从选择方案的当晚起，AI 回答会重新开始送达。",
+    "kept": "您设置的一切都还在：品牌、Prompt、主题、竞争对手和设置。",
+    "ask": "如需重新开启追踪，请让工作区管理员选择方案。",
+    "askNamed": "如需重新开启追踪，请让工作区管理员 {name} 选择方案。"
   },
   "noCardTrial": {
     "banner": "免费试用 · 剩余 {days, plural, other {# 天}} · 正在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "您的工作区处于只读状态。您可以浏览内容；添加、运行和使用 AI 功能需要有效方案。",
+      "stoppedTrial": "您的免费试用已结束，工作区中的追踪已停止。",
+      "stoppedPlan": "您的方案已结束，工作区中的追踪已停止。",
       "payment_failed": "您最近的一笔付款未成功，因此工作区处于只读状态。您可以浏览内容；更新付款方式后方可添加、运行和使用 AI 功能。",
       "trial": "尚未跟踪您的品牌。{offer, select, both {开启 {days} 天免费试用或立即购买：无论哪种方式，首个付费月均享 5 折优惠。} other {开启 {days} 天免费试用。}}",
       "seePlans": "查看方案"
@@ -1435,6 +1454,8 @@
         "title": "当前现状",
         "change": "较昨日 {change}",
         "noChange": "较昨日无变化",
+        "pausedLastRun": "追踪已暂停 · 最后一次运行 {date}",
+        "noRunSince": "自 {date} 起没有新的运行",
         "behind": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #{rank}。落后 {name} {gap} 分。",
         "ahead": "在 {count} 个{set, select, rivals {主要竞争对手} competitors {在 {min}+ 个 Prompt 中提及的竞争对手} other {品牌}}中排名第 #1。领先 {name} {gap} 分。",
         "alone": "尚无竞品在您的 Prompts 上获得评分。",
@@ -11695,6 +11716,7 @@
       "rankOf": "在 {count} 个品牌中排名第 #{rank}",
       "appearedIn": "在 {active} 个 Prompt 中的 {visible} 个中出现",
       "trackedPrompts": "已跟踪 Prompt",
+      "trackingPaused": "追踪已暂停",
       "trackedPromptsTip": "在此周期内得到回答的 Prompt。进度条显示您的套餐用量：正在使用 {used}/{limit} 个 Prompt 地区，由工作空间中的所有品牌共享。Prompt 每跟踪一个地区计为一次；已暂停的 Prompt 不计入。",
       "trackedPromptsTipUnlimited": "在此周期内得到回答的 Prompt。您的套餐没有 Prompt 地区限制。",
       "slotsLeft": "{count, plural, other {还可添加 # 个 Prompt/地区}}",
@@ -11707,6 +11729,7 @@
       "citations": "引用次数",
       "citationsTip": "回答引用您页面的次数。变化情况是与上一周期对比得出的。",
       "vsPrevious": "对比上一周期",
+      "asOf": "截至 {date}",
       "netSentiment": "净情绪",
       "netSentimentTip": "提及您品牌的回答中正面占比减去负面占比，与“提及”标签页一致。",
       "sentimentSplit": "{positive} 正面 · {negative} 负面",
@@ -11761,7 +11784,10 @@
       "askWhyText": "为什么我们的可见度发生了变化？{summary}",
       "copy": "复制摘要",
       "copied": "摘要已复制",
-      "copyFailed": "无法复制摘要。请选中文本后手动复制。"
+      "copyFailed": "无法复制摘要。请选中文本后手动复制。",
+      "asOf": "截至 {date}",
+      "stalePaused": "追踪已暂停，因此不显示变化。",
+      "staleNoRun": "此后没有运行，因此不显示变化。"
     },
     "platforms": {
       "title": "按 AI 平台",
@@ -11844,6 +11870,7 @@
       "lowSample": "{count, plural, other {样本量较低 · # 条回答}}",
       "range": {
         "24h": "过去 24 小时",
+        "lastData": "最新数据，{date}",
         "7d": "过去 7 天",
         "30d": "过去 30 天",
         "90d": "过去 90 天",
@@ -11931,8 +11958,10 @@
     },
     "header": {
       "lastRun": "上次运行于 {when}",
+      "lastData": "最新数据 {date}",
       "noRuns": "尚未运行",
       "nextRun": "下次运行于 {when} 后",
+      "trackingPaused": "追踪已暂停",
       "minutes": "{n}分钟",
       "hours": "{n}小时",
       "days": "{n}天"
@@ -17910,6 +17939,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {已跟踪 # 个}}",
+        "pausedBrand": "{count, plural, other {# 个 Prompt}} · 追踪已暂停",
         "locationsLeft": "{count, plural, =0 {套餐已无剩余名额} other {套餐还剩 # 个名额}}",
         "locationsLeftLabel": "套餐剩余名额",
         "locationsLeftTip": "您的套餐还能监测多少个 Prompt。每个 Prompt 按其监测的每个位置各计一次。已暂停的 Prompt 不计入。"
@@ -19390,6 +19420,8 @@
     "selectToCompare": "选择竞争对手以查看正面对比。",
     "windowLastDays": "{days, plural, other {分数涵盖最近 # 天。}}",
     "windowLatestRun": "分数涵盖最近 24 小时：您最近一次追踪。",
+    "windowLastRun": "分数基于 {date} 的最后一次追踪运行。",
+    "windowLastRunPaused": "分数基于 {date} 的最后一次追踪运行。追踪已暂停。",
     "seeOnVisibility": "在可见度中打开此时间段",
     "windowAllTime": "评分涵盖所有追踪历史。",
     "windowSelectedRange": "评分反映所选日期范围。",
@@ -19437,7 +19469,9 @@
       "planIntro": "{kind, select, level {在竞争对手页面上，我们与 {competitor} 并列 #{rank}：双方的可见度分数都是 {you}。} other {在竞争对手页面上，{competitor} 以可见度分数 {them} 排在 #{rank}；我们是 {you}，落后 {gap} 分。}}",
       "planPlatform": "在 {platform} 上，回答在我们 {them} 的 Prompt 中提及 {competitor}，在 {you} 中提及我们。",
       "planTopics": "{count, plural, other {他们在以下主题上得分高于我们：{topics}。}}",
-      "planAsk": "请为我制定超越他们的计划：最快缩小差距的步骤，并可直接发送到行动中心。"
+      "planAsk": "请为我制定超越他们的计划：最快缩小差距的步骤，并可直接发送到行动中心。",
+      "waitsForResume": "追踪恢复后，您的下一个目标会重新显示。",
+      "waitsForRun": "下一次追踪运行后，您的下一个目标会重新显示。"
     },
     "road": {
       "title": "登顶之路",

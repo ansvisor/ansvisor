@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "Das Tracking für {brand} ist pausiert. Es kommen keine neuen KI-Antworten herein, daher enden die Zahlen mit Beginn der Pause.",
+    "bannerDated": "Das Tracking für {brand} ist pausiert. Die Zahlen stammen aus dem letzten Durchlauf am {date}.",
     "resume": "Tracking fortsetzen",
     "askAdmin": "Wenden Sie sich an einen Admin Ihres Workspace, um es fortzusetzen."
+  },
+  "brandFreshness": {
+    "rangeChip": "Letzte Daten: {date}"
+  },
+  "trackingStopped": {
+    "status": "Tracking gestoppt",
+    "statusLine": "{brand} · Tracking gestoppt",
+    "title": {
+      "trial": "Ihre {days}-tägige kostenlose Testphase endete am {date}, daher wurde das Tracking gestoppt",
+      "trialUndated": "Ihre {days}-tägige kostenlose Testphase ist beendet, daher wurde das Tracking gestoppt",
+      "plan": "Ihr Tarif endete am {date}, daher wurde das Tracking gestoppt",
+      "planUndated": "Ihr Tarif ist beendet, daher wurde das Tracking gestoppt"
+    },
+    "body": "Wählen Sie einen Tarif, um das Tracking wieder einzuschalten. KI-Antworten kommen ab der Nacht, in der Sie ihn wählen, wieder herein.",
+    "kept": "Alles, was Sie eingerichtet haben, ist noch da: Ihre Marke, Prompts, Themen, Wettbewerber und Einstellungen.",
+    "ask": "Um das Tracking wieder einzuschalten, bitten Sie den Admin Ihres Workspace, einen Tarif auszuwählen.",
+    "askNamed": "Um das Tracking wieder einzuschalten, bitten Sie {name}, Admin Ihres Workspace, einen Tarif auszuwählen."
   },
   "noCardTrial": {
     "banner": "Kostenlose Testversion · noch {days, plural, one {# Tag} other {# Tage}} · {prompts} Prompts werden auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}} getrackt.",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "Ihr Workspace ist schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern einen Tarif.",
+      "stoppedTrial": "Ihre kostenlose Testphase ist beendet, daher wurde das Tracking in Ihrem Workspace gestoppt.",
+      "stoppedPlan": "Ihr Tarif ist beendet, daher wurde das Tracking in Ihrem Workspace gestoppt.",
       "payment_failed": "Ihre letzte Zahlung ist fehlgeschlagen, daher ist Ihr Workspace schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern eine Aktualisierung der Zahlungsmethode.",
       "trial": "Ihre Marke wird noch nicht getrackt. {offer, select, both {Starten Sie eine {days}-tägige kostenlose Testversion oder kaufen Sie jetzt: Ihr erster bezahlter Monat ist so oder so 50 % günstiger.} other {Starten Sie eine kostenlose {days}-tägige Testversion.}}",
       "seePlans": "Tarife ansehen"
@@ -1435,6 +1454,8 @@
         "title": "Aktueller Stand",
         "change": "{change} seit gestern",
         "noChange": "keine Änderung seit gestern",
+        "pausedLastRun": "Tracking pausiert · letzter Durchlauf {date}",
+        "noRunSince": "kein neuer Durchlauf seit {date}",
         "behind": "Platz {rank} von {count} {set, select, rivals {im Vergleich zu Ihren Hauptkonkurrenten} competitors {im Vergleich zu Mitbewerbern in {min}+ Prompts} other {Marken}}. {gap} Punkte hinter {name}.",
         "ahead": "Platz 1 von {count} {set, select, rivals {im Vergleich zu Ihren Hauptkonkurrenten} competitors {im Vergleich zu Mitbewerbern in {min}+ Prompts} other {Marken}}. {gap} Punkte vor {name}.",
         "alone": "Noch kein Konkurrent bei Ihren Prompts bewertet.",
@@ -11757,6 +11778,7 @@
       "rankOf": "#{rank} von {count} Marken",
       "appearedIn": "in {visible} von {active} Prompts erschienen",
       "trackedPrompts": "Getrackte Prompts",
+      "trackingPaused": "Tracking pausiert",
       "trackedPromptsTip": "In diesem Zeitraum beantwortete Prompts. Der Balken zeigt Ihren Tarif: {used} von {limit} Prompt-Standorten verwendet, geteilt von allen Marken in Ihrem Workspace. Ein Prompt zählt einmal pro getracktem Standort; pausierte Prompts zählen nicht.",
       "trackedPromptsTipUnlimited": "In diesem Zeitraum beantwortete Prompts. Ihr Tarif hat kein Limit für Prompt-Standorte.",
       "slotsLeft": "{count, plural, one {Noch # Prompt/Standort verfügbar} other {Noch # Prompts/Standorte verfügbar}}",
@@ -11769,6 +11791,7 @@
       "citations": "Zitierungen",
       "citationsTip": "Häufigkeit, mit der Antworten Ihre Seiten zitiert haben. Die Veränderung bezieht sich auf den vorherigen Zeitraum.",
       "vsPrevious": "vs. vorheriger Zeitraum",
+      "asOf": "Stand: {date}",
       "netSentiment": "Netto-Sentiment",
       "netSentimentTip": "Positiver minus negativer Anteil der Antworten, die Ihre Marke nennen, wie im Reiter „Erwähnungen“.",
       "sentimentSplit": "{positive} pos · {negative} neg",
@@ -11823,7 +11846,10 @@
       "askWhyText": "Warum hat sich unsere Sichtbarkeit verändert? {summary}",
       "copy": "Zusammenfassung kopieren",
       "copied": "Zusammenfassung kopiert",
-      "copyFailed": "Zusammenfassung konnte nicht kopiert werden. Bitte Text markieren und manuell kopieren."
+      "copyFailed": "Zusammenfassung konnte nicht kopiert werden. Bitte Text markieren und manuell kopieren.",
+      "asOf": "Stand: {date}",
+      "stalePaused": "Das Tracking ist pausiert, daher wird keine Änderung angezeigt.",
+      "staleNoRun": "Seitdem gab es keinen Durchlauf, daher wird keine Änderung angezeigt."
     },
     "platforms": {
       "title": "Nach KI-Plattform",
@@ -11906,6 +11932,7 @@
       "lowSample": "{count, plural, one {kleine Stichprobe · # Antwort} other {kleine Stichprobe · # Antworten}}",
       "range": {
         "24h": "letzte 24 Stunden",
+        "lastData": "letzte Daten vom {date}",
         "7d": "letzte 7 Tage",
         "30d": "Letzte 30 Tage",
         "90d": "Letzte 90 Tage",
@@ -11993,8 +12020,10 @@
     },
     "header": {
       "lastRun": "Letzter Durchlauf: {when}",
+      "lastData": "Letzte Daten vom {date}",
       "noRuns": "Noch keine Durchläufe",
       "nextRun": "nächster Durchlauf in {when}",
+      "trackingPaused": "Tracking pausiert",
       "minutes": "{n} Min.",
       "hours": "{n} Std.",
       "days": "{n} T."
@@ -17972,6 +18001,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# getrackt}}",
+        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · Tracking pausiert",
         "locationsLeft": "{count, plural, =0 {Nichts mehr in Ihrem Tarif frei} other {# in Ihrem Tarif frei}}",
         "locationsLeftLabel": "Was in Ihrem Tarif frei ist",
         "locationsLeftTip": "Wie viele Prompts Ihr Tarif noch verfolgen kann. Jeder Prompt zählt einmal für jeden Standort, den er verfolgt. Pausierte Prompts zählen nicht."
@@ -19452,6 +19482,8 @@
     "selectToCompare": "Wählen Sie einen Mitbewerber aus, um einen direkten Vergleich zu sehen.",
     "windowLastDays": "{days, plural, one {Die Werte decken den letzten Tag ab.} other {Die Werte decken die letzten # Tage ab.}}",
     "windowLatestRun": "Scores beziehen sich auf die letzten 24 Stunden: Ihren letzten Tracking-Lauf.",
+    "windowLastRun": "Scores beziehen sich auf den letzten Tracking-Lauf am {date}.",
+    "windowLastRunPaused": "Scores beziehen sich auf den letzten Tracking-Lauf am {date}. Das Tracking ist pausiert.",
     "seeOnVisibility": "Diesen Zeitraum in Sichtbarkeit öffnen",
     "windowAllTime": "Scores beziehen sich auf den gesamten erfassten Verlauf.",
     "windowSelectedRange": "Scores spiegeln den ausgewählten Datumsbereich wider.",
@@ -19499,7 +19531,9 @@
       "planIntro": "{kind, select, level {Auf der Seite Mitbewerber liegen wir mit {competitor} gleichauf auf #{rank}: beide mit einem Sichtbarkeitswert von {you}.} other {Auf der Seite Mitbewerber liegt {competitor} mit einem Sichtbarkeitswert von {them} auf #{rank}; wir liegen bei {you}, {gap} Pkt. dahinter.}}",
       "planPlatform": "Auf {platform} nennen die Antworten {competitor} bei {them} unserer Prompts und uns bei {you}.",
       "planTopics": "{count, plural, one {Beim Thema {topics} erzielen sie mehr als wir.} other {Bei den Themen {topics} erzielen sie mehr als wir.}}",
-      "planAsk": "Erstelle mir einen Plan, um sie zu überholen: die Schritte, die die Lücke am schnellsten schließen, bereit zum Senden an das Aktionszentrum."
+      "planAsk": "Erstelle mir einen Plan, um sie zu überholen: die Schritte, die die Lücke am schnellsten schließen, bereit zum Senden an das Aktionszentrum.",
+      "waitsForResume": "Ihr nächstes Ziel erscheint wieder, sobald das Tracking fortgesetzt wird.",
+      "waitsForRun": "Ihr nächstes Ziel erscheint wieder mit dem nächsten Tracking-Lauf."
     },
     "road": {
       "title": "Weg zu #1",

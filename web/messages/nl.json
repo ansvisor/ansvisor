@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "Tracking voor {brand} is gepauzeerd. Er komen geen nieuwe AI-antwoorden binnen, dus de cijfers stoppen waar de pauze begon.",
+    "bannerDated": "Tracking voor {brand} is gepauzeerd. De cijfers komen van de laatste run, op {date}.",
     "resume": "Tracking hervatten",
     "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
+  },
+  "brandFreshness": {
+    "rangeChip": "Laatste gegevens: {date}"
+  },
+  "trackingStopped": {
+    "status": "Tracking gestopt",
+    "statusLine": "{brand} · tracking gestopt",
+    "title": {
+      "trial": "Uw gratis proefperiode van {days} dagen eindigde op {date}, dus de tracking is gestopt",
+      "trialUndated": "Uw gratis proefperiode van {days} dagen is afgelopen, dus de tracking is gestopt",
+      "plan": "Uw abonnement eindigde op {date}, dus de tracking is gestopt",
+      "planUndated": "Uw abonnement is afgelopen, dus de tracking is gestopt"
+    },
+    "body": "Kies een abonnement om de tracking weer aan te zetten. AI-antwoorden komen weer binnen vanaf de nacht waarin u het kiest.",
+    "kept": "Alles wat u heeft ingesteld, is er nog: uw merk, Prompts, onderwerpen, concurrenten en instellingen.",
+    "ask": "Vraag de Beheerder van uw werkruimte om een abonnement te kiezen om de tracking weer aan te zetten.",
+    "askNamed": "Vraag {name}, uw werkruimte-Beheerder, om een abonnement te kiezen om de tracking weer aan te zetten."
   },
   "noCardTrial": {
     "banner": "Gratis proefperiode · nog {days, plural, one {# dag} other {# dagen}} · {prompts} Prompts gevolgd op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}.",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "Uw werkruimte is alleen-lezen. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen een abonnement.",
+      "stoppedTrial": "Uw gratis proefperiode is afgelopen, dus de tracking in uw werkruimte is gestopt.",
+      "stoppedPlan": "Uw abonnement is afgelopen, dus de tracking in uw werkruimte is gestopt.",
       "payment_failed": "Uw laatste betaling is niet gelukt, waardoor uw werkruimte alleen-lezen is. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen dat de betaalmethode wordt bijgewerkt.",
       "trial": "Uw merk wordt nog niet gevolgd. {offer, select, both {Start een gratis proefperiode van {days} dagen of koop nu: in beide gevallen krijgt u 50% korting op uw eerste betaalde maand.} other {Start een gratis proefperiode van {days} dagen.}}",
       "seePlans": "Abonnementen bekijken"
@@ -1435,6 +1454,8 @@
         "title": "Hoe u ervoor staat",
         "change": "{change} sinds gisteren",
         "noChange": "geen wijziging sinds gisteren",
+        "pausedLastRun": "tracking gepauzeerd · laatste run {date}",
+        "noRunSince": "geen nieuwe run sinds {date}",
         "behind": "#{rank} van {count} {set, select, rivals {met uw belangrijkste rivalen} competitors {met concurrenten genoemd in {min}+ prompts} other {merken}}. {gap} punten achter op {name}.",
         "ahead": "#1 van {count} {set, select, rivals {met uw belangrijkste rivalen} competitors {met concurrenten genoemd in {min}+ prompts} other {merken}}. {gap} punten voor op {name}.",
         "alone": "Er heeft nog geen concurrent gescoord op uw Prompts.",
@@ -11747,6 +11768,7 @@
       "rankOf": "#{rank} van {count} merken",
       "appearedIn": "verscheen in {visible} van {active} prompts",
       "trackedPrompts": "Gevolgde prompts",
+      "trackingPaused": "Tracking gepauzeerd",
       "trackedPromptsTip": "Prompts beantwoord in deze periode. De balk toont uw abonnement: {used} van {limit} promptlocaties in gebruik, gedeeld door elk merk in uw werkruimte. Een prompt telt één keer per gevolgde locatie; gepauzeerde prompts tellen niet mee.",
       "trackedPromptsTipUnlimited": "Prompts beantwoord in deze periode. Uw abonnement heeft geen limiet voor promptlocaties.",
       "slotsLeft": "{count, plural, one {Nog # prompt/locatie toe te voegen} other {Nog # prompts/locaties toe te voegen}}",
@@ -11759,6 +11781,7 @@
       "citations": "Citaties",
       "citationsTip": "Aantal keren dat antwoorden uw pagina's citeerden. De verandering is ten opzichte van de vorige periode.",
       "vsPrevious": "vs. vorige periode",
+      "asOf": "stand {date}",
       "netSentiment": "Netto sentiment",
       "netSentimentTip": "Positief minus negatief aandeel van de antwoorden die uw merk noemen, zoals op het tabblad Vermeldingen.",
       "sentimentSplit": "{positive} pos · {negative} neg",
@@ -11813,7 +11836,10 @@
       "askWhyText": "Waarom is onze zichtbaarheid veranderd? {summary}",
       "copy": "Samenvatting kopiëren",
       "copied": "Samenvatting gekopieerd",
-      "copyFailed": "Kon de samenvatting niet kopiëren. Selecteer de tekst en kopieer deze handmatig."
+      "copyFailed": "Kon de samenvatting niet kopiëren. Selecteer de tekst en kopieer deze handmatig.",
+      "asOf": "Stand {date}",
+      "stalePaused": "De tracking is gepauzeerd, dus er wordt geen verandering getoond.",
+      "staleNoRun": "Sindsdien geen run, dus er wordt geen verandering getoond."
     },
     "platforms": {
       "title": "Per AI-platform",
@@ -11896,6 +11922,7 @@
       "lowSample": "{count, plural, one {kleine steekproef · # antwoord} other {kleine steekproef · # antwoorden}}",
       "range": {
         "24h": "afgelopen 24 uur",
+        "lastData": "laatste gegevens, {date}",
         "7d": "afgelopen 7 dagen",
         "30d": "afgelopen 30 dagen",
         "90d": "afgelopen 90 dagen",
@@ -11983,8 +12010,10 @@
     },
     "header": {
       "lastRun": "Laatst uitgevoerd {when}",
+      "lastData": "Laatste gegevens van {date}",
       "noRuns": "Nog niet uitgevoerd",
       "nextRun": "volgende uitvoering over {when}",
+      "trackingPaused": "tracking gepauzeerd",
       "minutes": "{n}m",
       "hours": "{n}u",
       "days": "{n}d"
@@ -17962,6 +17991,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# gevolgd}}",
+        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · tracking gepauzeerd",
         "locationsLeft": "{count, plural, =0 {Niets meer over in uw abonnement} other {Nog # over in uw abonnement}}",
         "locationsLeftLabel": "Wat er over is in uw abonnement",
         "locationsLeftTip": "Hoeveel prompts uw abonnement nog kan volgen. Elke prompt telt één keer voor elke locatie die hij volgt. Gepauzeerde prompts tellen niet mee."
@@ -19442,6 +19472,8 @@
     "selectToCompare": "Selecteer een concurrent om een directe vergelijking te zien.",
     "windowLastDays": "{days, plural, one {Scores omvatten de afgelopen dag.} other {Scores omvatten de afgelopen # dagen.}}",
     "windowLatestRun": "Scores omvatten de afgelopen 24 uur: uw laatste tracking-run.",
+    "windowLastRun": "Scores beslaan de laatste trackingrun, op {date}.",
+    "windowLastRunPaused": "Scores beslaan de laatste trackingrun, op {date}. De tracking is gepauzeerd.",
     "seeOnVisibility": "Deze periode openen in Zichtbaarheid",
     "windowAllTime": "Scores hebben betrekking op de gehele gevolgde geschiedenis.",
     "windowSelectedRange": "Scores weerspiegelen het geselecteerde datumbereik.",
@@ -19489,7 +19521,9 @@
       "planIntro": "{kind, select, level {Op Concurrenten staan we gelijk met {competitor} op #{rank}: allebei met een Visibility-score van {you}.} other {Op Concurrenten staat {competitor} op #{rank} met een Visibility-score van {them}; wij staan op {you}, {gap} pnt achter.}}",
       "planPlatform": "Op {platform} noemen de antwoorden {competitor} in {them} van onze prompts en ons in {you}.",
       "planTopics": "{count, plural, one {Op het onderwerp {topics} scoren zij hoger dan wij.} other {Op de onderwerpen {topics} scoren zij hoger dan wij.}}",
-      "planAsk": "Maak een plan om hen te passeren: de stappen die de kloof het snelst dichten, klaar om naar het Actiecentrum te sturen."
+      "planAsk": "Maak een plan om hen te passeren: de stappen die de kloof het snelst dichten, klaar om naar het Actiecentrum te sturen.",
+      "waitsForResume": "Uw volgende doel komt terug zodra de tracking wordt hervat.",
+      "waitsForRun": "Uw volgende doel komt terug met de volgende trackingrun."
     },
     "road": {
       "title": "Op weg naar #1",

@@ -38,6 +38,13 @@ export interface SummaryInput {
   answers?: number;
   /** The UI's locale, for every number (VIS-005); English when left out. */
   locale?: string;
+  /**
+   * The brand's figures are old (lib/brand-freshness): the day they are
+   * from (a short date, "Oct 8"), null when it isn't known, and whether
+   * tracking is paused. Nothing moved since: no change and no mover, and the
+   * line says what day it is as of. Absent or null, the figures are current.
+   */
+  stale?: { day: string | null; paused: boolean } | null;
 }
 
 /**
@@ -62,8 +69,8 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
   const locale = input.locale ?? 'en';
   const f = numberFormat(locale);
   const lowSample = input.answers !== undefined && input.answers < LOW_SAMPLE_ANSWERS;
-  // Nothing before this period: no change, nothing moved.
-  const first = isFirstMeasurement(input);
+  // Nothing before this period, or nothing new since the figures' day: no change, nothing moved.
+  const first = isFirstMeasurement(input) || Boolean(input.stale);
 
   // No score without the trend: a missing read must not read as 0. Under 20
   // answers the score says so, and no change is read into so few.
@@ -125,13 +132,18 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
 
 /**
  * What the change compares: the previous window and the prompts left out or
- * in; on a first measurement, that there is nothing earlier to compare.
+ * in; on a first measurement, that there is nothing earlier to compare. For
+ * figures that are old, the day they are as of and why no change shows.
  */
 export function summaryContext(
   input: SummaryInput,
   t: Translate,
   tCompare: Translate,
 ): string | null {
+  if (input.stale) {
+    const why = t(input.stale.paused ? 'stalePaused' : 'staleNoRun');
+    return input.stale.day ? `${t('asOf', { date: input.stale.day })} · ${why}` : why;
+  }
   if (isFirstMeasurement(input)) return tCompare('firstMeasurement');
   const { trend, comparison } = input;
   const parts = [

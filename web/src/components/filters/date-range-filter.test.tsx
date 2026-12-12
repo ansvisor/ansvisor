@@ -52,6 +52,20 @@ function render(props: Partial<Parameters<typeof DateRangeFilter>[0]> = {}, loca
 const buttons = () => [...container.querySelectorAll<HTMLButtonElement>('button')];
 
 describe('DateRangeFilter', () => {
+  it("names the 24h preset by its last data's day for a brand whose figures are old", () => {
+    const onChange = render({
+      value: '24h',
+      presets: ['24h', '7d', '30d'],
+      latestRunLabel: 'Last data: Oct 8',
+    });
+    expect(buttons().map((b) => b.textContent)).toEqual(['Last data: Oct 8', '7d', '30d']);
+    expect(buttons()[0].getAttribute('data-preset')).toBe('24h');
+    act(() => buttons()[1].click());
+    expect(onChange).toHaveBeenCalledWith('7d');
+    render({ presets: ['24h', '7d', '30d'] });
+    expect(buttons()[0].textContent).toBe('24h');
+  });
+
   it('shows its label and picks a preset', () => {
     const onChange = render();
     expect(container.querySelector('label')?.textContent).toBe('Date Range');

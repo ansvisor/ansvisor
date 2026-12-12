@@ -65,6 +65,7 @@ function render(
     comparison?: PromptComparison | null;
     coverage?: CoverageKpi | null;
     openActions?: OpenActionCounts | null;
+    stale?: { day: string | null; paused: boolean } | null;
   } = {},
   /** Open "Show all", so every card is on the page (the default here). */
   showAll = true,
@@ -271,6 +272,40 @@ describe('a first measurement', () => {
     expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
     expect(container.textContent).toMatch(/\+12/);
     expect(container.textContent).toMatch(/\+50/);
+  });
+});
+
+/**
+ * A brand whose figures are old (paused, or no run in 36 hours): the cards
+ * keep their numbers, dated, with no change, since nothing came in to move
+ * them; a paused brand's Tracked prompts says tracking is paused.
+ */
+describe('figures that are old', () => {
+  const compared: PromptComparison = {
+    basis: 'same',
+    samePrompts: 10,
+    newPrompts: 50,
+    droppedPrompts: 0,
+  };
+
+  it('show no change, and say the day they are as of', () => {
+    render(plan(47, 50), {}, { comparison: compared, stale: { day: 'Oct 8', paused: false } });
+    expect(container.textContent).not.toContain('vs previous period');
+    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+    expect(container.textContent?.match(/as of Oct 8/g)).toHaveLength(2);
+    expect(container.textContent).toContain('3 prompts/locations left to add');
+  });
+
+  it('say tracking is paused on Tracked prompts for a paused brand', () => {
+    render(plan(47, 50), {}, { comparison: compared, stale: { day: 'Oct 8', paused: true } });
+    expect(container.textContent).toContain('Tracking paused');
+    expect(container.textContent).not.toContain('left to add');
+  });
+
+  it('say no day while it is not known', () => {
+    render(plan(47, 50), {}, { comparison: compared, stale: { day: null, paused: true } });
+    expect(container.textContent).not.toContain('as of');
+    expect(container.textContent).not.toContain('vs previous period');
   });
 });
 

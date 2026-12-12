@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "{brand}의 트래킹이 일시중지되었습니다. 새 AI 답변이 들어오지 않으므로 수치는 일시중지된 시점에서 멈춥니다.",
+    "bannerDated": "{brand}의 트래킹이 일시중지되었습니다. 수치는 {date}의 마지막 실행 결과입니다.",
     "resume": "트래킹 재개",
     "askAdmin": "재개하려면 워크스페이스 관리자에게 문의하세요."
+  },
+  "brandFreshness": {
+    "rangeChip": "마지막 데이터: {date}"
+  },
+  "trackingStopped": {
+    "status": "트래킹 중단됨",
+    "statusLine": "{brand} · 트래킹 중단됨",
+    "title": {
+      "trial": "{days}일 무료 체험이 {date}에 종료되어 트래킹이 중단되었습니다",
+      "trialUndated": "{days}일 무료 체험이 종료되어 트래킹이 중단되었습니다",
+      "plan": "플랜이 {date}에 종료되어 트래킹이 중단되었습니다",
+      "planUndated": "플랜이 종료되어 트래킹이 중단되었습니다"
+    },
+    "body": "트래킹을 다시 켜려면 플랜을 선택하세요. 플랜을 선택한 날 밤부터 AI 답변이 다시 들어오기 시작합니다.",
+    "kept": "설정한 모든 내용은 그대로 있습니다: 브랜드, Prompt, 주제, 경쟁사 및 설정.",
+    "ask": "트래킹을 다시 켜려면 워크스페이스 관리자에게 플랜 선택을 요청하세요.",
+    "askNamed": "트래킹을 다시 켜려면 워크스페이스 관리자인 {name} 님에게 플랜 선택을 요청하세요."
   },
   "noCardTrial": {
     "banner": "무료 체험 · {days, plural, other {#일}} 남음 · {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개 추적 중",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 플랜이 필요합니다.",
+      "stoppedTrial": "무료 체험이 종료되어 워크스페이스의 트래킹이 중단되었습니다.",
+      "stoppedPlan": "플랜이 종료되어 워크스페이스의 트래킹이 중단되었습니다.",
       "payment_failed": "최근 결제가 처리되지 않아 워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 결제 수단을 업데이트해야 합니다.",
       "trial": "아직 브랜드가 추적되지 않고 있습니다. {offer, select, both {{days}일 무료 체험을 시작하거나 지금 구매하세요. 어느 쪽이든 첫 유료 달은 50% 할인됩니다.} other {{days}일 무료 체험을 시작해 보세요.}}",
       "seePlans": "플랜 보기"
@@ -1435,6 +1454,8 @@
         "title": "현재 상태",
         "change": "어제 대비 {change}",
         "noChange": "어제 대비 변화 없음",
+        "pausedLastRun": "트래킹 일시중지됨 · 마지막 실행 {date}",
+        "noRunSince": "{date} 이후 새 실행 없음",
         "behind": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #{rank}위. {name}보다 {gap}점 뒤처짐.",
         "ahead": "{set, select, rivals {주요 경쟁사} competitors {{min}개 이상의 Prompt에 언급된 경쟁사} other {브랜드}} {count}개 중 #1위. {name}보다 {gap}점 앞섬.",
         "alone": "아직 프롬프트에서 점수를 얻은 경쟁업체가 없습니다.",
@@ -11722,6 +11743,7 @@
       "rankOf": "브랜드 {count}개 중 #{rank}",
       "appearedIn": "프롬프트 {active}개 중 {visible}개에 노출됨",
       "trackedPrompts": "추적 중인 프롬프트",
+      "trackingPaused": "트래킹 일시중지됨",
       "trackedPromptsTip": "이 기간에 답변된 Prompts입니다. 진행률 표시줄은 플랜 사용량을 나타냅니다. 워크스페이스의 모든 브랜드가 공유하는 프롬프트 위치 한도 {limit}개 중 {used}개를 사용 중입니다. 프롬프트는 추적하는 위치당 1회씩 집계되며, 일시중지된 프롬프트는 포함되지 않습니다.",
       "trackedPromptsTipUnlimited": "이 기간에 답변된 Prompts입니다. 현재 플랜에는 프롬프트 위치 한도가 없습니다.",
       "slotsLeft": "{count, plural, other {추가 가능한 프롬프트/위치 #개 남음}}",
@@ -11734,6 +11756,7 @@
       "citations": "인용",
       "citationsTip": "답변에서 귀하의 페이지가 인용된 횟수입니다. 변동 수치는 이전 기간 대비입니다.",
       "vsPrevious": "이전 기간 대비",
+      "asOf": "{date} 기준",
       "netSentiment": "순 감성 점수",
       "netSentimentTip": "Mentions 탭에 표시되는 것처럼, 귀하의 브랜드를 언급한 답변 중 긍정 비율에서 부정 비율을 뺀 값입니다.",
       "sentimentSplit": "긍정 {positive} · 부정 {negative}",
@@ -11788,7 +11811,10 @@
       "askWhyText": "가시성이 바뀐 이유는 무엇인가요? {summary}",
       "copy": "요약 복사",
       "copied": "요약이 복사되었습니다",
-      "copyFailed": "요약을 복사하지 못했습니다. 대신 텍스트를 선택하여 복사해 주세요."
+      "copyFailed": "요약을 복사하지 못했습니다. 대신 텍스트를 선택하여 복사해 주세요.",
+      "asOf": "{date} 기준",
+      "stalePaused": "트래킹이 일시중지되어 변화는 표시되지 않습니다.",
+      "staleNoRun": "그 이후 실행이 없어 변화는 표시되지 않습니다."
     },
     "platforms": {
       "title": "AI 플랫폼별",
@@ -11871,6 +11897,7 @@
       "lowSample": "{count, plural, other {표본 부족 · 답변 #개}}",
       "range": {
         "24h": "지난 24시간",
+        "lastData": "마지막 데이터, {date}",
         "7d": "지난 7일",
         "30d": "지난 30일",
         "90d": "지난 90일",
@@ -11958,8 +11985,10 @@
     },
     "header": {
       "lastRun": "최근 실행: {when}",
+      "lastData": "마지막 데이터 {date}",
       "noRuns": "아직 실행 기록 없음",
       "nextRun": "다음 실행까지 {when}",
+      "trackingPaused": "트래킹 일시중지됨",
       "minutes": "{n}분",
       "hours": "{n}시간",
       "days": "{n}일"
@@ -17937,6 +17966,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {#개 추적 중}}",
+        "pausedBrand": "{count, plural, other {Prompt #개}} · 트래킹 일시중지됨",
         "locationsLeft": "{count, plural, =0 {플랜에 남은 자리가 없습니다} other {플랜에 #개 남음}}",
         "locationsLeftLabel": "플랜에 남은 자리",
         "locationsLeftTip": "플랜에서 더 추적할 수 있는 Prompt 수입니다. 각 Prompt는 추적하는 위치마다 한 번씩 계산됩니다. 일시 중지된 Prompt는 계산되지 않습니다."
@@ -19417,6 +19447,8 @@
     "selectToCompare": "경쟁업체를 선택하여 일대일 비교를 확인하세요.",
     "windowLastDays": "{days, plural, other {점수는 최근 #일을 기준으로 합니다.}}",
     "windowLatestRun": "점수는 최근 24시간(최근 추적 실행)을 기준으로 합니다.",
+    "windowLastRun": "점수는 {date}의 마지막 트래킹 실행을 기준으로 합니다.",
+    "windowLastRunPaused": "점수는 {date}의 마지막 트래킹 실행을 기준으로 합니다. 트래킹이 일시중지되었습니다.",
     "seeOnVisibility": "이 기간을 가시성에서 열기",
     "windowAllTime": "점수는 추적된 전체 기간을 기준으로 합니다.",
     "windowSelectedRange": "점수는 선택한 기간을 반영합니다.",
@@ -19464,7 +19496,9 @@
       "planIntro": "{kind, select, level {경쟁업체 페이지에서 우리는 {competitor} 브랜드와 #{rank} 동점입니다. 두 브랜드 모두 Visibility 점수가 {you}점입니다.} other {경쟁업체 페이지에서 {competitor}의 Visibility 점수는 {them}점으로 #{rank}입니다. 우리는 {you}점으로 {gap}점 뒤처져 있습니다.}}",
       "planPlatform": "{platform}에서 답변은 우리 Prompt의 {them}에서 {competitor}, {you}에서 우리를 언급합니다.",
       "planTopics": "{count, plural, other {다음 주제에서 상대 점수가 더 높습니다: {topics}.}}",
-      "planAsk": "이들을 추월할 계획을 세워 주세요. 격차를 가장 빨리 줄이는 단계로, 액션 센터에 보낼 수 있게 정리해 주세요."
+      "planAsk": "이들을 추월할 계획을 세워 주세요. 격차를 가장 빨리 줄이는 단계로, 액션 센터에 보낼 수 있게 정리해 주세요.",
+      "waitsForResume": "다음 목표는 트래킹이 재개되면 다시 표시됩니다.",
+      "waitsForRun": "다음 목표는 다음 트래킹 실행 후 다시 표시됩니다."
     },
     "road": {
       "title": "#1로 가는 길",

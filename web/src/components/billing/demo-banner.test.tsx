@@ -222,7 +222,7 @@ describe('DemoBanner', () => {
     await render({ selected: 'own', status: 'canceled', everSubscribed: true });
     expect(band()).toBeNull();
     expect(bands()).toHaveLength(1);
-    expect(bands()[0].textContent).toContain('Your workspace is read-only');
+    expect(bands()[0].textContent).toContain('Your plan ended, so tracking stopped');
   });
 
   it('brings the demo up to date once, and reads the pages again when it was rebuilt', async () => {

@@ -17,6 +17,10 @@ import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import {
+  useBrandFreshness,
+  useReportFreshness,
+} from '@/components/providers/brand-freshness-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -113,10 +117,15 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   useLayoutEffect(() => {
     brandRef.current = brandId;
   }, [brandId]);
+  // Whether the brand's figures are old: the run line then says the day of its last data.
+  const freshness = useBrandFreshness();
+  const reportFreshness = useReportFreshness();
 
   const applyWindow = useCallback(
     (win: TrackingWindow, forBrand: string | null) => {
       if (!forBrand || forBrand !== brandRef.current) return;
+      // Every page's freshness follows the minute's read here.
+      reportFreshness(forBrand, win);
       const wasRunning = cronRunRef.current !== null;
       cronRunRef.current = win.activeRun;
       setCronRun(win.activeRun);
@@ -132,7 +141,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
       // A run seen going has finished: the tab reads its data again.
       if (wasRunning && !win.activeRun) refresh();
     },
-    [refresh],
+    [refresh, reportFreshness],
   );
 
   useEffect(() => {
@@ -417,6 +426,11 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
                 nextRunAt={times?.nextRunAt ?? null}
                 // Unknown off the Overview: say nothing rather than "No runs yet".
                 hasData={known?.hasData ?? true}
+                stale={
+                  freshness.stale && freshness.lastDataAt
+                    ? { lastDataAt: freshness.lastDataAt, paused: freshness.paused }
+                    : null
+                }
               />
             )}
           </div>

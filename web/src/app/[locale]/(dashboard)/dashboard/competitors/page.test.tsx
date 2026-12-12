@@ -120,6 +120,17 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 // The brand's first run, as useFirstRun reads it; none unless a test sets one.
 const firstRun = vi.hoisted(() => ({ run: null as unknown }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun.run }));
+// Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
+const fresh = vi.hoisted(() => ({
+  value: { stale: false, paused: false, lastDataAt: null as string | null },
+  day: null as string | null,
+}));
+vi.mock('@/components/providers/brand-freshness-provider', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBrandFreshness: () => fresh.value,
+  useStaleDay: () => fresh.day,
+  useStaleRangeLabel: () => (fresh.day ? `Last data: ${fresh.day}` : undefined),
+}));
 
 const { chatPage, chatPanel } = vi.hoisted(() => ({
   chatPage: vi.fn(),
@@ -173,6 +184,8 @@ const dialog = () => document.querySelector('[role="dialog"]');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fresh.value = { stale: false, paused: false, lastDataAt: null };
+  fresh.day = null;
   competitorActions.getCompetitors.mockResolvedValue([
     { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', createdAt: '2026-10-01' },
   ]);
@@ -1309,6 +1322,29 @@ describe('your next goal, the Road to #1 and your own card', () => {
     await act(async () => action('goalCompare')!.click());
     expect(cardOf('Peec AI').getAttribute('aria-pressed')).toBe('true');
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits with the goal and the road while a paused brand gets no new answers (owner, 11 Dec 2026)', async () => {
+    fresh.value = { stale: true, paused: true, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await render(false);
+    expect(slot('next-goal')).toBeNull();
+    expect(slot('road-to-top')).toBeNull();
+    expect(slot('goal-waits')!.textContent).toBe(
+      'Your next goal comes back once tracking resumes.',
+    );
+    // The scores stay, with no change.
+    expect(slot('you-card')).not.toBeNull();
+    expect(slot('you-change')).toBeNull();
+  });
+
+  it('says the goal comes back with the next run for a brand with none in 36 hours', async () => {
+    fresh.value = { stale: true, paused: false, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await render(false);
+    expect(slot('goal-waits')!.textContent).toBe(
+      'Your next goal comes back with the next tracking run.',
+    );
   });
 
   it('shows no goal and no road without scores', async () => {

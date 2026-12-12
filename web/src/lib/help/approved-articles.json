@@ -942,7 +942,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -959,6 +959,10 @@
         {
           "heading": "Waiting for you and Where you stand",
           "text": "Under the loop strip sit two cards (stacked on a narrow screen):\n\n- **Waiting for you**: this brand's agent work waiting for your OK, drafts waiting for your review (whoever wrote them, linked to **Library › In review**), tasks due today or overdue, weekly reminders, and for admins and managers, tasks in **Needs review** and new prompt ideas from Search Console or Analytics. Sections off your menu are left out.\n- **Where you stand**: your Visibility score out of 100 from the latest run, dated, its change since the run before, your rank among primary rivals (marked **Direct competitor**) or, with none marked, competitors named in 10+ prompts, and the gap to the next brand. Before a score is in, it says so.\n\nEach card keeps its place and fills in once its own data is in. To ask about any of it, use **Ask Chat** in the header, on every page."
+        },
+        {
+          "heading": "A paused brand, or no new run",
+          "text": "For a paused brand, or one whose last run finished more than 36 hours ago, **Where you stand** shows the day of that run in place of the change, and **Results** in the loop shows the score without one: nothing new came in to move it. A paused brand's **Prompts** cell says **Paused**."
         },
         {
           "heading": "Since yesterday and Today's focus",
@@ -1002,7 +1006,7 @@
         },
         {
           "heading": "After a plan or trial ends",
-          "text": "Today is read-only: what your trial found, the focus waiting for a plan, what is saved for you, and **Choose a plan**."
+          "text": "Tracking stops, and Today shows one card instead: your plan or free trial ended, with **See plans** for an admin. Everything you set up stays, and a plan brings Today back."
         }
       ]
     },
@@ -3580,7 +3584,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-06",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -3593,6 +3597,10 @@
         {
           "heading": "Road to #1",
           "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
+        },
+        {
+          "heading": "A paused brand, or no new run",
+          "text": "When the brand is paused, or its last run finished more than 36 hours ago, **Your next goal** and **Road to #1** wait, with a line saying they come back once tracking resumes or with the next run. The cards keep their scores, without changes, and the date range's **24h** reads **Last data:** and the day the scores are from."
         },
         {
           "heading": "The same goal as on Visibility",
@@ -5964,7 +5972,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -5980,7 +5988,7 @@
         },
         {
           "heading": "The line under the title, and the counts",
-          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
+          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many are left on it, such as **760 left on your plan**. Its (i) says what that counts: each prompt once for every location it tracks, paused prompts not at all. For a paused brand, the line counts all its prompts instead, with **tracking paused**. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
         },
         {
           "heading": "Where the page's actions are",
@@ -6582,7 +6590,9 @@
         "plan ends",
         "reactivate subscription",
         "cancel plan",
-        "add-ons on a plan change"
+        "add-ons on a plan change",
+        "tracking stopped",
+        "plan ended"
       ],
       "synonyms": [
         "stop my subscription",
@@ -6591,7 +6601,7 @@
         "when does my plan end"
       ],
       "plan": "starter",
-      "updated": "2026-11-30",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -6607,7 +6617,7 @@
         },
         {
           "heading": "When the plan has ended",
-          "text": "Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**."
+          "text": "Tracking stops. A red band at the top of every page says your plan ended, and **Visibility**, **Prompts**, **Competitors**, **Action Center** and **Content** show one card instead of their figures. An admin chooses a plan from **See plans** there, and AI answers start coming in again the night it's chosen; other members are asked to have an admin choose one. Everything you set up stays: your brand, prompts, topics, competitors and settings. **Settings**, **Billing** and **Help** stay open.\n\nA payment that didn't go through is different: the workspace stays read-only, with its figures, until the payment method is updated."
         },
         {
           "heading": "Your add-ons when the plan changes",
@@ -7964,6 +7974,10 @@
         {
           "heading": "The header",
           "text": "The header is the same on every tab: the brand's name, when the last run finished and when the next is due. At the right of the tabs, after the date range, the page's actions are icons; point at one for its name, or for why it can't be used yet. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question."
+        },
+        {
+          "heading": "A paused brand, or no new run",
+          "text": "When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **Why it changed** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before."
         },
         {
           "heading": "What to do first",

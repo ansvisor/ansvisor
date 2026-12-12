@@ -450,6 +450,12 @@ interface KpiRowsProps {
   mentionsHref?: string;
   /** Open actions by the KPI each serves; a card shows its count from one. */
   openActions?: OpenActionCounts | null;
+  /**
+   * The brand's figures are old (lib/brand-freshness): the day they are from
+   * (null when not known) and whether tracking is paused. No card shows a
+   * change; the cards that would say what it is against say the day instead.
+   */
+  stale?: { day: string | null; paused: boolean } | null;
 }
 
 /**
@@ -472,6 +478,7 @@ export function KpiRows({
   onNavigate,
   mentionsHref = '/dashboard/mentions',
   openActions = null,
+  stale = null,
 }: KpiRowsProps) {
   const t = useTranslations('insights.kpi');
   const locale = useLocale();
@@ -497,7 +504,8 @@ export function KpiRows({
       : sub;
   // A brand's first measurement has no earlier period: no card shows a
   // change, and Tracked prompts no "+N" new prompts (every prompt is new).
-  const first = isFirstMeasurement({ comparison });
+  // Nor do figures that are old: nothing came in since to move them.
+  const first = isFirstMeasurement({ comparison }) || stale !== null;
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
   // A rate's change is in percentage points: "+5 pts", never a bare "+5"
@@ -555,8 +563,13 @@ export function KpiRows({
             active: f.number(coverage.activePrompts),
           })
         : null;
-  // Under a change, what it is against; nothing without one.
-  const vsPrevious = (change: number | null) => (change === null || first ? null : t('vsPrevious'));
+  // Under a change, what it is against; nothing without one. Old figures say their day.
+  const vsPrevious = (change: number | null) =>
+    stale
+      ? stale.day && t('asOf', { date: stale.day })
+      : change === null || first
+        ? null
+        : t('vsPrevious');
 
   const quota =
     trackedPrompts && trackedPrompts.quotaLimit !== -1
@@ -564,14 +577,17 @@ export function KpiRows({
       : null;
   const trackedSub = !trackedPrompts
     ? null
-    : !quota
-      ? t('unlimited', { count: trackedPrompts.quotaUsed })
-      : quota.used > quota.limit
-        ? // Only after a downgrade or a lowered limit: adding stops at the limit.
-          t('overLimit', { count: quota.used - quota.limit })
-        : quota.used === quota.limit
-          ? t('limitReached')
-          : t('slotsLeft', { count: quota.limit - quota.used });
+    : stale?.paused
+      ? // Paused: none of them is tracked now, whatever the plan leaves.
+        t('trackingPaused')
+      : !quota
+        ? t('unlimited', { count: trackedPrompts.quotaUsed })
+        : quota.used > quota.limit
+          ? // Only after a downgrade or a lowered limit: adding stops at the limit.
+            t('overLimit', { count: quota.used - quota.limit })
+          : quota.used === quota.limit
+            ? t('limitReached')
+            : t('slotsLeft', { count: quota.limit - quota.used });
 
   const daily = <K extends keyof KpiSeriesDay>(key: K) =>
     series ? series.map((d) => d[key] as number | null) : null;

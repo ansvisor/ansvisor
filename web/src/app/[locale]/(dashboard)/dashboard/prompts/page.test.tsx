@@ -155,7 +155,10 @@ const brandState = vi.hoisted(() => ({
   current: {
     activeBrandId: 'b1',
     brands: [{ id: 'b1', slug: 'acme', name: 'Acme' }],
-  } as { activeBrandId: string; brands: { id: string; slug: string; name: string }[] },
+  } as {
+    activeBrandId: string;
+    brands: { id: string; slug: string; name: string; isActive?: boolean }[];
+  },
 }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (select: (state: unknown) => unknown) => select(brandState.current),
@@ -1545,6 +1548,19 @@ describe('the header', () => {
     expect(summary()!.querySelector('[data-slot="info-tip-text"]')?.textContent).toBe(
       "How many more prompts your plan can track. Each prompt counts once for every location it tracks. Paused prompts don't count.",
     );
+  });
+
+  it('counts every prompt of a paused brand, with tracking paused, never 0 tracked (owner, 11 Dec 2026)', async () => {
+    brandState.current = {
+      activeBrandId: 'b1',
+      brands: [{ id: 'b1', slug: 'acme', name: 'Acme', isActive: false }],
+    };
+    usageReads();
+    await render(false);
+    const parts = [...summary()!.querySelectorAll(':scope > span:not([hidden])')].map(
+      (el) => el.textContent,
+    );
+    expect(parts).toEqual(['1 prompt · tracking paused', '·40 left on your plan']);
   });
 
   it('says only how many are tracked with no limit to count against', async () => {

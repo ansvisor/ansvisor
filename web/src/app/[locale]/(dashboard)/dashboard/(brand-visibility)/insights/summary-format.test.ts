@@ -24,6 +24,9 @@ const messages: Record<string, string> = {
   newExcluded: '{count} new prompts excluded',
   newIncluded: 'includes {count} new prompts',
   firstMeasurement: 'First measurement · no earlier period to compare',
+  asOf: 'As of {date}',
+  stalePaused: 'Tracking is paused, so no change is shown.',
+  staleNoRun: 'No run since then, so no change is shown.',
 };
 const t = (key: string, values: Record<string, string | number> = {}) =>
   messages[key].replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
@@ -154,5 +157,33 @@ describe('a first measurement', () => {
       '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
         'First measurement · no earlier period to compare',
     );
+  });
+});
+
+/**
+ * A brand whose figures are old (paused, or no run in 36 hours): they stay,
+ * dated, with no change and no mover, since nothing new came in.
+ */
+describe('figures that are old', () => {
+  it('drop the change and the movers, and say the day they are as of', () => {
+    const paused = input({ stale: { day: 'Oct 8', paused: true } });
+    const facts = summaryFacts(paused, t);
+    expect(summaryText(facts, summaryContext(paused, t, t))).toBe(
+      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
+        'As of Oct 8 · Tracking is paused, so no change is shown.',
+    );
+  });
+
+  it('say why when the day is not known, or when no run came in', () => {
+    expect(summaryContext(input({ stale: { day: null, paused: true } }), t, t)).toBe(
+      'Tracking is paused, so no change is shown.',
+    );
+    expect(summaryContext(input({ stale: { day: 'Oct 8', paused: false } }), t, t)).toBe(
+      'As of Oct 8 · No run since then, so no change is shown.',
+    );
+  });
+
+  it('leave current figures as they are', () => {
+    expect(summaryContext(input({ stale: null }), t, t)).toBe(summaryContext(input(), t, t));
   });
 });

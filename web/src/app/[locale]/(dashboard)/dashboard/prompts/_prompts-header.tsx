@@ -46,20 +46,30 @@ import { InfoTip } from '@/components/settings/info-tip';
  * known; the second is left out
  * with no limit (self-hosted) and once the plan ended, which the table's
  * status line says. The line keeps its height while they load, so the
- * header doesn't move.
+ * header doesn't move. A paused brand tracks none of its prompts: "49
+ * prompts · tracking paused", every prompt counted, paused ones too, as
+ * Visibility's Overview counts them (the owner's mockup of 11 Dec 2026),
+ * never "0 tracked" beside its 49.
  */
 export function PromptsSummaryLine({
   tracked,
+  pausedBrandPrompts,
   locationsLeft,
 }: {
   /** Tracked prompts (Active + New); undefined until the prompts are read. */
   tracked?: number;
+  /** The brand is paused: all its prompts, once read; undefined otherwise. */
+  pausedBrandPrompts?: number;
   /** The plan's free prompt locations; null when there is none to say. */
   locationsLeft: number | null;
 }) {
   const t = useTranslations('prompts.header.summary');
   const parts = [
-    tracked !== undefined ? t('tracked', { count: tracked }) : null,
+    pausedBrandPrompts !== undefined
+      ? t('pausedBrand', { count: pausedBrandPrompts })
+      : tracked !== undefined
+        ? t('tracked', { count: tracked })
+        : null,
     locationsLeft !== null ? t('locationsLeft', { count: locationsLeft }) : null,
   ].filter((part): part is string => part !== null);
   return (

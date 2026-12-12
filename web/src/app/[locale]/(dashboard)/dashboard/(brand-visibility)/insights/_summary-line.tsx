@@ -35,7 +35,8 @@ import {
  *
  * `full`, while the band is folded (as it starts, until the person opens it),
  * shows the whole line as it was before the band: the score and the rank
- * too, each with its label.
+ * too, each with its label. For a brand whose figures are old (`stale`),
+ * the line has no change and no mover, and says the day it is as of.
  */
 export function SummaryLine({
   since,
@@ -124,10 +125,16 @@ export function SummaryLine({
       </Button>
     </HeaderIconAction>
   );
+  // Figures that are old say their day and why nothing moved: no comparison to explain.
   const contextNode = context && (
     <span
+      data-slot="summary-context"
       className="text-xs text-muted-foreground"
-      title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
+      title={
+        input.stale
+          ? undefined
+          : tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')
+      }
     >
       {context}
     </span>

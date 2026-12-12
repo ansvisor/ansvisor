@@ -36,9 +36,18 @@ function ShareBar({ value, label }: { value: number; label: string }) {
  * time a response names the brand, as on Insights), Mention rate, Prompts with
  * mentions and Net sentiment with its split and n. Each
  * change is against the window of the same length before; a rate taken over
- * fewer than 20 responses is a "Low sample" and shows no change.
+ * fewer than 20 responses is a "Low sample" and shows no change. A brand
+ * whose figures are old (`stale`, lib/brand-freshness) shows none either.
  */
-export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; brand: string }) {
+export function OverviewKpis({
+  overview,
+  brand,
+  stale = false,
+}: {
+  overview: MentionsOverview;
+  brand: string;
+  stale?: boolean;
+}) {
   const t = useTranslations('mentions.overview.kpi');
   const locale = useLocale();
   const f = numberFormat(locale);
@@ -64,6 +73,8 @@ export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; 
   const baseNet = wholeNet(base);
   const prevNet = wholeNet(prev);
   const split = sentimentSplit(cur);
+  // Old figures moved against nothing new: no card shows a change.
+  const changeOf = <T,>(delta: T): T | null => (stale ? null : delta);
   const promptShare = cur.prompts > 0 ? (cur.promptsWithMentions * 100) / cur.prompts : 0;
 
   return (
@@ -75,10 +86,12 @@ export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; 
         icon={MessageCircle}
         // Every time a response names the brand, as Insights counts mentions.
         value={f.number(cur.occurrences)}
-        delta={upIsGood(round(relativeChange(base.occurrences, prev.occurrences)), {
-          percent: true,
-          locale,
-        })}
+        delta={changeOf(
+          upIsGood(round(relativeChange(base.occurrences, prev.occurrences)), {
+            percent: true,
+            locale,
+          }),
+        )}
         sub={t('totalMentionsSub', { brand })}
         spark={trend.map((d) => d.occurrences)}
       />
@@ -90,7 +103,7 @@ export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; 
         delta={
           rateChangeLow || rate === null || baseRate === null || prevRate === null
             ? null
-            : upIsGood(round(baseRate - prevRate, 1), { locale })
+            : changeOf(upIsGood(round(baseRate - prevRate, 1), { locale }))
         }
         sub={
           rate !== null && lowAnswers
@@ -104,10 +117,12 @@ export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; 
         tooltip={t('promptsWithMentionsTip', { brand })}
         icon={Layers}
         value={f.number(cur.promptsWithMentions)}
-        delta={upIsGood(round(relativeChange(base.promptsWithMentions, prev.promptsWithMentions)), {
-          percent: true,
-          locale,
-        })}
+        delta={changeOf(
+          upIsGood(round(relativeChange(base.promptsWithMentions, prev.promptsWithMentions)), {
+            percent: true,
+            locale,
+          }),
+        )}
         sub={t('promptsWithMentionsSub', { count: f.number(cur.prompts) })}
         footer={
           <ShareBar
@@ -129,7 +144,7 @@ export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; 
         delta={
           netChangeLow || net === null || baseNet === null || prevNet === null
             ? null
-            : upIsGood(baseNet - prevNet, { locale })
+            : changeOf(upIsGood(baseNet - prevNet, { locale }))
         }
         sub={
           split === null ? null : isLowSample(cur) ? (
