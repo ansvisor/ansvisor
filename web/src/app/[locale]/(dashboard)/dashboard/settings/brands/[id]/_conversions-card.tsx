@@ -124,7 +124,7 @@ export function ConversionsCard({
   const tActions = useTranslations('readOnly.actions');
   const [showPixel, setShowPixel] = useState(siteTypeOf(brand) === 'ecommerce');
   const apiUrl = getPublicApiBaseUrl();
-  const tag = trackingSnippetTag(apiUrl, brand.trackingCode, consent);
+  const tag = trackingSnippetTag(apiUrl, brand.trackingCode, consent, brand.surveyEnabled === true);
   const pixel = shopifyPixelCode(apiUrl, brand.trackingCode);
   const consentItems = CONSENT_MODES.map((value) => ({
     value,

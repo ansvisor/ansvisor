@@ -23809,10 +23809,11 @@
           "infoLabel": "Sobre a pesquisa de agradecimento",
           "help": "Após um pedido ou formulário, um pequeno cartão no seu site pergunta “Como você nos conheceu?”. Ele mostra a IA que envia pessoas sem um clique.",
           "details": "Feita no idioma do seu site, a todo visitante, uma vez a cada 90 dias por navegador. As respostas aparecem em Análise de tráfego de IA.",
+          "retag": "Para a pesquisa, copie de novo a tag abaixo: agora ela inclui data-s=\"1\".",
           "infoShopify": "Pedidos no checkout da Shopify não mostram o cartão: o pixel da Shopify roda separado das páginas da sua loja.",
           "infoPrivacy": "O cartão não menciona a Ansvisor. Só ficam salvos a resposta, se o navegador veio de um assistente de IA, a meta, o valor e a página: nunca um nome, um e-mail, um IP ou o que um formulário dizia.",
-          "on": "A pesquisa está ativada. Ela aparece após o próximo pedido ou formulário.",
-          "off": "A pesquisa está desativada."
+          "on": "A pesquisa está ativada. Copie de novo a tag abaixo, e ela aparece após o próximo pedido ou formulário.",
+          "off": "A pesquisa está desativada. Copie de novo a tag abaixo: até lá, o script continua perguntando após cada conversão."
         },
         "steps": {
           "tag": "Use esta tag",

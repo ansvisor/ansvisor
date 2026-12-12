@@ -23798,10 +23798,11 @@
           "infoLabel": "O ankiecie z podziękowaniem",
           "help": "Po zamówieniu lub formularzu mała karta na Twojej stronie pyta: „Skąd dowiedzieli się Państwo o nas?”. Pokazuje AI, które przysyła ludzi bez kliknięcia.",
           "details": "Pytanie w języku Twojej strony, każdemu odwiedzającemu, raz na 90 dni w danej przeglądarce. Odpowiedzi znajdziesz w Analityce ruchu AI.",
+          "retag": "Aby włączyć ankietę, skopiuj ponownie poniższy tag: zawiera teraz data-s=\"1\".",
           "infoShopify": "Zamówienia w kasie Shopify nie dostają karty: piksel Shopify działa osobno od stron Twojego sklepu.",
           "infoPrivacy": "Karta nie wspomina o Ansvisor. Zapisywane są tylko odpowiedź, to, czy przeglądarka przyszła od asystenta AI, cel, wartość i strona: nigdy imię, e-mail, IP ani treść formularza.",
-          "on": "Ankieta jest włączona. Pojawi się po następnym zamówieniu lub formularzu.",
-          "off": "Ankieta jest wyłączona."
+          "on": "Ankieta jest włączona. Skopiuj ponownie poniższy tag, a pojawi się po następnym zamówieniu lub formularzu.",
+          "off": "Ankieta jest wyłączona. Skopiuj ponownie poniższy tag: do tego czasu skrypt nadal pyta po każdej konwersji."
         },
         "steps": {
           "tag": "Użyj tego tagu",

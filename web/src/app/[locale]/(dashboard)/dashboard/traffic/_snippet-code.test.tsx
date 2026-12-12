@@ -79,6 +79,25 @@ describe('SnippetDialog', () => {
       /window\.ansvisor=window\.ansvisor\|\|[\s\S]*<script src="https:\/\/api\.example\.com\/t\.js" data-t="t_abc123" data-c="1" data-consent="wait" defer><\/script>$/,
     );
   });
+
+  it('adds data-s="1" for a brand that has the thank-you survey on too (00613)', async () => {
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SnippetDialog
+            trackingCode="t_abc123"
+            conversions="always"
+            survey
+            open
+            onOpenChange={() => {}}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(document.body.querySelector('pre')!.textContent).toContain(
+      'data-t="t_abc123" data-c="1" data-s="1" data-consent="always" defer',
+    );
+  });
 });
 
 describe('the message for the developer', () => {

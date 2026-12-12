@@ -93,26 +93,31 @@ describe('SurveySetting', () => {
     expect(text()).toContain('Thank-you survey');
     expect(text()).toContain('How did you hear about us?');
     expect(text()).not.toContain('once in 90 days');
+    expect(text()).not.toContain('data-s');
   });
 
-  it('turns it on, saves it at once and says so', async () => {
+  it('turns it on, saves it at once and says to copy the tag again', async () => {
     await render();
     await click(checkbox());
     expect(updateBrand).toHaveBeenCalledWith('b1', { surveyEnabled: true });
     expect(onUpdate).toHaveBeenCalledWith({ surveyEnabled: true });
     expect(toast.success).toHaveBeenCalledWith(
-      'The survey is on. It shows after the next order or form.',
+      'The survey is on. Copy the tag below again, and it shows after the next order or form.',
     );
     expect(checkbox().getAttribute('aria-checked')).toBe('true');
     expect(text()).toContain('once in 90 days per browser');
+    // The snippet asks only on a tag with data-s="1".
+    expect(text()).toContain('For the survey, copy the tag below again: it now has data-s="1".');
   });
 
-  it('turns it off', async () => {
+  it('turns it off, and says the tag goes back too', async () => {
     await render({ surveyEnabled: true });
     expect(checkbox().getAttribute('aria-checked')).toBe('true');
     await click(checkbox());
     expect(updateBrand).toHaveBeenCalledWith('b1', { surveyEnabled: false });
-    expect(toast.success).toHaveBeenCalledWith('The survey is off.');
+    expect(toast.success).toHaveBeenCalledWith(
+      'The survey is off. Copy the tag below again: until then the snippet still asks after each conversion.',
+    );
   });
 
   it('goes back when the save fails', async () => {

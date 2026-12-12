@@ -17,10 +17,20 @@ import { snippetMailto, snippetMessage } from '@/lib/traffic-snippet-message';
 
 /**
  * The tracking snippet tag for a brand, with conversions when it has them on
- * (CE-017), or null without a code or an API URL.
+ * (CE-017) and the thank-you survey's data-s when that's on too (00613), or
+ * null without a code or an API URL.
  */
-function snippetTag(trackingCode?: string, conversions?: ConversionsConsent | null): string | null {
-  return trackingSnippetTag(getPublicApiBaseUrl(), trackingCode, conversions ?? null);
+function snippetTag(
+  trackingCode?: string,
+  conversions?: ConversionsConsent | null,
+  survey?: boolean,
+): string | null {
+  return trackingSnippetTag(
+    getPublicApiBaseUrl(),
+    trackingCode,
+    conversions ?? null,
+    survey === true,
+  );
 }
 
 /**
@@ -236,16 +246,19 @@ function CheckAgain({ brandId, domain, checkedAt, busy = false, onFound }: Snipp
 export function SnippetBanner({
   trackingCode,
   conversions,
+  survey,
   check,
 }: {
   trackingCode?: string;
   /** The brand's consent mode when it has conversions on, else null. */
   conversions?: ConversionsConsent | null;
+  /** The brand has the thank-you survey on (00613): the tag says data-s="1". */
+  survey?: boolean;
   /** Not detected on the site: the steps and Check again; absent when the state couldn't be read. */
   check?: SnippetCheckProps;
 }) {
   const t = useTranslations('traffic');
-  const snippet = snippetTag(trackingCode, conversions);
+  const snippet = snippetTag(trackingCode, conversions, survey);
   if (!snippet) return null;
 
   return (
@@ -294,6 +307,7 @@ export function SnippetBanner({
 export function SnippetDialog({
   trackingCode,
   conversions,
+  survey,
   domain,
   open,
   onOpenChange,
@@ -301,13 +315,15 @@ export function SnippetDialog({
   trackingCode?: string;
   /** The brand's consent mode when it has conversions on, else null. */
   conversions?: ConversionsConsent | null;
+  /** The brand has the thank-you survey on (00613): the tag says data-s="1". */
+  survey?: boolean;
   /** The brand's primary domain, which the developer's message names. */
   domain?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('traffic');
-  const snippet = snippetTag(trackingCode, conversions);
+  const snippet = snippetTag(trackingCode, conversions, survey);
   if (!snippet) return null;
 
   return (

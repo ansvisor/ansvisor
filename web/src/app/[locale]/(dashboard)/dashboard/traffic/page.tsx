@@ -893,6 +893,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
           <SnippetDialog
             trackingCode={brand.trackingCode}
             conversions={conversions}
+            survey={brand.surveyEnabled}
             domain={primaryDomain}
             open={codeOpen}
             onOpenChange={setCodeOpen}
@@ -919,6 +920,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                 <SnippetBanner
                   trackingCode={brand.trackingCode}
                   conversions={conversions}
+                  survey={brand.surveyEnabled}
                   check={
                     sources
                       ? {

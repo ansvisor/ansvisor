@@ -23817,10 +23817,11 @@
           "infoLabel": "À propos de l’enquête de remerciement",
           "help": "Après une commande ou un formulaire, une petite carte sur votre site demande « Comment nous avez-vous connus ? ». Elle montre l’IA qui vous envoie des gens sans clic.",
           "details": "Posée dans la langue de votre site, à chaque visiteur, une fois tous les 90 jours par navigateur. Les réponses s’affichent dans Analyse du trafic IA.",
+          "retag": "Pour l’enquête, copiez de nouveau la balise ci-dessous : elle contient désormais data-s=\"1\".",
           "infoShopify": "Les commandes passées dans le checkout Shopify n’affichent pas la carte : le pixel Shopify fonctionne à part des pages de votre boutique.",
           "infoPrivacy": "La carte ne mentionne pas Ansvisor. Seuls la réponse, le fait que le navigateur vienne d’un assistant IA, l’objectif, la valeur et la page sont conservés : jamais un nom, un e-mail, une IP ni le contenu d’un formulaire.",
-          "on": "L’enquête est activée. Elle s’affichera après la prochaine commande ou le prochain formulaire.",
-          "off": "L’enquête est désactivée."
+          "on": "L’enquête est activée. Copiez de nouveau la balise ci-dessous ; elle s’affichera après la prochaine commande ou le prochain formulaire.",
+          "off": "L’enquête est désactivée. Copiez de nouveau la balise ci-dessous : d’ici là, le script continue de demander après chaque conversion."
         },
         "steps": {
           "tag": "Utiliser cette balise",

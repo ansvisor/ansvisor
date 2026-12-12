@@ -18,7 +18,8 @@ import type { Brand } from '@/types';
  * about us?" in a small card. Off by default; saved at once, by admins and
  * managers as the conversions setting is (the brands writes allow them
  * only); the rest read it. Shown while conversions are on: the card needs
- * their tag, and nothing else on the site changes.
+ * their tag, which then says data-s="1" (the snippet asks only on a tag
+ * that does), so the site copies the tag again either way.
  */
 export function SurveySetting({
   brand,
@@ -79,7 +80,13 @@ export function SurveySetting({
           />
         </div>
         <p className="text-xs text-muted-foreground">{t('survey.help')}</p>
-        {on && <p className="text-xs text-muted-foreground">{t('survey.details')}</p>}
+        {on && (
+          <>
+            <p className="text-xs text-muted-foreground">{t('survey.details')}</p>
+            {/* The snippet asks only on a tag with data-s="1": the tag below has it now. */}
+            <p className="text-xs font-medium">{t('survey.retag')}</p>
+          </>
+        )}
         {!canManage && <p className="text-xs text-muted-foreground">{t('managersOnly')}</p>}
       </div>
       {saving && <LoadingDots className="ms-auto" />}

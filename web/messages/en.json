@@ -23422,10 +23422,11 @@
           "infoLabel": "About the thank-you survey",
           "help": "After an order or a form, a small card on your site asks \"How did you hear about us?\" It shows the AI that sends people without a click.",
           "details": "Asked in your site's language, of every visitor, once in 90 days per browser. The answers show in AI Traffic Analytics.",
+          "retag": "For the survey, copy the tag below again: it now has data-s=\"1\".",
           "infoShopify": "Orders in a Shopify checkout don't get the card: Shopify's pixel runs apart from your store's pages.",
           "infoPrivacy": "The card doesn't say Ansvisor. Only the answer, whether the browser came from an AI assistant, the goal, the value and the page are kept: never a name, an email, an IP or what a form said.",
-          "on": "The survey is on. It shows after the next order or form.",
-          "off": "The survey is off."
+          "on": "The survey is on. Copy the tag below again, and it shows after the next order or form.",
+          "off": "The survey is off. Copy the tag below again: until then the snippet still asks after each conversion."
         },
         "steps": {
           "tag": "Use this tag",

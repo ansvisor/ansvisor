@@ -23799,10 +23799,11 @@
           "infoLabel": "Teşekkür anketi hakkında",
           "help": "Bir sipariş ya da formdan sonra sitenizdeki küçük bir kart \"Bizi nereden duydunuz?\" diye sorar. Tıklama olmadan insan gönderen AI’ı gösterir.",
           "details": "Sitenizin dilinde, her ziyaretçiye, bir tarayıcıda 90 günde bir sorulur. Yanıtlar AI Trafik Analitiği sayfasında görünür.",
+          "retag": "Anket için aşağıdaki etiketi bu hâliyle yeniden kopyalayın: artık data-s=\"1\" içeriyor.",
           "infoShopify": "Shopify ödeme sayfasındaki siparişlerde kart çıkmaz: Shopify pikseli mağazanızın sayfalarından ayrı çalışır.",
           "infoPrivacy": "Kartta Ansvisor adı geçmez. Yalnızca yanıt, tarayıcının bir AI asistanından gelip gelmediği, hedef, değer ve sayfa saklanır: ad, e-posta, IP ya da formda yazılanlar asla saklanmaz.",
-          "on": "Anket açık. Bir sonraki sipariş ya da formdan sonra görünür.",
-          "off": "Anket kapalı."
+          "on": "Anket açık. Aşağıdaki etiketi yeniden kopyalayın; anket bir sonraki sipariş ya da formdan sonra görünür.",
+          "off": "Anket kapalı. Aşağıdaki etiketi yeniden kopyalayın: o zamana kadar kod her dönüşümden sonra sormaya devam eder."
         },
         "steps": {
           "tag": "Bu etiketi kullanın",

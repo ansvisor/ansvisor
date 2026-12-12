@@ -23808,10 +23808,11 @@
           "infoLabel": "Acerca de la encuesta de agradecimiento",
           "help": "Tras un pedido o un formulario, una pequeña tarjeta en su sitio pregunta «¿Cómo nos conociste?». Muestra la IA que le envía personas sin un clic.",
           "details": "Se pregunta en el idioma de su sitio, a cada visitante, una vez cada 90 días por navegador. Las respuestas aparecen en Analítica de tráfico IA.",
+          "retag": "Para la encuesta, vuelva a copiar la etiqueta de abajo: ahora incluye data-s=\"1\".",
           "infoShopify": "Los pedidos en el checkout de Shopify no muestran la tarjeta: el píxel de Shopify funciona aparte de las páginas de su tienda.",
           "infoPrivacy": "La tarjeta no menciona Ansvisor. Solo se guardan la respuesta, si el navegador llegó desde un asistente de IA, el objetivo, el valor y la página: nunca un nombre, un correo electrónico, una IP ni lo que decía un formulario.",
-          "on": "La encuesta está activada. Aparecerá tras el próximo pedido o formulario.",
-          "off": "La encuesta está desactivada."
+          "on": "La encuesta está activada. Vuelva a copiar la etiqueta de abajo y aparecerá tras el próximo pedido o formulario.",
+          "off": "La encuesta está desactivada. Vuelva a copiar la etiqueta de abajo: hasta entonces, el fragmento seguirá preguntando tras cada conversión."
         },
         "steps": {
           "tag": "Use esta etiqueta",

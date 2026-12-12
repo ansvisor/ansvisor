@@ -23813,10 +23813,11 @@
           "infoLabel": "Informazioni sul sondaggio di ringraziamento",
           "help": "Dopo un ordine o un modulo, una piccola scheda sul tuo sito chiede «Come ci hai conosciuto?». Mostra l’IA che ti porta persone senza un clic.",
           "details": "Chiesto nella lingua del tuo sito, a ogni visitatore, una volta ogni 90 giorni per browser. Le risposte appaiono in Analisi traffico IA.",
+          "retag": "Per il sondaggio, copia di nuovo il tag qui sotto: ora contiene data-s=\"1\".",
           "infoShopify": "Gli ordini nel checkout di Shopify non mostrano la scheda: il pixel di Shopify funziona separato dalle pagine del tuo negozio.",
           "infoPrivacy": "La scheda non nomina Ansvisor. Vengono salvati solo la risposta, se il browser arrivava da un assistente IA, l’obiettivo, il valore e la pagina: mai un nome, un’email, un IP o il contenuto di un modulo.",
-          "on": "Il sondaggio è attivo. Apparirà dopo il prossimo ordine o modulo.",
-          "off": "Il sondaggio è disattivato."
+          "on": "Il sondaggio è attivo. Copia di nuovo il tag qui sotto e apparirà dopo il prossimo ordine o modulo.",
+          "off": "Il sondaggio è disattivato. Copia di nuovo il tag qui sotto: fino ad allora lo snippet continua a chiedere dopo ogni conversione."
         },
         "steps": {
           "tag": "Usa questo tag",

@@ -52,9 +52,10 @@
  * once, for a site whose own banner covers it, unless Consent Mode says
  * otherwise. Pages go without their query string, forms without anything
  * typed in them; an id past its 30 days is deleted. A visitor it doesn't
- * follow (no AI visit, no id kept) gets no dataLayer made and no wrapped
- * push or pushState, only the submit listener, for the survey below; and
- * the hooks it adds never stop the site's own push or route change.
+ * follow (no AI visit, no id kept) gets no hooks: no dataLayer made, no
+ * wrapped push or pushState, no submit listener (but for the survey below,
+ * only with data-s="1"); and the hooks it adds never stop the site's own
+ * push or route change.
  *
  * Forms: one with an email field counts as a signup once per page, unless
  * it says otherwise (data-ansvisor-goal="demo", "newsletter"…) or opts out
@@ -66,14 +67,17 @@
  * loads (from GTM, say) through the queue stub:
  * window.ansvisor = window.ansvisor || function () { (ansvisor.q = ansvisor.q || []).push(arguments) };
  *
- * The thank-you survey (00613), on the same tag: the snippet can't know
- * whether the brand turned it on, so after a conversion from the site's own
- * call or a form it caught, by any visitor (not only those it follows), it
- * asks (k: "sq", carrying the site's origin and its <html lang>, nothing
- * else) and shows the card only when the answer is { survey: true }, which
- * brings the card's words in that language (English when it has none), so
- * the snippet carries no dictionary. A beacon's answer can't be read, hence
- * this one fetch. A form usually leaves the page before the
+ * The thank-you survey (00613), only on a tag with conversions that also
+ * says data-s="1" (data-c="1" data-s="1"): without it everything above
+ * stays as it was, so a site that didn't turn the survey on sends and keeps
+ * nothing more. With it, after a conversion from the site's own call or a
+ * form it caught, by any visitor (not only those it follows: the submit
+ * listener is added for them too), the snippet asks whether the brand still
+ * has the survey on (k: "sq", carrying the site's origin and its
+ * <html lang>, nothing else) and shows the card only when the answer is
+ * { survey: true }, which brings the card's words in that language (English
+ * when it has none), so the snippet carries no dictionary. A beacon's
+ * answer can't be read, hence this one fetch. A form usually leaves the page before the
  * answer comes back, so the conversion is noted for the tab first
  * (ansvisor_sq in sessionStorage, no id: its goal, value, currency and
  * page), and the next page asks within 10 minutes; a card shown less than 5
@@ -124,7 +128,7 @@ return"";
 }
 var pf=m(h,false);
 if(!pf){try{pf=m(new URLSearchParams(location.search).get("utm_source"),true)}catch(e){}}
-var c=document.currentScript,cv=!!c&&c.getAttribute("data-c")==="1";
+var c=document.currentScript,cv=!!c&&c.getAttribute("data-c")==="1",sy=cv&&c.getAttribute("data-s")==="1";
 if(!pf&&!cv)return;
 window.__at=1;
 var k=c.getAttribute("data-t"),o=c.src.replace(/\\/t\\.js(\\?.*)?$/,"");
@@ -229,17 +233,16 @@ x=num(a.value,1e9);if(x!==void 0)d.val=x;
 if(a.currency)d.cur=String(a.currency).slice(0,10);
 x=num(a.units,1e5,!0);if(x!==void 0)d.q=x;
 if(a.order!=null)d.ref=String(a.order).slice(0,200);
-send(d);sv(d);
+send(d);if(sy)sv(d);
 }
 var Q=window.ansvisor&&window.ansvisor.q||[];
 window.ansvisor=function(t,a){cmd(t,a)};
-try{se=JSON.parse(sessionStorage.getItem(SQ)||"null")}catch(e){}
-ask();
+if(sy){try{se=JSON.parse(sessionStorage.getItem(SQ)||"null")}catch(e){}ask()}
 for(var i=0;i<Q.length;i++)if(Q[i][0]==="consent")cmd(Q[i][0],Q[i][1]);
 for(var i=0;i<Q.length;i++)if(Q[i][0]!=="consent")cmd(Q[i][0],Q[i][1]);
-document.addEventListener("submit",function(e){
+function fm(e){
 var f=e.target;
-if(!f||f.tagName!=="FORM"||f.__av||f.getAttribute("data-ansvisor")==="off")return;
+if(!v&&!sy||!f||f.tagName!=="FORM"||f.__av||f.getAttribute("data-ansvisor")==="off")return;
 var g=f.getAttribute("data-ansvisor-goal");
 if(!g){
 if(!f.querySelector("input[type=email],input[name*=email]"))return;
@@ -249,9 +252,9 @@ g="signup";
 f.__av=1;
 var d={k:"cv",g:G.indexOf(g)!==-1?g:"custom",o:"form"},n=f.getAttribute("data-ansvisor-label")||f.getAttribute("id")||f.getAttribute("name");
 if(n)d.n=String(n).slice(0,80);
-send(d);sv(d);
-},!0);
-if(!v)return;
+send(d);if(sy)sv(d);
+}
+if(!v){if(sy)document.addEventListener("submit",fm,!0);return}
 window.dataLayer=dl;
 if(ok)keep();
 if(old)pv();else last=here();
@@ -261,6 +264,7 @@ try{for(var i=0;i<arguments.length;i++){var it=gc(arguments[i]);if(!it)continue;
 if(it[1]==="update"){if(s==="granted")grant();else deny()}else if(s==="denied")ok=!1}}catch(e){}
 return dp.apply(dl,arguments);
 };
+document.addEventListener("submit",fm,!0);
 var hp=window.history&&history.pushState;
 if(hp)history.pushState=function(){var res=hp.apply(history,arguments);try{pv()}catch(e){}return res};
 window.addEventListener("popstate",function(){try{pv()}catch(e){}});

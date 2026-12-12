@@ -48,11 +48,11 @@ On **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** und
 
 ## Thank-you survey
 
-Many people ask an AI assistant, then search for you, so their visit doesn't look like AI. To see them, tick **Thank-you survey** under **Conversions from AI visits**. After an order or a form, a small card on your site asks "How did you hear about us?" in the page's language. Each browser sees it at most once in 90 days, and visitors can skip or close it. The card doesn't name Ansvisor.
+Visitors an AI assistant sent without a click don't look like AI. To see them, tick **Thank-you survey** under **Conversions from AI visits**, then copy the tag under **Use this tag** again: the survey needs its data-s="1". After an order or a form, a small card asks "How did you hear about us?" in the page's language, at most once in 90 days per browser. Visitors can skip or close it; it doesn't name Ansvisor.
 
 On **AI Traffic**, **By the survey** shows each answer's share, how many named an AI assistant, and how many of those came without a click.
 
-Only the answer, the conversion's goal, value and page, and whether the visitor came from AI are kept: never a name, an email, an IP address or what a form said. Orders from the Shopify pixel get no card. The survey is off by default; admins and managers turn it on.
+Only the answer, the conversion's goal, value and page, and whether the visitor came from AI are kept: never a name, an email, an IP address or what a form said. Shopify pixel orders get no card. Admins and managers turn the survey on; it's off by default.
 
 ## Ask Chat
 

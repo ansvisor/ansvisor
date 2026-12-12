@@ -288,9 +288,11 @@ function runWithConversions({
   installed = true,
   crypto,
   storageThrows = false,
-  // The thank-you survey (00613): what the server answers the snippet's
-  // question (none: no fetch, as in an old browser), the tab's session
-  // storage, more of local storage, and the page's <html lang>.
+  // The thank-you survey (00613): the tag's data-s="1", what the server
+  // answers the snippet's question (none: no fetch, as in an old browser),
+  // the tab's session storage, more of local storage, and the page's
+  // <html lang>.
+  survey = false,
   server,
   session,
   local,
@@ -316,6 +318,7 @@ function runWithConversions({
   const attributes = {
     'data-t': 'abcdef123',
     ...(installed ? { 'data-c': '1' } : {}),
+    ...(survey ? { 'data-s': '1' } : {}),
     ...(consent ? { 'data-consent': consent } : {}),
   };
   const location = {
@@ -712,20 +715,24 @@ describe('the tracking snippet with conversions (CE-017)', () => {
     expect(page.stored).toBeNull();
   });
 
-  it('adds no hooks for a visitor it doesn’t follow but the form one, for the survey', () => {
-    const page = runWithConversions({ referrer: '', consent: 'always' });
+  it('adds no hooks for a visitor it doesn’t follow: no dataLayer, push, route or form hook', () => {
+    // A server that would say yes to the survey: without data-s it's never asked.
+    const yes = () => ({ status: 200, body: { survey: true, copy: surveyCopy('en') } });
+    const page = runWithConversions({ referrer: '', consent: 'always', server: yes });
     const pushState = page.history.pushState;
     expect(page.window.dataLayer).toBeUndefined();
     expect(page.window.history.pushState).toBe(pushState);
+    expect(page.listeners['document:submit']).toBeUndefined();
     expect(page.listeners['window:popstate']).toBeUndefined();
-    // The thank-you survey (00613) listens to any visitor's forms, and sends none of them.
-    expect(page.listeners['document:submit']).toHaveLength(1);
-    page.submit(form({ id: 'trial' }));
     // The site's calls still find ansvisor() and do nothing.
     page.window.ansvisor('conversion', { type: 'signup' });
     page.window.ansvisor('consent', 'granted');
     expect(page.beacons).toEqual([]);
     expect(page.stored).toBeNull();
+    // No thank-you survey (00613) without data-s="1": nothing asked, nothing noted.
+    expect(page.asks).toEqual([]);
+    expect(page.session.size).toBe(0);
+    expect(page.storage.size).toBe(0);
   });
 
   it('never stops the site’s own push or route change when its own part fails', () => {
@@ -844,6 +851,8 @@ describe('the tracking snippet with conversions (CE-017)', () => {
 
 describe('the thank-you survey (00613)', () => {
   const MINUTE = 60 * 1000;
+  // A site that turned the survey on uses the tag with data-s="1".
+  const run = (options) => runWithConversions({ survey: true, ...options });
   // The server as routes/traffic.js answers: the card's words in the page's
   // language, or nothing (204) for a brand without the survey.
   const on = (question) => ({ status: 200, body: { survey: true, copy: surveyCopy(question.l) } });
@@ -851,7 +860,7 @@ describe('the thank-you survey (00613)', () => {
   const note = (page) => JSON.parse(page.session.get('ansvisor_sq') ?? 'null');
 
   it('asks after any visitor’s conversion, and shows the card only on a yes', async () => {
-    const page = runWithConversions({ consent: 'always', server: on });
+    const page = run({ consent: 'always', server: on });
     page.window.ansvisor('conversion', { type: 'order', value: 59, currency: 'EUR' });
     // The question carries the site's origin and language, nothing of the visitor.
     expect(page.asks).toEqual([
@@ -880,7 +889,7 @@ describe('the thank-you survey (00613)', () => {
   });
 
   it('sends the answer with its conversion: no id kept without consent, nothing typed', async () => {
-    const page = runWithConversions({ server: on });
+    const page = run({ server: on });
     page.window.ansvisor('conversion', {
       type: 'order',
       value: 59,
@@ -910,7 +919,7 @@ describe('the thank-you survey (00613)', () => {
   });
 
   it('says whether the browser had an AI first visit, with the visitor’s id only once kept', async () => {
-    const followed = runWithConversions({ stored: earlier(1), server: on });
+    const followed = run({ stored: earlier(1), server: on });
     followed.window.ansvisor('conversion', 'demo');
     await settle();
     answersOf(followed.card)[0].onclick();
@@ -919,7 +928,7 @@ describe('the thank-you survey (00613)', () => {
     expect(surveyRow('b1', answer)).toMatchObject({ ai_visit: true, ai_source: 'chatgpt.com' });
 
     // Landed from ChatGPT, consent not given yet: its source, and an id of its own.
-    const landing = runWithConversions({ referrer: 'https://chatgpt.com/', server: on });
+    const landing = run({ referrer: 'https://chatgpt.com/', server: on });
     landing.window.ansvisor('conversion', 'demo');
     await settle();
     answersOf(landing.card)[0].onclick();
@@ -930,7 +939,7 @@ describe('the thank-you survey (00613)', () => {
   });
 
   it('shows nothing on a no, and forgets the conversion', async () => {
-    const page = runWithConversions({ server: off });
+    const page = run({ server: off });
     page.window.ansvisor('conversion', 'signup');
     expect(note(page)).toMatchObject({ g: 'signup', o: 'call' });
     await settle();
@@ -941,7 +950,7 @@ describe('the thank-you survey (00613)', () => {
 
   it('asks a browser once in 90 days', () => {
     const DAY_MS = 24 * 60 * MINUTE;
-    const seen = runWithConversions({
+    const seen = run({
       server: on,
       local: { ansvisor_s: String(Date.now() - 89 * DAY_MS) },
     });
@@ -950,7 +959,7 @@ describe('the thank-you survey (00613)', () => {
     expect(seen.asks).toEqual([]);
     expect(note(seen)).toBeNull();
 
-    const later = runWithConversions({
+    const later = run({
       server: on,
       local: { ansvisor_s: String(Date.now() - 91 * DAY_MS) },
     });
@@ -960,7 +969,7 @@ describe('the thank-you survey (00613)', () => {
 
   it('shows it on the next page when a form leaves this one, within 10 minutes', async () => {
     // The reply never comes: the form's page is left first.
-    const leaving = runWithConversions({ server: () => null });
+    const leaving = run({ server: () => null });
     leaving.submit(form({ id: 'trial' }));
     expect(leaving.asks).toHaveLength(1);
     expect(note(leaving)).toMatchObject({
@@ -969,7 +978,7 @@ describe('the thank-you survey (00613)', () => {
       u: 'https://acme.example/pricing',
     });
 
-    const thanks = runWithConversions({ path: '/thanks', server: on, session: leaving.session });
+    const thanks = run({ path: '/thanks', server: on, session: leaving.session });
     expect(thanks.asks).toHaveLength(1);
     await settle();
     answersOf(thanks.card)[0].onclick();
@@ -983,7 +992,7 @@ describe('the thank-you survey (00613)', () => {
     const old = new Map([
       ['ansvisor_sq', JSON.stringify({ at: Date.now() - 11 * MINUTE, g: 'signup', o: 'form' })],
     ]);
-    const late = runWithConversions({ server: on, session: old });
+    const late = run({ server: on, session: old });
     expect(late.asks).toEqual([]);
     expect(late.session.has('ansvisor_sq')).toBe(false);
   });
@@ -994,11 +1003,11 @@ describe('the thank-you survey (00613)', () => {
       new Map([
         ['ansvisor_sq', JSON.stringify({ at, sh: Date.now() - shownAgo, g: 'order', o: 'call' })],
       ]);
-    const again = runWithConversions({ server: on, session: noted(2000) });
+    const again = run({ server: on, session: noted(2000) });
     await settle();
     expect(again.card).not.toBeNull();
 
-    const gone = runWithConversions({ server: on, session: noted(20000) });
+    const gone = run({ server: on, session: noted(20000) });
     expect(gone.asks).toEqual([]);
     expect(gone.session.has('ansvisor_sq')).toBe(false);
   });
@@ -1009,7 +1018,7 @@ describe('the thank-you survey (00613)', () => {
       (page) => buttonsOf(page.card)[0].onclick(),
       (page) => buttonsOf(page.card).at(-1).onclick(),
     ]) {
-      const page = runWithConversions({ server: on });
+      const page = run({ server: on });
       page.window.ansvisor('conversion', 'signup');
       await settle();
       expect(page.card).not.toBeNull();
@@ -1024,7 +1033,7 @@ describe('the thank-you survey (00613)', () => {
   it('offers every answer once, as buttons, in a new order with Other last', async () => {
     const orders = new Set();
     for (let i = 0; i < 20; i += 1) {
-      const page = runWithConversions({ server: on });
+      const page = run({ server: on });
       page.window.ansvisor('conversion', 'signup');
       await settle();
       const labels = answersOf(page.card).map(textOf);
@@ -1048,13 +1057,13 @@ describe('the thank-you survey (00613)', () => {
   });
 
   it('asks in the page’s language, right to left for Arabic', async () => {
-    const turkish = runWithConversions({ server: on, lang: 'tr-TR' });
+    const turkish = run({ server: on, lang: 'tr-TR' });
     turkish.window.ansvisor('conversion', 'signup');
     expect(turkish.asks[0].l).toBe('tr');
     await settle();
     expect(textOf(turkish.card)).toContain('Bizi nereden duydunuz?');
 
-    const arabic = runWithConversions({ server: on, lang: 'ar' });
+    const arabic = run({ server: on, lang: 'ar' });
     arabic.window.ansvisor('conversion', 'signup');
     await settle();
     expect(arabic.card.attributes.dir).toBe('rtl');
@@ -1062,16 +1071,47 @@ describe('the thank-you survey (00613)', () => {
   });
 
   it('asks nothing without the conversions tag, fetch or storage, and breaks nothing', () => {
-    const untagged = runWithConversions({ installed: false, server: on });
+    const untagged = run({ installed: false, server: on });
     expect(untagged.listeners['document:submit']).toBeUndefined();
     expect(untagged.asks).toEqual([]);
 
-    const noFetch = runWithConversions({});
+    const noFetch = run({});
     expect(() => noFetch.window.ansvisor('conversion', 'signup')).not.toThrow();
     expect(() => noFetch.submit(form({ id: 'trial' }))).not.toThrow();
 
-    const blocked = runWithConversions({ server: on, storageThrows: true });
+    const blocked = run({ server: on, storageThrows: true });
     blocked.window.ansvisor('conversion', 'signup');
     expect(blocked.asks).toEqual([]);
+  });
+
+  it('asks nothing and notes nothing on a tag without data-s="1", as before the survey', async () => {
+    // A noted conversion from an earlier page isn't asked about either.
+    const session = new Map([['ansvisor_sq', JSON.stringify({ at: Date.now(), g: 'demo' })]]);
+    const followed = runWithConversions({
+      stored: earlier(1),
+      consent: 'always',
+      server: on,
+      session,
+    });
+    followed.window.ansvisor('conversion', { type: 'order', value: 59, currency: 'EUR' });
+    followed.submit(form({ id: 'trial' }));
+    await settle();
+    // The journey's conversions go as they did; no question, no card, no new note.
+    expect(followed.beacons.map((b) => [b.k, b.g])).toEqual([
+      ['pv', undefined],
+      ['cv', 'order'],
+      ['cv', 'signup'],
+    ]);
+    expect(followed.asks).toEqual([]);
+    expect(followed.card).toBeNull();
+    expect([...followed.session.keys()]).toEqual(['ansvisor_sq']);
+    expect(followed.storage.has('ansvisor_s')).toBe(false);
+    expect(followed.listeners['document:submit']).toHaveLength(1);
+
+    const visitor = runWithConversions({ consent: 'always', server: on });
+    visitor.window.ansvisor('conversion', 'signup');
+    expect(visitor.listeners['document:submit']).toBeUndefined();
+    expect(visitor.asks).toEqual([]);
+    expect(visitor.session.size).toBe(0);
   });
 });

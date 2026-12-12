@@ -23804,10 +23804,11 @@
           "infoLabel": "Over de bedankenquête",
           "help": "Na een bestelling of formulier vraagt een kleine kaart op uw site: ‘Hoe heeft u over ons gehoord?’ Zo ziet u de AI die mensen zonder klik naar u stuurt.",
           "details": "Gevraagd in de taal van uw site, aan elke bezoeker, eens per 90 dagen per browser. De antwoorden staan in AI-verkeersanalyse.",
+          "retag": "Kopieer voor de enquête de tag hieronder opnieuw: die bevat nu data-s=\"1\".",
           "infoShopify": "Bestellingen in de Shopify-checkout krijgen de kaart niet: de Shopify-pixel draait los van de pagina’s van uw winkel.",
           "infoPrivacy": "De kaart noemt Ansvisor niet. Alleen het antwoord, of de browser van een AI-assistent kwam, het doel, de waarde en de pagina worden bewaard: nooit een naam, e-mailadres, IP-adres of wat er in een formulier stond.",
-          "on": "De enquête staat aan. Hij verschijnt na de volgende bestelling of het volgende formulier.",
-          "off": "De enquête staat uit."
+          "on": "De enquête staat aan. Kopieer de tag hieronder opnieuw, dan verschijnt hij na de volgende bestelling of het volgende formulier.",
+          "off": "De enquête staat uit. Kopieer de tag hieronder opnieuw: tot dan blijft het fragment na elke conversie vragen."
         },
         "steps": {
           "tag": "Gebruik deze tag",

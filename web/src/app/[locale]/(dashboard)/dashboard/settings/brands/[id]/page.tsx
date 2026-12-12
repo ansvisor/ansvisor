@@ -1082,12 +1082,14 @@ function TrackingTab({ brand }: { brand: Brand }) {
   const t = useTranslations('brands.settings.traffic');
   const [copied, setCopied] = useState<'code' | 'snippet' | null>(null);
   const apiUrl = getPublicApiBaseUrl();
-  // With conversions on, the tag that follows AI visitors to them (CE-017).
+  // With conversions on, the tag that follows AI visitors to them (CE-017),
+  // and asks the thank-you survey when that's on too (00613).
   const snippet =
     trackingSnippetTag(
       apiUrl,
       brand.trackingCode,
       brand.conversionsEnabled ? (brand.conversionsConsent ?? 'wait') : null,
+      brand.surveyEnabled === true,
     ) ?? '';
 
   const copyToClipboard = (text: string, key: 'code' | 'snippet') => {
