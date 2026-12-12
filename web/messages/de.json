@@ -16240,9 +16240,10 @@
         "noBrokenLinks": "In diesem Zeitraum ist kein KI-Besucher auf einer fehlenden Seite gelandet",
         "partOfPlatform": "Teil der Besuche von {platform}, nicht hinzuaddiert",
         "noLedger": "Keine Bestellungen, Formulare oder Deals aus KI-Besuchen in diesem Zeitraum",
-        "ledgerCapped": "Nur die neuesten {shown} von {total} Einträgen",
+        "ledgerCapped": "Nur die neuesten {shown, number} von {total, number} Einträgen",
         "proven": "Nachgewiesen, {effect} Pkt.",
-        "measuring": "Wird gemessen"
+        "measuring": "Wird gemessen",
+        "noMeaningfulChange": "Keine signifikante Veränderung"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16961,6 +16962,7 @@
           }
         },
         "changeHint": "Die letzte Änderung, die vor dem Eintrag auf dieser Seite live ging: {title} ({date})",
+        "noChange": "Keine signifikante Veränderung",
         "noMatch": "Keine Einträge passen zu diesen Filtern.",
         "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
         "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."

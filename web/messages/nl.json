@@ -16230,9 +16230,10 @@
         "noBrokenLinks": "Geen enkele AI-bezoeker is in dit bereik op een ontbrekende pagina terechtgekomen",
         "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld",
         "noLedger": "Geen bestellingen, formulieren of deals uit AI-bezoeken in deze periode",
-        "ledgerCapped": "Alleen de nieuwste {shown} van {total} registraties",
+        "ledgerCapped": "Alleen de nieuwste {shown, number} van {total, number} registraties",
         "proven": "Bewezen, {effect} ptn",
-        "measuring": "Wordt gemeten"
+        "measuring": "Wordt gemeten",
+        "noMeaningfulChange": "Geen noemenswaardige verandering"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16951,6 +16952,7 @@
           }
         },
         "changeHint": "De laatste wijziging die vóór de registratie op deze pagina live ging: {title} ({date})",
+        "noChange": "Geen noemenswaardige verandering",
         "noMatch": "Geen registraties komen overeen met deze filters.",
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
         "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."

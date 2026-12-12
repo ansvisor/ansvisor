@@ -16239,9 +16239,10 @@
         "noBrokenLinks": "Nessun visitatore IA è atterrato su una pagina mancante in questo intervallo",
         "partOfPlatform": "Parte delle visite di {platform}, non aggiunta ad esse",
         "noLedger": "Nessun ordine, modulo o trattativa da visite IA in questo periodo",
-        "ledgerCapped": "Solo le {shown} registrazioni più recenti su {total}",
+        "ledgerCapped": "Solo le {shown, number} registrazioni più recenti su {total, number}",
         "proven": "Provato, {effect} pt",
-        "measuring": "In misurazione"
+        "measuring": "In misurazione",
+        "noMeaningfulChange": "Nessuna variazione significativa"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16960,6 +16961,7 @@
           }
         },
         "changeHint": "L'ultima modifica pubblicata su questa pagina prima della registrazione: {title} ({date})",
+        "noChange": "Nessuna variazione significativa",
         "noMatch": "Nessuna registrazione corrisponde a questi filtri.",
         "openNote": "Gli importi delle trattative aperte sono in grigio: non sono ancora ricavi.",
         "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie."

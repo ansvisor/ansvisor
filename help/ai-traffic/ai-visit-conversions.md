@@ -55,7 +55,7 @@ The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought
 - A sentence that sums it up, with **Ask why in Chat**.
 - **AI orders**, each currency on its own; **Forms**, by type; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.
 - A strip from your AI visibility score to AI visits, orders and forms, and order revenue.
-- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and where it came from. **Change** shows the last change shipped on that page before it, with its action and its proof tag.
+- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.
 
 Filter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.
 

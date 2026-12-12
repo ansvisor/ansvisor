@@ -17,6 +17,7 @@ import { ProofTagBadge } from '@/components/action-center/action-table';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { TablePager, usePagination } from '@/components/table-pager';
+import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { GoalCard } from '@/components/ui/goal-card';
@@ -43,11 +44,11 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { actionHref } from '@/lib/action-center/queue';
 import {
   LEDGER_FILTER_KINDS,
-  changeProofTag,
   filterKindCount,
   filterLedger,
   hasLedgerData,
   isLedgerCapped,
+  ledgerProofTag,
   ledgerSummary,
   mainMoney,
   orderFigures,
@@ -611,7 +612,7 @@ function ChangeCell({ change }: { change: LedgerChange | null }) {
           date: format.dateTime(shipped, { year: 'numeric', month: 'short', day: 'numeric' }),
         })
       : change.title;
-  const tag = changeProofTag(change);
+  const tag = ledgerProofTag(change);
   return (
     <span className="inline-flex max-w-[240px] flex-wrap items-center gap-1.5" title={hint}>
       {change.actionId ? (
@@ -625,7 +626,14 @@ function ChangeCell({ change }: { change: LedgerChange | null }) {
       ) : (
         <span className="truncate text-xs text-muted-foreground">{change.title}</span>
       )}
-      <ProofTagBadge tag={tag ?? undefined} />
+      {tag?.kind === 'noChange' ? (
+        // The ledger's own tag, gray as Measuring: measured, without a change.
+        <Badge variant="outline" data-proof-tag="no-change" className="text-muted-foreground">
+          {t('noChange')}
+        </Badge>
+      ) : (
+        <ProofTagBadge tag={tag ?? undefined} />
+      )}
     </span>
   );
 }

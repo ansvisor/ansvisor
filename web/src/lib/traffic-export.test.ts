@@ -20,7 +20,7 @@ import {
   mixedCurrencyValue,
   snippetDemandValue,
 } from './__fixtures__/traffic-ai-value';
-import { emptyLedger, fullLedger, ledgerEntry } from './__fixtures__/ai-ledger';
+import { emptyLedger, fullLedger, ledgerChange, ledgerEntry } from './__fixtures__/ai-ledger';
 
 /**
  * AT-015: the AI Traffic page as files. Every section as a table with the
@@ -963,10 +963,23 @@ describe('trafficTable: Revenue ledger (00612)', () => {
     ]);
   });
 
-  it('says when the range holds more records than the export read', () => {
+  it('tags a change measured without one No meaningful change, and a decline not at all', () => {
+    const [first, second] = fullLedger().entries;
+    const ledger = fullLedger({
+      entries: [
+        { ...first, change: ledgerChange({ outcome: 'no_meaningful_change', effect: 0.4 }) },
+        { ...second, change: ledgerChange({ outcome: 'declined', effect: -3 }) },
+      ],
+      counts: { order: 2, form: 0, deal: 0, ga_day: 0 },
+    });
+    const { rows } = trafficTable('ledger', data({ ledger }), label);
+    expect(rows.map((row) => row.at(-1))).toEqual(['No meaningful change', null]);
+  });
+
+  it('says when the range holds more records than the export read, in the page’s number format', () => {
     const ledger = fullLedger({ counts: { order: 2000, form: 1, deal: 2, ga_day: 0 } });
     const { rows } = trafficTable('ledger', data({ ledger }), label);
-    expect(rows.at(-1)?.[0]).toBe('Only the newest 5 of 2003 records');
+    expect(rows.at(-1)?.[0]).toBe('Only the newest 5 of 2,003 records');
     expect(
       rows
         .at(-1)

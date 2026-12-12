@@ -15849,9 +15849,10 @@
         "noBrokenLinks": "No AI visitor landed on a missing page in this range",
         "partOfPlatform": "Part of {platform}'s visits, not added to them",
         "noLedger": "No orders, forms or deals from AI visits in this range",
-        "ledgerCapped": "Only the newest {shown} of {total} records",
+        "ledgerCapped": "Only the newest {shown, number} of {total, number} records",
         "proven": "Proven, {effect} pts",
-        "measuring": "Measuring"
+        "measuring": "Measuring",
+        "noMeaningfulChange": "No meaningful change"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16570,6 +16571,7 @@
           }
         },
         "changeHint": "The last change shipped on this page before the record: {title} ({date})",
+        "noChange": "No meaningful change",
         "noMatch": "No records match these filters.",
         "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
         "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."

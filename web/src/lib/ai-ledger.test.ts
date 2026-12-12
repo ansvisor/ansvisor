@@ -5,6 +5,7 @@ import {
   filterLedger,
   hasLedgerData,
   isLedgerCapped,
+  ledgerProofTag,
   ledgerSummary,
   ledgerTotal,
   mainMoney,
@@ -280,5 +281,21 @@ describe('the list', () => {
     expect(changeProofTag({ ...change!, outcome: 'no_meaningful_change' })).toBeNull();
     expect(changeProofTag({ ...change!, confidence: 'low' })).toBeNull();
     expect(changeProofTag(null)).toBeNull();
+  });
+
+  it('adds the ledger’s own No meaningful change, and still nothing for a decline', () => {
+    const change = ledger().entries[0].change!;
+    expect(ledgerProofTag({ ...change, outcome: 'no_meaningful_change' })).toEqual({
+      kind: 'noChange',
+    });
+    // The rest as the Actions list tags them.
+    expect(ledgerProofTag(change)).toEqual({ kind: 'proven', effect: 7.3 });
+    expect(ledgerProofTag({ ...change, outcome: 'pending', confidence: null })).toEqual({
+      kind: 'measuring',
+    });
+    expect(ledgerProofTag({ ...change, outcome: 'declined' })).toBeNull();
+    expect(ledgerProofTag({ ...change, outcome: 'not_measurable' })).toBeNull();
+    expect(ledgerProofTag({ ...change, outcome: null })).toBeNull();
+    expect(ledgerProofTag(null)).toBeNull();
   });
 });

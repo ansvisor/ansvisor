@@ -16178,9 +16178,10 @@
         "noBrokenLinks": "在此范围内，没有 AI 访客访问不存在的页面",
         "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数",
         "noLedger": "此时段内没有来自 AI 访问的订单、表单或交易",
-        "ledgerCapped": "仅 {total} 条记录中最新的 {shown} 条",
+        "ledgerCapped": "仅 {total, number} 条记录中最新的 {shown, number} 条",
         "proven": "已证实，{effect} 分",
-        "measuring": "测量中"
+        "measuring": "测量中",
+        "noMeaningfulChange": "无明显变化"
       },
       "surfaceNames": {
         "shopping": "{platform} 购物"
@@ -16899,6 +16900,7 @@
           }
         },
         "changeHint": "记录之前该页面上线的最后一次变更：{title}（{date}）",
+        "noChange": "无明显变化",
         "noMatch": "没有符合这些筛选条件的记录。",
         "openNote": "进行中交易的金额显示为灰色：它们还不是收入。",
         "capped": "列表显示 {total} 条记录中最新的 {shown} 条。选择更短的时段以查看更早的记录。"

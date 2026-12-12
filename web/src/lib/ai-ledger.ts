@@ -461,3 +461,17 @@ export function changeProofTag(change: LedgerChange | null): ProofTag | null {
     metrics: change.effect === null ? [] : [{ effect: change.effect }],
   });
 }
+
+/** A ledger row's tag: the Actions list's, or the ledger's own "No meaningful change". */
+export type LedgerProofTag = ProofTag | { kind: 'noChange' };
+
+/**
+ * The tag the ledger's Change column shows (the owner's mockup of 12 Dec):
+ * Proven or Measuring as the Actions list tags them, and No meaningful
+ * change for a change measured without one, which the list leaves untagged.
+ * None for a decline or a change that couldn't be measured, as there.
+ */
+export function ledgerProofTag(change: LedgerChange | null): LedgerProofTag | null {
+  if (change?.outcome === 'no_meaningful_change') return { kind: 'noChange' };
+  return changeProofTag(change);
+}

@@ -16215,9 +16215,10 @@
         "noBrokenLinks": "لم يصل أي زائر من الذكاء الاصطناعي إلى صفحة مفقودة في هذا النطاق",
         "partOfPlatform": "جزء من زيارات {platform}، ولم تتم إضافتها إليها",
         "noLedger": "لا طلبات أو نماذج أو صفقات من زيارات الذكاء الاصطناعي في هذه الفترة",
-        "ledgerCapped": "أحدث {shown} فقط من أصل {total} سجل",
+        "ledgerCapped": "أحدث {shown, number} فقط من أصل {total, number} سجل",
         "proven": "مُثبت، {effect} نقطة",
-        "measuring": "قيد القياس"
+        "measuring": "قيد القياس",
+        "noMeaningfulChange": "لا يوجد تغيير ملموس"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16936,6 +16937,7 @@
           }
         },
         "changeHint": "آخر تغيير نُشر على هذه الصفحة قبل السجل: {title} ({date})",
+        "noChange": "لا يوجد تغيير ملموس",
         "noMatch": "لا توجد سجلات تطابق عوامل التصفية هذه.",
         "openNote": "مبالغ الصفقات المفتوحة رمادية: فهي ليست إيرادات بعد.",
         "capped": "تعرض القائمة أحدث {shown} من أصل {total} سجل. اختر فترة أقصر لرؤية الأقدم."

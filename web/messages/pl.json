@@ -16224,9 +16224,10 @@
         "noBrokenLinks": "W tym zakresie żaden użytkownik z AI nie trafił na brakującą stronę",
         "partOfPlatform": "Część wizyt z platformy {platform}, nie są doliczane osobno",
         "noLedger": "Brak zamówień, formularzy i szans sprzedaży z wizyt z AI w tym okresie",
-        "ledgerCapped": "Tylko {shown} najnowszych z {total} wpisów",
+        "ledgerCapped": "Tylko {shown, number} najnowszych z {total, number} wpisów",
         "proven": "Udowodnione, {effect} pkt",
-        "measuring": "Trwa pomiar"
+        "measuring": "Trwa pomiar",
+        "noMeaningfulChange": "Bez znaczącej zmiany"
       },
       "surfaceNames": {
         "shopping": "Zakupy w {platform}"
@@ -16945,6 +16946,7 @@
           }
         },
         "changeHint": "Ostatnia zmiana opublikowana na tej stronie przed wpisem: {title} ({date})",
+        "noChange": "Bez znaczącej zmiany",
         "noMatch": "Żaden wpis nie pasuje do tych filtrów.",
         "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
         "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."

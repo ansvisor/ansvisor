@@ -16243,9 +16243,10 @@
         "noBrokenLinks": "Aucun visiteur IA n'a atterri sur une page manquante sur cette période",
         "partOfPlatform": "Inclus dans les visites de {platform}, non cumulé",
         "noLedger": "Aucune commande, aucun formulaire ni aucune transaction issus de visites IA sur cette période",
-        "ledgerCapped": "Seulement les {shown} enregistrements les plus récents sur {total}",
+        "ledgerCapped": "Seulement les {shown, number} enregistrements les plus récents sur {total, number}",
         "proven": "Prouvé, {effect} pts",
-        "measuring": "Mesure en cours"
+        "measuring": "Mesure en cours",
+        "noMeaningfulChange": "Aucun changement significatif"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16964,6 +16965,7 @@
           }
         },
         "changeHint": "Dernier changement publié sur cette page avant l'enregistrement : {title} ({date})",
+        "noChange": "Aucun changement significatif",
         "noMatch": "Aucun enregistrement ne correspond à ces filtres.",
         "openNote": "Les montants des transactions ouvertes sont en gris : ce n'est pas encore du chiffre d'affaires.",
         "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens."

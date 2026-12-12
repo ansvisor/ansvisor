@@ -16225,9 +16225,10 @@
         "noBrokenLinks": "Bu aralıkta hiçbir AI ziyaretçisi eksik bir sayfaya ulaşmadı",
         "partOfPlatform": "{platform} ziyaretlerinin bir parçasıdır, bunlara eklenmez",
         "noLedger": "Bu aralıkta yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
-        "ledgerCapped": "Yalnızca {total} kaydın en yeni {shown} tanesi",
+        "ledgerCapped": "Yalnızca {total, number} kaydın en yeni {shown, number} tanesi",
         "proven": "Kanıtlandı, {effect} puan",
-        "measuring": "Ölçülüyor"
+        "measuring": "Ölçülüyor",
+        "noMeaningfulChange": "Anlamlı değişim yok"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16946,6 +16947,7 @@
           }
         },
         "changeHint": "Kayıttan önce bu sayfada yayına giren son değişiklik: {title} ({date})",
+        "noChange": "Anlamlı değişim yok",
         "noMatch": "Bu filtrelere uyan kayıt yok.",
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
         "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."

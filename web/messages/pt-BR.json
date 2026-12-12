@@ -16235,9 +16235,10 @@
         "noBrokenLinks": "Nenhum visitante de IA acessou uma página inexistente neste período",
         "partOfPlatform": "Parte das visitas de {platform}, não somadas a elas",
         "noLedger": "Nenhum pedido, formulário ou negócio de visitas de IA neste período",
-        "ledgerCapped": "Somente os {shown} registros mais recentes de {total}",
+        "ledgerCapped": "Somente os {shown, number} registros mais recentes de {total, number}",
         "proven": "Comprovado, {effect} pts",
-        "measuring": "Medindo"
+        "measuring": "Medindo",
+        "noMeaningfulChange": "Sem alteração significativa"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16956,6 +16957,7 @@
           }
         },
         "changeHint": "A última mudança publicada nesta página antes do registro: {title} ({date})",
+        "noChange": "Sem alteração significativa",
         "noMatch": "Nenhum registro corresponde a esses filtros.",
         "openNote": "Os valores dos negócios abertos ficam em cinza: ainda não são receita.",
         "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos."

@@ -30,7 +30,7 @@ import { ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
 import { botName } from '@/lib/ai-bot-names';
 import { visitChange } from '@/lib/traffic-change';
 import { googleSourceStatus, snippetStateOf, type GoogleSourceStatus } from '@/lib/traffic-sources';
-import { changeProofTag, isLedgerCapped, ledgerTotal, type AiLedger } from '@/lib/ai-ledger';
+import { isLedgerCapped, ledgerProofTag, ledgerTotal, type AiLedger } from '@/lib/ai-ledger';
 import {
   OTHER_PLATFORM,
   aiValueMode,
@@ -434,7 +434,8 @@ function signedPoints(effect: number): string {
  * first. Each amount keeps its own currency, never summed here; Google
  * Analytics' days have none. The change is the last one shipped on the
  * record's page before it, with its action's code and its proof as the
- * Actions list tags it. A range with more records than read says so.
+ * tab tags it (Proven, Measuring or No meaningful change). A range with
+ * more records than read says so, its numbers in the page's format.
  */
 function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
   if (data.unread?.includes('ledger')) return noteTable(label, 'notes.readFailed');
@@ -456,7 +457,7 @@ function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
     label('columns.proof'),
   ];
   const rows = ledger.entries.map((e): Cell[] => {
-    const tag = changeProofTag(e.change);
+    const tag = ledgerProofTag(e.change);
     return [
       // Analytics' rows are whole days.
       e.kind === 'ga_day' ? e.occurredAt.slice(0, 10) : utcMinute(e.occurredAt),
@@ -471,11 +472,13 @@ function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
       label(`ledgerSources.${e.source}`),
       e.change?.actionCode ?? null,
       e.change?.title || null,
-      tag
-        ? tag.kind === 'proven'
-          ? label('notes.proven', { effect: signedPoints(tag.effect) })
-          : label('notes.measuring')
-        : null,
+      tag?.kind === 'proven'
+        ? label('notes.proven', { effect: signedPoints(tag.effect) })
+        : tag?.kind === 'measuring'
+          ? label('notes.measuring')
+          : tag?.kind === 'noChange'
+            ? label('notes.noMeaningfulChange')
+            : null,
     ];
   });
   if (isLedgerCapped(ledger)) {

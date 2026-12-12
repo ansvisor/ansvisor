@@ -16205,9 +16205,10 @@
         "noBrokenLinks": "이 기간에 누락된 페이지로 유입된 AI 방문자가 없습니다",
         "partOfPlatform": "{platform} 방문 수의 일부이며 별도로 합산되지 않습니다",
         "noLedger": "이 기간에 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
-        "ledgerCapped": "{total}건 중 최신 {shown}건만",
+        "ledgerCapped": "{total, number}건 중 최신 {shown, number}건만",
         "proven": "입증됨, {effect}pt",
-        "measuring": "측정 중"
+        "measuring": "측정 중",
+        "noMeaningfulChange": "유의미한 변화 없음"
       },
       "surfaceNames": {
         "shopping": "{platform} 쇼핑"
@@ -16926,6 +16927,7 @@
           }
         },
         "changeHint": "기록 전에 이 페이지에 배포된 마지막 변경: {title} ({date})",
+        "noChange": "유의미한 변화 없음",
         "noMatch": "이 필터에 맞는 기록이 없습니다.",
         "openNote": "진행 중인 딜의 금액은 회색으로 표시됩니다. 아직 매출이 아닙니다.",
         "capped": "목록에는 {total}건 중 최신 {shown}건이 표시됩니다. 이전 기록을 보려면 더 짧은 기간을 선택하세요."

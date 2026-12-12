@@ -16229,9 +16229,10 @@
         "noBrokenLinks": "この期間中にAI訪問者が存在しないページにアクセスした記録はありません",
         "partOfPlatform": "{platform}の訪問数の一部であり、追加されたものではありません",
         "noLedger": "この期間にAI経由の訪問からの注文、フォーム、案件はありません",
-        "ledgerCapped": "{total}件中、新しい{shown}件のみ",
+        "ledgerCapped": "{total, number}件中、新しい{shown, number}件のみ",
         "proven": "実証済み、{effect} pt",
-        "measuring": "計測中"
+        "measuring": "計測中",
+        "noMeaningfulChange": "有意な変化なし"
       },
       "surfaceNames": {
         "shopping": "{platform} ショッピング"
@@ -16950,6 +16951,7 @@
           }
         },
         "changeHint": "記録より前にこのページで公開された最後の変更：{title}（{date}）",
+        "noChange": "有意な変化なし",
         "noMatch": "この条件に一致する記録はありません。",
         "openNote": "進行中の案件の金額はグレー表示です。まだ収益ではありません。",
         "capped": "一覧には{total}件中、新しい{shown}件を表示しています。古い記録を見るには期間を短くしてください。"

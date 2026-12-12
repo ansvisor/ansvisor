@@ -9,7 +9,7 @@ import type { TrafficDateWindow, TrafficSummary } from '@/lib/actions/traffic';
 import type { AiLedger } from '@/lib/ai-ledger';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { brandSettingsPath } from '@/lib/brand-path';
-import { emptyLedger, fullLedger, ledgerEntry } from '@/lib/__fixtures__/ai-ledger';
+import { emptyLedger, fullLedger, ledgerChange, ledgerEntry } from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * AI Traffic › Revenue ledger (the owner's mockup of 12 Dec 2026; 00612): the
@@ -322,6 +322,30 @@ describe('RevenueLedgerSection', () => {
       "Open deals' amounts are gray: they aren't revenue yet.",
     );
     expect($('[data-slot="ledger-table"] [data-slot="export"]')).not.toBeNull();
+  });
+
+  it('tags a change measured without one No meaningful change, in gray, but not a decline', async () => {
+    const [first, second] = fullLedger().entries;
+    getTrafficLedger.mockResolvedValue(
+      fullLedger({
+        entries: [
+          { ...first, change: ledgerChange({ outcome: 'no_meaningful_change', effect: 0.4 }) },
+          { ...second, change: ledgerChange({ id: 'ship-2', outcome: 'declined', effect: -3 }) },
+        ],
+        counts: { order: 2, form: 0, deal: 0, ga_day: 0 },
+      }),
+    );
+    await render();
+    const rows = $$('[data-slot="ledger-table"] tbody tr');
+    const tag = rows[0].querySelector('[data-proof-tag="no-change"]');
+    expect(tag?.textContent).toBe('No meaningful change');
+    expect(tag?.className).toContain('text-muted-foreground');
+    expect(rows[0].querySelector('[data-proof-tag="proven"]')).toBeNull();
+    expect(rows[1].querySelector('[data-proof-tag]')).toBeNull();
+    // The action is still linked.
+    expect(rows[1].querySelector('[data-action="traffic.ledger.openAction"]')?.textContent).toBe(
+      'AC-03',
+    );
   });
 
   it('filters by kind and search, with every kind’s count', async () => {
