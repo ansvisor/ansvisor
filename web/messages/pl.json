@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "Śledzenie marki {brand} jest wstrzymane. Nie napływają nowe odpowiedzi AI, więc liczby kończą się w chwili wstrzymania.",
+    "bannerDated": "Śledzenie marki {brand} jest wstrzymane. Liczby pochodzą z ostatniego uruchomienia z {date}.",
     "resume": "Wznów śledzenie",
     "askAdmin": "Aby je wznowić, poproś Administratora swojego obszaru roboczego."
+  },
+  "brandFreshness": {
+    "rangeChip": "Ostatnie dane: {date}"
+  },
+  "trackingStopped": {
+    "status": "Śledzenie zatrzymane",
+    "statusLine": "{brand} · śledzenie zatrzymane",
+    "title": {
+      "trial": "Twój {days}-dniowy bezpłatny okres próbny zakończył się {date}, więc śledzenie zostało zatrzymane",
+      "trialUndated": "Twój {days}-dniowy bezpłatny okres próbny zakończył się, więc śledzenie zostało zatrzymane",
+      "plan": "Twój plan zakończył się {date}, więc śledzenie zostało zatrzymane",
+      "planUndated": "Twój plan zakończył się, więc śledzenie zostało zatrzymane"
+    },
+    "body": "Wybierz plan, aby ponownie włączyć śledzenie. Odpowiedzi AI zaczną znów napływać od nocy, w której go wybierzesz.",
+    "kept": "Wszystko, co skonfigurowano, nadal tu jest: marka, Prompty, tematy, konkurenci i ustawienia.",
+    "ask": "Aby ponownie włączyć śledzenie, poproś Administratora obszaru roboczego o wybranie planu.",
+    "askNamed": "Aby ponownie włączyć śledzenie, poproś użytkownika {name}, który jest Administratorem Twojego obszaru roboczego, o wybranie planu."
   },
   "noCardTrial": {
     "banner": "Bezpłatny okres próbny · {days, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}} · śledzenie {prompts} Promptów w {engines, select, aio {ChatGPT, Gemini i Google AI Overviews} other {ChatGPT i Gemini}}.",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "Twój obszar roboczy jest w trybie tylko do odczytu. Możesz przeglądać dane; dodawanie, uruchamianie oraz AI wymagają planu.",
+      "stoppedTrial": "Twój bezpłatny okres próbny zakończył się, więc śledzenie w obszarze roboczym zostało zatrzymane.",
+      "stoppedPlan": "Twój plan zakończył się, więc śledzenie w obszarze roboczym zostało zatrzymane.",
       "payment_failed": "Ostatnia płatność nie powiodła się, więc Twój obszar roboczy jest w trybie tylko do odczytu. Możesz przeglądać dane; dodawanie, uruchamianie oraz AI wymagają zaktualizowania metody płatności.",
       "trial": "Twoja marka nie jest jeszcze monitorowana. {offer, select, both {Rozpocznij {days}-dniowy bezpłatny okres próbny lub kup teraz: w obu przypadkach pierwszy płatny miesiąc jest 50% tańszy.} other {Rozpocznij {days}-dniowy bezpłatny okres próbny.}}",
       "seePlans": "Zobacz plany"
@@ -1435,6 +1454,8 @@
         "title": "Twój status",
         "change": "{change} od wczoraj",
         "noChange": "bez zmian od wczoraj",
+        "pausedLastRun": "śledzenie wstrzymane · ostatnie uruchomienie {date}",
+        "noRunSince": "brak nowego uruchomienia od {date}",
         "behind": "#{rank} z {count} {set, select, rivals {w porównaniu z Twoimi głównymi rywalami} competitors {w porównaniu z konkurentami wymienionymi w co najmniej {min} promptach} other {marek}}. {gap} pkt za {name}.",
         "ahead": "#1 z {count} {set, select, rivals {w porównaniu z Twoimi głównymi rywalami} competitors {w porównaniu z konkurentami wymienionymi w co najmniej {min} promptach} other {marek}}. {gap} pkt przed {name}.",
         "alone": "Żaden konkurent nie uzyskał jeszcze wyniku dla Twoich promptów.",
@@ -11741,6 +11762,7 @@
       "rankOf": "#{rank} z {count} marek",
       "appearedIn": "obecność w {visible} z {active} Promptów",
       "trackedPrompts": "Śledzone Prompty",
+      "trackingPaused": "Śledzenie wstrzymane",
       "trackedPromptsTip": "Prompty z odpowiedziami w tym okresie. Pasek przedstawia Twój plan: {used} z {limit} wykorzystanych lokalizacji Promptów, współdzielonych przez wszystkie marki w Twoim obszarze roboczym. Prompt liczy się raz dla każdej śledzonej lokalizacji; wstrzymane Prompty nie są wliczane.",
       "trackedPromptsTipUnlimited": "Prompty z odpowiedziami w tym okresie. Twój plan nie ma limitu lokalizacji Promptów.",
       "slotsLeft": "{count, plural, one {Pozostała # lokalizacja Promptu do dodania} few {Pozostały # lokalizacje Promptów do dodania} many {Pozostało # lokalizacji Promptów do dodania} other {Pozostało # lokalizacji Promptów do dodania}}",
@@ -11753,6 +11775,7 @@
       "citations": "Cytowania",
       "citationsTip": "Liczba razy, gdy odpowiedzi cytowały Twoje strony. Zmiana w odniesieniu do poprzedniego okresu.",
       "vsPrevious": "w porównaniu z poprzednim okresem",
+      "asOf": "stan na {date}",
       "netSentiment": "Sentyment netto",
       "netSentimentTip": "Różnica między pozytywnym a negatywnym udziałem odpowiedzi wymieniających Twoją markę, tak jak w zakładce Wzmianki.",
       "sentimentSplit": "{positive} poz. · {negative} neg.",
@@ -11807,7 +11830,10 @@
       "askWhyText": "Dlaczego zmieniła się nasza widoczność? {summary}",
       "copy": "Kopiuj podsumowanie",
       "copied": "Podsumowanie skopiowane",
-      "copyFailed": "Nie udało się skopiować podsumowania. Zaznacz tekst i skopiuj go ręcznie."
+      "copyFailed": "Nie udało się skopiować podsumowania. Zaznacz tekst i skopiuj go ręcznie.",
+      "asOf": "Stan na {date}",
+      "stalePaused": "Śledzenie jest wstrzymane, więc zmiana nie jest pokazywana.",
+      "staleNoRun": "Od tego czasu nie było uruchomienia, więc zmiana nie jest pokazywana."
     },
     "platforms": {
       "title": "Według platformy AI",
@@ -11890,6 +11916,7 @@
       "lowSample": "{count, plural, one {mała próba · # odpowiedź} few {mała próba · # odpowiedzi} many {mała próba · # odpowiedzi} other {mała próba · # odpowiedzi}}",
       "range": {
         "24h": "ostatnie 24 godziny",
+        "lastData": "ostatnie dane, {date}",
         "7d": "ostatnie 7 dni",
         "30d": "ostatnie 30 dni",
         "90d": "ostatnie 90 dni",
@@ -11977,8 +12004,10 @@
     },
     "header": {
       "lastRun": "Ostatnie uruchomienie {when}",
+      "lastData": "Ostatnie dane z {date}",
       "noRuns": "Brak uruchomień",
       "nextRun": "kolejne uruchomienie za {when}",
+      "trackingPaused": "śledzenie wstrzymane",
       "minutes": "{n} min",
       "hours": "{n} godz.",
       "days": "{n} dni"
@@ -17946,6 +17975,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "Śledzone: {count, number}",
+        "pausedBrand": "Prompty: {count, number} · śledzenie wstrzymane",
         "locationsLeft": "{count, plural, =0 {W Twoim planie nie ma już miejsca} one {W Twoim planie zostało: #} few {W Twoim planie zostało: #} many {W Twoim planie zostało: #} other {W Twoim planie zostało: #}}",
         "locationsLeftLabel": "Co zostało w Twoim planie",
         "locationsLeftTip": "Ile jeszcze promptów może śledzić Twój plan. Każdy prompt liczy się raz dla każdej lokalizacji, którą śledzi. Wstrzymane prompty się nie liczą."
@@ -19426,6 +19456,8 @@
     "selectToCompare": "Wybierz konkurenta, aby zobaczyć bezpośrednie porównanie.",
     "windowLastDays": "{days, plural, one {Wyniki obejmują ostatni dzień.} few {Wyniki obejmują ostatnie # dni.} many {Wyniki obejmują ostatnie # dni.} other {Wyniki obejmują ostatnie # dnia.}}",
     "windowLatestRun": "Wyniki obejmują ostatnie 24 godziny: ostatnie śledzenie.",
+    "windowLastRun": "Wyniki obejmują ostatnie uruchomienie śledzenia z {date}.",
+    "windowLastRunPaused": "Wyniki obejmują ostatnie uruchomienie śledzenia z {date}. Śledzenie jest wstrzymane.",
     "seeOnVisibility": "Otwórz ten okres w Widoczności",
     "windowAllTime": "Wyniki obejmują całą zarejestrowaną historię.",
     "windowSelectedRange": "Wyniki odzwierciedlają wybrany zakres dat.",
@@ -19473,7 +19505,9 @@
       "planIntro": "{kind, select, level {Na stronie Konkurenci mamy remis z marką {competitor} na #{rank}: obie marki mają wynik widoczności {you}.} other {Na stronie Konkurenci marka {competitor} jest na #{rank} z wynikiem widoczności {them}; my mamy {you}, czyli {gap} pkt mniej.}}",
       "planPlatform": "Na platformie {platform} odpowiedzi wymieniają markę {competitor} w {them} naszych Promptów, a nas w {you}.",
       "planTopics": "{count, plural, one {Mają wyższy wynik niż my w temacie {topics}.} few {Mają wyższy wynik niż my w tematach {topics}.} many {Mają wyższy wynik niż my w tematach {topics}.} other {Mają wyższy wynik niż my w tematach {topics}.}}",
-      "planAsk": "Przygotuj mi plan, jak ich wyprzedzić: kroki, które najszybciej zmniejszą różnicę, gotowe do wysłania do Centrum działań."
+      "planAsk": "Przygotuj mi plan, jak ich wyprzedzić: kroki, które najszybciej zmniejszą różnicę, gotowe do wysłania do Centrum działań.",
+      "waitsForResume": "Twój następny cel wróci po wznowieniu śledzenia.",
+      "waitsForRun": "Twój następny cel wróci po następnym uruchomieniu śledzenia."
     },
     "road": {
       "title": "Droga na #1",

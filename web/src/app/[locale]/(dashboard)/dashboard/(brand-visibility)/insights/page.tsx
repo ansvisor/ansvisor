@@ -74,6 +74,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import { useBrandFreshness, useStaleDay } from '@/components/providers/brand-freshness-provider';
 import { toast } from 'sonner';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { toCsv } from '@/lib/csv';
@@ -397,6 +398,11 @@ export default function InsightsPage() {
   const { isCloud } = usePlanContext();
   const locale = useLocale();
   const brand = useBrandStore((s) => s.getActiveBrand());
+  // A brand whose figures are old (paused, or no run for 36 hours): shown
+  // dated, with no change, no "since yesterday" and no next goal.
+  const freshness = useBrandFreshness();
+  const staleDay = useStaleDay();
+  const stale = freshness.stale ? { day: staleDay, paused: freshness.paused } : null;
   const {
     refreshes,
     isRunning,
@@ -1029,14 +1035,21 @@ export default function InsightsPage() {
     );
   }
 
-  // The trend's subtitle (VIS-007): "Visibility · last 30 days".
+  // The trend's subtitle (VIS-007): "Visibility · last 30 days"; old figures' 24h, their day.
   const trendRangeLabel =
     filters.datePreset === 'custom'
       ? t('trend.range.custom', {
           from: formatWindowBound(filters.dateFrom, locale),
           to: formatWindowBound(filters.dateTo, locale),
         })
-      : t(`trend.range.${filters.datePreset}`);
+      : filters.datePreset === '24h' && staleDay
+        ? t('trend.range.lastData', { date: staleDay })
+        : t(`trend.range.${filters.datePreset}`);
+  // Old figures moved against nothing new: no platform's change, no "why it changed".
+  const platformRows = stale
+    ? platforms?.map((row) => ({ ...row, change: null, worst: false }))
+    : platforms;
+  const shownWhyChanged = stale ? null : whyChanged;
 
   const handleResetFilters = () => {
     const resetFilters = { ...DEFAULT_FILTERS };
@@ -1133,6 +1146,7 @@ export default function InsightsPage() {
                 hidden={firstMoves.hidden}
                 onHide={firstMoves.hide}
                 onShow={firstMoves.show}
+                stale={stale}
               />
 
               {/* KPI cards (VIS-003): four larger ones, then five smaller. */}
@@ -1160,6 +1174,7 @@ export default function InsightsPage() {
                     topic: filters.topic,
                   })}
                   openActions={openActions?.brandId === brand.id ? openActions.counts : null}
+                  stale={stale}
                 />
               </div>
 
@@ -1209,6 +1224,7 @@ export default function InsightsPage() {
                     providerRows={competitorData.providerRows}
                     platforms={platforms}
                     answers={summary?.totalResults}
+                    stale={stale !== null}
                     competitorsHref={(competitorId) =>
                       competitorsHref(
                         { range: filters.datePreset, from: filters.dateFrom, to: filters.dateTo },
@@ -1230,15 +1246,15 @@ export default function InsightsPage() {
               {/* By AI platform (VIS-008) and Why it changed (VIS-009), side by side as in the mockup.
                   Beside them, the ChatGPT Business Hub card: its own read, shown only once
                   the brand has Business Hub numbers (BUSINESS_HUB_ENABLED). */}
-              {(platforms && platforms.length > 0) || whyChanged ? (
+              {(platformRows && platformRows.length > 0) || shownWhyChanged ? (
                 <div className="flex flex-wrap gap-4">
-                  {platforms && platforms.length > 0 && (
-                    <PlatformTable className="min-w-0 flex-[1_1_520px]" rows={platforms} />
+                  {platformRows && platformRows.length > 0 && (
+                    <PlatformTable className="min-w-0 flex-[1_1_520px]" rows={platformRows} />
                   )}
-                  {whyChanged && (
+                  {shownWhyChanged && (
                     <WhyChanged
                       className="min-w-0 flex-[1_1_420px]"
-                      data={whyChanged}
+                      data={shownWhyChanged}
                       onOpenBreakdown={(tab) => {
                         setBreakdownTab(tab);
                         setBreakdownMetric('visibility');

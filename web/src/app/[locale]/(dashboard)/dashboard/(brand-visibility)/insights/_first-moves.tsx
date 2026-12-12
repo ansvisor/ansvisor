@@ -144,6 +144,7 @@ export function FirstMovesBand({
   hidden = false,
   onHide,
   onShow,
+  stale = null,
 }: {
   brandId: string;
   period: SincePeriod;
@@ -181,6 +182,12 @@ export function FirstMovesBand({
   hidden?: boolean;
   onHide?: () => void;
   onShow?: () => void;
+  /**
+   * The brand's figures are old (lib/brand-freshness): the day they are from
+   * and whether tracking is paused. The band is then the summary line alone,
+   * dated, with no change, no goal and no moves: nothing came in to move them.
+   */
+  stale?: { day: string | null; paused: boolean } | null;
 }) {
   const t = useTranslations('insights.firstMoves');
   const tGoal = useTranslations('competitors.goal');
@@ -241,6 +248,23 @@ export function FirstMovesBand({
       answers={answers}
     />
   );
+
+  // Figures that are old: the whole line, dated, on the dark card, and nothing to aim at.
+  if (stale) {
+    return (
+      <GoalCard data-slot="first-moves-stale" className="px-3.5 py-2.5 sm:px-3.5 sm:py-2.5">
+        <SummaryLine
+          full
+          trend={trend}
+          competitors={competitors}
+          comparison={comparison}
+          platformChanges={platformChanges}
+          answers={answers}
+          stale={stale}
+        />
+      </GoalCard>
+    );
+  }
 
   // Nothing to aim at and nothing to do: the summary line, as a card of its own.
   if (!goal && moves.length === 0) {

@@ -26,6 +26,7 @@ import { arrowChange, TONE_TEXT } from './kpi-format';
  * of voice; and under your row, the gap to the brand ahead and the platform
  * where it leads you most. Each brand's line counts the prompts it shows up
  * in, mentioned or cited, out of the prompts with answers (20/200 prompts).
+ * A brand whose figures are old (`stale`, lib/brand-freshness) shows no change.
  */
 export function Leaderboard({
   brands,
@@ -34,6 +35,7 @@ export function Leaderboard({
   answers,
   competitorsHref = (competitorId) =>
     competitorId ? `/dashboard/competitors?competitor=${competitorId}` : '/dashboard/competitors',
+  stale = false,
   className,
 }: {
   /** Brands in rank order, yours included. */
@@ -51,6 +53,8 @@ export function Leaderboard({
    * range, so Competitors shows the same period and the same goal.
    */
   competitorsHref?: (competitorId?: string) => string;
+  /** The brand's figures are old: nothing came in to move them, so no change shows. */
+  stale?: boolean;
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
@@ -115,7 +119,7 @@ export function Leaderboard({
             }
 
             const entry = brands[line.index];
-            const change = lowSample ? null : arrowChange(entry.scoreChange, locale);
+            const change = lowSample || stale ? null : arrowChange(entry.scoreChange, locale);
             return (
               <li key={`${line.index}-${entry.competitorId ?? entry.name}`}>
                 <div

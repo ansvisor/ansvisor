@@ -30,6 +30,10 @@ The header is the same on every tab: the brand's name, when the last run finishe
 
 A self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question.
 
+## A paused brand, or no new run
+
+When the brand is paused, or its last run finished more than 36 hours ago, its figures stay on screen, dated. The header says **Last data** and the day, then **tracking paused** or when the next run is due. The date range's **24h** reads **Last data:** and that day. The key metric cards, the **Leaderboard** and **By AI platform** show no change against the period before, **Why it changed** is left out, the summary line says the day it is as of, and **Your next goal** and the first moves wait for new answers. The **Mentions** tab's overview shows no changes either. Once a run brings new answers, everything shows as before.
+
 ## What to do first
 
 Under the filters, a dark card with a gold dot shows what to do first. It starts as one line: your Visibility score and rank, what moved, and **Ask why in Chat** on its right. **Show suggestions** opens your next goal and **Do these first**; **Hide suggestions** (the eye icon) folds it back into one line. It stays as you leave it, open or one line, per brand, on all devices.

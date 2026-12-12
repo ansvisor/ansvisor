@@ -53,11 +53,15 @@ export function headlineSentences(
   brand: string,
   locale: string,
   t: Translate,
+  stale = false,
 ): HeadlineSentence[] {
-  const { net, lowSample, netChange, mover, companions } = mentionsHeadline(overview);
+  const headline = mentionsHeadline(overview);
+  const { net, lowSample, netChange, companions } = headline;
+  // A brand whose figures are old (lib/brand-freshness): no change and no mover.
+  const mover = stale ? null : headline.mover;
   const { window: w, current } = overview;
   const period = w.source === 'answers' ? t('period24h') : t('period', { days: w.days });
-  const change = arrowChange(netChange, locale);
+  const change = stale ? null : arrowChange(netChange, locale);
   const sentences: HeadlineSentence[] = [];
 
   if (net === null) sentences.push({ key: 'noMentions', values: { brand } });
@@ -106,11 +110,20 @@ export function headlineSentences(
  * Visibility summary does with its suggestions hidden; gains stay green and
  * drops red there (their dark: colours).
  */
-export function Headline({ overview, brand }: { overview: MentionsOverview; brand: string }) {
+export function Headline({
+  overview,
+  brand,
+  stale = false,
+}: {
+  overview: MentionsOverview;
+  brand: string;
+  /** The brand's figures are old (lib/brand-freshness): the line shows no change. */
+  stale?: boolean;
+}) {
   const t = useTranslations('mentions.overview.headline');
   const locale = useLocale();
   const b = (chunks: React.ReactNode) => <b className="font-semibold">{chunks}</b>;
-  const sentences = headlineSentences(overview, brand, locale, t);
+  const sentences = headlineSentences(overview, brand, locale, t, stale);
   // The line as text, as Copy summary writes it.
   const text = sentences
     .map((s) => t.markup(s.key, { ...s.values, b: (chunks) => chunks, tone: (chunks) => chunks }))

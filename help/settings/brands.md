@@ -4,12 +4,12 @@ route: /dashboard/settings/brands
 keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand]
 synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [web/src/components/settings/brands-section.tsx, web/src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx, web/src/components/layout/paused-brand-banner.tsx]
+sources: [web/src/components/settings/brands-section.tsx, web/src/app/[locale]/(dashboard)/dashboard/settings/brands/[id]/page.tsx, web/src/components/layout/paused-brand-banner.tsx, web/src/lib/brand-freshness.ts]
 ---
 Your brands and their settings are in **Settings › Brands**, the first section under **Brand & data**. You get there three ways: **Brands** in the Settings menu, the gear beside the brand at the top of the left menu, or **Show My All Brands** in the brand menu. Older links to the brands page still open here. **All brands**, at the top of the brand menu when you can see two brands or more, opens **Portfolio** instead: your brands' figures side by side.
 
@@ -23,7 +23,13 @@ A brand opens with **Brands › its name** at the top. Click **Brands** to go ba
 
 ## A paused brand
 
-On a brand's **General** tab, admins pause and resume its tracking in the **Tracking** card. While a brand is paused, a band across the top of every page says so: no new AI answers come in, so its numbers stop where the pause began. Admins see **Resume tracking** on the band, which opens that card; others are asked to contact an admin. **Today** shows **Paused** under **Prompts** instead of a count, and **Data health** says no answers are expected while the brand is paused.
+On a brand's **General** tab, admins pause and resume its tracking in the **Tracking** card. While a brand is paused, no new AI answers come in, and a band across the top of every page says so, with the day of the last run its numbers are from. Admins see **Resume tracking** on the band, which opens that card; others are asked to contact an admin.
+
+Its figures stay on screen, dated, never as if they were new: the date range's **24h** reads **Last data:** and that day, and no change, "since yesterday" or next goal is shown. **Prompts** counts all its prompts, with **tracking paused**. **Today** shows **Paused** under **Prompts** instead of a count, and **Data health** says no answers are expected while the brand is paused.
+
+## When no run came in
+
+A brand that isn't paused but whose last run finished more than 36 hours ago shows its figures the same way: dated by their last data, with no changes and no next goal. Once a run brings new answers, everything shows as before.
 
 ## The brand's content language
 

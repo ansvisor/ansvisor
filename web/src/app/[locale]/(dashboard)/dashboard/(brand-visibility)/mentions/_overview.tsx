@@ -6,6 +6,7 @@ import { readKey } from '@/components/brand-visibility/read-cache';
 import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-context';
+import { useBrandFreshness } from '@/components/providers/brand-freshness-provider';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { mentionsQuery, type MentionsFilters } from '@/lib/mentions-filters';
@@ -51,6 +52,8 @@ export function MentionsOverviewTab({
 }) {
   const t = useTranslations('mentions.overview');
   const { cache, shown, arriving } = useBrandVisibilityShell();
+  // The brand's figures are old (paused, or no run for 36 hours): no change shows.
+  const datedOnly = useBrandFreshness().stale;
   const query = useMemo(() => mentionsQuery(filters), [filters]);
   const key = query ? JSON.stringify([brandId, query]) : null;
   // Kept by the filters, not the query: a range's query moves with the clock.
@@ -125,12 +128,12 @@ export function MentionsOverviewTab({
         <Message>{t('empty')}</Message>
       ) : (
         <>
-          <Headline overview={overview} brand={brand} />
-          <OverviewKpis overview={overview} brand={brand} />
+          <Headline overview={overview} brand={brand} stale={datedOnly} />
+          <OverviewKpis overview={overview} brand={brand} stale={datedOnly} />
           {/* Each card keeps its own height: the table grows with the platforms. */}
           <div className="grid items-start gap-3 xl:grid-cols-2">
             <TrendCard overview={overview} />
-            <PlatformTable rows={overview.platforms} />
+            <PlatformTable rows={overview.platforms} stale={datedOnly} />
           </div>
           <CompetitorTable overview={overview} brand={brand} />
         </>

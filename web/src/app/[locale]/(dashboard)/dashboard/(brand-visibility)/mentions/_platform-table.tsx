@@ -26,13 +26,16 @@ import { SentimentSplitBar } from './_sentiment-split';
  * rate, the sentiment split and Net sentiment with its change. A platform
  * with negative net sentiment is tinted, and a note says when platforms
  * disagree. Fewer than 20 mentions is a "Low sample": no change, no tint.
+ * A brand whose figures are old (`stale`, lib/brand-freshness) shows no change.
  */
 export function PlatformTable({
   rows,
   className,
+  stale = false,
 }: {
   rows: MentionPlatformRow[];
   className?: string;
+  stale?: boolean;
 }) {
   const t = useTranslations('mentions.overview.platforms');
   const locale = useLocale();
@@ -66,7 +69,7 @@ export function PlatformTable({
               const split = sentimentSplit(row);
               const net = wholeNet(row);
               const low = isLowSample(row);
-              const change = arrowChange(platformNetChange(row), locale);
+              const change = stale ? null : arrowChange(platformNetChange(row), locale);
               const negative = !low && net !== null && net < 0;
               return (
                 <tr

@@ -1469,6 +1469,10 @@ export default function PromptsPage() {
   const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
+  // A paused brand tracks none of its prompts: the line under the title counts them all.
+  const brandPaused = useBrandStore(
+    (s) => s.brands.find((b) => b.id === s.activeBrandId)?.isActive === false,
+  );
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
   const tPrompts = useTranslations('prompts');
@@ -2343,6 +2347,10 @@ export default function PromptsPage() {
         </div>
         <PromptsSummaryLine
           tracked={trackedCount}
+          // Every prompt, paused ones too, as Visibility counts them for a paused brand.
+          pausedBrandPrompts={
+            brandPaused && trackedCount !== undefined ? allPrompts.length : undefined
+          }
           locationsLeft={locationsLeftOnPlan(usageState)}
         />
       </HeaderWithAiUsage>

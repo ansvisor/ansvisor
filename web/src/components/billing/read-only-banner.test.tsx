@@ -56,6 +56,7 @@ async function render({
   adminName = null,
   neverSubscribed = false,
   demoBrand = null,
+  planEnd = null,
 }: {
   active?: boolean;
   status?: string | null;
@@ -63,11 +64,17 @@ async function render({
   adminName?: string | null;
   neverSubscribed?: boolean;
   demoBrand?: { id: string; hidden: boolean } | null;
+  planEnd?: { trial: boolean; at: string | null } | null;
 } = {}) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <PlanProvider planId="starter" subscriptionActive={active} subscriptionStatus={status}>
+        <PlanProvider
+          planId="starter"
+          subscriptionActive={active}
+          subscriptionStatus={status}
+          planEnd={planEnd}
+        >
           <RoleProvider role={role}>
             <DemoBrandContext.Provider
               value={{ isDemo: false, demoBrand, offer: 'trial', neverSubscribed }}
@@ -112,10 +119,14 @@ describe('ReadOnlyBanner', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('says the workspace is read-only, and See plans opens the dialog', async () => {
+  it('says in red that tracking stopped once the plan ended, and See plans opens the dialog', async () => {
     await render({ status: 'canceled' });
+    const band = container.querySelector('[data-slot="read-only-band"]');
+    expect(band?.getAttribute('data-tone')).toBe('stopped');
+    expect(band?.className).toContain('bg-red-50');
+    expect(band?.className).toContain('dark:bg-red-950/30');
     expect(container.textContent).toContain(
-      'Your workspace is read-only. You can look around; adding, running and AI need a plan.',
+      'Your plan ended, so tracking stopped in your workspace.',
     );
     expect(link()).toBeNull();
     await act(async () => {
@@ -126,10 +137,24 @@ describe('ReadOnlyBanner', () => {
     );
   });
 
+  it('says a free trial ended unpaid as the trial', async () => {
+    await render({ status: 'canceled', planEnd: { trial: true, at: '2026-12-04T12:00:00Z' } });
+    expect(container.textContent).toContain(
+      'Your free trial ended, so tracking stopped in your workspace.',
+    );
+  });
+
+  it('keeps the amber read-only band while a payment is being retried', async () => {
+    await render({ status: 'past_due' });
+    const band = container.querySelector('[data-slot="read-only-band"]');
+    expect(band?.getAttribute('data-tone')).toBe('read-only');
+    expect(band?.className).toContain('bg-amber-50');
+  });
+
   it('leaves See plans out on Billing itself', async () => {
     pathname = '/dashboard/settings/billing';
     await render();
-    expect(container.textContent).toContain('Your workspace is read-only.');
+    expect(container.textContent).toContain('tracking stopped in your workspace');
     expect(seePlans()).toBeUndefined();
   });
 

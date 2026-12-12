@@ -96,6 +96,7 @@ const { TabError } = await import('./tab-error');
 const { CitationsSkeleton, MentionsSkeleton, OverviewSkeleton } = await import('./tab-skeleton');
 const { useBrandStore } = await import('@/stores/use-brand-store');
 const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
+const { BrandFreshnessProvider } = await import('@/components/providers/brand-freshness-provider');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -361,6 +362,85 @@ describe('Visibility’s header and tabs', () => {
     expect(container.querySelector('[aria-label="Test Single Prompt"]')).toBeNull();
     // Reports is for everyone.
     expect(container.querySelector('a[href="/dashboard/reports"]')).not.toBeNull();
+  });
+});
+
+/**
+ * A brand whose figures are old (lib/brand-freshness): paused, or no run in
+ * 36 hours. The run line says the day of its last data, never "11h ago",
+ * and the 24h range names that day.
+ */
+describe('a brand whose figures are old', () => {
+  const NOW = new Date('2026-12-12T12:00:00Z');
+  const old = {
+    anchored: null,
+    activeRun: null,
+    lastRunAt: '2026-10-08T03:00:00Z',
+    nextRunAt: '2026-12-13T03:00:00Z',
+  };
+
+  function Dated() {
+    const [range, setRange] = useState<'24h' | '7d'>('24h');
+    return (
+      <>
+        <TabDateRange value={range} presets={['24h', '7d'] as const} onChange={setRange} />
+        <Tab />
+      </>
+    );
+  }
+
+  async function renderFresh() {
+    nav.pathname = '/dashboard/insights';
+    window.history.replaceState(null, '', '/dashboard/insights');
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <BrandFreshnessProvider>
+            <MenuAccessProvider hidden={[]} canManageMenus={false}>
+              <BrandVisibilityShellView>
+                <Dated />
+              </BrandVisibilityShellView>
+            </MenuAccessProvider>
+          </BrandFreshnessProvider>
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+
+  beforeEach(() => {
+    vi.setSystemTime(NOW);
+    tracking.getTrackingWindow.mockReset().mockResolvedValue(old);
+  });
+
+  it('dates a paused brand by its last data, with tracking paused and no next run', async () => {
+    useBrandStore.setState({ brands: [{ ...brand, isDemo: false, isActive: false } as never] });
+    await renderFresh();
+    expect(container.textContent).toContain('Last data Oct 8');
+    expect(container.textContent).toContain('tracking paused');
+    expect(container.textContent).not.toContain('Last run');
+    expect(container.textContent).not.toContain('next run in');
+    const day = container.querySelector('[data-preset="24h"]');
+    expect(day?.textContent).toBe('Last data: Oct 8');
+  });
+
+  it('dates a brand with no run in 36 hours, its next run still said', async () => {
+    useBrandStore.setState({ brands: [{ ...brand, isDemo: false, isActive: true } as never] });
+    await renderFresh();
+    expect(container.textContent).toContain('Last data Oct 8');
+    expect(container.textContent).toContain('next run in');
+    expect(container.textContent).not.toContain('tracking paused');
+  });
+
+  it('leaves a brand with a run last night as it is', async () => {
+    tracking.getTrackingWindow.mockResolvedValue({
+      ...old,
+      lastRunAt: '2026-12-12T01:00:00Z',
+    });
+    useBrandStore.setState({ brands: [{ ...brand, isDemo: false, isActive: true } as never] });
+    await renderFresh();
+    expect(container.textContent).toContain('Last run');
+    expect(container.textContent).not.toContain('Last data');
+    expect(container.querySelector('[data-preset="24h"]')?.textContent).toBe('24h');
   });
 });
 

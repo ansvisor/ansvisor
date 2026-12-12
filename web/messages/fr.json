@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "Le suivi de {brand} est en pause. Aucune nouvelle réponse d'IA n'arrive : les chiffres s'arrêtent au début de la pause.",
+    "bannerDated": "Le suivi de {brand} est en pause. Les chiffres proviennent du dernier suivi, le {date}.",
     "resume": "Reprendre le suivi",
     "askAdmin": "Pour le reprendre, demandez à un Administrateur de votre espace de travail."
+  },
+  "brandFreshness": {
+    "rangeChip": "Dernières données : {date}"
+  },
+  "trackingStopped": {
+    "status": "Suivi arrêté",
+    "statusLine": "{brand} · suivi arrêté",
+    "title": {
+      "trial": "Votre essai gratuit de {days} jours s'est terminé le {date}, le suivi est donc arrêté",
+      "trialUndated": "Votre essai gratuit de {days} jours est terminé, le suivi est donc arrêté",
+      "plan": "Votre forfait s'est terminé le {date}, le suivi est donc arrêté",
+      "planUndated": "Votre forfait est terminé, le suivi est donc arrêté"
+    },
+    "body": "Choisissez un forfait pour réactiver le suivi. Les réponses d'IA recommencent à arriver dès la nuit où vous le choisissez.",
+    "kept": "Tout ce que vous avez configuré est conservé : votre marque, vos Prompts, thèmes, concurrents et paramètres.",
+    "ask": "Pour réactiver le suivi, demandez à l'Administrateur de votre espace de travail de choisir un forfait.",
+    "askNamed": "Pour réactiver le suivi, demandez à {name}, l'Administrateur de votre espace de travail, de choisir un forfait."
   },
   "noCardTrial": {
     "banner": "Essai gratuit · {days, plural, one {# jour restant} other {# jours restants}} · suivi de {prompts} Prompts sur {engines, select, aio {ChatGPT, Gemini et Google AI Overviews} other {ChatGPT et Gemini}}.",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "Votre espace de travail est en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent un forfait.",
+      "stoppedTrial": "Votre essai gratuit est terminé : le suivi est arrêté dans votre espace de travail.",
+      "stoppedPlan": "Votre forfait est terminé : le suivi est arrêté dans votre espace de travail.",
       "payment_failed": "Votre dernier paiement a échoué, votre espace de travail est donc en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent la mise à jour du moyen de paiement.",
       "trial": "Votre marque n'est pas encore suivie. {offer, select, both {Démarrez un essai gratuit de {days} jours ou achetez maintenant : dans les deux cas, votre premier mois payant est à -50 %.} other {Commencez un essai gratuit de {days} jours.}}",
       "seePlans": "Voir les forfaits"
@@ -1435,6 +1454,8 @@
         "title": "Où vous en êtes",
         "change": "{change} depuis hier",
         "noChange": "aucun changement depuis hier",
+        "pausedLastRun": "suivi en pause · dernier suivi le {date}",
+        "noRunSince": "aucun nouveau suivi depuis le {date}",
         "behind": "n° {rank} sur {count} {set, select, rivals {avec vos principaux rivaux} competitors {avec des concurrents cités dans {min}+ prompts} other {marques}}. {gap} points derrière {name}.",
         "ahead": "n° 1 sur {count} {set, select, rivals {avec vos principaux rivaux} competitors {avec des concurrents cités dans {min}+ prompts} other {marques}}. {gap} points devant {name}.",
         "alone": "Aucun concurrent n'a encore obtenu de score sur vos prompts.",
@@ -11760,6 +11781,7 @@
       "rankOf": "#{rank} sur {count} marques",
       "appearedIn": "apparu dans {visible} sur {active} prompts",
       "trackedPrompts": "Prompts suivis",
+      "trackingPaused": "Suivi en pause",
       "trackedPromptsTip": "Prompts ayant reçu une réponse sur cette période. La barre indique votre forfait : {used} sur {limit} emplacements de prompt utilisés, partagés entre toutes les marques de votre espace de travail. Un prompt compte une fois par emplacement suivi ; les prompts en pause ne comptent pas.",
       "trackedPromptsTipUnlimited": "Prompts ayant reçu une réponse sur cette période. Votre forfait ne limite pas les emplacements de prompt.",
       "slotsLeft": "{count, plural, one {# prompt/emplacement restant à ajouter} other {# prompts/emplacements restants à ajouter}}",
@@ -11772,6 +11794,7 @@
       "citations": "Citations",
       "citationsTip": "Nombre de fois où les réponses ont cité vos pages. L'évolution est calculée par rapport à la période précédente.",
       "vsPrevious": "par rapport à la période précédente",
+      "asOf": "au {date}",
       "netSentiment": "Sentiment net",
       "netSentimentTip": "Part positive moins part négative des réponses qui nomment votre marque, comme dans l'onglet Mentions.",
       "sentimentSplit": "{positive} pos · {negative} nég",
@@ -11826,7 +11849,10 @@
       "askWhyText": "Pourquoi notre Visibilité a-t-elle changé ? {summary}",
       "copy": "Copier le résumé",
       "copied": "Résumé copié",
-      "copyFailed": "Impossible de copier le résumé. Sélectionnez le texte et copiez-le manuellement."
+      "copyFailed": "Impossible de copier le résumé. Sélectionnez le texte et copiez-le manuellement.",
+      "asOf": "Au {date}",
+      "stalePaused": "Le suivi est en pause : aucune variation n'est affichée.",
+      "staleNoRun": "Aucun suivi depuis : aucune variation n'est affichée."
     },
     "platforms": {
       "title": "Par plateforme d'IA",
@@ -11909,6 +11935,7 @@
       "lowSample": "{count, plural, one {échantillon faible · # réponse} other {échantillon faible · # réponses}}",
       "range": {
         "24h": "dernières 24 heures",
+        "lastData": "dernières données, {date}",
         "7d": "7 derniers jours",
         "30d": "30 derniers jours",
         "90d": "90 derniers jours",
@@ -11996,8 +12023,10 @@
     },
     "header": {
       "lastRun": "Dernière exécution {when}",
+      "lastData": "Dernières données du {date}",
       "noRuns": "Aucune exécution pour le moment",
       "nextRun": "prochaine exécution dans {when}",
+      "trackingPaused": "suivi en pause",
       "minutes": "{n} min",
       "hours": "{n} h",
       "days": "{n} j"
@@ -17965,6 +17994,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, one {# suivi} other {# suivis}}",
+        "pausedBrand": "{count, plural, one {# Prompt} other {# Prompts}} · suivi en pause",
         "locationsLeft": "{count, plural, =0 {Plus rien de libre sur votre forfait} one {# restant sur votre forfait} other {# restants sur votre forfait}}",
         "locationsLeftLabel": "Ce qui reste sur votre forfait",
         "locationsLeftTip": "Le nombre de Prompts que votre forfait peut encore suivre. Chaque Prompt compte une fois par emplacement qu'il suit. Les Prompts en pause ne comptent pas."
@@ -19445,6 +19475,8 @@
     "selectToCompare": "Sélectionnez un concurrent pour afficher la comparaison directe.",
     "windowLastDays": "{days, plural, one {Les scores couvrent le dernier jour.} other {Les scores couvrent les # derniers jours.}}",
     "windowLatestRun": "Les scores couvrent les dernières 24 heures : votre dernier suivi.",
+    "windowLastRun": "Les scores couvrent le dernier suivi, le {date}.",
+    "windowLastRunPaused": "Les scores couvrent le dernier suivi, le {date}. Le suivi est en pause.",
     "seeOnVisibility": "Ouvrir cette période dans Visibilité",
     "windowAllTime": "Les scores couvrent tout l'historique suivi.",
     "windowSelectedRange": "Les scores reflètent la période sélectionnée.",
@@ -19492,7 +19524,9 @@
       "planIntro": "{kind, select, level {Sur la page Concurrents, nous sommes à égalité avec {competitor} à la place #{rank} : tous deux avec un score de Visibilité de {you}.} other {Sur la page Concurrents, {competitor} est #{rank} avec un score de Visibilité de {them} ; nous sommes à {you}, soit {gap} pts derrière.}}",
       "planPlatform": "Sur {platform}, les réponses citent {competitor} dans {them} de nos prompts et nous dans {you}.",
       "planTopics": "{count, plural, one {Ils obtiennent un meilleur score que nous sur le thème {topics}.} other {Ils obtiennent un meilleur score que nous sur les thèmes {topics}.}}",
-      "planAsk": "Construis-moi un plan pour les dépasser : les étapes qui comblent l'écart le plus vite, prêtes à envoyer au Centre d'actions."
+      "planAsk": "Construis-moi un plan pour les dépasser : les étapes qui comblent l'écart le plus vite, prêtes à envoyer au Centre d'actions.",
+      "waitsForResume": "Votre prochain objectif reviendra dès la reprise du suivi.",
+      "waitsForRun": "Votre prochain objectif reviendra avec le prochain suivi."
     },
     "road": {
       "title": "Cap sur la place #1",

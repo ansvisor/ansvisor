@@ -7,6 +7,7 @@ import {
   type DateRangeFilterProps,
   type DateRangePreset,
 } from '@/components/filters/date-range-filter';
+import { useStaleRangeLabel } from '@/components/providers/brand-freshness-provider';
 import { useBrandVisibilityShell } from './shell-context';
 
 /**
@@ -16,9 +17,15 @@ import { useBrandVisibilityShell } from './shell-context';
  * and a thin divider after them; a custom range's From and To stay where the
  * tab draws this, in its filter row. Outside Visibility (a cited URL's page,
  * which shares the Citations filter bar) it is the DateRangeFilter it was.
+ * Its 24h is the latest run's figures: for a brand whose figures are old
+ * (lib/brand-freshness), it names their day instead ("Last data: Oct 8").
  */
-export function TabDateRange<P extends string = DateRangePreset>(props: DateRangeFilterProps<P>) {
+export function TabDateRange<P extends string = DateRangePreset>(
+  rangeProps: DateRangeFilterProps<P>,
+) {
   const { dateRangeSlot } = useBrandVisibilityShell();
+  const latestRunLabel = useStaleRangeLabel();
+  const props = { latestRunLabel, ...rangeProps };
   if (dateRangeSlot === undefined) return <DateRangeFilter {...props} />;
 
   const { from, to, onFromChange, onToChange, ...buttons } = props;

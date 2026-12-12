@@ -67,4 +67,27 @@ describe('the leaderboard', () => {
     expect(text).toContain('20/200 prompts · Coverage 10%');
     expect(text).toContain('60/200 prompts · Coverage 30%');
   });
+
+  it('shows each brand’s change, but none for a brand whose figures are old', () => {
+    const board = (stale: boolean) => (
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <Leaderboard
+          brands={[
+            brand({ name: 'Rival', competitorId: 'c1', score: 30, scoreChange: 2.5 }),
+            brand({ name: 'Mine', isOwnBrand: true, score: 8, scoreChange: -1.5 }),
+          ]}
+          providerRows={[]}
+          platforms={null}
+          stale={stale}
+        />
+      </NextIntlClientProvider>
+    );
+    act(() => root.render(board(false)));
+    expect(container.textContent).toContain('↑ 2.5');
+    expect(container.textContent).toContain('↓ 1.5');
+    act(() => root.render(board(true)));
+    expect(container.textContent).not.toContain('↑');
+    expect(container.textContent).not.toContain('↓');
+    expect(container.textContent).toContain('Rival');
+  });
 });

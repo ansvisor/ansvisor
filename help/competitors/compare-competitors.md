@@ -4,7 +4,7 @@ route: /dashboard/competitors
 keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
 synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-12-06
+updated: 2026-12-12
 last_checked: 2026-12-06
 owner: Cihan
 app_version: 0.3.0
@@ -26,6 +26,10 @@ Above **Tracked Competitors**, a dark card with a gold dot, **Your next goal**, 
 When a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.
 
 The goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows.
+
+## A paused brand, or no new run
+
+When the brand is paused, or its last run finished more than 36 hours ago, **Your next goal** and **Road to #1** wait, with a line saying they come back once tracking resumes or with the next run. The cards keep their scores, without changes, and the date range's **24h** reads **Last data:** and the day the scores are from.
 
 ## The same goal as on Visibility
 

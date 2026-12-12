@@ -236,8 +236,26 @@
   },
   "pausedBrand": {
     "banner": "{brand} için takip duraklatıldı. Yeni AI yanıtı gelmiyor; rakamlar duraklatıldığı yerde kalıyor.",
+    "bannerDated": "{brand} için takip duraklatıldı. Rakamlar {date} tarihindeki son çalıştırmadan.",
     "resume": "Takibi sürdür",
     "askAdmin": "Sürdürmek için çalışma alanınızın bir Admin'ine başvurun."
+  },
+  "brandFreshness": {
+    "rangeChip": "Son veri: {date}"
+  },
+  "trackingStopped": {
+    "status": "Takip durdu",
+    "statusLine": "{brand} · takip durdu",
+    "title": {
+      "trial": "{days} günlük deneme süreniz {date} tarihinde bitti, takip durdu",
+      "trialUndated": "{days} günlük deneme süreniz bitti, takip durdu",
+      "plan": "Planınız {date} tarihinde bitti, takip durdu",
+      "planUndated": "Planınız bitti, takip durdu"
+    },
+    "body": "Takibi yeniden açmak için bir plan seçin. Plan seçtiğiniz gece AI cevapları yeniden gelmeye başlar.",
+    "kept": "Kurduğunuz her şey duruyor: marka, Prompt'lar, konular, rakipler ve ayarlar.",
+    "ask": "Takibi yeniden açmak için çalışma alanı yöneticinizden bir plan seçmesini isteyin.",
+    "askNamed": "Takibi yeniden açmak için çalışma alanı yöneticiniz {name} adlı kişiden bir plan seçmesini isteyin."
   },
   "noCardTrial": {
     "banner": "Ücretsiz deneme · {days, plural, one {# gün} other {# gün}} kaldı · {engines, select, aio {ChatGPT, Gemini ve Google AI Overviews} other {ChatGPT ve Gemini}} üzerinde {prompts} Prompt takip ediliyor.",
@@ -273,7 +291,8 @@
   },
   "readOnly": {
     "banner": {
-      "ended": "Çalışma alanınız salt okunur durumda. İçeriğe göz atabilirsiniz; ekleme, çalıştırma ve AI için bir plan gerekir.",
+      "stoppedTrial": "Deneme süreniz bitti; çalışma alanınızda takip durdu.",
+      "stoppedPlan": "Planınız bitti; çalışma alanınızda takip durdu.",
       "payment_failed": "Son ödemeniz alınamadı, bu nedenle çalışma alanınız salt okunur durumda. İçeriğe göz atabilirsiniz; ekleme, çalıştırma ve AI için ödeme yönteminin güncellenmesi gerekir.",
       "trial": "Markanız henüz takip edilmiyor. {offer, select, both {{days} günlük ücretsiz deneme başlatın veya hemen satın alın: iki durumda da ilk ücretli ayınız %50 indirimli.} other {{days} günlük ücretsiz deneme başlatın.}}",
       "seePlans": "Planları gör"
@@ -1435,6 +1454,8 @@
         "title": "Mevcut durumunuz",
         "change": "dünden bu yana {change}",
         "noChange": "dünden bu yana değişiklik yok",
+        "pausedLastRun": "takip duraklatıldı · son çalıştırma {date}",
+        "noRunSince": "{date} tarihinden beri yeni çalıştırma yok",
         "behind": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #{rank}. sıradasınız. {name} adlı rakibin {gap} puan gerisindesiniz.",
         "ahead": "{set, select, rivals {{count} birincil rakip} competitors {{min}+ prompt'ta adı geçen {count} marka} other {{count} marka}} arasında #1. sıradasınız. {name} adlı rakibin {gap} puan önündesiniz.",
         "alone": "Henüz hiçbir rakip promptlarınızda puan almadı.",
@@ -11742,6 +11763,7 @@
       "rankOf": "{count} marka arasında #{rank}",
       "appearedIn": "{active} prompt arasından {visible} tanesinde yer aldı",
       "trackedPrompts": "Takip edilen prompt'lar",
+      "trackingPaused": "Takip duraklatıldı",
       "trackedPromptsTip": "Bu dönemde yanıtlanan prompt'lar. Çubuk planınızı gösterir: Çalışma alanınızdaki her marka tarafından paylaşılan, kullanımda olan {limit} prompt konumundan {used} tanesi. Bir prompt, takip ettiği her konum için bir kez sayılır; duraklatılmış prompt'lar sayılmaz.",
       "trackedPromptsTipUnlimited": "Bu dönemde yanıtlanan prompt'lar. Planınızda prompt konumu sınırı yoktur.",
       "slotsLeft": "{count, plural, one {Eklenebilecek # prompt/konum kaldı} other {Eklenebilecek # prompt/konum kaldı}}",
@@ -11754,6 +11776,7 @@
       "citations": "Atıflar",
       "citationsTip": "Yanıtlarda sayfalarınıza atıfta bulunulma sayısı. Değişim, önceki döneme göredir.",
       "vsPrevious": "önceki döneme göre",
+      "asOf": "{date} itibarıyla",
       "netSentiment": "Net duygu",
       "netSentimentTip": "Bahsedilmeler sekmesinde olduğu gibi, markanızın adını geçiren yanıtların pozitif eksi negatif oranı.",
       "sentimentSplit": "{positive} poz · {negative} neg",
@@ -11808,7 +11831,10 @@
       "askWhyText": "Görünürlük seviyemiz neden değişti? {summary}",
       "copy": "Özeti kopyala",
       "copied": "Özet kopyalandı",
-      "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın."
+      "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın.",
+      "asOf": "{date} itibarıyla",
+      "stalePaused": "Takip duraklatıldığı için değişim gösterilmiyor.",
+      "staleNoRun": "O günden beri çalıştırma olmadığı için değişim gösterilmiyor."
     },
     "platforms": {
       "title": "AI platformuna göre",
@@ -11891,6 +11917,7 @@
       "lowSample": "{count, plural, one {düşük örneklem · # yanıt} other {düşük örneklem · # yanıt}}",
       "range": {
         "24h": "son 24 saat",
+        "lastData": "son veri, {date}",
         "7d": "son 7 gün",
         "30d": "son 30 gün",
         "90d": "son 90 gün",
@@ -11978,8 +12005,10 @@
     },
     "header": {
       "lastRun": "Son çalıştırma: {when}",
+      "lastData": "Son veri {date}",
       "noRuns": "Henüz çalıştırma yok",
       "nextRun": "sonraki çalıştırma: {when} sonra",
+      "trackingPaused": "takip duraklatıldı",
       "minutes": "{n} dk",
       "hours": "{n} sa",
       "days": "{n} g"
@@ -17947,6 +17976,7 @@
       "title": "Prompts",
       "summary": {
         "tracked": "{count, plural, other {# takip ediliyor}}",
+        "pausedBrand": "{count, plural, other {# Prompt}} · takip duraklatıldı",
         "locationsLeft": "{count, plural, =0 {Planınızda yer kalmadı} other {Planınızda # yer kaldı}}",
         "locationsLeftLabel": "Planınızda kalan yer",
         "locationsLeftTip": "Planınızın daha kaç prompt izleyebileceği. Her prompt, izlediği her konum için bir kez sayılır. Duraklatılan promptlar sayılmaz."
@@ -19427,6 +19457,8 @@
     "selectToCompare": "Bire bir karşılaştırmayı görmek için bir rakip seçin.",
     "windowLastDays": "{days, plural, one {Skorlar son 1 günü kapsar.} other {Skorlar son # günü kapsar.}}",
     "windowLatestRun": "Skorlar son 24 saati, yani en son takip çalıştırmasını kapsar.",
+    "windowLastRun": "Skorlar {date} tarihindeki son takip çalıştırmasını kapsar.",
+    "windowLastRunPaused": "Skorlar {date} tarihindeki son takip çalıştırmasını kapsar; takip duraklatıldı.",
     "seeOnVisibility": "Bu dönemi Görünürlük'te aç",
     "windowAllTime": "Skorlar tüm takip geçmişini kapsar.",
     "windowSelectedRange": "Skorlar seçilen tarih aralığını yansıtır.",
@@ -19474,7 +19506,9 @@
       "planIntro": "{kind, select, level {Rakipler sayfasında {competitor} ile #{rank} sırada başa başız: ikimizin de Görünürlük skoru {you}.} other {Rakipler sayfasında {competitor}, {them} Görünürlük skoruyla #{rank} sırada; biz {you} puandayız, {gap} puan gerideyiz.}}",
       "planPlatform": "{platform} yanıtları prompt'larımızın {them} kadarında {competitor} rakibini, {you} kadarında bizi anıyor.",
       "planTopics": "{count, plural, one {Şu konuda bizden yüksek skor alıyorlar: {topics}.} other {Şu konularda bizden yüksek skor alıyorlar: {topics}.}}",
-      "planAsk": "Onları geçmemiz için bir plan hazırla: farkı en hızlı kapatacak adımlar, Aksiyon Merkezi'ne gönderilmeye hazır."
+      "planAsk": "Onları geçmemiz için bir plan hazırla: farkı en hızlı kapatacak adımlar, Aksiyon Merkezi'ne gönderilmeye hazır.",
+      "waitsForResume": "Sıradaki hedef, takip sürünce yeniden çıkar.",
+      "waitsForRun": "Sıradaki hedef, bir sonraki takip çalıştırmasıyla yeniden çıkar."
     },
     "road": {
       "title": "Zirveye giden yol",

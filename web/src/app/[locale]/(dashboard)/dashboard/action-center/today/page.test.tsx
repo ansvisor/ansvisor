@@ -68,6 +68,16 @@ vi.mock('@/stores/use-brand-store', () => ({
       setActiveBrand,
     }),
 }));
+// Whether the brand's figures are old (lib/brand-freshness): current unless a test says so.
+const fresh = vi.hoisted(() => ({
+  value: { stale: false, paused: false, lastDataAt: null as string | null },
+  day: null as string | null,
+}));
+vi.mock('@/components/providers/brand-freshness-provider', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useBrandFreshness: () => fresh.value,
+  useStaleDay: () => fresh.day,
+}));
 let firstRun: { progress: { current: number; total: number } | null } | null = null;
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun }));
 let chatOn = true;
@@ -336,6 +346,8 @@ let root: Root;
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(TUESDAY);
+  fresh.value = { stale: false, paused: false, lastDataAt: null };
+  fresh.day = null;
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -724,6 +736,30 @@ describe('Action Center › Today', () => {
       '#2 of 5 with your primary rivals. 6.2 points behind Northbound Roasters.',
     );
     expect(stand?.textContent).toMatch(/From the latest run, Nov 1[67]/);
+  });
+
+  it('dates where a paused brand stands by its last run, with no change (owner, 11 Dec 2026)', async () => {
+    fresh.value = { stale: true, paused: true, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await draw();
+    const stand = container.querySelector('[data-today-part="stand"]');
+    expect(stand?.querySelector('[data-stand="stale"]')?.textContent).toBe(
+      'tracking paused · last run Oct 8',
+    );
+    expect(stand?.textContent).toContain('Visibility score53.9/100');
+    expect(stand?.textContent).not.toContain('since yesterday');
+    expect(stand?.textContent).not.toContain('From the latest run');
+    expect(text('[data-loop-step="results"]')?.trim()).toBe('5 · Results53.9/100');
+  });
+
+  it('says no new run came in for a brand with none in 36 hours', async () => {
+    fresh.value = { stale: true, paused: false, lastDataAt: '2026-10-08T03:00:00Z' };
+    fresh.day = 'Oct 8';
+    await draw();
+    const stand = container.querySelector('[data-today-part="stand"]');
+    expect(stand?.querySelector('[data-stand="stale"]')?.textContent).toBe(
+      'no new run since Oct 8',
+    );
   });
 
   it('hides only the part whose read failed', async () => {
