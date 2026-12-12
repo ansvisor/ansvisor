@@ -15637,6 +15637,15 @@
       "to": "Hasta"
     },
     "newSinceVisit": "Nuevo desde su última visita",
+    "stage": {
+      "label": "Etapa del embudo",
+      "all": "Todas las etapas",
+      "none": "Sin etapa",
+      "noneHint": "No se conoce la intención de su pregunta.",
+      "noneCount": "Sin etapa · {count}",
+      "infoLabel": "De dónde viene la etapa",
+      "info": "La etapa de una oportunidad viene de la intención de su pregunta. Aprender es la parte alta del embudo (TOFU), Comparar la media (MOFU) y Elegir la baja (BOFU), la más cercana a la compra."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# Prompt} other {# Prompts}}",
       "groupNoTopic": "{count, plural, one {# Prompt} other {# Prompts}}",
@@ -15834,6 +15843,7 @@
       "notFound": "Oportunidad no encontrada.",
       "backAria": "Volver a la lista de contenido",
       "scoreBadge": "Puntuación: {score}",
+      "funnelStage": "Etapa del embudo",
       "intents": {
         "comparison": "Comparación",
         "howTo": "Cómo hacerlo",

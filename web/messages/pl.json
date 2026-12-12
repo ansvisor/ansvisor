@@ -15627,6 +15627,15 @@
       "to": "Do"
     },
     "newSinceVisit": "Nowe od Twojej ostatniej wizyty",
+    "stage": {
+      "label": "Etap lejka",
+      "all": "Wszystkie etapy",
+      "none": "Bez etapu",
+      "noneHint": "Intencja jej pytania nie jest znana.",
+      "noneCount": "Bez etapu · {count}",
+      "infoLabel": "Skąd się bierze etap",
+      "info": "Etap szansy wynika z intencji jej pytania. Poznaj to góra lejka (TOFU), Porównaj środek (MOFU), a Wybierz dół (BOFU), najbliżej zakupu."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",
       "groupNoTopic": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}",
@@ -15824,6 +15833,7 @@
       "notFound": "Nie znaleziono szansy.",
       "backAria": "Wróć do listy treści",
       "scoreBadge": "Wynik: {score}",
+      "funnelStage": "Etap lejka",
       "intents": {
         "comparison": "Porównanie",
         "howTo": "Poradnik",

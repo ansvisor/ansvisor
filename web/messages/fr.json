@@ -15646,6 +15646,15 @@
       "to": "Au"
     },
     "newSinceVisit": "Nouveau depuis votre dernière visite",
+    "stage": {
+      "label": "Étape du tunnel",
+      "all": "Toutes les étapes",
+      "none": "Sans étape",
+      "noneHint": "L'intention de sa question n'est pas connue.",
+      "noneCount": "Sans étape · {count}",
+      "infoLabel": "D'où vient l'étape",
+      "info": "L'étape d'une opportunité vient de l'intention de sa question. Apprendre est le haut du tunnel (TOFU), Comparer le milieu (MOFU) et Choisir le bas (BOFU), le plus proche de l'achat."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# Prompt} other {# Prompts}}",
       "groupNoTopic": "{count, plural, one {# Prompt} other {# Prompts}}",
@@ -15843,6 +15852,7 @@
       "notFound": "Opportunité introuvable.",
       "backAria": "Retour à la liste de contenu",
       "scoreBadge": "Score : {score}",
+      "funnelStage": "Étape du tunnel",
       "intents": {
         "comparison": "Comparaison",
         "howTo": "Tutoriel",

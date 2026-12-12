@@ -15633,6 +15633,15 @@
       "to": "Tot"
     },
     "newSinceVisit": "Nieuw sinds uw laatste bezoek",
+    "stage": {
+      "label": "Funnelfase",
+      "all": "Alle fasen",
+      "none": "Geen fase",
+      "noneHint": "De intentie van de vraag is niet bekend.",
+      "noneCount": "Geen fase · {count}",
+      "infoLabel": "Waar de fase vandaan komt",
+      "info": "De fase van een kans komt uit de intentie van de vraag. Leren is de bovenkant van de funnel (TOFU), Vergelijken het midden (MOFU) en Kiezen de onderkant (BOFU), het dichtst bij een aankoop."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# prompt} other {# prompts}}",
       "groupNoTopic": "{count, plural, one {# prompt} other {# prompts}}",
@@ -15830,6 +15839,7 @@
       "notFound": "Kans niet gevonden.",
       "backAria": "Terug naar de contentlijst",
       "scoreBadge": "Score: {score}",
+      "funnelStage": "Funnelfase",
       "intents": {
         "comparison": "Vergelijking",
         "howTo": "Hoe-doe-je",

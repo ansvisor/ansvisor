@@ -929,6 +929,101 @@ describe('Content Opportunities hide topics my site has (item 10)', () => {
   });
 });
 
+describe('the funnel stage (owner, 12 Dec 2026)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const stageRow = () => container.querySelector<HTMLElement>('[data-slot="opportunity-stages"]');
+  const chips = () => [...stageRow()!.querySelectorAll<HTMLButtonElement>('button[data-stage]')];
+  const chip = (stage: string) =>
+    stageRow()!.querySelector<HTMLButtonElement>(`button[data-stage="${stage}"]`)!;
+  const listed = (stages: Record<string, number> | undefined, opportunities = [OPPORTUNITY]) =>
+    content.getOpportunities.mockResolvedValue({
+      opportunities,
+      total: opportunities.length,
+      aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
+      ...(stages ? { stages } : {}),
+    });
+
+  it('leads the line under the title with its stage, and leaves it out without an intent', async () => {
+    listed(undefined, [
+      { ...OPPORTUNITY, sourceData: { intent: 'best-top' } },
+      { ...OPPORTUNITY, id: 'o2', title: 'Coffee machines compared', sourceData: {} },
+    ]);
+    await render(false);
+    const [first, second] = [...container.querySelectorAll('tbody tr')];
+    const line = [...first.querySelectorAll('p')].find((p) =>
+      p.textContent?.includes('A page AI answers lack.'),
+    )!;
+    expect(line.firstElementChild?.getAttribute('data-stage')).toBe('choose');
+    expect(line.firstElementChild?.textContent).toBe('Choose · BOFU');
+    // Not a column of its own: the title keeps the row's width at 1024px.
+    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).not.toContain(
+      'Funnel stage',
+    );
+    expect(second.querySelector('[data-stage]')).toBeNull();
+  });
+
+  it('counts each stage with the list, and a chip narrows to its stage until clicked again', async () => {
+    listed({ learn: 14, compare: 6, choose: 4, none: 0 });
+    await render(false);
+    // Only the page's own read asks for the counts, without a stage at first.
+    expect(lastFilters()).toMatchObject({ withStages: '1' });
+    expect(lastFilters().stage).toBeUndefined();
+    expect(chips().map((c) => c.textContent)).toEqual(['Learn · 14', 'Compare · 6', 'Choose · 4']);
+    expect(stageRow()!.querySelector('[data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
+      'Where the stage comes from',
+    );
+
+    await act(async () => chip('compare').click());
+    expect(lastFilters().stage).toBe('compare');
+    expect(chip('compare').getAttribute('aria-pressed')).toBe('true');
+    expect(new URL(window.location.href).searchParams.get('stage')).toBe('compare');
+
+    await act(async () => chip('compare').click());
+    expect(lastFilters().stage).toBeUndefined();
+    expect(new URL(window.location.href).searchParams.get('stage')).toBeNull();
+  });
+
+  it('shows No stage only when some have none, and leaves a stage at 0 unclickable', async () => {
+    listed({ learn: 3, compare: 0, choose: 1, none: 2 });
+    await render(false);
+    expect(chips().map((c) => c.textContent)).toEqual([
+      'Learn · 3',
+      'Compare · 0',
+      'Choose · 1',
+      'No stage · 2',
+    ]);
+    expect(chip('compare').disabled).toBe(true);
+    await act(async () => chip('none').click());
+    expect(lastFilters().stage).toBe('none');
+  });
+
+  it('leaves the row out when the counts are not read', async () => {
+    listed(undefined);
+    await render(false);
+    expect(stageRow()).toBeNull();
+  });
+
+  it('reads the stage from the URL, names it in the picker, and clears it with the filters', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?stage=learn');
+    listed({ learn: 0, compare: 0, choose: 0, none: 0 }, []);
+    await render(false);
+    expect(lastFilters().stage).toBe('learn');
+    const picker = container.querySelector<HTMLElement>('[aria-label="Funnel stage"]')!;
+    expect(picker.textContent).toContain('Learn');
+
+    await act(async () => buttonNamed('Clear filters').click());
+    expect(lastFilters().stage).toBeUndefined();
+  });
+
+  it('narrows the Board the same way', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?view=board&stage=choose');
+    await render(false);
+    expect(content.getOpportunityColumns.mock.lastCall![1]).toMatchObject({ stage: 'choose' });
+    // The Board's columns don't ask for the counts: the list's read has them.
+    expect(content.getOpportunityColumns.mock.lastCall![1]).not.toHaveProperty('withStages');
+  });
+});
+
 describe('the Board (?view=board)', () => {
   const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
   const board = () => container.querySelector('[data-slot="opportunity-board"]');

@@ -297,6 +297,26 @@ describe("the panel's words come from the messages (2026-11-30)", () => {
     expect(text).toContain('Competitor Insights');
   });
 
+  it('shows its funnel stage among the badges and beside its intent (owner, 12 Dec 2026)', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: { intent: 'vs-review' },
+    });
+    await render(false);
+    const stages = [...container.querySelectorAll('[data-stage="compare"]')];
+    // One among the badges under the title, one in Source Data.
+    expect(stages.map((s) => s.textContent)).toEqual(['Compare · MOFU', 'Compare · MOFU']);
+    expect(stages[0].getAttribute('title')).toBe('Comparisons and X vs Y questions');
+    const stat = stages[1].closest('div.rounded-lg')!;
+    expect(stat.textContent).toBe('Funnel StageCompare · MOFU');
+  });
+
+  it('shows no funnel stage without an intent', async () => {
+    await render(false);
+    expect(container.querySelector('[data-stage]')).toBeNull();
+    expect(container.textContent).not.toContain('Funnel Stage');
+  });
+
   it('shows the briefs left this period', async () => {
     content.getBriefQuota.mockResolvedValue({ used: 3, limit: 10, remaining: 7 });
     await render(false);

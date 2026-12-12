@@ -15638,6 +15638,15 @@
       "to": "Até"
     },
     "newSinceVisit": "Novo desde sua última visita",
+    "stage": {
+      "label": "Etapa do funil",
+      "all": "Todas as etapas",
+      "none": "Sem etapa",
+      "noneHint": "A intenção da pergunta não é conhecida.",
+      "noneCount": "Sem etapa · {count}",
+      "infoLabel": "De onde vem a etapa",
+      "info": "A etapa de uma oportunidade vem da intenção da pergunta. Aprender é o topo do funil (TOFU), Comparar o meio (MOFU) e Escolher o fundo (BOFU), o mais próximo da compra."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# prompt} other {# prompts}}",
       "groupNoTopic": "{count, plural, one {# prompt} other {# prompts}}",
@@ -15835,6 +15844,7 @@
       "notFound": "Oportunidade não encontrada.",
       "backAria": "Voltar à lista de conteúdo",
       "scoreBadge": "Pontuação: {score}",
+      "funnelStage": "Etapa do funil",
       "intents": {
         "comparison": "Comparação",
         "howTo": "Como fazer",
