@@ -16,6 +16,7 @@ import {
 } from '@/lib/actions/traffic';
 import { getBotConnections } from '@/lib/actions/ai-bots';
 import { getTrafficGoogleGenAi } from '@/lib/actions/gsc-gen-ai';
+import { getTrafficSurvey } from '@/lib/actions/traffic-survey';
 import { TRAFFIC_READS, type TrafficRead } from '@/lib/traffic-reads';
 
 /**
@@ -40,6 +41,7 @@ const READS: Record<TrafficRead, (brandId: string, ...rest: any[]) => Promise<un
   pages: getTrafficPages,
   conversions: getTrafficConversions,
   aiPipeline: getTrafficAiPipeline,
+  survey: getTrafficSurvey,
   googleTotals: getTrafficGoogleTotals,
   googleTrend: getTrafficGoogleTrend,
   googlePages: getTrafficGooglePages,

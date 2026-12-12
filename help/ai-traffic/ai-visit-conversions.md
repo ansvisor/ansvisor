@@ -1,11 +1,11 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, thank-you survey]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, how did you hear about us, post-purchase survey]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -45,6 +45,14 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.
 
 On **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.
+
+## Thank-you survey
+
+Many people ask an AI assistant, then search for you, so their visit doesn't look like AI. To see them, tick **Thank-you survey** under **Conversions from AI visits**. After an order or a form, a small card on your site asks "How did you hear about us?" in the page's language. Each browser sees it at most once in 90 days, and visitors can skip or close it. The card doesn't name Ansvisor.
+
+On **AI Traffic**, **By the survey** shows each answer's share, how many named an AI assistant, and how many of those came without a click.
+
+Only the answer, the conversion's goal, value and page, and whether the visitor came from AI are kept: never a name, an email, an IP address or what a form said. Orders from the Shopify pixel get no card. The survey is off by default; admins and managers turn it on.
 
 ## Ask Chat
 

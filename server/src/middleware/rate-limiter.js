@@ -388,7 +388,11 @@ export const trafficLimiter = rateLimit({
   handler: (_req, res) => res.status(204).end(),
 });
 
-/** Whether a beacon is a journey's pageview or conversion (CE-017), as the route reads its body. */
+/**
+ * Whether a beacon is a journey's pageview or conversion (CE-017), or the
+ * thank-you survey's question or answer that follows a conversion (00613),
+ * as the route reads its body.
+ */
 export function isJourneyBeacon(body) {
   let read = body;
   if (typeof read === 'string') {
@@ -398,7 +402,7 @@ export function isJourneyBeacon(body) {
       return false;
     }
   }
-  return read?.k === 'pv' || read?.k === 'cv';
+  return ['pv', 'cv', 'sq', 'sv'].includes(read?.k);
 }
 
 /** A journey event's bucket: its tracking code, whatever address sends it. */

@@ -16,6 +16,7 @@ const reads = vi.hoisted(() => ({
   getTrafficSummary: vi.fn(),
   getTrafficPages: vi.fn(),
   getBotConnections: vi.fn(),
+  getTrafficSurvey: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => ({
   getTrafficAiPipeline: vi.fn(),
@@ -32,6 +33,7 @@ vi.mock('@/lib/actions/traffic', () => ({
   getUntrackedGoogleQueries: vi.fn(),
 }));
 vi.mock('@/lib/actions/ai-bots', () => ({ getBotConnections: reads.getBotConnections }));
+vi.mock('@/lib/actions/traffic-survey', () => ({ getTrafficSurvey: reads.getTrafficSurvey }));
 
 const { POST } = await import('./route');
 
@@ -72,6 +74,14 @@ describe('POST /api/traffic/read', () => {
     expect(await (await post({ read: 'botConnections', args: [BRAND] })).json()).toEqual({
       data: { connections: [] },
     });
+  });
+
+  it('reads the thank-you survey’s answers too (00613)', async () => {
+    reads.getTrafficSurvey.mockResolvedValue({ total: 0, rows: [] });
+    expect(await (await post({ read: 'survey', args: [BRAND, WEEK] })).json()).toEqual({
+      data: { total: 0, rows: [] },
+    });
+    expect(reads.getTrafficSurvey).toHaveBeenCalledWith(BRAND, WEEK);
   });
 
   it('refuses an unknown read, a missing brand, and anyone signed out', async () => {

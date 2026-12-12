@@ -16867,6 +16867,29 @@
         "topic": "Tema"
       }
     },
+    "survey": {
+      "title": "Según la encuesta",
+      "infoLabel": "Acerca de la encuesta",
+      "info": "Respuestas a la encuesta de agradecimiento que su sitio hace tras un pedido o un formulario: «¿Cómo nos conociste?»",
+      "noClickInfo": "Sin clic: nombraron un asistente de IA, pero su navegador no tiene ninguna visita desde uno en su sitio.",
+      "answers": "{count, plural, one {# respuesta} other {# respuestas}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> nombró un asistente de IA ({count, plural, one {# persona} other {# personas}}).",
+      "noClickLine": "{count, plural, =0 {Todos llegaron desde una visita de IA.} other {<b>#</b> de ellos llegaron sin hacer clic.}}",
+      "noAi": "Nadie nombró un asistente de IA en este periodo.",
+      "empty": "Aún no hay respuestas en este periodo. La tarjeta aparece en su sitio tras un pedido o un formulario.",
+      "failed": "No se pudieron cargar las respuestas de la encuesta.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Redes sociales",
+        "recommendation": "Recomendación",
+        "other": "Otro"
+      }
+    },
     "pageOpportunities": {
       "rank": "Clasificación {by}",
       "minutes": "{minutes} min",
@@ -23779,6 +23802,16 @@
           "always": "No esperar: nuestro propio banner lo cubre",
           "waitHint": "No se guarda ningún identificador ni se envía ningún recorrido hasta que su sitio web confirme que el visitante ha aceptado. Las visitas de IA en sí se contabilizan como antes.",
           "alwaysHint": "Use esto solo si su banner de cookies ya solicita el almacenamiento para analítica o donde no se requiera consentimiento."
+        },
+        "survey": {
+          "label": "Encuesta de agradecimiento",
+          "infoLabel": "Acerca de la encuesta de agradecimiento",
+          "help": "Tras un pedido o un formulario, una pequeña tarjeta en su sitio pregunta «¿Cómo nos conociste?». Muestra la IA que le envía personas sin un clic.",
+          "details": "Se pregunta en el idioma de su sitio, a cada visitante, una vez cada 90 días por navegador. Las respuestas aparecen en Analítica de tráfico IA.",
+          "infoShopify": "Los pedidos en el checkout de Shopify no muestran la tarjeta: el píxel de Shopify funciona aparte de las páginas de su tienda.",
+          "infoPrivacy": "La tarjeta no menciona Ansvisor. Solo se guardan la respuesta, si el navegador llegó desde un asistente de IA, el objetivo, el valor y la página: nunca un nombre, un correo electrónico, una IP ni lo que decía un formulario.",
+          "on": "La encuesta está activada. Aparecerá tras el próximo pedido o formulario.",
+          "off": "La encuesta está desactivada."
         },
         "steps": {
           "tag": "Use esta etiqueta",

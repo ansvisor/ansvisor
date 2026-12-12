@@ -60,6 +60,7 @@ vi.mock('./_google-trend', () => ({ GoogleTrendView: stub('GoogleTrendView') }))
 vi.mock('./_pages-card', () => ({ PagesCard: stub('PagesCard') }));
 vi.mock('./_conversions', () => ({ ConversionsSection: stub('ConversionsSection') }));
 vi.mock('./_ai-pipeline', () => ({ AiPipelineSection: stub('AiPipelineSection') }));
+vi.mock('./_survey-card', () => ({ SurveyCard: stub('SurveyCard') }));
 vi.mock('./_google-section', () => ({ GoogleSection: stub('GoogleSection') }));
 vi.mock('./_bots-report', () => ({ BotsReportSection: stub('BotsReportSection') }));
 vi.mock('./_source-gate', () => ({ NeedsTag: () => null }));
@@ -174,7 +175,7 @@ describe('AI Traffic’s tabs', () => {
     const expected: Record<string, string[]> = {
       Overview: ['SourcesStrip', 'TrafficKpis'],
       Pages: ['PagesCard'],
-      Conversions: ['ConversionsSection', 'AiPipelineSection'],
+      Conversions: ['ConversionsSection', 'AiPipelineSection', 'SurveyCard'],
       'Google Search': ['GoogleSection'],
       'AI bots': ['BotsReportSection'],
       Visits: [],
@@ -216,7 +217,7 @@ describe('AI Traffic’s tabs', () => {
   it('open the tab the address names, or a section’s anchor’s', async () => {
     await render('/dashboard/traffic?tab=conversions');
     expect(panel().dataset.tabPanel).toBe('conversions');
-    expect(sections()).toEqual(['ConversionsSection', 'AiPipelineSection']);
+    expect(sections()).toEqual(['ConversionsSection', 'AiPipelineSection', 'SurveyCard']);
     // Only the open tab's sections are drawn: the others' reads wait for them.
     expect(sections()).not.toContain('PagesCard');
 

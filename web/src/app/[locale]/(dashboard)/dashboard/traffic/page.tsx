@@ -39,6 +39,7 @@ import {
 import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
+import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
 import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
@@ -1173,6 +1174,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
             <TrafficTabPanel id="conversions">
               {conversionsSection}
               {pipelineSection}
+              <SurveyCard brand={brand} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />
             </TrafficTabPanel>
           )}
 

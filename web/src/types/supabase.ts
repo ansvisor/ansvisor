@@ -678,6 +678,60 @@ export type Database = {
           },
         ]
       }
+      ai_survey_answers: {
+        Row: {
+          ai_source: string | null
+          ai_visit: boolean
+          answer: string
+          brand_id: string
+          currency: string | null
+          goal: string
+          id: string
+          occurred_at: string
+          origin: string
+          page_key: string | null
+          url: string
+          value: number | null
+          visitor_id: string
+        }
+        Insert: {
+          ai_source?: string | null
+          ai_visit?: boolean
+          answer: string
+          brand_id: string
+          currency?: string | null
+          goal: string
+          id?: string
+          occurred_at?: string
+          origin: string
+          url: string
+          value?: number | null
+          visitor_id: string
+        }
+        Update: {
+          ai_source?: string | null
+          ai_visit?: boolean
+          answer?: string
+          brand_id?: string
+          currency?: string | null
+          goal?: string
+          id?: string
+          occurred_at?: string
+          origin?: string
+          url?: string
+          value?: number | null
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_survey_answers_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_traffic_events: {
         Row: {
           brand_id: string
@@ -1191,6 +1245,7 @@ export type Database = {
           snippet_checked_at: string | null
           snippet_found_at: string | null
           state: string | null
+          survey_enabled: boolean
           tracking_code: string
           trusted_sources: string[]
           updated_at: string
@@ -1240,6 +1295,7 @@ export type Database = {
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
           state?: string | null
+          survey_enabled?: boolean
           tracking_code?: string
           trusted_sources?: string[]
           updated_at?: string
@@ -1289,6 +1345,7 @@ export type Database = {
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
           state?: string | null
+          survey_enabled?: boolean
           tracking_code?: string
           trusted_sources?: string[]
           updated_at?: string
@@ -9673,6 +9730,18 @@ export type Database = {
           prompt_locations: number
           prompts: number
           received: number
+        }[]
+      }
+      brand_survey_answers: {
+        Args: {
+          p_brand_id: string
+          p_from?: string | null
+          p_to?: string | null
+        }
+        Returns: {
+          ai_visit: boolean
+          answer: string
+          answers: number
         }[]
       }
       can_access_brand: {

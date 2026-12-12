@@ -1,6 +1,7 @@
 import type * as traffic from '@/lib/actions/traffic';
 import type * as aiBots from '@/lib/actions/ai-bots';
 import type * as gscGenAi from '@/lib/actions/gsc-gen-ai';
+import type * as trafficSurvey from '@/lib/actions/traffic-survey';
 import { keepTrafficRead, peekTrafficRead, trafficReadGeneration } from '@/lib/traffic-read-cache';
 
 /**
@@ -22,6 +23,7 @@ export const TRAFFIC_READS = [
   'pages',
   'conversions',
   'aiPipeline',
+  'survey',
   'googleTotals',
   'googleTrend',
   'googlePages',
@@ -42,6 +44,7 @@ const KEPT_READS = new Set<TrafficRead>([
   'pages',
   'conversions',
   'aiPipeline',
+  'survey',
   'googleTotals',
   'googleTrend',
   'googlePages',
@@ -96,6 +99,7 @@ const readUntrackedGoogleQueries =
   via<typeof traffic.getUntrackedGoogleQueries>('untrackedQueries');
 export const getTrafficBots = via<typeof traffic.getTrafficBots>('bots');
 export const getBotConnections = via<typeof aiBots.getBotConnections>('botConnections');
+export const getTrafficSurvey = via<typeof trafficSurvey.getTrafficSurvey>('survey');
 
 /**
  * A count another section's read already carries is taken from it. The

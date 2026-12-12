@@ -16872,6 +16872,29 @@
         "topic": "Argomento"
       }
     },
+    "survey": {
+      "title": "Secondo il sondaggio",
+      "infoLabel": "Informazioni sul sondaggio",
+      "info": "Risposte al sondaggio di ringraziamento che il tuo sito pone dopo un ordine o un modulo: «Come ci hai conosciuto?»",
+      "noClickInfo": "Senza clic: hanno indicato un assistente IA, ma il loro browser non ha visite da un assistente IA sul tuo sito.",
+      "answers": "{count, plural, one {# risposta} other {# risposte}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> ha indicato un assistente IA ({count, plural, one {# persona} other {# persone}}).",
+      "noClickLine": "{count, plural, =0 {Sono arrivati tutti da una visita IA.} other {<b>#</b> di loro sono arrivati senza clic.}}",
+      "noAi": "Nessuno ha indicato un assistente IA in questo periodo.",
+      "empty": "Ancora nessuna risposta in questo periodo. La scheda appare sul tuo sito dopo un ordine o un modulo.",
+      "failed": "Impossibile caricare le risposte al sondaggio.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Social media",
+        "recommendation": "Passaparola",
+        "other": "Altro"
+      }
+    },
     "pageOpportunities": {
       "rank": "Classifica {by}",
       "minutes": "{minutes} min",
@@ -23784,6 +23807,16 @@
           "always": "Non attendere: il nostro banner lo copre già",
           "waitHint": "Nessun ID viene conservato e nessun percorso viene inviato finché il tuo sito non conferma il consenso del visitatore. Le visite IA vengono comunque conteggiate come prima.",
           "alwaysHint": "Usa questa opzione solo se il tuo banner dei cookie richiede già l'archiviazione per l'analisi o se non è richiesto alcun consenso."
+        },
+        "survey": {
+          "label": "Sondaggio di ringraziamento",
+          "infoLabel": "Informazioni sul sondaggio di ringraziamento",
+          "help": "Dopo un ordine o un modulo, una piccola scheda sul tuo sito chiede «Come ci hai conosciuto?». Mostra l’IA che ti porta persone senza un clic.",
+          "details": "Chiesto nella lingua del tuo sito, a ogni visitatore, una volta ogni 90 giorni per browser. Le risposte appaiono in Analisi traffico IA.",
+          "infoShopify": "Gli ordini nel checkout di Shopify non mostrano la scheda: il pixel di Shopify funziona separato dalle pagine del tuo negozio.",
+          "infoPrivacy": "La scheda non nomina Ansvisor. Vengono salvati solo la risposta, se il browser arrivava da un assistente IA, l’obiettivo, il valore e la pagina: mai un nome, un’email, un IP o il contenuto di un modulo.",
+          "on": "Il sondaggio è attivo. Apparirà dopo il prossimo ordine o modulo.",
+          "off": "Il sondaggio è disattivato."
         },
         "steps": {
           "tag": "Usa questo tag",
