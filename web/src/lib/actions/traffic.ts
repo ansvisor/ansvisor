@@ -13,6 +13,9 @@ import { readSnippet } from '@/lib/traffic-snippet';
 import { isPlatformSurface, type PlatformSurface } from '@/lib/traffic-platforms';
 import { NO_TOPICS } from '@/lib/topics-required';
 import { parseAiValue, type TrafficAiValue } from '@/lib/traffic-ai-value';
+import { LEDGER_LIMIT, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
 
 export interface TrafficDateWindow {
   dateFrom?: string;
@@ -1092,6 +1095,44 @@ export async function getTrafficAiPipeline(
       wonRevenue: n(native.wonRevenue),
     },
   };
+}
+
+/**
+ * AI Traffic › Revenue ledger (00612): the orders, forms and deals AI
+ * assistants brought in the page's range, the newest first, each with the
+ * last change shipped on its page, and the totals per currency against the
+ * period before (lib/ai-ledger.ts). HubSpot's deals are the plan's
+ * crm_integrations, as the AI-sourced pipeline below it: the plan is read
+ * here and decides whether the function reads them. Null for a brand the
+ * person can't see.
+ */
+export async function getTrafficLedger(
+  brandId: string,
+  window: TrafficDateWindow | undefined,
+  { limit = LEDGER_LIMIT }: { limit?: number } = {},
+): Promise<AiLedger | null> {
+  const supabase = await dbClient();
+  const { data: brand, error: brandError } = await supabase
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (brandError) throw new Error(brandError.message);
+  if (!brand?.organization_id) return null;
+  const deals = hasFeature(
+    await getOrgPlan(brand.organization_id as string, supabase),
+    'crm_integrations',
+  );
+  const { from, to } = resolveTrafficWindow(window);
+  const { data, error } = await supabase.rpc('ai_revenue_ledger', {
+    p_brand_id: brandId,
+    p_since: from ?? null,
+    p_until: to ?? null,
+    p_deals: deals,
+    p_limit: limit,
+  });
+  if (error) throw new Error(error.message);
+  return parseAiLedger(data);
 }
 
 /** Analytics' engagement figures for one group of sessions (AT-005). */

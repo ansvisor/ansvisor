@@ -22,6 +22,7 @@ export const TRAFFIC_READS = [
   'pages',
   'conversions',
   'aiPipeline',
+  'ledger',
   'googleTotals',
   'googleTrend',
   'googlePages',
@@ -42,6 +43,7 @@ const KEPT_READS = new Set<TrafficRead>([
   'pages',
   'conversions',
   'aiPipeline',
+  'ledger',
   'googleTotals',
   'googleTrend',
   'googlePages',
@@ -88,6 +90,7 @@ export const getTrafficLogs = via<typeof traffic.getTrafficLogs>('logs');
 const readTrafficPages = via<typeof traffic.getTrafficPages>('pages');
 export const getTrafficConversions = via<typeof traffic.getTrafficConversions>('conversions');
 export const getTrafficAiPipeline = via<typeof traffic.getTrafficAiPipeline>('aiPipeline');
+export const getTrafficLedger = via<typeof traffic.getTrafficLedger>('ledger');
 export const getTrafficGoogleTotals = via<typeof traffic.getTrafficGoogleTotals>('googleTotals');
 export const getTrafficGoogleTrend = via<typeof traffic.getTrafficGoogleTrend>('googleTrend');
 export const getTrafficGooglePages = via<typeof traffic.getTrafficGooglePages>('googlePages');
