@@ -3,6 +3,8 @@ import { strFromU8, unzipSync } from 'fflate';
 import type { TrafficAiValue } from '@/lib/traffic-ai-value';
 import type { SourceState } from '@/lib/actions/integrations';
 import { TRAFFIC_EXPORT_MAX_ROWS } from '@/lib/traffic-export';
+import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
+import { fullLedger } from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * GET /api/traffic/export (AT-015): the page as a file, built on the server
@@ -42,6 +44,7 @@ const loaders = vi.hoisted(() => ({
   getTrafficBots: vi.fn(),
   getTrafficBrokenLinks: vi.fn(),
   getTrafficGoogleTotals: vi.fn(),
+  getTrafficLedger: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => loaders);
 
@@ -149,6 +152,7 @@ beforeEach(() => {
   loaders.getTrafficBots.mockResolvedValue(null);
   loaders.getTrafficBrokenLinks.mockResolvedValue({ count: 0, rows: [] });
   loaders.getTrafficGoogleTotals.mockResolvedValue({ ga: null, gsc: null, value: AI_VALUE });
+  loaders.getTrafficLedger.mockResolvedValue(fullLedger());
   loaders.getUntrackedGoogleQueries.mockResolvedValue({
     lastDay: '2026-10-17',
     since: '2026-10-11',
@@ -204,6 +208,7 @@ describe('GET /api/traffic/export', () => {
       'Trend',
       'Platforms',
       'Top landing pages',
+      'Revenue ledger',
       'Top converting pages',
       'Answers that bring buyers',
       'Pages by status',
@@ -252,6 +257,41 @@ describe('GET /api/traffic/export', () => {
     expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
   });
 
+  it('exports the Revenue ledger, as many records as the function reads (00612)', async () => {
+    const res = await get({ format: 'csv', section: 'ledger' });
+
+    expect(res.headers.get('Content-Disposition')).toContain(
+      'acme-coffee-revenue-ledger-all-time_',
+    );
+    const csv = await csvOf(res);
+    const lines = csv.text.split('\n');
+    expect(lines[0]).toBe(
+      'Time (UTC),Record,Goal or form,Status,Platform,Page,Amount,Currency,Purchases,Source,Action,Change on the page,Proof',
+    );
+    expect(lines[1]).toBe(
+      '2026-12-10 14:32,Order,order,,ChatGPT,/gift-guide,120.5,EUR,,Tracking snippet,AC-03,Add a comparison table,"Proven, +7.3 pts"',
+    );
+    expect(lines).toHaveLength(6);
+    expect(loaders.getTrafficLedger).toHaveBeenCalledWith(
+      BRAND,
+      { dateFrom: undefined, dateTo: undefined },
+      { limit: LEDGER_EXPORT_LIMIT },
+    );
+    expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
+  });
+
+  it('exports the rest when the Revenue ledger fails, and says it went unread', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    loaders.getTrafficLedger.mockRejectedValue(new Error('statement timeout'));
+    const res = await get({ format: 'zip' });
+    expect(res.status).toBe(200);
+    const files = unzipSync(new Uint8Array(await res.arrayBuffer()));
+    expect(strFromU8(files['revenue-ledger.csv'])).toContain(
+      "Couldn't read this section; export again to include it",
+    );
+    expect(strFromU8(files['visits.csv'])).toContain('Gemini');
+  });
+
   it('zips one CSV per section, each with a byte order mark', async () => {
     const res = await get({ format: 'zip', platform: 'gemini.google.com', search: 'menu' });
 
@@ -265,6 +305,7 @@ describe('GET /api/traffic/export', () => {
       'trend.csv',
       'platforms.csv',
       'top-landing-pages.csv',
+      'revenue-ledger.csv',
       'top-converting-pages.csv',
       'answers-that-bring-buyers.csv',
       'pages-by-status.csv',

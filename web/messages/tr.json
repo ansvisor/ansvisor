@@ -16103,6 +16103,7 @@
         "trend": "Trend",
         "platforms": "Platformlar",
         "pages": "En iyi açılış sayfaları",
+        "ledger": "Gelir defteri",
         "convertingPages": "En çok dönüşüm sağlayan sayfalar",
         "buyerAnswers": "Alıcı getiren yanıtlar",
         "pageStatus": "Duruma göre sayfalar",
@@ -16179,7 +16180,14 @@
         "redirectType": "Yönlendirme türü",
         "redirectReason": "Neden bu sayfa",
         "lastVisit": "Son ziyaret (UTC)",
-        "landingStatus": "Ziyaretçinin karşılaştığı durum"
+        "landingStatus": "Ziyaretçinin karşılaştığı durum",
+        "record": "Kayıt",
+        "goal": "Hedef ya da form",
+        "amount": "Tutar",
+        "recordSource": "Kaynak",
+        "action": "Aksiyon",
+        "shippedChange": "Sayfadaki değişiklik",
+        "proof": "Kanıt"
       },
       "metrics": {
         "visits": "AI kaynaklı ziyaretler",
@@ -16215,7 +16223,11 @@
         "noUncrawled": "Atıf alan her sayfa son 30 gün içinde bir AI arama botu tarafından okundu",
         "uncrawledMore": "{count, plural, one {Listelenmeyen # sayfa daha} other {Listelenmeyen # sayfa daha}}",
         "noBrokenLinks": "Bu aralıkta hiçbir AI ziyaretçisi eksik bir sayfaya ulaşmadı",
-        "partOfPlatform": "{platform} ziyaretlerinin bir parçasıdır, bunlara eklenmez"
+        "partOfPlatform": "{platform} ziyaretlerinin bir parçasıdır, bunlara eklenmez",
+        "noLedger": "Bu aralıkta yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
+        "ledgerCapped": "Yalnızca {total} kaydın en yeni {shown} tanesi",
+        "proven": "Kanıtlandı, {effect} puan",
+        "measuring": "Ölçülüyor"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16269,6 +16281,23 @@
         "parent": "Bir üst sayfa",
         "home": "Ana sayfa",
         "query": "Eksik adreslerde sorgu parametresi var: yönlendirme önerilmedi"
+      },
+      "ledgerKinds": {
+        "order": "Sipariş",
+        "form": "Form",
+        "deal": "Fırsat",
+        "ga_day": "Google Analytics günü"
+      },
+      "ledgerStatuses": {
+        "won": "Kazanıldı",
+        "open": "Açık",
+        "lost": "Kaybedildi"
+      },
+      "ledgerSources": {
+        "shopify": "Shopify pikseli",
+        "snippet": "İzleme kodu",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16828,6 +16857,114 @@
         "failed": "AI kaynaklı satış fırsatı kanalı yüklenemedi."
       }
     },
+    "ledger": {
+      "title": "Gelir defteri",
+      "failed": "Gelir defteri yüklenemedi.",
+      "summary": {
+        "label": "Yapay zekâ ziyaretçilerinin getirdikleri",
+        "orders": "Yapay zekâ ziyaretçileri <b>{count, plural, other {# sipariş}}</b> verdi",
+        "purchases": "Google Analytics yapay zekâ ziyaretlerinden <b>{count, plural, other {# satın alma}}</b> saydı",
+        "revenue": "<b>{amount}</b> gelir",
+        "revenueMore": "<b>{amount}</b> gelir, ayrıca {count, plural, other {# para birimi daha}}",
+        "change": "önceki döneme göre <b>{change}</b>",
+        "forms": "<b>{count, plural, other {# form}}</b> gönderildi",
+        "won": "<b>{count, plural, other {# fırsat}} kazanıldı</b>",
+        "wonMoney": "<b>{count, plural, other {# fırsat}} kazanıldı</b> ({amount})",
+        "topPage": "En çok gelir getiren sayfa <b>{page}</b>",
+        "askWhyText": "Yapay zekâ ziyaretlerinden gelen siparişlerimiz ve gelirimiz neden değişti? {summary}"
+      },
+      "kpis": {
+        "orders": "Yapay zekâ siparişleri",
+        "ordersTip": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına yazılan siparişler ve rezervasyonlar; izleme kodundan ve Shopify pikselinden, her para birimi ayrı. Değeri olan hiçbir sipariş saymadılarsa onların yerine Google Analytics'in yapay zekâ oturumlarındaki satın almaları, mülkün para biriminde.",
+        "ordersCount": "{count, plural, other {# sipariş}}",
+        "purchasesCount": "{count, plural, other {# satın alma}}",
+        "alsoIn": "ayrıca {amounts}",
+        "noOrders": "Bu aralıkta sipariş yok",
+        "forms": "Formlar",
+        "formsTip": "Bir yapay zekâ asistanından gelen ziyaretçilerin gönderdiği kayıt, demo talebi, bülten ve diğer formlar; izleme kodu sayar. Değişim önceki döneme göredir.",
+        "noForms": "Bu aralıkta form yok",
+        "deals": "Satış fırsatları",
+        "dealsTip": "İlk olarak bir yapay zekâ yanıtından gelen kişilerin HubSpot fırsatları: kazanılanlar kapanış tarihine göre, açık olanlar bu aralıkta oluşturulup hâlâ açık olanlar. Siparişlere asla eklenmez.",
+        "dealsSub": "{won} kazanıldı · {open} açık",
+        "dealsOpenSub": "{won} kazanıldı · {open} açık ({amount})",
+        "noDeals": "Bu aralıkta fırsat yok",
+        "locked": "{plan} ile gelir",
+        "upgrade": "Yükselt",
+        "askAdmin": "Yükseltme için bir yöneticiye başvurun",
+        "hubspotOff": "HubSpot bağlı değil",
+        "connect": "HubSpot'u bağla"
+      },
+      "sources": {
+        "shopify": "Shopify pikseli",
+        "snippet": "İzleme kodu",
+        "shopifyAndSnippet": "Shopify pikseli ve izleme kodu",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "Görünürlükten gelire",
+        "visibility": "Görünürlük",
+        "visibilitySub": "Yapay zekâ görünürlük puanı, Görünürlük'teki gibi",
+        "visibilityChange": "önceki döneme göre {change}",
+        "visits": "Yapay zekâdan ziyaret",
+        "conversions": "Sipariş + form",
+        "conversionsSub": "Yapay zekâ ziyaretlerine oranı {share}",
+        "revenue": "Sipariş geliri",
+        "perVisit": "Yapay zekâ ziyareti başına {amount}"
+      },
+      "table": {
+        "title": "Defter",
+        "info": "Siparişler ve formlar izleme kodundan ve Shopify pikselinden, fırsatlar HubSpot'tan gelir. Bir sipariş bir kez sayılır: Google Analytics'in satın almaları, gün ve yapay zekâ platformuna göre, yalnızca izleme kodu bu aralıkta değeri olan hiçbir sipariş saymadıysa görünür. Para birimleri asla toplanmaz, siparişler de fırsatlarla. Değişiklik: kayıttan önce o sayfada yayına giren son değişiklik.",
+        "search": "Sayfa ya da kayıt ara",
+        "allSources": "Tüm yapay zekâ kaynakları",
+        "kinds": {
+          "all": "Tümü",
+          "order": "Siparişler",
+          "form": "Formlar",
+          "deal": "Fırsatlar"
+        },
+        "columns": {
+          "date": "Tarih",
+          "record": "Kayıt",
+          "aiSource": "Yapay zekâ kaynağı",
+          "landing": "Giriş sayfası",
+          "amount": "Tutar",
+          "source": "Kaynak",
+          "change": "Değişiklik"
+        },
+        "record": {
+          "order": "Sipariş",
+          "booking": "Rezervasyon",
+          "form": "Form · {name}",
+          "deal": "Fırsat · {status, select, won {kazanıldı} open {açık} lost {kaybedildi} other {bilinmiyor}}",
+          "gaDay": "GA4 · {count, plural, other {# satın alma}}",
+          "goals": {
+            "signup": "kayıt",
+            "demo": "demo talebi",
+            "newsletter": "bülten",
+            "custom": "diğer"
+          }
+        },
+        "changeHint": "Kayıttan önce bu sayfada yayına giren son değişiklik: {title} ({date})",
+        "noMatch": "Bu filtrelere uyan kayıt yok.",
+        "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
+        "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."
+      },
+      "empty": {
+        "title": "{range} içinde yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
+        "body": "Defter, yapay zekâ asistanlarından gelen ziyaretçilerin getirdiklerini şu kaynaklardan listeler:",
+        "conversionsOn": "Yapay zekâ ziyaretlerinden dönüşümler açık: siparişler ve formlar, izleme kodu ve Shopify pikseli saydıkça burada görünür.",
+        "conversionsOff": "Yapay zekâ ziyaretlerinden dönüşümler kapalı: siparişleri ve formları saymak için açın.",
+        "turnOn": "Marka ayarlarında açın",
+        "askManager": "Yöneticiler ve müdürler bunları marka ayarlarında açar.",
+        "gaOn": "Google Analytics bağlı: izleme kodu değeri olan hiçbir sipariş saymadığında, yapay zekâ oturumlarındaki satın almaları gün gün görünür.",
+        "gaOff": "Google Analytics bu marka için hazır değil: yapay zekâ oturumlarındaki satın almaları hazır olunca görünür.",
+        "hubspotOn": "HubSpot bağlı: yapay zekâ ziyaretçilerinden gelen fırsatlar oluşturulup kazanıldıkça görünür.",
+        "hubspotOff": "HubSpot bağlı değil: yapay zekâ ziyaretçilerinden gelen fırsatlar bağlanınca görünür.",
+        "hubspotLocked": "HubSpot fırsatları {plan} ile gelir.",
+        "connectHubspot": "HubSpot'u bağla"
+      }
+    },
     "conversions": {
       "title": "AI ziyaretçilerinin dönüştüğü yerler",
       "rankedByKeyEvents": "AI ziyaretlerinden gelen temel etkinliklere göre sıralandı",
@@ -17023,7 +17160,7 @@
       "label": "AI Trafiği",
       "overview": "Genel bakış",
       "pages": "Sayfalar",
-      "conversions": "Dönüşümler",
+      "conversions": "Gelir defteri",
       "google": "Google Arama",
       "bots": "AI botları",
       "visits": "Ziyaretler"

@@ -1,10 +1,10 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-12
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -45,6 +45,29 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.
 
 On **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.
+
+Every order, form and deal is listed on the **Revenue ledger** tab.
+
+## The Revenue ledger
+
+The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:
+
+- A sentence that sums it up, with **Ask why in Chat**.
+- **AI orders**, each currency on its own; **Forms**, by type; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.
+- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.
+- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and where it came from. **Change** shows the last change shipped on that page before it, with its action and its proof tag.
+
+Filter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.
+
+**Where AI visitors convert** and the AI-sourced pipeline stay below it.
+
+## How the ledger counts
+
+- Currencies are never added together, and orders are never added to deals.
+- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.
+- Open deals' amounts are gray: they aren't revenue yet.
+- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.
+- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot.
 
 ## Ask Chat
 

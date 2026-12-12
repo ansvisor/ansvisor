@@ -16083,6 +16083,7 @@
         "trend": "트렌드",
         "platforms": "플랫폼",
         "pages": "인기 랜딩 페이지",
+        "ledger": "매출 원장",
         "convertingPages": "인기 전환 페이지",
         "buyerAnswers": "구매자를 유도한 답변",
         "pageStatus": "상태별 페이지",
@@ -16159,7 +16160,14 @@
         "redirectType": "리디렉션 유형",
         "redirectReason": "해당 페이지인 이유",
         "lastVisit": "마지막 방문 (UTC)",
-        "landingStatus": "방문자에게 표시된 결과"
+        "landingStatus": "방문자에게 표시된 결과",
+        "record": "기록",
+        "goal": "목표 또는 양식",
+        "amount": "금액",
+        "recordSource": "출처",
+        "action": "액션",
+        "shippedChange": "페이지 변경",
+        "proof": "입증"
       },
       "metrics": {
         "visits": "AI 유입 방문수",
@@ -16195,7 +16203,11 @@
         "noUncrawled": "최근 30일 동안 인용된 모든 페이지를 AI 검색 봇이 읽었습니다",
         "uncrawledMore": "{count, plural, other {목록에 없는 페이지 #개 더 있음}}",
         "noBrokenLinks": "이 기간에 누락된 페이지로 유입된 AI 방문자가 없습니다",
-        "partOfPlatform": "{platform} 방문 수의 일부이며 별도로 합산되지 않습니다"
+        "partOfPlatform": "{platform} 방문 수의 일부이며 별도로 합산되지 않습니다",
+        "noLedger": "이 기간에 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
+        "ledgerCapped": "{total}건 중 최신 {shown}건만",
+        "proven": "입증됨, {effect}pt",
+        "measuring": "측정 중"
       },
       "surfaceNames": {
         "shopping": "{platform} 쇼핑"
@@ -16249,6 +16261,23 @@
         "parent": "상위 페이지",
         "home": "홈페이지",
         "query": "누락된 주소에 쿼리가 포함되어 있음: 리디렉션 제안 없음"
+      },
+      "ledgerKinds": {
+        "order": "주문",
+        "form": "양식",
+        "deal": "딜",
+        "ga_day": "Google Analytics 일별"
+      },
+      "ledgerStatuses": {
+        "won": "수주",
+        "open": "진행 중",
+        "lost": "실주"
+      },
+      "ledgerSources": {
+        "shopify": "Shopify 픽셀",
+        "snippet": "추적 스니펫",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16808,6 +16837,114 @@
         "failed": "AI 유입 파이프라인을 불러오지 못했습니다."
       }
     },
+    "ledger": {
+      "title": "매출 원장",
+      "failed": "매출 원장을 불러오지 못했습니다.",
+      "summary": {
+        "label": "AI 방문자가 가져온 성과",
+        "orders": "AI 방문자가 <b>{count, plural, other {주문 #건}}</b>을 했습니다",
+        "purchases": "Google Analytics가 AI 방문에서 <b>{count, plural, other {구매 #건}}</b>을 집계했습니다",
+        "revenue": "매출 <b>{amount}</b>",
+        "revenueMore": "매출 <b>{amount}</b>, 그 외 {count, plural, other {통화 #개}}",
+        "change": "이전 기간 대비 <b>{change}</b>",
+        "forms": "<b>{count, plural, other {양식 #건}}</b> 제출",
+        "won": "<b>{count, plural, other {딜 #건}} 수주</b>",
+        "wonMoney": "<b>{count, plural, other {딜 #건}} 수주</b> ({amount})",
+        "topPage": "매출이 가장 많은 페이지 <b>{page}</b>",
+        "askWhyText": "AI 방문에서 나온 주문과 매출이 바뀐 이유는 무엇인가요? {summary}"
+      },
+      "kpis": {
+        "orders": "AI 주문",
+        "ordersTip": "방문자를 처음 보낸 AI 어시스턴트에 귀속된 주문과 예약으로, 추적 스니펫과 Shopify 픽셀에서 집계하며 통화별로 따로 표시합니다. 금액이 있는 주문을 하나도 집계하지 못했다면 대신 Google Analytics의 AI 세션 구매를 속성의 통화로 표시합니다.",
+        "ordersCount": "{count, plural, other {주문 #건}}",
+        "purchasesCount": "{count, plural, other {구매 #건}}",
+        "alsoIn": "그 외 {amounts}",
+        "noOrders": "이 기간에 주문이 없습니다",
+        "forms": "양식",
+        "formsTip": "AI 어시스턴트에서 온 방문자가 제출한 가입, 데모 요청, 뉴스레터 등 양식으로, 추적 스니펫이 집계합니다. 변화는 이전 기간과 비교한 값입니다.",
+        "noForms": "이 기간에 양식이 없습니다",
+        "deals": "영업 딜",
+        "dealsTip": "처음에 AI 답변에서 온 연락처의 HubSpot 딜입니다. 수주 딜은 마감일 기준, 진행 중인 딜은 기간 내 생성되어 아직 진행 중인 딜입니다. 주문에는 더하지 않습니다.",
+        "dealsSub": "수주 {won}건 · 진행 중 {open}건",
+        "dealsOpenSub": "수주 {won}건 · 진행 중 {open}건 ({amount})",
+        "noDeals": "이 기간에 딜이 없습니다",
+        "locked": "{plan} 플랜에서 제공",
+        "upgrade": "업그레이드",
+        "askAdmin": "관리자에게 업그레이드를 요청하세요",
+        "hubspotOff": "HubSpot이 연결되지 않음",
+        "connect": "HubSpot 연결"
+      },
+      "sources": {
+        "shopify": "Shopify 픽셀",
+        "snippet": "추적 스니펫",
+        "shopifyAndSnippet": "Shopify 픽셀 및 추적 스니펫",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "가시성에서 매출까지",
+        "visibility": "가시성",
+        "visibilitySub": "AI 가시성 점수(가시성 페이지와 동일)",
+        "visibilityChange": "이전 기간 대비 {change}",
+        "visits": "AI 방문",
+        "conversions": "주문 + 양식",
+        "conversionsSub": "AI 방문의 {share}",
+        "revenue": "주문 매출",
+        "perVisit": "AI 방문당 {amount}"
+      },
+      "table": {
+        "title": "원장",
+        "info": "주문과 양식은 추적 스니펫과 Shopify 픽셀에서, 딜은 HubSpot에서 가져옵니다. 주문은 한 번만 집계합니다. Google Analytics 구매는 기간 내에 스니펫이 금액 있는 주문을 하나도 집계하지 않았을 때만 일별, AI 플랫폼별로 표시됩니다. 통화는 합산하지 않으며, 주문과 딜도 합산하지 않습니다. 변경: 기록 전에 해당 페이지에 배포된 마지막 변경입니다.",
+        "search": "페이지 또는 기록 검색",
+        "allSources": "모든 AI 소스",
+        "kinds": {
+          "all": "전체",
+          "order": "주문",
+          "form": "양식",
+          "deal": "딜"
+        },
+        "columns": {
+          "date": "날짜",
+          "record": "기록",
+          "aiSource": "AI 소스",
+          "landing": "랜딩 페이지",
+          "amount": "금액",
+          "source": "출처",
+          "change": "변경"
+        },
+        "record": {
+          "order": "주문",
+          "booking": "예약",
+          "form": "양식 · {name}",
+          "deal": "딜 · {status, select, won {수주} open {진행 중} lost {실주} other {알 수 없음}}",
+          "gaDay": "GA4 · {count, plural, other {구매 #건}}",
+          "goals": {
+            "signup": "가입",
+            "demo": "데모 요청",
+            "newsletter": "뉴스레터",
+            "custom": "기타"
+          }
+        },
+        "changeHint": "기록 전에 이 페이지에 배포된 마지막 변경: {title} ({date})",
+        "noMatch": "이 필터에 맞는 기록이 없습니다.",
+        "openNote": "진행 중인 딜의 금액은 회색으로 표시됩니다. 아직 매출이 아닙니다.",
+        "capped": "목록에는 {total}건 중 최신 {shown}건이 표시됩니다. 이전 기록을 보려면 더 짧은 기간을 선택하세요."
+      },
+      "empty": {
+        "title": "{range} 동안 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
+        "body": "원장은 AI 어시스턴트에서 온 방문자가 가져온 성과를 다음 출처에서 보여 줍니다:",
+        "conversionsOn": "AI 방문 전환 추적이 켜져 있습니다. 추적 스니펫과 Shopify 픽셀이 집계하는 대로 주문과 양식이 여기에 표시됩니다.",
+        "conversionsOff": "AI 방문 전환 추적이 꺼져 있습니다. 주문과 양식을 집계하려면 켜세요.",
+        "turnOn": "브랜드 설정에서 켜기",
+        "askManager": "관리자와 매니저가 브랜드 설정에서 켭니다.",
+        "gaOn": "Google Analytics가 연결되어 있습니다. 추적 스니펫이 금액 있는 주문을 집계하지 않으면 AI 세션 구매가 일별로 표시됩니다.",
+        "gaOff": "이 브랜드의 Google Analytics가 아직 준비되지 않았습니다. 준비되면 AI 세션 구매가 표시됩니다.",
+        "hubspotOn": "HubSpot이 연결되어 있습니다. AI 방문자의 딜이 생성되고 수주되는 대로 표시됩니다.",
+        "hubspotOff": "HubSpot이 연결되지 않았습니다. 연결하면 AI 방문자의 딜이 표시됩니다.",
+        "hubspotLocked": "HubSpot 딜은 {plan} 플랜에서 제공됩니다.",
+        "connectHubspot": "HubSpot 연결"
+      }
+    },
     "conversions": {
       "title": "AI 방문자가 전환되는 위치",
       "rankedByKeyEvents": "AI 방문의 주요 이벤트 순으로 정렬됨",
@@ -17003,7 +17140,7 @@
       "label": "AI 트래픽",
       "overview": "개요",
       "pages": "페이지",
-      "conversions": "전환",
+      "conversions": "매출 원장",
       "google": "Google Search",
       "bots": "AI 봇",
       "visits": "방문"

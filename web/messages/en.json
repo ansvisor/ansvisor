@@ -15727,6 +15727,7 @@
         "trend": "Trend",
         "platforms": "Platforms",
         "pages": "Top landing pages",
+        "ledger": "Revenue ledger",
         "convertingPages": "Top converting pages",
         "buyerAnswers": "Answers that bring buyers",
         "pageStatus": "Pages by status",
@@ -15803,7 +15804,14 @@
         "redirectType": "Redirect type",
         "redirectReason": "Why this page",
         "lastVisit": "Last visit (UTC)",
-        "landingStatus": "What the visitor got"
+        "landingStatus": "What the visitor got",
+        "record": "Record",
+        "goal": "Goal or form",
+        "amount": "Amount",
+        "recordSource": "Source",
+        "action": "Action",
+        "shippedChange": "Change on the page",
+        "proof": "Proof"
       },
       "metrics": {
         "visits": "AI-referred visits",
@@ -15839,7 +15847,11 @@
         "noUncrawled": "Every cited page was read by an AI search bot in the last 30 days",
         "uncrawledMore": "{count, plural, one {# more page not listed} other {# more pages not listed}}",
         "noBrokenLinks": "No AI visitor landed on a missing page in this range",
-        "partOfPlatform": "Part of {platform}'s visits, not added to them"
+        "partOfPlatform": "Part of {platform}'s visits, not added to them",
+        "noLedger": "No orders, forms or deals from AI visits in this range",
+        "ledgerCapped": "Only the newest {shown} of {total} records",
+        "proven": "Proven, {effect} pts",
+        "measuring": "Measuring"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15893,6 +15905,23 @@
         "parent": "The page above it",
         "home": "Home page",
         "query": "Missing addresses have a query: no redirect suggested"
+      },
+      "ledgerKinds": {
+        "order": "Order",
+        "form": "Form",
+        "deal": "Deal",
+        "ga_day": "Google Analytics day"
+      },
+      "ledgerStatuses": {
+        "won": "Won",
+        "open": "Open",
+        "lost": "Lost"
+      },
+      "ledgerSources": {
+        "shopify": "Shopify pixel",
+        "snippet": "Tracking snippet",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16452,6 +16481,114 @@
         "failed": "Couldn't load the AI-sourced pipeline."
       }
     },
+    "ledger": {
+      "title": "Revenue ledger",
+      "failed": "Couldn't load the revenue ledger.",
+      "summary": {
+        "label": "What AI visitors brought",
+        "orders": "AI visitors placed <b>{count, plural, one {# order} other {# orders}}</b>",
+        "purchases": "Google Analytics counted <b>{count, plural, one {# purchase} other {# purchases}}</b> from AI visits",
+        "revenue": "<b>{amount}</b> in revenue",
+        "revenueMore": "<b>{amount}</b> in revenue, plus {count, plural, one {# more currency} other {# more currencies}}",
+        "change": "<b>{change}</b> on the period before",
+        "forms": "<b>{count, plural, one {# form} other {# forms}}</b> sent",
+        "won": "<b>{count, plural, one {# deal} other {# deals}} won</b>",
+        "wonMoney": "<b>{count, plural, one {# deal} other {# deals}} won</b> ({amount})",
+        "topPage": "Most revenue from <b>{page}</b>",
+        "askWhyText": "Why did our orders and revenue from AI visits change? {summary}"
+      },
+      "kpis": {
+        "orders": "AI orders",
+        "ordersTip": "Orders and bookings credited to the AI assistant that first sent the visitor, from the tracking snippet and the Shopify pixel, each currency on its own. When they counted no order with a value, Google Analytics' purchases from AI sessions instead, in its property's currency.",
+        "ordersCount": "{count, plural, one {# order} other {# orders}}",
+        "purchasesCount": "{count, plural, one {# purchase} other {# purchases}}",
+        "alsoIn": "also {amounts}",
+        "noOrders": "No orders in this range",
+        "forms": "Forms",
+        "formsTip": "Sign-ups, demo requests, newsletter and other forms sent by visitors who came from an AI assistant, counted by the tracking snippet. The change is against the period before.",
+        "noForms": "No forms in this range",
+        "deals": "Sales deals",
+        "dealsTip": "HubSpot deals of contacts who first came from an AI answer: won ones by their close date, open ones created in the range and still open. Never added to the orders.",
+        "dealsSub": "{won} won · {open} open",
+        "dealsOpenSub": "{won} won · {open} open ({amount})",
+        "noDeals": "No deals in this range",
+        "locked": "Comes with {plan}",
+        "upgrade": "Upgrade",
+        "askAdmin": "Ask an admin to upgrade",
+        "hubspotOff": "HubSpot isn't connected",
+        "connect": "Connect HubSpot"
+      },
+      "sources": {
+        "shopify": "Shopify pixel",
+        "snippet": "Tracking snippet",
+        "shopifyAndSnippet": "Shopify pixel and tracking snippet",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "From visibility to revenue",
+        "visibility": "Visibility",
+        "visibilitySub": "AI visibility score, as on Visibility",
+        "visibilityChange": "{change} on the period before",
+        "visits": "AI visits",
+        "conversions": "Orders + forms",
+        "conversionsSub": "{share} of AI visits",
+        "revenue": "Order revenue",
+        "perVisit": "{amount} per AI visit"
+      },
+      "table": {
+        "title": "Ledger",
+        "info": "Orders and forms come from the tracking snippet and the Shopify pixel, deals from HubSpot. An order is counted once: Google Analytics' purchases appear, by day and AI platform, only when the snippet counted no order with a value in the range. Currencies are never added together, nor orders to deals. Change: the last change shipped on the page before the record.",
+        "search": "Search pages or records",
+        "allSources": "All AI sources",
+        "kinds": {
+          "all": "All",
+          "order": "Orders",
+          "form": "Forms",
+          "deal": "Deals"
+        },
+        "columns": {
+          "date": "Date",
+          "record": "Record",
+          "aiSource": "AI source",
+          "landing": "Landing page",
+          "amount": "Amount",
+          "source": "Source",
+          "change": "Change"
+        },
+        "record": {
+          "order": "Order",
+          "booking": "Booking",
+          "form": "Form · {name}",
+          "deal": "Deal · {status, select, won {won} open {open} lost {lost} other {unknown}}",
+          "gaDay": "GA4 · {count, plural, one {# purchase} other {# purchases}}",
+          "goals": {
+            "signup": "sign-up",
+            "demo": "demo request",
+            "newsletter": "newsletter",
+            "custom": "other"
+          }
+        },
+        "changeHint": "The last change shipped on this page before the record: {title} ({date})",
+        "noMatch": "No records match these filters.",
+        "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
+        "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."
+      },
+      "empty": {
+        "title": "No orders, forms or deals from AI visits in {range}",
+        "body": "The ledger lists what visitors from AI assistants bring, from these sources:",
+        "conversionsOn": "Conversions from AI visits are on: orders and forms appear here as the tracking snippet and the Shopify pixel count them.",
+        "conversionsOff": "Conversions from AI visits are off: turn them on to count orders and forms.",
+        "turnOn": "Turn on in brand settings",
+        "askManager": "Admins and managers turn them on in brand settings.",
+        "gaOn": "Google Analytics is connected: its purchases from AI sessions appear by day when the tracking snippet counts no order with a value.",
+        "gaOff": "Google Analytics isn't ready for this brand: its purchases from AI sessions appear once it is.",
+        "hubspotOn": "HubSpot is connected: deals from AI visitors appear as they're created and won.",
+        "hubspotOff": "HubSpot isn't connected: deals from AI visitors appear once it is.",
+        "hubspotLocked": "HubSpot deals come with {plan}.",
+        "connectHubspot": "Connect HubSpot"
+      }
+    },
     "conversions": {
       "title": "Where AI visitors convert",
       "rankedByKeyEvents": "Ranked by key events from AI visits",
@@ -16647,7 +16784,7 @@
       "label": "AI Traffic",
       "overview": "Overview",
       "pages": "Pages",
-      "conversions": "Conversions",
+      "conversions": "Revenue ledger",
       "google": "Google Search",
       "bots": "AI bots",
       "visits": "Visits"

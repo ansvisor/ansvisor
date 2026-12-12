@@ -20,6 +20,7 @@ import {
   mixedCurrencyValue,
   snippetDemandValue,
 } from './__fixtures__/traffic-ai-value';
+import { emptyLedger, fullLedger, ledgerEntry } from './__fixtures__/ai-ledger';
 
 /**
  * AT-015: the AI Traffic page as files. Every section as a table with the
@@ -833,6 +834,158 @@ describe('trafficTable: Revenue from AI (00570)', () => {
   });
 });
 
+describe('trafficTable: Revenue ledger (00612)', () => {
+  it('lists every record with its own currency, its change and its proof', () => {
+    const table = trafficTable('ledger', data({ ledger: fullLedger() }), label);
+    expect(table.headers).toEqual([
+      'Time (UTC)',
+      'Record',
+      'Goal or form',
+      'Status',
+      'Platform',
+      'Page',
+      'Amount',
+      'Currency',
+      'Purchases',
+      'Source',
+      'Action',
+      'Change on the page',
+      'Proof',
+    ]);
+    expect(table.rows).toEqual([
+      [
+        '2026-12-10 14:32',
+        'Order',
+        'order',
+        null,
+        'ChatGPT',
+        '/gift-guide',
+        120.5,
+        'EUR',
+        null,
+        'Tracking snippet',
+        'AC-03',
+        'Add a comparison table',
+        'Proven, +7.3 pts',
+      ],
+      [
+        '2026-12-09 10:00',
+        'Order',
+        'order',
+        null,
+        'Perplexity',
+        '/pricing',
+        40,
+        'USD',
+        null,
+        'Shopify pixel',
+        'AC-03',
+        'Add a comparison table',
+        'Measuring',
+      ],
+      [
+        '2026-12-08 08:15',
+        'Form',
+        'pricing-demo',
+        null,
+        'Gemini',
+        '/demo',
+        null,
+        null,
+        null,
+        'Tracking snippet',
+        null,
+        null,
+        null,
+      ],
+      [
+        '2026-12-07 00:00',
+        'Deal',
+        null,
+        'Won',
+        'ChatGPT',
+        '/pricing',
+        5000,
+        'EUR',
+        null,
+        'HubSpot',
+        null,
+        null,
+        null,
+      ],
+      [
+        '2026-12-06 00:00',
+        'Deal',
+        null,
+        'Open',
+        'Claude',
+        '/enterprise',
+        9000,
+        'EUR',
+        null,
+        'HubSpot',
+        null,
+        null,
+        null,
+      ],
+    ]);
+  });
+
+  it("writes Analytics' days as whole days, with their purchases and no currency", () => {
+    const ledger = emptyLedger({
+      entries: [
+        ledgerEntry({
+          id: 'ga-1',
+          occurredAt: '2026-12-10T00:00:00Z',
+          kind: 'ga_day',
+          landing: null,
+          value: 310,
+          currency: null,
+          source: 'ga4',
+          goal: null,
+          purchases: 4,
+        }),
+      ],
+      counts: { order: 0, form: 0, deal: 0, ga_day: 1 },
+    });
+    const [row] = trafficTable('ledger', data({ ledger }), label).rows;
+    expect(row.slice(0, 10)).toEqual([
+      '2026-12-10',
+      'Google Analytics day',
+      null,
+      null,
+      'ChatGPT',
+      null,
+      310,
+      null,
+      4,
+      'Google Analytics',
+    ]);
+  });
+
+  it('says when the range holds more records than the export read', () => {
+    const ledger = fullLedger({ counts: { order: 2000, form: 1, deal: 2, ga_day: 0 } });
+    const { rows } = trafficTable('ledger', data({ ledger }), label);
+    expect(rows.at(-1)?.[0]).toBe('Only the newest 5 of 2003 records');
+    expect(
+      rows
+        .at(-1)
+        ?.slice(1)
+        .every((cell) => cell === null),
+    ).toBe(true);
+  });
+
+  it('says when there is nothing to show, or the read failed', () => {
+    expect(trafficTable('ledger', data({ ledger: null }), label).rows).toEqual([
+      ['No orders, forms or deals from AI visits in this range'],
+    ]);
+    expect(trafficTable('ledger', data({ ledger: emptyLedger() }), label).rows).toHaveLength(1);
+    expect(
+      trafficTable('ledger', data({ ledger: fullLedger(), unread: ['ledger'] }), label).rows[0][0],
+    ).toBe("Couldn't read this section; export again to include it");
+  });
+});
+
 describe('trafficWorkbook', () => {
   it('puts the Filters sheet first and one sheet per section after it', () => {
     const sheets = trafficWorkbook(data(), TRAFFIC_EXPORT_SECTIONS, label, { withFilters: true });
@@ -843,6 +996,7 @@ describe('trafficWorkbook', () => {
       'Trend',
       'Platforms',
       'Top landing pages',
+      'Revenue ledger',
       'Top converting pages',
       'Answers that bring buyers',
       'Pages by status',

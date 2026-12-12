@@ -16102,6 +16102,7 @@
         "trend": "Trend",
         "platforms": "Platformy",
         "pages": "Najpopularniejsze strony docelowe",
+        "ledger": "Księga przychodów",
         "convertingPages": "Najlepiej konwertujące strony",
         "buyerAnswers": "Odpowiedzi przyciągające kupujących",
         "pageStatus": "Strony według statusu",
@@ -16178,7 +16179,14 @@
         "redirectType": "Typ przekierowania",
         "redirectReason": "Dlaczego ta strona",
         "lastVisit": "Ostatnia wizyta (UTC)",
-        "landingStatus": "Co otrzymał użytkownik"
+        "landingStatus": "Co otrzymał użytkownik",
+        "record": "Wpis",
+        "goal": "Cel lub formularz",
+        "amount": "Kwota",
+        "recordSource": "Źródło",
+        "action": "Działanie",
+        "shippedChange": "Zmiana na stronie",
+        "proof": "Dowód"
       },
       "metrics": {
         "visits": "Wizyty z AI",
@@ -16214,7 +16222,11 @@
         "noUncrawled": "Każda cytowana strona została odczytana przez bota wyszukiwarki AI w ciągu ostatnich 30 dni",
         "uncrawledMore": "{count, plural, one {Jeszcze # strona poza listą} few {Jeszcze # strony poza listą} many {Jeszcze # stron poza listą} other {Jeszcze # strony poza listą}}",
         "noBrokenLinks": "W tym zakresie żaden użytkownik z AI nie trafił na brakującą stronę",
-        "partOfPlatform": "Część wizyt z platformy {platform}, nie są doliczane osobno"
+        "partOfPlatform": "Część wizyt z platformy {platform}, nie są doliczane osobno",
+        "noLedger": "Brak zamówień, formularzy i szans sprzedaży z wizyt z AI w tym okresie",
+        "ledgerCapped": "Tylko {shown} najnowszych z {total} wpisów",
+        "proven": "Udowodnione, {effect} pkt",
+        "measuring": "Trwa pomiar"
       },
       "surfaceNames": {
         "shopping": "Zakupy w {platform}"
@@ -16268,6 +16280,23 @@
         "parent": "Strona nadrzędna",
         "home": "Strona główna",
         "query": "Brakujące adresy zawierają zapytanie: brak sugerowanego przekierowania"
+      },
+      "ledgerKinds": {
+        "order": "Zamówienie",
+        "form": "Formularz",
+        "deal": "Szansa sprzedaży",
+        "ga_day": "Dzień Google Analytics"
+      },
+      "ledgerStatuses": {
+        "won": "Wygrana",
+        "open": "Otwarta",
+        "lost": "Przegrana"
+      },
+      "ledgerSources": {
+        "shopify": "Piksel Shopify",
+        "snippet": "Fragment kodu śledzącego",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16827,6 +16856,114 @@
         "failed": "Nie udało się załadować lejka pochodzącego z AI."
       }
     },
+    "ledger": {
+      "title": "Księga przychodów",
+      "failed": "Nie udało się wczytać księgi przychodów.",
+      "summary": {
+        "label": "Co przynieśli odwiedzający z AI",
+        "orders": "Odwiedzający z AI złożyli <b>{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}</b>",
+        "purchases": "Google Analytics policzył <b>{count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}}</b> z wizyt z AI",
+        "revenue": "<b>{amount}</b> przychodu",
+        "revenueMore": "<b>{amount}</b> przychodu oraz {count, plural, one {# inna waluta} few {# inne waluty} many {# innych walut} other {# innej waluty}}",
+        "change": "<b>{change}</b> względem poprzedniego okresu",
+        "forms": "<b>{count, plural, one {# wysłany formularz} few {# wysłane formularze} many {# wysłanych formularzy} other {# wysłanego formularza}}</b>",
+        "won": "<b>{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}}</b>",
+        "wonMoney": "<b>{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}}</b> ({amount})",
+        "topPage": "Najwięcej przychodu z <b>{page}</b>",
+        "askWhyText": "Dlaczego zmieniły się nasze zamówienia i przychody z wizyt z AI? {summary}"
+      },
+      "kpis": {
+        "orders": "Zamówienia z AI",
+        "ordersTip": "Zamówienia i rezerwacje przypisane do asystenta AI, który jako pierwszy przysłał odwiedzającego, z fragmentu kodu śledzącego i piksela Shopify, każda waluta osobno. Gdy nie policzyły żadnego zamówienia z wartością, zamiast nich zakupy z sesji AI w Google Analytics, w walucie usługi.",
+        "ordersCount": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
+        "purchasesCount": "{count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}}",
+        "alsoIn": "także {amounts}",
+        "noOrders": "Brak zamówień w tym okresie",
+        "forms": "Formularze",
+        "formsTip": "Rejestracje, prośby o demo, zapisy do newslettera i inne formularze wysłane przez odwiedzających, którzy przyszli od asystenta AI, liczone przez fragment kodu śledzącego. Zmiana jest względem poprzedniego okresu.",
+        "noForms": "Brak formularzy w tym okresie",
+        "deals": "Szanse sprzedaży",
+        "dealsTip": "Szanse sprzedaży w HubSpot od kontaktów, które najpierw przyszły z odpowiedzi AI: wygrane według daty zamknięcia, otwarte utworzone w okresie i wciąż otwarte. Nigdy nie są dodawane do zamówień.",
+        "dealsSub": "wygrane: {won} · otwarte: {open}",
+        "dealsOpenSub": "wygrane: {won} · otwarte: {open} ({amount})",
+        "noDeals": "Brak szans sprzedaży w tym okresie",
+        "locked": "Dostępne w planie {plan}",
+        "upgrade": "Uaktualnij",
+        "askAdmin": "Poproś Administratora o uaktualnienie",
+        "hubspotOff": "HubSpot nie jest połączony",
+        "connect": "Połącz HubSpot"
+      },
+      "sources": {
+        "shopify": "Piksel Shopify",
+        "snippet": "Fragment kodu śledzącego",
+        "shopifyAndSnippet": "Piksel Shopify i fragment kodu śledzącego",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "Od widoczności do przychodu",
+        "visibility": "Widoczność",
+        "visibilitySub": "Wynik widoczności w AI, jak w Widoczności",
+        "visibilityChange": "{change} względem poprzedniego okresu",
+        "visits": "Wizyty z AI",
+        "conversions": "Zamówienia + formularze",
+        "conversionsSub": "{share} wizyt z AI",
+        "revenue": "Przychód z zamówień",
+        "perVisit": "{amount} na wizytę z AI"
+      },
+      "table": {
+        "title": "Księga",
+        "info": "Zamówienia i formularze pochodzą z fragmentu kodu śledzącego i piksela Shopify, szanse sprzedaży z HubSpot. Zamówienie liczy się raz: zakupy z Google Analytics pojawiają się, według dnia i platformy AI, tylko gdy fragment kodu nie policzył w okresie żadnego zamówienia z wartością. Waluty nigdy nie są sumowane, a zamówienia z szansami sprzedaży. Zmiana: ostatnia zmiana opublikowana na stronie przed wpisem.",
+        "search": "Szukaj stron lub wpisów",
+        "allSources": "Wszystkie źródła AI",
+        "kinds": {
+          "all": "Wszystko",
+          "order": "Zamówienia",
+          "form": "Formularze",
+          "deal": "Szanse sprzedaży"
+        },
+        "columns": {
+          "date": "Data",
+          "record": "Wpis",
+          "aiSource": "Źródło AI",
+          "landing": "Strona docelowa",
+          "amount": "Kwota",
+          "source": "Źródło",
+          "change": "Zmiana"
+        },
+        "record": {
+          "order": "Zamówienie",
+          "booking": "Rezerwacja",
+          "form": "Formularz · {name}",
+          "deal": "Szansa sprzedaży · {status, select, won {wygrana} open {otwarta} lost {przegrana} other {nieznana}}",
+          "gaDay": "GA4 · {count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}}",
+          "goals": {
+            "signup": "rejestracja",
+            "demo": "prośba o demo",
+            "newsletter": "newsletter",
+            "custom": "inne"
+          }
+        },
+        "changeHint": "Ostatnia zmiana opublikowana na tej stronie przed wpisem: {title} ({date})",
+        "noMatch": "Żaden wpis nie pasuje do tych filtrów.",
+        "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
+        "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."
+      },
+      "empty": {
+        "title": "Brak zamówień, formularzy i szans sprzedaży z wizyt z AI w okresie: {range}",
+        "body": "Księga pokazuje, co przynoszą odwiedzający od asystentów AI, z tych źródeł:",
+        "conversionsOn": "Konwersje z wizyt z AI są włączone: zamówienia i formularze pojawiają się tutaj, gdy fragment kodu śledzącego i piksel Shopify je policzą.",
+        "conversionsOff": "Konwersje z wizyt z AI są wyłączone: włącz je, aby liczyć zamówienia i formularze.",
+        "turnOn": "Włącz w ustawieniach marki",
+        "askManager": "Administratorzy i menedżerowie włączają je w ustawieniach marki.",
+        "gaOn": "Google Analytics jest połączony: zakupy z sesji AI pojawiają się według dnia, gdy fragment kodu śledzącego nie liczy żadnego zamówienia z wartością.",
+        "gaOff": "Google Analytics nie jest gotowy dla tej marki: zakupy z sesji AI pojawią się, gdy będzie.",
+        "hubspotOn": "HubSpot jest połączony: szanse sprzedaży od odwiedzających z AI pojawiają się, gdy są tworzone i wygrywane.",
+        "hubspotOff": "HubSpot nie jest połączony: szanse sprzedaży od odwiedzających z AI pojawią się po połączeniu.",
+        "hubspotLocked": "Szanse sprzedaży z HubSpot są dostępne w planie {plan}.",
+        "connectHubspot": "Połącz HubSpot"
+      }
+    },
     "conversions": {
       "title": "Gdzie konwertują użytkownicy z AI",
       "rankedByKeyEvents": "Uszeregowane według kluczowych zdarzeń z wizyt z AI",
@@ -17022,7 +17159,7 @@
       "label": "Ruch AI",
       "overview": "Przegląd",
       "pages": "Strony",
-      "conversions": "Konwersje",
+      "conversions": "Księga przychodów",
       "google": "Google Search",
       "bots": "Boty AI",
       "visits": "Wizyty"

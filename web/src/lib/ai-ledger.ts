@@ -23,6 +23,8 @@ import { getPlatformName } from '@/lib/traffic-platforms';
 
 /** The records the tab reads at most: it lists and pages these; the counts cover every one. */
 export const LEDGER_LIMIT = 500;
+/** The records an export reads at most: the function's own cap. */
+export const LEDGER_EXPORT_LIMIT = 2000;
 
 export const LEDGER_KINDS = ['order', 'form', 'deal', 'ga_day'] as const;
 /** An order or a form (the snippet, the pixel), a HubSpot deal, or Analytics' purchases of a day. */
