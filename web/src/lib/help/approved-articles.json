@@ -3340,7 +3340,7 @@
         },
         {
           "heading": "Top Sources and the source choice",
-          "text": "The **Top Sources** card has five tabs: **Domains**, **URLs**, **Competitor Gaps**, **Outreach list** and **Source Types**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps**, **Outreach list** or **Source Types**."
+          "text": "The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Outreach list**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Outreach list**."
         },
         {
           "heading": "The Domains tab",
@@ -3364,7 +3364,7 @@
         },
         {
           "heading": "Export CSV",
-          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts.\n\n**Source Types** has no export: there the icon is greyed out, and says so when you point at it."
+          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n- **Outreach list**: each site with its source type, answers, last cited date and competitors, and the addresses of its most cited pages and its prompts (up to 20 of each), with their full counts."
         },
         {
           "heading": "Source types",
@@ -3373,10 +3373,6 @@
         {
           "heading": "Sites from every market",
           "text": "The Editorial, Forum, Social, Review and Institutional lists hold the main sites of every market Ansvisor serves, not only English ones. For example, Ekşi Sözlük, gutefrage.net, Yahoo! Chiebukuro and Naver Cafe are Forum, and Şikayetvar, Trusted Shops and Reclame Aqui are Review.\n\nA portal is read by its subdomain: cafe.naver.com is Forum, blog.naver.com is Social, news.naver.com is Editorial and naver.com itself is Other. A news site's own forum, such as gathering.tweakers.net, is Forum."
-        },
-        {
-          "heading": "The Source Types tab",
-          "text": "The **Source Types** tab shows the window's citations in a donut chart, with each type's share of them, as **Source classes** counts: **You** here is **Yours** there. Point at a part for its citations and sites. A line under the chart says what **Other** holds. It covers every cited domain in the window, whatever the source choice above the tables."
         },
         {
           "heading": "How to use the tab",

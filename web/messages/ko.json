@@ -19712,7 +19712,6 @@
       "askWhyText": "인용이 바뀐 이유는 무엇인가요? {summary}"
     },
     "sourcesTitle": "상위 출처",
-    "sourceTypesTitle": "출처 유형",
     "tabDomains": "도메인",
     "tabUrls": "URL",
     "excludeOwnDomain": "자사 도메인 제외",
@@ -19827,7 +19826,6 @@
       "searchPlaceholder": "사이트 또는 URL 검색…",
       "searchNoMatch": "“{query}”와 일치하는 결과가 없습니다",
       "searchClear": "검색 지우기",
-      "noSources": "아직 인용 출처가 없습니다.",
       "columns": {
         "rank": "순위",
         "domain": "도메인",
@@ -19873,9 +19871,6 @@
       "loadFailedToast": "인용 데이터를 불러올 수 없습니다. 다시 시도해 주세요.",
       "checkFailedToast": "인용 데이터를 확인할 수 없습니다. 다시 시도해 주세요.",
       "exportFailed": "CSV를 내보낼 수 없습니다. 다시 시도해 주세요.",
-      "typesNotExportable": "소스 유형은 차트 분석 항목이라 내보낼 수 없습니다. 내보내려면 도메인, URL 또는 경쟁사 격차로 전환하세요.",
-      "typeDetail": "{citations, plural, other {인용 #건}} · {sites, plural, other {사이트 #개}}",
-      "typesCaption": "기간 내 인용에서 각 유형이 차지하는 비율로, 출처 분류와 같은 기준입니다. 기타: 포럼, 소셜 네트워크, 리뷰 사이트, 기관, 매체 목록에 없는 사이트입니다.",
       "tabGaps": "경쟁사 격차",
       "tabOutreach": "아웃리치 목록",
       "outreach": {

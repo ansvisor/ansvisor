@@ -19741,7 +19741,6 @@
       "askWhyText": "¿Por qué cambiaron nuestras citas? {summary}"
     },
     "sourcesTitle": "Fuentes principales",
-    "sourceTypesTitle": "Tipos de fuentes",
     "tabDomains": "Dominios",
     "tabUrls": "URLs",
     "excludeOwnDomain": "Excluir dominio propio",
@@ -19856,7 +19855,6 @@
       "searchPlaceholder": "Buscar sitios o URL…",
       "searchNoMatch": "Nada coincide con «{query}»",
       "searchClear": "Borrar búsqueda",
-      "noSources": "Aún no hay fuentes de citas.",
       "columns": {
         "rank": "Posición",
         "domain": "Dominio",
@@ -19902,9 +19900,6 @@
       "loadFailedToast": "No se pudieron cargar los datos de citas. Inténtelo de nuevo.",
       "checkFailedToast": "No se pudieron comprobar los datos de citas. Inténtelo de nuevo.",
       "exportFailed": "No se pudo exportar el CSV. Inténtelo de nuevo.",
-      "typesNotExportable": "Tipos de fuente es un desglose en gráfico y no se puede exportar. Cambie a Dominios, URLs o Brechas frente a competidores para exportar.",
-      "typeDetail": "{citations, plural, one {# cita} other {# citas}} · {sites, plural, one {# sitio} other {# sitios}}",
-      "typesCaption": "La parte de las citas del periodo de cada tipo, como en Clases de fuentes. Otros: sitios que no están en nuestras listas de foros, redes sociales, sitios de reseñas, instituciones y publicaciones.",
       "tabGaps": "Brechas frente a competidores",
       "tabOutreach": "Lista de outreach",
       "outreach": {

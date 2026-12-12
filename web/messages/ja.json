@@ -19736,7 +19736,6 @@
       "askWhyText": "引用が変化した理由は？ {summary}"
     },
     "sourcesTitle": "上位の参照元",
-    "sourceTypesTitle": "参照元タイプ",
     "tabDomains": "ドメイン",
     "tabUrls": "URL",
     "excludeOwnDomain": "自社ドメインを除外",
@@ -19851,7 +19850,6 @@
       "searchPlaceholder": "サイトまたはURLを検索…",
       "searchNoMatch": "「{query}」に一致する結果はありません",
       "searchClear": "検索をクリア",
-      "noSources": "引用元はまだありません。",
       "columns": {
         "rank": "順位",
         "domain": "ドメイン",
@@ -19897,9 +19895,6 @@
       "loadFailedToast": "引用データを読み込めませんでした。もう一度お試しください。",
       "checkFailedToast": "引用データを確認できませんでした。もう一度お試しください。",
       "exportFailed": "CSVをエクスポートできませんでした。もう一度お試しください。",
-      "typesNotExportable": "ソースタイプはグラフの内訳のため、エクスポートできません。エクスポートするには、ドメイン、URL、競合ギャップのいずれかに切り替えてください。",
-      "typeDetail": "{citations, plural, other {#件の引用}} · {sites, plural, other {#サイト}}",
-      "typesCaption": "期間中の引用に占める各タイプの割合です（参照元の分類と同じ基準）。その他：フォーラム、SNS、レビューサイト、公的機関、メディアのリストに含まれないサイトです。",
       "tabGaps": "競合ギャップ",
       "tabOutreach": "アウトリーチリスト",
       "outreach": {

@@ -19746,7 +19746,6 @@
       "askWhyText": "Perché le nostre citazioni sono cambiate? {summary}"
     },
     "sourcesTitle": "Fonti principali",
-    "sourceTypesTitle": "Tipi di fonti",
     "tabDomains": "Domini",
     "tabUrls": "URL",
     "excludeOwnDomain": "Escludi il proprio dominio",
@@ -19861,7 +19860,6 @@
       "searchPlaceholder": "Cerca siti o URL…",
       "searchNoMatch": "Nessun risultato per “{query}”",
       "searchClear": "Cancella ricerca",
-      "noSources": "Nessuna fonte di citazione al momento.",
       "columns": {
         "rank": "Posizione",
         "domain": "Dominio",
@@ -19907,9 +19905,6 @@
       "loadFailedToast": "Impossibile caricare i dati sulle Citazioni. Riprova.",
       "checkFailedToast": "Impossibile verificare la presenza di dati sulle Citazioni. Riprova.",
       "exportFailed": "Impossibile esportare il file CSV. Riprova.",
-      "typesNotExportable": "Tipi di fonte è una suddivisione grafica e non è esportabile: passa a Domini, URL o Gap dei concorrenti per esportare.",
-      "typeDetail": "{citations, plural, one {# citazione} other {# citazioni}} · {sites, plural, one {# sito} other {# siti}}",
-      "typesCaption": "La quota di citazioni del periodo di ciascun tipo, come in Classi di fonti. Altro: siti che non sono nei nostri elenchi di forum, social network, siti di recensioni, istituzioni e pubblicazioni.",
       "tabGaps": "Gap dei concorrenti",
       "tabOutreach": "Lista di outreach",
       "outreach": {
