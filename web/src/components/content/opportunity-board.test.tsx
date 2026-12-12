@@ -135,6 +135,25 @@ describe('OpportunityBoard', () => {
     expect(onOpen).toHaveBeenCalledExactlyOnceWith('reviewed');
   });
 
+  it("shows a card's funnel stage beside its impact, and none without an intent (owner, 12 Dec 2026)", async () => {
+    content.getOpportunityColumns.mockImplementation(async (_b, _f, columns) =>
+      columnsRead(columns).map((c) =>
+        c.status === 'reviewed'
+          ? { ...c, opportunities: [opp('r1', 'reviewed', { sourceData: { intent: 'best-top' } })] }
+          : c,
+      ),
+    );
+    await render({ filters: { stage: 'choose' } });
+    // The Board reads with the list's stage filter.
+    expect(content.getOpportunityColumns.mock.lastCall![1]).toEqual({ stage: 'choose' });
+    const card = cards('reviewed')[0] as HTMLElement;
+    const stage = card.querySelector('[data-stage]')!;
+    expect(stage.textContent).toBe('Choose · BOFU');
+    expect(stage.getAttribute('title')).toBe('Best-of and recommendation questions');
+    expect(stage.previousElementSibling?.textContent).toContain('High');
+    expect(cards('sent')[0].querySelector('[data-stage]')).toBeNull();
+  });
+
   it('offers Mark as reviewed on new cards only', async () => {
     await render();
     const reviewed = container.querySelectorAll('[data-action="content.board.reviewed"]');

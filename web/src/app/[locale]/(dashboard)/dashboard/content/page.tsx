@@ -163,6 +163,16 @@ import { actionCode } from '@/lib/action-center/action-ref';
 import { ContentHeader } from '@/components/content/content-header';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { MaturityNotice, PreviewBadge } from '@/components/content/maturity-notice';
+import {
+  OpportunityStageBadge,
+  OpportunityStageRow,
+} from '@/components/content/opportunity-stages';
+import {
+  OPPORTUNITY_STAGES,
+  opportunityStage,
+  type OpportunityStage,
+  type OpportunityStageCounts,
+} from '@/lib/content/opportunity-stage';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
 import { useFirstRun } from '@/hooks/use-first-run';
 
@@ -184,11 +194,13 @@ const TYPE_VALUES = ['all', 'owned', 'earned'] as const;
 const SOURCE_VALUES = ['all', 'system', 'manual', 'prompt', 'action'] as const;
 const SUGGESTED_VALUES = ['all', 'month', 'last30', 'custom'] as const;
 const ON_SITE_VALUES = ['show', 'hide'] as const;
+const STAGE_VALUES = ['all', ...OPPORTUNITY_STAGES] as const;
 const URL_DEFAULTS = {
   status: 'all',
   impact: 'all',
   type: 'all',
   source: 'all',
+  stage: 'all',
   suggested: 'all',
   onSite: 'show',
   from: '',
@@ -352,6 +364,14 @@ function OpportunityTextCell({
   const t = useTranslations('content');
   const [titleRef, titleCut] = useTextCut<HTMLParagraphElement>();
   const [descriptionRef, descriptionCut] = useTextCut<HTMLParagraphElement>();
+  // Its funnel stage leads the line under the title (owner, 12 Dec 2026): a
+  // column of its own would leave the title too little room at 1024px.
+  const stageBadge = (
+    <OpportunityStageBadge
+      opportunity={opp}
+      className="me-1.5 h-4 px-1.5 align-middle text-[11px]"
+    />
+  );
   return (
     <div className="flex items-start gap-1">
       <button
@@ -412,9 +432,12 @@ function OpportunityTextCell({
               />
             }
           >
+            {stageBadge}
             <OpportunityScope opp={opp} />
             {opp.description}
           </ClampedText>
+        ) : opportunityStage(opp) ? (
+          <p className="mt-0.5 leading-4">{stageBadge}</p>
         ) : null}
       </button>
       {titleCut || descriptionCut ? (
@@ -450,6 +473,7 @@ export default function ContentPage() {
   const tActions = useTranslations('readOnly.actions');
   const tManagers = useTranslations('managersOnly');
   const tChat = useTranslations('chatPanel.suggest');
+  const tFunnel = useTranslations('insights.funnel');
   const serverError = useServerErrorText();
   const caughtError = useCaughtErrorText();
   /** A webhook send's refusal in the person's language (LOC-008). */
@@ -467,6 +491,9 @@ export default function ContentPage() {
 
   const [opportunities, setOpportunities] = useState<ContentOpportunity[]>([]);
   const [total, setTotal] = useState(0);
+  // How many each stage holds under the other filters, read with the list
+  // for the stage row; null hides it.
+  const [stageCounts, setStageCounts] = useState<OpportunityStageCounts | null>(null);
   // The open ones among them: "Available" (Content test 2026-11-19, item 10).
   const [openCount, setOpenCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -484,6 +511,8 @@ export default function ContentPage() {
   const [impactFilter, setImpactFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  // The funnel stage of its question (opportunity-stage.ts), or none.
+  const [stageFilter, setStageFilter] = useState<OpportunityStage | 'all'>('all');
   // "Hide topics my site has" (item 10): new pages the site has pages like.
   const [hideOnSite, setHideOnSite] = useState(false);
   // When it was suggested (CONTENT-002); custom takes YYYY-MM-DD bounds.
@@ -538,7 +567,7 @@ export default function ContentPage() {
   // pager instead of the length of whatever page happens to be loaded.
   const pager = usePagination(
     total,
-    `${listStatus}|${impactFilter}|${typeFilter}|${sourceFilter}|${hideOnSite}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
+    `${listStatus}|${impactFilter}|${typeFilter}|${sourceFilter}|${stageFilter}|${hideOnSite}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
   );
 
   // The list's filters and search, shared by the page load and the CSV export.
@@ -548,6 +577,7 @@ export default function ContentPage() {
     if (impactFilter !== 'all') filters.impact = impactFilter;
     if (typeFilter !== 'all') filters.type = typeFilter;
     if (sourceFilter !== 'all') filters.source = sourceFilter;
+    if (stageFilter !== 'all') filters.stage = stageFilter;
     if (hideOnSite) filters.hideOnSite = '1';
     const bounds = suggestedBounds(suggestedRange, { from: customFrom, to: customTo });
     if (bounds.from) filters.createdFrom = bounds.from;
@@ -562,6 +592,7 @@ export default function ContentPage() {
     impactFilter,
     typeFilter,
     sourceFilter,
+    stageFilter,
     hideOnSite,
     suggestedRange,
     customFrom,
@@ -595,6 +626,7 @@ export default function ContentPage() {
         setTotal(0);
         setOpenCount(0);
         setMaturity(null);
+        setStageCounts(null);
         setLoading(false);
         return;
       }
@@ -604,6 +636,8 @@ export default function ContentPage() {
       try {
         const data = await getOpportunities(activeBrandId, {
           ...listFilters,
+          // The stage row's counts, with this read only: not the Board's or the export's.
+          withStages: '1',
           limit: PAGE_SIZE,
           offset: pager.start,
         });
@@ -612,6 +646,7 @@ export default function ContentPage() {
         setTotal(data.total);
         setOpenCount(data.open ?? data.total);
         setMaturity(data.maturity ?? null);
+        setStageCounts(data.stages ?? null);
         setListRead((read) => ({ filters: listFilters, version: read.version + 1 }));
         return data.total;
       } catch (err) {
@@ -716,6 +751,7 @@ export default function ContentPage() {
     setImpactFilter(readUrlChoice('impact', IMPACT_VALUES, 'all'));
     setTypeFilter(readUrlChoice('type', TYPE_VALUES, 'all'));
     setSourceFilter(readUrlChoice('source', SOURCE_VALUES, 'all'));
+    setStageFilter(readUrlChoice('stage', STAGE_VALUES, 'all'));
     setHideOnSite(readUrlChoice('onSite', ON_SITE_VALUES, 'show') === 'hide');
     setSuggestedRange(readUrlChoice('suggested', SUGGESTED_VALUES, 'all'));
     setCustomFrom(params.get('from') ?? '');
@@ -734,6 +770,7 @@ export default function ContentPage() {
         impact: impactFilter,
         type: typeFilter,
         source: sourceFilter,
+        stage: stageFilter,
         onSite: hideOnSite ? 'hide' : 'show',
         suggested: suggestedRange,
         from: suggestedRange === 'custom' ? customFrom : '',
@@ -750,6 +787,7 @@ export default function ContentPage() {
     impactFilter,
     typeFilter,
     sourceFilter,
+    stageFilter,
     hideOnSite,
     suggestedRange,
     customFrom,
@@ -1259,6 +1297,7 @@ export default function ContentPage() {
     impactFilter !== 'all' ||
     typeFilter !== 'all' ||
     sourceFilter !== 'all' ||
+    stageFilter !== 'all' ||
     hideOnSite ||
     suggestedRange !== 'all' ||
     promptFilter !== '' ||
@@ -1270,6 +1309,7 @@ export default function ContentPage() {
     setImpactFilter('all');
     setTypeFilter('all');
     setSourceFilter('all');
+    setStageFilter('all');
     setHideOnSite(false);
     setSuggestedRange('all');
     setCustomFrom('');
@@ -1278,6 +1318,14 @@ export default function ContentPage() {
     setTopicFilter('');
     setSearch('');
   };
+
+  /** A stage filter's name: All stages, a stage, or No stage. */
+  const stageName = (value: OpportunityStage | 'all') =>
+    value === 'all'
+      ? t('stage.all')
+      : value === 'none'
+        ? t('stage.none')
+        : tFunnel(`stage.${value}.name`);
 
   // Chat's side panel sees the page (W1-08): its filters, and the
   // high-impact opportunity on top of the list.
@@ -1290,6 +1338,9 @@ export default function ContentPage() {
   }
   if (listStatus !== 'all') {
     pageFilters.push({ key: 'status', label: t(`status.${listStatus}`), value: listStatus });
+  }
+  if (stageFilter !== 'all') {
+    pageFilters.push({ key: 'stage', label: stageName(stageFilter), value: stageFilter });
   }
   const topOpportunity = opportunities.find((o) => o.impact === 'high');
   useChatPageContext(
@@ -1596,6 +1647,40 @@ export default function ContentPage() {
                       ))}
                     </SelectContent>
                   </Select>
+                  {/* The funnel stage of each one's question (owner, 12 Dec 2026). */}
+                  <Select
+                    value={stageFilter}
+                    onValueChange={(v) => v && setStageFilter(v as OpportunityStage | 'all')}
+                  >
+                    <SelectTrigger className="h-8 w-[130px] text-xs" aria-label={t('stage.label')}>
+                      <SelectValue>
+                        {(value) => stageName(value as OpportunityStage | 'all')}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent
+                      align="start"
+                      alignItemWithTrigger={false}
+                      className="w-auto min-w-(--anchor-width) max-w-72"
+                    >
+                      <SelectItem value="all">{t('stage.all')}</SelectItem>
+                      {OPPORTUNITY_STAGES.map((stage) => (
+                        <SelectItem
+                          key={stage}
+                          value={stage}
+                          className="[&>div]:min-w-0 [&>div]:shrink"
+                        >
+                          <span className="flex flex-col">
+                            <span>{stageName(stage)}</span>
+                            <span className="whitespace-normal text-[11px] text-muted-foreground">
+                              {stage === 'none'
+                                ? t('stage.noneHint')
+                                : tFunnel(`stage.${stage}.hint`)}
+                            </span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   {/* When it was suggested and the order, in one box: the order
                       reads by the Suggested dates, newest first unless picked. */}
                   <DropdownMenu>
@@ -1698,6 +1783,14 @@ export default function ContentPage() {
                     {t('filters.hideOnSite')}
                   </label>
                 </div>
+                {/* Each stage's count under the other filters, on the list and the Board. */}
+                {stageCounts && (
+                  <OpportunityStageRow
+                    counts={stageCounts}
+                    picked={stageFilter}
+                    onPick={setStageFilter}
+                  />
+                )}
               </div>
             </CardHeader>
             {selectedIds.size > 0 && !board && (

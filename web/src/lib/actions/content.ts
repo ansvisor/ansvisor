@@ -10,6 +10,7 @@ import type { NoPlanMark } from '@/lib/billing/no-plan';
 import type { QuestionVolume } from '@/lib/content/question-volume';
 import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
+import type { OpportunityStageCounts } from '@/lib/content/opportunity-stage';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -171,6 +172,10 @@ export async function getOpportunities(
     createdTo?: string;
     /** '1' leaves out new pages whose topic the site already has pages like (item 10). */
     hideOnSite?: string;
+    /** A funnel stage of its question's intent, or `none` (opportunity-stage.ts). */
+    stage?: string;
+    /** '1' also counts them by stage, the stage filter aside: the page's stage row. */
+    withStages?: string;
     limit?: number;
     offset?: number;
     sort?: string;
@@ -194,6 +199,11 @@ export async function getOpportunities(
    * (maturity.ts), read with the list; null says nothing. Older APIs send none.
    */
   maturity?: OpportunityMaturity | null;
+  /**
+   * With `withStages`, how many each stage holds under the other filters;
+   * null when they couldn't be counted. Older APIs send none.
+   */
+  stages?: OpportunityStageCounts | null;
 }> {
   const session = await getSession();
 
@@ -208,6 +218,8 @@ export async function getOpportunities(
   if (filters?.createdFrom) params.set('created_from', filters.createdFrom);
   if (filters?.createdTo) params.set('created_to', filters.createdTo);
   if (filters?.hideOnSite) params.set('hide_on_site', filters.hideOnSite);
+  if (filters?.stage) params.set('stage', filters.stage);
+  if (filters?.withStages) params.set('with_stages', filters.withStages);
   if (filters?.limit) params.set('limit', String(filters.limit));
   if (filters?.offset) params.set('offset', String(filters.offset));
   if (filters?.sort) params.set('sort', filters.sort);

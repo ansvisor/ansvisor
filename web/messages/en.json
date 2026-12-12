@@ -15252,6 +15252,15 @@
       "to": "To"
     },
     "newSinceVisit": "New since your last visit",
+    "stage": {
+      "label": "Funnel stage",
+      "all": "All stages",
+      "none": "No stage",
+      "noneHint": "Its question's intent isn't known.",
+      "noneCount": "No stage · {count}",
+      "infoLabel": "Where the stage comes from",
+      "info": "An opportunity's stage comes from the intent of its question. Learn is the top of the funnel (TOFU), Compare the middle (MOFU) and Choose the bottom (BOFU), closest to a purchase."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# prompt} other {# prompts}}",
       "groupNoTopic": "{count, plural, one {# prompt} other {# prompts}}",
@@ -15449,6 +15458,7 @@
       "notFound": "Opportunity not found.",
       "backAria": "Go back to content list",
       "scoreBadge": "Score: {score}",
+      "funnelStage": "Funnel Stage",
       "intents": {
         "comparison": "Comparison",
         "howTo": "How-to",

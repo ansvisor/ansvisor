@@ -15628,6 +15628,15 @@
       "to": "Bitiş"
     },
     "newSinceVisit": "Son ziyaretinizden bu yana yeni",
+    "stage": {
+      "label": "Huni aşaması",
+      "all": "Tüm aşamalar",
+      "none": "Aşama yok",
+      "noneHint": "Sorusunun niyeti bilinmiyor.",
+      "noneCount": "Aşama yok · {count}",
+      "infoLabel": "Aşama nereden gelir",
+      "info": "Fırsatın aşaması, sorusunun niyetinden gelir. Öğren huninin üstü (TOFU), Karşılaştır ortası (MOFU), Seç ise satın almaya en yakın olan altıdır (BOFU)."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# prompt} other {# prompt}}",
       "groupNoTopic": "{count, plural, one {# prompt} other {# prompt}}",
@@ -15825,6 +15834,7 @@
       "notFound": "Fırsat bulunamadı.",
       "backAria": "İçerik listesine dön",
       "scoreBadge": "Skor: {score}",
+      "funnelStage": "Huni Aşaması",
       "intents": {
         "comparison": "Karşılaştırma",
         "howTo": "Nasıl yapılır",

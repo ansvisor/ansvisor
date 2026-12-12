@@ -1,11 +1,11 @@
 ---
 title: Find content opportunities
 route: /dashboard/content
-keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week]
+keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
-updated: 2026-12-10
-last_checked: 2026-12-10
+updated: 2026-12-12
+last_checked: 2026-12-12
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -24,12 +24,19 @@ The **Available** count beside **Opportunities** counts only the ones still to d
 ## What each row shows
 
 - the action to take, with what it was built for: a topic and its number of prompts, **Single prompt**, or the Action Center action it came from;
+- under the title, its funnel stage, such as **Choose · BOFU**;
 - when it was **Suggested**, with a dot on the rows suggested since your last visit;
 - its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;
 - its **Score**, from 0 to 100, and its **Impact**, read from the score: **High** from 75, **Medium** from 50 to 74, **Low** below 50;
 - its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.
 
 The page opens on the list itself. On plans with monthly limits, **This billing period** above it shows how many new opportunities and content briefs are left, and when they reset.
+
+## Funnel stage
+
+Each opportunity carries the funnel stage of its question, as tracked prompts do: **Learn · TOFU** for how-to, what-is and problem-solving questions, **Compare · MOFU** for comparisons and X vs Y, and **Choose · BOFU** for best-of and recommendations, the closest to a purchase. The stage comes from the intent Ansvisor read for the question. One without an intent, such as an opportunity sent from a task, has no stage.
+
+Above the list, a row counts the opportunities at each stage under your other filters, such as **Learn · 14**, with **No stage** only when some have none. Click a stage to show only its opportunities, and click it again to show them all. The **All stages** filter does the same, on the list and the Board. Board cards and an opportunity's panel show the stage too.
 
 ## In your language
 
@@ -70,7 +77,7 @@ Admins and managers tick rows, or the box in the header for every row shown, the
 
 The **List | Board** switch, beside **Available**, opens **Board**: one column per status, **New**, **Reviewed**, **Sent to Workflow**, **In Progress** and **Done**, each with its count. A column keeps the list's order and shows 20; **Show more** adds the next ones. Dismissed and archived ones aren't on it. Its columns sit in one row: scroll sideways when they don't fit.
 
-A card shows the opportunity's impact, score and type. Its title opens it in the panel, to write, plan or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow; the (i) beside the switch says so.
+A card shows the opportunity's impact, funnel stage, score and type. Its title opens it in the panel, to write, plan or send it on. **Mark as reviewed** moves a new one to **Reviewed**; the others move by themselves as their work moves in the Action Center or your workflow; the (i) beside the switch says so.
 
 Filters and order work as on the list; columns are statuses. Page numbers and ticked rows are list-only. Column titles stay in view as you scroll down. The address keeps the view.
 

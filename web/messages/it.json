@@ -15642,6 +15642,15 @@
       "to": "A"
     },
     "newSinceVisit": "Nuovi dall'ultima visita",
+    "stage": {
+      "label": "Fase del funnel",
+      "all": "Tutte le fasi",
+      "none": "Senza fase",
+      "noneHint": "L'intento della sua domanda non è noto.",
+      "noneCount": "Senza fase · {count}",
+      "infoLabel": "Da dove viene la fase",
+      "info": "La fase di un'opportunità deriva dall'intento della sua domanda. Imparare è la parte alta del funnel (TOFU), Confrontare quella centrale (MOFU) e Scegliere quella bassa (BOFU), la più vicina all'acquisto."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# prompt} other {# prompt}}",
       "groupNoTopic": "{count, plural, one {# prompt} other {# prompt}}",
@@ -15839,6 +15848,7 @@
       "notFound": "Opportunità non trovata.",
       "backAria": "Torna all'elenco dei contenuti",
       "scoreBadge": "Punteggio: {score}",
+      "funnelStage": "Fase del funnel",
       "intents": {
         "comparison": "Confronto",
         "howTo": "Guida pratica",

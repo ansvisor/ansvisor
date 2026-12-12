@@ -15632,6 +15632,15 @@
       "to": "終了日"
     },
     "newSinceVisit": "前回のアクセス以降の新規項目",
+    "stage": {
+      "label": "ファネルのステージ",
+      "all": "すべてのステージ",
+      "none": "ステージなし",
+      "noneHint": "質問の意図がわかりません。",
+      "noneCount": "ステージなし · {count}",
+      "infoLabel": "ステージの決まり方",
+      "info": "機会のステージは、その質問の意図から決まります。学ぶはファネルの上部（TOFU）、比較するは中部（MOFU）、選ぶは購入に最も近い下部（BOFU）です。"
+    },
     "scope": {
       "group": "{topic} · {count, plural, other {# 件のPrompt}}",
       "groupNoTopic": "{count, plural, other {# 件のPrompt}}",
@@ -15829,6 +15838,7 @@
       "notFound": "オポチュニティが見つかりません。",
       "backAria": "コンテンツ一覧に戻る",
       "scoreBadge": "スコア: {score}",
+      "funnelStage": "ファネルのステージ",
       "intents": {
         "comparison": "比較",
         "howTo": "ハウツー",

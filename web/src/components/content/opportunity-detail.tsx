@@ -21,6 +21,7 @@ import {
   ListOrdered,
   Crown,
   Info,
+  Funnel,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
@@ -93,6 +94,8 @@ import { formatNumber } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { DotBadge } from '@/components/ui/dot-badge';
 import { IMPACT_DOT, STATUS_DOT } from './opportunity-badges';
+import { OpportunityStageBadge } from './opportunity-stages';
+import { opportunityStage } from '@/lib/content/opportunity-stage';
 
 /** A search intent's label, as its key under content.detail.intents. */
 const INTENT_KEYS: Record<string, string> = {
@@ -642,6 +645,8 @@ export function OpportunityDetail({
           <DotBadge tone={IMPACT_DOT[opportunity.impact] ?? 'muted'}>
             {t(`impact.${opportunity.impact}` as 'impact.high' | 'impact.medium' | 'impact.low')}
           </DotBadge>
+          {/* The funnel stage of its question (owner, 12 Dec 2026). */}
+          <OpportunityStageBadge opportunity={opportunity} />
           <DotBadge tone={STATUS_DOT[opportunity.status] ?? 'muted'}>
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
           </DotBadge>
@@ -915,6 +920,13 @@ export function OpportunityDetail({
                     icon={Users}
                     label={t('detail.topCompetitor')}
                     value={`${Math.round(sd.topCompetitorVisibility)}%`}
+                  />
+                )}
+                {opportunityStage(opportunity) && (
+                  <StatCard
+                    icon={Funnel}
+                    label={t('detail.funnelStage')}
+                    value={<OpportunityStageBadge opportunity={opportunity} />}
                   />
                 )}
                 {sd.intent && (

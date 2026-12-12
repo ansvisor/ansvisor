@@ -15618,6 +15618,15 @@
       "to": "إلى"
     },
     "newSinceVisit": "جديد منذ زيارتك الأخيرة",
+    "stage": {
+      "label": "مرحلة القمع",
+      "all": "كل المراحل",
+      "none": "بلا مرحلة",
+      "noneHint": "قصد سؤالها غير معروف.",
+      "noneCount": "بلا مرحلة · {count}",
+      "infoLabel": "من أين تأتي المرحلة",
+      "info": "تأتي مرحلة الفرصة من قصد سؤالها. التعلّم أعلى القمع (TOFU)، والمقارنة وسطه (MOFU)، والاختيار أسفله (BOFU)، وهو الأقرب إلى الشراء."
+    },
     "scope": {
       "group": "{topic} · {count, plural, zero {# Prompt} one {Prompt واحد} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}}",
       "groupNoTopic": "{count, plural, zero {# Prompt} one {Prompt واحد} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}}",
@@ -15815,6 +15824,7 @@
       "notFound": "لم يتم العثور على الفرصة.",
       "backAria": "العودة إلى قائمة المحتوى",
       "scoreBadge": "النتيجة: {score}",
+      "funnelStage": "مرحلة القمع",
       "intents": {
         "comparison": "مقارنة",
         "howTo": "كيفية",

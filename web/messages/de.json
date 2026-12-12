@@ -15643,6 +15643,15 @@
       "to": "Bis"
     },
     "newSinceVisit": "Neu seit Ihrem letzten Besuch",
+    "stage": {
+      "label": "Funnel-Phase",
+      "all": "Alle Phasen",
+      "none": "Keine Phase",
+      "noneHint": "Die Absicht ihrer Frage ist nicht bekannt.",
+      "noneCount": "Keine Phase · {count}",
+      "infoLabel": "Woher die Phase kommt",
+      "info": "Die Phase einer Chance ergibt sich aus der Absicht ihrer Frage. Lernen ist der obere Teil des Funnels (TOFU), Vergleichen die Mitte (MOFU) und Auswählen der untere Teil (BOFU), am nächsten am Kauf."
+    },
     "scope": {
       "group": "{topic} · {count, plural, one {# Prompt} other {# Prompts}}",
       "groupNoTopic": "{count, plural, one {# Prompt} other {# Prompts}}",
@@ -15840,6 +15849,7 @@
       "notFound": "Chance nicht gefunden.",
       "backAria": "Zurück zur Inhaltsliste",
       "scoreBadge": "Score: {score}",
+      "funnelStage": "Funnel-Phase",
       "intents": {
         "comparison": "Vergleich",
         "howTo": "Anleitung",

@@ -15581,6 +15581,15 @@
       "to": "结束日期"
     },
     "newSinceVisit": "自上次访问以来的新内容",
+    "stage": {
+      "label": "漏斗阶段",
+      "all": "全部阶段",
+      "none": "无阶段",
+      "noneHint": "其问题的意图未知。",
+      "noneCount": "无阶段 · {count}",
+      "infoLabel": "阶段从何而来",
+      "info": "机会的阶段取决于其问题的意图。了解是漏斗顶部（TOFU），比较是中部（MOFU），选择是最接近购买的底部（BOFU）。"
+    },
     "scope": {
       "group": "{topic} · {count, plural, other {# 个 Prompt}}",
       "groupNoTopic": "{count, plural, other {# 个 Prompt}}",
@@ -15778,6 +15787,7 @@
       "notFound": "未找到该机会。",
       "backAria": "返回内容列表",
       "scoreBadge": "得分：{score}",
+      "funnelStage": "漏斗阶段",
       "intents": {
         "comparison": "对比",
         "howTo": "操作指南",
