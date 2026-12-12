@@ -22,7 +22,11 @@ vi.mock('./job-manager.js', () => manager);
 vi.mock('../config/supabase.js', () => ({
   default: { from: () => ({ update: () => ({ eq: async () => ({ error: null }) }) }) },
 }));
-vi.mock('./active-subscriptions.js', () => ({ brandStopReasons, brandStopReason }));
+vi.mock('./active-subscriptions.js', () => ({
+  PAUSED_BRAND_REASON: 'brand_paused',
+  brandStopReasons,
+  brandStopReason,
+}));
 vi.mock('../workers/tracking-worker.js', () => ({ processTrackingJob }));
 vi.mock('../workers/content-worker.js', () => ({ processContentJob }));
 vi.mock('./pulse/engine.js', () => ({ generatePulseForBrand: vi.fn() }));
@@ -389,7 +393,7 @@ describe('a job of an organization whose plan has ended', () => {
     for (const id of ['lapsed', 'a', 'b']) runTrackingJob(id);
     await vi.advanceTimersByTimeAsync(5000);
 
-    expect(brandStopReason).toHaveBeenCalledWith('brand-lapsed');
+    expect(brandStopReason).toHaveBeenCalledWith('brand-lapsed', { paused: true });
     expect(manager.cancelClaimedJob).toHaveBeenCalledWith('lapsed', 'subscription_inactive');
     expect(processTrackingJob.mock.calls.map(([job]) => job.brandId)).toEqual([
       'brand-a',
@@ -520,6 +524,59 @@ describe('a job of a demo brand', () => {
   });
 });
 
+/**
+ * A paused brand (2026-12-12): "Run now" refuses it, so a tracking job for
+ * it is one queued before the pause, the night's most often. It is
+ * cancelled once claimed, or when the recovery finds it waiting. A content
+ * job someone asked for still runs: a pause stops the tracking.
+ */
+describe('a job of a paused brand', () => {
+  it('tracks nothing for it once claimed, and cancels it as brand_paused', async () => {
+    brandStopReason.mockImplementation(async (brandId, { paused } = {}) =>
+      brandId === 'brand-paused' && paused ? 'brand_paused' : null,
+    );
+
+    runTrackingJob('paused');
+    await flush();
+
+    expect(brandStopReason).toHaveBeenCalledWith('brand-paused', { paused: true });
+    expect(manager.cancelClaimedJob).toHaveBeenCalledWith('paused', 'brand_paused');
+    expect(processTrackingJob).not.toHaveBeenCalled();
+    expect(manager.failJob).not.toHaveBeenCalled();
+  });
+
+  it('still writes the content someone asked for', async () => {
+    brandStopReason.mockImplementation(async (brandId, { paused } = {}) =>
+      brandId === 'brand-paused-content' && paused ? 'brand_paused' : null,
+    );
+    processContentJob.mockResolvedValue({ generated: 1 });
+
+    runContentJob('paused-content');
+    await flush();
+
+    expect(brandStopReason).toHaveBeenCalledWith('brand-paused-content', { paused: false });
+    expect(manager.cancelClaimedJob).not.toHaveBeenCalled();
+    expect(processContentJob).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels its waiting tracking job when the recovery finds it, not its content job', async () => {
+    processContentJob.mockResolvedValue({ generated: 0 });
+    brandStopReasons.mockResolvedValue((brandId) => (brandId === 'paused' ? 'brand_paused' : null));
+    manager.cancelWaitingJob.mockResolvedValue(true);
+    manager.listWaitingJobs.mockResolvedValue([
+      { id: 'paused-tracking', type: 'tracking', brand_id: 'paused' },
+      { id: 'paused-content', type: 'content', brand_id: 'paused' },
+    ]);
+
+    expect(await recoverWaitingJobs()).toBe(1);
+    await flush();
+
+    expect(manager.cancelWaitingJob.mock.calls).toEqual([['paused-tracking', 'brand_paused']]);
+    expect(manager.claimWaitingJob.mock.calls.map(([id]) => id)).toEqual(['paused-content']);
+    expect(processContentJob).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('recoverWaitingJobs', () => {
   it('restarts waiting jobs with no run chain here, routed by type', async () => {
     const releases = heldRuns();
@@ -574,7 +631,9 @@ describe('recoverWaitingJobs', () => {
     await flush();
 
     expect(recovered).toBe(1);
-    expect(brandStopReasons).toHaveBeenCalledWith(['paying', 'lapsed', 'lapsed']);
+    expect(brandStopReasons).toHaveBeenCalledWith(['paying', 'lapsed', 'lapsed'], {
+      paused: true,
+    });
     // Only while still waiting, saying why.
     expect(manager.cancelWaitingJob.mock.calls).toEqual([
       ['lapsed-tracking', 'subscription_inactive'],

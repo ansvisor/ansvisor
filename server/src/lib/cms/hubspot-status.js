@@ -1,7 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { isSubscriptionActive } from '../../config/plans.js';
+import { trackedBrandFilter } from '../active-subscriptions.js';
 import { connectedBrands } from '../brand-integrations.js';
-import { selectInChunks } from '../chunked-in.js';
 import { isHubspotConfigured } from '../composio.js';
 import { markDeliveryPublished } from '../content-published.js';
 import { logger } from '../logger.js';
@@ -114,29 +113,19 @@ export async function checkHubspotPublished(brandId, { limit = POSTS_ON_DEMAND, 
 }
 
 /**
- * The daily check, for brands with HubSpot connected (on an active
- * subscription; the demo brand never), in a shuffled order so the deadline
- * leaves out different brands each day; one brand's failure is logged and
- * the next goes on.
+ * The daily check, for tracked brands with HubSpot connected
+ * (trackedBrandFilter: on an active subscription; the demo brand never; not
+ * paused), in a shuffled order so the deadline leaves out different brands
+ * each day; one brand's failure is logged and the next goes on.
  */
 export async function sweepHubspotPublished() {
   if (!isHubspotConfigured()) return { brands: 0, published: 0 };
   const started = Date.now();
   const connections = await connectedBrands(HUBSPOT);
   if (!connections.length) return { brands: 0, published: 0 };
-  const { data, error } = await selectInChunks(
-    connections.map((c) => c.brandId),
-    (ids) =>
-      supabaseAdmin
-        .from('brands')
-        .select('id, organizations!inner(subscription_status)')
-        .eq('is_demo', false)
-        .in('id', ids),
-  );
-  if (error) throw new Error(`brands read: ${error.message}`);
-  const due = (data ?? [])
-    .filter((row) => isSubscriptionActive(row.organizations?.subscription_status))
-    .map((row) => row.id);
+  const brandIds = [...new Set(connections.map((c) => c.brandId))];
+  const isTracked = await trackedBrandFilter(brandIds);
+  const due = brandIds.filter(isTracked);
   for (let i = due.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [due[i], due[j]] = [due[j], due[i]];

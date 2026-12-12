@@ -25,7 +25,15 @@ vi.mock('../../config/supabase.js', () => ({
         }
         if (table === 'brand_cms_connections') {
           if (!q.single) db.connectionReads.push(q.filters);
-          return { data: q.single ? db.connection : db.brands, error: null };
+          // The connections whose brand passes the read's filters on it (`brands.…`).
+          const kept = db.brands.filter((row) =>
+            q.filters.every(([kind, col, value]) => {
+              if (!col?.startsWith('brands.')) return true;
+              const at = col.split('.').reduce((v, key) => v?.[key], row);
+              return kind === 'in' ? value.includes(at) : kind !== 'eq' || at === value;
+            }),
+          );
+          return { data: q.single ? db.connection : kept, error: null };
         }
         db.queries.push(q);
         return { data: db.sends, error: null };
@@ -33,6 +41,7 @@ vi.mock('../../config/supabase.js', () => ({
       const chain = {
         select: () => chain,
         eq: (col, value) => (q.filters.push(['eq', col, value]), chain),
+        in: (col, values) => (q.filters.push(['in', col, values]), chain),
         not: (col, op, value) => (q.filters.push(['not', col, op, value]), chain),
         gte: (col, value) => (q.filters.push(['gte', col, value]), chain),
         order: () => chain,
@@ -177,8 +186,22 @@ describe('checkWixPublished', () => {
 describe('sweepWixPublished', () => {
   it('reads the brands with Wix connected on an active plan', async () => {
     db.brands = [
-      { brand_id: 'b1', brands: { organizations: { subscription_status: 'active' } } },
-      { brand_id: 'b2', brands: { organizations: { subscription_status: 'canceled' } } },
+      {
+        brand_id: 'b1',
+        brands: {
+          is_demo: false,
+          is_active: true,
+          organizations: { subscription_status: 'active' },
+        },
+      },
+      {
+        brand_id: 'b2',
+        brands: {
+          is_demo: false,
+          is_active: true,
+          organizations: { subscription_status: 'canceled' },
+        },
+      },
     ];
     db.sends = [];
     // On the cloud, where subscriptions count.
@@ -192,5 +215,41 @@ describe('sweepWixPublished', () => {
   it('does nothing on a server that can’t keep an API key', async () => {
     configured.on = false;
     expect(await sweepWixPublished()).toEqual({ brands: 0, published: 0 });
+  });
+});
+
+/** Only tracked brands (2026-12-12): never a paused one; self-hosted, no plan to read. */
+describe('sweepWixPublished: which brands', () => {
+  const brand = (id, over = {}) => ({
+    brand_id: id,
+    brands: {
+      is_demo: false,
+      is_active: true,
+      organizations: { subscription_status: 'active' },
+      ...over,
+    },
+  });
+
+  it("never checks a paused brand's connection, on the cloud or self-hosted", async () => {
+    for (const cloud of ['true', 'false']) {
+      db.connection = null;
+      db.brands = [brand('b1'), brand('b-paused', { is_active: false })];
+      vi.stubEnv('IS_CLOUD', cloud);
+      expect(await sweepWixPublished()).toEqual({ brands: 1, published: 0 });
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('self-hosted, checks a brand whatever its plan says, as there is none', async () => {
+    db.connection = null;
+    db.brands = [
+      brand('b1'),
+      brand('b-canceled', { organizations: { subscription_status: 'canceled' } }),
+    ];
+    vi.stubEnv('IS_CLOUD', 'false');
+    expect(await sweepWixPublished()).toEqual({ brands: 2, published: 0 });
+    vi.stubEnv('IS_CLOUD', 'true');
+    expect(await sweepWixPublished()).toEqual({ brands: 1, published: 0 });
+    vi.unstubAllEnvs();
   });
 });

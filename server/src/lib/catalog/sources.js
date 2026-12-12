@@ -1,5 +1,6 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { isCloud, isSubscriptionActive } from '../../config/plans.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../active-subscriptions.js';
 import { connectorFor, isSignIn, isStore } from '../../connectors/index.js';
 import { ConnectorHttpError, requestJson } from '../../connectors/http.js';
 import { FeedFormatError, parseFeed } from '../feeds/index.js';
@@ -509,9 +510,11 @@ export const NOT_READ_INACTIVE = {
 /**
  * The daily run: feeds and stores not read for SYNC_EVERY_MS, the longest
  * waiting first, SWEEP_LIMIT a run, one at a time, until SWEEP_DEADLINE_MS.
- * On the managed cloud, only workspaces with an active subscription are
- * read. A source of any other workspace records that it wasn't read, which
- * also moves it to the back of the line: left untouched, those sources would
+ * Only a tracked brand's sources (onlyTrackedBrands): never a demo brand's
+ * (00380), never a paused brand's, both left out by the query itself. On
+ * the managed cloud, only workspaces with an active subscription are read.
+ * A source of any other workspace records that it wasn't read, which also
+ * moves it to the back of the line: left untouched, those sources would
  * stay first in line every day and could fill a run's every slot.
  */
 export async function sweepCatalogSources({
@@ -523,13 +526,16 @@ export async function sweepCatalogSources({
 } = {}) {
   const started = Date.now();
   const due = new Date(now.getTime() - SYNC_EVERY_MS).toISOString();
-  const { data, error } = await db
-    .from('catalog_sources')
-    .select(
-      'id, brand_id, kind, format, url, account, last_synced_at, last_orders_synced_at, brands!inner(is_demo, organizations!inner(subscription_status))',
-    )
-    // A demo brand's catalog (00380) is sample data: its sources are never read.
-    .eq('brands.is_demo', false)
+  // The plan is read here, not filtered: a source off a plan says so below.
+  const { data, error } = await onlyTrackedBrands(
+    db
+      .from('catalog_sources')
+      .select(
+        `id, brand_id, kind, format, url, account, last_synced_at, last_orders_synced_at, brands!inner(${trackedBrandColumns()})`,
+      ),
+    'brands',
+    { subscription: false },
+  )
     .neq('kind', 'upload')
     .or(`last_synced_at.is.null,last_synced_at.lt.${due}`)
     .order('last_synced_at', { ascending: true, nullsFirst: true })

@@ -148,7 +148,7 @@ beforeEach(() => {
         category: 'recover',
         status: 'new',
         payload: {},
-        brands: { is_demo: false },
+        brands: { is_demo: false, is_active: true },
       },
     ],
     brands: [{ id: 'b1', name: 'Acme Coffee', description: null, organization_id: 'o1' }],
@@ -600,7 +600,11 @@ describe('sweepActionTasks', () => {
     beforeEach(() => vi.stubEnv('IS_CLOUD', 'true'));
     afterEach(() => vi.unstubAllEnvs());
 
-    const onPlan = (status) => ({ is_demo: false, organizations: { subscription_status: status } });
+    const onPlan = (status, { isActive = true } = {}) => ({
+      is_demo: false,
+      is_active: isActive,
+      organizations: { subscription_status: status },
+    });
 
     it("writes no task for an organization whose plan has ended, and the paying one's still", async () => {
       db.actions = [
@@ -616,11 +620,31 @@ describe('sweepActionTasks', () => {
       expect(selects).toContainEqual({
         table: 'actions',
         columns:
-          'id, brand_id, kind, status, brands!inner(is_demo, organizations!inner(subscription_status))',
+          'id, brand_id, kind, status, brands!inner(is_demo, is_active, organizations!inner(subscription_status))',
       });
       expect(reserveAiBudget).toHaveBeenCalledTimes(1);
       expect(ops.filter((op) => op.table === 'actions' && op.op === 'update')).not.toContainEqual(
         expect.objectContaining({ filters: expect.arrayContaining([['id', 'lapsed']]) }),
+      );
+    });
+
+    it("writes no task for a paused brand on a paying plan (2026-12-12), and the tracked one's still", async () => {
+      db.actions = [
+        {
+          ...db.actions[0],
+          id: 'paused',
+          brand_id: 'b-paused',
+          brands: onPlan('active', { isActive: false }),
+        },
+        { ...db.actions[0], id: 'paying', brand_id: 'b1', brands: onPlan('active') },
+      ];
+      db.action_tasks = [];
+      generateObject.mockResolvedValue(answer([task()]));
+
+      expect(await sweepActionTasks()).toEqual({ written: 1, skipped: 0, failed: 0 });
+      expect(reserveAiBudget).toHaveBeenCalledTimes(1);
+      expect(ops.filter((op) => op.table === 'actions' && op.op === 'update')).not.toContainEqual(
+        expect.objectContaining({ filters: expect.arrayContaining([['id', 'paused']]) }),
       );
     });
   });
@@ -636,12 +660,23 @@ describe('sweepActionTasks', () => {
       expect(await sweepActionTasks()).toEqual({ written: 1, skipped: 0, failed: 0 });
       expect(selects).toContainEqual({
         table: 'actions',
-        columns: 'id, brand_id, kind, status, brands!inner(is_demo)',
+        columns: 'id, brand_id, kind, status, brands!inner(is_demo, is_active)',
       });
     });
 
+    it("never writes a paused brand's tasks", async () => {
+      db.actions = [
+        { ...db.actions[0], id: 'paused', brands: { is_demo: false, is_active: false } },
+      ];
+      db.action_tasks = [];
+      generateObject.mockResolvedValue(answer([task()]));
+
+      expect(await sweepActionTasks()).toEqual({ written: 0, skipped: 0, failed: 0 });
+      expect(reserveAiBudget).not.toHaveBeenCalled();
+    });
+
     it("never writes a demo brand's tasks (00380)", async () => {
-      db.actions = [{ ...db.actions[0], id: 'demo', brands: { is_demo: true } }];
+      db.actions = [{ ...db.actions[0], id: 'demo', brands: { is_demo: true, is_active: true } }];
       db.action_tasks = [];
       generateObject.mockResolvedValue(answer([task()]));
 

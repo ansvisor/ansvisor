@@ -16,11 +16,11 @@ const rescoreBrandActions = vi.fn();
 vi.mock('../action-center/priority-data.js', () => ({
   rescoreBrandActions: (...a) => rescoreBrandActions(...a),
 }));
-const activeBrandFilter = vi.fn();
-const isBrandActive = vi.fn();
+const trackedBrandFilter = vi.fn();
+const isBrandTracked = vi.fn();
 vi.mock('../active-subscriptions.js', () => ({
-  activeBrandFilter: (...a) => activeBrandFilter(...a),
-  isBrandActive: (...a) => isBrandActive(...a),
+  trackedBrandFilter: (...a) => trackedBrandFilter(...a),
+  isBrandTracked: (...a) => isBrandTracked(...a),
 }));
 const sweepActionTasks = vi.fn();
 vi.mock('../action-center/task-writer/index.js', () => ({
@@ -87,8 +87,8 @@ beforeEach(() => {
   recordSignalsForBrand.mockResolvedValue({ inserted: 2, refreshed: 1 });
   generateActionsForBrand.mockResolvedValue({ created: 1, refreshed: 0 });
   // Every brand's organization on a plan unless a test says otherwise.
-  activeBrandFilter.mockReset().mockResolvedValue(() => true);
-  isBrandActive.mockReset().mockResolvedValue(true);
+  trackedBrandFilter.mockReset().mockResolvedValue(() => true);
+  isBrandTracked.mockReset().mockResolvedValue(true);
   sweepActionTasks.mockReset().mockResolvedValue({ written: 0, skipped: 0, failed: 0 });
   syncBusinessHubSetupAction.mockReset().mockResolvedValue('exists');
   syncBusinessHubNumbersAction.mockReset().mockResolvedValue('fresh');
@@ -263,7 +263,7 @@ describe('runSignalPass', () => {
 
     await runSignalPass(BRAND, { now: NOW });
 
-    expect(isBrandActive).toHaveBeenCalledWith(BRAND);
+    expect(isBrandTracked).toHaveBeenCalledWith(BRAND);
     expect(sweepActionTasks).toHaveBeenCalledWith({ brandId: BRAND, now: NOW });
   });
 
@@ -274,12 +274,12 @@ describe('runSignalPass', () => {
    */
   it("records nothing and raises no action for a brand whose organization's plan has ended", async () => {
     const writes = mockDb({ runs: [{ completed_at: RUN_AT }] });
-    isBrandActive.mockResolvedValue(false);
+    isBrandTracked.mockResolvedValue(false);
 
     const result = await runSignalPass(BRAND, { now: NOW });
 
-    expect(result).toEqual({ skipped: 'subscription_inactive' });
-    expect(isBrandActive).toHaveBeenCalledWith(BRAND);
+    expect(result).toEqual({ skipped: 'not_tracked' });
+    expect(isBrandTracked).toHaveBeenCalledWith(BRAND);
     expect(recordSignalsForBrand).not.toHaveBeenCalled();
     expect(generateActionsForBrand).not.toHaveBeenCalled();
     expect(rescoreBrandActions).not.toHaveBeenCalled();
@@ -288,9 +288,26 @@ describe('runSignalPass', () => {
     expect(from).not.toHaveBeenCalled();
   });
 
+  /**
+   * A paused brand (2026-12-12), even one whose nightly run was queued
+   * before it was paused: nothing recorded, raised or written.
+   */
+  it('records nothing and raises no action for a paused brand', async () => {
+    const writes = mockDb({ runs: [{ completed_at: RUN_AT }] });
+    isBrandTracked.mockImplementation(async (brandId) => brandId !== 'paused');
+
+    expect(await runSignalPass('paused', { runAt: RUN_AT, now: NOW })).toEqual({
+      skipped: 'not_tracked',
+    });
+    expect(recordSignalsForBrand).not.toHaveBeenCalled();
+    expect(generateActionsForBrand).not.toHaveBeenCalled();
+    expect(sweepActionTasks).not.toHaveBeenCalled();
+    expect(writes).toHaveLength(0);
+  });
+
   it('throws, recording nothing, when it cannot tell whether the plan has ended', async () => {
     const writes = mockDb({ runs: [{ completed_at: RUN_AT }] });
-    isBrandActive.mockRejectedValue(new Error('brands read: timeout'));
+    isBrandTracked.mockRejectedValue(new Error('brands read: timeout'));
 
     await expect(runSignalPass(BRAND, { now: NOW })).rejects.toThrow('brands read');
     expect(recordSignalsForBrand).not.toHaveBeenCalled();
@@ -359,15 +376,32 @@ describe('runSignalCatchUp', () => {
         { brand_id: 'lapsed', completed_at: RUN_AT },
       ],
     });
-    activeBrandFilter.mockResolvedValue((brandId) => brandId === 'paying');
+    trackedBrandFilter.mockResolvedValue((brandId) => brandId === 'paying');
 
     const summary = await runSignalCatchUp({ now: NOW });
 
-    expect(activeBrandFilter).toHaveBeenCalledWith(['paying', 'lapsed']);
+    expect(trackedBrandFilter).toHaveBeenCalledWith(['paying', 'lapsed']);
     expect(summary).toMatchObject({ recovered: 1, healthy: 0, failed: 0, inactive: 1 });
     expect(recordSignalsForBrand).toHaveBeenCalledTimes(1);
     expect(recordSignalsForBrand.mock.calls[0][0]).toBe('paying');
     expect(writes.map((w) => w.row.brand_id)).toEqual(['paying']);
+  });
+
+  it('catches up no pass for a paused brand', async () => {
+    const writes = mockDb({
+      runs: [
+        { brand_id: 'tracked', completed_at: RUN_AT },
+        { brand_id: 'paused', completed_at: RUN_AT },
+      ],
+    });
+    trackedBrandFilter.mockResolvedValue((brandId) => brandId === 'tracked');
+
+    const summary = await runSignalCatchUp({ now: NOW });
+
+    expect(trackedBrandFilter).toHaveBeenCalledWith(['tracked', 'paused']);
+    expect(summary).toMatchObject({ recovered: 1, inactive: 1 });
+    expect(recordSignalsForBrand.mock.calls.map(([brandId]) => brandId)).toEqual(['tracked']);
+    expect(writes.map((w) => w.row.brand_id)).toEqual(['tracked']);
   });
 
   it('reports rather than throws when the sweep itself fails', async () => {
@@ -420,10 +454,10 @@ describe('runFirstSignalPass', () => {
 
   it("raises nothing for a new brand whose organization's plan has ended", async () => {
     const writes = mockDb({ runs: [{ completed_at: RUN_AT }], passes: [] });
-    isBrandActive.mockResolvedValue(false);
+    isBrandTracked.mockResolvedValue(false);
 
     expect(await runFirstSignalPass(BRAND, { now: NOW })).toEqual({
-      skipped: 'subscription_inactive',
+      skipped: 'not_tracked',
     });
     expect(generateActionsForBrand).not.toHaveBeenCalled();
     expect(writes).toHaveLength(0);

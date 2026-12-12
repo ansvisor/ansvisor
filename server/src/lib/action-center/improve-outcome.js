@@ -16,6 +16,7 @@
  */
 
 import supabaseAdmin from '../../config/supabase.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../active-subscriptions.js';
 import { logger } from '../logger.js';
 import { classifyPlatform } from '../prompt-improve.js';
 
@@ -204,16 +205,19 @@ export async function refreshImproveOutcome(action, { now = new Date() } = {}) {
  * The daily refresh: every Improve action still open, and every completed one
  * whose final read hasn't been recorded. Dismissed actions are not tracked.
  * Final reads are left out by the query itself: they pile up over time and
- * would otherwise fill the limit before the actions still being tracked.
+ * would otherwise fill the limit before the actions still being tracked. So
+ * are the actions of brands that aren't tracked (onlyTrackedBrands): on the
+ * cloud, off a plan; a demo brand's, measured as written (00380); a paused
+ * brand's, whose positions stopped with its tracking.
  */
 export async function sweepImproveOutcomes({ now = new Date() } = {}) {
-  const { data: actions, error } = await supabaseAdmin
-    .from('actions')
-    .select(
-      'id, brand_id, status, payload, baseline, completed_at, position_outcome, brands!inner(is_demo)',
-    )
-    // A demo brand's actions (00380) are sample data, measured as written.
-    .eq('brands.is_demo', false)
+  const { data: actions, error } = await onlyTrackedBrands(
+    supabaseAdmin
+      .from('actions')
+      .select(
+        `id, brand_id, status, payload, baseline, completed_at, position_outcome, brands!inner(${trackedBrandColumns()})`,
+      ),
+  )
     .eq('kind', 'prompt_improve')
     .in('status', [...OPEN, 'completed'])
     .or('position_outcome.is.null,position_outcome->>final.neq.true')

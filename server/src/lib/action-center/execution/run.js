@@ -31,8 +31,7 @@
  */
 
 import supabaseAdmin from '../../../config/supabase.js';
-import { isCloud } from '../../../config/plans.js';
-import { ACTIVE_SUBSCRIPTION_STATUSES } from '../../active-subscriptions.js';
+import { onlyTrackedBrands, trackedBrandColumns } from '../../active-subscriptions.js';
 import { logger } from '../../logger.js';
 import { APPROVAL_PERMISSIONS, AUTOMATABLE_MODES, getTask } from '../tasks/registry.js';
 import { resolveBrandSources } from '../sources.js';
@@ -304,24 +303,19 @@ export async function sweepTaskExecution({ now = new Date() } = {}) {
 
   // Candidate tasks: not finished, on an action nobody has closed. The tool
   // and dependency checks belong to `runTask`, which records what it refused.
-  // On the cloud, only for organizations still on a plan: a tool reads
-  // outside services on the organization's behalf. Filtered in the query, so
-  // the old tasks of an organization whose plan ended can't fill the read.
-  // Never a demo brand's (00380): its tasks are sample data.
+  // Only a tracked brand's (onlyTrackedBrands): on the cloud, of an
+  // organization still on a plan, as a tool reads outside services on its
+  // behalf; never a demo brand's (00380), whose tasks are sample data; never
+  // a paused brand's. Filtered in the query, so the old tasks of a brand
+  // nothing may run for can't fill the read.
   // `retry_after`: a tool that found nothing to work on asked to be passed
   // over until then (runTask).
-  let query = supabaseAdmin.from('action_tasks');
-  query = isCloud()
-    ? query
-        .select(
-          'id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(is_demo, organizations!inner(subscription_status)))',
-        )
-        .in('actions.brands.organizations.subscription_status', ACTIVE_SUBSCRIPTION_STATUSES)
-    : query.select(
-        'id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(is_demo))',
-      );
-  const { data: rows, error } = await query
-    .eq('actions.brands.is_demo', false)
+  const query = supabaseAdmin
+    .from('action_tasks')
+    .select(
+      `id, task_key, action_id, retry_after:output->>retryAfter, actions!inner(status, brands!inner(${trackedBrandColumns()}))`,
+    );
+  const { data: rows, error } = await onlyTrackedBrands(query, 'actions.brands')
     .in('status', RUNNABLE_STATUSES)
     .not('actions.status', 'in', '("completed","dismissed")')
     .order('created_at', { ascending: true })
