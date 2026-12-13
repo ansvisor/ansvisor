@@ -16118,6 +16118,7 @@
         "trend": "Trend",
         "platforms": "Plattformen",
         "pages": "Top-Zielseiten",
+        "ledger": "Umsatzbuch",
         "convertingPages": "Top-konvertierende Seiten",
         "buyerAnswers": "Antworten, die Käufer bringen",
         "pageStatus": "Seiten nach Status",
@@ -16194,7 +16195,14 @@
         "redirectType": "Weiterleitungstyp",
         "redirectReason": "Warum diese Seite",
         "lastVisit": "Letzter Besuch (UTC)",
-        "landingStatus": "Was der Besucher erhalten hat"
+        "landingStatus": "Was der Besucher erhalten hat",
+        "record": "Eintrag",
+        "goal": "Ziel oder Formular",
+        "amount": "Betrag",
+        "recordSource": "Quelle",
+        "action": "Aktion",
+        "shippedChange": "Änderung auf der Seite",
+        "proof": "Nachweis"
       },
       "metrics": {
         "visits": "KI-vermittelte Besuche",
@@ -16230,7 +16238,12 @@
         "noUncrawled": "Jede zitierte Seite wurde in den letzten 30 Tagen von einem KI-Such-Bot gelesen",
         "uncrawledMore": "{count, plural, one {# weitere Seite nicht aufgeführt} other {# weitere Seiten nicht aufgeführt}}",
         "noBrokenLinks": "In diesem Zeitraum ist kein KI-Besucher auf einer fehlenden Seite gelandet",
-        "partOfPlatform": "Teil der Besuche von {platform}, nicht hinzuaddiert"
+        "partOfPlatform": "Teil der Besuche von {platform}, nicht hinzuaddiert",
+        "noLedger": "Keine Bestellungen, Formulare oder Deals aus KI-Besuchen in diesem Zeitraum",
+        "ledgerCapped": "Nur die neuesten {shown, number} von {total, number} Einträgen",
+        "proven": "Nachgewiesen, {effect} Pkt.",
+        "measuring": "Wird gemessen",
+        "noMeaningfulChange": "Keine signifikante Veränderung"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16284,6 +16297,23 @@
         "parent": "Die übergeordnete Seite",
         "home": "Startseite",
         "query": "Fehlende Adressen enthalten eine Abfrage: Keine Weiterleitung vorgeschlagen"
+      },
+      "ledgerKinds": {
+        "order": "Bestellung",
+        "form": "Formular",
+        "deal": "Deal",
+        "ga_day": "Google-Analytics-Tag"
+      },
+      "ledgerStatuses": {
+        "won": "Gewonnen",
+        "open": "Offen",
+        "lost": "Verloren"
+      },
+      "ledgerSources": {
+        "shopify": "Shopify-Pixel",
+        "snippet": "Tracking-Snippet",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16843,6 +16873,115 @@
         "failed": "Die KI-Pipeline konnte nicht geladen werden."
       }
     },
+    "ledger": {
+      "title": "Umsatzbuch",
+      "failed": "Das Umsatzbuch konnte nicht geladen werden.",
+      "summary": {
+        "label": "Was KI-Besucher gebracht haben",
+        "orders": "KI-Besucher gaben <b>{count, plural, one {# Bestellung} other {# Bestellungen}}</b> auf",
+        "purchases": "Google Analytics zählte <b>{count, plural, one {# Kauf} other {# Käufe}}</b> aus KI-Besuchen",
+        "revenue": "<b>{amount}</b> Umsatz",
+        "revenueMore": "<b>{amount}</b> Umsatz, dazu {count, plural, one {# weitere Währung} other {# weitere Währungen}}",
+        "change": "<b>{change}</b> gegenüber dem Zeitraum davor",
+        "forms": "<b>{count, plural, one {# Formular} other {# Formulare}}</b> gesendet",
+        "won": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b>",
+        "wonMoney": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b> ({amount})",
+        "topPage": "Höchster Umsatz über <b>{page}</b>",
+        "askWhyText": "Warum haben sich unsere Bestellungen und Umsätze aus KI-Besuchen verändert? {summary}"
+      },
+      "kpis": {
+        "orders": "KI-Bestellungen",
+        "ordersTip": "Bestellungen und Buchungen, die dem KI-Assistenten zugeordnet sind, der den Besucher zuerst geschickt hat, aus dem Tracking-Snippet und dem Shopify-Pixel, jede Währung für sich. Haben sie keine Bestellung mit Wert gezählt, stattdessen die Käufe aus KI-Sitzungen in Google Analytics, in der Währung der Property.",
+        "ordersCount": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
+        "purchasesCount": "{count, plural, one {# Kauf} other {# Käufe}}",
+        "alsoIn": "außerdem {amounts}",
+        "noOrders": "Keine Bestellungen in diesem Zeitraum",
+        "forms": "Formulare",
+        "formsTip": "Anmeldungen, Demo-Anfragen, Newsletter und andere Formulare von Besuchern, die von einem KI-Assistenten kamen, gezählt vom Tracking-Snippet. Die Veränderung bezieht sich auf den Zeitraum davor.",
+        "noForms": "Keine Formulare in diesem Zeitraum",
+        "deals": "Vertriebs-Deals",
+        "dealsTip": "HubSpot-Deals von Kontakten, die zuerst über eine KI-Antwort kamen: gewonnene nach Abschlussdatum, offene, die im Zeitraum erstellt wurden und noch offen sind. Nie zu den Bestellungen addiert.",
+        "dealsSub": "{won} gewonnen · {open} offen",
+        "dealsOpenSub": "{won} gewonnen · {open} offen ({amount})",
+        "noDeals": "Keine Deals in diesem Zeitraum",
+        "locked": "Verfügbar mit {plan}",
+        "upgrade": "Upgraden",
+        "askAdmin": "Bitten Sie einen Administrator um ein Upgrade",
+        "hubspotOff": "HubSpot ist nicht verbunden",
+        "connect": "HubSpot verbinden"
+      },
+      "sources": {
+        "shopify": "Shopify-Pixel",
+        "snippet": "Tracking-Snippet",
+        "shopifyAndSnippet": "Shopify-Pixel und Tracking-Snippet",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "Von der Sichtbarkeit zum Umsatz",
+        "visibility": "Sichtbarkeit",
+        "visibilitySub": "KI-Sichtbarkeitswert, wie unter Sichtbarkeit",
+        "visibilityChange": "{change} gegenüber dem Zeitraum davor",
+        "visits": "KI-Besuche",
+        "conversions": "Bestellungen + Formulare",
+        "conversionsSub": "{share} der KI-Besuche",
+        "revenue": "Bestellumsatz",
+        "perVisit": "{amount} pro KI-Besuch"
+      },
+      "table": {
+        "title": "Buch",
+        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag und KI-Plattform, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
+        "search": "Seiten oder Einträge suchen",
+        "allSources": "Alle KI-Quellen",
+        "kinds": {
+          "all": "Alle",
+          "order": "Bestellungen",
+          "form": "Formulare",
+          "deal": "Deals"
+        },
+        "columns": {
+          "date": "Datum",
+          "record": "Eintrag",
+          "aiSource": "KI-Quelle",
+          "landing": "Einstiegsseite",
+          "amount": "Betrag",
+          "source": "Quelle",
+          "change": "Änderung"
+        },
+        "record": {
+          "order": "Bestellung",
+          "booking": "Buchung",
+          "form": "Formular · {name}",
+          "deal": "Deal · {status, select, won {gewonnen} open {offen} lost {verloren} other {unbekannt}}",
+          "gaDay": "GA4 · {count, plural, one {# Kauf} other {# Käufe}}",
+          "goals": {
+            "signup": "Anmeldung",
+            "demo": "Demo-Anfrage",
+            "newsletter": "Newsletter",
+            "custom": "Sonstiges"
+          }
+        },
+        "changeHint": "Die letzte Änderung, die vor dem Eintrag auf dieser Seite live ging: {title} ({date})",
+        "noChange": "Keine signifikante Veränderung",
+        "noMatch": "Keine Einträge passen zu diesen Filtern.",
+        "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
+        "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."
+      },
+      "empty": {
+        "title": "Keine Bestellungen, Formulare oder Deals aus KI-Besuchen in {range}",
+        "body": "Das Buch listet, was Besucher von KI-Assistenten bringen, aus diesen Quellen:",
+        "conversionsOn": "Conversions aus KI-Besuchen sind aktiviert: Bestellungen und Formulare erscheinen hier, sobald Tracking-Snippet und Shopify-Pixel sie zählen.",
+        "conversionsOff": "Conversions aus KI-Besuchen sind deaktiviert: Aktivieren Sie sie, um Bestellungen und Formulare zu zählen.",
+        "turnOn": "In den Markeneinstellungen aktivieren",
+        "askManager": "Administratoren und Manager aktivieren sie in den Markeneinstellungen.",
+        "gaOn": "Google Analytics ist verbunden: Käufe aus KI-Sitzungen erscheinen nach Tag, wenn das Tracking-Snippet keine Bestellung mit Wert zählt.",
+        "gaOff": "Google Analytics ist für diese Marke noch nicht bereit: Käufe aus KI-Sitzungen erscheinen, sobald es das ist.",
+        "hubspotOn": "HubSpot ist verbunden: Deals von KI-Besuchern erscheinen, sobald sie erstellt und gewonnen werden.",
+        "hubspotOff": "HubSpot ist nicht verbunden: Deals von KI-Besuchern erscheinen, sobald es verbunden ist.",
+        "hubspotLocked": "HubSpot-Deals sind mit {plan} verfügbar.",
+        "connectHubspot": "HubSpot verbinden"
+      }
+    },
     "conversions": {
       "title": "Wo KI-Besucher konvertieren",
       "rankedByKeyEvents": "Sortiert nach Schlüsselereignissen aus KI-Besuchen",
@@ -17061,7 +17200,7 @@
       "label": "KI-Traffic",
       "overview": "Übersicht",
       "pages": "Seiten",
-      "conversions": "Conversions",
+      "conversions": "Umsatzbuch",
       "google": "Google-Suche",
       "bots": "KI-Bots",
       "visits": "Besuche"

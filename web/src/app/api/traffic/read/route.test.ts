@@ -25,11 +25,13 @@ vi.mock('@/lib/actions/traffic', () => ({
   getTrafficGooglePages: vi.fn(),
   getTrafficGoogleTotals: vi.fn(),
   getTrafficGoogleTrend: vi.fn(),
+  getTrafficLedger: vi.fn(),
   getTrafficLogs: vi.fn(),
   getTrafficPages: reads.getTrafficPages,
   getTrafficSources: vi.fn(),
   getTrafficSummary: reads.getTrafficSummary,
   getTrafficTrend: vi.fn(),
+  getTrafficVisibility: vi.fn(),
   getUntrackedGoogleQueries: vi.fn(),
 }));
 vi.mock('@/lib/actions/ai-bots', () => ({ getBotConnections: reads.getBotConnections }));

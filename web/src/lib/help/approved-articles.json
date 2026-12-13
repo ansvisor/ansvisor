@@ -1129,7 +1129,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
@@ -1137,7 +1137,7 @@
         },
         {
           "heading": "The tabs",
-          "text": "The page has six tabs under its header. The one open is kept in the page's address, so a link or a reload opens it again; the page opens on **Overview**.\n\n- **Overview**: the Data sources strip, the summary line, the cards, the trend, **Platform Breakdown** and **Referrals by Platform**.\n- **Pages**: **Top Landing Pages** and the pages by status.\n- **Conversions**: where AI visitors convert, and the AI-sourced pipeline.\n- **Google Search**: the Search Console tables.\n- **AI bots**: which AI bots read your site.\n- **Visits**: **Recent AI Referral Visits**.\n\nThe date range and **Export** sit at the right of the tabs. Each tab loads its data when you open it."
+          "text": "The page has six tabs under its header. The one open is kept in the page's address, so a link or a reload opens it again; the page opens on **Overview**.\n\n- **Overview**: the Data sources strip, the summary line, the cards, the trend, **Platform Breakdown** and **Referrals by Platform**.\n- **Pages**: **Top Landing Pages** and the pages by status.\n- **Revenue ledger**: every order, form and deal from AI visits, then where AI visitors convert and the AI-sourced pipeline.\n- **Google Search**: the Search Console tables.\n- **AI bots**: which AI bots read your site.\n- **Visits**: **Recent AI Referral Visits**.\n\nThe date range and **Export** sit at the right of the tabs. Each tab loads its data when you open it."
         },
         {
           "heading": "Date range and changes",
@@ -1169,7 +1169,7 @@
         },
         {
           "heading": "Where AI visitors convert",
-          "text": "On the **Conversions** tab, with Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
+          "text": "On the **Revenue ledger** tab, below the ledger, with Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
         },
         {
           "heading": "Which AI assistants count",
@@ -1205,11 +1205,11 @@
         "pipeline by ai engine"
       ],
       "plan": "growth",
-      "updated": "2026-11-30",
+      "updated": "2026-12-12",
       "sections": [
         {
           "heading": null,
-          "text": "**AI-sourced pipeline**, on the **Conversions** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
+          "text": "**AI-sourced pipeline**, on the **Revenue ledger** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
         },
         {
           "heading": "What the numbers mean",
@@ -1288,6 +1288,8 @@
         "ask chat",
         "revenue from ai",
         "which pages bring customers",
+        "revenue ledger",
+        "ai orders",
         "thank-you survey"
       ],
       "synonyms": [
@@ -1295,11 +1297,13 @@
         "orders from ai",
         "demo requests from ai",
         "first touch",
+        "list of orders from ai",
+        "which change brought revenue",
         "how did you hear about us",
         "post-purchase survey"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-13",
       "sections": [
         {
           "heading": null,
@@ -1323,11 +1327,19 @@
         },
         {
           "heading": "Where you see the results",
-          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type."
+          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.\n\nEvery order, form and deal is listed on the **Revenue ledger** tab."
+        },
+        {
+          "heading": "The Revenue ledger",
+          "text": "The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:\n\n- A sentence that sums it up, with **Ask why in Chat**.\n- **AI orders**, each currency on its own; **Forms**, by type; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.\n- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.\n- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.\n\nFilter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.\n\n**Where AI visitors convert** and the AI-sourced pipeline stay below it."
+        },
+        {
+          "heading": "How the ledger counts",
+          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.\n- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot."
         },
         {
           "heading": "Thank-you survey",
-          "text": "Visitors an AI assistant sent without a click don't look like AI. To see them, tick **Thank-you survey** under **Conversions from AI visits**, then copy the tag under **Use this tag** again: the survey needs its data-s=\"1\". After an order or a form, a small card asks \"How did you hear about us?\" in the page's language, at most once in 90 days per browser. Visitors can skip or close it; it doesn't name Ansvisor.\n\nOn **AI Traffic**, **By the survey** shows each answer's share, how many named an AI assistant, and how many of those came without a click.\n\nOnly the answer, the conversion's goal, value and page, and whether the visitor came from AI are kept: never a name, an email, an IP address or what a form said. Shopify pixel orders get no card. Admins and managers turn the survey on; it's off by default."
+          "text": "Visitors an AI assistant sent without a click don't look like AI. To see them, tick **Thank-you survey** under **Conversions from AI visits**, then copy the tag under **Use this tag** again: the survey needs its data-s=\"1\". After an order or a form, a small card asks \"How did you hear about us?\" in the page's language, at most once in 90 days per browser. Visitors can skip or close it; it doesn't name Ansvisor.\n\n**Revenue ledger** ends with **By the survey**: each answer's share, how many named an AI assistant, and how many of those came without a click.\n\nOnly the answer, the conversion's goal, value and page, and whether the visitor came from AI are kept: never a name, an email, an IP address or what a form said. Shopify pixel orders get no card. Admins and managers turn the survey on; it's off by default."
         },
         {
           "heading": "Ask Chat",

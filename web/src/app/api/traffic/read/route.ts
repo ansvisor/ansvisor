@@ -7,11 +7,13 @@ import {
   getTrafficGooglePages,
   getTrafficGoogleTotals,
   getTrafficGoogleTrend,
+  getTrafficLedger,
   getTrafficLogs,
   getTrafficPages,
   getTrafficSources,
   getTrafficSummary,
   getTrafficTrend,
+  getTrafficVisibility,
   getUntrackedGoogleQueries,
 } from '@/lib/actions/traffic';
 import { getBotConnections } from '@/lib/actions/ai-bots';
@@ -41,6 +43,8 @@ const READS: Record<TrafficRead, (brandId: string, ...rest: any[]) => Promise<un
   pages: getTrafficPages,
   conversions: getTrafficConversions,
   aiPipeline: getTrafficAiPipeline,
+  ledger: getTrafficLedger,
+  visibility: getTrafficVisibility,
   survey: getTrafficSurvey,
   googleTotals: getTrafficGoogleTotals,
   googleTrend: getTrafficGoogleTrend,

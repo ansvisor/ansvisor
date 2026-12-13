@@ -100,9 +100,24 @@ Each fact appears only when the page can back it: the change needs 30 visits in 
 AI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated. The Google line counts them all.
 </Note>
 
+### Revenue ledger
+
+The **Revenue ledger** tab (its address keeps `?tab=conversions`) opens with what AI visitors brought in the range, on every plan:
+
+- **A sentence** that sums up the orders and their revenue against the period before, the forms, the deals won and the page with the most order revenue, with **Ask why in Chat**.
+- **Three cards**: **AI orders**, each currency on its own; **Forms**, by type; **Sales deals** from HubSpot (Growth plan or above, HubSpot connected).
+- **From visibility to revenue**: the AI visibility score (left out when it can't be read), AI visits, orders and forms, and order revenue.
+- **The ledger**: every order, form and deal, newest first, with its AI source, landing page, amount and source. **Change** is the last change shipped on that page before the record, with its action and its proof tag (**Proven**, **Measuring** or **No meaningful change**). Filter it by kind and AI source, or search it.
+
+<Note>
+Currencies are never added together, and orders are never added to deals. An order is counted once: Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the snippet and the Shopify pixel counted no order with a value in the range. Open deals' amounts are gray: they aren't revenue yet.
+</Note>
+
+The tab lists the newest 500 records, and its counts cover them all; an export holds up to 2,000. With nothing in the range, it says what each source needs: [conversions](#conversions-from-ai-visits) turned on, Google Analytics connected, or HubSpot.
+
 ### Where AI visitors convert
 
-Two tables from Google Analytics:
+Below the ledger, two tables from Google Analytics:
 
 - **Top converting pages from AI** — landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the rate (shown from 30 visits) and the best platform.
 - **Which answers bring buyers** — the topics of your tracked prompts whose answers cite those converting pages, by the AI platform the visitors came from. It shows which topics bring buyers, not just visits.
@@ -367,7 +382,7 @@ After a conversion, from a form the snippet caught or your own `ansvisor('conver
 
 A browser sees the card at most once in 90 days, whether it came from AI or not. When a form leaves the page, the card shows on the next page, within 10 minutes. Orders from the Shopify pixel get no card: the pixel runs apart from the store's pages.
 
-**AI Traffic** shows the answers in the selected range under **By the survey**: each answer's share, how many named an AI assistant, and how many of those came without a click (the browser had no AI visit the snippet knew of). There is no response rate, because the cards shown aren't counted.
+The [Revenue ledger](#revenue-ledger) tab ends with **By the survey**, the answers in the selected range: each answer's share, how many named an AI assistant, and how many of those came without a click (the browser had no AI visit the snippet knew of). There is no response rate, because the cards shown aren't counted.
 
 ### What it can't see
 

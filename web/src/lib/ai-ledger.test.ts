@@ -1,0 +1,301 @@
+import { describe, expect, it } from 'vitest';
+import {
+  changeProofTag,
+  filterKindCount,
+  filterLedger,
+  hasLedgerData,
+  isLedgerCapped,
+  ledgerProofTag,
+  ledgerSummary,
+  ledgerTotal,
+  mainMoney,
+  moneyChange,
+  orderFigures,
+  parseAiLedger,
+  sumByCurrency,
+  type AiLedger,
+} from './ai-ledger';
+
+/**
+ * AI Traffic › Revenue ledger (00612): the function's answer as the tab
+ * reads it, and its rules: currencies never added together, orders never
+ * with deals, Analytics' purchases only when the snippet counted no order
+ * with a value.
+ */
+
+const order = (over: Record<string, unknown> = {}) => ({
+  id: 'o1',
+  occurred_at: '2026-12-12T14:02:00+00:00',
+  kind: 'order',
+  status: null,
+  ai_source: 'chatgpt.com',
+  landing: '/gift-guide',
+  value: 34.8,
+  currency: 'EUR',
+  source: 'shopify',
+  goal: 'order',
+  label: null,
+  purchases: null,
+  change: null,
+  ...over,
+});
+
+const RAW = {
+  entries: [
+    order({
+      change: {
+        id: 's1',
+        action_id: 'a1',
+        action_no: 1497,
+        brand_no: 12,
+        title: 'FAQ block on the gift guide',
+        shipped_at: '2026-11-21T10:00:00+00:00',
+        outcome: 'improved',
+        confidence: 'high',
+        effect: 7.3,
+      },
+    }),
+    order({
+      id: 'f1',
+      kind: 'form',
+      goal: 'custom',
+      label: 'wholesale',
+      value: null,
+      currency: null,
+      source: 'snippet',
+      ai_source: 'gemini.google.com',
+      landing: '/corporate',
+    }),
+    order({
+      id: 'hubspot:101',
+      kind: 'deal',
+      status: 'won',
+      goal: null,
+      source: 'hubspot',
+      value: '280.00',
+      currency: 'EUR',
+      landing: '/corporate',
+    }),
+    order({ id: 'bad', kind: 'nonsense' }),
+  ],
+  counts: { order: 3, form: 1, deal: 2, ga_day: 0 },
+  sources: [
+    { source: 'chatgpt.com', count: 4 },
+    { source: 'gemini.google.com', count: 1 },
+  ],
+  totals: {
+    orders: {
+      count: 3,
+      revenue: [
+        { currency: 'EUR', count: 2, amount: '100.50' },
+        { currency: 'USD', count: 1, amount: 50 },
+      ],
+      prev: { count: 1, revenue: [{ currency: 'EUR', count: 1, amount: 80.4 }] },
+    },
+    forms: { count: 1, goals: [{ goal: 'custom', count: 1 }], prev: 0 },
+    deals: {
+      connected: true,
+      won_count: 1,
+      open_count: 1,
+      lost_count: 0,
+      won: [{ currency: 'EUR', count: 1, amount: 280 }],
+      open: [
+        { currency: 'EUR', count: 1, amount: 400 },
+        { currency: null, count: 1, amount: 0 },
+      ],
+    },
+    ga: null,
+    top_page: { page: '/gift-guide', currency: 'EUR', revenue: 70, orders: 1 },
+  },
+};
+
+const ledger = () => parseAiLedger(RAW) as AiLedger;
+
+describe('parseAiLedger', () => {
+  it('reads the records, the counts and the totals, and drops what it can’t read', () => {
+    const l = ledger();
+    expect(l.entries.map((e) => e.id)).toEqual(['o1', 'f1', 'hubspot:101']);
+    expect(l.entries[2]).toMatchObject({ kind: 'deal', status: 'won', value: 280 });
+    expect(l.entries[1]).toMatchObject({
+      kind: 'form',
+      status: null,
+      value: null,
+      label: 'wholesale',
+    });
+    expect(l.counts).toEqual({ order: 3, form: 1, deal: 2, ga_day: 0 });
+    expect(l.totals.orders.revenue).toEqual([
+      { currency: 'EUR', amount: 100.5, count: 2 },
+      { currency: 'USD', amount: 50, count: 1 },
+    ]);
+    expect(l.totals.deals?.open).toEqual([
+      { currency: 'EUR', amount: 400, count: 1 },
+      { currency: null, amount: 0, count: 1 },
+    ]);
+    expect(l.totals.topPage).toEqual({
+      page: '/gift-guide',
+      currency: 'EUR',
+      revenue: 70,
+      orders: 1,
+    });
+  });
+
+  it('reads the change with its action’s code and its measurement', () => {
+    expect(ledger().entries[0].change).toEqual({
+      id: 's1',
+      actionId: 'a1',
+      actionCode: 'AC-12',
+      title: 'FAQ block on the gift guide',
+      shippedAt: '2026-11-21T10:00:00+00:00',
+      outcome: 'improved',
+      confidence: 'high',
+      effect: 7.3,
+    });
+  });
+
+  it('is null without an answer (no access), and empty for an empty one', () => {
+    expect(parseAiLedger(null)).toBeNull();
+    expect(parseAiLedger('x')).toBeNull();
+    const empty = parseAiLedger({}) as AiLedger;
+    expect(empty.entries).toEqual([]);
+    expect(empty.totals.deals).toBeNull();
+    expect(empty.totals.orders.prev).toBeNull();
+    expect(hasLedgerData(empty)).toBe(false);
+  });
+});
+
+describe('money', () => {
+  it('adds amounts per currency, never across, and counts those without one', () => {
+    expect(
+      sumByCurrency([
+        { currency: 'EUR', amount: 10 },
+        { currency: 'USD', amount: 99 },
+        { currency: 'EUR', amount: 5.5 },
+        { currency: null, amount: 1000 },
+      ]),
+    ).toEqual([
+      { currency: 'EUR', amount: 15.5, count: 2 },
+      { currency: 'USD', amount: 99, count: 1 },
+      { currency: null, amount: 0, count: 1 },
+    ]);
+  });
+
+  it('names the currency most records came in, and its change against the period before', () => {
+    const l = ledger();
+    expect(mainMoney(l.totals.orders.revenue)).toEqual({
+      currency: 'EUR',
+      amount: 100.5,
+      count: 2,
+    });
+    expect(moneyChange(mainMoney(l.totals.orders.revenue), l.totals.orders.prev!.revenue)).toBe(25);
+    // Nothing to compare: no period before, or nothing in that currency then.
+    expect(moneyChange({ currency: 'EUR', amount: 5, count: 1 }, null)).toBeNull();
+    expect(
+      moneyChange({ currency: 'USD', amount: 5, count: 1 }, l.totals.orders.prev!.revenue),
+    ).toBe(null);
+  });
+});
+
+describe('what the tab says', () => {
+  it('counts the snippet’s orders, with the main currency and the rest named', () => {
+    const summary = ledgerSummary(ledger());
+    expect(summary.orders).toEqual({
+      count: 3,
+      money: { currency: 'EUR', amount: 100.5, count: 2 },
+      moreCurrencies: 1,
+      change: 25,
+      via: 'snippet',
+    });
+    expect(summary.forms).toBe(1);
+    // Won deals apart from the orders, never added to them.
+    expect(summary.won).toEqual({ count: 1, money: { currency: 'EUR', amount: 280, count: 1 } });
+    expect(summary.topPage).toBe('/gift-guide');
+  });
+
+  it('counts Analytics’ purchases when the list holds its days, without a currency', () => {
+    const l = parseAiLedger({
+      ...RAW,
+      totals: {
+        ...RAW.totals,
+        orders: { count: 1, revenue: [], prev: null },
+        deals: null,
+        ga: { purchases: 4, revenue: 420.5, prev: { purchases: 2, revenue: 210.25 } },
+      },
+    }) as AiLedger;
+    expect(orderFigures(l)).toEqual({
+      via: 'ga4',
+      count: 4,
+      revenue: [{ currency: null, amount: 420.5, count: 4 }],
+      prevCount: 2,
+      revenueChange: 100,
+    });
+    const summary = ledgerSummary(l);
+    expect(summary.orders).toMatchObject({ count: 4, moreCurrencies: 0, change: 100, via: 'ga4' });
+    expect(summary.won).toBeNull();
+  });
+
+  it('says nothing of a part without records', () => {
+    const l = parseAiLedger({ counts: { form: 2 }, totals: { forms: { count: 2 } } }) as AiLedger;
+    expect(ledgerSummary(l)).toEqual({ orders: null, forms: 2, won: null, topPage: null });
+  });
+});
+
+describe('the list', () => {
+  it('counts every record, past the ones read', () => {
+    const l = ledger();
+    expect(ledgerTotal(l)).toBe(6);
+    expect(isLedgerCapped(l)).toBe(true);
+    expect(filterKindCount(l, 'all')).toBe(6);
+    expect(filterKindCount(l, 'order')).toBe(3);
+    expect(filterKindCount(l, 'deal')).toBe(2);
+  });
+
+  it('keeps a kind, an AI source and a search', () => {
+    const { entries } = ledger();
+    const ids = (f: Parameters<typeof filterLedger>[1]) =>
+      filterLedger(entries, f).map((e) => e.id);
+    expect(ids({ kind: 'all', aiSource: '', search: '' })).toEqual(['o1', 'f1', 'hubspot:101']);
+    expect(ids({ kind: 'form', aiSource: '', search: '' })).toEqual(['f1']);
+    expect(ids({ kind: 'all', aiSource: 'gemini.google.com', search: '' })).toEqual(['f1']);
+    expect(ids({ kind: 'all', aiSource: '', search: 'CORPORATE' })).toEqual(['f1', 'hubspot:101']);
+    // The platform's name, the change's title and its action's code are searched too.
+    expect(ids({ kind: 'all', aiSource: '', search: 'gemini' })).toEqual(['f1']);
+    expect(ids({ kind: 'all', aiSource: '', search: 'faq block' })).toEqual(['o1']);
+    expect(ids({ kind: 'all', aiSource: '', search: 'ac-12' })).toEqual(['o1']);
+  });
+
+  it('files Analytics’ days under orders', () => {
+    const l = parseAiLedger({
+      entries: [order({ id: 'ga4:2026-12-11:chatgpt.com', kind: 'ga_day', source: 'ga4' })],
+      counts: { ga_day: 1, order: 2 },
+    }) as AiLedger;
+    expect(filterLedger(l.entries, { kind: 'order', aiSource: '', search: '' })).toHaveLength(1);
+    expect(filterKindCount(l, 'order')).toBe(3);
+  });
+
+  it('tags a change as the Actions list does: Proven, Measuring, or nothing', () => {
+    const change = ledger().entries[0].change;
+    expect(changeProofTag(change)).toEqual({ kind: 'proven', effect: 7.3 });
+    expect(changeProofTag({ ...change!, outcome: 'pending', confidence: null })).toEqual({
+      kind: 'measuring',
+    });
+    expect(changeProofTag({ ...change!, outcome: 'no_meaningful_change' })).toBeNull();
+    expect(changeProofTag({ ...change!, confidence: 'low' })).toBeNull();
+    expect(changeProofTag(null)).toBeNull();
+  });
+
+  it('adds the ledger’s own No meaningful change, and still nothing for a decline', () => {
+    const change = ledger().entries[0].change!;
+    expect(ledgerProofTag({ ...change, outcome: 'no_meaningful_change' })).toEqual({
+      kind: 'noChange',
+    });
+    // The rest as the Actions list tags them.
+    expect(ledgerProofTag(change)).toEqual({ kind: 'proven', effect: 7.3 });
+    expect(ledgerProofTag({ ...change, outcome: 'pending', confidence: null })).toEqual({
+      kind: 'measuring',
+    });
+    expect(ledgerProofTag({ ...change, outcome: 'declined' })).toBeNull();
+    expect(ledgerProofTag({ ...change, outcome: 'not_measurable' })).toBeNull();
+    expect(ledgerProofTag({ ...change, outcome: null })).toBeNull();
+    expect(ledgerProofTag(null)).toBeNull();
+  });
+});

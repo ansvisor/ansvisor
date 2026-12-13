@@ -9585,6 +9585,16 @@ export type Database = {
           pending: number
         }[]
       }
+      ai_revenue_ledger: {
+        Args: {
+          p_brand_id: string
+          p_deals?: boolean
+          p_limit?: number
+          p_since: string | null
+          p_until: string | null
+        }
+        Returns: Json
+      }
       ai_traffic_merged: {
         Args: {
           p_analytics?: boolean
