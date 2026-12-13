@@ -16291,7 +16291,8 @@
         "order": "注文",
         "form": "フォーム",
         "deal": "案件",
-        "ga_day": "Google Analyticsの日別"
+        "ga_day": "Google Analyticsの日別",
+        "ga_key": "Google Analyticsのキーイベント"
       },
       "ledgerStatuses": {
         "won": "成約",
@@ -16873,6 +16874,7 @@
         "revenueMore": "収益<b>{amount}</b>、ほかに{count, plural, other {#通貨}}",
         "change": "前の期間比<b>{change}</b>",
         "forms": "<b>{count, plural, other {#件のフォーム}}</b>送信",
+        "keyEvents": "Google Analyticsで<b>{count, plural, other {#件のキーイベント}}</b>",
         "won": "<b>{count, plural, other {#件の案件}}を成約</b>",
         "wonMoney": "<b>{count, plural, other {#件の案件}}を成約</b>（{amount}）",
         "topPage": "最も収益の多いページ<b>{page}</b>",
@@ -16883,10 +16885,11 @@
         "ordersTip": "訪問者を最初に送ったAIアシスタントに帰属する注文と予約。トラッキングスニペットとShopifyピクセルから、通貨ごとに別々に集計します。金額付きの注文が1件もない場合は、代わりにGoogle AnalyticsのAIセッションでの購入を、プロパティの通貨で表示します。",
         "ordersCount": "{count, plural, other {#件の注文}}",
         "purchasesCount": "{count, plural, other {#件の購入}}",
+        "keyEventsCount": "{count, plural, other {Google Analyticsのキーイベント#件}}",
         "alsoIn": "ほかに{amounts}",
         "noOrders": "この期間の注文はありません",
         "forms": "フォーム",
-        "formsTip": "AIアシスタントから来た訪問者が送信した登録、デモ依頼、ニュースレターなどのフォーム。トラッキングスニペットが計測します。変化は前の期間との比較です。",
+        "formsTip": "AIアシスタントから来た訪問者が送信した登録、デモ依頼、ニュースレターなどのフォーム。トラッキングスニペットが計測します。期間内にスニペットがコンバージョンを1件も計測しなかった場合は、代わりにGoogle AnalyticsのAIセッションでのキーイベント（購入を除く）を表示します。変化は前の期間との比較です。",
         "noForms": "この期間のフォームはありません",
         "deals": "商談",
         "dealsTip": "最初にAIの回答から来たコンタクトのHubSpot案件。成約案件はクローズ日で、進行中の案件は期間内に作成されまだ進行中のものです。注文には加算しません。",
@@ -16919,7 +16922,7 @@
       },
       "table": {
         "title": "台帳",
-        "info": "注文とフォームはトラッキングスニペットとShopifyピクセルから、案件はHubSpotから取得します。注文は1回だけ数えます。Google Analyticsの購入は、期間内にスニペットが金額付きの注文を1件も計測しなかった場合にのみ、日別・AIプラットフォーム別に表示されます。通貨は合算せず、注文と案件も合算しません。変更：記録より前にそのページで公開された最後の変更です。",
+        "info": "注文とフォームはトラッキングスニペットとShopifyピクセルから、案件はHubSpotから取得します。注文は1回だけ数えます。Google Analyticsの購入は、期間内にスニペットが金額付きの注文を1件も計測しなかった場合にのみ、日別・AIプラットフォーム別に表示されます。その他のキーイベントは、スニペットがコンバージョンを1件も計測しなかった場合にのみ同様に表示されます。通貨は合算せず、注文と案件も合算しません。変更：記録より前にそのページで公開された最後の変更です。",
         "search": "ページや記録を検索",
         "allSources": "すべてのAIソース",
         "kinds": {
@@ -16943,6 +16946,7 @@
           "form": "フォーム・{name}",
           "deal": "案件・{status, select, won {成約} open {進行中} lost {失注} other {不明}}",
           "gaDay": "GA4・{count, plural, other {#件の購入}}",
+          "gaKeys": "GA4・{count, plural, other {#件のキーイベント}}",
           "goals": {
             "signup": "登録",
             "demo": "デモ依頼",
@@ -16963,8 +16967,8 @@
         "conversionsOff": "AI経由の訪問のコンバージョン計測はオフです。注文とフォームを数えるにはオンにしてください。",
         "turnOn": "ブランド設定でオンにする",
         "askManager": "管理者とマネージャーがブランド設定でオンにします。",
-        "gaOn": "Google Analyticsは接続済みです。トラッキングスニペットが金額付きの注文を計測していない場合、AIセッションでの購入が日別に表示されます。",
-        "gaOff": "Google Analyticsはこのブランドでまだ準備ができていません。準備ができるとAIセッションでの購入が表示されます。",
+        "gaOn": "Google Analyticsは接続済みです。トラッキングスニペットが金額付きの注文を計測していない場合はAIセッションでの購入が、コンバージョンを1件も計測していない場合はその他のキーイベントが日別に表示されます。",
+        "gaOff": "Google Analyticsはこのブランドでまだ準備ができていません。準備ができるとAIセッションでの購入とキーイベントが表示されます。",
         "hubspotOn": "HubSpotは接続済みです。AI経由の訪問者の案件は、作成・成約されると表示されます。",
         "hubspotOff": "HubSpotが接続されていません。接続すると、AI経由の訪問者の案件が表示されます。",
         "hubspotLocked": "HubSpotの案件は{plan}で利用できます。",

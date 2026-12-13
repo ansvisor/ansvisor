@@ -46,6 +46,7 @@ import {
   LEDGER_FILTER_KINDS,
   filterKindCount,
   filterLedger,
+  formFigures,
   hasLedgerData,
   isLedgerCapped,
   ledgerProofTag,
@@ -81,7 +82,9 @@ import { useRangeReady } from './_range-ready';
  * "Ask why in Chat"; three cards (orders, forms, HubSpot deals); the strip
  * from visibility to revenue; and the ledger itself, every order, form and
  * deal with the last change shipped on its page. The two cards that were the
- * tab stay below it, as they were.
+ * tab stay below it, as they were. Without a conversion from the snippet in
+ * the range, Google Analytics' key events from AI sessions fill the forms'
+ * place, one row per day and AI platform (00614).
  *
  * The rules are lib/ai-ledger.ts's: currencies are never added together and
  * orders never with deals, so there is no "total revenue". Every plan sees
@@ -105,6 +108,7 @@ const KIND_DOT: Record<LedgerEntry['kind'], string> = {
   order: 'bg-emerald-600 dark:bg-emerald-400',
   ga_day: 'bg-emerald-600 dark:bg-emerald-400',
   form: 'bg-sky-600 dark:bg-sky-400',
+  ga_key: 'bg-sky-600 dark:bg-sky-400',
   deal: 'bg-amber-600 dark:bg-amber-400',
 };
 
@@ -243,6 +247,7 @@ type SummaryFact = {
     | 'revenueMore'
     | 'change'
     | 'forms'
+    | 'keyEvents'
     | 'won'
     | 'wonMoney'
     | 'topPage';
@@ -272,6 +277,7 @@ export function summaryFacts(ledger: AiLedger, locale: string): SummaryFact[] {
     }
   }
   if (s.forms) facts.push({ key: 'forms', values: { count: s.forms } });
+  if (s.keyEvents) facts.push({ key: 'keyEvents', values: { count: s.keyEvents } });
   if (s.won) {
     facts.push(
       s.won.money
@@ -285,9 +291,10 @@ export function summaryFacts(ledger: AiLedger, locale: string): SummaryFact[] {
 
 /**
  * The tab's sentence, on the dark card the other summary strips sit on: the
- * orders and their revenue against the period before, the forms, the deals
- * won and the page orders brought the most revenue to. "Ask why in Chat"
- * puts the question and the sentence in Chat's box, unsent.
+ * orders and their revenue against the period before, the forms (or
+ * Analytics' key events), the deals won and the page orders brought the
+ * most revenue to. "Ask why in Chat" puts the question and the sentence in
+ * Chat's box, unsent.
  */
 function LedgerSummaryLine({ ledger }: { ledger: AiLedger }) {
   const t = useTranslations('traffic.ledger.summary');
@@ -350,8 +357,9 @@ function LedgerKpis({ ledger }: { ledger: AiLedger }) {
       ? t('kpis.purchasesCount', { count: orders.count })
       : t('kpis.ordersCount', { count: orders.count });
 
-  const forms = ledger.totals.forms;
-  const goals = forms.goals
+  // The snippet's forms by goal, or Google Analytics' key events in their place.
+  const forms = formFigures(ledger);
+  const goals = ledger.totals.forms.goals
     .slice(0, 3)
     .map((g) => tGoals(formGoalOf(g.goal), { count: g.count }))
     .join(' · ');
@@ -382,9 +390,17 @@ function LedgerKpis({ ledger }: { ledger: AiLedger }) {
         tooltip={t('kpis.formsTip')}
         icon={FileText}
         value={formatNumber(forms.count)}
-        delta={forms.prev === null ? null : upIsGood(forms.count - forms.prev, { locale })}
-        sub={forms.count === 0 ? t('kpis.noForms') : goals}
-        footer={<SourceFoot>{t('sources.snippet')}</SourceFoot>}
+        delta={
+          forms.prevCount === null ? null : upIsGood(forms.count - forms.prevCount, { locale })
+        }
+        sub={
+          forms.via === 'ga4'
+            ? t('kpis.keyEventsCount', { count: forms.count })
+            : forms.count === 0
+              ? t('kpis.noForms')
+              : goals
+        }
+        footer={<SourceFoot>{t(`sources.${forms.via}`)}</SourceFoot>}
       />
       <DealsCard
         ledger={ledger}
@@ -494,7 +510,7 @@ function ScoreToRevenue({
   const main = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
   const currencies = orders.revenue.filter((m) => m.currency !== null).length;
   const visits = summary?.totalVisits ?? null;
-  const conversions = orders.count + ledger.totals.forms.count;
+  const conversions = orders.count + formFigures(ledger).count;
   const topPlatforms = [...(summary?.platformBreakdown ?? [])]
     .sort((a, b) => b.visits - a.visits)
     .slice(0, 2)
@@ -582,7 +598,10 @@ function ScoreToRevenue({
 
 // ─── The ledger ───────────────────────────────────────────────────────────────
 
-/** What a record is: an order or a booking, a form with its name, a deal with its stage, a day of GA4. */
+/**
+ * What a record is: an order or a booking, a form with its name, a deal with
+ * its stage, or a day of GA4's purchases or key events.
+ */
 function RecordLabel({ entry }: { entry: LedgerEntry }) {
   const t = useTranslations('traffic.ledger.table.record');
   let text: string;
@@ -590,6 +609,7 @@ function RecordLabel({ entry }: { entry: LedgerEntry }) {
   else if (entry.kind === 'form')
     text = t('form', { name: entry.label ?? t(`goals.${formGoalOf(entry.goal)}`) });
   else if (entry.kind === 'deal') text = t('deal', { status: entry.status ?? 'other' });
+  else if (entry.kind === 'ga_key') text = t('gaKeys', { count: entry.keyEvents ?? 0 });
   else text = t('gaDay', { count: entry.purchases ?? 0 });
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
@@ -645,7 +665,7 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
   const thisYear = at.getUTCFullYear() === new Date().getUTCFullYear();
   // Analytics' days and HubSpot's deals are dates; the snippet's records have their time.
   const when =
-    entry.kind === 'ga_day' || entry.kind === 'deal'
+    entry.kind === 'ga_day' || entry.kind === 'ga_key' || entry.kind === 'deal'
       ? format.dateTime(at, {
           month: 'short',
           day: 'numeric',

@@ -20,7 +20,13 @@ import {
   mixedCurrencyValue,
   snippetDemandValue,
 } from './__fixtures__/traffic-ai-value';
-import { emptyLedger, fullLedger, ledgerChange, ledgerEntry } from './__fixtures__/ai-ledger';
+import {
+  emptyLedger,
+  fullLedger,
+  gaKeysLedger,
+  ledgerChange,
+  ledgerEntry,
+} from './__fixtures__/ai-ledger';
 
 /**
  * AT-015: the AI Traffic page as files. Every section as a table with the
@@ -847,6 +853,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
       'Amount',
       'Currency',
       'Purchases',
+      'Key events',
       'Source',
       'Action',
       'Change on the page',
@@ -863,6 +870,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         120.5,
         'EUR',
         null,
+        null,
         'Tracking snippet',
         'AC-03',
         'Add a comparison table',
@@ -878,6 +886,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         40,
         'USD',
         null,
+        null,
         'Shopify pixel',
         'AC-03',
         'Add a comparison table',
@@ -890,6 +899,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         null,
         'Gemini',
         '/demo',
+        null,
         null,
         null,
         null,
@@ -908,6 +918,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         5000,
         'EUR',
         null,
+        null,
         'HubSpot',
         null,
         null,
@@ -922,6 +933,7 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         '/enterprise',
         9000,
         'EUR',
+        null,
         null,
         'HubSpot',
         null,
@@ -946,10 +958,10 @@ describe('trafficTable: Revenue ledger (00612)', () => {
           purchases: 4,
         }),
       ],
-      counts: { order: 0, form: 0, deal: 0, ga_day: 1 },
+      counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 0 },
     });
     const [row] = trafficTable('ledger', data({ ledger }), label).rows;
-    expect(row.slice(0, 10)).toEqual([
+    expect(row.slice(0, 11)).toEqual([
       '2026-12-10',
       'Google Analytics day',
       null,
@@ -959,7 +971,46 @@ describe('trafficTable: Revenue ledger (00612)', () => {
       310,
       null,
       4,
+      null,
       'Google Analytics',
+    ]);
+  });
+
+  it("writes Analytics' key-event days as whole days, with their count and no amount (00614)", () => {
+    const { rows } = trafficTable('ledger', data({ ledger: gaKeysLedger() }), label);
+    expect(rows).toEqual([
+      [
+        '2026-12-10',
+        'Google Analytics key events',
+        null,
+        null,
+        'ChatGPT',
+        null,
+        null,
+        null,
+        null,
+        3,
+        'Google Analytics',
+        null,
+        null,
+        null,
+      ],
+      [
+        '2026-12-09',
+        'Google Analytics key events',
+        null,
+        null,
+        'Perplexity',
+        null,
+        null,
+        null,
+        null,
+        2,
+        'Google Analytics',
+        null,
+        null,
+        null,
+      ],
     ]);
   });
 
@@ -970,14 +1021,14 @@ describe('trafficTable: Revenue ledger (00612)', () => {
         { ...first, change: ledgerChange({ outcome: 'no_meaningful_change', effect: 0.4 }) },
         { ...second, change: ledgerChange({ outcome: 'declined', effect: -3 }) },
       ],
-      counts: { order: 2, form: 0, deal: 0, ga_day: 0 },
+      counts: { order: 2, form: 0, deal: 0, ga_day: 0, ga_key: 0 },
     });
     const { rows } = trafficTable('ledger', data({ ledger }), label);
     expect(rows.map((row) => row.at(-1))).toEqual(['No meaningful change', null]);
   });
 
   it('says when the range holds more records than the export read, in the page’s number format', () => {
-    const ledger = fullLedger({ counts: { order: 2000, form: 1, deal: 2, ga_day: 0 } });
+    const ledger = fullLedger({ counts: { order: 2000, form: 1, deal: 2, ga_day: 0, ga_key: 0 } });
     const { rows } = trafficTable('ledger', data({ ledger }), label);
     expect(rows.at(-1)?.[0]).toBe('Only the newest 5 of 2,003 records');
     expect(

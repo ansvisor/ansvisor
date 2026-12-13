@@ -4,8 +4,9 @@
  * its page. The orders and forms are the tracking snippet's and the Shopify
  * pixel's (00286); Google Analytics' AI purchases join by day and platform
  * only when neither credited an order with a value in the range, so an
- * order is counted once; HubSpot's AI-sourced deals come with the plan's
- * crm_integrations (00520).
+ * order is counted once, and its other key events (00614) only when neither
+ * counted a conversion at all; HubSpot's AI-sourced deals come with the
+ * plan's crm_integrations (00520).
  *
  * Currencies are never added together, and orders never with deals: every
  * total here is per currency, and the tab shows them apart. Each sentence it
@@ -26,8 +27,11 @@ export const LEDGER_LIMIT = 500;
 /** The records an export reads at most: the function's own cap. */
 export const LEDGER_EXPORT_LIMIT = 2000;
 
-export const LEDGER_KINDS = ['order', 'form', 'deal', 'ga_day'] as const;
-/** An order or a form (the snippet, the pixel), a HubSpot deal, or Analytics' purchases of a day. */
+export const LEDGER_KINDS = ['order', 'form', 'deal', 'ga_day', 'ga_key'] as const;
+/**
+ * An order or a form (the snippet, the pixel), a HubSpot deal, or a day of
+ * Analytics' purchases (ga_day) or of its other key events (ga_key, 00614).
+ */
 export type LedgerKind = (typeof LEDGER_KINDS)[number];
 
 export const LEDGER_SOURCES = ['shopify', 'snippet', 'ga4', 'hubspot'] as const;
@@ -76,6 +80,8 @@ export interface LedgerEntry {
   label: string | null;
   /** Analytics' purchases that day, for a ga_day. */
   purchases: number | null;
+  /** Analytics' key events that day less its purchases, for a ga_key. */
+  keyEvents: number | null;
   change: LedgerChange | null;
 }
 
@@ -114,6 +120,13 @@ export interface LedgerTotals {
     revenue: number;
     prev: { purchases: number; revenue: number } | null;
   } | null;
+  /**
+   * Google Analytics' key events from AI sessions less its purchases, when
+   * the list holds them: only when the snippet and the pixel counted no
+   * conversion in the range (00614). The period before is null when
+   * Analytics doesn't cover all of it.
+   */
+  gaKeys: { keyEvents: number; prev: number | null } | null;
   /** The landing page orders brought the most revenue to. */
   topPage: { page: string; currency: string | null; revenue: number; orders: number } | null;
 }
@@ -187,6 +200,7 @@ function entryOf(r: Record<string, unknown>): LedgerEntry | null {
     goal: str(r.goal),
     label: str(r.label),
     purchases: maybeNum(r.purchases),
+    keyEvents: maybeNum(r.key_events),
     change: changeOf(r.change),
   };
 }
@@ -202,6 +216,7 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
   const deals = isRecord(totals.deals) ? totals.deals : null;
   const ga = isRecord(totals.ga) ? totals.ga : null;
   const gaPrev = ga && isRecord(ga.prev) ? ga.prev : null;
+  const gaKeys = isRecord(totals.ga_keys) ? totals.ga_keys : null;
   const top = isRecord(totals.top_page) ? totals.top_page : null;
   return {
     entries: list(raw.entries)
@@ -212,6 +227,7 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
       form: num(counts.form),
       deal: num(counts.deal),
       ga_day: num(counts.ga_day),
+      ga_key: num(counts.ga_key),
     },
     sources: list(raw.sources)
       .map((s) => ({ source: String(s.source ?? ''), count: num(s.count) }))
@@ -250,6 +266,7 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
               : null,
           }
         : null,
+      gaKeys: gaKeys ? { keyEvents: num(gaKeys.key_events), prev: maybeNum(gaKeys.prev) } : null,
       topPage:
         top && str(top.page)
           ? {
@@ -344,6 +361,25 @@ export function orderFigures(ledger: AiLedger): OrderFigures {
   };
 }
 
+/**
+ * The forms the tab's second card and sentence count: the snippet's, or
+ * Google Analytics' key events beyond its purchases when the list holds
+ * them (00614). Those are listed only when the snippet counted no
+ * conversion in the range, so the two never add up the same visit twice.
+ */
+export interface FormFigures {
+  via: 'snippet' | 'ga4';
+  count: number;
+  /** The count before; null when there is nothing to compare with. */
+  prevCount: number | null;
+}
+
+export function formFigures(ledger: AiLedger): FormFigures {
+  const { gaKeys, forms } = ledger.totals;
+  if (gaKeys) return { via: 'ga4', count: gaKeys.keyEvents, prevCount: gaKeys.prev };
+  return { via: 'snippet', count: forms.count, prevCount: forms.prev };
+}
+
 /** Every record in the range, past the limit read. */
 export function ledgerTotal(ledger: AiLedger): number {
   return LEDGER_KINDS.reduce((sum, kind) => sum + ledger.counts[kind], 0);
@@ -362,8 +398,8 @@ export function hasLedgerData(ledger: AiLedger): boolean {
 /**
  * The parts of the tab's summary sentence, each null when there is nothing
  * to say: the orders (with the main currency's revenue and its change), the
- * forms, the won deals (with their main currency's amount) and the page
- * orders brought the most revenue to.
+ * forms or Analytics' key events, the won deals (with their main currency's
+ * amount) and the page orders brought the most revenue to.
  */
 export interface LedgerSummary {
   orders: {
@@ -374,13 +410,17 @@ export interface LedgerSummary {
     change: number | null;
     via: OrderFigures['via'];
   } | null;
+  /** The snippet's forms. */
   forms: number | null;
+  /** Google Analytics' key events beyond purchases, in place of the forms (00614). */
+  keyEvents: number | null;
   won: { count: number; money: Money | null } | null;
   topPage: string | null;
 }
 
 export function ledgerSummary(ledger: AiLedger): LedgerSummary {
   const orders = orderFigures(ledger);
+  const forms = formFigures(ledger);
   // Analytics' revenue is one amount without a currency; the snippet's, one per currency.
   const money = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
   const currencies = orders.revenue.filter((m) => m.currency !== null).length;
@@ -396,7 +436,8 @@ export function ledgerSummary(ledger: AiLedger): LedgerSummary {
             via: orders.via,
           }
         : null,
-    forms: ledger.totals.forms.count > 0 ? ledger.totals.forms.count : null,
+    forms: forms.via === 'snippet' && forms.count > 0 ? forms.count : null,
+    keyEvents: forms.via === 'ga4' && forms.count > 0 ? forms.count : null,
     won:
       deals && deals.wonCount > 0 ? { count: deals.wonCount, money: mainMoney(deals.won) } : null,
     topPage: ledger.totals.topPage?.page ?? null,
@@ -405,17 +446,18 @@ export function ledgerSummary(ledger: AiLedger): LedgerSummary {
 
 // ─── The list ─────────────────────────────────────────────────────────────────
 
-/** The list's kind chips: Analytics' days are orders. */
+/** The list's kind chips: Analytics' purchase days are orders, its key-event days forms. */
 export const LEDGER_FILTER_KINDS = ['all', 'order', 'form', 'deal'] as const;
 export type LedgerFilterKind = (typeof LEDGER_FILTER_KINDS)[number];
 
 const filterKindOf = (kind: LedgerKind): Exclude<LedgerFilterKind, 'all'> =>
-  kind === 'ga_day' ? 'order' : kind;
+  kind === 'ga_day' ? 'order' : kind === 'ga_key' ? 'form' : kind;
 
 /** A chip's count: every record of its kinds in the range, past the limit read. */
 export function filterKindCount(ledger: AiLedger, kind: LedgerFilterKind): number {
   if (kind === 'all') return ledgerTotal(ledger);
   if (kind === 'order') return ledger.counts.order + ledger.counts.ga_day;
+  if (kind === 'form') return ledger.counts.form + ledger.counts.ga_key;
   return ledger.counts[kind];
 }
 

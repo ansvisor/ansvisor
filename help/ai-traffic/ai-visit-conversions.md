@@ -1,11 +1,11 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-01
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -53,9 +53,9 @@ Every order, form and deal is listed on the **Revenue ledger** tab.
 The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:
 
 - A sentence that sums it up, with **Ask why in Chat**.
-- **AI orders**, each currency on its own; **Forms**, by type; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.
+- **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.
 - A strip from your AI visibility score to AI visits, orders and forms, and order revenue.
-- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.
+- The ledger: every record, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.
 
 Filter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.
 
@@ -65,9 +65,16 @@ Filter it by kind and AI source, or search it. Its Excel and CSV buttons export 
 
 - Currencies are never added together, and orders are never added to deals.
 - An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.
+- A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
 - Open deals' amounts are gray: they aren't revenue yet.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.
 - With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot.
+
+## Google Analytics key events in the ledger
+
+With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
+
+They're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them.
 
 ## Ask Chat
 

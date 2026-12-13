@@ -3,6 +3,7 @@ import {
   changeProofTag,
   filterKindCount,
   filterLedger,
+  formFigures,
   hasLedgerData,
   isLedgerCapped,
   ledgerProofTag,
@@ -20,7 +21,8 @@ import {
  * AI Traffic › Revenue ledger (00612): the function's answer as the tab
  * reads it, and its rules: currencies never added together, orders never
  * with deals, Analytics' purchases only when the snippet counted no order
- * with a value.
+ * with a value, and its other key events (00614) only when it counted no
+ * conversion at all.
  */
 
 const order = (over: Record<string, unknown> = {}) => ({
@@ -122,7 +124,10 @@ describe('parseAiLedger', () => {
       value: null,
       label: 'wholesale',
     });
-    expect(l.counts).toEqual({ order: 3, form: 1, deal: 2, ga_day: 0 });
+    expect(l.counts).toEqual({ order: 3, form: 1, deal: 2, ga_day: 0, ga_key: 0 });
+    // A 00612 answer has no key events: none read.
+    expect(l.totals.gaKeys).toBeNull();
+    expect(l.entries.every((e) => e.keyEvents === null)).toBe(true);
     expect(l.totals.orders.revenue).toEqual([
       { currency: 'EUR', amount: 100.5, count: 2 },
       { currency: 'USD', amount: 50, count: 1 },
@@ -235,7 +240,118 @@ describe('what the tab says', () => {
 
   it('says nothing of a part without records', () => {
     const l = parseAiLedger({ counts: { form: 2 }, totals: { forms: { count: 2 } } }) as AiLedger;
-    expect(ledgerSummary(l)).toEqual({ orders: null, forms: 2, won: null, topPage: null });
+    expect(ledgerSummary(l)).toEqual({
+      orders: null,
+      forms: 2,
+      keyEvents: null,
+      won: null,
+      topPage: null,
+    });
+  });
+});
+
+describe('Google Analytics key events (00614)', () => {
+  const KEYS = {
+    entries: [
+      order({
+        id: 'ga4-key:2026-12-11:chatgpt.com',
+        occurred_at: '2026-12-11T00:00:00+00:00',
+        kind: 'ga_key',
+        source: 'ga4',
+        landing: null,
+        value: null,
+        currency: null,
+        goal: null,
+        key_events: 3,
+      }),
+      order({
+        id: 'ga4:2026-12-11:chatgpt.com',
+        occurred_at: '2026-12-11T00:00:00+00:00',
+        kind: 'ga_day',
+        source: 'ga4',
+        landing: null,
+        value: 120,
+        currency: null,
+        goal: null,
+        purchases: 2,
+      }),
+    ],
+    counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 1 },
+    sources: [{ source: 'chatgpt.com', count: 2 }],
+    totals: {
+      orders: { count: 0, revenue: [], prev: null },
+      forms: { count: 0, goals: [], prev: null },
+      deals: null,
+      ga: { purchases: 2, revenue: 120, prev: null },
+      ga_keys: { key_events: '3', prev: 1 },
+      top_page: null,
+    },
+  };
+  const keys = () => parseAiLedger(KEYS) as AiLedger;
+
+  it('reads a day of key events: its count, Google Analytics as its source, no amount', () => {
+    const [day] = keys().entries;
+    expect(day).toMatchObject({
+      kind: 'ga_key',
+      source: 'ga4',
+      keyEvents: 3,
+      purchases: null,
+      value: null,
+      currency: null,
+      landing: null,
+    });
+    expect(keys().entries[1]).toMatchObject({ kind: 'ga_day', purchases: 2, keyEvents: null });
+    expect(keys().counts.ga_key).toBe(1);
+    expect(keys().totals.gaKeys).toEqual({ keyEvents: 3, prev: 1 });
+  });
+
+  it('has no period before when Analytics doesn’t cover it', () => {
+    const l = parseAiLedger({
+      ...KEYS,
+      totals: { ...KEYS.totals, ga_keys: { key_events: 3, prev: null } },
+    }) as AiLedger;
+    expect(l.totals.gaKeys).toEqual({ keyEvents: 3, prev: null });
+    expect(formFigures(l).prevCount).toBeNull();
+  });
+
+  it('counts the key events in the forms’ place, against the period before', () => {
+    expect(formFigures(keys())).toEqual({ via: 'ga4', count: 3, prevCount: 1 });
+    // The snippet's forms otherwise.
+    expect(formFigures(ledger())).toEqual({ via: 'snippet', count: 1, prevCount: 0 });
+  });
+
+  it('says the key events apart from the forms, next to Analytics’ purchases', () => {
+    const summary = ledgerSummary(keys());
+    expect(summary.forms).toBeNull();
+    expect(summary.keyEvents).toBe(3);
+    expect(summary.orders).toMatchObject({ count: 2, via: 'ga4' });
+    expect(ledgerSummary(ledger()).keyEvents).toBeNull();
+    // Listed but none in the range: nothing to say.
+    const none = parseAiLedger({
+      ...KEYS,
+      entries: [],
+      counts: {},
+      totals: { ...KEYS.totals, ga: null, ga_keys: { key_events: 0, prev: 2 } },
+    }) as AiLedger;
+    expect(ledgerSummary(none)).toMatchObject({ forms: null, keyEvents: null });
+    expect(formFigures(none)).toEqual({ via: 'ga4', count: 0, prevCount: 2 });
+  });
+
+  it('files the key-event days under forms, and counts them in every total', () => {
+    const l = keys();
+    expect(ledgerTotal(l)).toBe(2);
+    expect(hasLedgerData(l)).toBe(true);
+    expect(isLedgerCapped(l)).toBe(false);
+    expect(filterKindCount(l, 'form')).toBe(1);
+    expect(filterKindCount(l, 'order')).toBe(1);
+    const ids = (kind: 'form' | 'order') =>
+      filterLedger(l.entries, { kind, aiSource: '', search: '' }).map((e) => e.id);
+    expect(ids('form')).toEqual(['ga4-key:2026-12-11:chatgpt.com']);
+    expect(ids('order')).toEqual(['ga4:2026-12-11:chatgpt.com']);
+    // A range with nothing but key events has data.
+    expect(hasLedgerData(parseAiLedger({ counts: { ga_key: 4 }, totals: {} }) as AiLedger)).toBe(
+      true,
+    );
   });
 });
 
