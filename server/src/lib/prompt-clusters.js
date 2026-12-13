@@ -20,11 +20,12 @@
 import { createHash } from 'node:crypto';
 import { generateObject } from 'ai';
 import { z } from 'zod';
-import { resolveModel } from './ai-provider.js';
+import { DEFAULT_MODEL, getAvailableProviders, resolveModel } from './ai-provider.js';
 import { getLanguageName } from './languages.js';
 import supabaseAdmin from '../config/supabase.js';
 import { chunkIds, selectInChunks } from './chunked-in.js';
 import { logger } from './logger.js';
+import { objectOptions } from './structured-output.js';
 
 const FANOUT_WINDOW_DAYS = 30;
 const FANOUT_MIN_ANSWERS = 2;
@@ -146,6 +147,59 @@ async function inBatches(items, fn) {
 
 // ─── Model calls ─────────────────────────────────────────────────────────────
 
+/**
+ * The model that groups prompts and judges queries when PROMPT_CLUSTER_MODEL
+ * is unset, on a server with an Anthropic key: Claude Haiku 5.5, as sentiment
+ * (sentiment.js). Both run after every tracking job, so the cheaper model
+ * matters; a server without the key runs the default model, as before.
+ */
+export const CLUSTER_CLAUDE = 'anthropic/claude-haiku-5-5';
+
+/**
+ * The most a Claude call may answer with (structured-output.js): its thinking
+ * counts toward it, and a large topic's clusters or 100 query decisions run to
+ * a few thousand tokens.
+ */
+const CLUSTER_MAX_TOKENS = 16_000;
+
+/**
+ * The models a call tries, in turn: PROMPT_CLUSTER_MODEL, else Claude Haiku
+ * with an Anthropic key; then the default (DEFAULT_SUGGESTION_MODEL, else
+ * ai-provider's), so a failing model doesn't stop clustering until someone
+ * finds the setting.
+ */
+export function clusterModelIds(available = getAvailableProviders()) {
+  const fallback = process.env.DEFAULT_SUGGESTION_MODEL || DEFAULT_MODEL;
+  const first =
+    process.env.PROMPT_CLUSTER_MODEL ||
+    (available.includes('anthropic') ? CLUSTER_CLAUDE : fallback);
+  return [...new Set([first, fallback])];
+}
+
+/** generateObject on each of clusterModelIds in turn, until one answers. */
+async function generateClusterObject(schema, request) {
+  const models = clusterModelIds();
+  let lastError;
+  for (const [i, modelId] of models.entries()) {
+    try {
+      return await generateObject({
+        model: resolveModel(modelId),
+        ...objectOptions(modelId, schema, { maxOutputTokens: CLUSTER_MAX_TOKENS }),
+        ...request,
+      });
+    } catch (err) {
+      lastError = err;
+      if (i < models.length - 1) {
+        logger.warn(
+          { err, model: modelId },
+          '[clusters] model failed, falling back to the default',
+        );
+      }
+    }
+  }
+  throw lastError;
+}
+
 const clusterSchema = z.object({
   clusters: z.array(
     z.object({
@@ -177,9 +231,7 @@ Rules:
 
 export async function clusterScope(brand, topicName, prompts) {
   if (prompts.length === 1) return normalizeClusters(prompts, []);
-  const { object } = await generateObject({
-    model: resolveModel(process.env.PROMPT_CLUSTER_MODEL),
-    schema: clusterSchema,
+  const { object } = await generateClusterObject(clusterSchema, {
     system: CLUSTER_SYSTEM_PROMPT,
     prompt: `Brand: ${brand.name}
 Industry: ${brand.industry || 'Not specified'}
@@ -212,9 +264,7 @@ Queries that look up a competitor's or another vendor's product for the same nee
 Return one decision per query, referring to it by its bracketed index.`;
 
 export async function judgeQueries(brand, cluster, prompts, queries) {
-  const { object } = await generateObject({
-    model: resolveModel(process.env.PROMPT_CLUSTER_MODEL),
-    schema: judgeSchema,
+  const { object } = await generateClusterObject(judgeSchema, {
     system: JUDGE_SYSTEM_PROMPT,
     prompt: `Brand: ${brand.name}
 Industry: ${brand.industry || 'Not specified'}

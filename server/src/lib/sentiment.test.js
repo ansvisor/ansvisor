@@ -4,10 +4,17 @@ import { z } from 'zod';
 const generateObject = vi.fn();
 const resolveModel = vi.fn();
 const decide = vi.fn();
-/** The providers with a key, as getAvailableProviders answers. */
-let available = ['openai', 'anthropic', 'google', 'openrouter'];
+/**
+ * The providers with a key, as getAvailableProviders answers: no Anthropic
+ * key, so Gemini is the default (the Claude Haiku cases add it).
+ */
+let available = ['openai', 'google', 'openrouter'];
 
-vi.mock('ai', () => ({ generateObject: (...args) => generateObject(...args) }));
+// The real schema helpers: Claude's structured output builds its schema with them.
+vi.mock('ai', async (importOriginal) => ({
+  ...(await importOriginal()),
+  generateObject: (...args) => generateObject(...args),
+}));
 vi.mock('./ai-provider.js', () => ({
   resolveModel: (...args) => resolveModel(...args),
   getAvailableProviders: () => available,
@@ -51,7 +58,7 @@ describe('analyzeSentimentAI', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
-    available = ['openai', 'anthropic', 'google', 'openrouter'];
+    available = ['openai', 'google', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     delete process.env.OPENROUTER_API_KEY;
   });
@@ -103,10 +110,46 @@ describe('analyzeSentimentAI', () => {
     });
 
     generateObject.mockClear();
-    process.env.SENTIMENT_MODEL = 'anthropic/claude-haiku-4-5';
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5';
     await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
 
     expect(generateObject.mock.calls[0][0]).not.toHaveProperty('providerOptions');
+  });
+
+  it('runs on Claude Haiku where the server has an Anthropic key', async () => {
+    available = ['openai', 'anthropic', 'google', 'openrouter'];
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.9, reason: 'Recommended first' },
+    });
+
+    const result = await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
+
+    expect(resolveModel.mock.calls.map(([model]) => model)).toEqual(['anthropic/claude-haiku-5-5']);
+    // Claude's structured output and a token limit, not Gemini's thinking setting.
+    const call = generateObject.mock.calls[0][0];
+    expect(call.providerOptions).toEqual({ anthropic: { structuredOutputMode: 'outputFormat' } });
+    expect(call.maxOutputTokens).toBe(8000);
+    expect(result).toEqual({ sentiment: 'positive', confidence: 0.9, reason: 'Recommended first' });
+  });
+
+  it('falls back to Gemini when Claude Haiku fails', async () => {
+    available = ['openai', 'anthropic', 'google', 'openrouter'];
+    generateObject
+      .mockRejectedValueOnce(Object.assign(new Error('Overloaded'), { statusCode: 529 }))
+      .mockResolvedValueOnce({
+        object: { sentiment: 'negative', confidence: 0.7, reason: 'Called overpriced' },
+      });
+
+    const result = await analyzeSentimentAI('Acme Coffee is overpriced.', 'Acme Coffee');
+
+    expect(resolveModel.mock.calls.map(([model]) => model)).toEqual([
+      'anthropic/claude-haiku-5-5',
+      'google/gemini-3-flash-preview',
+    ]);
+    expect(generateObject.mock.calls[1][0].providerOptions).toEqual({
+      google: { thinkingConfig: { thinkingLevel: 'low' } },
+    });
+    expect(result.sentiment).toBe('negative');
   });
 
   it("doesn't call another model when SENTIMENT_MODEL answers", async () => {
@@ -262,7 +305,7 @@ describe('analyzeSentimentAI with the decision model', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
-    available = ['openai', 'anthropic', 'google', 'openrouter'];
+    available = ['openai', 'google', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     process.env.OPENROUTER_API_KEY = 'test-key';
   });
@@ -322,7 +365,7 @@ describe('analyzeSentimentStrict', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
-    available = ['openai', 'anthropic', 'google', 'openrouter'];
+    available = ['openai', 'google', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     process.env.OPENROUTER_API_KEY = 'test-key';
   });
@@ -472,17 +515,22 @@ describe('sentimentChatModel', () => {
     expect(sentimentChatModel(['google', 'openrouter'])).toBe('google/gemini-3-flash-preview');
   });
 
+  it('is Claude Haiku where Anthropic has a key, unless SENTIMENT_MODEL says otherwise', () => {
+    expect(sentimentChatModel(['anthropic', 'google'])).toBe('anthropic/claude-haiku-5-5');
+    expect(sentimentChatModel(['anthropic', 'openrouter'])).toBe('anthropic/claude-haiku-5-5');
+    process.env.SENTIMENT_MODEL = 'google/gemini-3-flash-preview';
+    expect(sentimentChatModel(['anthropic', 'google'])).toBe('google/gemini-3-flash-preview');
+  });
+
   it('reaches the same OpenAI or Google model through OpenRouter when only it has a key', () => {
-    expect(sentimentChatModel(['anthropic', 'openrouter'])).toBe(
-      'openrouter/google/gemini-3-flash-preview',
-    );
+    expect(sentimentChatModel(['openrouter'])).toBe('openrouter/google/gemini-3-flash-preview');
     process.env.SENTIMENT_MODEL = 'openai/gpt-5';
     expect(sentimentChatModel(['openrouter'])).toBe('openrouter/openai/gpt-5');
   });
 
   it('leaves the model as it is with neither key, and any other provider’s model', () => {
     // resolveModel then says the provider isn't configured, which is the reason kept.
-    expect(sentimentChatModel(['anthropic'])).toBe('google/gemini-3-flash-preview');
+    expect(sentimentChatModel([])).toBe('google/gemini-3-flash-preview');
     process.env.SENTIMENT_MODEL = 'anthropic/claude-haiku-4-5';
     expect(sentimentChatModel(['openrouter'])).toBe('anthropic/claude-haiku-4-5');
     process.env.SENTIMENT_MODEL = 'openrouter/anthropic/claude-haiku-4.5';
@@ -501,7 +549,7 @@ describe('sentimentChatModel', () => {
 
     expect(resolveModel).toHaveBeenCalledWith('openrouter/google/gemini-3-flash-preview');
     expect(result.sentiment).toBe('positive');
-    available = ['openai', 'anthropic', 'google', 'openrouter'];
+    available = ['openai', 'google', 'openrouter'];
   });
 });
 
@@ -531,6 +579,19 @@ describe('sentimentChatModels', () => {
     expect(sentimentChatModels(['openrouter'])).toEqual([
       'openrouter/openai/gpt-5-mini',
       'openrouter/google/gemini-3-flash-preview',
+    ]);
+  });
+
+  it('tries Claude Haiku, then Gemini, with an Anthropic key', () => {
+    expect(sentimentChatModels(['anthropic', 'google'])).toEqual([
+      'anthropic/claude-haiku-5-5',
+      'google/gemini-3-flash-preview',
+    ]);
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5-mini';
+    expect(sentimentChatModels(['openai', 'anthropic', 'google'])).toEqual([
+      'openai/gpt-5-mini',
+      'anthropic/claude-haiku-5-5',
+      'google/gemini-3-flash-preview',
     ]);
   });
 });
