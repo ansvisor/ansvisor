@@ -4,8 +4,12 @@ import { PLANS, type PlanLimits } from '@/config/plans';
 import { planFromOrgRow } from '@/lib/guards/plan-row';
 import {
   CONTRACT_PLAN_IDS,
+  agencyPricing,
   contractMonthlyUsd,
+  contractPlanColumns,
+  contractPlanMetadata,
   contractPlanOf,
+  contractPlanOfMetadata,
   contractPlanOverrides,
   endedContractPlanColumns,
   isContractPlanId,
@@ -192,5 +196,40 @@ describe('endedContractPlanColumns', () => {
     expect(endedContractPlanColumns('starter', { contract_plan: null })).toEqual({});
     expect(endedContractPlanColumns('growth', {})).toEqual({});
     expect(endedContractPlanColumns('starter', null)).toEqual({});
+  });
+});
+
+/**
+ * One way to write a contract plan (agency PR 1): a staff assignment and an
+ * agency plan bought in Billing write the same columns and Stripe metadata.
+ */
+describe('a contract plan’s columns and metadata', () => {
+  it('writes Enterprise with the preset’s limits, never as a trial without a card', () => {
+    expect(contractPlanColumns('agency_25')).toEqual({
+      plan: 'enterprise',
+      plan_overrides: contractPlanOverrides('agency_25'),
+      contract_plan: 'agency_25',
+      trial_without_card: false,
+    });
+  });
+
+  it('reads back the preset its metadata names, and only that', () => {
+    for (const id of CONTRACT_PLAN_IDS) {
+      expect(contractPlanOfMetadata(contractPlanMetadata(id))).toBe(id);
+    }
+    expect(contractPlanOfMetadata({ plan_id: 'enterprise' })).toBeNull();
+    expect(contractPlanOfMetadata({ plan_id: 'growth', contract_plan: 'agency_10' })).toBeNull();
+    expect(
+      contractPlanOfMetadata({ plan_id: 'enterprise', contract_plan: 'agency_99' }),
+    ).toBeNull();
+    expect(contractPlanOfMetadata(null)).toBeNull();
+  });
+
+  it('prices the monthly plan at its contract price, and a year a fifth off', () => {
+    for (const id of CONTRACT_PLAN_IDS) {
+      const { monthly, annual } = agencyPricing(id);
+      expect(monthly).toBe(contractMonthlyUsd(id));
+      expect(Math.round((1 - annual / (monthly * 12)) * 100)).toBe(20);
+    }
   });
 });

@@ -167,6 +167,23 @@ describe('updatedSubscriptionPlan', () => {
     ).toBe('starter');
     expect(updatedSubscriptionPlan({ status: 'active', metadata: {} })).toBeNull();
   });
+
+  it('gives an agency plan none: it opens only once paid, with its limits (agency PR 1)', () => {
+    const agency = { plan_id: 'enterprise', contract_plan: 'agency_25' };
+    for (const status of ['incomplete', 'active', 'trialing'] as const) {
+      expect(updatedSubscriptionPlan({ status, metadata: agency })).toBeNull();
+    }
+    expect(
+      updatedSubscriptionPlan({
+        status: 'active',
+        metadata: { ...agency, [NO_CARD_METADATA_KEY]: 'true' },
+      }),
+    ).toBeNull();
+    // Enterprise set up by hand, with no preset, still gets its plan.
+    expect(updatedSubscriptionPlan({ status: 'active', metadata: { plan_id: 'enterprise' } })).toBe(
+      'enterprise',
+    );
+  });
 });
 
 describe('applyNoCardTrial', () => {

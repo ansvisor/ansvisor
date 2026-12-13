@@ -29,6 +29,9 @@ vi.mock('@/lib/supabase/admin', () => {
 vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: vi.fn() }));
 vi.mock('@/lib/posthog-server', () => ({ capturePostHog: vi.fn(async () => undefined) }));
 vi.mock('./promo-code', () => ({ findPromotionCode: vi.fn(async () => ({ id: 'promo_first' })) }));
+// An agency plan opens through its own opener, only once paid (agency PR 1).
+const openAgencyPlan = vi.hoisted(() => vi.fn());
+vi.mock('./agency-open', () => ({ openAgencyPlan }));
 
 const { addCardSessionParams, finishAddCard, startNoCardPlanNow } =
   await import('./no-card-add-card');
@@ -137,6 +140,56 @@ describe('startNoCardPlanNow', () => {
   it('does nothing for a trial with no saved card', async () => {
     org.row.no_card_trial_card_at = null;
     expect(await startNoCardPlanNow('org1', { planId: 'growth', interval: 'month' })).toBeNull();
+  });
+});
+
+describe('startNoCardPlanNow, an agency plan (agency PR 1)', () => {
+  beforeEach(() => {
+    vi.stubEnv('STRIPE_AGENCY_25_ANNUAL_PRICE_ID', 'price_a25_y');
+    stripe.customers.retrieve.mockResolvedValue({
+      invoice_settings: { default_payment_method: 'pm1' },
+    });
+    stripe.subscriptions.update.mockResolvedValue({ id: 'sub1', status: 'active' });
+    openAgencyPlan.mockResolvedValue({ opened: true, orgId: 'org1', preset: 'agency_25' });
+  });
+
+  it('ends the trial on the agency price, paid now at full price, and opens it once paid', async () => {
+    expect(await startNoCardPlanNow('org1', { planId: 'agency_25', interval: 'year' })).toEqual({
+      kind: 'started',
+      planId: 'agency_25',
+    });
+    const params = stripe.subscriptions.update.mock.calls[0][1];
+    expect(params).toMatchObject({
+      items: [{ id: 'si1', price: 'price_a25_y', discounts: '' }],
+      trial_end: 'now',
+      proration_behavior: 'none',
+      payment_behavior: 'error_if_incomplete',
+      discounts: '',
+      metadata: { plan_id: 'enterprise', contract_plan: 'agency_25', no_card_trial: '' },
+    });
+    expect(openAgencyPlan).toHaveBeenCalledWith({ id: 'sub1', status: 'active' }, 'add-card');
+  });
+
+  it('says pending while Stripe hasn’t confirmed the payment', async () => {
+    openAgencyPlan.mockResolvedValue({ opened: false });
+    expect(await startNoCardPlanNow('org1', { planId: 'agency_25', interval: 'year' })).toEqual({
+      kind: 'pending',
+    });
+  });
+
+  it('keeps the trial when the card is declined, opening nothing', async () => {
+    stripe.subscriptions.update.mockRejectedValue(new Error('card_declined'));
+    expect(await startNoCardPlanNow('org1', { planId: 'agency_25', interval: 'year' })).toEqual({
+      kind: 'payment_failed',
+    });
+    expect(openAgencyPlan).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing for a period with no agency price set', async () => {
+    expect(await startNoCardPlanNow('org1', { planId: 'agency_10', interval: 'month' })).toEqual({
+      kind: 'none',
+    });
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
   });
 });
 

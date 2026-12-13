@@ -22248,6 +22248,18 @@
     "subscriptionCanceled": "您的订阅已取消。",
     "needCustomPlan": "需要定制方案？",
     "customPlanDescription": "适用于大规模管理 AI 可见度的大型企业和代理机构。起价每月 ${price}。",
+    "agencyPlans": {
+      "tagline": "适合为最多 {count, number} 个客户品牌管理 AI 可见度的代理机构。",
+      "perBrand": "每个品牌每月 ${price}",
+      "yearlyMonthly": "按年付费每月 ${price}",
+      "checkout": "您将在 Stripe 结账页面支付首{interval, select, year {年} other {月}}费用 ${price}。此后 {plan} 将每{interval, select, year {年} other {月}}自动续费。",
+      "chargeNow": "您的免费试用将于今天结束，系统将向您添加的银行卡扣除首{interval, select, year {年} other {月}}费用 ${price}。此后 {plan} 将每{interval, select, year {年} other {月}}自动续费。",
+      "chargeDifference": "本计费周期剩余时间的差额将于今天通过您已保存的银行卡结算。此后 {plan} 将按每{interval, select, year {年} other {月}} ${price} 续费。",
+      "opensAfterPayment": "付款成功后，{plan} 及其额度将立即开通。代理机构方案不适用促销码和免费试用。",
+      "continueToPayment": "继续付款",
+      "pending": "正在确认您的付款。Stripe 确认后，您的代理机构方案将立即开通。",
+      "paymentFailedHint": "未做任何更改。请在 Stripe 更新银行卡后重试。"
+    },
     "planCards": {
       "expandable": "+ 附加项",
       "expandableHint": "Growth 可随时在“设置 › 账单”中添加更多:额外追踪、额外品牌和 AI 用量充值。",

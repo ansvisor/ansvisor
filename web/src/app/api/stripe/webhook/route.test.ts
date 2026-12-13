@@ -84,6 +84,10 @@ vi.mock('@/lib/billing/trial-offer', () => ({ applyTrialFirstMonthOffer: trialOf
 const billingEvents = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/billing/trial-events', () => ({ sendBillingEvent: billingEvents }));
 
+// An agency plan bought in Billing opens on a paid invoice (lib/billing/agency-open.ts): tested on its own.
+const agencyOpen = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/agency-open', () => ({ openPaidAgencyPlan: agencyOpen }));
+
 const { POST } = await import('./route');
 
 const deliver = (type: string, object: unknown, previous?: Record<string, unknown>) => {
@@ -124,6 +128,7 @@ beforeEach(() => {
   trialOffer.mockResolvedValue('none');
   billingEvents.mockResolvedValue(undefined);
   db.eq.mockResolvedValue({ error: null });
+  agencyOpen.mockResolvedValue({ opened: false });
   org.row = { id: 'org1', plan: 'starter' };
   brands.filters = [];
   brands.answer = { error: null };
@@ -455,12 +460,15 @@ describe('an agency contract plan, when another plan takes over', () => {
     });
   });
 
-  it('stays while Stripe still names Enterprise, as the staff page writes it', async () => {
+  it('stays while Stripe still names it: an update leaves the plan as it is', async () => {
     org.row = agency;
     await deliver('customer.subscription.updated', enterpriseSub('active'));
-    expect(db.update.mock.calls[0][0]).toMatchObject({ plan: 'enterprise' });
+    // Its status and period only: a paid invoice opens an agency plan, never an update.
+    expect(db.update.mock.calls[0][0]).toMatchObject({ subscription_status: 'active' });
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('plan');
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('contract_plan');
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('plan_overrides');
+    expect(align).not.toHaveBeenCalled();
   });
 
   it('never touches a hand-made Enterprise contract’s overrides', async () => {
@@ -644,5 +652,90 @@ describe('the trial’s and the plan’s PostHog events', () => {
     await deliver('invoice.payment_succeeded', { customer: 'cus1' });
     await deliver('customer.subscription.trial_will_end', subscription('trialing'));
     expect(billingEvents).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * An agency plan bought in Billing (agency PR 1): it opens only once Stripe
+ * says its invoice is paid (openPaidAgencyPlan), with its preset; the
+ * webhook never writes it from a checkout or an update on their own.
+ */
+describe('an agency plan bought in Billing', () => {
+  const agencySub = (status: string) => ({
+    ...subscription(status),
+    metadata: { organization_id: 'org1', plan_id: 'enterprise', contract_plan: 'agency_10' },
+  });
+  const checkout = { customer: 'cus1', subscription: 'sub1', created: 1_800_000_000 };
+
+  it('opens on a paid checkout, then hides the demo brand and starts the first run', async () => {
+    stripeApi.retrieve.mockResolvedValue(agencySub('active'));
+    agencyOpen.mockResolvedValue({
+      opened: true,
+      orgId: 'org1',
+      preset: 'agency_10',
+      changed: true,
+    });
+    const res = await deliver('checkout.session.completed', checkout);
+    expect(res.status).toBe(200);
+    expect(agencyOpen).toHaveBeenCalledWith('sub1', 'webhook:checkout');
+    // Not the plain checkout's write: no plan 'enterprise' without its preset.
+    expect(db.update).not.toHaveBeenCalled();
+    expect(brands.update).toHaveBeenCalledTimes(1);
+    expect(apiPaths()).toEqual(['/api/internal/trigger-tracking']);
+    expect(billingEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens nothing on a checkout whose payment is still open or processing', async () => {
+    for (const status of ['incomplete', 'active']) {
+      stripeApi.retrieve.mockResolvedValue(agencySub(status));
+      agencyOpen.mockResolvedValue({ opened: false });
+      const res = await deliver('checkout.session.completed', checkout);
+      expect(res.status).toBe(200);
+    }
+    expect(db.update).not.toHaveBeenCalled();
+    expect(align).not.toHaveBeenCalled();
+    expect(brands.update).not.toHaveBeenCalled();
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it('opens on a paid invoice of its subscription', async () => {
+    const res = await deliver('invoice.paid', {
+      id: 'in1',
+      customer: 'cus1',
+      status: 'paid',
+      parent: { type: 'subscription_details', subscription_details: { subscription: 'sub1' } },
+    });
+    expect(res.status).toBe(200);
+    expect(agencyOpen).toHaveBeenCalledWith('sub1', 'webhook:invoice.paid');
+  });
+
+  it('reads no subscription for an invoice that has none', async () => {
+    await deliver('invoice.paid', { id: 'in1', customer: 'cus1', status: 'paid', parent: null });
+    expect(agencyOpen).not.toHaveBeenCalled();
+  });
+
+  it('asks Stripe again when opening it fails, so nothing is lost', async () => {
+    agencyOpen.mockRejectedValue(new Error('db down'));
+    const res = await deliver('invoice.paid', {
+      id: 'in1',
+      parent: { type: 'subscription_details', subscription_details: { subscription: 'sub1' } },
+    });
+    expect(res.status).toBe(500);
+  });
+
+  it('keeps Growth while a switch to it is charged: the update never names the plan', async () => {
+    org.row = { id: 'org1', plan: 'growth', contract_plan: null };
+    await deliver('customer.subscription.updated', agencySub('active'));
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('plan');
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('plan_overrides');
+    expect(align).not.toHaveBeenCalled();
+  });
+
+  it('ends when the subscription ends: Starter, its preset cleared', async () => {
+    org.row = { id: 'org1', plan: 'enterprise', contract_plan: 'agency_10' };
+    await deliver('customer.subscription.deleted', agencySub('canceled'));
+    expect(db.update).toHaveBeenCalledWith(
+      expect.objectContaining({ plan: 'starter', contract_plan: null, plan_overrides: null }),
+    );
   });
 });

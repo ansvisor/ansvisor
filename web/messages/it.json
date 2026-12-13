@@ -22309,6 +22309,18 @@
     "subscriptionCanceled": "Il tuo abbonamento è stato annullato.",
     "needCustomPlan": "Hai bisogno di un piano personalizzato?",
     "customPlanDescription": "Per grandi aziende e agenzie che gestiscono la visibilità IA su larga scala. A partire da {price} $/mese.",
+    "agencyPlans": {
+      "tagline": "Per le agenzie che gestiscono la visibilità nell’IA di fino a {count, number} brand clienti.",
+      "perBrand": "{price} $ per brand al mese",
+      "yearlyMonthly": "{price} $/mese con pagamento annuale",
+      "checkout": "Paghi {price} $ per il primo {interval, select, year {anno} other {mese}} nel checkout di Stripe. {plan} si rinnova poi ogni {interval, select, year {anno} other {mese}}.",
+      "chargeNow": "La tua prova gratuita termina oggi e sulla carta inserita verranno addebitati {price} $ per il primo {interval, select, year {anno} other {mese}}. {plan} si rinnova poi ogni {interval, select, year {anno} other {mese}}.",
+      "chargeDifference": "La differenza per il resto di questo periodo di fatturazione viene regolata oggi sulla carta registrata. {plan} si rinnova poi a {price} $ {interval, select, year {all’anno} other {al mese}}.",
+      "opensAfterPayment": "{plan} e i suoi limiti si attivano non appena il pagamento va a buon fine. Codici promozionali e prova gratuita non valgono per i piani agenzia.",
+      "continueToPayment": "Vai al pagamento",
+      "pending": "Stiamo confermando il pagamento. Il tuo piano agenzia si attiva non appena Stripe lo conferma.",
+      "paymentFailedHint": "Non è cambiato nulla. Aggiorna la carta su Stripe e riprova."
+    },
     "planCards": {
       "expandable": "+ add-on",
       "expandableHint": "Growth può aggiungerne in qualsiasi momento, in Impostazioni › Fatturazione: monitoraggio extra, brand extra e ricariche di utilizzo IA.",

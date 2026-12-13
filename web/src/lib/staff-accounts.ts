@@ -108,7 +108,12 @@ export interface AccountDetail extends AccountSummary {
 export interface StaffChange {
   id: string;
   staffEmail: string;
-  action: 'contract_plan_assigned' | 'contract_plan_changed' | 'contract_plan_removed';
+  action:
+    | 'contract_plan_assigned'
+    | 'contract_plan_changed'
+    | 'contract_plan_removed'
+    | 'agency_plans_turned_on'
+    | 'agency_plans_turned_off';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;

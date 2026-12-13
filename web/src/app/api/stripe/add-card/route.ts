@@ -8,6 +8,7 @@ import {
   finishAddCard,
   startNoCardPlanNow,
 } from '@/lib/billing/no-card-add-card';
+import { AGENCY_PENDING_PARAM } from '@/lib/billing/agency-pending';
 
 /**
  * POST /api/stripe/add-card's body: the plan, its period, and when it starts:
@@ -119,8 +120,10 @@ export async function GET(req: NextRequest) {
   if (sessionId) {
     try {
       const result = await finishAddCard(sessionId);
-      // Billing says how it went: started, saved, or the payment refused.
-      if (result.kind !== 'none') billing.searchParams.set('card', result.kind);
+      // Billing says how it went: started, saved, or the payment refused; an
+      // agency plan charged but not confirmed yet opens once Stripe says so.
+      if (result.kind === 'pending') billing.searchParams.set(AGENCY_PENDING_PARAM, '1');
+      else if (result.kind !== 'none') billing.searchParams.set('card', result.kind);
     } catch (err) {
       console.error('[stripe/add-card] Could not finish the card:', err);
     }

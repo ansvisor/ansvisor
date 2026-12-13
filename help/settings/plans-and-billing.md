@@ -1,15 +1,15 @@
 ---
 title: Your plan, billing and invoices
 route: /dashboard/settings/billing
-keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan, agency plan, agency 10, agency 25]
-synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay]
+keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan, agency plan, agency 10, agency 25, buy agency plan]
+synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay, agency pricing]
 plan: starter
 updated: 2026-12-13
 last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.4.0
 approved: false
-sources: [web/src/components/settings/billing-section.tsx, web/src/components/settings/plan-switcher.tsx, web/src/components/settings/ai-usage-card.tsx, web/src/components/settings/invoice-list.tsx]
+sources: [web/src/components/settings/billing-section.tsx, web/src/components/settings/plan-switcher.tsx, web/src/components/settings/agency-plan-cards.tsx, web/src/components/settings/ai-usage-card.tsx, web/src/components/settings/invoice-list.tsx]
 ---
 **Settings › Plans & billing** starts with a summary of your plan, then three views: **Plans**, **Add-ons** and **Invoices**. It opens on **Plans**. Ansvisor Cloud only.
 
@@ -33,6 +33,14 @@ An Enterprise plan, or another custom plan, is set by your contract, so it can't
 
 ## An agency plan
 
-**Agency 10** and **Agency 25** are plans for agencies that manage many brands, agreed by contract and set up by the Ansvisor team. They have Growth's features with room for more brands and prompts. Chat runs on the plan's monthly AI limit; own AI keys come with Enterprise only. The summary, the account menu, Chat's plan card, the prompt usage cards and the add-ons cart all name your agency plan. The line above the plans says it is managed by contract, with **Contact Us**.
+**Agency 10** and **Agency 25** are plans for agencies that manage many brands. They have Growth's features with room for more brands and prompts. Chat runs on the plan's monthly AI limit; own AI keys come with Enterprise only. The summary, the account menu, Chat's plan card, the prompt usage cards and the add-ons cart all name your agency plan.
 
-You can't change or cancel it from the app: write to us to move between Agency 10 and Agency 25, or to end it. When it ends, your workspace goes back to the Starter or Growth plan your subscription is billed at. Prompts past that plan's limit wait for a free spot. Nothing is deleted.
+## Buying an agency plan
+
+When the Ansvisor team turns agency plans on for your workspace, **Plans** shows **Agency 10** and **Agency 25** next to Growth, monthly or annual. An admin buys one with its button: confirm, then pay on Stripe's checkout or with the card on file. A free trial ends that day and the plan is paid at once; from a paid plan, you pay the difference for the rest of the period. Promo codes and the free trial don't apply to agency plans. The plan and its limits open as soon as Stripe confirms the payment. Until then nothing changes, and a payment that fails changes nothing.
+
+## Changing or ending an agency plan
+
+An agency plan bought on **Plans** works like Growth: its card says **Your plan**, the other plans' buttons move you to them, and **Cancel Subscription** ends it at the end of the period. Moving to a smaller plan deletes nothing: prompts past its limit wait for a free spot.
+
+An agency plan set up by contract with the Ansvisor team is managed by contract: the line above the plans says so, with **Contact Us**. Write to us to move between Agency 10 and Agency 25, or to end it. When it ends, your workspace goes back to the Starter or Growth plan your subscription is billed at.

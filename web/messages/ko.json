@@ -22275,6 +22275,18 @@
     "subscriptionCanceled": "구독이 취소되었습니다.",
     "needCustomPlan": "맞춤형 요금제가 필요하신가요?",
     "customPlanDescription": "AI 가시성을 대규모로 관리하는 대기업과 에이전시를 위한 플랜입니다. 월 ${price}부터 시작합니다.",
+    "agencyPlans": {
+      "tagline": "최대 {count, number}개 고객 브랜드의 AI 가시성을 관리하는 에이전시를 위한 요금제입니다.",
+      "perBrand": "브랜드당 월 ${price}",
+      "yearlyMonthly": "연간 결제 시 월 ${price}",
+      "checkout": "Stripe 결제 페이지에서 첫 {interval, select, year {1년} other {1개월}} 요금 ${price}을(를) 결제합니다. 이후 {plan}은(는) 매{interval, select, year {년} other {월}} 갱신됩니다.",
+      "chargeNow": "무료 체험이 오늘 종료되며, 등록하신 카드로 첫 {interval, select, year {1년} other {1개월}} 요금인 ${price}이(가) 청구됩니다. 이후 {plan}은(는) 매{interval, select, year {년} other {월}} 갱신됩니다.",
+      "chargeDifference": "이번 결제 기간의 남은 기간에 대한 차액은 오늘 등록된 카드로 정산됩니다. 이후 {plan}은(는) {interval, select, year {연} other {월}} ${price}에 갱신됩니다.",
+      "opensAfterPayment": "결제가 완료되는 즉시 {plan}과(와) 한도가 열립니다. 에이전시 요금제에는 프로모션 코드와 무료 체험이 적용되지 않습니다.",
+      "continueToPayment": "결제로 이동",
+      "pending": "결제를 확인하고 있습니다. Stripe에서 확인되는 즉시 에이전시 요금제가 열립니다.",
+      "paymentFailedHint": "변경된 내용이 없습니다. Stripe에서 카드를 업데이트한 후 다시 시도하세요."
+    },
     "planCards": {
       "expandable": "+ 애드온",
       "expandableHint": "Growth는 설정 › 결제에서 언제든 추가 트래킹, 추가 브랜드, AI 사용량 충전을 더할 수 있습니다.",

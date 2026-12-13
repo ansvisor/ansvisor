@@ -22285,6 +22285,18 @@
     "subscriptionCanceled": "تم إلغاء اشتراكك.",
     "needCustomPlan": "هل تحتاج إلى خطة مخصصة؟",
     "customPlanDescription": "للشركات الكبيرة والوكالات التي تدير حضورها في الذكاء الاصطناعي على نطاق واسع. ابتداءً من ${price} شهريًا.",
+    "agencyPlans": {
+      "tagline": "للوكالات التي تدير الظهور في الذكاء الاصطناعي لما يصل إلى {count, number} من العلامات التجارية لعملائها.",
+      "perBrand": "${price} لكل علامة تجارية شهريًا",
+      "yearlyMonthly": "${price} شهريًا عند الدفع السنوي",
+      "checkout": "ستدفع ${price} مقابل {interval, select, year {العام} other {الشهر}} الأول في صفحة الدفع من Stripe. ثم تتجدد {plan} كل {interval, select, year {عام} other {شهر}}.",
+      "chargeNow": "تنتهي فترتك التجريبية المجانية اليوم وسيتم خصم ${price} من البطاقة التي أضفتها مقابل {interval, select, year {العام} other {الشهر}} الأول. ثم تتجدد {plan} كل {interval, select, year {عام} other {شهر}}.",
+      "chargeDifference": "تتم تسوية الفرق عن بقية فترة الفوترة الحالية اليوم من بطاقتك المحفوظة. ثم تتجدد {plan} بسعر ${price} {interval, select, year {سنويًا} other {شهريًا}}.",
+      "opensAfterPayment": "تُفتح {plan} وحدودها فور إتمام الدفع. لا تنطبق رموز الخصم والفترة التجريبية المجانية على خطط الوكالات.",
+      "continueToPayment": "المتابعة إلى الدفع",
+      "pending": "جارٍ تأكيد الدفع. ستُفتح خطة الوكالة فور تأكيد Stripe له.",
+      "paymentFailedHint": "لم يتغير شيء. حدّث بطاقتك في Stripe ثم حاول مرة أخرى."
+    },
     "planCards": {
       "expandable": "+ إضافات",
       "expandableHint": "يمكن لخطة Growth إضافة المزيد من ذلك في أي وقت من الإعدادات › الفوترة: تتبع إضافي وعلامات تجارية إضافية وشحن رصيد استخدام الذكاء الاصطناعي.",

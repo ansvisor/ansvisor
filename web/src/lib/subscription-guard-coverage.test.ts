@@ -58,6 +58,8 @@ const OPEN_ACTIONS: Record<string, string> = {
     'Ansvisor staff only (STAFF_EMAILS): moves a contract plan to the other preset of its Stripe subscription; nothing that runs or costs',
   'staff-accounts.ts:removeContractPlan':
     "Ansvisor staff only (STAFF_EMAILS): puts a workspace back on its Stripe subscription's standard plan; nothing that runs or costs",
+  'staff-accounts.ts:setAgencyPlans':
+    "Ansvisor staff only (STAFF_EMAILS): shows or hides the agency plans on a workspace's Billing (00621); nothing that runs or costs",
   'chat-notices.ts:markChatNoticesRead':
     "the person's own record of seeing a notice (00441), nothing that runs or costs",
   'chat-notices.ts:closeChatNotice':
@@ -173,6 +175,7 @@ const OPEN_ROUTES: Record<string, string> = {
   'oauth/revoke:POST': 'an app ends its own connection: takes back access',
   'settings/ai-providers:DELETE': 'removing a key takes back access',
   'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
+  'stripe/agency:POST': 'billing: buying an agency plan',
   'stripe/checkout:POST': 'billing: choosing a plan',
   'stripe/portal:POST': 'billing: the payment method',
   'stripe/promo-code:POST': 'billing: checking a promo code',

@@ -3,7 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import type Stripe from 'stripe';
 import { isSubscriptionActive } from '@/config/plans';
-import { contractPlanOf, contractPlanOverrides, isContractPlanId } from '@/lib/agency-plans';
+import {
+  contractPlanColumns,
+  contractPlanMetadata,
+  contractPlanOf,
+  isContractPlanId,
+} from '@/lib/agency-plans';
 import type { ContractPlanId } from '@/lib/agency-plans';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { planItemOf } from '@/lib/billing/add-ons';
@@ -18,8 +23,9 @@ import { createClient } from '@/lib/supabase/server';
 /**
  * Ansvisor staff's changes to a workspace's agency contract plan (00618),
  * from the staff Accounts page (/dashboard/admin/accounts): assign Agency 10
- * or Agency 25, change between them, or remove it. Staff only (STAFF_EMAILS,
- * lib/chat/staff.ts): anyone else is told nothing is there.
+ * or Agency 25, change between them, or remove it; and the switch that shows
+ * the agency plans on its Billing to buy (00621, agency PR 1). Staff only
+ * (STAFF_EMAILS, lib/chat/staff.ts): anyone else is told nothing is there.
  *
  * Each one reads the workspace by its id with the service role, refuses
  * unless the account name typed matches, checks the subscription in Stripe,
@@ -55,16 +61,19 @@ export type StaffAccountResult = { ok: true } | { ok: false; reason: StaffAccoun
 type StaffChangeAction =
   | 'contract_plan_assigned'
   | 'contract_plan_changed'
-  | 'contract_plan_removed';
+  | 'contract_plan_removed'
+  | 'agency_plans_turned_on'
+  | 'agency_plans_turned_off';
 
 const ORG_COLUMNS =
-  'id, name, plan, contract_plan, subscription_status, stripe_customer_id, stripe_subscription_id';
+  'id, name, plan, contract_plan, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id';
 
 interface OrgRow {
   id: string;
   name: string;
   plan: string | null;
   contract_plan: string | null;
+  agency_plans: boolean | null;
   subscription_status: string | null;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
@@ -258,20 +267,18 @@ async function applyContractPlan(
   // As it was, before anything is written.
   const before = snapshot(org);
   const updated = await stripe.subscriptions.update(found.subscription.id, {
-    metadata: { organization_id: org.id, plan_id: 'enterprise', contract_plan: preset },
+    metadata: { organization_id: org.id, ...contractPlanMetadata(preset) },
   });
 
   const { error } = await supabaseAdmin
     .from('organizations')
     .update({
-      plan: 'enterprise',
-      plan_overrides: contractPlanOverrides(preset),
-      contract_plan: preset,
+      // Plan Enterprise with the preset's limits; paid by contract, so a free
+      // trial without a card's smaller limits end, as the webhook ends them
+      // when a plan is paid for (00582).
+      ...contractPlanColumns(preset),
       stripe_customer_id: customerId,
       ...subscriptionColumns(updated),
-      // Paid by contract: a free trial without a card's smaller limits end,
-      // as the webhook ends them when a plan is paid for (00582).
-      trial_without_card: false,
     })
     .eq('id', org.id);
   if (error) {
@@ -390,6 +397,39 @@ export async function removeContractPlan(
     stripe_customer_id: before.stripe_customer_id,
     stripe_subscription_id: updated.id,
   });
+  revalidate(org.id);
+  return { ok: true };
+}
+
+/**
+ * Shows or hides the agency plans (Agency 10, Agency 25) on the workspace's
+ * Billing, to buy through Stripe (agency PR 1). Nothing is charged and no
+ * plan changes here: a plan opens only once the customer has paid for it,
+ * and one bought already stays when the switch goes off. Logged; the same
+ * value again changes nothing and logs nothing.
+ */
+export async function setAgencyPlans(orgId: string, on: boolean): Promise<StaffAccountResult> {
+  const email = await staffEmail();
+  if (!isUuid(orgId) || typeof on !== 'boolean') return refuse('invalid');
+
+  const org = await readOrg(orgId);
+  if (!org) return refuse('not_found');
+  const before = org.agency_plans === true;
+  if (before === on) return { ok: true };
+
+  const { error } = await supabaseAdmin
+    .from('organizations')
+    .update({ agency_plans: on })
+    .eq('id', org.id);
+  if (error) throw new Error(error.message);
+
+  await logChange(
+    org.id,
+    email,
+    on ? 'agency_plans_turned_on' : 'agency_plans_turned_off',
+    { agency_plans: before },
+    { agency_plans: on },
+  );
   revalidate(org.id);
   return { ok: true };
 }

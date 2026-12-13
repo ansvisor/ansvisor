@@ -22294,6 +22294,18 @@
     "subscriptionCanceled": "Twoja subskrypcja została anulowana.",
     "needCustomPlan": "Potrzebujesz planu niestandardowego?",
     "customPlanDescription": "Dla dużych firm i agencji zarządzających widocznością w AI na dużą skalę. Od ${price}/miesiąc.",
+    "agencyPlans": {
+      "tagline": "Dla agencji, które prowadzą widoczność w AI dla maksymalnie {count, number} marek klientów.",
+      "perBrand": "{price} $ za markę miesięcznie",
+      "yearlyMonthly": "{price} $/mies. przy płatności rocznej",
+      "checkout": "Płacisz {price} $ za pierwszy {interval, select, year {rok} other {miesiąc}} na stronie płatności Stripe. Następnie {plan} odnawia się co {interval, select, year {rok} other {miesiąc}}.",
+      "chargeNow": "Twój bezpłatny okres próbny kończy się dzisiaj, a z dodanej karty zostanie pobrana kwota {price} $ za pierwszy {interval, select, year {rok} other {miesiąc}}. Następnie {plan} odnawia się co {interval, select, year {rok} other {miesiąc}}.",
+      "chargeDifference": "Różnica za pozostałą część tego okresu rozliczeniowego zostanie dziś rozliczona z zapisanej karty. Następnie {plan} odnawia się za {price} $ {interval, select, year {rocznie} other {miesięcznie}}.",
+      "opensAfterPayment": "{plan} i jego limity zostaną odblokowane, gdy tylko płatność zostanie zrealizowana. Kody promocyjne i bezpłatny okres próbny nie dotyczą planów dla agencji.",
+      "continueToPayment": "Przejdź do płatności",
+      "pending": "Twoja płatność jest potwierdzana. Plan dla agencji zostanie odblokowany, gdy tylko Stripe ją potwierdzi.",
+      "paymentFailedHint": "Nic się nie zmieniło. Zaktualizuj kartę w Stripe i spróbuj ponownie."
+    },
     "planCards": {
       "expandable": "+ dodatki",
       "expandableHint": "W planie Growth możesz w każdej chwili dokupić więcej w Ustawienia › Rozliczenia: dodatkowe śledzenie, dodatkowe marki i doładowania zużycia AI.",

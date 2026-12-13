@@ -22304,6 +22304,18 @@
     "subscriptionCanceled": "Su suscripción ha sido cancelada.",
     "needCustomPlan": "¿Necesita un plan personalizado?",
     "customPlanDescription": "Para grandes empresas y agencias que gestionan la visibilidad en IA a gran escala. Desde ${price}/mes.",
+    "agencyPlans": {
+      "tagline": "Para agencias que gestionan la visibilidad en IA de hasta {count, number} marcas de clientes.",
+      "perBrand": "${price} por marca al mes",
+      "yearlyMonthly": "${price}/mes con pago anual",
+      "checkout": "Pagará ${price} por el primer {interval, select, year {año} other {mes}} en el checkout de Stripe. Después, {plan} se renovará cada {interval, select, year {año} other {mes}}.",
+      "chargeNow": "Su periodo de prueba termina hoy y se cobrarán ${price} a la tarjeta que añadió por el primer {interval, select, year {año} other {mes}}. Después, {plan} se renovará cada {interval, select, year {año} other {mes}}.",
+      "chargeDifference": "La diferencia por el resto de este periodo de facturación se liquida hoy con su tarjeta registrada. Después, {plan} se renovará a ${price} al {interval, select, year {año} other {mes}}.",
+      "opensAfterPayment": "{plan} y sus límites se activan en cuanto se confirma el pago. Los códigos promocionales y la prueba gratuita no se aplican a los planes para agencias.",
+      "continueToPayment": "Continuar al pago",
+      "pending": "Estamos confirmando su pago. Su plan para agencias se activará en cuanto Stripe lo confirme.",
+      "paymentFailedHint": "No ha cambiado nada. Actualice su tarjeta en Stripe e inténtelo de nuevo."
+    },
     "planCards": {
       "expandable": "+ complementos",
       "expandableHint": "Growth puede añadir más en cualquier momento, en Ajustes › Facturación: seguimiento adicional, marcas adicionales y recargas de uso de IA.",

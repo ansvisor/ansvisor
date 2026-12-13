@@ -22310,6 +22310,18 @@
     "subscriptionCanceled": "Ihr Abonnement wurde gekündigt.",
     "needCustomPlan": "Benötigen Sie einen individuellen Tarif?",
     "customPlanDescription": "Für große Unternehmen und Agenturen, die KI-Sichtbarkeit im großen Maßstab verwalten. Ab ${price}/Monat.",
+    "agencyPlans": {
+      "tagline": "Für Agenturen, die die KI-Sichtbarkeit von bis zu {count, number} Kundenmarken betreuen.",
+      "perBrand": "{price} $ pro Marke und Monat",
+      "yearlyMonthly": "{price} $/Monat bei jährlicher Zahlung",
+      "checkout": "Sie zahlen {price} $ für {interval, select, year {das erste Jahr} other {den ersten Monat}} im Stripe-Checkout. {plan} verlängert sich danach {interval, select, year {jedes Jahr} other {jeden Monat}}.",
+      "chargeNow": "Ihre kostenlose Testversion endet heute und Ihre hinterlegte Karte wird mit {price} $ für {interval, select, year {das erste Jahr} other {den ersten Monat}} belastet. {plan} verlängert sich danach {interval, select, year {jedes Jahr} other {jeden Monat}}.",
+      "chargeDifference": "Die Differenz für den Rest dieses Abrechnungszeitraums wird heute über Ihre hinterlegte Karte verrechnet. {plan} verlängert sich danach zu {price} $ {interval, select, year {pro Jahr} other {pro Monat}}.",
+      "opensAfterPayment": "{plan} und seine Limits werden freigeschaltet, sobald die Zahlung eingegangen ist. Aktionscodes und die kostenlose Testversion gelten nicht für Agenturtarife.",
+      "continueToPayment": "Weiter zur Zahlung",
+      "pending": "Ihre Zahlung wird bestätigt. Ihr Agenturtarif wird freigeschaltet, sobald Stripe sie bestätigt.",
+      "paymentFailedHint": "Es hat sich nichts geändert. Aktualisieren Sie Ihre Karte bei Stripe und versuchen Sie es erneut."
+    },
     "planCards": {
       "expandable": "+ Add-ons",
       "expandableHint": "Growth kann jederzeit mehr davon hinzufügen, unter Einstellungen › Abrechnung: zusätzliches Tracking, zusätzliche Marken und Aufladungen der KI-Nutzung.",

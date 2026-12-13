@@ -5,7 +5,8 @@ import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
 import { periodEndIso } from '@/lib/billing/period-end';
 import { startFirstTrackingRun } from '@/lib/billing/first-run';
 import { isSubscriptionActive } from '@/config/plans';
-import { endedContractPlanColumns } from '@/lib/agency-plans';
+import { contractPlanOfMetadata, endedContractPlanColumns } from '@/lib/agency-plans';
+import { openPaidAgencyPlan } from '@/lib/billing/agency-open';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
@@ -90,6 +91,27 @@ export async function POST(req: NextRequest) {
             'subscriptionId:',
             subscriptionId,
           );
+
+          // An agency plan bought in Billing (agency PR 1): it opens only once
+          // its first invoice is paid (lib/billing/agency-open.ts), with its
+          // preset; a payment still open or processing opens nothing, and
+          // invoice.paid opens it later.
+          if (orgId && contractPlanOfMetadata(subscription.metadata)) {
+            const opened = await openPaidAgencyPlan(subscriptionId, 'webhook:checkout');
+            if (opened.opened) {
+              await hideDemoBrandAfterPurchase(opened.orgId, 'active', 'webhook:checkout');
+              await startFirstTrackingRun({
+                orgId: opened.orgId,
+                subscriptionStatus: 'active',
+                purchaseStarted: session.created,
+                ctx: 'webhook:checkout',
+              });
+            } else {
+              console.log('[webhook] Agency plan checkout not paid yet for org:', orgId);
+            }
+            await sendBillingEvent(event, subscription, orgId);
+            break;
+          }
 
           if (orgId) {
             // The period end too: no update event follows a new subscription
@@ -324,6 +346,18 @@ export async function POST(req: NextRequest) {
           // answer: it never holds the webhook up, and never fails it.
           after(() => sendGa4Purchase(invoice));
         }
+        break;
+      }
+
+      case 'invoice.paid': {
+        // An agency plan bought in Billing (agency PR 1) opens on its paid
+        // invoice: the first one of a Checkout paid later (a bank debit), or
+        // the difference of a switch. Any other subscription's invoice opens
+        // nothing (openPaidAgencyPlan reads its metadata and latest invoice).
+        const invoice = event.data.object as Stripe.Invoice;
+        const parent = invoice.parent?.subscription_details?.subscription;
+        const subscriptionId = typeof parent === 'string' ? parent : parent?.id;
+        if (subscriptionId) await openPaidAgencyPlan(subscriptionId, 'webhook:invoice.paid');
         break;
       }
 

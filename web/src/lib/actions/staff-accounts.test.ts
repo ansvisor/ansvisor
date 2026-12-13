@@ -83,7 +83,7 @@ function from(table: string) {
 }
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
 
-const { assignContractPlan, changeContractPlan, removeContractPlan } =
+const { assignContractPlan, changeContractPlan, removeContractPlan, setAgencyPlans } =
   await import('./staff-accounts');
 
 const STAFF = { email: 'staff@ansvisor.example', email_confirmed_at: '2026-01-01T00:00:00Z' };
@@ -360,5 +360,71 @@ describe('removeContractPlan', () => {
       ok: false,
       reason: 'no_contract_plan',
     });
+  });
+});
+
+/**
+ * The agency plans toggle (agency PR 1): staff only, it shows or hides the
+ * Agency 10 and Agency 25 cards in the account's Billing, logged each time it
+ * changes. It touches nothing in Stripe.
+ */
+describe('setAgencyPlans', () => {
+  it('tells anyone but staff nothing is there, and changes nothing', async () => {
+    for (const user of [
+      null,
+      { email: 'admin@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' },
+      { email: 'staff@ansvisor.example', email_confirmed_at: null },
+    ]) {
+      state.user = user;
+      await expect(setAgencyPlans(ORG, true)).rejects.toThrow('Not found');
+    }
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('turns them on, with one log row', async () => {
+    expect(await setAgencyPlans(ORG, true)).toEqual({ ok: true });
+    expect(state.updates).toEqual([
+      { table: 'organizations', payload: { agency_plans: true }, filters: [['eq', 'id', ORG]] },
+    ]);
+    expect(state.inserts).toEqual([
+      {
+        table: 'staff_account_changes',
+        payload: {
+          organization_id: ORG,
+          staff_email: 'staff@ansvisor.example',
+          action: 'agency_plans_turned_on',
+          details: { before: { agency_plans: false }, after: { agency_plans: true } },
+        },
+      },
+    ]);
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('turns them off, with one log row', async () => {
+    state.orgs = [org({ agency_plans: true })];
+    expect(await setAgencyPlans(ORG, false)).toEqual({ ok: true });
+    expect(state.updates[0].payload).toEqual({ agency_plans: false });
+    expect(state.inserts[0].payload).toMatchObject({
+      action: 'agency_plans_turned_off',
+      details: { before: { agency_plans: true }, after: { agency_plans: false } },
+    });
+  });
+
+  it('writes and logs nothing when it is that way already', async () => {
+    state.orgs = [org({ agency_plans: true })];
+    expect(await setAgencyPlans(ORG, true)).toEqual({ ok: true });
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('refuses a bad id or value, and a workspace that isn’t there', async () => {
+    expect(await setAgencyPlans('not-a-uuid', true)).toEqual({ ok: false, reason: 'invalid' });
+    expect(await setAgencyPlans(ORG, 'yes' as unknown as boolean)).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+    expect(await setAgencyPlans(OTHER_ORG, true)).toEqual({ ok: false, reason: 'not_found' });
+    expect(state.updates).toEqual([]);
   });
 });

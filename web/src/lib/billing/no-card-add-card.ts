@@ -8,6 +8,9 @@ import { planItemOf } from './add-ons';
 import { FIRST_MONTH_CODE } from './plan-purchase';
 import { findPromotionCode } from './promo-code';
 import { NO_CARD_METADATA_KEY } from './no-card-trial';
+import { isContractPlanId, type ContractPlanId } from '@/lib/agency-plans';
+import { agencyPriceId, agencySwitchParams } from './agency-purchase';
+import { openAgencyPlan } from './agency-open';
 
 /**
  * A card added to a free trial that started without one (00582,
@@ -29,13 +32,18 @@ import { NO_CARD_METADATA_KEY } from './no-card-trial';
  * return page (api/stripe/add-card) and the webhook's
  * checkout.session.completed both finish it, whichever comes first. A trial
  * whose card is saved starts now with that card (startNoCardPlanNow), no
- * Checkout. Server only.
+ * Checkout.
+ *
+ * An agency plan bought from such a trial (api/stripe/agency, agency PR 1)
+ * comes this way too, `now` only: the trial never runs at agency size. It
+ * opens once the first invoice is paid (lib/billing/agency-open.ts).
+ * Server only.
  */
 
 /** The Checkout Session's metadata marking it as a no-card trial's card. */
 export const ADD_CARD_METADATA_KEY = 'no_card_add_card';
 
-export type AddCardPlan = 'starter' | 'growth';
+export type AddCardPlan = 'starter' | 'growth' | ContractPlanId;
 export type AddCardInterval = 'month' | 'year';
 export type AddCardStart = 'now' | 'later';
 
@@ -86,11 +94,13 @@ export type AddCardResult =
   | { kind: 'saved' }
   /** The card was refused for the first payment: nothing changed but the saved card. */
   | { kind: 'payment_failed' }
+  /** An agency plan charged, its payment not confirmed yet: it opens when Stripe confirms it. */
+  | { kind: 'pending' }
   /** Not a no-card trial's card, not complete, or already finished. */
   | { kind: 'none' };
 
 function asPlan(value: unknown): AddCardPlan | null {
-  return value === 'starter' || value === 'growth' ? value : null;
+  return value === 'starter' || value === 'growth' || isContractPlanId(value) ? value : null;
 }
 
 function idOf(value: string | { id: string } | null | undefined): string | null {
@@ -143,7 +153,8 @@ async function startNow(
   { planId, interval }: { planId: AddCardPlan; interval: AddCardInterval },
   paymentMethod: string | null,
 ): Promise<AddCardResult> {
-  const priceId = priceIdFor(planId, interval);
+  const agency = isContractPlanId(planId);
+  const priceId = agency ? agencyPriceId(planId, interval) : priceIdFor(planId, interval);
   if (!priceId) {
     console.error('[add-card] Missing the price for', planId, interval);
     return { kind: 'none' };
@@ -162,6 +173,8 @@ async function startNow(
       ? idOf(customer.invoice_settings?.default_payment_method as string | { id: string } | null)
       : null;
   if (!card && !customerCard) return { kind: 'payment_failed' };
+  if (agency)
+    return startAgencyNow(org, subscription, { preset: planId, priceId, itemId }, paymentMethod);
   const discounts = await firstMonthDiscount(interval, org.stripe_customer_id);
 
   let updated: Stripe.Subscription;
@@ -192,6 +205,38 @@ async function startNow(
     console.error('[add-card] Plan-engine alignment threw:', err);
   }
   return { kind: 'started', planId };
+}
+
+/**
+ * An agency plan bought from the trial: the trial ends today on the agency
+ * price, paid at once at full price (no offer), and the plan opens only once
+ * that invoice is paid. A refused card changes nothing.
+ */
+async function startAgencyNow(
+  org: { id: string },
+  subscription: Stripe.Subscription,
+  { preset, priceId, itemId }: { preset: ContractPlanId; priceId: string; itemId: string },
+  paymentMethod: string | null,
+): Promise<AddCardResult> {
+  let updated: Stripe.Subscription;
+  try {
+    updated = await stripe.subscriptions.update(
+      subscription.id,
+      agencySwitchParams({
+        organizationId: org.id,
+        preset,
+        priceId,
+        itemId,
+        trialing: subscription.status === 'trialing',
+        paymentMethod,
+      }),
+    );
+  } catch (err) {
+    console.error('[add-card] The agency plan payment failed:', err);
+    return { kind: 'payment_failed' };
+  }
+  const opened = await openAgencyPlan(updated, 'add-card');
+  return opened.opened ? { kind: 'started', planId: preset } : { kind: 'pending' };
 }
 
 /**
@@ -254,7 +299,8 @@ export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
     ? {
         planId,
         interval: meta.interval === 'year' ? 'year' : 'month',
-        start: meta.start === 'now' ? 'now' : 'later',
+        // An agency plan is bought now, never saved for the trial's end.
+        start: meta.start === 'now' || isContractPlanId(planId) ? 'now' : 'later',
       }
     : null;
   const customerId = idOf(session.customer as string | { id: string } | null);
