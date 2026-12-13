@@ -98,10 +98,11 @@
  * tag with conversions, follows this browser for the tab's session as if it
  * came from an AI assistant (its pages, forms and calls), and marks all it
  * sends as a test (test: 1). The visit's beacon never goes, so a test is
- * never an AI visit, and the server stores none of it as a journey: only
- * the brand's latest test. Consent works as above, but the test's state (a
- * test id and its first page, ansvisor_t) is kept in sessionStorage, gone
- * with the tab, never as the 30-day id in localStorage.
+ * never an AI visit, and the server stores none of it as a journey or a
+ * survey answer (the card may show): only the brand's latest test. Consent
+ * works as above, but the test's state (a test id and its first page,
+ * ansvisor_t) is kept in sessionStorage, gone with the tab, never as the
+ * 30-day id in localStorage.
  */
 
 import { AI_SOURCES, AI_SOURCES_VERSION } from './ai-sources.js';

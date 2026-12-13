@@ -124,7 +124,8 @@ router.post('/track/:trackingCode', trafficLimiter, trackBody, async (req, res) 
       await storeEvent(brand.id, body);
       return res.status(204).end();
     }
-    // The snippet sends no visit for a test; one marked as a test isn't counted.
+    // The snippet sends no visit for a test; one marked as a test isn't
+    // counted, and a survey answer from a test isn't kept.
     if (body.test === 1) return res.status(204).end();
 
     // The thank-you survey (00613): after a conversion the snippet asks

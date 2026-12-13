@@ -185,4 +185,20 @@ describe('POST /track/:trackingCode: the conversions tag’s status (00615)', ()
     expect(inserted).toEqual([]);
     expect(findVisitOf).not.toHaveBeenCalled();
   });
+
+  it('keeps no thank-you survey answer sent from a test', async () => {
+    const res = await send({
+      k: 'sv',
+      id: 'ansvisor-test-abc12345',
+      u: 'https://acme.example/thanks',
+      a: 'chatgpt',
+      s: 'test',
+      g: 'signup',
+      o: 'form',
+      test: 1,
+    });
+    expect(res.status).toBe(204);
+    expect(inserted).toEqual([]);
+    expect(tagWrites()).toEqual([]);
+  });
 });

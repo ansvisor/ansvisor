@@ -80704,8 +80704,9 @@ notify pgrst, 'reload schema';
 --     are all it leaves. The card shows it for 24 hours.
 --
 -- Only the server writes them: a member's own insert or update of a brand
--- leaves them as they are (the trigger below, as 00473 does for the
--- brand's Google properties). Members read them with the brand.
+-- that sets or changes them is refused (the trigger below, as 00473 does
+-- for the brand's Google properties); one that leaves them as they are goes
+-- through. Members read them with the brand.
 --
 -- Columns and a trigger only: nothing is filled, nothing is indexed.
 

@@ -1,8 +1,8 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, thank-you survey]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, how did you hear about us, post-purchase survey]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, thank-you survey, test conversions, conversion tag status]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag]
 plan: all
 updated: 2026-12-13
 last_checked: 2026-12-13
@@ -39,6 +39,16 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 - A form with an email field counts as a signup on its own, once per page load. Contact and newsletter forms count too, unless you give them their own goal. Login forms don't count, and nothing typed in a form is sent.
 - Anything else, such as a thank-you page or a purchase, needs a conversion call from your site's own code.
 - On Shopify, orders come from a Customer events pixel. Copy it under **Shopify store** on the brand's **Tracking** tab in **Settings › Brands** and add it in Shopify admin as a custom pixel.
+
+## Check that it works
+
+With conversions on, three lines at the top of **Conversions from AI visits** say whether they work:
+
+- **Tag on your site**: when Ansvisor last heard from the tag with conversions. **Not seen yet** means your pages may still have the old tag: replace it, then run a test.
+- **Last conversion**: the latest one from an AI visit, with its goal, page and AI assistant, and how many came in the last 30 days.
+- **Test**: **Test** opens your site in a new tab as if an AI assistant had sent you. Send a form or open your thank-you page there, then come back: the test conversion shows for 24 hours.
+
+A test is never counted as a visit or a conversion. Consent works as usual, so agree on your cookie banner first. Shopify pixel orders can't be tested this way.
 
 ## Where you see the results
 
