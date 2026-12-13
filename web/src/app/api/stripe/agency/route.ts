@@ -54,6 +54,8 @@ const refuse = (code: string, error: string, status: number) =>
  *    agency plan or period bought here): the subscription switches, a trial
  *    paying its first period today and a paid plan the prorated difference.
  *    A refused payment changes nothing (`payment_failed`).
+ *  - A first payment Stripe is still confirming: `payment_pending`, nothing
+ *    bought twice.
  *
  * Otherwise it answers `{ status: 'opened' }` once the plan is open, or
  * `{ status: 'pending' }` when Stripe charged but hasn't confirmed the
@@ -101,8 +103,19 @@ export async function POST(req: NextRequest) {
     }
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
+    // A first payment still being confirmed (a bank debit): Checkout's return
+    // linked its subscription as incomplete. The workspace's copy can lag
+    // behind Stripe, so it is read there; never a second subscription beside it.
+    let status = org.subscription_status;
+    if (org.stripe_subscription_id && status === 'incomplete') {
+      status = (await stripe.subscriptions.retrieve(org.stripe_subscription_id)).status;
+      if (status === 'incomplete') {
+        return refuse('payment_pending', 'Your last payment is still being confirmed', 409);
+      }
+    }
+
     // No subscription running: a new one through Checkout.
-    if (!org.stripe_subscription_id || subscriptionEnded(org.subscription_status)) {
+    if (!org.stripe_subscription_id || subscriptionEnded(status)) {
       if (!offered) return refuse('agency_plans_off', 'Agency plans are not available', 403);
       let customerId = org.stripe_customer_id;
       if (!customerId) {

@@ -6,7 +6,7 @@ import { periodEndIso } from '@/lib/billing/period-end';
 import { startFirstTrackingRun } from '@/lib/billing/first-run';
 import { isSubscriptionActive } from '@/config/plans';
 import { contractPlanOfMetadata, endedContractPlanColumns } from '@/lib/agency-plans';
-import { openPaidAgencyPlan } from '@/lib/billing/agency-open';
+import { openOrLinkAgencyCheckout, openPaidAgencyPlan } from '@/lib/billing/agency-open';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
@@ -94,10 +94,11 @@ export async function POST(req: NextRequest) {
 
           // An agency plan bought in Billing (agency PR 1): it opens only once
           // its first invoice is paid (lib/billing/agency-open.ts), with its
-          // preset; a payment still open or processing opens nothing, and
-          // invoice.paid opens it later.
+          // preset; a payment still processing opens nothing, only links the
+          // subscription (no second Checkout beside it), and invoice.paid
+          // opens it later.
           if (orgId && contractPlanOfMetadata(subscription.metadata)) {
-            const opened = await openPaidAgencyPlan(subscriptionId, 'webhook:checkout');
+            const opened = await openOrLinkAgencyCheckout(subscriptionId, 'webhook:checkout');
             if (opened.opened) {
               await hideDemoBrandAfterPurchase(opened.orgId, 'active', 'webhook:checkout');
               await startFirstTrackingRun({

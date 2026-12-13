@@ -70,9 +70,10 @@ vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: align }));
 const myHome = vi.hoisted(() => ({ href: '/dashboard/prompts/tracked' }));
 vi.mock('@/lib/my-home', () => ({ readMyHome: async () => myHome.href }));
 
-// An agency plan bought in Billing opens through its own opener (agency PR 1).
+// An agency plan bought in Billing opens through its own opener (agency PR 1),
+// which links the subscription instead while the payment is being confirmed.
 const agencyOpen = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/billing/agency-open', () => ({ openPaidAgencyPlan: agencyOpen }));
+vi.mock('@/lib/billing/agency-open', () => ({ openOrLinkAgencyCheckout: agencyOpen }));
 
 const { GET } = await import('./route');
 
@@ -374,6 +375,8 @@ describe('GET /api/stripe/success, an agency plan', () => {
     agencyOpen.mockResolvedValue({ opened: false });
     stripeApi.retrieveSession.mockResolvedValue(agencyCheckout());
     const res = await back();
+    // The opener linked the subscription (agency-open.test.ts); nothing else is written.
+    expect(agencyOpen).toHaveBeenCalledWith('sub1', 'stripe/success');
     expect(db.update).not.toHaveBeenCalled();
     expect(api).not.toHaveBeenCalled();
     expect(brands.update).not.toHaveBeenCalled();

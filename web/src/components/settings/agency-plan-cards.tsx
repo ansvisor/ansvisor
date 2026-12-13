@@ -104,6 +104,12 @@ export function AgencyPlanCards({
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
+        // The last payment is still being confirmed: nothing to buy again.
+        if (body.code === 'payment_pending') {
+          toast(tAgency('pending'));
+          setPending(null);
+          return;
+        }
         // A declined card, or one its bank wants confirmed: nothing changed.
         if (body.code === 'payment_failed') {
           toast.error(t('paymentFailed'), {

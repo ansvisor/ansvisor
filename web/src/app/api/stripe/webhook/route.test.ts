@@ -84,9 +84,14 @@ vi.mock('@/lib/billing/trial-offer', () => ({ applyTrialFirstMonthOffer: trialOf
 const billingEvents = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/billing/trial-events', () => ({ sendBillingEvent: billingEvents }));
 
-// An agency plan bought in Billing opens on a paid invoice (lib/billing/agency-open.ts): tested on its own.
+// An agency plan bought in Billing opens on a paid invoice (lib/billing/agency-open.ts): tested
+// on its own. Its Checkout opens it, or links the subscription until it's paid.
 const agencyOpen = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/billing/agency-open', () => ({ openPaidAgencyPlan: agencyOpen }));
+const checkoutOpen = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/agency-open', () => ({
+  openPaidAgencyPlan: agencyOpen,
+  openOrLinkAgencyCheckout: checkoutOpen,
+}));
 
 const { POST } = await import('./route');
 
@@ -129,6 +134,7 @@ beforeEach(() => {
   billingEvents.mockResolvedValue(undefined);
   db.eq.mockResolvedValue({ error: null });
   agencyOpen.mockResolvedValue({ opened: false });
+  checkoutOpen.mockResolvedValue({ opened: false });
   org.row = { id: 'org1', plan: 'starter' };
   brands.filters = [];
   brands.answer = { error: null };
@@ -669,7 +675,7 @@ describe('an agency plan bought in Billing', () => {
 
   it('opens on a paid checkout, then hides the demo brand and starts the first run', async () => {
     stripeApi.retrieve.mockResolvedValue(agencySub('active'));
-    agencyOpen.mockResolvedValue({
+    checkoutOpen.mockResolvedValue({
       opened: true,
       orgId: 'org1',
       preset: 'agency_10',
@@ -677,7 +683,7 @@ describe('an agency plan bought in Billing', () => {
     });
     const res = await deliver('checkout.session.completed', checkout);
     expect(res.status).toBe(200);
-    expect(agencyOpen).toHaveBeenCalledWith('sub1', 'webhook:checkout');
+    expect(checkoutOpen).toHaveBeenCalledWith('sub1', 'webhook:checkout');
     // Not the plain checkout's write: no plan 'enterprise' without its preset.
     expect(db.update).not.toHaveBeenCalled();
     expect(brands.update).toHaveBeenCalledTimes(1);
@@ -685,13 +691,16 @@ describe('an agency plan bought in Billing', () => {
     expect(billingEvents).toHaveBeenCalledTimes(1);
   });
 
-  it('opens nothing on a checkout whose payment is still open or processing', async () => {
+  it('opens nothing on a checkout whose payment is still open or processing, only links it', async () => {
     for (const status of ['incomplete', 'active']) {
       stripeApi.retrieve.mockResolvedValue(agencySub(status));
-      agencyOpen.mockResolvedValue({ opened: false });
       const res = await deliver('checkout.session.completed', checkout);
       expect(res.status).toBe(200);
     }
+    // The opener links the subscription, the plan left as it is
+    // (linkPendingAgencySubscription, in agency-open.test.ts).
+    expect(checkoutOpen).toHaveBeenCalledTimes(2);
+    expect(checkoutOpen).toHaveBeenCalledWith('sub1', 'webhook:checkout');
     expect(db.update).not.toHaveBeenCalled();
     expect(align).not.toHaveBeenCalled();
     expect(brands.update).not.toHaveBeenCalled();

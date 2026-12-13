@@ -1159,6 +1159,26 @@ describe('the agency plan cards', () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
+  it('say the last payment is still being confirmed, buying nothing twice', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ code: 'payment_pending' }, { status: 409 })),
+    );
+    await render('starter', { status: 'incomplete', agencyOffer: BOTH });
+    await act(async () => agencyButton('agency_10')!.click());
+    const dialog = document.querySelector('[data-slot="agency-buy-dialog"]')!;
+    await act(async () => {
+      [...dialog.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Continue to payment')!
+        .click();
+    });
+    expect(toast).toHaveBeenCalledWith(
+      'Your payment is being confirmed. Your agency plan opens as soon as Stripe confirms it.',
+    );
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-slot="agency-buy-dialog"]')).toBeNull();
+  });
+
   it('make one bought here the customer’s own: Your plan, the others to move to, and Cancel', async () => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
     try {

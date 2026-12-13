@@ -7,7 +7,7 @@ import { startFirstTrackingRun } from '@/lib/billing/first-run';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { readMyHome } from '@/lib/my-home';
 import { contractPlanOfMetadata } from '@/lib/agency-plans';
-import { openPaidAgencyPlan } from '@/lib/billing/agency-open';
+import { openOrLinkAgencyCheckout } from '@/lib/billing/agency-open';
 import { AGENCY_PENDING_PARAM } from '@/lib/billing/agency-pending';
 
 export async function GET(req: NextRequest) {
@@ -47,7 +47,8 @@ export async function GET(req: NextRequest) {
 
       // An agency plan (agency PR 1): opened only once its first invoice is
       // paid, with its preset, as the webhook opens it. Not paid yet (a bank
-      // debit): Billing says it opens when Stripe confirms the payment.
+      // debit): the subscription is linked, and Billing says the plan opens
+      // when Stripe confirms the payment.
       const agency =
         orgId && customerId && subscriptionId
           ? contractPlanOfMetadata(
@@ -55,7 +56,7 @@ export async function GET(req: NextRequest) {
             )
           : null;
       if (agency && orgId && subscriptionId) {
-        const opened = await openPaidAgencyPlan(subscriptionId, 'stripe/success');
+        const opened = await openOrLinkAgencyCheckout(subscriptionId, 'stripe/success');
         if (opened.opened) {
           landing = await readMyHome();
           await hideDemoBrandAfterPurchase(orgId, 'active', 'stripe/success');

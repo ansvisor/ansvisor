@@ -173,6 +173,44 @@ describe('with no subscription running', () => {
   });
 });
 
+describe('with a first payment still being confirmed', () => {
+  beforeEach(() => {
+    // Checkout's return linked its subscription as incomplete (a bank debit).
+    org.plan = 'starter';
+    org.stripe_subscription_id = 'sub_new';
+    org.subscription_status = 'incomplete';
+  });
+
+  it('starts no second subscription while Stripe still confirms it', async () => {
+    stripeApi.retrieve.mockResolvedValue({
+      ...running('incomplete', 'price_a10_m'),
+      id: 'sub_new',
+    });
+    const res = await post({ preset: 'agency_10', interval: 'month' });
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('payment_pending');
+    expect(stripeApi.retrieve).toHaveBeenCalledWith('sub_new');
+    expect(stripeApi.createSession).not.toHaveBeenCalled();
+    expect(stripeApi.update).not.toHaveBeenCalled();
+  });
+
+  it('opens a new Checkout once Stripe let that payment expire', async () => {
+    stripeApi.retrieve.mockResolvedValue({
+      ...running('incomplete_expired', 'price_a10_m'),
+      id: 'sub_new',
+    });
+    const res = await post({ preset: 'agency_10', interval: 'month' });
+    expect(await res.json()).toEqual({ url: 'https://checkout.stripe.com/c/1' });
+  });
+
+  it('never opens a Checkout beside it once Stripe has it running, ahead of the webhook', async () => {
+    stripeApi.retrieve.mockResolvedValue({ ...running('active', 'price_a10_m'), id: 'sub_new' });
+    const res = await post({ preset: 'agency_10', interval: 'month' });
+    expect(stripeApi.createSession).not.toHaveBeenCalled();
+    expect((await res.json()).code).toBe('same_plan');
+  });
+});
+
 describe('from a free trial without a card', () => {
   beforeEach(() => {
     org.trial_without_card = true;

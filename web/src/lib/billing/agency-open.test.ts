@@ -29,12 +29,19 @@ vi.mock('@/lib/supabase/admin', () => ({
         };
         return query;
       },
-      update: (values: Record<string, unknown>) => ({
-        eq: async (column: string, value: unknown) => {
-          state.updates.push({ values, filters: [[column, value]] });
-          return { error: state.writeError };
-        },
-      }),
+      // A write, recorded with its filters when it runs: `.is` ones as `<column> is`.
+      update: (values: Record<string, unknown>) => {
+        const filters: [string, unknown][] = [];
+        const write = {
+          eq: (column: string, value: unknown) => (filters.push([column, value]), write),
+          is: (column: string, value: unknown) => (filters.push([`${column} is`, value]), write),
+          then: (resolve: (value: unknown) => unknown) => {
+            state.updates.push({ values, filters });
+            return resolve({ error: state.writeError });
+          },
+        };
+        return write;
+      },
     }),
   },
 }));
@@ -47,7 +54,12 @@ const sync = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/billing/add-on-sync', () => ({ syncAddOns: sync }));
 vi.mock('@/lib/posthog-server', () => ({ capturePostHog: vi.fn() }));
 
-const { openAgencyPlan, openPaidAgencyPlan } = await import('./agency-open');
+const {
+  linkPendingAgencySubscription,
+  openAgencyPlan,
+  openOrLinkAgencyCheckout,
+  openPaidAgencyPlan,
+} = await import('./agency-open');
 
 const subscription = (
   status: string,
@@ -162,5 +174,113 @@ describe('openPaidAgencyPlan', () => {
     const result = await openPaidAgencyPlan('sub1', 'test');
     expect(retrieve).toHaveBeenCalledWith('sub1', { expand: ['latest_invoice'] });
     expect(result.opened).toBe(true);
+  });
+});
+
+/**
+ * A Checkout whose first payment isn't confirmed yet (a bank debit): the
+ * subscription is linked so a second Buy can't start a second one, and the
+ * plan stays as it is until invoice.paid.
+ */
+describe('linkPendingAgencySubscription', () => {
+  beforeEach(() => {
+    // A workspace whose plan ended: Billing's Checkout started a new one.
+    state.row = { id: 'org1', stripe_subscription_id: 'sub_old', subscription_status: 'canceled' };
+  });
+
+  it('links the subscription as incomplete, and touches nothing of the plan', async () => {
+    expect(await linkPendingAgencySubscription(subscription('incomplete', 'open'), 'test')).toBe(
+      true,
+    );
+    expect(state.reads[0]).toEqual([
+      ['id', 'org1'],
+      ['stripe_customer_id', 'cus1'],
+    ]);
+    expect(state.updates).toEqual([
+      {
+        values: { stripe_subscription_id: 'sub1', subscription_status: 'incomplete' },
+        // Only while the status is still the one read: invoice.paid may open it meanwhile.
+        filters: [
+          ['id', 'org1'],
+          ['stripe_customer_id', 'cus1'],
+          ['subscription_status', 'canceled'],
+        ],
+      },
+    ]);
+    expect(align).not.toHaveBeenCalled();
+    expect(sync).not.toHaveBeenCalled();
+  });
+
+  it('never writes a status that opens the old plan, even when Stripe says active', async () => {
+    await linkPendingAgencySubscription(subscription('active', 'open'), 'test');
+    expect(state.updates[0].values).toEqual({
+      stripe_subscription_id: 'sub1',
+      subscription_status: 'incomplete',
+    });
+  });
+
+  it('links a workspace that never had a status, only while it still has none', async () => {
+    state.row = { id: 'org1', stripe_subscription_id: null, subscription_status: null };
+    await linkPendingAgencySubscription(subscription('incomplete', 'open'), 'test');
+    expect(state.updates[0].filters).toContainEqual(['subscription_status is', null]);
+  });
+
+  it('leaves alone a subscription linked already, or a live one of the workspace’s own', async () => {
+    state.row = { id: 'org1', stripe_subscription_id: 'sub1', subscription_status: 'active' };
+    expect(await linkPendingAgencySubscription(subscription('incomplete', 'open'), 'test')).toBe(
+      false,
+    );
+    state.row = { id: 'org1', stripe_subscription_id: 'sub_growth', subscription_status: 'active' };
+    expect(await linkPendingAgencySubscription(subscription('incomplete', 'open'), 'test')).toBe(
+      false,
+    );
+    expect(state.updates).toEqual([]);
+  });
+
+  it('links nothing paid, expired, unnamed or on another customer’s workspace', async () => {
+    expect(await linkPendingAgencySubscription(subscription('active', 'paid'), 'test')).toBe(false);
+    expect(
+      await linkPendingAgencySubscription(subscription('incomplete_expired', 'void'), 'test'),
+    ).toBe(false);
+    const growth = subscription('incomplete', 'open', {
+      organization_id: 'org1',
+      plan_id: 'growth',
+    });
+    expect(await linkPendingAgencySubscription(growth, 'test')).toBe(false);
+    state.row = null;
+    expect(await linkPendingAgencySubscription(subscription('incomplete', 'open'), 'test')).toBe(
+      false,
+    );
+    expect(state.updates).toEqual([]);
+  });
+
+  it('throws when the workspace can’t be written, so Stripe sends the event again', async () => {
+    state.writeError = { message: 'db down' };
+    await expect(
+      linkPendingAgencySubscription(subscription('incomplete', 'open'), 'test'),
+    ).rejects.toThrow('db down');
+  });
+});
+
+describe('openOrLinkAgencyCheckout', () => {
+  it('opens a paid Checkout’s plan, and links nothing beside it', async () => {
+    retrieve.mockResolvedValue(subscription('active', 'paid'));
+    const result = await openOrLinkAgencyCheckout('sub1', 'test');
+    expect(retrieve).toHaveBeenCalledWith('sub1', { expand: ['latest_invoice'] });
+    expect(result.opened).toBe(true);
+    expect(state.updates).toHaveLength(1);
+    expect(state.updates[0].values).toMatchObject({
+      plan: 'enterprise',
+      contract_plan: 'agency_10',
+    });
+  });
+
+  it('links an unpaid one without opening it', async () => {
+    state.row = { id: 'org1', stripe_subscription_id: 'sub_old', subscription_status: 'canceled' };
+    retrieve.mockResolvedValue(subscription('incomplete', 'open'));
+    expect(await openOrLinkAgencyCheckout('sub1', 'test')).toEqual({ opened: false });
+    expect(state.updates.map((u) => u.values)).toEqual([
+      { stripe_subscription_id: 'sub1', subscription_status: 'incomplete' },
+    ]);
   });
 });
