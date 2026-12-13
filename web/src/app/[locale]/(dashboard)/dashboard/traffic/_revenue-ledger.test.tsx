@@ -9,14 +9,21 @@ import type { TrafficDateWindow, TrafficSummary } from '@/lib/actions/traffic';
 import type { AiLedger } from '@/lib/ai-ledger';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
 import { brandSettingsPath } from '@/lib/brand-path';
-import { emptyLedger, fullLedger, ledgerChange, ledgerEntry } from '@/lib/__fixtures__/ai-ledger';
+import {
+  emptyLedger,
+  fullLedger,
+  gaKeyEntry,
+  gaKeysLedger,
+  ledgerChange,
+  ledgerEntry,
+} from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * AI Traffic › Revenue ledger (the owner's mockup of 12 Dec 2026; 00612): the
  * sentence with "Ask why in Chat", the three cards, the strip from
  * visibility to revenue and the ledger with its filters; HubSpot's deals
- * locked below Growth; and what each source needs when the range has
- * nothing.
+ * locked below Growth; Google Analytics' key events in the forms' place
+ * (00614); and what each source needs when the range has nothing.
  */
 
 const getTrafficLedger = vi.fn();
@@ -201,7 +208,7 @@ describe('RevenueLedgerSection', () => {
             purchases: 4,
           }),
         ],
-        counts: { order: 0, form: 0, deal: 0, ga_day: 1 },
+        counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 0 },
         totals: {
           ...emptyLedger().totals,
           ga: { purchases: 4, revenue: 310, prev: null },
@@ -217,12 +224,84 @@ describe('RevenueLedgerSection', () => {
     expect(text('[data-slot="ledger-table"] tbody')).toContain('GA4 · 4 purchases');
   });
 
+  it('lists Google Analytics’ key events by day and platform, in the forms’ place (00614)', async () => {
+    getTrafficLedger.mockResolvedValue(gaKeysLedger());
+    await render();
+    expect(text('[data-slot="ledger-summary"]')).toBe(
+      '5 key events in Google AnalyticsAsk why in Chat',
+    );
+    // The Forms card counts them, says what they are and where they come from.
+    expect(kpi(1)).toContain('Forms');
+    expect(kpi(1)).toContain('5');
+    expect(kpi(1)).toContain('+1');
+    expect(kpi(1)).toContain('5 Google Analytics key events');
+    expect(kpi(1)).toContain('Google Analytics');
+    expect(kpi(1)).not.toContain('Tracking snippet');
+    expect(kpi(0)).toContain('No orders in this range');
+    expect(step('conversions')).toBe('Orders + forms52.5% of AI visits');
+
+    expect(kinds()).toEqual(['ga_key', 'ga_key']);
+    const rows = $$('[data-slot="ledger-table"] tbody tr');
+    // A whole day, its platform, no page, no amount, Google Analytics, no change.
+    expect(rows[0].textContent).toBe('Dec 10GA4 · 3 key eventsChatGPT——Google Analytics—');
+    expect(rows[1].textContent).toContain('GA4 · 2 key eventsPerplexity');
+    expect(rows[0].querySelector('[data-slot="ledger-amount"]')?.textContent).toBe('—');
+
+    // Filed under Forms, with their count.
+    expect($$('[data-kind-filter]').map((b) => b.textContent)).toEqual([
+      'All2',
+      'Orders0',
+      'Forms2',
+    ]);
+    await click($('[data-kind-filter="form"]'));
+    expect(kinds()).toEqual(['ga_key', 'ga_key']);
+    await click($('[data-kind-filter="order"]'));
+    expect(kinds()).toEqual([]);
+  });
+
+  it('says one key event in the singular, next to Analytics’ purchases', async () => {
+    getTrafficLedger.mockResolvedValue(
+      emptyLedger({
+        entries: [
+          gaKeyEntry({ keyEvents: 1 }),
+          ledgerEntry({
+            id: 'ga4:2026-12-10:chatgpt.com',
+            occurredAt: '2026-12-10T00:00:00Z',
+            kind: 'ga_day',
+            landing: null,
+            value: 80,
+            currency: null,
+            source: 'ga4',
+            goal: null,
+            purchases: 1,
+          }),
+        ],
+        counts: { order: 0, form: 0, deal: 0, ga_day: 1, ga_key: 1 },
+        totals: {
+          ...emptyLedger().totals,
+          ga: { purchases: 1, revenue: 80, prev: null },
+          gaKeys: { keyEvents: 1, prev: null },
+        },
+      }),
+    );
+    await render();
+    expect(text('[data-slot="ledger-summary"]')).toBe(
+      'Google Analytics counted 1 purchase from AI visits · 80 in revenue · 1 key event in Google AnalyticsAsk why in Chat',
+    );
+    expect(kpi(1)).toContain('1 Google Analytics key event');
+    // No period before to compare with: no change.
+    expect(kpi(1)).not.toContain('+');
+    expect(text('[data-slot="ledger-table"] tbody')).toContain('GA4 · 1 key event');
+    expect(text('[data-slot="ledger-table"] tbody')).toContain('GA4 · 1 purchase');
+    expect(step('conversions')).toBe('Orders + forms21.0% of AI visits');
+  });
+
   it('locks the deals below Growth, with Upgrade for an admin', async () => {
     gate.allowed = false;
     getTrafficLedger.mockResolvedValue(
       fullLedger({
         entries: fullLedger().entries.filter((e) => e.kind !== 'deal'),
-        counts: { order: 2, form: 1, deal: 0, ga_day: 0 },
+        counts: { order: 2, form: 1, deal: 0, ga_day: 0, ga_key: 0 },
         totals: { ...fullLedger().totals, deals: null },
       }),
     );
@@ -332,7 +411,7 @@ describe('RevenueLedgerSection', () => {
           { ...first, change: ledgerChange({ outcome: 'no_meaningful_change', effect: 0.4 }) },
           { ...second, change: ledgerChange({ id: 'ship-2', outcome: 'declined', effect: -3 }) },
         ],
-        counts: { order: 2, form: 0, deal: 0, ga_day: 0 },
+        counts: { order: 2, form: 0, deal: 0, ga_day: 0, ga_key: 0 },
       }),
     );
     await render();
@@ -372,7 +451,7 @@ describe('RevenueLedgerSection', () => {
       ledgerEntry({ id: `order-${i}` }),
     );
     getTrafficLedger.mockResolvedValue(
-      fullLedger({ entries, counts: { order: 2400, form: 0, deal: 0, ga_day: 0 } }),
+      fullLedger({ entries, counts: { order: 2400, form: 0, deal: 0, ga_day: 0, ga_key: 0 } }),
     );
     await render();
     expect(kinds()).toHaveLength(LEDGER_PAGE_SIZE);
@@ -392,7 +471,9 @@ describe('RevenueLedgerSection', () => {
     expect($('[data-source="conversions"] a')?.getAttribute('href')).toBe(
       brandSettingsPath(BRAND, 'tracking'),
     );
-    expect(text('[data-source="ga"]')).toContain("Google Analytics isn't ready for this brand");
+    expect(text('[data-source="ga"]')).toBe(
+      "Google Analytics isn't ready for this brand: its purchases and key events from AI sessions appear once it is.",
+    );
     expect(text('[data-source="hubspot"]')).toBe('HubSpot deals come with Growth.');
     expect(text('[data-slot="source-unavailable"]')).toBe('google-analytics');
     expect($('[data-slot="ledger-table"]')).toBeNull();
@@ -401,6 +482,10 @@ describe('RevenueLedgerSection', () => {
     await render({ conversionsEnabled: false });
     expect(text('[data-source="conversions"]')).toContain(
       'Admins and managers turn them on in brand settings.',
+    );
+    // Connected: its purchases and its other key events, each by its rule.
+    expect(text('[data-source="ga"]')).toBe(
+      'Google Analytics is connected: its purchases from AI sessions appear by day when the tracking snippet counts no order with a value, and its other key events when the snippet counts no conversion at all.',
     );
     expect($('[data-slot="source-unavailable"]')).toBeNull();
   });
@@ -419,7 +504,7 @@ describe('RevenueLedgerSection with nothing but forms', () => {
       entries: [
         ledgerEntry({ id: 'f', kind: 'form', value: null, currency: null, goal: 'signup' }),
       ],
-      counts: { order: 0, form: 1, deal: 0, ga_day: 0 },
+      counts: { order: 0, form: 1, deal: 0, ga_day: 0, ga_key: 0 },
       totals: { ...emptyLedger().totals, forms: { count: 1, goals: [], prev: null } },
     });
     getTrafficLedger.mockResolvedValue(forms);

@@ -16287,7 +16287,8 @@
         "order": "Zamówienie",
         "form": "Formularz",
         "deal": "Szansa sprzedaży",
-        "ga_day": "Dzień Google Analytics"
+        "ga_day": "Dzień Google Analytics",
+        "ga_key": "Kluczowe zdarzenia Google Analytics"
       },
       "ledgerStatuses": {
         "won": "Wygrana",
@@ -16869,6 +16870,7 @@
         "revenueMore": "<b>{amount}</b> przychodu oraz {count, plural, one {# inna waluta} few {# inne waluty} many {# innych walut} other {# innej waluty}}",
         "change": "<b>{change}</b> względem poprzedniego okresu",
         "forms": "<b>{count, plural, one {# wysłany formularz} few {# wysłane formularze} many {# wysłanych formularzy} other {# wysłanego formularza}}</b>",
+        "keyEvents": "<b>{count, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowego zdarzenia}}</b> w Google Analytics",
         "won": "<b>{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}}</b>",
         "wonMoney": "<b>{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}}</b> ({amount})",
         "topPage": "Najwięcej przychodu z <b>{page}</b>",
@@ -16879,10 +16881,11 @@
         "ordersTip": "Zamówienia i rezerwacje przypisane do asystenta AI, który jako pierwszy przysłał odwiedzającego, z fragmentu kodu śledzącego i piksela Shopify, każda waluta osobno. Gdy nie policzyły żadnego zamówienia z wartością, zamiast nich zakupy z sesji AI w Google Analytics, w walucie usługi.",
         "ordersCount": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
         "purchasesCount": "{count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}}",
+        "keyEventsCount": "{count, plural, one {# kluczowe zdarzenie z Google Analytics} few {# kluczowe zdarzenia z Google Analytics} many {# kluczowych zdarzeń z Google Analytics} other {# kluczowego zdarzenia z Google Analytics}}",
         "alsoIn": "także {amounts}",
         "noOrders": "Brak zamówień w tym okresie",
         "forms": "Formularze",
-        "formsTip": "Rejestracje, prośby o demo, zapisy do newslettera i inne formularze wysłane przez odwiedzających, którzy przyszli od asystenta AI, liczone przez fragment kodu śledzącego. Zmiana jest względem poprzedniego okresu.",
+        "formsTip": "Rejestracje, prośby o demo, zapisy do newslettera i inne formularze wysłane przez odwiedzających, którzy przyszli od asystenta AI, liczone przez fragment kodu śledzącego. Gdy nie policzył w okresie żadnej konwersji, zamiast nich kluczowe zdarzenia z sesji AI w Google Analytics, bez zakupów. Zmiana jest względem poprzedniego okresu.",
         "noForms": "Brak formularzy w tym okresie",
         "deals": "Szanse sprzedaży",
         "dealsTip": "Szanse sprzedaży w HubSpot od kontaktów, które najpierw przyszły z odpowiedzi AI: wygrane według daty zamknięcia, otwarte utworzone w okresie i wciąż otwarte. Nigdy nie są dodawane do zamówień.",
@@ -16915,7 +16918,7 @@
       },
       "table": {
         "title": "Księga",
-        "info": "Zamówienia i formularze pochodzą z fragmentu kodu śledzącego i piksela Shopify, szanse sprzedaży z HubSpot. Zamówienie liczy się raz: zakupy z Google Analytics pojawiają się, według dnia i platformy AI, tylko gdy fragment kodu nie policzył w okresie żadnego zamówienia z wartością. Waluty nigdy nie są sumowane, a zamówienia z szansami sprzedaży. Zmiana: ostatnia zmiana opublikowana na stronie przed wpisem.",
+        "info": "Zamówienia i formularze pochodzą z fragmentu kodu śledzącego i piksela Shopify, szanse sprzedaży z HubSpot. Zamówienie liczy się raz: zakupy z Google Analytics pojawiają się, według dnia i platformy AI, tylko gdy fragment kodu nie policzył w okresie żadnego zamówienia z wartością, a pozostałe kluczowe zdarzenia tylko wtedy, gdy nie policzył żadnej konwersji. Waluty nigdy nie są sumowane, a zamówienia z szansami sprzedaży. Zmiana: ostatnia zmiana opublikowana na stronie przed wpisem.",
         "search": "Szukaj stron lub wpisów",
         "allSources": "Wszystkie źródła AI",
         "kinds": {
@@ -16939,6 +16942,7 @@
           "form": "Formularz · {name}",
           "deal": "Szansa sprzedaży · {status, select, won {wygrana} open {otwarta} lost {przegrana} other {nieznana}}",
           "gaDay": "GA4 · {count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}}",
+          "gaKeys": "GA4 · {count, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowego zdarzenia}}",
           "goals": {
             "signup": "rejestracja",
             "demo": "prośba o demo",
@@ -16959,8 +16963,8 @@
         "conversionsOff": "Konwersje z wizyt z AI są wyłączone: włącz je, aby liczyć zamówienia i formularze.",
         "turnOn": "Włącz w ustawieniach marki",
         "askManager": "Administratorzy i menedżerowie włączają je w ustawieniach marki.",
-        "gaOn": "Google Analytics jest połączony: zakupy z sesji AI pojawiają się według dnia, gdy fragment kodu śledzącego nie liczy żadnego zamówienia z wartością.",
-        "gaOff": "Google Analytics nie jest gotowy dla tej marki: zakupy z sesji AI pojawią się, gdy będzie.",
+        "gaOn": "Google Analytics jest połączony: zakupy z sesji AI pojawiają się według dnia, gdy fragment kodu śledzącego nie liczy żadnego zamówienia z wartością, a pozostałe kluczowe zdarzenia, gdy nie liczy żadnej konwersji.",
+        "gaOff": "Google Analytics nie jest gotowy dla tej marki: zakupy i kluczowe zdarzenia z sesji AI pojawią się, gdy będzie.",
         "hubspotOn": "HubSpot jest połączony: szanse sprzedaży od odwiedzających z AI pojawiają się, gdy są tworzone i wygrywane.",
         "hubspotOff": "HubSpot nie jest połączony: szanse sprzedaży od odwiedzających z AI pojawią się po połączeniu.",
         "hubspotLocked": "Szanse sprzedaży z HubSpot są dostępne w planie {plan}.",
