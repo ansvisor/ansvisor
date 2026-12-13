@@ -16996,17 +16996,74 @@
       },
       "empty": {
         "title": "No hay pedidos, formularios ni negocios de visitas de IA en {range}",
-        "body": "El libro enumera lo que traen los visitantes de asistentes de IA, a partir de estas fuentes:",
-        "conversionsOn": "Las conversiones de visitas de IA están activadas: los pedidos y formularios aparecen aquí a medida que el fragmento de seguimiento y el píxel de Shopify los cuentan.",
-        "conversionsOff": "Las conversiones de visitas de IA están desactivadas: actívelas para contar pedidos y formularios.",
-        "turnOn": "Activar en la configuración de la marca",
-        "askManager": "Los administradores y gestores las activan en la configuración de la marca.",
-        "gaOn": "Google Analytics está conectado: sus compras de sesiones de IA aparecen por día cuando el fragmento de seguimiento no cuenta ningún pedido con valor, y sus demás eventos clave cuando no cuenta ninguna conversión.",
-        "gaOff": "Google Analytics no está listo para esta marca: sus compras y eventos clave de sesiones de IA aparecerán cuando lo esté.",
-        "hubspotOn": "HubSpot está conectado: los negocios de visitantes de IA aparecen a medida que se crean y se ganan.",
-        "hubspotOff": "HubSpot no está conectado: los negocios de visitantes de IA aparecerán cuando lo esté.",
-        "hubspotLocked": "Los negocios de HubSpot se incluyen con {plan}.",
-        "connectHubspot": "Conectar HubSpot"
+        "setupTitle": "Complete su libro de ingresos: 5 formas, 2 sin código",
+        "visits": "{count, plural, one {# visita llegó} other {# visitas llegaron}} desde asistentes de IA en {range}. Configure una forma para ver cuáles se convirtieron en clientes.",
+        "noVisits": "Configure una forma para ver qué visitas de IA se convierten en clientes.",
+        "readyBody": "Lo que ha configurado está abajo: los registros aparecen aquí a medida que los visitantes de IA convierten. Otra forma puede traer más.",
+        "noCode": "Sin código",
+        "progress": "{ready} de {total} configuradas",
+        "progressNote": "Una forma basta: varias nunca cuentan dos veces al mismo cliente.",
+        "unknown": "No se pudo comprobar qué está configurado en este momento.",
+        "askManager": "Los administradores y gestores las configuran en la configuración de la marca.",
+        "status": {
+          "ready": "Configurada",
+          "waiting": "En espera",
+          "todo": "Sin configurar",
+          "notConnected": "Sin conectar",
+          "off": "Desactivada",
+          "locked": "Plan {plan}",
+          "unavailable": "No disponible"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Eventos clave de Google Analytics",
+            "ready": "Conectado: los eventos clave de sesiones de IA llenan el libro día a día.",
+            "noKeyEvents": "Conectado, aún sin eventos clave de una sesión de IA. Marque los registros o las compras como eventos clave en Google Analytics.",
+            "syncing": "Conectado: la primera sincronización está en curso.",
+            "unmapped": "Conectado, aún sin propiedad elegida para esta marca.",
+            "todo": "Conéctelo: sus eventos clave de sesiones de IA llenarán el libro día a día.",
+            "unavailable": "Google Analytics no se puede conectar en este servidor.",
+            "connect": "Conectar Google Analytics",
+            "pickProperty": "Elegir una propiedad"
+          },
+          "thank_you_page": {
+            "name": "Página de agradecimiento",
+            "todo": "Escriba la dirección de la página que se abre tras un formulario o un pedido.",
+            "todoOff": "Escriba la dirección de la página que se abre tras un formulario o un pedido. Requiere las conversiones activadas.",
+            "off": "{count, plural, one {# página está en la lista: cuenta} other {# páginas están en la lista: cuentan}} cuando se activan las conversiones.",
+            "waiting": "{count, plural, one {# página está en la lista} other {# páginas están en la lista}}: esperando a que un visitante de IA llegue a una.",
+            "ready": "{count, plural, one {# página cuenta} other {# páginas cuentan}} conversiones sin código.",
+            "add": "Añadir una página",
+            "turnOn": "Activar conversiones",
+            "test": "Probar"
+          },
+          "forms": {
+            "name": "Formularios y la llamada de conversión",
+            "off": "Active las conversiones y actualice la etiqueta en su sitio: los formularios con un campo de correo se cuentan solos.",
+            "todo": "Las conversiones están activadas. Ponga la nueva etiqueta en su sitio: así los formularios con un campo de correo se cuentan solos.",
+            "waiting": "La etiqueta está en su sitio: esperando el primer formulario o llamada de conversión de un visitante de IA.",
+            "ready": "Los formularios con un campo de correo y las llamadas de conversión de su sitio se cuentan a medida que llegan.",
+            "turnOn": "Activar y copiar la etiqueta",
+            "copyTag": "Copiar la etiqueta",
+            "test": "Probar"
+          },
+          "shopify": {
+            "name": "Pedidos de Shopify",
+            "todo": "Añada el píxel como píxel personalizado en el administrador de Shopify: los pedidos llegan con su importe y moneda.",
+            "off": "Requiere las conversiones activadas y luego el píxel como píxel personalizado en el administrador de Shopify: los pedidos llegan con su importe y moneda.",
+            "ready": "El píxel envía los pedidos con su importe y moneda.",
+            "copyPixel": "Copiar el píxel",
+            "turnOn": "Activar conversiones"
+          },
+          "hubspot": {
+            "name": "Negocios de HubSpot",
+            "locked": "Negocios de contactos que llegaron desde asistentes de IA, con {plan} o superior.",
+            "todo": "Conéctelo: los negocios de contactos que llegaron desde asistentes de IA llegan con su importe.",
+            "ready": "Conectado: los negocios de contactos que llegaron desde asistentes de IA aparecen a medida que se crean y se ganan.",
+            "connect": "Conectar HubSpot",
+            "upgrade": "Mejorar plan"
+          }
+        }
       }
     },
     "conversions": {

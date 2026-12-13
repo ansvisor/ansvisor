@@ -16987,17 +16987,74 @@
       },
       "empty": {
         "title": "{range} içinde yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
-        "body": "Defter, yapay zekâ asistanlarından gelen ziyaretçilerin getirdiklerini şu kaynaklardan listeler:",
-        "conversionsOn": "Yapay zekâ ziyaretlerinden dönüşümler açık: siparişler ve formlar, izleme kodu ve Shopify pikseli saydıkça burada görünür.",
-        "conversionsOff": "Yapay zekâ ziyaretlerinden dönüşümler kapalı: siparişleri ve formları saymak için açın.",
-        "turnOn": "Marka ayarlarında açın",
-        "askManager": "Yöneticiler ve müdürler bunları marka ayarlarında açar.",
-        "gaOn": "Google Analytics bağlı: izleme kodu değeri olan hiçbir sipariş saymadığında yapay zekâ oturumlarındaki satın almaları, hiç dönüşüm saymadığında da diğer önemli etkinlikleri gün gün görünür.",
-        "gaOff": "Google Analytics bu marka için hazır değil: yapay zekâ oturumlarındaki satın almaları ve önemli etkinlikleri hazır olunca görünür.",
-        "hubspotOn": "HubSpot bağlı: yapay zekâ ziyaretçilerinden gelen fırsatlar oluşturulup kazanıldıkça görünür.",
-        "hubspotOff": "HubSpot bağlı değil: yapay zekâ ziyaretçilerinden gelen fırsatlar bağlanınca görünür.",
-        "hubspotLocked": "HubSpot fırsatları {plan} ile gelir.",
-        "connectHubspot": "HubSpot'u bağla"
+        "setupTitle": "Gelir defterini doldurun: 5 yol, ikisi kodsuz",
+        "visits": "{range} içinde yapay zekâ asistanlarından {count, plural, other {# ziyaret}} geldi. Hangilerinin müşteri olduğunu görmek için bir yol kurun.",
+        "noVisits": "Hangi yapay zekâ ziyaretlerinin müşteri olduğunu görmek için bir yol kurun.",
+        "readyBody": "Kurduklarınız aşağıda: yapay zekâ ziyaretçileri dönüştükçe kayıtlar burada görünür. Başka bir yol daha fazlasını getirebilir.",
+        "noCode": "Kod yok",
+        "progress": "{ready} / {total} kuruldu",
+        "progressNote": "Bir yol yeter: birden fazlası aynı müşteriyi iki kez saymaz.",
+        "unknown": "Neyin kurulu olduğu şu an kontrol edilemedi.",
+        "askManager": "Admin'ler ve yöneticiler bunları marka ayarlarında kurar.",
+        "status": {
+          "ready": "Kuruldu",
+          "waiting": "Bekleniyor",
+          "todo": "Kurulmadı",
+          "notConnected": "Bağlı değil",
+          "off": "Kapalı",
+          "locked": "{plan} planı",
+          "unavailable": "Kullanılamıyor"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Google Analytics önemli etkinlikleri",
+            "ready": "Bağlı: yapay zekâ oturumlarındaki önemli etkinlikler defteri gün gün doldurur.",
+            "noKeyEvents": "Bağlı, ama henüz yapay zekâ oturumundan önemli etkinlik yok. Google Analytics'te kayıtları ya da satın almaları önemli etkinlik olarak işaretleyin.",
+            "syncing": "Bağlı: ilk eşitleme sürüyor.",
+            "unmapped": "Bağlı, ama bu marka için henüz mülk seçilmedi.",
+            "todo": "Bağlayın: yapay zekâ oturumlarındaki önemli etkinlikleri defteri gün gün doldurur.",
+            "unavailable": "Google Analytics bu sunucuda bağlanamıyor.",
+            "connect": "Google Analytics'i bağla",
+            "pickProperty": "Mülk seç"
+          },
+          "thank_you_page": {
+            "name": "Teşekkür sayfası",
+            "todo": "Form ya da siparişten sonra açılan sayfanın adresini yazın.",
+            "todoOff": "Form ya da siparişten sonra açılan sayfanın adresini yazın. Dönüşümlerin açık olması gerekir.",
+            "off": "{count, plural, other {# sayfa listede}}: dönüşümler açılınca sayılır.",
+            "waiting": "{count, plural, other {# sayfa listede}}: bir yapay zekâ ziyaretçisinin birine ulaşması bekleniyor.",
+            "ready": "{count, plural, other {# sayfa}} dönüşümleri kodsuz sayıyor.",
+            "add": "Sayfa ekle",
+            "turnOn": "Dönüşümleri aç",
+            "test": "Test et"
+          },
+          "forms": {
+            "name": "Formlar ve dönüşüm çağrısı",
+            "off": "Dönüşümleri açıp sitedeki etiketi yenileyin: e-posta alanlı formlar kendiliğinden sayılır.",
+            "todo": "Dönüşümler açık. Yeni etiketi sitenize koyun: e-posta alanlı formlar o zaman kendiliğinden sayılır.",
+            "waiting": "Etiket sitenizde: bir yapay zekâ ziyaretçisinden ilk form ya da dönüşüm çağrısı bekleniyor.",
+            "ready": "E-posta alanlı formlar ve sitenizin dönüşüm çağrıları geldikçe sayılır.",
+            "turnOn": "Aç ve etiketi kopyala",
+            "copyTag": "Etiketi kopyala",
+            "test": "Test et"
+          },
+          "shopify": {
+            "name": "Shopify siparişleri",
+            "todo": "Pikseli Shopify yönetiminde özel piksel olarak ekleyin: siparişler tutarı ve para birimiyle gelir.",
+            "off": "Önce dönüşümler açılmalı, sonra piksel Shopify yönetiminde özel piksel olarak eklenmeli: siparişler tutarı ve para birimiyle gelir.",
+            "ready": "Piksel siparişleri tutarı ve para birimiyle gönderiyor.",
+            "copyPixel": "Pikseli kopyala",
+            "turnOn": "Dönüşümleri aç"
+          },
+          "hubspot": {
+            "name": "HubSpot fırsatları",
+            "locked": "Yapay zekâ asistanlarından gelen kişilerin fırsatları, {plan} ve üstünde.",
+            "todo": "Bağlayın: yapay zekâ asistanlarından gelen kişilerin fırsatları tutarıyla gelir.",
+            "ready": "Bağlı: yapay zekâ asistanlarından gelen kişilerin fırsatları oluşturuldukça ve kazanıldıkça gelir.",
+            "connect": "HubSpot'u bağla",
+            "upgrade": "Yükselt"
+          }
+        }
       }
     },
     "conversions": {

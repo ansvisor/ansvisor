@@ -16967,17 +16967,74 @@
       },
       "empty": {
         "title": "{range} 동안 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
-        "body": "원장은 AI 어시스턴트에서 온 방문자가 가져온 성과를 다음 출처에서 보여 줍니다:",
-        "conversionsOn": "AI 방문 전환 추적이 켜져 있습니다. 추적 스니펫과 Shopify 픽셀이 집계하는 대로 주문과 양식이 여기에 표시됩니다.",
-        "conversionsOff": "AI 방문 전환 추적이 꺼져 있습니다. 주문과 양식을 집계하려면 켜세요.",
-        "turnOn": "브랜드 설정에서 켜기",
-        "askManager": "관리자와 매니저가 브랜드 설정에서 켭니다.",
-        "gaOn": "Google Analytics가 연결되어 있습니다. 추적 스니펫이 금액 있는 주문을 집계하지 않으면 AI 세션 구매가, 전환을 하나도 집계하지 않으면 기타 주요 이벤트가 일별로 표시됩니다.",
-        "gaOff": "이 브랜드의 Google Analytics가 아직 준비되지 않았습니다. 준비되면 AI 세션 구매와 주요 이벤트가 표시됩니다.",
-        "hubspotOn": "HubSpot이 연결되어 있습니다. AI 방문자의 딜이 생성되고 수주되는 대로 표시됩니다.",
-        "hubspotOff": "HubSpot이 연결되지 않았습니다. 연결하면 AI 방문자의 딜이 표시됩니다.",
-        "hubspotLocked": "HubSpot 딜은 {plan} 플랜에서 제공됩니다.",
-        "connectHubspot": "HubSpot 연결"
+        "setupTitle": "매출 원장 채우기: 5가지 방법, 그중 2가지는 코드 없이",
+        "visits": "{range} 동안 AI 어시스턴트에서 {count, plural, other {#건의 방문}}이 들어왔습니다. 어떤 방문이 고객이 되었는지 보려면 방법을 하나 설정하세요.",
+        "noVisits": "어떤 AI 방문이 고객이 되는지 보려면 방법을 하나 설정하세요.",
+        "readyBody": "설정한 방법은 아래에 있습니다. AI 방문자가 전환하면 여기에 기록이 나타납니다. 다른 방법을 추가하면 더 많이 잡을 수 있습니다.",
+        "noCode": "코드 없음",
+        "progress": "{total}개 중 {ready}개 설정됨",
+        "progressNote": "방법 하나면 충분합니다. 여러 개여도 같은 고객을 두 번 세지 않습니다.",
+        "unknown": "지금은 설정 상태를 확인할 수 없습니다.",
+        "askManager": "관리자와 매니저가 브랜드 설정에서 설정합니다.",
+        "status": {
+          "ready": "설정됨",
+          "waiting": "대기 중",
+          "todo": "설정 안 됨",
+          "notConnected": "연결 안 됨",
+          "off": "꺼짐",
+          "locked": "{plan} 플랜",
+          "unavailable": "사용 불가"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Google Analytics 주요 이벤트",
+            "ready": "연결됨: AI 세션의 주요 이벤트가 날짜별로 원장을 채웁니다.",
+            "noKeyEvents": "연결되었지만 아직 AI 세션의 주요 이벤트가 없습니다. Google Analytics에서 가입이나 구매를 주요 이벤트로 표시하세요.",
+            "syncing": "연결됨: 첫 동기화가 진행 중입니다.",
+            "unmapped": "연결되었지만 이 브랜드의 속성이 아직 선택되지 않았습니다.",
+            "todo": "연결하면 AI 세션의 주요 이벤트가 날짜별로 원장을 채웁니다.",
+            "unavailable": "이 서버에서는 Google Analytics를 연결할 수 없습니다.",
+            "connect": "Google Analytics 연결",
+            "pickProperty": "속성 선택"
+          },
+          "thank_you_page": {
+            "name": "감사 페이지",
+            "todo": "양식 제출이나 주문 후에 열리는 페이지의 주소를 입력하세요.",
+            "todoOff": "양식 제출이나 주문 후에 열리는 페이지의 주소를 입력하세요. 전환이 켜져 있어야 합니다.",
+            "off": "{count, plural, other {#개 페이지가 등록됨}}: 전환을 켜면 집계됩니다.",
+            "waiting": "{count, plural, other {#개 페이지가 등록됨}}: AI 방문자가 그중 하나에 도달하기를 기다리는 중입니다.",
+            "ready": "{count, plural, other {#개 페이지}}가 코드 없이 전환을 집계합니다.",
+            "add": "페이지 추가",
+            "turnOn": "전환 켜기",
+            "test": "테스트"
+          },
+          "forms": {
+            "name": "양식과 전환 호출",
+            "off": "전환을 켜고 사이트의 태그를 새로 고치세요. 이메일 필드가 있는 양식은 자동으로 집계됩니다.",
+            "todo": "전환이 켜져 있습니다. 새 태그를 사이트에 넣으면 이메일 필드가 있는 양식이 자동으로 집계됩니다.",
+            "waiting": "태그가 사이트에 있습니다. AI 방문자의 첫 양식이나 전환 호출을 기다리는 중입니다.",
+            "ready": "이메일 필드가 있는 양식과 사이트의 전환 호출이 들어오는 대로 집계됩니다.",
+            "turnOn": "켜고 태그 복사",
+            "copyTag": "태그 복사",
+            "test": "테스트"
+          },
+          "shopify": {
+            "name": "Shopify 주문",
+            "todo": "Shopify 관리자에서 픽셀을 맞춤 픽셀로 추가하세요. 주문이 금액과 통화와 함께 들어옵니다.",
+            "off": "전환을 켠 다음, Shopify 관리자에서 픽셀을 맞춤 픽셀로 추가해야 합니다. 주문이 금액과 통화와 함께 들어옵니다.",
+            "ready": "픽셀이 주문을 금액과 통화와 함께 보냅니다.",
+            "copyPixel": "픽셀 복사",
+            "turnOn": "전환 켜기"
+          },
+          "hubspot": {
+            "name": "HubSpot 딜",
+            "locked": "AI 어시스턴트에서 온 연락처의 딜. {plan} 이상에서 제공됩니다.",
+            "todo": "연결하면 AI 어시스턴트에서 온 연락처의 딜이 금액과 함께 들어옵니다.",
+            "ready": "연결됨: AI 어시스턴트에서 온 연락처의 딜이 생성되고 성사되는 대로 나타납니다.",
+            "connect": "HubSpot 연결",
+            "upgrade": "업그레이드"
+          }
+        }
       }
     },
     "conversions": {

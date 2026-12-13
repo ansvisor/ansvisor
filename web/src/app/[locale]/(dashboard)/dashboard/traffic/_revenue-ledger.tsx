@@ -7,7 +7,6 @@ import {
   Crown,
   FileText,
   Handshake,
-  Plug,
   Search,
   ShoppingCart,
   Sparkles,
@@ -60,12 +59,11 @@ import {
   type LedgerFilterKind,
   type Money,
 } from '@/lib/ai-ledger';
-import { brandSettingsPath } from '@/lib/brand-path';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { numberFormat } from '@/lib/number-format';
 import { formatMoneyIn } from '@/lib/traffic-ai-value';
 import { getPlatformName } from '@/lib/traffic-platforms';
-import { HUBSPOT_SETTINGS_PATH, googleSourceStatus } from '@/lib/traffic-sources';
+import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
 import { getTrafficLedger, getTrafficVisibility } from '@/lib/traffic-reads';
 import { fromKeptRead } from '@/lib/traffic-read-cache';
 import type { SourceState } from '@/lib/actions/integrations';
@@ -73,7 +71,7 @@ import type { TrafficDateWindow, TrafficSummary, TrafficVisibility } from '@/lib
 import { cn } from '@/lib/utils';
 import { InfoTip, MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 import { TONE_TEXT, upIsGood } from '../(brand-visibility)/insights/kpi-format';
-import { SourceUnavailable } from './_source-gate';
+import { LedgerSetupCard } from './_ledger-setup';
 import { useRangeReady } from './_range-ready';
 
 /**
@@ -85,7 +83,9 @@ import { useRangeReady } from './_range-ready';
  * deal with the last change shipped on its page. The two cards that were the
  * tab stay below it, as they were. Without a conversion from the snippet in
  * the range, Google Analytics' key events from AI sessions fill the forms'
- * place, one row per day and AI platform (00614).
+ * place, one row per day and AI platform (00614). With nothing in the range,
+ * the five ways of filling it take its place, each with its state
+ * (_ledger-setup.tsx).
  *
  * The rules are lib/ai-ledger.ts's: currencies are never added together and
  * orders never with deals, so there is no "total revenue". Every plan sees
@@ -119,7 +119,6 @@ export function RevenueLedgerSection({
   rangeLabel,
   summary,
   ga,
-  domain,
   canConnect,
   onConnected,
   conversionsEnabled,
@@ -133,7 +132,6 @@ export function RevenueLedgerSection({
   summary: TrafficSummary | null;
   /** Google Analytics' state for the brand; null while unknown. */
   ga: SourceState | null;
-  domain: string | undefined;
   canConnect: boolean;
   onConnected: () => void;
   /** Whether the brand follows AI visitors to conversions (CE-017). */
@@ -201,13 +199,13 @@ export function RevenueLedgerSection({
   } else if (!ledger) {
     body = <p className="text-sm text-muted-foreground">{t('failed')}</p>;
   } else if (!hasLedgerData(ledger)) {
+    // Nothing in the range: the ways of filling it, each with its state (part 4).
     body = (
-      <EmptyLedger
+      <LedgerSetupCard
         brandId={brandId}
-        ledger={ledger}
         rangeLabel={rangeLabel}
+        visits={summary?.totalVisits ?? null}
         ga={ga}
-        domain={domain}
         canConnect={canConnect}
         onConnected={onConnected}
         conversionsEnabled={conversionsEnabled}
@@ -855,109 +853,6 @@ function LedgerTable({ ledger, exportActions }: { ledger: AiLedger; exportAction
           </div>
         )}
       </CardContent>
-    </Card>
-  );
-}
-
-// ─── Nothing yet ──────────────────────────────────────────────────────────────
-
-/**
- * A range without a record: what fills the ledger, and what each source
- * needs. Conversions from AI visits (the snippet and the Shopify pixel),
- * Google Analytics (its state in full, as the other sections show it) and
- * HubSpot (the plan that brings it, or Connect).
- */
-function EmptyLedger({
-  brandId,
-  ledger,
-  rangeLabel,
-  ga,
-  domain,
-  canConnect,
-  onConnected,
-  conversionsEnabled,
-}: {
-  brandId: string;
-  ledger: AiLedger;
-  rangeLabel: string;
-  ga: SourceState | null;
-  domain: string | undefined;
-  canConnect: boolean;
-  onConnected: () => void;
-  conversionsEnabled: boolean;
-}) {
-  const t = useTranslations('traffic.ledger.empty');
-  const { requiredPlanFor } = useFeatureGate();
-  const { canManage } = useUserRole();
-  const gaMissing = ga !== null && googleSourceStatus(ga) !== 'connected';
-  const deals = ledger.totals.deals;
-  const link = (href: string, text: string) => (
-    <Link href={href} className="font-medium text-foreground underline-offset-4 hover:underline">
-      {text}
-    </Link>
-  );
-
-  const rows: { id: string; icon: ReactNode; text: string; action?: ReactNode }[] = [
-    {
-      id: 'conversions',
-      icon: <ShoppingCart className="h-3.5 w-3.5" />,
-      text: conversionsEnabled ? t('conversionsOn') : t('conversionsOff'),
-      action: conversionsEnabled
-        ? undefined
-        : canManage
-          ? link(brandSettingsPath(brandId, 'tracking'), t('turnOn'))
-          : t('askManager'),
-    },
-    {
-      id: 'ga',
-      icon: <Plug className="h-3.5 w-3.5" />,
-      text: gaMissing ? t('gaOff') : t('gaOn'),
-    },
-    {
-      id: 'hubspot',
-      icon: deals ? <Handshake className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5" />,
-      text: !deals
-        ? t('hubspotLocked', { plan: requiredPlanFor('crm_integrations') })
-        : deals.connected
-          ? t('hubspotOn')
-          : t('hubspotOff'),
-      action:
-        deals && !deals.connected && canManage
-          ? link(HUBSPOT_SETTINGS_PATH, t('connectHubspot'))
-          : undefined,
-    },
-  ];
-
-  return (
-    <Card data-slot="ledger-empty">
-      <CardContent className="space-y-3">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold">{t('title', { range: rangeLabel })}</p>
-          <p className="max-w-3xl text-xs text-muted-foreground">{t('body')}</p>
-        </div>
-        <ul className="space-y-2 text-xs">
-          {rows.map((row) => (
-            <li key={row.id} data-source={row.id} className="flex items-start gap-2">
-              <span className="mt-0.5 text-muted-foreground">{row.icon}</span>
-              <span className="text-muted-foreground">
-                {row.text}
-                {row.action && <> {row.action}</>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-      {gaMissing && ga && (
-        <div className="border-t">
-          <SourceUnavailable
-            provider="google-analytics"
-            state={ga}
-            domain={domain}
-            canConnect={canConnect}
-            onConnected={onConnected}
-          />
-        </div>
-      )}
     </Card>
   );
 }

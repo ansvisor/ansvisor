@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BRANDS_SETTINGS_PATH, brandPagePath, brandSettingsPath } from './brand-path';
+import {
+  BRANDS_SETTINGS_PATH,
+  brandPagePath,
+  brandSettingsPath,
+  conversionsSettingsPath,
+} from './brand-path';
 
 describe('brandPagePath', () => {
   it('keeps the brand page, for the other brand', () => {
@@ -30,5 +35,13 @@ describe('brandSettingsPath', () => {
 
   it('keeps an odd id inside its own path segment', () => {
     expect(brandSettingsPath('a/b?c')).toBe('/dashboard/settings/brands/a%2Fb%3Fc');
+  });
+});
+
+describe('conversionsSettingsPath', () => {
+  it('opens the Tracking tab at the brand’s conversions card', () => {
+    expect(conversionsSettingsPath('b1')).toBe(
+      '/dashboard/settings/brands/b1?tab=tracking#conversions',
+    );
   });
 });

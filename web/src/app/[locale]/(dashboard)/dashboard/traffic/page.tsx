@@ -722,7 +722,6 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       rangeLabel={rangeSubLabel}
       summary={summary}
       ga={sourcesFailed ? null : (sources?.ga ?? null)}
-      domain={primaryDomain}
       canConnect={canManage}
       onConnected={refreshSources}
       conversionsEnabled={conversions !== null}

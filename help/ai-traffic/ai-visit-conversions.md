@@ -1,8 +1,8 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger]
 plan: all
 updated: 2026-12-13
 last_checked: 2026-12-13
@@ -87,7 +87,18 @@ Filter it by kind and AI source, or search it. Its Excel and CSV buttons export 
 - A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
 - Open deals' amounts are gray: they aren't revenue yet.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.
-- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot.
+
+## When the ledger is empty
+
+With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:
+
+- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.
+- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.
+- **Forms and the conversion call**: turn conversions on and put the new tag on your site.
+- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.
+- **HubSpot deals**: connect HubSpot, on the Growth plan or above.
+
+Each way shows its state, such as **Set up**, **Waiting** for its first record or **Not set up**, with a button to where it's set up. Under the list, **N of 5 set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons.
 
 ## Google Analytics key events in the ledger
 

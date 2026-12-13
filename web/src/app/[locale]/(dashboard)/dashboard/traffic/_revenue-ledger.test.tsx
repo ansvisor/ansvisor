@@ -8,7 +8,6 @@ import type { SourceState } from '@/lib/actions/integrations';
 import type { TrafficDateWindow, TrafficSummary } from '@/lib/actions/traffic';
 import type { AiLedger } from '@/lib/ai-ledger';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
-import { brandSettingsPath } from '@/lib/brand-path';
 import {
   emptyLedger,
   fullLedger,
@@ -23,7 +22,7 @@ import {
  * sentence with "Ask why in Chat", the three cards, the strip from
  * visibility to revenue and the ledger with its filters; HubSpot's deals
  * locked below Growth; Google Analytics' key events in the forms' place
- * (00614); and what each source needs when the range has nothing.
+ * (00614); and the ways of filling it when the range has nothing (part 4).
  */
 
 const getTrafficLedger = vi.fn();
@@ -36,10 +35,12 @@ vi.mock('@/lib/traffic-reads', () => ({
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
 }));
-vi.mock('./_source-gate', () => ({
-  SourceUnavailable: ({ provider }: { provider: string }) => (
-    <div data-slot="source-unavailable">{provider}</div>
-  ),
+const setupCard = vi.fn();
+vi.mock('./_ledger-setup', () => ({
+  LedgerSetupCard: (props: Record<string, unknown>) => {
+    setupCard(props);
+    return <div data-slot="ledger-setup" />;
+  },
 }));
 const gate = vi.hoisted(() => ({ allowed: true }));
 vi.mock('@/hooks/use-feature-gate', () => ({
@@ -99,7 +100,6 @@ async function render({
             rangeLabel="last 7 days"
             summary={SUMMARY}
             ga={ga}
-            domain="acme.example"
             canConnect
             onConnected={() => {}}
             conversionsEnabled={conversionsEnabled}
@@ -142,6 +142,7 @@ beforeEach(() => {
   role.canAdmin = true;
   fill.mockReset();
   toggle.mockReset();
+  setupCard.mockReset();
   getTrafficLedger.mockReset().mockResolvedValue(fullLedger());
   getTrafficVisibility.mockReset().mockResolvedValue({ score: 31.2, change: 2.5 });
 });
@@ -480,34 +481,22 @@ describe('RevenueLedgerSection', () => {
     );
   });
 
-  it('says what each source needs when the range has nothing', async () => {
-    gate.allowed = false;
+  it('lists the ways of filling it when the range has nothing', async () => {
     getTrafficLedger.mockResolvedValue(emptyLedger());
     await render({ ga: { ...GA, connected: false }, conversionsEnabled: false });
-    expect(text('[data-slot="ledger-empty"] p')).toBe(
-      'No orders, forms or deals from AI visits in last 7 days',
+    expect($('[data-slot="ledger-setup"]')).not.toBeNull();
+    expect(setupCard).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        brandId: BRAND,
+        rangeLabel: 'last 7 days',
+        visits: 200,
+        ga: { ...GA, connected: false },
+        canConnect: true,
+        conversionsEnabled: false,
+      }),
     );
-    expect(text('[data-source="conversions"]')).toContain('Conversions from AI visits are off');
-    expect($('[data-source="conversions"] a')?.getAttribute('href')).toBe(
-      brandSettingsPath(BRAND, 'tracking'),
-    );
-    expect(text('[data-source="ga"]')).toBe(
-      "Google Analytics isn't ready for this brand: its purchases and key events from AI sessions appear once it is.",
-    );
-    expect(text('[data-source="hubspot"]')).toBe('HubSpot deals come with Growth.');
-    expect(text('[data-slot="source-unavailable"]')).toBe('google-analytics');
     expect($('[data-slot="ledger-table"]')).toBeNull();
-
-    role.canManage = false;
-    await render({ conversionsEnabled: false });
-    expect(text('[data-source="conversions"]')).toContain(
-      'Admins and managers turn them on in brand settings.',
-    );
-    // Connected: its purchases and its other key events, each by its rule.
-    expect(text('[data-source="ga"]')).toBe(
-      'Google Analytics is connected: its purchases from AI sessions appear by day when the tracking snippet counts no order with a value, and its other key events when the snippet counts no conversion at all.',
-    );
-    expect($('[data-slot="source-unavailable"]')).toBeNull();
+    expect($('[data-slot="ledger-kpis"]')).toBeNull();
   });
 
   it('says so when the ledger can’t be read', async () => {

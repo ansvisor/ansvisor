@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Check, Copy, Target } from 'lucide-react';
@@ -20,6 +20,7 @@ import { getPublicApiBaseUrl } from '@/config/api';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { updateBrand } from '@/lib/actions/brand';
+import { CONVERSIONS_CARD_ID } from '@/lib/brand-path';
 import {
   CONSENT_CALL,
   CONSENT_MODES,
@@ -135,6 +136,12 @@ export function ConversionsCard({
     label: t(`consent.${value}`),
   }));
 
+  // The Revenue ledger's set-up list lands here (#conversions): into view, once.
+  useEffect(() => {
+    if (window.location.hash !== `#${CONVERSIONS_CARD_ID}`) return;
+    requestAnimationFrame(() => document.getElementById(CONVERSIONS_CARD_ID)?.scrollIntoView());
+  }, []);
+
   const save = async (updates: Pick<Brand, 'conversionsEnabled' | 'conversionsConsent'>) => {
     if (!canManage) return false;
     setSaving(true);
@@ -165,7 +172,7 @@ export function ConversionsCard({
   };
 
   return (
-    <Card>
+    <Card id={CONVERSIONS_CARD_ID} className="scroll-mt-24">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Target className="h-4 w-4" />

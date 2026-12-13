@@ -16992,17 +16992,74 @@
       },
       "empty": {
         "title": "Geen bestellingen, formulieren of deals uit AI-bezoeken in {range}",
-        "body": "Het boek toont wat bezoekers van AI-assistenten opleveren, uit deze bronnen:",
-        "conversionsOn": "Conversies uit AI-bezoeken staan aan: bestellingen en formulieren verschijnen hier zodra de trackingsnippet en de Shopify-pixel ze tellen.",
-        "conversionsOff": "Conversies uit AI-bezoeken staan uit: zet ze aan om bestellingen en formulieren te tellen.",
-        "turnOn": "Aanzetten in de merkinstellingen",
-        "askManager": "Beheerders en managers zetten ze aan in de merkinstellingen.",
-        "gaOn": "Google Analytics is gekoppeld: aankopen uit AI-sessies verschijnen per dag als de trackingsnippet geen bestelling met een waarde telt, en de overige belangrijke gebeurtenissen als die helemaal geen conversie telt.",
-        "gaOff": "Google Analytics is nog niet klaar voor dit merk: aankopen en belangrijke gebeurtenissen uit AI-sessies verschijnen zodra het dat is.",
-        "hubspotOn": "HubSpot is gekoppeld: deals van AI-bezoekers verschijnen zodra ze worden aangemaakt en gewonnen.",
-        "hubspotOff": "HubSpot is niet gekoppeld: deals van AI-bezoekers verschijnen zodra het gekoppeld is.",
-        "hubspotLocked": "HubSpot-deals zijn inbegrepen bij {plan}.",
-        "connectHubspot": "HubSpot koppelen"
+        "setupTitle": "Vul uw omzetboek: 5 manieren, 2 zonder code",
+        "visits": "{count, plural, one {# bezoek kwam} other {# bezoeken kwamen}} van AI-assistenten in {range}. Stel één manier in om te zien welke ervan klant werden.",
+        "noVisits": "Stel één manier in om te zien welke AI-bezoeken klant worden.",
+        "readyBody": "Wat u hebt ingesteld staat hieronder: records verschijnen hier zodra AI-bezoekers converteren. Een andere manier kan meer opleveren.",
+        "noCode": "Geen code",
+        "progress": "{ready} van {total} ingesteld",
+        "progressNote": "Eén manier is genoeg: meerdere tellen dezelfde klant nooit dubbel.",
+        "unknown": "Kon nu niet controleren wat er is ingesteld.",
+        "askManager": "Beheerders en managers stellen ze in bij de merkinstellingen.",
+        "status": {
+          "ready": "Ingesteld",
+          "waiting": "Wacht",
+          "todo": "Niet ingesteld",
+          "notConnected": "Niet gekoppeld",
+          "off": "Uit",
+          "locked": "{plan}-abonnement",
+          "unavailable": "Niet beschikbaar"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Belangrijke gebeurtenissen in Google Analytics",
+            "ready": "Gekoppeld: belangrijke gebeurtenissen uit AI-sessies vullen het omzetboek per dag.",
+            "noKeyEvents": "Gekoppeld, nog zonder belangrijke gebeurtenis uit een AI-sessie. Markeer aanmeldingen of aankopen in Google Analytics als belangrijke gebeurtenissen.",
+            "syncing": "Gekoppeld: de eerste synchronisatie loopt.",
+            "unmapped": "Gekoppeld, nog zonder property gekozen voor dit merk.",
+            "todo": "Koppel het: de belangrijke gebeurtenissen uit AI-sessies vullen dan het omzetboek per dag.",
+            "unavailable": "Google Analytics kan op deze server niet worden gekoppeld.",
+            "connect": "Google Analytics koppelen",
+            "pickProperty": "Property kiezen"
+          },
+          "thank_you_page": {
+            "name": "Bedankpagina",
+            "todo": "Typ het adres van de pagina die opent na een formulier of een bestelling.",
+            "todoOff": "Typ het adres van de pagina die opent na een formulier of een bestelling. Conversies moeten aan staan.",
+            "off": "{count, plural, one {# pagina staat in de lijst: die telt} other {# pagina's staan in de lijst: die tellen}} zodra conversies aan staan.",
+            "waiting": "{count, plural, one {# pagina staat in de lijst} other {# pagina's staan in de lijst}}: wachten tot een AI-bezoeker er een bereikt.",
+            "ready": "{count, plural, one {# pagina telt} other {# pagina's tellen}} conversies zonder code.",
+            "add": "Pagina toevoegen",
+            "turnOn": "Conversies aanzetten",
+            "test": "Testen"
+          },
+          "forms": {
+            "name": "Formulieren en de conversie-aanroep",
+            "off": "Zet conversies aan en vernieuw de tag op uw site: formulieren met een e-mailveld tellen zichzelf.",
+            "todo": "Conversies staan aan. Zet de nieuwe tag op uw site: dan tellen formulieren met een e-mailveld zichzelf.",
+            "waiting": "De tag staat op uw site: wachten op het eerste formulier of de eerste conversie-aanroep van een AI-bezoeker.",
+            "ready": "Formulieren met een e-mailveld en de conversie-aanroepen van uw site tellen zodra ze binnenkomen.",
+            "turnOn": "Aanzetten en tag kopiëren",
+            "copyTag": "Tag kopiëren",
+            "test": "Testen"
+          },
+          "shopify": {
+            "name": "Shopify-bestellingen",
+            "todo": "Voeg de pixel toe als aangepaste pixel in de Shopify-beheeromgeving: bestellingen komen binnen met hun bedrag en valuta.",
+            "off": "Conversies moeten aan staan, daarna de pixel als aangepaste pixel in de Shopify-beheeromgeving: bestellingen komen binnen met hun bedrag en valuta.",
+            "ready": "De pixel stuurt bestellingen met hun bedrag en valuta.",
+            "copyPixel": "Pixel kopiëren",
+            "turnOn": "Conversies aanzetten"
+          },
+          "hubspot": {
+            "name": "HubSpot-deals",
+            "locked": "Deals van contacten die via AI-assistenten kwamen, vanaf {plan}.",
+            "todo": "Koppel het: deals van contacten die via AI-assistenten kwamen, komen binnen met hun bedrag.",
+            "ready": "Gekoppeld: deals van contacten die via AI-assistenten kwamen, verschijnen zodra ze worden aangemaakt en gewonnen.",
+            "connect": "HubSpot koppelen",
+            "upgrade": "Upgraden"
+          }
+        }
       }
     },
     "conversions": {
