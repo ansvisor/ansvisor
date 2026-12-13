@@ -179,7 +179,12 @@ describe('POST /track/:trackingCode: thank-you pages (00616)', () => {
   it('call wins, page first: a call stored after the page drops the page’s conversions of its goal', async () => {
     await journey('https://acme.example/thank-you', { k: 'pv' });
     await journey('https://acme.example/thank-you', { k: 'cv', g: 'demo', o: 'call' });
-    expect(names()).toEqual(['record_thank_you_conversion', 'drop_thank_you_conversions']);
+    // And the page's own analytics and embedded forms of its class (00619, site-events.js).
+    expect(names()).toEqual([
+      'record_thank_you_conversion',
+      'drop_thank_you_conversions',
+      'drop_site_event_conversions',
+    ]);
     expect(rpcs[1].args).toEqual({ p_brand_id: 'b1', p_visitor_id: VISITOR, p_goal: 'demo' });
   });
 
@@ -187,7 +192,11 @@ describe('POST /track/:trackingCode: thank-you pages (00616)', () => {
     await journey('https://acme.example/demo', { k: 'cv', g: 'demo', o: 'form' });
     await journey('https://acme.example/thank-you', { k: 'pv' });
     // The form drops nothing yet; record_thank_you_conversion finds the form and writes none (00616).
-    expect(names()).toEqual(['drop_thank_you_conversions', 'record_thank_you_conversion']);
+    expect(names()).toEqual([
+      'drop_thank_you_conversions',
+      'drop_site_event_conversions',
+      'record_thank_you_conversion',
+    ]);
   });
 
   it('drops for a Shopify order too, and for nothing that wasn’t stored', async () => {
@@ -197,7 +206,7 @@ describe('POST /track/:trackingCode: thank-you pages (00616)', () => {
       o: 'shopify',
       ref: '1001',
     });
-    expect(names()).toEqual(['drop_thank_you_conversions']);
+    expect(names()).toEqual(['drop_thank_you_conversions', 'drop_site_event_conversions']);
     rpcs.length = 0;
     insertError = { code: '23505', message: 'duplicate key' };
     await journey('https://acme.example/thank-you', {
@@ -207,7 +216,9 @@ describe('POST /track/:trackingCode: thank-you pages (00616)', () => {
       ref: '1001',
     });
     await journey('https://acme.example/thank-you', { k: 'pv' });
-    expect(rpcs).toEqual([]);
+    // An order sent again only asks whether the page's analytics told it first (00619): it
+    // didn't (no row went), so nothing is retried and no thank-you page is dropped.
+    expect(names()).toEqual(['drop_site_event_conversions']);
   });
 
   it('counts nothing for a pageview past the visitor’s limit, nor with conversions off', async () => {

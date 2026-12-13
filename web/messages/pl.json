@@ -17029,10 +17029,10 @@
           },
           "forms": {
             "name": "Formularze i wywołanie konwersji",
-            "off": "Włącz konwersje i odśwież tag na swojej stronie: formularze z polem e-mail liczą się same.",
-            "todo": "Konwersje są włączone. Umieść nowy tag na swojej stronie: wtedy formularze z polem e-mail będą liczyć się same.",
-            "waiting": "Tag jest na Twojej stronie: czekamy na pierwszy formularz lub wywołanie konwersji od odwiedzającego z AI.",
-            "ready": "Formularze z polem e-mail i wywołania konwersji z Twojej strony są liczone na bieżąco.",
+            "off": "Włącz konwersje i odśwież tag na swojej stronie: formularze, osadzone formularze i zakupy, które Twoja strona wysyła do Google Analytics, liczą się same.",
+            "todo": "Konwersje są włączone. Umieść nowy tag na swojej stronie: wtedy formularze, osadzone formularze i zakupy, które Twoja strona wysyła do Google Analytics, będą liczyć się same.",
+            "waiting": "Tag jest na Twojej stronie: czekamy na pierwszy formularz, zakup lub wywołanie konwersji od odwiedzającego z AI.",
+            "ready": "Formularze, osadzone formularze, zakupy wysyłane przez Twoją stronę do Google Analytics i jej wywołania konwersji są liczone na bieżąco.",
             "turnOn": "Włącz i skopiuj tag",
             "copyTag": "Skopiuj tag",
             "test": "Przetestuj"
@@ -24120,6 +24120,8 @@
           "consentMode": "Google Consent Mode działa automatycznie: fragment kodu respektuje <code>{name}</code>. Baner skonfigurowany w Google Tag Manager wymaga tagu dla każdego z powyższych wierszy, uruchamianego po dokonaniu wyboru przez odwiedzającego.",
           "forms": "Formularze",
           "formsHelp": "Formularz z polem adresu e-mail jest traktowany jako rejestracja, podobnie jak formularze kontaktowe i zapisu do newslettera: dodaj <code>{goal}</code>, aby nazwać jego cel (demo, newsletter, booking), lub <code>{off}</code>, aby go pominąć. Logowanie z hasłem nie jest zliczane. Nie wywołuj rejestracji z własnego kodu dla tego samego formularza, aby nie naliczyć jej podwójnie.",
+          "siteEvents": "Zdarzenia sklepu i osadzone formularze",
+          "siteEventsHelp": "Nic nie trzeba dodawać. Zdarzenie <code>purchase</code>, które Twoja strona już wysyła do Google Analytics lub Tag Managera, liczy się jako zamówienie z kwotą, w WooCommerce i innych sklepach, jeśli ma swój <code>transaction_id</code>; <code>generate_lead</code> liczy się jako formularz. Wysłany formularz Typeform lub HubSpot liczy się jako rejestracja, a spotkanie zarezerwowane w Calendly jako demo: dodaj <code>{goal}</code> do elementu wokół osadzenia, aby nazwać jego cel, lub <code>{off}</code>, aby je pominąć. Pierwszeństwo ma Twoje własne wywołanie konwersji lub piksel Shopify, więc zamówienie nigdy nie jest liczone dwa razy.",
           "calls": "Inne konwersje",
           "callsHelp": "Wywołaj je z poziomu własnego kodu, na stronie podziękowania lub po zakupie. Pierwszy wiersz tagu przechowuje je do momentu załadowania.",
           "shopify": "Sklep Shopify",
@@ -24134,7 +24136,7 @@
           "direct": "Wizyt AI bez adresu odsyłającego (referrer): są one zliczane jako Direct.",
           "estimate": "Narzędzi Google AI Overviews i AI Mode, które pozostają szacunkami.",
           "domains": "Ścieżek między subdomenami, na przykład z www do app: każda zachowuje własny identyfikator.",
-          "iframes": "Formularzy wewnątrz ramki iframe, takich jak osadzone elementy Typeform lub Calendly.",
+          "iframes": "Formularzy wewnątrz ramki iframe innej niż osadzony Typeform, HubSpot lub Calendly.",
           "personal": "Wraz z konwersją nie są przechowywane żadne nazwiska, adresy e-mail ani adresy IP."
         }
       },

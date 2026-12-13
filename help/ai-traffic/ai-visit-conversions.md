@@ -1,8 +1,8 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger]
+keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger]
+synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger]
 plan: all
 updated: 2026-12-13
 last_checked: 2026-12-13
@@ -38,16 +38,27 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 
 - A form with an email field counts as a signup on its own, once per page load. Contact and newsletter forms count too, unless you give them their own goal. Login forms don't count, and nothing typed in a form is sent.
 - A page people reach after a form or an order counts once it is under **Thank-you pages**, with no code.
-- Anything else, such as a purchase with its amount, needs a conversion call from your site's own code.
+- Purchases and leads your site already sends to Google Analytics, and Typeform, HubSpot and Calendly embeds, count on their own too.
+- Anything else, such as a purchase with its amount on a site without them, needs a conversion call from your site's own code.
 - On Shopify, orders come from a Customer events pixel. Copy it under **Shopify store** on the brand's **Tracking** tab in **Settings › Brands** and add it in Shopify admin as a custom pixel.
 
 ## Thank-you pages
 
 With conversions on, **Thank-you pages** under **Conversions from AI visits** counts the page that opens after a form or an order, with no code. Type a part of its address, such as /thank-you, pick its goal and an optional fixed value with its currency, then choose **Add page**.
 
-An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site also sends a conversion call, a form or a Shopify order for the same goal within about 30 minutes, that one counts instead.
+An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site counts the same goal itself within about 30 minutes (a call, a form, a Shopify order or the events below), that counts instead.
 
 A page you add or change also counts the last 30 days, except a part after ?, which counts from then on. Orders get no amount unless you set a fixed value; the ledger shows them as **Thank-you page**. A brand has up to 20; admins and managers change them.
+
+## Store events and embedded forms
+
+With conversions on, the tag also counts what your site already reports, with no code:
+
+- A **purchase** event your site sends to Google Analytics or Tag Manager counts as an order with its amount and currency, on WooCommerce and other stores, when it carries its transaction ID. It counts once, even when the confirmation page is reloaded.
+- A **generate_lead** event counts as a form.
+- A Typeform or HubSpot form sent counts as a signup, and a Calendly meeting booked as a demo.
+
+Your own conversion call, a form the tag caught or the Shopify pixel wins, so the same order or form never counts twice. Only the order's scrambled ID, amount and currency are kept: never the items, a name or what was typed. **Store events and embedded forms**, under **Conversions from AI visits**, says how to give an embed another goal or leave it out.
 
 ## Check that it works
 
@@ -55,7 +66,7 @@ With conversions on, three lines at the top of **Conversions from AI visits** sa
 
 - **Tag on your site**: when Ansvisor last heard from the tag with conversions. **Not seen yet** means your pages may still have the old tag: replace it, then run a test.
 - **Last conversion**: the latest one from an AI visit, with its goal, page and AI assistant, and how many came in the last 30 days.
-- **Test**: **Test** opens your site in a new tab as if an AI assistant had sent you. Send a form or open your thank-you page there, then come back: the test conversion shows for 24 hours.
+- **Test**: **Test** opens your site in a new tab as if an AI assistant had sent you. Send a form or an embedded form, or open your thank-you page there, then come back: the test conversion shows for 24 hours.
 
 A test is never counted as a visit or a conversion. Consent works as usual, so agree on your cookie banner first. Shopify pixel orders can't be tested this way.
 
@@ -128,5 +139,5 @@ Asked which prompts bring customers, Chat lists the prompts whose answers cite p
 - AI visits that arrive without a referrer: they count as Direct.
 - Google's AI Overviews and AI Mode.
 - Journeys from one subdomain to another.
-- Forms inside an embedded widget, forms sent from a script, and posts without a form. These need a conversion call from your site's code.
+- Forms inside an embedded widget other than Typeform, HubSpot or Calendly, forms sent from a script, and posts without a form. These need a conversion call from your site's code.
 - Conversions after the browser has cleared the visitor's id, as Safari can after about a week without a visit to your site.

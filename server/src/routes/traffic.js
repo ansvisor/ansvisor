@@ -16,6 +16,7 @@ import { buildTrackingScript } from '../lib/tracking-script.js';
 import { VISITOR_LIMITS, eventRow } from '../lib/traffic-events.js';
 import { surveyCopy, surveyRow } from '../lib/traffic-survey.js';
 import { countThankYouPages, dropThankYouPages, thankYouTest } from '../lib/thank-you-pages.js';
+import { SITE_EVENT_ORIGINS, dropSiteEvents, recordSiteEvent } from '../lib/site-events.js';
 
 const router = Router();
 
@@ -282,6 +283,14 @@ async function storesFor(orgId) {
  * A pageview stored on a thank-you page counts as its conversion, and a
  * call, a form or a Shopify order stored takes the visitor's thank-you page
  * conversions of its goal from just before away (thank-you-pages.js).
+ *
+ * The page's own analytics events and embedded forms (00619) are stored
+ * only when they aren't one already counted (site-events.js), then take a
+ * thank-you page's conversion of their goal away. A call, a form or a
+ * Shopify order stored takes the visitor's analytics and embedded
+ * conversions of its class from just before away, and one that names the
+ * order an analytics event named first takes its place: the site's own
+ * count wins.
  */
 async function storeEvent(brandId, body) {
   // What can't be stored needs no look at the brand.
@@ -299,6 +308,12 @@ async function storeEvent(brandId, body) {
     test = await thankYouTest(brandId, test, body.u);
     if (test || row.origin !== 'shopify') await noteConversionTag(brandId, test);
     if (!row) return;
+    // The page's analytics or an embedded form: the database decides, the
+    // visitor's day limit too.
+    if (SITE_EVENT_ORIGINS.includes(row.origin)) {
+      if (await recordSiteEvent(brandId, row)) await dropThankYouPages(brandId, row);
+      return;
+    }
     // Its pageviews in the attribution window, or its conversions in a day,
     // read up to the limit through the journey index.
     const limit = VISITOR_LIMITS[row.kind];
@@ -312,17 +327,32 @@ async function storeEvent(brandId, body) {
       .limit(limit.max);
     if (countError) throw new Error(countError.message);
     if ((earlier?.length ?? 0) >= limit.max) return;
-    const { error: insertError } = await supabaseAdmin.from('ai_traffic_events').insert(row);
-    if (insertError) {
-      // An order sent again counts once (its unique ref): nothing new follows.
-      if (insertError.code !== '23505') throw new Error(insertError.message);
-      return;
-    }
+    if (!(await insertEvent(brandId, row))) return;
     if (row.kind === 'page') await countThankYouPages(brandId, row, body.u);
-    else await dropThankYouPages(brandId, row);
+    else {
+      await dropThankYouPages(brandId, row);
+      await dropSiteEvents(brandId, row);
+    }
   } catch (err) {
     logger.error({ err }, 'traffic event store failed');
   }
+}
+
+/**
+ * Inserts a journey's row; true when stored. An order sent again counts
+ * once (its unique ref): nothing new follows, unless the page's analytics
+ * told the same order in the 30 minutes before, when the site's own call
+ * or Shopify order takes its place.
+ */
+async function insertEvent(brandId, row) {
+  const insert = () => supabaseAdmin.from('ai_traffic_events').insert(row);
+  let { error } = await insert();
+  if (error?.code === '23505' && row.order_ref && (await dropSiteEvents(brandId, row)) > 0) {
+    ({ error } = await insert());
+  }
+  if (!error) return true;
+  if (error.code !== '23505') throw new Error(error.message);
+  return false;
 }
 
 /**

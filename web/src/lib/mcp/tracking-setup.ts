@@ -22,7 +22,8 @@ import { brandSettingsPath } from '@/lib/brand-path';
  * missing, the plain next step and the page it is done on: the tracking
  * snippet (AI Traffic's Data sources), conversions from AI visits and their
  * consent mode (Brand settings › Tracking), whether conversions arrive (a
- * form, a conversion call, the Shopify pixel), Google Analytics and what it
+ * form, a conversion call, the Shopify pixel, a thank-you page, the site's
+ * own GA4 events, an embedded form), Google Analytics and what it
  * reports, and HubSpot's AI-sourced pipeline. The other reads of this area
  * (ai-conversions.ts) give the same steps when their own source is missing.
  * Every state is read as AI Traffic and Brand settings read it. Null for a
@@ -51,7 +52,7 @@ export const SNIPPET_STEP: SetupStep = {
 
 export const conversionsOffStep = (brandId: string): SetupStep => ({
   next_step:
-    'Turn on Track conversions from AI visits in Brand settings › Tracking and choose Consent, then put the tag shown under Use this tag on every page in place of the old one. Forms with an email field then count as sign-ups by themselves.',
+    'Turn on Track conversions from AI visits in Brand settings › Tracking and choose Consent, then put the tag shown under Use this tag on every page in place of the old one. Forms with an email field then count as sign-ups by themselves, and so do Typeform, HubSpot and Calendly embeds and the GA4 purchase and generate_lead events the site already sends to Google Analytics or Tag Manager.',
   where: trackingSettingsPath(brandId),
 });
 
@@ -61,7 +62,7 @@ const noConversionsStep = (brandId: string, consent: Consent): SetupStep => ({
     consent === 'wait'
       ? "With Wait for the visitor's consent, the cookie banner must tell the snippet: ansvisor('consent', 'granted') when a visitor agrees (Google Consent Mode needs nothing more; a Tag Manager banner needs a tag for it)."
       : '',
-    "Forms with an email field count by themselves; a page people reach after a form or an order counts once it is added under Thank-you pages there, with no code; anything else needs ansvisor('conversion', { type: … }) from the site's code.",
+    "Forms with an email field, Typeform, HubSpot and Calendly embeds and the site's own GA4 purchase and generate_lead events count by themselves; a page people reach after a form or an order counts once it is added under Thank-you pages there, with no code; anything else needs ansvisor('conversion', { type: … }) from the site's code.",
   ]
     .filter(Boolean)
     .join(' '),
@@ -70,7 +71,7 @@ const noConversionsStep = (brandId: string, consent: Consent): SetupStep => ({
 
 const ordersStep = (brandId: string): SetupStep => ({
   next_step:
-    "Orders, bookings and subscriptions need a conversion call with their value on the confirmation page: ansvisor('conversion', { type: 'order', value, currency, order }). On a Shopify store, add the Customer events pixel from Brand settings › Tracking › Shopify store instead.",
+    "Orders, bookings and subscriptions need a conversion call with their value on the confirmation page: ansvisor('conversion', { type: 'order', value, currency, order }). On a Shopify store, add the Customer events pixel from Brand settings › Tracking › Shopify store instead. A store whose confirmation page already sends a GA4 purchase event with its transaction_id, value and currency (to Google Analytics or Tag Manager) needs only the tag with conversions.",
   where: trackingSettingsPath(brandId),
 });
 
@@ -173,13 +174,20 @@ export interface SetupFacts {
   snippetLastVisitAt: string | null;
   conversionsOn: boolean;
   consent: Consent;
-  /** The newest conversion from a form, a conversion call, the Shopify pixel and a thank-you page, ever. */
+  /**
+   * The newest conversion from a form, a conversion call, the Shopify pixel, a thank-you page,
+   * the site's own GA4 events and an embedded form, ever.
+   */
   lastConversion: {
     form: string | null;
     call: string | null;
     shopify: string | null;
     /** A thank-you page's (00616); left out by a caller that didn't read it. */
     page?: string | null;
+    /** The site's own GA4 purchase or generate_lead (00619); left out likewise. */
+    analytics?: string | null;
+    /** A Typeform, HubSpot form or Calendly booking (00619); left out likewise. */
+    embed?: string | null;
   };
   /** The newest order or booking with a value and a currency, ever. */
   lastValuedOrderAt: string | null;
@@ -263,8 +271,8 @@ export function setupItems(f: SetupFacts): SetupItem[] {
           ? "On, waiting for the visitor's consent: the cookie banner tells the snippet."
           : "On, without waiting for consent (the site's own banner covers it).",
     });
-    const { form, call, shopify, page = null } = f.lastConversion;
-    const last = newest(form, call, shopify, page);
+    const { form, call, shopify, page = null, analytics = null, embed = null } = f.lastConversion;
+    const last = newest(form, call, shopify, page, analytics, embed);
     items.push(
       last
         ? {
@@ -272,7 +280,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
             state: 'arriving',
             ok: true,
             measures: 'that the tag, consent and forms work',
-            detail: `Last conversion on ${day(last)}: from a form ${day(form) ?? 'never'}, a conversion call ${day(call) ?? 'never'}, the Shopify pixel ${day(shopify) ?? 'never'}, a thank-you page ${day(page) ?? 'never'}.`,
+            detail: `Last conversion on ${day(last)}: from a form ${day(form) ?? 'never'}, a conversion call ${day(call) ?? 'never'}, the Shopify pixel ${day(shopify) ?? 'never'}, a thank-you page ${day(page) ?? 'never'}, the site's GA4 events ${day(analytics) ?? 'never'}, an embedded form ${day(embed) ?? 'never'}.`,
           }
         : {
             item: 'conversion_events',
@@ -377,7 +385,10 @@ export function setupItems(f: SetupFacts): SetupItem[] {
 export async function lastConversionAt(
   brandId: string,
   organizationId: string,
-  only: { origin?: 'form' | 'call' | 'shopify' | 'page'; valued?: true } = {},
+  only: {
+    origin?: 'form' | 'call' | 'shopify' | 'page' | 'analytics' | 'embed';
+    valued?: true;
+  } = {},
 ): Promise<string | null> {
   let query = supabaseAdmin
     .from('ai_traffic_events')
@@ -441,24 +452,27 @@ export async function getTrackingSetupFor(auth: McpAuthContext, params: { brandI
   if (!(await brandAllowed(auth, params.brandId))) return null;
   const { brandId } = params;
   const org = auth.organizationId!;
-  const [brand, snippet, form, call, shopify, page, valued, google, hubspot] = await Promise.all([
-    supabaseAdmin
-      .from('brands')
-      .select(
-        'name, conversions_enabled, conversions_consent, site_type, industry, shopping_mode_enabled',
-      )
-      .eq('id', brandId)
-      .eq('organization_id', org)
-      .maybeSingle(),
-    readSnippet(supabaseAdmin, brandId),
-    lastConversionAt(brandId, org, { origin: 'form' }),
-    lastConversionAt(brandId, org, { origin: 'call' }),
-    lastConversionAt(brandId, org, { origin: 'shopify' }),
-    lastConversionAt(brandId, org, { origin: 'page' }),
-    lastConversionAt(brandId, org, { valued: true }),
-    sourcesOf(brandId),
-    hubspotOf(auth, brandId),
-  ]);
+  const [brand, snippet, form, call, shopify, page, analytics, embed, valued, google, hubspot] =
+    await Promise.all([
+      supabaseAdmin
+        .from('brands')
+        .select(
+          'name, conversions_enabled, conversions_consent, site_type, industry, shopping_mode_enabled',
+        )
+        .eq('id', brandId)
+        .eq('organization_id', org)
+        .maybeSingle(),
+      readSnippet(supabaseAdmin, brandId),
+      lastConversionAt(brandId, org, { origin: 'form' }),
+      lastConversionAt(brandId, org, { origin: 'call' }),
+      lastConversionAt(brandId, org, { origin: 'shopify' }),
+      lastConversionAt(brandId, org, { origin: 'page' }),
+      lastConversionAt(brandId, org, { origin: 'analytics' }),
+      lastConversionAt(brandId, org, { origin: 'embed' }),
+      lastConversionAt(brandId, org, { valued: true }),
+      sourcesOf(brandId),
+      hubspotOf(auth, brandId),
+    ]);
   if (brand.error) throw new Error(brand.error.message);
   const row = brand.data;
   if (!row) return null;
@@ -474,7 +488,7 @@ export async function getTrackingSetupFor(auth: McpAuthContext, params: { brandI
     snippetLastVisitAt: snippet.lastVisitAt,
     conversionsOn: row.conversions_enabled === true,
     consent: row.conversions_consent === 'always' ? 'always' : 'wait',
-    lastConversion: { form, call, shopify, page },
+    lastConversion: { form, call, shopify, page, analytics, embed },
     lastValuedOrderAt: valued,
     sells: site === 'ecommerce' || site === 'b2c',
     ecommerce: site === 'ecommerce',
