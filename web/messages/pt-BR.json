@@ -476,6 +476,7 @@
       "pauseBrands": "É necessário um plano para pausar uma marca",
       "resumeBrands": "É necessário um plano para retomar uma marca",
       "changeConversions": "É necessário um plano para alterar o rastreamento de conversões",
+      "testConversions": "É necessário um plano para testar o rastreamento de conversões",
       "changeContentRules": "É necessário um plano para alterar as regras de conteúdo",
       "reviewBrandFacts": "É necessário um plano para revisar os fatos da marca",
       "readBrandFacts": "Ler os fatos da marca novamente requer um plano",
@@ -23896,6 +23897,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Status do rastreamento de conversões",
+          "checking": "Verificando…",
+          "failed": "Não foi possível verificar. A verificação será refeita quando você voltar a esta aba.",
+          "tag": "Tag no seu site",
+          "tagSeen": "Nova tag detectada · {when}",
+          "tagNotSeen": "Ainda não detectada. Coloque a tag abaixo em todas as páginas do seu site, no lugar da atual, e depois faça um teste.",
+          "last": "Última conversão",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · via {source}",
+          "noConversion": "Nenhuma de uma visita de IA ainda.",
+          "count": "Últimos 30 dias: {count, number}",
+          "test": "Teste",
+          "testReceived": "Conversão de teste recebida · {when} · <b>{goal}</b> · <page>{path}</page> · não contabilizada",
+          "testHelp": "Abra seu site com Testar, envie um formulário ou chegue à sua página de agradecimento e depois volte aqui.",
+          "testButton": "Testar",
+          "testButtonLabel": "Testar: abre seu site em uma nova aba",
+          "noDomain": "Adicione seu site em Domínios para testá-lo.",
+          "goals": {
+            "signup": "Cadastro",
+            "demo": "Formulário de demonstração",
+            "order": "Pedido",
+            "booking": "Reserva",
+            "newsletter": "Newsletter",
+            "custom": "Conversão"
+          }
+        },
         "title": "Conversões de visitas de IA",
         "description": "Acompanhe os visitantes vindos de assistentes de IA até um cadastro, formulário de demonstração ou pedido, para que o Editor de Conteúdo mostre a receita de cada página.",
         "label": "Rastrear conversões de visitas de IA",

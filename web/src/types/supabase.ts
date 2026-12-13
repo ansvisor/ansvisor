@@ -1154,6 +1154,10 @@ export type Database = {
           content_byline: boolean
           content_quality_handoff: boolean
           content_rules: Json | null
+          conversion_tag_seen_at: string | null
+          conversion_test_at: string | null
+          conversion_test_goal: string | null
+          conversion_test_path: string | null
           conversions_consent: string
           conversions_enabled: boolean
           created_at: string
@@ -1203,6 +1207,10 @@ export type Database = {
           content_byline?: boolean
           content_quality_handoff?: boolean
           content_rules?: Json | null
+          conversion_tag_seen_at?: string | null
+          conversion_test_at?: string | null
+          conversion_test_goal?: string | null
+          conversion_test_path?: string | null
           conversions_consent?: string
           conversions_enabled?: boolean
           created_at?: string
@@ -1252,6 +1260,10 @@ export type Database = {
           content_byline?: boolean
           content_quality_handoff?: boolean
           content_rules?: Json | null
+          conversion_tag_seen_at?: string | null
+          conversion_test_at?: string | null
+          conversion_test_goal?: string | null
+          conversion_test_path?: string | null
           conversions_consent?: string
           conversions_enabled?: boolean
           created_at?: string

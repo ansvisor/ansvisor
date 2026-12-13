@@ -3,6 +3,7 @@ import supabaseAdmin from '../config/supabase.js';
 import { journeyEventLimiter, trafficLimiter } from '../middleware/rate-limiter.js';
 import logger from '../lib/logger.js';
 import { isOrgActiveCached } from '../lib/active-subscriptions.js';
+import { noteConversionTag, testEvent } from '../lib/conversion-tag-status.js';
 import { findVisitOf } from '../lib/traffic-visits.js';
 import { visitorKey as anonymousVisitorKey } from '../lib/visitor-key.js';
 import {
@@ -116,11 +117,14 @@ router.post('/track/:trackingCode', trafficLimiter, trackBody, async (req, res) 
     if (!(await storesFor(brand.organization_id))) return res.status(204).end();
 
     // A journey's pageview or conversion (CE-017), from a snippet installed
-    // with conversions on: stored only while the brand has them on.
+    // with conversions on: stored only while the brand has them on. A test
+    // (00615) is noted on the brand, never stored, and never a visit.
     if (body.k === 'pv' || body.k === 'cv') {
       await storeEvent(brand.id, body);
       return res.status(204).end();
     }
+    // The snippet sends no visit for a test; one marked as a test isn't counted.
+    if (body.test === 1) return res.status(204).end();
 
     const ip =
       req.headers['cf-connecting-ip'] ||
@@ -253,11 +257,17 @@ async function storesFor(orgId) {
  * (VISITOR_LIMITS) stores no more, so whatever a sender does, a journey's
  * reads (00287, 00288) stay bounded. Best effort: an order sent again
  * counts once (its unique ref), anything else that fails is logged.
+ *
+ * An event the tag sent (not the Shopify pixel's order) also notes that the
+ * tag works (conversion-tag-status.js, 00615). A test from the Settings
+ * card's Test link (testEvent) is never stored as a journey's event: it
+ * notes only that, and its conversion.
  */
 async function storeEvent(brandId, body) {
   // What can't be stored needs no look at the brand.
-  const row = eventRow(brandId, body);
-  if (!row) return;
+  const test = testEvent(body);
+  const row = test ? null : eventRow(brandId, body);
+  if (!test && !row) return;
   try {
     const { data: brand, error } = await supabaseAdmin
       .from('brands')
@@ -266,6 +276,8 @@ async function storeEvent(brandId, body) {
       .single();
     if (error) throw new Error(error.message);
     if (!brand?.conversions_enabled) return;
+    if (test || row.origin !== 'shopify') await noteConversionTag(brandId, test);
+    if (!row) return;
     // Its pageviews in the attribution window, or its conversions in a day,
     // read up to the limit through the journey index.
     const limit = VISITOR_LIMITS[row.kind];

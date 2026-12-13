@@ -476,6 +476,7 @@
       "pauseBrands": "Wstrzymywanie marki wymaga planu",
       "resumeBrands": "Wznawianie marki wymaga planu",
       "changeConversions": "Zmiana śledzenia konwersji wymaga planu",
+      "testConversions": "Testowanie śledzenia konwersji wymaga planu",
       "changeContentRules": "Zmiana reguł treści wymaga planu",
       "reviewBrandFacts": "Weryfikacja faktów o marce wymaga planu",
       "readBrandFacts": "Ponowne odczytanie faktów o marce wymaga planu",
@@ -23885,6 +23886,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Stan śledzenia konwersji",
+          "checking": "Sprawdzanie…",
+          "failed": "Nie udało się sprawdzić. Sprawdzimy ponownie, gdy wrócisz do tej karty.",
+          "tag": "Tag na Twojej stronie",
+          "tagSeen": "Wykryto nowy tag · {when}",
+          "tagNotSeen": "Jeszcze nie wykryto. Umieść poniższy tag na każdej stronie witryny zamiast obecnego, a potem wykonaj test.",
+          "last": "Ostatnia konwersja",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · źródło: {source}",
+          "noConversion": "Brak konwersji z wizyt AI.",
+          "count": "Ostatnie 30 dni: {count, number}",
+          "test": "Test",
+          "testReceived": "Odebrano konwersję testową · {when} · <b>{goal}</b> · <page>{path}</page> · nie jest liczona",
+          "testHelp": "Otwórz witrynę przyciskiem Testuj, wyślij formularz lub przejdź na stronę podziękowania, a potem wróć tutaj.",
+          "testButton": "Testuj",
+          "testButtonLabel": "Testuj: otwiera Twoją witrynę w nowej karcie",
+          "noDomain": "Dodaj swoją witrynę w sekcji Domeny, aby ją przetestować.",
+          "goals": {
+            "signup": "Rejestracja",
+            "demo": "Formularz demo",
+            "order": "Zamówienie",
+            "booking": "Rezerwacja",
+            "newsletter": "Newsletter",
+            "custom": "Konwersja"
+          }
+        },
         "title": "Konwersje z wizyt AI",
         "description": "Śledź użytkowników, którzy przeszli z asystenta AI do rejestracji, formularza demo lub zamówienia, aby Edytor treści pokazywał przychody generowane przez poszczególne strony.",
         "label": "Śledź konwersje z wizyt AI",

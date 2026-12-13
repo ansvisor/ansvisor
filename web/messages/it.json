@@ -476,6 +476,7 @@
       "pauseBrands": "Per mettere in pausa un brand è necessario un piano",
       "resumeBrands": "Per riattivare un brand è necessario un piano",
       "changeConversions": "Per modificare il monitoraggio delle conversioni è necessario un piano",
+      "testConversions": "Per testare il monitoraggio delle conversioni è necessario un piano",
       "changeContentRules": "Per modificare le regole sui contenuti è necessario un piano",
       "reviewBrandFacts": "Per esaminare i dati del brand è necessario un piano",
       "readBrandFacts": "La rilettura delle informazioni del brand richiede un piano",
@@ -23900,6 +23901,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Stato del monitoraggio delle conversioni",
+          "checking": "Verifica in corso…",
+          "failed": "Impossibile verificare. Verrà ricontrollato quando torni a questa scheda.",
+          "tag": "Tag sul tuo sito",
+          "tagSeen": "Nuovo tag rilevato · {when}",
+          "tagNotSeen": "Non ancora rilevato. Inserisci il tag qui sotto in ogni pagina del tuo sito, al posto di quello attuale, poi esegui un test.",
+          "last": "Ultima conversione",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · da {source}",
+          "noConversion": "Nessuna da una visita IA per ora.",
+          "count": "Ultimi 30 giorni: {count, number}",
+          "test": "Test",
+          "testReceived": "Conversione di test ricevuta · {when} · <b>{goal}</b> · <page>{path}</page> · non conteggiata",
+          "testHelp": "Apri il tuo sito con Prova, invia un modulo o raggiungi la pagina di ringraziamento, poi torna qui.",
+          "testButton": "Prova",
+          "testButtonLabel": "Prova: apre il tuo sito in una nuova scheda",
+          "noDomain": "Aggiungi il tuo sito in Domini per provarlo.",
+          "goals": {
+            "signup": "Registrazione",
+            "demo": "Modulo demo",
+            "order": "Ordine",
+            "booking": "Prenotazione",
+            "newsletter": "Newsletter",
+            "custom": "Conversione"
+          }
+        },
         "title": "Conversioni da visite IA",
         "description": "Monitora i visitatori provenienti da un assistente IA fino a una registrazione, a un modulo demo o a un ordine, così l'editor Contenuti mostrerà quanto rende ogni pagina.",
         "label": "Monitora le conversioni dalle visite IA",

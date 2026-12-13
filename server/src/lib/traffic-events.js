@@ -59,6 +59,8 @@ const eventBody = z.object({
   cur: z.string().max(10).optional(),
   q: z.number().int().min(0).max(100000).optional(),
   ref: z.string().max(200).optional(),
+  // A test from the Settings card's Test link (00615): see testEvent.
+  test: z.literal(1).optional(),
 });
 
 /** What a path segment holding an email is stored as. */
@@ -128,15 +130,21 @@ export function orderKey(brandId, value) {
   return ref ? createHash('sha256').update(`${brandId}:${ref}`).digest('hex') : null;
 }
 
+/** An event's body as the schema reads it, or null when it is malformed. */
+export function readEvent(body) {
+  const parsed = eventBody.safeParse(body);
+  return parsed.success ? parsed.data : null;
+}
+
 /**
  * The row an event makes for the brand, or null when it makes none: not a
- * journey event, malformed, or not creditable to an AI visit (see above).
- * A conversion without its origin is the site's own call.
+ * journey event, malformed, a test from the Settings card's Test link
+ * (test: 1, conversion-tag-status.js), or not creditable to an AI visit
+ * (see above). A conversion without its origin is the site's own call.
  */
 export function eventRow(brandId, body, now = Date.now()) {
-  const parsed = eventBody.safeParse(body);
-  if (!parsed.success) return null;
-  const event = parsed.data;
+  const event = readEvent(body);
+  if (!event || event.test === 1) return null;
   const firstSource = classifyAiSource(event.f.s);
   if (!firstSource) return null;
   if (event.f.at > now + CLOCK_SKEW_MS) return null;

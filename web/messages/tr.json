@@ -476,6 +476,7 @@
       "pauseBrands": "Bir markayı duraklatmak için bir plan gerekir",
       "resumeBrands": "Bir markayı devam ettirmek için bir plan gerekir",
       "changeConversions": "Dönüşüm takibini değiştirmek için bir plan gerekir",
+      "testConversions": "Dönüşüm takibini test etmek için bir plan gerekir",
       "changeContentRules": "İçerik kurallarını değiştirmek için bir plan gerekir",
       "reviewBrandFacts": "Marka bilgilerini incelemek için bir plan gerekir",
       "readBrandFacts": "Marka bilgilerini yeniden okumak için bir plan gerekir",
@@ -23886,6 +23887,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Dönüşüm takibinin durumu",
+          "checking": "Kontrol ediliyor…",
+          "failed": "Kontrol edilemedi. Bu sekmeye döndüğünüzde yeniden kontrol edilir.",
+          "tag": "Sitenizdeki etiket",
+          "tagSeen": "Yeni etiket görüldü · {when}",
+          "tagNotSeen": "Henüz görülmedi. Aşağıdaki etiketi mevcut etiketin yerine sitenizin her sayfasına ekleyin, sonra test edin.",
+          "last": "Son dönüşüm",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · kaynak: {source}",
+          "noConversion": "Henüz bir AI ziyaretinden dönüşüm yok.",
+          "count": "Son 30 gün: {count, number}",
+          "test": "Test",
+          "testReceived": "Test dönüşümü alındı · {when} · <b>{goal}</b> · <page>{path}</page> · sayılmaz",
+          "testHelp": "Sitenizi Test et ile açın, bir form gönderin ya da teşekkür sayfanıza gidin, sonra buraya dönün.",
+          "testButton": "Test et",
+          "testButtonLabel": "Test et: sitenizi yeni sekmede açar",
+          "noDomain": "Test etmek için sitenizi Alan Adları sekmesine ekleyin.",
+          "goals": {
+            "signup": "Kayıt",
+            "demo": "Demo formu",
+            "order": "Sipariş",
+            "booking": "Rezervasyon",
+            "newsletter": "Bülten",
+            "custom": "Dönüşüm"
+          }
+        },
         "title": "AI ziyaretlerinden dönüşümler",
         "description": "Bir AI asistanından gelen ziyaretçileri kayıt, demo formu veya siparişe kadar takip edin; böylece İçerik Düzenleyici her sayfanın ne kazandırdığını göstersin.",
         "label": "AI ziyaretlerinden dönüşümleri takip et",

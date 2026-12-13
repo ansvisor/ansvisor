@@ -476,6 +476,7 @@
       "pauseBrands": "暂停品牌需要相应方案",
       "resumeBrands": "恢复品牌需要相应方案",
       "changeConversions": "更改转化跟踪需要相应方案",
+      "testConversions": "测试转化跟踪需要相应方案",
       "changeContentRules": "更改内容规则需要相应方案",
       "reviewBrandFacts": "审核品牌资料需要相应方案",
       "readBrandFacts": "重新读取品牌资料需要相应方案",
@@ -23839,6 +23840,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "转化跟踪状态",
+          "checking": "正在检查…",
+          "failed": "无法检查。返回此标签页时会重新检查。",
+          "tag": "网站上的代码标签",
+          "tagSeen": "已检测到新代码标签 · {when}",
+          "tagNotSeen": "尚未检测到。请将下方的代码标签放到网站的每个页面上，替换现有的标签，然后进行测试。",
+          "last": "最近一次转化",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · 来自 {source}",
+          "noConversion": "暂无来自 AI 访问的转化。",
+          "count": "近 30 天：{count, number}",
+          "test": "测试",
+          "testReceived": "已收到测试转化 · {when} · <b>{goal}</b> · <page>{path}</page> · 不计入统计",
+          "testHelp": "点击“测试”打开您的网站，提交一个表单或进入感谢页面，然后返回此处。",
+          "testButton": "测试",
+          "testButtonLabel": "测试：在新标签页中打开您的网站",
+          "noDomain": "请先在“域名”中添加您的网站，然后再测试。",
+          "goals": {
+            "signup": "注册",
+            "demo": "演示表单",
+            "order": "订单",
+            "booking": "预订",
+            "newsletter": "新闻通讯",
+            "custom": "转化"
+          }
+        },
         "title": "AI 访问转化",
         "description": "追踪从 AI 助手引导至注册、演示表单或订单的访客，以便内容编辑器显示每个页面的收益。",
         "label": "追踪来自 AI 访问的转化",

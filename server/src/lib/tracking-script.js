@@ -68,6 +68,16 @@
  *
  * Plain ES5 apart from URL / URLSearchParams, as before: it runs on the
  * customer's pages, in whatever browser their visitors have.
+ *
+ * Test mode (00615), how the site's owner checks conversions from the Test
+ * link in Settings: a page opened with ansvisor_test=1 in its address, on a
+ * tag with conversions, follows this browser for the tab's session as if it
+ * came from an AI assistant (its pages, forms and calls), and marks all it
+ * sends as a test (test: 1). The visit's beacon never goes, so a test is
+ * never an AI visit, and the server stores none of it as a journey: only
+ * the brand's latest test. Consent works as above, but the test's state (a
+ * test id and its first page, ansvisor_t) is kept in sessionStorage, gone
+ * with the tab, never as the 30-day id in localStorage.
  */
 
 import { AI_SOURCES, AI_SOURCES_VERSION } from './ai-sources.js';
@@ -110,6 +120,7 @@ var k=c.getAttribute("data-t"),o=c.src.replace(/\\/t\\.js(\\?.*)?$/,"");
 var u=location.href,st=0,x=o+"/track/"+k;
 try{var n=performance.getEntriesByType("navigation")[0];st=n&&n.responseStatus||0}catch(e){}
 function post(d){
+if(tm)d.test=1;
 var b=JSON.stringify(d);
 if(navigator.sendBeacon)navigator.sendBeacon(x,new Blob([b],{type:"text/plain;charset=UTF-8"}));
 else fetch(x,{method:"POST",body:b,headers:{"Content-Type":"text/plain;charset=UTF-8"},keepalive:!0}).catch(function(){});
@@ -118,7 +129,9 @@ function nfOf(ti){
 if(!st)return /(^|[^0-9])404([^0-9]|$)|not found/i.test(ti)?1:0;
 return st>199&&st<300&&/(^|[|:\\u00b7\\u2022\\u2013\\u2014-]\\s*)(404 page not found|404 not found|404 error|error 404|page not found|not found|404)\\s*([|:\\u00b7\\u2022\\u2013\\u2014-]|$)/i.test(ti)?1:0;
 }
-if(pf){
+var T="ansvisor_t",tv=null,tm=!1;
+if(cv){try{tv=JSON.parse(sessionStorage.getItem(T)||"null");if(!tv||!tv.id||!tv.f)tv=null}catch(e){}tm=!!tv||/[?&]ansvisor_test=1(&|$)/.test(location.search)}
+if(pf&&!tm){
 var nf=nfOf(document.title||"");
 post({u:u,r:r,s:pf,v:V,a:navigator.userAgent,t:Date.now(),l:navigator.language,d:screen.width+"x"+screen.height,st:st,nf:nf});
 if(!nf&&(!st||st>199&&st<300)){
@@ -143,6 +156,12 @@ function grant(){ok=!0;keep();var w=q;q=[];for(var i=0;i<w.length;i++)post(w[i])
 function deny(){ok=!1;q=[];try{localStorage.removeItem(K)}catch(e){}}
 function pv(){var p=here();if(p===last)return;last=p;send({k:"pv"})}
 function gc(it){return it&&it[0]==="consent"&&it[2]&&it[2].analytics_storage?it:null}
+if(tm){
+v=tv||{id:"ansvisor-test-"+now.toString(36),f:{s:"test",u:here(),at:now}};old=!!tv;
+var dn=deny;
+keep=function(){try{sessionStorage.setItem(T,JSON.stringify(v))}catch(e){}};
+deny=function(){dn();try{sessionStorage.removeItem(T)}catch(e){}};
+}
 var dl=window.dataLayer||[],up="",df="",rg=!1;
 for(var i=0;i<dl.length;i++){var it=gc(dl[i]);if(!it)continue;if(it[1]==="update")up=it[2].analytics_storage;else if(it[2].region)rg=!0;else df=it[2].analytics_storage}
 if(up==="denied")deny();

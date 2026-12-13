@@ -476,6 +476,7 @@
       "pauseBrands": "브랜드를 일시 중지하려면 플랜이 필요합니다",
       "resumeBrands": "브랜드를 재개하려면 플랜이 필요합니다",
       "changeConversions": "전환 추적을 변경하려면 플랜이 필요합니다",
+      "testConversions": "전환 추적을 테스트하려면 플랜이 필요합니다",
       "changeContentRules": "콘텐츠 규칙을 변경하려면 플랜이 필요합니다",
       "reviewBrandFacts": "브랜드 팩트를 검토하려면 플랜이 필요합니다",
       "readBrandFacts": "브랜드 팩트를 다시 읽어오려면 요금제가 필요합니다",
@@ -23866,6 +23867,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "전환 추적 상태",
+          "checking": "확인 중…",
+          "failed": "확인하지 못했습니다. 이 탭으로 돌아오면 다시 확인합니다.",
+          "tag": "사이트의 태그",
+          "tagSeen": "새 태그 확인됨 · {when}",
+          "tagNotSeen": "아직 확인되지 않았습니다. 아래 태그를 기존 태그 대신 사이트의 모든 페이지에 넣은 다음 테스트하세요.",
+          "last": "최근 전환",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · {source} 경유",
+          "noConversion": "아직 AI 방문에서 발생한 전환이 없습니다.",
+          "count": "최근 30일: {count, number}",
+          "test": "테스트",
+          "testReceived": "테스트 전환 수신됨 · {when} · <b>{goal}</b> · <page>{path}</page> · 집계 제외",
+          "testHelp": "테스트로 사이트를 열고 양식을 제출하거나 감사 페이지로 이동한 다음 여기로 돌아오세요.",
+          "testButton": "테스트",
+          "testButtonLabel": "테스트: 새 탭에서 사이트를 엽니다",
+          "noDomain": "테스트하려면 도메인에 사이트를 추가하세요.",
+          "goals": {
+            "signup": "가입",
+            "demo": "데모 양식",
+            "order": "주문",
+            "booking": "예약",
+            "newsletter": "뉴스레터",
+            "custom": "전환"
+          }
+        },
         "title": "AI 방문 전환",
         "description": "AI 어시스턴트를 통해 유입된 방문자가 가입, 데모 양식 제출, 주문으로 이어지는지 추적하여 Content Editor에서 각 페이지의 기여 수익을 확인할 수 있습니다.",
         "label": "AI 방문 전환 추적",

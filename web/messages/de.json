@@ -476,6 +476,7 @@
       "pauseBrands": "Das Pausieren einer Marke erfordert einen Plan",
       "resumeBrands": "Das Fortsetzen einer Marke erfordert einen Plan",
       "changeConversions": "Das Ändern des Conversion-Trackings erfordert einen Plan",
+      "testConversions": "Das Testen des Conversion-Trackings erfordert einen Plan",
       "changeContentRules": "Das Ändern von Inhaltsregeln erfordert einen Plan",
       "reviewBrandFacts": "Das Überprüfen von Markenfakten erfordert einen Plan",
       "readBrandFacts": "Erneutes Einlesen der Brand Facts erfordert ein kostenpflichtiges Abo",
@@ -23901,6 +23902,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Status der Conversion-Erfassung",
+          "checking": "Wird geprüft…",
+          "failed": "Konnte nicht geprüft werden. Es wird erneut geprüft, wenn Sie zu diesem Tab zurückkehren.",
+          "tag": "Tag auf Ihrer Website",
+          "tagSeen": "Neuer Tag gesehen · {when}",
+          "tagNotSeen": "Noch nicht gesehen. Setzen Sie den Tag unten anstelle Ihres bisherigen auf jede Seite Ihrer Website und testen Sie dann.",
+          "last": "Letzte Conversion",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · über {source}",
+          "noConversion": "Noch keine aus einem KI-Besuch.",
+          "count": "Letzte 30 Tage: {count, number}",
+          "test": "Test",
+          "testReceived": "Test-Conversion empfangen · {when} · <b>{goal}</b> · <page>{path}</page> · wird nicht gezählt",
+          "testHelp": "Öffnen Sie Ihre Website mit Testen, senden Sie ein Formular ab oder rufen Sie Ihre Danke-Seite auf und kommen Sie dann hierher zurück.",
+          "testButton": "Testen",
+          "testButtonLabel": "Testen: öffnet Ihre Website in einem neuen Tab",
+          "noDomain": "Fügen Sie Ihre Website unter Domains hinzu, um sie zu testen.",
+          "goals": {
+            "signup": "Registrierung",
+            "demo": "Demo-Formular",
+            "order": "Bestellung",
+            "booking": "Buchung",
+            "newsletter": "Newsletter",
+            "custom": "Conversion"
+          }
+        },
         "title": "Conversions aus KI-Besuchen",
         "description": "Verfolgen Sie Besucher, die über einen KI-Assistenten kamen, bis zur Registrierung, Demo-Anfrage oder Bestellung, damit der Inhalts-Editor zeigt, was jede Seite einbringt.",
         "label": "Conversions aus KI-Besuchen erfassen",

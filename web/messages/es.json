@@ -476,6 +476,7 @@
       "pauseBrands": "Pausar una marca requiere un plan",
       "resumeBrands": "Reanudar una marca requiere un plan",
       "changeConversions": "Cambiar el seguimiento de conversiones requiere un plan",
+      "testConversions": "Probar el seguimiento de conversiones requiere un plan",
       "changeContentRules": "Cambiar las reglas de contenido requiere un plan",
       "reviewBrandFacts": "Revisar los datos de la marca requiere un plan",
       "readBrandFacts": "Volver a leer los datos de la marca requiere un plan",
@@ -23895,6 +23896,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Estado del seguimiento de conversiones",
+          "checking": "Comprobando…",
+          "failed": "No se pudo comprobar. Se volverá a comprobar cuando vuelva a esta pestaña.",
+          "tag": "Etiqueta en su sitio",
+          "tagSeen": "Etiqueta nueva detectada · {when}",
+          "tagNotSeen": "Aún no detectada. Coloque la etiqueta de abajo en cada página de su sitio, en lugar de la actual, y luego haga una prueba.",
+          "last": "Última conversión",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · desde {source}",
+          "noConversion": "Aún ninguna de una visita de IA.",
+          "count": "Últimos 30 días: {count, number}",
+          "test": "Prueba",
+          "testReceived": "Conversión de prueba recibida · {when} · <b>{goal}</b> · <page>{path}</page> · no se cuenta",
+          "testHelp": "Abra su sitio con Probar, envíe un formulario o llegue a su página de agradecimiento y luego vuelva aquí.",
+          "testButton": "Probar",
+          "testButtonLabel": "Probar: abre su sitio en una pestaña nueva",
+          "noDomain": "Añada su sitio en Dominios para probarlo.",
+          "goals": {
+            "signup": "Registro",
+            "demo": "Formulario de demo",
+            "order": "Pedido",
+            "booking": "Reserva",
+            "newsletter": "Boletín",
+            "custom": "Conversión"
+          }
+        },
         "title": "Conversiones de visitas de IA",
         "description": "Haga un seguimiento de los visitantes que llegaron desde un asistente de IA hasta un registro, un formulario de demostración o un pedido, para que el editor de Contenido muestre lo que genera cada página.",
         "label": "Rastrear conversiones de visitas de IA",
