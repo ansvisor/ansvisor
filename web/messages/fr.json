@@ -1587,6 +1587,20 @@
         "line": "{count, plural, one {# visite IA} many {# visites IA} other {# visites IA}} ces 7 derniers jours, 0 conversion mesurée",
         "setUp": "Configurer"
       },
+      "revenue": {
+        "line": "Hier, l’IA a apporté {facts}.",
+        "orders": "{count, plural, one {# commande} many {# commandes} other {# commandes}}",
+        "ordersMoney": "{count, plural, one {# commande} many {# commandes} other {# commandes}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# commande} many {# commandes} other {# commandes}}, {amount} plus {more, plural, one {# autre devise} many {# autres devises} other {# autres devises}}",
+        "purchases": "{count, plural, one {# achat} many {# achats} other {# achats}} dans Google Analytics",
+        "purchasesMoney": "{count, plural, one {# achat} many {# achats} other {# achats}} dans Google Analytics, {amount} de revenus",
+        "forms": "{count, plural, one {# formulaire} many {# formulaires} other {# formulaires}}",
+        "keyEvents": "{count, plural, one {# événement clé} many {# événements clés} other {# événements clés}} dans Google Analytics",
+        "won": "{count, plural, one {# transaction gagnée} many {# transactions gagnées} other {# transactions gagnées}}",
+        "wonMoney": "{count, plural, one {# transaction gagnée} many {# transactions gagnées} other {# transactions gagnées}} ({amount})",
+        "opened": "{count, plural, one {# nouvelle transaction} many {# nouvelles transactions} other {# nouvelles transactions}}",
+        "open": "Registre des revenus"
+      },
       "firstDay": {
         "welcome": "Bienvenue",
         "welcomeName": "Bienvenue, {name}",

@@ -940,7 +940,11 @@
         "7 runs",
         "28 days",
         "0 measured conversions",
-        "set up conversions"
+        "set up conversions",
+        "yesterday ai brought",
+        "ai revenue yesterday",
+        "orders from ai yesterday",
+        "revenue ledger line"
       ],
       "synonyms": [
         "start page",
@@ -965,8 +969,12 @@
           "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change)."
         },
         {
+          "heading": "What AI brought yesterday",
+          "text": "When the **Revenue ledger** has something for yesterday, a line near the top of Today says what AI visitors brought, such as **Yesterday AI brought 3 orders, ₺5,630**. Orders show their revenue in the currency most of them came in; other currencies are counted, never added together. Forms, Google Analytics purchases or key events, and HubSpot deals won or opened follow on their own, never added to the orders. Yesterday is the date before today on your clock, with the figures the ledger shows for that date. Click the line to open **AI Traffic › Revenue ledger**. Everyone who can open the brand sees it; with nothing yesterday, it doesn't show."
+        },
+        {
           "heading": "AI visits with no conversions measured",
-          "text": "For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line above **Waiting for you** says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show."
+          "text": "For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line above **Waiting for you** says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show, and it never shows beside the line about what AI brought yesterday."
         },
         {
           "heading": "Waiting for you and Where you stand",
@@ -1363,7 +1371,7 @@
         },
         {
           "heading": "Where you see the results",
-          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.\n\nEvery order, form and deal is listed on the **Revenue ledger** tab."
+          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.\n\nEvery order, form and deal is listed on the **Revenue ledger** tab. From it, **Today** says what AI brought yesterday, and the Monday summary e-mail what it brought last week."
         },
         {
           "heading": "The Revenue ledger",
@@ -7084,7 +7092,10 @@
         "ask chat tip",
         "trial ended",
         "trial offer",
-        "turn on conversions"
+        "turn on conversions",
+        "ai revenue this week",
+        "orders from ai this week",
+        "revenue ledger in the weekly summary"
       ],
       "synonyms": [
         "stop the emails",
@@ -7117,8 +7128,12 @@
           "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and the spots lost in AI answers. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
         },
         {
+          "heading": "What AI visitors brought",
+          "text": "With **AI visits** in your summary, a brand's block also says what AI visitors brought last week, from **AI Traffic › Revenue ledger**: the orders and their revenue against the week before, such as **This week AI brought 11 orders, ₺24,900 (last week ₺19,300)**, then forms and HubSpot deals on their own. Revenue is in the currency most orders came in; currencies are never added together, and orders never to deals. **See the ledger** opens the tab. A week with nothing in the ledger has no line. When a change was proven that week, its line comes first."
+        },
+        {
           "heading": "A line to turn on conversions",
-          "text": "For admins and managers, while the AI Traffic snippet sees AI visits and nothing measures who became a customer, a brand's block in the weekly summary can get one more line: how many visits came from AI that week, with **Set up (no code, 3 minutes)**, which opens **AI Traffic › Revenue ledger**. It comes at most twice per brand: once, then once more four weeks later if nothing is set up yet. Once one way of measuring is ready, it stops."
+          "text": "For admins and managers, while the AI Traffic snippet sees AI visits and nothing measures who became a customer, a brand's block in the weekly summary can get one more line: how many visits came from AI that week, with **Set up (no code, 3 minutes)**, which opens **AI Traffic › Revenue ledger**. It comes at most twice per brand: once, then once more four weeks later if nothing is set up yet. Once one way of measuring is ready, it stops, and it never goes beside the line about what AI visitors brought."
         },
         {
           "heading": "Audit finished and Score dropped",

@@ -1,7 +1,7 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions]
+keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions, ai revenue this week, orders from ai this week, revenue ledger in the weekly summary]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
 updated: 2026-12-13
@@ -46,9 +46,13 @@ On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in
 
 A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
 
+## What AI visitors brought
+
+With **AI visits** in your summary, a brand's block also says what AI visitors brought last week, from **AI Traffic › Revenue ledger**: the orders and their revenue against the week before, such as **This week AI brought 11 orders, ₺24,900 (last week ₺19,300)**, then forms and HubSpot deals on their own. Revenue is in the currency most orders came in; currencies are never added together, and orders never to deals. **See the ledger** opens the tab. A week with nothing in the ledger has no line. When a change was proven that week, its line comes first.
+
 ## A line to turn on conversions
 
-For admins and managers, while the AI Traffic snippet sees AI visits and nothing measures who became a customer, a brand's block in the weekly summary can get one more line: how many visits came from AI that week, with **Set up (no code, 3 minutes)**, which opens **AI Traffic › Revenue ledger**. It comes at most twice per brand: once, then once more four weeks later if nothing is set up yet. Once one way of measuring is ready, it stops.
+For admins and managers, while the AI Traffic snippet sees AI visits and nothing measures who became a customer, a brand's block in the weekly summary can get one more line: how many visits came from AI that week, with **Set up (no code, 3 minutes)**, which opens **AI Traffic › Revenue ledger**. It comes at most twice per brand: once, then once more four weeks later if nothing is set up yet. Once one way of measuring is ready, it stops, and it never goes beside the line about what AI visitors brought.
 
 ## Audit finished and Score dropped
 

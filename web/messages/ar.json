@@ -1587,6 +1587,20 @@
         "line": "{count, plural, zero {لا زيارات من الذكاء الاصطناعي} one {زيارة واحدة من الذكاء الاصطناعي} two {زيارتان من الذكاء الاصطناعي} few {# زيارات من الذكاء الاصطناعي} many {# زيارة من الذكاء الاصطناعي} other {# زيارة من الذكاء الاصطناعي}} خلال آخر 7 أيام، 0 تحويلات مقيسة",
         "setUp": "الإعداد"
       },
+      "revenue": {
+        "line": "أمس جلب الذكاء الاصطناعي {facts}.",
+        "orders": "{count, plural, zero {لا طلبات} one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}",
+        "ordersMoney": "{count, plural, zero {لا طلبات} one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}، {amount}",
+        "ordersMoneyMore": "{count, plural, zero {لا طلبات} one {طلبًا واحدًا} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}، {amount} إضافةً إلى {more, plural, zero {لا عملات أخرى} one {عملة أخرى واحدة} two {عملتين أخريين} few {# عملات أخرى} many {# عملة أخرى} other {# عملة أخرى}}",
+        "purchases": "{count, plural, zero {لا عمليات شراء} one {عملية شراء واحدة} two {عمليتي شراء} few {# عمليات شراء} many {# عملية شراء} other {# عملية شراء}} في Google Analytics",
+        "purchasesMoney": "{count, plural, zero {لا عمليات شراء} one {عملية شراء واحدة} two {عمليتي شراء} few {# عمليات شراء} many {# عملية شراء} other {# عملية شراء}} في Google Analytics، و{amount} من الإيرادات",
+        "forms": "{count, plural, zero {لا نماذج} one {نموذجًا واحدًا} two {نموذجين} few {# نماذج} many {# نموذجًا} other {# نموذج}}",
+        "keyEvents": "{count, plural, zero {لا أحداث رئيسية} one {حدثًا رئيسيًا واحدًا} two {حدثين رئيسيين} few {# أحداث رئيسية} many {# حدثًا رئيسيًا} other {# حدث رئيسي}} في Google Analytics",
+        "won": "{count, plural, zero {لا صفقات رابحة} one {صفقة رابحة واحدة} two {صفقتين رابحتين} few {# صفقات رابحة} many {# صفقة رابحة} other {# صفقة رابحة}}",
+        "wonMoney": "{count, plural, zero {لا صفقات رابحة} one {صفقة رابحة واحدة} two {صفقتين رابحتين} few {# صفقات رابحة} many {# صفقة رابحة} other {# صفقة رابحة}} ({amount})",
+        "opened": "{count, plural, zero {لا صفقات جديدة} one {صفقة جديدة واحدة} two {صفقتين جديدتين} few {# صفقات جديدة} many {# صفقة جديدة} other {# صفقة جديدة}}",
+        "open": "سجل الإيرادات"
+      },
       "firstDay": {
         "welcome": "مرحبًا بك",
         "welcomeName": "مرحبًا بك، {name}",

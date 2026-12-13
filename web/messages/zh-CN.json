@@ -1587,6 +1587,20 @@
         "line": "{count, plural, other {最近 7 天 # 次 AI 访问}}，0 次已衡量的转化",
         "setUp": "去设置"
       },
+      "revenue": {
+        "line": "昨天 AI 带来了 {facts}。",
+        "orders": "{count, plural, other {# 笔订单}}",
+        "ordersMoney": "{count, plural, other {# 笔订单}}，{amount}",
+        "ordersMoneyMore": "{count, plural, other {# 笔订单}}，{amount}，另有 {more, plural, other {# 种货币}}",
+        "purchases": "Google Analytics 中 {count, plural, other {# 次购买}}",
+        "purchasesMoney": "Google Analytics 中 {count, plural, other {# 次购买}}，收入 {amount}",
+        "forms": "{count, plural, other {# 份表单}}",
+        "keyEvents": "Google Analytics 中 {count, plural, other {# 个关键事件}}",
+        "won": "赢单 {count, plural, other {# 笔交易}}",
+        "wonMoney": "赢单 {count, plural, other {# 笔交易}}（{amount}）",
+        "opened": "{count, plural, other {# 笔新交易}}",
+        "open": "收入台账"
+      },
       "firstDay": {
         "welcome": "欢迎",
         "welcomeName": "欢迎，{name}",

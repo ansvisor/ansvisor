@@ -65,7 +65,7 @@ The Content Editor shows what came of it: the **Live page** tab for each page, a
 
 On **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.
 
-Every order, form and deal is listed on the **Revenue ledger** tab.
+Every order, form and deal is listed on the **Revenue ledger** tab. From it, **Today** says what AI brought yesterday, and the Monday summary e-mail what it brought last week.
 
 ## The Revenue ledger
 

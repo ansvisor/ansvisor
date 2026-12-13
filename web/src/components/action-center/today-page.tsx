@@ -27,6 +27,7 @@ import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
 import { FirstDayView } from './today/first-day';
 import { ConversionSetupLine } from './today/conversion-setup-line';
+import { AiRevenueLine } from './today/ai-revenue-line';
 import { DataStatusSection } from './today/data-status';
 import { PlaybookTodayCard } from './today/playbook-card';
 import { FocusSection } from './today/focus-section';
@@ -86,6 +87,7 @@ function startFailed(): TodayStart {
     playbook: failed,
     dataStatus: failed,
     conversionSetup: failed,
+    revenue: failed,
   };
 }
 
@@ -94,9 +96,10 @@ const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem
 
 /**
  * Action Center › Today, where the Action Center opens (mockup Main): the date, brand and when AI answers
- * last came in, with how many changes and things wait; the loop strip; for
- * an admin or manager whose AI visits come in with nothing measuring
- * customers, one line to set that up (ConversionSetupLine); a
+ * last came in, with how many changes and things wait; the loop strip; what
+ * AI visitors brought yesterday, from the Revenue ledger (AiRevenueLine),
+ * or, without it, for an admin or manager whose AI visits come in with
+ * nothing measuring customers, one line to set that up (ConversionSetupLine); a
  * summary row with Waiting for you and Where you stand side by side; then
  * Since yesterday and Today's focus across the page, with New area to
  * track and Finish setting up under them when they show (once hidden with
@@ -381,7 +384,8 @@ export function TodayPage() {
       {brandId && (mode === 'normal' || mode === 'loading') && (
         <div key={brandId} className="space-y-4">
           <DataStatusSection read={day?.dataStatus ?? null} nowCount={focusCards?.length ?? null} />
-          <ConversionSetupLine read={day?.conversionSetup ?? null} />
+          <AiRevenueLine read={day?.revenue ?? null} />
+          <ConversionSetupLine read={day?.conversionSetup ?? null} revenue={day?.revenue ?? null} />
           <div data-today-row="summary" className={SUMMARY_ROW}>
             <WaitingSection
               brandId={brandId}
