@@ -17002,6 +17002,29 @@
         "topic": "Onderwerp"
       }
     },
+    "survey": {
+      "title": "Volgens de enquête",
+      "infoLabel": "Over de enquête",
+      "info": "Antwoorden op de bedankenquête die uw site stelt na een bestelling of formulier: ‘Hoe heeft u over ons gehoord?’",
+      "noClickInfo": "Zonder klik: ze noemden een AI-assistent, maar hun browser heeft geen bezoek van een AI-assistent op uw site.",
+      "answers": "{count, plural, one {# antwoord} other {# antwoorden}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> noemde een AI-assistent ({count, plural, one {# persoon} other {# personen}}).",
+      "noClickLine": "{count, plural, =0 {Ze kwamen allemaal via een AI-bezoek.} other {<b>#</b> van hen kwamen zonder klik.}}",
+      "noAi": "Niemand noemde een AI-assistent in deze periode.",
+      "empty": "Nog geen antwoorden in deze periode. De kaart verschijnt op uw site na een bestelling of formulier.",
+      "failed": "Kon de antwoorden op de enquête niet laden.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Sociale media",
+        "recommendation": "Aanbeveling",
+        "other": "Anders"
+      }
+    },
     "pageOpportunities": {
       "rank": "Positie {by}",
       "minutes": "{minutes} min",
@@ -23914,6 +23937,17 @@
           "always": "Niet wachten: onze eigen banner dekt dit",
           "waitHint": "Er wordt geen id bewaard en er wordt geen traject verzonden totdat uw site aangeeft dat de bezoeker akkoord is gegaan. AI-bezoeken zelf worden zoals voorheen geteld.",
           "alwaysHint": "Gebruik dit alleen als uw cookiebanner al om analytische opslag vraagt, of waar geen toestemming vereist is."
+        },
+        "survey": {
+          "label": "Bedankenquête",
+          "infoLabel": "Over de bedankenquête",
+          "help": "Na een bestelling of formulier vraagt een kleine kaart op uw site: ‘Hoe heeft u over ons gehoord?’ Zo ziet u de AI die mensen zonder klik naar u stuurt.",
+          "details": "Gevraagd in de taal van uw site, aan elke bezoeker, eens per 90 dagen per browser. De antwoorden staan in AI-verkeersanalyse.",
+          "retag": "Kopieer voor de enquête de tag hieronder opnieuw: die bevat nu data-s=\"1\".",
+          "infoShopify": "Bestellingen in de Shopify-checkout krijgen de kaart niet: de Shopify-pixel draait los van de pagina’s van uw winkel.",
+          "infoPrivacy": "De kaart noemt Ansvisor niet. Alleen het antwoord, of de browser van een AI-assistent kwam, het doel, de waarde en de pagina worden bewaard: nooit een naam, e-mailadres, IP-adres of wat er in een formulier stond.",
+          "on": "De enquête staat aan. Kopieer de tag hieronder opnieuw, dan verschijnt hij na de volgende bestelling of het volgende formulier.",
+          "off": "De enquête staat uit. Kopieer de tag hieronder opnieuw: tot dan blijft het fragment na elke conversie vragen."
         },
         "steps": {
           "tag": "Gebruik deze tag",

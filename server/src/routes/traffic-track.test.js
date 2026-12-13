@@ -25,6 +25,12 @@ const brandFilters = [];
 // A visitor's earlier events as the limit read finds them, and its filters.
 let earlierEvents = 0;
 const eventFilters = [];
+// The thank-you survey (00613): the brand's settings as their read answers
+// them, a visitor's earlier answers, the limit read's filters, an insert's error.
+let surveyRead = { data: { conversions_enabled: true, survey_enabled: false }, error: null };
+let earlierAnswers = 0;
+const answerFilters = [];
+let answerInsertError = null;
 
 vi.mock('../config/supabase.js', () => ({
   default: {
@@ -33,6 +39,7 @@ vi.mock('../config/supabase.js', () => ({
         if (table === 'ai_traffic_logs') filters.push([op, col, val]);
         if (table === 'brands') brandFilters.push([chain.columns, op, col, val]);
         if (table === 'ai_traffic_events') eventFilters.push([op, col, val]);
+        if (table === 'ai_survey_answers') answerFilters.push([op, col, val]);
         return chain;
       };
       const chain = {
@@ -44,21 +51,30 @@ vi.mock('../config/supabase.js', () => ({
         is: filter('is'),
         gte: filter('gte'),
         order: () => chain,
-        limit: (n) =>
-          table === 'ai_traffic_events'
-            ? Promise.resolve({
-                data: Array.from({ length: Math.min(earlierEvents, n) }, (_, i) => ({ id: i })),
-                error: null,
-              })
-            : chain,
+        limit: (n) => {
+          const earlier = { ai_traffic_events: earlierEvents, ai_survey_answers: earlierAnswers }[
+            table
+          ];
+          if (earlier === undefined) return chain;
+          return Promise.resolve({
+            data: Array.from({ length: Math.min(earlier, n) }, (_, i) => ({ id: i })),
+            error: null,
+          });
+        },
         single: async () =>
           chain.columns === 'conversions_enabled'
             ? conversionsRead
-            : { data: { id: 'b1', organization_id: 'o1' }, error: null },
+            : chain.columns === 'conversions_enabled, survey_enabled'
+              ? surveyRead
+              : { data: { id: 'b1', organization_id: 'o1' }, error: null },
         maybeSingle: async () => ({ data: latestPageview, error: null }),
         insert: async (row) => {
           inserted.push({ table, row });
-          return { error: table === 'ai_traffic_events' ? eventInsertError : insertError };
+          const errors = {
+            ai_traffic_events: eventInsertError,
+            ai_survey_answers: answerInsertError,
+          };
+          return { error: table in errors ? errors[table] : insertError };
         },
         update: (fields) => ({
           eq: async (col, val) => {
@@ -119,6 +135,10 @@ beforeEach(() => {
   brandFilters.length = 0;
   earlierEvents = 0;
   eventFilters.length = 0;
+  surveyRead = { data: { conversions_enabled: true, survey_enabled: false }, error: null };
+  earlierAnswers = 0;
+  answerFilters.length = 0;
+  answerInsertError = null;
 });
 
 const beacon = (body = {}) =>
@@ -547,6 +567,133 @@ describe('POST /track/:trackingCode: a journey’s events (CE-017)', () => {
     expect(logger.error).not.toHaveBeenCalled();
     eventInsertError = { code: '42501', message: 'permission denied' };
     await event({ k: 'cv', g: 'order', o: 'shopify', ref: '1002' });
+    expect(logger.error).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('POST /track/:trackingCode: the thank-you survey (00613)', () => {
+  const ID = 'Vq3xT0mZ8kLp2RwYbN5sQa';
+  const post = (body) =>
+    fetch(baseUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'X-Forwarded-For': '203.0.113.7' },
+      body: JSON.stringify(body),
+    });
+  const ask = (lang = 'de') => post({ k: 'sq', u: 'https://acme.example', l: lang });
+  const answer = (body = {}) =>
+    post({
+      k: 'sv',
+      id: ID,
+      u: 'https://acme.example/thanks?email=ann@example.com',
+      a: 'chatgpt',
+      g: 'order',
+      o: 'call',
+      val: 59,
+      cur: 'eur',
+      ...body,
+    });
+  const surveyOn = () => {
+    surveyRead = { data: { conversions_enabled: true, survey_enabled: true }, error: null };
+  };
+
+  it('says yes, with the card’s words in the page’s language, only to a brand with the survey on', async () => {
+    const no = await ask();
+    expect(no.status).toBe(204);
+    surveyOn();
+    const yes = await ask();
+    expect(yes.status).toBe(200);
+    // The site's page reads the reply: any origin may.
+    expect(yes.headers.get('access-control-allow-origin')).toBe('*');
+    const body = await yes.json();
+    expect(body.survey).toBe(true);
+    expect(body.copy[0]).toBe('Wie haben Sie von uns erfahren?');
+    // A language it doesn't have: English.
+    expect((await (await ask('xx')).json()).copy[0]).toBe('How did you hear about us?');
+    // Read for this brand, by its own read; nothing is stored for a question.
+    expect(brandFilters).toContainEqual(['conversions_enabled, survey_enabled', 'eq', 'id', 'b1']);
+    expect(inserted).toEqual([]);
+    expect(visitorKey).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing with conversions off, a plan that ended or a setting it can’t read', async () => {
+    surveyRead = { data: { conversions_enabled: false, survey_enabled: true }, error: null };
+    expect((await ask()).status).toBe(204);
+    surveyOn();
+    isOrgActiveCached.mockResolvedValue(false);
+    expect((await ask()).status).toBe(204);
+    isOrgActiveCached.mockResolvedValue(true);
+    surveyRead = {
+      data: null,
+      error: { message: 'column brands.survey_enabled does not exist' },
+    };
+    expect((await ask()).status).toBe(204);
+    // A visit is stored as ever.
+    expect((await beacon()).status).toBe(204);
+    expect(inserted.map(({ table }) => table)).toEqual(['ai_traffic_logs']);
+  });
+
+  it('stores an answer with its conversion and page, never the query string', async () => {
+    surveyOn();
+    expect((await answer({ s: 'chatgpt.com' })).status).toBe(204);
+    expect(inserted).toEqual([
+      {
+        table: 'ai_survey_answers',
+        row: {
+          brand_id: 'b1',
+          visitor_id: ID,
+          answer: 'chatgpt',
+          ai_visit: true,
+          ai_source: 'chatgpt.com',
+          goal: 'order',
+          origin: 'call',
+          value: 59,
+          currency: 'EUR',
+          url: 'https://acme.example/thanks',
+        },
+      },
+    ]);
+  });
+
+  it('stores nothing while the survey is off, or for what it can’t take', async () => {
+    expect((await answer()).status).toBe(204);
+    expect(inserted).toEqual([]);
+    surveyOn();
+    brandFilters.length = 0;
+    await answer({ o: 'shopify' });
+    await answer({ a: 'tiktok' });
+    await answer({ g: undefined });
+    await answer({ id: 'short' });
+    expect(inserted).toEqual([]);
+    // What can't be stored needs no look at the brand.
+    expect(
+      brandFilters.filter(([columns]) => columns === 'conversions_enabled, survey_enabled'),
+    ).toHaveLength(0);
+  });
+
+  it('stores no more than a few answers from one visitor id a day', async () => {
+    surveyOn();
+    earlierAnswers = 2;
+    await answer();
+    expect(inserted).toHaveLength(1);
+    expect(answerFilters).toEqual(
+      expect.arrayContaining([
+        ['eq', 'brand_id', 'b1'],
+        ['eq', 'visitor_id', ID],
+      ]),
+    );
+    const since = Date.parse(answerFilters.find(([op]) => op === 'gte')[2]);
+    expect(Date.now() - since).toBeGreaterThan(23 * 60 * 60 * 1000);
+    earlierAnswers = 3;
+    await answer();
+    expect(inserted).toHaveLength(1);
+  });
+
+  it('logs an answer it fails to store, and answers 204 alike', async () => {
+    surveyOn();
+    const { default: logger } = await import('../lib/logger.js');
+    vi.mocked(logger.error).mockClear();
+    answerInsertError = { code: '42P01', message: 'relation does not exist' };
+    expect((await answer()).status).toBe(204);
     expect(logger.error).toHaveBeenCalledTimes(1);
   });
 });

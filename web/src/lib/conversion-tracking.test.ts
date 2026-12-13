@@ -20,6 +20,16 @@ describe('trackingSnippetTag', () => {
     expect(trackingSnippetTag(null, 'abc123')).toBeNull();
     expect(trackingSnippetTag(API, undefined)).toBeNull();
   });
+
+  it('says data-s="1" with the thank-you survey on, and only with conversions (00613)', () => {
+    expect(trackingSnippetTag(API, 'abc123', 'always', true)).toBe(
+      `${QUEUE_STUB}\n<script src="https://api.ansvisor.test/t.js" data-t="abc123" data-c="1" data-s="1" data-consent="always" defer></script>`,
+    );
+    expect(trackingSnippetTag(API, 'abc123', 'wait', false)).not.toContain('data-s');
+    expect(trackingSnippetTag(API, 'abc123', null, true)).toBe(
+      '<script src="https://api.ansvisor.test/t.js" data-t="abc123" defer></script>',
+    );
+  });
 });
 
 /**

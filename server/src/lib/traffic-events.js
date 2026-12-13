@@ -30,12 +30,15 @@ const CLOCK_SKEW_MS = DAY_MS;
 
 /**
  * The most one visitor id stores (routes/traffic.js), by kind: pageviews in
- * the attribution window, conversions in a day. Far above what a person
- * does, so a journey's reads stay bounded whatever a sender does.
+ * the attribution window, conversions in a day, and thank-you survey
+ * answers in a day (00613; a browser sees the card once in 90 days). Far
+ * above what a person does, so a journey's reads stay bounded whatever a
+ * sender does.
  */
 export const VISITOR_LIMITS = {
   page: { max: 300, windowMs: ATTRIBUTION_DAYS * DAY_MS },
   conversion: { max: 10, windowMs: DAY_MS },
+  survey: { max: 3, windowMs: DAY_MS },
 };
 
 const visitorId = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);

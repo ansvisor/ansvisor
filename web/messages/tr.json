@@ -16997,6 +16997,29 @@
         "topic": "Konu"
       }
     },
+    "survey": {
+      "title": "Ankete göre",
+      "infoLabel": "Anket hakkında",
+      "info": "Sitenizin bir sipariş ya da formdan sonra sorduğu teşekkür anketinin yanıtları: \"Bizi nereden duydunuz?\"",
+      "noClickInfo": "Tıklamasız: bir AI asistanı dediler ama tarayıcılarında sitenize AI’dan gelen bir ziyaret yok.",
+      "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> bir AI asistanı dedi ({count, plural, one {# kişi} other {# kişi}}).",
+      "noClickLine": "{count, plural, =0 {Hepsi AI’dan bir ziyaretle geldi.} other {Bunların <b>#</b> tanesi AI’dan tıklamadan geldi.}}",
+      "noAi": "Bu aralıkta kimse bir AI asistanı demedi.",
+      "empty": "Bu aralıkta henüz yanıt yok. Kart, sitenizde bir sipariş ya da formdan sonra görünür.",
+      "failed": "Anket yanıtları yüklenemedi.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Sosyal medya",
+        "recommendation": "Tavsiye",
+        "other": "Diğer"
+      }
+    },
     "pageOpportunities": {
       "rank": "Sıralama: {by}",
       "minutes": "{minutes} dk.",
@@ -23909,6 +23932,17 @@
           "always": "Bekleme: kendi banner'ımız bunu kapsıyor",
           "waitHint": "Siteniz ziyaretçinin onay verdiğini bildirene kadar hiçbir kimlik tutulmaz ve hiçbir gezinme geçmişi gönderilmez. AI ziyaretlerinin kendisi eskisi gibi sayılır.",
           "alwaysHint": "Bunu yalnızca çerez banner'ınız zaten analitik depolama izni istiyorsa veya onay gerekmeyen durumlarda kullanın."
+        },
+        "survey": {
+          "label": "Teşekkür anketi",
+          "infoLabel": "Teşekkür anketi hakkında",
+          "help": "Bir sipariş ya da formdan sonra sitenizdeki küçük bir kart \"Bizi nereden duydunuz?\" diye sorar. Tıklama olmadan insan gönderen AI’ı gösterir.",
+          "details": "Sitenizin dilinde, her ziyaretçiye, bir tarayıcıda 90 günde bir sorulur. Yanıtlar AI Trafik Analitiği sayfasında görünür.",
+          "retag": "Anket için aşağıdaki etiketi bu hâliyle yeniden kopyalayın: artık data-s=\"1\" içeriyor.",
+          "infoShopify": "Shopify ödeme sayfasındaki siparişlerde kart çıkmaz: Shopify pikseli mağazanızın sayfalarından ayrı çalışır.",
+          "infoPrivacy": "Kartta Ansvisor adı geçmez. Yalnızca yanıt, tarayıcının bir AI asistanından gelip gelmediği, hedef, değer ve sayfa saklanır: ad, e-posta, IP ya da formda yazılanlar asla saklanmaz.",
+          "on": "Anket açık. Aşağıdaki etiketi yeniden kopyalayın; anket bir sonraki sipariş ya da formdan sonra görünür.",
+          "off": "Anket kapalı. Aşağıdaki etiketi yeniden kopyalayın: o zamana kadar kod her dönüşümden sonra sormaya devam eder."
         },
         "steps": {
           "tag": "Bu etiketi kullanın",

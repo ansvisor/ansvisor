@@ -142,9 +142,12 @@ describe('rate-limiter – journey events (CE-017)', () => {
     );
   });
 
-  it('counts only pageviews and conversions, as a string or a parsed body: never a visit', () => {
+  it('counts only pageviews, conversions and the survey after them, as a string or a parsed body: never a visit', () => {
     expect(isJourneyBeacon('{"k":"pv","u":"https://acme.example/"}')).toBe(true);
     expect(isJourneyBeacon({ k: 'cv' })).toBe(true);
+    // The thank-you survey's question and answer (00613).
+    expect(isJourneyBeacon('{"k":"sq","u":"https://acme.example"}')).toBe(true);
+    expect(isJourneyBeacon({ k: 'sv' })).toBe(true);
     expect(isJourneyBeacon('{"u":"https://acme.example/","s":"chatgpt.com"}')).toBe(false);
     expect(isJourneyBeacon({ k: 'nf' })).toBe(false);
     expect(isJourneyBeacon('not json')).toBe(false);

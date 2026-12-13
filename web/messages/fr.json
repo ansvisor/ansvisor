@@ -17015,6 +17015,29 @@
         "topic": "Sujet"
       }
     },
+    "survey": {
+      "title": "Selon l’enquête",
+      "infoLabel": "À propos de l’enquête",
+      "info": "Réponses à l’enquête de remerciement que votre site pose après une commande ou un formulaire : « Comment nous avez-vous connus ? »",
+      "noClickInfo": "Sans clic : ils ont cité un assistant IA, mais leur navigateur n’a aucune visite venue d’un assistant IA sur votre site.",
+      "answers": "{count, plural, one {# réponse} other {# réponses}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> ont cité un assistant IA ({count, plural, one {# personne} other {# personnes}}).",
+      "noClickLine": "{count, plural, =0 {Tous sont venus via une visite IA.} other {<b>#</b> d’entre eux sont venus sans clic.}}",
+      "noAi": "Personne n’a cité d’assistant IA sur cette période.",
+      "empty": "Pas encore de réponse sur cette période. La carte s’affiche sur votre site après une commande ou un formulaire.",
+      "failed": "Impossible de charger les réponses à l’enquête.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Réseaux sociaux",
+        "recommendation": "Recommandation",
+        "other": "Autre"
+      }
+    },
     "pageOpportunities": {
       "rank": "Classer {by}",
       "minutes": "{minutes} min",
@@ -23927,6 +23950,17 @@
           "always": "Ne pas attendre : notre propre bannière le prend en charge",
           "waitHint": "Aucun identifiant n'est conservé et aucun parcours n'est envoyé tant que votre site n'indique pas que le visiteur a accepté. Les visites IA elles-mêmes sont comptabilisées comme auparavant.",
           "alwaysHint": "À utiliser uniquement si votre bannière de cookies demande déjà le stockage analytique, ou lorsqu'aucun consentement n'est requis."
+        },
+        "survey": {
+          "label": "Enquête de remerciement",
+          "infoLabel": "À propos de l’enquête de remerciement",
+          "help": "Après une commande ou un formulaire, une petite carte sur votre site demande « Comment nous avez-vous connus ? ». Elle montre l’IA qui vous envoie des gens sans clic.",
+          "details": "Posée dans la langue de votre site, à chaque visiteur, une fois tous les 90 jours par navigateur. Les réponses s’affichent dans Analyse du trafic IA.",
+          "retag": "Pour l’enquête, copiez de nouveau la balise ci-dessous : elle contient désormais data-s=\"1\".",
+          "infoShopify": "Les commandes passées dans le checkout Shopify n’affichent pas la carte : le pixel Shopify fonctionne à part des pages de votre boutique.",
+          "infoPrivacy": "La carte ne mentionne pas Ansvisor. Seuls la réponse, le fait que le navigateur vienne d’un assistant IA, l’objectif, la valeur et la page sont conservés : jamais un nom, un e-mail, une IP ni le contenu d’un formulaire.",
+          "on": "L’enquête est activée. Copiez de nouveau la balise ci-dessous ; elle s’affichera après la prochaine commande ou le prochain formulaire.",
+          "off": "L’enquête est désactivée. Copiez de nouveau la balise ci-dessous : d’ici là, le script continue de demander après chaque conversion."
         },
         "steps": {
           "tag": "Utiliser cette balise",

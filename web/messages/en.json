@@ -16621,6 +16621,29 @@
         "topic": "Topic"
       }
     },
+    "survey": {
+      "title": "By the survey",
+      "infoLabel": "About the survey",
+      "info": "Answers to the thank-you survey your site asks after an order or a form: \"How did you hear about us?\"",
+      "noClickInfo": "Without a click: they named an AI assistant, but their browser has no visit from one on your site.",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> named an AI assistant ({count, plural, one {# person} other {# people}}).",
+      "noClickLine": "{count, plural, =0 {All of them came from an AI visit.} other {<b>#</b> of them came without a click.}}",
+      "noAi": "No one named an AI assistant in this range.",
+      "empty": "No answers in this range yet. The card shows on your site after an order or a form.",
+      "failed": "Couldn't load the survey answers.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Social media",
+        "recommendation": "Recommendation",
+        "other": "Other"
+      }
+    },
     "pageOpportunities": {
       "rank": "Rank {by}",
       "minutes": "{minutes} min",
@@ -23532,6 +23555,17 @@
           "always": "Don't wait: our own banner covers it",
           "waitHint": "No id is kept and no journey is sent until your site says the visitor agreed. AI visits themselves are counted as before.",
           "alwaysHint": "Use this only if your cookie banner already asks for analytics storage, or where no consent is needed."
+        },
+        "survey": {
+          "label": "Thank-you survey",
+          "infoLabel": "About the thank-you survey",
+          "help": "After an order or a form, a small card on your site asks \"How did you hear about us?\" It shows the AI that sends people without a click.",
+          "details": "Asked in your site's language, of every visitor, once in 90 days per browser. The answers show in AI Traffic Analytics.",
+          "retag": "For the survey, copy the tag below again: it now has data-s=\"1\".",
+          "infoShopify": "Orders in a Shopify checkout don't get the card: Shopify's pixel runs apart from your store's pages.",
+          "infoPrivacy": "The card doesn't say Ansvisor. Only the answer, whether the browser came from an AI assistant, the goal, the value and the page are kept: never a name, an email, an IP or what a form said.",
+          "on": "The survey is on. Copy the tag below again, and it shows after the next order or form.",
+          "off": "The survey is off. Copy the tag below again: until then the snippet still asks after each conversion."
         },
         "steps": {
           "tag": "Use this tag",

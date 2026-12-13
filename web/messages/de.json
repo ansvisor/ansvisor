@@ -17012,6 +17012,29 @@
         "topic": "Thema"
       }
     },
+    "survey": {
+      "title": "Laut Umfrage",
+      "infoLabel": "Über die Umfrage",
+      "info": "Antworten auf die Dankeschön-Umfrage, die Ihre Website nach einer Bestellung oder einem Formular stellt: „Wie haben Sie von uns erfahren?“",
+      "noClickInfo": "Ohne Klick: Sie nannten einen KI-Assistenten, aber ihr Browser hat keinen Besuch von dort auf Ihrer Website.",
+      "answers": "{count, plural, one {# Antwort} other {# Antworten}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> nannten einen KI-Assistenten ({count, plural, one {# Person} other {# Personen}}).",
+      "noClickLine": "{count, plural, =0 {Alle kamen über einen KI-Besuch.} other {<b>#</b> davon kamen ohne Klick.}}",
+      "noAi": "In diesem Zeitraum hat niemand einen KI-Assistenten genannt.",
+      "empty": "In diesem Zeitraum gibt es noch keine Antworten. Die Karte erscheint auf Ihrer Website nach einer Bestellung oder einem Formular.",
+      "failed": "Die Umfrageantworten konnten nicht geladen werden.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Soziale Medien",
+        "recommendation": "Empfehlung",
+        "other": "Sonstiges"
+      }
+    },
     "pageOpportunities": {
       "rank": "Rang {by}",
       "minutes": "{minutes} Min.",
@@ -23924,6 +23947,17 @@
           "always": "Nicht warten: Unser eigenes Banner deckt dies ab",
           "waitHint": "Es wird keine ID gespeichert und keine Journey gesendet, bis Ihre Website meldet, dass der Besucher zugestimmt hat. KI-Besuche selbst werden wie bisher gezählt.",
           "alwaysHint": "Verwenden Sie dies nur, wenn Ihr Cookie-Banner bereits die Speicherung zu Analysezwecken abfragt oder keine Einwilligung erforderlich ist."
+        },
+        "survey": {
+          "label": "Dankeschön-Umfrage",
+          "infoLabel": "Über die Dankeschön-Umfrage",
+          "help": "Nach einer Bestellung oder einem Formular fragt eine kleine Karte auf Ihrer Website: „Wie haben Sie von uns erfahren?“ So sehen Sie die KI, die Ihnen Menschen ohne Klick schickt.",
+          "details": "Gefragt in der Sprache Ihrer Website, bei jedem Besucher, einmal in 90 Tagen pro Browser. Die Antworten sehen Sie in der KI-Traffic-Analyse.",
+          "retag": "Kopieren Sie für die Umfrage den Tag unten erneut: Er enthält jetzt data-s=\"1\".",
+          "infoShopify": "Bestellungen im Shopify-Checkout bekommen die Karte nicht: Das Shopify-Pixel läuft getrennt von den Seiten Ihres Shops.",
+          "infoPrivacy": "Die Karte nennt Ansvisor nicht. Gespeichert werden nur die Antwort, ob der Browser von einem KI-Assistenten kam, das Ziel, der Wert und die Seite: nie ein Name, eine E-Mail-Adresse, eine IP oder Formularinhalte.",
+          "on": "Die Umfrage ist aktiv. Kopieren Sie den Tag unten erneut, dann erscheint sie nach der nächsten Bestellung oder dem nächsten Formular.",
+          "off": "Die Umfrage ist deaktiviert. Kopieren Sie den Tag unten erneut: Bis dahin fragt das Snippet nach jeder Conversion weiter nach."
         },
         "steps": {
           "tag": "Diesen Tag verwenden",

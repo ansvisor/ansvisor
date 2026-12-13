@@ -53,8 +53,9 @@
  * otherwise. Pages go without their query string, forms without anything
  * typed in them; an id past its 30 days is deleted. A visitor it doesn't
  * follow (no AI visit, no id kept) gets no hooks: no dataLayer made, no
- * wrapped push or pushState, no submit listener; and the hooks it adds
- * never stop the site's own push or route change.
+ * wrapped push or pushState, no submit listener (but for the survey below,
+ * only with data-s="1"); and the hooks it adds never stop the site's own
+ * push or route change.
  *
  * Forms: one with an email field counts as a signup once per page, unless
  * it says otherwise (data-ansvisor-goal="demo", "newsletter"…) or opts out
@@ -66,12 +67,36 @@
  * loads (from GTM, say) through the queue stub:
  * window.ansvisor = window.ansvisor || function () { (ansvisor.q = ansvisor.q || []).push(arguments) };
  *
+ * The thank-you survey (00613), only on a tag with conversions that also
+ * says data-s="1" (data-c="1" data-s="1"): without it everything above
+ * stays as it was, so a site that didn't turn the survey on sends and keeps
+ * nothing more. With it, after a conversion from the site's own call or a
+ * form it caught, by any visitor (not only those it follows: the submit
+ * listener is added for them too), the snippet asks whether the brand still
+ * has the survey on (k: "sq", carrying the site's origin and its
+ * <html lang>, nothing else) and shows the card only when the answer is
+ * { survey: true }, which brings the card's words in that language (English
+ * when it has none), so the snippet carries no dictionary. A beacon's
+ * answer can't be read, hence this one fetch. A form usually leaves the page before the
+ * answer comes back, so the conversion is noted for the tab first
+ * (ansvisor_sq in sessionStorage, no id: its goal, value, currency and
+ * page), and the next page asks within 10 minutes; a card shown less than 5
+ * seconds before the page was left shows again there. The note goes once
+ * the card is closed or the answer is no. The card is small, in the corner,
+ * unbranded, with the answers in a new order each time (Other last); it
+ * never takes focus, Esc closes it. A browser that saw it isn't asked again for 90 days
+ * (ansvisor_s in localStorage: the time it showed, nothing else). An answer
+ * goes as k: "sv" with the conversion and, when the browser had an AI first
+ * visit, its source; the visitor's id with it only when it is kept (their
+ * consent), else a random one for this answer alone.
+ *
  * Plain ES5 apart from URL / URLSearchParams, as before: it runs on the
  * customer's pages, in whatever browser their visitors have.
  */
 
 import { AI_SOURCES, AI_SOURCES_VERSION } from './ai-sources.js';
 import { CONVERSION_GOALS } from './traffic-events.js';
+import { SURVEY_ANSWERS, SURVEY_QUIET_DAYS } from './traffic-survey.js';
 
 /** The list in the snippet's compact shape: k key, h hosts, a aliases, p referrer path, u 0 = not by utm. */
 export function snippetSources() {
@@ -103,7 +128,7 @@ return"";
 }
 var pf=m(h,false);
 if(!pf){try{pf=m(new URLSearchParams(location.search).get("utm_source"),true)}catch(e){}}
-var c=document.currentScript,cv=!!c&&c.getAttribute("data-c")==="1";
+var c=document.currentScript,cv=!!c&&c.getAttribute("data-c")==="1",sy=cv&&c.getAttribute("data-s")==="1";
 if(!pf&&!cv)return;
 window.__at=1;
 var k=c.getAttribute("data-t"),o=c.src.replace(/\\/t\\.js(\\?.*)?$/,"");
@@ -130,18 +155,64 @@ if(!cv)return;
 var G=${JSON.stringify(CONVERSION_GOALS)},K="ansvisor_v",W=2592e6,now=Date.now();
 var ok=!1,q=[],v=null,old=!1,last="";
 function here(){return location.origin+location.pathname}
-try{var j=JSON.parse(localStorage.getItem(K)||"null");if(j&&j.id&&j.f&&now-j.f.at<W){v=j;old=!0}else if(j)localStorage.removeItem(K)}catch(e){}
-if(!v&&pf){
-var a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",id="",rb=null;
+function rid(){
+var a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",s="",rb=null;
 try{rb=crypto.getRandomValues(new Uint8Array(22))}catch(e){}
-for(var i=0;i<22;i++)id+=a.charAt((rb?rb[i]:Math.floor(Math.random()*256))&63);
-v={id:id,f:{s:pf,u:here(),at:now}};
+for(var i=0;i<22;i++)s+=a.charAt((rb?rb[i]:Math.floor(Math.random()*256))&63);
+return s;
 }
+try{var j=JSON.parse(localStorage.getItem(K)||"null");if(j&&j.id&&j.f&&now-j.f.at<W){v=j;old=!0}else if(j)localStorage.removeItem(K)}catch(e){}
+if(!v&&pf)v={id:rid(),f:{s:pf,u:here(),at:now}};
 function keep(){if(v)try{localStorage.setItem(K,JSON.stringify(v))}catch(e){}}
 function send(d){if(!v)return;d.id=v.id;d.f=v.f;d.u=d.u||here();if(ok)post(d);else q.push(d)}
 function grant(){ok=!0;keep();var w=q;q=[];for(var i=0;i<w.length;i++)post(w[i])}
 function deny(){ok=!1;q=[];try{localStorage.removeItem(K)}catch(e){}}
 function pv(){var p=here();if(p===last)return;last=p;send({k:"pv"})}
+var SA=${JSON.stringify(SURVEY_ANSWERS)},SK="ansvisor_s",SQ="ansvisor_sq",se=null,asked=!1,shown=!1;
+function sm(){try{if(se)sessionStorage.setItem(SQ,JSON.stringify(se));else sessionStorage.removeItem(SQ)}catch(e){}}
+function sv(d){
+var t=Date.now();
+if(se&&!shown&&!(t-se.at<6e5))se=null;
+if(!se){try{if(t-(+localStorage.getItem(SK)||0)<${SURVEY_QUIET_DAYS * 864e5})return}catch(e){return}se={at:t}}
+se.g=d.g;se.o=d.o;se.val=d.val;se.cur=d.cur;se.u=d.u||here();
+sm();ask();
+}
+function ask(){
+if(!se||asked)return;
+var t=Date.now();
+if(!(t-se.at<6e5)||se.sh&&t-se.sh>5e3){se=null;return sm()}
+asked=!0;
+var L=String(document.documentElement&&document.documentElement.lang||"").slice(0,2).toLowerCase();
+try{fetch(x,{method:"POST",body:JSON.stringify({k:"sq",u:location.origin,l:L}),headers:{"Content-Type":"text/plain;charset=UTF-8"}}).then(function(r){return r.status===200&&r.json()}).then(function(j){if(j&&j.survey&&j.copy)card(j.copy,L==="ar");else{se=null;sm()}}).catch(function(){})}catch(e){}
+}
+function el(t,css,tx){var n=document.createElement(t);n.style.cssText=css;if(tx)n.appendChild(document.createTextNode(tx));if(t==="button")n.setAttribute("type","button");return n}
+function card(C,R){
+var b=document.body;
+if(shown||!se||!b)return;
+shown=!0;se.sh=Date.now();sm();
+try{localStorage.setItem(SK,String(se.sh))}catch(e){}
+var side=R?"left":"right",
+N=["ChatGPT","Gemini","Perplexity","Copilot","Google",C[1],C[2],C[3]],O=[0,1,2,3,4,5,6],i,j,s,
+F="margin:0;font-family:inherit;text-transform:none;letter-spacing:normal;box-shadow:none;cursor:pointer;",
+bx=el("div","position:fixed;bottom:16px;"+side+":16px;z-index:2147483647;box-sizing:border-box;width:290px;max-width:calc(100vw - 32px);padding:14px;background:#fff;color:#111;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 28px rgba(0,0,0,.14);font:13px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:start"),
+X=el("button",F+"position:absolute;top:8px;"+side+":10px;padding:2px 6px;border:0;background:none;color:#777;font-size:18px;line-height:1","\\u00d7"),
+op=el("div","display:flex;flex-wrap:wrap;gap:6px"),
+sk=el("button",F+"margin-top:9px;padding:0;border:0;background:none;color:#666;font-size:12px;text-decoration:underline",C[4]);
+function done(){document.removeEventListener("keydown",esc);if(bx.parentNode)bx.parentNode.removeChild(bx);se=null;sm()}
+function esc(e){if(e.key==="Escape"||e.key==="Esc")done()}
+function pick(a){post({k:"sv",id:ok&&v?v.id:rid(),u:se.u,a:a,s:v?v.f.s:void 0,g:se.g,o:se.o,val:se.val,cur:se.cur});done()}
+function opt(k){var n=el("button",F+"padding:4px 9px;border:1px solid #d8d4cc;border-radius:99px;background:#fff;color:#111;font-size:12px;line-height:1.3",N[k]);n.onclick=function(){pick(SA[k])};return n}
+for(i=6;i>0;i--){j=Math.floor(Math.random()*(i+1));s=O[i];O[i]=O[j];O[j]=s}
+O.push(7);
+for(i=0;i<O.length;i++)op.appendChild(opt(O[i]));
+bx.setAttribute("role","region");bx.setAttribute("aria-label",C[0]);bx.setAttribute("aria-live","polite");
+if(R)bx.setAttribute("dir","rtl");
+X.setAttribute("aria-label",C[5]);X.onclick=done;sk.onclick=done;
+bx.appendChild(X);
+bx.appendChild(el("p","margin:0 0 8px;padding-"+side+":24px;color:#111;font-size:14px;font-weight:600;line-height:1.3",C[0]));
+bx.appendChild(op);bx.appendChild(sk);b.appendChild(bx);
+document.addEventListener("keydown",esc);
+}
 function gc(it){return it&&it[0]==="consent"&&it[2]&&it[2].analytics_storage?it:null}
 var dl=window.dataLayer||[],up="",df="",rg=!1;
 for(var i=0;i<dl.length;i++){var it=gc(dl[i]);if(!it)continue;if(it[1]==="update")up=it[2].analytics_storage;else if(it[2].region)rg=!0;else df=it[2].analytics_storage}
@@ -162,25 +233,16 @@ x=num(a.value,1e9);if(x!==void 0)d.val=x;
 if(a.currency)d.cur=String(a.currency).slice(0,10);
 x=num(a.units,1e5,!0);if(x!==void 0)d.q=x;
 if(a.order!=null)d.ref=String(a.order).slice(0,200);
-send(d);
+send(d);if(sy)sv(d);
 }
 var Q=window.ansvisor&&window.ansvisor.q||[];
 window.ansvisor=function(t,a){cmd(t,a)};
+if(sy){try{se=JSON.parse(sessionStorage.getItem(SQ)||"null")}catch(e){}ask()}
 for(var i=0;i<Q.length;i++)if(Q[i][0]==="consent")cmd(Q[i][0],Q[i][1]);
 for(var i=0;i<Q.length;i++)if(Q[i][0]!=="consent")cmd(Q[i][0],Q[i][1]);
-if(!v)return;
-window.dataLayer=dl;
-if(ok)keep();
-if(old)pv();else last=here();
-var dp=dl.push;
-dl.push=function(){
-try{for(var i=0;i<arguments.length;i++){var it=gc(arguments[i]);if(!it)continue;var s=it[2].analytics_storage;
-if(it[1]==="update"){if(s==="granted")grant();else deny()}else if(s==="denied")ok=!1}}catch(e){}
-return dp.apply(dl,arguments);
-};
-document.addEventListener("submit",function(e){
+function fm(e){
 var f=e.target;
-if(!v||!f||f.tagName!=="FORM"||f.__av||f.getAttribute("data-ansvisor")==="off")return;
+if(!v&&!sy||!f||f.tagName!=="FORM"||f.__av||f.getAttribute("data-ansvisor")==="off")return;
 var g=f.getAttribute("data-ansvisor-goal");
 if(!g){
 if(!f.querySelector("input[type=email],input[name*=email]"))return;
@@ -190,8 +252,19 @@ g="signup";
 f.__av=1;
 var d={k:"cv",g:G.indexOf(g)!==-1?g:"custom",o:"form"},n=f.getAttribute("data-ansvisor-label")||f.getAttribute("id")||f.getAttribute("name");
 if(n)d.n=String(n).slice(0,80);
-send(d);
-},!0);
+send(d);if(sy)sv(d);
+}
+if(!v){if(sy)document.addEventListener("submit",fm,!0);return}
+window.dataLayer=dl;
+if(ok)keep();
+if(old)pv();else last=here();
+var dp=dl.push;
+dl.push=function(){
+try{for(var i=0;i<arguments.length;i++){var it=gc(arguments[i]);if(!it)continue;var s=it[2].analytics_storage;
+if(it[1]==="update"){if(s==="granted")grant();else deny()}else if(s==="denied")ok=!1}}catch(e){}
+return dp.apply(dl,arguments);
+};
+document.addEventListener("submit",fm,!0);
 var hp=window.history&&history.pushState;
 if(hp)history.pushState=function(){var res=hp.apply(history,arguments);try{pv()}catch(e){}return res};
 window.addEventListener("popstate",function(){try{pv()}catch(e){}});

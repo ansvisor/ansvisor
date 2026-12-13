@@ -36,6 +36,7 @@ import {
 } from '@/lib/conversion-tracking';
 import { siteTypeOf } from '@/lib/content/page-types';
 import type { Brand } from '@/types';
+import { SurveySetting } from './_survey-setting';
 
 const code = (chunks: ReactNode) => (
   <code className="rounded bg-muted px-1 py-0.5 text-[11px]">{chunks}</code>
@@ -90,9 +91,10 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
  * snippet's conversions on or off and sets its consent mode, then says what
  * the site adds: the tag with conversions, the consent call, forms' goals,
  * the site's own calls, and the Shopify pixel (shown at once for an
- * e-commerce site, behind a button for others). Off, the snippet keeps
- * nothing in the browser. Admins and managers change it, as the brands
- * writes allow; the rest read it.
+ * e-commerce site, behind a button for others). Once on, the thank-you
+ * survey can be turned on too (00613). Off, the snippet keeps nothing in
+ * the browser. Admins and managers change it, as the brands writes allow;
+ * the rest read it.
  */
 export function ConversionsCard({
   brand,
@@ -122,7 +124,7 @@ export function ConversionsCard({
   const tActions = useTranslations('readOnly.actions');
   const [showPixel, setShowPixel] = useState(siteTypeOf(brand) === 'ecommerce');
   const apiUrl = getPublicApiBaseUrl();
-  const tag = trackingSnippetTag(apiUrl, brand.trackingCode, consent);
+  const tag = trackingSnippetTag(apiUrl, brand.trackingCode, consent, brand.surveyEnabled === true);
   const pixel = shopifyPixelCode(apiUrl, brand.trackingCode);
   const consentItems = CONSENT_MODES.map((value) => ({
     value,
@@ -215,6 +217,8 @@ export function ConversionsCard({
               </Select>
               <p className="text-xs text-muted-foreground">{t(`consent.${consent}Hint`)}</p>
             </div>
+
+            <SurveySetting brand={brand} onUpdate={onUpdate} />
 
             {tag ? (
               <div className="space-y-5 border-t pt-5">
