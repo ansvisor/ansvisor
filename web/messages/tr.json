@@ -16287,7 +16287,8 @@
         "order": "Sipariş",
         "form": "Form",
         "deal": "Fırsat",
-        "ga_day": "Google Analytics günü"
+        "ga_day": "Google Analytics günü",
+        "ga_key": "Google Analytics önemli etkinlikleri"
       },
       "ledgerStatuses": {
         "won": "Kazanıldı",
@@ -16869,6 +16870,7 @@
         "revenueMore": "<b>{amount}</b> gelir, ayrıca {count, plural, other {# para birimi daha}}",
         "change": "önceki döneme göre <b>{change}</b>",
         "forms": "<b>{count, plural, other {# form}}</b> gönderildi",
+        "keyEvents": "Google Analytics'te <b>{count, plural, other {# önemli etkinlik}}</b>",
         "won": "<b>{count, plural, other {# fırsat}} kazanıldı</b>",
         "wonMoney": "<b>{count, plural, other {# fırsat}} kazanıldı</b> ({amount})",
         "topPage": "En çok gelir getiren sayfa <b>{page}</b>",
@@ -16879,10 +16881,11 @@
         "ordersTip": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına yazılan siparişler ve rezervasyonlar; izleme kodundan ve Shopify pikselinden, her para birimi ayrı. Değeri olan hiçbir sipariş saymadılarsa onların yerine Google Analytics'in yapay zekâ oturumlarındaki satın almaları, mülkün para biriminde.",
         "ordersCount": "{count, plural, other {# sipariş}}",
         "purchasesCount": "{count, plural, other {# satın alma}}",
+        "keyEventsCount": "{count, plural, other {# Google Analytics önemli etkinliği}}",
         "alsoIn": "ayrıca {amounts}",
         "noOrders": "Bu aralıkta sipariş yok",
         "forms": "Formlar",
-        "formsTip": "Bir yapay zekâ asistanından gelen ziyaretçilerin gönderdiği kayıt, demo talebi, bülten ve diğer formlar; izleme kodu sayar. Değişim önceki döneme göredir.",
+        "formsTip": "Bir yapay zekâ asistanından gelen ziyaretçilerin gönderdiği kayıt, demo talebi, bülten ve diğer formlar; izleme kodu sayar. İzleme kodu bu aralıkta hiç dönüşüm saymadıysa onların yerine Google Analytics'in yapay zekâ oturumlarındaki önemli etkinlikleri, satın almalar hariç. Değişim önceki döneme göredir.",
         "noForms": "Bu aralıkta form yok",
         "deals": "Satış fırsatları",
         "dealsTip": "İlk olarak bir yapay zekâ yanıtından gelen kişilerin HubSpot fırsatları: kazanılanlar kapanış tarihine göre, açık olanlar bu aralıkta oluşturulup hâlâ açık olanlar. Siparişlere asla eklenmez.",
@@ -16915,7 +16918,7 @@
       },
       "table": {
         "title": "Defter",
-        "info": "Siparişler ve formlar izleme kodundan ve Shopify pikselinden, fırsatlar HubSpot'tan gelir. Bir sipariş bir kez sayılır: Google Analytics'in satın almaları, gün ve yapay zekâ platformuna göre, yalnızca izleme kodu bu aralıkta değeri olan hiçbir sipariş saymadıysa görünür. Para birimleri asla toplanmaz, siparişler de fırsatlarla. Değişiklik: kayıttan önce o sayfada yayına giren son değişiklik.",
+        "info": "Siparişler ve formlar izleme kodundan ve Shopify pikselinden, fırsatlar HubSpot'tan gelir. Bir sipariş bir kez sayılır: Google Analytics'in satın almaları, gün ve yapay zekâ platformuna göre, yalnızca izleme kodu bu aralıkta değeri olan hiçbir sipariş saymadıysa görünür; diğer önemli etkinlikleri ise yalnızca izleme kodu hiç dönüşüm saymadıysa. Para birimleri asla toplanmaz, siparişler de fırsatlarla. Değişiklik: kayıttan önce o sayfada yayına giren son değişiklik.",
         "search": "Sayfa ya da kayıt ara",
         "allSources": "Tüm yapay zekâ kaynakları",
         "kinds": {
@@ -16939,6 +16942,7 @@
           "form": "Form · {name}",
           "deal": "Fırsat · {status, select, won {kazanıldı} open {açık} lost {kaybedildi} other {bilinmiyor}}",
           "gaDay": "GA4 · {count, plural, other {# satın alma}}",
+          "gaKeys": "GA4 · {count, plural, other {# önemli etkinlik}}",
           "goals": {
             "signup": "kayıt",
             "demo": "demo talebi",
@@ -16959,8 +16963,8 @@
         "conversionsOff": "Yapay zekâ ziyaretlerinden dönüşümler kapalı: siparişleri ve formları saymak için açın.",
         "turnOn": "Marka ayarlarında açın",
         "askManager": "Yöneticiler ve müdürler bunları marka ayarlarında açar.",
-        "gaOn": "Google Analytics bağlı: izleme kodu değeri olan hiçbir sipariş saymadığında, yapay zekâ oturumlarındaki satın almaları gün gün görünür.",
-        "gaOff": "Google Analytics bu marka için hazır değil: yapay zekâ oturumlarındaki satın almaları hazır olunca görünür.",
+        "gaOn": "Google Analytics bağlı: izleme kodu değeri olan hiçbir sipariş saymadığında yapay zekâ oturumlarındaki satın almaları, hiç dönüşüm saymadığında da diğer önemli etkinlikleri gün gün görünür.",
+        "gaOff": "Google Analytics bu marka için hazır değil: yapay zekâ oturumlarındaki satın almaları ve önemli etkinlikleri hazır olunca görünür.",
         "hubspotOn": "HubSpot bağlı: yapay zekâ ziyaretçilerinden gelen fırsatlar oluşturulup kazanıldıkça görünür.",
         "hubspotOff": "HubSpot bağlı değil: yapay zekâ ziyaretçilerinden gelen fırsatlar bağlanınca görünür.",
         "hubspotLocked": "HubSpot fırsatları {plan} ile gelir.",

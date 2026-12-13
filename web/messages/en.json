@@ -15911,7 +15911,8 @@
         "order": "Order",
         "form": "Form",
         "deal": "Deal",
-        "ga_day": "Google Analytics day"
+        "ga_day": "Google Analytics day",
+        "ga_key": "Google Analytics key events"
       },
       "ledgerStatuses": {
         "won": "Won",
@@ -16493,6 +16494,7 @@
         "revenueMore": "<b>{amount}</b> in revenue, plus {count, plural, one {# more currency} other {# more currencies}}",
         "change": "<b>{change}</b> on the period before",
         "forms": "<b>{count, plural, one {# form} other {# forms}}</b> sent",
+        "keyEvents": "<b>{count, plural, one {# key event} other {# key events}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# deal} other {# deals}} won</b>",
         "wonMoney": "<b>{count, plural, one {# deal} other {# deals}} won</b> ({amount})",
         "topPage": "Most revenue from <b>{page}</b>",
@@ -16503,10 +16505,11 @@
         "ordersTip": "Orders and bookings credited to the AI assistant that first sent the visitor, from the tracking snippet and the Shopify pixel, each currency on its own. When they counted no order with a value, Google Analytics' purchases from AI sessions instead, in its property's currency.",
         "ordersCount": "{count, plural, one {# order} other {# orders}}",
         "purchasesCount": "{count, plural, one {# purchase} other {# purchases}}",
+        "keyEventsCount": "{count, plural, one {# Google Analytics key event} other {# Google Analytics key events}}",
         "alsoIn": "also {amounts}",
         "noOrders": "No orders in this range",
         "forms": "Forms",
-        "formsTip": "Sign-ups, demo requests, newsletter and other forms sent by visitors who came from an AI assistant, counted by the tracking snippet. The change is against the period before.",
+        "formsTip": "Sign-ups, demo requests, newsletter and other forms sent by visitors who came from an AI assistant, counted by the tracking snippet. When it counted no conversion in the range, Google Analytics' key events from AI sessions instead, purchases left out. The change is against the period before.",
         "noForms": "No forms in this range",
         "deals": "Sales deals",
         "dealsTip": "HubSpot deals of contacts who first came from an AI answer: won ones by their close date, open ones created in the range and still open. Never added to the orders.",
@@ -16539,7 +16542,7 @@
       },
       "table": {
         "title": "Ledger",
-        "info": "Orders and forms come from the tracking snippet and the Shopify pixel, deals from HubSpot. An order is counted once: Google Analytics' purchases appear, by day and AI platform, only when the snippet counted no order with a value in the range. Currencies are never added together, nor orders to deals. Change: the last change shipped on the page before the record.",
+        "info": "Orders and forms come from the tracking snippet and the Shopify pixel, deals from HubSpot. An order is counted once: Google Analytics' purchases appear, by day and AI platform, only when the snippet counted no order with a value in the range, and its other key events only when the snippet counted no conversion at all. Currencies are never added together, nor orders to deals. Change: the last change shipped on the page before the record.",
         "search": "Search pages or records",
         "allSources": "All AI sources",
         "kinds": {
@@ -16563,6 +16566,7 @@
           "form": "Form · {name}",
           "deal": "Deal · {status, select, won {won} open {open} lost {lost} other {unknown}}",
           "gaDay": "GA4 · {count, plural, one {# purchase} other {# purchases}}",
+          "gaKeys": "GA4 · {count, plural, one {# key event} other {# key events}}",
           "goals": {
             "signup": "sign-up",
             "demo": "demo request",
@@ -16583,8 +16587,8 @@
         "conversionsOff": "Conversions from AI visits are off: turn them on to count orders and forms.",
         "turnOn": "Turn on in brand settings",
         "askManager": "Admins and managers turn them on in brand settings.",
-        "gaOn": "Google Analytics is connected: its purchases from AI sessions appear by day when the tracking snippet counts no order with a value.",
-        "gaOff": "Google Analytics isn't ready for this brand: its purchases from AI sessions appear once it is.",
+        "gaOn": "Google Analytics is connected: its purchases from AI sessions appear by day when the tracking snippet counts no order with a value, and its other key events when the snippet counts no conversion at all.",
+        "gaOff": "Google Analytics isn't ready for this brand: its purchases and key events from AI sessions appear once it is.",
         "hubspotOn": "HubSpot is connected: deals from AI visitors appear as they're created and won.",
         "hubspotOff": "HubSpot isn't connected: deals from AI visitors appear once it is.",
         "hubspotLocked": "HubSpot deals come with {plan}.",

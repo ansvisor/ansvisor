@@ -432,10 +432,11 @@ function signedPoints(effect: number): string {
 /**
  * The Revenue ledger (00612): every record the export read, the newest
  * first. Each amount keeps its own currency, never summed here; Google
- * Analytics' days have none. The change is the last one shipped on the
- * record's page before it, with its action's code and its proof as the
- * tab tags it (Proven, Measuring or No meaningful change). A range with
- * more records than read says so, its numbers in the page's format.
+ * Analytics' days have none, and its key-event days (00614) no amount.
+ * The change is the last one shipped on the record's page before it, with
+ * its action's code and its proof as the tab tags it (Proven, Measuring or
+ * No meaningful change). A range with more records than read says so, its
+ * numbers in the page's format.
  */
 function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
   if (data.unread?.includes('ledger')) return noteTable(label, 'notes.readFailed');
@@ -451,6 +452,7 @@ function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
     label('columns.amount'),
     label('columns.currency'),
     label('columns.purchases'),
+    label('columns.keyEvents'),
     label('columns.recordSource'),
     label('columns.action'),
     label('columns.shippedChange'),
@@ -460,7 +462,9 @@ function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
     const tag = ledgerProofTag(e.change);
     return [
       // Analytics' rows are whole days.
-      e.kind === 'ga_day' ? e.occurredAt.slice(0, 10) : utcMinute(e.occurredAt),
+      e.kind === 'ga_day' || e.kind === 'ga_key'
+        ? e.occurredAt.slice(0, 10)
+        : utcMinute(e.occurredAt),
       label(`ledgerKinds.${e.kind}`),
       e.label ?? e.goal,
       e.status ? label(`ledgerStatuses.${e.status}`) : null,
@@ -469,6 +473,7 @@ function ledgerTable(data: TrafficExportData, label: ExportLabel): ExportTable {
       cents(e.value),
       e.currency,
       e.purchases,
+      e.keyEvents,
       label(`ledgerSources.${e.source}`),
       e.change?.actionCode ?? null,
       e.change?.title || null,

@@ -4,7 +4,7 @@ import type { TrafficAiValue } from '@/lib/traffic-ai-value';
 import type { SourceState } from '@/lib/actions/integrations';
 import { TRAFFIC_EXPORT_MAX_ROWS } from '@/lib/traffic-export';
 import { LEDGER_EXPORT_LIMIT } from '@/lib/ai-ledger';
-import { fullLedger } from '@/lib/__fixtures__/ai-ledger';
+import { fullLedger, gaKeysLedger } from '@/lib/__fixtures__/ai-ledger';
 
 /**
  * GET /api/traffic/export (AT-015): the page as a file, built on the server
@@ -266,10 +266,10 @@ describe('GET /api/traffic/export', () => {
     const csv = await csvOf(res);
     const lines = csv.text.split('\n');
     expect(lines[0]).toBe(
-      'Time (UTC),Record,Goal or form,Status,Platform,Page,Amount,Currency,Purchases,Source,Action,Change on the page,Proof',
+      'Time (UTC),Record,Goal or form,Status,Platform,Page,Amount,Currency,Purchases,Key events,Source,Action,Change on the page,Proof',
     );
     expect(lines[1]).toBe(
-      '2026-12-10 14:32,Order,order,,ChatGPT,/gift-guide,120.5,EUR,,Tracking snippet,AC-03,Add a comparison table,"Proven, +7.3 pts"',
+      '2026-12-10 14:32,Order,order,,ChatGPT,/gift-guide,120.5,EUR,,,Tracking snippet,AC-03,Add a comparison table,"Proven, +7.3 pts"',
     );
     expect(lines).toHaveLength(6);
     expect(loaders.getTrafficLedger).toHaveBeenCalledWith(
@@ -278,6 +278,16 @@ describe('GET /api/traffic/export', () => {
       { limit: LEDGER_EXPORT_LIMIT },
     );
     expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
+  });
+
+  it('exports Google Analytics’ key-event days with their count and no amount (00614)', async () => {
+    loaders.getTrafficLedger.mockResolvedValue(gaKeysLedger());
+    const res = await get({ format: 'csv', section: 'ledger' });
+    const lines = (await csvOf(res)).text.split('\n');
+    expect(lines.slice(1)).toEqual([
+      '2026-12-10,Google Analytics key events,,,ChatGPT,,,,,3,Google Analytics,,,',
+      '2026-12-09,Google Analytics key events,,,Perplexity,,,,,2,Google Analytics,,,',
+    ]);
   });
 
   it('exports the rest when the Revenue ledger fails, and says it went unread', async () => {

@@ -16240,7 +16240,8 @@
         "order": "订单",
         "form": "表单",
         "deal": "交易",
-        "ga_day": "Google Analytics 日数据"
+        "ga_day": "Google Analytics 日数据",
+        "ga_key": "Google Analytics 关键事件"
       },
       "ledgerStatuses": {
         "won": "已赢单",
@@ -16822,6 +16823,7 @@
         "revenueMore": "收入 <b>{amount}</b>，另有 {count, plural, other {# 种货币}}",
         "change": "较上一时段 <b>{change}</b>",
         "forms": "提交了 <b>{count, plural, other {# 份表单}}</b>",
+        "keyEvents": "Google Analytics 中有 <b>{count, plural, other {# 个关键事件}}</b>",
         "won": "<b>赢单 {count, plural, other {# 笔交易}}</b>",
         "wonMoney": "<b>赢单 {count, plural, other {# 笔交易}}</b>（{amount}）",
         "topPage": "收入最多的页面：<b>{page}</b>",
@@ -16832,10 +16834,11 @@
         "ordersTip": "归因于最先带来访客的 AI 助手的订单和预订，来自跟踪代码段和 Shopify 像素，每种货币单独统计。若它们未统计到任何带金额的订单，则改为显示 Google Analytics 中 AI 会话的购买，以媒体资源的货币计。",
         "ordersCount": "{count, plural, other {# 笔订单}}",
         "purchasesCount": "{count, plural, other {# 次购买}}",
+        "keyEventsCount": "{count, plural, other {# 个 Google Analytics 关键事件}}",
         "alsoIn": "另有 {amounts}",
         "noOrders": "此时段内没有订单",
         "forms": "表单",
-        "formsTip": "来自 AI 助手的访客提交的注册、演示申请、简报订阅及其他表单，由跟踪代码段统计。变化与上一时段相比。",
+        "formsTip": "来自 AI 助手的访客提交的注册、演示申请、简报订阅及其他表单，由跟踪代码段统计。若代码段在该时段内未统计到任何转化，则改为显示 Google Analytics 中 AI 会话的关键事件（不含购买）。变化与上一时段相比。",
         "noForms": "此时段内没有表单",
         "deals": "销售交易",
         "dealsTip": "首次来自 AI 回答的联系人的 HubSpot 交易：赢单的按成交日期计，进行中的为本时段内创建且仍在进行的交易。从不计入订单。",
@@ -16868,7 +16871,7 @@
       },
       "table": {
         "title": "台账",
-        "info": "订单和表单来自跟踪代码段和 Shopify 像素，交易来自 HubSpot。每笔订单只计一次：仅当代码段在该时段内未统计到任何带金额的订单时，Google Analytics 的购买才会按天和 AI 平台显示。不同货币从不相加，订单也从不与交易相加。变更：记录之前该页面上线的最后一次变更。",
+        "info": "订单和表单来自跟踪代码段和 Shopify 像素，交易来自 HubSpot。每笔订单只计一次：仅当代码段在该时段内未统计到任何带金额的订单时，Google Analytics 的购买才会按天和 AI 平台显示；其他关键事件仅在代码段未统计到任何转化时才会显示。不同货币从不相加，订单也从不与交易相加。变更：记录之前该页面上线的最后一次变更。",
         "search": "搜索页面或记录",
         "allSources": "所有 AI 来源",
         "kinds": {
@@ -16892,6 +16895,7 @@
           "form": "表单 · {name}",
           "deal": "交易 · {status, select, won {已赢单} open {进行中} lost {已输单} other {未知}}",
           "gaDay": "GA4 · {count, plural, other {# 次购买}}",
+          "gaKeys": "GA4 · {count, plural, other {# 个关键事件}}",
           "goals": {
             "signup": "注册",
             "demo": "演示申请",
@@ -16912,8 +16916,8 @@
         "conversionsOff": "AI 访问转化跟踪已关闭：开启后即可统计订单和表单。",
         "turnOn": "在品牌设置中开启",
         "askManager": "管理员和经理可在品牌设置中开启。",
-        "gaOn": "Google Analytics 已连接：当跟踪代码段未统计到带金额的订单时，AI 会话的购买会按天显示。",
-        "gaOff": "此品牌的 Google Analytics 尚未就绪：就绪后会显示 AI 会话的购买。",
+        "gaOn": "Google Analytics 已连接：当跟踪代码段未统计到带金额的订单时，AI 会话的购买会按天显示；未统计到任何转化时，其他关键事件也会按天显示。",
+        "gaOff": "此品牌的 Google Analytics 尚未就绪：就绪后会显示 AI 会话的购买和关键事件。",
         "hubspotOn": "HubSpot 已连接：AI 访客的交易在创建和赢单时显示。",
         "hubspotOff": "HubSpot 未连接：连接后会显示 AI 访客的交易。",
         "hubspotLocked": "HubSpot 交易包含在 {plan} 方案中。",
