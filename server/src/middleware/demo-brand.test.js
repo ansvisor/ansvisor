@@ -495,6 +495,9 @@ describe('coverage of the write routes', () => {
       // Chat's scheduled jobs' e-mails (CRON_SECRET, called by the web's worker): a job's own
       // recipients, checked as they are sent; nothing a demo brand writes.
       'internal-chat-schedules.js',
+      // The staff Sentiment page's repair (CRON_SECRET, called by the web's staff page): every
+      // brand's answers but the demo ones, which the job skips itself.
+      'internal-sentiment-repair.js',
       // The first run after a payment (CRON_SECRET): refuses a demo brand itself.
       'internal-trigger-tracking.js',
       // The free report card's form on www.ansvisor.com: no sign-in and no brand (00472).
