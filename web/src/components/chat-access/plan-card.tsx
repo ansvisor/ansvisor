@@ -27,6 +27,9 @@ const BILLING = '/dashboard/settings/billing';
 function usePlanWords(plan: PlanCard) {
   const t = useTranslations('chatAccess.plan');
   const tUsage = useTranslations('aiUsage');
+  const tContract = useTranslations('contractPlans');
+  // The workspace's plan as it is called: an agency contract plan (00618) by its name.
+  const current = plan.contractPlan ? tContract(plan.contractPlan) : plan.planName;
   const format = useFormatter();
   const { usage } = useAiUsage();
   const money = (value: number) =>
@@ -47,7 +50,7 @@ function usePlanWords(plan: PlanCard) {
     chip.locked
       ? plan.isTrial && chip.key === 'mcp'
         ? t('lockedTrial', { plan: planName(chip.locked) })
-        : t('locked', { plan: planName(chip.locked), current: plan.planName })
+        : t('locked', { plan: planName(chip.locked), current })
       : undefined;
   // The AI limit used, when the workspace's usage is read (cloud only).
   const aiUsed =
@@ -78,7 +81,7 @@ function usePlanWords(plan: PlanCard) {
       : next.priceDiff !== null
         ? t('priceDiff', { price: money(next.priceDiff) })
         : t('customPrice');
-  return { t, money, chipLabel, lockText, aiUsed, price, benefit, nextPrice };
+  return { t, current, money, chipLabel, lockText, aiUsed, price, benefit, nextPrice };
 }
 
 /**
@@ -124,7 +127,7 @@ export function usePlanPrice(plan: PlanCard | null): string | null {
 
 export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boolean }) {
   const tAsk = useTranslations('chatAccess.askAdmin');
-  const { t, money, chipLabel, lockText, aiUsed, benefit, nextPrice } = usePlanWords(plan);
+  const { t, current, money, chipLabel, lockText, aiUsed, benefit, nextPrice } = usePlanWords(plan);
 
   const next = plan.next;
   return (
@@ -136,7 +139,7 @@ export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boole
         <div>
           <p className="text-xs text-muted-foreground">{t('yourPlan')}</p>
           <p className="text-base font-semibold">
-            {plan.isTrial ? `${t('trial')} · ${plan.planName}` : plan.planName}
+            {plan.isTrial ? `${t('trial')} · ${current}` : current}
             {!plan.isTrial && (
               <span className="ms-1.5 text-xs font-normal text-muted-foreground">
                 {plan.priceMonthly !== null
@@ -193,7 +196,7 @@ export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boole
             <AskAdminButton
               asked={tAsk('defaults.plan', { plan: next.planName })}
               ruleKind="plan"
-              ruleDetail={tAsk('planDetail', { plan: next.planName, current: plan.planName })}
+              ruleDetail={tAsk('planDetail', { plan: next.planName, current })}
             />
           )}
         </div>

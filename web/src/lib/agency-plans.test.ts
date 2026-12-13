@@ -7,6 +7,7 @@ import {
   contractMonthlyUsd,
   contractPlanOf,
   contractPlanOverrides,
+  endedContractPlanColumns,
   isContractPlanId,
 } from './agency-plans';
 // The server's copy of the plans (no imports of its own): its Enterprise has the same keys.
@@ -170,5 +171,26 @@ describe('contractPlanOf', () => {
     expect(isContractPlanId('agency_25')).toBe(true);
     expect(isContractPlanId('enterprise')).toBe(false);
     expect(isContractPlanId(10)).toBe(false);
+  });
+});
+
+describe('endedContractPlanColumns', () => {
+  it('clears the contract plan and its preset when another plan takes over', () => {
+    const agency = { contract_plan: 'agency_10' };
+    expect(endedContractPlanColumns('starter', agency)).toEqual({
+      contract_plan: null,
+      plan_overrides: null,
+    });
+    expect(endedContractPlanColumns('growth', agency)).toEqual({
+      contract_plan: null,
+      plan_overrides: null,
+    });
+    expect(endedContractPlanColumns('enterprise', agency)).toEqual({});
+  });
+
+  it('never touches an organization without one, a hand-made Enterprise contract included', () => {
+    expect(endedContractPlanColumns('starter', { contract_plan: null })).toEqual({});
+    expect(endedContractPlanColumns('growth', {})).toEqual({});
+    expect(endedContractPlanColumns('starter', null)).toEqual({});
   });
 });

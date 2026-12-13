@@ -112,3 +112,19 @@ export function contractPlanOverrides(id: ContractPlanId): ContractPlanOverrides
 export function contractMonthlyUsd(id: ContractPlanId): number {
   return AGENCY_VALUES[id].contractMonthlyUsd;
 }
+
+/**
+ * What a plan write clears with it (00618): an organization on an agency
+ * contract plan moved to any plan but Enterprise (its subscription ended,
+ * or Stripe names another plan) leaves the contract plan, its preset in
+ * plan_overrides included. Nothing for one without a contract plan: a
+ * hand-made Enterprise contract's overrides are never touched.
+ */
+export function endedContractPlanColumns(
+  planId: string,
+  row: { contract_plan?: unknown } | null | undefined,
+): { contract_plan: null; plan_overrides: null } | Record<string, never> {
+  return planId !== 'enterprise' && row?.contract_plan != null
+    ? { contract_plan: null, plan_overrides: null }
+    : {};
+}

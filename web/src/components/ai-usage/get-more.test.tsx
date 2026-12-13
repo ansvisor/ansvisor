@@ -70,7 +70,8 @@ vi.mock('@/components/chat-access/ask-admin-button', () => ({
 
 const { GetMoreProvider } = await import('./get-more');
 const { useGetMore } = await import('./get-more-context');
-const { AiUsageGetMore } = await import('./ai-usage-get-more');
+const { AiUsageGetMore, ownKeyOffered } = await import('./ai-usage-get-more');
+const { PlanProvider } = await import('@/components/providers/plan-provider');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -368,6 +369,25 @@ describe('the Get more window', () => {
     );
   });
 
+  it('offers no own key on an agency contract plan (00618), and names the plan', async () => {
+    read.getGetMore.mockResolvedValue(
+      windowRead({
+        plan: {
+          ...PLAN,
+          planId: 'enterprise',
+          planName: 'Enterprise',
+          contractPlan: 'agency_10',
+          next: null,
+        },
+      }),
+    );
+    await openWindow();
+    expect(button('Use your own key')).toBeUndefined();
+    expect(dialog()?.querySelector('[data-slot="get-more-limit"]')?.textContent).toContain(
+      'Agency 10',
+    );
+  });
+
   it('says when the read failed', async () => {
     read.getGetMore.mockResolvedValue({ ok: false, failure: 'failed' });
     await openWindow();
@@ -417,5 +437,30 @@ describe('Get more AI credits in the meter and the banner', () => {
   it('offers the own key on Enterprise', async () => {
     await getMore({ plan: 'enterprise' });
     expect(button('Use your own key')).toBeDefined();
+  });
+
+  it('offers none on an agency contract plan (00618), as lib/chat/key.ts refuses it', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    await render(
+      <PlanProvider planId="enterprise" contractPlan="agency_10">
+        <AiUsageGetMore plan="enterprise" chatMetered primary />
+      </PlanProvider>,
+    );
+    expect(button('Use your own key')).toBeUndefined();
+  });
+});
+
+describe('ownKeyOffered', () => {
+  it('offers an own key with Chat off, then on Enterprise only, never a contract plan', () => {
+    expect(ownKeyOffered({ plan: 'growth', chatMetered: false })).toBe(true);
+    expect(ownKeyOffered({ plan: 'growth', chatMetered: true })).toBe(false);
+    expect(ownKeyOffered({ plan: 'enterprise', chatMetered: true })).toBe(true);
+    expect(
+      ownKeyOffered({ plan: 'enterprise', chatMetered: true, contractPlan: 'agency_25' }),
+    ).toBe(false);
+    // With Chat off any plan runs on its own key (lib/chat/key.ts: open).
+    expect(
+      ownKeyOffered({ plan: 'enterprise', chatMetered: false, contractPlan: 'agency_25' }),
+    ).toBe(true);
   });
 });

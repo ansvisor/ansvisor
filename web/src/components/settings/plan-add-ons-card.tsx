@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { platformLabel } from '@/config/platform-labels';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import {
@@ -132,6 +133,8 @@ function PlanAddOnsBody({
   onNotice: (notice: AddOnsNotice | null) => void;
 }) {
   const t = useTranslations('settings.planAddOns');
+  const tContract = useTranslations('contractPlans');
+  const { contractPlan } = usePlanContext();
   const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const open = addOns.state === 'open';
@@ -143,7 +146,13 @@ function PlanAddOnsBody({
   const money = (cents: number) => formatPackPrice(cents, addOns.currency);
   const interval = addOns.interval;
   const per = (cents: number) => t('perInterval', { price: money(cents), interval });
-  const planName = addOns.planId in PLANS ? PLANS[addOns.planId as PlanId].name : addOns.planId;
+  // An agency contract plan (00618) by its name, as Billing's summary names it.
+  const planName =
+    contractPlan && addOns.planId === 'enterprise'
+      ? tContract(contractPlan)
+      : addOns.planId in PLANS
+        ? PLANS[addOns.planId as PlanId].name
+        : addOns.planId;
 
   const [units, setUnits] = useState(() => {
     const now = addOns.current.trackingUnits;

@@ -1,5 +1,6 @@
 import { PLANS, PLAN_ORDER, type PlanId, type PlanLimits } from '@/config/plans';
 import type { TeamRole } from '@/components/providers/role-provider';
+import type { ContractPlanId } from '@/lib/agency-plans';
 import type { ExecuteGroup, ToolArea, ToolClass, ToolPolicy } from './registry/define-tool';
 import type { ToolCatalogEntry } from './registry/tools';
 import { planGateLock, type PlanFacts } from './plan-facts';
@@ -191,6 +192,8 @@ export type PlanBenefit =
 export interface PlanCard {
   planId: PlanId;
   planName: string;
+  /** An agency contract plan (00618), shown by its name in place of Enterprise. */
+  contractPlan?: ContractPlanId | null;
   /** Its monthly price; null when set per contract (Enterprise). */
   priceMonthly: number | null;
   isTrial: boolean;
@@ -272,6 +275,7 @@ export function planCardOf(facts: PlanFacts): PlanCard | null {
   return {
     planId: facts.planId,
     planName: facts.planName,
+    contractPlan: facts.contractPlan ?? null,
     priceMonthly: PLANS[facts.planId].pricing?.monthly ?? null,
     isTrial: facts.isTrial,
     chips,
