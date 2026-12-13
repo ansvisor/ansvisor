@@ -322,7 +322,7 @@ Conversions are off by default. A brand that doesn't turn them on keeps the tag 
     When the visitor says no, or takes consent back, call `ansvisor('consent', 'denied');` in both modes, and with **Don't wait** on every page after, while they say no (a visitor who comes back from an AI assistant is otherwise given a new id at once): it deletes the id kept in their browser, and nothing more is sent. The snippet takes an id kept earlier as consent given, so without this call a visitor who changes their mind is still followed. Google Consent Mode set with `gtag()` needs no call; a banner set up in Google Tag Manager does: see [Consent](#consent).
   </Step>
   <Step title="Count your conversions">
-    Forms with an email field count on their own (see [Forms](#forms)). For anything else, such as a thank-you page or a purchase, call `ansvisor('conversion', …)` from your own code (see [Conversion calls](#conversion-calls)). On Shopify, add the [Shopify pixel](#shopify) for orders.
+    Forms with an email field count on their own (see [Forms](#forms)), and so do the pages you add under [Thank-you pages](#thank-you-pages), with no code. For anything else, such as a purchase with its amount, call `ansvisor('conversion', …)` from your own code (see [Conversion calls](#conversion-calls)). On Shopify, add the [Shopify pixel](#shopify) for orders.
   </Step>
 </Steps>
 
@@ -379,6 +379,18 @@ The pixel sends each completed checkout's value, currency and units, with Shopif
 With **Wait for the visitor's consent**, also add the consent script (the second code box under **Shopify store**) to `theme.liquid`, after the tag. It passes on the answer from Shopify's cookie banner, and grants where Shopify needs no consent. Without it, no visitor of the store is followed.
 
 A headless store whose checkout is on another domain can't link its orders this way.
+
+### Thank-you pages
+
+A site that opens a page of its own after a form or an order can count it with no code. With conversions on, in **Brand settings → Tracking**, under **Conversions from AI visits**, **Thank-you pages** lists up to 20 per brand, each with:
+
+- **Address contains**: a part of the page's address, such as `/thank-you` or `/order/complete?status=paid`. It's matched against the path and query of the pages the snippet sends, ignoring case, never the domain. A full address pasted here keeps only its path and query;
+- **Goal**: `signup`, `demo`, `order`, `booking`, `newsletter` or `custom`;
+- **Fixed value** (optional): an amount and its currency, written as the conversion's value. A thank-you page can't read an order's amount, so an **order** page without one shows **No amount**: orders' amounts come from the Shopify pixel, Google Analytics purchases or a conversion call.
+
+When a visitor the snippet follows opens a matching page, Ansvisor counts a conversion of that goal, once a day per visitor and page, credited like any other. A conversion call, a form or a Shopify order of the same goal from the same visitor within 30 minutes, before or after, counts instead, so a site that has both never counts twice. A page two entries match counts for each.
+
+Adding or changing an entry also counts AI visitors' pages from the last 30 days, and deleting one removes its conversions. Ansvisor stores pages without their query string, so a query part counts only from the change on. **Last 30 days** shows each entry's count. In the [Revenue ledger](#revenue-ledger), their records say **Thank-you page**, with **fixed value** under an amount that came from the entry. Admins and managers change the list; a [test](#check-that-it-works) on a matching page shows its goal and page without counting it.
 
 ### Check that it works
 

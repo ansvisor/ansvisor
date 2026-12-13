@@ -61,7 +61,7 @@ const noConversionsStep = (brandId: string, consent: Consent): SetupStep => ({
     consent === 'wait'
       ? "With Wait for the visitor's consent, the cookie banner must tell the snippet: ansvisor('consent', 'granted') when a visitor agrees (Google Consent Mode needs nothing more; a Tag Manager banner needs a tag for it)."
       : '',
-    "Forms with an email field count by themselves; anything else needs ansvisor('conversion', { type: … }) from the site's code.",
+    "Forms with an email field count by themselves; a page people reach after a form or an order counts once it is added under Thank-you pages there, with no code; anything else needs ansvisor('conversion', { type: … }) from the site's code.",
   ]
     .filter(Boolean)
     .join(' '),
@@ -145,8 +145,14 @@ export interface SetupFacts {
   snippetLastVisitAt: string | null;
   conversionsOn: boolean;
   consent: Consent;
-  /** The newest conversion from a form, a conversion call and the Shopify pixel, ever. */
-  lastConversion: { form: string | null; call: string | null; shopify: string | null };
+  /** The newest conversion from a form, a conversion call, the Shopify pixel and a thank-you page, ever. */
+  lastConversion: {
+    form: string | null;
+    call: string | null;
+    shopify: string | null;
+    /** A thank-you page's (00616); left out by a caller that didn't read it. */
+    page?: string | null;
+  };
   /** The newest order or booking with a value and a currency, ever. */
   lastValuedOrderAt: string | null;
   /** Orders and bookings are what the site sells: an e-commerce or B2C site. */
@@ -229,8 +235,8 @@ export function setupItems(f: SetupFacts): SetupItem[] {
           ? "On, waiting for the visitor's consent: the cookie banner tells the snippet."
           : "On, without waiting for consent (the site's own banner covers it).",
     });
-    const { form, call, shopify } = f.lastConversion;
-    const last = newest(form, call, shopify);
+    const { form, call, shopify, page = null } = f.lastConversion;
+    const last = newest(form, call, shopify, page);
     items.push(
       last
         ? {
@@ -238,7 +244,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
             state: 'arriving',
             ok: true,
             measures: 'that the tag, consent and forms work',
-            detail: `Last conversion on ${day(last)}: from a form ${day(form) ?? 'never'}, a conversion call ${day(call) ?? 'never'}, the Shopify pixel ${day(shopify) ?? 'never'}.`,
+            detail: `Last conversion on ${day(last)}: from a form ${day(form) ?? 'never'}, a conversion call ${day(call) ?? 'never'}, the Shopify pixel ${day(shopify) ?? 'never'}, a thank-you page ${day(page) ?? 'never'}.`,
           }
         : {
             item: 'conversion_events',
@@ -343,7 +349,7 @@ export function setupItems(f: SetupFacts): SetupItem[] {
 export async function lastConversionAt(
   brandId: string,
   organizationId: string,
-  only: { origin?: 'form' | 'call' | 'shopify'; valued?: true } = {},
+  only: { origin?: 'form' | 'call' | 'shopify' | 'page'; valued?: true } = {},
 ): Promise<string | null> {
   let query = supabaseAdmin
     .from('ai_traffic_events')
@@ -407,7 +413,7 @@ export async function getTrackingSetupFor(auth: McpAuthContext, params: { brandI
   if (!(await brandAllowed(auth, params.brandId))) return null;
   const { brandId } = params;
   const org = auth.organizationId!;
-  const [brand, snippet, form, call, shopify, valued, google, hubspot] = await Promise.all([
+  const [brand, snippet, form, call, shopify, page, valued, google, hubspot] = await Promise.all([
     supabaseAdmin
       .from('brands')
       .select(
@@ -420,6 +426,7 @@ export async function getTrackingSetupFor(auth: McpAuthContext, params: { brandI
     lastConversionAt(brandId, org, { origin: 'form' }),
     lastConversionAt(brandId, org, { origin: 'call' }),
     lastConversionAt(brandId, org, { origin: 'shopify' }),
+    lastConversionAt(brandId, org, { origin: 'page' }),
     lastConversionAt(brandId, org, { valued: true }),
     sourcesOf(brandId),
     hubspotOf(auth, brandId),
@@ -439,7 +446,7 @@ export async function getTrackingSetupFor(auth: McpAuthContext, params: { brandI
     snippetLastVisitAt: snippet.lastVisitAt,
     conversionsOn: row.conversions_enabled === true,
     consent: row.conversions_consent === 'always' ? 'always' : 'wait',
-    lastConversion: { form, call, shopify },
+    lastConversion: { form, call, shopify, page },
     lastValuedOrderAt: valued,
     sells: site === 'ecommerce' || site === 'b2c',
     ecommerce: site === 'ecommerce',

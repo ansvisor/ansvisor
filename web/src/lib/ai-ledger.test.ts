@@ -5,11 +5,13 @@ import {
   filterLedger,
   formFigures,
   hasLedgerData,
+  isFixedValue,
   isLedgerCapped,
   ledgerProofTag,
   ledgerSummary,
   ledgerTotal,
   mainMoney,
+  markThankYouPages,
   moneyChange,
   orderFigures,
   parseAiLedger,
@@ -413,5 +415,30 @@ describe('the list', () => {
     expect(ledgerProofTag({ ...change, outcome: 'not_measurable' })).toBeNull();
     expect(ledgerProofTag({ ...change, outcome: null })).toBeNull();
     expect(ledgerProofTag(null)).toBeNull();
+  });
+});
+
+describe('thank-you pages (00616)', () => {
+  it('tells the snippet’s records thank-you pages counted apart by their ids', () => {
+    const l = parseAiLedger({
+      ...RAW,
+      entries: [
+        order({ id: 'o1', source: 'snippet', value: 49, currency: 'EUR' }),
+        order({ id: 'o2', source: 'snippet', value: null, currency: null }),
+        order({ id: 'o3', source: 'shopify' }),
+        { ...RAW.entries[1], id: 'f1' },
+      ],
+    }) as AiLedger;
+    const marked = markThankYouPages(l, new Set(['o1', 'o2', 'o3', 'f1']));
+    expect(marked.entries.map((e) => e.source)).toEqual(['page', 'page', 'shopify', 'page']);
+    // Nothing else changes, and no ids leave the ledger as it is.
+    expect(marked.totals).toBe(l.totals);
+    expect(markThankYouPages(l, new Set())).toBe(l);
+  });
+
+  it('marks a thank-you page’s amount as its fixed value', () => {
+    expect(isFixedValue({ source: 'page', value: 49 })).toBe(true);
+    expect(isFixedValue({ source: 'page', value: null })).toBe(false);
+    expect(isFixedValue({ source: 'snippet', value: 49 })).toBe(false);
   });
 });

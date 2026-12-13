@@ -10,9 +10,28 @@ import { PLANS } from '@/config/plans';
 
 const rpc = vi.fn();
 const brandRow = vi.fn();
-const from = vi.fn(() => ({
-  select: () => ({ eq: () => ({ maybeSingle: brandRow }) }),
-}));
+/** The thank-you pages' records read (00616): its calls, and its answer. */
+let pageCalls: unknown[][];
+const pageRows = vi.fn();
+const pageChain = () => {
+  const chain: Record<string, unknown> = {};
+  for (const method of ['select', 'eq', 'gte', 'lt', 'order']) {
+    chain[method] = (...args: unknown[]) => {
+      pageCalls.push([method, ...args]);
+      return chain;
+    };
+  }
+  chain.limit = (...args: unknown[]) => {
+    pageCalls.push(['limit', ...args]);
+    return pageRows();
+  };
+  return chain;
+};
+const from = vi.fn((table: string) =>
+  table === 'ai_traffic_events'
+    ? pageChain()
+    : { select: () => ({ eq: () => ({ maybeSingle: brandRow }) }) },
+);
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ rpc, from }),
 }));
@@ -59,6 +78,10 @@ beforeEach(() => {
   brandRow.mockReset();
   brandRow.mockResolvedValue({ data: { organization_id: 'org-1' }, error: null });
   getOrgPlan.mockReset();
+  from.mockClear();
+  pageCalls = [];
+  pageRows.mockReset();
+  pageRows.mockResolvedValue({ data: [], error: null });
 });
 
 afterEach(() => {
@@ -120,6 +143,45 @@ describe('getTrafficLedger', () => {
     expect(await getTrafficLedger('b1', {})).toBeNull();
     rpc.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
     await expect(getTrafficLedger('b1', {})).rejects.toThrow('boom');
+  });
+
+  it('reads no thank-you page records without a snippet record', async () => {
+    getOrgPlan.mockResolvedValue(PLANS.growth);
+    await getTrafficLedger('b1', {});
+    expect(from).not.toHaveBeenCalledWith('ai_traffic_events');
+  });
+
+  it('names the snippet’s records thank-you pages counted, by their ids in the range (00616)', async () => {
+    getOrgPlan.mockResolvedValue(PLANS.growth);
+    const snippet = (id: string) => ({ ...ANSWER.entries[0], id, source: 'snippet' });
+    rpc.mockResolvedValue({
+      data: { ...ANSWER, entries: [snippet('e1'), snippet('e2'), ANSWER.entries[0]] },
+      error: null,
+    });
+    pageRows.mockResolvedValue({ data: [{ id: 'e2' }], error: null });
+    const ledger = await getTrafficLedger('b1', {
+      dateFrom: '2026-09-18T12:30:00.000Z',
+      dateTo: '2026-10-18',
+    });
+
+    expect(ledger?.entries.map((e) => e.source)).toEqual(['snippet', 'page', 'shopify']);
+    expect(pageCalls).toEqual([
+      ['select', 'id'],
+      ['eq', 'brand_id', 'b1'],
+      ['eq', 'kind', 'conversion'],
+      ['eq', 'origin', 'page'],
+      ['gte', 'occurred_at', '2026-09-18T12:30:00.000Z'],
+      ['lt', 'occurred_at', '2026-10-18T23:59:59.999Z'],
+      ['order', 'occurred_at', { ascending: false }],
+      ['limit', 500],
+    ]);
+
+    // Unread, they stay the snippet's.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    pageRows.mockResolvedValue({ data: null, error: { message: 'boom' } });
+    const unmarked = await getTrafficLedger('b1', {});
+    expect(unmarked?.entries.map((e) => e.source)).toEqual(['snippet', 'snippet', 'shopify']);
+    error.mockRestore();
   });
 });
 

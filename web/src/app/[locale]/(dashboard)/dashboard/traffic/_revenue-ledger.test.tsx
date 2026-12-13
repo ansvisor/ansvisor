@@ -403,6 +403,26 @@ describe('RevenueLedgerSection', () => {
     expect($('[data-slot="ledger-table"] [data-slot="export"]')).not.toBeNull();
   });
 
+  it('names a thank-you page’s records, and marks a fixed value (00616)', async () => {
+    const [first, second] = fullLedger().entries;
+    getTrafficLedger.mockResolvedValue(
+      fullLedger({
+        entries: [
+          { ...first, source: 'page' },
+          { ...second, source: 'page', value: null, currency: null },
+        ],
+        counts: { order: 2, form: 0, deal: 0, ga_day: 0, ga_key: 0 },
+      }),
+    );
+    await render();
+    const rows = $$('[data-slot="ledger-table"] tbody tr');
+    expect(rows[0].textContent).toContain('Thank-you page');
+    const amount = (i: number) => rows[i].querySelector('[data-slot="ledger-amount"]')!;
+    expect(amount(0).textContent).toBe('€121fixed value');
+    expect(amount(1).textContent).toBe('—');
+    expect(rows[1].textContent).toContain('Thank-you page');
+  });
+
   it('tags a change measured without one No meaningful change, in gray, but not a decline', async () => {
     const [first, second] = fullLedger().entries;
     getTrafficLedger.mockResolvedValue(

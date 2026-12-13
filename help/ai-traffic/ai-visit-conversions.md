@@ -1,8 +1,8 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code]
 plan: all
 updated: 2026-12-13
 last_checked: 2026-12-13
@@ -37,8 +37,17 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 ## What counts as a conversion
 
 - A form with an email field counts as a signup on its own, once per page load. Contact and newsletter forms count too, unless you give them their own goal. Login forms don't count, and nothing typed in a form is sent.
-- Anything else, such as a thank-you page or a purchase, needs a conversion call from your site's own code.
+- A page people reach after a form or an order counts once it is under **Thank-you pages**, with no code.
+- Anything else, such as a purchase with its amount, needs a conversion call from your site's own code.
 - On Shopify, orders come from a Customer events pixel. Copy it under **Shopify store** on the brand's **Tracking** tab in **Settings › Brands** and add it in Shopify admin as a custom pixel.
+
+## Thank-you pages
+
+With conversions on, **Thank-you pages** under **Conversions from AI visits** counts the page that opens after a form or an order, with no code. Type a part of its address, such as /thank-you, pick its goal and an optional fixed value with its currency, then choose **Add page**.
+
+An AI visitor who opens a page whose address contains it counts as a conversion of that goal, once a day for each page. When your site also sends a conversion call, a form or a Shopify order for the same goal within about 30 minutes, that one counts instead.
+
+A page you add or change also counts the last 30 days, except a part after ?, which counts from then on. Orders get no amount unless you set a fixed value; the ledger shows them as **Thank-you page**. A brand has up to 20; admins and managers change them.
 
 ## Check that it works
 

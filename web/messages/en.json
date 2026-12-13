@@ -477,6 +477,7 @@
       "pauseBrands": "Pausing a brand needs a plan",
       "resumeBrands": "Resuming a brand needs a plan",
       "changeConversions": "Changing conversion tracking needs a plan",
+      "changeThankYouPages": "Changing thank-you pages needs a plan",
       "testConversions": "Testing conversion tracking needs a plan",
       "changeContentRules": "Changing content rules needs a plan",
       "reviewBrandFacts": "Reviewing brand facts needs a plan",
@@ -15923,6 +15924,7 @@
       "ledgerSources": {
         "shopify": "Shopify pixel",
         "snippet": "Tracking snippet",
+        "page": "Thank-you page",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16526,6 +16528,7 @@
       "sources": {
         "shopify": "Shopify pixel",
         "snippet": "Tracking snippet",
+        "page": "Thank-you page",
         "shopifyAndSnippet": "Shopify pixel and tracking snippet",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16577,6 +16580,7 @@
         },
         "changeHint": "The last change shipped on this page before the record: {title} ({date})",
         "noChange": "No meaningful change",
+        "fixedValue": "fixed value",
         "noMatch": "No records match these filters.",
         "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
         "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."
@@ -23561,6 +23565,57 @@
             "booking": "Booking",
             "newsletter": "Newsletter",
             "custom": "Conversion"
+          }
+        },
+        "thankYou": {
+          "title": "Thank-you pages",
+          "noCode": "No code",
+          "description": "Add the address of the page that opens after a form or an order. An AI visitor who reaches it counts as a conversion.",
+          "infoLabel": "How thank-you pages count",
+          "infoOnce": "A visitor counts once a day for each page.",
+          "infoCall": "If your site also sends a conversion call, a form or a Shopify order for the same goal, that one counts instead.",
+          "infoPast": "A page you add or change also counts AI visitors' pages from the last 30 days. Query strings aren't stored, so a part like ?sent=1 counts from now on.",
+          "columns": {
+            "address": "Address contains",
+            "goal": "Goal",
+            "value": "Fixed value (optional)",
+            "count": "Last 30 days",
+            "actions": "Actions"
+          },
+          "placeholder": "/thank-you",
+          "valuePlaceholder": "Amount",
+          "currency": "Currency",
+          "add": "Add page",
+          "edit": "Edit",
+          "editLabel": "Edit {page}",
+          "delete": "Delete",
+          "deleteLabel": "Delete {page}",
+          "deleteConfirm": "Delete it and its conversions?",
+          "save": "Save",
+          "cancel": "Cancel",
+          "noAmount": "No amount",
+          "noAmountLabel": "Where order amounts come from",
+          "noAmountTip": "A thank-you page can't read an order's amount. Amounts come from the Shopify pixel, Google Analytics purchases or the order call. You can also set a fixed value.",
+          "empty": "No thank-you pages yet.",
+          "loading": "Loading…",
+          "loadFailed": "Couldn't load the thank-you pages. Reload the page to try again.",
+          "limit": "A brand has {count, number} thank-you pages at most.",
+          "added": "Thank-you page added. AI visits from the last 30 days count too.",
+          "saved": "Thank-you page saved.",
+          "deleted": "Thank-you page deleted, with its conversions.",
+          "notCounted": "Saved, but the last 30 days couldn't be counted now. Save it again later; new visits count either way.",
+          "deleteFailed": "Couldn't delete it. Try again.",
+          "errors": {
+            "empty": "Type a part of the page's address, like /thank-you.",
+            "tooLong": "Keep it to 200 characters or fewer.",
+            "tooBroad": "That would match almost every page. Use a longer part, like /thank-you.",
+            "goal": "Pick a goal.",
+            "value": "Type an amount like 50 with a currency, or leave it empty.",
+            "invalid": "Couldn't save it. Check the address and try again.",
+            "duplicate": "That address is on the list already.",
+            "limit": "A brand has 20 thank-you pages at most.",
+            "forbidden": "Only admins and managers change thank-you pages.",
+            "failed": "Couldn't save it. Try again."
           }
         },
         "title": "Conversions from AI visits",
