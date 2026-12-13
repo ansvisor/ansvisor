@@ -1592,6 +1592,20 @@
         "line": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}} in de afgelopen 7 dagen, 0 gemeten conversies",
         "setUp": "Instellen"
       },
+      "revenue": {
+        "line": "Gisteren bracht AI {facts}.",
+        "orders": "{count, plural, one {# bestelling} other {# bestellingen}}",
+        "ordersMoney": "{count, plural, one {# bestelling} other {# bestellingen}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# bestelling} other {# bestellingen}}, {amount} plus {more, plural, one {# andere valuta} other {# andere valuta’s}}",
+        "purchases": "{count, plural, one {# aankoop} other {# aankopen}} in Google Analytics",
+        "purchasesMoney": "{count, plural, one {# aankoop} other {# aankopen}} in Google Analytics, {amount} omzet",
+        "forms": "{count, plural, one {# formulier} other {# formulieren}}",
+        "keyEvents": "{count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}} in Google Analytics",
+        "won": "{count, plural, one {# gewonnen deal} other {# gewonnen deals}}",
+        "wonMoney": "{count, plural, one {# gewonnen deal} other {# gewonnen deals}} ({amount})",
+        "opened": "{count, plural, one {# nieuwe deal} other {# nieuwe deals}}",
+        "open": "Omzetboek"
+      },
       "firstDay": {
         "welcome": "Welkom",
         "welcomeName": "Welkom, {name}",

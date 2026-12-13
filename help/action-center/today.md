@@ -1,7 +1,7 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions]
+keywords: [today, action center, open a new area, see topic ideas, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full, up next, later, source chips, daily suggestion, where an action came from, collecting data, being watched, early findings, ready now, weekly plan, data maturity, 7 runs, 28 days, 0 measured conversions, set up conversions, yesterday ai brought, ai revenue yesterday, orders from ai yesterday, revenue ledger line]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
 updated: 2026-12-13
@@ -23,9 +23,13 @@ Beside **Agents** is how many of your agent runs wait for you.
 
 The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change).
 
+## What AI brought yesterday
+
+When the **Revenue ledger** has something for yesterday, a line near the top of Today says what AI visitors brought, such as **Yesterday AI brought 3 orders, ₺5,630**. Orders show their revenue in the currency most of them came in; other currencies are counted, never added together. Forms, Google Analytics purchases or key events, and HubSpot deals won or opened follow on their own, never added to the orders. Yesterday is the date before today on your clock, with the figures the ledger shows for that date. Click the line to open **AI Traffic › Revenue ledger**. Everyone who can open the brand sees it; with nothing yesterday, it doesn't show.
+
 ## AI visits with no conversions measured
 
-For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line above **Waiting for you** says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show.
+For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line above **Waiting for you** says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show, and it never shows beside the line about what AI brought yesterday.
 
 ## Waiting for you and Where you stand
 

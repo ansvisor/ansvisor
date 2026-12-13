@@ -1592,6 +1592,20 @@
         "line": "{count, plural, one {# visita IA} many {# visite IA} other {# visite IA}} negli ultimi 7 giorni, 0 conversioni misurate",
         "setUp": "Configura"
       },
+      "revenue": {
+        "line": "Ieri l’IA ha portato {facts}.",
+        "orders": "{count, plural, one {# ordine} many {# ordini} other {# ordini}}",
+        "ordersMoney": "{count, plural, one {# ordine} many {# ordini} other {# ordini}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# ordine} many {# ordini} other {# ordini}}, {amount} più {more, plural, one {# altra valuta} many {# altre valute} other {# altre valute}}",
+        "purchases": "{count, plural, one {# acquisto} many {# acquisti} other {# acquisti}} in Google Analytics",
+        "purchasesMoney": "{count, plural, one {# acquisto} many {# acquisti} other {# acquisti}} in Google Analytics, {amount} di ricavi",
+        "forms": "{count, plural, one {# modulo} many {# moduli} other {# moduli}}",
+        "keyEvents": "{count, plural, one {# evento chiave} many {# eventi chiave} other {# eventi chiave}} in Google Analytics",
+        "won": "{count, plural, one {# trattativa vinta} many {# trattative vinte} other {# trattative vinte}}",
+        "wonMoney": "{count, plural, one {# trattativa vinta} many {# trattative vinte} other {# trattative vinte}} ({amount})",
+        "opened": "{count, plural, one {# nuova trattativa} many {# nuove trattative} other {# nuove trattative}}",
+        "open": "Registro dei ricavi"
+      },
       "firstDay": {
         "welcome": "Benvenuto",
         "welcomeName": "Benvenuto, {name}",

@@ -1592,6 +1592,20 @@
         "line": "{count, plural, other {直近7日間のAI訪問 #件}}、計測されたコンバージョン 0件",
         "setUp": "設定する"
       },
+      "revenue": {
+        "line": "昨日AIがもたらしたもの：{facts}。",
+        "orders": "{count, plural, other {#件の注文}}",
+        "ordersMoney": "{count, plural, other {#件の注文}}、{amount}",
+        "ordersMoneyMore": "{count, plural, other {#件の注文}}、{amount}（ほかに{more, plural, other {#通貨}}）",
+        "purchases": "Google Analyticsで{count, plural, other {#件の購入}}",
+        "purchasesMoney": "Google Analyticsで{count, plural, other {#件の購入}}、収益{amount}",
+        "forms": "{count, plural, other {#件のフォーム}}",
+        "keyEvents": "Google Analyticsで{count, plural, other {#件のキーイベント}}",
+        "won": "{count, plural, other {#件の案件}}を成約",
+        "wonMoney": "{count, plural, other {#件の案件}}を成約（{amount}）",
+        "opened": "{count, plural, other {#件の新規案件}}",
+        "open": "収益台帳"
+      },
       "firstDay": {
         "welcome": "ようこそ",
         "welcomeName": "ようこそ、{name}さん",

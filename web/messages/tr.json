@@ -1592,6 +1592,20 @@
         "line": "{count, plural, one {Son 7 günde # AI ziyareti} other {Son 7 günde # AI ziyareti}}, 0 ölçülen dönüşüm",
         "setUp": "Kurun"
       },
+      "revenue": {
+        "line": "Dün AI'dan {facts}.",
+        "orders": "{count, plural, one {# sipariş} other {# sipariş}}",
+        "ordersMoney": "{count, plural, one {# sipariş} other {# sipariş}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# sipariş} other {# sipariş}}, {amount} ve {more, plural, one {# para birimi daha} other {# para birimi daha}}",
+        "purchases": "Google Analytics'te {count, plural, one {# satın alma} other {# satın alma}}",
+        "purchasesMoney": "Google Analytics'te {count, plural, one {# satın alma} other {# satın alma}}, {amount} gelir",
+        "forms": "{count, plural, one {# form} other {# form}}",
+        "keyEvents": "Google Analytics'te {count, plural, one {# önemli etkinlik} other {# önemli etkinlik}}",
+        "won": "{count, plural, one {# kazanılan fırsat} other {# kazanılan fırsat}}",
+        "wonMoney": "{count, plural, one {# kazanılan fırsat} other {# kazanılan fırsat}} ({amount})",
+        "opened": "{count, plural, one {# yeni fırsat} other {# yeni fırsat}}",
+        "open": "Gelir defteri"
+      },
       "firstDay": {
         "welcome": "Hoş geldiniz",
         "welcomeName": "Hoş geldiniz, {name}",

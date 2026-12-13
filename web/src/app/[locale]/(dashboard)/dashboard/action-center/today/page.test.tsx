@@ -11,6 +11,7 @@ import type { Signal } from '@/lib/signals/map';
 import { buildGettingStarted, type GettingStartedFacts } from '@/lib/getting-started/steps';
 import { UpgradeDialogContext, type UpgradeDialogState } from '@/components/providers/upgrade-gate';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
+import { parseAiLedger } from '@/lib/ai-ledger';
 import messages from '../../../../../../../messages/en.json';
 
 /**
@@ -134,6 +135,19 @@ const reads = vi.hoisted(() => ({
   openTopicCard: vi.fn(),
   writeTopicPrompts: vi.fn(),
   trackTopicPrompts: vi.fn(),
+  // Yesterday in the Revenue ledger and the conversion set-up facts: none unless a test says.
+  getTrafficLedger: vi.fn(async (): Promise<unknown> => null),
+  readConversionSetup: vi.fn(async (): Promise<unknown> => null),
+}));
+vi.mock('@/lib/actions/traffic', () => ({ getTrafficLedger: reads.getTrafficLedger }));
+vi.mock('@/lib/conversion-setup', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/conversion-setup')>()),
+  readConversionSetup: reads.readConversionSetup,
+}));
+// The set-up facts' client: the read itself is the mock above.
+vi.mock('@/lib/supabase/scoped', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/supabase/scoped')>()),
+  dbClient: async () => ({}),
 }));
 vi.mock('@/lib/actions/today-topic', () => ({
   getTodayTopic: reads.getTodayTopic,
@@ -571,6 +585,52 @@ describe('Action Center › Today', () => {
     reads.getTodayDataStatus.mockResolvedValueOnce({ runs: { have: 30, need: 7 }, watching: [] });
     await draw();
     expect(container.querySelector('[data-today-part="data-status"]')).toBeNull();
+  });
+
+  describe('what AI brought yesterday (AI Revenue Ledger PR 5)', () => {
+    const setupFacts = {
+      firstVisitAt: '2026-11-01T09:00:00Z',
+      visits7d: 31,
+      sources: { conversions: false, google_analytics: false, hubspot: false, shopify: false },
+      ready: false,
+    };
+
+    it('says it above the summary, from yesterday in the ledger, with no set-up line beside it', async () => {
+      reads.getTrafficLedger.mockResolvedValueOnce(
+        parseAiLedger({
+          counts: { order: 3 },
+          totals: {
+            orders: { count: 3, revenue: [{ currency: 'TRY', count: 3, amount: 5630 }] },
+          },
+        }),
+      );
+      reads.readConversionSetup.mockResolvedValueOnce(setupFacts);
+      await draw();
+      const line = container.querySelector('[data-today-part="ai-revenue"]')!;
+      expect(line.textContent).toContain('Yesterday AI brought 3 orders, TRY\u00a05,630.');
+      expect(line.getAttribute('href')).toBe('/dashboard/traffic?tab=conversions');
+      expect(
+        line.compareDocumentPosition(container.querySelector('[data-today-row="summary"]')!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(container.querySelector('[data-today-part="conversion-setup"]')).toBeNull();
+      // Tuesday 17 Nov on a UTC clock: Monday 16 Nov, as AI Traffic reads it.
+      expect(reads.getTrafficLedger).toHaveBeenCalledWith(
+        'b1',
+        { dateFrom: '2026-11-16T00:00:00.000Z', dateTo: '2026-11-16' },
+        { limit: 0 },
+      );
+    });
+
+    it('leaves it out when yesterday has nothing, and the set-up line shows instead', async () => {
+      reads.getTrafficLedger.mockResolvedValueOnce(parseAiLedger({ counts: {}, totals: {} }));
+      reads.readConversionSetup.mockResolvedValueOnce(setupFacts);
+      await draw();
+      expect(container.querySelector('[data-today-part="ai-revenue"]')).toBeNull();
+      expect(text('[data-today-part="conversion-setup"]')).toContain(
+        '31 AI visits in the last 7 days, 0 measured conversions',
+      );
+    });
   });
 
   it('leaves the playbook out once every step is done', async () => {

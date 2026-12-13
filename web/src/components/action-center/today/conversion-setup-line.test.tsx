@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../messages/en.json';
 import type { ConversionSetup } from '@/lib/conversion-setup';
+import type { TodayRevenue } from '@/lib/today-revenue';
 import { ConversionSetupLine } from './conversion-setup-line';
 
 /**
@@ -48,15 +49,34 @@ const setup = (over: Partial<ConversionSetup> = {}): ConversionSetup => ({
   ...over,
 });
 
-async function draw(read: Promise<ConversionSetup | null> | null) {
+/** Yesterday's revenue: none to say, unless a test gives some. */
+async function draw(
+  read: Promise<ConversionSetup | null> | null,
+  revenue: Promise<TodayRevenue | null> | null = Promise.resolve(null),
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <ConversionSetupLine read={read} />
+        <ConversionSetupLine read={read} revenue={revenue} />
       </NextIntlClientProvider>,
     );
   });
 }
+
+const someRevenue: TodayRevenue = {
+  day: '2026-12-12',
+  orders: {
+    count: 3,
+    money: { currency: 'TRY', amount: 5630, count: 3 },
+    moreCurrencies: 0,
+    change: null,
+    via: 'snippet',
+  },
+  forms: null,
+  keyEvents: null,
+  won: null,
+  opened: null,
+};
 
 const line = () => container.querySelector('[data-today-part="conversion-setup"]');
 
@@ -100,6 +120,20 @@ describe('ConversionSetupLine', () => {
     canManage = false;
     await draw(Promise.resolve(setup()));
     expect(line()).toBeNull();
+  });
+
+  it('never shows beside the AI revenue line: it steps aside when yesterday has revenue', async () => {
+    await draw(Promise.resolve(setup()), Promise.resolve(someRevenue));
+    expect(line()).toBeNull();
+  });
+
+  it('waits for yesterday’s revenue before it shows, and shows when that read fails', async () => {
+    await draw(Promise.resolve(setup()), new Promise<TodayRevenue | null>(() => {}));
+    expect(line()).toBeNull();
+    await draw(Promise.resolve(setup()), null);
+    expect(line()).toBeNull();
+    await draw(Promise.resolve(setup()), Promise.reject(new Error('no ledger')));
+    expect(line()?.textContent).toContain('31 AI visits in the last 7 days');
   });
 
   it('stays away while loading and when the read fails', async () => {

@@ -1592,6 +1592,20 @@
         "line": "{count, plural, one {# wizyta z AI} few {# wizyty z AI} many {# wizyt z AI} other {# wizyty z AI}} w ostatnich 7 dniach, 0 zmierzonych konwersji",
         "setUp": "Skonfiguruj"
       },
+      "revenue": {
+        "line": "Wczoraj z AI: {facts}.",
+        "orders": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
+        "ordersMoney": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}, {amount} oraz {more, plural, one {# inna waluta} few {# inne waluty} many {# innych walut} other {# innej waluty}}",
+        "purchases": "{count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}} w Google Analytics",
+        "purchasesMoney": "{count, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}} w Google Analytics, {amount} przychodu",
+        "forms": "{count, plural, one {# formularz} few {# formularze} many {# formularzy} other {# formularza}}",
+        "keyEvents": "{count, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowego zdarzenia}} w Google Analytics",
+        "won": "{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}}",
+        "wonMoney": "{count, plural, one {# wygrana szansa sprzedaży} few {# wygrane szanse sprzedaży} many {# wygranych szans sprzedaży} other {# wygranej szansy sprzedaży}} ({amount})",
+        "opened": "{count, plural, one {# nowa szansa sprzedaży} few {# nowe szanse sprzedaży} many {# nowych szans sprzedaży} other {# nowej szansy sprzedaży}}",
+        "open": "Księga przychodów"
+      },
       "firstDay": {
         "welcome": "Witaj",
         "welcomeName": "Witaj, {name}",

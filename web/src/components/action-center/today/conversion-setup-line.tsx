@@ -10,6 +10,7 @@ import {
   showsConversionGuidance,
   type ConversionSetup,
 } from '@/lib/conversion-setup';
+import type { TodayRevenue } from '@/lib/today-revenue';
 import { useTodayPart } from './use-today';
 
 /**
@@ -20,12 +21,22 @@ import { useTodayPart } from './use-today';
  * (showsConversionGuidance). Set up opens AI Traffic › Revenue ledger, where
  * every way is listed. Gone once a source is ready, with no AI visit in the
  * last 7 days (a line about none says nothing), or when the read fails.
+ * Never beside the AI revenue line (AiRevenueLine): it waits for yesterday's
+ * revenue (`revenue`) and steps aside when there is some to say.
  */
-export function ConversionSetupLine({ read }: { read: Promise<ConversionSetup | null> | null }) {
+export function ConversionSetupLine({
+  read,
+  revenue,
+}: {
+  read: Promise<ConversionSetup | null> | null;
+  revenue: Promise<TodayRevenue | null> | null;
+}) {
   const t = useTranslations('actionCenter.today.conversionSetup');
   const { canManage } = useUserRole();
   const load = useTodayPart(read);
-  if (load.status !== 'ready') return null;
+  // Failed: no revenue to say (null) or none read; loading or ready: not this line.
+  const revenueLoad = useTodayPart(revenue);
+  if (load.status !== 'ready' || revenueLoad.status !== 'failed') return null;
   const setup = load.data;
   if (!showsConversionGuidance(setup, canManage) || setup.visits7d === 0) return null;
   return (

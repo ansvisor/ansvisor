@@ -8,8 +8,11 @@ import { getTodayDataStatus } from '@/lib/actions/today-data-status';
 import { getGettingStarted } from '@/lib/actions/getting-started';
 import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
+import { getTrafficLedger } from '@/lib/actions/traffic';
 import { readConversionSetup, type ConversionSetup } from '@/lib/conversion-setup';
 import { dbClient } from '@/lib/supabase/scoped';
+import { effectiveTimeZone } from '@/lib/time-zone';
+import { dayWindow, todayRevenueOf, yesterdayIn, type TodayRevenue } from '@/lib/today-revenue';
 import type { TodayStanding } from '@/lib/action-center/focus';
 import type { TodayDataStatus } from '@/lib/action-center/data-status';
 import type { GettingStartedStatus } from '@/lib/getting-started/steps';
@@ -34,6 +37,8 @@ export interface TodayStart {
   dataStatus: Promise<TodayDataStatus | null>;
   /** AI visits and whether a way of measuring customers is ready, for the set-up line. */
   conversionSetup: Promise<ConversionSetup | null>;
+  /** What AI visitors brought yesterday (the Revenue ledger), for the revenue line; null for nothing. */
+  revenue: Promise<TodayRevenue | null>;
 }
 
 /**
@@ -74,9 +79,29 @@ export async function getTodayStart(
     playbook: on(['normal', 'day1'], () => getPlaybook(brandId)),
     dataStatus: on(['normal'], () => getTodayDataStatus(brandId)),
     conversionSetup: on(['normal'], async () => readConversionSetup(await dbClient(), brandId)),
+    revenue: on(['normal'], () => readYesterdayRevenue(brandId, overview, browserZone)),
   };
   // Handled from the start: a part that fails before the response takes it
   // is still sent as failed, never an unhandled rejection.
   for (const part of Object.values(start)) (part as Promise<unknown>).catch(() => {});
   return start;
+}
+
+/**
+ * What AI visitors brought yesterday, on the person's clock, from the
+ * Revenue ledger as its tab reads that day (getTrafficLedger: the plan
+ * decides HubSpot's deals): its counts and totals only, no records.
+ */
+async function readYesterdayRevenue(
+  brandId: string,
+  overview: Promise<TodayOverview>,
+  browserZone: string | null,
+): Promise<TodayRevenue | null> {
+  const zone = await overview.then(
+    (read) => read.zone,
+    () => effectiveTimeZone(null, browserZone),
+  );
+  const yesterday = yesterdayIn(zone);
+  const ledger = await getTrafficLedger(brandId, dayWindow(yesterday), { limit: 0 });
+  return todayRevenueOf(ledger, yesterday);
 }

@@ -1592,6 +1592,20 @@
         "line": "{count, plural, one {# visita de IA} many {# visitas de IA} other {# visitas de IA}} nos últimos 7 dias, 0 conversões medidas",
         "setUp": "Configurar"
       },
+      "revenue": {
+        "line": "Ontem a IA trouxe {facts}.",
+        "orders": "{count, plural, one {# pedido} many {# pedidos} other {# pedidos}}",
+        "ordersMoney": "{count, plural, one {# pedido} many {# pedidos} other {# pedidos}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# pedido} many {# pedidos} other {# pedidos}}, {amount} e mais {more, plural, one {# moeda} many {# moedas} other {# moedas}}",
+        "purchases": "{count, plural, one {# compra} many {# compras} other {# compras}} no Google Analytics",
+        "purchasesMoney": "{count, plural, one {# compra} many {# compras} other {# compras}} no Google Analytics, {amount} em receita",
+        "forms": "{count, plural, one {# formulário} many {# formulários} other {# formulários}}",
+        "keyEvents": "{count, plural, one {# evento principal} many {# eventos principais} other {# eventos principais}} no Google Analytics",
+        "won": "{count, plural, one {# negócio ganho} many {# negócios ganhos} other {# negócios ganhos}}",
+        "wonMoney": "{count, plural, one {# negócio ganho} many {# negócios ganhos} other {# negócios ganhos}} ({amount})",
+        "opened": "{count, plural, one {# novo negócio} many {# novos negócios} other {# novos negócios}}",
+        "open": "Livro de receitas"
+      },
       "firstDay": {
         "welcome": "Boas-vindas",
         "welcomeName": "Boas-vindas, {name}",

@@ -1592,6 +1592,20 @@
         "line": "{count, plural, other {최근 7일 AI 방문 #회}}, 측정된 전환 0건",
         "setUp": "설정하기"
       },
+      "revenue": {
+        "line": "어제 AI가 가져온 성과: {facts}.",
+        "orders": "{count, plural, other {주문 #건}}",
+        "ordersMoney": "{count, plural, other {주문 #건}}, {amount}",
+        "ordersMoneyMore": "{count, plural, other {주문 #건}}, {amount} 외 {more, plural, other {통화 #개}}",
+        "purchases": "Google Analytics {count, plural, other {구매 #건}}",
+        "purchasesMoney": "Google Analytics {count, plural, other {구매 #건}}, 매출 {amount}",
+        "forms": "{count, plural, other {양식 #건}}",
+        "keyEvents": "Google Analytics {count, plural, other {주요 이벤트 #건}}",
+        "won": "{count, plural, other {딜 #건}} 수주",
+        "wonMoney": "{count, plural, other {딜 #건}} 수주 ({amount})",
+        "opened": "{count, plural, other {신규 딜 #건}}",
+        "open": "매출 원장"
+      },
       "firstDay": {
         "welcome": "환영합니다",
         "welcomeName": "환영합니다, {name}님",

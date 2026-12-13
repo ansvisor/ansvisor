@@ -1594,6 +1594,20 @@
         "line": "{count, plural, one {# AI visit} other {# AI visits}} in the last 7 days, 0 measured conversions",
         "setUp": "Set up"
       },
+      "revenue": {
+        "line": "Yesterday AI brought {facts}.",
+        "orders": "{count, plural, one {# order} other {# orders}}",
+        "ordersMoney": "{count, plural, one {# order} other {# orders}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# order} other {# orders}}, {amount} plus {more, plural, one {# more currency} other {# more currencies}}",
+        "purchases": "{count, plural, one {# purchase} other {# purchases}} in Google Analytics",
+        "purchasesMoney": "{count, plural, one {# purchase} other {# purchases}} in Google Analytics, {amount} in revenue",
+        "forms": "{count, plural, one {# form} other {# forms}}",
+        "keyEvents": "{count, plural, one {# key event} other {# key events}} in Google Analytics",
+        "won": "{count, plural, one {# deal} other {# deals}} won",
+        "wonMoney": "{count, plural, one {# deal} other {# deals}} won ({amount})",
+        "opened": "{count, plural, one {# new deal} other {# new deals}}",
+        "open": "Revenue ledger"
+      },
       "firstDay": {
         "welcome": "Welcome",
         "welcomeName": "Welcome, {name}",

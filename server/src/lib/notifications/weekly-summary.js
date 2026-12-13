@@ -28,6 +28,7 @@ import {
 import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
 import { readProvenWeek } from './proven-week.js';
 import { SETUP_PATH, markSetupSent, setupLineFor } from './conversion-setup.js';
+import { LEDGER_PATH, readRevenueWeek, revenueLine } from './ai-revenue-week.js';
 
 /**
  * The Monday summary (Mondays, UTC): one e-mail per person, with all their
@@ -41,10 +42,14 @@ import { SETUP_PATH, markSetupSent, setupLineFor } from './conversion-setup.js';
  *   * the drafts in review (drafts_review);
  *   * AI visits (traffic_digest) and the visibility score (daily_pulse), the
  *     Pulse's and the AI Traffic digest's Weekly choices, as before;
+ *   * beside AI visits, for those who get them, what AI visitors brought that
+ *     week from the Revenue ledger: orders and their revenue against the
+ *     week before, forms and HubSpot deals, each on its own
+ *     (ai-revenue-week.js), after the week's proven change when there is one;
  *   * for its admins and managers, while AI visits come in and nothing
  *     measures customers from them, a line to set that up, at most twice per
  *     brand (conversion-setup.js). It joins a block that has news, and makes
- *     none on its own.
+ *     none on its own, and never goes beside the revenue line.
  *
  * A part shows only when the person chose Weekly for it and it has something
  * to say; a brand with nothing to say is left out, and with no brand left, no
@@ -73,6 +78,7 @@ const lostUrl = () => `${appOrigin()}/dashboard/insights/lost`;
 const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
 const impactUrl = () => `${appOrigin()}/dashboard/reports/impact`;
 const setupUrl = () => `${appOrigin()}${SETUP_PATH}`;
+const ledgerUrl = () => `${appOrigin()}${LEDGER_PATH}`;
 
 /** "2026-W48": the ISO week of `at` (UTC), a summary's key. */
 export function isoWeek(at = new Date()) {
@@ -94,7 +100,18 @@ const toneOf = (change) => {
 
 /** Whether a brand's sections for a person have anything to say. */
 export const hasNews = (s) =>
-  !!(s.visibility || s.traffic || s.due?.length || s.drafts?.length || s.week || s.proven);
+  !!(
+    s.visibility ||
+    s.traffic ||
+    s.revenue ||
+    s.due?.length ||
+    s.drafts?.length ||
+    s.week ||
+    s.proven
+  );
+
+/** The conversion set-up line shows: never beside the revenue line, which says a source is measuring. */
+const showsSetup = (s) => !!s.setup && !s.revenue;
 
 /** What waits for the person in a brand: their due actions and the drafts. */
 const waitingOf = (s) => (s.due?.length ?? 0) + (s.drafts?.length ?? 0);
@@ -208,8 +225,15 @@ function blockOf(entry, t, locale) {
       },
     });
   }
+  // What AI visitors brought, from the Revenue ledger (AI Revenue Ledger PR 5), after the proof.
+  if (entry.revenue) {
+    lines.push({
+      text: revenueLine(entry.revenue, t, locale),
+      link: { label: t('notifications.summary.revenueOpen'), url: ledgerUrl() },
+    });
+  }
   // Conversion setup, part 5: what the week's AI visits led to isn't measured yet.
-  if (entry.setup) {
+  if (showsSetup(entry)) {
     lines.push({
       text: t('notifications.summary.setup', { count: entry.setup.visits }),
       link: { label: t('notifications.summary.setupOpen'), url: setupUrl() },
@@ -258,7 +282,7 @@ function titleOf(entries, waiting, t, locale) {
 }
 
 /**
- * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, brandId?: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, watchesWaiting?: boolean, setup?: { visits: number }|null }> }} what
+ * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, brandId?: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, revenue?: object|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, watchesWaiting?: boolean, setup?: { visits: number }|null }> }} what
  *   each brand with the sections this person gets; a missing one is left out,
  *   and so is a brand with none
  * @param {string} locale
@@ -327,7 +351,7 @@ export function renderWeeklySummary({ range, brands }, locale) {
       why: t('notifications.summary.why'),
       change: t('notifications.change'),
     }),
-    setupBrands: shown.filter((e) => e.setup && e.brandId).map((e) => e.brandId),
+    setupBrands: shown.filter((e) => showsSetup(e) && e.brandId).map((e) => e.brandId),
   };
 }
 
@@ -463,6 +487,21 @@ export async function sendWeeklySummaries(now = new Date()) {
         ? await orNull(() => readTraffic(group.brandId, range), 'AI traffic', group.brandId)
         : null;
       const week = group.week.length ? weekOf(group.week, since) : null;
+      // What AI visitors brought last week (the Revenue ledger), read once for the brand:
+      // for those who get AI Traffic, and to keep the set-up line from going beside it.
+      let revenueRead = null;
+      const revenueOfBrand = () =>
+        (revenueRead ??= orNull(
+          () =>
+            readRevenueWeek({
+              brandId: group.brandId,
+              organizationId: group.organizationId,
+              range,
+            }),
+          'AI revenue',
+          group.brandId,
+        ));
+      const revenue = trafficRead ? await revenueOfBrand() : null;
       // Read once for the brand, and only when someone gets its week in the Action Center.
       const proven = [...weekChoices.values()].includes('weekly')
         ? await orNull(
@@ -479,6 +518,7 @@ export async function sendWeeklySummaries(now = new Date()) {
           brandId: group.brandId,
           visibility: team.get(id)?.pulse === 'weekly' ? visibility : null,
           traffic: team.get(id)?.traffic === 'weekly' ? traffic : null,
+          revenue: team.get(id)?.traffic === 'weekly' ? revenue : null,
           due:
             dueChoices.get(id) === 'weekly'
               ? group.due.filter((action) => action.assignee_id === id)
@@ -492,7 +532,7 @@ export async function sendWeeklySummaries(now = new Date()) {
         if (hasNews(sections)) brandSections.set(id, sections);
       }
       // The conversion set-up line, read only for a brand with a block to join.
-      const setup = brandSections.size
+      let setup = brandSections.size
         ? await orNull(
             () =>
               setupLineFor({
@@ -507,6 +547,8 @@ export async function sendWeeklySummaries(now = new Date()) {
             group.brandId,
           )
         : null;
+      // Never beside the revenue line: a brand whose ledger has last week's figures measures customers.
+      if (setup && (await revenueOfBrand())) setup = null;
       for (const [id, sections] of brandSections) {
         if (setup?.managers.has(id)) sections.setup = { visits: setup.visits };
         people.set(id, [...(people.get(id) ?? []), sections]);

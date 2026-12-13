@@ -1592,6 +1592,20 @@
         "line": "{count, plural, one {# KI-Besuch} other {# KI-Besuche}} in den letzten 7 Tagen, 0 gemessene Conversions",
         "setUp": "Einrichten"
       },
+      "revenue": {
+        "line": "Gestern brachte KI {facts}.",
+        "orders": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
+        "ordersMoney": "{count, plural, one {# Bestellung} other {# Bestellungen}}, {amount}",
+        "ordersMoneyMore": "{count, plural, one {# Bestellung} other {# Bestellungen}}, {amount} plus {more, plural, one {# weitere Währung} other {# weitere Währungen}}",
+        "purchases": "{count, plural, one {# Kauf} other {# Käufe}} in Google Analytics",
+        "purchasesMoney": "{count, plural, one {# Kauf} other {# Käufe}} in Google Analytics, {amount} Umsatz",
+        "forms": "{count, plural, one {# Formular} other {# Formulare}}",
+        "keyEvents": "{count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}} in Google Analytics",
+        "won": "{count, plural, one {# gewonnenen Deal} other {# gewonnene Deals}}",
+        "wonMoney": "{count, plural, one {# gewonnenen Deal} other {# gewonnene Deals}} ({amount})",
+        "opened": "{count, plural, one {# neuen Deal} other {# neue Deals}}",
+        "open": "Umsatzbuch"
+      },
       "firstDay": {
         "welcome": "Willkommen",
         "welcomeName": "Willkommen, {name}",
