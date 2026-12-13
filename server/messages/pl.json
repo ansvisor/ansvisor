@@ -158,6 +158,8 @@
       "provenInterval": "(zakres 90%: od {low} do {high})",
       "provenMore": "{count, plural, one {Udowodniono też # kolejną zmianę.} few {Udowodniono też # kolejne zmiany.} many {Udowodniono też # kolejnych zmian.} other {Udowodniono też # kolejnej zmiany.}}",
       "provenOpen": "Zobacz dowód",
+      "setup": "{count, plural, one {W tym tygodniu z AI przyszła # wizyta.} few {W tym tygodniu z AI przyszły # wizyty.} many {W tym tygodniu z AI przyszło # wizyt.} other {W tym tygodniu z AI przyszło # wizyty.}} Włącz konwersje, aby zobaczyć, ile osób wypełniło formularz lub złożyło zamówienie",
+      "setupOpen": "Skonfiguruj (bez kodu, 3 minuty)",
       "actions": "Działania",
       "dueOrLate": "na dziś lub zaległe",
       "drafts": "Wersje robocze",

@@ -1,7 +1,7 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, thank-you survey]
+keywords: [conversions, ai visit conversions, no-code conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, thank-you survey]
 synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, how did you hear about us, post-purchase survey]
 plan: all
 updated: 2026-12-13
@@ -81,7 +81,7 @@ Only the answer, the conversion's goal, value and page, and whether the visitor 
 
 Chat answers which pages and AI assistants bring sign-ups, forms, orders, bookings and revenue, and how many of each. It reads the conversions above, by assistant, landing page and type, with each currency's revenue on its own. With Google Analytics connected, it adds **Top converting pages from AI**; with HubSpot, the AI-sourced pipeline.
 
-Chat first checks what is set up. Where something isn't, it says **Not measured** and gives the step and the page where an admin or manager sets it up: the tracking snippet, conversions, the conversion call or Shopify pixel for orders, Google Analytics or HubSpot.
+Chat first checks what is set up. Where something isn't, it says **Not measured** and gives the step and the page where an admin or manager sets it up: the tracking snippet, conversions, the conversion call or Shopify pixel for orders, Google Analytics or HubSpot. With nothing measuring customers, it names the no-code ways first: Google Analytics or a thank-you page.
 
 Asked which prompts bring customers, Chat lists the prompts whose answers cite pages that converted. It labels this an association, not a measurement: AI assistants don't pass on the question.
 

@@ -158,6 +158,8 @@
       "provenInterval": "(90-%-Bereich {low} bis {high})",
       "provenMore": "{count, plural, one {# weitere Änderung wurde ebenfalls belegt.} other {# weitere Änderungen wurden ebenfalls belegt.}}",
       "provenOpen": "Beleg ansehen",
+      "setup": "{count, plural, one {Diese Woche kam # Besuch von KI.} other {Diese Woche kamen # Besuche von KI.}} Aktivieren Sie Conversions, um zu sehen, wie viele ein Formular ausgefüllt oder bestellt haben",
+      "setupOpen": "Einrichten (ohne Code, 3 Minuten)",
       "actions": "Aktionen",
       "dueOrLate": "fällig oder überfällig",
       "drafts": "Entwürfe",

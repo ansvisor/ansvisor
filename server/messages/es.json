@@ -158,6 +158,8 @@
       "provenInterval": "(rango del 90 %: {low} a {high})",
       "provenMore": "{count, plural, one {También se probó # cambio más.} many {También se probaron # cambios más.} other {También se probaron # cambios más.}}",
       "provenOpen": "Ver la prueba",
+      "setup": "{count, plural, one {Esta semana llegó # visita desde la IA.} many {Esta semana llegaron # visitas desde la IA.} other {Esta semana llegaron # visitas desde la IA.}} Active las conversiones para ver cuántas rellenaron un formulario o hicieron un pedido",
+      "setupOpen": "Configurar (sin código, 3 minutos)",
       "actions": "Acciones",
       "dueOrLate": "pendientes o atrasadas",
       "drafts": "Borradores",

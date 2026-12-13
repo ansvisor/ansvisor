@@ -1557,7 +1557,12 @@
           "gsc": "2 min",
           "ga": "2 min",
           "snippet": "5 min",
+          "conversions": "3 min",
           "feed": "3 min"
+        },
+        "detail": {
+          "firstVisit": "· eerste AI-bezoek op {date}",
+          "recentVisits": "Er komen AI-bezoeken binnen: {count} in de afgelopen 7 dagen. Hoeveel werden er klant? Twee manieren zonder code, 3 minuten."
         },
         "state": {
           "new": "Te doen",
@@ -1575,6 +1580,10 @@
         "reopenHint": "Toont de instelstappen opnieuw.",
         "reopenFailed": "Tonen is mislukt. Probeer het opnieuw.",
         "askFailed": "Opslaan is mislukt. Probeer het opnieuw."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {# AI-bezoek} other {# AI-bezoeken}} in de afgelopen 7 dagen, 0 gemeten conversies",
+        "setUp": "Instellen"
       },
       "firstDay": {
         "welcome": "Welkom",
@@ -3767,6 +3776,21 @@
             "Kopieer de code",
             "Plak deze in de head van uw site",
             "Publiceer. Wij detecteren het eerste bezoek"
+          ]
+        },
+        "conversions": {
+          "title": "Conversies aanzetten",
+          "summary": "Twee manieren zonder code, 3 minuten.",
+          "open": "Instellen",
+          "doneWhen": "Een conversiebron is klaar",
+          "why": [
+            "Er komen AI-bezoeken binnen. Conversies laten zien hoeveel er klant werden.",
+            "Google Analytics koppelen of een bedankpagina toevoegen kan zonder code."
+          ],
+          "how": [
+            "Open AI-verkeer › Omzetboek",
+            "Koppel Google Analytics of voeg een bedankpagina toe",
+            "Klaar zodra een conversiebron klaar is"
           ]
         },
         "feed": {
@@ -24440,6 +24464,10 @@
         "title": "De AI-verkeerssnippet aan uw site toevoegen",
         "why": "Meet de bezoeken van ChatGPT, Gemini en Perplexity en waartoe ze leiden."
       },
+      "conversions": {
+        "title": "Conversies aanzetten",
+        "why": "Er komen AI-bezoeken binnen. Hoeveel werden er klant? Twee manieren hebben geen code nodig en kosten 3 minuten: koppel Google Analytics of voeg een bedankpagina toe."
+      },
       "google": {
         "title": "Search Console en Google Analytics koppelen",
         "why": "Toont welke pagina's opbrengen via zoeken en AI, zodat uw acties worden gerangschikt op wat ze opleveren."
@@ -24643,6 +24671,7 @@
       "assign": "Aan een collega geven",
       "connect_store": "Uw winkel koppelen",
       "copy_snippet": "De snippet ophalen",
+      "set_up_conversions": "Conversies instellen",
       "connect_google": "Google koppelen",
       "connect_hubspot": "HubSpot koppelen",
       "see_integrations": "Andere manieren bekijken",
@@ -24673,6 +24702,7 @@
       "kpis": "Wordt vanzelf afgevinkt zodra een KPI is opgeslagen",
       "catalog": "Wordt vanzelf afgevinkt zodra uw catalogus synchroniseert",
       "snippet": "Wordt vanzelf afgevinkt bij het eerste AI-bezoek",
+      "conversions": "Wordt vanzelf afgevinkt zodra een conversiebron klaar is",
       "google": "Wordt vanzelf afgevinkt zodra beide gekoppeld zijn",
       "hubspot": "Wordt vanzelf afgevinkt zodra HubSpot gekoppeld is",
       "prompts_quota": "Wordt vanzelf afgevinkt zodra {share}% van uw prompts in gebruik is",
@@ -24768,7 +24798,9 @@
       "skipFailed": "De stap kon niet worden gewijzigd. Probeer het opnieuw.",
       "loadFailed": "De playbook kon niet worden gelezen.",
       "retry": "Opnieuw proberen",
-      "noBrand": "Kies een merk om de playbook ervan te zien."
+      "noBrand": "Kies een merk om de playbook ervan te zien.",
+      "firstVisit": "· eerste AI-bezoek op {date}",
+      "recentVisits": "Er komen AI-bezoeken binnen: {count} in de afgelopen 7 dagen. Hoeveel werden er klant? Twee manieren zonder code, 3 minuten."
     }
   }
 }

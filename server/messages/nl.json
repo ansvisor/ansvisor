@@ -158,6 +158,8 @@
       "provenInterval": "(90%-bereik {low} tot {high})",
       "provenMore": "{count, plural, one {Nog # wijziging is ook bewezen.} other {Nog # wijzigingen zijn ook bewezen.}}",
       "provenOpen": "Bekijk het bewijs",
+      "setup": "{count, plural, one {Deze week kwam # bezoek van AI.} other {Deze week kwamen # bezoeken van AI.}} Zet conversies aan om te zien hoeveel er een formulier invulden of bestelden",
+      "setupOpen": "Instellen (zonder code, 3 minuten)",
       "actions": "Acties",
       "dueOrLate": "aan de beurt of te laat",
       "drafts": "Concepten",

@@ -1163,6 +1163,16 @@ const CONVERSIONS_STEP = {
     'Turn on Track conversions from AI visits in Brand settings › Tracking and choose Consent, then put the tag shown under Use this tag on every page in place of the old one. Forms with an email field then count as sign-ups by themselves.',
   where: TRACKING,
 };
+const THANK_YOU_STEP = {
+  next_step:
+    'Add a thank-you page in Brand settings › Tracking › Thank-you pages: the address a form or an order opens once it is sent. Every AI visitor who reaches it counts as a conversion, with no code.',
+  where: TRACKING,
+};
+/** The ways that need no code, first where nothing measures customers (tracking-setup.ts). */
+const NO_CODE_STEPS = [
+  { ...GA_STEP, no_code: true },
+  { ...THANK_YOU_STEP, no_code: true },
+];
 const HUBSPOT_STEP = {
   next_step:
     'Connect HubSpot on its card in Settings › Integrations to see the contacts, deals and revenue AI answers bring.',
@@ -1288,7 +1298,7 @@ function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
           period: PERIOD,
           not_measured:
             'Not measured: conversions from AI visits are off for this brand, so no sign-up, form or order is linked to an AI visit.',
-          ...CONVERSIONS_STEP,
+          next_steps: [...NO_CODE_STEPS, CONVERSIONS_STEP],
         };
       }
       return {
@@ -1350,7 +1360,7 @@ function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
         connected: false,
         not_measured:
           "Not measured: Google Analytics isn't connected for this brand, so key events and revenue from AI sessions aren't read.",
-        ...GA_STEP,
+        next_steps: NO_CODE_STEPS,
       };
     case 'get_ai_pipeline':
       return {
@@ -1401,7 +1411,7 @@ function aiRevenueRead(tool: string, workspace: EvalWorkspace): unknown {
           measured: false,
           not_measured:
             'Not measured: neither conversions from AI visits nor Google Analytics is set up, so no page is known to convert.',
-          next_steps: [CONVERSIONS_STEP, GA_STEP],
+          next_steps: [...NO_CODE_STEPS, CONVERSIONS_STEP],
         };
       }
       return {

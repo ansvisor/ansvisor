@@ -1558,7 +1558,12 @@
           "gsc": "2 min",
           "ga": "2 min",
           "snippet": "5 min",
+          "conversions": "3 min",
           "feed": "3 min"
+        },
+        "detail": {
+          "firstVisit": "· first AI visit {date}",
+          "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes."
         },
         "state": {
           "new": "To do",
@@ -1576,6 +1581,10 @@
         "reopenHint": "Shows the set-up steps again.",
         "reopenFailed": "Couldn't show it. Try again.",
         "askFailed": "Couldn't save that. Try again."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {# AI visit} other {# AI visits}} in the last 7 days, 0 measured conversions",
+        "setUp": "Set up"
       },
       "firstDay": {
         "welcome": "Welcome",
@@ -3760,6 +3769,21 @@
             "Copy the code",
             "Paste it in your site’s head",
             "Publish. We detect the first visit"
+          ]
+        },
+        "conversions": {
+          "title": "Turn on conversions",
+          "summary": "Two no-code ways, 3 minutes.",
+          "open": "Set up",
+          "doneWhen": "A conversion source is ready",
+          "why": [
+            "AI visits are coming in. Conversions show how many became customers.",
+            "Connecting Google Analytics or adding a thank-you page needs no code."
+          ],
+          "how": [
+            "Open AI Traffic › Revenue ledger",
+            "Connect Google Analytics or add a thank-you page",
+            "Done once a conversion source is ready"
           ]
         },
         "feed": {
@@ -24058,6 +24082,10 @@
         "title": "Add the AI traffic snippet to your site",
         "why": "Measures the visits, and what they lead to, from ChatGPT, Gemini and Perplexity."
       },
+      "conversions": {
+        "title": "Turn on conversions",
+        "why": "AI visits are coming. How many became customers? Two ways need no code and take 3 minutes: connect Google Analytics or add a thank-you page."
+      },
       "google": {
         "title": "Connect Search Console and Google Analytics",
         "why": "Shows which pages earn from search and AI, so your actions are ranked by what they bring."
@@ -24261,6 +24289,7 @@
       "assign": "Give to a teammate",
       "connect_store": "Connect your store",
       "copy_snippet": "Get the snippet",
+      "set_up_conversions": "Set up conversions",
       "connect_google": "Connect Google",
       "connect_hubspot": "Connect HubSpot",
       "see_integrations": "See other ways",
@@ -24291,6 +24320,7 @@
       "kpis": "Ticks itself once a KPI is saved",
       "catalog": "Ticks itself once your catalog syncs",
       "snippet": "Ticks itself at the first AI visit",
+      "conversions": "Ticks itself once a conversion source is ready",
       "google": "Ticks itself once both are connected",
       "hubspot": "Ticks itself once HubSpot is connected",
       "prompts_quota": "Ticks itself once {share}% of your prompts are in use",
@@ -24386,7 +24416,9 @@
       "promptsAdded": "{count, plural, one {# prompt added} other {# prompts added}}",
       "promptsAddFailed": "Couldn’t add the prompts. Try again.",
       "promptsNoneLeft": "These suggestions were already added or dismissed.",
-      "connectAbout": "Connect here. The step ticks itself once the connection is in."
+      "connectAbout": "Connect here. The step ticks itself once the connection is in.",
+      "firstVisit": "· first AI visit {date}",
+      "recentVisits": "AI visits are coming: {count} in the last 7 days. How many became customers? Two no-code ways, 3 minutes."
     }
   }
 }

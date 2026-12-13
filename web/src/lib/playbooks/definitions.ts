@@ -18,6 +18,7 @@
 import type { SiteType } from '@/lib/content/page-types';
 import type { PageType } from '@/lib/content/drafts';
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
+import { CONVERSION_SETUP_HREF } from '@/lib/conversion-setup';
 import { sectionFor } from '@/lib/prompts-routes';
 import { ACTION_CENTER_KPIS } from '@/lib/action-center/tabs';
 
@@ -38,6 +39,11 @@ export type PlaybookPage = 'products' | 'competitors' | 'citations' | 'mentions'
 export type DoneRule =
   | { kind: 'catalog' }
   | { kind: 'snippet' }
+  /**
+   * A way of measuring customers from AI visits is ready (00617). Listed only
+   * where conversion setup is pointed to (lib/conversion-setup.ts).
+   */
+  | { kind: 'conversions' }
   | { kind: 'google' }
   | { kind: 'hubspot' }
   /** Prompt locations used, as a share of the plan's (a brand's 25 where it has no limit). */
@@ -171,6 +177,11 @@ const SNIPPET = step('snippet', 'setup', 'tech', 10, { kind: 'snippet' }, [
   link('copy_snippet', TRAFFIC, true),
   assign,
 ]);
+// Once AI visits come in, for admins and managers until a source is ready (owner 2026-12-13).
+const CONVERSIONS = step('conversions', 'setup', 'manager', 3, { kind: 'conversions' }, [
+  link('set_up_conversions', CONVERSION_SETUP_HREF, true),
+  assign,
+]);
 const GOOGLE = step('google', 'setup', 'manager', 2, { kind: 'google' }, [
   { label: 'connect_google', kind: 'connect', provider: 'google', primary: true },
   assign,
@@ -211,6 +222,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
     shared: [
       FEED,
       SNIPPET,
+      CONVERSIONS,
       GOOGLE,
       PROMPTS,
       competitors(8),
@@ -335,7 +347,17 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   b2b: {
     type: 'b2b',
-    shared: [SNIPPET, GOOGLE, HUBSPOT, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
+    shared: [
+      SNIPPET,
+      CONVERSIONS,
+      GOOGLE,
+      HUBSPOT,
+      PROMPTS,
+      competitors(6),
+      TOPIC_STEP,
+      KPI_STEP,
+      FIRST_WEEK,
+    ],
     options: [
       {
         key: 'compare',
@@ -418,7 +440,16 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   b2c: {
     type: 'b2c',
-    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(5), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
+    shared: [
+      SNIPPET,
+      CONVERSIONS,
+      GOOGLE,
+      PROMPTS,
+      competitors(5),
+      TOPIC_STEP,
+      KPI_STEP,
+      FIRST_WEEK,
+    ],
     options: [
       {
         key: 'recommend',
@@ -476,7 +507,16 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   app: {
     type: 'app',
-    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
+    shared: [
+      SNIPPET,
+      CONVERSIONS,
+      GOOGLE,
+      PROMPTS,
+      competitors(6),
+      TOPIC_STEP,
+      KPI_STEP,
+      FIRST_WEEK,
+    ],
     options: [
       {
         key: 'best',

@@ -1557,7 +1557,12 @@
           "gsc": "2분",
           "ga": "2분",
           "snippet": "5분",
+          "conversions": "3분",
           "feed": "3분"
+        },
+        "detail": {
+          "firstVisit": "· 첫 AI 방문 {date}",
+          "recentVisits": "AI 방문이 들어오고 있습니다: 최근 7일 동안 {count}회. 몇 명이 고객이 되었을까요? 코드 없는 방법 두 가지, 3분이면 됩니다."
         },
         "state": {
           "new": "할 일",
@@ -1575,6 +1580,10 @@
         "reopenHint": "설정 단계를 다시 표시합니다.",
         "reopenFailed": "표시하지 못했습니다. 다시 시도해 주세요.",
         "askFailed": "저장하지 못했습니다. 다시 시도해 주세요."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, other {최근 7일 AI 방문 #회}}, 측정된 전환 0건",
+        "setUp": "설정하기"
       },
       "firstDay": {
         "welcome": "환영합니다",
@@ -3759,6 +3768,21 @@
             "코드 복사",
             "사이트의 head 태그에 붙여넣으세요",
             "게시하기 (첫 방문이 자동으로 감지됩니다)"
+          ]
+        },
+        "conversions": {
+          "title": "전환 추적 켜기",
+          "summary": "코드 없는 방법 두 가지, 3분이면 됩니다.",
+          "open": "설정하기",
+          "doneWhen": "전환 소스가 준비됨",
+          "why": [
+            "AI 방문이 들어오고 있습니다. 전환을 보면 그중 몇 명이 고객이 되었는지 알 수 있습니다.",
+            "Google Analytics 연결이나 감사 페이지 추가에는 코드가 필요 없습니다."
+          ],
+          "how": [
+            "AI 트래픽 › 매출 원장 열기",
+            "Google Analytics를 연결하거나 감사 페이지 추가하기",
+            "전환 소스가 준비되면 완료"
           ]
         },
         "feed": {
@@ -24415,6 +24439,10 @@
         "title": "사이트에 AI 트래픽 스니펫 추가하기",
         "why": "ChatGPT, Gemini, Perplexity에서 온 방문과 그 이후의 결과를 측정합니다."
       },
+      "conversions": {
+        "title": "전환 추적 켜기",
+        "why": "AI 방문이 들어오고 있습니다. 몇 명이 고객이 되었을까요? 코드 없이 3분이면 되는 방법이 두 가지 있습니다: Google Analytics를 연결하거나 감사 페이지를 추가하세요."
+      },
       "google": {
         "title": "Search Console과 Google Analytics 연동하기",
         "why": "검색과 AI에서 수익을 내는 페이지를 보여 주어, 액션이 가져오는 성과 순으로 정렬됩니다."
@@ -24618,6 +24646,7 @@
       "assign": "팀원에게 맡기기",
       "connect_store": "스토어 연동",
       "copy_snippet": "스니펫 받기",
+      "set_up_conversions": "전환 설정하기",
       "connect_google": "Google 연동",
       "connect_hubspot": "HubSpot 연동",
       "see_integrations": "다른 방법 보기",
@@ -24648,6 +24677,7 @@
       "kpis": "KPI가 저장되면 자동으로 체크됩니다",
       "catalog": "카탈로그가 동기화되면 자동으로 체크됩니다",
       "snippet": "첫 AI 방문이 있으면 자동으로 체크됩니다",
+      "conversions": "전환 소스가 준비되면 자동으로 체크됩니다",
       "google": "둘 다 연동되면 자동으로 체크됩니다",
       "hubspot": "HubSpot이 연동되면 자동으로 체크됩니다",
       "prompts_quota": "Prompts의 {share}%를 사용하면 자동으로 체크됩니다",
@@ -24743,7 +24773,9 @@
       "skipFailed": "단계를 변경할 수 없었어요. 다시 시도해 주세요.",
       "loadFailed": "Playbook을 불러올 수 없었어요.",
       "retry": "다시 시도",
-      "noBrand": "브랜드를 선택하면 해당 Playbook이 표시됩니다."
+      "noBrand": "브랜드를 선택하면 해당 Playbook이 표시됩니다.",
+      "firstVisit": "· 첫 AI 방문 {date}",
+      "recentVisits": "AI 방문이 들어오고 있습니다: 최근 7일 동안 {count}회. 몇 명이 고객이 되었을까요? 코드 없는 방법 두 가지, 3분이면 됩니다."
     }
   }
 }

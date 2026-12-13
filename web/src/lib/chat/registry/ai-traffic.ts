@@ -49,9 +49,9 @@ const args = (input: Period) => ({
   limit: input.limit,
   offset: input.offset,
 });
-/** What every read of customers from AI says when its source isn't set up. */
+/** What every read of customers from AI says when its source isn't set up: the no-code ways first. */
 const NOT_MEASURED =
-  ' When measured is false, say "Not measured", give its next_step with where, and no number for it: never 0.';
+  ' When measured is false, say "Not measured" and no number for it (never 0), then its next_step, or each of its next_steps in order, with where: the no_code ones first.';
 
 export const AI_TRAFFIC_READS = [
   defineTool({

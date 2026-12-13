@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Clock, RotateCw, UserRound } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
 import { CHOOSE_PLAN_HREF } from '@/components/providers/upgrade-gate';
@@ -48,7 +48,10 @@ const OWNER_TONE: Record<PlaybookStep['owner'], string> = {
  * One step of the playbook: what to do and why, who does it and about how
  * long, how it ticks itself, its progress when it counts something, and
  * the buttons that start the work. A done or skipped step keeps its line
- * and loses its buttons; a skipped one can be brought back.
+ * and loses its buttons; a skipped one can be brought back. A step whose
+ * data has a line says it (step.detail): the snippet's first AI visit
+ * beside its title, Turn on conversions' AI visits of the last 7 days in
+ * place of its why.
  */
 export function PlaybookStepRow({
   step,
@@ -69,7 +72,9 @@ export function PlaybookStepRow({
   onOpen: () => void;
 }) {
   const t = useTranslations('playbooks');
+  const format = useFormatter();
   const complete = step.state === 'done' || step.state === 'skipped';
+  const detail = step.detail ?? null;
   const time =
     step.minutes >= 60
       ? t('page.hours', { count: Math.round(step.minutes / 60) })
@@ -121,6 +126,13 @@ export function PlaybookStepRow({
           <span className={cn(step.state === 'done' && 'line-through decoration-1')}>
             {t(`steps.${step.key}.title`)}
           </span>
+          {detail?.kind === 'first_visit' && (
+            <span className="text-[13px] font-normal text-muted-foreground" data-step-detail>
+              {t('page.firstVisit', {
+                date: format.dateTime(new Date(detail.at), { month: 'short', day: 'numeric' }),
+              })}
+            </span>
+          )}
           {tag && (
             <span className="inline-flex h-5 items-center rounded-full border px-1.5 text-[11px] font-semibold text-muted-foreground">
               {tag}
@@ -129,7 +141,9 @@ export function PlaybookStepRow({
         </h3>
         {!complete && (
           <p className="max-w-2xl text-sm leading-relaxed text-foreground/75">
-            {t(`steps.${step.key}.why`)}
+            {detail?.kind === 'recent_visits'
+              ? t('page.recentVisits', { count: detail.count })
+              : t(`steps.${step.key}.why`)}
           </p>
         )}
         {step.state === 'later' && (

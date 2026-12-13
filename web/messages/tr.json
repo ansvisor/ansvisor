@@ -1557,7 +1557,12 @@
           "gsc": "2 dk",
           "ga": "2 dk",
           "snippet": "5 dk",
+          "conversions": "3 dk",
           "feed": "3 dk"
+        },
+        "detail": {
+          "firstVisit": "· ilk AI ziyareti {date}",
+          "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer."
         },
         "state": {
           "new": "Yapılacak",
@@ -1575,6 +1580,10 @@
         "reopenHint": "Kurulum adımlarını yeniden gösterir.",
         "reopenFailed": "Gösterilemedi. Tekrar deneyin.",
         "askFailed": "Kaydedilemedi. Tekrar deneyin."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {Son 7 günde # AI ziyareti} other {Son 7 günde # AI ziyareti}}, 0 ölçülen dönüşüm",
+        "setUp": "Kurun"
       },
       "firstDay": {
         "welcome": "Hoş geldiniz",
@@ -3763,6 +3772,21 @@
             "Kodu kopyalayın",
             "Sitenizin head bölümüne yapıştırın",
             "Yayınlayın. İlk ziyareti biz algılarız"
+          ]
+        },
+        "conversions": {
+          "title": "Dönüşümleri açın",
+          "summary": "Kodsuz iki yol, 3 dakika.",
+          "open": "Kurun",
+          "doneWhen": "Bir dönüşüm kaynağı hazır",
+          "why": [
+            "Yapay zekâ ziyaretleri geliyor. Dönüşümler kaçının müşteri olduğunu gösterir.",
+            "Google Analytics'i bağlamak ya da teşekkür sayfası eklemek kod gerektirmez."
+          ],
+          "how": [
+            "AI Trafiği › Gelir defteri'ni açın",
+            "Google Analytics'i bağlayın ya da teşekkür sayfası ekleyin",
+            "Bir dönüşüm kaynağı hazır olunca tamamlanır"
           ]
         },
         "feed": {
@@ -24435,6 +24459,10 @@
         "title": "Sitenize yapay zekâ trafiği kod parçasını ekleyin",
         "why": "ChatGPT, Gemini ve Perplexity'den gelen ziyaretleri ve nelere yol açtıklarını ölçer."
       },
+      "conversions": {
+        "title": "Dönüşümleri açın",
+        "why": "Yapay zekâ ziyaretleri geliyor. Kaçı müşteri oldu? İki yol kod gerektirmez ve 3 dakika sürer: Google Analytics'i bağlayın ya da teşekkür sayfası ekleyin."
+      },
       "google": {
         "title": "Search Console ve Google Analytics'i bağlayın",
         "why": "Hangi sayfaların arama ve yapay zekâdan kazandırdığını gösterir; böylece aksiyonlarınız getirdiklerine göre sıralanır."
@@ -24638,6 +24666,7 @@
       "assign": "Bir ekip arkadaşına ver",
       "connect_store": "Mağazanızı bağlayın",
       "copy_snippet": "Kod parçasını al",
+      "set_up_conversions": "Dönüşümleri kurun",
       "connect_google": "Google'ı bağla",
       "connect_hubspot": "HubSpot'u bağla",
       "see_integrations": "Diğer yollara bak",
@@ -24668,6 +24697,7 @@
       "kpis": "Bir KPI kaydedilince kendiliğinden işaretlenir",
       "catalog": "Kataloğunuz senkronize olunca kendiliğinden işaretlenir",
       "snippet": "İlk yapay zekâ ziyaretinde kendiliğinden işaretlenir",
+      "conversions": "Bir dönüşüm kaynağı hazır olunca kendiliğinden işaretlenir",
       "google": "İkisi de bağlanınca kendiliğinden işaretlenir",
       "hubspot": "HubSpot bağlanınca kendiliğinden işaretlenir",
       "prompts_quota": "Prompt'larınızın %{share} kadarı kullanılınca kendiliğinden işaretlenir",
@@ -24763,7 +24793,9 @@
       "skipFailed": "Adım değiştirilemedi. Tekrar deneyin.",
       "loadFailed": "Playbook okunamadı.",
       "retry": "Tekrar dene",
-      "noBrand": "Playbook'unu görmek için bir marka seçin."
+      "noBrand": "Playbook'unu görmek için bir marka seçin.",
+      "firstVisit": "· ilk AI ziyareti {date}",
+      "recentVisits": "Yapay zekâ ziyaretleri geliyor: son 7 günde {count}. Kaçı müşteri oldu? Kodsuz iki yol var, 3 dakika sürer."
     }
   }
 }
