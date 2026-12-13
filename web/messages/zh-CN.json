@@ -476,6 +476,7 @@
       "pauseBrands": "暂停品牌需要相应方案",
       "resumeBrands": "恢复品牌需要相应方案",
       "changeConversions": "更改转化跟踪需要相应方案",
+      "changeThankYouPages": "更改感谢页面需要相应方案",
       "testConversions": "测试转化跟踪需要相应方案",
       "changeContentRules": "更改内容规则需要相应方案",
       "reviewBrandFacts": "审核品牌资料需要相应方案",
@@ -16276,6 +16277,7 @@
       "ledgerSources": {
         "shopify": "Shopify 像素",
         "snippet": "跟踪代码段",
+        "page": "感谢页面",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16879,6 +16881,7 @@
       "sources": {
         "shopify": "Shopify 像素",
         "snippet": "跟踪代码段",
+        "page": "感谢页面",
         "shopifyAndSnippet": "Shopify 像素和跟踪代码段",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16930,6 +16933,7 @@
         },
         "changeHint": "记录之前该页面上线的最后一次变更：{title}（{date}）",
         "noChange": "无明显变化",
+        "fixedValue": "固定价值",
         "noMatch": "没有符合这些筛选条件的记录。",
         "openNote": "进行中交易的金额显示为灰色：它们还不是收入。",
         "capped": "列表显示 {total} 条记录中最新的 {shown} 条。选择更短的时段以查看更早的记录。"
@@ -23915,6 +23919,57 @@
             "booking": "预订",
             "newsletter": "新闻通讯",
             "custom": "转化"
+          }
+        },
+        "thankYou": {
+          "title": "感谢页面",
+          "noCode": "无需代码",
+          "description": "添加提交表单或下单后打开的页面地址。来自 AI 的访客到达该页面即计为一次转化。",
+          "infoLabel": "感谢页面如何计数",
+          "infoOnce": "每个访客在每个页面每天只计一次。",
+          "infoCall": "如果你的网站也为同一目标发送了转化调用、表单或 Shopify 订单，则改为计入那一项。",
+          "infoPast": "你添加或修改的页面也会计入近 30 天 AI 访客的页面。查询字符串不会保存，因此像 ?sent=1 这样的部分从现在开始计数。",
+          "columns": {
+            "address": "地址包含",
+            "goal": "目标",
+            "value": "固定价值（可选）",
+            "count": "近 30 天",
+            "actions": "操作"
+          },
+          "placeholder": "/thank-you",
+          "valuePlaceholder": "金额",
+          "currency": "货币",
+          "add": "添加页面",
+          "edit": "编辑",
+          "editLabel": "编辑 {page}",
+          "delete": "删除",
+          "deleteLabel": "删除 {page}",
+          "deleteConfirm": "删除该页面及其转化？",
+          "save": "保存",
+          "cancel": "取消",
+          "noAmount": "无金额",
+          "noAmountLabel": "订单金额的来源",
+          "noAmountTip": "感谢页面无法读取订单金额。金额来自 Shopify 像素、Google Analytics 购买数据或订单调用。你也可以设置固定价值。",
+          "empty": "还没有感谢页面。",
+          "loading": "加载中…",
+          "loadFailed": "无法加载感谢页面。请刷新页面后重试。",
+          "limit": "每个品牌最多 {count, number} 个感谢页面。",
+          "added": "已添加感谢页面。近 30 天的 AI 访问也已计入。",
+          "saved": "已保存感谢页面。",
+          "deleted": "已删除感谢页面及其转化。",
+          "notCounted": "已保存，但暂时无法计算近 30 天。请稍后再次保存；新访问无论如何都会计入。",
+          "deleteFailed": "无法删除，请重试。",
+          "errors": {
+            "empty": "请输入页面地址的一部分，例如 /thank-you。",
+            "tooLong": "最多 200 个字符。",
+            "tooBroad": "这几乎会匹配所有页面。请使用更长的部分，例如 /thank-you。",
+            "goal": "请选择目标。",
+            "value": "请输入金额（如 50）并选择货币，或留空。",
+            "invalid": "无法保存。请检查地址后重试。",
+            "duplicate": "该地址已在列表中。",
+            "limit": "每个品牌最多 20 个感谢页面。",
+            "forbidden": "只有管理员和经理可以更改感谢页面。",
+            "failed": "无法保存，请重试。"
           }
         },
         "title": "AI 访问转化",

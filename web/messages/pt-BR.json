@@ -476,6 +476,7 @@
       "pauseBrands": "É necessário um plano para pausar uma marca",
       "resumeBrands": "É necessário um plano para retomar uma marca",
       "changeConversions": "É necessário um plano para alterar o rastreamento de conversões",
+      "changeThankYouPages": "É necessário um plano para alterar as páginas de agradecimento",
       "testConversions": "É necessário um plano para testar o rastreamento de conversões",
       "changeContentRules": "É necessário um plano para alterar as regras de conteúdo",
       "reviewBrandFacts": "É necessário um plano para revisar os fatos da marca",
@@ -16333,6 +16334,7 @@
       "ledgerSources": {
         "shopify": "Pixel da Shopify",
         "snippet": "Snippet de rastreamento",
+        "page": "Página de agradecimento",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16936,6 +16938,7 @@
       "sources": {
         "shopify": "Pixel da Shopify",
         "snippet": "Snippet de rastreamento",
+        "page": "Página de agradecimento",
         "shopifyAndSnippet": "Pixel da Shopify e snippet de rastreamento",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16987,6 +16990,7 @@
         },
         "changeHint": "A última mudança publicada nesta página antes do registro: {title} ({date})",
         "noChange": "Sem alteração significativa",
+        "fixedValue": "valor fixo",
         "noMatch": "Nenhum registro corresponde a esses filtros.",
         "openNote": "Os valores dos negócios abertos ficam em cinza: ainda não são receita.",
         "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos."
@@ -23972,6 +23976,57 @@
             "booking": "Reserva",
             "newsletter": "Newsletter",
             "custom": "Conversão"
+          }
+        },
+        "thankYou": {
+          "title": "Páginas de agradecimento",
+          "noCode": "Sem código",
+          "description": "Adicione o endereço da página que abre depois de um formulário ou pedido. Um visitante vindo de IA que chega a ela conta como conversão.",
+          "infoLabel": "Como as páginas de agradecimento contam",
+          "infoOnce": "Um visitante conta uma vez por dia para cada página.",
+          "infoCall": "Se o seu site também enviar uma chamada de conversão, um formulário ou um pedido da Shopify para o mesmo objetivo, conta esse no lugar.",
+          "infoPast": "Uma página que você adiciona ou altera também conta as páginas dos visitantes de IA dos últimos 30 dias. Strings de consulta não são guardadas, então uma parte como ?sent=1 conta a partir de agora.",
+          "columns": {
+            "address": "O endereço contém",
+            "goal": "Objetivo",
+            "value": "Valor fixo (opcional)",
+            "count": "Últimos 30 dias",
+            "actions": "Ações"
+          },
+          "placeholder": "/obrigado",
+          "valuePlaceholder": "Valor",
+          "currency": "Moeda",
+          "add": "Adicionar página",
+          "edit": "Editar",
+          "editLabel": "Editar {page}",
+          "delete": "Excluir",
+          "deleteLabel": "Excluir {page}",
+          "deleteConfirm": "Excluir junto com as conversões?",
+          "save": "Salvar",
+          "cancel": "Cancelar",
+          "noAmount": "Sem valor",
+          "noAmountLabel": "De onde vêm os valores dos pedidos",
+          "noAmountTip": "Uma página de agradecimento não consegue ler o valor de um pedido. Os valores vêm do pixel da Shopify, das compras do Google Analytics ou da chamada de pedido. Você também pode definir um valor fixo.",
+          "empty": "Ainda não há páginas de agradecimento.",
+          "loading": "Carregando…",
+          "loadFailed": "Não foi possível carregar as páginas de agradecimento. Recarregue a página para tentar de novo.",
+          "limit": "Uma marca tem no máximo {count, number} páginas de agradecimento.",
+          "added": "Página de agradecimento adicionada. As visitas de IA dos últimos 30 dias também contam.",
+          "saved": "Página de agradecimento salva.",
+          "deleted": "Página de agradecimento excluída, com as conversões.",
+          "notCounted": "Salva, mas não foi possível contar os últimos 30 dias agora. Salve de novo mais tarde; as novas visitas contam de qualquer forma.",
+          "deleteFailed": "Não foi possível excluir. Tente de novo.",
+          "errors": {
+            "empty": "Digite uma parte do endereço da página, como /obrigado.",
+            "tooLong": "Use no máximo 200 caracteres.",
+            "tooBroad": "Isso corresponderia a quase todas as páginas. Use uma parte mais longa, como /obrigado.",
+            "goal": "Escolha um objetivo.",
+            "value": "Digite um valor como 50 com uma moeda, ou deixe em branco.",
+            "invalid": "Não foi possível salvar. Verifique o endereço e tente de novo.",
+            "duplicate": "Esse endereço já está na lista.",
+            "limit": "Uma marca tem no máximo 20 páginas de agradecimento.",
+            "forbidden": "Apenas administradores e gerentes podem alterar as páginas de agradecimento.",
+            "failed": "Não foi possível salvar. Tente de novo."
           }
         },
         "title": "Conversões de visitas de IA",

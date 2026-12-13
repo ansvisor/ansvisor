@@ -476,6 +476,7 @@
       "pauseBrands": "Wstrzymywanie marki wymaga planu",
       "resumeBrands": "Wznawianie marki wymaga planu",
       "changeConversions": "Zmiana śledzenia konwersji wymaga planu",
+      "changeThankYouPages": "Zmiana stron z podziękowaniem wymaga planu",
       "testConversions": "Testowanie śledzenia konwersji wymaga planu",
       "changeContentRules": "Zmiana reguł treści wymaga planu",
       "reviewBrandFacts": "Weryfikacja faktów o marce wymaga planu",
@@ -16322,6 +16323,7 @@
       "ledgerSources": {
         "shopify": "Piksel Shopify",
         "snippet": "Fragment kodu śledzącego",
+        "page": "Strona z podziękowaniem",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16925,6 +16927,7 @@
       "sources": {
         "shopify": "Piksel Shopify",
         "snippet": "Fragment kodu śledzącego",
+        "page": "Strona z podziękowaniem",
         "shopifyAndSnippet": "Piksel Shopify i fragment kodu śledzącego",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16976,6 +16979,7 @@
         },
         "changeHint": "Ostatnia zmiana opublikowana na tej stronie przed wpisem: {title} ({date})",
         "noChange": "Bez znaczącej zmiany",
+        "fixedValue": "stała wartość",
         "noMatch": "Żaden wpis nie pasuje do tych filtrów.",
         "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
         "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."
@@ -23961,6 +23965,57 @@
             "booking": "Rezerwacja",
             "newsletter": "Newsletter",
             "custom": "Konwersja"
+          }
+        },
+        "thankYou": {
+          "title": "Strony z podziękowaniem",
+          "noCode": "Bez kodu",
+          "description": "Dodaj adres strony, która otwiera się po formularzu lub zamówieniu. Odwiedzający z AI, który na nią trafi, liczy się jako konwersja.",
+          "infoLabel": "Jak liczą się strony z podziękowaniem",
+          "infoOnce": "Odwiedzający liczy się raz dziennie dla każdej strony.",
+          "infoCall": "Jeśli Twoja witryna wysyła też wywołanie konwersji, formularz lub zamówienie Shopify dla tego samego celu, liczy się zamiast tego.",
+          "infoPast": "Strona, którą dodasz lub zmienisz, liczy też strony odwiedzających z AI z ostatnich 30 dni. Ciągi zapytań nie są zapisywane, więc fragment taki jak ?sent=1 liczy się od teraz.",
+          "columns": {
+            "address": "Adres zawiera",
+            "goal": "Cel",
+            "value": "Stała wartość (opcjonalnie)",
+            "count": "Ostatnie 30 dni",
+            "actions": "Działania"
+          },
+          "placeholder": "/dziekujemy",
+          "valuePlaceholder": "Kwota",
+          "currency": "Waluta",
+          "add": "Dodaj stronę",
+          "edit": "Edytuj",
+          "editLabel": "Edytuj {page}",
+          "delete": "Usuń",
+          "deleteLabel": "Usuń {page}",
+          "deleteConfirm": "Usunąć ją razem z konwersjami?",
+          "save": "Zapisz",
+          "cancel": "Anuluj",
+          "noAmount": "Brak kwoty",
+          "noAmountLabel": "Skąd pochodzą kwoty zamówień",
+          "noAmountTip": "Strona z podziękowaniem nie odczyta kwoty zamówienia. Kwoty pochodzą z piksela Shopify, zakupów w Google Analytics lub wywołania zamówienia. Możesz też ustawić stałą wartość.",
+          "empty": "Nie ma jeszcze stron z podziękowaniem.",
+          "loading": "Wczytywanie…",
+          "loadFailed": "Nie udało się wczytać stron z podziękowaniem. Odśwież stronę, aby spróbować ponownie.",
+          "limit": "Marka może mieć najwyżej {count, number} stron z podziękowaniem.",
+          "added": "Dodano stronę z podziękowaniem. Wizyty z AI z ostatnich 30 dni też się liczą.",
+          "saved": "Zapisano stronę z podziękowaniem.",
+          "deleted": "Usunięto stronę z podziękowaniem wraz z jej konwersjami.",
+          "notCounted": "Zapisano, ale nie udało się teraz policzyć ostatnich 30 dni. Zapisz ją ponownie później; nowe wizyty liczą się tak czy inaczej.",
+          "deleteFailed": "Nie udało się usunąć. Spróbuj ponownie.",
+          "errors": {
+            "empty": "Wpisz fragment adresu strony, np. /dziekujemy.",
+            "tooLong": "Najwyżej 200 znaków.",
+            "tooBroad": "To pasowałoby do prawie każdej strony. Użyj dłuższego fragmentu, np. /dziekujemy.",
+            "goal": "Wybierz cel.",
+            "value": "Wpisz kwotę, np. 50, z walutą, albo zostaw puste.",
+            "invalid": "Nie udało się zapisać. Sprawdź adres i spróbuj ponownie.",
+            "duplicate": "Ten adres jest już na liście.",
+            "limit": "Marka może mieć najwyżej 20 stron z podziękowaniem.",
+            "forbidden": "Tylko Administratorzy i Menedżerowie mogą zmieniać strony z podziękowaniem.",
+            "failed": "Nie udało się zapisać. Spróbuj ponownie."
           }
         },
         "title": "Konwersje z wizyt AI",

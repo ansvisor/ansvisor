@@ -476,6 +476,7 @@
       "pauseBrands": "Bir markayı duraklatmak için bir plan gerekir",
       "resumeBrands": "Bir markayı devam ettirmek için bir plan gerekir",
       "changeConversions": "Dönüşüm takibini değiştirmek için bir plan gerekir",
+      "changeThankYouPages": "Teşekkür sayfalarını değiştirmek için bir plan gerekir",
       "testConversions": "Dönüşüm takibini test etmek için bir plan gerekir",
       "changeContentRules": "İçerik kurallarını değiştirmek için bir plan gerekir",
       "reviewBrandFacts": "Marka bilgilerini incelemek için bir plan gerekir",
@@ -16323,6 +16324,7 @@
       "ledgerSources": {
         "shopify": "Shopify pikseli",
         "snippet": "İzleme kodu",
+        "page": "Teşekkür sayfası",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16926,6 +16928,7 @@
       "sources": {
         "shopify": "Shopify pikseli",
         "snippet": "İzleme kodu",
+        "page": "Teşekkür sayfası",
         "shopifyAndSnippet": "Shopify pikseli ve izleme kodu",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16977,6 +16980,7 @@
         },
         "changeHint": "Kayıttan önce bu sayfada yayına giren son değişiklik: {title} ({date})",
         "noChange": "Anlamlı değişim yok",
+        "fixedValue": "sabit değer",
         "noMatch": "Bu filtrelere uyan kayıt yok.",
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
         "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."
@@ -23962,6 +23966,57 @@
             "booking": "Rezervasyon",
             "newsletter": "Bülten",
             "custom": "Dönüşüm"
+          }
+        },
+        "thankYou": {
+          "title": "Teşekkür sayfaları",
+          "noCode": "Kod yok",
+          "description": "Form ya da siparişten sonra açılan sayfanın adresini ekleyin. Yapay zekâdan gelen ziyaretçi bu sayfaya ulaşınca dönüşüm sayılır.",
+          "infoLabel": "Teşekkür sayfaları nasıl sayılır",
+          "infoOnce": "Bir ziyaretçi her sayfa için günde bir kez sayılır.",
+          "infoCall": "Siteniz aynı hedef için bir dönüşüm çağrısı, form ya da Shopify siparişi de gönderirse onun yerine o sayılır.",
+          "infoPast": "Eklediğiniz ya da değiştirdiğiniz sayfa, yapay zekâ ziyaretçilerinin son 30 gündeki sayfalarına da uygulanır. Sorgu dizeleri saklanmaz; ?sent=1 gibi bir parça bundan sonra sayılır.",
+          "columns": {
+            "address": "Adres içerir",
+            "goal": "Hedef",
+            "value": "Sabit değer (isteğe bağlı)",
+            "count": "Son 30 gün",
+            "actions": "İşlemler"
+          },
+          "placeholder": "/tesekkurler",
+          "valuePlaceholder": "Tutar",
+          "currency": "Para birimi",
+          "add": "Sayfa ekle",
+          "edit": "Düzenle",
+          "editLabel": "{page} sayfasını düzenle",
+          "delete": "Sil",
+          "deleteLabel": "{page} sayfasını sil",
+          "deleteConfirm": "Sayfa ve dönüşümleri silinsin mi?",
+          "save": "Kaydet",
+          "cancel": "İptal",
+          "noAmount": "Tutar yok",
+          "noAmountLabel": "Sipariş tutarları nereden gelir",
+          "noAmountTip": "Teşekkür sayfası siparişin tutarını okuyamaz. Tutarlar Shopify pikselinden, Google Analytics satın almalarından ya da sipariş çağrısından gelir. Sabit bir değer de girebilirsiniz.",
+          "empty": "Henüz teşekkür sayfası yok.",
+          "loading": "Yükleniyor…",
+          "loadFailed": "Teşekkür sayfaları yüklenemedi. Yeniden denemek için sayfayı yenileyin.",
+          "limit": "Bir markanın en fazla {count, number} teşekkür sayfası olabilir.",
+          "added": "Teşekkür sayfası eklendi. Son 30 günün yapay zekâ ziyaretleri de sayıldı.",
+          "saved": "Teşekkür sayfası kaydedildi.",
+          "deleted": "Teşekkür sayfası dönüşümleriyle birlikte silindi.",
+          "notCounted": "Kaydedildi, ancak son 30 gün şu an sayılamadı. Daha sonra yeniden kaydedin; yeni ziyaretler her durumda sayılır.",
+          "deleteFailed": "Silinemedi. Yeniden deneyin.",
+          "errors": {
+            "empty": "Sayfa adresinin bir parçasını yazın, örneğin /tesekkurler.",
+            "tooLong": "En fazla 200 karakter olabilir.",
+            "tooBroad": "Bu neredeyse her sayfayla eşleşir. /tesekkurler gibi daha uzun bir parça kullanın.",
+            "goal": "Bir hedef seçin.",
+            "value": "50 gibi bir tutarı para birimiyle yazın ya da boş bırakın.",
+            "invalid": "Kaydedilemedi. Adresi kontrol edip yeniden deneyin.",
+            "duplicate": "Bu adres listede zaten var.",
+            "limit": "Bir markanın en fazla 20 teşekkür sayfası olabilir.",
+            "forbidden": "Teşekkür sayfalarını yalnızca yöneticiler ve yetkililer değiştirebilir.",
+            "failed": "Kaydedilemedi. Yeniden deneyin."
           }
         },
         "title": "AI ziyaretlerinden dönüşümler",

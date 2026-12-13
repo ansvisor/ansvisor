@@ -476,6 +476,7 @@
       "pauseBrands": "Een merk pauzeren vereist een abonnement",
       "resumeBrands": "Een merk hervatten vereist een abonnement",
       "changeConversions": "Conversies bijhouden wijzigen vereist een abonnement",
+      "changeThankYouPages": "Bedankpagina’s wijzigen vereist een abonnement",
       "testConversions": "Conversies bijhouden testen vereist een abonnement",
       "changeContentRules": "Contentregels wijzigen vereist een abonnement",
       "reviewBrandFacts": "Merkfeiten beoordelen vereist een abonnement",
@@ -16328,6 +16329,7 @@
       "ledgerSources": {
         "shopify": "Shopify-pixel",
         "snippet": "Trackingsnippet",
+        "page": "Bedankpagina",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16931,6 +16933,7 @@
       "sources": {
         "shopify": "Shopify-pixel",
         "snippet": "Trackingsnippet",
+        "page": "Bedankpagina",
         "shopifyAndSnippet": "Shopify-pixel en trackingsnippet",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16982,6 +16985,7 @@
         },
         "changeHint": "De laatste wijziging die vóór de registratie op deze pagina live ging: {title} ({date})",
         "noChange": "Geen noemenswaardige verandering",
+        "fixedValue": "vaste waarde",
         "noMatch": "Geen registraties komen overeen met deze filters.",
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
         "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."
@@ -23967,6 +23971,57 @@
             "booking": "Boeking",
             "newsletter": "Nieuwsbrief",
             "custom": "Conversie"
+          }
+        },
+        "thankYou": {
+          "title": "Bedankpagina’s",
+          "noCode": "Geen code",
+          "description": "Voeg het adres toe van de pagina die na een formulier of bestelling opent. Een AI-bezoeker die er komt, telt als conversie.",
+          "infoLabel": "Hoe bedankpagina’s tellen",
+          "infoOnce": "Een bezoeker telt eenmaal per dag per pagina.",
+          "infoCall": "Stuurt je site voor hetzelfde doel ook een conversie-aanroep, een formulier of een Shopify-bestelling, dan telt die in plaats daarvan.",
+          "infoPast": "Een pagina die je toevoegt of wijzigt, telt ook de pagina’s van AI-bezoekers van de laatste 30 dagen. Querystrings worden niet opgeslagen, dus een deel als ?sent=1 telt vanaf nu.",
+          "columns": {
+            "address": "Adres bevat",
+            "goal": "Doel",
+            "value": "Vaste waarde (optioneel)",
+            "count": "Laatste 30 dagen",
+            "actions": "Acties"
+          },
+          "placeholder": "/bedankt",
+          "valuePlaceholder": "Bedrag",
+          "currency": "Valuta",
+          "add": "Pagina toevoegen",
+          "edit": "Bewerken",
+          "editLabel": "{page} bewerken",
+          "delete": "Verwijderen",
+          "deleteLabel": "{page} verwijderen",
+          "deleteConfirm": "Verwijderen met de conversies?",
+          "save": "Opslaan",
+          "cancel": "Annuleren",
+          "noAmount": "Geen bedrag",
+          "noAmountLabel": "Waar bestelbedragen vandaan komen",
+          "noAmountTip": "Een bedankpagina kan het bedrag van een bestelling niet lezen. Bedragen komen van de Shopify-pixel, Google Analytics-aankopen of de bestelaanroep. Je kunt ook een vaste waarde instellen.",
+          "empty": "Nog geen bedankpagina’s.",
+          "loading": "Laden…",
+          "loadFailed": "De bedankpagina’s konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.",
+          "limit": "Een merk heeft maximaal {count, number} bedankpagina’s.",
+          "added": "Bedankpagina toegevoegd. AI-bezoeken van de laatste 30 dagen tellen ook.",
+          "saved": "Bedankpagina opgeslagen.",
+          "deleted": "Bedankpagina verwijderd, met de conversies.",
+          "notCounted": "Opgeslagen, maar de laatste 30 dagen konden nu niet worden geteld. Sla de pagina later opnieuw op; nieuwe bezoeken tellen hoe dan ook.",
+          "deleteFailed": "Kon niet worden verwijderd. Probeer het opnieuw.",
+          "errors": {
+            "empty": "Typ een deel van het paginaadres, zoals /bedankt.",
+            "tooLong": "Maximaal 200 tekens.",
+            "tooBroad": "Dat zou bijna elke pagina treffen. Gebruik een langer deel, zoals /bedankt.",
+            "goal": "Kies een doel.",
+            "value": "Typ een bedrag zoals 50 met een valuta, of laat het leeg.",
+            "invalid": "Kon niet worden opgeslagen. Controleer het adres en probeer het opnieuw.",
+            "duplicate": "Dat adres staat al in de lijst.",
+            "limit": "Een merk heeft maximaal 20 bedankpagina’s.",
+            "forbidden": "Alleen beheerders en managers kunnen bedankpagina’s wijzigen.",
+            "failed": "Kon niet worden opgeslagen. Probeer het opnieuw."
           }
         },
         "title": "Conversies uit AI-bezoeken",
