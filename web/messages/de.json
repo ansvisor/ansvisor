@@ -16303,7 +16303,8 @@
         "order": "Bestellung",
         "form": "Formular",
         "deal": "Deal",
-        "ga_day": "Google-Analytics-Tag"
+        "ga_day": "Google-Analytics-Tag",
+        "ga_key": "Google-Analytics-Schlüsselereignisse"
       },
       "ledgerStatuses": {
         "won": "Gewonnen",
@@ -16885,6 +16886,7 @@
         "revenueMore": "<b>{amount}</b> Umsatz, dazu {count, plural, one {# weitere Währung} other {# weitere Währungen}}",
         "change": "<b>{change}</b> gegenüber dem Zeitraum davor",
         "forms": "<b>{count, plural, one {# Formular} other {# Formulare}}</b> gesendet",
+        "keyEvents": "<b>{count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b>",
         "wonMoney": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b> ({amount})",
         "topPage": "Höchster Umsatz über <b>{page}</b>",
@@ -16895,10 +16897,11 @@
         "ordersTip": "Bestellungen und Buchungen, die dem KI-Assistenten zugeordnet sind, der den Besucher zuerst geschickt hat, aus dem Tracking-Snippet und dem Shopify-Pixel, jede Währung für sich. Haben sie keine Bestellung mit Wert gezählt, stattdessen die Käufe aus KI-Sitzungen in Google Analytics, in der Währung der Property.",
         "ordersCount": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
         "purchasesCount": "{count, plural, one {# Kauf} other {# Käufe}}",
+        "keyEventsCount": "{count, plural, one {# Schlüsselereignis aus Google Analytics} other {# Schlüsselereignisse aus Google Analytics}}",
         "alsoIn": "außerdem {amounts}",
         "noOrders": "Keine Bestellungen in diesem Zeitraum",
         "forms": "Formulare",
-        "formsTip": "Anmeldungen, Demo-Anfragen, Newsletter und andere Formulare von Besuchern, die von einem KI-Assistenten kamen, gezählt vom Tracking-Snippet. Die Veränderung bezieht sich auf den Zeitraum davor.",
+        "formsTip": "Anmeldungen, Demo-Anfragen, Newsletter und andere Formulare von Besuchern, die von einem KI-Assistenten kamen, gezählt vom Tracking-Snippet. Hat es im Zeitraum keine Conversion gezählt, stattdessen die Schlüsselereignisse aus KI-Sitzungen in Google Analytics, ohne Käufe. Die Veränderung bezieht sich auf den Zeitraum davor.",
         "noForms": "Keine Formulare in diesem Zeitraum",
         "deals": "Vertriebs-Deals",
         "dealsTip": "HubSpot-Deals von Kontakten, die zuerst über eine KI-Antwort kamen: gewonnene nach Abschlussdatum, offene, die im Zeitraum erstellt wurden und noch offen sind. Nie zu den Bestellungen addiert.",
@@ -16931,7 +16934,7 @@
       },
       "table": {
         "title": "Buch",
-        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag und KI-Plattform, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
+        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag und KI-Plattform, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat, die übrigen Schlüsselereignisse nur, wenn es gar keine Conversion gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
         "search": "Seiten oder Einträge suchen",
         "allSources": "Alle KI-Quellen",
         "kinds": {
@@ -16955,6 +16958,7 @@
           "form": "Formular · {name}",
           "deal": "Deal · {status, select, won {gewonnen} open {offen} lost {verloren} other {unbekannt}}",
           "gaDay": "GA4 · {count, plural, one {# Kauf} other {# Käufe}}",
+          "gaKeys": "GA4 · {count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
           "goals": {
             "signup": "Anmeldung",
             "demo": "Demo-Anfrage",
@@ -16975,8 +16979,8 @@
         "conversionsOff": "Conversions aus KI-Besuchen sind deaktiviert: Aktivieren Sie sie, um Bestellungen und Formulare zu zählen.",
         "turnOn": "In den Markeneinstellungen aktivieren",
         "askManager": "Administratoren und Manager aktivieren sie in den Markeneinstellungen.",
-        "gaOn": "Google Analytics ist verbunden: Käufe aus KI-Sitzungen erscheinen nach Tag, wenn das Tracking-Snippet keine Bestellung mit Wert zählt.",
-        "gaOff": "Google Analytics ist für diese Marke noch nicht bereit: Käufe aus KI-Sitzungen erscheinen, sobald es das ist.",
+        "gaOn": "Google Analytics ist verbunden: Käufe aus KI-Sitzungen erscheinen nach Tag, wenn das Tracking-Snippet keine Bestellung mit Wert zählt, die übrigen Schlüsselereignisse, wenn es gar keine Conversion zählt.",
+        "gaOff": "Google Analytics ist für diese Marke noch nicht bereit: Käufe und Schlüsselereignisse aus KI-Sitzungen erscheinen, sobald es das ist.",
         "hubspotOn": "HubSpot ist verbunden: Deals von KI-Besuchern erscheinen, sobald sie erstellt und gewonnen werden.",
         "hubspotOff": "HubSpot ist nicht verbunden: Deals von KI-Besuchern erscheinen, sobald es verbunden ist.",
         "hubspotLocked": "HubSpot-Deals sind mit {plan} verfügbar.",

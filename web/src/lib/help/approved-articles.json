@@ -1290,6 +1290,7 @@
         "which pages bring customers",
         "revenue ledger",
         "ai orders",
+        "ga4 key events",
         "thank-you survey",
         "test conversions",
         "conversion tag status"
@@ -1301,6 +1302,7 @@
         "first touch",
         "list of orders from ai",
         "which change brought revenue",
+        "key events from ai in the ledger",
         "how did you hear about us",
         "post-purchase survey",
         "is my conversion tracking working",
@@ -1339,11 +1341,15 @@
         },
         {
           "heading": "The Revenue ledger",
-          "text": "The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:\n\n- A sentence that sums it up, with **Ask why in Chat**.\n- **AI orders**, each currency on its own; **Forms**, by type; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.\n- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.\n- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.\n\nFilter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.\n\n**Where AI visitors convert** and the AI-sourced pipeline stay below it."
+          "text": "The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:\n\n- A sentence that sums it up, with **Ask why in Chat**.\n- **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.\n- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.\n- The ledger: every record, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.\n\nFilter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.\n\n**Where AI visitors convert** and the AI-sourced pipeline stay below it."
         },
         {
           "heading": "How the ledger counts",
-          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.\n- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot."
+          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.\n- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot."
+        },
+        {
+          "heading": "Google Analytics key events in the ledger",
+          "text": "With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.\n\nThey're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them."
         },
         {
           "heading": "Thank-you survey",
