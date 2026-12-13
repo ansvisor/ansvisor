@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Prompt-Ideen",
-      "inReports": "In Berichten ansehen"
+      "inReports": "In Berichten ansehen",
+      "revenue": {
+        "line": "KI-Besuche auf dieser Seite haben in den {days, plural, one {# Tag} other {# Tagen}} nach der Änderung <b>{after}</b> gebracht (30 Tage davor: {before}).",
+        "nothing": "nichts",
+        "link": "Im Umsatzbuch ansehen"
+      }
     },
     "tabs": {
       "playbookDone": "Alle Schritte erledigt",
@@ -17000,6 +17005,27 @@
         "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
         "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."
       },
+      "changes": {
+        "title": "KI-Umsatz auf geänderten Seiten",
+        "info": "Änderungen der letzten 90 Tage, deren Seite KI-Bestellungen, -Formulare oder -Deals hatte, jeweils mit ihrem Nachweis. Jede zeigt, was KI-Besuche auf dieser Seite in den 30 Tagen vor dem Livegang der Änderung und in den 30 Tagen danach (oder in den bisherigen Tagen) gebracht haben. Der Datumsbereich der Seite gilt hier nicht. Währungen werden nie addiert, Bestellungen nie mit Deals.",
+        "columns": {
+          "change": "Änderung",
+          "proof": "Nachweis",
+          "before": "30 Tage davor",
+          "after": "30 Tage danach"
+        },
+        "orders": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
+        "purchases": "{count, plural, one {# GA4-Kauf} other {# GA4-Käufe}}",
+        "forms": "{count, plural, one {# Formular} other {# Formulare}}",
+        "won": "{count, plural, one {# gewonnener Deal} other {# gewonnene Deals}}",
+        "open": "{count, plural, one {# offener Deal} other {# offene Deals}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Keine",
+        "daysSoFar": "{count, plural, one {bisher # Tag} other {bisher # Tage}}",
+        "confidence": "{level, select, high {Hohe Konfidenz} medium {Mittlere Konfidenz} other {Niedrige Konfidenz}}",
+        "verdict": "Ergebnis am {date}",
+        "footer": "Der Umsatz ist das, was KI-Besuche auf der geänderten Seite gebracht haben. Nicht der ganze Unterschied muss von der Änderung kommen: Saison, Kampagnen und Preise spielen auch eine Rolle."
+      },
       "empty": {
         "title": "Keine Bestellungen, Formulare oder Deals aus KI-Besuchen in {range}",
         "setupTitle": "Füllen Sie Ihr Umsatzbuch: 5 Wege, 2 ohne Code",
@@ -20764,7 +20790,9 @@
         "revenue": "KI-Umsatz über geänderte Seiten",
         "revenueSub": "{purchases, plural, one {# Kauf} other {# Käufe}} · {month}: {before}",
         "revenueAbout": "Über den KI-Umsatz",
-        "revenueTip": "Käufe und Kaufumsatz aus KI-Besuchen, die auf den in diesem Monat geänderten Seiten gelandet sind, aus Google Analytics. In der Währung Ihrer Analytics-Property und nicht um andere Änderungen bereinigt."
+        "revenueTip": "Käufe und Kaufumsatz aus KI-Besuchen, die auf den in diesem Monat geänderten Seiten gelandet sind, aus Google Analytics. In der Währung Ihrer Analytics-Property und nicht um andere Änderungen bereinigt.",
+        "revenueProof": "Sichtbarkeit nachweislich gestiegen auf {page}; {kind, select, deals {gewonnene KI-Deals brachten} other {KI brachte}} <b>{amount}</b>{days, plural, =30 {} one { in # Tag} other { in # Tagen}} (30 Tage davor: {before}).",
+        "revenueProofTip": "Aus dem Umsatzbuch: die Änderung des Monats mit nachgewiesenem Anstieg, deren Seite die meisten KI-Bestellungen brachte, in den 30 Tagen nach dem Livegang gegenüber den 30 Tagen davor. Der Anstieg ist nachgewiesen; der Umsatzunterschied wird nur gezeigt, da Saison, Kampagnen und Preise auch eine Rolle spielen."
       },
       "method": {
         "baseline": "Baseline: 14 Tage vor Umsetzung",

@@ -12,6 +12,9 @@ let queries: { table: string; calls: Call[] }[];
 let rows: Record<string, unknown[]>;
 let failing: Set<string>;
 let counts: Record<string, number>;
+/** ai_revenue_by_change's calls (00620), and its answer. */
+let rpcCalls: unknown[][];
+let rpcAnswer: { data: unknown; error: unknown };
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
@@ -35,9 +38,14 @@ vi.mock('@/lib/supabase/server', () => ({
       chain.maybeSingle = async () => ({ data: rows[table]?.[0] ?? null, error: null });
       return chain;
     },
-    rpc: async () => ({ data: [], error: null }),
+    rpc: async (...args: unknown[]) => {
+      rpcCalls.push(args);
+      return args[0] === 'ai_revenue_by_change' ? rpcAnswer : { data: [], error: null };
+    },
   })),
 }));
+const { getOrgPlan } = vi.hoisted(() => ({ getOrgPlan: vi.fn() }));
+vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
 vi.mock('@/lib/action-center/assignees', () => ({ readAssignees: async () => new Map() }));
 vi.mock('@/lib/actions/tracking', () => ({
@@ -49,6 +57,8 @@ vi.mock('@/lib/actions/action-center-counts', () => ({
 }));
 
 const { getActionDetail, getActionProofTags } = await import('./action-center');
+const { PLANS } = await import('@/config/plans');
+const { rawChange, rawWindow } = await import('@/lib/__fixtures__/ai-ledger-changes');
 const { getTodayOverview } = await import('./today');
 
 const shipQueries = () => queries.filter((q) => q.table === 'ship_events');
@@ -59,6 +69,9 @@ beforeEach(() => {
   queries = [];
   failing = new Set();
   counts = {};
+  rpcCalls = [];
+  rpcAnswer = { data: null, error: null };
+  getOrgPlan.mockReset().mockResolvedValue(PLANS.growth);
   rows = {
     ship_events: [
       {
@@ -108,6 +121,63 @@ describe('the drawer’s proof', () => {
     expect(detail.proof).toBeNull();
     // The rest of the drawer still opens.
     expect(detail.tasks).toEqual([]);
+  });
+});
+
+describe('the Proof card’s revenue line (00620)', () => {
+  const answer = (changes: unknown[]) => ({
+    data: { via: 'snippet', as_of: '2026-12-13T12:00:00.000Z', changes },
+    error: null,
+  });
+
+  it('reads the action’s page’s AI revenue in its brand, deals with the brand’s plan', async () => {
+    rows.brands = [{ organization_id: 'org-1' }];
+    rpcAnswer = answer([rawChange({ id: 's1', action_id: 'a1' })]);
+    const detail = await getActionDetail('b1', 'a1');
+    expect(getOrgPlan).toHaveBeenCalledWith('org-1', expect.anything());
+    expect(rpcCalls).toContainEqual([
+      'ai_revenue_by_change',
+      { p_brand_id: 'b1', p_action_id: 'a1', p_deals: true, p_limit: 5 },
+    ]);
+    expect(detail.proofRevenue?.via).toBe('snippet');
+    expect(detail.proofRevenue?.change.change.id).toBe('s1');
+    expect(detail.proofRevenue?.change.after.orders.count).toBe(17);
+  });
+
+  it('is none when the page had no AI order, form or deal, so the card stays as it was', async () => {
+    rows.brands = [{ organization_id: 'org-1' }];
+    rpcAnswer = answer([rawChange({ id: 's1', before: rawWindow(), after: rawWindow() })]);
+    expect((await getActionDetail('b1', 'a1')).proofRevenue).toBeNull();
+    // Another change than the Proof card's: not this card's line.
+    rpcAnswer = answer([rawChange({ id: 's9' })]);
+    expect((await getActionDetail('b1', 'a1')).proofRevenue).toBeNull();
+  });
+
+  it('is none without a proof', async () => {
+    rows.brands = [{ organization_id: 'org-1' }];
+    rpcAnswer = answer([rawChange({ id: 's1' })]);
+    rows.ship_events = [];
+    expect((await getActionDetail('b1', 'a1')).proofRevenue).toBeNull();
+  });
+
+  it('is none when the read fails, and the drawer and its Proof card still open', async () => {
+    rows.brands = [{ organization_id: 'org-1' }];
+    rpcAnswer = { data: null, error: { message: 'timeout' } };
+    const detail = await getActionDetail('b1', 'a1');
+    expect(detail.proofRevenue).toBeNull();
+    expect(detail.proof?.row.outcome).toBe('improved');
+    expect(detail.tasks).toEqual([]);
+  });
+
+  it('reads no deals on a plan without them', async () => {
+    rows.brands = [{ organization_id: 'org-1' }];
+    getOrgPlan.mockResolvedValue(PLANS.starter);
+    rpcAnswer = answer([]);
+    await getActionDetail('b1', 'a1');
+    expect(rpcCalls).toContainEqual([
+      'ai_revenue_by_change',
+      expect.objectContaining({ p_deals: false }),
+    ]);
   });
 });
 

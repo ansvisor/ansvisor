@@ -5,9 +5,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { siteConfig } from '@/config/site';
 import { CheckpointStrip } from '@/components/reports/checkpoint-strip';
+import { ProofRevenueLine } from '@/components/ledger/change-revenue';
 import { OUTCOME_PILL, PILL, outcomeLabel, signedIn } from '@/components/reports/impact-parts';
 import { intlLocaleOf } from '@/lib/format';
 import { proofHint, proofLine, type ActionProof } from '@/lib/impact/proof';
+import type { AiChangeRevenue, ChangeRevenue } from '@/lib/ai-ledger-changes';
 import { cn } from '@/lib/utils';
 
 /** How Ansvisor measures impact, on the docs site (docs/concepts/measuring-impact.mdx). */
@@ -35,9 +37,19 @@ const dayDate = (day: string) => new Date(`${day}T12:00:00Z`);
  * target prompts and the similar untouched prompts before and after, the
  * net effect and its 90% interval — with the 7 · 14 · 30 · 90 day strip.
  * A change that can't be measured says why, and how the next one can be.
+ * When the change's page had AI orders, forms or deals (00620), one more
+ * line says what AI visits there brought after it against before, with a
+ * link to the Revenue ledger; without them the card is as it was.
  * Every sentence is a template over the nightly job's numbers.
  */
-export function ProofCard({ proof }: { proof: ActionProof }) {
+export function ProofCard({
+  proof,
+  revenue = null,
+}: {
+  proof: ActionProof;
+  /** The change's page's AI orders, forms and deals before and after it; null for none. */
+  revenue?: { via: AiChangeRevenue['via']; change: ChangeRevenue } | null;
+}) {
   const t = useTranslations('actionCenter.proof');
   const tImpact = useTranslations('reports.impact');
   const locale = intlLocaleOf(useLocale());
@@ -133,6 +145,8 @@ export function ProofCard({ proof }: { proof: ActionProof }) {
           <CheckpointStrip marks={row.checkpoints} />
         </div>
       )}
+
+      {revenue && <ProofRevenueLine revenue={revenue} />}
 
       {hint && (hint.key === 'morePrompts' || hint.key === 'fix') ? (
         <p

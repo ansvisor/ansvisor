@@ -1,15 +1,15 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
+keywords: [actions, filters stay in view, scroll the list, went live, mark as live, start measuring, measure my change, when did it go live, proof, proof card, proven, measuring, net effect, did it work, revenue after the change, see in revenue ledger, do it for me, one click agent, ready-made agent, board, board view, kanban, list view, in review, move an action, jira, linear, notion, copy as ticket, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, why no action, finding stays a signal, held as a signal, merged actions, one action per kind of work, fewer actions, start here, open actions, at risk, opportunities]
 synonyms: [did my change work, prove a change worked, do this for me, let an agent handle it, recommendations, issue tracker, create a ticket, project management tool, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
+sources: [docs/guides/action-center.mdx, web/src/components/action-center/went-live-dialog.tsx, web/src/components/action-center/proof-card.tsx, web/src/components/ledger/change-revenue.tsx, web/src/lib/impact/proof.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/action-center/generate.js, server/src/lib/action-center/net-action.js, server/src/lib/action-center/definitions/index.js]
 ---
 
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
@@ -137,6 +137,12 @@ Once an action's change is live, **Proof** leads its **Overview**. It says in on
 When a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.
 
 On the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict.
+
+## Proof: revenue on the changed page
+
+When the change's page had AI orders, forms or deals, **Proof** has one more line: what AI visits to that page brought in the 30 days after the change, or the days so far, against the 30 days before, such as "17 orders (€3,370)". Each kind and each currency is said on its own, never added together. **See in Revenue ledger** opens **AI revenue on changed pages** on **AI Traffic**.
+
+The line says what the visits brought, not what the change earned: the proof is about visibility, and seasons, campaigns and prices move revenue too. Without AI orders, forms or deals on the page, the card is as before.
 
 ## Add an action yourself
 

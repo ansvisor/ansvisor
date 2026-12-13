@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Prompt 建议",
-      "inReports": "在报告中查看"
+      "inReports": "在报告中查看",
+      "revenue": {
+        "line": "修改后的 {days, plural, other {# 天}}内，AI 访问为此页面带来了<b>{after}</b>（前 30 天：{before}）。",
+        "nothing": "无",
+        "link": "在收入台账中查看"
+      }
     },
     "tabs": {
       "playbookDone": "所有步骤已完成",
@@ -16938,6 +16943,27 @@
         "openNote": "进行中交易的金额显示为灰色：它们还不是收入。",
         "capped": "列表显示 {total} 条记录中最新的 {shown} 条。选择更短的时段以查看更早的记录。"
       },
+      "changes": {
+        "title": "已修改页面的 AI 收入",
+        "info": "过去 90 天内上线、且页面有 AI 订单、表单或交易的修改，附带其证据。每一行显示修改上线前 30 天和上线后 30 天（或至今的天数）内，AI 访问为该页面带来的结果。不跟随页面的日期范围。不同货币从不相加，订单也不与交易相加。",
+        "columns": {
+          "change": "修改",
+          "proof": "证据",
+          "before": "前 30 天",
+          "after": "后 30 天"
+        },
+        "orders": "{count, plural, other {# 笔订单}}",
+        "purchases": "{count, plural, other {# 次 GA4 购买}}",
+        "forms": "{count, plural, other {# 份表单}}",
+        "won": "{count, plural, other {赢单 # 笔}}",
+        "open": "{count, plural, other {进行中交易 # 笔}}",
+        "withAmount": "{what}（{amount}）",
+        "none": "无",
+        "daysSoFar": "{count, plural, other {目前第 # 天}}",
+        "confidence": "{level, select, high {高置信度} medium {中置信度} other {低置信度}}",
+        "verdict": "{date} 出结论",
+        "footer": "收入是 AI 访问为已修改页面带来的。差异未必全部来自修改：季节、营销活动和价格也有影响。"
+      },
       "empty": {
         "title": "{range}内没有来自 AI 访问的订单、表单或交易",
         "setupTitle": "填充收入台账：5 种方式，其中 2 种无需代码",
@@ -20702,7 +20728,9 @@
         "revenue": "已修改页面带来的 AI 收入",
         "revenueSub": "{purchases, plural, other {# 次购买}} · {month}：{before}",
         "revenueAbout": "关于 AI 收入",
-        "revenueTip": "本月已修改页面上来自 AI 访问的购买次数和购买收入（来自 Google Analytics）。以您的 Analytics 媒体资源币种显示，未针对其他变更进行调整。"
+        "revenueTip": "本月已修改页面上来自 AI 访问的购买次数和购买收入（来自 Google Analytics）。以您的 Analytics 媒体资源币种显示，未针对其他变更进行调整。",
+        "revenueProof": "{page} 的可见度提升已获证明；{kind, select, deals {AI 赢单交易} other {AI 访问}}{days, plural, =30 {} other {在 # 天内}}带来了 <b>{amount}</b>（前 30 天：{before}）。",
+        "revenueProofTip": "来自收入台账：本月提升获证明的修改中，页面带来 AI 订单最多的一项，比较其上线后 30 天与上线前 30 天。提升已获证明；收入差异仅作展示，因为季节、营销活动和价格也有影响。"
       },
       "method": {
         "baseline": "基准：发布前 14 天",

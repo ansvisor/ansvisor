@@ -425,6 +425,67 @@ describe('ImpactReportView', () => {
     expect($('[data-slot="impact-kpis"]')!.className).toContain('lg:grid-cols-4');
   });
 
+  it('ties a change with proven lift to the AI revenue on its page, beside the 30 days before', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        traffic: {
+          current: 120,
+          previous: 100,
+          pages: 2,
+          revenue: { current: 4210.4, previous: 3100 },
+          purchases: { current: 37, previous: 30 },
+        },
+        proofRevenue: {
+          page: '/gift-guide',
+          kind: 'orders',
+          amount: { currency: 'TRY', amount: 33700, count: 17 },
+          before: 18400,
+          days: 30,
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    expect(card.querySelector('b')?.textContent).toBe('4,210');
+    expect($('[data-slot="impact-revenue-proof"]')?.textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'Visibility rose with proof on /gift-guide; AI brought TRY 33,700 (previous 30 days: TRY 18,400).',
+    );
+    // The sentence takes a row of its own under the three cards.
+    expect(card.className).toContain('sm:col-span-3');
+    expect($('[data-slot="impact-kpis"]')!.className).toContain('sm:grid-cols-3');
+    expect($('[data-slot="impact-kpis"]')!.className).not.toContain('lg:grid-cols-4');
+  });
+
+  it('shows the tie-in without Analytics’ purchases, with the days so far and won deals', async () => {
+    read.mockResolvedValue({
+      ok: true,
+      report: report({
+        proofRevenue: {
+          page: '/pricing',
+          kind: 'deals',
+          amount: { currency: 'USD', amount: 12000, count: 2 },
+          before: 0,
+          days: 12,
+        },
+      }),
+    });
+    await render();
+    const card = $('[data-slot="impact-revenue"]')!;
+    // No Analytics revenue: no number of its own, only the sentence.
+    expect(card.querySelector(':scope > b')).toBeNull();
+    expect($('[data-slot="impact-revenue-proof"]')?.textContent).toBe(
+      'Visibility rose with proof on /pricing; AI-sourced deals won $12,000 in 12 days (previous 30 days: $0).',
+    );
+  });
+
+  it('says no tie-in without a proven change with AI revenue', async () => {
+    read.mockResolvedValue({ ok: true, report: report({ proofRevenue: null }) });
+    await render();
+    expect($('[data-slot="impact-revenue-proof"]')).toBeNull();
+    expect($('[data-slot="impact-revenue"]')).toBeNull();
+  });
+
   it('writes the revenue in the interface language’s number format', async () => {
     read.mockResolvedValue({
       ok: true,

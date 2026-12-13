@@ -18,10 +18,12 @@ const reads = vi.hoisted(() => ({
   getBotConnections: vi.fn(),
   getTrafficSurvey: vi.fn(),
   getLedgerSetup: vi.fn(),
+  getTrafficChangeRevenue: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => ({
   getTrafficAiPipeline: vi.fn(),
   getTrafficBots: vi.fn(),
+  getTrafficChangeRevenue: reads.getTrafficChangeRevenue,
   getTrafficConversions: vi.fn(),
   getTrafficGooglePages: vi.fn(),
   getTrafficGoogleTotals: vi.fn(),
@@ -95,6 +97,13 @@ describe('POST /api/traffic/read', () => {
       data: setup,
     });
     expect(reads.getLedgerSetup).toHaveBeenCalledWith(BRAND);
+  });
+
+  it('reads the revenue on changed pages too (00620), with the brand alone', async () => {
+    const data = { via: 'snippet', asOf: '2026-12-13T00:00:00.000Z', changes: [] };
+    reads.getTrafficChangeRevenue.mockResolvedValue(data);
+    expect(await (await post({ read: 'changeRevenue', args: [BRAND] })).json()).toEqual({ data });
+    expect(reads.getTrafficChangeRevenue).toHaveBeenCalledWith(BRAND);
   });
 
   it('refuses an unknown read, a missing brand, and anyone signed out', async () => {

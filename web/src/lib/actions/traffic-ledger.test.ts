@@ -39,7 +39,8 @@ vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 const { getOrgPlan } = vi.hoisted(() => ({ getOrgPlan: vi.fn() }));
 vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan }));
 
-import { getTrafficLedger, getTrafficVisibility } from './traffic';
+import { getTrafficChangeRevenue, getTrafficLedger, getTrafficVisibility } from './traffic';
+import { rawChangeRevenue } from '@/lib/__fixtures__/ai-ledger-changes';
 
 const ANSWER = {
   entries: [
@@ -248,5 +249,41 @@ describe('getTrafficVisibility', () => {
     await expect(
       getTrafficVisibility('b1', { dateFrom: '2026-10-12', dateTo: '2026-10-18' }),
     ).rejects.toThrow('boom');
+  });
+});
+
+describe('getTrafficChangeRevenue (00620)', () => {
+  it('reads the changes of the last 90 days, the deals with crm_integrations, whatever the range', async () => {
+    getOrgPlan.mockResolvedValue(PLANS.growth);
+    rpc.mockResolvedValue({ data: rawChangeRevenue(), error: null });
+    const data = await getTrafficChangeRevenue('b1');
+    expect(getOrgPlan).toHaveBeenCalledWith('org-1', expect.anything());
+    expect(rpc).toHaveBeenCalledWith('ai_revenue_by_change', {
+      p_brand_id: 'b1',
+      p_shipped_from: '2026-07-20T12:30:00.000Z',
+      p_deals: true,
+      p_limit: 50,
+    });
+    expect(data?.changes.map((c) => c.change.id)).toEqual(['ship-2', 'ship-1', 'ship-3']);
+  });
+
+  it('leaves the deals out on a plan without them', async () => {
+    getOrgPlan.mockResolvedValue(PLANS.starter);
+    rpc.mockResolvedValue({ data: rawChangeRevenue(), error: null });
+    await getTrafficChangeRevenue('b1');
+    expect(rpc).toHaveBeenCalledWith(
+      'ai_revenue_by_change',
+      expect.objectContaining({ p_deals: false }),
+    );
+  });
+
+  it('is null for a brand the person can’t see, and throws on the read’s error', async () => {
+    brandRow.mockResolvedValue({ data: null, error: null });
+    expect(await getTrafficChangeRevenue('b1')).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+    brandRow.mockResolvedValue({ data: { organization_id: 'org-1' }, error: null });
+    getOrgPlan.mockResolvedValue(PLANS.growth);
+    rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
+    await expect(getTrafficChangeRevenue('b1')).rejects.toThrow('boom');
   });
 });

@@ -26,6 +26,7 @@ export const TRAFFIC_READS = [
   'aiPipeline',
   'ledger',
   'ledgerSetup',
+  'changeRevenue',
   'visibility',
   'survey',
   'googleTotals',
@@ -50,6 +51,7 @@ const KEPT_READS = new Set<TrafficRead>([
   'conversions',
   'aiPipeline',
   'ledger',
+  'changeRevenue',
   'visibility',
   'survey',
   'googleTotals',
@@ -100,6 +102,7 @@ export const getTrafficConversions = via<typeof traffic.getTrafficConversions>('
 export const getTrafficAiPipeline = via<typeof traffic.getTrafficAiPipeline>('aiPipeline');
 export const getTrafficLedger = via<typeof traffic.getTrafficLedger>('ledger');
 export const getLedgerSetup = via<typeof ledgerSetup.getLedgerSetup>('ledgerSetup');
+export const getTrafficChangeRevenue = via<typeof traffic.getTrafficChangeRevenue>('changeRevenue');
 export const getTrafficVisibility = via<typeof traffic.getTrafficVisibility>('visibility');
 export const getTrafficGoogleTotals = via<typeof traffic.getTrafficGoogleTotals>('googleTotals');
 export const getTrafficGoogleTrend = via<typeof traffic.getTrafficGoogleTrend>('googleTrend');

@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Promptideeën",
-      "inReports": "Bekijk in Rapporten"
+      "inReports": "Bekijk in Rapporten",
+      "revenue": {
+        "line": "AI-bezoeken aan deze pagina leverden <b>{after}</b> op in de {days, plural, one {# dag} other {# dagen}} na de wijziging (30 dagen ervoor: {before}).",
+        "nothing": "niets",
+        "link": "Bekijk in het omzetboek"
+      }
     },
     "tabs": {
       "playbookDone": "Alle stappen gedaan",
@@ -16990,6 +16995,27 @@
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
         "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."
       },
+      "changes": {
+        "title": "AI-omzet op gewijzigde pagina's",
+        "info": "Wijzigingen van de laatste 90 dagen waarvan de pagina AI-bestellingen, -formulieren of -deals had, elk met het bewijs. Elke rij toont wat AI-bezoeken aan die pagina opleverden in de 30 dagen voordat de wijziging live ging en in de 30 dagen erna (of de dagen tot nu). Het datumbereik van de pagina geldt hier niet. Valuta worden nooit opgeteld, bestellingen nooit bij deals.",
+        "columns": {
+          "change": "Wijziging",
+          "proof": "Bewijs",
+          "before": "30 dagen ervoor",
+          "after": "30 dagen erna"
+        },
+        "orders": "{count, plural, one {# bestelling} other {# bestellingen}}",
+        "purchases": "{count, plural, one {# GA4-aankoop} other {# GA4-aankopen}}",
+        "forms": "{count, plural, one {# formulier} other {# formulieren}}",
+        "won": "{count, plural, one {# gewonnen deal} other {# gewonnen deals}}",
+        "open": "{count, plural, one {# open deal} other {# open deals}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Geen",
+        "daysSoFar": "{count, plural, one {# dag tot nu} other {# dagen tot nu}}",
+        "confidence": "{level, select, high {Hoge betrouwbaarheid} medium {Gemiddelde betrouwbaarheid} other {Lage betrouwbaarheid}}",
+        "verdict": "Oordeel op {date}",
+        "footer": "De omzet is wat AI-bezoeken aan de gewijzigde pagina opleverden. Niet het hele verschil hoeft van de wijziging te komen: seizoen, campagnes en prijzen spelen ook mee."
+      },
       "empty": {
         "title": "Geen bestellingen, formulieren of deals uit AI-bezoeken in {range}",
         "setupTitle": "Vul uw omzetboek: 5 manieren, 2 zonder code",
@@ -20754,7 +20780,9 @@
         "revenue": "AI-omzet via gewijzigde pagina's",
         "revenueSub": "{purchases, plural, one {# aankoop} other {# aankopen}} · {month}: {before}",
         "revenueAbout": "Over AI-omzet",
-        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen."
+        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen.",
+        "revenueProof": "Zichtbaarheid aantoonbaar gestegen op {page}; {kind, select, deals {gewonnen AI-deals leverden} other {AI leverde}} <b>{amount}</b>{days, plural, =30 {} one { in # dag} other { in # dagen}} op (30 dagen ervoor: {before}).",
+        "revenueProofTip": "Uit het omzetboek: de wijziging van de maand met bewezen stijging waarvan de pagina de meeste AI-bestellingen opleverde, in de 30 dagen nadat ze live ging tegenover de 30 dagen ervoor. De stijging is bewezen; het omzetverschil wordt alleen getoond, omdat seizoen, campagnes en prijzen ook meespelen."
       },
       "method": {
         "baseline": "Nulmeting: 14 dagen voor uitvoering",

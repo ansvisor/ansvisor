@@ -7,6 +7,8 @@ import type { Signal } from '@/lib/signals/map';
 import { parseTaskDetails } from '@/lib/action-center/task-details';
 import { promptVolumeEstimate } from '@/lib/volume-estimate';
 import { proofOf } from '@/lib/impact/proof';
+import { parseChangeRevenue } from '@/lib/ai-ledger-changes';
+import { rawChange, rawChangeRevenue, rawWindow } from '@/lib/__fixtures__/ai-ledger-changes';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { RoleContext, type TeamRole } from '@/components/providers/role-provider';
@@ -1175,5 +1177,75 @@ describe('the Proof card (Proof Engine PR 3)', () => {
   it('isn’t there for an action that shipped nothing', async () => {
     await renderDrawer();
     expect(card()).toBeNull();
+  });
+
+  const proven = () =>
+    proof({
+      targets: prompts(12),
+      outcome: 'improved',
+      confidence: 'high',
+      checkpoint: 'd30',
+      metrics: [{ metric: 'visibility', before: 20, after: 30, effect: 7.3 }],
+    });
+  const revenueLine = () =>
+    card()!.querySelector<HTMLElement>('[data-slot="action-proof-revenue"]');
+  const plain = (el: HTMLElement | null) => el?.textContent?.replace(/\u00a0/g, ' ') ?? '';
+
+  it('adds the page’s AI revenue after the change, against before, with a link to the ledger', async () => {
+    const [, change] = parseChangeRevenue(rawChangeRevenue())!.changes;
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proven(),
+      proofRevenue: { via: 'snippet', change },
+    });
+    await renderDrawer();
+    expect(plain(revenueLine())).toBe(
+      'AI visits to this page brought 17 orders (TRY 33,700) in the 30 days after the change (previous 30 days: 9 orders (TRY 18,400)). See in Revenue ledger',
+    );
+    expect(revenueLine()!.querySelector('a')?.getAttribute('href')).toBe(
+      '/dashboard/traffic?tab=conversions#change-revenue-title',
+    );
+  });
+
+  it('says the days so far, and every kind on its own, never summed', async () => {
+    const [change] = parseChangeRevenue({
+      via: 'snippet',
+      as_of: '2026-12-13T12:00:00.000Z',
+      changes: [
+        rawChange({
+          shipped_at: '2026-12-02T00:00:00.000Z',
+          before: rawWindow(),
+          after: rawWindow({
+            orders: 2,
+            revenue: [
+              { currency: 'EUR', count: 1, amount: 400 },
+              { currency: 'USD', count: 1, amount: 150 },
+            ],
+            forms: 3,
+            deals: { won_count: 1, won: [{ currency: 'EUR', count: 1, amount: 9000 }] },
+          }),
+        }),
+      ],
+    })!.changes;
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proven(),
+      proofRevenue: { via: 'snippet', change },
+    });
+    await renderDrawer();
+    expect(plain(revenueLine())).toContain(
+      'brought 2 orders (€400, $150), 3 forms, and 1 won deal (€9,000) in the 12 days after the change (previous 30 days: nothing).',
+    );
+  });
+
+  it('stays as it was without AI orders or deals on the page', async () => {
+    server.getActionDetail.mockResolvedValue({
+      ...emptyDetail,
+      proof: proven(),
+      proofRevenue: null,
+    });
+    await renderDrawer();
+    expect(card()).not.toBeNull();
+    expect(revenueLine()).toBeNull();
   });
 });

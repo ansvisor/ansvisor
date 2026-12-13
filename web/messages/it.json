@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Idee per i prompt",
-      "inReports": "Vedi nei report"
+      "inReports": "Vedi nei report",
+      "revenue": {
+        "line": "Le visite da IA a questa pagina hanno portato <b>{after}</b> {days, plural, one {nel # giorno} other {nei # giorni}} dopo la modifica (30 giorni prima: {before}).",
+        "nothing": "niente",
+        "link": "Vedi nel registro dei ricavi"
+      }
     },
     "tabs": {
       "playbookDone": "Tutti i passaggi completati",
@@ -16999,6 +17004,27 @@
         "openNote": "Gli importi delle trattative aperte sono in grigio: non sono ancora ricavi.",
         "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie."
       },
+      "changes": {
+        "title": "Ricavi da IA sulle pagine modificate",
+        "info": "Modifiche pubblicate negli ultimi 90 giorni la cui pagina ha avuto ordini, moduli o trattative da IA, ciascuna con la sua prova. Ognuna mostra cosa hanno portato le visite da IA a quella pagina nei 30 giorni prima della pubblicazione e nei 30 giorni dopo (o nei giorni trascorsi). Non segue l'intervallo di date della pagina. Le valute non vengono mai sommate, né gli ordini con le trattative.",
+        "columns": {
+          "change": "Modifica",
+          "proof": "Prova",
+          "before": "30 giorni prima",
+          "after": "30 giorni dopo"
+        },
+        "orders": "{count, plural, one {# ordine} other {# ordini}}",
+        "purchases": "{count, plural, one {# acquisto GA4} other {# acquisti GA4}}",
+        "forms": "{count, plural, one {# modulo} other {# moduli}}",
+        "won": "{count, plural, one {# trattativa vinta} other {# trattative vinte}}",
+        "open": "{count, plural, one {# trattativa aperta} other {# trattative aperte}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Nessuno",
+        "daysSoFar": "{count, plural, one {# giorno finora} other {# giorni finora}}",
+        "confidence": "{level, select, high {Confidenza alta} medium {Confidenza media} other {Confidenza bassa}}",
+        "verdict": "Verdetto il {date}",
+        "footer": "I ricavi sono ciò che hanno portato le visite da IA alla pagina modificata. Non tutta la differenza potrebbe derivare dalla modifica: anche stagione, campagne e prezzi incidono."
+      },
       "empty": {
         "title": "Nessun ordine, modulo o trattativa da visite IA in {range}",
         "setupTitle": "Riempi il registro dei ricavi: 5 modi, 2 senza codice",
@@ -20763,7 +20789,9 @@
         "revenue": "Ricavi da IA dalle pagine modificate",
         "revenueSub": "{purchases, plural, one {# acquisto} other {# acquisti}} · {month}: {before}",
         "revenueAbout": "Informazioni sui ricavi da IA",
-        "revenueTip": "Acquisti e ricavi da acquisti delle visite da IA arrivate sulle pagine modificate questo mese, da Google Analytics. Nella valuta della tua proprietà Analytics, senza correzioni per altre modifiche."
+        "revenueTip": "Acquisti e ricavi da acquisti delle visite da IA arrivate sulle pagine modificate questo mese, da Google Analytics. Nella valuta della tua proprietà Analytics, senza correzioni per altre modifiche.",
+        "revenueProof": "Visibilità aumentata con prova su {page}; {kind, select, deals {le trattative da IA vinte hanno portato} other {l'IA ha portato}} <b>{amount}</b>{days, plural, =30 {} one { in # giorno} other { in # giorni}} (30 giorni prima: {before}).",
+        "revenueProofTip": "Dal registro dei ricavi: la modifica del mese con aumento provato la cui pagina ha portato più ordini da IA, nei 30 giorni dopo la pubblicazione rispetto ai 30 giorni prima. L'aumento è provato; la differenza di ricavi è solo mostrata, perché anche stagione, campagne e prezzi incidono."
       },
       "method": {
         "baseline": "Baseline: 14 giorni prima dell'implementazione",

@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Pomysły na prompty",
-      "inReports": "Zobacz w raportach"
+      "inReports": "Zobacz w raportach",
+      "revenue": {
+        "line": "Wizyty z AI na tej stronie przyniosły <b>{after}</b> w ciągu {days, plural, one {# dnia} few {# dni} many {# dni} other {# dnia}} po zmianie (30 dni przed: {before}).",
+        "nothing": "nic",
+        "link": "Zobacz w księdze przychodów"
+      }
     },
     "tabs": {
       "playbookDone": "Wszystkie kroki wykonane",
@@ -16984,6 +16989,27 @@
         "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
         "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."
       },
+      "changes": {
+        "title": "Przychód z AI na zmienionych stronach",
+        "info": "Zmiany opublikowane w ciągu ostatnich 90 dni, których strona miała zamówienia, formularze lub szanse sprzedaży z AI, każda z dowodem. Każda pokazuje, co wizyty z AI na tej stronie przyniosły w 30 dniach przed publikacją zmiany i w 30 dniach po niej (lub w dotychczasowych dniach). Zakres dat strony tu nie obowiązuje. Waluty nigdy nie są sumowane, a zamówienia z szansami sprzedaży.",
+        "columns": {
+          "change": "Zmiana",
+          "proof": "Dowód",
+          "before": "30 dni przed",
+          "after": "30 dni po"
+        },
+        "orders": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
+        "purchases": "{count, plural, one {# zakup w GA4} few {# zakupy w GA4} many {# zakupów w GA4} other {# zakupu w GA4}}",
+        "forms": "{count, plural, one {# formularz} few {# formularze} many {# formularzy} other {# formularza}}",
+        "won": "{count, plural, one {# wygrana szansa} few {# wygrane szanse} many {# wygranych szans} other {# wygranej szansy}}",
+        "open": "{count, plural, one {# otwarta szansa} few {# otwarte szanse} many {# otwartych szans} other {# otwartej szansy}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Brak",
+        "daysSoFar": "{count, plural, one {# dzień do tej pory} few {# dni do tej pory} many {# dni do tej pory} other {# dnia do tej pory}}",
+        "confidence": "{level, select, high {Wysoka pewność} medium {Średnia pewność} other {Niska pewność}}",
+        "verdict": "Werdykt {date}",
+        "footer": "Przychód to to, co przyniosły wizyty z AI na zmienionej stronie. Nie cała różnica musi wynikać ze zmiany: znaczenie mają też sezon, kampanie i ceny."
+      },
       "empty": {
         "title": "Brak zamówień, formularzy i szans sprzedaży z wizyt z AI w okresie: {range}",
         "setupTitle": "Wypełnij księgę przychodów: 5 sposobów, 2 bez kodu",
@@ -20748,7 +20774,9 @@
         "revenue": "Przychód z AI ze zmienionych stron",
         "revenueSub": "{purchases, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupu}} · {month}: {before}",
         "revenueAbout": "O przychodzie z AI",
-        "revenueTip": "Zakupy i przychód z zakupów z wizyt z AI, które trafiły na strony zmienione w tym miesiącu, według Google Analytics. W walucie Twojej usługi Analytics, bez korekty o inne zmiany."
+        "revenueTip": "Zakupy i przychód z zakupów z wizyt z AI, które trafiły na strony zmienione w tym miesiącu, według Google Analytics. W walucie Twojej usługi Analytics, bez korekty o inne zmiany.",
+        "revenueProof": "Widoczność wzrosła z dowodem na {page}; {kind, select, deals {wygrane szanse z AI przyniosły} other {AI przyniosła}} <b>{amount}</b>{days, plural, =30 {} one { w # dzień} few { w # dni} many { w # dni} other { w # dnia}} (30 dni przed: {before}).",
+        "revenueProofTip": "Z księgi przychodów: zmiana miesiąca z udowodnionym wzrostem, której strona przyniosła najwięcej zamówień z AI, w 30 dniach po publikacji wobec 30 dni przed. Wzrost jest udowodniony; różnica w przychodzie jest tylko pokazana, bo znaczenie mają też sezon, kampanie i ceny."
       },
       "method": {
         "baseline": "Linia bazowa: 14 dni przed wdrożeniem",
