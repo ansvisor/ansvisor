@@ -16954,6 +16954,29 @@
         "topic": "主题"
       }
     },
+    "survey": {
+      "title": "调查结果",
+      "infoLabel": "关于调查",
+      "info": "您的网站在订单或表单提交后发出的感谢调查“您是如何了解到我们的？”的回答。",
+      "noClickInfo": "无点击：他们选择了 AI 助手，但其浏览器在您的网站上没有来自 AI 的访问。",
+      "answers": "{count, plural, other {# 条回答}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> 选择了 AI 助手（{count, plural, other {# 人}}）。",
+      "noClickLine": "{count, plural, =0 {全部来自 AI 访问。} other {其中 <b>#</b> 人未经点击而来。}}",
+      "noAi": "此期间没有人选择 AI 助手。",
+      "empty": "此期间暂无回答。卡片会在订单或表单提交后显示在您的网站上。",
+      "failed": "无法加载调查回答。",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "社交媒体",
+        "recommendation": "他人推荐",
+        "other": "其他"
+      }
+    },
     "pageOpportunities": {
       "rank": "按{by}排名",
       "minutes": "{minutes} 分钟",
@@ -23866,6 +23889,17 @@
           "always": "无需等待：我们自有的横幅已涵盖",
           "waitHint": "在您的网站确认访客同意之前，不会保留任何 ID，也不会发送任何历程。AI 访问本身仍会照常统计。",
           "alwaysHint": "仅当您的 Cookie 横幅已征得分析存储同意，或在无需同意的地区使用此选项。"
+        },
+        "survey": {
+          "label": "感谢调查",
+          "infoLabel": "关于感谢调查",
+          "help": "在订单或表单提交后，您网站上的一张小卡片会询问“您是如何了解到我们的？”。它能显示无需点击就为您带来客户的 AI。",
+          "details": "以您网站的语言询问每位访客，每个浏览器每 90 天一次。回答显示在 AI 流量分析中。",
+          "retag": "要使用调查，请重新复制下方的代码标签：它现在包含 data-s=\"1\"。",
+          "infoShopify": "Shopify 结账中的订单不会显示卡片：Shopify 像素独立于您商店的页面运行。",
+          "infoPrivacy": "卡片不会提及 Ansvisor。只保存回答、浏览器是否来自 AI 助手、目标、金额和页面：绝不保存姓名、邮箱、IP 或表单内容。",
+          "on": "调查已开启。重新复制下方的代码标签后，将在下一次订单或表单提交后显示。",
+          "off": "调查已关闭。请重新复制下方的代码标签：在此之前，代码片段会在每次转化后继续询问。"
         },
         "steps": {
           "tag": "使用此代码标签",

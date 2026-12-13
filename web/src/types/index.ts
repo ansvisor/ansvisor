@@ -37,6 +37,8 @@ export interface Brand {
   conversionsEnabled?: boolean;
   /** 'wait' keeps the snippet's visitor id only after the site's consent, 'always' at once. */
   conversionsConsent?: 'wait' | 'always';
+  /** The thank-you survey after a conversion (00613); off by default, asked only with conversions on. */
+  surveyEnabled?: boolean;
   isActive: boolean;
   /**
    * The workspace's demo brand: sample data in the real tables, shown as the

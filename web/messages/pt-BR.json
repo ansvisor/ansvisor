@@ -17011,6 +17011,29 @@
         "topic": "Tópico"
       }
     },
+    "survey": {
+      "title": "Segundo a pesquisa",
+      "infoLabel": "Sobre a pesquisa",
+      "info": "Respostas à pesquisa de agradecimento que seu site faz após um pedido ou formulário: “Como você nos conheceu?”",
+      "noClickInfo": "Sem clique: citaram um assistente de IA, mas o navegador delas não tem nenhuma visita vinda de IA no seu site.",
+      "answers": "{count, plural, one {# resposta} other {# respostas}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> citaram um assistente de IA ({count, plural, one {# pessoa} other {# pessoas}}).",
+      "noClickLine": "{count, plural, =0 {Todas vieram de uma visita de IA.} other {<b>#</b> delas vieram sem clique.}}",
+      "noAi": "Ninguém citou um assistente de IA neste período.",
+      "empty": "Ainda não há respostas neste período. O cartão aparece no seu site após um pedido ou formulário.",
+      "failed": "Não foi possível carregar as respostas da pesquisa.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Redes sociais",
+        "recommendation": "Indicação",
+        "other": "Outro"
+      }
+    },
     "pageOpportunities": {
       "rank": "Classificar {by}",
       "minutes": "{minutes} min",
@@ -23923,6 +23946,17 @@
           "always": "Não aguardar: nosso próprio banner cobre isso",
           "waitHint": "Nenhum id é retido e nenhuma jornada é enviada até que seu site indique que o visitante concordou. As visitas de IA continuam sendo contabilizadas normalmente.",
           "alwaysHint": "Use isso apenas se o seu banner de cookies já solicitar armazenamento analítico, ou onde o consentimento não for necessário."
+        },
+        "survey": {
+          "label": "Pesquisa de agradecimento",
+          "infoLabel": "Sobre a pesquisa de agradecimento",
+          "help": "Após um pedido ou formulário, um pequeno cartão no seu site pergunta “Como você nos conheceu?”. Ele mostra a IA que envia pessoas sem um clique.",
+          "details": "Feita no idioma do seu site, a todo visitante, uma vez a cada 90 dias por navegador. As respostas aparecem em Análise de tráfego de IA.",
+          "retag": "Para a pesquisa, copie de novo a tag abaixo: agora ela inclui data-s=\"1\".",
+          "infoShopify": "Pedidos no checkout da Shopify não mostram o cartão: o pixel da Shopify roda separado das páginas da sua loja.",
+          "infoPrivacy": "O cartão não menciona a Ansvisor. Só ficam salvos a resposta, se o navegador veio de um assistente de IA, a meta, o valor e a página: nunca um nome, um e-mail, um IP ou o que um formulário dizia.",
+          "on": "A pesquisa está ativada. Copie de novo a tag abaixo, e ela aparece após o próximo pedido ou formulário.",
+          "off": "A pesquisa está desativada. Copie de novo a tag abaixo: até lá, o script continua perguntando após cada conversão."
         },
         "steps": {
           "tag": "Use esta tag",

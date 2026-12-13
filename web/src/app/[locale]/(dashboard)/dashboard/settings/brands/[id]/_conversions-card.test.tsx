@@ -165,6 +165,14 @@ describe('ConversionsCard', () => {
     expect(container.textContent).toContain('When the visitor refuses');
   });
 
+  it('gives the tag data-s="1" only while the thank-you survey is on (00613)', async () => {
+    await render({ conversionsEnabled: true });
+    expect(codes()[0]).not.toContain('data-s');
+    await render({ conversionsEnabled: true, surveyEnabled: true });
+    expect(codes()[0]).toContain('data-c="1" data-s="1" data-consent="wait"');
+    expect(container.textContent).toContain('For the survey, copy the tag below again');
+  });
+
   it('turns the consent mode back when it couldn’t save it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     updateBrand.mockRejectedValue(new Error('offline'));

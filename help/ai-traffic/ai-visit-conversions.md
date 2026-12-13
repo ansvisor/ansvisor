@@ -1,8 +1,8 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events]
-synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger]
+keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey]
+synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey]
 plan: all
 updated: 2026-12-13
 last_checked: 2026-12-13
@@ -75,6 +75,14 @@ Filter it by kind and AI source, or search it. Its Excel and CSV buttons export 
 With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
 
 They're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them.
+
+## Thank-you survey
+
+Visitors an AI assistant sent without a click don't look like AI. To see them, tick **Thank-you survey** under **Conversions from AI visits**, then copy the tag under **Use this tag** again: the survey needs its data-s="1". After an order or a form, a small card asks "How did you hear about us?" in the page's language, at most once in 90 days per browser. Visitors can skip or close it; it doesn't name Ansvisor.
+
+**Revenue ledger** ends with **By the survey**: each answer's share, how many named an AI assistant, and how many of those came without a click.
+
+Only the answer, the conversion's goal, value and page, and whether the visitor came from AI are kept: never a name, an email, an IP address or what a form said. Shopify pixel orders get no card. Admins and managers turn the survey on; it's off by default.
 
 ## Ask Chat
 

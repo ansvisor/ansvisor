@@ -17,6 +17,8 @@ export const SKIPPED = {
   pulse_settings:
     'Pulse e-mail settings: a demo brand is never mailed; its settings show the defaults.',
   ai_traffic_digests: 'Weekly AI traffic e-mails sent: never for a demo brand.',
+  ai_survey_answers:
+    "Thank-you survey answers (00613) come only from a site's own visitors once the brand turns the survey on, which a demo brand never does: AI Traffic's survey card stays hidden without answers.",
   suggestion_relevance_usage:
     'AI spend on suggestion relevance: nothing is spent for a demo brand.',
   visibility_lost_month_snapshots:
