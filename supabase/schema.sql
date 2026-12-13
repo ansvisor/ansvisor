@@ -81836,14 +81836,14 @@ declare
   v_cap constant integer := 20000;
   v_count integer;
 begin
+  -- can_access_brand: the brand is the caller's organization's and theirs to
+  -- see; then the caller's role.
   if auth.uid() is null
     or not public.can_access_brand(p_brand_id)
     or not exists (
       select 1
-      from public.brands b
-      join public.profiles p on p.organization_id = b.organization_id
-      where b.id = p_brand_id
-        and p.id = auth.uid()
+      from public.profiles p
+      where p.id = auth.uid()
         and p.role in ('admin', 'manager')
     )
   then
