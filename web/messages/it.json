@@ -16117,6 +16117,7 @@
         "trend": "Trend",
         "platforms": "Piattaforme",
         "pages": "Pagine di destinazione principali",
+        "ledger": "Registro dei ricavi",
         "convertingPages": "Pagine con più conversioni",
         "buyerAnswers": "Risposte che portano acquirenti",
         "pageStatus": "Pagine per stato",
@@ -16193,7 +16194,14 @@
         "redirectType": "Tipo di reindirizzamento",
         "redirectReason": "Perché questa pagina",
         "lastVisit": "Ultima visita (UTC)",
-        "landingStatus": "Cosa ha ricevuto il visitatore"
+        "landingStatus": "Cosa ha ricevuto il visitatore",
+        "record": "Registrazione",
+        "goal": "Obiettivo o modulo",
+        "amount": "Importo",
+        "recordSource": "Origine",
+        "action": "Azione",
+        "shippedChange": "Modifica sulla pagina",
+        "proof": "Prova"
       },
       "metrics": {
         "visits": "Visite generate dall'IA",
@@ -16229,7 +16237,12 @@
         "noUncrawled": "Tutte le pagine citate sono state lette da un bot di ricerca IA negli ultimi 30 giorni",
         "uncrawledMore": "{count, plural, one {# altra pagina non elencata} other {# altre pagine non elencate}}",
         "noBrokenLinks": "Nessun visitatore IA è atterrato su una pagina mancante in questo intervallo",
-        "partOfPlatform": "Parte delle visite di {platform}, non aggiunta ad esse"
+        "partOfPlatform": "Parte delle visite di {platform}, non aggiunta ad esse",
+        "noLedger": "Nessun ordine, modulo o trattativa da visite IA in questo periodo",
+        "ledgerCapped": "Solo le {shown, number} registrazioni più recenti su {total, number}",
+        "proven": "Provato, {effect} pt",
+        "measuring": "In misurazione",
+        "noMeaningfulChange": "Nessuna variazione significativa"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16283,6 +16296,23 @@
         "parent": "La pagina di livello superiore",
         "home": "Home page",
         "query": "Gli indirizzi mancanti hanno una query: nessun reindirizzamento suggerito"
+      },
+      "ledgerKinds": {
+        "order": "Ordine",
+        "form": "Modulo",
+        "deal": "Trattativa",
+        "ga_day": "Giorno di Google Analytics"
+      },
+      "ledgerStatuses": {
+        "won": "Vinta",
+        "open": "Aperta",
+        "lost": "Persa"
+      },
+      "ledgerSources": {
+        "shopify": "Pixel Shopify",
+        "snippet": "Snippet di monitoraggio",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16842,6 +16872,115 @@
         "failed": "Impossibile caricare la pipeline generata dall'IA."
       }
     },
+    "ledger": {
+      "title": "Registro dei ricavi",
+      "failed": "Impossibile caricare il registro dei ricavi.",
+      "summary": {
+        "label": "Cosa hanno portato i visitatori IA",
+        "orders": "I visitatori IA hanno effettuato <b>{count, plural, one {# ordine} other {# ordini}}</b>",
+        "purchases": "Google Analytics ha contato <b>{count, plural, one {# acquisto} other {# acquisti}}</b> da visite IA",
+        "revenue": "<b>{amount}</b> di ricavi",
+        "revenueMore": "<b>{amount}</b> di ricavi, più {count, plural, one {# altra valuta} other {# altre valute}}",
+        "change": "<b>{change}</b> rispetto al periodo precedente",
+        "forms": "<b>{count, plural, one {# modulo inviato} other {# moduli inviati}}</b>",
+        "won": "<b>{count, plural, one {# trattativa vinta} other {# trattative vinte}}</b>",
+        "wonMoney": "<b>{count, plural, one {# trattativa vinta} other {# trattative vinte}}</b> ({amount})",
+        "topPage": "Più ricavi da <b>{page}</b>",
+        "askWhyText": "Perché sono cambiati i nostri ordini e i ricavi dalle visite IA? {summary}"
+      },
+      "kpis": {
+        "orders": "Ordini IA",
+        "ordersTip": "Ordini e prenotazioni attribuiti all'assistente IA che ha inviato per primo il visitatore, dallo snippet di monitoraggio e dal pixel Shopify, ogni valuta a sé. Se non hanno contato alcun ordine con un valore, al loro posto gli acquisti delle sessioni IA di Google Analytics, nella valuta della proprietà.",
+        "ordersCount": "{count, plural, one {# ordine} other {# ordini}}",
+        "purchasesCount": "{count, plural, one {# acquisto} other {# acquisti}}",
+        "alsoIn": "anche {amounts}",
+        "noOrders": "Nessun ordine in questo periodo",
+        "forms": "Moduli",
+        "formsTip": "Iscrizioni, richieste di demo, newsletter e altri moduli inviati da visitatori arrivati da un assistente IA, contati dallo snippet di monitoraggio. La variazione è rispetto al periodo precedente.",
+        "noForms": "Nessun modulo in questo periodo",
+        "deals": "Trattative di vendita",
+        "dealsTip": "Trattative HubSpot di contatti arrivati prima da una risposta IA: quelle vinte per data di chiusura, quelle aperte create nel periodo e ancora aperte. Mai sommate agli ordini.",
+        "dealsSub": "{won} vinte · {open} aperte",
+        "dealsOpenSub": "{won} vinte · {open} aperte ({amount})",
+        "noDeals": "Nessuna trattativa in questo periodo",
+        "locked": "Incluso con {plan}",
+        "upgrade": "Effettua l'upgrade",
+        "askAdmin": "Chiedi a un Amministratore di effettuare l'upgrade",
+        "hubspotOff": "HubSpot non è collegato",
+        "connect": "Collega HubSpot"
+      },
+      "sources": {
+        "shopify": "Pixel Shopify",
+        "snippet": "Snippet di monitoraggio",
+        "shopifyAndSnippet": "Pixel Shopify e snippet di monitoraggio",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "Dalla visibilità ai ricavi",
+        "visibility": "Visibilità",
+        "visibilitySub": "Punteggio di visibilità IA, come in Visibilità",
+        "visibilityChange": "{change} rispetto al periodo precedente",
+        "visits": "Visite IA",
+        "conversions": "Ordini + moduli",
+        "conversionsSub": "{share} delle visite IA",
+        "revenue": "Ricavi dagli ordini",
+        "perVisit": "{amount} per visita IA"
+      },
+      "table": {
+        "title": "Registro",
+        "info": "Ordini e moduli arrivano dallo snippet di monitoraggio e dal pixel Shopify, le trattative da HubSpot. Un ordine conta una volta: gli acquisti di Google Analytics compaiono, per giorno e piattaforma IA, solo quando lo snippet non ha contato alcun ordine con un valore nel periodo. Le valute non vengono mai sommate, né gli ordini alle trattative. Modifica: l'ultima modifica pubblicata sulla pagina prima della registrazione.",
+        "search": "Cerca pagine o registrazioni",
+        "allSources": "Tutte le fonti IA",
+        "kinds": {
+          "all": "Tutto",
+          "order": "Ordini",
+          "form": "Moduli",
+          "deal": "Trattative"
+        },
+        "columns": {
+          "date": "Data",
+          "record": "Registrazione",
+          "aiSource": "Fonte IA",
+          "landing": "Pagina di arrivo",
+          "amount": "Importo",
+          "source": "Origine",
+          "change": "Modifica"
+        },
+        "record": {
+          "order": "Ordine",
+          "booking": "Prenotazione",
+          "form": "Modulo · {name}",
+          "deal": "Trattativa · {status, select, won {vinta} open {aperta} lost {persa} other {sconosciuta}}",
+          "gaDay": "GA4 · {count, plural, one {# acquisto} other {# acquisti}}",
+          "goals": {
+            "signup": "iscrizione",
+            "demo": "richiesta di demo",
+            "newsletter": "newsletter",
+            "custom": "altro"
+          }
+        },
+        "changeHint": "L'ultima modifica pubblicata su questa pagina prima della registrazione: {title} ({date})",
+        "noChange": "Nessuna variazione significativa",
+        "noMatch": "Nessuna registrazione corrisponde a questi filtri.",
+        "openNote": "Gli importi delle trattative aperte sono in grigio: non sono ancora ricavi.",
+        "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie."
+      },
+      "empty": {
+        "title": "Nessun ordine, modulo o trattativa da visite IA in {range}",
+        "body": "Il registro elenca ciò che portano i visitatori arrivati da assistenti IA, da queste fonti:",
+        "conversionsOn": "Le conversioni dalle visite IA sono attive: ordini e moduli compaiono qui man mano che lo snippet di monitoraggio e il pixel Shopify li contano.",
+        "conversionsOff": "Le conversioni dalle visite IA sono disattivate: attivale per contare ordini e moduli.",
+        "turnOn": "Attiva nelle impostazioni del brand",
+        "askManager": "Amministratori e manager le attivano nelle impostazioni del brand.",
+        "gaOn": "Google Analytics è collegato: i suoi acquisti dalle sessioni IA compaiono per giorno quando lo snippet di monitoraggio non conta alcun ordine con un valore.",
+        "gaOff": "Google Analytics non è pronto per questo brand: i suoi acquisti dalle sessioni IA compariranno quando lo sarà.",
+        "hubspotOn": "HubSpot è collegato: le trattative dei visitatori IA compaiono man mano che vengono create e vinte.",
+        "hubspotOff": "HubSpot non è collegato: le trattative dei visitatori IA compariranno una volta collegato.",
+        "hubspotLocked": "Le trattative HubSpot sono incluse con {plan}.",
+        "connectHubspot": "Collega HubSpot"
+      }
+    },
     "conversions": {
       "title": "Dove convertono i visitatori dell'IA",
       "rankedByKeyEvents": "Ordinati per eventi chiave dalle visite IA",
@@ -17037,7 +17176,7 @@
       "label": "Traffico IA",
       "overview": "Panoramica",
       "pages": "Pagine",
-      "conversions": "Conversioni",
+      "conversions": "Registro dei ricavi",
       "google": "Ricerca Google",
       "bots": "Bot IA",
       "visits": "Visite"

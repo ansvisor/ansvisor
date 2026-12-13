@@ -23,6 +23,8 @@ import { getPlatformName } from '@/lib/traffic-platforms';
 
 /** The records the tab reads at most: it lists and pages these; the counts cover every one. */
 export const LEDGER_LIMIT = 500;
+/** The records an export reads at most: the function's own cap. */
+export const LEDGER_EXPORT_LIMIT = 2000;
 
 export const LEDGER_KINDS = ['order', 'form', 'deal', 'ga_day'] as const;
 /** An order or a form (the snippet, the pixel), a HubSpot deal, or Analytics' purchases of a day. */
@@ -458,4 +460,18 @@ export function changeProofTag(change: LedgerChange | null): ProofTag | null {
     confidence: change.confidence,
     metrics: change.effect === null ? [] : [{ effect: change.effect }],
   });
+}
+
+/** A ledger row's tag: the Actions list's, or the ledger's own "No meaningful change". */
+export type LedgerProofTag = ProofTag | { kind: 'noChange' };
+
+/**
+ * The tag the ledger's Change column shows (the owner's mockup of 12 Dec):
+ * Proven or Measuring as the Actions list tags them, and No meaningful
+ * change for a change measured without one, which the list leaves untagged.
+ * None for a decline or a change that couldn't be measured, as there.
+ */
+export function ledgerProofTag(change: LedgerChange | null): LedgerProofTag | null {
+  if (change?.outcome === 'no_meaningful_change') return { kind: 'noChange' };
+  return changeProofTag(change);
 }

@@ -16107,6 +16107,7 @@
         "trend": "推移",
         "platforms": "プラットフォーム",
         "pages": "上位のランディングページ",
+        "ledger": "収益台帳",
         "convertingPages": "コンバージョン上位のページ",
         "buyerAnswers": "購入者をもたらす回答",
         "pageStatus": "ステータス別ページ",
@@ -16183,7 +16184,14 @@
         "redirectType": "リダイレクト種別",
         "redirectReason": "対象の理由",
         "lastVisit": "最終アクセス日時 (UTC)",
-        "landingStatus": "ビジターの受信ステータス"
+        "landingStatus": "ビジターの受信ステータス",
+        "record": "記録",
+        "goal": "目標またはフォーム",
+        "amount": "金額",
+        "recordSource": "ソース",
+        "action": "アクション",
+        "shippedChange": "ページの変更",
+        "proof": "実証"
       },
       "metrics": {
         "visits": "AI経由の訪問数",
@@ -16219,7 +16227,12 @@
         "noUncrawled": "引用されたすべてのページは、過去30日間にAI検索ボットによって読み取られました",
         "uncrawledMore": "{count, plural, other {他に#件のページがリストされていません}}",
         "noBrokenLinks": "この期間中にAI訪問者が存在しないページにアクセスした記録はありません",
-        "partOfPlatform": "{platform}の訪問数の一部であり、追加されたものではありません"
+        "partOfPlatform": "{platform}の訪問数の一部であり、追加されたものではありません",
+        "noLedger": "この期間にAI経由の訪問からの注文、フォーム、案件はありません",
+        "ledgerCapped": "{total, number}件中、新しい{shown, number}件のみ",
+        "proven": "実証済み、{effect} pt",
+        "measuring": "計測中",
+        "noMeaningfulChange": "有意な変化なし"
       },
       "surfaceNames": {
         "shopping": "{platform} ショッピング"
@@ -16273,6 +16286,23 @@
         "parent": "上の階層のページ",
         "home": "ホームページ",
         "query": "見つからないアドレスにクエリが含まれているため、リダイレクトは提案されません"
+      },
+      "ledgerKinds": {
+        "order": "注文",
+        "form": "フォーム",
+        "deal": "案件",
+        "ga_day": "Google Analyticsの日別"
+      },
+      "ledgerStatuses": {
+        "won": "成約",
+        "open": "進行中",
+        "lost": "失注"
+      },
+      "ledgerSources": {
+        "shopify": "Shopifyピクセル",
+        "snippet": "トラッキングスニペット",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16832,6 +16862,115 @@
         "failed": "AI起点のパイプラインを読み込めませんでした。"
       }
     },
+    "ledger": {
+      "title": "収益台帳",
+      "failed": "収益台帳を読み込めませんでした。",
+      "summary": {
+        "label": "AI経由の訪問者がもたらしたもの",
+        "orders": "AI経由の訪問者が<b>{count, plural, other {#件の注文}}</b>",
+        "purchases": "Google AnalyticsがAI経由の訪問から<b>{count, plural, other {#件の購入}}</b>を計測",
+        "revenue": "収益<b>{amount}</b>",
+        "revenueMore": "収益<b>{amount}</b>、ほかに{count, plural, other {#通貨}}",
+        "change": "前の期間比<b>{change}</b>",
+        "forms": "<b>{count, plural, other {#件のフォーム}}</b>送信",
+        "won": "<b>{count, plural, other {#件の案件}}を成約</b>",
+        "wonMoney": "<b>{count, plural, other {#件の案件}}を成約</b>（{amount}）",
+        "topPage": "最も収益の多いページ<b>{page}</b>",
+        "askWhyText": "AI経由の訪問からの注文と収益が変化した理由は？ {summary}"
+      },
+      "kpis": {
+        "orders": "AI経由の注文",
+        "ordersTip": "訪問者を最初に送ったAIアシスタントに帰属する注文と予約。トラッキングスニペットとShopifyピクセルから、通貨ごとに別々に集計します。金額付きの注文が1件もない場合は、代わりにGoogle AnalyticsのAIセッションでの購入を、プロパティの通貨で表示します。",
+        "ordersCount": "{count, plural, other {#件の注文}}",
+        "purchasesCount": "{count, plural, other {#件の購入}}",
+        "alsoIn": "ほかに{amounts}",
+        "noOrders": "この期間の注文はありません",
+        "forms": "フォーム",
+        "formsTip": "AIアシスタントから来た訪問者が送信した登録、デモ依頼、ニュースレターなどのフォーム。トラッキングスニペットが計測します。変化は前の期間との比較です。",
+        "noForms": "この期間のフォームはありません",
+        "deals": "商談",
+        "dealsTip": "最初にAIの回答から来たコンタクトのHubSpot案件。成約案件はクローズ日で、進行中の案件は期間内に作成されまだ進行中のものです。注文には加算しません。",
+        "dealsSub": "成約{won}件・進行中{open}件",
+        "dealsOpenSub": "成約{won}件・進行中{open}件（{amount}）",
+        "noDeals": "この期間の案件はありません",
+        "locked": "{plan}で利用可能",
+        "upgrade": "アップグレード",
+        "askAdmin": "管理者にアップグレードを依頼してください",
+        "hubspotOff": "HubSpotが接続されていません",
+        "connect": "HubSpotを接続"
+      },
+      "sources": {
+        "shopify": "Shopifyピクセル",
+        "snippet": "トラッキングスニペット",
+        "shopifyAndSnippet": "Shopifyピクセルとトラッキングスニペット",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "可視性から収益へ",
+        "visibility": "可視性",
+        "visibilitySub": "AI可視性スコア（可視性ページと同じ）",
+        "visibilityChange": "前の期間比{change}",
+        "visits": "AI経由の訪問",
+        "conversions": "注文＋フォーム",
+        "conversionsSub": "AI経由の訪問の{share}",
+        "revenue": "注文収益",
+        "perVisit": "AI経由の訪問1件あたり{amount}"
+      },
+      "table": {
+        "title": "台帳",
+        "info": "注文とフォームはトラッキングスニペットとShopifyピクセルから、案件はHubSpotから取得します。注文は1回だけ数えます。Google Analyticsの購入は、期間内にスニペットが金額付きの注文を1件も計測しなかった場合にのみ、日別・AIプラットフォーム別に表示されます。通貨は合算せず、注文と案件も合算しません。変更：記録より前にそのページで公開された最後の変更です。",
+        "search": "ページや記録を検索",
+        "allSources": "すべてのAIソース",
+        "kinds": {
+          "all": "すべて",
+          "order": "注文",
+          "form": "フォーム",
+          "deal": "案件"
+        },
+        "columns": {
+          "date": "日付",
+          "record": "記録",
+          "aiSource": "AIソース",
+          "landing": "ランディングページ",
+          "amount": "金額",
+          "source": "ソース",
+          "change": "変更"
+        },
+        "record": {
+          "order": "注文",
+          "booking": "予約",
+          "form": "フォーム・{name}",
+          "deal": "案件・{status, select, won {成約} open {進行中} lost {失注} other {不明}}",
+          "gaDay": "GA4・{count, plural, other {#件の購入}}",
+          "goals": {
+            "signup": "登録",
+            "demo": "デモ依頼",
+            "newsletter": "ニュースレター",
+            "custom": "その他"
+          }
+        },
+        "changeHint": "記録より前にこのページで公開された最後の変更：{title}（{date}）",
+        "noChange": "有意な変化なし",
+        "noMatch": "この条件に一致する記録はありません。",
+        "openNote": "進行中の案件の金額はグレー表示です。まだ収益ではありません。",
+        "capped": "一覧には{total}件中、新しい{shown}件を表示しています。古い記録を見るには期間を短くしてください。"
+      },
+      "empty": {
+        "title": "{range}にAI経由の訪問からの注文、フォーム、案件はありません",
+        "body": "台帳には、AIアシスタントから来た訪問者がもたらしたものを次のソースから一覧表示します：",
+        "conversionsOn": "AI経由の訪問のコンバージョン計測はオンです。トラッキングスニペットとShopifyピクセルが計測すると、注文とフォームがここに表示されます。",
+        "conversionsOff": "AI経由の訪問のコンバージョン計測はオフです。注文とフォームを数えるにはオンにしてください。",
+        "turnOn": "ブランド設定でオンにする",
+        "askManager": "管理者とマネージャーがブランド設定でオンにします。",
+        "gaOn": "Google Analyticsは接続済みです。トラッキングスニペットが金額付きの注文を計測していない場合、AIセッションでの購入が日別に表示されます。",
+        "gaOff": "Google Analyticsはこのブランドでまだ準備ができていません。準備ができるとAIセッションでの購入が表示されます。",
+        "hubspotOn": "HubSpotは接続済みです。AI経由の訪問者の案件は、作成・成約されると表示されます。",
+        "hubspotOff": "HubSpotが接続されていません。接続すると、AI経由の訪問者の案件が表示されます。",
+        "hubspotLocked": "HubSpotの案件は{plan}で利用できます。",
+        "connectHubspot": "HubSpotを接続"
+      }
+    },
     "conversions": {
       "title": "AI訪問者のコンバージョン発生場所",
       "rankedByKeyEvents": "AI訪問によるキーイベント順",
@@ -17027,7 +17166,7 @@
       "label": "AIトラフィック",
       "overview": "概要",
       "pages": "ページ",
-      "conversions": "コンバージョン",
+      "conversions": "収益台帳",
       "google": "Google Search",
       "bots": "AIボット",
       "visits": "訪問"

@@ -16108,6 +16108,7 @@
         "trend": "Trend",
         "platforms": "Platforms",
         "pages": "Beste bestemmingspagina's",
+        "ledger": "Omzetboek",
         "convertingPages": "Best converterende pagina's",
         "buyerAnswers": "Antwoorden die kopers opleveren",
         "pageStatus": "Pagina's op status",
@@ -16184,7 +16185,14 @@
         "redirectType": "Type omleiding",
         "redirectReason": "Waarom deze pagina",
         "lastVisit": "Laatste bezoek (UTC)",
-        "landingStatus": "Wat de bezoeker te zien kreeg"
+        "landingStatus": "Wat de bezoeker te zien kreeg",
+        "record": "Registratie",
+        "goal": "Doel of formulier",
+        "amount": "Bedrag",
+        "recordSource": "Bron",
+        "action": "Actie",
+        "shippedChange": "Wijziging op de pagina",
+        "proof": "Bewijs"
       },
       "metrics": {
         "visits": "Bezoeken via AI",
@@ -16220,7 +16228,12 @@
         "noUncrawled": "Elke geciteerde pagina is in de afgelopen 30 dagen gelezen door een AI-zoekbot",
         "uncrawledMore": "{count, plural, one {Nog # pagina niet vermeld} other {Nog # pagina's niet vermeld}}",
         "noBrokenLinks": "Geen enkele AI-bezoeker is in dit bereik op een ontbrekende pagina terechtgekomen",
-        "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld"
+        "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld",
+        "noLedger": "Geen bestellingen, formulieren of deals uit AI-bezoeken in deze periode",
+        "ledgerCapped": "Alleen de nieuwste {shown, number} van {total, number} registraties",
+        "proven": "Bewezen, {effect} ptn",
+        "measuring": "Wordt gemeten",
+        "noMeaningfulChange": "Geen noemenswaardige verandering"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -16274,6 +16287,23 @@
         "parent": "De bovenliggende pagina",
         "home": "Startpagina",
         "query": "Ontbrekende adressen bevatten een query: geen omleiding voorgesteld"
+      },
+      "ledgerKinds": {
+        "order": "Bestelling",
+        "form": "Formulier",
+        "deal": "Deal",
+        "ga_day": "Google Analytics-dag"
+      },
+      "ledgerStatuses": {
+        "won": "Gewonnen",
+        "open": "Open",
+        "lost": "Verloren"
+      },
+      "ledgerSources": {
+        "shopify": "Shopify-pixel",
+        "snippet": "Trackingsnippet",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16833,6 +16863,115 @@
         "failed": "Kon de pipeline via AI niet laden."
       }
     },
+    "ledger": {
+      "title": "Omzetboek",
+      "failed": "Het omzetboek kon niet worden geladen.",
+      "summary": {
+        "label": "Wat AI-bezoekers opleverden",
+        "orders": "AI-bezoekers plaatsten <b>{count, plural, one {# bestelling} other {# bestellingen}}</b>",
+        "purchases": "Google Analytics telde <b>{count, plural, one {# aankoop} other {# aankopen}}</b> uit AI-bezoeken",
+        "revenue": "<b>{amount}</b> omzet",
+        "revenueMore": "<b>{amount}</b> omzet, plus {count, plural, one {# andere valuta} other {# andere valuta’s}}",
+        "change": "<b>{change}</b> ten opzichte van de periode ervoor",
+        "forms": "<b>{count, plural, one {# formulier} other {# formulieren}}</b> verstuurd",
+        "won": "<b>{count, plural, one {# deal} other {# deals}} gewonnen</b>",
+        "wonMoney": "<b>{count, plural, one {# deal} other {# deals}} gewonnen</b> ({amount})",
+        "topPage": "Meeste omzet via <b>{page}</b>",
+        "askWhyText": "Waarom zijn onze bestellingen en omzet uit AI-bezoeken veranderd? {summary}"
+      },
+      "kpis": {
+        "orders": "AI-bestellingen",
+        "ordersTip": "Bestellingen en boekingen toegeschreven aan de AI-assistent die de bezoeker als eerste stuurde, uit de trackingsnippet en de Shopify-pixel, elke valuta apart. Telden zij geen bestelling met een waarde, dan in plaats daarvan de aankopen uit AI-sessies in Google Analytics, in de valuta van de property.",
+        "ordersCount": "{count, plural, one {# bestelling} other {# bestellingen}}",
+        "purchasesCount": "{count, plural, one {# aankoop} other {# aankopen}}",
+        "alsoIn": "ook {amounts}",
+        "noOrders": "Geen bestellingen in deze periode",
+        "forms": "Formulieren",
+        "formsTip": "Aanmeldingen, demo-aanvragen, nieuwsbrief- en andere formulieren van bezoekers die via een AI-assistent kwamen, geteld door de trackingsnippet. De verandering is ten opzichte van de periode ervoor.",
+        "noForms": "Geen formulieren in deze periode",
+        "deals": "Verkoopdeals",
+        "dealsTip": "HubSpot-deals van contacten die eerst via een AI-antwoord kwamen: gewonnen deals op sluitingsdatum, open deals die in de periode zijn aangemaakt en nog open zijn. Nooit opgeteld bij de bestellingen.",
+        "dealsSub": "{won} gewonnen · {open} open",
+        "dealsOpenSub": "{won} gewonnen · {open} open ({amount})",
+        "noDeals": "Geen deals in deze periode",
+        "locked": "Inbegrepen bij {plan}",
+        "upgrade": "Upgraden",
+        "askAdmin": "Vraag een Beheerder om te upgraden",
+        "hubspotOff": "HubSpot is niet gekoppeld",
+        "connect": "HubSpot koppelen"
+      },
+      "sources": {
+        "shopify": "Shopify-pixel",
+        "snippet": "Trackingsnippet",
+        "shopifyAndSnippet": "Shopify-pixel en trackingsnippet",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "Van zichtbaarheid naar omzet",
+        "visibility": "Zichtbaarheid",
+        "visibilitySub": "AI-zichtbaarheidsscore, zoals bij Zichtbaarheid",
+        "visibilityChange": "{change} ten opzichte van de periode ervoor",
+        "visits": "AI-bezoeken",
+        "conversions": "Bestellingen + formulieren",
+        "conversionsSub": "{share} van de AI-bezoeken",
+        "revenue": "Omzet uit bestellingen",
+        "perVisit": "{amount} per AI-bezoek"
+      },
+      "table": {
+        "title": "Boek",
+        "info": "Bestellingen en formulieren komen uit de trackingsnippet en de Shopify-pixel, deals uit HubSpot. Een bestelling telt één keer: aankopen uit Google Analytics verschijnen, per dag en AI-platform, alleen als de snippet in de periode geen bestelling met een waarde telde. Valuta worden nooit opgeteld, en bestellingen nooit bij deals. Wijziging: de laatste wijziging die vóór de registratie op de pagina live ging.",
+        "search": "Pagina's of registraties zoeken",
+        "allSources": "Alle AI-bronnen",
+        "kinds": {
+          "all": "Alle",
+          "order": "Bestellingen",
+          "form": "Formulieren",
+          "deal": "Deals"
+        },
+        "columns": {
+          "date": "Datum",
+          "record": "Registratie",
+          "aiSource": "AI-bron",
+          "landing": "Landingspagina",
+          "amount": "Bedrag",
+          "source": "Bron",
+          "change": "Wijziging"
+        },
+        "record": {
+          "order": "Bestelling",
+          "booking": "Boeking",
+          "form": "Formulier · {name}",
+          "deal": "Deal · {status, select, won {gewonnen} open {open} lost {verloren} other {onbekend}}",
+          "gaDay": "GA4 · {count, plural, one {# aankoop} other {# aankopen}}",
+          "goals": {
+            "signup": "aanmelding",
+            "demo": "demo-aanvraag",
+            "newsletter": "nieuwsbrief",
+            "custom": "overig"
+          }
+        },
+        "changeHint": "De laatste wijziging die vóór de registratie op deze pagina live ging: {title} ({date})",
+        "noChange": "Geen noemenswaardige verandering",
+        "noMatch": "Geen registraties komen overeen met deze filters.",
+        "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
+        "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."
+      },
+      "empty": {
+        "title": "Geen bestellingen, formulieren of deals uit AI-bezoeken in {range}",
+        "body": "Het boek toont wat bezoekers van AI-assistenten opleveren, uit deze bronnen:",
+        "conversionsOn": "Conversies uit AI-bezoeken staan aan: bestellingen en formulieren verschijnen hier zodra de trackingsnippet en de Shopify-pixel ze tellen.",
+        "conversionsOff": "Conversies uit AI-bezoeken staan uit: zet ze aan om bestellingen en formulieren te tellen.",
+        "turnOn": "Aanzetten in de merkinstellingen",
+        "askManager": "Beheerders en managers zetten ze aan in de merkinstellingen.",
+        "gaOn": "Google Analytics is gekoppeld: aankopen uit AI-sessies verschijnen per dag als de trackingsnippet geen bestelling met een waarde telt.",
+        "gaOff": "Google Analytics is nog niet klaar voor dit merk: aankopen uit AI-sessies verschijnen zodra het dat is.",
+        "hubspotOn": "HubSpot is gekoppeld: deals van AI-bezoekers verschijnen zodra ze worden aangemaakt en gewonnen.",
+        "hubspotOff": "HubSpot is niet gekoppeld: deals van AI-bezoekers verschijnen zodra het gekoppeld is.",
+        "hubspotLocked": "HubSpot-deals zijn inbegrepen bij {plan}.",
+        "connectHubspot": "HubSpot koppelen"
+      }
+    },
     "conversions": {
       "title": "Waar AI-bezoekers converteren",
       "rankedByKeyEvents": "Gerangschikt op belangrijke gebeurtenissen uit AI-bezoeken",
@@ -17028,7 +17167,7 @@
       "label": "AI-verkeer",
       "overview": "Overzicht",
       "pages": "Pagina's",
-      "conversions": "Conversies",
+      "conversions": "Omzetboek",
       "google": "Google Search",
       "bots": "AI-bots",
       "visits": "Bezoeken"

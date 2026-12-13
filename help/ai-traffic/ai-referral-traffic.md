@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-12-08
+updated: 2026-12-12
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -19,7 +19,7 @@ The page has six tabs under its header. The one open is kept in the page's addre
 
 - **Overview**: the Data sources strip, the summary line, the cards, the trend, **Platform Breakdown** and **Referrals by Platform**.
 - **Pages**: **Top Landing Pages** and the pages by status.
-- **Conversions**: where AI visitors convert, and the AI-sourced pipeline.
+- **Revenue ledger**: every order, form and deal from AI visits, then where AI visitors convert and the AI-sourced pipeline.
 - **Google Search**: the Search Console tables.
 - **AI bots**: which AI bots read your site.
 - **Visits**: **Recent AI Referral Visits**.
@@ -86,7 +86,7 @@ AI Overviews and AI Mode clicks are part of Google organic clicks, and Google do
 
 ## Where AI visitors convert
 
-On the **Conversions** tab, with Google Analytics connected, two tables show what AI visits bring:
+On the **Revenue ledger** tab, below the ledger, with Google Analytics connected, two tables show what AI visits bring:
 
 - **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.
 - **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.

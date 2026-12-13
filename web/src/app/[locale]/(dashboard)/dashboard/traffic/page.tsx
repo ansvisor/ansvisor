@@ -39,6 +39,7 @@ import {
 import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
+import { RevenueLedgerSection } from './_revenue-ledger';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
 import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
@@ -711,6 +712,23 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     />
   );
 
+  // The Revenue ledger (00612): what AI visitors brought, at the top of its
+  // tab, above the two cards the tab held before, which stay as they were.
+  const ledgerSection = (
+    <RevenueLedgerSection
+      brandId={brand.id}
+      dateWindow={dateWindow}
+      rangeLabel={rangeSubLabel}
+      summary={summary}
+      ga={sourcesFailed ? null : (sources?.ga ?? null)}
+      domain={primaryDomain}
+      canConnect={canManage}
+      onConnected={refreshSources}
+      conversionsEnabled={conversions !== null}
+      exportActions={<TableExport exporter={exporter} section="ledger" />}
+    />
+  );
+
   // HubSpot's AI-sourced contacts, deals and revenue (#2140), after the conversions.
   const pipelineSection = (
     <AiPipelineSection
@@ -1171,6 +1189,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
 
           {tab === 'conversions' && (
             <TrafficTabPanel id="conversions">
+              {ledgerSection}
               {conversionsSection}
               {pipelineSection}
             </TrafficTabPanel>

@@ -16056,6 +16056,7 @@
         "trend": "趋势",
         "platforms": "平台",
         "pages": "热门着陆页",
+        "ledger": "收入台账",
         "convertingPages": "高转化率页面",
         "buyerAnswers": "带来买家的答案",
         "pageStatus": "按状态划分的页面",
@@ -16132,7 +16133,14 @@
         "redirectType": "重定向类型",
         "redirectReason": "推荐原因",
         "lastVisit": "最后访问时间 (UTC)",
-        "landingStatus": "访客收到的状态"
+        "landingStatus": "访客收到的状态",
+        "record": "记录",
+        "goal": "目标或表单",
+        "amount": "金额",
+        "recordSource": "数据来源",
+        "action": "行动",
+        "shippedChange": "页面变更",
+        "proof": "证明"
       },
       "metrics": {
         "visits": "AI 引荐访问量",
@@ -16168,7 +16176,12 @@
         "noUncrawled": "最近 30 天内引用的每个页面均已被 AI 搜索 bot 读取",
         "uncrawledMore": "{count, plural, other {还有 # 个页面未列出}}",
         "noBrokenLinks": "在此范围内，没有 AI 访客访问不存在的页面",
-        "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数"
+        "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数",
+        "noLedger": "此时段内没有来自 AI 访问的订单、表单或交易",
+        "ledgerCapped": "仅 {total, number} 条记录中最新的 {shown, number} 条",
+        "proven": "已证实，{effect} 分",
+        "measuring": "测量中",
+        "noMeaningfulChange": "无明显变化"
       },
       "surfaceNames": {
         "shopping": "{platform} 购物"
@@ -16222,6 +16235,23 @@
         "parent": "上一级页面",
         "home": "主页",
         "query": "缺失的地址包含查询参数：不建议重定向"
+      },
+      "ledgerKinds": {
+        "order": "订单",
+        "form": "表单",
+        "deal": "交易",
+        "ga_day": "Google Analytics 日数据"
+      },
+      "ledgerStatuses": {
+        "won": "已赢单",
+        "open": "进行中",
+        "lost": "已输单"
+      },
+      "ledgerSources": {
+        "shopify": "Shopify 像素",
+        "snippet": "跟踪代码段",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
       }
     },
     "change": {
@@ -16781,6 +16811,115 @@
         "failed": "无法加载来自 AI 渠道的商机。"
       }
     },
+    "ledger": {
+      "title": "收入台账",
+      "failed": "无法加载收入台账。",
+      "summary": {
+        "label": "AI 访客带来的成果",
+        "orders": "AI 访客下了 <b>{count, plural, other {# 笔订单}}</b>",
+        "purchases": "Google Analytics 统计到来自 AI 访问的 <b>{count, plural, other {# 次购买}}</b>",
+        "revenue": "收入 <b>{amount}</b>",
+        "revenueMore": "收入 <b>{amount}</b>，另有 {count, plural, other {# 种货币}}",
+        "change": "较上一时段 <b>{change}</b>",
+        "forms": "提交了 <b>{count, plural, other {# 份表单}}</b>",
+        "won": "<b>赢单 {count, plural, other {# 笔交易}}</b>",
+        "wonMoney": "<b>赢单 {count, plural, other {# 笔交易}}</b>（{amount}）",
+        "topPage": "收入最多的页面：<b>{page}</b>",
+        "askWhyText": "为什么我们来自 AI 访问的订单和收入发生了变化？{summary}"
+      },
+      "kpis": {
+        "orders": "AI 订单",
+        "ordersTip": "归因于最先带来访客的 AI 助手的订单和预订，来自跟踪代码段和 Shopify 像素，每种货币单独统计。若它们未统计到任何带金额的订单，则改为显示 Google Analytics 中 AI 会话的购买，以媒体资源的货币计。",
+        "ordersCount": "{count, plural, other {# 笔订单}}",
+        "purchasesCount": "{count, plural, other {# 次购买}}",
+        "alsoIn": "另有 {amounts}",
+        "noOrders": "此时段内没有订单",
+        "forms": "表单",
+        "formsTip": "来自 AI 助手的访客提交的注册、演示申请、简报订阅及其他表单，由跟踪代码段统计。变化与上一时段相比。",
+        "noForms": "此时段内没有表单",
+        "deals": "销售交易",
+        "dealsTip": "首次来自 AI 回答的联系人的 HubSpot 交易：赢单的按成交日期计，进行中的为本时段内创建且仍在进行的交易。从不计入订单。",
+        "dealsSub": "赢单 {won} · 进行中 {open}",
+        "dealsOpenSub": "赢单 {won} · 进行中 {open}（{amount}）",
+        "noDeals": "此时段内没有交易",
+        "locked": "包含在 {plan} 方案中",
+        "upgrade": "升级",
+        "askAdmin": "请管理员进行升级",
+        "hubspotOff": "HubSpot 未连接",
+        "connect": "连接 HubSpot"
+      },
+      "sources": {
+        "shopify": "Shopify 像素",
+        "snippet": "跟踪代码段",
+        "shopifyAndSnippet": "Shopify 像素和跟踪代码段",
+        "ga4": "Google Analytics",
+        "hubspot": "HubSpot"
+      },
+      "flow": {
+        "label": "从可见度到收入",
+        "visibility": "可见度",
+        "visibilitySub": "AI 可见度得分，与可见度页面相同",
+        "visibilityChange": "较上一时段 {change}",
+        "visits": "AI 访问",
+        "conversions": "订单 + 表单",
+        "conversionsSub": "占 AI 访问的 {share}",
+        "revenue": "订单收入",
+        "perVisit": "每次 AI 访问 {amount}"
+      },
+      "table": {
+        "title": "台账",
+        "info": "订单和表单来自跟踪代码段和 Shopify 像素，交易来自 HubSpot。每笔订单只计一次：仅当代码段在该时段内未统计到任何带金额的订单时，Google Analytics 的购买才会按天和 AI 平台显示。不同货币从不相加，订单也从不与交易相加。变更：记录之前该页面上线的最后一次变更。",
+        "search": "搜索页面或记录",
+        "allSources": "所有 AI 来源",
+        "kinds": {
+          "all": "全部",
+          "order": "订单",
+          "form": "表单",
+          "deal": "交易"
+        },
+        "columns": {
+          "date": "日期",
+          "record": "记录",
+          "aiSource": "AI 来源",
+          "landing": "着陆页",
+          "amount": "金额",
+          "source": "数据来源",
+          "change": "变更"
+        },
+        "record": {
+          "order": "订单",
+          "booking": "预订",
+          "form": "表单 · {name}",
+          "deal": "交易 · {status, select, won {已赢单} open {进行中} lost {已输单} other {未知}}",
+          "gaDay": "GA4 · {count, plural, other {# 次购买}}",
+          "goals": {
+            "signup": "注册",
+            "demo": "演示申请",
+            "newsletter": "简报",
+            "custom": "其他"
+          }
+        },
+        "changeHint": "记录之前该页面上线的最后一次变更：{title}（{date}）",
+        "noChange": "无明显变化",
+        "noMatch": "没有符合这些筛选条件的记录。",
+        "openNote": "进行中交易的金额显示为灰色：它们还不是收入。",
+        "capped": "列表显示 {total} 条记录中最新的 {shown} 条。选择更短的时段以查看更早的记录。"
+      },
+      "empty": {
+        "title": "{range}内没有来自 AI 访问的订单、表单或交易",
+        "body": "台账列出来自 AI 助手的访客带来的成果，数据来源如下：",
+        "conversionsOn": "AI 访问转化跟踪已开启：跟踪代码段和 Shopify 像素统计到订单和表单后，会显示在这里。",
+        "conversionsOff": "AI 访问转化跟踪已关闭：开启后即可统计订单和表单。",
+        "turnOn": "在品牌设置中开启",
+        "askManager": "管理员和经理可在品牌设置中开启。",
+        "gaOn": "Google Analytics 已连接：当跟踪代码段未统计到带金额的订单时，AI 会话的购买会按天显示。",
+        "gaOff": "此品牌的 Google Analytics 尚未就绪：就绪后会显示 AI 会话的购买。",
+        "hubspotOn": "HubSpot 已连接：AI 访客的交易在创建和赢单时显示。",
+        "hubspotOff": "HubSpot 未连接：连接后会显示 AI 访客的交易。",
+        "hubspotLocked": "HubSpot 交易包含在 {plan} 方案中。",
+        "connectHubspot": "连接 HubSpot"
+      }
+    },
     "conversions": {
       "title": "AI 访客转化位置",
       "rankedByKeyEvents": "按来自 AI 访问的关键事件排序",
@@ -16976,7 +17115,7 @@
       "label": "AI 流量",
       "overview": "概览",
       "pages": "页面",
-      "conversions": "转化",
+      "conversions": "收入台账",
       "google": "Google Search",
       "bots": "AI 机器人",
       "visits": "访问"

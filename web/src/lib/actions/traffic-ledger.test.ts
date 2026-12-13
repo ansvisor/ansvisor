@@ -4,7 +4,8 @@ import { PLANS } from '@/config/plans';
 /**
  * AI Traffic › Revenue ledger (00612): the action reads the brand's plan,
  * which decides whether HubSpot's deals are read (crm_integrations, as the
- * AI-sourced pipeline), and the page's range as timestamps.
+ * AI-sourced pipeline), and the page's range as timestamps. The strip's
+ * first step reads the brand's AI visibility score over the range's days.
  */
 
 const rpc = vi.fn();
@@ -19,7 +20,7 @@ vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
 const { getOrgPlan } = vi.hoisted(() => ({ getOrgPlan: vi.fn() }));
 vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan }));
 
-import { getTrafficLedger } from './traffic';
+import { getTrafficLedger, getTrafficVisibility } from './traffic';
 
 const ANSWER = {
   entries: [
@@ -119,5 +120,71 @@ describe('getTrafficLedger', () => {
     expect(await getTrafficLedger('b1', {})).toBeNull();
     rpc.mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
     await expect(getTrafficLedger('b1', {})).rejects.toThrow('boom');
+  });
+});
+
+describe('getTrafficVisibility', () => {
+  /** The daily rollups' answer for a window, by its first day. */
+  const rollups = (byDayFrom: Record<string, Record<string, number | null>>) =>
+    rpc.mockImplementation(async (_name: string, args: { p_day_from?: string }) => ({
+      data: byDayFrom[args.p_day_from ?? 'all'] ?? { answers: 0 },
+      error: null,
+    }));
+
+  it('scores the range’s whole days, with its change against as many days before', async () => {
+    rollups({
+      // 100 × (0.6 × 40% mentioned + 0.25 × 20% cited) = 29.
+      '2026-10-12': {
+        answers: 50,
+        mention_answers: 20,
+        citation_answers: 10,
+        position_factor: null,
+      },
+      // 100 × (0.6 × 20% + 0.25 × 10%) = 14.5.
+      '2026-10-05': { answers: 40, mention_answers: 8, citation_answers: 4, position_factor: null },
+    });
+    const visibility = await getTrafficVisibility('b1', {
+      dateFrom: '2026-10-12T12:30:00.000Z',
+      dateTo: '2026-10-18',
+    });
+
+    expect(rpc).toHaveBeenCalledWith('ai_visibility_aggregates_daily', {
+      p_brand_id: 'b1',
+      p_day_from: '2026-10-12',
+      p_day_to: '2026-10-18',
+    });
+    expect(rpc).toHaveBeenCalledWith('ai_visibility_aggregates_daily', {
+      p_brand_id: 'b1',
+      p_day_from: '2026-10-05',
+      p_day_to: '2026-10-11',
+    });
+    expect(visibility).toEqual({ score: 29, change: 14.5 });
+  });
+
+  it('has no change for all time, or without answers before', async () => {
+    rollups({
+      all: { answers: 10, mention_answers: 5, citation_answers: 0, position_factor: null },
+    });
+    expect(await getTrafficVisibility('b1', {})).toEqual({ score: 30, change: null });
+    expect(rpc).toHaveBeenCalledTimes(1);
+
+    rollups({ '2026-10-12': { answers: 10, mention_answers: 5, citation_answers: 0 } });
+    const fresh = await getTrafficVisibility('b1', {
+      dateFrom: '2026-10-12',
+      dateTo: '2026-10-18',
+    });
+    expect(fresh).toEqual({ score: 30, change: null });
+  });
+
+  it('is null without answers in the range, and throws on the read’s error', async () => {
+    rollups({});
+    expect(
+      await getTrafficVisibility('b1', { dateFrom: '2026-10-12', dateTo: '2026-10-18' }),
+    ).toBeNull();
+    rpc.mockReset();
+    rpc.mockResolvedValue({ data: null, error: { message: 'boom' } });
+    await expect(
+      getTrafficVisibility('b1', { dateFrom: '2026-10-12', dateTo: '2026-10-18' }),
+    ).rejects.toThrow('boom');
   });
 });
