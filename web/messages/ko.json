@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Prompt 아이디어",
-      "inReports": "보고서에서 보기"
+      "inReports": "보고서에서 보기",
+      "revenue": {
+        "line": "이 페이지의 AI 방문은 변경 후 {days, plural, other {#일}} 동안 <b>{after}</b>을(를) 가져왔습니다(이전 30일: {before}).",
+        "nothing": "없음",
+        "link": "매출 원장에서 보기"
+      }
     },
     "tabs": {
       "playbookDone": "모든 단계 완료",
@@ -16965,6 +16970,27 @@
         "openNote": "진행 중인 딜의 금액은 회색으로 표시됩니다. 아직 매출이 아닙니다.",
         "capped": "목록에는 {total}건 중 최신 {shown}건이 표시됩니다. 이전 기록을 보려면 더 짧은 기간을 선택하세요."
       },
+      "changes": {
+        "title": "변경된 페이지의 AI 매출",
+        "info": "최근 90일 동안 게시되었고 페이지에 AI 주문, 양식 또는 딜이 있었던 변경 사항과 그 증거입니다. 각 행은 변경이 게시되기 전 30일과 게시 후 30일(또는 지금까지의 일수) 동안 해당 페이지의 AI 방문이 가져온 결과를 보여줍니다. 페이지의 날짜 범위는 적용되지 않습니다. 통화끼리, 주문과 딜은 절대 합산하지 않습니다.",
+        "columns": {
+          "change": "변경",
+          "proof": "증거",
+          "before": "이전 30일",
+          "after": "이후 30일"
+        },
+        "orders": "{count, plural, other {주문 #건}}",
+        "purchases": "{count, plural, other {GA4 구매 #건}}",
+        "forms": "{count, plural, other {양식 #건}}",
+        "won": "{count, plural, other {수주 딜 #건}}",
+        "open": "{count, plural, other {진행 중 딜 #건}}",
+        "withAmount": "{what}({amount})",
+        "none": "없음",
+        "daysSoFar": "{count, plural, other {현재 #일째}}",
+        "confidence": "{level, select, high {높은 신뢰도} medium {보통 신뢰도} other {낮은 신뢰도}}",
+        "verdict": "판정 {date}",
+        "footer": "매출은 변경된 페이지의 AI 방문이 가져온 것입니다. 차이 전부가 변경 때문이 아닐 수 있습니다. 시즌, 캠페인, 가격도 영향을 줍니다."
+      },
       "empty": {
         "title": "{range} 동안 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
         "setupTitle": "매출 원장 채우기: 5가지 방법, 그중 2가지는 코드 없이",
@@ -20729,7 +20755,9 @@
         "revenue": "변경된 페이지의 AI 매출",
         "revenueSub": "{purchases, plural, other {구매 #건}} · {month}: {before}",
         "revenueAbout": "AI 매출 안내",
-        "revenueTip": "이번 달 변경된 페이지에 도착한 AI 방문의 구매 수와 구매 매출입니다(Google Analytics). Analytics 속성의 통화로 표시되며 다른 변경 사항의 영향은 보정하지 않습니다."
+        "revenueTip": "이번 달 변경된 페이지에 도착한 AI 방문의 구매 수와 구매 매출입니다(Google Analytics). Analytics 속성의 통화로 표시되며 다른 변경 사항의 영향은 보정하지 않습니다.",
+        "revenueProof": "{page}에서 가시성 상승이 입증되었습니다. {kind, select, deals {AI 수주 딜은} other {AI 방문은}}{days, plural, =30 {} other { #일 동안}} <b>{amount}</b>을(를) 가져왔습니다(이전 30일: {before}).",
+        "revenueProofTip": "매출 원장 기준: 상승이 입증된 이번 달 변경 중 페이지의 AI 주문이 가장 많았던 변경을 게시 후 30일과 게시 전 30일로 비교합니다. 상승은 입증되었지만 매출 차이는 보여주기만 합니다. 시즌, 캠페인, 가격도 영향을 주기 때문입니다."
       },
       "method": {
         "baseline": "기준선: 적용 14일 전",

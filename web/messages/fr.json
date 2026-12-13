@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Idées de prompts",
-      "inReports": "Voir dans les rapports"
+      "inReports": "Voir dans les rapports",
+      "revenue": {
+        "line": "Les visites IA sur cette page ont apporté <b>{after}</b> dans {days, plural, one {le # jour} other {les # jours}} suivant la modification (30 jours avant : {before}).",
+        "nothing": "rien",
+        "link": "Voir dans le registre des revenus"
+      }
     },
     "tabs": {
       "playbookDone": "Toutes les étapes sont faites",
@@ -17003,6 +17008,27 @@
         "openNote": "Les montants des transactions ouvertes sont en gris : ce n'est pas encore du chiffre d'affaires.",
         "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens."
       },
+      "changes": {
+        "title": "Revenus IA sur les pages modifiées",
+        "info": "Modifications mises en ligne ces 90 derniers jours dont la page a reçu des commandes, formulaires ou transactions issus de l'IA, chacune avec sa preuve. Chacune montre ce que les visites IA sur cette page ont apporté dans les 30 jours avant la mise en ligne et dans les 30 jours après (ou les jours écoulés). La plage de dates de la page ne s'applique pas. Les devises ne sont jamais additionnées, ni les commandes avec les transactions.",
+        "columns": {
+          "change": "Modification",
+          "proof": "Preuve",
+          "before": "30 jours avant",
+          "after": "30 jours après"
+        },
+        "orders": "{count, plural, one {# commande} other {# commandes}}",
+        "purchases": "{count, plural, one {# achat GA4} other {# achats GA4}}",
+        "forms": "{count, plural, one {# formulaire} other {# formulaires}}",
+        "won": "{count, plural, one {# transaction gagnée} other {# transactions gagnées}}",
+        "open": "{count, plural, one {# transaction ouverte} other {# transactions ouvertes}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Aucun",
+        "daysSoFar": "{count, plural, one {# jour pour l'instant} other {# jours pour l'instant}}",
+        "confidence": "{level, select, high {Confiance élevée} medium {Confiance moyenne} other {Confiance faible}}",
+        "verdict": "Verdict le {date}",
+        "footer": "Les revenus correspondent à ce que les visites IA sur la page modifiée ont apporté. Toute la différence ne vient peut-être pas de la modification : la saison, les campagnes et les prix jouent aussi."
+      },
       "empty": {
         "title": "Aucune commande, aucun formulaire ni aucune transaction issus de visites IA sur {range}",
         "setupTitle": "Remplissez votre registre des revenus : 5 moyens, dont 2 sans code",
@@ -20767,7 +20793,9 @@
         "revenue": "Revenus IA des pages modifiées",
         "revenueSub": "{purchases, plural, one {# achat} other {# achats}} · {month} : {before}",
         "revenueAbout": "À propos des revenus IA",
-        "revenueTip": "Achats et revenus d'achat des visites IA arrivées sur les pages modifiées ce mois-ci, d'après Google Analytics. Dans la devise de votre propriété Analytics, sans correction des autres changements."
+        "revenueTip": "Achats et revenus d'achat des visites IA arrivées sur les pages modifiées ce mois-ci, d'après Google Analytics. Dans la devise de votre propriété Analytics, sans correction des autres changements.",
+        "revenueProof": "Visibilité en hausse prouvée sur {page} ; {kind, select, deals {les transactions IA gagnées ont apporté} other {l'IA a apporté}} <b>{amount}</b>{days, plural, =30 {} one { en # jour} other { en # jours}} (30 jours avant : {before}).",
+        "revenueProofTip": "Issu du registre des revenus : la modification du mois à la hausse prouvée dont la page a apporté le plus de commandes IA, sur les 30 jours après sa mise en ligne face aux 30 jours avant. La hausse est prouvée ; l'écart de revenus est seulement montré, car la saison, les campagnes et les prix jouent aussi."
       },
       "method": {
         "baseline": "Référence : 14 jours avant le déploiement",

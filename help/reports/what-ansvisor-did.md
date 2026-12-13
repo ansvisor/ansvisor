@@ -1,15 +1,15 @@
 ---
 title: See what Ansvisor did for you
 route: /dashboard/reports/impact
-keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai]
+keywords: [what ansvisor did for you, impact, shipped changes, results, improved, pending, not measurable, checkpoints, control prompts, average lift, proven changes, export csv, ai revenue, purchases, revenue from ai, visibility rose with proof, revenue of a proven change]
 synonyms: [did it work, results of my changes, impact report, proof of results, what changed after publishing, how much money did ai bring, revenue from my changes]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [web/messages/en.json, web/src/components/reports/impact-report.tsx, web/src/lib/actions/impact-report.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/impact-ledger/method.js]
+sources: [web/messages/en.json, web/src/components/reports/impact-report.tsx, web/src/lib/actions/impact-report.ts, web/src/lib/ai-ledger-changes.ts, server/src/lib/impact-ledger/manual.js, server/src/lib/impact-ledger/method.js]
 ---
 **What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.
 
@@ -39,7 +39,13 @@ A month with more than 500 changes lists its first 500, and says so; the cards c
 
 ## AI revenue from changed pages
 
-When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card doesn't show.
+When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card shows only for the proof sentence below.
+
+## Proof and revenue
+
+When one of the month's changes has proven lift and its page brought AI orders or won deals, the revenue card says so in a sentence from the **Revenue ledger**, such as "Visibility rose with proof on /pricing; AI brought €4,200 (previous 30 days: €2,900)". It names the change whose page had the most orders, says its amount in one currency, and, until 30 days have passed, the days so far. The card then takes a row of its own under the other three.
+
+The lift is proven; the revenue is only shown beside the 30 days before, since seasons, campaigns and prices move it too.
 
 ## Export
 

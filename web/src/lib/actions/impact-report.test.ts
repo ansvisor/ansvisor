@@ -28,6 +28,9 @@ interface Call {
 }
 let calls: Call[] = [];
 let answers: Record<string, unknown> = {};
+/** ai_revenue_by_change's calls (00620), and its answer. */
+let rpcCalls: unknown[][] = [];
+let rpcAnswer: { data: unknown; error: unknown } = { data: null, error: null };
 
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -54,8 +57,11 @@ vi.mock('@/lib/supabase/server', () => ({
       };
       return chain;
     },
+    rpc: async (...args: unknown[]) => (rpcCalls.push(args), rpcAnswer),
   }),
 }));
+const { getOrgPlan } = vi.hoisted(() => ({ getOrgPlan: vi.fn() }));
+vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan }));
 const assignees = vi.hoisted(() => ({
   read: vi.fn(
     async (_c: unknown, _b: string, ids: string[]) =>
@@ -65,6 +71,8 @@ const assignees = vi.hoisted(() => ({
 vi.mock('@/lib/action-center/assignees', () => ({ readAssignees: assignees.read }));
 
 const { brandHasShipped, readImpactReport } = await import('./impact-report');
+const { PLANS } = await import('@/config/plans');
+const { rawChange, rawChangeRevenue } = await import('@/lib/__fixtures__/ai-ledger-changes');
 
 const measurement = (more: Record<string, unknown> = {}) => ({
   targets: [{ type: 'prompt', id: 'p1', label: 'pricing' }],
@@ -107,6 +115,9 @@ beforeEach(() => {
   vi.stubEnv('CHAT_AGENTIC', 'true');
   vi.stubEnv('CHAT_AGENTIC_ORGS', '');
   calls = [];
+  rpcCalls = [];
+  rpcAnswer = { data: null, error: null };
+  getOrgPlan.mockReset().mockResolvedValue(PLANS.growth);
   assignees.read.mockClear();
   answers = {
     ship_events: {
@@ -264,6 +275,61 @@ describe('readImpactReport', () => {
     result = await readImpactReport(BRAND, RANGE);
     expect(result.ok && result.report.traffic).toBeNull();
     logged.mockRestore();
+  });
+
+  it('ties the month’s proven change to its page’s AI revenue (00620), deals with the brand’s plan', async () => {
+    rpcAnswer = { data: rawChangeRevenue(), error: null };
+    const result = await readImpactReport(BRAND, RANGE);
+    expect(result.ok && result.report.proofRevenue).toEqual({
+      page: '/gift-guide',
+      kind: 'orders',
+      amount: { currency: 'TRY', count: 17, amount: 33700 },
+      before: 18400,
+      days: 30,
+    });
+    // The month's changes, in the brand; the brand's own workspace's plan.
+    expect(getOrgPlan).toHaveBeenCalledWith('org-1', expect.anything());
+    expect(rpcCalls).toEqual([
+      [
+        'ai_revenue_by_change',
+        {
+          p_brand_id: BRAND,
+          p_shipped_from: RANGE.from,
+          p_shipped_until: RANGE.to,
+          p_deals: true,
+          p_limit: 50,
+        },
+      ],
+    ]);
+  });
+
+  it('has no tie-in without a proven change with revenue, nor when it can’t be read', async () => {
+    rpcAnswer = {
+      data: rawChangeRevenue({ changes: [rawChange({ outcome: 'pending', confidence: null })] }),
+      error: null,
+    };
+    let result = await readImpactReport(BRAND, RANGE);
+    expect(result.ok && result.report.proofRevenue).toBeNull();
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    rpcAnswer = { data: null, error: { message: 'timeout' } };
+    result = await readImpactReport(BRAND, RANGE);
+    // The report still opens, without it.
+    expect(result.ok && result.report.proofRevenue).toBeNull();
+    logged.mockRestore();
+  });
+
+  it('asks for no tie-in in a month without an Improved change', async () => {
+    answers.ship_events = {
+      data: [
+        shipRow('a', {
+          impact_measurements: measurement({ outcome: 'pending', confidence: null }),
+        }),
+      ],
+      error: null,
+    };
+    const result = await readImpactReport(BRAND, RANGE);
+    expect(result.ok && result.report.proofRevenue).toBeNull();
+    expect(rpcCalls).toEqual([]);
   });
 
   it('opens with "a teammate" when names can’t be read, and no month-before count when it can’t be', async () => {

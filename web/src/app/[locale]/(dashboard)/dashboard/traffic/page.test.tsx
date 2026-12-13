@@ -59,6 +59,7 @@ vi.mock('./_kpis', () => ({ TrafficKpis: stub('TrafficKpis') }));
 vi.mock('./_google-trend', () => ({ GoogleTrendView: stub('GoogleTrendView') }));
 vi.mock('./_pages-card', () => ({ PagesCard: stub('PagesCard') }));
 vi.mock('./_revenue-ledger', () => ({ RevenueLedgerSection: stub('RevenueLedgerSection') }));
+vi.mock('./_change-revenue', () => ({ ChangeRevenueCard: stub('ChangeRevenueCard') }));
 vi.mock('./_conversions', () => ({ ConversionsSection: stub('ConversionsSection') }));
 vi.mock('./_ai-pipeline', () => ({ AiPipelineSection: stub('AiPipelineSection') }));
 vi.mock('./_survey-card', () => ({ SurveyCard: stub('SurveyCard') }));
@@ -178,6 +179,7 @@ describe('AI Traffic’s tabs', () => {
       Pages: ['PagesCard'],
       'Revenue ledger': [
         'RevenueLedgerSection',
+        'ChangeRevenueCard',
         'ConversionsSection',
         'AiPipelineSection',
         'SurveyCard',
@@ -225,6 +227,7 @@ describe('AI Traffic’s tabs', () => {
     expect(panel().dataset.tabPanel).toBe('conversions');
     expect(sections()).toEqual([
       'RevenueLedgerSection',
+      'ChangeRevenueCard',
       'ConversionsSection',
       'AiPipelineSection',
       'SurveyCard',

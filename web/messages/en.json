@@ -1320,7 +1320,12 @@
         }
       },
       "promptIdeas": "Prompt ideas",
-      "inReports": "See in Reports"
+      "inReports": "See in Reports",
+      "revenue": {
+        "line": "AI visits to this page brought <b>{after}</b> in the {days, plural, one {# day} other {# days}} after the change (previous 30 days: {before}).",
+        "nothing": "nothing",
+        "link": "See in Revenue ledger"
+      }
     },
     "tabs": {
       "playbookDone": "Every step is done",
@@ -16610,6 +16615,27 @@
         "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
         "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."
       },
+      "changes": {
+        "title": "AI revenue on changed pages",
+        "info": "Changes shipped in the last 90 days whose page had AI orders, forms or deals, each with its proof. Each shows what AI visits to that page brought in the 30 days before the change went live and in the 30 days after it, or the days so far. It doesn't follow the page's date range. Currencies are never added together, nor orders to deals.",
+        "columns": {
+          "change": "Change",
+          "proof": "Proof",
+          "before": "Previous 30 days",
+          "after": "Next 30 days"
+        },
+        "orders": "{count, plural, one {# order} other {# orders}}",
+        "purchases": "{count, plural, one {# GA4 purchase} other {# GA4 purchases}}",
+        "forms": "{count, plural, one {# form} other {# forms}}",
+        "won": "{count, plural, one {# won deal} other {# won deals}}",
+        "open": "{count, plural, one {# open deal} other {# open deals}}",
+        "withAmount": "{what} ({amount})",
+        "none": "None",
+        "daysSoFar": "{count, plural, one {# day so far} other {# days so far}}",
+        "confidence": "{level, select, high {High confidence} medium {Medium confidence} other {Low confidence}}",
+        "verdict": "Verdict {date}",
+        "footer": "Revenue is what AI visits to the changed page brought. Not all of the difference may come from the change: seasons, campaigns and prices play a part too."
+      },
       "empty": {
         "title": "No orders, forms or deals from AI visits in {range}",
         "setupTitle": "Fill your revenue ledger: 5 ways, 2 with no code",
@@ -20368,7 +20394,9 @@
         "revenue": "AI revenue from changed pages",
         "revenueSub": "{purchases, plural, one {# purchase} other {# purchases}} · {month}: {before}",
         "revenueAbout": "About AI revenue",
-        "revenueTip": "Purchases and purchase revenue from AI visits that landed on this month's changed pages, from Google Analytics. Shown in your Analytics currency and not adjusted for other changes."
+        "revenueTip": "Purchases and purchase revenue from AI visits that landed on this month's changed pages, from Google Analytics. Shown in your Analytics currency and not adjusted for other changes.",
+        "revenueProof": "Visibility rose with proof on {page}; {kind, select, deals {AI-sourced deals won} other {AI brought}} <b>{amount}</b>{days, plural, =30 {} one { in # day} other { in # days}} (previous 30 days: {before}).",
+        "revenueProofTip": "From the Revenue ledger: the month's change with proven lift whose page brought the most AI orders, in the 30 days after it went live against the 30 days before. The lift is proven; the revenue difference is only shown, as seasons, campaigns and prices play a part too."
       },
       "method": {
         "baseline": "Baseline: 14 days before ship",

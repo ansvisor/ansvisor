@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Promptのアイデア",
-      "inReports": "レポートで見る"
+      "inReports": "レポートで見る",
+      "revenue": {
+        "line": "このページへのAI訪問は、変更後の{days, plural, other {#日間}}で<b>{after}</b>をもたらしました(前の30日間: {before})。",
+        "nothing": "なし",
+        "link": "収益台帳で見る"
+      }
     },
     "tabs": {
       "playbookDone": "すべてのステップが完了",
@@ -16989,6 +16994,27 @@
         "openNote": "進行中の案件の金額はグレー表示です。まだ収益ではありません。",
         "capped": "一覧には{total}件中、新しい{shown}件を表示しています。古い記録を見るには期間を短くしてください。"
       },
+      "changes": {
+        "title": "変更したページのAI経由の収益",
+        "info": "過去90日間に公開され、そのページにAI経由の注文・フォーム・案件があった変更と、その証拠です。各行は、変更の公開前30日間と公開後30日間(またはこれまでの日数)に、そのページへのAI訪問がもたらしたものを示します。ページの期間指定は適用されません。通貨同士や注文と案件は合算しません。",
+        "columns": {
+          "change": "変更",
+          "proof": "証拠",
+          "before": "前の30日間",
+          "after": "後の30日間"
+        },
+        "orders": "{count, plural, other {#件の注文}}",
+        "purchases": "{count, plural, other {GA4の購入#件}}",
+        "forms": "{count, plural, other {#件のフォーム}}",
+        "won": "{count, plural, other {成約#件}}",
+        "open": "{count, plural, other {進行中の案件#件}}",
+        "withAmount": "{what}({amount})",
+        "none": "なし",
+        "daysSoFar": "{count, plural, other {現在#日目}}",
+        "confidence": "{level, select, high {信頼度: 高} medium {信頼度: 中} other {信頼度: 低}}",
+        "verdict": "判定 {date}",
+        "footer": "収益は、変更したページへのAI訪問がもたらしたものです。差のすべてが変更によるとは限りません。季節、キャンペーン、価格も影響します。"
+      },
       "empty": {
         "title": "{range}にAI経由の訪問からの注文、フォーム、案件はありません",
         "setupTitle": "収益台帳を埋める：5つの方法（うち2つはコード不要）",
@@ -20753,7 +20779,9 @@
         "revenue": "変更ページからのAI経由の収益",
         "revenueSub": "{purchases, plural, other {購入#件}} · {month}: {before}",
         "revenueAbout": "AI経由の収益について",
-        "revenueTip": "今月変更したページに着地したAI経由の訪問による購入数と購入収益です（Google Analytics）。Analyticsプロパティの通貨で表示され、他の変更の影響は調整していません。"
+        "revenueTip": "今月変更したページに着地したAI経由の訪問による購入数と購入収益です（Google Analytics）。Analyticsプロパティの通貨で表示され、他の変更の影響は調整していません。",
+        "revenueProof": "{page}で可視性の向上が証明されました。{kind, select, deals {AI経由の成約案件は} other {AI経由の訪問は}}{days, plural, =30 {} other {#日間で}}<b>{amount}</b>をもたらしました(前の30日間: {before})。",
+        "revenueProofTip": "収益台帳より: 向上が証明された今月の変更のうち、ページへのAI経由の注文が最も多かったものを、公開後30日間と公開前30日間で比べています。向上は証明済みですが、収益の差は表示のみです。季節、キャンペーン、価格も影響するためです。"
       },
       "method": {
         "baseline": "ベースライン: 実施前の14日間",

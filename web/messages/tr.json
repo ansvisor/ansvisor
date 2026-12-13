@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Prompt önerileri",
-      "inReports": "Raporlarda gör"
+      "inReports": "Raporlarda gör",
+      "revenue": {
+        "line": "Bu sayfaya AI'dan gelen ziyaretler değişiklikten sonraki {days, plural, other {# günde}} <b>{after}</b> getirdi (önceki 30 gün: {before}).",
+        "nothing": "hiçbir şey",
+        "link": "Gelir defterinde gör"
+      }
     },
     "tabs": {
       "playbookDone": "Tüm adımlar tamamlandı",
@@ -16985,6 +16990,27 @@
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
         "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."
       },
+      "changes": {
+        "title": "Değişikliklerin sayfalarına AI'dan gelen gelir",
+        "info": "Son 90 günde yayına giren ve sayfasına AI'dan sipariş, form ya da fırsat gelen değişiklikler, kanıtlarıyla birlikte. Her biri, o sayfaya AI ziyaretlerinin değişiklik yayına girmeden önceki 30 günde ve sonraki 30 günde (ya da şimdiye kadarki günlerde) getirdiğini gösterir. Sayfanın tarih aralığını izlemez. Para birimleri asla toplanmaz, siparişler de fırsatlarla toplanmaz.",
+        "columns": {
+          "change": "Değişiklik",
+          "proof": "Kanıt",
+          "before": "Önceki 30 gün",
+          "after": "Sonraki 30 gün"
+        },
+        "orders": "{count, plural, other {# sipariş}}",
+        "purchases": "{count, plural, other {# GA4 satın alma}}",
+        "forms": "{count, plural, other {# form}}",
+        "won": "{count, plural, other {# kazanılan fırsat}}",
+        "open": "{count, plural, other {# açık fırsat}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Yok",
+        "daysSoFar": "{count, plural, other {şu ana kadar # gün}}",
+        "confidence": "{level, select, high {Yüksek güven} medium {Orta güven} other {Düşük güven}}",
+        "verdict": "Karar {date}",
+        "footer": "Gelir, değişen sayfaya AI'dan gelen ziyaretlerin getirdiğidir. Farkın tamamı değişiklikten olmayabilir: sezon, kampanya ve fiyat da etkiler."
+      },
       "empty": {
         "title": "{range} içinde yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
         "setupTitle": "Gelir defterini doldurun: 5 yol, ikisi kodsuz",
@@ -20749,7 +20775,9 @@
         "revenue": "Değiştirilen sayfalardan AI geliri",
         "revenueSub": "{purchases, plural, one {# satın alma} other {# satın alma}} · {month}: {before}",
         "revenueAbout": "AI geliri hakkında",
-        "revenueTip": "Bu ay değiştirilen sayfalara gelen AI ziyaretlerinin satın almaları ve satın alma geliri, Google Analytics'ten. Analytics mülkünüzün para biriminde gösterilir; diğer değişikliklere göre düzeltilmez."
+        "revenueTip": "Bu ay değiştirilen sayfalara gelen AI ziyaretlerinin satın almaları ve satın alma geliri, Google Analytics'ten. Analytics mülkünüzün para biriminde gösterilir; diğer değişikliklere göre düzeltilmez.",
+        "revenueProof": "Görünürlüğü kanıtla artan {page} sayfasına {kind, select, deals {AI kaynaklı kazanılan fırsatlardan} other {AI'dan}}{days, plural, =30 {} other { # günde}} <b>{amount}</b> gelir (önceki 30 gün: {before}).",
+        "revenueProofTip": "Gelir defterinden: ayın, artışı kanıtlanan ve sayfasına AI'dan en çok sipariş gelen değişikliği; yayına girdikten sonraki 30 gün, önceki 30 günle yan yana. Artış kanıtlıdır; gelirdeki fark yalnızca gösterilir, çünkü sezon, kampanya ve fiyat da etkiler."
       },
       "method": {
         "baseline": "Temel düzey: Yayınlamadan önceki 14 gün",

@@ -1,8 +1,8 @@
 ---
 title: Track conversions from AI visits
 route: /dashboard/traffic
-keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger]
-synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger]
+keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger, ai revenue on changed pages, revenue before and after a change]
+synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger, did my change bring revenue, orders after a change]
 plan: all
 updated: 2026-12-13
 last_checked: 2026-12-13
@@ -98,6 +98,12 @@ Filter it by kind and AI source, or search it. Its Excel and CSV buttons export 
 - A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.
 - Open deals' amounts are gray: they aren't revenue yet.
 - The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.
+
+## AI revenue on changed pages
+
+Under the ledger, **AI revenue on changed pages** lists each change shipped in the last 90 days whose page had AI orders, forms or deals. A row shows the change with its action and page, its proof (**Proven** with its confidence, **Measuring** with the day of its verdict, or **No meaningful change**), and what AI visits to that page brought in the **Previous 30 days** and the **Next 30 days**. Until 30 days have passed, it says the days so far.
+
+Orders, forms, won deals and open deals each have their own line, and every currency its own amount: nothing is added together. The card doesn't follow the page's range. The proof is about visibility; the revenue is only shown beside it, since seasons, campaigns and prices move it too. Without such a change, there's no card.
 
 ## When the ledger is empty
 

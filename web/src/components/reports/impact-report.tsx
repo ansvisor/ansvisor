@@ -18,7 +18,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Skeleton } from '@/components/ui/skeleton';
 import { readImpactReport, type ImpactRange, type ImpactReport } from '@/lib/actions/impact-report';
 import { saveBlob } from '@/lib/download';
-import { intlLocaleOf } from '@/lib/format';
+import { formatMoney, intlLocaleOf } from '@/lib/format';
 import {
   CHECKPOINT_DAYS,
   baselineDays,
@@ -387,13 +387,18 @@ function normalize(month: Month, shift: number): Month {
 /**
  * The headline (item 5): changes shipped, Improved X of Y (Medium and High
  * only), AI traffic, and, when Google Analytics reports purchases, the AI
- * revenue those pages brought (growth plan item 11).
+ * revenue those pages brought (growth plan item 11). When a change with
+ * proven lift had AI orders or won deals on its page (00620, the owner's
+ * ledger mockup, section 4), the revenue card says so in a sentence, and
+ * takes a row of its own to say it: the lift is proven, the revenue only
+ * shown beside the 30 days before.
  */
 function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
   const t = useTranslations('reports.impact');
   const locale = intlLocaleOf(useLocale());
   const { summary, traffic } = report;
   const revenue = traffic && reportsRevenue(traffic) ? traffic : null;
+  const proofRevenue = report.proofRevenue ?? null;
   const card = 'rounded-xl border bg-card p-3.5';
   const label = 'text-xs text-muted-foreground';
   const value = 'mt-1 block text-2xl font-semibold tabular-nums';
@@ -404,7 +409,10 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
       : null;
   return (
     <div
-      className={cn('grid gap-3', revenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}
+      className={cn(
+        'grid gap-3',
+        revenue && !proofRevenue ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3',
+      )}
       data-slot="impact-kpis"
     >
       <div className={card}>
@@ -461,20 +469,46 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
           </span>
         )}
       </div>
-      {revenue && (
-        <div className={card} data-slot="impact-revenue">
+      {(revenue || proofRevenue) && (
+        <div className={cn(card, proofRevenue && 'sm:col-span-3')} data-slot="impact-revenue">
           <small className={cn(label, 'flex items-center gap-1')}>
             {t('kpi.revenue')}
-            <InfoTip label={t('kpi.revenueAbout')} text={t('kpi.revenueTip')} />
+            <InfoTip
+              label={t('kpi.revenueAbout')}
+              text={[
+                ...(revenue ? [t('kpi.revenueTip')] : []),
+                ...(proofRevenue ? [t('kpi.revenueProofTip')] : []),
+              ]}
+            />
           </small>
-          <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
-          <em className={cn(sub, 'not-italic')}>
-            {t('kpi.revenueSub', {
-              purchases: revenue.purchases.current,
-              month: monthName(month, locale, -1, 'short'),
-              before: formatAmount(revenue.revenue.previous, 0, locale),
-            })}
-          </em>
+          {revenue && (
+            <>
+              <b className={value}>{formatAmount(revenue.revenue.current, 0, locale)}</b>
+              <em className={cn(sub, 'not-italic')}>
+                {t('kpi.revenueSub', {
+                  purchases: revenue.purchases.current,
+                  month: monthName(month, locale, -1, 'short'),
+                  before: formatAmount(revenue.revenue.previous, 0, locale),
+                })}
+              </em>
+            </>
+          )}
+          {proofRevenue && (
+            <p data-slot="impact-revenue-proof" className="mt-1.5 text-sm">
+              {t.rich('kpi.revenueProof', {
+                page: proofRevenue.page,
+                kind: proofRevenue.kind,
+                amount: formatMoney(
+                  proofRevenue.amount.amount,
+                  proofRevenue.amount.currency,
+                  locale,
+                ),
+                before: formatMoney(proofRevenue.before, proofRevenue.amount.currency, locale),
+                days: proofRevenue.days,
+                b: (chunks) => <b className="font-semibold">{chunks}</b>,
+              })}
+            </p>
+          )}
         </div>
       )}
     </div>

@@ -161,13 +161,15 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 const oneOf = <T extends string>(values: readonly T[], v: unknown): T | null =>
   (values as readonly unknown[]).includes(v) ? (v as T) : null;
 
-function moneyList(v: unknown): Money[] {
+/** A jsonb list of amounts per currency, read defensively and kept apart by currency. */
+export function moneyList(v: unknown): Money[] {
   return sumByCurrency(
     list(v).map((m) => ({ currency: str(m.currency), amount: num(m.amount), count: num(m.count) })),
   );
 }
 
-function changeOf(v: unknown): LedgerChange | null {
+/** A change as the function returns it (ship_events with its action and measurement); null without one. */
+export function changeOf(v: unknown): LedgerChange | null {
   if (!isRecord(v) || !str(v.id)) return null;
   const actionNo = maybeNum(v.action_no);
   const actionId = str(v.action_id);

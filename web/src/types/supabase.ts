@@ -9696,6 +9696,17 @@ export type Database = {
           pending: number
         }[]
       }
+      ai_revenue_by_change: {
+        Args: {
+          p_action_id?: string | null
+          p_brand_id: string
+          p_deals?: boolean
+          p_limit?: number
+          p_shipped_from?: string | null
+          p_shipped_until?: string | null
+        }
+        Returns: Json
+      }
       ai_revenue_ledger: {
         Args: {
           p_brand_id: string

@@ -57,6 +57,14 @@ import { parseImproveOutcome, type ImproveOutcome } from '@/lib/improve-outcome'
 import { SHIP_ROW_EMBEDS, measurementOf } from '@/lib/impact/report';
 import { proofOf, proofTagOf, type ActionProof, type ProofTag } from '@/lib/impact/proof';
 import {
+  changeRevenueFor,
+  parseChangeRevenue,
+  type AiChangeRevenue,
+  type ChangeRevenue,
+} from '@/lib/ai-ledger-changes';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
+import {
   cleanTaskDetailsEdit,
   isTaskDetailsEdit,
   type ActionTaskDetails,
@@ -278,6 +286,11 @@ export interface ActionDetail {
   runs?: ActionRun[];
   /** What the impact ledger measured on the change it shipped (Proof Engine PR 3); null for none. */
   proof?: ActionProof | null;
+  /**
+   * What AI visits to that change's page brought in the 30 days before it and
+   * after it (00620), for the Proof card's line; null without a record there.
+   */
+  proofRevenue?: { via: AiChangeRevenue['via']; change: ChangeRevenue } | null;
 }
 
 /**
@@ -386,6 +399,47 @@ async function readFirstShip(
   });
 }
 
+/**
+ * The AI orders, forms and deals on the action's changed page in the 30 days
+ * before the change and after it (ai_revenue_by_change, 00620), read as the
+ * person (can_access_brand), HubSpot's deals with the plan's
+ * crm_integrations as the ledger reads them. Null when it can't be read:
+ * the Proof card stays as it is.
+ */
+async function readActionRevenue(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  brandId: string,
+  actionId: string,
+): Promise<AiChangeRevenue | null> {
+  try {
+    const { data: brand, error: brandError } = await supabase
+      .from('brands')
+      .select('organization_id')
+      .eq('id', brandId)
+      .maybeSingle();
+    if (brandError) throw new Error(brandError.message);
+    if (!brand?.organization_id) return null;
+    const deals = hasFeature(
+      await getOrgPlan(brand.organization_id as string, supabase),
+      'crm_integrations',
+    );
+    const { data, error } = await supabase.rpc('ai_revenue_by_change', {
+      p_brand_id: brandId,
+      p_action_id: actionId,
+      p_deals: deals,
+      p_limit: 5,
+    });
+    if (error) throw new Error(error.message);
+    return parseChangeRevenue(data);
+  } catch (error) {
+    console.error(
+      '[action-center] could not read the revenue on the action’s page:',
+      error instanceof Error ? error.message : error,
+    );
+    return null;
+  }
+}
+
 /** Most actions one read of the list's proof tags asks for: a page of the list. */
 const PROOF_TAGS_MAX = 200;
 
@@ -439,34 +493,40 @@ export async function getActionProofTags(
  *  action's kpi_keys — evidence of which goals this work serves. */
 export async function getActionDetail(brandId: string, actionId: string): Promise<ActionDetail> {
   const supabase = await createClient();
-  const [tasksRes, signals, eventsRes, kpisRes, outcomeRes, entityCounts, entities, proof] =
-    await Promise.all([
-      supabase
-        .from('action_tasks')
-        .select(TASK_COLUMNS)
-        .eq('action_id', actionId)
-        .order('position'),
-      readActionSignals(supabase, brandId, actionId),
-      supabase
-        .from('action_events')
-        .select(EVENT_COLUMNS)
-        .eq('action_id', actionId)
-        .order('created_at'),
-      supabase
-        .from('kpi_definitions')
-        .select('kpi_key, target, timeframe')
-        .eq('brand_id', brandId)
-        .eq('is_active', true),
-      supabase
-        .from('actions')
-        .select('position_outcome, payload')
-        .eq('brand_id', brandId)
-        .eq('id', actionId)
-        .maybeSingle(),
-      readEntityCounts(supabase, [actionId]),
-      readKeptEntities(supabase, actionId),
-      readActionProof(supabase, brandId, actionId),
-    ]);
+  const [
+    tasksRes,
+    signals,
+    eventsRes,
+    kpisRes,
+    outcomeRes,
+    entityCounts,
+    entities,
+    proof,
+    revenue,
+  ] = await Promise.all([
+    supabase.from('action_tasks').select(TASK_COLUMNS).eq('action_id', actionId).order('position'),
+    readActionSignals(supabase, brandId, actionId),
+    supabase
+      .from('action_events')
+      .select(EVENT_COLUMNS)
+      .eq('action_id', actionId)
+      .order('created_at'),
+    supabase
+      .from('kpi_definitions')
+      .select('kpi_key, target, timeframe')
+      .eq('brand_id', brandId)
+      .eq('is_active', true),
+    supabase
+      .from('actions')
+      .select('position_outcome, payload')
+      .eq('brand_id', brandId)
+      .eq('id', actionId)
+      .maybeSingle(),
+    readEntityCounts(supabase, [actionId]),
+    readKeptEntities(supabase, actionId),
+    readActionProof(supabase, brandId, actionId),
+    readActionRevenue(supabase, brandId, actionId),
+  ]);
   if (tasksRes.error) throw new Error(tasksRes.error.message);
   if (eventsRes.error) throw new Error(eventsRes.error.message);
   if (kpisRes.error) throw new Error(kpisRes.error.message);
@@ -500,7 +560,18 @@ export async function getActionDetail(brandId: string, actionId: string): Promis
     chatHref,
     runs,
     proof,
+    proofRevenue: proofRevenueOf(proof, revenue),
   };
+}
+
+/** The Proof card's change, with its page's windows when the page had a record. */
+function proofRevenueOf(
+  proof: ActionProof | null,
+  revenue: AiChangeRevenue | null,
+): ActionDetail['proofRevenue'] {
+  if (!proof || !revenue) return null;
+  const change = changeRevenueFor(revenue, proof.row.key);
+  return change ? { via: revenue.via, change } : null;
 }
 
 /**

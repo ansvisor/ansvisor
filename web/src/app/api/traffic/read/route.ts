@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   getTrafficAiPipeline,
   getTrafficBots,
+  getTrafficChangeRevenue,
   getTrafficConversions,
   getTrafficGooglePages,
   getTrafficGoogleTotals,
@@ -46,6 +47,7 @@ const READS: Record<TrafficRead, (brandId: string, ...rest: any[]) => Promise<un
   aiPipeline: getTrafficAiPipeline,
   ledger: getTrafficLedger,
   ledgerSetup: getLedgerSetup,
+  changeRevenue: getTrafficChangeRevenue,
   visibility: getTrafficVisibility,
   survey: getTrafficSurvey,
   googleTotals: getTrafficGoogleTotals,

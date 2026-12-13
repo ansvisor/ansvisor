@@ -40,6 +40,7 @@ import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
 import { RevenueLedgerSection } from './_revenue-ledger';
+import { ChangeRevenueCard } from './_change-revenue';
 import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
@@ -1192,6 +1193,8 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
           {tab === 'conversions' && (
             <TrafficTabPanel id="conversions">
               {ledgerSection}
+              {/* Under the ledger: each changed page's AI revenue, 30 days before and after (00620). */}
+              <ChangeRevenueCard brandId={brand.id} />
               {conversionsSection}
               {pipelineSection}
               <SurveyCard brand={brand} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />

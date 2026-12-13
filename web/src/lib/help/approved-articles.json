@@ -19,6 +19,8 @@
         "measuring",
         "net effect",
         "did it work",
+        "revenue after the change",
+        "see in revenue ledger",
         "do it for me",
         "one click agent",
         "ready-made agent",
@@ -104,7 +106,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-13",
       "sections": [
         {
           "heading": null,
@@ -169,6 +171,10 @@
         {
           "heading": "Proof: what the change did",
           "text": "Once an action's change is live, **Proof** leads its **Overview**. It says in one sentence what the change did, such as \"This change raised visibility by 6.2 points\", with its outcome and confidence. Under it: its target prompts and similar untouched prompts, before and after, the **Net effect** with its 90% interval, and the day 7, 14, 30 and 90 strip. Before a verdict it says when the early direction and the verdict come.\n\nWhen a change couldn't be measured, it says why and how your next change can be, such as adding prompts on its topic (**Prompt ideas**). **How we measure** opens the method; **See in Reports** opens **What Ansvisor did for you**.\n\nOn the list, a row says **Proven +6.2 pts** for an Improved verdict with Medium or High confidence, or **Measuring** before a verdict."
+        },
+        {
+          "heading": "Proof: revenue on the changed page",
+          "text": "When the change's page had AI orders, forms or deals, **Proof** has one more line: what AI visits to that page brought in the 30 days after the change, or the days so far, against the 30 days before, such as \"17 orders (€3,370)\". Each kind and each currency is said on its own, never added together. **See in Revenue ledger** opens **AI revenue on changed pages** on **AI Traffic**.\n\nThe line says what the visits brought, not what the change earned: the proof is about visibility, and seasons, campaigns and prices move revenue too. Without AI orders, forms or deals on the page, the card is as before."
         },
         {
           "heading": "Add an action yourself",
@@ -1316,7 +1322,9 @@
         "conversions without code",
         "no-code conversions",
         "empty revenue ledger",
-        "set up the revenue ledger"
+        "set up the revenue ledger",
+        "ai revenue on changed pages",
+        "revenue before and after a change"
       ],
       "synonyms": [
         "count typeform submissions",
@@ -1339,7 +1347,9 @@
         "order confirmation page",
         "track conversions without code",
         "why is my revenue ledger empty",
-        "how do I fill the revenue ledger"
+        "how do I fill the revenue ledger",
+        "did my change bring revenue",
+        "orders after a change"
       ],
       "plan": "all",
       "updated": "2026-12-13",
@@ -1387,6 +1397,10 @@
         {
           "heading": "How the ledger counts",
           "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones."
+        },
+        {
+          "heading": "AI revenue on changed pages",
+          "text": "Under the ledger, **AI revenue on changed pages** lists each change shipped in the last 90 days whose page had AI orders, forms or deals. A row shows the change with its action and page, its proof (**Proven** with its confidence, **Measuring** with the day of its verdict, or **No meaningful change**), and what AI visits to that page brought in the **Previous 30 days** and the **Next 30 days**. Until 30 days have passed, it says the days so far.\n\nOrders, forms, won deals and open deals each have their own line, and every currency its own amount: nothing is added together. The card doesn't follow the page's range. The proof is about visibility; the revenue is only shown beside it, since seasons, campaigns and prices move it too. Without such a change, there's no card."
         },
         {
           "heading": "When the ledger is empty",
@@ -6454,7 +6468,9 @@
         "export csv",
         "ai revenue",
         "purchases",
-        "revenue from ai"
+        "revenue from ai",
+        "visibility rose with proof",
+        "revenue of a proven change"
       ],
       "synonyms": [
         "did it work",
@@ -6466,7 +6482,7 @@
         "revenue from my changes"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-13",
       "sections": [
         {
           "heading": null,
@@ -6490,7 +6506,11 @@
         },
         {
           "heading": "AI revenue from changed pages",
-          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card doesn't show."
+          "text": "When your Google Analytics property records purchases, a fourth card shows **AI revenue from changed pages**: the purchase revenue from AI visits that landed on this month's changed pages, with the number of purchases and last month's revenue beside it. It's in your Analytics currency, as a plain number, because Analytics doesn't send the currency code. Like the traffic card, it isn't adjusted for other changes on your site. Point at the **(i)** for this note. Without purchases in Analytics, the card shows only for the proof sentence below."
+        },
+        {
+          "heading": "Proof and revenue",
+          "text": "When one of the month's changes has proven lift and its page brought AI orders or won deals, the revenue card says so in a sentence from the **Revenue ledger**, such as \"Visibility rose with proof on /pricing; AI brought €4,200 (previous 30 days: €2,900)\". It names the change whose page had the most orders, says its amount in one currency, and, until 30 days have passed, the days so far. The card then takes a row of its own under the other three.\n\nThe lift is proven; the revenue is only shown beside the 30 days before, since seasons, campaigns and prices move it too."
         },
         {
           "heading": "Export",

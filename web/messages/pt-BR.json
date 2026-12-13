@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Ideias de prompts",
-      "inReports": "Ver em Relatórios"
+      "inReports": "Ver em Relatórios",
+      "revenue": {
+        "line": "As visitas de IA a esta página trouxeram <b>{after}</b> {days, plural, one {no # dia} other {nos # dias}} após a alteração (30 dias anteriores: {before}).",
+        "nothing": "nada",
+        "link": "Ver no livro de receitas"
+      }
     },
     "tabs": {
       "playbookDone": "Todas as etapas concluídas",
@@ -16995,6 +17000,27 @@
         "openNote": "Os valores dos negócios abertos ficam em cinza: ainda não são receita.",
         "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos."
       },
+      "changes": {
+        "title": "Receita de IA nas páginas alteradas",
+        "info": "Alterações publicadas nos últimos 90 dias cuja página teve pedidos, formulários ou negócios de IA, cada uma com sua prova. Cada uma mostra o que as visitas de IA a essa página trouxeram nos 30 dias antes de a alteração ir ao ar e nos 30 dias depois (ou nos dias até agora). Não segue o período da página. Moedas nunca são somadas, nem pedidos com negócios.",
+        "columns": {
+          "change": "Alteração",
+          "proof": "Prova",
+          "before": "30 dias anteriores",
+          "after": "30 dias seguintes"
+        },
+        "orders": "{count, plural, one {# pedido} other {# pedidos}}",
+        "purchases": "{count, plural, one {# compra no GA4} other {# compras no GA4}}",
+        "forms": "{count, plural, one {# formulário} other {# formulários}}",
+        "won": "{count, plural, one {# negócio ganho} other {# negócios ganhos}}",
+        "open": "{count, plural, one {# negócio aberto} other {# negócios abertos}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Nenhum",
+        "daysSoFar": "{count, plural, one {# dia até agora} other {# dias até agora}}",
+        "confidence": "{level, select, high {Confiança alta} medium {Confiança média} other {Confiança baixa}}",
+        "verdict": "Veredito em {date}",
+        "footer": "A receita é o que as visitas de IA à página alterada trouxeram. Nem toda a diferença pode vir da alteração: temporada, campanhas e preços também influenciam."
+      },
       "empty": {
         "title": "Nenhum pedido, formulário ou negócio de visitas de IA em {range}",
         "setupTitle": "Preencha seu livro de receitas: 5 formas, 2 sem código",
@@ -20759,7 +20785,9 @@
         "revenue": "Receita de IA das páginas alteradas",
         "revenueSub": "{purchases, plural, one {# compra} other {# compras}} · {month}: {before}",
         "revenueAbout": "Sobre a receita de IA",
-        "revenueTip": "Compras e receita de compras de visitas vindas de IA que chegaram às páginas alteradas neste mês, segundo o Google Analytics. Na moeda da sua propriedade do Analytics e sem ajuste por outras mudanças."
+        "revenueTip": "Compras e receita de compras de visitas vindas de IA que chegaram às páginas alteradas neste mês, segundo o Google Analytics. Na moeda da sua propriedade do Analytics e sem ajuste por outras mudanças.",
+        "revenueProof": "A visibilidade subiu com prova em {page}; {kind, select, deals {os negócios de IA ganhos trouxeram} other {a IA trouxe}} <b>{amount}</b>{days, plural, =30 {} one { em # dia} other { em # dias}} (30 dias anteriores: {before}).",
+        "revenueProofTip": "Do livro de receitas: a alteração do mês com aumento comprovado cuja página trouxe mais pedidos de IA, nos 30 dias após ir ao ar comparados aos 30 dias anteriores. O aumento é comprovado; a diferença de receita só é mostrada, pois temporada, campanhas e preços também influenciam."
       },
       "method": {
         "baseline": "Linha de base: 14 dias antes do lançamento",
