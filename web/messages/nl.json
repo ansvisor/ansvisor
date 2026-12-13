@@ -476,6 +476,7 @@
       "pauseBrands": "Een merk pauzeren vereist een abonnement",
       "resumeBrands": "Een merk hervatten vereist een abonnement",
       "changeConversions": "Conversies bijhouden wijzigen vereist een abonnement",
+      "testConversions": "Conversies bijhouden testen vereist een abonnement",
       "changeContentRules": "Contentregels wijzigen vereist een abonnement",
       "reviewBrandFacts": "Merkfeiten beoordelen vereist een abonnement",
       "readBrandFacts": "Opnieuw uitlezen van merkfeiten vereist een abonnement",
@@ -23918,6 +23919,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Status van het bijhouden van conversies",
+          "checking": "Controleren…",
+          "failed": "Controleren is niet gelukt. Er wordt opnieuw gecontroleerd als u terugkomt op dit tabblad.",
+          "tag": "Tag op uw site",
+          "tagSeen": "Nieuwe tag gezien · {when}",
+          "tagNotSeen": "Nog niet gezien. Zet de tag hieronder op elke pagina van uw site, in plaats van de huidige, en voer dan een test uit.",
+          "last": "Laatste conversie",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · via {source}",
+          "noConversion": "Nog geen uit een AI-bezoek.",
+          "count": "Laatste 30 dagen: {count, number}",
+          "test": "Test",
+          "testReceived": "Testconversie ontvangen · {when} · <b>{goal}</b> · <page>{path}</page> · telt niet mee",
+          "testHelp": "Open uw site met Testen, verstuur een formulier of ga naar uw bedankpagina en kom dan hier terug.",
+          "testButton": "Testen",
+          "testButtonLabel": "Testen: opent uw site in een nieuw tabblad",
+          "noDomain": "Voeg uw site toe onder Domeinen om hem te testen.",
+          "goals": {
+            "signup": "Aanmelding",
+            "demo": "Demoformulier",
+            "order": "Bestelling",
+            "booking": "Boeking",
+            "newsletter": "Nieuwsbrief",
+            "custom": "Conversie"
+          }
+        },
         "title": "Conversies uit AI-bezoeken",
         "description": "Volg bezoekers die via een AI-assistent binnenkwamen naar een aanmelding, demoformulier of bestelling, zodat de Content Editor toont wat elke pagina oplevert.",
         "label": "Conversies van AI-bezoeken bijhouden",

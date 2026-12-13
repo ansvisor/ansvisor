@@ -476,6 +476,7 @@
       "pauseBrands": "ブランドを一時停止するにはプランが必要です",
       "resumeBrands": "ブランドを再開するにはプランが必要です",
       "changeConversions": "コンバージョントラッキングを変更するにはプランが必要です",
+      "testConversions": "コンバージョントラッキングをテストするにはプランが必要です",
       "changeContentRules": "コンテンツルールを変更するにはプランが必要です",
       "reviewBrandFacts": "ブランドファクトを確認するにはプランが必要です",
       "readBrandFacts": "ブランド情報の再読み込みにはプランが必要です",
@@ -23917,6 +23918,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "コンバージョン計測の状況",
+          "checking": "確認中…",
+          "failed": "確認できませんでした。このタブに戻ると再確認します。",
+          "tag": "サイトのタグ",
+          "tagSeen": "新しいタグを検出 · {when}",
+          "tagNotSeen": "まだ検出されていません。下のタグを現在のタグの代わりにサイトの全ページに設置してから、テストしてください。",
+          "last": "最新のコンバージョン",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · {source}経由",
+          "noConversion": "AI経由の訪問からのコンバージョンはまだありません。",
+          "count": "過去30日間: {count, number}件",
+          "test": "テスト",
+          "testReceived": "テストコンバージョンを受信 · {when} · <b>{goal}</b> · <page>{path}</page> · 集計対象外",
+          "testHelp": "「テスト」でサイトを開き、フォームを送信するかサンクスページを開いてから、ここに戻ってください。",
+          "testButton": "テスト",
+          "testButtonLabel": "テスト: 新しいタブでサイトを開きます",
+          "noDomain": "テストするには、「ドメイン」にサイトを追加してください。",
+          "goals": {
+            "signup": "登録",
+            "demo": "デモフォーム",
+            "order": "注文",
+            "booking": "予約",
+            "newsletter": "ニュースレター",
+            "custom": "コンバージョン"
+          }
+        },
         "title": "AI経由の訪問からのコンバージョン",
         "description": "AIアシスタント経由で訪問したユーザーが登録、デモフォーム送信、または注文に至るまでを追跡し、コンテンツエディターで各ページの収益貢献度を確認できるようにします。",
         "label": "AI経由の訪問からのコンバージョンを計測",

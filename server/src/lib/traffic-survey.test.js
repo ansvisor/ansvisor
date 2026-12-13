@@ -86,6 +86,14 @@ describe('surveyRow', () => {
     const row = surveyRow('b1', answer({ email: 'ann@example.com', n: 'Ann', ip: '203.0.113.7' }));
     expect(JSON.stringify(row)).not.toMatch(/ann|203\.0/i);
   });
+
+  // 00615: the card may show in a test from the Settings card's Test link.
+  it('keeps no answer sent from a test', () => {
+    expect(surveyRow('b1', answer({ id: 'ansvisor-test-abc12345', s: 'test' }))).not.toBeNull();
+    expect(
+      surveyRow('b1', answer({ id: 'ansvisor-test-abc12345', s: 'test', test: 1 })),
+    ).toBeNull();
+  });
 });
 
 describe('the survey’s lists', () => {

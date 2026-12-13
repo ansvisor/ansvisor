@@ -477,6 +477,7 @@
       "pauseBrands": "Pausing a brand needs a plan",
       "resumeBrands": "Resuming a brand needs a plan",
       "changeConversions": "Changing conversion tracking needs a plan",
+      "testConversions": "Testing conversion tracking needs a plan",
       "changeContentRules": "Changing content rules needs a plan",
       "reviewBrandFacts": "Reviewing brand facts needs a plan",
       "readBrandFacts": "Reading brand facts again needs a plan",
@@ -23536,6 +23537,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Conversion tracking status",
+          "checking": "Checking…",
+          "failed": "Couldn't check it. It checks again when you come back to this tab.",
+          "tag": "Tag on your site",
+          "tagSeen": "New tag seen · {when}",
+          "tagNotSeen": "Not seen yet. Put the tag below on every page of your site, in place of the one you have, then run a test.",
+          "last": "Last conversion",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · from {source}",
+          "noConversion": "None from an AI visit yet.",
+          "count": "Last 30 days: {count, number}",
+          "test": "Test",
+          "testReceived": "Test conversion received · {when} · <b>{goal}</b> · <page>{path}</page> · not counted",
+          "testHelp": "Open your site with Test, send a form or reach your thank-you page, then come back here.",
+          "testButton": "Test",
+          "testButtonLabel": "Test: opens your site in a new tab",
+          "noDomain": "Add your site under Domains to test it.",
+          "goals": {
+            "signup": "Signup",
+            "demo": "Demo form",
+            "order": "Order",
+            "booking": "Booking",
+            "newsletter": "Newsletter",
+            "custom": "Conversion"
+          }
+        },
         "title": "Conversions from AI visits",
         "description": "Follow visitors who came from an AI assistant to a signup, a demo form or an order, so the Content Editor shows what each page earns.",
         "label": "Track conversions from AI visits",

@@ -16,6 +16,10 @@ vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 vi.mock('@/config/api', () => ({ getPublicApiBaseUrl: () => 'https://api.ansvisor.test' }));
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+const getConversionStatus = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/conversion-status', () => ({
+  getConversionStatus: (...args: unknown[]) => getConversionStatus(...args),
+}));
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -53,6 +57,9 @@ beforeEach(() => {
   onUpdate.mockReset();
   toast.error.mockReset();
   toast.success.mockReset();
+  getConversionStatus
+    .mockReset()
+    .mockResolvedValue({ tagSeenAt: null, lastConversion: null, conversionCount: 0, test: null });
   role.canManage = true;
 });
 
@@ -163,6 +170,21 @@ describe('ConversionsCard', () => {
     expect(codes()).not.toContain("ansvisor('consent', 'granted');");
     expect(codes()).toContain("ansvisor('consent', 'denied');");
     expect(container.textContent).toContain('When the visitor refuses');
+  });
+
+  it('says on top whether they work, only while they’re on (00615)', async () => {
+    const status = () => container.querySelector('[data-slot="conversion-status"]');
+    await render();
+    expect(status()).toBeNull();
+    expect(getConversionStatus).not.toHaveBeenCalled();
+    await render({ conversionsEnabled: true });
+    expect(getConversionStatus).toHaveBeenCalledWith('b1');
+    expect(status()?.textContent).toContain('Tag on your site');
+    // Before the consent mode and the tag.
+    const consent = container.querySelector('#conversions-consent')!;
+    expect(status()!.compareDocumentPosition(consent) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   it('gives the tag data-s="1" only while the thank-you survey is on (00613)', async () => {

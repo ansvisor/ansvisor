@@ -476,6 +476,7 @@
       "pauseBrands": "Mettre une marque en pause nécessite un forfait",
       "resumeBrands": "Reprendre une marque nécessite un forfait",
       "changeConversions": "Modifier le suivi des conversions nécessite un forfait",
+      "testConversions": "Tester le suivi des conversions nécessite un forfait",
       "changeContentRules": "Modifier les règles de Contenu nécessite un forfait",
       "reviewBrandFacts": "Examiner les faits sur la marque nécessite un forfait",
       "readBrandFacts": "L'actualisation des faits de la marque nécessite un forfait",
@@ -23931,6 +23932,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "État du suivi des conversions",
+          "checking": "Vérification…",
+          "failed": "Vérification impossible. Elle reprendra quand vous reviendrez sur cet onglet.",
+          "tag": "Balise sur votre site",
+          "tagSeen": "Nouvelle balise vue · {when}",
+          "tagNotSeen": "Pas encore vue. Placez la balise ci-dessous sur chaque page de votre site, à la place de l'actuelle, puis lancez un test.",
+          "last": "Dernière conversion",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · via {source}",
+          "noConversion": "Aucune issue d'une visite IA pour l'instant.",
+          "count": "30 derniers jours : {count, number}",
+          "test": "Test",
+          "testReceived": "Conversion de test reçue · {when} · <b>{goal}</b> · <page>{path}</page> · non comptée",
+          "testHelp": "Ouvrez votre site avec Tester, envoyez un formulaire ou atteignez votre page de remerciement, puis revenez ici.",
+          "testButton": "Tester",
+          "testButtonLabel": "Tester : ouvre votre site dans un nouvel onglet",
+          "noDomain": "Ajoutez votre site dans Domaines pour le tester.",
+          "goals": {
+            "signup": "Inscription",
+            "demo": "Formulaire de démo",
+            "order": "Commande",
+            "booking": "Réservation",
+            "newsletter": "Newsletter",
+            "custom": "Conversion"
+          }
+        },
         "title": "Conversions issues des visites d'IA",
         "description": "Suivez les visiteurs provenant d'un assistant IA jusqu'à une inscription, un formulaire de démo ou une commande, afin que l'éditeur de Contenu affiche ce que chaque page rapporte.",
         "label": "Suivre les conversions issues des visites IA",
