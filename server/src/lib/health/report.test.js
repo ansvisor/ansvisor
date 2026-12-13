@@ -463,25 +463,46 @@ describe('sentiment analysis', () => {
 
   it("reports the last day's analyses on this server", async () => {
     noteSentimentResult('b1', { sentiment: 'positive' }, NOW - 3600_000);
-    noteSentimentResult('b1', { sentiment: 'neutral', failed: true }, NOW);
+    noteSentimentResult(
+      'b1',
+      { sentiment: 'neutral', failed: true, error: 'chat model (openai/gpt-5-mini): 401' },
+      NOW,
+    );
 
     const report = await collectHealthReport(NOW);
 
-    expect(report.sentiment).toEqual({ analysed: 2, failed: 1, hours: 24 });
+    expect(report.sentiment).toEqual({
+      analysed: 2,
+      failed: 1,
+      hours: 24,
+      lastError: 'chat model (openai/gpt-5-mini): 401',
+      lastErrorAt: new Date(NOW).toISOString(),
+      lastSteps: [],
+    });
   });
 
   it('flags an outage: answers saved neutral because their analysis failed', () => {
     const { subject, issues, html } = renderHealthEmail({
       ...clean,
-      sentiment: { analysed: 194, failed: 194, hours: 24 },
+      sentiment: {
+        analysed: 194,
+        failed: 194,
+        hours: 24,
+        lastError: 'decision model (openrouter): 402 <Insufficient credits>',
+        lastErrorAt: '2026-12-13T05:59:00.000Z',
+      },
     });
     expect(subject.startsWith('[ISSUES]')).toBe(true);
     expect(issues).toEqual([
       '194 of 194 sentiment analyses failed in the last 24h, so those answers were saved as ' +
         'neutral — check the sentiment models (DECIDER_PROVIDER, SENTIMENT_MODEL) and their ' +
-        'keys, then repair the answers with src/scripts/reanalyze-sentiment.js',
+        'keys, then repair the answers on the staff Sentiment page (/dashboard/admin/sentiment). ' +
+        'Last error: decision model (openrouter): 402 <Insufficient credits>',
     ]);
     expect(html).toContain('194 answers analysed, 194 failed (saved as neutral).');
+    expect(html).toContain(
+      'Last error (2026-12-13T05:59:00.000Z): decision model (openrouter): 402 &lt;Insufficient credits&gt;',
+    );
   });
 
   it('lets the odd failure pass, and a report from before the tally', () => {

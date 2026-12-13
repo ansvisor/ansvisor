@@ -24127,6 +24127,7 @@
     "badge": "Staff",
     "title": "Accounts",
     "description": "Find an account to see its plan and link it to its subscription in Stripe.",
+    "sentimentLink": "Sentiment",
     "searchLabel": "Search accounts",
     "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
     "search": "Search",
@@ -24256,6 +24257,97 @@
       "removed": "Removed the contract plan {from}; back on {to}",
       "agencyPlansOn": "Turned agency plans on",
       "agencyPlansOff": "Turned agency plans off"
+    }
+  },
+  "staffSentiment": {
+    "accountsLink": "Accounts",
+    "title": "Sentiment",
+    "description": "When the sentiment analysis fails, answers naming a brand are saved as neutral. See why it fails on the API server, and analyse those answers again.",
+    "unavailable": "The API server didn't answer. It may be down, or not on this release yet.",
+    "failures": {
+      "title": "Sentiment analysis",
+      "tally": "{analysed} analysed / {failed} failed in the last {hours} hours",
+      "sinceStart": "Counted since the server started, {time}.",
+      "nothingYet": "No answer analysed yet. The next tracking run fills this in.",
+      "working": "No failures: the analysis works. Count, then run the repair below.",
+      "lastError": "Last error, {time}:",
+      "step": {
+        "decider": "Decision model",
+        "chat": "Chat model"
+      },
+      "noReason": "No reason was recorded.",
+      "cause": {
+        "key": "{provider} refused the key. Whoever holds the {provider} account must replace it. A repair run can't get past this: wait until the failures stop.",
+        "credit": "The {provider} account is out of credit. Whoever holds the {provider} account must top it up. A repair run can't get past this: wait until the failures stop.",
+        "missing": "This server has no {provider} key. Whoever runs the server must add it. A repair run can't get past this."
+      }
+    },
+    "repair": {
+      "title": "Analyse again",
+      "description": "Sends the answers naming a brand that were saved as neutral on these days for analysis again. A new verdict replaces neutral and updates the answer's visibility score and the reports. Answers that still fail stay as they are, and a run stops by itself when the models still fail.",
+      "from": "From (UTC)",
+      "to": "To (UTC)",
+      "maxCalls": "Most answers this run",
+      "count": "Count",
+      "run": "Run",
+      "countHint": "Count shows how many answers a run would analyse, without calling a model.",
+      "busy": "A job is running. This page updates by itself.",
+      "memory": "Jobs live in the API server's memory: a release clears this list. A run after it still skips the answers already repaired.",
+      "refused": {
+        "invalid": "Check the days (From before To, at most {days} days) and the number of answers (1 to {max}).",
+        "running": "A job is already running. Wait for it to finish.",
+        "unavailable": "The API server didn't take the job. It may be down, or not on this release yet."
+      }
+    },
+    "confirm": {
+      "title": "Analyse these answers again?",
+      "body": "Up to {max} answers from {from} to {to} (UTC) go to the sentiment model, one call each. New verdicts are written and the reports refreshed.",
+      "counted": "The last count found {count} to analyse.",
+      "cancel": "Cancel",
+      "run": "Run",
+      "working": "Starting…"
+    },
+    "job": {
+      "title": "Latest job",
+      "none": "No job since the server started.",
+      "kind": {
+        "count": "Count",
+        "run": "Run"
+      },
+      "status": {
+        "running": "Running",
+        "done": "Finished",
+        "failed": "Failed"
+      },
+      "meta": "{kind} by {email} · {from} → {to} · started {time}",
+      "toCheck": "To analyse",
+      "brands": "Brands",
+      "corrected": "Corrected by a person (skipped)",
+      "checked": "Checked",
+      "positive": "To positive",
+      "negative": "To negative",
+      "unchanged": "Still neutral",
+      "failed": "Failed",
+      "stoppedFailing": "Stopped: the sentiment models still fail. Last error: {error}",
+      "stoppedCap": "Stopped at the cap of {max} answers. Run again to go on: finished days are skipped.",
+      "someFailed": "{count, plural, one {# answer} other {# answers}} failed and stayed as they were. Run again to retry them.",
+      "failedError": "The job failed: {error}",
+      "refreshFailed": "{count, plural, one {# brand's reports were} other {# brands' reports were}} not refreshed. Run again to retry.",
+      "lines": "Log",
+      "updated": "Updated {time}"
+    },
+    "history": {
+      "title": "Earlier jobs",
+      "columns": {
+        "started": "Started",
+        "by": "By",
+        "kind": "Kind",
+        "days": "Days",
+        "status": "Status",
+        "result": "Result"
+      },
+      "countResult": "{count} to analyse",
+      "runResult": "{checked} checked · {changed} changed · {failed} failed"
     }
   },
   "reportCardAdmin": {

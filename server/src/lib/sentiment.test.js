@@ -4,11 +4,17 @@ import { z } from 'zod';
 const generateObject = vi.fn();
 const resolveModel = vi.fn();
 const decide = vi.fn();
+/** The providers with a key, as getAvailableProviders answers. */
+let available = ['openai', 'anthropic', 'openrouter'];
 
 vi.mock('ai', () => ({ generateObject: (...args) => generateObject(...args) }));
-vi.mock('./ai-provider.js', () => ({ resolveModel: (...args) => resolveModel(...args) }));
+vi.mock('./ai-provider.js', () => ({
+  resolveModel: (...args) => resolveModel(...args),
+  getAvailableProviders: () => available,
+}));
 vi.mock('./decider.js', () => ({
   decide: (...args) => decide(...args),
+  deciderProvider: () => 'openrouter',
   isDeciderConfigured: () => Boolean(process.env.OPENROUTER_API_KEY),
 }));
 vi.mock('./logger.js', () => ({
@@ -16,8 +22,14 @@ vi.mock('./logger.js', () => ({
   default: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }));
 
-const { analyzeSentimentAI, analyzeSentimentStrict, brandExcerpt, sentimentSchema } =
-  await import('./sentiment.js');
+const {
+  analyzeSentimentAI,
+  analyzeSentimentStrict,
+  brandExcerpt,
+  failureReason,
+  sentimentChatModel,
+  sentimentSchema,
+} = await import('./sentiment.js');
 
 const ORIGINAL_ENV = {
   SENTIMENT_MODEL: process.env.SENTIMENT_MODEL,
@@ -37,6 +49,7 @@ describe('analyzeSentimentAI', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
+    available = ['openai', 'anthropic', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     delete process.env.OPENROUTER_API_KEY;
   });
@@ -93,12 +106,22 @@ describe('analyzeSentimentAI', () => {
 
     const result = await analyzeSentimentAI('Acme Coffee is great.', 'Acme Coffee');
 
-    // A neutral that stands for a failure says so, for the caller to count.
+    // A neutral that stands for a failure says so, and why, for the caller to count.
     expect(result).toEqual({
       sentiment: 'neutral',
       confidence: 0,
       reason: 'Analysis failed',
       failed: true,
+      error: 'chat model (openai/gpt-5-mini): rate limited',
+      steps: [
+        {
+          step: 'chat',
+          provider: 'openai',
+          model: 'gpt-5-mini',
+          status: null,
+          message: 'rate limited',
+        },
+      ],
     });
   });
 
@@ -185,6 +208,7 @@ describe('analyzeSentimentAI with the decision model', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
+    available = ['openai', 'anthropic', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     process.env.OPENROUTER_API_KEY = 'test-key';
   });
@@ -244,6 +268,7 @@ describe('analyzeSentimentStrict', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
+    available = ['openai', 'anthropic', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     process.env.OPENROUTER_API_KEY = 'test-key';
   });
@@ -259,6 +284,16 @@ describe('analyzeSentimentStrict', () => {
     );
   });
 
+  it('says which model failed and why, each in turn', async () => {
+    decide.mockRejectedValue(new Error('Decisions API 402: Insufficient credits'));
+    generateObject.mockRejectedValue(new Error('429 You exceeded your current quota\nstack…'));
+
+    await expect(analyzeSentimentStrict('Acme Coffee is great.', 'Acme Coffee')).rejects.toThrow(
+      'decision model (openrouter): Decisions API 402: Insufficient credits; ' +
+        'chat model (openai/gpt-5-mini): 429 You exceeded your current quota',
+    );
+  });
+
   it('throws when the chat model is not configured at all', async () => {
     delete process.env.OPENROUTER_API_KEY;
     resolveModel.mockImplementation(() => {
@@ -267,6 +302,40 @@ describe('analyzeSentimentStrict', () => {
 
     await expect(analyzeSentimentStrict('Acme Coffee is great.', 'Acme Coffee')).rejects.toThrow(
       'not configured',
+    );
+  });
+
+  it("keeps each step's provider, model and the provider's HTTP status", async () => {
+    decide.mockRejectedValue(Object.assign(new Error('Insufficient credits'), { statusCode: 402 }));
+    process.env.SENTIMENT_MODEL = 'openrouter/openai/gpt-5-mini';
+    generateObject.mockRejectedValue(
+      Object.assign(new Error('Request failed'), { cause: { status: 401 } }),
+    );
+
+    const result = await analyzeSentimentAI('Acme Coffee is great.', 'Acme Coffee');
+
+    // An explicit SENTIMENT_MODEL skips the decision model.
+    expect(decide).not.toHaveBeenCalled();
+    expect(result.steps).toEqual([
+      {
+        step: 'chat',
+        provider: 'openrouter',
+        model: 'openai/gpt-5-mini',
+        status: 401,
+        message: 'Request failed',
+      },
+    ]);
+    expect(result.error).toBe('chat model (openrouter/openai/gpt-5-mini): 401 Request failed');
+
+    delete process.env.SENTIMENT_MODEL;
+    const both = await analyzeSentimentAI('Acme Coffee is great.', 'Acme Coffee');
+    expect(both.steps.map((s) => [s.step, s.provider, s.model, s.status])).toEqual([
+      ['decider', 'openrouter', null, 402],
+      ['chat', 'openai', 'gpt-5-mini', 401],
+    ]);
+    expect(both.error).toBe(
+      'decision model (openrouter): 402 Insufficient credits; ' +
+        'chat model (openai/gpt-5-mini): 401 Request failed',
     );
   });
 
@@ -324,5 +393,74 @@ describe('brandExcerpt', () => {
     const text = Array.from({ length: 50 }, (_, i) => `${'z '.repeat(400)}Acme ${i}.`).join(' ');
 
     expect(brandExcerpt(text, brand, 3000).length).toBeLessThanOrEqual(3000);
+  });
+});
+
+describe('sentimentChatModel', () => {
+  beforeEach(() => {
+    delete process.env.SENTIMENT_MODEL;
+  });
+
+  afterEach(restoreEnv);
+
+  it('keeps the OpenAI default where OpenAI has a key', () => {
+    expect(sentimentChatModel(['openai', 'openrouter'])).toBe('openai/gpt-5-mini');
+  });
+
+  it('reaches the same OpenAI model through OpenRouter when only OpenRouter has a key', () => {
+    expect(sentimentChatModel(['anthropic', 'openrouter'])).toBe('openrouter/openai/gpt-5-mini');
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5';
+    expect(sentimentChatModel(['openrouter'])).toBe('openrouter/openai/gpt-5');
+  });
+
+  it('leaves the model as it is with neither key, and any other provider’s model', () => {
+    // resolveModel then says the provider isn't configured, which is the reason kept.
+    expect(sentimentChatModel(['anthropic'])).toBe('openai/gpt-5-mini');
+    process.env.SENTIMENT_MODEL = 'anthropic/claude-haiku-4-5';
+    expect(sentimentChatModel(['openrouter'])).toBe('anthropic/claude-haiku-4-5');
+    process.env.SENTIMENT_MODEL = 'openrouter/anthropic/claude-haiku-4.5';
+    expect(sentimentChatModel(['openrouter'])).toBe('openrouter/anthropic/claude-haiku-4.5');
+  });
+
+  it('is the model an analysis calls', async () => {
+    available = ['openrouter'];
+    resolveModel.mockReset().mockReturnValue({ id: 'stub-model' });
+    generateObject.mockReset().mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.9, reason: 'Recommended first' },
+    });
+    delete process.env.OPENROUTER_API_KEY;
+
+    const result = await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
+
+    expect(resolveModel).toHaveBeenCalledWith('openrouter/openai/gpt-5-mini');
+    expect(result.sentiment).toBe('positive');
+    available = ['openai', 'anthropic', 'openrouter'];
+  });
+});
+
+describe('failureReason', () => {
+  it('keeps the first line of the message', () => {
+    expect(failureReason(new Error('401 No auth credentials found\n    at call (x.js:1)'))).toBe(
+      '401 No auth credentials found',
+    );
+  });
+
+  it('takes out anything that looks like a key or a token', () => {
+    const reason = failureReason(
+      new Error(
+        'Incorrect API key provided: sk-proj-abc123DEF456ghi. Header Bearer eyJhbGciOi.x.y, ' +
+          'id 0123456789abcdef0123456789abcdef01',
+      ),
+    );
+    expect(reason).toBe('Incorrect API key provided: [key] Header Bearer [key] id [key]');
+    expect(reason).not.toMatch(/abc123|eyJhbGci|0123456789abcdef/);
+  });
+
+  it('shortens a long message, and reads a thrown value that is not an Error', () => {
+    const reason = failureReason(new Error('x '.repeat(400)));
+    expect(reason.length).toBe(200);
+    expect(reason.endsWith('…')).toBe(true);
+    expect(failureReason('plain text')).toBe('plain text');
+    expect(failureReason(undefined)).toBe('Unknown error');
   });
 });

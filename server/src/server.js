@@ -39,6 +39,7 @@ import internalChatModelsRoutes from './routes/internal-chat-models.js';
 import internalChatGoLiveRoutes from './routes/internal-chat-go-live.js';
 import internalChatQualityRoutes from './routes/internal-chat-quality.js';
 import internalActionCenterRoutes from './routes/internal-action-center.js';
+import internalSentimentRepairRoutes from './routes/internal-sentiment-repair.js';
 import { pruneBotEvents } from './lib/bot-ingest.js';
 import { pruneContentVersions } from './lib/content-history.js';
 import { pruneLlmVerdicts } from './lib/audit/llm-verdicts.js';
@@ -789,6 +790,11 @@ app.use('/api/internal/chat/quality', internalChatQualityRoutes);
 // A person's Today ranking on a brand, ids and categories only, for the AEO
 // Operator's plan, which runs with no session (routes/internal-action-center.js).
 app.use('/api/internal/action-center', internalActionCenterRoutes);
+
+// --- Internal sentiment repair (CRON_SECRET auth, called by the web's staff Sentiment page) ---
+// Why the sentiment analysis fails on this server, and the repair of the
+// answers it saved as neutral, as a job here (routes/internal-sentiment-repair.js).
+app.use('/api/internal/sentiment-repair', internalSentimentRepairRoutes);
 
 // --- Internal Improve send endpoint (CRON_SECRET auth, called by web MCP layer) ---
 // The web MCP layer verifies the caller's `ans_` API key org owns the prompt

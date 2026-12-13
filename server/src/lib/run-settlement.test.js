@@ -120,7 +120,7 @@ describe('settleTrackingRun and failed sentiment analyses', () => {
 
     const reports = logger.error.mock.calls.filter(([fields]) => fields?.failed !== undefined);
     expect(reports).toHaveLength(1);
-    expect(reports[0][0]).toEqual({ brandId: 'b1', runId: 'run-1', failed: 2 });
+    expect(reports[0][0]).toEqual({ brandId: 'b1', runId: 'run-1', failed: 2, lastError: null });
     // Counted again from zero for the next run.
     logger.error.mockClear();
     await settleTrackingRun(run, fast);
@@ -135,7 +135,7 @@ describe('settleTrackingRun and failed sentiment analyses', () => {
 
     expect(db.deleted).toBe(true);
     expect(logger.error).toHaveBeenCalledWith(
-      { brandId: 'b1', runId: 'run-1', failed: 1 },
+      { brandId: 'b1', runId: 'run-1', failed: 1, lastError: null },
       expect.stringContaining('saved as neutral'),
     );
   });

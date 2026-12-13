@@ -458,7 +458,8 @@ export function findIssues(report) {
       `${sentiment.failed} of ${sentiment.analysed} sentiment analyses failed in the last ` +
         `${sentiment.hours}h, so those answers were saved as neutral — check the sentiment ` +
         'models (DECIDER_PROVIDER, SENTIMENT_MODEL) and their keys, then repair the answers ' +
-        'with src/scripts/reanalyze-sentiment.js',
+        'on the staff Sentiment page (/dashboard/admin/sentiment)' +
+        (sentiment.lastError ? `. Last error: ${sentiment.lastError}` : ''),
     );
   }
   return issues;
@@ -503,7 +504,10 @@ function sentimentBlock(tally) {
   if (!tally) return '<p>Not checked.</p>';
   if (tally.error) return `<p>Could not check: ${escapeHtml(tally.error)}</p>`;
   const style = sentimentFailing(tally) ? ' style="color:#dc2626;font-weight:600;"' : '';
-  return `<p${style}>${tally.analysed} answers analysed, ${tally.failed} failed (saved as neutral).</p>`;
+  const last = tally.lastError
+    ? `<p>Last error (${escapeHtml(tally.lastErrorAt)}): ${escapeHtml(tally.lastError)}</p>`
+    : '';
+  return `<p${style}>${tally.analysed} answers analysed, ${tally.failed} failed (saved as neutral).</p>${last}`;
 }
 
 function actionCountsBlock(counts) {
