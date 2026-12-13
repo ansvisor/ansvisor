@@ -157,6 +157,8 @@ async function readFacts(
   return {
     catalogSynced: started.catalogSynced,
     firstVisit: started.firstVisit,
+    firstVisitAt: started.firstVisitAt ?? null,
+    conversionStep: started.conversionStep ?? null,
     gsc: started.gsc,
     ga: started.ga,
     hubspot: !hubspot.error && (hubspot.count ?? 0) > 0,

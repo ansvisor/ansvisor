@@ -1559,7 +1559,12 @@
           "gsc": "2 min",
           "ga": "2 min",
           "snippet": "5 min",
+          "conversions": "3 min",
           "feed": "3 min"
+        },
+        "detail": {
+          "firstVisit": "· primeira visita de IA em {date}",
+          "recentVisits": "As visitas de IA estão chegando: {count} nos últimos 7 dias. Quantas viraram clientes? Duas formas sem código, 3 minutos."
         },
         "state": {
           "new": "A fazer",
@@ -1577,6 +1582,10 @@
         "reopenHint": "Mostra as etapas de configuração novamente.",
         "reopenFailed": "Não foi possível mostrar. Tente novamente.",
         "askFailed": "Não foi possível salvar. Tente novamente."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {# visita de IA} many {# visitas de IA} other {# visitas de IA}} nos últimos 7 dias, 0 conversões medidas",
+        "setUp": "Configurar"
       },
       "firstDay": {
         "welcome": "Boas-vindas",
@@ -3773,6 +3782,21 @@
             "Copie o código",
             "Cole-o no head do seu site",
             "Publique. Detectaremos a primeira visita"
+          ]
+        },
+        "conversions": {
+          "title": "Ativar as conversões",
+          "summary": "Duas formas sem código, 3 minutos.",
+          "open": "Configurar",
+          "doneWhen": "Uma fonte de conversões está pronta",
+          "why": [
+            "As visitas de IA estão chegando. As conversões mostram quantas viraram clientes.",
+            "Conectar o Google Analytics ou adicionar uma página de agradecimento não exige código."
+          ],
+          "how": [
+            "Abra Tráfego de IA › Livro de receitas",
+            "Conecte o Google Analytics ou adicione uma página de agradecimento",
+            "Concluído quando uma fonte de conversões estiver pronta"
           ]
         },
         "feed": {
@@ -24531,6 +24555,10 @@
         "title": "Adicione o snippet de tráfego de IA ao seu site",
         "why": "Mede as visitas do ChatGPT, Gemini e Perplexity e o que elas geram."
       },
+      "conversions": {
+        "title": "Ative as conversões",
+        "why": "As visitas de IA estão chegando. Quantas viraram clientes? Duas formas não exigem código e levam 3 minutos: conectar o Google Analytics ou adicionar uma página de agradecimento."
+      },
       "google": {
         "title": "Conecte o Search Console e o Google Analytics",
         "why": "Mostra quais páginas rendem com a busca e a IA, para ordenar suas ações pelo que elas trazem."
@@ -24734,6 +24762,7 @@
       "assign": "Passar para um colega",
       "connect_store": "Conectar sua loja",
       "copy_snippet": "Obter o snippet",
+      "set_up_conversions": "Configurar conversões",
       "connect_google": "Conectar o Google",
       "connect_hubspot": "Conectar o HubSpot",
       "see_integrations": "Ver outras opções",
@@ -24764,6 +24793,7 @@
       "kpis": "Marca sozinho quando um KPI é salvo",
       "catalog": "Marca sozinho quando o catálogo sincronizar",
       "snippet": "Marca sozinho na primeira visita da IA",
+      "conversions": "Marca sozinho quando uma fonte de conversões estiver pronta",
       "google": "Marca sozinho quando os dois estiverem conectados",
       "hubspot": "Marca sozinho quando o HubSpot estiver conectado",
       "prompts_quota": "Marca sozinho quando {share}% dos seus prompts estiverem em uso",
@@ -24859,7 +24889,9 @@
       "skipFailed": "Não foi possível alterar o passo. Tente novamente.",
       "loadFailed": "Não foi possível ler o playbook.",
       "retry": "Tentar novamente",
-      "noBrand": "Escolha uma marca para ver o playbook dela."
+      "noBrand": "Escolha uma marca para ver o playbook dela.",
+      "firstVisit": "· primeira visita de IA em {date}",
+      "recentVisits": "As visitas de IA estão chegando: {count} nos últimos 7 dias. Quantas viraram clientes? Duas formas sem código, 3 minutos."
     }
   }
 }

@@ -91,6 +91,17 @@ describe('the playbooks', () => {
 });
 
 describe('a step rule', () => {
+  it('ticks Turn on conversions once a conversion source is ready', () => {
+    const rule = { kind: 'conversions' } as const;
+    expect(evaluateRule(rule, facts(), null, NOW).done).toBe(false);
+    expect(
+      evaluateRule(rule, facts({ conversionStep: { ready: false, visits7d: 4 } }), null, NOW).done,
+    ).toBe(false);
+    expect(
+      evaluateRule(rule, facts({ conversionStep: { ready: true, visits7d: 4 } }), null, NOW).done,
+    ).toBe(true);
+  });
+
   it('reads the KPIs and topics Getting started set up', () => {
     expect(evaluateRule({ kind: 'kpis' }, facts(), null, NOW).done).toBe(false);
     expect(evaluateRule({ kind: 'kpis' }, facts({ kpis: true }), null, NOW).done).toBe(true);
@@ -284,6 +295,36 @@ describe('buildPlaybook', () => {
       now: NOW,
     });
     expect(unknown.option.key).toBe('compare');
+  });
+
+  it('lists Turn on conversions after the snippet only where it is given, done once a source is ready', () => {
+    const build = (over: Partial<PlaybookFacts>) =>
+      buildPlaybook({
+        type: 'ecommerce',
+        record: started('shelf'),
+        facts: facts({ ...store, ...over }),
+        steps: {},
+        now: NOW,
+      }).phases[0].steps;
+    expect(build({}).map((s) => s.key)).not.toContain('conversions');
+    const at = '2026-12-02T08:00:00Z';
+    const open = build({ firstVisitAt: at, conversionStep: { ready: false, visits7d: 31 } });
+    const keys = open.map((s) => s.key);
+    expect(keys.indexOf('conversions')).toBe(keys.indexOf('snippet') + 1);
+    expect(open.find((s) => s.key === 'snippet')?.detail).toEqual({ kind: 'first_visit', at });
+    expect(open.find((s) => s.key === 'conversions')).toMatchObject({
+      state: 'open',
+      owner: 'manager',
+      detail: { kind: 'recent_visits', count: 31 },
+    });
+    const ready = build({ conversionStep: { ready: true, visits7d: 31 } });
+    expect(ready.find((s) => s.key === 'conversions')?.state).toBe('done');
+    expect(ready.find((s) => s.key === 'conversions')?.detail).toBeUndefined();
+    // Every type lists it right after the snippet.
+    for (const type of SITE_TYPES) {
+      const shared = PLAYBOOKS[type].shared.map((s) => s.key);
+      expect(shared.indexOf('conversions')).toBe(shared.indexOf('snippet') + 1);
+    }
   });
 
   it('opens the grow steps once the first wins are complete', () => {

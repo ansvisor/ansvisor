@@ -716,7 +716,9 @@
         "hide setup",
         "show setup again",
         "product feed",
-        "product catalog"
+        "product catalog",
+        "turn on conversions",
+        "first ai visit"
       ],
       "synonyms": [
         "first steps",
@@ -727,7 +729,7 @@
         "reopen setup card"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-13",
       "sections": [
         {
           "heading": null,
@@ -735,11 +737,15 @@
         },
         {
           "heading": "The 7 steps",
-          "text": "- Add the AI Traffic snippet.\n- Set your KPIs.\n- Add at least 3 competitors.\n- Add at least 3 topics.\n- Add 3 prompts per topic.\n- Connect Google Search Console.\n- Connect Google Analytics.\n\nThe snippet comes first, because AI Traffic shows no AI visits, conversions or revenue without it. It's done when its first visit arrives.\n\nEach step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day."
+          "text": "- Add the AI Traffic snippet.\n- Set your KPIs.\n- Add at least 3 competitors.\n- Add at least 3 topics.\n- Add 3 prompts per topic.\n- Connect Google Search Console.\n- Connect Google Analytics.\n\nThe snippet comes first, because AI Traffic shows no AI visits, conversions or revenue without it. It's done when its first visit arrives, and then shows that visit's date.\n\nEach step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day."
         },
         {
           "heading": "Online stores: add your product feed",
           "text": "A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step right after the snippet: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step."
+        },
+        {
+          "heading": "Turn on conversions",
+          "text": "Once the snippet has seen AI visits, admins and managers get one more step right after it: **Turn on conversions**, with how many AI visits came in the last 7 days. Conversions show how many of those visitors filled a form or ordered. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way, each with its button. Two need no code: connect Google Analytics, or add a thank-you page. The step ticks itself once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order."
         },
         {
           "heading": "Search Console and Analytics",
@@ -932,7 +938,9 @@
         "weekly plan",
         "data maturity",
         "7 runs",
-        "28 days"
+        "28 days",
+        "0 measured conversions",
+        "set up conversions"
       ],
       "synonyms": [
         "start page",
@@ -942,7 +950,7 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-13",
       "sections": [
         {
           "heading": null,
@@ -955,6 +963,10 @@
         {
           "heading": "The top of the page",
           "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week; under it, how many shipped changes are still being measured, linked to **What Ansvisor did for you**) and **Results** (your score out of 100 and its change)."
+        },
+        {
+          "heading": "AI visits with no conversions measured",
+          "text": "For admins and managers, when the AI Traffic snippet has seen AI visits but nothing measures who became a customer yet, one line above **Waiting for you** says so, such as **31 AI visits in the last 7 days, 0 measured conversions**. **Set up** opens **AI Traffic › Revenue ledger**, which lists every way; two need no code: connect Google Analytics, or add a thank-you page. The line goes away once one way is ready: conversions on with one counted, Google Analytics reporting key events or purchases from AI sessions, HubSpot connected, or a Shopify order. In a week with no AI visit, it doesn't show."
         },
         {
           "heading": "Waiting for you and Where you stand",
@@ -978,7 +990,7 @@
         },
         {
           "heading": "Finish setting up",
-          "text": "The set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back."
+          "text": "The set-up steps (the AI traffic snippet, turning on conversions once AI visits come in, KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back."
         },
         {
           "heading": "Prompts waiting · plan full",
@@ -1295,7 +1307,8 @@
         "test conversions",
         "conversion tag status",
         "thank-you pages",
-        "conversions without code"
+        "conversions without code",
+        "no-code conversions"
       ],
       "synonyms": [
         "track leads from chatgpt",
@@ -1366,7 +1379,7 @@
         },
         {
           "heading": "Ask Chat",
-          "text": "Chat answers which pages and AI assistants bring sign-ups, forms, orders, bookings and revenue, and how many of each. It reads the conversions above, by assistant, landing page and type, with each currency's revenue on its own. With Google Analytics connected, it adds **Top converting pages from AI**; with HubSpot, the AI-sourced pipeline.\n\nChat first checks what is set up. Where something isn't, it says **Not measured** and gives the step and the page where an admin or manager sets it up: the tracking snippet, conversions, the conversion call or Shopify pixel for orders, Google Analytics or HubSpot.\n\nAsked which prompts bring customers, Chat lists the prompts whose answers cite pages that converted. It labels this an association, not a measurement: AI assistants don't pass on the question."
+          "text": "Chat answers which pages and AI assistants bring sign-ups, forms, orders, bookings and revenue, and how many of each. It reads the conversions above, by assistant, landing page and type, with each currency's revenue on its own. With Google Analytics connected, it adds **Top converting pages from AI**; with HubSpot, the AI-sourced pipeline.\n\nChat first checks what is set up. Where something isn't, it says **Not measured** and gives the step and the page where an admin or manager sets it up: the tracking snippet, conversions, the conversion call or Shopify pixel for orders, Google Analytics or HubSpot. With nothing measuring customers, it names the no-code ways first: Google Analytics or a thank-you page.\n\nAsked which prompts bring customers, Chat lists the prompts whose answers cite pages that converted. It labels this an association, not a measurement: AI assistants don't pass on the question."
         },
         {
           "heading": "What it can't see",
@@ -7062,7 +7075,8 @@
         "too many e-mails",
         "ask chat tip",
         "trial ended",
-        "trial offer"
+        "trial offer",
+        "turn on conversions"
       ],
       "synonyms": [
         "stop the emails",
@@ -7072,7 +7086,7 @@
         "who gets the pulse"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-13",
       "sections": [
         {
           "heading": null,
@@ -7093,6 +7107,10 @@
         {
           "heading": "One weekly summary on Mondays",
           "text": "On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in Ansvisor**, about last week, with all your brands, instead of one e-mail each. The title tells the week's best news or what waits for you. Each brand then has a block:\n\n- **Visibility**: the visibility score, its change and the spots lost in AI answers. The Daily Pulse starts at **Weekly**.\n- **AI visits**: visits from AI assistants and their change.\n- **Actions** due or late for you, and **Drafts** to review, with a **Next** line and a link.\n- Actions done and open, the next by priority and a change proven that week.\n\nA part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day."
+        },
+        {
+          "heading": "A line to turn on conversions",
+          "text": "For admins and managers, while the AI Traffic snippet sees AI visits and nothing measures who became a customer, a brand's block in the weekly summary can get one more line: how many visits came from AI that week, with **Set up (no code, 3 minutes)**, which opens **AI Traffic › Revenue ledger**. It comes at most twice per brand: once, then once more four weeks later if nothing is set up yet. Once one way of measuring is ready, it stops."
         },
         {
           "heading": "Audit finished and Score dropped",

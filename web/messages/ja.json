@@ -1559,7 +1559,12 @@
           "gsc": "2分",
           "ga": "2分",
           "snippet": "5分",
+          "conversions": "3分",
           "feed": "3分"
+        },
+        "detail": {
+          "firstVisit": "· 最初のAI訪問 {date}",
+          "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。"
         },
         "state": {
           "new": "未着手",
@@ -1577,6 +1582,10 @@
         "reopenHint": "セットアップのステップを再び表示します。",
         "reopenFailed": "表示できませんでした。もう一度お試しください。",
         "askFailed": "保存できませんでした。もう一度お試しください。"
+      },
+      "conversionSetup": {
+        "line": "{count, plural, other {直近7日間のAI訪問 #件}}、計測されたコンバージョン 0件",
+        "setUp": "設定する"
       },
       "firstDay": {
         "welcome": "ようこそ",
@@ -3769,6 +3778,21 @@
             "コードをコピーします",
             "サイトのheadタグ内に貼り付けます",
             "公開すると、初回訪問が自動で検出されます"
+          ]
+        },
+        "conversions": {
+          "title": "コンバージョン計測をオンにする",
+          "summary": "コード不要の方法が2つ、3分で完了。",
+          "open": "設定する",
+          "doneWhen": "コンバージョンの計測元が準備できた",
+          "why": [
+            "AI経由の訪問が来ています。コンバージョンで、そのうち何人が顧客になったかがわかります。",
+            "Google Analyticsの連携やサンクスページの追加にコードは不要です。"
+          ],
+          "how": [
+            "AIトラフィック › 収益台帳を開く",
+            "Google Analyticsを連携するか、サンクスページを追加する",
+            "コンバージョンの計測元が準備できたら完了"
           ]
         },
         "feed": {
@@ -24525,6 +24549,10 @@
         "title": "AIトラフィック用スニペットをサイトに追加する",
         "why": "ChatGPT、Gemini、Perplexityからの訪問と、その後の成果を計測します。"
       },
+      "conversions": {
+        "title": "コンバージョン計測をオンにする",
+        "why": "AI経由の訪問が来ています。何人が顧客になったでしょうか？コード不要で3分の方法が2つあります：Google Analyticsを連携するか、サンクスページを追加します。"
+      },
       "google": {
         "title": "Search ConsoleとGoogle Analyticsを連携する",
         "why": "検索とAIで成果の出ているページが分かり、アクションが成果の大きい順に並びます。"
@@ -24728,6 +24756,7 @@
       "assign": "チームメンバーに任せる",
       "connect_store": "ストアを連携",
       "copy_snippet": "スニペットを取得",
+      "set_up_conversions": "コンバージョンを設定",
       "connect_google": "Googleを連携",
       "connect_hubspot": "HubSpotを連携",
       "see_integrations": "他の方法を見る",
@@ -24758,6 +24787,7 @@
       "kpis": "KPIが保存されると自動でチェックされます",
       "catalog": "カタログが同期されると自動でチェックされます",
       "snippet": "最初のAI経由の訪問で自動でチェックされます",
+      "conversions": "コンバージョンの計測元が準備できると自動でチェックされます",
       "google": "両方が連携されると自動でチェックされます",
       "hubspot": "HubSpotが連携されると自動でチェックされます",
       "prompts_quota": "Promptsの{share}%が使用されると自動でチェックされます",
@@ -24853,7 +24883,9 @@
       "skipFailed": "ステップを変更できませんでした。もう一度お試しください。",
       "loadFailed": "Playbookを読み込めませんでした。",
       "retry": "もう一度試す",
-      "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。"
+      "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。",
+      "firstVisit": "· 最初のAI訪問 {date}",
+      "recentVisits": "AI経由の訪問が来ています：直近7日間で{count}件。何人が顧客になったでしょうか？コード不要の方法が2つあり、3分で完了します。"
     }
   }
 }

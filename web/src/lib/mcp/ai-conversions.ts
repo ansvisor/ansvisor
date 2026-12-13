@@ -19,11 +19,11 @@ import { brandAllowed } from './data';
 import { lastReportedDay, sourcesOf } from './google-reads';
 import { pageMeta, pageOfList, pageWindow } from './list-page';
 import {
-  GA_STEP,
   conversionsOffStep,
   hubspotStateOf,
   hubspotStep,
   lastConversionAt,
+  noCodeSteps,
 } from './tracking-setup';
 
 /**
@@ -35,7 +35,9 @@ import {
  * brand is the person's), so Chat's numbers are the page's for the same
  * period. Plus prompts whose answers cite the pages that converted: an
  * association, never measured attribution. A source that isn't set up says
- * so, with the step that sets it up (tracking-setup.ts), and no number.
+ * so, with the step that sets it up (tracking-setup.ts), and no number; where
+ * no way of measuring customers answers, the ways that need no code come
+ * first (connect Google Analytics, add a thank-you page), then the code ways.
  * Values are per currency and never added across currencies. Null for a
  * brand outside the person's scope.
  */
@@ -276,12 +278,17 @@ export async function getAiConversionsFor(auth: McpAuthContext, params: Paged) {
   ]);
   const period = boundsOf(params);
   if (!setting.enabled && read.events.length === 0) {
+    // A failed read of Analytics names its step anyway.
+    const ga = await sourcesOf(params.brandId).then(
+      (sources) => sources.ga,
+      () => false,
+    );
     return {
       measured: false,
       enabled: false,
       period,
       not_measured: CONVERSIONS_OFF,
-      ...conversionsOffStep(params.brandId),
+      next_steps: [...noCodeSteps(params.brandId, ga), conversionsOffStep(params.brandId)],
     };
   }
   const { landing_pages, ...tally } = tallyConversions(read.events);
@@ -337,7 +344,12 @@ const conversionsRead = (brandId: string, window: Window, limit: number) =>
 export async function getAiConvertingPagesFor(auth: McpAuthContext, params: Paged) {
   if (!(await brandAllowed(auth, params.brandId))) return null;
   if (!(await sourcesOf(params.brandId)).ga) {
-    return { measured: false, connected: false, not_measured: GA_OFF, ...GA_STEP };
+    return {
+      measured: false,
+      connected: false,
+      not_measured: GA_OFF,
+      next_steps: noCodeSteps(params.brandId, false),
+    };
   }
   const { limit, offset } = pageWindow(params);
   const [result, asOf] = await Promise.all([
@@ -679,7 +691,7 @@ export async function getPromptConversionsFor(auth: McpAuthContext, params: Page
       measured: false,
       not_measured:
         'Not measured: neither conversions from AI visits nor Google Analytics is set up, so no page is known to convert.',
-      next_steps: [conversionsOffStep(params.brandId), GA_STEP],
+      next_steps: [...noCodeSteps(params.brandId, false), conversionsOffStep(params.brandId)],
     };
   }
   const org = auth.organizationId!;

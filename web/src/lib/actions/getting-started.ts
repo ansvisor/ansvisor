@@ -4,13 +4,16 @@
  * Getting started: the 7 set-up steps (8 for an online store), as Today's
  * "Finish setting up" and Chat's onboarding read list them. Reads the
  * brand's facts in one call (getting_started_facts, 00196), with whether it
- * sells online and its catalog synced beside it, and turns them into steps in
- * lib/getting-started/steps.ts; stores only what the data can't show — a
- * page opened, an optional step skipped.
+ * sells online and its catalog synced beside it, and its conversion setup
+ * (conversion_setup_facts, 00617) for Turn on conversions, and turns them
+ * into steps in lib/getting-started/steps.ts; stores only what the data
+ * can't show — a page opened, an optional step skipped.
  */
 
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
+import { conversionStepFor, readConversionSetup } from '@/lib/conversion-setup';
+import { isManager } from '@/lib/session-role';
 import {
   GETTING_STARTED_STEPS,
   buildGettingStarted,
@@ -65,16 +68,38 @@ async function storeFacts(
   };
 }
 
+/**
+ * The snippet's first AI visit, and Turn on conversions as the person asking
+ * gets it (conversionStepFor): listed for an admin or manager once AI visits
+ * come in. Who is asking is read only then; a read with no person (the
+ * service role's, for MCP) lists no step. A failed read leaves the step out
+ * rather than failing the steps.
+ */
+async function conversionFacts(
+  supabase: Client,
+  brandId: string,
+): Promise<Pick<GettingStartedFacts, 'firstVisitAt' | 'conversionStep'>> {
+  const setup = await readConversionSetup(supabase, brandId);
+  if (!setup?.firstVisitAt) return { firstVisitAt: null, conversionStep: null };
+  const manager = await isManager(supabase).catch((err) => {
+    console.error('[getting-started] could not read the role:', err);
+    return false;
+  });
+  return { firstVisitAt: setup.firstVisitAt, conversionStep: conversionStepFor(setup, manager) };
+}
+
 /** getting_started_facts with the store's facts, or null for a brand the caller can't see. */
 async function readFacts(brandId: string): Promise<GettingStartedFacts | null> {
   const supabase = await dbClient();
-  const [{ data, error }, store] = await Promise.all([
+  const [{ data, error }, store, conversions] = await Promise.all([
     supabase.rpc('getting_started_facts', { p_brand_id: brandId }),
     storeFacts(supabase, brandId),
+    conversionFacts(supabase, brandId),
   ]);
   if (error) throw new Error(error.message);
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-  return parseGettingStartedFacts({ ...data, ...store });
+  const facts = parseGettingStartedFacts({ ...data, ...store });
+  return facts && { ...facts, ...conversions };
 }
 
 /** The brand's steps, or null for a brand the caller can't see. */

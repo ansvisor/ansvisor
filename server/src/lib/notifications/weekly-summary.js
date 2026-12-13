@@ -27,6 +27,7 @@ import {
 } from './actions-digest.js';
 import { KIND as DRAFTS_KIND, waitingByBrand } from './drafts-review.js';
 import { readProvenWeek } from './proven-week.js';
+import { SETUP_PATH, markSetupSent, setupLineFor } from './conversion-setup.js';
 
 /**
  * The Monday summary (Mondays, UTC): one e-mail per person, with all their
@@ -39,7 +40,11 @@ import { readProvenWeek } from './proven-week.js';
  *   * their due or late actions (due_actions);
  *   * the drafts in review (drafts_review);
  *   * AI visits (traffic_digest) and the visibility score (daily_pulse), the
- *     Pulse's and the AI Traffic digest's Weekly choices, as before.
+ *     Pulse's and the AI Traffic digest's Weekly choices, as before;
+ *   * for its admins and managers, while AI visits come in and nothing
+ *     measures customers from them, a line to set that up, at most twice per
+ *     brand (conversion-setup.js). It joins a block that has news, and makes
+ *     none on its own.
  *
  * A part shows only when the person chose Weekly for it and it has something
  * to say; a brand with nothing to say is left out, and with no brand left, no
@@ -67,6 +72,7 @@ const homeUrl = () => `${appOrigin()}/dashboard`;
 const lostUrl = () => `${appOrigin()}/dashboard/insights/lost`;
 const draftsUrl = () => `${appOrigin()}/dashboard/content/library?tab=in_review`;
 const impactUrl = () => `${appOrigin()}/dashboard/reports/impact`;
+const setupUrl = () => `${appOrigin()}${SETUP_PATH}`;
 
 /** "2026-W48": the ISO week of `at` (UTC), a summary's key. */
 export function isoWeek(at = new Date()) {
@@ -202,6 +208,13 @@ function blockOf(entry, t, locale) {
       },
     });
   }
+  // Conversion setup, part 5: what the week's AI visits led to isn't measured yet.
+  if (entry.setup) {
+    lines.push({
+      text: t('notifications.summary.setup', { count: entry.setup.visits }),
+      link: { label: t('notifications.summary.setupOpen'), url: setupUrl() },
+    });
+  }
   if (entry.week) {
     const { completed, open } = entry.week;
     const items = weekParts(entry.week, locale).items;
@@ -245,11 +258,13 @@ function titleOf(entries, waiting, t, locale) {
 }
 
 /**
- * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, watchesWaiting?: boolean }> }} what
+ * @param {{ range: { firstDay: string, lastDay: string }, brands: Array<{ brand: string, brandId?: string, visibility?: object|null, traffic?: { visits: number, prevVisits: number, change: number|null }|null, due?: object[]|null, drafts?: object[]|null, week?: { completed: number, open: number, next: object[] }|null, proven?: object|null, watchesWaiting?: boolean, setup?: { visits: number }|null }> }} what
  *   each brand with the sections this person gets; a missing one is left out,
  *   and so is a brand with none
  * @param {string} locale
- * @returns {{ subject: string, html: string } | null} null with nothing to say
+ * @returns {{ subject: string, html: string, setupBrands: string[] } | null}
+ *   null with nothing to say; setupBrands are the brands shown with the
+ *   conversion set-up line
  */
 export function renderWeeklySummary({ range, brands }, locale) {
   const t = translator(locale);
@@ -312,6 +327,7 @@ export function renderWeeklySummary({ range, brands }, locale) {
       why: t('notifications.summary.why'),
       change: t('notifications.change'),
     }),
+    setupBrands: shown.filter((e) => e.setup && e.brandId).map((e) => e.brandId),
   };
 }
 
@@ -442,7 +458,8 @@ export async function sendWeeklySummaries(now = new Date()) {
             group.brandId,
           )
         : null;
-      const traffic = wants((c) => c.traffic)
+      const trafficRead = wants((c) => c.traffic);
+      const traffic = trafficRead
         ? await orNull(() => readTraffic(group.brandId, range), 'AI traffic', group.brandId)
         : null;
       const week = group.week.length ? weekOf(group.week, since) : null;
@@ -455,9 +472,11 @@ export async function sendWeeklySummaries(now = new Date()) {
           )
         : null;
       // Brand access is the same for every kind: anyone in one map may see the brand.
+      const brandSections = new Map();
       for (const id of weekChoices.keys()) {
         const sections = {
           brand: group.brand,
+          brandId: group.brandId,
           visibility: team.get(id)?.pulse === 'weekly' ? visibility : null,
           traffic: team.get(id)?.traffic === 'weekly' ? traffic : null,
           due:
@@ -468,8 +487,29 @@ export async function sendWeeklySummaries(now = new Date()) {
           week: weekChoices.get(id) === 'weekly' ? week : null,
           proven: weekChoices.get(id) === 'weekly' ? proven : null,
           watchesWaiting: dueChoices.get(id) === 'weekly' && draftChoices.get(id) === 'weekly',
+          setup: null,
         };
-        if (hasNews(sections)) people.set(id, [...(people.get(id) ?? []), sections]);
+        if (hasNews(sections)) brandSections.set(id, sections);
+      }
+      // The conversion set-up line, read only for a brand with a block to join.
+      const setup = brandSections.size
+        ? await orNull(
+            () =>
+              setupLineFor({
+                organizationId: group.organizationId,
+                brandId: group.brandId,
+                readers: [...brandSections.keys()],
+                monday: weekKey(now),
+                visitsOf: async () =>
+                  (trafficRead ? traffic : await readTraffic(group.brandId, range))?.visits ?? 0,
+              }),
+            'conversion setup',
+            group.brandId,
+          )
+        : null;
+      for (const [id, sections] of brandSections) {
+        if (setup?.managers.has(id)) sections.setup = { visits: setup.visits };
+        people.set(id, [...(people.get(id) ?? []), sections]);
       }
     } catch (err) {
       logger.error(
@@ -500,6 +540,14 @@ export async function sendWeeklySummaries(now = new Date()) {
       ) {
         await markSent({ kind: KIND, userId: id, subject });
         sent += 1;
+        for (const brandId of mail.setupBrands) {
+          await markSetupSent({ userId: id, brandId, monday: weekKey(now) }).catch((err) =>
+            logger.warn(
+              { err, brandId },
+              '[notifications] could not keep a conversion set-up line',
+            ),
+          );
+        }
       }
     } catch (err) {
       logger.error({ err, userId: id }, '[notifications] weekly summary failed for a person');

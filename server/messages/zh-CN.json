@@ -158,6 +158,8 @@
       "provenInterval": "（90% 区间 {low} 至 {high}）",
       "provenMore": "{count, plural, other {另有 # 项更改也已证实。}}",
       "provenOpen": "查看证据",
+      "setup": "{count, plural, other {本周有 # 次访问来自 AI。}}开启转化跟踪，即可查看有多少人填写了表单或下了订单",
+      "setupOpen": "去设置（无需代码，3 分钟）",
       "actions": "行动",
       "dueOrLate": "到期或逾期",
       "drafts": "草稿",

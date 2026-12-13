@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Check } from 'lucide-react';
@@ -254,13 +254,17 @@ export function SetupSection({
  * One step, linked to its page. A step on the Prompts page (Topics, Prompt
  * Suggestions), whose address names no brand, picks the card's brand as it
  * opens, here or in a new tab, as every link to it for one brand does
- * (lib/brand-prompts-link.ts).
+ * (lib/brand-prompts-link.ts). A step whose data has a line says it
+ * (step.detail): the snippet's first AI visit beside its title, and Turn on
+ * conversions' AI visits of the last 7 days under it.
  */
 function SetupStep({ brandId, step }: { brandId: string; step: GettingStartedStep }) {
   const t = useTranslations('actionCenter.today.setup');
   const tSteps = useTranslations('actionCenter.gettingStarted.steps');
+  const format = useFormatter();
   const setActiveBrand = useBrandStore((s) => s.setActiveBrand);
   const finished = step.state === 'done' || step.state === 'skipped';
+  const detail = step.detail ?? null;
   const pick = sectionFromPath(step.href) ? pickOnOpen(() => setActiveBrand(brandId)) : null;
   return (
     <li data-setup-step={step.key}>
@@ -279,11 +283,23 @@ function SetupStep({ brandId, step }: { brandId: string; step: GettingStartedSte
         <span className="flex items-center gap-1.5">
           {finished && <Check className="h-3.5 w-3.5" aria-label={t(`state.${step.state}`)} />}
           {tSteps(`${step.key}.title`)}
+          {detail?.kind === 'first_visit' && (
+            <span className="text-muted-foreground" data-step-detail>
+              {t('detail.firstVisit', {
+                date: format.dateTime(new Date(detail.at), { month: 'short', day: 'numeric' }),
+              })}
+            </span>
+          )}
         </span>
         <span className="shrink-0 text-muted-foreground">
           {finished ? t(`state.${step.state}`) : t(`minutes.${step.key}`)}
         </span>
       </Link>
+      {detail?.kind === 'recent_visits' && (
+        <p className="mt-0.5 text-[13px] text-muted-foreground" data-step-detail>
+          {t('detail.recentVisits', { count: detail.count })}
+        </p>
+      )}
     </li>
   );
 }

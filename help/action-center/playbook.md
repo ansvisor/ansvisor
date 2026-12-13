@@ -1,11 +1,11 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
+keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, turn on conversions, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -39,6 +39,10 @@ Click a phase to jump to it. Done steps fold away under **Show completed steps**
 ## Each step
 
 A step says what to do and why, who usually does it (**Manager**, **Content team** or **Tech team**), about how long it takes and when it ticks itself, with a bar when it counts something, such as prompts or pages ready. Its buttons start the work. **Grow and measure** steps say **After the first wins** but can be started any time.
+
+## Turn on conversions
+
+Once the AI Traffic snippet has seen AI visits, admins and managers get a **Turn on conversions** step right after it in **Setup**, with how many AI visits came in the last 7 days. **Set up conversions** opens **AI Traffic › Revenue ledger**, which lists every way to see how many of those visitors became customers; connecting Google Analytics and adding a thank-you page need no code. The step ticks itself once one way is ready, and the snippet step then shows the date of its first AI visit.
 
 ## Doing the work in the step
 

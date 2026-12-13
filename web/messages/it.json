@@ -1559,7 +1559,12 @@
           "gsc": "2 min",
           "ga": "2 min",
           "snippet": "5 min",
+          "conversions": "3 min",
           "feed": "3 min"
+        },
+        "detail": {
+          "firstVisit": "· prima visita IA il {date}",
+          "recentVisits": "Le visite IA stanno arrivando: {count} negli ultimi 7 giorni. Quante sono diventate clienti? Due modi senza codice, 3 minuti."
         },
         "state": {
           "new": "Da fare",
@@ -1577,6 +1582,10 @@
         "reopenHint": "Mostra di nuovo i passaggi di configurazione.",
         "reopenFailed": "Impossibile mostrare. Riprova.",
         "askFailed": "Impossibile salvare. Riprova."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {# visita IA} many {# visite IA} other {# visite IA}} negli ultimi 7 giorni, 0 conversioni misurate",
+        "setUp": "Configura"
       },
       "firstDay": {
         "welcome": "Benvenuto",
@@ -3769,6 +3778,21 @@
             "Copia il codice",
             "Incollalo nell'head del tuo sito",
             "Pubblica. Rileveremo la prima visita"
+          ]
+        },
+        "conversions": {
+          "title": "Attiva le conversioni",
+          "summary": "Due modi senza codice, 3 minuti.",
+          "open": "Configura",
+          "doneWhen": "Una fonte di conversioni è pronta",
+          "why": [
+            "Le visite IA stanno arrivando. Le conversioni mostrano quante sono diventate clienti.",
+            "Collegare Google Analytics o aggiungere una pagina di ringraziamento non richiede codice."
+          ],
+          "how": [
+            "Apri Traffico IA › Registro dei ricavi",
+            "Collega Google Analytics o aggiungi una pagina di ringraziamento",
+            "Fatto quando una fonte di conversioni è pronta"
           ]
         },
         "feed": {
@@ -24535,6 +24559,10 @@
         "title": "Aggiungi lo snippet del traffico IA al tuo sito",
         "why": "Misura le visite da ChatGPT, Gemini e Perplexity e ciò a cui portano."
       },
+      "conversions": {
+        "title": "Attiva le conversioni",
+        "why": "Le visite IA stanno arrivando. Quante sono diventate clienti? Due modi non richiedono codice e bastano 3 minuti: collega Google Analytics o aggiungi una pagina di ringraziamento."
+      },
       "google": {
         "title": "Collega Search Console e Google Analytics",
         "why": "Mostra quali pagine rendono da ricerca e IA, così le tue azioni sono ordinate per ciò che portano."
@@ -24738,6 +24766,7 @@
       "assign": "Assegna a un collega",
       "connect_store": "Collega il tuo negozio",
       "copy_snippet": "Ottieni lo snippet",
+      "set_up_conversions": "Configura le conversioni",
       "connect_google": "Collega Google",
       "connect_hubspot": "Collega HubSpot",
       "see_integrations": "Vedi altre opzioni",
@@ -24768,6 +24797,7 @@
       "kpis": "Si spunta da solo quando un KPI è salvato",
       "catalog": "Si spunta da solo quando il catalogo si sincronizza",
       "snippet": "Si spunta da solo alla prima visita dell'IA",
+      "conversions": "Si spunta da solo quando una fonte di conversioni è pronta",
       "google": "Si spunta da solo quando entrambi sono collegati",
       "hubspot": "Si spunta da solo quando HubSpot è collegato",
       "prompts_quota": "Si spunta da solo quando il {share}% dei tuoi prompt è in uso",
@@ -24863,7 +24893,9 @@
       "skipFailed": "Non è stato possibile modificare il passo. Riprova.",
       "loadFailed": "Non è stato possibile leggere il playbook.",
       "retry": "Riprova",
-      "noBrand": "Scegli un brand per vedere il suo playbook."
+      "noBrand": "Scegli un brand per vedere il suo playbook.",
+      "firstVisit": "· prima visita IA il {date}",
+      "recentVisits": "Le visite IA stanno arrivando: {count} negli ultimi 7 giorni. Quante sono diventate clienti? Due modi senza codice, 3 minuti."
     }
   }
 }

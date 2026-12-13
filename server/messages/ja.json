@@ -158,6 +158,8 @@
       "provenInterval": "（90%範囲 {low}〜{high}）",
       "provenMore": "{count, plural, other {ほかに#件の変更も証明されました。}}",
       "provenOpen": "証明を見る",
+      "setup": "{count, plural, other {今週はAIから#件の訪問がありました。}}コンバージョン計測をオンにすると、何人がフォームに入力したか注文したかがわかります",
+      "setupOpen": "設定する（コード不要、3分）",
       "actions": "アクション",
       "dueOrLate": "期限到来・超過",
       "drafts": "下書き",

@@ -6,6 +6,7 @@
  */
 
 import type { SiteType } from '@/lib/content/page-types';
+import type { ConversionStep, SetupStepDetail } from '@/lib/conversion-setup';
 import {
   PLAYBOOK_PHASES,
   optionFor,
@@ -27,6 +28,13 @@ export interface PlaybookFacts {
   catalogSynced: boolean;
   /** The AI Traffic snippet saw its first AI visit. */
   firstVisit: boolean;
+  /** When it did (00617), for the snippet step's line; null or left out when unknown. */
+  firstVisitAt?: string | null;
+  /**
+   * Turn on conversions as the viewer gets it (lib/conversion-setup.ts): the
+   * step is listed only with it, and done once a source is ready.
+   */
+  conversionStep?: ConversionStep | null;
   gsc: boolean;
   ga: boolean;
   hubspot: boolean;
@@ -78,6 +86,8 @@ export interface PlaybookStep extends PlaybookStepDef {
   state: PlaybookStepState;
   progress: { value: number; target: number } | null;
   assigneeId: string | null;
+  /** Its line from the data, when it has one. */
+  detail?: SetupStepDetail | null;
 }
 
 export interface PlaybookPhaseStatus {
@@ -141,6 +151,8 @@ export function evaluateRule(
       return flag(facts.catalogSynced);
     case 'snippet':
       return flag(facts.firstVisit);
+    case 'conversions':
+      return flag(facts.conversionStep?.ready ?? false);
     case 'google':
       return flag(facts.gsc && facts.ga);
     case 'hubspot':
@@ -189,9 +201,26 @@ export function evaluateRule(
   }
 }
 
+/** A step's line from the brand's data, or null. */
+function detailOf(
+  def: PlaybookStepDef,
+  facts: PlaybookFacts,
+  done: boolean,
+): SetupStepDetail | null {
+  if (def.done.kind === 'snippet' && done && facts.firstVisitAt) {
+    return { kind: 'first_visit', at: facts.firstVisitAt };
+  }
+  const visits = facts.conversionStep?.visits7d ?? 0;
+  if (def.done.kind === 'conversions' && !done && visits > 0) {
+    return { kind: 'recent_visits', count: visits };
+  }
+  return null;
+}
+
 /**
  * The brand's playbook for its site type: its started option, or `shown`
- * (the recommended one) before it starts, with every step's state.
+ * (the recommended one) before it starts, with every step's state. Turn on
+ * conversions is listed only where the facts give it (conversionStep).
  */
 export function buildPlaybook(input: {
   type: SiteType;
@@ -208,7 +237,9 @@ export function buildPlaybook(input: {
   const option =
     optionFor(type, record?.option) ?? optionFor(type, input.shown) ?? playbook.options[0];
 
-  const defs = [...playbook.shared, ...option.steps];
+  const defs = [...playbook.shared, ...option.steps].filter(
+    (def) => def.done.kind !== 'conversions' || facts.conversionStep,
+  );
   const evaluated = defs.map((def) => {
     const rec = records[def.key];
     const result = evaluateRule(def.done, facts, record, now, rec);
@@ -219,11 +250,13 @@ export function buildPlaybook(input: {
         : result.waiting
           ? 'waiting'
           : 'open';
+    const detail = detailOf(def, facts, result.done);
     return {
       ...def,
       state,
       progress: result.progress,
       assigneeId: rec?.assigneeId ?? null,
+      ...(detail ? { detail } : {}),
     } satisfies PlaybookStep;
   });
 

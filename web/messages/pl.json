@@ -1559,7 +1559,12 @@
           "gsc": "2 min",
           "ga": "2 min",
           "snippet": "5 min",
+          "conversions": "3 min",
           "feed": "3 min"
+        },
+        "detail": {
+          "firstVisit": "· pierwsza wizyta z AI {date}",
+          "recentVisits": "Przychodzą wizyty z AI: {count} w ostatnich 7 dniach. Ile z nich zamieniło się w klientów? Dwa sposoby bez kodu, 3 minuty."
         },
         "state": {
           "new": "Do zrobienia",
@@ -1577,6 +1582,10 @@
         "reopenHint": "Ponownie pokazuje kroki konfiguracji.",
         "reopenFailed": "Nie udało się pokazać. Spróbuj ponownie.",
         "askFailed": "Nie udało się zapisać. Spróbuj ponownie."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {# wizyta z AI} few {# wizyty z AI} many {# wizyt z AI} other {# wizyty z AI}} w ostatnich 7 dniach, 0 zmierzonych konwersji",
+        "setUp": "Skonfiguruj"
       },
       "firstDay": {
         "welcome": "Witaj",
@@ -3765,6 +3774,21 @@
             "Skopiuj kod",
             "Wklej go w sekcji head swojej witryny",
             "Opublikuj. Wykryjemy pierwszą wizytę"
+          ]
+        },
+        "conversions": {
+          "title": "Włącz konwersje",
+          "summary": "Dwa sposoby bez kodu, 3 minuty.",
+          "open": "Skonfiguruj",
+          "doneWhen": "Źródło konwersji jest gotowe",
+          "why": [
+            "Przychodzą wizyty z AI. Konwersje pokazują, ile z nich zamieniło się w klientów.",
+            "Połączenie Google Analytics lub dodanie strony z podziękowaniem nie wymaga kodu."
+          ],
+          "how": [
+            "Otwórz Ruch AI › Księga przychodów",
+            "Połącz Google Analytics lub dodaj stronę z podziękowaniem",
+            "Gotowe, gdy źródło konwersji jest gotowe"
           ]
         },
         "feed": {
@@ -24520,6 +24544,10 @@
         "title": "Dodaj do strony fragment kodu ruchu z AI",
         "why": "Mierzy wizyty z ChatGPT, Gemini i Perplexity oraz to, do czego prowadzą."
       },
+      "conversions": {
+        "title": "Włącz konwersje",
+        "why": "Przychodzą wizyty z AI. Ile z nich zamieniło się w klientów? Dwa sposoby nie wymagają kodu i zajmują 3 minuty: połącz Google Analytics lub dodaj stronę z podziękowaniem."
+      },
       "google": {
         "title": "Połącz Search Console i Google Analytics",
         "why": "Pokazuje, które strony zarabiają z wyszukiwania i AI, by Twoje działania były uszeregowane według tego, co przynoszą."
@@ -24723,6 +24751,7 @@
       "assign": "Przekaż koledze z zespołu",
       "connect_store": "Połącz swój sklep",
       "copy_snippet": "Pobierz fragment kodu",
+      "set_up_conversions": "Skonfiguruj konwersje",
       "connect_google": "Połącz Google",
       "connect_hubspot": "Połącz HubSpot",
       "see_integrations": "Zobacz inne sposoby",
@@ -24753,6 +24782,7 @@
       "kpis": "Odznacza się samo po zapisaniu KPI",
       "catalog": "Odznacza się samo, gdy katalog się zsynchronizuje",
       "snippet": "Odznacza się samo przy pierwszej wizycie z AI",
+      "conversions": "Odznacza się samo, gdy źródło konwersji jest gotowe",
       "google": "Odznacza się samo, gdy oba będą połączone",
       "hubspot": "Odznacza się samo, gdy HubSpot zostanie połączony",
       "prompts_quota": "Odznacza się samo, gdy wykorzystasz {share}% promptów",
@@ -24848,7 +24878,9 @@
       "skipFailed": "Nie udało się zmienić kroku. Spróbuj ponownie.",
       "loadFailed": "Nie udało się wczytać playbooka.",
       "retry": "Spróbuj ponownie",
-      "noBrand": "Wybierz markę, aby zobaczyć jej playbook."
+      "noBrand": "Wybierz markę, aby zobaczyć jej playbook.",
+      "firstVisit": "· pierwsza wizyta z AI {date}",
+      "recentVisits": "Przychodzą wizyty z AI: {count} w ostatnich 7 dniach. Ile z nich zamieniło się w klientów? Dwa sposoby bez kodu, 3 minuty."
     }
   }
 }

@@ -63,7 +63,11 @@ export function PlaybookTodayCard({ read }: { read: Promise<PlaybookView | null>
         {next ? (
           <div className="min-w-0 space-y-1">
             <p className="font-semibold">{t(`steps.${next.key}.title`)}</p>
-            <p className="text-sm text-muted-foreground">{t(`steps.${next.key}.why`)}</p>
+            <p className="text-sm text-muted-foreground">
+              {next.detail?.kind === 'recent_visits'
+                ? t('page.recentVisits', { count: next.detail.count })
+                : t(`steps.${next.key}.why`)}
+            </p>
             <p className="text-xs text-muted-foreground">
               {tCard('who', { owner: t(`owners.${next.owner}`) })}
             </p>

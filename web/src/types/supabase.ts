@@ -10324,6 +10324,10 @@ export type Database = {
           title: string | null
         }[]
       }
+      conversion_setup_facts: {
+        Args: { p_brand_id: string }
+        Returns: Json
+      }
       finish_agent_go_live: {
         Args: {
           p_delivery_id?: string

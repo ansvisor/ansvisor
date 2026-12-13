@@ -1559,7 +1559,12 @@
           "gsc": "2 分钟",
           "ga": "2 分钟",
           "snippet": "5 分钟",
+          "conversions": "3 分钟",
           "feed": "3 分钟"
+        },
+        "detail": {
+          "firstVisit": "· 首次 AI 访问：{date}",
+          "recentVisits": "AI 访问正在到来：最近 7 天 {count} 次。其中有多少成为了客户？两种无需代码的方式，3 分钟即可完成。"
         },
         "state": {
           "new": "待办",
@@ -1577,6 +1582,10 @@
         "reopenHint": "再次显示设置步骤。",
         "reopenFailed": "无法显示，请重试。",
         "askFailed": "无法保存，请重试。"
+      },
+      "conversionSetup": {
+        "line": "{count, plural, other {最近 7 天 # 次 AI 访问}}，0 次已衡量的转化",
+        "setUp": "去设置"
       },
       "firstDay": {
         "welcome": "欢迎",
@@ -3744,6 +3753,21 @@
             "无需 Google Analytics 即可使用。"
           ],
           "how": ["复制代码", "粘贴到网站的 head 中", "发布。我们将检测首次访问"]
+        },
+        "conversions": {
+          "title": "开启转化跟踪",
+          "summary": "两种无需代码的方式，3 分钟即可完成。",
+          "open": "去设置",
+          "doneWhen": "已有可用的转化来源",
+          "why": [
+            "AI 访问正在到来。转化数据会显示其中有多少成为了客户。",
+            "关联 Google Analytics 或添加感谢页都无需代码。"
+          ],
+          "how": [
+            "打开 AI 流量 › 收入台账",
+            "关联 Google Analytics 或添加感谢页",
+            "有可用的转化来源后即完成"
+          ]
         },
         "feed": {
           "title": "添加商品数据源",
@@ -24474,6 +24498,10 @@
         "title": "在您的网站上添加 AI 流量代码片段",
         "why": "衡量来自 ChatGPT、Gemini 和 Perplexity 的访问，以及这些访问带来的结果。"
       },
+      "conversions": {
+        "title": "开启转化跟踪",
+        "why": "AI 访问正在到来。其中有多少成为了客户？有两种无需代码、3 分钟即可完成的方式：关联 Google Analytics，或添加感谢页。"
+      },
       "google": {
         "title": "连接 Google Search Console 和 Google Analytics",
         "why": "显示哪些页面通过搜索和 AI 带来收益，让您的行动按带来的价值排序。"
@@ -24677,6 +24705,7 @@
       "assign": "交给团队成员",
       "connect_store": "连接您的商店",
       "copy_snippet": "获取代码片段",
+      "set_up_conversions": "设置转化",
       "connect_google": "连接 Google",
       "connect_hubspot": "连接 HubSpot",
       "see_integrations": "查看其他方式",
@@ -24707,6 +24736,7 @@
       "kpis": "保存一个 KPI 后自动勾选",
       "catalog": "商品目录同步后自动勾选",
       "snippet": "出现第一次 AI 访问时自动勾选",
+      "conversions": "有可用的转化来源后自动勾选",
       "google": "两者都连接后自动勾选",
       "hubspot": "HubSpot 连接后自动勾选",
       "prompts_quota": "您的 Prompts 使用达到 {share}% 时自动勾选",
@@ -24802,7 +24832,9 @@
       "skipFailed": "无法更改该步骤。请重试。",
       "loadFailed": "无法读取该 Playbook。",
       "retry": "重试",
-      "noBrand": "选择一个品牌即可查看其 Playbook。"
+      "noBrand": "选择一个品牌即可查看其 Playbook。",
+      "firstVisit": "· 首次 AI 访问：{date}",
+      "recentVisits": "AI 访问正在到来：最近 7 天 {count} 次。其中有多少成为了客户？两种无需代码的方式，3 分钟即可完成。"
     }
   }
 }

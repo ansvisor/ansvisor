@@ -1559,7 +1559,12 @@
           "gsc": "2 Min.",
           "ga": "2 Min.",
           "snippet": "5 Min.",
+          "conversions": "3 Min.",
           "feed": "3 Min."
+        },
+        "detail": {
+          "firstVisit": "· erster KI-Besuch am {date}",
+          "recentVisits": "KI-Besuche kommen herein: {count} in den letzten 7 Tagen. Wie viele wurden zu Kunden? Zwei Wege ohne Code, 3 Minuten."
         },
         "state": {
           "new": "Zu erledigen",
@@ -1577,6 +1582,10 @@
         "reopenHint": "Zeigt die Einrichtungsschritte wieder an.",
         "reopenFailed": "Konnte nicht angezeigt werden. Versuchen Sie es erneut.",
         "askFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
+      },
+      "conversionSetup": {
+        "line": "{count, plural, one {# KI-Besuch} other {# KI-Besuche}} in den letzten 7 Tagen, 0 gemessene Conversions",
+        "setUp": "Einrichten"
       },
       "firstDay": {
         "welcome": "Willkommen",
@@ -3773,6 +3782,21 @@
             "Kopieren Sie den Code",
             "Fügen Sie ihn in den Head-Bereich Ihrer Website ein",
             "Veröffentlichen Sie die Website. Wir erkennen den ersten Besuch"
+          ]
+        },
+        "conversions": {
+          "title": "Conversions aktivieren",
+          "summary": "Zwei Wege ohne Code, 3 Minuten.",
+          "open": "Einrichten",
+          "doneWhen": "Eine Conversion-Quelle ist bereit",
+          "why": [
+            "KI-Besuche kommen herein. Conversions zeigen, wie viele davon zu Kunden wurden.",
+            "Google Analytics verbinden oder eine Dankeseite hinzufügen geht ohne Code."
+          ],
+          "how": [
+            "KI-Traffic › Umsatzbuch öffnen",
+            "Google Analytics verbinden oder eine Dankeseite hinzufügen",
+            "Erledigt, sobald eine Conversion-Quelle bereit ist"
           ]
         },
         "feed": {
@@ -24536,6 +24560,10 @@
         "title": "Das KI-Traffic-Snippet auf Ihrer Website einfügen",
         "why": "Misst die Besuche von ChatGPT, Gemini und Perplexity und was daraus folgt."
       },
+      "conversions": {
+        "title": "Conversions aktivieren",
+        "why": "KI-Besuche kommen herein. Wie viele wurden zu Kunden? Zwei Wege brauchen keinen Code und dauern 3 Minuten: Google Analytics verbinden oder eine Dankeseite hinzufügen."
+      },
       "google": {
         "title": "Search Console und Google Analytics verbinden",
         "why": "Zeigt, welche Seiten über Suche und KI Ertrag bringen, damit Ihre Aktionen nach ihrem Nutzen gereiht werden."
@@ -24739,6 +24767,7 @@
       "assign": "An ein Teammitglied übergeben",
       "connect_store": "Shop verbinden",
       "copy_snippet": "Snippet holen",
+      "set_up_conversions": "Conversions einrichten",
       "connect_google": "Google verbinden",
       "connect_hubspot": "HubSpot verbinden",
       "see_integrations": "Andere Wege ansehen",
@@ -24769,6 +24798,7 @@
       "kpis": "Wird automatisch abgehakt, sobald ein KPI gespeichert ist",
       "catalog": "Wird automatisch abgehakt, sobald Ihr Katalog synchronisiert ist",
       "snippet": "Wird automatisch abgehakt beim ersten KI-Besuch",
+      "conversions": "Wird automatisch abgehakt, sobald eine Conversion-Quelle bereit ist",
       "google": "Wird automatisch abgehakt, sobald beide verbunden sind",
       "hubspot": "Wird automatisch abgehakt, sobald HubSpot verbunden ist",
       "prompts_quota": "Wird automatisch abgehakt, sobald {share}% Ihrer Prompts genutzt werden",
@@ -24864,7 +24894,9 @@
       "skipFailed": "Der Schritt konnte nicht geändert werden. Versuchen Sie es erneut.",
       "loadFailed": "Das Playbook konnte nicht gelesen werden.",
       "retry": "Erneut versuchen",
-      "noBrand": "Wählen Sie eine Marke, um ihr Playbook zu sehen."
+      "noBrand": "Wählen Sie eine Marke, um ihr Playbook zu sehen.",
+      "firstVisit": "· erster KI-Besuch am {date}",
+      "recentVisits": "KI-Besuche kommen herein: {count} in den letzten 7 Tagen. Wie viele wurden zu Kunden? Zwei Wege ohne Code, 3 Minuten."
     }
   }
 }

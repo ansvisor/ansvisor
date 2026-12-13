@@ -86,6 +86,34 @@ export const GA_STEP: SetupStep = {
   where: INTEGRATIONS_SETTINGS_PATH,
 };
 
+/**
+ * A thank-you page (conversion setup, part 3): the page a form or an order
+ * opens once it's sent, kept in Brand settings › Tracking under conversions,
+ * which have to be on. An AI visitor who reaches it counts as a conversion,
+ * with no code.
+ */
+export const thankYouStep = (brandId: string): SetupStep => ({
+  next_step:
+    'With conversions on in Brand settings › Tracking, add a thank-you page under Thank-you pages: the address a form or an order opens once it is sent. Every AI visitor who reaches it counts as a conversion, with no code.',
+  where: trackingSettingsPath(brandId),
+});
+
+/**
+ * The ways of measuring customers from AI visits that need no code, named
+ * before the ways that do (owner 2026-12-13): connecting Google Analytics,
+ * whose key events and purchases in AI sessions count (left out once it is
+ * connected), and a thank-you page. Each is marked no_code.
+ */
+export function noCodeSteps(
+  brandId: string,
+  gaConnected: boolean,
+): (SetupStep & { no_code: true })[] {
+  return [...(gaConnected ? [] : [GA_STEP]), thankYouStep(brandId)].map((step) => ({
+    ...step,
+    no_code: true as const,
+  }));
+}
+
 export type HubspotState =
   | 'not_on_plan'
   | 'not_connected'

@@ -158,6 +158,8 @@
       "provenInterval": "(90% range {low} to {high})",
       "provenMore": "{count, plural, one {# more change was proven too.} other {# more changes were proven too.}}",
       "provenOpen": "See the proof",
+      "setup": "{count, plural, one {This week # visit came from AI.} other {This week # visits came from AI.}} Turn on conversions to see how many filled a form or ordered",
+      "setupOpen": "Set up (no code, 3 minutes)",
       "actions": "Actions",
       "dueOrLate": "due or late",
       "drafts": "Drafts",

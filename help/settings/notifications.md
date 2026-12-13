@@ -1,11 +1,11 @@
 ---
 title: Choose your e-mails
 route: /dashboard/settings/notifications
-keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer]
+keywords: [notifications, lost this week e-mail, e-mails, trial tips, trial e-mails, email preferences, daily pulse, weekly digest, unsubscribe, weekly e-mail, weekly summary, monday summary, your week, proven this week, proven change, too many e-mails, ask chat tip, trial ended, trial offer, turn on conversions]
 synonyms: [stop the emails, too many emails, email settings, notification settings, who gets the pulse]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -45,6 +45,10 @@ On Mondays, everything you set to **Weekly** comes in one e-mail, **Your week in
 - Actions done and open, the next by priority and a change proven that week.
 
 A part with nothing to say is left out, and so is a brand with nothing to say; with nothing at all, no e-mail comes. Up to ten brands are shown. E-mails set to **Daily summary** still come every day.
+
+## A line to turn on conversions
+
+For admins and managers, while the AI Traffic snippet sees AI visits and nothing measures who became a customer, a brand's block in the weekly summary can get one more line: how many visits came from AI that week, with **Set up (no code, 3 minutes)**, which opens **AI Traffic › Revenue ledger**. It comes at most twice per brand: once, then once more four weeks later if nothing is set up yet. Once one way of measuring is ready, it stops.
 
 ## Audit finished and Score dropped
 

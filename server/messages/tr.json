@@ -158,6 +158,8 @@
       "provenInterval": "(%90 aralık {low} ile {high})",
       "provenMore": "{count, plural, one {# değişiklik daha kanıtlandı.} other {# değişiklik daha kanıtlandı.}}",
       "provenOpen": "Kanıtı görün",
+      "setup": "{count, plural, one {Bu hafta yapay zekâdan # ziyaret geldi.} other {Bu hafta yapay zekâdan # ziyaret geldi.}} Kaçının form doldurduğunu ya da sipariş verdiğini görmek için dönüşümleri açın",
+      "setupOpen": "Kurun (kodsuz, 3 dakika)",
       "actions": "Aksiyonlar",
       "dueOrLate": "süresi gelen veya geciken",
       "drafts": "Taslaklar",

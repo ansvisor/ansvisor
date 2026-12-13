@@ -1,7 +1,8 @@
 /**
  * Getting started: the 7 set-up steps a brand walks through (8 for an
- * online store, with its product feed), shown on Action Center › Today as
- * "Finish setting up · x of 7", and how each
+ * online store, with its product feed, and "Turn on conversions" for an
+ * admin or manager once AI visits come in), shown on Action Center › Today
+ * as "Finish setting up · x of 7", and how each
  * step's state follows from the brand's data (getting_started_facts, 00196).
  * They sit beside the generated actions and never go through the signal
  * engine or get a Priority Score. Every state is worked out from the
@@ -13,6 +14,11 @@
  */
 
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
+import {
+  CONVERSION_SETUP_HREF,
+  type ConversionStep,
+  type SetupStepDetail,
+} from '@/lib/conversion-setup';
 import { sectionFor } from '@/lib/prompts-routes';
 
 /** Every step is a set-up step (Chat's and MCP's onboarding reads name it). */
@@ -26,6 +32,7 @@ export type GettingStartedStepKey =
   | 'gsc'
   | 'ga'
   | 'snippet'
+  | 'conversions'
   | 'feed';
 
 /** The explore pages whose first visit is recorded (getting_started_page_opened). */
@@ -51,6 +58,11 @@ export interface GettingStartedStepDef {
   optional?: boolean;
   /** Listed only for a brand that sells online (isEcommerceBrand). */
   storesOnly?: boolean;
+  /**
+   * Listed only where conversion setup is pointed to (conversionStepFor): for
+   * an admin or manager once the snippet has seen AI visits.
+   */
+  conversionsOnly?: boolean;
 }
 
 const INTEGRATIONS_HREF = '/dashboard/settings?tab=integrations';
@@ -59,14 +71,19 @@ const INTEGRATIONS_HREF = '/dashboard/settings?tab=integrations';
  * The set-up steps, in order: Today's card lists the first two still open.
  * The AI Traffic snippet comes first: AI visits, conversions and revenue
  * stay empty without it, and onboarding doesn't ask for it, so people start
- * faster (owner, 2026-12-10): it's asked for here instead. An online
- * store's product feed follows it (the owner's request of 2026-12-01):
+ * faster (owner, 2026-12-10): it's asked for here instead. Once it has seen
+ * AI visits, "Turn on conversions" follows it for admins and managers, until
+ * a way of measuring customers is ready (lib/conversion-setup.ts, owner
+ * 2026-12-13): it opens AI Traffic › Revenue ledger, where every way is
+ * listed. An online store's product feed follows (the owner's request of
+ * 2026-12-01):
  * product visibility and shopping prompts read the catalog. Topics and
  * prompts open the Prompts page (Topics, Prompt Suggestions), where a
  * brand's prompts are managed, never the brand's own prompts page.
  */
 export const GETTING_STARTED_STEPS: readonly GettingStartedStepDef[] = [
   { key: 'snippet', stage: 'setup', href: '/dashboard/traffic' },
+  { key: 'conversions', stage: 'setup', href: CONVERSION_SETUP_HREF, conversionsOnly: true },
   { key: 'feed', stage: 'setup', href: CATALOG_SETTINGS_PATH, storesOnly: true },
   { key: 'kpis', stage: 'setup', href: '/dashboard/action-center/kpis' },
   { key: 'competitors', stage: 'setup', href: '/dashboard/competitors' },
@@ -140,6 +157,16 @@ export interface GettingStartedFacts {
   sellsOnline: boolean;
   /** A catalog source (feed URL, upload or connected store) synced without error. */
   catalogSynced: boolean;
+  /**
+   * The snippet's first AI visit (conversion_setup_facts, 00617), for the
+   * snippet step's line; null before one, or when it couldn't be read.
+   */
+  firstVisitAt?: string | null;
+  /**
+   * "Turn on conversions" as the viewer gets it (conversionStepFor), read
+   * beside the facts' call (getGettingStarted); null where it isn't listed.
+   */
+  conversionStep?: ConversionStep | null;
 }
 
 export interface GettingStartedProgress {
@@ -152,6 +179,8 @@ export interface GettingStartedStep extends GettingStartedStepDef {
   progress: GettingStartedProgress | null;
   /** When a person last acted on it here; null for a step its data finished. */
   updatedAt: string | null;
+  /** Its line beside the title, when the data has one. */
+  detail?: SetupStepDetail | null;
 }
 
 export interface GettingStartedStatus {
@@ -252,7 +281,7 @@ export function kpisSet(
 function stepState(
   key: GettingStartedStepKey,
   f: GettingStartedFacts,
-): Pick<GettingStartedStep, 'state' | 'progress'> {
+): Pick<GettingStartedStep, 'state' | 'progress' | 'detail'> {
   const topics = f.topicPrompts.length;
   switch (key) {
     case 'kpis':
@@ -278,7 +307,23 @@ function stepState(
     case 'ga':
       return { state: optionalState(f.ga, f.records.ga), progress: null };
     case 'snippet':
-      return { state: stateOf(f.firstVisit, true), progress: null };
+      return {
+        state: stateOf(f.firstVisit, true),
+        progress: null,
+        ...(f.firstVisit && f.firstVisitAt
+          ? { detail: { kind: 'first_visit', at: f.firstVisitAt } }
+          : {}),
+      };
+    case 'conversions': {
+      // Listed only with conversionStep (buildGettingStarted): done once a source is ready.
+      const ready = f.conversionStep?.ready ?? false;
+      const visits = f.conversionStep?.visits7d ?? 0;
+      return {
+        state: stateOf(ready, true),
+        progress: null,
+        ...(!ready && visits > 0 ? { detail: { kind: 'recent_visits', count: visits } } : {}),
+      };
+    }
     case 'feed':
       return { state: stateOf(f.catalogSynced, true), progress: null };
   }
@@ -286,9 +331,14 @@ function stepState(
 
 const complete = (s: GettingStartedStep) => s.state === 'done' || s.state === 'skipped';
 
-/** The brand's 7 set-up steps (8 for a store) and where Getting started stands for it. */
+/**
+ * The brand's 7 set-up steps (8 for a store, and Turn on conversions where
+ * conversionStep lists it) and where Getting started stands for it.
+ */
 export function buildGettingStarted(f: GettingStartedFacts): GettingStartedStatus {
-  const defs = GETTING_STARTED_STEPS.filter((def) => !def.storesOnly || f.sellsOnline);
+  const defs = GETTING_STARTED_STEPS.filter(
+    (def) => (!def.storesOnly || f.sellsOnline) && (!def.conversionsOnly || f.conversionStep),
+  );
   const steps = defs.map((def) => ({
     ...def,
     ...stepState(def.key, f),

@@ -8,6 +8,8 @@ import { getTodayDataStatus } from '@/lib/actions/today-data-status';
 import { getGettingStarted } from '@/lib/actions/getting-started';
 import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
+import { readConversionSetup, type ConversionSetup } from '@/lib/conversion-setup';
+import { dbClient } from '@/lib/supabase/scoped';
 import type { TodayStanding } from '@/lib/action-center/focus';
 import type { TodayDataStatus } from '@/lib/action-center/data-status';
 import type { GettingStartedStatus } from '@/lib/getting-started/steps';
@@ -30,6 +32,8 @@ export interface TodayStart {
   playbook: Promise<PlaybookView | null>;
   /** How far the brand's data has come, and the findings watched until then. */
   dataStatus: Promise<TodayDataStatus | null>;
+  /** AI visits and whether a way of measuring customers is ready, for the set-up line. */
+  conversionSetup: Promise<ConversionSetup | null>;
 }
 
 /**
@@ -69,6 +73,7 @@ export async function getTodayStart(
     standing: on(['normal'], () => getTodayStanding(brandId)),
     playbook: on(['normal', 'day1'], () => getPlaybook(brandId)),
     dataStatus: on(['normal'], () => getTodayDataStatus(brandId)),
+    conversionSetup: on(['normal'], async () => readConversionSetup(await dbClient(), brandId)),
   };
   // Handled from the start: a part that fails before the response takes it
   // is still sent as failed, never an unhandled rejection.
