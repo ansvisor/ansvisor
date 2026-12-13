@@ -17030,10 +17030,10 @@
           },
           "forms": {
             "name": "Formlar ve dönüşüm çağrısı",
-            "off": "Dönüşümleri açıp sitedeki etiketi yenileyin: e-posta alanlı formlar kendiliğinden sayılır.",
-            "todo": "Dönüşümler açık. Yeni etiketi sitenize koyun: e-posta alanlı formlar o zaman kendiliğinden sayılır.",
-            "waiting": "Etiket sitenizde: bir yapay zekâ ziyaretçisinden ilk form ya da dönüşüm çağrısı bekleniyor.",
-            "ready": "E-posta alanlı formlar ve sitenizin dönüşüm çağrıları geldikçe sayılır.",
+            "off": "Dönüşümleri açıp sitedeki etiketi yenileyin: formlar, gömülü formlar ve sitenizin Google Analytics'e gönderdiği satın almalar kendiliğinden sayılır.",
+            "todo": "Dönüşümler açık. Yeni etiketi sitenize koyun: formlar, gömülü formlar ve sitenizin Google Analytics'e gönderdiği satın almalar o zaman kendiliğinden sayılır.",
+            "waiting": "Etiket sitenizde: bir yapay zekâ ziyaretçisinden ilk form, satın alma ya da dönüşüm çağrısı bekleniyor.",
+            "ready": "Formlar, gömülü formlar, sitenizin Google Analytics'e gönderdiği satın almalar ve dönüşüm çağrıları geldikçe sayılır.",
             "turnOn": "Aç ve etiketi kopyala",
             "copyTag": "Etiketi kopyala",
             "test": "Test et"
@@ -24121,6 +24121,8 @@
           "consentMode": "Google Consent Mode tek başına çalışır: Kod parçacığı <code>{name}</code> kuralını takip eder. Google Tag Manager içinde kurulan bir banner, yukarıdaki her satır için ziyaretçi seçim yaptığında çalışan bir etikete ihtiyaç duyar.",
           "forms": "Formlar",
           "formsHelp": "E-posta alanı içeren bir form kaydolma olarak sayılır, iletişim ve bülten formları da dahildir: hedefini adlandırmak için <code>{goal}</code> (demo, bülten, rezervasyon) veya hariç tutmak için <code>{off}</code> ekleyin. Şifre içeren bir giriş formu sayılmaz. Aynı form için kendi kodunuzdan da kaydolma çağrısı yapmayın, aksi takdirde iki kez sayılır.",
+          "siteEvents": "Mağaza olayları ve gömülü formlar",
+          "siteEventsHelp": "Eklenecek bir şey yok. Sitenizin Google Analytics'e ya da Tag Manager'a zaten gönderdiği <code>purchase</code> olayı, <code>transaction_id</code> değeriyle birlikteyse WooCommerce ve diğer mağazalarda tutarıyla bir sipariş olarak sayılır; <code>generate_lead</code> bir form olarak sayılır. Gönderilen bir Typeform ya da HubSpot formu kaydolma, Calendly'de alınan bir toplantı demo olarak sayılır: hedefini adlandırmak için gömülü formu saran öğeye <code>{goal}</code>, dışarıda bırakmak için <code>{off}</code> ekleyin. Kendi dönüşüm çağrınız ya da Shopify pikseli önceliklidir; bu yüzden bir sipariş asla iki kez sayılmaz.",
           "calls": "Diğer dönüşümler",
           "callsHelp": "Bunları teşekkür sayfasında veya bir satın alma işleminden sonra kendi kodunuzdan çağırın. Etiketin ilk satırı, yüklenene kadar bunları saklar.",
           "shopify": "Shopify mağazası",
@@ -24135,7 +24137,7 @@
           "direct": "Yönlendiren olmadan gelen AI ziyaretleri: Doğrudan olarak sayılırlar.",
           "estimate": "Tahmin olarak kalan Google AI Overviews ve AI Mode.",
           "domains": "Bir alt alan adından diğerine geçen yolculuklar (örneğin www'den app'e): her biri kendi kimliğini korur.",
-          "iframes": "Typeform veya Calendly gibi iframe içindeki formlar.",
+          "iframes": "Typeform, HubSpot ya da Calendly dışındaki iframe içindeki formlar.",
           "personal": "Dönüşümle birlikte hiçbir ad, e-posta veya IP adresi saklanmaz."
         }
       },

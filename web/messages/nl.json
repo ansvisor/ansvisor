@@ -17035,10 +17035,10 @@
           },
           "forms": {
             "name": "Formulieren en de conversie-aanroep",
-            "off": "Zet conversies aan en vernieuw de tag op uw site: formulieren met een e-mailveld tellen zichzelf.",
-            "todo": "Conversies staan aan. Zet de nieuwe tag op uw site: dan tellen formulieren met een e-mailveld zichzelf.",
-            "waiting": "De tag staat op uw site: wachten op het eerste formulier of de eerste conversie-aanroep van een AI-bezoeker.",
-            "ready": "Formulieren met een e-mailveld en de conversie-aanroepen van uw site tellen zodra ze binnenkomen.",
+            "off": "Zet conversies aan en vernieuw de tag op uw site: formulieren, ingesloten formulieren en de aankopen die uw site naar Google Analytics stuurt, tellen zichzelf.",
+            "todo": "Conversies staan aan. Zet de nieuwe tag op uw site: dan tellen formulieren, ingesloten formulieren en de aankopen die uw site naar Google Analytics stuurt zichzelf.",
+            "waiting": "De tag staat op uw site: wachten op het eerste formulier, de eerste aankoop of de eerste conversie-aanroep van een AI-bezoeker.",
+            "ready": "Formulieren, ingesloten formulieren, de aankopen die uw site naar Google Analytics stuurt en de conversie-aanroepen van uw site tellen zodra ze binnenkomen.",
             "turnOn": "Aanzetten en tag kopiëren",
             "copyTag": "Tag kopiëren",
             "test": "Testen"
@@ -24126,6 +24126,8 @@
           "consentMode": "Google Consent Mode werkt zelfstandig: het fragment volgt <code>{name}</code>. Voor een banner die is ingesteld via Google Tag Manager is voor elke bovenstaande regel een tag nodig, die wordt uitgevoerd wanneer de bezoeker een keuze maakt.",
           "forms": "Formulieren",
           "formsHelp": "Een formulier met een e-mailveld telt als een aanmelding, evenals contact- en nieuwsbrief-formulieren: voeg <code>{goal}</code> toe om het doel te benoemen (demo, nieuwsbrief, boeking), of <code>{off}</code> om het uit te sluiten. Een login met een wachtwoord telt niet mee. Roep voor hetzelfde formulier niet ook een aanmelding aan via uw eigen code, anders telt deze dubbel.",
+          "siteEvents": "Winkelgebeurtenissen en ingesloten formulieren",
+          "siteEventsHelp": "Niets toe te voegen. Een <code>purchase</code>-gebeurtenis die uw site al naar Google Analytics of Tag Manager stuurt, telt bij WooCommerce en andere winkels als bestelling met haar bedrag, als ze haar <code>transaction_id</code> heeft; een <code>generate_lead</code> telt als formulier. Een verzonden Typeform- of HubSpot-formulier telt als aanmelding, een in Calendly geboekte afspraak als demo: voeg <code>{goal}</code> toe aan het element rond een insluiting om het doel te benoemen, of <code>{off}</code> om het weg te laten. Uw eigen conversie-aanroep of de Shopify-pixel gaat voor, zodat een bestelling nooit dubbel telt.",
           "calls": "Andere conversies",
           "callsHelp": "Roep deze aan vanuit uw eigen code, op een bedankpagina of na een aankoop. De eerste regel van de tag bewaart ze totdat deze is geladen.",
           "shopify": "Shopify-winkel",
@@ -24140,7 +24142,7 @@
           "direct": "AI-bezoeken die binnenkomen zonder referrer: deze tellen als Direct.",
           "estimate": "Google's AI Overviews en AI Mode, die een schatting blijven.",
           "domains": "Bezoekerspaden van het ene naar het andere subdomein, bijvoorbeeld van www naar app: elk behoudt zijn eigen id.",
-          "iframes": "Formulieren in een iframe, zoals een ingesloten Typeform of Calendly.",
+          "iframes": "Formulieren in een iframe anders dan een ingesloten Typeform, HubSpot of Calendly.",
           "personal": "Er wordt geen naam, e-mailadres of IP-adres opgeslagen bij een conversie."
         }
       },

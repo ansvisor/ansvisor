@@ -10,8 +10,9 @@
  * site's pageviews cost no read each. A match is written by
  * record_thank_you_conversion, which reads the page again and keeps the
  * rules: once per visitor per page a day, and never after the site's own
- * call, form or Shopify order of the same goal. One of those that comes
- * after removes the page's conversions of its goal (dropThankYouPages). A
+ * call, form or Shopify order, or (00619) its analytics event or embedded
+ * form, of the same goal. One of those that comes after removes the page's
+ * conversions of its goal (dropThankYouPages). A
  * test from the Settings card's Test link that reaches a page notes a test
  * conversion of its goal instead, and stores nothing.
  *
@@ -28,8 +29,12 @@ export const RULES_TTL_MS = 60_000;
 export const MAX_REMEMBERED_BRANDS = 10_000;
 /** Pages a brand has at most (00616's trigger). */
 export const MAX_PAGES = 20;
-/** The site's own counts, which win over a thank-you page's. */
-export const SITE_COUNTED_ORIGINS = ['call', 'form', 'shopify'];
+/**
+ * The site's own counts, which win over a thank-you page's: its calls, the
+ * forms the snippet caught, Shopify's pixel, and (00619) the page's own
+ * analytics events and embedded forms.
+ */
+export const SITE_COUNTED_ORIGINS = ['call', 'form', 'shopify', 'analytics', 'embed'];
 
 /** A part of an address, decoded where it can be (as url_decode_safe). */
 function decoded(text) {
@@ -136,9 +141,10 @@ export async function countThankYouPages(brandId, row, rawUrl) {
 }
 
 /**
- * A stored call, form or Shopify order (a conversion row of storeEvent):
- * the visitor's thank-you page conversions of its goal from the 30 minutes
- * before go (drop_thank_you_conversions), so the site's own count wins.
+ * A stored call, form, Shopify order, analytics event or embedded form (a
+ * conversion row of storeEvent): the visitor's thank-you page conversions
+ * of its goal from the 30 minutes before go (drop_thank_you_conversions),
+ * so the site's own count wins.
  */
 export async function dropThankYouPages(brandId, row) {
   if (row?.kind !== 'conversion' || !SITE_COUNTED_ORIGINS.includes(row.origin)) return;

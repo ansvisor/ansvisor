@@ -61,11 +61,33 @@
  * it says otherwise (data-ansvisor-goal="demo", "newsletter"…) or opts out
  * (data-ansvisor="off"); one with a password field counts only as a signup
  * (autocomplete="new-password"), not as a login, or when it says its goal.
- * Not seen: forms in an iframe (a Typeform, a Calendly) or a shadow root,
- * form.submit() from script, posts without a form, and journeys across
- * subdomains (storage is per origin). ansvisor() may be called before t.js
- * loads (from GTM, say) through the queue stub:
+ * Not seen: forms in another iframe or a shadow root, form.submit() from
+ * script, posts without a form, and journeys across subdomains (storage is
+ * per origin). ansvisor() may be called before t.js loads (from GTM, say)
+ * through the queue stub:
  * window.ansvisor = window.ansvisor || function () { (ansvisor.q = ansvisor.q || []).push(arguments) };
+ *
+ * The site's own events (00619), for a visitor it follows, with the same
+ * consent as the rest (k: "cv", each waits on the page like a call):
+ *   * its Google Analytics / Tag Manager events, read from dataLayer as the
+ *     site pushes them (gtag('event', …) pushes there too) and from what
+ *     was queued before t.js: a GA4 purchase is an order (o: "analytics")
+ *     with its value and currency, sent only with its transaction_id (as
+ *     ref, which the server keeps only as a hash) and once a page for each
+ *     id; a generate_lead is a signup form, once a page. Never its items or
+ *     anything about the customer. Other events are left alone.
+ *   * forms embedded from another site (o: "embed"), from the vendor's own
+ *     message to the page, its origin checked: a Typeform sent (form-submit,
+ *     from typeform.com) and a HubSpot form sent (hsFormCallback's
+ *     onFormSubmitted from the page itself or HubSpot, or the new forms'
+ *     hs-form-event:on-submission:success) count as a signup, a Calendly
+ *     meeting booked (calendly.event_scheduled, from calendly.com) as a
+ *     demo, each once a page. The embed's frame or an element around it may
+ *     name its goal and label (data-ansvisor-goal, data-ansvisor-label) or
+ *     opt out (data-ansvisor="off"), as a form does. Never what was typed:
+ *     the messages' data isn't read.
+ * The server counts one customer once: by an order's id, and the site's
+ * own call, form or Shopify order wins (site-events.js).
  *
  * The thank-you survey (00613), only on a tag with conversions that also
  * says data-s="1" (data-c="1" data-s="1"): without it everything above
@@ -274,6 +296,38 @@ var d={k:"cv",g:G.indexOf(g)!==-1?g:"custom",o:"form"},n=f.getAttribute("data-an
 if(n)d.n=String(n).slice(0,80);
 send(d);if(sy)sv(d);
 }
+var seen={};
+function ga(it){
+var n,p,o=null,d,x;
+if(!it||typeof it!=="object")return;
+if(it[0]==="event"){n=it[1];p=it[2]}else{n=it.event;p=it.ecommerce;o=it}
+if(n!=="purchase"&&n!=="generate_lead")return;
+if(!p||typeof p!=="object")p={};
+function f(k){return p[k]!=null?p[k]:o&&o[k]!=null?o[k]:void 0}
+d={k:"cv",g:"signup",o:"analytics"};
+if(n==="purchase"){
+x=f("transaction_id");
+if(x==null||x==="")return;
+x=String(x).slice(0,200);
+if(seen["p:"+x])return;
+seen["p:"+x]=1;d.g="order";d.ref=x;
+}else{if(seen.l===here())return;seen.l=here()}
+x=num(f("value"),1e9);if(x!==void 0)d.val=x;
+x=f("currency");if(x&&d.val!==void 0)d.cur=String(x).slice(0,10);
+send(d);
+}
+function fr(w){try{var a=document.getElementsByTagName("iframe");for(var i=0;i<a.length;i++)if(a[i].contentWindow===w)return a[i]}catch(e){}return null}
+function em(n,g,el){
+var a,b;
+if(seen[n]===here())return;
+for(;el&&el.getAttribute;el=el.parentNode){
+if(el.getAttribute("data-ansvisor")==="off")return;
+a=a||el.getAttribute("data-ansvisor-goal");
+b=b||el.getAttribute("data-ansvisor-label");
+}
+seen[n]=here();g=a||g;
+send({k:"cv",g:G.indexOf(g)!==-1?g:"custom",o:"embed",n:String(b||n).slice(0,80)});
+}
 if(!v){if(sy)document.addEventListener("submit",fm,!0);return}
 window.dataLayer=dl;
 if(ok)keep();
@@ -282,9 +336,19 @@ var dp=dl.push;
 dl.push=function(){
 try{for(var i=0;i<arguments.length;i++){var it=gc(arguments[i]);if(!it)continue;var s=it[2].analytics_storage;
 if(it[1]==="update"){if(s==="granted")grant();else deny()}else if(s==="denied")ok=!1}}catch(e){}
+for(var i=0;i<arguments.length;i++)try{ga(arguments[i])}catch(e){}
 return dp.apply(dl,arguments);
 };
+for(var i=0;i<dl.length;i++)try{ga(dl[i])}catch(e){}
 document.addEventListener("submit",fm,!0);
+window.addEventListener("message",function(e){try{
+var m=e.data,s=String(e.origin||"");
+if(!m||typeof m!=="object")return;
+if(m.type==="form-submit"&&/^https:\\/\\/([a-z0-9-]+\\.)*typeform\\.com$/.test(s))em("Typeform","signup",fr(e.source));
+else if(m.event==="calendly.event_scheduled"&&s==="https://calendly.com")em("Calendly","demo",fr(e.source));
+else if(m.type==="hsFormCallback"&&m.eventName==="onFormSubmitted"&&(s===location.origin||/^https:\\/\\/([a-z0-9-]+\\.)*(hsforms|hubspot)\\.(com|net)$/.test(s)))em("HubSpot","signup",fr(e.source));
+}catch(x){}});
+window.addEventListener("hs-form-event:on-submission:success",function(){try{em("HubSpot","signup",null)}catch(x){}});
 var hp=window.history&&history.pushState;
 if(hp)history.pushState=function(){var res=hp.apply(history,arguments);try{pv()}catch(e){}return res};
 window.addEventListener("popstate",function(){try{pv()}catch(e){}});

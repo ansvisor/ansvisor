@@ -1,7 +1,9 @@
 /**
  * What a brand installs to see conversions from AI visits (CE-017): the
  * tracking snippet's tag, with conversions on (data-c, data-consent), the
- * lines the site adds, and the Shopify Customer events pixel. Built here, as
+ * lines the site adds, and the Shopify Customer events pixel. The site's own
+ * GA4 purchase and generate_lead events and its embedded forms need nothing
+ * more than the tag (00619). Built here, as
  * the snippet's tag always was, from the public API URL and the brand's
  * tracking code; the snippet itself is the server's (tracking-script.js).
  */
@@ -77,6 +79,13 @@ export const ORDER_CALL =
 /** What a form adds to say its goal, or to stay out. */
 export const FORM_GOAL_ATTRIBUTE = 'data-ansvisor-goal="demo"';
 export const FORM_OFF_ATTRIBUTE = 'data-ansvisor="off"';
+
+/**
+ * What an embedded form (a Typeform, a HubSpot form, a Calendly booking,
+ * 00619) says its goal with, on its frame or an element around it; it
+ * stays out with FORM_OFF_ATTRIBUTE, as a form does.
+ */
+export const EMBED_GOAL_ATTRIBUTE = 'data-ansvisor-goal="booking"';
 
 /**
  * The Shopify Customer events custom pixel (Web Pixels API): Shopify runs no
