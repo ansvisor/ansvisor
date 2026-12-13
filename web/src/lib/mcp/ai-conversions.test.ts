@@ -317,7 +317,7 @@ describe('conversions from AI visits', () => {
           no_code: true,
         },
         {
-          next_step: expect.stringContaining('Add a thank-you page'),
+          next_step: expect.stringContaining('add a thank-you page under Thank-you pages'),
           where: tracking,
           no_code: true,
         },
@@ -330,7 +330,9 @@ describe('conversions from AI visits', () => {
       next_steps: { next_step: string; no_code?: true }[];
     };
     expect(connected.next_steps.map((step) => step.no_code ?? false)).toEqual([true, false]);
-    expect(connected.next_steps[0].next_step).toContain('Add a thank-you page');
+    expect(connected.next_steps[0].next_step).toContain(
+      'add a thank-you page under Thank-you pages',
+    );
   });
 });
 
@@ -582,7 +584,7 @@ describe("AI Traffic's numbers, as the page reads them for the same period", () 
           no_code: true,
         },
         {
-          next_step: expect.stringContaining('Add a thank-you page'),
+          next_step: expect.stringContaining('add a thank-you page under Thank-you pages'),
           where: `/dashboard/settings/brands/${BRAND}?tab=tracking`,
           no_code: true,
         },
@@ -1021,7 +1023,7 @@ describe('the MCP Server’s tools of the same names', () => {
         no_code: true,
       },
       {
-        next_step: expect.stringContaining('Add a thank-you page'),
+        next_step: expect.stringContaining('add a thank-you page under Thank-you pages'),
         where: tracking,
         no_code: true,
       },

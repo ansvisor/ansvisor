@@ -75,9 +75,12 @@ describe('conversion_setup_facts (00617)', () => {
   });
 
   it('reads each source by the brand', () => {
-    // Conversions on, and one stored.
+    // Conversions on, and one stored or a test conversion seen (00615).
     expect(BODY).toContain(
-      "v_conversions := coalesce(v_enabled, false) and exists ( select 1 from public.ai_traffic_events e where e.brand_id = p_brand_id and e.kind = 'conversion' );",
+      'b.conversion_test_at is not null into v_enabled, v_ga_property, v_tested',
+    );
+    expect(BODY).toContain(
+      "v_conversions := coalesce(v_enabled, false) and ( v_tested or exists ( select 1 from public.ai_traffic_events e where e.brand_id = p_brand_id and e.kind = 'conversion' ) );",
     );
     // A Shopify pixel order.
     expect(BODY).toContain("and e.kind = 'conversion' and e.origin = 'shopify' );");

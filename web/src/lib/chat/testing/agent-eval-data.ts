@@ -1165,7 +1165,7 @@ const CONVERSIONS_STEP = {
 };
 const THANK_YOU_STEP = {
   next_step:
-    'Add a thank-you page in Brand settings › Tracking › Thank-you pages: the address a form or an order opens once it is sent. Every AI visitor who reaches it counts as a conversion, with no code.',
+    'With conversions on in Brand settings › Tracking, add a thank-you page under Thank-you pages: the address a form or an order opens once it is sent. Every AI visitor who reaches it counts as a conversion, with no code.',
   where: TRACKING,
 };
 /** The ways that need no code, first where nothing measures customers (tracking-setup.ts). */

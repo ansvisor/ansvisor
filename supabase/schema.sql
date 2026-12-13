@@ -81395,7 +81395,7 @@ notify pgrst, 'reload schema';
 -- and the Playbook, a line on Today and one in the weekly summary e-mail.
 -- Once a source is ready, all of it goes. Each of them reads this function,
 -- so "a source is ready" is decided here only; a later way of measuring (a
--- thank-you page, a test conversion) joins `sources` and `ready` here.
+-- new source) joins `sources` and `ready` here.
 --
 -- conversion_setup_facts(brand) returns one jsonb:
 --   * first_visit_at: the snippet's first AI visit (ai_traffic_logs), null
@@ -81404,7 +81404,9 @@ notify pgrst, 'reload schema';
 --     counts visits (the pageviews that start one, visit_of null, AT-003);
 --   * sources, each true when that way is ready:
 --       - conversions: conversions from AI visits are on (00286) and at
---         least one has been stored;
+--         least one has been stored, or a test conversion came in
+--         (conversion_test_at, 00615); a thank-you page's conversions
+--         (00616) are stored conversions too;
 --       - google_analytics: Analytics is connected for the brand and mapped
 --         to a property (as lib/brand-integrations.ts reads it), and has
 --         reported a key event or a purchase in an AI session
@@ -81435,6 +81437,7 @@ set search_path to 'public'
 as $$
 declare
   v_enabled boolean;
+  v_tested boolean;
   v_ga_property boolean;
   v_first timestamptz;
   v_visits integer;
@@ -81448,8 +81451,9 @@ begin
     return null;
   end if;
 
-  select b.conversions_enabled, nullif(b.ga_property_id, '') is not null
-  into v_enabled, v_ga_property
+  select b.conversions_enabled, nullif(b.ga_property_id, '') is not null,
+    b.conversion_test_at is not null
+  into v_enabled, v_ga_property, v_tested
   from public.brands b
   where b.id = p_brand_id;
   if not found then
@@ -81470,11 +81474,14 @@ begin
     and l.visit_of is null
     and l.created_at >= now() - interval '7 days';
 
-  v_conversions := coalesce(v_enabled, false) and exists (
-    select 1
-    from public.ai_traffic_events e
-    where e.brand_id = p_brand_id
-      and e.kind = 'conversion'
+  v_conversions := coalesce(v_enabled, false) and (
+    v_tested
+    or exists (
+      select 1
+      from public.ai_traffic_events e
+      where e.brand_id = p_brand_id
+        and e.kind = 'conversion'
+    )
   );
 
   v_shopify := exists (
