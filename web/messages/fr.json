@@ -22313,6 +22313,18 @@
     "subscriptionCanceled": "Votre abonnement a été résilié.",
     "needCustomPlan": "Besoin d'un forfait sur mesure ?",
     "customPlanDescription": "Pour les grandes entreprises et les agences qui gèrent la visibilité IA à grande échelle. À partir de ${price}/mois.",
+    "agencyPlans": {
+      "tagline": "Pour les agences qui gèrent la visibilité IA de jusqu’à {count, number} marques clientes.",
+      "perBrand": "{price} $ par marque et par mois",
+      "yearlyMonthly": "{price} $/mois en paiement annuel",
+      "checkout": "Vous payez {price} $ pour {interval, select, year {la première année} other {le premier mois}} sur la page de paiement Stripe. {plan} se renouvelle ensuite chaque {interval, select, year {année} other {mois}}.",
+      "chargeNow": "Votre essai gratuit se termine aujourd’hui et la carte enregistrée est débitée de {price} $ pour {interval, select, year {la première année} other {le premier mois}}. {plan} se renouvelle ensuite chaque {interval, select, year {année} other {mois}}.",
+      "chargeDifference": "La différence pour le reste de cette période de facturation est réglée aujourd’hui sur votre carte enregistrée. {plan} se renouvelle ensuite à {price} $ par {interval, select, year {an} other {mois}}.",
+      "opensAfterPayment": "{plan} et ses limites s’ouvrent dès que le paiement est confirmé. Les codes promo et l’essai gratuit ne s’appliquent pas aux forfaits agence.",
+      "continueToPayment": "Continuer vers le paiement",
+      "pending": "Votre paiement est en cours de confirmation. Votre forfait agence s’ouvre dès que Stripe le confirme.",
+      "paymentFailedHint": "Rien n’a changé. Mettez à jour votre carte sur Stripe, puis réessayez."
+    },
     "planCards": {
       "expandable": "+ modules complémentaires",
       "expandableHint": "Growth peut en ajouter à tout moment, dans Paramètres › Facturation : suivi supplémentaire, marques supplémentaires et recharges d'usage IA.",

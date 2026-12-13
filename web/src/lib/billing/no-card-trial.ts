@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type Stripe from 'stripe';
 import { NO_CARD_TRIAL } from '@/config/plans';
+import { contractPlanOfMetadata } from '@/lib/agency-plans';
 import { TRIAL_DAYS } from './trial';
 import { CHECKOUT_USER_METADATA_KEY } from './trial-events';
 
@@ -38,6 +39,11 @@ export const INTENDED_PLAN_METADATA_KEY = 'intended_plan';
  * card saved for Growth names Growth at once (lib/billing/no-card-add-card),
  * but the trial keeps Starter and its smaller limits until it ends; then the
  * update that ends it gives Growth.
+ *
+ * Left too for an agency contract plan (00618, agency PR 1): one bought in
+ * Billing opens only on a paid invoice, with its preset
+ * (lib/billing/agency-open.ts), never on an update, which may come before
+ * the payment; one staff assign is written by the staff page.
  */
 export function updatedSubscriptionPlan(
   subscription: Pick<Stripe.Subscription, 'status' | 'metadata'>,
@@ -48,6 +54,7 @@ export function updatedSubscriptionPlan(
   ) {
     return null;
   }
+  if (contractPlanOfMetadata(subscription.metadata)) return null;
   return subscription.metadata?.plan_id || null;
 }
 

@@ -22300,6 +22300,18 @@
     "subscriptionCanceled": "Uw abonnement is geannuleerd.",
     "needCustomPlan": "Een op maat gemaakt abonnement nodig?",
     "customPlanDescription": "Voor grote bedrijven en bureaus die AI-zichtbaarheid op schaal beheren. Vanaf ${price}/maand.",
+    "agencyPlans": {
+      "tagline": "Voor bureaus die de AI-zichtbaarheid van maximaal {count, number} klantmerken beheren.",
+      "perBrand": "${price} per merk per maand",
+      "yearlyMonthly": "${price}/mnd bij jaarlijkse betaling",
+      "checkout": "U betaalt ${price} voor {interval, select, year {het eerste jaar} other {de eerste maand}} in de checkout van Stripe. {plan} wordt daarna elke {interval, select, year {jaar} other {maand}} verlengd.",
+      "chargeNow": "Uw gratis proefperiode eindigt vandaag en er wordt ${price} van uw toegevoegde kaart afgeschreven voor {interval, select, year {het eerste jaar} other {de eerste maand}}. {plan} wordt daarna elke {interval, select, year {jaar} other {maand}} verlengd.",
+      "chargeDifference": "Het verschil voor de rest van deze factuurperiode wordt vandaag met uw opgeslagen kaart verrekend. {plan} wordt daarna verlengd voor ${price} per {interval, select, year {jaar} other {maand}}.",
+      "opensAfterPayment": "{plan} en de bijbehorende limieten gaan open zodra de betaling is gelukt. Promotiecodes en de gratis proefperiode gelden niet voor bureau-abonnementen.",
+      "continueToPayment": "Doorgaan naar betalen",
+      "pending": "Uw betaling wordt bevestigd. Uw bureau-abonnement gaat open zodra Stripe die bevestigt.",
+      "paymentFailedHint": "Er is niets veranderd. Werk uw kaart bij in Stripe en probeer het opnieuw."
+    },
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth kan op elk moment meer hiervan toevoegen, via Instellingen › Facturatie: extra tracking, extra merken en opwaarderingen van AI-gebruik.",

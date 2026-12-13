@@ -91,6 +91,12 @@ const AGENCY_VALUES: Record<ContractPlanId, AgencyValues> = {
   },
 };
 
+/** A year paid up front, in dollars: 20% off twelve months, as the other plans. */
+const AGENCY_ANNUAL_USD: Record<ContractPlanId, number> = {
+  agency_10: 8544,
+  agency_25: 17184,
+};
+
 /** A preset as plan_overrides stores it. */
 export type ContractPlanOverrides = PlanLimits & { contractMonthlyUsd: number };
 
@@ -111,6 +117,48 @@ export function contractPlanOverrides(id: ContractPlanId): ContractPlanOverrides
 /** The contract's monthly price in dollars. */
 export function contractMonthlyUsd(id: ContractPlanId): number {
   return AGENCY_VALUES[id].contractMonthlyUsd;
+}
+
+/**
+ * What an agency plan costs bought in Billing (agency PR 1, 2026-12-13), in
+ * dollars, as config/plans prices the other plans: a month, and a year up
+ * front (20% off). Stripe's prices (lib/billing/agency-purchase.ts) charge
+ * the same.
+ */
+export function agencyPricing(id: ContractPlanId): { monthly: number; annual: number } {
+  return { monthly: AGENCY_VALUES[id].contractMonthlyUsd, annual: AGENCY_ANNUAL_USD[id] };
+}
+
+/**
+ * The organization columns a contract plan writes, whoever opens it: staff
+ * assigning it, or Stripe confirming the payment of one bought in Billing.
+ * A free trial without a card's smaller limits end with it (00582).
+ */
+export function contractPlanColumns(id: ContractPlanId) {
+  return {
+    plan: 'enterprise' as const,
+    plan_overrides: contractPlanOverrides(id),
+    contract_plan: id,
+    trial_without_card: false,
+  };
+}
+
+/**
+ * The Stripe subscription metadata naming a contract plan, so the webhook
+ * knows it: plan Enterprise with the preset (staff's assignment writes the
+ * same).
+ */
+export function contractPlanMetadata(id: ContractPlanId) {
+  return { plan_id: 'enterprise', contract_plan: id };
+}
+
+/** The contract plan a Stripe subscription's metadata names, or null. */
+export function contractPlanOfMetadata(
+  metadata: Record<string, string> | null | undefined,
+): ContractPlanId | null {
+  return metadata?.plan_id === 'enterprise' && isContractPlanId(metadata.contract_plan)
+    ? metadata.contract_plan
+    : null;
 }
 
 /**

@@ -69,6 +69,9 @@ import {
   type PlanFeature,
 } from './plan-features';
 import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
+import type { ContractPlanId } from '@/lib/agency-plans';
+import type { AgencyOffer } from '@/lib/billing/agency-purchase';
+import { AgencyPlanCards, type AgencyBuyMode } from './agency-plan-cards';
 
 interface SubscriptionData {
   planId: string;
@@ -79,6 +82,12 @@ interface SubscriptionData {
   interval: string | null;
   /** What the subscription adds (Growth's extra tracking and brands, 00546). */
   addOns?: { prompts: number; brands: number };
+  /** The workspace's agency contract plan (00618), while its plan is Enterprise. */
+  contractPlan?: ContractPlanId | null;
+  /** The agency plan was bought in Billing (its Stripe price is an agency one): changed and canceled here. */
+  selfServe?: boolean;
+  /** The agency plans and periods Billing offers (agency PR 1); null when staff haven't turned them on. */
+  agencyOffer?: AgencyOffer | null;
 }
 
 interface PlanSwitcherProps {
@@ -137,11 +146,15 @@ export function PlanSwitcher({
   // A plan the app doesn't sell (Enterprise, a custom contract): it changes
   // or ends through us, never from a card (owner, 2026-11-30). The cards
   // show the other plans for reference, with a way to contact us.
-  const managed = !ended && !SUBSCRIBABLE_PLANS.includes(currentPlanId);
   // An agency contract plan (00618): Enterprise billed by contract with
   // Growth's features. Named in the note; the Custom card isn't it.
-  const { contractPlan: ownContractPlan } = usePlanContext();
-  const contractPlan = currentPlanId === 'enterprise' ? ownContractPlan : null;
+  const { contractPlan: ownContractPlan, noCardTrial, trialCardSaved } = usePlanContext();
+  const contractPlan =
+    currentPlanId === 'enterprise' ? (subscription.contractPlan ?? ownContractPlan) : null;
+  // One bought in Billing (agency PR 1) is the customer's to change or cancel,
+  // like Growth; any other changes through us.
+  const selfServeAgency = contractPlan != null && subscription.selfServe === true;
+  const managed = !ended && !SUBSCRIBABLE_PLANS.includes(currentPlanId) && !selfServeAgency;
   const onCustom = currentPlanId === 'enterprise' && !contractPlan;
   // With no plan active, a plan starts as the plan dialog does: one choice
   // above the cards (the free trial for a workspace that never had a plan,
@@ -205,6 +218,25 @@ export function PlanSwitcher({
     } finally {
       setLoading(false);
     }
+  }
+
+  /** How buying an agency plan goes: Stripe's checkout, a trial paid now, or a switch. */
+  const agencyMode: AgencyBuyMode =
+    ended || (noCardTrial && !trialCardSaved) ? 'checkout' : trialing ? 'trial' : 'switch';
+
+  /** After an agency plan was bought: the subscription and the plan read again. */
+  async function handleAgencyChanged() {
+    try {
+      const res = await fetch('/api/stripe/subscription');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && !data.error) onUpdate(data);
+      }
+    } catch {
+      // The page still refreshes below; Billing reads it again on its next load.
+    }
+    router.refresh();
+    refreshAiUsage();
   }
 
   async function handleCancel() {
@@ -573,6 +605,21 @@ export function PlanSwitcher({
             </Card>
           );
         })}
+
+        {/* Agency 10 and Agency 25 (agency PR 1): only where staff turned
+            them on, each period with a Stripe price. */}
+        <AgencyPlanCards
+          offer={subscription.agencyOffer}
+          period={period}
+          current={
+            selfServeAgency && contractPlan
+              ? { preset: contractPlan, interval: currentInterval }
+              : null
+          }
+          mode={agencyMode}
+          canBuy={canAdmin && !managed}
+          onChanged={() => void handleAgencyChanged()}
+        />
 
         {/* Custom plan: what it adds, from the pricing page */}
         <Card data-plan-card="custom" className={cn('gap-4', onCustom && 'ring-2 ring-primary')}>

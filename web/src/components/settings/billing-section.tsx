@@ -2,6 +2,7 @@
 
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
 import { AddCardResultNote } from '@/components/billing/add-card-result-note';
+import { AgencyPendingNote } from '@/components/settings/agency-plan-cards';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
@@ -266,6 +267,8 @@ export function BillingSection() {
     <div className="space-y-6">
       {/* Back from adding a card to a trial without one: how it went. */}
       <AddCardResultNote />
+      {/* Back from an agency plan's Checkout not confirmed yet (a bank debit). */}
+      <AgencyPendingNote />
       {/* The plan, this period's AI usage and the two actions, in one card. */}
       <section
         aria-label={t('currentPlan')}

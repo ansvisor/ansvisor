@@ -22295,6 +22295,18 @@
     "subscriptionCanceled": "Aboneliğiniz iptal edildi.",
     "needCustomPlan": "Özel bir plana mı ihtiyacınız var?",
     "customPlanDescription": "AI görünürlüğünü büyük ölçekte yöneten büyük şirketler ve ajanslar için. Aylık ${price} fiyatından başlayan fiyatlarla.",
+    "agencyPlans": {
+      "tagline": "{count, number} müşteri markasına kadar AI görünürlüğünü yöneten ajanslar için.",
+      "perBrand": "Marka başına aylık ${price}",
+      "yearlyMonthly": "yıllık ödemede ayda ${price}",
+      "checkout": "İlk {interval, select, year {yıl} other {ay}} için ${price} tutarını Stripe ödeme sayfasında ödersiniz. Ardından {plan} her {interval, select, year {yıl} other {ay}} yenilenir.",
+      "chargeNow": "Ücretsiz denemeniz bugün sona erer ve eklediğiniz karttan ilk {interval, select, year {yıl} other {ay}} için ${price} tahsil edilir. Ardından {plan} her {interval, select, year {yıl} other {ay}} yenilenir.",
+      "chargeDifference": "Bu fatura döneminin kalanı için fark bugün kayıtlı kartınızla kapatılır. Ardından {plan} {interval, select, year {yıllık} other {aylık}} ${price} ile yenilenir.",
+      "opensAfterPayment": "{plan} ve sınırları, ödeme onaylanır onaylanmaz açılır. Ajans planlarında promosyon kodu ve ücretsiz deneme geçerli değildir.",
+      "continueToPayment": "Ödemeye geç",
+      "pending": "Ödemeniz onaylanıyor. Ajans planınız Stripe ödemeyi onaylar onaylamaz açılır.",
+      "paymentFailedHint": "Hiçbir şey değişmedi. Kartınızı Stripe’ta güncelleyip tekrar deneyin."
+    },
     "planCards": {
       "expandable": "+ eklentiler",
       "expandableHint": "Growth, Ayarlar › Faturalandırma bölümünden istediği zaman bunlardan daha fazlasını ekleyebilir: ek takip, ek markalar ve AI kullanım yüklemeleri.",

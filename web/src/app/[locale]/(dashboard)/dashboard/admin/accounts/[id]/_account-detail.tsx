@@ -30,6 +30,7 @@ import {
   assignContractPlan,
   changeContractPlan,
   removeContractPlan,
+  setAgencyPlans,
   type StaffAccountResult,
 } from '@/lib/actions/staff-accounts';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
@@ -60,7 +61,8 @@ type Pending = { mode: 'assign' | 'change'; preset: ContractPlanId } | { mode: '
  * One workspace on the staff's Accounts page (00618), as the approved
  * mockup lays it out: Subscription and Agency plans side by side, the
  * contract plan under them, the staff's changes at the bottom. Assigning,
- * changing and removing a contract plan each ask for the account's name.
+ * changing and removing a contract plan each ask for the account's name;
+ * the agency plans switch (00621) changes at a click, as it charges nothing.
  */
 export function AccountDetailView({
   account,
@@ -81,6 +83,9 @@ export function AccountDetailView({
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The agency plans switch: shown at once, put back if the change fails.
+  const [agencyPlans, setAgencyPlansShown] = useState(account.agencyPlans);
+  const [switching, setSwitching] = useState(false);
 
   const count = (n: number) => (n < 0 ? t('unlimited') : formatNumber(n));
   const limitValue = (key: (typeof LIMIT_ROWS)[number][1], value: number) =>
@@ -102,6 +107,27 @@ export function AccountDetailView({
     setPending(next);
     setTyped('');
     setError(null);
+  }
+
+  async function toggleAgencyPlans() {
+    const next = !agencyPlans;
+    setSwitching(true);
+    setAgencyPlansShown(next);
+    try {
+      const result = await setAgencyPlans(account.id, next);
+      if (!result.ok) {
+        setAgencyPlansShown(!next);
+        toast.error(t(`errors.${result.reason}`));
+        return;
+      }
+      toast.success(t(next ? 'done.agencyPlansOn' : 'done.agencyPlansOff'));
+      router.refresh();
+    } catch (err) {
+      setAgencyPlansShown(!next);
+      toast.error(t('errors.failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setSwitching(false);
+    }
   }
 
   async function confirm() {
@@ -220,23 +246,25 @@ export function AccountDetailView({
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-start gap-3">
-              {/* Read-only until the agency cards come to Billing: no action writes it yet. */}
+              {/* Nothing is charged here: the customer buys a plan in Billing. */}
               <button
                 type="button"
                 role="switch"
-                aria-checked={account.agencyPlans}
+                aria-checked={agencyPlans}
                 aria-label={t('agencyPlans.toggle')}
-                disabled
+                disabled={switching}
+                onClick={() => void toggleAgencyPlans()}
+                data-slot="staff-agency-plans-switch"
                 className={cn(
-                  'relative mt-0.5 h-[18px] w-[30px] shrink-0 cursor-not-allowed rounded-full opacity-60',
-                  account.agencyPlans ? 'bg-foreground' : 'bg-muted-foreground/40',
+                  'relative mt-0.5 h-[18px] w-[30px] shrink-0 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60',
+                  agencyPlans ? 'bg-foreground' : 'bg-muted-foreground/40',
                 )}
               >
                 <span
                   aria-hidden
                   className={cn(
-                    'absolute top-0.5 size-3.5 rounded-full bg-background',
-                    account.agencyPlans ? 'start-[14px]' : 'start-0.5',
+                    'absolute top-0.5 size-3.5 rounded-full bg-background transition-[inset-inline-start]',
+                    agencyPlans ? 'start-[14px]' : 'start-0.5',
                   )}
                 />
               </button>
@@ -245,7 +273,7 @@ export function AccountDetailView({
                 <p className="mt-0.5 text-xs text-muted-foreground">{t('agencyPlans.hint')}</p>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">{t('agencyPlans.later')}</p>
+            <p className="text-xs text-muted-foreground">{t('agencyPlans.note')}</p>
           </CardContent>
         </Card>
       </div>
@@ -512,6 +540,8 @@ function ChangeLine({ change }: { change: StaffChange }) {
       customer: String(after.stripe_customer_id ?? '—'),
     });
   }
+  if (change.action === 'agency_plans_turned_on') return t('agencyPlansOn');
+  if (change.action === 'agency_plans_turned_off') return t('agencyPlansOff');
   if (change.action === 'contract_plan_changed') {
     return t('changed', {
       from: contractName(before.contract_plan),

@@ -8,9 +8,9 @@ export const dynamic = 'force-dynamic';
 
 /**
  * One workspace on Ansvisor staff's Accounts page (00618): its
- * subscription, the agency plans switch (read-only until the agency cards
- * come), its contract plan with Assign, Change and Remove, and the staff's
- * changes to it. Only for Ansvisor staff (STAFF_EMAILS, lib/chat/staff.ts);
+ * subscription, the agency plans switch (00621: Agency 10 and Agency 25 on
+ * its Billing to buy), its contract plan with Assign, Change and Remove,
+ * and the staff's changes to it. Only for Ansvisor staff (STAFF_EMAILS, lib/chat/staff.ts);
  * for anyone else the page isn't there, as for an id with no workspace.
  */
 export default async function StaffAccountPage({ params }: { params: Promise<{ id: string }> }) {

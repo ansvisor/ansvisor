@@ -22299,6 +22299,18 @@
     "subscriptionCanceled": "サブスクリプションがキャンセルされました。",
     "needCustomPlan": "カスタムプランが必要ですか？",
     "customPlanDescription": "AIの可視性を大規模に管理する大企業や代理店向けです。月額${price}から。",
+    "agencyPlans": {
+      "tagline": "最大{count, number}件のクライアントブランドのAI可視性を担当するエージェンシー向け。",
+      "perBrand": "1ブランドあたり月額${price}",
+      "yearlyMonthly": "年払いで月額${price}",
+      "checkout": "Stripeの決済ページで最初の{interval, select, year {1年} other {1か月}}分の${price}をお支払いいただきます。その後、{plan}は{interval, select, year {1年} other {1か月}}ごとに自動更新されます。",
+      "chargeNow": "無料トライアルは本日終了し、登録されたカードに最初の{interval, select, year {1年} other {1か月}}分の${price}が請求されます。その後、{plan}は{interval, select, year {1年} other {1か月}}ごとに自動更新されます。",
+      "chargeDifference": "今回の請求期間の残りの差額は、本日登録済みのカードで精算されます。その後、{plan}は{interval, select, year {年額} other {月額}}${price}で更新されます。",
+      "opensAfterPayment": "支払いが完了すると、{plan}とその上限がすぐに有効になります。エージェンシープランにはプロモーションコードと無料トライアルは適用されません。",
+      "continueToPayment": "支払いに進む",
+      "pending": "お支払いを確認中です。Stripeが確認し次第、エージェンシープランが有効になります。",
+      "paymentFailedHint": "変更はありません。Stripeでカードを更新してから、もう一度お試しください。"
+    },
     "planCards": {
       "expandable": "+ アドオン",
       "expandableHint": "Growthでは、設定 › 請求から、トラッキング、ブランド、AI使用量のチャージをいつでも追加できます。",

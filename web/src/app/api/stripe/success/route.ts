@@ -6,6 +6,9 @@ import { periodEndIso } from '@/lib/billing/period-end';
 import { startFirstTrackingRun } from '@/lib/billing/first-run';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { readMyHome } from '@/lib/my-home';
+import { contractPlanOfMetadata } from '@/lib/agency-plans';
+import { openOrLinkAgencyCheckout } from '@/lib/billing/agency-open';
+import { AGENCY_PENDING_PARAM } from '@/lib/billing/agency-pending';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -42,7 +45,31 @@ export async function GET(req: NextRequest) {
         ?.organization_id;
       const planId = (subscription as { metadata?: { plan_id?: string } })?.metadata?.plan_id;
 
-      if (orgId && customerId && subscriptionId) {
+      // An agency plan (agency PR 1): opened only once its first invoice is
+      // paid, with its preset, as the webhook opens it. Not paid yet (a bank
+      // debit): the subscription is linked, and Billing says the plan opens
+      // when Stripe confirms the payment.
+      const agency =
+        orgId && customerId && subscriptionId
+          ? contractPlanOfMetadata(
+              (subscription as { metadata?: Record<string, string> } | null)?.metadata,
+            )
+          : null;
+      if (agency && orgId && subscriptionId) {
+        const opened = await openOrLinkAgencyCheckout(subscriptionId, 'stripe/success');
+        if (opened.opened) {
+          landing = await readMyHome();
+          await hideDemoBrandAfterPurchase(orgId, 'active', 'stripe/success');
+          trackingJobId = await startFirstTrackingRun({
+            orgId,
+            subscriptionStatus: 'active',
+            purchaseStarted: session.created,
+            ctx: 'stripe/success',
+          });
+        } else {
+          landing = `/dashboard/settings/billing?${AGENCY_PENDING_PARAM}=1`;
+        }
+      } else if (orgId && customerId && subscriptionId) {
         // As the webhook's checkout.session.completed writes it.
         const endsAt = periodEndIso(subscription);
         // Update org subscription (resolves webhook race condition)
