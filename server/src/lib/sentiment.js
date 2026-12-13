@@ -10,7 +10,8 @@
  *
  * Routing now goes through resolveModel(), so SENTIMENT_MODEL accepts any
  * configured provider: "anthropic/claude-haiku-4-5", "google/gemini-3-flash",
- * "openrouter/…". Default is unchanged from the previous behaviour.
+ * "openrouter/…". The default is DEFAULT_SENTIMENT_MODEL, and a
+ * SENTIMENT_MODEL that fails falls back to it (sentimentChatModels).
  *
  * With a decision provider configured (DECIDER_PROVIDER, decider.js) and no
  * SENTIMENT_MODEL, a decision model answers instead (#987): sentiment is a
@@ -29,8 +30,17 @@ import { brandMentionRanges } from './response-parser.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { logger } from './logger.js';
 
-/** Preserves the pre-existing default so upgrades are a no-op. */
-const DEFAULT_SENTIMENT_MODEL = 'openai/gpt-5-mini';
+/**
+ * The chat model when SENTIMENT_MODEL is unset, and the one a failing
+ * SENTIMENT_MODEL falls back to: Gemini 3 Flash, which the prompt suggestions
+ * already run on. It was openai/gpt-5-mini until OpenAI retired that model
+ * (404 "The model `gpt-5-mini` has been deprecated"): from 12 Dec 2026 every
+ * analysis failed and every answer naming a brand was saved neutral.
+ */
+export const DEFAULT_SENTIMENT_MODEL = 'google/gemini-3-flash-preview';
+
+/** Providers whose models OpenRouter serves under the same names. */
+const SAME_NAMES_ON_OPENROUTER = ['openai', 'google'];
 
 /** Longest excerpt sent to a chat model — the original limit. */
 const MAX_RESPONSE_CHARS = 3000;
@@ -148,23 +158,43 @@ async function sentimentByDecider(responseText, brand) {
 }
 
 /**
- * The chat model, as "provider/model": SENTIMENT_MODEL, or the default. An
- * OpenAI model on a server without an OpenAI key but with an OpenRouter one
- * goes through OpenRouter, which serves the same model under the same name:
- * the default resolved only with OPENAI_API_KEY, so a server keeping its
- * analysis keys on OpenRouter failed every answer here once the decision
- * model failed too.
+ * `model` ("provider/model") as this server can call it: an OpenAI or Google
+ * model on a server without that provider's key but with an OpenRouter one
+ * goes through OpenRouter, which serves it under the same name. Anything
+ * else is left as it is, and resolveModel says when its provider isn't
+ * configured.
  */
-export function sentimentChatModel(available = getAvailableProviders()) {
-  const model = process.env.SENTIMENT_MODEL || DEFAULT_SENTIMENT_MODEL;
+function reachable(model, available) {
+  const [provider] = model.split('/');
   if (
-    model.startsWith('openai/') &&
-    !available.includes('openai') &&
+    SAME_NAMES_ON_OPENROUTER.includes(provider) &&
+    !available.includes(provider) &&
     available.includes('openrouter')
   ) {
     return `openrouter/${model}`;
   }
   return model;
+}
+
+/**
+ * The chat model, as "provider/model": SENTIMENT_MODEL, or the default, as
+ * this server can reach it (reachable): a server keeping its analysis keys on
+ * OpenRouter failed every answer here once the decision model failed too.
+ */
+export function sentimentChatModel(available = getAvailableProviders()) {
+  return reachable(process.env.SENTIMENT_MODEL || DEFAULT_SENTIMENT_MODEL, available);
+}
+
+/**
+ * The chat models an analysis tries, in turn: sentimentChatModel, then the
+ * default when SENTIMENT_MODEL names another one. A SENTIMENT_MODEL pinned to
+ * a model its provider has since retired (as openai/gpt-5-mini was in Dec
+ * 2026) no longer fails every answer while someone finds the setting.
+ */
+export function sentimentChatModels(available = getAvailableProviders()) {
+  return [
+    ...new Set([sentimentChatModel(available), reachable(DEFAULT_SENTIMENT_MODEL, available)]),
+  ];
 }
 
 /** Longest message kept from a model's failure. */
@@ -230,11 +260,12 @@ async function sentimentByChatModel(responseText, brand, modelName) {
 
 /**
  * Analyze sentiment of an AI response toward a specific brand, and throw when
- * it can't: the decision model falls back to the chat model, and when that
- * fails too the error thrown says which model failed and why, e.g.
- * "decision model (openrouter): 402 …; chat model (openai/gpt-5-mini):
- * Provider "openai" is not configured …", with each step in `steps`
- * (failureStep). For a caller that must tell a
+ * it can't: the decision model falls back to the chat models
+ * (sentimentChatModels), each in turn, and when they all fail the error
+ * thrown says which model failed and why, e.g.
+ * "decision model (openrouter): 402 …; chat model (openai/gpt-5-mini): 404 …;
+ * chat model (google/gemini-3-flash-preview): Provider "google" is not
+ * configured …", with each step in `steps` (failureStep). For a caller that must tell a
  * failed analysis from a neutral answer (sentiment-repair.js); tracking uses
  * analyzeSentimentAI below. Same arguments and result.
  *
@@ -258,15 +289,25 @@ export async function analyzeSentimentStrict(responseText, brandName, domains = 
     }
   }
 
-  const chatModel = sentimentChatModel();
-  try {
-    return await sentimentByChatModel(responseText, brand, chatModel);
-  } catch (err) {
-    steps.push(failureStep('chat', chatModel, err));
-    const failure = new Error(steps.map(describeFailureStep).join('; '), { cause: err });
-    failure.steps = steps;
-    throw failure;
+  const chatModels = sentimentChatModels();
+  let lastError;
+  for (const [i, chatModel] of chatModels.entries()) {
+    try {
+      return await sentimentByChatModel(responseText, brand, chatModel);
+    } catch (err) {
+      lastError = err;
+      steps.push(failureStep('chat', chatModel, err));
+      if (i < chatModels.length - 1) {
+        logger.warn(
+          { err, model: chatModel },
+          '[sentiment-ai] chat model failed, falling back to the default',
+        );
+      }
+    }
   }
+  const failure = new Error(steps.map(describeFailureStep).join('; '), { cause: lastError });
+  failure.steps = steps;
+  throw failure;
 }
 
 /**

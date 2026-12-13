@@ -5,7 +5,7 @@ const generateObject = vi.fn();
 const resolveModel = vi.fn();
 const decide = vi.fn();
 /** The providers with a key, as getAvailableProviders answers. */
-let available = ['openai', 'anthropic', 'openrouter'];
+let available = ['openai', 'anthropic', 'google', 'openrouter'];
 
 vi.mock('ai', () => ({ generateObject: (...args) => generateObject(...args) }));
 vi.mock('./ai-provider.js', () => ({
@@ -28,6 +28,7 @@ const {
   brandExcerpt,
   failureReason,
   sentimentChatModel,
+  sentimentChatModels,
   sentimentSchema,
 } = await import('./sentiment.js');
 
@@ -49,21 +50,55 @@ describe('analyzeSentimentAI', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
-    available = ['openai', 'anthropic', 'openrouter'];
+    available = ['openai', 'anthropic', 'google', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     delete process.env.OPENROUTER_API_KEY;
   });
 
   afterEach(restoreEnv);
 
-  it('keeps the historical OpenAI default when SENTIMENT_MODEL is unset', async () => {
+  it('runs on Gemini 3 Flash when SENTIMENT_MODEL is unset', async () => {
     generateObject.mockResolvedValue({
       object: { sentiment: 'positive', confidence: 0.9, reason: 'Recommended first' },
     });
 
     await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
 
-    expect(resolveModel).toHaveBeenCalledWith('openai/gpt-5-mini');
+    // openai/gpt-5-mini, the old default, was retired by OpenAI in Dec 2026.
+    expect(resolveModel.mock.calls.map(([model]) => model)).toEqual([
+      'google/gemini-3-flash-preview',
+    ]);
+  });
+
+  it('falls back to the default when SENTIMENT_MODEL names a retired model', async () => {
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5-mini';
+    generateObject
+      .mockRejectedValueOnce(
+        Object.assign(new Error('The model `gpt-5-mini` has been deprecated'), { statusCode: 404 }),
+      )
+      .mockResolvedValueOnce({
+        object: { sentiment: 'positive', confidence: 0.8, reason: 'Recommended' },
+      });
+
+    const result = await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
+
+    expect(resolveModel.mock.calls.map(([model]) => model)).toEqual([
+      'openai/gpt-5-mini',
+      'google/gemini-3-flash-preview',
+    ]);
+    // An answer from the fallback is an answer: no failure mark.
+    expect(result).toEqual({ sentiment: 'positive', confidence: 0.8, reason: 'Recommended' });
+  });
+
+  it("doesn't call another model when SENTIMENT_MODEL answers", async () => {
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5-mini';
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'neutral', confidence: 0.5, reason: 'ok' },
+    });
+
+    await analyzeSentimentAI('Acme Coffee.', 'Acme Coffee');
+
+    expect(resolveModel.mock.calls.map(([model]) => model)).toEqual(['openai/gpt-5-mini']);
   });
 
   it('routes to any configured provider — no OpenAI key required', async () => {
@@ -112,12 +147,12 @@ describe('analyzeSentimentAI', () => {
       confidence: 0,
       reason: 'Analysis failed',
       failed: true,
-      error: 'chat model (openai/gpt-5-mini): rate limited',
+      error: 'chat model (google/gemini-3-flash-preview): rate limited',
       steps: [
         {
           step: 'chat',
-          provider: 'openai',
-          model: 'gpt-5-mini',
+          provider: 'google',
+          model: 'gemini-3-flash-preview',
           status: null,
           message: 'rate limited',
         },
@@ -208,7 +243,7 @@ describe('analyzeSentimentAI with the decision model', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
-    available = ['openai', 'anthropic', 'openrouter'];
+    available = ['openai', 'anthropic', 'google', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     process.env.OPENROUTER_API_KEY = 'test-key';
   });
@@ -235,7 +270,7 @@ describe('analyzeSentimentAI with the decision model', () => {
     const result = await analyzeSentimentAI('Acme Coffee is listed.', 'Acme Coffee');
 
     expect(result.sentiment).toBe('neutral');
-    expect(resolveModel).toHaveBeenCalledWith('openai/gpt-5-mini');
+    expect(resolveModel).toHaveBeenCalledWith('google/gemini-3-flash-preview');
   });
 
   it('falls back when the answer is not one of the three choices', async () => {
@@ -268,7 +303,7 @@ describe('analyzeSentimentStrict', () => {
     resolveModel.mockReset();
     decide.mockReset();
     resolveModel.mockReturnValue({ id: 'stub-model' });
-    available = ['openai', 'anthropic', 'openrouter'];
+    available = ['openai', 'anthropic', 'google', 'openrouter'];
     delete process.env.SENTIMENT_MODEL;
     process.env.OPENROUTER_API_KEY = 'test-key';
   });
@@ -290,7 +325,7 @@ describe('analyzeSentimentStrict', () => {
 
     await expect(analyzeSentimentStrict('Acme Coffee is great.', 'Acme Coffee')).rejects.toThrow(
       'decision model (openrouter): Decisions API 402: Insufficient credits; ' +
-        'chat model (openai/gpt-5-mini): 429 You exceeded your current quota',
+        'chat model (google/gemini-3-flash-preview): 429 You exceeded your current quota',
     );
   });
 
@@ -316,6 +351,7 @@ describe('analyzeSentimentStrict', () => {
 
     // An explicit SENTIMENT_MODEL skips the decision model.
     expect(decide).not.toHaveBeenCalled();
+    // Then the default, which fails the same way here.
     expect(result.steps).toEqual([
       {
         step: 'chat',
@@ -324,18 +360,28 @@ describe('analyzeSentimentStrict', () => {
         status: 401,
         message: 'Request failed',
       },
+      {
+        step: 'chat',
+        provider: 'google',
+        model: 'gemini-3-flash-preview',
+        status: 401,
+        message: 'Request failed',
+      },
     ]);
-    expect(result.error).toBe('chat model (openrouter/openai/gpt-5-mini): 401 Request failed');
+    expect(result.error).toBe(
+      'chat model (openrouter/openai/gpt-5-mini): 401 Request failed; ' +
+        'chat model (google/gemini-3-flash-preview): 401 Request failed',
+    );
 
     delete process.env.SENTIMENT_MODEL;
     const both = await analyzeSentimentAI('Acme Coffee is great.', 'Acme Coffee');
     expect(both.steps.map((s) => [s.step, s.provider, s.model, s.status])).toEqual([
       ['decider', 'openrouter', null, 402],
-      ['chat', 'openai', 'gpt-5-mini', 401],
+      ['chat', 'google', 'gemini-3-flash-preview', 401],
     ]);
     expect(both.error).toBe(
       'decision model (openrouter): 402 Insufficient credits; ' +
-        'chat model (openai/gpt-5-mini): 401 Request failed',
+        'chat model (google/gemini-3-flash-preview): 401 Request failed',
     );
   });
 
@@ -403,19 +449,21 @@ describe('sentimentChatModel', () => {
 
   afterEach(restoreEnv);
 
-  it('keeps the OpenAI default where OpenAI has a key', () => {
-    expect(sentimentChatModel(['openai', 'openrouter'])).toBe('openai/gpt-5-mini');
+  it('is the Gemini default where Google has a key', () => {
+    expect(sentimentChatModel(['google', 'openrouter'])).toBe('google/gemini-3-flash-preview');
   });
 
-  it('reaches the same OpenAI model through OpenRouter when only OpenRouter has a key', () => {
-    expect(sentimentChatModel(['anthropic', 'openrouter'])).toBe('openrouter/openai/gpt-5-mini');
+  it('reaches the same OpenAI or Google model through OpenRouter when only it has a key', () => {
+    expect(sentimentChatModel(['anthropic', 'openrouter'])).toBe(
+      'openrouter/google/gemini-3-flash-preview',
+    );
     process.env.SENTIMENT_MODEL = 'openai/gpt-5';
     expect(sentimentChatModel(['openrouter'])).toBe('openrouter/openai/gpt-5');
   });
 
   it('leaves the model as it is with neither key, and any other provider’s model', () => {
     // resolveModel then says the provider isn't configured, which is the reason kept.
-    expect(sentimentChatModel(['anthropic'])).toBe('openai/gpt-5-mini');
+    expect(sentimentChatModel(['anthropic'])).toBe('google/gemini-3-flash-preview');
     process.env.SENTIMENT_MODEL = 'anthropic/claude-haiku-4-5';
     expect(sentimentChatModel(['openrouter'])).toBe('anthropic/claude-haiku-4-5');
     process.env.SENTIMENT_MODEL = 'openrouter/anthropic/claude-haiku-4.5';
@@ -432,9 +480,39 @@ describe('sentimentChatModel', () => {
 
     const result = await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
 
-    expect(resolveModel).toHaveBeenCalledWith('openrouter/openai/gpt-5-mini');
+    expect(resolveModel).toHaveBeenCalledWith('openrouter/google/gemini-3-flash-preview');
     expect(result.sentiment).toBe('positive');
-    available = ['openai', 'anthropic', 'openrouter'];
+    available = ['openai', 'anthropic', 'google', 'openrouter'];
+  });
+});
+
+describe('sentimentChatModels', () => {
+  beforeEach(() => {
+    delete process.env.SENTIMENT_MODEL;
+  });
+
+  afterEach(restoreEnv);
+
+  it('is the default alone when SENTIMENT_MODEL is unset or names it', () => {
+    expect(sentimentChatModels(['openai', 'google'])).toEqual(['google/gemini-3-flash-preview']);
+    process.env.SENTIMENT_MODEL = 'google/gemini-3-flash-preview';
+    expect(sentimentChatModels(['openai', 'google'])).toEqual(['google/gemini-3-flash-preview']);
+  });
+
+  it('tries SENTIMENT_MODEL first, then the default', () => {
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5-mini';
+    expect(sentimentChatModels(['openai', 'google'])).toEqual([
+      'openai/gpt-5-mini',
+      'google/gemini-3-flash-preview',
+    ]);
+  });
+
+  it('reaches both through OpenRouter when only OpenRouter has a key', () => {
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5-mini';
+    expect(sentimentChatModels(['openrouter'])).toEqual([
+      'openrouter/openai/gpt-5-mini',
+      'openrouter/google/gemini-3-flash-preview',
+    ]);
   });
 });
 

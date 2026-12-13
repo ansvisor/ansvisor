@@ -67,6 +67,18 @@ describe('ai-provider registry', () => {
     expect(resolveModel('anthropic/claude-haiku-4-5').provider).toBe('anthropic.messages');
   });
 
+  it('defaults to Gemini 3 Flash, not the retired openai/gpt-5-mini', async () => {
+    const { resolveModel } = await loadWith({
+      GOOGLE_GENERATIVE_AI_API_KEY: 'g-test',
+      OPENAI_API_KEY: 'sk-test',
+    });
+
+    expect(resolveModel().modelId).toBe('gemini-3-flash-preview');
+
+    const pinned = await loadWith({ DEFAULT_SUGGESTION_MODEL: 'openai/gpt-5' });
+    expect(pinned.resolveModel().modelId).toBe('gpt-5');
+  });
+
   it('names the configured providers when an unknown one is requested', async () => {
     const { resolveModel } = await loadWith({ OPENROUTER_API_KEY: 'sk-or-test' });
 
