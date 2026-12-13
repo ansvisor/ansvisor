@@ -17,6 +17,7 @@ const reads = vi.hoisted(() => ({
   getTrafficPages: vi.fn(),
   getBotConnections: vi.fn(),
   getTrafficSurvey: vi.fn(),
+  getLedgerSetup: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => ({
   getTrafficAiPipeline: vi.fn(),
@@ -36,6 +37,7 @@ vi.mock('@/lib/actions/traffic', () => ({
 }));
 vi.mock('@/lib/actions/ai-bots', () => ({ getBotConnections: reads.getBotConnections }));
 vi.mock('@/lib/actions/traffic-survey', () => ({ getTrafficSurvey: reads.getTrafficSurvey }));
+vi.mock('@/lib/actions/ledger-setup', () => ({ getLedgerSetup: reads.getLedgerSetup }));
 
 const { POST } = await import('./route');
 
@@ -84,6 +86,15 @@ describe('POST /api/traffic/read', () => {
       data: { total: 0, rows: [] },
     });
     expect(reads.getTrafficSurvey).toHaveBeenCalledWith(BRAND, WEEK);
+  });
+
+  it('reads the Revenue ledger’s set-up list too', async () => {
+    const setup = { facts: null, tagSeenAt: null, thankYouPages: 0 };
+    reads.getLedgerSetup.mockResolvedValue(setup);
+    expect(await (await post({ read: 'ledgerSetup', args: [BRAND] })).json()).toEqual({
+      data: setup,
+    });
+    expect(reads.getLedgerSetup).toHaveBeenCalledWith(BRAND);
   });
 
   it('refuses an unknown read, a missing brand, and anyone signed out', async () => {

@@ -1308,7 +1308,9 @@
         "conversion tag status",
         "thank-you pages",
         "conversions without code",
-        "no-code conversions"
+        "no-code conversions",
+        "empty revenue ledger",
+        "set up the revenue ledger"
       ],
       "synonyms": [
         "track leads from chatgpt",
@@ -1324,7 +1326,9 @@
         "test my tag",
         "count a thank-you page",
         "order confirmation page",
-        "track conversions without code"
+        "track conversions without code",
+        "why is my revenue ledger empty",
+        "how do I fill the revenue ledger"
       ],
       "plan": "all",
       "updated": "2026-12-13",
@@ -1367,7 +1371,11 @@
         },
         {
           "heading": "How the ledger counts",
-          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.\n- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot."
+          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones."
+        },
+        {
+          "heading": "When the ledger is empty",
+          "text": "With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n- **HubSpot deals**: connect HubSpot, on the Growth plan or above.\n\nEach way shows its state, such as **Set up**, **Waiting** for its first record or **Not set up**, with a button to where it's set up. Under the list, **N of 5 set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons."
         },
         {
           "heading": "Google Analytics key events in the ledger",

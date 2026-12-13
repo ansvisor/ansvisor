@@ -17002,17 +17002,74 @@
       },
       "empty": {
         "title": "Keine Bestellungen, Formulare oder Deals aus KI-Besuchen in {range}",
-        "body": "Das Buch listet, was Besucher von KI-Assistenten bringen, aus diesen Quellen:",
-        "conversionsOn": "Conversions aus KI-Besuchen sind aktiviert: Bestellungen und Formulare erscheinen hier, sobald Tracking-Snippet und Shopify-Pixel sie zählen.",
-        "conversionsOff": "Conversions aus KI-Besuchen sind deaktiviert: Aktivieren Sie sie, um Bestellungen und Formulare zu zählen.",
-        "turnOn": "In den Markeneinstellungen aktivieren",
-        "askManager": "Administratoren und Manager aktivieren sie in den Markeneinstellungen.",
-        "gaOn": "Google Analytics ist verbunden: Käufe aus KI-Sitzungen erscheinen nach Tag, wenn das Tracking-Snippet keine Bestellung mit Wert zählt, die übrigen Schlüsselereignisse, wenn es gar keine Conversion zählt.",
-        "gaOff": "Google Analytics ist für diese Marke noch nicht bereit: Käufe und Schlüsselereignisse aus KI-Sitzungen erscheinen, sobald es das ist.",
-        "hubspotOn": "HubSpot ist verbunden: Deals von KI-Besuchern erscheinen, sobald sie erstellt und gewonnen werden.",
-        "hubspotOff": "HubSpot ist nicht verbunden: Deals von KI-Besuchern erscheinen, sobald es verbunden ist.",
-        "hubspotLocked": "HubSpot-Deals sind mit {plan} verfügbar.",
-        "connectHubspot": "HubSpot verbinden"
+        "setupTitle": "Füllen Sie Ihr Umsatzbuch: 5 Wege, 2 ohne Code",
+        "visits": "{count, plural, one {# Besuch kam} other {# Besuche kamen}} in {range} von KI-Assistenten. Richten Sie einen Weg ein, um zu sehen, welche davon zu Kunden wurden.",
+        "noVisits": "Richten Sie einen Weg ein, um zu sehen, welche KI-Besuche zu Kunden werden.",
+        "readyBody": "Was Sie eingerichtet haben, steht unten: Einträge erscheinen hier, sobald KI-Besucher konvertieren. Ein weiterer Weg kann mehr bringen.",
+        "noCode": "Ohne Code",
+        "progress": "{ready} von {total} eingerichtet",
+        "progressNote": "Ein Weg genügt: Mehrere zählen denselben Kunden nie doppelt.",
+        "unknown": "Der Einrichtungsstand konnte gerade nicht geprüft werden.",
+        "askManager": "Admins und Manager richten sie in den Markeneinstellungen ein.",
+        "status": {
+          "ready": "Eingerichtet",
+          "waiting": "Wartet",
+          "todo": "Nicht eingerichtet",
+          "notConnected": "Nicht verbunden",
+          "off": "Aus",
+          "locked": "{plan}-Plan",
+          "unavailable": "Nicht verfügbar"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Schlüsselereignisse aus Google Analytics",
+            "ready": "Verbunden: Schlüsselereignisse aus KI-Sitzungen füllen das Umsatzbuch nach Tagen.",
+            "noKeyEvents": "Verbunden, aber noch kein Schlüsselereignis aus einer KI-Sitzung. Markieren Sie Anmeldungen oder Käufe in Google Analytics als Schlüsselereignisse.",
+            "syncing": "Verbunden: Die erste Synchronisierung läuft.",
+            "unmapped": "Verbunden, aber für diese Marke ist noch keine Property ausgewählt.",
+            "todo": "Verbinden Sie es, dann füllen seine Schlüsselereignisse aus KI-Sitzungen das Umsatzbuch nach Tagen.",
+            "unavailable": "Google Analytics kann auf diesem Server nicht verbunden werden.",
+            "connect": "Google Analytics verbinden",
+            "pickProperty": "Property auswählen"
+          },
+          "thank_you_page": {
+            "name": "Danke-Seite",
+            "todo": "Geben Sie die Adresse der Seite ein, die sich nach einem Formular oder einer Bestellung öffnet.",
+            "todoOff": "Geben Sie die Adresse der Seite ein, die sich nach einem Formular oder einer Bestellung öffnet. Dafür müssen Conversions aktiviert sein.",
+            "off": "{count, plural, one {# Seite ist eingetragen: Sie zählt} other {# Seiten sind eingetragen: Sie zählen}}, sobald Conversions aktiviert sind.",
+            "waiting": "{count, plural, one {# Seite ist eingetragen} other {# Seiten sind eingetragen}}: Es wird gewartet, bis ein KI-Besucher eine davon erreicht.",
+            "ready": "{count, plural, one {# Seite zählt} other {# Seiten zählen}} Conversions ohne Code.",
+            "add": "Seite hinzufügen",
+            "turnOn": "Conversions aktivieren",
+            "test": "Testen"
+          },
+          "forms": {
+            "name": "Formulare und der Conversion-Aufruf",
+            "off": "Aktivieren Sie Conversions und erneuern Sie das Tag auf Ihrer Website: Formulare mit E-Mail-Feld zählen sich selbst.",
+            "todo": "Conversions sind aktiviert. Setzen Sie das neue Tag auf Ihre Website: Dann zählen sich Formulare mit E-Mail-Feld selbst.",
+            "waiting": "Das Tag ist auf Ihrer Website: Es wird auf das erste Formular oder den ersten Conversion-Aufruf eines KI-Besuchers gewartet.",
+            "ready": "Formulare mit E-Mail-Feld und die Conversion-Aufrufe Ihrer Website zählen, sobald sie eingehen.",
+            "turnOn": "Aktivieren und Tag kopieren",
+            "copyTag": "Tag kopieren",
+            "test": "Testen"
+          },
+          "shopify": {
+            "name": "Shopify-Bestellungen",
+            "todo": "Fügen Sie das Pixel im Shopify-Admin als benutzerdefiniertes Pixel hinzu: Bestellungen kommen mit Betrag und Währung.",
+            "off": "Dafür müssen Conversions aktiviert sein, dann das Pixel im Shopify-Admin als benutzerdefiniertes Pixel: Bestellungen kommen mit Betrag und Währung.",
+            "ready": "Das Pixel sendet Bestellungen mit Betrag und Währung.",
+            "copyPixel": "Pixel kopieren",
+            "turnOn": "Conversions aktivieren"
+          },
+          "hubspot": {
+            "name": "HubSpot-Deals",
+            "locked": "Deals von Kontakten, die über KI-Assistenten kamen, ab {plan}.",
+            "todo": "Verbinden Sie es: Deals von Kontakten, die über KI-Assistenten kamen, kommen mit ihrem Betrag.",
+            "ready": "Verbunden: Deals von Kontakten, die über KI-Assistenten kamen, erscheinen, sobald sie angelegt und gewonnen werden.",
+            "connect": "HubSpot verbinden",
+            "upgrade": "Upgraden"
+          }
+        }
       }
     },
     "conversions": {

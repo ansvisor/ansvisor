@@ -17005,17 +17005,74 @@
       },
       "empty": {
         "title": "Aucune commande, aucun formulaire ni aucune transaction issus de visites IA sur {range}",
-        "body": "Le registre liste ce qu'apportent les visiteurs venus d'assistants IA, à partir de ces sources :",
-        "conversionsOn": "Les conversions issues des visites IA sont activées : les commandes et formulaires apparaissent ici dès que l'extrait de suivi et le pixel Shopify les comptent.",
-        "conversionsOff": "Les conversions issues des visites IA sont désactivées : activez-les pour compter les commandes et les formulaires.",
-        "turnOn": "Activer dans les paramètres de la marque",
-        "askManager": "Les administrateurs et les managers les activent dans les paramètres de la marque.",
-        "gaOn": "Google Analytics est connecté : ses achats issus de sessions IA apparaissent par jour lorsque l'extrait de suivi ne compte aucune commande avec une valeur, et ses autres événements clés lorsqu'il ne compte aucune conversion.",
-        "gaOff": "Google Analytics n'est pas prêt pour cette marque : ses achats et événements clés issus de sessions IA apparaîtront dès qu'il le sera.",
-        "hubspotOn": "HubSpot est connecté : les transactions des visiteurs IA apparaissent dès leur création et leur gain.",
-        "hubspotOff": "HubSpot n'est pas connecté : les transactions des visiteurs IA apparaîtront une fois qu'il le sera.",
-        "hubspotLocked": "Les transactions HubSpot sont incluses avec {plan}.",
-        "connectHubspot": "Connecter HubSpot"
+        "setupTitle": "Remplissez votre registre des revenus : 5 moyens, dont 2 sans code",
+        "visits": "{count, plural, one {# visite est venue} other {# visites sont venues}} d'assistants IA sur {range}. Configurez un moyen pour voir lesquelles sont devenues des clients.",
+        "noVisits": "Configurez un moyen pour voir quelles visites IA deviennent des clients.",
+        "readyBody": "Ce que vous avez configuré figure ci-dessous : les enregistrements apparaissent ici à mesure que les visiteurs IA convertissent. Un autre moyen peut en apporter davantage.",
+        "noCode": "Sans code",
+        "progress": "{ready} sur {total} configurés",
+        "progressNote": "Un seul moyen suffit : plusieurs ne comptent jamais deux fois le même client.",
+        "unknown": "Impossible de vérifier la configuration pour le moment.",
+        "askManager": "Les administrateurs et les gestionnaires les configurent dans les paramètres de la marque.",
+        "status": {
+          "ready": "Configuré",
+          "waiting": "En attente",
+          "todo": "Non configuré",
+          "notConnected": "Non connecté",
+          "off": "Désactivé",
+          "locked": "Plan {plan}",
+          "unavailable": "Indisponible"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Événements clés Google Analytics",
+            "ready": "Connecté : les événements clés des sessions IA remplissent le registre jour par jour.",
+            "noKeyEvents": "Connecté, sans événement clé issu d'une session IA pour l'instant. Marquez les inscriptions ou les achats comme événements clés dans Google Analytics.",
+            "syncing": "Connecté : la première synchronisation est en cours.",
+            "unmapped": "Connecté, sans propriété choisie pour cette marque pour l'instant.",
+            "todo": "Connectez-le : ses événements clés issus des sessions IA rempliront le registre jour par jour.",
+            "unavailable": "Google Analytics ne peut pas être connecté sur ce serveur.",
+            "connect": "Connecter Google Analytics",
+            "pickProperty": "Choisir une propriété"
+          },
+          "thank_you_page": {
+            "name": "Page de remerciement",
+            "todo": "Saisissez l'adresse de la page qui s'ouvre après un formulaire ou une commande.",
+            "todoOff": "Saisissez l'adresse de la page qui s'ouvre après un formulaire ou une commande. Les conversions doivent être activées.",
+            "off": "{count, plural, one {# page est listée : elle comptera} other {# pages sont listées : elles compteront}} une fois les conversions activées.",
+            "waiting": "{count, plural, one {# page est listée} other {# pages sont listées}} : en attente qu'un visiteur IA en atteigne une.",
+            "ready": "{count, plural, one {# page compte} other {# pages comptent}} les conversions sans code.",
+            "add": "Ajouter une page",
+            "turnOn": "Activer les conversions",
+            "test": "Tester"
+          },
+          "forms": {
+            "name": "Formulaires et appel de conversion",
+            "off": "Activez les conversions et mettez à jour la balise sur votre site : les formulaires avec un champ e-mail se comptent d'eux-mêmes.",
+            "todo": "Les conversions sont activées. Placez la nouvelle balise sur votre site : les formulaires avec un champ e-mail se compteront alors d'eux-mêmes.",
+            "waiting": "La balise est sur votre site : en attente du premier formulaire ou appel de conversion d'un visiteur IA.",
+            "ready": "Les formulaires avec un champ e-mail et les appels de conversion de votre site sont comptés à mesure qu'ils arrivent.",
+            "turnOn": "Activer et copier la balise",
+            "copyTag": "Copier la balise",
+            "test": "Tester"
+          },
+          "shopify": {
+            "name": "Commandes Shopify",
+            "todo": "Ajoutez le pixel comme pixel personnalisé dans l'admin Shopify : les commandes arrivent avec leur montant et leur devise.",
+            "off": "Les conversions doivent être activées, puis le pixel ajouté comme pixel personnalisé dans l'admin Shopify : les commandes arrivent avec leur montant et leur devise.",
+            "ready": "Le pixel envoie les commandes avec leur montant et leur devise.",
+            "copyPixel": "Copier le pixel",
+            "turnOn": "Activer les conversions"
+          },
+          "hubspot": {
+            "name": "Transactions HubSpot",
+            "locked": "Les transactions des contacts venus d'assistants IA, avec {plan} et au-delà.",
+            "todo": "Connectez-le : les transactions des contacts venus d'assistants IA arrivent avec leur montant.",
+            "ready": "Connecté : les transactions des contacts venus d'assistants IA apparaissent à mesure qu'elles sont créées et gagnées.",
+            "connect": "Connecter HubSpot",
+            "upgrade": "Mettre à niveau"
+          }
+        }
       }
     },
     "conversions": {

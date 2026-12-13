@@ -263,4 +263,38 @@ describe('ConversionsCard', () => {
     await click(checkbox());
     expect(updateBrand).not.toHaveBeenCalled();
   });
+
+  it('scrolls into view once when the Revenue ledger’s set-up list links to it (#conversions)', async () => {
+    const scrolled = vi.fn();
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled(this.id);
+    };
+    const frame = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb: FrameRequestCallback) => {
+        cb(0);
+        return 0;
+      });
+    try {
+      await render();
+      expect(scrolled).not.toHaveBeenCalled();
+      expect(container.querySelector('#conversions')).not.toBeNull();
+
+      act(() => root.unmount());
+      root = createRoot(container);
+      window.history.replaceState(
+        null,
+        '',
+        '/dashboard/settings/brands/b1?tab=tracking#conversions',
+      );
+      await render();
+      expect(scrolled).toHaveBeenCalledTimes(1);
+      expect(scrolled).toHaveBeenCalledWith('conversions');
+    } finally {
+      window.history.replaceState(null, '', '/');
+      Element.prototype.scrollIntoView = scrollIntoView;
+      frame.mockRestore();
+    }
+  });
 });

@@ -16997,17 +16997,74 @@
       },
       "empty": {
         "title": "Nenhum pedido, formulário ou negócio de visitas de IA em {range}",
-        "body": "O livro lista o que os visitantes vindos de assistentes de IA trazem, a partir destas fontes:",
-        "conversionsOn": "As conversões de visitas de IA estão ativadas: pedidos e formulários aparecem aqui conforme o snippet de rastreamento e o pixel da Shopify os contam.",
-        "conversionsOff": "As conversões de visitas de IA estão desativadas: ative-as para contar pedidos e formulários.",
-        "turnOn": "Ativar nas configurações da marca",
-        "askManager": "Administradores e gerentes as ativam nas configurações da marca.",
-        "gaOn": "O Google Analytics está conectado: suas compras de sessões de IA aparecem por dia quando o snippet de rastreamento não conta nenhum pedido com valor, e seus outros eventos principais quando ele não conta nenhuma conversão.",
-        "gaOff": "O Google Analytics não está pronto para esta marca: suas compras e eventos principais de sessões de IA aparecerão quando estiver.",
-        "hubspotOn": "O HubSpot está conectado: negócios de visitantes de IA aparecem conforme são criados e ganhos.",
-        "hubspotOff": "O HubSpot não está conectado: negócios de visitantes de IA aparecerão quando estiver.",
-        "hubspotLocked": "Os negócios do HubSpot estão incluídos no {plan}.",
-        "connectHubspot": "Conectar HubSpot"
+        "setupTitle": "Preencha seu livro de receitas: 5 formas, 2 sem código",
+        "visits": "{count, plural, one {# visita veio} other {# visitas vieram}} de assistentes de IA em {range}. Configure uma forma para ver quais delas viraram clientes.",
+        "noVisits": "Configure uma forma para ver quais visitas de IA viram clientes.",
+        "readyBody": "O que você configurou está abaixo: os registros aparecem aqui conforme os visitantes de IA convertem. Outra forma pode trazer mais.",
+        "noCode": "Sem código",
+        "progress": "{ready} de {total} configuradas",
+        "progressNote": "Uma forma basta: mais de uma nunca conta o mesmo cliente duas vezes.",
+        "unknown": "Não foi possível verificar o que está configurado agora.",
+        "askManager": "Administradores e gerentes as configuram nas configurações da marca.",
+        "status": {
+          "ready": "Configurada",
+          "waiting": "Aguardando",
+          "todo": "Não configurada",
+          "notConnected": "Não conectada",
+          "off": "Desativada",
+          "locked": "Plano {plan}",
+          "unavailable": "Indisponível"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Eventos principais do Google Analytics",
+            "ready": "Conectado: os eventos principais de sessões de IA preenchem o livro dia a dia.",
+            "noKeyEvents": "Conectado, ainda sem evento principal de uma sessão de IA. Marque cadastros ou compras como eventos principais no Google Analytics.",
+            "syncing": "Conectado: a primeira sincronização está em andamento.",
+            "unmapped": "Conectado, ainda sem propriedade escolhida para esta marca.",
+            "todo": "Conecte-o: os eventos principais de sessões de IA vão preencher o livro dia a dia.",
+            "unavailable": "O Google Analytics não pode ser conectado neste servidor.",
+            "connect": "Conectar Google Analytics",
+            "pickProperty": "Escolher uma propriedade"
+          },
+          "thank_you_page": {
+            "name": "Página de agradecimento",
+            "todo": "Digite o endereço da página que abre depois de um formulário ou pedido.",
+            "todoOff": "Digite o endereço da página que abre depois de um formulário ou pedido. Requer as conversões ativadas.",
+            "off": "{count, plural, one {# página está na lista: conta} other {# páginas estão na lista: contam}} quando as conversões forem ativadas.",
+            "waiting": "{count, plural, one {# página está na lista} other {# páginas estão na lista}}: aguardando um visitante de IA chegar a uma.",
+            "ready": "{count, plural, one {# página conta} other {# páginas contam}} conversões sem código.",
+            "add": "Adicionar uma página",
+            "turnOn": "Ativar conversões",
+            "test": "Testar"
+          },
+          "forms": {
+            "name": "Formulários e a chamada de conversão",
+            "off": "Ative as conversões e atualize a tag no seu site: formulários com campo de e-mail se contam sozinhos.",
+            "todo": "As conversões estão ativadas. Coloque a nova tag no seu site: assim formulários com campo de e-mail se contam sozinhos.",
+            "waiting": "A tag está no seu site: aguardando o primeiro formulário ou chamada de conversão de um visitante de IA.",
+            "ready": "Formulários com campo de e-mail e as chamadas de conversão do seu site são contados conforme chegam.",
+            "turnOn": "Ativar e copiar a tag",
+            "copyTag": "Copiar a tag",
+            "test": "Testar"
+          },
+          "shopify": {
+            "name": "Pedidos da Shopify",
+            "todo": "Adicione o pixel como pixel personalizado no admin da Shopify: os pedidos chegam com valor e moeda.",
+            "off": "Requer as conversões ativadas e, depois, o pixel como pixel personalizado no admin da Shopify: os pedidos chegam com valor e moeda.",
+            "ready": "O pixel envia os pedidos com valor e moeda.",
+            "copyPixel": "Copiar o pixel",
+            "turnOn": "Ativar conversões"
+          },
+          "hubspot": {
+            "name": "Negócios do HubSpot",
+            "locked": "Negócios de contatos que vieram de assistentes de IA, no {plan} ou superior.",
+            "todo": "Conecte-o: os negócios de contatos que vieram de assistentes de IA chegam com o valor.",
+            "ready": "Conectado: os negócios de contatos que vieram de assistentes de IA aparecem conforme são criados e ganhos.",
+            "connect": "Conectar HubSpot",
+            "upgrade": "Fazer upgrade"
+          }
+        }
       }
     },
     "conversions": {

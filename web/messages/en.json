@@ -16611,17 +16611,74 @@
       },
       "empty": {
         "title": "No orders, forms or deals from AI visits in {range}",
-        "body": "The ledger lists what visitors from AI assistants bring, from these sources:",
-        "conversionsOn": "Conversions from AI visits are on: orders and forms appear here as the tracking snippet and the Shopify pixel count them.",
-        "conversionsOff": "Conversions from AI visits are off: turn them on to count orders and forms.",
-        "turnOn": "Turn on in brand settings",
-        "askManager": "Admins and managers turn them on in brand settings.",
-        "gaOn": "Google Analytics is connected: its purchases from AI sessions appear by day when the tracking snippet counts no order with a value, and its other key events when the snippet counts no conversion at all.",
-        "gaOff": "Google Analytics isn't ready for this brand: its purchases and key events from AI sessions appear once it is.",
-        "hubspotOn": "HubSpot is connected: deals from AI visitors appear as they're created and won.",
-        "hubspotOff": "HubSpot isn't connected: deals from AI visitors appear once it is.",
-        "hubspotLocked": "HubSpot deals come with {plan}.",
-        "connectHubspot": "Connect HubSpot"
+        "setupTitle": "Fill your revenue ledger: 5 ways, 2 with no code",
+        "visits": "{count, plural, one {# visit} other {# visits}} came from AI assistants in {range}. Set up one way to see which of them became customers.",
+        "noVisits": "Set up one way to see which AI visits become customers.",
+        "readyBody": "What you've set up is below: records appear here as AI visitors convert. Another way can bring in more.",
+        "noCode": "No code",
+        "progress": "{ready} of {total} set up",
+        "progressNote": "One way is enough: more than one never counts the same customer twice.",
+        "unknown": "Couldn't check what's set up right now.",
+        "askManager": "Admins and managers set these up in brand settings.",
+        "status": {
+          "ready": "Set up",
+          "waiting": "Waiting",
+          "todo": "Not set up",
+          "notConnected": "Not connected",
+          "off": "Off",
+          "locked": "{plan} plan",
+          "unavailable": "Unavailable"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Google Analytics key events",
+            "ready": "Connected: key events from AI sessions fill the ledger by day.",
+            "noKeyEvents": "Connected, with no key event from an AI session yet. Mark sign-ups or purchases as key events in Google Analytics.",
+            "syncing": "Connected: the first sync is running.",
+            "unmapped": "Connected, with no property picked for this brand yet.",
+            "todo": "Connect it, and its key events from AI sessions fill the ledger by day.",
+            "unavailable": "Google Analytics can't be connected on this server.",
+            "connect": "Connect Google Analytics",
+            "pickProperty": "Pick a property"
+          },
+          "thank_you_page": {
+            "name": "Thank-you page",
+            "todo": "Type the address of the page that opens after a form or an order.",
+            "todoOff": "Type the address of the page that opens after a form or an order. Needs conversions on.",
+            "off": "{count, plural, one {# page is listed: it counts} other {# pages are listed: they count}} once conversions are on.",
+            "waiting": "{count, plural, one {# page is listed} other {# pages are listed}}: waiting for an AI visitor to reach one.",
+            "ready": "{count, plural, one {# page counts} other {# pages count}} conversions with no code.",
+            "add": "Add a page",
+            "turnOn": "Turn on conversions",
+            "test": "Test it"
+          },
+          "forms": {
+            "name": "Forms and the conversion call",
+            "off": "Turn on conversions and refresh the tag on your site: forms with an email field count themselves.",
+            "todo": "Conversions are on. Put the new tag on your site: forms with an email field then count themselves.",
+            "waiting": "The tag is on your site: waiting for the first form or conversion call from an AI visitor.",
+            "ready": "Forms with an email field and your site's conversion calls count as they come in.",
+            "turnOn": "Turn on and copy the tag",
+            "copyTag": "Copy the tag",
+            "test": "Test it"
+          },
+          "shopify": {
+            "name": "Shopify orders",
+            "todo": "Add the pixel as a custom pixel in Shopify admin: orders come in with their amount and currency.",
+            "off": "Needs conversions on, then the pixel as a custom pixel in Shopify admin: orders come in with their amount and currency.",
+            "ready": "The pixel sends orders with their amount and currency.",
+            "copyPixel": "Copy the pixel",
+            "turnOn": "Turn on conversions"
+          },
+          "hubspot": {
+            "name": "HubSpot deals",
+            "locked": "Deals of contacts who came from AI assistants, on {plan} and above.",
+            "todo": "Connect it: deals of contacts who came from AI assistants come in with their amount.",
+            "ready": "Connected: deals of contacts who came from AI assistants come in as they're created and won.",
+            "connect": "Connect HubSpot",
+            "upgrade": "Upgrade"
+          }
+        }
       }
     },
     "conversions": {

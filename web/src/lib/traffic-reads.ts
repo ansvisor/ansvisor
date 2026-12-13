@@ -2,6 +2,7 @@ import type * as traffic from '@/lib/actions/traffic';
 import type * as aiBots from '@/lib/actions/ai-bots';
 import type * as gscGenAi from '@/lib/actions/gsc-gen-ai';
 import type * as trafficSurvey from '@/lib/actions/traffic-survey';
+import type * as ledgerSetup from '@/lib/actions/ledger-setup';
 import { keepTrafficRead, peekTrafficRead, trafficReadGeneration } from '@/lib/traffic-read-cache';
 
 /**
@@ -24,6 +25,7 @@ export const TRAFFIC_READS = [
   'conversions',
   'aiPipeline',
   'ledger',
+  'ledgerSetup',
   'visibility',
   'survey',
   'googleTotals',
@@ -40,7 +42,8 @@ export type TrafficRead = (typeof TRAFFIC_READS)[number];
  * The reads a tab's sections make, kept while the page is open
  * (traffic-read-cache.ts): back on a tab, they answer from what was read.
  * The page's own reads (sources, summary, trend, visits) stay mounted with
- * it, so they aren't kept.
+ * it, so they aren't kept; nor is the ledger's set-up list, which changes
+ * in Settings.
  */
 const KEPT_READS = new Set<TrafficRead>([
   'pages',
@@ -96,6 +99,7 @@ const readTrafficPages = via<typeof traffic.getTrafficPages>('pages');
 export const getTrafficConversions = via<typeof traffic.getTrafficConversions>('conversions');
 export const getTrafficAiPipeline = via<typeof traffic.getTrafficAiPipeline>('aiPipeline');
 export const getTrafficLedger = via<typeof traffic.getTrafficLedger>('ledger');
+export const getLedgerSetup = via<typeof ledgerSetup.getLedgerSetup>('ledgerSetup');
 export const getTrafficVisibility = via<typeof traffic.getTrafficVisibility>('visibility');
 export const getTrafficGoogleTotals = via<typeof traffic.getTrafficGoogleTotals>('googleTotals');
 export const getTrafficGoogleTrend = via<typeof traffic.getTrafficGoogleTrend>('googleTrend');

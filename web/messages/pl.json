@@ -16986,17 +16986,74 @@
       },
       "empty": {
         "title": "Brak zamówień, formularzy i szans sprzedaży z wizyt z AI w okresie: {range}",
-        "body": "Księga pokazuje, co przynoszą odwiedzający od asystentów AI, z tych źródeł:",
-        "conversionsOn": "Konwersje z wizyt z AI są włączone: zamówienia i formularze pojawiają się tutaj, gdy fragment kodu śledzącego i piksel Shopify je policzą.",
-        "conversionsOff": "Konwersje z wizyt z AI są wyłączone: włącz je, aby liczyć zamówienia i formularze.",
-        "turnOn": "Włącz w ustawieniach marki",
-        "askManager": "Administratorzy i menedżerowie włączają je w ustawieniach marki.",
-        "gaOn": "Google Analytics jest połączony: zakupy z sesji AI pojawiają się według dnia, gdy fragment kodu śledzącego nie liczy żadnego zamówienia z wartością, a pozostałe kluczowe zdarzenia, gdy nie liczy żadnej konwersji.",
-        "gaOff": "Google Analytics nie jest gotowy dla tej marki: zakupy i kluczowe zdarzenia z sesji AI pojawią się, gdy będzie.",
-        "hubspotOn": "HubSpot jest połączony: szanse sprzedaży od odwiedzających z AI pojawiają się, gdy są tworzone i wygrywane.",
-        "hubspotOff": "HubSpot nie jest połączony: szanse sprzedaży od odwiedzających z AI pojawią się po połączeniu.",
-        "hubspotLocked": "Szanse sprzedaży z HubSpot są dostępne w planie {plan}.",
-        "connectHubspot": "Połącz HubSpot"
+        "setupTitle": "Wypełnij księgę przychodów: 5 sposobów, 2 bez kodu",
+        "visits": "{count, plural, one {# wizyta przyszła} few {# wizyty przyszły} many {# wizyt przyszło} other {# wizyty przyszło}} od asystentów AI w okresie: {range}. Skonfiguruj jeden sposób, aby zobaczyć, które z nich zmieniły się w klientów.",
+        "noVisits": "Skonfiguruj jeden sposób, aby zobaczyć, które wizyty z AI zmieniają się w klientów.",
+        "readyBody": "To, co skonfigurowano, jest poniżej: wpisy pojawiają się tu, gdy odwiedzający z AI dokonują konwersji. Kolejny sposób może przynieść więcej.",
+        "noCode": "Bez kodu",
+        "progress": "Skonfigurowano {ready} z {total}",
+        "progressNote": "Wystarczy jeden sposób: kilka nigdy nie liczy tego samego klienta dwa razy.",
+        "unknown": "Nie udało się teraz sprawdzić, co jest skonfigurowane.",
+        "askManager": "Administratorzy i menedżerowie konfigurują je w ustawieniach marki.",
+        "status": {
+          "ready": "Skonfigurowano",
+          "waiting": "Oczekuje",
+          "todo": "Nie skonfigurowano",
+          "notConnected": "Nie połączono",
+          "off": "Wyłączone",
+          "locked": "Plan {plan}",
+          "unavailable": "Niedostępne"
+        },
+        "ways": {
+          "google_analytics": {
+            "name": "Kluczowe zdarzenia z Google Analytics",
+            "ready": "Połączono: kluczowe zdarzenia z sesji AI wypełniają księgę dzień po dniu.",
+            "noKeyEvents": "Połączono, ale nie ma jeszcze kluczowego zdarzenia z sesji AI. Oznacz rejestracje lub zakupy jako kluczowe zdarzenia w Google Analytics.",
+            "syncing": "Połączono: trwa pierwsza synchronizacja.",
+            "unmapped": "Połączono, ale nie wybrano jeszcze usługi dla tej marki.",
+            "todo": "Połącz je: kluczowe zdarzenia z sesji AI wypełnią księgę dzień po dniu.",
+            "unavailable": "Na tym serwerze nie można połączyć Google Analytics.",
+            "connect": "Połącz Google Analytics",
+            "pickProperty": "Wybierz usługę"
+          },
+          "thank_you_page": {
+            "name": "Strona z podziękowaniem",
+            "todo": "Wpisz adres strony, która otwiera się po formularzu lub zamówieniu.",
+            "todoOff": "Wpisz adres strony, która otwiera się po formularzu lub zamówieniu. Wymaga włączonych konwersji.",
+            "off": "{count, plural, one {# strona jest na liście: zacznie liczyć} few {# strony są na liście: zaczną liczyć} many {# stron jest na liście: zaczną liczyć} other {# strony jest na liście: zaczną liczyć}} po włączeniu konwersji.",
+            "waiting": "{count, plural, one {# strona jest na liście} few {# strony są na liście} many {# stron jest na liście} other {# strony jest na liście}}: czekamy, aż odwiedzający z AI dotrze do jednej z nich.",
+            "ready": "{count, plural, one {# strona liczy} few {# strony liczą} many {# stron liczy} other {# strony liczy}} konwersje bez kodu.",
+            "add": "Dodaj stronę",
+            "turnOn": "Włącz konwersje",
+            "test": "Przetestuj"
+          },
+          "forms": {
+            "name": "Formularze i wywołanie konwersji",
+            "off": "Włącz konwersje i odśwież tag na swojej stronie: formularze z polem e-mail liczą się same.",
+            "todo": "Konwersje są włączone. Umieść nowy tag na swojej stronie: wtedy formularze z polem e-mail będą liczyć się same.",
+            "waiting": "Tag jest na Twojej stronie: czekamy na pierwszy formularz lub wywołanie konwersji od odwiedzającego z AI.",
+            "ready": "Formularze z polem e-mail i wywołania konwersji z Twojej strony są liczone na bieżąco.",
+            "turnOn": "Włącz i skopiuj tag",
+            "copyTag": "Skopiuj tag",
+            "test": "Przetestuj"
+          },
+          "shopify": {
+            "name": "Zamówienia z Shopify",
+            "todo": "Dodaj piksel jako piksel niestandardowy w panelu Shopify: zamówienia przychodzą z kwotą i walutą.",
+            "off": "Wymaga włączonych konwersji, a potem piksela dodanego jako piksel niestandardowy w panelu Shopify: zamówienia przychodzą z kwotą i walutą.",
+            "ready": "Piksel wysyła zamówienia z kwotą i walutą.",
+            "copyPixel": "Skopiuj piksel",
+            "turnOn": "Włącz konwersje"
+          },
+          "hubspot": {
+            "name": "Szanse sprzedaży z HubSpot",
+            "locked": "Szanse sprzedaży kontaktów, które przyszły od asystentów AI, w planie {plan} i wyższych.",
+            "todo": "Połącz go: szanse sprzedaży kontaktów, które przyszły od asystentów AI, przychodzą z kwotą.",
+            "ready": "Połączono: szanse sprzedaży kontaktów, które przyszły od asystentów AI, pojawiają się, gdy są tworzone i wygrywane.",
+            "connect": "Połącz HubSpot",
+            "upgrade": "Uaktualnij"
+          }
+        }
       }
     },
     "conversions": {
