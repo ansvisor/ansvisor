@@ -24,6 +24,7 @@ vi.mock('@/lib/actions/traffic', () => ({
   getTrafficGooglePages: vi.fn(),
   getTrafficGoogleTotals: vi.fn(),
   getTrafficGoogleTrend: vi.fn(),
+  getTrafficLedger: vi.fn(),
   getTrafficLogs: vi.fn(),
   getTrafficPages: reads.getTrafficPages,
   getTrafficSources: vi.fn(),

@@ -1,0 +1,461 @@
+/**
+ * AI Traffic › Revenue ledger (00612): the orders, forms and deals AI
+ * assistants brought, in one list, each tied to the last change shipped on
+ * its page. The orders and forms are the tracking snippet's and the Shopify
+ * pixel's (00286); Google Analytics' AI purchases join by day and platform
+ * only when neither credited an order with a value in the range, so an
+ * order is counted once; HubSpot's AI-sourced deals come with the plan's
+ * crm_integrations (00520).
+ *
+ * Currencies are never added together, and orders never with deals: every
+ * total here is per currency, and the tab shows them apart. Each sentence it
+ * says is a template over these figures, never a model's.
+ *
+ * A plain module, so the action, the tab, its export and their tests share
+ * one set of rules.
+ */
+
+import { percentChange } from '@/lib/format';
+import { proofTagOf, type ProofTag } from '@/lib/impact/proof';
+import { OUTCOMES, type ImpactOutcome } from '@/lib/impact/report';
+import { actionCode } from '@/lib/action-center/action-ref';
+import { getPlatformName } from '@/lib/traffic-platforms';
+
+/** The records the tab reads at most: it lists and pages these; the counts cover every one. */
+export const LEDGER_LIMIT = 500;
+
+export const LEDGER_KINDS = ['order', 'form', 'deal', 'ga_day'] as const;
+/** An order or a form (the snippet, the pixel), a HubSpot deal, or Analytics' purchases of a day. */
+export type LedgerKind = (typeof LEDGER_KINDS)[number];
+
+export const LEDGER_SOURCES = ['shopify', 'snippet', 'ga4', 'hubspot'] as const;
+/** Where a record came from: the Shopify pixel, the tracking snippet, Google Analytics, HubSpot. */
+export type LedgerSource = (typeof LEDGER_SOURCES)[number];
+
+export const DEAL_STATUSES = ['won', 'open', 'lost'] as const;
+export type DealStatus = (typeof DEAL_STATUSES)[number];
+
+export type ProofConfidence = 'low' | 'medium' | 'high';
+
+/** The last change shipped on a record's page before it (ship_events, 00421). */
+export interface LedgerChange {
+  id: string;
+  /** The action it belongs to; null for a change shipped without one. */
+  actionId: string | null;
+  /** The action's code, "AC-03"; null without an action. */
+  actionCode: string | null;
+  title: string;
+  shippedAt: string;
+  /** Its measurement (impact_measurements); null before one exists. */
+  outcome: ImpactOutcome | null;
+  confidence: ProofConfidence | null;
+  /** The measurement's primary effect, in points. */
+  effect: number | null;
+}
+
+export interface LedgerEntry {
+  id: string;
+  occurredAt: string;
+  kind: LedgerKind;
+  /** A deal's: won, open or lost; null for every other kind. */
+  status: DealStatus | null;
+  /** The AI platform's key (chatgpt.com), or the raw source the list doesn't name. */
+  aiSource: string | null;
+  /** The page the AI visit landed on, as a key ("/gift-guide"); null for Analytics' days. */
+  landing: string | null;
+  /** Null when sent without a value (or, for an order, without its currency). */
+  value: number | null;
+  /** Null for Analytics, which stores none, and for a record without a value. */
+  currency: string | null;
+  source: LedgerSource;
+  /** An order's or a form's goal (order, booking, signup, demo, newsletter, custom). */
+  goal: string | null;
+  /** The form's or the call's own name ("pricing-demo"). */
+  label: string | null;
+  /** Analytics' purchases that day, for a ga_day. */
+  purchases: number | null;
+  change: LedgerChange | null;
+}
+
+/** An amount in one currency, and how many records it adds up. Null currency: counted, never summed. */
+export interface Money {
+  currency: string | null;
+  amount: number;
+  count: number;
+}
+
+export interface LedgerTotals {
+  orders: {
+    count: number;
+    /** Per currency, the most orders first; orders without a value aren't in it. */
+    revenue: Money[];
+    /** The period before, as long; null when the snippet wasn't counting through all of it. */
+    prev: { count: number; revenue: Money[] } | null;
+  };
+  forms: {
+    count: number;
+    goals: { goal: string; count: number }[];
+    prev: number | null;
+  };
+  /** Null when the plan doesn't include HubSpot (crm_integrations). */
+  deals: {
+    connected: boolean;
+    wonCount: number;
+    openCount: number;
+    lostCount: number;
+    won: Money[];
+    open: Money[];
+  } | null;
+  /** Google Analytics' AI purchases, when the list holds its days; revenue has no currency. */
+  ga: {
+    purchases: number;
+    revenue: number;
+    prev: { purchases: number; revenue: number } | null;
+  } | null;
+  /** The landing page orders brought the most revenue to. */
+  topPage: { page: string; currency: string | null; revenue: number; orders: number } | null;
+}
+
+export interface AiLedger {
+  /** The newest first, at most the limit read. */
+  entries: LedgerEntry[];
+  /** Every record of each kind in the range, past the limit too. */
+  counts: Record<LedgerKind, number>;
+  /** Records per AI source, the most first. */
+  sources: { source: string; count: number }[];
+  totals: LedgerTotals;
+}
+
+// ─── Reading the function's answer ────────────────────────────────────────────
+
+const num = (v: unknown) => Number(v) || 0;
+const maybeNum = (v: unknown) => {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+const str = (v: unknown) => (typeof v === 'string' && v ? v : null);
+const list = (v: unknown) =>
+  Array.isArray(v) ? (v as unknown[]).filter(isRecord) : ([] as Record<string, unknown>[]);
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+const oneOf = <T extends string>(values: readonly T[], v: unknown): T | null =>
+  (values as readonly unknown[]).includes(v) ? (v as T) : null;
+
+function moneyList(v: unknown): Money[] {
+  return sumByCurrency(
+    list(v).map((m) => ({ currency: str(m.currency), amount: num(m.amount), count: num(m.count) })),
+  );
+}
+
+function changeOf(v: unknown): LedgerChange | null {
+  if (!isRecord(v) || !str(v.id)) return null;
+  const actionNo = maybeNum(v.action_no);
+  const actionId = str(v.action_id);
+  return {
+    id: String(v.id),
+    actionId,
+    actionCode:
+      actionId && actionNo !== null
+        ? actionCode({ actionNo, brandNo: maybeNum(v.brand_no) })
+        : null,
+    title: str(v.title) ?? '',
+    shippedAt: String(v.shipped_at ?? ''),
+    outcome: oneOf(OUTCOMES, v.outcome),
+    confidence: oneOf(['low', 'medium', 'high'] as const, v.confidence),
+    effect: maybeNum(v.effect),
+  };
+}
+
+function entryOf(r: Record<string, unknown>): LedgerEntry | null {
+  const kind = oneOf(LEDGER_KINDS, r.kind);
+  const source = oneOf(LEDGER_SOURCES, r.source);
+  if (!kind || !source || !str(r.id) || !str(r.occurred_at)) return null;
+  return {
+    id: String(r.id),
+    occurredAt: String(r.occurred_at),
+    kind,
+    status: kind === 'deal' ? oneOf(DEAL_STATUSES, r.status) : null,
+    aiSource: str(r.ai_source),
+    landing: str(r.landing),
+    value: maybeNum(r.value),
+    currency: str(r.currency),
+    source,
+    goal: str(r.goal),
+    label: str(r.label),
+    purchases: maybeNum(r.purchases),
+    change: changeOf(r.change),
+  };
+}
+
+/** ai_revenue_ledger's jsonb as the tab reads it; null for an answer without one (no access). */
+export function parseAiLedger(raw: unknown): AiLedger | null {
+  if (!isRecord(raw)) return null;
+  const counts = isRecord(raw.counts) ? raw.counts : {};
+  const totals = isRecord(raw.totals) ? raw.totals : {};
+  const orders = isRecord(totals.orders) ? totals.orders : {};
+  const ordersPrev = isRecord(orders.prev) ? orders.prev : null;
+  const forms = isRecord(totals.forms) ? totals.forms : {};
+  const deals = isRecord(totals.deals) ? totals.deals : null;
+  const ga = isRecord(totals.ga) ? totals.ga : null;
+  const gaPrev = ga && isRecord(ga.prev) ? ga.prev : null;
+  const top = isRecord(totals.top_page) ? totals.top_page : null;
+  return {
+    entries: list(raw.entries)
+      .map(entryOf)
+      .filter((e): e is LedgerEntry => e !== null),
+    counts: {
+      order: num(counts.order),
+      form: num(counts.form),
+      deal: num(counts.deal),
+      ga_day: num(counts.ga_day),
+    },
+    sources: list(raw.sources)
+      .map((s) => ({ source: String(s.source ?? ''), count: num(s.count) }))
+      .filter((s) => s.source !== ''),
+    totals: {
+      orders: {
+        count: num(orders.count),
+        revenue: moneyList(orders.revenue),
+        prev: ordersPrev
+          ? { count: num(ordersPrev.count), revenue: moneyList(ordersPrev.revenue) }
+          : null,
+      },
+      forms: {
+        count: num(forms.count),
+        goals: list(forms.goals)
+          .map((g) => ({ goal: String(g.goal ?? ''), count: num(g.count) }))
+          .filter((g) => g.goal !== ''),
+        prev: maybeNum(forms.prev),
+      },
+      deals: deals
+        ? {
+            connected: deals.connected === true,
+            wonCount: num(deals.won_count),
+            openCount: num(deals.open_count),
+            lostCount: num(deals.lost_count),
+            won: moneyList(deals.won),
+            open: moneyList(deals.open),
+          }
+        : null,
+      ga: ga
+        ? {
+            purchases: num(ga.purchases),
+            revenue: num(ga.revenue),
+            prev: gaPrev
+              ? { purchases: num(gaPrev.purchases), revenue: num(gaPrev.revenue) }
+              : null,
+          }
+        : null,
+      topPage:
+        top && str(top.page)
+          ? {
+              page: String(top.page),
+              currency: str(top.currency),
+              revenue: num(top.revenue),
+              orders: num(top.orders),
+            }
+          : null,
+    },
+  };
+}
+
+// ─── Money ────────────────────────────────────────────────────────────────────
+
+/**
+ * Amounts added up per currency, never across: one row per currency, the
+ * most records first, then the most money. Without a currency a record is
+ * counted but its amount never added (it may be in any currency, or none).
+ */
+export function sumByCurrency(
+  items: readonly { currency: string | null; amount: number | null; count?: number }[],
+): Money[] {
+  const sums = new Map<string | null, Money>();
+  for (const item of items) {
+    const currency = item.currency || null;
+    const row = sums.get(currency) ?? { currency, amount: 0, count: 0 };
+    if (currency !== null) row.amount += item.amount ?? 0;
+    row.count += item.count ?? 1;
+    sums.set(currency, row);
+  }
+  return [...sums.values()].sort(
+    (a, b) =>
+      Number(a.currency === null) - Number(b.currency === null) ||
+      b.count - a.count ||
+      b.amount - a.amount ||
+      (a.currency ?? '').localeCompare(b.currency ?? ''),
+  );
+}
+
+/** The currency most records came in, with its amount; null when none has one. */
+export function mainMoney(money: readonly Money[]): Money | null {
+  return sumByCurrency(money).find((m) => m.currency !== null) ?? null;
+}
+
+/** The % change of an amount in one currency against the period before; null with nothing to compare. */
+export function moneyChange(
+  current: Money | null,
+  previous: readonly Money[] | null,
+): number | null {
+  if (!current?.currency || !previous) return null;
+  const before = previous.find((m) => m.currency === current.currency);
+  return percentChange(current.amount, before?.amount ?? 0);
+}
+
+// ─── What the tab says ────────────────────────────────────────────────────────
+
+/**
+ * The orders the tab's first card and sentence count: the snippet's and the
+ * pixel's, or Google Analytics' purchases when the list holds its days
+ * (then the snippet's orders without a value are listed, never added: they
+ * may be the same purchases).
+ */
+export interface OrderFigures {
+  via: 'snippet' | 'ga4';
+  count: number;
+  /** Per currency; Analytics' revenue is one amount without one. */
+  revenue: Money[];
+  /** The count before; null when there is nothing to compare with. */
+  prevCount: number | null;
+  /** The main currency's revenue change, %, or null. */
+  revenueChange: number | null;
+}
+
+export function orderFigures(ledger: AiLedger): OrderFigures {
+  const { ga, orders } = ledger.totals;
+  if (ga) {
+    return {
+      via: 'ga4',
+      count: ga.purchases,
+      revenue: ga.revenue > 0 ? [{ currency: null, amount: ga.revenue, count: ga.purchases }] : [],
+      prevCount: ga.prev?.purchases ?? null,
+      revenueChange: ga.prev ? percentChange(ga.revenue, ga.prev.revenue) : null,
+    };
+  }
+  return {
+    via: 'snippet',
+    count: orders.count,
+    revenue: orders.revenue,
+    prevCount: orders.prev?.count ?? null,
+    revenueChange: moneyChange(mainMoney(orders.revenue), orders.prev?.revenue ?? null),
+  };
+}
+
+/** Every record in the range, past the limit read. */
+export function ledgerTotal(ledger: AiLedger): number {
+  return LEDGER_KINDS.reduce((sum, kind) => sum + ledger.counts[kind], 0);
+}
+
+/** Whether the list holds fewer records than the range has. */
+export function isLedgerCapped(ledger: AiLedger): boolean {
+  return ledger.entries.length < ledgerTotal(ledger);
+}
+
+/** Whether the range has anything to show, in the list or the totals. */
+export function hasLedgerData(ledger: AiLedger): boolean {
+  return ledgerTotal(ledger) > 0;
+}
+
+/**
+ * The parts of the tab's summary sentence, each null when there is nothing
+ * to say: the orders (with the main currency's revenue and its change), the
+ * forms, the won deals (with their main currency's amount) and the page
+ * orders brought the most revenue to.
+ */
+export interface LedgerSummary {
+  orders: {
+    count: number;
+    money: Money | null;
+    /** Further currencies the orders came in, said as "and N more". */
+    moreCurrencies: number;
+    change: number | null;
+    via: OrderFigures['via'];
+  } | null;
+  forms: number | null;
+  won: { count: number; money: Money | null } | null;
+  topPage: string | null;
+}
+
+export function ledgerSummary(ledger: AiLedger): LedgerSummary {
+  const orders = orderFigures(ledger);
+  // Analytics' revenue is one amount without a currency; the snippet's, one per currency.
+  const money = orders.via === 'ga4' ? (orders.revenue[0] ?? null) : mainMoney(orders.revenue);
+  const currencies = orders.revenue.filter((m) => m.currency !== null).length;
+  const deals = ledger.totals.deals;
+  return {
+    orders:
+      orders.count > 0
+        ? {
+            count: orders.count,
+            money,
+            moreCurrencies: Math.max(0, currencies - 1),
+            change: money ? orders.revenueChange : null,
+            via: orders.via,
+          }
+        : null,
+    forms: ledger.totals.forms.count > 0 ? ledger.totals.forms.count : null,
+    won:
+      deals && deals.wonCount > 0 ? { count: deals.wonCount, money: mainMoney(deals.won) } : null,
+    topPage: ledger.totals.topPage?.page ?? null,
+  };
+}
+
+// ─── The list ─────────────────────────────────────────────────────────────────
+
+/** The list's kind chips: Analytics' days are orders. */
+export const LEDGER_FILTER_KINDS = ['all', 'order', 'form', 'deal'] as const;
+export type LedgerFilterKind = (typeof LEDGER_FILTER_KINDS)[number];
+
+const filterKindOf = (kind: LedgerKind): Exclude<LedgerFilterKind, 'all'> =>
+  kind === 'ga_day' ? 'order' : kind;
+
+/** A chip's count: every record of its kinds in the range, past the limit read. */
+export function filterKindCount(ledger: AiLedger, kind: LedgerFilterKind): number {
+  if (kind === 'all') return ledgerTotal(ledger);
+  if (kind === 'order') return ledger.counts.order + ledger.counts.ga_day;
+  return ledger.counts[kind];
+}
+
+export interface LedgerFilters {
+  kind: LedgerFilterKind;
+  /** An AI source's key; empty for all. */
+  aiSource: string;
+  search: string;
+}
+
+/** The records a kind, an AI source and a search keep: the page, the label, the source or the change. */
+export function filterLedger(
+  entries: readonly LedgerEntry[],
+  { kind, aiSource, search }: LedgerFilters,
+): LedgerEntry[] {
+  const needle = search.trim().toLowerCase();
+  return entries.filter((e) => {
+    if (kind !== 'all' && filterKindOf(e.kind) !== kind) return false;
+    if (aiSource && e.aiSource !== aiSource) return false;
+    if (!needle) return true;
+    return [
+      e.landing,
+      e.label,
+      e.goal,
+      e.aiSource,
+      e.aiSource ? getPlatformName(e.aiSource) : null,
+      e.change?.title,
+      e.change?.actionCode,
+    ].some((text) => text?.toLowerCase().includes(needle));
+  });
+}
+
+/**
+ * The change's proof tag, as the Actions list shows it (Proof Engine PR 3):
+ * Proven with its effect for a verdict that counts, or Measuring; null for
+ * any other, or without a measurement.
+ */
+export function changeProofTag(change: LedgerChange | null): ProofTag | null {
+  if (!change?.outcome) return null;
+  return proofTagOf({
+    outcome: change.outcome,
+    confidence: change.confidence,
+    metrics: change.effect === null ? [] : [{ effect: change.effect }],
+  });
+}
