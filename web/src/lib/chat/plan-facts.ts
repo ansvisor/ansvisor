@@ -9,6 +9,7 @@ import {
   type PlanId,
   type PlanLimits,
 } from '@/config/plans';
+import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { planFromOrgRow } from '@/lib/guards/plan-row';
 import type { PlanGate } from './registry/define-tool';
 
@@ -52,6 +53,12 @@ export interface PlanFacts {
   fullAuto: boolean;
   /** Null on Enterprise and self-hosted: no upsell (§7a). */
   nextPlan: NextPlan | null;
+  /**
+   * An agency contract plan (00618, lib/agency-plans.ts): Enterprise billed
+   * by contract, with Growth's features and caps (capsPlanId). Null or
+   * missing otherwise.
+   */
+  contractPlan?: ContractPlanId | null;
 }
 
 /** The organization columns the facts read (plan-row's ORG_PLAN_COLUMNS). */
@@ -59,6 +66,7 @@ export type OrgPlanRow = {
   plan?: unknown;
   subscription_status?: unknown;
   plan_overrides?: unknown;
+  contract_plan?: unknown;
 } | null;
 
 const rank = (id: PlanId) => PLAN_ORDER.indexOf(id);
@@ -119,7 +127,17 @@ export function planFactsFromOrgRow(row: OrgPlanRow): PlanFacts {
     limits: entitled.limits,
     fullAuto: writable && !isTrial && rank(own.id) >= rank('growth'),
     nextPlan: nextPlanOf(own.id, isTrial),
+    contractPlan: own.id === 'enterprise' ? contractPlanOf(row) : null,
   };
+}
+
+/**
+ * The plan Chat's caps follow (agents, scheduled jobs, skills, runs at
+ * once): the workspace's own, but Growth's on an agency contract plan
+ * (00618), which is Enterprise billed by contract with Growth's features.
+ */
+export function capsPlanId(facts: Pick<PlanFacts, 'planId' | 'contractPlan'>): PlanId {
+  return facts.planId === 'enterprise' && facts.contractPlan ? 'growth' : facts.planId;
 }
 
 /**

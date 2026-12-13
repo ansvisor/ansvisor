@@ -517,6 +517,10 @@ describe('what the plan allows', () => {
     expect(
       agentPlanLimits(plan('enterprise', 'active', { maxActiveAgents: 250 })).activeAgents,
     ).toBe(250);
+    // An agency contract plan (00618) is Enterprise with Growth's caps.
+    expect(agentPlanLimits({ ...plan('enterprise'), contractPlan: 'agency_25' })).toEqual(
+      agentPlanLimits(plan('growth')),
+    );
   });
 
   it('keeps calling other agents to Growth and up, paid', () => {

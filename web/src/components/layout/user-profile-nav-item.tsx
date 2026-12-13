@@ -10,6 +10,7 @@ import {
   MessageSquareHeart,
   Plug,
   Settings,
+  ShieldCheck,
   Sparkles,
   Terminal,
   UserRound,
@@ -39,6 +40,7 @@ import {
 import { RoleContext } from '@/components/providers/role-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { usePlanContext } from '@/components/providers/plan-provider';
+import { useIsStaff } from '@/components/providers/staff-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
   hasSettingsSection,
@@ -51,6 +53,8 @@ import { SettingsDotMark, useSettingsDotWords, useSettingsDots } from './setting
 import { NAV_ACTIVE } from './nav-item-classes';
 
 const SETTINGS_HREF = '/dashboard/settings';
+/** Ansvisor staff's Accounts page (00618). */
+const STAFF_HREF = '/dashboard/admin/accounts';
 
 /** Where the dot sits on the avatar and the gear. */
 const CORNER_DOT = 'absolute -end-0.5 -top-0.5 ring-2 ring-sidebar';
@@ -102,11 +106,15 @@ export function UserProfileNavItem({
   const tMenu = useTranslations('accountMenu');
   const tAccess = useTranslations('chatAccess');
   const tHome = useTranslations('chatShell.home');
+  const tContract = useTranslations('contractPlans');
+  // Ansvisor staff: the staff Accounts page, for them only (each page checks again).
+  const staff = useIsStaff();
   const router = useRouter();
   // With the new Chat on, the row says the person's role (CHAT-20 §4b).
   const { role } = useContext(RoleContext);
   const chatAgentic = useChatAgentic();
-  const { isCloud, ownPlanId, subscriptionStatus, trialEndsAt, workspaceName } = usePlanContext();
+  const { isCloud, ownPlanId, contractPlan, subscriptionStatus, trialEndsAt, workspaceName } =
+    usePlanContext();
   const { isLocked, openUpgrade } = useUpgradeGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const { dots, top } = useSettingsDots();
@@ -134,7 +142,9 @@ export function UserProfileNavItem({
   const plan =
     subscriptionStatus === 'trialing' && trialEndsAt
       ? tMenu('trialLeft', { days: daysUntil(trialEndsAt, new Date()) })
-      : PLANS[ownPlanId].name;
+      : contractPlan
+        ? tContract(contractPlan)
+        : PLANS[ownPlanId].name;
   const workspaceLine = workspaceName
     ? tMenu('workspacePlan', { workspace: workspaceName, plan })
     : plan;
@@ -329,6 +339,12 @@ export function UserProfileNavItem({
             {t('feedback')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
+          {staff && (
+            <DropdownMenuItem data-account-item="staff" onClick={() => go(STAFF_HREF)}>
+              <ShieldCheck className="text-muted-foreground" />
+              {tMenu('staff')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => void signOut().catch(() => undefined)}>
             <LogOut className="text-muted-foreground" />
             {tMenu('signOut')}

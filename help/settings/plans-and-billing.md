@@ -1,11 +1,11 @@
 ---
 title: Your plan, billing and invoices
 route: /dashboard/settings/billing
-keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan]
+keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan, agency plan, agency 10, agency 25]
 synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay]
 plan: starter
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-13
+last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.4.0
 approved: false
@@ -30,3 +30,9 @@ Everyone can see the page. Only admins can buy, change or cancel the plan and bu
 ## A plan under contract
 
 An Enterprise plan, or another custom plan, is set by your contract, so it can't be changed or canceled from the app. **Plans** still shows Starter and Growth with their prices, for reference, but without a button to change to them. Above the plans, a line says your plan is managed by contract, with **Contact Us**. At the bottom, **Contact us to change or cancel your plan** takes the place of **Cancel Subscription**. Write to us there to change your plan, its limits or its term, or to end it.
+
+## An agency plan
+
+**Agency 10** and **Agency 25** are plans for agencies that manage many brands. They are agreed by contract and set up for you by the Ansvisor team. They have Growth's features, with room for more brands and prompts. The summary and the account menu show your agency plan's name, and the line above the plans says it is managed by contract, with **Contact Us**.
+
+As with any plan under contract, you can't change or cancel it from the app. Write to us to move between Agency 10 and Agency 25, or to end it. When an agency plan ends, your workspace goes back to the Starter or Growth plan your subscription is billed at. Prompts past that plan's limit wait for a free spot. Nothing is deleted.

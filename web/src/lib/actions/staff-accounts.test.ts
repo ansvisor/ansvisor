@@ -1,0 +1,364 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { contractPlanOverrides } from '@/lib/agency-plans';
+
+/**
+ * The staff's contract plan actions (00618): staff only, the typed name,
+ * Stripe checked and its metadata written before the workspace, one log
+ * row each. Supabase and Stripe are stand-ins.
+ */
+
+const ORG = '11111111-1111-4111-8111-111111111111';
+const OTHER_ORG = '22222222-2222-4222-8222-222222222222';
+const CUSTOMER = 'cus_Example123';
+
+type Row = Record<string, unknown>;
+
+const state = vi.hoisted(() => ({
+  user: null as Record<string, unknown> | null,
+  orgs: [] as Record<string, unknown>[],
+  updates: [] as { table: string; payload: Record<string, unknown>; filters: unknown[] }[],
+  inserts: [] as { table: string; payload: Record<string, unknown> }[],
+}));
+
+const stripeMock = vi.hoisted(() => ({
+  customers: { retrieve: vi.fn() },
+  subscriptions: { list: vi.fn(), update: vi.fn() },
+}));
+
+const followUps = vi.hoisted(() => ({
+  align: vi.fn(async () => ({ platforms: [], models: [], promptCount: 0 })),
+  sync: vi.fn(async () => undefined),
+  revalidate: vi.fn(),
+}));
+
+vi.mock('next/cache', () => ({ revalidatePath: followUps.revalidate }));
+vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: followUps.align }));
+vi.mock('@/lib/billing/add-on-sync', () => ({ syncAddOns: followUps.sync }));
+vi.mock('@/lib/stripe', () => ({
+  stripe: stripeMock,
+  PRICE_IDS: {
+    starter: { monthly: 'price_starter_month', annual: 'price_starter_year' },
+    growth: { monthly: 'price_growth_month', annual: 'price_growth_year' },
+  },
+}));
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: state.user } }) },
+  }),
+}));
+
+/** A query on the organizations table, as far as the actions read and write it. */
+function from(table: string) {
+  const filters: [string, string, unknown][] = [];
+  let update: Row | null = null;
+  const rows = () =>
+    state.orgs.filter((row) =>
+      filters.every(([op, column, value]) =>
+        op === 'eq' ? row[column] === value : row[column] !== value,
+      ),
+    );
+  const run = () => {
+    if (update) {
+      state.updates.push({ table, payload: update, filters: [...filters] });
+      for (const row of rows()) Object.assign(row, update);
+      return { data: null, error: null };
+    }
+    return { data: rows(), error: null };
+  };
+  const builder = {
+    select: () => builder,
+    eq: (column: string, value: unknown) => (filters.push(['eq', column, value]), builder),
+    neq: (column: string, value: unknown) => (filters.push(['neq', column, value]), builder),
+    limit: () => builder,
+    update: (payload: Row) => ((update = payload), builder),
+    insert: async (payload: Row) => {
+      state.inserts.push({ table, payload });
+      return { error: null };
+    },
+    maybeSingle: async () => ({ data: rows()[0] ?? null, error: null }),
+    then: (resolve: (value: unknown) => unknown) => resolve(run()),
+  };
+  return builder;
+}
+vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
+
+const { assignContractPlan, changeContractPlan, removeContractPlan } =
+  await import('./staff-accounts');
+
+const STAFF = { email: 'staff@ansvisor.example', email_confirmed_at: '2026-01-01T00:00:00Z' };
+
+function org(overrides: Row = {}): Row {
+  return {
+    id: ORG,
+    name: 'Example Agency',
+    plan: 'growth',
+    contract_plan: null,
+    subscription_status: 'active',
+    stripe_customer_id: CUSTOMER,
+    stripe_subscription_id: 'sub_old',
+    ...overrides,
+  };
+}
+
+function subscription(overrides: Row = {}) {
+  return {
+    id: 'sub_contract',
+    status: 'active',
+    cancel_at_period_end: false,
+    metadata: {},
+    items: {
+      data: [{ price: { id: 'price_agency', metadata: {} }, current_period_end: 1_800_000_000 }],
+    },
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  vi.stubEnv('STAFF_EMAILS', 'staff@ansvisor.example');
+  vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_example');
+  vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+  state.user = STAFF;
+  state.orgs = [org()];
+  state.updates = [];
+  state.inserts = [];
+  stripeMock.customers.retrieve.mockReset().mockResolvedValue({ id: CUSTOMER });
+  stripeMock.subscriptions.list.mockReset().mockResolvedValue({ data: [subscription()] });
+  stripeMock.subscriptions.update
+    .mockReset()
+    .mockImplementation(async (id: string, params: { metadata: Row }) =>
+      subscription({ id, metadata: params.metadata }),
+    );
+  followUps.align.mockClear();
+  followUps.sync.mockClear();
+});
+afterEach(() => vi.unstubAllEnvs());
+
+const assign = (name = 'Example Agency', customer = CUSTOMER) =>
+  assignContractPlan(ORG, 'agency_10', customer, name);
+
+describe('who may', () => {
+  it('tells anyone but staff nothing is there, before reading anything', async () => {
+    for (const user of [
+      null,
+      { email: 'admin@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' },
+      { email: 'staff@ansvisor.example', email_confirmed_at: null },
+    ]) {
+      state.user = user;
+      await expect(assign()).rejects.toThrow('Not found');
+      await expect(changeContractPlan(ORG, 'agency_25', 'Example Agency')).rejects.toThrow(
+        'Not found',
+      );
+      await expect(removeContractPlan(ORG, 'Example Agency')).rejects.toThrow('Not found');
+    }
+    expect(stripeMock.customers.retrieve).not.toHaveBeenCalled();
+    expect(state.updates).toEqual([]);
+  });
+});
+
+describe('assignContractPlan', () => {
+  it('writes the subscription’s metadata, then the workspace, then one log row', async () => {
+    state.orgs[0].trial_without_card = true;
+    expect(await assign()).toEqual({ ok: true });
+
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_contract', {
+      metadata: { organization_id: ORG, plan_id: 'enterprise', contract_plan: 'agency_10' },
+    });
+    const orgUpdate = state.updates.find((u) => u.table === 'organizations');
+    expect(orgUpdate?.payload).toEqual({
+      plan: 'enterprise',
+      plan_overrides: contractPlanOverrides('agency_10'),
+      contract_plan: 'agency_10',
+      stripe_customer_id: CUSTOMER,
+      stripe_subscription_id: 'sub_contract',
+      subscription_status: 'active',
+      subscription_ends_at: new Date(1_800_000_000 * 1000).toISOString(),
+      cancel_at_period_end: false,
+      trial_without_card: false,
+    });
+    expect(orgUpdate?.filters).toEqual([['eq', 'id', ORG]]);
+    expect(followUps.align).toHaveBeenCalledWith(ORG, 'enterprise');
+    expect(followUps.sync).toHaveBeenCalledWith('sub_contract');
+    expect(state.inserts).toEqual([
+      {
+        table: 'staff_account_changes',
+        payload: {
+          organization_id: ORG,
+          staff_email: 'staff@ansvisor.example',
+          action: 'contract_plan_assigned',
+          details: {
+            before: {
+              plan: 'growth',
+              contract_plan: null,
+              stripe_customer_id: CUSTOMER,
+              stripe_subscription_id: 'sub_old',
+            },
+            after: {
+              plan: 'enterprise',
+              contract_plan: 'agency_10',
+              stripe_customer_id: CUSTOMER,
+              stripe_subscription_id: 'sub_contract',
+            },
+          },
+        },
+      },
+    ]);
+  });
+
+  it('refuses a name that isn’t the account’s, ignoring spaces around it only', async () => {
+    expect(await assign('example agency')).toEqual({ ok: false, reason: 'name_mismatch' });
+    expect(await assign('')).toEqual({ ok: false, reason: 'name_mismatch' });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+    expect(await assign('  Example Agency ')).toEqual({ ok: true });
+  });
+
+  it('refuses a bad id, preset or Stripe customer before reading the workspace', async () => {
+    expect(await assignContractPlan('nope', 'agency_10', CUSTOMER, 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+    expect(await assignContractPlan(ORG, 'agency_99' as never, CUSTOMER, 'Example Agency')).toEqual(
+      { ok: false, reason: 'invalid' },
+    );
+    expect(await assign('Example Agency', 'customer_1')).toEqual({
+      ok: false,
+      reason: 'invalid_customer',
+    });
+    expect(state.updates).toEqual([]);
+  });
+
+  it('refuses a workspace that isn’t there', async () => {
+    state.orgs = [];
+    expect(await assign()).toEqual({ ok: false, reason: 'not_found' });
+  });
+
+  it('never overwrites an Enterprise contract set up by hand', async () => {
+    state.orgs = [org({ plan: 'enterprise', contract_plan: null })];
+    expect(await assign()).toEqual({ ok: false, reason: 'hand_made_enterprise' });
+    expect(stripeMock.customers.retrieve).not.toHaveBeenCalled();
+    expect(state.updates).toEqual([]);
+  });
+
+  it('sends a workspace on a contract plan to Change instead', async () => {
+    state.orgs = [org({ plan: 'enterprise', contract_plan: 'agency_10' })];
+    expect(await assign()).toEqual({ ok: false, reason: 'has_contract_plan' });
+  });
+
+  it('refuses a Stripe customer another workspace has', async () => {
+    state.orgs = [org({ stripe_customer_id: null }), org({ id: OTHER_ORG, name: 'Other' })];
+    expect(await assign()).toEqual({ ok: false, reason: 'customer_linked' });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('refuses a customer Stripe doesn’t have, or deleted', async () => {
+    stripeMock.customers.retrieve.mockResolvedValueOnce({ id: CUSTOMER, deleted: true });
+    expect(await assign()).toEqual({ ok: false, reason: 'customer_missing' });
+    stripeMock.customers.retrieve.mockRejectedValueOnce(
+      Object.assign(new Error('No such customer'), { code: 'resource_missing' }),
+    );
+    expect(await assign()).toEqual({ ok: false, reason: 'customer_missing' });
+  });
+
+  it('needs exactly one active or trialing subscription', async () => {
+    stripeMock.subscriptions.list.mockResolvedValueOnce({
+      data: [subscription({ status: 'canceled' })],
+    });
+    expect(await assign()).toEqual({ ok: false, reason: 'no_subscription' });
+    stripeMock.subscriptions.list.mockResolvedValueOnce({
+      data: [subscription(), subscription({ id: 'sub_two', status: 'trialing' })],
+    });
+    expect(await assign()).toEqual({ ok: false, reason: 'several_subscriptions' });
+    stripeMock.subscriptions.list.mockResolvedValueOnce({
+      data: [subscription({ status: 'trialing', metadata: { no_card_trial: 'true' } })],
+    });
+    expect(await assign()).toEqual({ ok: false, reason: 'no_card_trial' });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+});
+
+describe('changeContractPlan', () => {
+  beforeEach(() => {
+    state.orgs = [org({ plan: 'enterprise', contract_plan: 'agency_10' })];
+  });
+
+  it('moves to the other preset on the linked customer’s subscription, without aligning engines', async () => {
+    expect(await changeContractPlan(ORG, 'agency_25', 'Example Agency')).toEqual({ ok: true });
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_contract', {
+      metadata: { organization_id: ORG, plan_id: 'enterprise', contract_plan: 'agency_25' },
+    });
+    expect(state.updates[0].payload).toMatchObject({
+      plan: 'enterprise',
+      plan_overrides: contractPlanOverrides('agency_25'),
+      contract_plan: 'agency_25',
+    });
+    expect(followUps.align).not.toHaveBeenCalled();
+    expect(followUps.sync).toHaveBeenCalledWith('sub_contract');
+    expect(state.inserts[0].payload).toMatchObject({ action: 'contract_plan_changed' });
+  });
+
+  it('refuses the plan it is on, and a workspace without a contract plan', async () => {
+    expect(await changeContractPlan(ORG, 'agency_10', 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'same_plan',
+    });
+    state.orgs = [org()];
+    expect(await changeContractPlan(ORG, 'agency_25', 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'no_contract_plan',
+    });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('removeContractPlan', () => {
+  beforeEach(() => {
+    state.orgs = [org({ plan: 'enterprise', contract_plan: 'agency_25' })];
+  });
+
+  it('puts a standard price’s plan back, as a smaller plan is taken on', async () => {
+    stripeMock.subscriptions.list.mockResolvedValueOnce({
+      data: [subscription({ items: { data: [{ price: { id: 'price_growth_year' } }] } })],
+    });
+    expect(await removeContractPlan(ORG, 'Example Agency')).toEqual({ ok: true });
+    expect(stripeMock.subscriptions.update).toHaveBeenCalledWith('sub_contract', {
+      metadata: { organization_id: ORG, plan_id: 'growth', contract_plan: '' },
+    });
+    expect(state.updates[0].payload).toMatchObject({
+      plan: 'growth',
+      plan_overrides: null,
+      contract_plan: null,
+      stripe_subscription_id: 'sub_contract',
+    });
+    // Engines follow Growth; the add-on sync sets prompts past its limit waiting.
+    expect(followUps.align).toHaveBeenCalledWith(ORG, 'growth');
+    expect(followUps.sync).toHaveBeenCalledWith('sub_contract');
+    expect(state.inserts[0].payload).toMatchObject({
+      action: 'contract_plan_removed',
+      details: { before: { contract_plan: 'agency_25' }, after: { plan: 'growth' } },
+    });
+  });
+
+  it('refuses a price that isn’t Starter’s or Growth’s, changing nothing', async () => {
+    expect(await removeContractPlan(ORG, 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'non_standard_price',
+    });
+    expect(stripeMock.subscriptions.update).not.toHaveBeenCalled();
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('refuses a workspace without a contract plan, or the wrong name', async () => {
+    expect(await removeContractPlan(ORG, 'Other')).toEqual({
+      ok: false,
+      reason: 'name_mismatch',
+    });
+    state.orgs = [org({ plan: 'starter', contract_plan: 'agency_25' })];
+    expect(await removeContractPlan(ORG, 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'no_contract_plan',
+    });
+  });
+});

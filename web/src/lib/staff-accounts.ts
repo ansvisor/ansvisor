@@ -1,0 +1,264 @@
+import { PLANS, type PlanId, type PlanLimits } from '@/config/plans';
+import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
+import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
+import { readMemberEmails } from '@/lib/member-emails';
+import { getOrgLocationUsage } from '@/lib/prompt-locations';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+
+/**
+ * What Ansvisor staff's Accounts page reads (/dashboard/admin/accounts,
+ * 00618): finding a workspace, its subscription and limits, and the staff's
+ * changes to it. Read with the service role, so only after the page has
+ * checked the person is staff (lib/chat/staff.ts). The writes are
+ * lib/actions/staff-accounts.ts. Server only; plain module.
+ */
+
+export const ACCOUNT_SEARCH_LIMIT = 20;
+export const STAFF_CHANGES_LIMIT = 50;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const STRIPE_CUSTOMER = /^cus_[A-Za-z0-9]+$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Whether a value is an organization id (a uuid). */
+export const isUuid = (value: unknown): value is string =>
+  typeof value === 'string' && UUID.test(value);
+
+/** Whether a value is a Stripe customer's id (cus_…). */
+export const isStripeCustomerId = (value: unknown): value is string =>
+  typeof value === 'string' && STRIPE_CUSTOMER.test(value);
+
+/** What a search box's text asks for: an id, a Stripe customer, a person's e-mail or a name. */
+export type AccountQuery =
+  | { kind: 'id'; value: string }
+  | { kind: 'customer'; value: string }
+  | { kind: 'email'; value: string }
+  | { kind: 'name'; value: string };
+
+/** The search box's text read: null when there is nothing to look for. */
+export function parseAccountQuery(raw: string | null | undefined): AccountQuery | null {
+  const text = (raw ?? '').trim();
+  if (!text) return null;
+  if (UUID.test(text)) return { kind: 'id', value: text.toLowerCase() };
+  if (STRIPE_CUSTOMER.test(text)) return { kind: 'customer', value: text };
+  if (EMAIL.test(text)) return { kind: 'email', value: text.toLowerCase() };
+  return { kind: 'name', value: text };
+}
+
+/** Text for an ilike pattern, its wildcards (% and _) and escape (\) read as themselves. */
+export function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+const ACCOUNT_COLUMNS = `id, name, stripe_customer_id, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, agency_plans, ${ORG_PLAN_COLUMNS}`;
+
+/** An organization row as the page reads it. */
+interface AccountRow {
+  id: string;
+  name: string;
+  plan: string | null;
+  subscription_status: string | null;
+  plan_overrides: unknown;
+  add_on_prompts?: unknown;
+  add_on_brands?: unknown;
+  add_on_slots?: unknown;
+  trial_without_card?: unknown;
+  no_card_trial_plan?: unknown;
+  contract_plan: string | null;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  subscription_ends_at: string | null;
+  cancel_at_period_end: boolean | null;
+  agency_plans: boolean | null;
+}
+
+/** One account in the list. */
+export interface AccountSummary {
+  id: string;
+  name: string;
+  /** An Admin's e-mail, the first to join; null when none is read. */
+  ownerEmail: string | null;
+  /** The plan the row names (Starter for a new sign-up that has none yet). */
+  planId: PlanId;
+  /** Its agency contract plan, while the plan is Enterprise. */
+  contractPlan: ContractPlanId | null;
+  /** On Enterprise without a contract plan: a contract set up by hand. */
+  handMadeEnterprise: boolean;
+  status: string | null;
+  subscriptionEndsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  /** The brands the plan counts (never the demo brand), and its limit (-1: none). */
+  brandsUsed: number;
+  brandLimit: number;
+  stripeCustomerId: string | null;
+  agencyPlans: boolean;
+}
+
+/** One account in full, for its page. */
+export interface AccountDetail extends AccountSummary {
+  memberCount: number;
+  /** Prompt locations tracked, and the plan's limit (-1: none). */
+  promptsUsed: number;
+  promptLimit: number;
+  /** The limits it has now: its plan's, a contract's overrides and add-ons included. */
+  limits: PlanLimits;
+}
+
+/** One of the staff's changes to an account (staff_account_changes). */
+export interface StaffChange {
+  id: string;
+  staffEmail: string;
+  action: 'contract_plan_assigned' | 'contract_plan_changed' | 'contract_plan_removed';
+  details: {
+    before?: Record<string, unknown>;
+    after?: Record<string, unknown>;
+  };
+  createdAt: string;
+}
+
+const toPlanIdOf = (plan: string | null): PlanId =>
+  plan && plan in PLANS ? (plan as PlanId) : 'starter';
+
+function summaryOf(row: AccountRow, ownerEmail: string | null, brandsUsed: number): AccountSummary {
+  const planId = toPlanIdOf(row.plan);
+  const contractPlan = contractPlanOf(row);
+  return {
+    id: row.id,
+    name: row.name,
+    ownerEmail,
+    planId,
+    contractPlan,
+    handMadeEnterprise: planId === 'enterprise' && !contractPlan,
+    status: row.subscription_status,
+    subscriptionEndsAt: row.subscription_ends_at,
+    cancelAtPeriodEnd: row.cancel_at_period_end === true,
+    brandsUsed,
+    brandLimit: usagePlanFromOrgRow(row).plan.limits.maxBrands,
+    stripeCustomerId: row.stripe_customer_id,
+    agencyPlans: row.agency_plans === true,
+  };
+}
+
+/** Each organization's first Admin's e-mail. */
+async function ownerEmails(orgIds: string[]): Promise<Map<string, string>> {
+  const owners = new Map<string, string>();
+  if (orgIds.length === 0) return owners;
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select('id, organization_id, created_at')
+    .in('organization_id', orgIds)
+    .eq('role', 'admin')
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(error.message);
+  const firstAdmin = new Map<string, string>();
+  for (const row of data ?? []) {
+    if (row.organization_id && !firstAdmin.has(row.organization_id)) {
+      firstAdmin.set(row.organization_id, row.id);
+    }
+  }
+  const emails = await readMemberEmails([...firstAdmin.values()]);
+  for (const [orgId, userId] of firstAdmin) {
+    const email = emails.get(userId);
+    if (email) owners.set(orgId, email);
+  }
+  return owners;
+}
+
+/** The brands each organization's plan counts: every one but the demo brand (00380). */
+async function brandCounts(orgIds: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (orgIds.length === 0) return counts;
+  const { data, error } = await supabaseAdmin
+    .from('brands')
+    .select('organization_id')
+    .in('organization_id', orgIds)
+    .eq('is_demo', false);
+  if (error) throw new Error(error.message);
+  for (const row of data ?? []) {
+    counts.set(row.organization_id, (counts.get(row.organization_id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/** The organization ids a query names: by id, Stripe customer, a person's e-mail or name. */
+async function matchingRows(query: AccountQuery): Promise<AccountRow[]> {
+  let ids: string[] | null = null;
+  if (query.kind === 'email') {
+    const { data, error } = await supabaseAdmin.rpc('staff_organizations_by_email', {
+      p_email: query.value,
+    });
+    if (error) throw new Error(error.message);
+    ids = (data ?? []) as string[];
+    if (ids.length === 0) return [];
+  }
+  let select = supabaseAdmin.from('organizations').select(ACCOUNT_COLUMNS);
+  if (query.kind === 'id') select = select.eq('id', query.value);
+  else if (query.kind === 'customer') select = select.eq('stripe_customer_id', query.value);
+  else if (ids) select = select.in('id', ids);
+  else select = select.ilike('name', `%${escapeLike(query.value)}%`);
+  const { data, error } = await select.order('name').limit(ACCOUNT_SEARCH_LIMIT);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as AccountRow[];
+}
+
+/** The accounts a search finds, at most ACCOUNT_SEARCH_LIMIT, by name. */
+export async function searchAccounts(raw: string | null | undefined): Promise<AccountSummary[]> {
+  const query = parseAccountQuery(raw);
+  if (!query) return [];
+  const rows = await matchingRows(query);
+  const ids = rows.map((row) => row.id);
+  const [owners, brands] = await Promise.all([ownerEmails(ids), brandCounts(ids)]);
+  return rows.map((row) => summaryOf(row, owners.get(row.id) ?? null, brands.get(row.id) ?? 0));
+}
+
+/** One account in full; null when there is none with this id. */
+export async function loadAccount(id: string): Promise<AccountDetail | null> {
+  if (!isUuid(id)) return null;
+  const { data, error } = await supabaseAdmin
+    .from('organizations')
+    .select(ACCOUNT_COLUMNS)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  const row = data as unknown as AccountRow;
+  const [owners, brands, members, prompts] = await Promise.all([
+    ownerEmails([row.id]),
+    brandCounts([row.id]),
+    supabaseAdmin
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('organization_id', row.id),
+    getOrgLocationUsage(
+      supabaseAdmin as unknown as Parameters<typeof getOrgLocationUsage>[0],
+      row.id,
+    ),
+  ]);
+  if (members.error) throw new Error(members.error.message);
+  const limits = usagePlanFromOrgRow(row).plan.limits;
+  return {
+    ...summaryOf(row, owners.get(row.id) ?? null, brands.get(row.id) ?? 0),
+    memberCount: members.count ?? 0,
+    promptsUsed: prompts.total,
+    promptLimit: limits.maxPrompts,
+    limits,
+  };
+}
+
+/** The staff's latest changes to an account, newest first. */
+export async function loadStaffChanges(organizationId: string): Promise<StaffChange[]> {
+  const { data, error } = await supabaseAdmin
+    .from('staff_account_changes')
+    .select('id, staff_email, action, details, created_at')
+    .eq('organization_id', organizationId)
+    .order('created_at', { ascending: false })
+    .limit(STAFF_CHANGES_LIMIT);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    staffEmail: row.staff_email,
+    action: row.action as StaffChange['action'],
+    details: (row.details ?? {}) as StaffChange['details'],
+    createdAt: row.created_at,
+  }));
+}

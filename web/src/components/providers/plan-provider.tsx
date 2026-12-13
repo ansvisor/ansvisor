@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import { PLANS, type PlanId } from '@/config/plans';
+import type { ContractPlanId } from '@/lib/agency-plans';
 import type { PlanEnd } from '@/lib/billing/tracking-stopped';
 import { effectivePlanIdForBrand, isDemoSelected } from '@/lib/demo/demo-brand';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -50,6 +51,12 @@ interface PlanContextValue {
   /** The workspace's name, as the account menu says it; null where it isn't read. */
   workspaceName: string | null;
   /**
+   * The organization's agency contract plan (00618, lib/agency-plans.ts),
+   * which Billing and the account menu name instead of Enterprise; null
+   * otherwise, and self-hosted.
+   */
+  contractPlan: ContractPlanId | null;
+  /**
    * Whether the trial runs without a card (00582): its smaller limits, and
    * the band that offers to start the plan. False self-hosted.
    */
@@ -75,6 +82,7 @@ const PlanContext = createContext<PlanContextValue>({
   planEndsAt: null,
   trialEndsAt: null,
   workspaceName: null,
+  contractPlan: null,
   noCardTrial: false,
   trialCardSaved: false,
   planEnd: null,
@@ -89,6 +97,7 @@ export function PlanProvider({
   planEndsAt = null,
   trialEndsAt = null,
   workspaceName = null,
+  contractPlan = null,
   noCardTrial = false,
   trialCardSaved = false,
   planEnd = null,
@@ -102,6 +111,7 @@ export function PlanProvider({
   planEndsAt?: string | null;
   trialEndsAt?: string | null;
   workspaceName?: string | null;
+  contractPlan?: ContractPlanId | null;
   noCardTrial?: boolean;
   trialCardSaved?: boolean;
   planEnd?: PlanEnd | null;
@@ -131,6 +141,7 @@ export function PlanProvider({
         planEndsAt: isCloud ? planEndsAt : null,
         trialEndsAt: isCloud ? trialEndsAt : null,
         workspaceName,
+        contractPlan: isCloud && effectivePlan === 'enterprise' ? contractPlan : null,
         noCardTrial: isCloud && noCardTrial,
         trialCardSaved: isCloud && noCardTrial && trialCardSaved,
         planEnd: isCloud && !subscriptionActive ? planEnd : null,

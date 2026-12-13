@@ -256,8 +256,12 @@ export function planCardOf(facts: PlanFacts): PlanCard | null {
   const all: PlanChip[] = [
     { key: 'platforms', count: limits.maxPlatforms, locked: null },
     { key: 'fullAuto', locked: facts.fullAuto ? null : 'growth' },
-    // Own AI keys are Enterprise's only (CHAT-16 item 19, lib/chat/key.ts).
-    { key: 'ownKeys', locked: facts.planId === 'enterprise' ? null : 'enterprise' },
+    // Own AI keys are Enterprise's only (CHAT-16 item 19, lib/chat/key.ts),
+    // never an agency contract plan's (00618).
+    {
+      key: 'ownKeys',
+      locked: facts.planId === 'enterprise' && !facts.contractPlan ? null : 'enterprise',
+    },
     { key: 'mcp', access: mcpAccess, locked: growthLock },
     { key: 'openPr', locked: growthLock },
     { key: 'claude', locked: tracksClaude(limits) ? null : 'enterprise' },

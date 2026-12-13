@@ -1,3 +1,5 @@
+import type { ContractPlanId } from '@/lib/agency-plans';
+
 export const FEATURES = [
   'basic_insights',
   'advanced_analytics',
@@ -158,6 +160,12 @@ export interface Plan {
    * runs, with NO_CARD_TRIAL's smaller limits (applyNoCardTrial).
    */
   noCardTrial?: boolean;
+  /**
+   * An agency contract plan (00618, lib/agency-plans.ts): set on a
+   * workspace's Enterprise plan while its row names one. Its limits are
+   * already the preset's (plan_overrides).
+   */
+  contractPlan?: ContractPlanId;
 }
 
 /** GB of Files a workspace keeps in its free trial, whatever its plan (STORAGE-COSTS.md). */

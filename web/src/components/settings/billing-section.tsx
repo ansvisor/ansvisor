@@ -101,7 +101,8 @@ export function BillingSection() {
   // Whether the workspace ever had a Stripe subscription, from the layout.
   const { neverSubscribed } = useDemoBrand();
   // The organization's own plan: the demo brand's Growth is only how it is shown.
-  const { ownPlanId: contextPlanId } = usePlanContext();
+  const { ownPlanId: contextPlanId, contractPlan } = usePlanContext();
+  const tContract = useTranslations('contractPlans');
   const [subscription, setSubscription] = useState<SubscriptionData | null>(null);
   // For a new subscription's Checkout, once the old one has ended.
   const [organizationId, setOrganizationId] = useState<string | null>(null);
@@ -282,7 +283,12 @@ export function BillingSection() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xl font-semibold">{plan.name}</span>
+              <span className="text-xl font-semibold">
+                {/* An agency contract plan (00618) is named, not Enterprise. */}
+                {contractPlan && subscription.planId === 'enterprise'
+                  ? tContract(contractPlan)
+                  : plan.name}
+              </span>
               <Badge variant={statusVariant(subscription.status)}>
                 {statusLabel(subscription.status, t)}
               </Badge>

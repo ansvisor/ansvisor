@@ -7,6 +7,7 @@ import trMessages from '../../../messages/tr.json';
 import { mergeMessages, type Messages } from '@/i18n/messages';
 import { toast } from 'sonner';
 import { RoleProvider } from '@/components/providers/role-provider';
+import { PlanProvider } from '@/components/providers/plan-provider';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import type { TeamRole } from '@/components/providers/role-provider';
 import { sendCancelFeedback } from '@/lib/actions/cancel-feedback';
@@ -48,6 +49,7 @@ async function render(
     chatAgentic = false,
     addOns,
     locale = 'en',
+    contractPlan = null,
   }: {
     status?: string;
     interval?: string;
@@ -60,6 +62,8 @@ async function render(
     addOns?: { prompts: number; brands: number };
     /** The interface language: Turkish over English, as the app loads it. */
     locale?: 'en' | 'tr';
+    /** An agency contract plan on the workspace (00618). */
+    contractPlan?: 'agency_10' | 'agency_25' | null;
   } = {},
 ) {
   await act(async () => {
@@ -72,20 +76,25 @@ async function render(
       >
         <ChatAgenticProvider enabled={chatAgentic}>
           <RoleProvider role={role}>
-            <PlanSwitcher
-              subscription={{
-                planId,
-                status,
-                currentPeriodEnd: null,
-                cancelAtPeriodEnd,
-                priceAmount: 49,
-                interval,
-                addOns,
-              }}
-              onUpdate={onUpdate}
-              organizationId="org1"
-              trialOffered={trialOffered}
-            />
+            <PlanProvider
+              planId={planId === 'enterprise' ? 'enterprise' : 'growth'}
+              contractPlan={contractPlan}
+            >
+              <PlanSwitcher
+                subscription={{
+                  planId,
+                  status,
+                  currentPeriodEnd: null,
+                  cancelAtPeriodEnd,
+                  priceAmount: 49,
+                  interval,
+                  addOns,
+                }}
+                onUpdate={onUpdate}
+                organizationId="org1"
+                trialOffered={trialOffered}
+              />
+            </PlanProvider>
           </RoleProvider>
         </ChatAgenticProvider>
       </NextIntlClientProvider>,
@@ -990,6 +999,20 @@ describe('a plan under contract (Enterprise)', () => {
     expect(container.querySelector('[data-slot="plan-managed"]')).not.toBeNull();
     expect(container.textContent).not.toContain('Only admins can buy or change the plan.');
     expect(container.querySelector('[data-slot="contact-to-cancel"]')).toBeNull();
+  });
+
+  it('names an agency contract plan as managed by contract, not the custom card (00618)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    try {
+      await render('enterprise', { contractPlan: 'agency_25' });
+      expect(container.querySelector('[data-slot="plan-managed"]')?.textContent).toContain(
+        'Your Agency 25 plan is managed by contract. To change it, contact us.',
+      );
+      expect(cardText().Custom).not.toContain('Your plan');
+      expect(changeButtons()).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('treats any plan the app doesn’t sell as a contract, never as an upgrade to everything', async () => {

@@ -7586,11 +7586,13 @@ export type Database = {
           add_on_brands: number
           add_on_prompts: number
           add_on_slots: Json
+          agency_plans: boolean
           anthropic_api_key_encrypted: string | null
           anthropic_api_key_last4: string | null
           anthropic_api_key_set_at: string | null
           anthropic_api_key_set_by: string | null
           cancel_at_period_end: boolean
+          contract_plan: string | null
           created_at: string
           id: string
           legacy_key_grandfathered: boolean
@@ -7614,11 +7616,13 @@ export type Database = {
           add_on_brands?: number
           add_on_prompts?: number
           add_on_slots?: Json
+          agency_plans?: boolean
           anthropic_api_key_encrypted?: string | null
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
           cancel_at_period_end?: boolean
+          contract_plan?: string | null
           created_at?: string
           id?: string
           legacy_key_grandfathered?: boolean
@@ -7642,11 +7646,13 @@ export type Database = {
           add_on_brands?: number
           add_on_prompts?: number
           add_on_slots?: Json
+          agency_plans?: boolean
           anthropic_api_key_encrypted?: string | null
           anthropic_api_key_last4?: string | null
           anthropic_api_key_set_at?: string | null
           anthropic_api_key_set_by?: string | null
           cancel_at_period_end?: boolean
+          contract_plan?: string | null
           created_at?: string
           id?: string
           legacy_key_grandfathered?: boolean
@@ -9120,6 +9126,41 @@ export type Database = {
             columns: ["brand_id"]
             isOneToOne: false
             referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_account_changes: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json
+          id: string
+          organization_id: string
+          staff_email: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json
+          id?: string
+          organization_id: string
+          staff_email: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          organization_id?: string
+          staff_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_account_changes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -11113,6 +11154,7 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: number
       }
+      staff_organizations_by_email: { Args: { p_email: string }; Returns: string[] }
       thank_you_page_counts: {
         Args: { p_brand_id: string; p_days?: number }
         Returns: {

@@ -1,0 +1,522 @@
+'use client';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { ArrowLeft, Info } from 'lucide-react';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
+import { PLANS, type PlanId, type PlanLimits } from '@/config/plans';
+import { Link, useRouter } from '@/i18n/navigation';
+import {
+  CONTRACT_PLAN_IDS,
+  contractPlanOverrides,
+  isContractPlanId,
+  type ContractPlanId,
+} from '@/lib/agency-plans';
+import {
+  assignContractPlan,
+  changeContractPlan,
+  removeContractPlan,
+  type StaffAccountResult,
+} from '@/lib/actions/staff-accounts';
+import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
+import type { AccountDetail, StaffChange } from '@/lib/staff-accounts';
+import { cn } from '@/lib/utils';
+import { AccountStatusBadge, usePlanName } from '../_account-status';
+import { StaffTitle } from '../_accounts-list';
+
+/** The limits the Now / After table compares, in the mockup's order. */
+const LIMIT_ROWS = [
+  ['brands', 'maxBrands'],
+  ['prompts', 'maxPrompts'],
+  ['platforms', 'maxPlatforms'],
+  ['aiUsage', 'improveMonthlyBudgetUsd'],
+  ['briefs', 'maxBriefGenerations'],
+  ['opportunities', 'maxOpportunitiesPerMonth'],
+  ['siteAudits', 'maxSiteAudits'],
+  ['volumeAnalyses', 'maxVolumeAnalyses'],
+  ['runNow', 'maxDailyOnDemand'],
+] as const satisfies readonly (readonly [string, keyof PlanLimits])[];
+
+/** AI usage as the billing cards say it: a multiple of Starter's allowance. */
+const aiMultiple = (usd: number) => Math.round(usd / PLANS.starter.limits.improveMonthlyBudgetUsd);
+
+type Pending = { mode: 'assign' | 'change'; preset: ContractPlanId } | { mode: 'remove' };
+
+/**
+ * One workspace on the staff's Accounts page (00618), as the approved
+ * mockup lays it out: Subscription and Agency plans side by side, the
+ * contract plan under them, the staff's changes at the bottom. Assigning,
+ * changing and removing a contract plan each ask for the account's name.
+ */
+export function AccountDetailView({
+  account,
+  changes,
+}: {
+  account: AccountDetail;
+  changes: StaffChange[];
+}) {
+  const t = useTranslations('staffAccounts');
+  const tContract = useTranslations('contractPlans');
+  const planName = usePlanName();
+  const router = useRouter();
+  const [preset, setPreset] = useState<ContractPlanId>(
+    account.contractPlan === 'agency_10' ? 'agency_25' : 'agency_10',
+  );
+  const [customerId, setCustomerId] = useState(account.stripeCustomerId ?? '');
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const count = (n: number) => (n < 0 ? t('unlimited') : formatNumber(n));
+  const limitValue = (key: (typeof LIMIT_ROWS)[number][1], value: number) =>
+    value < 0
+      ? t('unlimited')
+      : key === 'improveMonthlyBudgetUsd'
+        ? t('contract.aiUsageValue', { count: aiMultiple(value) })
+        : formatNumber(value);
+  const after = contractPlanOverrides(preset);
+  // The features a plan gives: an agency contract plan's are Growth's.
+  const nowFeatures = account.contractPlan ? PLANS.growth.name : PLANS[account.planId].name;
+  const since = changes.find(
+    (change) =>
+      change.action === 'contract_plan_assigned' || change.action === 'contract_plan_changed',
+  );
+  const otherPreset = CONTRACT_PLAN_IDS.find((id) => id !== account.contractPlan) ?? 'agency_25';
+
+  function open(next: Pending) {
+    setPending(next);
+    setTyped('');
+    setError(null);
+  }
+
+  async function confirm() {
+    if (!pending) return;
+    setBusy(true);
+    setError(null);
+    try {
+      let result: StaffAccountResult;
+      if (pending.mode === 'assign') {
+        result = await assignContractPlan(account.id, pending.preset, customerId.trim(), typed);
+      } else if (pending.mode === 'change') {
+        result = await changeContractPlan(account.id, pending.preset, typed);
+      } else {
+        result = await removeContractPlan(account.id, typed);
+      }
+      if (!result.ok) {
+        setError(t(`errors.${result.reason}`));
+        return;
+      }
+      toast.success(
+        pending.mode === 'remove'
+          ? t('done.removed')
+          : t(pending.mode === 'assign' ? 'done.assigned' : 'done.changed', {
+              plan: tContract(pending.preset),
+            }),
+      );
+      setPending(null);
+      router.refresh();
+    } catch (err) {
+      setError(t('errors.failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const statusDate = account.subscriptionEndsAt
+    ? account.cancelAtPeriodEnd
+      ? t('subscription.ends', { date: formatDate(account.subscriptionEndsAt) })
+      : account.status === 'trialing'
+        ? t('subscription.trialEnds', { date: formatDate(account.subscriptionEndsAt) })
+        : account.status === 'active'
+          ? t('subscription.renews', { date: formatDate(account.subscriptionEndsAt) })
+          : null
+    : null;
+
+  const nameTyped = typed.trim() !== '' && typed.trim() === account.name.trim();
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
+      <StaffTitle title={account.name}>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <Link
+            href="/dashboard/admin/accounts"
+            className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+            {t('back')}
+          </Link>
+          <span aria-hidden>·</span>
+          <span>
+            {account.ownerEmail
+              ? t('ownerLine', { email: account.ownerEmail, count: account.memberCount })
+              : t('noOwnerLine', { count: account.memberCount })}
+          </span>
+        </p>
+      </StaffTitle>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card data-slot="staff-subscription">
+          <CardHeader>
+            <CardTitle>{t('subscription.title')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-2 text-sm">
+              <dt className="text-muted-foreground">{t('subscription.plan')}</dt>
+              <dd>{planName(account.planId, account.contractPlan)}</dd>
+              <dt className="text-muted-foreground">{t('subscription.status')}</dt>
+              <dd className="flex flex-wrap items-center gap-2">
+                <AccountStatusBadge status={account.status} endsAt={account.subscriptionEndsAt} />
+                {statusDate && <span className="text-muted-foreground">{statusDate}</span>}
+              </dd>
+              <dt className="text-muted-foreground">{t('subscription.stripeCustomer')}</dt>
+              <dd className="flex flex-wrap items-center gap-2">
+                {account.stripeCustomerId ? (
+                  <>
+                    <span className="font-mono text-xs">{account.stripeCustomerId}</span>
+                    <a
+                      href={`https://dashboard.stripe.com/customers/${encodeURIComponent(account.stripeCustomerId)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm underline underline-offset-4"
+                    >
+                      {t('subscription.openInStripe')}
+                    </a>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">{t('none')}</span>
+                )}
+              </dd>
+              <dt className="text-muted-foreground">{t('subscription.usage')}</dt>
+              <dd className="tabular-nums">
+                {t('subscription.usageValue', {
+                  brands: formatNumber(account.brandsUsed),
+                  brandLimit: count(account.brandLimit),
+                  prompts: formatNumber(account.promptsUsed),
+                  promptLimit: count(account.promptLimit),
+                })}
+              </dd>
+            </dl>
+          </CardContent>
+        </Card>
+
+        <Card data-slot="staff-agency-plans">
+          <CardHeader>
+            <CardTitle>{t('agencyPlans.title')}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-start gap-3">
+              {/* Read-only until the agency cards come to Billing: no action writes it yet. */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={account.agencyPlans}
+                aria-label={t('agencyPlans.toggle')}
+                disabled
+                className={cn(
+                  'relative mt-0.5 h-[18px] w-[30px] shrink-0 cursor-not-allowed rounded-full opacity-60',
+                  account.agencyPlans ? 'bg-foreground' : 'bg-muted-foreground/40',
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute top-0.5 size-3.5 rounded-full bg-background',
+                    account.agencyPlans ? 'start-[14px]' : 'start-0.5',
+                  )}
+                />
+              </button>
+              <div>
+                <p className="text-sm font-medium">{t('agencyPlans.toggle')}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{t('agencyPlans.hint')}</p>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">{t('agencyPlans.later')}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card data-slot="staff-contract-plan">
+        <CardHeader>
+          <CardTitle className="flex flex-wrap items-center gap-2">
+            {t('contract.title')}
+            <span title={t('contract.info')} aria-label={t('contract.info')}>
+              <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+            </span>
+            {account.contractPlan && (
+              <Badge variant="default">{tContract(account.contractPlan)}</Badge>
+            )}
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">{t('contract.description')}</p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {account.handMadeEnterprise ? (
+            <p
+              data-slot="staff-hand-made"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+            >
+              {t('contract.handMade')}
+            </p>
+          ) : account.contractPlan ? (
+            <>
+              <dl className="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-2 text-sm">
+                {since && (
+                  <>
+                    <dt className="text-muted-foreground">{t('contract.since')}</dt>
+                    <dd>
+                      {t('contract.sinceValue', {
+                        date: formatDate(since.createdAt),
+                        email: since.staffEmail,
+                      })}
+                    </dd>
+                  </>
+                )}
+                <dt className="text-muted-foreground">{t('contract.stripeCustomer')}</dt>
+                <dd className="font-mono text-xs">{account.stripeCustomerId ?? t('none')}</dd>
+                <dt className="text-muted-foreground">{t('contract.limits')}</dt>
+                <dd>
+                  {t('contract.limitsValue', {
+                    brands: count(account.limits.maxBrands),
+                    prompts: count(account.limits.maxPrompts),
+                    ai: aiMultiple(account.limits.improveMonthlyBudgetUsd),
+                  })}
+                </dd>
+              </dl>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => open({ mode: 'change', preset: otherPreset })}
+                >
+                  {t('contract.changeTo', { plan: tContract(otherPreset) })}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => open({ mode: 'remove' })}>
+                  {t('contract.remove')}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-end gap-3">
+                <div
+                  role="radiogroup"
+                  aria-label={t('contract.presets')}
+                  className="inline-flex gap-1 rounded-lg bg-transparent p-0.5 dark:bg-muted/40"
+                >
+                  {CONTRACT_PLAN_IDS.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={preset === id}
+                      onClick={() => setPreset(id)}
+                      className={cn(
+                        'rounded-md px-3 py-1 text-sm transition-colors',
+                        preset === id ? SEGMENT_ON : SEGMENT_OFF,
+                      )}
+                    >
+                      {tContract(id)}
+                    </button>
+                  ))}
+                </div>
+                <div className="min-w-60 flex-1 space-y-1">
+                  <Label htmlFor="staff-stripe-customer" className="text-xs text-muted-foreground">
+                    {t('contract.stripeCustomer')}
+                    {account.stripeCustomerId &&
+                      customerId === account.stripeCustomerId &&
+                      ` · ${t('contract.prefilled')}`}
+                  </Label>
+                  <Input
+                    id="staff-stripe-customer"
+                    value={customerId}
+                    onChange={(event) => setCustomerId(event.target.value)}
+                    placeholder="cus_…"
+                    className="font-mono"
+                  />
+                </div>
+              </div>
+
+              <table className="w-full max-w-xl text-sm" data-slot="staff-limits">
+                <thead>
+                  <tr className="text-xs text-muted-foreground">
+                    <th className="py-1 text-start font-medium">{t('contract.limit')}</th>
+                    <th className="py-1 text-end font-medium">{t('contract.now')}</th>
+                    <th className="py-1 text-end font-medium">{t('contract.after')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {LIMIT_ROWS.map(([row, key]) => {
+                    const now = account.limits[key];
+                    const next = after[key];
+                    const up = next !== now && (now >= 0 ? next > now : false);
+                    return (
+                      <tr key={row} className="border-t">
+                        <td className="py-1.5">{t(`contract.rows.${row}`)}</td>
+                        <td className="py-1.5 text-end tabular-nums">{limitValue(key, now)}</td>
+                        <td
+                          className={cn(
+                            'py-1.5 text-end tabular-nums',
+                            up && 'font-semibold text-emerald-700 dark:text-emerald-400',
+                          )}
+                        >
+                          {limitValue(key, next)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="border-t">
+                    <td className="py-1.5">{t('contract.rows.features')}</td>
+                    <td className="py-1.5 text-end">{nowFeatures}</td>
+                    <td className="py-1.5 text-end">{PLANS.growth.name}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div className="flex justify-end">
+                <Button size="sm" onClick={() => open({ mode: 'assign', preset })}>
+                  {t('contract.assign', { plan: tContract(preset) })}
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card data-slot="staff-changes">
+        <CardHeader>
+          <CardTitle>{t('log.title')}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {changes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('log.empty')}</p>
+          ) : (
+            <ul className="divide-y text-sm">
+              {changes.map((change) => (
+                <li
+                  key={change.id}
+                  className="grid gap-1 py-2 sm:grid-cols-[9rem_14rem_1fr] sm:gap-3"
+                >
+                  <span className="text-muted-foreground">{formatDateTime(change.createdAt)}</span>
+                  <span className="truncate">{change.staffEmail}</span>
+                  <span>
+                    <ChangeLine change={change} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={pending != null} onOpenChange={(next) => !next && !busy && setPending(null)}>
+        {pending && (
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {pending.mode === 'remove'
+                  ? t('confirm.removeTitle', { name: account.name })
+                  : pending.mode === 'assign'
+                    ? t('confirm.assignTitle', {
+                        plan: tContract(pending.preset),
+                        name: account.name,
+                      })
+                    : t('confirm.changeTitle', {
+                        plan: tContract(pending.preset),
+                        name: account.name,
+                      })}
+              </DialogTitle>
+              <DialogDescription>
+                {pending.mode === 'remove'
+                  ? t('confirm.removeBody')
+                  : pending.mode === 'assign'
+                    ? t('confirm.assignBody', {
+                        plan: tContract(pending.preset),
+                        customer: customerId.trim() || t('none'),
+                      })
+                    : t('confirm.changeBody', { plan: tContract(pending.preset) })}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-1.5">
+              <Label htmlFor="staff-confirm-name" className="text-sm text-muted-foreground">
+                {t('confirm.typeName')}
+              </Label>
+              <Input
+                id="staff-confirm-name"
+                value={typed}
+                onChange={(event) => setTyped(event.target.value)}
+                placeholder={account.name}
+                aria-label={t('confirm.nameLabel')}
+                autoComplete="off"
+              />
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" disabled={busy} onClick={() => setPending(null)}>
+                {t('confirm.cancel')}
+              </Button>
+              <Button
+                variant={pending.mode === 'remove' ? 'destructive' : 'default'}
+                disabled={!nameTyped || busy}
+                onClick={() => void confirm()}
+              >
+                {busy
+                  ? t('confirm.working')
+                  : t(
+                      pending.mode === 'assign'
+                        ? 'confirm.assign'
+                        : pending.mode === 'change'
+                          ? 'confirm.change'
+                          : 'confirm.remove',
+                    )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
+    </div>
+  );
+}
+
+/** One line of the staff's log, from the change's before and after. */
+function ChangeLine({ change }: { change: StaffChange }) {
+  const t = useTranslations('staffAccounts.log');
+  const tContract = useTranslations('contractPlans');
+  const { before = {}, after = {} } = change.details;
+  const contractName = (value: unknown) =>
+    isContractPlanId(value) ? tContract(value) : String(value ?? '—');
+  const planName = (value: unknown) =>
+    typeof value === 'string' && value in PLANS
+      ? PLANS[value as PlanId].name
+      : String(value ?? '—');
+  if (change.action === 'contract_plan_assigned') {
+    return t('assigned', {
+      plan: contractName(after.contract_plan),
+      customer: String(after.stripe_customer_id ?? '—'),
+    });
+  }
+  if (change.action === 'contract_plan_changed') {
+    return t('changed', {
+      from: contractName(before.contract_plan),
+      to: contractName(after.contract_plan),
+    });
+  }
+  return t('removed', { from: contractName(before.contract_plan), to: planName(after.plan) });
+}
