@@ -41,7 +41,9 @@ router.post('/analyze', requireFeature('prompt_volumes'), async (req, res) => {
   try {
     const { remaining, orgId } = await enforceVolumeQuota(req.user.id);
 
-    const { promptId, promptText, locationCode, languageCode, model, force } = req.body;
+    // No `model` from the request: the analysis isn't on the workspace's AI
+    // budget (only its count is), so the server's default model runs.
+    const { promptId, promptText, locationCode, languageCode, force } = req.body;
 
     if (!promptId || !promptText) {
       return res.status(400).json({ error: 'promptId and promptText are required' });
@@ -86,7 +88,7 @@ router.post('/analyze', requireFeature('prompt_volumes'), async (req, res) => {
     }
 
     if (!keywords) {
-      const aiModel = resolveModel(model);
+      const aiModel = resolveModel();
       const intentResult = await extractIntentKeywords(promptText, aiModel);
       intent = intentResult.intent;
       keywords = intentResult.keywords;

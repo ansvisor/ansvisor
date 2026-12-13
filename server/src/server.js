@@ -603,11 +603,9 @@ app.post('/api/internal/content/:id/brief', async (req, res) => {
     if (await isDemoBrandRow('content_opportunities', id)) {
       return res.status(402).json(DEMO_BRAND);
     }
-    const { force, model } = req.body || {};
-    const result = await generateBriefForOpportunity(id, {
-      force: Boolean(force),
-      model,
-    });
+    // The server's default model, never one from the request (routes/content.js).
+    const { force } = req.body || {};
+    const result = await generateBriefForOpportunity(id, { force: Boolean(force) });
     return res.json({
       success: true,
       brief: result.brief,

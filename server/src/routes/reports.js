@@ -64,7 +64,9 @@ const TEMPLATE_FLAVOR = {
 
 router.post('/summary', async (req, res) => {
   const userId = req.user?.id;
-  const { brandId, snapshot, dateFrom, dateTo, template, model } = req.body || {};
+  // No `model` from the request: the summary isn't on the workspace's AI budget,
+  // so the server's default model writes it, whatever a caller sends.
+  const { brandId, snapshot, dateFrom, dateTo, template } = req.body || {};
 
   if (!brandId || !snapshot || typeof snapshot !== 'object') {
     return res.status(400).json({ success: false, message: 'brandId and snapshot are required' });
@@ -90,7 +92,7 @@ Write the executive summary.`;
 
     const flavor = TEMPLATE_FLAVOR[template] || '';
     const { text: summary } = await generateText({
-      model: resolveModel(model),
+      model: resolveModel(),
       system: flavor ? `${SUMMARY_SYSTEM_PROMPT}\n\n${flavor}` : SUMMARY_SYSTEM_PROMPT,
       prompt: userPrompt,
     });
