@@ -476,6 +476,7 @@
       "pauseBrands": "É necessário um plano para pausar uma marca",
       "resumeBrands": "É necessário um plano para retomar uma marca",
       "changeConversions": "É necessário um plano para alterar o rastreamento de conversões",
+      "testConversions": "É necessário um plano para testar o rastreamento de conversões",
       "changeContentRules": "É necessário um plano para alterar as regras de conteúdo",
       "reviewBrandFacts": "É necessário um plano para revisar os fatos da marca",
       "readBrandFacts": "Ler os fatos da marca novamente requer um plano",
@@ -16321,7 +16322,8 @@
         "order": "Pedido",
         "form": "Formulário",
         "deal": "Negócio",
-        "ga_day": "Dia do Google Analytics"
+        "ga_day": "Dia do Google Analytics",
+        "ga_key": "Eventos principais do Google Analytics"
       },
       "ledgerStatuses": {
         "won": "Ganho",
@@ -16903,6 +16905,7 @@
         "revenueMore": "<b>{amount}</b> em receita, mais {count, plural, one {# outra moeda} other {# outras moedas}}",
         "change": "<b>{change}</b> em relação ao período anterior",
         "forms": "<b>{count, plural, one {# formulário enviado} other {# formulários enviados}}</b>",
+        "keyEvents": "<b>{count, plural, one {# evento principal} other {# eventos principais}}</b> no Google Analytics",
         "won": "<b>{count, plural, one {# negócio ganho} other {# negócios ganhos}}</b>",
         "wonMoney": "<b>{count, plural, one {# negócio ganho} other {# negócios ganhos}}</b> ({amount})",
         "topPage": "Mais receita a partir de <b>{page}</b>",
@@ -16913,10 +16916,11 @@
         "ordersTip": "Pedidos e reservas atribuídos ao assistente de IA que enviou o visitante primeiro, do snippet de rastreamento e do pixel da Shopify, cada moeda separada. Quando não contaram nenhum pedido com valor, as compras de sessões de IA do Google Analytics no lugar, na moeda da propriedade.",
         "ordersCount": "{count, plural, one {# pedido} other {# pedidos}}",
         "purchasesCount": "{count, plural, one {# compra} other {# compras}}",
+        "keyEventsCount": "{count, plural, one {# evento principal do Google Analytics} other {# eventos principais do Google Analytics}}",
         "alsoIn": "também {amounts}",
         "noOrders": "Nenhum pedido neste período",
         "forms": "Formulários",
-        "formsTip": "Cadastros, pedidos de demonstração, newsletter e outros formulários enviados por visitantes que vieram de um assistente de IA, contados pelo snippet de rastreamento. A variação é em relação ao período anterior.",
+        "formsTip": "Cadastros, pedidos de demonstração, newsletter e outros formulários enviados por visitantes que vieram de um assistente de IA, contados pelo snippet de rastreamento. Quando ele não contou nenhuma conversão no período, os eventos principais de sessões de IA do Google Analytics no lugar, sem as compras. A variação é em relação ao período anterior.",
         "noForms": "Nenhum formulário neste período",
         "deals": "Negócios de vendas",
         "dealsTip": "Negócios do HubSpot de contatos que vieram primeiro de uma resposta de IA: os ganhos pela data de fechamento, os abertos criados no período e ainda abertos. Nunca somados aos pedidos.",
@@ -16949,7 +16953,7 @@
       },
       "table": {
         "title": "Livro",
-        "info": "Pedidos e formulários vêm do snippet de rastreamento e do pixel da Shopify; negócios, do HubSpot. Um pedido conta uma vez: as compras do Google Analytics aparecem, por dia e plataforma de IA, só quando o snippet não contou nenhum pedido com valor no período. Moedas nunca são somadas, nem pedidos com negócios. Mudança: a última mudança publicada na página antes do registro.",
+        "info": "Pedidos e formulários vêm do snippet de rastreamento e do pixel da Shopify; negócios, do HubSpot. Um pedido conta uma vez: as compras do Google Analytics aparecem, por dia e plataforma de IA, só quando o snippet não contou nenhum pedido com valor no período, e seus outros eventos principais só quando ele não contou nenhuma conversão. Moedas nunca são somadas, nem pedidos com negócios. Mudança: a última mudança publicada na página antes do registro.",
         "search": "Pesquisar páginas ou registros",
         "allSources": "Todas as fontes de IA",
         "kinds": {
@@ -16973,6 +16977,7 @@
           "form": "Formulário · {name}",
           "deal": "Negócio · {status, select, won {ganho} open {aberto} lost {perdido} other {desconhecido}}",
           "gaDay": "GA4 · {count, plural, one {# compra} other {# compras}}",
+          "gaKeys": "GA4 · {count, plural, one {# evento principal} other {# eventos principais}}",
           "goals": {
             "signup": "cadastro",
             "demo": "pedido de demonstração",
@@ -16993,8 +16998,8 @@
         "conversionsOff": "As conversões de visitas de IA estão desativadas: ative-as para contar pedidos e formulários.",
         "turnOn": "Ativar nas configurações da marca",
         "askManager": "Administradores e gerentes as ativam nas configurações da marca.",
-        "gaOn": "O Google Analytics está conectado: suas compras de sessões de IA aparecem por dia quando o snippet de rastreamento não conta nenhum pedido com valor.",
-        "gaOff": "O Google Analytics não está pronto para esta marca: suas compras de sessões de IA aparecerão quando estiver.",
+        "gaOn": "O Google Analytics está conectado: suas compras de sessões de IA aparecem por dia quando o snippet de rastreamento não conta nenhum pedido com valor, e seus outros eventos principais quando ele não conta nenhuma conversão.",
+        "gaOff": "O Google Analytics não está pronto para esta marca: suas compras e eventos principais de sessões de IA aparecerão quando estiver.",
         "hubspotOn": "O HubSpot está conectado: negócios de visitantes de IA aparecem conforme são criados e ganhos.",
         "hubspotOff": "O HubSpot não está conectado: negócios de visitantes de IA aparecerão quando estiver.",
         "hubspotLocked": "Os negócios do HubSpot estão incluídos no {plan}.",
@@ -23943,6 +23948,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Status do rastreamento de conversões",
+          "checking": "Verificando…",
+          "failed": "Não foi possível verificar. A verificação será refeita quando você voltar a esta aba.",
+          "tag": "Tag no seu site",
+          "tagSeen": "Nova tag detectada · {when}",
+          "tagNotSeen": "Ainda não detectada. Coloque a tag abaixo em todas as páginas do seu site, no lugar da atual, e depois faça um teste.",
+          "last": "Última conversão",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · via {source}",
+          "noConversion": "Nenhuma de uma visita de IA ainda.",
+          "count": "Últimos 30 dias: {count, number}",
+          "test": "Teste",
+          "testReceived": "Conversão de teste recebida · {when} · <b>{goal}</b> · <page>{path}</page> · não contabilizada",
+          "testHelp": "Abra seu site com Testar, envie um formulário ou chegue à sua página de agradecimento e depois volte aqui.",
+          "testButton": "Testar",
+          "testButtonLabel": "Testar: abre seu site em uma nova aba",
+          "noDomain": "Adicione seu site em Domínios para testá-lo.",
+          "goals": {
+            "signup": "Cadastro",
+            "demo": "Formulário de demonstração",
+            "order": "Pedido",
+            "booking": "Reserva",
+            "newsletter": "Newsletter",
+            "custom": "Conversão"
+          }
+        },
         "title": "Conversões de visitas de IA",
         "description": "Acompanhe os visitantes vindos de assistentes de IA até um cadastro, formulário de demonstração ou pedido, para que o Editor de Conteúdo mostre a receita de cada página.",
         "label": "Rastrear conversões de visitas de IA",

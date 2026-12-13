@@ -1294,7 +1294,6 @@
       "keywords": [
         "conversions",
         "ai visit conversions",
-        "no-code conversions",
         "signups from ai",
         "consent",
         "shopify pixel",
@@ -1303,7 +1302,11 @@
         "which pages bring customers",
         "revenue ledger",
         "ai orders",
-        "thank-you survey"
+        "ga4 key events",
+        "thank-you survey",
+        "test conversions",
+        "conversion tag status",
+        "no-code conversions"
       ],
       "synonyms": [
         "track leads from chatgpt",
@@ -1312,8 +1315,11 @@
         "first touch",
         "list of orders from ai",
         "which change brought revenue",
+        "key events from ai in the ledger",
         "how did you hear about us",
-        "post-purchase survey"
+        "post-purchase survey",
+        "is my conversion tracking working",
+        "test my tag"
       ],
       "plan": "all",
       "updated": "2026-12-13",
@@ -1339,16 +1345,24 @@
           "text": "- A form with an email field counts as a signup on its own, once per page load. Contact and newsletter forms count too, unless you give them their own goal. Login forms don't count, and nothing typed in a form is sent.\n- Anything else, such as a thank-you page or a purchase, needs a conversion call from your site's own code.\n- On Shopify, orders come from a Customer events pixel. Copy it under **Shopify store** on the brand's **Tracking** tab in **Settings › Brands** and add it in Shopify admin as a custom pixel."
         },
         {
+          "heading": "Check that it works",
+          "text": "With conversions on, three lines at the top of **Conversions from AI visits** say whether they work:\n\n- **Tag on your site**: when Ansvisor last heard from the tag with conversions. **Not seen yet** means your pages may still have the old tag: replace it, then run a test.\n- **Last conversion**: the latest one from an AI visit, with its goal, page and AI assistant, and how many came in the last 30 days.\n- **Test**: **Test** opens your site in a new tab as if an AI assistant had sent you. Send a form or open your thank-you page there, then come back: the test conversion shows for 24 hours.\n\nA test is never counted as a visit or a conversion. Consent works as usual, so agree on your cookie banner first. Shopify pixel orders can't be tested this way."
+        },
+        {
           "heading": "Where you see the results",
           "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.\n\nEvery order, form and deal is listed on the **Revenue ledger** tab."
         },
         {
           "heading": "The Revenue ledger",
-          "text": "The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:\n\n- A sentence that sums it up, with **Ask why in Chat**.\n- **AI orders**, each currency on its own; **Forms**, by type; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.\n- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.\n- The ledger: every order, form and deal, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.\n\nFilter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.\n\n**Where AI visitors convert** and the AI-sourced pipeline stay below it."
+          "text": "The **Revenue ledger** tab of **AI Traffic** opens with what AI visitors brought in the range, on every plan:\n\n- A sentence that sums it up, with **Ask why in Chat**.\n- **AI orders**, each currency on its own; **Forms**, by type, or Google Analytics key events; and **Sales deals** from HubSpot, which need the Growth plan or above and HubSpot connected.\n- A strip from your AI visibility score to AI visits, orders and forms, and order revenue.\n- The ledger: every record, newest first, with its AI source, landing page, amount and source. **Change** shows the last change shipped on that page before it, with its action and its proof: **Proven**, **Measuring** or **No meaningful change**.\n\nFilter it by kind and AI source, or search it. Its Excel and CSV buttons export every record, and so does the page's **Export**.\n\n**Where AI visitors convert** and the AI-sourced pipeline stay below it."
         },
         {
           "heading": "How the ledger counts",
-          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.\n- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot."
+          "text": "- Currencies are never added together, and orders are never added to deals.\n- An order is counted once. Google Analytics' purchases from AI sessions appear, one row per day and AI platform, only when the tracking snippet and the Shopify pixel counted no order with a value in the range.\n- A form is counted once too: Google Analytics' key events appear only when the snippet and the pixel counted no conversion at all in the range.\n- Open deals' amounts are gray: they aren't revenue yet.\n- The list holds the newest 500 records; the counts cover them all. Choose a shorter range to see older ones.\n- With nothing in the range, the tab says what each source needs: conversions turned on, Google Analytics connected, or HubSpot."
+        },
+        {
+          "heading": "Google Analytics key events in the ledger",
+          "text": "With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.\n\nThey're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them."
         },
         {
           "heading": "Thank-you survey",

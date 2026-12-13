@@ -476,6 +476,7 @@
       "pauseBrands": "Das Pausieren einer Marke erfordert einen Plan",
       "resumeBrands": "Das Fortsetzen einer Marke erfordert einen Plan",
       "changeConversions": "Das Ändern des Conversion-Trackings erfordert einen Plan",
+      "testConversions": "Das Testen des Conversion-Trackings erfordert einen Plan",
       "changeContentRules": "Das Ändern von Inhaltsregeln erfordert einen Plan",
       "reviewBrandFacts": "Das Überprüfen von Markenfakten erfordert einen Plan",
       "readBrandFacts": "Erneutes Einlesen der Brand Facts erfordert ein kostenpflichtiges Abo",
@@ -16326,7 +16327,8 @@
         "order": "Bestellung",
         "form": "Formular",
         "deal": "Deal",
-        "ga_day": "Google-Analytics-Tag"
+        "ga_day": "Google-Analytics-Tag",
+        "ga_key": "Google-Analytics-Schlüsselereignisse"
       },
       "ledgerStatuses": {
         "won": "Gewonnen",
@@ -16908,6 +16910,7 @@
         "revenueMore": "<b>{amount}</b> Umsatz, dazu {count, plural, one {# weitere Währung} other {# weitere Währungen}}",
         "change": "<b>{change}</b> gegenüber dem Zeitraum davor",
         "forms": "<b>{count, plural, one {# Formular} other {# Formulare}}</b> gesendet",
+        "keyEvents": "<b>{count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b>",
         "wonMoney": "<b>{count, plural, one {# Deal} other {# Deals}} gewonnen</b> ({amount})",
         "topPage": "Höchster Umsatz über <b>{page}</b>",
@@ -16918,10 +16921,11 @@
         "ordersTip": "Bestellungen und Buchungen, die dem KI-Assistenten zugeordnet sind, der den Besucher zuerst geschickt hat, aus dem Tracking-Snippet und dem Shopify-Pixel, jede Währung für sich. Haben sie keine Bestellung mit Wert gezählt, stattdessen die Käufe aus KI-Sitzungen in Google Analytics, in der Währung der Property.",
         "ordersCount": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
         "purchasesCount": "{count, plural, one {# Kauf} other {# Käufe}}",
+        "keyEventsCount": "{count, plural, one {# Schlüsselereignis aus Google Analytics} other {# Schlüsselereignisse aus Google Analytics}}",
         "alsoIn": "außerdem {amounts}",
         "noOrders": "Keine Bestellungen in diesem Zeitraum",
         "forms": "Formulare",
-        "formsTip": "Anmeldungen, Demo-Anfragen, Newsletter und andere Formulare von Besuchern, die von einem KI-Assistenten kamen, gezählt vom Tracking-Snippet. Die Veränderung bezieht sich auf den Zeitraum davor.",
+        "formsTip": "Anmeldungen, Demo-Anfragen, Newsletter und andere Formulare von Besuchern, die von einem KI-Assistenten kamen, gezählt vom Tracking-Snippet. Hat es im Zeitraum keine Conversion gezählt, stattdessen die Schlüsselereignisse aus KI-Sitzungen in Google Analytics, ohne Käufe. Die Veränderung bezieht sich auf den Zeitraum davor.",
         "noForms": "Keine Formulare in diesem Zeitraum",
         "deals": "Vertriebs-Deals",
         "dealsTip": "HubSpot-Deals von Kontakten, die zuerst über eine KI-Antwort kamen: gewonnene nach Abschlussdatum, offene, die im Zeitraum erstellt wurden und noch offen sind. Nie zu den Bestellungen addiert.",
@@ -16954,7 +16958,7 @@
       },
       "table": {
         "title": "Buch",
-        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag und KI-Plattform, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
+        "info": "Bestellungen und Formulare stammen aus dem Tracking-Snippet und dem Shopify-Pixel, Deals aus HubSpot. Eine Bestellung zählt einmal: Käufe aus Google Analytics erscheinen, nach Tag und KI-Plattform, nur wenn das Snippet im Zeitraum keine Bestellung mit Wert gezählt hat, die übrigen Schlüsselereignisse nur, wenn es gar keine Conversion gezählt hat. Währungen werden nie addiert, Bestellungen nie zu Deals. Änderung: die letzte Änderung, die vor dem Eintrag auf der Seite live ging.",
         "search": "Seiten oder Einträge suchen",
         "allSources": "Alle KI-Quellen",
         "kinds": {
@@ -16978,6 +16982,7 @@
           "form": "Formular · {name}",
           "deal": "Deal · {status, select, won {gewonnen} open {offen} lost {verloren} other {unbekannt}}",
           "gaDay": "GA4 · {count, plural, one {# Kauf} other {# Käufe}}",
+          "gaKeys": "GA4 · {count, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
           "goals": {
             "signup": "Anmeldung",
             "demo": "Demo-Anfrage",
@@ -16998,8 +17003,8 @@
         "conversionsOff": "Conversions aus KI-Besuchen sind deaktiviert: Aktivieren Sie sie, um Bestellungen und Formulare zu zählen.",
         "turnOn": "In den Markeneinstellungen aktivieren",
         "askManager": "Administratoren und Manager aktivieren sie in den Markeneinstellungen.",
-        "gaOn": "Google Analytics ist verbunden: Käufe aus KI-Sitzungen erscheinen nach Tag, wenn das Tracking-Snippet keine Bestellung mit Wert zählt.",
-        "gaOff": "Google Analytics ist für diese Marke noch nicht bereit: Käufe aus KI-Sitzungen erscheinen, sobald es das ist.",
+        "gaOn": "Google Analytics ist verbunden: Käufe aus KI-Sitzungen erscheinen nach Tag, wenn das Tracking-Snippet keine Bestellung mit Wert zählt, die übrigen Schlüsselereignisse, wenn es gar keine Conversion zählt.",
+        "gaOff": "Google Analytics ist für diese Marke noch nicht bereit: Käufe und Schlüsselereignisse aus KI-Sitzungen erscheinen, sobald es das ist.",
         "hubspotOn": "HubSpot ist verbunden: Deals von KI-Besuchern erscheinen, sobald sie erstellt und gewonnen werden.",
         "hubspotOff": "HubSpot ist nicht verbunden: Deals von KI-Besuchern erscheinen, sobald es verbunden ist.",
         "hubspotLocked": "HubSpot-Deals sind mit {plan} verfügbar.",
@@ -23948,6 +23953,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Status der Conversion-Erfassung",
+          "checking": "Wird geprüft…",
+          "failed": "Konnte nicht geprüft werden. Es wird erneut geprüft, wenn Sie zu diesem Tab zurückkehren.",
+          "tag": "Tag auf Ihrer Website",
+          "tagSeen": "Neuer Tag gesehen · {when}",
+          "tagNotSeen": "Noch nicht gesehen. Setzen Sie den Tag unten anstelle Ihres bisherigen auf jede Seite Ihrer Website und testen Sie dann.",
+          "last": "Letzte Conversion",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · über {source}",
+          "noConversion": "Noch keine aus einem KI-Besuch.",
+          "count": "Letzte 30 Tage: {count, number}",
+          "test": "Test",
+          "testReceived": "Test-Conversion empfangen · {when} · <b>{goal}</b> · <page>{path}</page> · wird nicht gezählt",
+          "testHelp": "Öffnen Sie Ihre Website mit Testen, senden Sie ein Formular ab oder rufen Sie Ihre Danke-Seite auf und kommen Sie dann hierher zurück.",
+          "testButton": "Testen",
+          "testButtonLabel": "Testen: öffnet Ihre Website in einem neuen Tab",
+          "noDomain": "Fügen Sie Ihre Website unter Domains hinzu, um sie zu testen.",
+          "goals": {
+            "signup": "Registrierung",
+            "demo": "Demo-Formular",
+            "order": "Bestellung",
+            "booking": "Buchung",
+            "newsletter": "Newsletter",
+            "custom": "Conversion"
+          }
+        },
         "title": "Conversions aus KI-Besuchen",
         "description": "Verfolgen Sie Besucher, die über einen KI-Assistenten kamen, bis zur Registrierung, Demo-Anfrage oder Bestellung, damit der Inhalts-Editor zeigt, was jede Seite einbringt.",
         "label": "Conversions aus KI-Besuchen erfassen",

@@ -1,7 +1,7 @@
 /**
  * Test fixtures for the Revenue ledger (ai-ledger.ts): a range with orders in
- * two currencies, a form, a won and an open deal, and the empty range.
- * Example figures only.
+ * two currencies, a form, a won and an open deal; a range of Google
+ * Analytics' key events (00614); and the empty range. Example figures only.
  */
 
 import type { AiLedger, LedgerChange, LedgerEntry } from '@/lib/ai-ledger';
@@ -31,6 +31,7 @@ export const ledgerEntry = (over: Partial<LedgerEntry> = {}): LedgerEntry => ({
   goal: 'order',
   label: null,
   purchases: null,
+  keyEvents: null,
   change: null,
   ...over,
 });
@@ -38,13 +39,14 @@ export const ledgerEntry = (over: Partial<LedgerEntry> = {}): LedgerEntry => ({
 /** Nothing in the range. */
 export const emptyLedger = (over: Partial<AiLedger> = {}): AiLedger => ({
   entries: [],
-  counts: { order: 0, form: 0, deal: 0, ga_day: 0 },
+  counts: { order: 0, form: 0, deal: 0, ga_day: 0, ga_key: 0 },
   sources: [],
   totals: {
     orders: { count: 0, revenue: [], prev: null },
     forms: { count: 0, goals: [], prev: null },
     deals: null,
     ga: null,
+    gaKeys: null,
     topPage: null,
   },
   ...over,
@@ -100,7 +102,7 @@ export const fullLedger = (over: Partial<AiLedger> = {}): AiLedger =>
         goal: null,
       }),
     ],
-    counts: { order: 2, form: 1, deal: 2, ga_day: 0 },
+    counts: { order: 2, form: 1, deal: 2, ga_day: 0, ga_key: 0 },
     sources: [
       { source: 'chatgpt.com', count: 2 },
       { source: 'perplexity.ai', count: 1 },
@@ -126,7 +128,47 @@ export const fullLedger = (over: Partial<AiLedger> = {}): AiLedger =>
         open: [{ currency: 'EUR', amount: 9000, count: 1 }],
       },
       ga: null,
+      gaKeys: null,
       topPage: { page: '/gift-guide', currency: 'EUR', revenue: 120.5, orders: 1 },
     },
+    ...over,
+  });
+
+/** A day of Google Analytics' key events from one AI platform, less its purchases (00614). */
+export const gaKeyEntry = (over: Partial<LedgerEntry> = {}): LedgerEntry =>
+  ledgerEntry({
+    id: 'ga4-key:2026-12-10:chatgpt.com',
+    occurredAt: '2026-12-10T00:00:00Z',
+    kind: 'ga_key',
+    landing: null,
+    value: null,
+    currency: null,
+    source: 'ga4',
+    goal: null,
+    keyEvents: 3,
+    ...over,
+  });
+
+/**
+ * No conversion from the snippet in the range: Google Analytics' key events
+ * from ChatGPT and Perplexity on two days, 5 in all, against 4 before.
+ */
+export const gaKeysLedger = (over: Partial<AiLedger> = {}): AiLedger =>
+  emptyLedger({
+    entries: [
+      gaKeyEntry(),
+      gaKeyEntry({
+        id: 'ga4-key:2026-12-09:perplexity.ai',
+        occurredAt: '2026-12-09T00:00:00Z',
+        aiSource: 'perplexity.ai',
+        keyEvents: 2,
+      }),
+    ],
+    counts: { order: 0, form: 0, deal: 0, ga_day: 0, ga_key: 2 },
+    sources: [
+      { source: 'chatgpt.com', count: 1 },
+      { source: 'perplexity.ai', count: 1 },
+    ],
+    totals: { ...emptyLedger().totals, gaKeys: { keyEvents: 5, prev: 4 } },
     ...over,
   });

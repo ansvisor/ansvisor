@@ -476,6 +476,7 @@
       "pauseBrands": "Een merk pauzeren vereist een abonnement",
       "resumeBrands": "Een merk hervatten vereist een abonnement",
       "changeConversions": "Conversies bijhouden wijzigen vereist een abonnement",
+      "testConversions": "Conversies bijhouden testen vereist een abonnement",
       "changeContentRules": "Contentregels wijzigen vereist een abonnement",
       "reviewBrandFacts": "Merkfeiten beoordelen vereist een abonnement",
       "readBrandFacts": "Opnieuw uitlezen van merkfeiten vereist een abonnement",
@@ -16316,7 +16317,8 @@
         "order": "Bestelling",
         "form": "Formulier",
         "deal": "Deal",
-        "ga_day": "Google Analytics-dag"
+        "ga_day": "Google Analytics-dag",
+        "ga_key": "Belangrijke gebeurtenissen in Google Analytics"
       },
       "ledgerStatuses": {
         "won": "Gewonnen",
@@ -16898,6 +16900,7 @@
         "revenueMore": "<b>{amount}</b> omzet, plus {count, plural, one {# andere valuta} other {# andere valuta’s}}",
         "change": "<b>{change}</b> ten opzichte van de periode ervoor",
         "forms": "<b>{count, plural, one {# formulier} other {# formulieren}}</b> verstuurd",
+        "keyEvents": "<b>{count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# deal} other {# deals}} gewonnen</b>",
         "wonMoney": "<b>{count, plural, one {# deal} other {# deals}} gewonnen</b> ({amount})",
         "topPage": "Meeste omzet via <b>{page}</b>",
@@ -16908,10 +16911,11 @@
         "ordersTip": "Bestellingen en boekingen toegeschreven aan de AI-assistent die de bezoeker als eerste stuurde, uit de trackingsnippet en de Shopify-pixel, elke valuta apart. Telden zij geen bestelling met een waarde, dan in plaats daarvan de aankopen uit AI-sessies in Google Analytics, in de valuta van de property.",
         "ordersCount": "{count, plural, one {# bestelling} other {# bestellingen}}",
         "purchasesCount": "{count, plural, one {# aankoop} other {# aankopen}}",
+        "keyEventsCount": "{count, plural, one {# belangrijke gebeurtenis in Google Analytics} other {# belangrijke gebeurtenissen in Google Analytics}}",
         "alsoIn": "ook {amounts}",
         "noOrders": "Geen bestellingen in deze periode",
         "forms": "Formulieren",
-        "formsTip": "Aanmeldingen, demo-aanvragen, nieuwsbrief- en andere formulieren van bezoekers die via een AI-assistent kwamen, geteld door de trackingsnippet. De verandering is ten opzichte van de periode ervoor.",
+        "formsTip": "Aanmeldingen, demo-aanvragen, nieuwsbrief- en andere formulieren van bezoekers die via een AI-assistent kwamen, geteld door de trackingsnippet. Telde die in de periode geen conversie, dan in plaats daarvan de belangrijke gebeurtenissen uit AI-sessies in Google Analytics, zonder aankopen. De verandering is ten opzichte van de periode ervoor.",
         "noForms": "Geen formulieren in deze periode",
         "deals": "Verkoopdeals",
         "dealsTip": "HubSpot-deals van contacten die eerst via een AI-antwoord kwamen: gewonnen deals op sluitingsdatum, open deals die in de periode zijn aangemaakt en nog open zijn. Nooit opgeteld bij de bestellingen.",
@@ -16944,7 +16948,7 @@
       },
       "table": {
         "title": "Boek",
-        "info": "Bestellingen en formulieren komen uit de trackingsnippet en de Shopify-pixel, deals uit HubSpot. Een bestelling telt één keer: aankopen uit Google Analytics verschijnen, per dag en AI-platform, alleen als de snippet in de periode geen bestelling met een waarde telde. Valuta worden nooit opgeteld, en bestellingen nooit bij deals. Wijziging: de laatste wijziging die vóór de registratie op de pagina live ging.",
+        "info": "Bestellingen en formulieren komen uit de trackingsnippet en de Shopify-pixel, deals uit HubSpot. Een bestelling telt één keer: aankopen uit Google Analytics verschijnen, per dag en AI-platform, alleen als de snippet in de periode geen bestelling met een waarde telde, en de overige belangrijke gebeurtenissen alleen als die helemaal geen conversie telde. Valuta worden nooit opgeteld, en bestellingen nooit bij deals. Wijziging: de laatste wijziging die vóór de registratie op de pagina live ging.",
         "search": "Pagina's of registraties zoeken",
         "allSources": "Alle AI-bronnen",
         "kinds": {
@@ -16968,6 +16972,7 @@
           "form": "Formulier · {name}",
           "deal": "Deal · {status, select, won {gewonnen} open {open} lost {verloren} other {onbekend}}",
           "gaDay": "GA4 · {count, plural, one {# aankoop} other {# aankopen}}",
+          "gaKeys": "GA4 · {count, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}",
           "goals": {
             "signup": "aanmelding",
             "demo": "demo-aanvraag",
@@ -16988,8 +16993,8 @@
         "conversionsOff": "Conversies uit AI-bezoeken staan uit: zet ze aan om bestellingen en formulieren te tellen.",
         "turnOn": "Aanzetten in de merkinstellingen",
         "askManager": "Beheerders en managers zetten ze aan in de merkinstellingen.",
-        "gaOn": "Google Analytics is gekoppeld: aankopen uit AI-sessies verschijnen per dag als de trackingsnippet geen bestelling met een waarde telt.",
-        "gaOff": "Google Analytics is nog niet klaar voor dit merk: aankopen uit AI-sessies verschijnen zodra het dat is.",
+        "gaOn": "Google Analytics is gekoppeld: aankopen uit AI-sessies verschijnen per dag als de trackingsnippet geen bestelling met een waarde telt, en de overige belangrijke gebeurtenissen als die helemaal geen conversie telt.",
+        "gaOff": "Google Analytics is nog niet klaar voor dit merk: aankopen en belangrijke gebeurtenissen uit AI-sessies verschijnen zodra het dat is.",
         "hubspotOn": "HubSpot is gekoppeld: deals van AI-bezoekers verschijnen zodra ze worden aangemaakt en gewonnen.",
         "hubspotOff": "HubSpot is niet gekoppeld: deals van AI-bezoekers verschijnen zodra het gekoppeld is.",
         "hubspotLocked": "HubSpot-deals zijn inbegrepen bij {plan}.",
@@ -23938,6 +23943,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Status van het bijhouden van conversies",
+          "checking": "Controleren…",
+          "failed": "Controleren is niet gelukt. Er wordt opnieuw gecontroleerd als u terugkomt op dit tabblad.",
+          "tag": "Tag op uw site",
+          "tagSeen": "Nieuwe tag gezien · {when}",
+          "tagNotSeen": "Nog niet gezien. Zet de tag hieronder op elke pagina van uw site, in plaats van de huidige, en voer dan een test uit.",
+          "last": "Laatste conversie",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · via {source}",
+          "noConversion": "Nog geen uit een AI-bezoek.",
+          "count": "Laatste 30 dagen: {count, number}",
+          "test": "Test",
+          "testReceived": "Testconversie ontvangen · {when} · <b>{goal}</b> · <page>{path}</page> · telt niet mee",
+          "testHelp": "Open uw site met Testen, verstuur een formulier of ga naar uw bedankpagina en kom dan hier terug.",
+          "testButton": "Testen",
+          "testButtonLabel": "Testen: opent uw site in een nieuw tabblad",
+          "noDomain": "Voeg uw site toe onder Domeinen om hem te testen.",
+          "goals": {
+            "signup": "Aanmelding",
+            "demo": "Demoformulier",
+            "order": "Bestelling",
+            "booking": "Boeking",
+            "newsletter": "Nieuwsbrief",
+            "custom": "Conversie"
+          }
+        },
         "title": "Conversies uit AI-bezoeken",
         "description": "Volg bezoekers die via een AI-assistent binnenkwamen naar een aanmelding, demoformulier of bestelling, zodat de Content Editor toont wat elke pagina oplevert.",
         "label": "Conversies van AI-bezoeken bijhouden",

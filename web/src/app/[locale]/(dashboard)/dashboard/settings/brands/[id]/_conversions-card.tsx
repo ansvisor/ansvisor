@@ -36,6 +36,7 @@ import {
 } from '@/lib/conversion-tracking';
 import { siteTypeOf } from '@/lib/content/page-types';
 import type { Brand } from '@/types';
+import { ConversionTrackingStatus } from './_conversion-status';
 import { SurveySetting } from './_survey-setting';
 
 const code = (chunks: ReactNode) => (
@@ -92,7 +93,8 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
  * the site adds: the tag with conversions, the consent call, forms' goals,
  * the site's own calls, and the Shopify pixel (shown at once for an
  * e-commerce site, behind a button for others). Once on, the thank-you
- * survey can be turned on too (00613). Off, the snippet keeps nothing in
+ * survey can be turned on too (00613), and its status rows on top say
+ * whether it works, with a Test link (00615). Off, the snippet keeps nothing in
  * the browser. Admins and managers change it, as the brands writes allow;
  * the rest read it.
  */
@@ -191,6 +193,8 @@ export function ConversionsCard({
 
         {enabled && (
           <>
+            <ConversionTrackingStatus brand={brand} />
+
             <div className="space-y-2">
               <Label htmlFor="conversions-consent">{t('consent.label')}</Label>
               <Select

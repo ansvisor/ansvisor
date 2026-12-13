@@ -108,16 +108,19 @@ const answerBody = z.object({
   o: z.enum(SURVEY_ORIGINS),
   val: z.number().finite().min(0).max(1e9).optional(),
   cur: z.string().max(10).optional(),
+  // Sent from a test of the Settings card's Test link (00615).
+  test: z.literal(1).optional(),
 });
 
 /**
  * The row an answer makes for the brand, or null when it makes none: not an
- * answer, malformed, or from a conversion it can't follow (Shopify's pixel).
- * A source not on the AI source list is no AI visit.
+ * answer, malformed, from a conversion it can't follow (Shopify's pixel), or
+ * from a test (00615: the card may show in one, its answer isn't kept). A
+ * source not on the AI source list is no AI visit.
  */
 export function surveyRow(brandId, body) {
   const parsed = answerBody.safeParse(body);
-  if (!parsed.success) return null;
+  if (!parsed.success || parsed.data.test === 1) return null;
   const answer = parsed.data;
   const url = eventUrl(answer.u);
   if (!url) return null;

@@ -476,6 +476,7 @@
       "pauseBrands": "Mettre une marque en pause nécessite un forfait",
       "resumeBrands": "Reprendre une marque nécessite un forfait",
       "changeConversions": "Modifier le suivi des conversions nécessite un forfait",
+      "testConversions": "Tester le suivi des conversions nécessite un forfait",
       "changeContentRules": "Modifier les règles de Contenu nécessite un forfait",
       "reviewBrandFacts": "Examiner les faits sur la marque nécessite un forfait",
       "readBrandFacts": "L'actualisation des faits de la marque nécessite un forfait",
@@ -16329,7 +16330,8 @@
         "order": "Commande",
         "form": "Formulaire",
         "deal": "Transaction",
-        "ga_day": "Jour Google Analytics"
+        "ga_day": "Jour Google Analytics",
+        "ga_key": "Événements clés Google Analytics"
       },
       "ledgerStatuses": {
         "won": "Gagnée",
@@ -16911,6 +16913,7 @@
         "revenueMore": "<b>{amount}</b> de chiffre d'affaires, plus {count, plural, one {# autre devise} other {# autres devises}}",
         "change": "<b>{change}</b> par rapport à la période précédente",
         "forms": "<b>{count, plural, one {# formulaire envoyé} other {# formulaires envoyés}}</b>",
+        "keyEvents": "<b>{count, plural, one {# événement clé} other {# événements clés}}</b> dans Google Analytics",
         "won": "<b>{count, plural, one {# transaction gagnée} other {# transactions gagnées}}</b>",
         "wonMoney": "<b>{count, plural, one {# transaction gagnée} other {# transactions gagnées}}</b> ({amount})",
         "topPage": "Le plus de revenus via <b>{page}</b>",
@@ -16921,10 +16924,11 @@
         "ordersTip": "Commandes et réservations attribuées à l'assistant IA qui a envoyé le visiteur en premier, depuis l'extrait de suivi et le pixel Shopify, chaque devise à part. S'ils n'ont compté aucune commande avec une valeur, les achats des sessions IA de Google Analytics à la place, dans la devise de la propriété.",
         "ordersCount": "{count, plural, one {# commande} other {# commandes}}",
         "purchasesCount": "{count, plural, one {# achat} other {# achats}}",
+        "keyEventsCount": "{count, plural, one {# événement clé Google Analytics} other {# événements clés Google Analytics}}",
         "alsoIn": "aussi {amounts}",
         "noOrders": "Aucune commande sur cette période",
         "forms": "Formulaires",
-        "formsTip": "Inscriptions, demandes de démo, newsletter et autres formulaires envoyés par des visiteurs venus d'un assistant IA, comptés par l'extrait de suivi. La variation compare à la période précédente.",
+        "formsTip": "Inscriptions, demandes de démo, newsletter et autres formulaires envoyés par des visiteurs venus d'un assistant IA, comptés par l'extrait de suivi. S'il n'a compté aucune conversion sur la période, les événements clés des sessions IA de Google Analytics à la place, hors achats. La variation compare à la période précédente.",
         "noForms": "Aucun formulaire sur cette période",
         "deals": "Transactions commerciales",
         "dealsTip": "Transactions HubSpot de contacts venus d'abord d'une réponse IA : les gagnées selon leur date de clôture, les ouvertes créées sur la période et encore ouvertes. Jamais ajoutées aux commandes.",
@@ -16957,7 +16961,7 @@
       },
       "table": {
         "title": "Registre",
-        "info": "Les commandes et formulaires viennent de l'extrait de suivi et du pixel Shopify, les transactions de HubSpot. Une commande n'est comptée qu'une fois : les achats Google Analytics apparaissent, par jour et par plateforme IA, seulement si l'extrait n'a compté aucune commande avec une valeur sur la période. Les devises ne sont jamais additionnées, ni les commandes aux transactions. Changement : le dernier changement publié sur la page avant l'enregistrement.",
+        "info": "Les commandes et formulaires viennent de l'extrait de suivi et du pixel Shopify, les transactions de HubSpot. Une commande n'est comptée qu'une fois : les achats Google Analytics apparaissent, par jour et par plateforme IA, seulement si l'extrait n'a compté aucune commande avec une valeur sur la période, et ses autres événements clés seulement s'il n'a compté aucune conversion. Les devises ne sont jamais additionnées, ni les commandes aux transactions. Changement : le dernier changement publié sur la page avant l'enregistrement.",
         "search": "Rechercher des pages ou des enregistrements",
         "allSources": "Toutes les sources IA",
         "kinds": {
@@ -16981,6 +16985,7 @@
           "form": "Formulaire · {name}",
           "deal": "Transaction · {status, select, won {gagnée} open {ouverte} lost {perdue} other {inconnue}}",
           "gaDay": "GA4 · {count, plural, one {# achat} other {# achats}}",
+          "gaKeys": "GA4 · {count, plural, one {# événement clé} other {# événements clés}}",
           "goals": {
             "signup": "inscription",
             "demo": "demande de démo",
@@ -17001,8 +17006,8 @@
         "conversionsOff": "Les conversions issues des visites IA sont désactivées : activez-les pour compter les commandes et les formulaires.",
         "turnOn": "Activer dans les paramètres de la marque",
         "askManager": "Les administrateurs et les managers les activent dans les paramètres de la marque.",
-        "gaOn": "Google Analytics est connecté : ses achats issus de sessions IA apparaissent par jour lorsque l'extrait de suivi ne compte aucune commande avec une valeur.",
-        "gaOff": "Google Analytics n'est pas prêt pour cette marque : ses achats issus de sessions IA apparaîtront dès qu'il le sera.",
+        "gaOn": "Google Analytics est connecté : ses achats issus de sessions IA apparaissent par jour lorsque l'extrait de suivi ne compte aucune commande avec une valeur, et ses autres événements clés lorsqu'il ne compte aucune conversion.",
+        "gaOff": "Google Analytics n'est pas prêt pour cette marque : ses achats et événements clés issus de sessions IA apparaîtront dès qu'il le sera.",
         "hubspotOn": "HubSpot est connecté : les transactions des visiteurs IA apparaissent dès leur création et leur gain.",
         "hubspotOff": "HubSpot n'est pas connecté : les transactions des visiteurs IA apparaîtront une fois qu'il le sera.",
         "hubspotLocked": "Les transactions HubSpot sont incluses avec {plan}.",
@@ -23951,6 +23956,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "État du suivi des conversions",
+          "checking": "Vérification…",
+          "failed": "Vérification impossible. Elle reprendra quand vous reviendrez sur cet onglet.",
+          "tag": "Balise sur votre site",
+          "tagSeen": "Nouvelle balise vue · {when}",
+          "tagNotSeen": "Pas encore vue. Placez la balise ci-dessous sur chaque page de votre site, à la place de l'actuelle, puis lancez un test.",
+          "last": "Dernière conversion",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · via {source}",
+          "noConversion": "Aucune issue d'une visite IA pour l'instant.",
+          "count": "30 derniers jours : {count, number}",
+          "test": "Test",
+          "testReceived": "Conversion de test reçue · {when} · <b>{goal}</b> · <page>{path}</page> · non comptée",
+          "testHelp": "Ouvrez votre site avec Tester, envoyez un formulaire ou atteignez votre page de remerciement, puis revenez ici.",
+          "testButton": "Tester",
+          "testButtonLabel": "Tester : ouvre votre site dans un nouvel onglet",
+          "noDomain": "Ajoutez votre site dans Domaines pour le tester.",
+          "goals": {
+            "signup": "Inscription",
+            "demo": "Formulaire de démo",
+            "order": "Commande",
+            "booking": "Réservation",
+            "newsletter": "Newsletter",
+            "custom": "Conversion"
+          }
+        },
         "title": "Conversions issues des visites d'IA",
         "description": "Suivez les visiteurs provenant d'un assistant IA jusqu'à une inscription, un formulaire de démo ou une commande, afin que l'éditeur de Contenu affiche ce que chaque page rapporte.",
         "label": "Suivre les conversions issues des visites IA",

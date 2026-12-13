@@ -476,6 +476,7 @@
       "pauseBrands": "Per mettere in pausa un brand è necessario un piano",
       "resumeBrands": "Per riattivare un brand è necessario un piano",
       "changeConversions": "Per modificare il monitoraggio delle conversioni è necessario un piano",
+      "testConversions": "Per testare il monitoraggio delle conversioni è necessario un piano",
       "changeContentRules": "Per modificare le regole sui contenuti è necessario un piano",
       "reviewBrandFacts": "Per esaminare i dati del brand è necessario un piano",
       "readBrandFacts": "La rilettura delle informazioni del brand richiede un piano",
@@ -16325,7 +16326,8 @@
         "order": "Ordine",
         "form": "Modulo",
         "deal": "Trattativa",
-        "ga_day": "Giorno di Google Analytics"
+        "ga_day": "Giorno di Google Analytics",
+        "ga_key": "Eventi chiave di Google Analytics"
       },
       "ledgerStatuses": {
         "won": "Vinta",
@@ -16907,6 +16909,7 @@
         "revenueMore": "<b>{amount}</b> di ricavi, più {count, plural, one {# altra valuta} other {# altre valute}}",
         "change": "<b>{change}</b> rispetto al periodo precedente",
         "forms": "<b>{count, plural, one {# modulo inviato} other {# moduli inviati}}</b>",
+        "keyEvents": "<b>{count, plural, one {# evento chiave} other {# eventi chiave}}</b> in Google Analytics",
         "won": "<b>{count, plural, one {# trattativa vinta} other {# trattative vinte}}</b>",
         "wonMoney": "<b>{count, plural, one {# trattativa vinta} other {# trattative vinte}}</b> ({amount})",
         "topPage": "Più ricavi da <b>{page}</b>",
@@ -16917,10 +16920,11 @@
         "ordersTip": "Ordini e prenotazioni attribuiti all'assistente IA che ha inviato per primo il visitatore, dallo snippet di monitoraggio e dal pixel Shopify, ogni valuta a sé. Se non hanno contato alcun ordine con un valore, al loro posto gli acquisti delle sessioni IA di Google Analytics, nella valuta della proprietà.",
         "ordersCount": "{count, plural, one {# ordine} other {# ordini}}",
         "purchasesCount": "{count, plural, one {# acquisto} other {# acquisti}}",
+        "keyEventsCount": "{count, plural, one {# evento chiave di Google Analytics} other {# eventi chiave di Google Analytics}}",
         "alsoIn": "anche {amounts}",
         "noOrders": "Nessun ordine in questo periodo",
         "forms": "Moduli",
-        "formsTip": "Iscrizioni, richieste di demo, newsletter e altri moduli inviati da visitatori arrivati da un assistente IA, contati dallo snippet di monitoraggio. La variazione è rispetto al periodo precedente.",
+        "formsTip": "Iscrizioni, richieste di demo, newsletter e altri moduli inviati da visitatori arrivati da un assistente IA, contati dallo snippet di monitoraggio. Se non ha contato alcuna conversione nel periodo, al loro posto gli eventi chiave delle sessioni IA di Google Analytics, esclusi gli acquisti. La variazione è rispetto al periodo precedente.",
         "noForms": "Nessun modulo in questo periodo",
         "deals": "Trattative di vendita",
         "dealsTip": "Trattative HubSpot di contatti arrivati prima da una risposta IA: quelle vinte per data di chiusura, quelle aperte create nel periodo e ancora aperte. Mai sommate agli ordini.",
@@ -16953,7 +16957,7 @@
       },
       "table": {
         "title": "Registro",
-        "info": "Ordini e moduli arrivano dallo snippet di monitoraggio e dal pixel Shopify, le trattative da HubSpot. Un ordine conta una volta: gli acquisti di Google Analytics compaiono, per giorno e piattaforma IA, solo quando lo snippet non ha contato alcun ordine con un valore nel periodo. Le valute non vengono mai sommate, né gli ordini alle trattative. Modifica: l'ultima modifica pubblicata sulla pagina prima della registrazione.",
+        "info": "Ordini e moduli arrivano dallo snippet di monitoraggio e dal pixel Shopify, le trattative da HubSpot. Un ordine conta una volta: gli acquisti di Google Analytics compaiono, per giorno e piattaforma IA, solo quando lo snippet non ha contato alcun ordine con un valore nel periodo, e i suoi altri eventi chiave solo quando non ha contato alcuna conversione. Le valute non vengono mai sommate, né gli ordini alle trattative. Modifica: l'ultima modifica pubblicata sulla pagina prima della registrazione.",
         "search": "Cerca pagine o registrazioni",
         "allSources": "Tutte le fonti IA",
         "kinds": {
@@ -16977,6 +16981,7 @@
           "form": "Modulo · {name}",
           "deal": "Trattativa · {status, select, won {vinta} open {aperta} lost {persa} other {sconosciuta}}",
           "gaDay": "GA4 · {count, plural, one {# acquisto} other {# acquisti}}",
+          "gaKeys": "GA4 · {count, plural, one {# evento chiave} other {# eventi chiave}}",
           "goals": {
             "signup": "iscrizione",
             "demo": "richiesta di demo",
@@ -16997,8 +17002,8 @@
         "conversionsOff": "Le conversioni dalle visite IA sono disattivate: attivale per contare ordini e moduli.",
         "turnOn": "Attiva nelle impostazioni del brand",
         "askManager": "Amministratori e manager le attivano nelle impostazioni del brand.",
-        "gaOn": "Google Analytics è collegato: i suoi acquisti dalle sessioni IA compaiono per giorno quando lo snippet di monitoraggio non conta alcun ordine con un valore.",
-        "gaOff": "Google Analytics non è pronto per questo brand: i suoi acquisti dalle sessioni IA compariranno quando lo sarà.",
+        "gaOn": "Google Analytics è collegato: i suoi acquisti dalle sessioni IA compaiono per giorno quando lo snippet di monitoraggio non conta alcun ordine con un valore, e i suoi altri eventi chiave quando non conta alcuna conversione.",
+        "gaOff": "Google Analytics non è pronto per questo brand: i suoi acquisti ed eventi chiave dalle sessioni IA compariranno quando lo sarà.",
         "hubspotOn": "HubSpot è collegato: le trattative dei visitatori IA compaiono man mano che vengono create e vinte.",
         "hubspotOff": "HubSpot non è collegato: le trattative dei visitatori IA compariranno una volta collegato.",
         "hubspotLocked": "Le trattative HubSpot sono incluse con {plan}.",
@@ -23947,6 +23952,32 @@
         }
       },
       "conversions": {
+        "status": {
+          "label": "Stato del monitoraggio delle conversioni",
+          "checking": "Verifica in corso…",
+          "failed": "Impossibile verificare. Verrà ricontrollato quando torni a questa scheda.",
+          "tag": "Tag sul tuo sito",
+          "tagSeen": "Nuovo tag rilevato · {when}",
+          "tagNotSeen": "Non ancora rilevato. Inserisci il tag qui sotto in ogni pagina del tuo sito, al posto di quello attuale, poi esegui un test.",
+          "last": "Ultima conversione",
+          "lastConversion": "{when} · <b>{goal}</b> · <page>{path}</page> · da {source}",
+          "noConversion": "Nessuna da una visita IA per ora.",
+          "count": "Ultimi 30 giorni: {count, number}",
+          "test": "Test",
+          "testReceived": "Conversione di test ricevuta · {when} · <b>{goal}</b> · <page>{path}</page> · non conteggiata",
+          "testHelp": "Apri il tuo sito con Prova, invia un modulo o raggiungi la pagina di ringraziamento, poi torna qui.",
+          "testButton": "Prova",
+          "testButtonLabel": "Prova: apre il tuo sito in una nuova scheda",
+          "noDomain": "Aggiungi il tuo sito in Domini per provarlo.",
+          "goals": {
+            "signup": "Registrazione",
+            "demo": "Modulo demo",
+            "order": "Ordine",
+            "booking": "Prenotazione",
+            "newsletter": "Newsletter",
+            "custom": "Conversione"
+          }
+        },
         "title": "Conversioni da visite IA",
         "description": "Monitora i visitatori provenienti da un assistente IA fino a una registrazione, a un modulo demo o a un ordine, così l'editor Contenuti mostrerà quanto rende ogni pagina.",
         "label": "Monitora le conversioni dalle visite IA",
