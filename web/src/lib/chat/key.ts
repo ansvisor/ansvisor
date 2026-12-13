@@ -49,6 +49,8 @@ export class OwnKeyUnreadableError extends Error {
 /** What decides whether a workspace's own key may run Chat. */
 export interface OwnKeyOrg {
   plan: string | null;
+  /** An agency contract plan (00618): Enterprise billed by contract, without own keys. */
+  contract_plan?: string | null;
   legacy_key_grandfathered: boolean | null;
   /** When a kept key's days end; null until Chat first needs it (00414). */
   legacy_key_until: string | null;
@@ -60,10 +62,11 @@ export const LEGACY_KEY_DAYS = 30;
 /**
  * Own keys come with Enterprise only (CHAT-16 item 19, owner decision
  * 2026-10-30): on Growth they would take the place of AI credit packs.
- * Enterprise trials are a deal's, with its terms.
+ * Enterprise trials are a deal's, with its terms. An agency contract plan
+ * (00618) is Enterprise with Growth's features: no own keys.
  */
-export function ownKeyInPlan(org: Pick<OwnKeyOrg, 'plan'>): boolean {
-  return org.plan === 'enterprise';
+export function ownKeyInPlan(org: Pick<OwnKeyOrg, 'plan' | 'contract_plan'>): boolean {
+  return org.plan === 'enterprise' && !org.contract_plan;
 }
 
 /**
@@ -127,7 +130,7 @@ export async function ownKeyAccess(organizationId: string): Promise<OwnKeyAccess
   if (!isCloud() || !chatAgenticEnabled(organizationId)) return { state: 'open' };
   const { data: org, error } = await supabaseAdmin
     .from('organizations')
-    .select('plan, legacy_key_grandfathered, legacy_key_until')
+    .select('plan, contract_plan, legacy_key_grandfathered, legacy_key_until')
     .eq('id', organizationId)
     .maybeSingle();
   if (error) throw new Error(error.message);

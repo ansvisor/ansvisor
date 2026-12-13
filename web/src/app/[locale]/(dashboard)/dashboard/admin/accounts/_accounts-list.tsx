@@ -1,0 +1,160 @@
+'use client';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Search } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Link, useRouter } from '@/i18n/navigation';
+import { formatNumber } from '@/lib/format';
+import type { AccountSummary } from '@/lib/staff-accounts';
+import { AccountStatusBadge, usePlanName } from './_account-status';
+
+/** The page's title with the Staff mark, on the list and an account's page. */
+export function StaffTitle({ title, children }: { title: string; children?: React.ReactNode }) {
+  const t = useTranslations('staffAccounts');
+  return (
+    <div>
+      <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
+        {title}
+        <Badge variant="secondary" className="uppercase tracking-wide">
+          {t('badge')}
+        </Badge>
+      </h1>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The staff's account search (00618): the box, then at most `limit`
+ * accounts, each opening its page. Before a search, a line on what it finds.
+ */
+export function AccountsList({
+  query,
+  accounts,
+  limit,
+}: {
+  query: string;
+  accounts: AccountSummary[] | null;
+  limit: number;
+}) {
+  const t = useTranslations('staffAccounts');
+  const planName = usePlanName();
+  const router = useRouter();
+  const [text, setText] = useState(query);
+
+  const limitText = (n: number) => (n < 0 ? t('unlimited') : formatNumber(n));
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
+      <StaffTitle title={t('title')}>
+        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
+      </StaffTitle>
+
+      <form
+        role="search"
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const q = text.trim();
+          router.push(
+            q
+              ? `/dashboard/admin/accounts?q=${encodeURIComponent(q)}`
+              : '/dashboard/admin/accounts',
+          );
+        }}
+      >
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            name="q"
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchLabel')}
+            className="ps-8"
+          />
+        </div>
+        <Button type="submit" size="sm">
+          {t('search')}
+        </Button>
+      </form>
+
+      {accounts === null ? (
+        <p className="text-sm text-muted-foreground">{t('searchFirst')}</p>
+      ) : accounts.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('noResults', { query })}</p>
+      ) : (
+        <>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('columns.account')}</TableHead>
+                <TableHead>{t('columns.owner')}</TableHead>
+                <TableHead>{t('columns.plan')}</TableHead>
+                <TableHead>{t('columns.status')}</TableHead>
+                <TableHead className="text-end">{t('columns.brands')}</TableHead>
+                <TableHead>{t('columns.stripeCustomer')}</TableHead>
+                <TableHead>{t('columns.agencyPlans')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {accounts.map((account) => (
+                <TableRow key={account.id} data-account-id={account.id}>
+                  <TableCell className="font-medium">
+                    <Link
+                      href={`/dashboard/admin/accounts/${account.id}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {account.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {account.ownerEmail ?? t('none')}
+                  </TableCell>
+                  <TableCell>{planName(account.planId, account.contractPlan)}</TableCell>
+                  <TableCell>
+                    <AccountStatusBadge
+                      status={account.status}
+                      endsAt={account.subscriptionEndsAt}
+                    />
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">
+                    {t('usedOfLimit', {
+                      used: formatNumber(account.brandsUsed),
+                      limit: limitText(account.brandLimit),
+                    })}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {account.stripeCustomerId ?? (
+                      <span className="text-muted-foreground">{t('none')}</span>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={account.agencyPlans ? 'default' : 'outline'}>
+                      {account.agencyPlans ? t('on') : t('off')}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="text-xs text-muted-foreground">{t('limitNote', { count: limit })}</p>
+        </>
+      )}
+    </div>
+  );
+}

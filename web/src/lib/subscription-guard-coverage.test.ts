@@ -50,6 +50,14 @@ const OPEN_ACTIONS: Record<string, string> = {
     "the person's own profile: the language of their own screens (00549), nothing that costs",
   'translation-suggestions-review.ts:reviewTranslationSuggestion':
     "Ansvisor staff's own review queue (STAFF_EMAILS), never a customer's workspace; nothing that runs or costs",
+  // The staff Accounts page (00618): Ansvisor staff set a workspace's plan from its
+  // Stripe subscription, which is what a read-only workspace may need to come back.
+  'staff-accounts.ts:assignContractPlan':
+    "Ansvisor staff only (STAFF_EMAILS): links a workspace to its own Stripe subscription's contract plan; nothing that runs or costs",
+  'staff-accounts.ts:changeContractPlan':
+    'Ansvisor staff only (STAFF_EMAILS): moves a contract plan to the other preset of its Stripe subscription; nothing that runs or costs',
+  'staff-accounts.ts:removeContractPlan':
+    "Ansvisor staff only (STAFF_EMAILS): puts a workspace back on its Stripe subscription's standard plan; nothing that runs or costs",
   'chat-notices.ts:markChatNoticesRead':
     "the person's own record of seeing a notice (00441), nothing that runs or costs",
   'chat-notices.ts:closeChatNotice':

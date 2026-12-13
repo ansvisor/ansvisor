@@ -5,6 +5,7 @@ import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
 import { periodEndIso } from '@/lib/billing/period-end';
 import { startFirstTrackingRun } from '@/lib/billing/first-run';
 import { isSubscriptionActive } from '@/config/plans';
+import { endedContractPlanColumns } from '@/lib/agency-plans';
 import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
@@ -95,12 +96,22 @@ export async function POST(req: NextRequest) {
             // until it renews or changes, and the quota period and Cancel's
             // "give us 3 days" read it.
             const endsAt = periodEndIso(subscription);
+            // An agency contract plan (00618) ends with any other plan bought.
+            const { data: contract } =
+              (planId || 'starter') === 'enterprise'
+                ? { data: null }
+                : await supabaseAdmin
+                    .from('organizations')
+                    .select('contract_plan')
+                    .eq('id', orgId)
+                    .maybeSingle();
             const { error } = await supabaseAdmin
               .from('organizations')
               .update({
                 // trialing for a first subscription, active without a trial.
                 subscription_status: subscription.status,
                 plan: planId || 'starter',
+                ...endedContractPlanColumns(planId || 'starter', contract),
                 stripe_customer_id: customerId,
                 stripe_subscription_id: subscriptionId,
                 ...(endsAt ? { subscription_ends_at: endsAt } : {}),
@@ -182,9 +193,12 @@ export async function POST(req: NextRequest) {
           // re-run the alignment unnecessarily.
           const { data: orgBefore } = await supabaseAdmin
             .from('organizations')
-            .select('id, plan')
+            .select('id, plan, contract_plan')
             .eq('stripe_customer_id', customerId)
             .maybeSingle();
+          // Stripe names a plan other than Enterprise: an agency contract
+          // plan (00618) ends, its preset with it.
+          if (newPlanId) Object.assign(updates, endedContractPlanColumns(newPlanId, orgBefore));
 
           await supabaseAdmin
             .from('organizations')
@@ -252,7 +266,7 @@ export async function POST(req: NextRequest) {
           // no-op anyway, but skipping the call avoids needless queries.
           const { data: orgBefore } = await supabaseAdmin
             .from('organizations')
-            .select('id, plan')
+            .select('id, plan, contract_plan')
             .eq('stripe_customer_id', customerId)
             .maybeSingle();
 
@@ -261,6 +275,8 @@ export async function POST(req: NextRequest) {
             .update({
               subscription_status: 'canceled',
               plan: 'starter',
+              // An agency contract plan (00618) ends with it, its preset too.
+              ...endedContractPlanColumns('starter', orgBefore),
               // Ended: read-only now, so no "plan ends" band.
               cancel_at_period_end: false,
             })

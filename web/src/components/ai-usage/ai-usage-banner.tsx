@@ -4,6 +4,7 @@ import { AlertCircle, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { useUserRole } from '@/hooks/use-user-role';
 import { aiUsageTone, percentLabel } from '@/lib/billing/ai-usage';
@@ -24,6 +25,7 @@ export function AiUsageBanner({ className }: { className?: string }) {
   const t = useTranslations('aiUsage');
   const { usage } = useAiUsage();
   const { canAdmin } = useUserRole();
+  const { contractPlan } = usePlanContext();
   if (!usage || usage.unlimited) return null;
 
   const tone = aiUsageTone(usage);
@@ -78,7 +80,13 @@ export function AiUsageBanner({ className }: { className?: string }) {
         {!canAdmin && (
           <>
             {' '}
-            {t(usage.trial ? 'askAdminStart' : ownKeyOffered(usage) ? 'askAdmin' : 'askAdminNoKey')}
+            {t(
+              usage.trial
+                ? 'askAdminStart'
+                : ownKeyOffered({ ...usage, contractPlan })
+                  ? 'askAdmin'
+                  : 'askAdminNoKey',
+            )}
           </>
         )}
       </p>

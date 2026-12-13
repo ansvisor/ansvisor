@@ -101,6 +101,10 @@ describe('the plan’s My skills limit (Wave 3 decision 9)', () => {
     expect(limitOf({ plan: 'starter', subscription_status: 'active' })).toBe(10);
     expect(limitOf({ plan: 'growth', subscription_status: 'active' })).toBe(50);
     expect(limitOf({ plan: 'enterprise', subscription_status: 'active' })).toBe(200);
+    // An agency contract plan (00618) is Enterprise with Growth's.
+    expect(
+      limitOf({ plan: 'enterprise', subscription_status: 'active', contract_plan: 'agency_25' }),
+    ).toBe(50);
   });
 
   it('has none on self-hosted', () => {

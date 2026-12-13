@@ -178,6 +178,19 @@ describe('planCardOf', () => {
     ]);
   });
 
+  it('names an agency contract plan (00618), with no own keys and nothing to upsell', () => {
+    const agency = planCardOf(
+      planFactsFromOrgRow({
+        plan: 'enterprise',
+        subscription_status: 'active',
+        contract_plan: 'agency_25',
+      }),
+    )!;
+    expect(agency).toMatchObject({ planId: 'enterprise', contractPlan: 'agency_25', next: null });
+    expect(chip(agency, 'ownKeys')).toBeUndefined();
+    expect(card('enterprise').contractPlan).toBeNull();
+  });
+
   it('has no card off the cloud', () => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', '');
     expect(planCardOf(planFactsFromOrgRow(null))).toBeNull();

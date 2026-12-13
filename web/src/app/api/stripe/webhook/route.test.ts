@@ -21,12 +21,14 @@ const brands = vi.hoisted(() => ({
   answer: { error: null } as { error: { message: string } | null },
 }));
 const db = vi.hoisted(() => ({ update: vi.fn(), eq: vi.fn() }));
+/** The organization's row as read before an update. */
+const org = vi.hoisted(() => ({ row: {} as Record<string, unknown> }));
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
     from: (table: string) => {
       // The plan before an update, to tell a plan change; the organization's
       // first brand, for its first run.
-      const row = table === 'brands' ? { id: 'brand1' } : { id: 'org1', plan: 'starter' };
+      const row = table === 'brands' ? { id: 'brand1' } : org.row;
       const query = {
         eq: () => query,
         order: () => query,
@@ -122,6 +124,7 @@ beforeEach(() => {
   trialOffer.mockResolvedValue('none');
   billingEvents.mockResolvedValue(undefined);
   db.eq.mockResolvedValue({ error: null });
+  org.row = { id: 'org1', plan: 'starter' };
   brands.filters = [];
   brands.answer = { error: null };
   api.mockReset().mockImplementation(async () => Response.json({ jobId: 'job1', created: true }));
@@ -401,6 +404,78 @@ describe('customer.subscription.updated', () => {
       trial_without_card: false,
     });
     expect(db.eq).toHaveBeenCalledWith('stripe_customer_id', 'cus1');
+  });
+});
+
+/**
+ * An agency contract plan (00618) is Enterprise with a preset in
+ * plan_overrides: any other plan Stripe names ends it, the preset with it.
+ * A hand-made Enterprise contract's overrides are never touched.
+ */
+describe('an agency contract plan, when another plan takes over', () => {
+  const agency = { id: 'org1', plan: 'enterprise', contract_plan: 'agency_10' };
+  const handMade = { id: 'org1', plan: 'enterprise', contract_plan: null };
+  const enterpriseSub = (status: string) => ({
+    ...subscription(status),
+    metadata: { organization_id: 'org1', plan_id: 'enterprise', contract_plan: 'agency_10' },
+  });
+
+  it('ends with its subscription: Starter, no contract plan, no preset', async () => {
+    org.row = agency;
+    await deliver('customer.subscription.deleted', subscription('canceled'));
+    expect(db.update).toHaveBeenCalledWith({
+      subscription_status: 'canceled',
+      plan: 'starter',
+      contract_plan: null,
+      plan_overrides: null,
+      cancel_at_period_end: false,
+    });
+    expect(align).toHaveBeenCalledWith('org1', 'starter');
+  });
+
+  it('ends when Stripe names Growth on the subscription', async () => {
+    org.row = agency;
+    await deliver('customer.subscription.updated', subscription('active'));
+    expect(db.update.mock.calls[0][0]).toMatchObject({
+      plan: 'growth',
+      contract_plan: null,
+      plan_overrides: null,
+    });
+    expect(align).toHaveBeenCalledWith('org1', 'growth');
+  });
+
+  it('ends when a checkout buys another plan', async () => {
+    org.row = agency;
+    stripeApi.retrieve.mockResolvedValue(subscription('active'));
+    await deliver('checkout.session.completed', { customer: 'cus1', subscription: 'sub1' });
+    expect(db.update.mock.calls[0][0]).toMatchObject({
+      plan: 'growth',
+      contract_plan: null,
+      plan_overrides: null,
+    });
+  });
+
+  it('stays while Stripe still names Enterprise, as the staff page writes it', async () => {
+    org.row = agency;
+    await deliver('customer.subscription.updated', enterpriseSub('active'));
+    expect(db.update.mock.calls[0][0]).toMatchObject({ plan: 'enterprise' });
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('contract_plan');
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('plan_overrides');
+  });
+
+  it('never touches a hand-made Enterprise contract’s overrides', async () => {
+    org.row = handMade;
+    await deliver('customer.subscription.deleted', subscription('canceled'));
+    await deliver('customer.subscription.updated', subscription('active'));
+    stripeApi.retrieve.mockResolvedValue(subscription('active'));
+    await deliver('checkout.session.completed', { customer: 'cus1', subscription: 'sub1' });
+    expect(db.update).toHaveBeenCalledTimes(3);
+    for (const [values] of db.update.mock.calls) {
+      expect(values).not.toHaveProperty('plan_overrides');
+      expect(values).not.toHaveProperty('contract_plan');
+    }
+    expect(db.update.mock.calls[0][0]).toMatchObject({ plan: 'starter' });
+    expect(db.update.mock.calls[1][0]).toMatchObject({ plan: 'growth' });
   });
 });
 

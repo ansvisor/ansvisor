@@ -1022,7 +1022,8 @@
     "whatsNewUnread": "New updates",
     "language": "Language",
     "help": "Help",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "staff": "Staff"
   },
   "settingsDots": {
     "people": "{count, plural, one {# person} other {# people}}",
@@ -21754,6 +21755,7 @@
     "checkoutFailed": "Couldn't open the checkout. Try again.",
     "planAdminOnly": "Only admins can buy or change the plan. Ask an admin in your organization.",
     "planManaged": "Your plan is managed by contract. To change it, contact us.",
+    "planManagedContract": "Your {plan} plan is managed by contract. To change it, contact us.",
     "contactToChangeOrCancel": "Contact us to change or cancel your plan",
     "seeAllPlanFeatures": "See everything each plan includes",
     "switchToAnnual": "Switch to annual billing",
@@ -24003,6 +24005,141 @@
     "accepted": "Marked as accepted",
     "rejected": "Rejected",
     "failed": "Couldn’t save that. It may already be reviewed."
+  },
+  "contractPlans": {
+    "agency_10": "Agency 10",
+    "agency_25": "Agency 25"
+  },
+  "staffAccounts": {
+    "badge": "Staff",
+    "title": "Accounts",
+    "description": "Find an account to see its plan and link it to its subscription in Stripe.",
+    "searchLabel": "Search accounts",
+    "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
+    "search": "Search",
+    "searchFirst": "Search by account name, a member’s e-mail, the account ID or the Stripe customer.",
+    "noResults": "No account matches “{query}”.",
+    "limitNote": "At most {count} results.",
+    "columns": {
+      "account": "Account",
+      "owner": "Owner",
+      "plan": "Plan",
+      "status": "Status",
+      "brands": "Brands",
+      "stripeCustomer": "Stripe customer",
+      "agencyPlans": "Agency plans"
+    },
+    "on": "On",
+    "off": "Off",
+    "none": "—",
+    "unlimited": "Unlimited",
+    "usedOfLimit": "{used} / {limit}",
+    "status": {
+      "active": "Active",
+      "trialing": "Trial",
+      "trialDaysLeft": "{days, plural, =0 {Trial · ends today} one {Trial · # day left} other {Trial · # days left}}",
+      "past_due": "Payment failed",
+      "canceled": "Ended",
+      "incomplete": "Not started",
+      "other": "{status}"
+    },
+    "back": "Accounts",
+    "ownerLine": "Owner {email} · {count, plural, one {# member} other {# members}}",
+    "noOwnerLine": "{count, plural, one {# member} other {# members}}",
+    "subscription": {
+      "title": "Subscription",
+      "plan": "Plan",
+      "status": "Status",
+      "renews": "renews {date}",
+      "ends": "ends {date}",
+      "trialEnds": "trial ends {date}",
+      "stripeCustomer": "Stripe customer",
+      "openInStripe": "Open in Stripe ↗",
+      "usage": "Brands · prompts",
+      "usageValue": "{brands} of {brandLimit} · {prompts} of {promptLimit}"
+    },
+    "agencyPlans": {
+      "title": "Agency plans",
+      "toggle": "Show agency plans on this account’s Billing",
+      "hint": "Agency 10 and Agency 25 appear next to Growth in Settings › Plans & billing. The customer picks one and pays once in Stripe; the plan and its limits open on their own.",
+      "later": "Comes with the agency cards in Billing. Until then it stays off."
+    },
+    "contract": {
+      "title": "Contract plan",
+      "info": "For a customer billed by hand in Stripe",
+      "description": "For a customer who pays in Stripe outside the Billing page. Their Billing then says the plan is managed by contract.",
+      "presets": "Contract plan",
+      "stripeCustomer": "Stripe customer",
+      "prefilled": "Filled from the account",
+      "limit": "Limit",
+      "now": "Now",
+      "after": "After",
+      "rows": {
+        "brands": "Brands",
+        "prompts": "Prompts",
+        "platforms": "AI platforms",
+        "aiUsage": "AI usage",
+        "briefs": "Content briefs / month",
+        "opportunities": "Content opportunities / month",
+        "siteAudits": "Site audits / month",
+        "volumeAnalyses": "Volume analyses / month",
+        "runNow": "Run now / brand / day",
+        "features": "Features"
+      },
+      "aiUsageValue": "{count}x",
+      "assign": "Assign {plan}",
+      "handMade": "This account is on an Enterprise contract set up by hand. Change it by hand: assigning a contract plan here would replace its limits.",
+      "since": "Since",
+      "sinceValue": "{date} · by {email}",
+      "limits": "Limits",
+      "limitsValue": "{brands} brands · {prompts} prompts · {ai}x AI usage",
+      "changeTo": "Change to {plan}",
+      "remove": "Remove contract plan"
+    },
+    "confirm": {
+      "assignTitle": "Assign {plan} to {name}?",
+      "assignBody": "The account moves to a contract plan with {plan}’s limits, linked to Stripe customer {customer}. Nothing is charged here: make sure the customer’s {plan} subscription is set up in Stripe.",
+      "changeTitle": "Change {name} to {plan}?",
+      "changeBody": "The account’s limits become {plan}’s. Nothing is charged here: make sure the customer’s subscription in Stripe has {plan}’s price.",
+      "removeTitle": "Remove the contract plan from {name}?",
+      "removeBody": "The account goes back to the plan of its Stripe subscription’s price, Starter or Growth, and that plan’s limits. Nothing is deleted: prompts past the new limit wait for a spot.",
+      "typeName": "Type the account name to confirm.",
+      "nameLabel": "Account name",
+      "cancel": "Cancel",
+      "assign": "Assign plan",
+      "change": "Change plan",
+      "remove": "Remove contract plan",
+      "working": "Saving…"
+    },
+    "done": {
+      "assigned": "{plan} assigned.",
+      "changed": "Changed to {plan}.",
+      "removed": "Contract plan removed."
+    },
+    "errors": {
+      "invalid": "Something in the request isn’t right. Reload the page and try again.",
+      "not_found": "This account isn’t there any more.",
+      "name_mismatch": "The name typed isn’t the account’s name.",
+      "hand_made_enterprise": "This account is on an Enterprise contract set up by hand. Change it by hand.",
+      "has_contract_plan": "This account has a contract plan already. Change or remove it instead.",
+      "no_contract_plan": "This account has no contract plan.",
+      "same_plan": "This account is on that plan already.",
+      "invalid_customer": "Enter a Stripe customer ID that starts with cus_.",
+      "customer_linked": "This Stripe customer belongs to another account.",
+      "customer_missing": "Stripe has no such customer, or it was deleted.",
+      "no_subscription": "This customer has no active or trialing subscription in Stripe. Set it up there first.",
+      "several_subscriptions": "This customer has more than one active or trialing subscription in Stripe. Keep only the contract’s, then try again.",
+      "no_card_trial": "This customer’s subscription is a free trial without a card, which Stripe cancels when it ends. Set up the contract’s subscription in Stripe first.",
+      "non_standard_price": "Change the subscription in Stripe to a Starter or Growth price first.",
+      "failed": "Couldn’t save that: {error}"
+    },
+    "log": {
+      "title": "Staff changes",
+      "empty": "No changes yet.",
+      "assigned": "Assigned {plan} (contract), Stripe customer {customer}",
+      "changed": "Changed the contract plan from {from} to {to}",
+      "removed": "Removed the contract plan {from}; back on {to}"
+    }
   },
   "reportCardAdmin": {
     "title": "Free report cards",

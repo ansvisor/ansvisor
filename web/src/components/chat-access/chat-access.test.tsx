@@ -207,6 +207,27 @@ describe('YourPlanCard', () => {
     expect(text()).not.toContain("you'd also get");
     expect(text()).not.toContain('Upgrade');
   });
+
+  it('names an agency contract plan (00618) in place of Enterprise', async () => {
+    await render(
+      <YourPlanCard
+        plan={{
+          ...starter,
+          planId: 'enterprise',
+          planName: 'Enterprise',
+          contractPlan: 'agency_25',
+          priceMonthly: null,
+          chips: [{ key: 'claude', locked: 'enterprise' }],
+          next: null,
+        }}
+        isAdmin
+      />,
+    );
+    expect(text()).toContain('Agency 25Custom contract');
+    // What it locks says the plan it is on by the same name.
+    expect(text()).toContain("you're on Agency 25");
+    expect(text()).not.toContain("you're on Enterprise");
+  });
 });
 
 describe('usePlanTipLines', () => {

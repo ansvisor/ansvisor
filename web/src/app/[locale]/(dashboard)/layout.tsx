@@ -10,6 +10,9 @@ import { planFromOrgRow, promptPlatformsAllowed } from '@/lib/guards/plan-row';
 import { AiUsageProvider } from '@/components/providers/ai-usage-provider';
 import { GetMoreProvider } from '@/components/ai-usage/get-more';
 import { RoleProvider, type TeamRole } from '@/components/providers/role-provider';
+import { StaffProvider } from '@/components/providers/staff-provider';
+import { contractPlanOf } from '@/lib/agency-plans';
+import { isChatStaff } from '@/lib/chat/staff';
 import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import { chatAgenticEnabled } from '@/lib/chat/flag';
@@ -139,6 +142,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const chatOn = chatAgenticEnabled(profile.organization_id);
   // Ads (ADS_ENABLED): in development, off in production; the same for every workspace.
   const adsOn = adsEnabled();
+  // Ansvisor staff (STAFF_EMAILS): only the yes or no reaches the browser.
+  const staff = isChatStaff(user);
   // Extensions (src/extensions, EXTENSIONS_ENABLED): none listed, none on. The
   // menus and the page get the ids of those on for this workspace, and their
   // strings only (ExtensionsProvider): nothing of an extension that is off.
@@ -158,7 +163,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase
       .from('organizations')
       .select(
-        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan',
+        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_started_at, no_card_trial_card_at, no_card_trial_plan, contract_plan',
       )
       .eq('id', profile.organization_id)
       .single(),
@@ -376,6 +381,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             : null
         }
         workspaceName={(org?.name as string | null) ?? null}
+        // An agency contract plan (00618): Billing and the account menu name it.
+        contractPlan={contractPlanOf(org)}
         noCardTrial={noCardTrial}
         trialCardSaved={Boolean(org?.no_card_trial_card_at)}
         // Once the plan isn't active: a trial that ended unpaid, or the plan, and when.
@@ -424,7 +431,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     ids={extensionIds}
                                     messages={extensionMessages}
                                   >
-                                    <Sidebar />
+                                    {/* Ansvisor staff: the account menu links the staff pages. */}
+                                    <StaffProvider staff={staff}>
+                                      <Sidebar />
+                                    </StaffProvider>
                                   </ExtensionsProvider>
                                 </SidebarErrorBoundary>
                               </div>
@@ -436,7 +446,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                     ids={extensionIds}
                                     messages={extensionMessages}
                                   >
-                                    <MobileNav />
+                                    <StaffProvider staff={staff}>
+                                      <MobileNav />
+                                    </StaffProvider>
                                   </ExtensionsProvider>
                                 </div>
                                 <ReadOnlyBanner />

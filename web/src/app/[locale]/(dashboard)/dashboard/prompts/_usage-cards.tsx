@@ -264,6 +264,7 @@ export function PromptUsageCards({
   onHide: () => void;
 }) {
   const t = useTranslations('prompts.usage');
+  const tContract = useTranslations('contractPlans');
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
   const n = (value: number) => format.number(value);
@@ -272,7 +273,14 @@ export function PromptUsageCards({
 
   const usage = state.status === 'ready' ? state.usage : null;
   const plan = usage?.plan;
-  const planShort = !plan ? '' : isKnownPlan(plan.key) ? t(`planLabel.${plan.key}`) : plan.name;
+  // An agency contract plan (00618) by its name, not Enterprise.
+  const planShort = !plan
+    ? ''
+    : plan.contractPlan
+      ? tContract(plan.contractPlan)
+      : isKnownPlan(plan.key)
+        ? t(`planLabel.${plan.key}`)
+        : plan.name;
   const planPill = plan?.ended
     ? t('planPillEnded', { plan: planShort })
     : plan && isKnownPlan(plan.key)

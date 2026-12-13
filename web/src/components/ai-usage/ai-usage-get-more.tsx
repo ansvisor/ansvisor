@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUserRole } from '@/hooks/use-user-role';
 import { StartPlanNow, StartPlanNowButton } from './start-plan-now';
 import { useGetMore } from './get-more-context';
@@ -11,10 +12,14 @@ import { useGetMore } from './get-more-context';
 /**
  * Whether an own key is a way to get more (CHAT-16 item 19): always before
  * Chat draws on the allowance (today's Agent Chat runs on one), then only
- * on Enterprise.
+ * on Enterprise, never an agency contract plan's (00618, lib/chat/key.ts).
  */
-export function ownKeyOffered(usage: { plan: string; chatMetered?: boolean }): boolean {
-  return usage.plan === 'enterprise' || !usage.chatMetered;
+export function ownKeyOffered(usage: {
+  plan: string;
+  chatMetered?: boolean;
+  contractPlan?: string | null;
+}): boolean {
+  return (usage.plan === 'enterprise' && !usage.contractPlan) || !usage.chatMetered;
 }
 
 /**
@@ -52,6 +57,7 @@ export function AiUsageGetMore({
 }) {
   const t = useTranslations('aiUsage.getMore');
   const { canAdmin } = useUserRole();
+  const { contractPlan } = usePlanContext();
   const openGetMore = useGetMore();
   const getMore = openGetMore && !trial ? openGetMore : null;
   if (!canAdmin && !getMore) return null;
@@ -91,7 +97,7 @@ export function AiUsageGetMore({
           </Link>
         )
       )}
-      {canAdmin && ownKeyOffered({ plan, chatMetered }) && (
+      {canAdmin && ownKeyOffered({ plan, chatMetered, contractPlan }) && (
         <Link
           href="/dashboard/settings/ai-providers"
           onClick={onFollow}

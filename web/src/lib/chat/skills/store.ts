@@ -8,7 +8,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import type { AgentSkillStates } from '../agent-skills';
 import type { ChatSkillItem } from '../composer-setup';
 import { chatAgenticEnabled } from '../flag';
-import { planFactsFromOrgRow, type PlanFacts } from '../plan-facts';
+import { capsPlanId, planFactsFromOrgRow, type PlanFacts } from '../plan-facts';
 import { parseTeamRole } from '../precedence';
 import { SHORTCUT_IDS } from '../shortcuts';
 import { RESERVED_SKILL_NAMES } from './reserved-names';
@@ -85,13 +85,15 @@ const SKILL_LIMITS = { trial: 3, starter: 10, growth: 50, enterprise: 200 } as c
 
 /**
  * How many skills of its own the workspace may keep: the trial's in the
- * trial, whatever its plan; none on self-hosted, which has no plan.
+ * trial, whatever its plan; Growth's on an agency contract plan (00618);
+ * none on self-hosted, which has no plan.
  */
 export function skillPlanLimit(plan: PlanFacts): number | null {
   if (plan.selfHosted) return null;
   if (plan.isTrial) return SKILL_LIMITS.trial;
-  if (plan.planId === 'enterprise') return SKILL_LIMITS.enterprise;
-  return plan.planId === 'growth' ? SKILL_LIMITS.growth : SKILL_LIMITS.starter;
+  const planId = capsPlanId(plan);
+  if (planId === 'enterprise') return SKILL_LIMITS.enterprise;
+  return planId === 'growth' ? SKILL_LIMITS.growth : SKILL_LIMITS.starter;
 }
 
 /** The library's names: a workspace skill never takes one (its /command would be two). */

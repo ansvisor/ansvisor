@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Plan, PlanId } from '@/config/plans';
+import type { ContractPlanId } from '@/lib/agency-plans';
 import type { Database } from '@/types/supabase';
 import { SLOT_PLATFORMS } from '@/config/tracking-slots';
 
@@ -19,6 +20,8 @@ export interface PromptUsageSummary {
     key: PlanId;
     /** "Starter plan", "Enterprise plan"… */
     name: string;
+    /** An agency contract plan (00618): the cards name it in place of Enterprise. */
+    contractPlan?: ContractPlanId;
     /** Active prompt locations the plan allows; null = unlimited. */
     locationLimit: number | null;
     /** null on self-hosted, where there is no plan to change. */
@@ -81,6 +84,7 @@ export function usagePlan(plan: Plan, ended = false): PromptUsageSummary['plan']
   return {
     key: plan.id,
     name: `${plan.name} plan`,
+    ...(plan.contractPlan ? { contractPlan: plan.contractPlan } : {}),
     locationLimit: max === -1 ? null : max,
     cta: ended ? 'choose_plan' : PLAN_CTA[plan.id],
     ...(ended ? { ended: true as const } : {}),

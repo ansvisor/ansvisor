@@ -29,6 +29,10 @@ describe('run limits', () => {
     expect(workspaceRunLimit({ planId: 'starter', isTrial: false })).toBe(3);
     expect(workspaceRunLimit(growth)).toBe(10);
     expect(workspaceRunLimit({ planId: 'enterprise', isTrial: false })).toBe(30);
+    // An agency contract plan (00618) is Enterprise with Growth's.
+    expect(
+      workspaceRunLimit({ planId: 'enterprise', isTrial: false, contractPlan: 'agency_10' }),
+    ).toBe(10);
   });
 
   it('start a run, queue it while every slot is busy, refuse past the messages', () => {

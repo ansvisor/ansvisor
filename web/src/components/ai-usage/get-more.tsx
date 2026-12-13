@@ -132,6 +132,7 @@ function GetMoreBody({
   const t = useTranslations('aiUsage.getMoreWindow');
   const tAdd = useTranslations('settings.addOns');
   const tFiles = useTranslations('chatFiles');
+  const tContract = useTranslations('contractPlans');
   const { usage, refresh } = useAiUsage();
   const [picked, setPicked] = useState<Record<GetMoreTab, string | null>>(() => ({
     ai: firstPick(addOns.packs, 'ai'),
@@ -154,12 +155,16 @@ function GetMoreBody({
   const canBuy = addOns.isAdmin && addOns.buy === 'open';
   const packs = addOns.packs.filter((p) => p.kind === tab);
   const chosen = packs.find((p) => p.id === picked[tab] && p.available) ?? null;
-  const planName = plan ? (plan.isTrial ? `${t('trial')} · ${plan.planName}` : plan.planName) : '';
-  // Own AI keys: Enterprise's while Chat draws on the AI budget (DECISIONS S), as everywhere.
+  // An agency contract plan (00618) by its name, not Enterprise.
+  const current = plan?.contractPlan ? tContract(plan.contractPlan) : (plan?.planName ?? '');
+  const planName = plan ? (plan.isTrial ? `${t('trial')} · ${current}` : current) : '';
+  // Own AI keys: Enterprise's while Chat draws on the AI budget (DECISIONS S), as everywhere;
+  // never an agency contract plan's.
   const ownKey =
     addOns.isAdmin &&
     ownKeyOffered({
       plan: plan?.planId ?? usage?.plan ?? '',
+      contractPlan: plan?.contractPlan,
       chatMetered: usage?.chatMetered ?? true,
     });
 

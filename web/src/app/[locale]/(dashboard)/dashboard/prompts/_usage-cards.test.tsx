@@ -155,6 +155,25 @@ describe('PromptUsageCards', () => {
     expect(contact?.getAttribute('target')).toBe('_blank');
   });
 
+  it('names an agency contract plan (00618) in place of Enterprise', () => {
+    render({
+      status: 'ready',
+      usage: summary({
+        plan: {
+          key: 'enterprise',
+          name: 'Enterprise plan',
+          contractPlan: 'agency_10',
+          locationLimit: 1000,
+          cta: 'contact',
+        },
+        brand: { active: 40, paused: 0, total: 40 },
+        account: { activePrompts: 120, brands: 4, locationsUsed: 300 },
+      }),
+    });
+    expect(container.textContent).toContain('Agency 10 plan');
+    expect(container.textContent).not.toContain('Enterprise');
+  });
+
   it('says Unlimited on self-hosted, with no plan page to link to', () => {
     render({
       status: 'ready',

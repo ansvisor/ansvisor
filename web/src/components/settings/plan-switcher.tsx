@@ -49,6 +49,7 @@ import {
 } from '@/lib/billing/plan-purchase';
 import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useRouter } from '@/i18n/navigation';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
@@ -101,6 +102,7 @@ export function PlanSwitcher({
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.planCards');
   const tPlans = useTranslations('readOnly.plans');
+  const tContract = useTranslations('contractPlans');
   const locale = intlLocaleOf(useLocale());
   const caughtError = useCaughtErrorText();
   const planFeatures = usePlanFeatures();
@@ -136,6 +138,11 @@ export function PlanSwitcher({
   // or ends through us, never from a card (owner, 2026-11-30). The cards
   // show the other plans for reference, with a way to contact us.
   const managed = !ended && !SUBSCRIBABLE_PLANS.includes(currentPlanId);
+  // An agency contract plan (00618): Enterprise billed by contract with
+  // Growth's features. Named in the note; the Custom card isn't it.
+  const { contractPlan: ownContractPlan } = usePlanContext();
+  const contractPlan = currentPlanId === 'enterprise' ? ownContractPlan : null;
+  const onCustom = currentPlanId === 'enterprise' && !contractPlan;
   // With no plan active, a plan starts as the plan dialog does: one choice
   // above the cards (the free trial for a workspace that never had a plan,
   // monthly with the first-month offer, or a year), then a card's button.
@@ -330,7 +337,11 @@ export function PlanSwitcher({
           data-slot="plan-managed"
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3"
         >
-          <p className="text-sm">{t('planManaged')}</p>
+          <p className="text-sm">
+            {contractPlan
+              ? t('planManagedContract', { plan: tContract(contractPlan) })
+              : t('planManaged')}
+          </p>
           <a
             href={CONTACT_SALES_URL}
             target="_blank"
@@ -564,14 +575,11 @@ export function PlanSwitcher({
         })}
 
         {/* Custom plan: what it adds, from the pricing page */}
-        <Card
-          data-plan-card="custom"
-          className={cn('gap-4', currentPlanId === 'enterprise' && 'ring-2 ring-primary')}
-        >
+        <Card data-plan-card="custom" className={cn('gap-4', onCustom && 'ring-2 ring-primary')}>
           <CardHeader className="gap-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-lg">{tCards('customName')}</CardTitle>
-              {currentPlanId === 'enterprise' && (
+              {onCustom && (
                 <Badge variant="default">
                   <Check className="me-1 h-3 w-3" />
                   {tCards('yourPlan')}

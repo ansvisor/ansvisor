@@ -224,6 +224,12 @@ describe('activeScheduleLimit', () => {
         }),
       ),
     ).toBe(250);
+    // An agency contract plan (00618) is Enterprise with Growth's.
+    expect(
+      store.activeScheduleLimit(
+        facts({ plan: 'enterprise', subscription_status: 'active', contract_plan: 'agency_10' }),
+      ),
+    ).toBe(25);
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
     expect(store.activeScheduleLimit(facts({ plan: 'self_hosted' }))).toBeNull();
   });

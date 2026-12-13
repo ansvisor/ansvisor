@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
+import { usePlanContext } from '@/components/providers/plan-provider';
 import { AiUsageBanner } from './ai-usage-banner';
 import { AiUsageGetMore, ownKeyOffered } from './ai-usage-get-more';
 import { StartPlanNowDialog } from './start-plan-now';
@@ -162,6 +163,7 @@ export function AiUsageMeter({
   const tCommon = useTranslations('common');
   const { usage, refresh } = useAiUsage();
   const { canAdmin } = useUserRole();
+  const { contractPlan } = usePlanContext();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const [open, setOpen] = useState(false);
   // Start my plan now's dialog, outside the popover: the popover closes as it opens.
@@ -421,7 +423,13 @@ export function AiUsageMeter({
 
           {!canAdmin && (
             <p className="mt-3 text-xs text-muted-foreground">
-              {t(trial ? 'askAdminStart' : ownKeyOffered(usage) ? 'askAdmin' : 'askAdminNoKey')}
+              {t(
+                trial
+                  ? 'askAdminStart'
+                  : ownKeyOffered({ ...usage, contractPlan })
+                    ? 'askAdmin'
+                    : 'askAdminNoKey',
+              )}
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-1.5">
