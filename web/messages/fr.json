@@ -17074,10 +17074,10 @@
           },
           "forms": {
             "name": "Formulaires et appel de conversion",
-            "off": "Activez les conversions et mettez à jour la balise sur votre site : les formulaires avec un champ e-mail se comptent d'eux-mêmes.",
-            "todo": "Les conversions sont activées. Placez la nouvelle balise sur votre site : les formulaires avec un champ e-mail se compteront alors d'eux-mêmes.",
-            "waiting": "La balise est sur votre site : en attente du premier formulaire ou appel de conversion d'un visiteur IA.",
-            "ready": "Les formulaires avec un champ e-mail et les appels de conversion de votre site sont comptés à mesure qu'ils arrivent.",
+            "off": "Activez les conversions et mettez à jour la balise sur votre site : les formulaires, les formulaires intégrés et les achats que votre site envoie à Google Analytics se comptent d'eux-mêmes.",
+            "todo": "Les conversions sont activées. Placez la nouvelle balise sur votre site : les formulaires, les formulaires intégrés et les achats que votre site envoie à Google Analytics se compteront alors d'eux-mêmes.",
+            "waiting": "La balise est sur votre site : en attente du premier formulaire, achat ou appel de conversion d'un visiteur IA.",
+            "ready": "Les formulaires, les formulaires intégrés, les achats que votre site envoie à Google Analytics et ses appels de conversion sont comptés à mesure qu'ils arrivent.",
             "turnOn": "Activer et copier la balise",
             "copyTag": "Copier la balise",
             "test": "Tester"
@@ -24167,6 +24167,8 @@
           "consentMode": "Google Consent Mode fonctionne de manière autonome : l'extrait suit <code>{name}</code>. Une bannière configurée dans Google Tag Manager nécessite une balise pour chaque ligne ci-dessus, exécutée selon le choix du visiteur.",
           "forms": "Formulaires",
           "formsHelp": "Un formulaire avec un champ e-mail compte comme une inscription, les formulaires de contact et de newsletter aussi : ajoutez <code>{goal}</code> pour nommer son objectif (démo, newsletter, réservation) ou <code>{off}</code> pour l'exclure. Une connexion avec mot de passe ne compte pas. N'appelez pas non plus une inscription depuis votre propre code pour le même formulaire, sinon elle comptera deux fois.",
+          "siteEvents": "Événements de la boutique et formulaires intégrés",
+          "siteEventsHelp": "Rien à ajouter. Un événement <code>purchase</code> que votre site envoie déjà à Google Analytics ou à Tag Manager compte comme une commande avec son montant, sur WooCommerce et d'autres boutiques, s'il a son <code>transaction_id</code> ; un <code>generate_lead</code> compte comme un formulaire. Un formulaire Typeform ou HubSpot envoyé compte comme une inscription, un rendez-vous réservé sur Calendly comme une démo : ajoutez <code>{goal}</code> à l'élément qui entoure un module intégré pour nommer son objectif, ou <code>{off}</code> pour l'exclure. Votre propre appel de conversion ou le pixel Shopify l'emporte, une commande n'est donc jamais comptée deux fois.",
           "calls": "Autres conversions",
           "callsHelp": "Appelez-les depuis votre propre code, sur une page de remerciement ou après un achat. La première ligne de la balise les conserve jusqu'à son chargement.",
           "shopify": "Boutique Shopify",
@@ -24181,7 +24183,7 @@
           "direct": "Les visites issues de l'IA qui arrivent sans référent : elles comptent comme Direct.",
           "estimate": "Les AI Overviews et le AI Mode de Google, qui restent une estimation.",
           "domains": "Les parcours d'un sous-domaine à un autre, de www à app par exemple : chacun conserve son propre identifiant.",
-          "iframes": "Les formulaires intégrés dans une iframe, comme un module Typeform ou Calendly.",
+          "iframes": "Les formulaires dans une iframe autre qu'un module Typeform, HubSpot ou Calendly.",
           "personal": "Aucun nom, e-mail ou adresse IP n'est stocké avec une conversion."
         }
       },

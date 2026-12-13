@@ -16681,10 +16681,10 @@
           },
           "forms": {
             "name": "Forms and the conversion call",
-            "off": "Turn on conversions and refresh the tag on your site: forms with an email field count themselves.",
-            "todo": "Conversions are on. Put the new tag on your site: forms with an email field then count themselves.",
-            "waiting": "The tag is on your site: waiting for the first form or conversion call from an AI visitor.",
-            "ready": "Forms with an email field and your site's conversion calls count as they come in.",
+            "off": "Turn on conversions and refresh the tag on your site: forms, embedded forms and the purchases your site sends to Google Analytics count themselves.",
+            "todo": "Conversions are on. Put the new tag on your site: forms, embedded forms and the purchases your site sends to Google Analytics then count themselves.",
+            "waiting": "The tag is on your site: waiting for the first form, purchase or conversion call from an AI visitor.",
+            "ready": "Forms, embedded forms, the purchases your site sends to Google Analytics and its conversion calls count as they come in.",
             "turnOn": "Turn on and copy the tag",
             "copyTag": "Copy the tag",
             "test": "Test it"
@@ -23774,6 +23774,8 @@
           "consentMode": "Google Consent Mode works on its own: the snippet follows <code>{name}</code>. A banner set up inside Google Tag Manager needs a tag for each line above, run when the visitor chooses.",
           "forms": "Forms",
           "formsHelp": "A form with an email field counts as a signup, contact and newsletter forms too: add <code>{goal}</code> to name its goal (demo, newsletter, booking), or <code>{off}</code> to leave it out. A login with a password doesn't count. Don't also call a signup from your own code for the same form, or it counts twice.",
+          "siteEvents": "Store events and embedded forms",
+          "siteEventsHelp": "Nothing to add. A <code>purchase</code> event your site already sends to Google Analytics or Tag Manager counts as an order with its amount, on WooCommerce and other stores, when it has its <code>transaction_id</code>; a <code>generate_lead</code> counts as a form. A Typeform or HubSpot form sent counts as a signup, a Calendly meeting booked as a demo: add <code>{goal}</code> to the element around an embed to name its goal, or <code>{off}</code> to leave it out. Your own conversion call or the Shopify pixel wins, so an order is never counted twice.",
           "calls": "Other conversions",
           "callsHelp": "Call these from your own code, on a thank-you page or after a purchase. The tag's first line keeps them until it loads.",
           "shopify": "Shopify store",
@@ -23788,7 +23790,7 @@
           "direct": "AI visits that arrive without a referrer: they count as Direct.",
           "estimate": "Google's AI Overviews and AI Mode, which stay an estimate.",
           "domains": "Journeys from one subdomain to another, www to app for example: each keeps its own id.",
-          "iframes": "Forms inside an iframe, like a Typeform or Calendly embed.",
+          "iframes": "Forms in an iframe other than a Typeform, HubSpot or Calendly embed.",
           "personal": "No name, email or IP address is stored with a conversion."
         }
       },

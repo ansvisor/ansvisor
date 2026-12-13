@@ -17066,10 +17066,10 @@
           },
           "forms": {
             "name": "Formulários e a chamada de conversão",
-            "off": "Ative as conversões e atualize a tag no seu site: formulários com campo de e-mail se contam sozinhos.",
-            "todo": "As conversões estão ativadas. Coloque a nova tag no seu site: assim formulários com campo de e-mail se contam sozinhos.",
-            "waiting": "A tag está no seu site: aguardando o primeiro formulário ou chamada de conversão de um visitante de IA.",
-            "ready": "Formulários com campo de e-mail e as chamadas de conversão do seu site são contados conforme chegam.",
+            "off": "Ative as conversões e atualize a tag no seu site: formulários, formulários incorporados e as compras que seu site envia ao Google Analytics se contam sozinhos.",
+            "todo": "As conversões estão ativadas. Coloque a nova tag no seu site: assim formulários, formulários incorporados e as compras que seu site envia ao Google Analytics se contam sozinhos.",
+            "waiting": "A tag está no seu site: aguardando o primeiro formulário, compra ou chamada de conversão de um visitante de IA.",
+            "ready": "Formulários, formulários incorporados, as compras que seu site envia ao Google Analytics e as chamadas de conversão do seu site são contados conforme chegam.",
             "turnOn": "Ativar e copiar a tag",
             "copyTag": "Copiar a tag",
             "test": "Testar"
@@ -24159,6 +24159,8 @@
           "consentMode": "O Google Consent Mode funciona por conta própria: o snippet segue <code>{name}</code>. Um banner configurado no Google Tag Manager precisa de uma tag para cada linha acima, executada quando o visitante fizer a escolha.",
           "forms": "Formulários",
           "formsHelp": "Um formulário com campo de e-mail conta como cadastro, assim como formulários de contato e newsletter: adicione <code>{goal}</code> para definir a meta (demo, newsletter, reserva) ou <code>{off}</code> para deixá-lo de fora. Um login com senha não conta. Não chame um cadastro a partir do seu próprio código para o mesmo formulário, ou ele será contabilizado em duplicidade.",
+          "siteEvents": "Eventos da loja e formulários incorporados",
+          "siteEventsHelp": "Nada a adicionar. Um evento <code>purchase</code> que seu site já envia ao Google Analytics ou ao Tag Manager conta como pedido com o valor, no WooCommerce e em outras lojas, quando tem o seu <code>transaction_id</code>; um <code>generate_lead</code> conta como formulário. Um formulário do Typeform ou do HubSpot enviado conta como cadastro, e uma reunião agendada no Calendly como demo: adicione <code>{goal}</code> ao elemento em volta da integração para definir a meta, ou <code>{off}</code> para deixá-la de fora. Sua própria chamada de conversão ou o pixel do Shopify têm prioridade, então um pedido nunca é contado duas vezes.",
           "calls": "Outras conversões",
           "callsHelp": "Chame estas funções no seu próprio código, em uma página de agradecimento ou após uma compra. A primeira linha da tag as retém até que ela seja carregada.",
           "shopify": "Loja Shopify",
@@ -24173,7 +24175,7 @@
           "direct": "Visitas de IA que chegam sem referenciador: elas são contabilizadas como Direto.",
           "estimate": "AI Overviews e AI Mode do Google, que permanecem como uma estimativa.",
           "domains": "Jornadas de um subdomínio para outro, como de www para app: cada um mantém seu próprio id.",
-          "iframes": "Formulários dentro de um iframe, como integrações do Typeform ou Calendly.",
+          "iframes": "Formulários dentro de um iframe que não seja uma integração do Typeform, HubSpot ou Calendly.",
           "personal": "Nenhum nome, e-mail ou endereço IP é armazenado com uma conversão."
         }
       },

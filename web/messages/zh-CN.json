@@ -17009,10 +17009,10 @@
           },
           "forms": {
             "name": "表单与转化调用",
-            "off": "开启转化并更新网站上的代码标签：带邮箱字段的表单会自动计数。",
-            "todo": "转化已开启。将新的代码标签放到网站上：带邮箱字段的表单随后会自动计数。",
-            "waiting": "代码标签已在网站上：正在等待 AI 访客的第一个表单或转化调用。",
-            "ready": "带邮箱字段的表单和网站的转化调用会在到达时计数。",
+            "off": "开启转化并更新网站上的代码标签：表单、嵌入式表单以及您的网站发送到 Google Analytics 的购买会自动计数。",
+            "todo": "转化已开启。将新的代码标签放到网站上：表单、嵌入式表单以及您的网站发送到 Google Analytics 的购买随后会自动计数。",
+            "waiting": "代码标签已在网站上：正在等待 AI 访客的第一个表单、购买或转化调用。",
+            "ready": "表单、嵌入式表单、网站发送到 Google Analytics 的购买以及网站的转化调用会在到达时计数。",
             "turnOn": "开启并复制代码标签",
             "copyTag": "复制代码标签",
             "test": "测试"
@@ -24102,6 +24102,8 @@
           "consentMode": "Google Consent Mode 可自动生效：代码段会遵循 <code>{name}</code>。在 Google Tag Manager 中配置的横幅则需要为上述每行设置一个代码标签，并在访客做出选择时运行。",
           "forms": "表单",
           "formsHelp": "包含电子邮件字段的表单会计为注册，联系表单和简报订阅表单也是如此：添加 <code>{goal}</code> 可为其目标命名（例如 demo、newsletter、booking），或添加 <code>{off}</code> 将其排除。带密码的登录表单不会计入。请勿在您自己的代码中为同一表单重复调用注册，否则会被计算两次。",
+          "siteEvents": "商店事件和嵌入式表单",
+          "siteEventsHelp": "无需添加任何内容。您的网站已发送到 Google Analytics 或 Tag Manager 的 <code>purchase</code> 事件，只要带有 <code>transaction_id</code>，在 WooCommerce 等商店中就会计为一笔带金额的订单；<code>generate_lead</code> 计为一个表单。提交的 Typeform 或 HubSpot 表单计为注册，在 Calendly 预约的会议计为演示：在嵌入内容外层的元素上添加 <code>{goal}</code> 可为其目标命名，添加 <code>{off}</code> 可将其排除。您自己的转化调用或 Shopify 像素优先，因此一笔订单绝不会被计算两次。",
           "calls": "其他转化",
           "callsHelp": "在您自己的代码中调用这些方法，例如在感谢页面或购买完成后。代码标签的第一行会在其加载完成前暂存这些调用。",
           "shopify": "Shopify 商店",
@@ -24116,7 +24118,7 @@
           "direct": "未携带来源信息的 AI 访问：它们会计为“直接访问”。",
           "estimate": "Google 的 AI Overviews 和 AI Mode，它们仍为估算值。",
           "domains": "跨子域名的历程，例如从 www 到 app：每个子域名都会保留各自的 ID。",
-          "iframes": "iframe 内的表单，例如嵌入的 Typeform 或 Calendly。",
+          "iframes": "Typeform、HubSpot 或 Calendly 嵌入以外的 iframe 内的表单。",
           "personal": "转化中不会存储任何姓名、电子邮件或 IP 地址。"
         }
       },

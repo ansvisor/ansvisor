@@ -297,6 +297,8 @@ function runWithConversions({
   session,
   local,
   lang = 'en',
+  // The page's iframes (00619), each { contentWindow, getAttribute, parentNode }.
+  frames = [],
 } = {}) {
   const sent = [];
   let sendsFail = false;
@@ -343,6 +345,7 @@ function runWithConversions({
       },
       documentElement: { lang },
       body,
+      getElementsByTagName: (tag) => (tag === 'iframe' ? frames : []),
       createElement: fakeElement,
       createTextNode: (data) => ({ data }),
     },
@@ -422,6 +425,11 @@ function runWithConversions({
       sendsFail = true;
     },
     popstate: () => (listeners['window:popstate'] || []).forEach((fn) => fn()),
+    /** A message to the page, as an embed posts it (00619). */
+    message: (data, origin, source = {}) =>
+      (listeners['window:message'] || []).forEach((fn) => fn({ data, origin, source })),
+    /** An event on the window, as HubSpot's new forms dispatch theirs. */
+    dispatch: (type) => (listeners[`window:${type}`] || []).forEach((fn) => fn({ type })),
     asks,
     session: sessionStore,
     /** The survey card on the page, or null. */
@@ -846,6 +854,261 @@ describe('the tracking snippet with conversions (CE-017)', () => {
     page.submit(form({ id: 'trial' }));
     expect(page.beacons).toEqual([]);
     expect(page.stored).toBeNull();
+  });
+});
+
+/** The conversions a page sent, without its pageviews. */
+const conversionsOf = (page) => page.beacons.filter((b) => b.k === 'cv');
+
+/** What gtag() pushes to dataLayer: its arguments object. */
+function gtag() {
+  return arguments;
+}
+
+/** An element as the snippet walks up from an embed's frame: its attributes and parent. */
+const element = (attributes = {}, parentNode = null) => ({
+  getAttribute: (name) => attributes[name] ?? null,
+  parentNode,
+});
+
+describe('the site’s own events and embedded forms (00619)', () => {
+  it('counts a GA4 purchase pushed to dataLayer as an order with its amount, and nothing else', () => {
+    const dataLayer = [];
+    const page = runWithConversions({ stored: earlier(1), consent: 'always', dataLayer });
+    dataLayer.push({
+      event: 'purchase',
+      ecommerce: {
+        transaction_id: 'T1001',
+        value: 129.5,
+        currency: 'EUR',
+        items: [{ item_name: 'Ceramic mug', price: 129.5, quantity: 1 }],
+      },
+      user_data: { email: 'ann@example.com' },
+    });
+    const [order] = conversionsOf(page);
+    expect(order).toEqual({
+      k: 'cv',
+      g: 'order',
+      o: 'analytics',
+      ref: 'T1001',
+      val: 129.5,
+      cur: 'EUR',
+      id: page.stored.id,
+      f: page.stored.f,
+      u: 'https://acme.example/pricing',
+    });
+    expect(JSON.stringify(page.beacons)).not.toMatch(/mug|ann@example|quantity/i);
+    // The site's own push still goes in.
+    expect(dataLayer).toHaveLength(1);
+    // The server makes it an order with its amount.
+    expect(eventRow('b1', order)).toMatchObject({
+      kind: 'conversion',
+      goal: 'order',
+      origin: 'analytics',
+      value: 129.5,
+      currency: 'EUR',
+    });
+  });
+
+  it('reads gtag events and those queued before t.js, each order once a page, only with its id', () => {
+    const dataLayer = [
+      gtag('event', 'purchase', { transaction_id: 1001, value: '59.90', currency: 'USD' }),
+    ];
+    const page = runWithConversions({ stored: earlier(1), consent: 'always', dataLayer });
+    // The same order again (a second tag firing), one without its id, others.
+    dataLayer.push(
+      gtag('event', 'purchase', { transaction_id: 1001, value: 59.9, currency: 'USD' }),
+    );
+    dataLayer.push(gtag('event', 'purchase', { value: 10, currency: 'USD' }));
+    dataLayer.push({ ecommerce: null });
+    dataLayer.push(gtag('event', 'add_to_cart', { value: 10, currency: 'USD' }));
+    dataLayer.push({ event: 'purchase', transaction_id: 'T-2', value: 20, currency: 'try' });
+    expect(conversionsOf(page)).toEqual([
+      expect.objectContaining({ g: 'order', o: 'analytics', ref: '1001', val: 59.9, cur: 'USD' }),
+      // An event that keeps its fields at the top: read there.
+      expect.objectContaining({ g: 'order', o: 'analytics', ref: 'T-2', val: 20, cur: 'try' }),
+    ]);
+  });
+
+  it('counts a generate_lead as a signup form, once a page', () => {
+    const dataLayer = [];
+    const page = runWithConversions({ stored: earlier(1), consent: 'always', dataLayer });
+    dataLayer.push({ event: 'generate_lead', value: 50, currency: 'EUR', form_email: 'x@y.z' });
+    dataLayer.push(gtag('event', 'generate_lead'));
+    page.history.pushState({}, '', '/contact/thanks');
+    dataLayer.push(gtag('event', 'generate_lead'));
+    expect(conversionsOf(page)).toEqual([
+      expect.objectContaining({ g: 'signup', o: 'analytics', val: 50, cur: 'EUR' }),
+      expect.objectContaining({
+        g: 'signup',
+        o: 'analytics',
+        u: 'https://acme.example/contact/thanks',
+      }),
+    ]);
+    expect(JSON.stringify(page.beacons)).not.toContain('x@y.z');
+  });
+
+  it('waits for the visitor’s consent as a call does, and drops what waited on a refusal', () => {
+    const dataLayer = [];
+    const page = runWithConversions({ referrer: 'https://chatgpt.com/', dataLayer });
+    dataLayer.push({
+      event: 'purchase',
+      ecommerce: { transaction_id: 'T1', value: 5, currency: 'EUR' },
+    });
+    page.message({ type: 'form-submit' }, 'https://form.typeform.com');
+    expect(conversionsOf(page)).toEqual([]);
+    page.window.ansvisor('consent', 'granted');
+    expect(conversionsOf(page).map((b) => b.o)).toEqual(['analytics', 'embed']);
+
+    const refused = runWithConversions({ referrer: 'https://chatgpt.com/', dataLayer: [] });
+    refused.window.dataLayer.push({ event: 'generate_lead' });
+    refused.window.ansvisor('consent', 'denied');
+    refused.window.ansvisor('consent', 'granted');
+    expect(conversionsOf(refused)).toEqual([]);
+  });
+
+  it('listens to nothing new without conversions, or for a visitor it doesn’t follow', () => {
+    const queued = () => [
+      { event: 'purchase', ecommerce: { transaction_id: 'T1', value: 5, currency: 'EUR' } },
+    ];
+    const off = runWithConversions({
+      referrer: 'https://chatgpt.com/',
+      installed: false,
+      consent: 'always',
+      dataLayer: queued(),
+    });
+    expect(off.window.dataLayer.push).toBe(Array.prototype.push);
+    expect(off.listeners['window:message']).toBeUndefined();
+    expect(off.listeners['window:hs-form-event:on-submission:success']).toBeUndefined();
+    expect(conversionsOf(off)).toEqual([]);
+
+    const stranger = runWithConversions({ consent: 'always', dataLayer: queued() });
+    expect(stranger.window.dataLayer.push).toBe(Array.prototype.push);
+    expect(stranger.listeners['window:message']).toBeUndefined();
+    expect(stranger.beacons).toEqual([]);
+  });
+
+  it('counts Typeform, Calendly and HubSpot from their own messages, their origin checked', () => {
+    const typeform = { contentWindow: {}, ...element() };
+    const calendly = { contentWindow: {}, ...element() };
+    const page = runWithConversions({
+      stored: earlier(1),
+      consent: 'always',
+      frames: [typeform, calendly],
+    });
+    // Not submissions, or not from the vendor: nothing.
+    page.message(
+      { type: 'form-ready', embedId: 'e1' },
+      'https://form.typeform.com',
+      typeform.contentWindow,
+    );
+    page.message({ type: 'form-submit' }, 'https://typeform.com.evil.example');
+    page.message({ type: 'form-submit' }, 'http://form.typeform.com');
+    page.message('{"type":"form-submit"}', 'https://form.typeform.com');
+    page.message({ event: 'calendly.date_and_time_selected' }, 'https://calendly.com');
+    page.message({ event: 'calendly.event_scheduled' }, 'https://evil.example');
+    page.message(
+      {
+        type: 'hsFormCallback',
+        eventName: 'onBeforeFormSubmit',
+        data: [{ name: 'email', value: 'ann@example.com' }],
+      },
+      'https://acme.example',
+    );
+    page.message({ type: 'hsFormCallback', eventName: 'onFormSubmitted' }, 'https://evil.example');
+    expect(conversionsOf(page)).toEqual([]);
+
+    page.message(
+      { type: 'form-submit', embedId: 'e1', responseId: 'r1' },
+      'https://form.typeform.com',
+      typeform.contentWindow,
+    );
+    page.message(
+      {
+        event: 'calendly.event_scheduled',
+        payload: { invitee: { uri: 'https://api.calendly.com/scheduled_events/E/invitees/I' } },
+      },
+      'https://calendly.com',
+      calendly.contentWindow,
+    );
+    page.message(
+      {
+        type: 'hsFormCallback',
+        eventName: 'onFormSubmitted',
+        id: 'f-1',
+        data: { submissionValues: { email: 'ann@example.com', phone: '+905550000000' } },
+      },
+      'https://acme.example',
+    );
+    // The new HubSpot forms' event for the same form: once a page.
+    page.dispatch('hs-form-event:on-submission:success');
+    // A second submission of the same embed on the page: once.
+    page.message({ type: 'form-submit' }, 'https://form.typeform.com', typeform.contentWindow);
+    expect(conversionsOf(page)).toEqual([
+      expect.objectContaining({ g: 'signup', o: 'embed', n: 'Typeform' }),
+      expect.objectContaining({ g: 'demo', o: 'embed', n: 'Calendly' }),
+      expect.objectContaining({ g: 'signup', o: 'embed', n: 'HubSpot' }),
+    ]);
+    expect(JSON.stringify(page.beacons)).not.toMatch(/ann@example|555|invitee|responseId|r1|f-1/);
+    expect(eventRow('b1', conversionsOf(page)[1])).toMatchObject({
+      goal: 'demo',
+      origin: 'embed',
+      label: 'Calendly',
+    });
+  });
+
+  it('counts HubSpot’s new forms and HubSpot-hosted messages too', () => {
+    const page = runWithConversions({ stored: earlier(1), consent: 'always' });
+    page.dispatch('hs-form-event:on-submission:success');
+    const framed = runWithConversions({ stored: earlier(1), consent: 'always' });
+    framed.message(
+      { type: 'hsFormCallback', eventName: 'onFormSubmitted' },
+      'https://forms.hsforms.com',
+    );
+    expect([...conversionsOf(page), ...conversionsOf(framed)]).toEqual([
+      expect.objectContaining({ g: 'signup', o: 'embed', n: 'HubSpot' }),
+      expect.objectContaining({ g: 'signup', o: 'embed', n: 'HubSpot' }),
+    ]);
+  });
+
+  it('takes an embed’s goal and label from its frame or around it, and leaves out one that opts out', () => {
+    const around = element({ 'data-ansvisor-goal': 'booking', 'data-ansvisor-label': 'consult' });
+    const booking = { contentWindow: {}, ...element({}, around) };
+    const optedOut = { contentWindow: {}, ...element({}, element({ 'data-ansvisor': 'off' })) };
+    const page = runWithConversions({
+      stored: earlier(1),
+      consent: 'always',
+      frames: [booking, optedOut],
+    });
+    page.message({ type: 'form-submit' }, 'https://form.typeform.com', optedOut.contentWindow);
+    page.message(
+      { event: 'calendly.event_scheduled' },
+      'https://calendly.com',
+      booking.contentWindow,
+    );
+    expect(conversionsOf(page)).toEqual([
+      expect.objectContaining({ g: 'booking', o: 'embed', n: 'consult' }),
+    ]);
+  });
+
+  it('never stops the site’s own push when its own part fails', () => {
+    const dataLayer = [];
+    const page = runWithConversions({ stored: earlier(1), consent: 'always', dataLayer });
+    page.failSends();
+    const throwing = {
+      get event() {
+        throw new Error('getter');
+      },
+    };
+    expect(() => dataLayer.push(throwing)).not.toThrow();
+    expect(() =>
+      dataLayer.push({
+        event: 'purchase',
+        ecommerce: { transaction_id: 'T9', value: 1, currency: 'EUR' },
+      }),
+    ).not.toThrow();
+    expect(dataLayer).toHaveLength(2);
+    expect(() => page.message({ type: 'form-submit' }, 'https://form.typeform.com')).not.toThrow();
   });
 });
 

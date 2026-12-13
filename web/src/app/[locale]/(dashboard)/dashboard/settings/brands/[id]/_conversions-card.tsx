@@ -26,6 +26,7 @@ import {
   CONSENT_MODES,
   CONVERSION_CALL,
   DENY_CALL,
+  EMBED_GOAL_ATTRIBUTE,
   FORM_GOAL_ATTRIBUTE,
   FORM_OFF_ATTRIBUTE,
   ORDER_CALL,
@@ -93,8 +94,9 @@ function Step({ title, children }: { title: string; children: ReactNode }) {
  * Brand settings › Tracking › Conversions from AI visits (CE-017): turns the
  * snippet's conversions on or off and sets its consent mode, then says what
  * the site adds: the tag with conversions, the consent call, forms' goals,
- * the site's own calls, and the Shopify pixel (shown at once for an
- * e-commerce site, behind a button for others). Once on, the thank-you
+ * what the tag counts with nothing added (the site's own analytics events
+ * and embedded forms, 00619), the site's own calls, and the Shopify pixel
+ * (shown at once for an e-commerce site, behind a button for others). Once on, the thank-you
  * survey can be turned on too (00613), and its status rows on top say
  * whether it works, with a Test link (00615); under them, the brand's
  * thank-you pages count conversions with no code (00616). Off, the snippet keeps nothing in
@@ -262,6 +264,15 @@ export function ConversionsCard({
                   <p className="text-xs text-muted-foreground">
                     {t.rich('steps.formsHelp', {
                       goal: FORM_GOAL_ATTRIBUTE,
+                      off: FORM_OFF_ATTRIBUTE,
+                      code,
+                    })}
+                  </p>
+                </Step>
+                <Step title={t('steps.siteEvents')}>
+                  <p className="text-xs text-muted-foreground">
+                    {t.rich('steps.siteEventsHelp', {
+                      goal: EMBED_GOAL_ATTRIBUTE,
                       off: FORM_OFF_ATTRIBUTE,
                       code,
                     })}

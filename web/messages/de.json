@@ -17071,10 +17071,10 @@
           },
           "forms": {
             "name": "Formulare und der Conversion-Aufruf",
-            "off": "Aktivieren Sie Conversions und erneuern Sie das Tag auf Ihrer Website: Formulare mit E-Mail-Feld zählen sich selbst.",
-            "todo": "Conversions sind aktiviert. Setzen Sie das neue Tag auf Ihre Website: Dann zählen sich Formulare mit E-Mail-Feld selbst.",
-            "waiting": "Das Tag ist auf Ihrer Website: Es wird auf das erste Formular oder den ersten Conversion-Aufruf eines KI-Besuchers gewartet.",
-            "ready": "Formulare mit E-Mail-Feld und die Conversion-Aufrufe Ihrer Website zählen, sobald sie eingehen.",
+            "off": "Aktivieren Sie Conversions und erneuern Sie das Tag auf Ihrer Website: Formulare, eingebettete Formulare und die Käufe, die Ihre Website an Google Analytics sendet, zählen sich selbst.",
+            "todo": "Conversions sind aktiviert. Setzen Sie das neue Tag auf Ihre Website: Dann zählen sich Formulare, eingebettete Formulare und die Käufe, die Ihre Website an Google Analytics sendet, selbst.",
+            "waiting": "Das Tag ist auf Ihrer Website: Es wird auf das erste Formular, den ersten Kauf oder den ersten Conversion-Aufruf eines KI-Besuchers gewartet.",
+            "ready": "Formulare, eingebettete Formulare, die Käufe, die Ihre Website an Google Analytics sendet, und ihre Conversion-Aufrufe zählen, sobald sie eingehen.",
             "turnOn": "Aktivieren und Tag kopieren",
             "copyTag": "Tag kopieren",
             "test": "Testen"
@@ -24164,6 +24164,8 @@
           "consentMode": "Der Google Consent Mode funktioniert automatisch: Das Snippet folgt <code>{name}</code>. Ein über den Google Tag Manager eingerichtetes Banner benötigt für jede der obigen Zeilen ein Tag, das bei der Auswahl des Besuchers ausgeführt wird.",
           "forms": "Formulare",
           "formsHelp": "Ein Formular mit einem E-Mail-Feld zählt als Registrierung, ebenso Kontakt- und Newsletter-Formulare: Fügen Sie <code>{goal}</code> hinzu, um das Ziel zu benennen (Demo, Newsletter, Buchung), oder <code>{off}</code>, um es auszuschließen. Ein Login mit Passwort zählt nicht. Lösen Sie für dasselbe Formular nicht zusätzlich eine Registrierung über Ihren eigenen Code aus, da sie sonst doppelt gezählt wird.",
+          "siteEvents": "Shop-Ereignisse und eingebettete Formulare",
+          "siteEventsHelp": "Nichts hinzuzufügen. Ein <code>purchase</code>-Ereignis, das Ihre Website bereits an Google Analytics oder den Tag Manager sendet, zählt bei WooCommerce und anderen Shops als Bestellung mit ihrem Betrag, wenn es seine <code>transaction_id</code> hat; ein <code>generate_lead</code> zählt als Formular. Ein gesendetes Typeform- oder HubSpot-Formular zählt als Registrierung, ein in Calendly gebuchter Termin als Demo: Fügen Sie dem Element um eine Einbettung <code>{goal}</code> hinzu, um ihr Ziel zu benennen, oder <code>{off}</code>, um sie auszulassen. Ihr eigener Conversion-Aufruf oder das Shopify-Pixel hat Vorrang, sodass eine Bestellung nie doppelt gezählt wird.",
           "calls": "Weitere Conversions",
           "callsHelp": "Rufen Sie diese über Ihren eigenen Code auf, etwa auf einer Dankeseite oder nach einem Kauf. Die erste Zeile des Tags speichert sie zwischen, bis es geladen ist.",
           "shopify": "Shopify-Shop",
@@ -24178,7 +24180,7 @@
           "direct": "KI-Besuche, die ohne Referrer eintreffen: Sie werden als Direkt gezählt.",
           "estimate": "Googles AI Overviews und der AI Mode, die eine Schätzung bleiben.",
           "domains": "Pfade von einer Subdomain zu einer anderen, beispielsweise von www zu app: Jede behält ihre eigene ID.",
-          "iframes": "Formulare innerhalb eines iFrames, wie etwa Einbettungen von Typeform oder Calendly.",
+          "iframes": "Formulare in einem iFrame, außer Einbettungen von Typeform, HubSpot oder Calendly.",
           "personal": "Bei einer Conversion werden weder Name noch E-Mail-Adresse oder IP-Adresse gespeichert."
         }
       },

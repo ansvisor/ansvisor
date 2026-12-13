@@ -17065,10 +17065,10 @@
           },
           "forms": {
             "name": "Formularios y la llamada de conversión",
-            "off": "Active las conversiones y actualice la etiqueta en su sitio: los formularios con un campo de correo se cuentan solos.",
-            "todo": "Las conversiones están activadas. Ponga la nueva etiqueta en su sitio: así los formularios con un campo de correo se cuentan solos.",
-            "waiting": "La etiqueta está en su sitio: esperando el primer formulario o llamada de conversión de un visitante de IA.",
-            "ready": "Los formularios con un campo de correo y las llamadas de conversión de su sitio se cuentan a medida que llegan.",
+            "off": "Active las conversiones y actualice la etiqueta en su sitio: los formularios, los formularios insertados y las compras que su sitio envía a Google Analytics se cuentan solos.",
+            "todo": "Las conversiones están activadas. Ponga la nueva etiqueta en su sitio: así los formularios, los formularios insertados y las compras que su sitio envía a Google Analytics se cuentan solos.",
+            "waiting": "La etiqueta está en su sitio: esperando el primer formulario, compra o llamada de conversión de un visitante de IA.",
+            "ready": "Los formularios, los formularios insertados, las compras que su sitio envía a Google Analytics y sus llamadas de conversión se cuentan a medida que llegan.",
             "turnOn": "Activar y copiar la etiqueta",
             "copyTag": "Copiar la etiqueta",
             "test": "Probar"
@@ -24158,6 +24158,8 @@
           "consentMode": "Google Consent Mode funciona por sí solo: el fragmento sigue a <code>{name}</code>. Un banner configurado dentro de Google Tag Manager necesita una etiqueta para cada línea anterior, ejecutada cuando el visitante elija.",
           "forms": "Formularios",
           "formsHelp": "Un formulario con un campo de correo electrónico cuenta como registro, también los formularios de contacto y boletín: añada <code>{goal}</code> para nombrar su objetivo (demo, newsletter, reserva) o <code>{off}</code> para excluirlo. Un inicio de sesión con contraseña no cuenta. No llame también a un registro desde su propio código para el mismo formulario, o contará dos veces.",
+          "siteEvents": "Eventos de la tienda y formularios insertados",
+          "siteEventsHelp": "No hay nada que añadir. Un evento <code>purchase</code> que su sitio ya envía a Google Analytics o Tag Manager cuenta como un pedido con su importe, en WooCommerce y otras tiendas, cuando lleva su <code>transaction_id</code>; un <code>generate_lead</code> cuenta como un formulario. Un formulario de Typeform o HubSpot enviado cuenta como registro y una reunión reservada en Calendly como demo: añada <code>{goal}</code> al elemento que rodea una inserción para nombrar su objetivo, o <code>{off}</code> para dejarla fuera. Su propia llamada de conversión o el píxel de Shopify tienen prioridad, así que un pedido nunca se cuenta dos veces.",
           "calls": "Otras conversiones",
           "callsHelp": "Llame a estas desde su propio código, en una página de agradecimiento o tras una compra. La primera línea de la etiqueta las conserva hasta que se cargue.",
           "shopify": "Tienda Shopify",
@@ -24172,7 +24174,7 @@
           "direct": "Visitas de IA que llegan sin referente: cuentan como Directo.",
           "estimate": "AI Overviews y AI Mode de Google, que siguen siendo una estimación.",
           "domains": "Recorridos de un subdominio a otro, por ejemplo de www a app: cada uno conserva su propio ID.",
-          "iframes": "Formularios dentro de un iframe, como una inserción de Typeform o Calendly.",
+          "iframes": "Formularios dentro de un iframe que no sea una inserción de Typeform, HubSpot o Calendly.",
           "personal": "No se almacena ningún nombre, correo electrónico o dirección IP con una conversión."
         }
       },

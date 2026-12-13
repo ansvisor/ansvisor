@@ -322,7 +322,7 @@ Conversions are off by default. A brand that doesn't turn them on keeps the tag 
     When the visitor says no, or takes consent back, call `ansvisor('consent', 'denied');` in both modes, and with **Don't wait** on every page after, while they say no (a visitor who comes back from an AI assistant is otherwise given a new id at once): it deletes the id kept in their browser, and nothing more is sent. The snippet takes an id kept earlier as consent given, so without this call a visitor who changes their mind is still followed. Google Consent Mode set with `gtag()` needs no call; a banner set up in Google Tag Manager does: see [Consent](#consent).
   </Step>
   <Step title="Count your conversions">
-    Forms with an email field count on their own (see [Forms](#forms)), and so do the pages you add under [Thank-you pages](#thank-you-pages), with no code. For anything else, such as a purchase with its amount, call `ansvisor('conversion', …)` from your own code (see [Conversion calls](#conversion-calls)). On Shopify, add the [Shopify pixel](#shopify) for orders.
+    Forms with an email field count on their own (see [Forms](#forms)), and so do the pages you add under [Thank-you pages](#thank-you-pages), the purchases and leads your site already sends to Google Analytics (see [Your site's analytics events](#your-sites-analytics-events)) and Typeform, HubSpot and Calendly embeds (see [Embedded forms](#embedded-forms)), with no code. For anything else, such as a purchase with its amount on a site without Google Analytics events, call `ansvisor('conversion', …)` from your own code (see [Conversion calls](#conversion-calls)). On Shopify, add the [Shopify pixel](#shopify) for orders.
   </Step>
 </Steps>
 
@@ -349,6 +349,33 @@ When a visitor the snippet follows sends a form with an email field (an `<input 
 - `data-ansvisor-label="pricing-demo"` names the form; otherwise its `id` or `name` does.
 
 A form with a password field counts only when it also has a field with `autocomplete="new-password"` (a signup), so login forms don't count, unless the form names its goal. Nothing typed in a form is sent. Don't also call a conversion from your own code for the same form, or it counts twice.
+
+### Your site's analytics events
+
+A store that isn't on Shopify (WooCommerce and others) usually sends its orders to Google Analytics already. With conversions on, the snippet reads the page's own Google Analytics 4 events for visitors it follows, as your site pushes them to `dataLayer` (Google Tag Manager) or sends them with `gtag()`, those pushed before the snippet loaded too:
+
+- `purchase` counts as an **order**, with its `value` and `currency`, only when it has its `transaction_id` (Google Analytics requires one too), each id once per page. Only a hash of the id is kept, to count the order once;
+- `generate_lead` counts as a **signup** form, once per page.
+
+It reads only `transaction_id`, `value` and `currency`, from the event or its `ecommerce` object: never the items or anything about the customer. Other events are left alone, and your Google Analytics works as before.
+
+```js
+dataLayer.push({ event: 'purchase', ecommerce: { transaction_id: 'T1001', value: 129.5, currency: 'EUR' } });
+```
+
+An order is counted once: by its id, across reloads of the confirmation page, and against your conversion call, the Shopify pixel and thank-you pages. Your own conversion call, form or Shopify order wins: an analytics order or lead within 30 minutes of one of the same kind (an order, or a form) from the same visitor doesn't count, whichever comes first. An id in another form than the [`order` field](#conversion-calls) takes isn't counted.
+
+### Embedded forms
+
+A form embedded from another site lives in an iframe, where the snippet can't see it. For visitors it follows, the snippet counts the message the vendor's own embed sends to your page, checking where it came from, never the form's fields:
+
+| Embed | Counts as | When |
+|---|---|---|
+| Typeform (from typeform.com) | `signup` | a form is submitted |
+| HubSpot form (old and new form editor) | `signup` | a form is sent |
+| Calendly (inline or popup embed code) | `demo` | a meeting is booked |
+
+Each counts once per page load, named after the vendor. On the embed's `<iframe>` or an element around it, `data-ansvisor-goal="booking"` names another goal, `data-ansvisor-label` names it, and `data-ansvisor="off"` leaves it out. An embedded form and a `generate_lead` your site sends for it within 30 minutes count once, and your own conversion call or form wins over both. Typeforms on a custom domain and plain Calendly iframes (without Calendly's embed code) send nothing the snippet can count.
 
 ### Conversion calls
 
@@ -388,7 +415,7 @@ A site that opens a page of its own after a form or an order can count it with n
 - **Goal**: `signup`, `demo`, `order`, `booking`, `newsletter` or `custom`;
 - **Fixed value** (optional): an amount and its currency, written as the conversion's value. A thank-you page can't read an order's amount, so an **order** page without one shows **No amount**: orders' amounts come from the Shopify pixel, Google Analytics purchases or a conversion call.
 
-When a visitor the snippet follows opens a matching page, Ansvisor counts a conversion of that goal, once a day per visitor and page, credited like any other. A conversion call, a form or a Shopify order of the same goal from the same visitor within 30 minutes, before or after, counts instead, so a site that has both never counts twice. A page two entries match counts for each.
+When a visitor the snippet follows opens a matching page, Ansvisor counts a conversion of that goal, once a day per visitor and page, credited like any other. A conversion call, a form, a Shopify order, an [analytics event](#your-sites-analytics-events) or an [embedded form](#embedded-forms) of the same goal from the same visitor within 30 minutes, before or after, counts instead, so a site that has both never counts twice. A page two entries match counts for each.
 
 Adding or changing an entry also counts AI visitors' pages from the last 30 days, and deleting one removes its conversions. Ansvisor stores pages without their query string, so a query part counts only from the change on. **Last 30 days** shows each entry's count. In the [Revenue ledger](#revenue-ledger), their records say **Thank-you page**, with **fixed value** under an amount that came from the entry. Admins and managers change the list; a [test](#check-that-it-works) on a matching page shows its goal and page without counting it.
 
@@ -398,7 +425,7 @@ With conversions on, three lines at the top of **Conversions from AI visits** sa
 
 - **Tag on your site**: when Ansvisor last received a page or a conversion from the tag with `data-c="1"`, to within about ten minutes. **Not seen yet** means your pages may still have the tag without conversions, or no visitor from an AI assistant has been followed yet: replace the tag, then run a test.
 - **Last conversion**: the latest conversion from an AI visit, with its goal, page and AI assistant, and how many came in the last 30 days.
-- **Test**: **Test** opens your primary domain in a new tab with `?ansvisor_test=1`. The snippet follows that tab as if an AI assistant had sent you, for as long as it stays open. Send a form, call `ansvisor('conversion', …)` or open your thank-you page, then come back: the line shows the test conversion's time, goal and page for 24 hours.
+- **Test**: **Test** opens your primary domain in a new tab with `?ansvisor_test=1`. The snippet follows that tab as if an AI assistant had sent you, for as long as it stays open. Send a form or an embedded form, call `ansvisor('conversion', …)`, push a test `purchase` to `dataLayer` or open your thank-you page, then come back: the line shows the test conversion's time, goal and page for 24 hours.
 
 A test is never counted: it adds no AI visit, no journey and no conversion, and a thank-you survey answer given during a test isn't kept. Only the brand's latest test is stored. Consent works as on any visit, so with **Wait for the visitor's consent**, agree on your cookie banner first. The test needs the tag with `data-c="1"`: with the old tag, the page loads as usual. Orders from the Shopify pixel can't be tested this way, because the pixel only reads the 30-day id.
 
@@ -419,7 +446,7 @@ The [Revenue ledger](#revenue-ledger) tab ends with **By the survey**, the answe
 - AI visits that arrive without a referrer or an AI `utm_source`: they count as Direct.
 - Google's AI Overviews and AI Mode, which stay an estimate.
 - Journeys from one subdomain to another, `www` to `app` for example: each keeps its own id.
-- Forms inside an iframe (a Typeform or Calendly embed) or a shadow root, forms sent from script with `form.submit()`, and posts without a form. Call `ansvisor('conversion', …)` for these.
+- Forms inside an iframe other than a [Typeform, HubSpot or Calendly embed](#embedded-forms) or in a shadow root, forms sent from script with `form.submit()`, and posts without a form. Call `ansvisor('conversion', …)` for these.
 - Conversions after Safari has cleared the id: it does so after seven days of Safari use without a visit to your site.
 
 ## Supported AI sources
@@ -441,7 +468,7 @@ Google Analytics also counts its own **AI Assistant** channel, so an assistant t
 
 The snippet sends nothing for a visitor who didn't come from an AI assistant on the list above, apart from the survey question after a conversion on a site whose tag turns the survey on (below). For an AI-referred visit it sends the page address, the referrer, the AI source, the browser's user agent, language and screen size, and the page's HTTP status as the browser saw it. Ansvisor adds the country the request came from. **The snippet sets no cookies. Without conversions, it stores nothing in the visitor's browser.**
 
-With [conversions](#conversions-from-ai-visits) on, it stores one item, `ansvisor_v` in the browser's local storage, for visitors who came from an AI assistant and, unless you chose **Don't wait**, agreed: a random id with the source, page and time of their first AI visit. After 30 days it's no longer used, and the snippet deletes it on the visitor's next page on your site. It's also deleted when the visitor withdraws consent. For those visitors the snippet also sends the addresses of the pages they go on to (without their query string; a part of the path that holds an email is stored as `[email]`), the forms they send (the goal and the form's name, never what was typed in it) and your conversion calls, each with the random id and the first AI visit. No name, email or IP address is stored with a conversion.
+With [conversions](#conversions-from-ai-visits) on, it stores one item, `ansvisor_v` in the browser's local storage, for visitors who came from an AI assistant and, unless you chose **Don't wait**, agreed: a random id with the source, page and time of their first AI visit. After 30 days it's no longer used, and the snippet deletes it on the visitor's next page on your site. It's also deleted when the visitor withdraws consent. For those visitors the snippet also sends the addresses of the pages they go on to (without their query string; a part of the path that holds an email is stored as `[email]`), the forms they send (the goal and the form's name, never what was typed in it), your conversion calls, your Google Analytics `purchase` (its id, which Ansvisor keeps only as a hash, value and currency, never its items) and `generate_lead` events, and the embedded forms they send (their goal and the vendor's name only), each with the random id and the first AI visit. No name, email or IP address is stored with a conversion.
 
 A test from the card's [**Test**](#check-that-it-works) link keeps its own item instead, `ansvisor_t` in the browser's session storage: a test id and the test's first page, deleted when the tab is closed. It's never kept in local storage, and the visit it starts isn't sent as an AI visit.
 

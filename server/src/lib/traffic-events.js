@@ -18,10 +18,15 @@ import { classifyAiSource } from './ai-sources.js';
 export const CONVERSION_GOALS = ['signup', 'demo', 'order', 'booking', 'newsletter', 'custom'];
 
 /**
- * Where a conversion came from: the site's own call, a form it caught, Shopify's pixel. A
- * thank-you page's ('page', 00616) is counted by the server itself, never sent.
+ * Where a conversion came from: the site's own call, a form it caught, Shopify's pixel, and
+ * (00619) the page's own analytics events (a GA4 purchase or generate_lead) and a form
+ * embedded from another site (site-events.js). A thank-you page's ('page', 00616) is counted
+ * by the server itself, never sent.
  */
-export const CONVERSION_ORIGINS = ['call', 'form', 'shopify'];
+export const CONVERSION_ORIGINS = ['call', 'form', 'shopify', 'analytics', 'embed'];
+
+/** Goals that are orders, as the Revenue ledger (00612) and ga_ai_value count them; the rest are forms. */
+export const ORDER_GOALS = ['order', 'booking'];
 
 /** How long after the first AI visit a journey is still credited to it (first touch). */
 export const ATTRIBUTION_DAYS = 30;
@@ -146,7 +151,10 @@ export function readEvent(body) {
  * The row an event makes for the brand, or null when it makes none: not a
  * journey event, malformed, a test from the Settings card's Test link
  * (test: 1, conversion-tag-status.js), or not creditable to an AI visit
- * (see above). A conversion without its origin is the site's own call.
+ * (see above). A conversion without its origin is the site's own call. An
+ * order from the page's analytics counts only with its id (GA4's
+ * transaction_id, which GA4 requires too): without one, a reload of the
+ * confirmation page would count it again.
  */
 export function eventRow(brandId, body, now = Date.now()) {
   const event = readEvent(body);
@@ -171,6 +179,8 @@ export function eventRow(brandId, body, now = Date.now()) {
   if (event.k === 'pv') return row;
   if (!event.g) return null;
   const currency = typeof event.cur === 'string' ? event.cur.trim().toUpperCase() : '';
+  const orderRefKey = orderKey(brandId, event.ref);
+  if (event.o === 'analytics' && ORDER_GOALS.includes(event.g) && !orderRefKey) return null;
   return {
     ...row,
     goal: event.g,
@@ -180,6 +190,6 @@ export function eventRow(brandId, body, now = Date.now()) {
     // A currency only with an amount, and only a three-letter code.
     currency: event.val !== undefined && /^[A-Z]{3}$/.test(currency) ? currency : null,
     units: event.q ?? null,
-    order_ref: orderKey(brandId, event.ref),
+    order_ref: orderRefKey,
   };
 }

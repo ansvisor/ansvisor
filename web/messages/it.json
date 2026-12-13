@@ -17070,10 +17070,10 @@
           },
           "forms": {
             "name": "Moduli e chiamata di conversione",
-            "off": "Attiva le conversioni e aggiorna il tag sul tuo sito: i moduli con un campo email si contano da soli.",
-            "todo": "Le conversioni sono attive. Metti il nuovo tag sul tuo sito: così i moduli con un campo email si contano da soli.",
-            "waiting": "Il tag è sul tuo sito: in attesa del primo modulo o della prima chiamata di conversione da un visitatore IA.",
-            "ready": "I moduli con un campo email e le chiamate di conversione del tuo sito vengono contati man mano che arrivano.",
+            "off": "Attiva le conversioni e aggiorna il tag sul tuo sito: i moduli, i moduli incorporati e gli acquisti che il tuo sito invia a Google Analytics si contano da soli.",
+            "todo": "Le conversioni sono attive. Metti il nuovo tag sul tuo sito: così i moduli, i moduli incorporati e gli acquisti che il tuo sito invia a Google Analytics si contano da soli.",
+            "waiting": "Il tag è sul tuo sito: in attesa del primo modulo, acquisto o chiamata di conversione da un visitatore IA.",
+            "ready": "I moduli, i moduli incorporati, gli acquisti che il tuo sito invia a Google Analytics e le sue chiamate di conversione vengono contati man mano che arrivano.",
             "turnOn": "Attiva e copia il tag",
             "copyTag": "Copia il tag",
             "test": "Prova"
@@ -24163,6 +24163,8 @@
           "consentMode": "Google Consent Mode funziona autonomamente: lo snippet segue <code>{name}</code>. Un banner configurato all'interno di Google Tag Manager richiede un tag per ciascuna riga sopra, eseguito quando il visitatore effettua una scelta.",
           "forms": "Moduli",
           "formsHelp": "Un modulo con un campo email viene conteggiato come iscrizione, inclusi i moduli di contatto e newsletter: aggiunga <code>{goal}</code> per specificarne l'obiettivo (demo, newsletter, prenotazione), oppure <code>{off}</code> per escluderlo. Un accesso con password non viene conteggiato. Non chiami un'iscrizione dal suo codice per lo stesso modulo, altrimenti verrà conteggiata due volte.",
+          "siteEvents": "Eventi del negozio e moduli incorporati",
+          "siteEventsHelp": "Niente da aggiungere. Un evento <code>purchase</code> che il tuo sito invia già a Google Analytics o a Tag Manager viene contato come ordine con il suo importo, su WooCommerce e altri negozi, se ha il suo <code>transaction_id</code>; un <code>generate_lead</code> viene contato come modulo. Un modulo Typeform o HubSpot inviato conta come iscrizione, un appuntamento prenotato su Calendly come demo: aggiungi <code>{goal}</code> all'elemento che contiene un embed per indicarne l'obiettivo, oppure <code>{off}</code> per escluderlo. La tua chiamata di conversione o il pixel di Shopify hanno la precedenza, quindi un ordine non viene mai contato due volte.",
           "calls": "Altre conversioni",
           "callsHelp": "Esegua queste chiamate dal suo codice, su una pagina di ringraziamento o dopo un acquisto. La prima riga del tag le mantiene in coda fino al suo caricamento.",
           "shopify": "Negozio Shopify",
@@ -24177,7 +24179,7 @@
           "direct": "Le visite IA che arrivano senza referrer: vengono conteggiate come Dirette.",
           "estimate": "AI Overviews e AI Mode di Google, che restano una stima.",
           "domains": "I percorsi da un sottodominio all'altro, ad esempio da www ad app: ciascuno mantiene il proprio id.",
-          "iframes": "I moduli all'interno di un iframe, come gli embed di Typeform o Calendly.",
+          "iframes": "I moduli all'interno di un iframe diverso da un embed di Typeform, HubSpot o Calendly.",
           "personal": "Nessun nome, email o indirizzo IP viene memorizzato insieme alla conversione."
         }
       },
