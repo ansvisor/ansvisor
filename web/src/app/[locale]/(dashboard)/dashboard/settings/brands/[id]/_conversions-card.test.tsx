@@ -20,6 +20,12 @@ const getConversionStatus = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/conversion-status', () => ({
   getConversionStatus: (...args: unknown[]) => getConversionStatus(...args),
 }));
+const getThankYouPages = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/thank-you-pages', () => ({
+  getThankYouPages: (...args: unknown[]) => getThankYouPages(...args),
+  saveThankYouPage: vi.fn(),
+  deleteThankYouPage: vi.fn(),
+}));
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -60,6 +66,7 @@ beforeEach(() => {
   getConversionStatus
     .mockReset()
     .mockResolvedValue({ tagSeenAt: null, lastConversion: null, conversionCount: 0, test: null });
+  getThankYouPages.mockReset().mockResolvedValue([]);
   role.canManage = true;
 });
 
@@ -183,6 +190,20 @@ describe('ConversionsCard', () => {
     // Before the consent mode and the tag.
     const consent = container.querySelector('#conversions-consent')!;
     expect(status()!.compareDocumentPosition(consent) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('lists the thank-you pages under the status rows, only while they’re on (00616)', async () => {
+    const pages = () => container.querySelector('[data-slot="thank-you-pages"]');
+    await render();
+    expect(pages()).toBeNull();
+    expect(getThankYouPages).not.toHaveBeenCalled();
+    await render({ conversionsEnabled: true });
+    expect(getThankYouPages).toHaveBeenCalledWith('b1');
+    expect(pages()?.textContent).toContain('Thank-you pages');
+    const status = container.querySelector('[data-slot="conversion-status"]')!;
+    expect(status.compareDocumentPosition(pages()!) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
   });

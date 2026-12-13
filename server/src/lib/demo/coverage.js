@@ -19,6 +19,8 @@ export const SKIPPED = {
   ai_traffic_digests: 'Weekly AI traffic e-mails sent: never for a demo brand.',
   ai_survey_answers:
     "Thank-you survey answers (00613) come only from a site's own visitors once the brand turns the survey on, which a demo brand never does: AI Traffic's survey card stays hidden without answers.",
+  brand_thank_you_pages:
+    "A brand's thank-you pages (00616), added by an Admin or a Manager, which is refused on a demo brand: its conversions are the sample journeys' own, and the Thank-you pages table starts empty.",
   suggestion_relevance_usage:
     'AI spend on suggestion relevance: nothing is spent for a demo brand.',
   visibility_lost_month_snapshots:

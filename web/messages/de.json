@@ -476,6 +476,7 @@
       "pauseBrands": "Das Pausieren einer Marke erfordert einen Plan",
       "resumeBrands": "Das Fortsetzen einer Marke erfordert einen Plan",
       "changeConversions": "Das Ändern des Conversion-Trackings erfordert einen Plan",
+      "changeThankYouPages": "Das Ändern von Danke-Seiten erfordert einen Plan",
       "testConversions": "Das Testen des Conversion-Trackings erfordert einen Plan",
       "changeContentRules": "Das Ändern von Inhaltsregeln erfordert einen Plan",
       "reviewBrandFacts": "Das Überprüfen von Markenfakten erfordert einen Plan",
@@ -16314,6 +16315,7 @@
       "ledgerSources": {
         "shopify": "Shopify-Pixel",
         "snippet": "Tracking-Snippet",
+        "page": "Danke-Seite",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
       }
@@ -16917,6 +16919,7 @@
       "sources": {
         "shopify": "Shopify-Pixel",
         "snippet": "Tracking-Snippet",
+        "page": "Danke-Seite",
         "shopifyAndSnippet": "Shopify-Pixel und Tracking-Snippet",
         "ga4": "Google Analytics",
         "hubspot": "HubSpot"
@@ -16968,6 +16971,7 @@
         },
         "changeHint": "Die letzte Änderung, die vor dem Eintrag auf dieser Seite live ging: {title} ({date})",
         "noChange": "Keine signifikante Veränderung",
+        "fixedValue": "fester Wert",
         "noMatch": "Keine Einträge passen zu diesen Filtern.",
         "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
         "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."
@@ -23953,6 +23957,57 @@
             "booking": "Buchung",
             "newsletter": "Newsletter",
             "custom": "Conversion"
+          }
+        },
+        "thankYou": {
+          "title": "Danke-Seiten",
+          "noCode": "Ohne Code",
+          "description": "Fügen Sie die Adresse der Seite hinzu, die nach einem Formular oder einer Bestellung öffnet. Ein KI-Besucher, der sie erreicht, zählt als Conversion.",
+          "infoLabel": "Wie Danke-Seiten zählen",
+          "infoOnce": "Ein Besucher zählt pro Seite einmal am Tag.",
+          "infoCall": "Sendet Ihre Website für dasselbe Ziel auch einen Conversion-Aufruf, ein Formular oder eine Shopify-Bestellung, zählt stattdessen diese.",
+          "infoPast": "Eine Seite, die Sie hinzufügen oder ändern, zählt auch die Seiten von KI-Besuchern der letzten 30 Tage. Query-Strings werden nicht gespeichert, daher zählt ein Teil wie ?sent=1 erst ab jetzt.",
+          "columns": {
+            "address": "Adresse enthält",
+            "goal": "Ziel",
+            "value": "Fester Wert (optional)",
+            "count": "Letzte 30 Tage",
+            "actions": "Aktionen"
+          },
+          "placeholder": "/danke",
+          "valuePlaceholder": "Betrag",
+          "currency": "Währung",
+          "add": "Seite hinzufügen",
+          "edit": "Bearbeiten",
+          "editLabel": "{page} bearbeiten",
+          "delete": "Löschen",
+          "deleteLabel": "{page} löschen",
+          "deleteConfirm": "Seite und ihre Conversions löschen?",
+          "save": "Speichern",
+          "cancel": "Abbrechen",
+          "noAmount": "Kein Betrag",
+          "noAmountLabel": "Woher Bestellbeträge kommen",
+          "noAmountTip": "Eine Danke-Seite kann den Betrag einer Bestellung nicht lesen. Beträge kommen vom Shopify-Pixel, von Google-Analytics-Käufen oder vom Bestellaufruf. Sie können auch einen festen Wert festlegen.",
+          "empty": "Noch keine Danke-Seiten.",
+          "loading": "Wird geladen…",
+          "loadFailed": "Die Danke-Seiten konnten nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
+          "limit": "Eine Marke hat höchstens {count, number} Danke-Seiten.",
+          "added": "Danke-Seite hinzugefügt. KI-Besuche der letzten 30 Tage zählen auch.",
+          "saved": "Danke-Seite gespeichert.",
+          "deleted": "Danke-Seite mit ihren Conversions gelöscht.",
+          "notCounted": "Gespeichert, aber die letzten 30 Tage konnten gerade nicht gezählt werden. Speichern Sie sie später erneut; neue Besuche zählen in jedem Fall.",
+          "deleteFailed": "Konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+          "errors": {
+            "empty": "Geben Sie einen Teil der Seitenadresse ein, etwa /danke.",
+            "tooLong": "Höchstens 200 Zeichen.",
+            "tooBroad": "Das würde fast jede Seite treffen. Verwenden Sie einen längeren Teil, etwa /danke.",
+            "goal": "Wählen Sie ein Ziel.",
+            "value": "Geben Sie einen Betrag wie 50 mit Währung ein oder lassen Sie das Feld leer.",
+            "invalid": "Konnte nicht gespeichert werden. Prüfen Sie die Adresse und versuchen Sie es erneut.",
+            "duplicate": "Diese Adresse steht bereits in der Liste.",
+            "limit": "Eine Marke hat höchstens 20 Danke-Seiten.",
+            "forbidden": "Nur Admins und Manager können Danke-Seiten ändern.",
+            "failed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
           }
         },
         "title": "Conversions aus KI-Besuchen",

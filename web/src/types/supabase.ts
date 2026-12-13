@@ -748,6 +748,7 @@ export type Database = {
           order_ref: string | null
           origin: string | null
           page_key: string | null
+          page_rule_id: string | null
           units: number | null
           url: string
           value: number | null
@@ -766,6 +767,7 @@ export type Database = {
           occurred_at?: string
           order_ref?: string | null
           origin?: string | null
+          page_rule_id?: string | null
           units?: number | null
           url: string
           value?: number | null
@@ -784,6 +786,7 @@ export type Database = {
           occurred_at?: string
           order_ref?: string | null
           origin?: string | null
+          page_rule_id?: string | null
           units?: number | null
           url?: string
           value?: number | null
@@ -1135,6 +1138,61 @@ export type Database = {
           {
             foreignKeyName: "brand_playbooks_started_by_fkey"
             columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_thank_you_pages: {
+        Row: {
+          brand_id: string
+          created_at: string
+          created_by: string | null
+          currency: string | null
+          goal: string
+          id: string
+          match_key: string | null
+          matched_since: string
+          updated_at: string
+          url_contains: string
+          value: number | null
+        }
+        Insert: {
+          brand_id: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          goal: string
+          id?: string
+          matched_since?: string
+          updated_at?: string
+          url_contains: string
+          value?: number | null
+        }
+        Update: {
+          brand_id?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string | null
+          goal?: string
+          id?: string
+          matched_since?: string
+          updated_at?: string
+          url_contains?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_thank_you_pages_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_thank_you_pages_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -9720,6 +9778,10 @@ export type Database = {
         }
         Returns: string
       }
+      apply_thank_you_page: {
+        Args: { p_brand_id: string; p_rule_id: string }
+        Returns: number
+      }
       brand_ai_conversions: {
         Args: { p_brand_id: string; p_days?: number }
         Returns: Json
@@ -11046,6 +11108,13 @@ export type Database = {
       signals_new_count: {
         Args: { p_brand_id: string }
         Returns: number
+      }
+      thank_you_page_counts: {
+        Args: { p_brand_id: string; p_days?: number }
+        Returns: {
+          conversions: number
+          rule_id: string
+        }[]
       }
       topics_overview_aggregates: {
         Args: { p_brand_id: string }

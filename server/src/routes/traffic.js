@@ -15,6 +15,7 @@ import {
 import { buildTrackingScript } from '../lib/tracking-script.js';
 import { VISITOR_LIMITS, eventRow } from '../lib/traffic-events.js';
 import { surveyCopy, surveyRow } from '../lib/traffic-survey.js';
+import { countThankYouPages, dropThankYouPages, thankYouTest } from '../lib/thank-you-pages.js';
 
 const router = Router();
 
@@ -275,11 +276,16 @@ async function storesFor(orgId) {
  * An event the tag sent (not the Shopify pixel's order) also notes that the
  * tag works (conversion-tag-status.js, 00615). A test from the Settings
  * card's Test link (testEvent) is never stored as a journey's event: it
- * notes only that, and its conversion.
+ * notes only that, and its conversion; a test pageview on one of the
+ * brand's thank-you pages is a test conversion of its goal (00616).
+ *
+ * A pageview stored on a thank-you page counts as its conversion, and a
+ * call, a form or a Shopify order stored takes the visitor's thank-you page
+ * conversions of its goal from just before away (thank-you-pages.js).
  */
 async function storeEvent(brandId, body) {
   // What can't be stored needs no look at the brand.
-  const test = testEvent(body);
+  let test = testEvent(body);
   const row = test ? null : eventRow(brandId, body);
   if (!test && !row) return;
   try {
@@ -290,6 +296,7 @@ async function storeEvent(brandId, body) {
       .single();
     if (error) throw new Error(error.message);
     if (!brand?.conversions_enabled) return;
+    test = await thankYouTest(brandId, test, body.u);
     if (test || row.origin !== 'shopify') await noteConversionTag(brandId, test);
     if (!row) return;
     // Its pageviews in the attribution window, or its conversions in a day,
@@ -306,7 +313,13 @@ async function storeEvent(brandId, body) {
     if (countError) throw new Error(countError.message);
     if ((earlier?.length ?? 0) >= limit.max) return;
     const { error: insertError } = await supabaseAdmin.from('ai_traffic_events').insert(row);
-    if (insertError && insertError.code !== '23505') throw new Error(insertError.message);
+    if (insertError) {
+      // An order sent again counts once (its unique ref): nothing new follows.
+      if (insertError.code !== '23505') throw new Error(insertError.message);
+      return;
+    }
+    if (row.kind === 'page') await countThankYouPages(brandId, row, body.u);
+    else await dropThankYouPages(brandId, row);
   } catch (err) {
     logger.error({ err }, 'traffic event store failed');
   }

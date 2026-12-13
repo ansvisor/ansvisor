@@ -17,7 +17,10 @@ import { classifyAiSource } from './ai-sources.js';
 /** Goals a conversion can be (00286), per site type in the Content Editor. */
 export const CONVERSION_GOALS = ['signup', 'demo', 'order', 'booking', 'newsletter', 'custom'];
 
-/** Where a conversion came from: the site's own call, a form it caught, Shopify's pixel. */
+/**
+ * Where a conversion came from: the site's own call, a form it caught, Shopify's pixel. A
+ * thank-you page's ('page', 00616) is counted by the server itself, never sent.
+ */
 export const CONVERSION_ORIGINS = ['call', 'form', 'shopify'];
 
 /** How long after the first AI visit a journey is still credited to it (first touch). */

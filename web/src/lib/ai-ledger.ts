@@ -34,8 +34,11 @@ export const LEDGER_KINDS = ['order', 'form', 'deal', 'ga_day', 'ga_key'] as con
  */
 export type LedgerKind = (typeof LEDGER_KINDS)[number];
 
-export const LEDGER_SOURCES = ['shopify', 'snippet', 'ga4', 'hubspot'] as const;
-/** Where a record came from: the Shopify pixel, the tracking snippet, Google Analytics, HubSpot. */
+export const LEDGER_SOURCES = ['shopify', 'snippet', 'page', 'ga4', 'hubspot'] as const;
+/**
+ * Where a record came from: the Shopify pixel, the tracking snippet, one of the brand's
+ * thank-you pages (00616, markThankYouPages), Google Analytics, HubSpot.
+ */
 export type LedgerSource = (typeof LEDGER_SOURCES)[number];
 
 export const DEAL_STATUSES = ['won', 'open', 'lost'] as const;
@@ -278,6 +281,25 @@ export function parseAiLedger(raw: unknown): AiLedger | null {
           : null,
     },
   };
+}
+
+/**
+ * The ledger with the records thank-you pages counted (00616) told apart by their ids:
+ * ai_revenue_ledger names them the snippet's, as they are, and they read "Thank-you page".
+ */
+export function markThankYouPages(ledger: AiLedger, pageIds: ReadonlySet<string>): AiLedger {
+  if (pageIds.size === 0) return ledger;
+  return {
+    ...ledger,
+    entries: ledger.entries.map((e) =>
+      e.source === 'snippet' && pageIds.has(e.id) ? { ...e, source: 'page' } : e,
+    ),
+  };
+}
+
+/** A thank-you page's record with an amount: the page's fixed value, never one it read. */
+export function isFixedValue(entry: Pick<LedgerEntry, 'source' | 'value'>): boolean {
+  return entry.source === 'page' && entry.value !== null;
 }
 
 // ─── Money ────────────────────────────────────────────────────────────────────

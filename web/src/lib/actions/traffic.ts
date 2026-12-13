@@ -13,7 +13,7 @@ import { readSnippet } from '@/lib/traffic-snippet';
 import { isPlatformSurface, type PlatformSurface } from '@/lib/traffic-platforms';
 import { NO_TOPICS } from '@/lib/topics-required';
 import { parseAiValue, type TrafficAiValue } from '@/lib/traffic-ai-value';
-import { LEDGER_LIMIT, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
+import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { hasFeature } from '@/config/plans';
 import { coveringDayWindow, deltaDayWindows, type DayWindow } from '@/lib/insights-windows';
@@ -1105,8 +1105,9 @@ export async function getTrafficAiPipeline(
  * last change shipped on its page, and the totals per currency against the
  * period before (lib/ai-ledger.ts). HubSpot's deals are the plan's
  * crm_integrations, as the AI-sourced pipeline below it: the plan is read
- * here and decides whether the function reads them. Null for a brand the
- * person can't see.
+ * here and decides whether the function reads them. The records thank-you
+ * pages counted (00616) read as theirs. Null for a brand the person can't
+ * see.
  */
 export async function getTrafficLedger(
   brandId: string,
@@ -1134,7 +1135,24 @@ export async function getTrafficLedger(
     p_limit: limit,
   });
   if (error) throw new Error(error.message);
-  return parseAiLedger(data);
+  const ledger = parseAiLedger(data);
+  if (!ledger?.entries.some((e) => e.source === 'snippet')) return ledger;
+  // The snippet's records thank-you pages counted (00616), by their ids: the newest of the
+  // range, as many as the ledger lists, through the conversions index.
+  let pages = supabase
+    .from('ai_traffic_events')
+    .select('id')
+    .eq('brand_id', brandId)
+    .eq('kind', 'conversion')
+    .eq('origin', 'page');
+  if (from) pages = pages.gte('occurred_at', from);
+  if (to) pages = pages.lt('occurred_at', to);
+  const { data: pageRows, error: pagesError } = await pages
+    .order('occurred_at', { ascending: false })
+    .limit(limit);
+  // Without them the records read as the snippet's, as they are.
+  if (pagesError) console.error('[traffic] thank-you page records read failed', pagesError);
+  return markThankYouPages(ledger, new Set((pagesError ? [] : (pageRows ?? [])).map((r) => r.id)));
 }
 
 /** The Revenue ledger's first step: the brand's AI visibility score for the range. */

@@ -48,6 +48,7 @@ import {
   filterLedger,
   formFigures,
   hasLedgerData,
+  isFixedValue,
   isLedgerCapped,
   ledgerProofTag,
   ledgerSummary,
@@ -334,10 +335,14 @@ function SourceFoot({ children }: { children: ReactNode }) {
 
 const footButton = cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'h-6 self-start text-xs');
 
-/** Which of the snippet's sources the orders came from: the Shopify pixel, the snippet, or both. */
+/**
+ * Which of the snippet's sources the orders came from: the Shopify pixel, the
+ * snippet (its thank-you pages' included), or both.
+ */
 function orderSourceKey(ledger: AiLedger): 'shopify' | 'snippet' | 'shopifyAndSnippet' {
   const sources = new Set(ledger.entries.filter((e) => e.kind === 'order').map((e) => e.source));
-  if (sources.has('shopify') && sources.has('snippet')) return 'shopifyAndSnippet';
+  const snippet = sources.has('snippet') || sources.has('page');
+  if (sources.has('shopify') && snippet) return 'shopifyAndSnippet';
   return sources.has('shopify') ? 'shopify' : 'snippet';
 }
 
@@ -709,6 +714,9 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
         className={cn('text-end text-sm tabular-nums', notRevenue && 'text-muted-foreground')}
       >
         {entry.value === null ? '—' : formatMoney(entry.value, entry.currency)}
+        {isFixedValue(entry) && (
+          <span className="block text-[11px] text-muted-foreground">{t('table.fixedValue')}</span>
+        )}
       </TableCell>
       <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
         {t(`sources.${entry.source}`)}
