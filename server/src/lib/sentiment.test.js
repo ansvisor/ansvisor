@@ -29,6 +29,7 @@ const {
   failureReason,
   sentimentChatModel,
   sentimentChatModels,
+  sentimentProviderOptions,
   sentimentSchema,
 } = await import('./sentiment.js');
 
@@ -88,6 +89,24 @@ describe('analyzeSentimentAI', () => {
     ]);
     // An answer from the fallback is an answer: no failure mark.
     expect(result).toEqual({ sentiment: 'positive', confidence: 0.8, reason: 'Recommended' });
+  });
+
+  it('asks Gemini to think at the low level, and no other model', async () => {
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.9, reason: 'Recommended first' },
+    });
+
+    await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
+
+    expect(generateObject.mock.calls[0][0].providerOptions).toEqual({
+      google: { thinkingConfig: { thinkingLevel: 'low' } },
+    });
+
+    generateObject.mockClear();
+    process.env.SENTIMENT_MODEL = 'anthropic/claude-haiku-4-5';
+    await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
+
+    expect(generateObject.mock.calls[0][0]).not.toHaveProperty('providerOptions');
   });
 
   it("doesn't call another model when SENTIMENT_MODEL answers", async () => {
@@ -540,5 +559,19 @@ describe('failureReason', () => {
     expect(reason.endsWith('…')).toBe(true);
     expect(failureReason('plain text')).toBe('plain text');
     expect(failureReason(undefined)).toBe('Unknown error');
+  });
+});
+
+describe('sentimentProviderOptions', () => {
+  it('sets the low thinking level for a Gemini model called through Google', () => {
+    expect(sentimentProviderOptions('google/gemini-3-flash-preview')).toEqual({
+      google: { thinkingConfig: { thinkingLevel: 'low' } },
+    });
+  });
+
+  it('leaves every other model, OpenRouter included, without options', () => {
+    expect(sentimentProviderOptions('openrouter/google/gemini-3-flash-preview')).toBeUndefined();
+    expect(sentimentProviderOptions('openai/gpt-5-mini')).toBeUndefined();
+    expect(sentimentProviderOptions('anthropic/claude-haiku-4-5')).toBeUndefined();
   });
 });

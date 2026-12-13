@@ -245,14 +245,29 @@ export function describeFailureStep({ step, provider, model, status, message }) 
   return `${name} (${model ? `${provider}/${model}` : provider}): ${said}`;
 }
 
+/**
+ * The provider options of an analysis on `modelName`: a Gemini model called
+ * through Google thinks at the "low" level. A three-way verdict needs little
+ * reasoning, and Gemini 3 otherwise thinks at its highest level, its thoughts
+ * billed as output: about two and a half times the cost of each analysis.
+ * Nothing for any other model.
+ */
+export function sentimentProviderOptions(modelName) {
+  return modelName.startsWith('google/')
+    ? { google: { thinkingConfig: { thinkingLevel: 'low' } } }
+    : undefined;
+}
+
 async function sentimentByChatModel(responseText, brand, modelName) {
   const model = resolveModel(modelName);
+  const providerOptions = sentimentProviderOptions(modelName);
 
   const { object } = await generateObject({
     model,
     schema: sentimentSchema,
     system: SENTIMENT_SYSTEM_PROMPT,
     prompt: `Brand: ${brandLabel(brand)}\n\nAI Response:\n${brandExcerpt(responseText, brand, MAX_RESPONSE_CHARS)}`,
+    ...(providerOptions ? { providerOptions } : {}),
   });
 
   return { ...object, confidence: clampConfidence(object.confidence) };
