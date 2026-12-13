@@ -161,11 +161,11 @@ async function sentimentByChatModel(responseText, brand) {
 }
 
 /**
- * Analyze sentiment of an AI response toward a specific brand.
- *
- * Never throws: a failure here must not lose an otherwise valid tracking
- * result. The decision model falls back to the chat model, and the chat model
- * to neutral, exactly as the previous implementation did.
+ * Analyze sentiment of an AI response toward a specific brand, and throw when
+ * it can't: the decision model falls back to the chat model, and the chat
+ * model's error is thrown. For a caller that must tell a failed analysis from
+ * a neutral answer (scripts/reanalyze-sentiment.js); tracking uses
+ * analyzeSentimentAI below. Same arguments and result.
  *
  * @param {string} responseText - The AI-generated response text
  * @param {string} brandName - The brand name to analyze sentiment for
@@ -173,7 +173,7 @@ async function sentimentByChatModel(responseText, brand) {
  * @param {string[]} [aliases] - The brand's other names (00575), which also count as mentions
  * @returns {Promise<{ sentiment: 'positive'|'neutral'|'negative', confidence: number, reason: string }>}
  */
-export async function analyzeSentimentAI(responseText, brandName, domains = [], aliases = []) {
+export async function analyzeSentimentStrict(responseText, brandName, domains = [], aliases = []) {
   const brand = { brandName, domains, aliases };
 
   // An explicit SENTIMENT_MODEL is a choice of chat model, and wins.
@@ -185,10 +185,30 @@ export async function analyzeSentimentAI(responseText, brandName, domains = [], 
     }
   }
 
+  return sentimentByChatModel(responseText, brand);
+}
+
+/**
+ * Analyze sentiment of an AI response toward a specific brand.
+ *
+ * Never throws: a failure here must not lose an otherwise valid tracking
+ * result. The decision model falls back to the chat model, and the chat model
+ * to neutral, exactly as the previous implementation did. A neutral that
+ * stands for a failure says so (`failed: true`), so the caller can count it
+ * (sentiment-failures.js): from 12 Dec 2026 every analysis failed for days,
+ * and the answers, saved neutral, looked like real neutrals.
+ *
+ * @param {string} responseText - The AI-generated response text
+ * @param {string} brandName - The brand name to analyze sentiment for
+ * @param {string[]} [domains] - The brand's domains, which also count as mentions
+ * @param {string[]} [aliases] - The brand's other names (00575), which also count as mentions
+ * @returns {Promise<{ sentiment: 'positive'|'neutral'|'negative', confidence: number, reason: string, failed?: true }>}
+ */
+export async function analyzeSentimentAI(responseText, brandName, domains = [], aliases = []) {
   try {
-    return await sentimentByChatModel(responseText, brand);
+    return await analyzeSentimentStrict(responseText, brandName, domains, aliases);
   } catch (err) {
     logger.error({ err }, '[sentiment-ai] failed, falling back to neutral');
-    return { sentiment: 'neutral', confidence: 0, reason: 'Analysis failed' };
+    return { sentiment: 'neutral', confidence: 0, reason: 'Analysis failed', failed: true };
   }
 }

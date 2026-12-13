@@ -16,7 +16,8 @@ vi.mock('./logger.js', () => ({
   default: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }));
 
-const { analyzeSentimentAI, brandExcerpt, sentimentSchema } = await import('./sentiment.js');
+const { analyzeSentimentAI, analyzeSentimentStrict, brandExcerpt, sentimentSchema } =
+  await import('./sentiment.js');
 
 const ORIGINAL_ENV = {
   SENTIMENT_MODEL: process.env.SENTIMENT_MODEL,
@@ -92,7 +93,13 @@ describe('analyzeSentimentAI', () => {
 
     const result = await analyzeSentimentAI('Acme Coffee is great.', 'Acme Coffee');
 
-    expect(result).toEqual({ sentiment: 'neutral', confidence: 0, reason: 'Analysis failed' });
+    // A neutral that stands for a failure says so, for the caller to count.
+    expect(result).toEqual({
+      sentiment: 'neutral',
+      confidence: 0,
+      reason: 'Analysis failed',
+      failed: true,
+    });
   });
 
   it('degrades to neutral when the provider is not configured at all', async () => {
@@ -228,6 +235,62 @@ describe('analyzeSentimentAI with the decision model', () => {
 
     expect(decide).not.toHaveBeenCalled();
     expect(resolveModel).toHaveBeenCalledWith('anthropic/claude-haiku-4-5');
+  });
+});
+
+describe('analyzeSentimentStrict', () => {
+  beforeEach(() => {
+    generateObject.mockReset();
+    resolveModel.mockReset();
+    decide.mockReset();
+    resolveModel.mockReturnValue({ id: 'stub-model' });
+    delete process.env.SENTIMENT_MODEL;
+    process.env.OPENROUTER_API_KEY = 'test-key';
+  });
+
+  afterEach(restoreEnv);
+
+  it('throws when both models fail, rather than answering neutral', async () => {
+    decide.mockRejectedValue(new Error('Decisions API 401'));
+    generateObject.mockRejectedValue(new Error('401 No auth credentials found'));
+
+    await expect(analyzeSentimentStrict('Acme Coffee is great.', 'Acme Coffee')).rejects.toThrow(
+      '401 No auth credentials found',
+    );
+  });
+
+  it('throws when the chat model is not configured at all', async () => {
+    delete process.env.OPENROUTER_API_KEY;
+    resolveModel.mockImplementation(() => {
+      throw new Error('Provider "openai" is not configured.');
+    });
+
+    await expect(analyzeSentimentStrict('Acme Coffee is great.', 'Acme Coffee')).rejects.toThrow(
+      'not configured',
+    );
+  });
+
+  it('still falls back from the decision model to the chat model', async () => {
+    decide.mockRejectedValue(new Error('Decisions API 503'));
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.8, reason: 'recommended' },
+    });
+
+    const result = await analyzeSentimentStrict('Acme Coffee is great.', 'Acme Coffee', [], []);
+
+    expect(result).toEqual({ sentiment: 'positive', confidence: 0.8, reason: 'recommended' });
+  });
+
+  it('answers as analyzeSentimentAI does when it works, with no failure mark', async () => {
+    decide.mockResolvedValue({
+      sentiment: { type: 'choice', choice: 'negative', probabilities: { negative: 0.7 } },
+    });
+
+    const strict = await analyzeSentimentStrict('Avoid Acme Coffee.', 'Acme Coffee');
+    const lenient = await analyzeSentimentAI('Avoid Acme Coffee.', 'Acme Coffee');
+
+    expect(strict).toEqual({ sentiment: 'negative', confidence: 0.7, reason: '' });
+    expect(lenient).toEqual(strict);
   });
 });
 

@@ -31,6 +31,7 @@ import { queueFanoutIntents } from './fanout-intent-cache.js';
 import { classifyMerchant } from './merchant-detection.js';
 import { catalogIndexFor, matchCard } from './catalog/card-match.js';
 import { noteAnswerOutsideRun } from './out-of-run-rollups.js';
+import { noteSentimentResult } from './sentiment-failures.js';
 
 /**
  * @param {object} args
@@ -64,6 +65,9 @@ export async function handleScraperResult({
           brandInfo.aliases,
         )
       : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+  // A failed analysis is saved neutral, and counted: the brand's run reports
+  // it when it settles (sentiment-failures.js).
+  if (mentionCount > 0) noteSentimentResult(brandId, sentimentResult);
 
   const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
 

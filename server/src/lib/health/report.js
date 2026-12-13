@@ -17,6 +17,7 @@ import { logger } from '../logger.js';
 import { sendEmail } from '../email.js';
 import { chatgptFanoutMode } from '../chatgpt-fanout.js';
 import { unavailablePlatforms } from '../answer-providers/index.js';
+import { TALLY_HOURS, sentimentTally } from '../sentiment-failures.js';
 
 /** The page reads' statement timeout, and the share of it that warns. */
 export const READ_BUDGET_S = 8;
@@ -308,6 +309,19 @@ export function fanoutDropped(p) {
   );
 }
 
+/**
+ * Sentiment analysis (sentiment-failures.js). A failed analysis saves the
+ * answer as neutral, and from 12 Dec 2026 every one failed for days: Net
+ * sentiment read 0 and nothing said so. Flagged from this share of the last
+ * day's analyses on this server; the odd failure isn't.
+ */
+export const SENTIMENT_FAILURE_RATIO = 0.05;
+
+/** Whether the tally's failures are worth a person's attention. */
+export function sentimentFailing(tally) {
+  return tally?.failed > 0 && tally.failed >= tally.analysed * SENTIMENT_FAILURE_RATIO;
+}
+
 /** A share as a whole percent; a small non-zero one says so rather than "0%". */
 const percent = (rate) =>
   rate == null ? '–' : rate > 0 && rate < 0.01 ? '<1%' : `${Math.round(rate * 100)}%`;
@@ -338,6 +352,7 @@ export async function collectHealthReport(now = Date.now()) {
   const cloro = await section('cloro', () => checkCloro(now));
   const fanout = await section('fanout', () => checkFanout(now));
   const actionCounts = await section('actionCounts', checkActionCounts);
+  const sentiment = await section('sentiment', () => sentimentTally(now));
   return {
     generatedAt: new Date(now).toISOString(),
     serverUptimeHours: Math.round((process.uptime() / 3600) * 10) / 10,
@@ -346,6 +361,7 @@ export async function collectHealthReport(now = Date.now()) {
     cloro,
     fanout,
     actionCounts,
+    sentiment,
   };
 }
 
@@ -434,6 +450,17 @@ export function findIssues(report) {
       );
     }
   }
+
+  // Reports from before the sentiment tally have none.
+  const sentiment = report.sentiment ?? {};
+  if (sentimentFailing(sentiment)) {
+    issues.push(
+      `${sentiment.failed} of ${sentiment.analysed} sentiment analyses failed in the last ` +
+        `${sentiment.hours}h, so those answers were saved as neutral — check the sentiment ` +
+        'models (DECIDER_PROVIDER, SENTIMENT_MODEL) and their keys, then repair the answers ' +
+        'with src/scripts/reanalyze-sentiment.js',
+    );
+  }
   return issues;
 }
 
@@ -470,6 +497,13 @@ function fanoutTable(fanout) {
   return rows
     ? `<table cellpadding="4" style="border-collapse:collapse;"><tr><th align="left">Platform</th><th align="left">Last 24h</th><th align="left">${BASELINE_DAYS} days before</th></tr>${rows}</table>`
     : '<p>No answers.</p>';
+}
+
+function sentimentBlock(tally) {
+  if (!tally) return '<p>Not checked.</p>';
+  if (tally.error) return `<p>Could not check: ${escapeHtml(tally.error)}</p>`;
+  const style = sentimentFailing(tally) ? ' style="color:#dc2626;font-weight:600;"' : '';
+  return `<p${style}>${tally.analysed} answers analysed, ${tally.failed} failed (saved as neutral).</p>`;
 }
 
 function actionCountsBlock(counts) {
@@ -527,6 +561,8 @@ export function renderHealthEmail(report) {
   ${fanoutTable(report.fanout)}
   <h3>Action counts (one count per action)</h3>
   ${actionCountsBlock(report.actionCounts)}
+  <h3>Sentiment analysis (this server, last ${TALLY_HOURS}h)</h3>
+  ${sentimentBlock(report.sentiment)}
   <h3>Server</h3>
   <p>Uptime: ${report.serverUptimeHours}h. Cloro tasks pending over an hour: ${
     report.cloro.pendingOverAnHour ?? 'unknown'

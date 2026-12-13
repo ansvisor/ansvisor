@@ -27,6 +27,7 @@ import { persistShoppingCards, resultRow } from '../lib/cloro-result-handler.js'
 import { isUnknownCity, locationsForModels, locationsForScraper } from '../lib/locations.js';
 import { supportedLocations } from '../lib/cloro-countries.js';
 import { settleTrackingRun } from '../lib/run-settlement.js';
+import { noteSentimentResult } from '../lib/sentiment-failures.js';
 import {
   FIRST_RUN_LATE_POLL_MS,
   isFirstDay,
@@ -996,6 +997,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
                     brandInfo.aliases,
                   )
                 : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+            // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+            if (mentionCount > 0) noteSentimentResult(brandId, sentimentResult);
             const metrics = parseResponse(
               aiResponse,
               brandInfo,
@@ -1095,6 +1098,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
                   brandInfo.aliases,
                 )
               : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+          // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+          if (mentionCount > 0) noteSentimentResult(brandId, sentimentResult);
           const metrics = parseResponse(
             aiResponse,
             brandInfo,

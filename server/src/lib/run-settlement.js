@@ -24,6 +24,7 @@
 import supabaseAdmin from '../config/supabase.js';
 import { refreshForCompletedRun } from './insights-rollups.js';
 import { logger } from './logger.js';
+import { reportSentimentFailures } from './sentiment-failures.js';
 import { requestVisibilityPrewarm } from './visibility-prewarm.js';
 
 export const COMPLETE_RATIO = 0.95;
@@ -119,6 +120,9 @@ async function discardRun(brandId, runId, resultCount, plannedTasks) {
 }
 
 async function act(decision, { brandId, runId, startedAt, plannedTasks }, resultCount) {
+  // Answers saved neutral because their sentiment analysis failed, as one
+  // error per run, stamped or not (sentiment-failures.js).
+  reportSentimentFailures(brandId, { runId });
   if (decision === 'stamp') return stampRun(brandId, runId, startedAt, resultCount);
   await discardRun(brandId, runId, resultCount, plannedTasks);
   return false;
