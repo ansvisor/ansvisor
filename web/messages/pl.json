@@ -16997,6 +16997,29 @@
         "topic": "Temat"
       }
     },
+    "survey": {
+      "title": "Według ankiety",
+      "infoLabel": "O ankiecie",
+      "info": "Odpowiedzi na ankietę z podziękowaniem, którą Twoja strona wyświetla po zamówieniu lub formularzu: „Skąd dowiedzieli się Państwo o nas?”",
+      "noClickInfo": "Bez kliknięcia: wskazali asystenta AI, ale ich przeglądarka nie ma na Twojej stronie żadnej wizyty z AI.",
+      "answers": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+      "share": "{share, number, percent}",
+      "aiLine": "<b>{share, number, percent}</b> wskazało asystenta AI ({count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}).",
+      "noClickLine": "{count, plural, =0 {Wszyscy przyszli z wizyty z AI.} other {W tym <b>#</b> bez kliknięcia.}}",
+      "noAi": "W tym okresie nikt nie wskazał asystenta AI.",
+      "empty": "W tym okresie nie ma jeszcze odpowiedzi. Karta pojawia się na Twojej stronie po zamówieniu lub formularzu.",
+      "failed": "Nie udało się załadować odpowiedzi z ankiety.",
+      "answerNames": {
+        "chatgpt": "ChatGPT",
+        "gemini": "Gemini",
+        "perplexity": "Perplexity",
+        "copilot": "Copilot",
+        "google": "Google",
+        "social": "Media społecznościowe",
+        "recommendation": "Polecenie",
+        "other": "Inne"
+      }
+    },
     "pageOpportunities": {
       "rank": "Pozycja {by}",
       "minutes": "{minutes} min",
@@ -23935,6 +23958,17 @@
           "always": "Nie czekaj: obejmuje to nasz własny baner",
           "waitHint": "Żaden identyfikator nie jest przechowywany ani ścieżka nie jest wysyłana, dopóki witryna nie potwierdzi zgody odwiedzającego. Same wizyty AI są zliczane jak dotychczas.",
           "alwaysHint": "Użyj tej opcji tylko wtedy, gdy Twój baner cookies pyta już o zgodę na przechowywanie danych analitycznych lub gdy zgoda nie jest wymagana."
+        },
+        "survey": {
+          "label": "Ankieta z podziękowaniem",
+          "infoLabel": "O ankiecie z podziękowaniem",
+          "help": "Po zamówieniu lub formularzu mała karta na Twojej stronie pyta: „Skąd dowiedzieli się Państwo o nas?”. Pokazuje AI, które przysyła ludzi bez kliknięcia.",
+          "details": "Pytanie w języku Twojej strony, każdemu odwiedzającemu, raz na 90 dni w danej przeglądarce. Odpowiedzi znajdziesz w Analityce ruchu AI.",
+          "retag": "Aby włączyć ankietę, skopiuj ponownie poniższy tag: zawiera teraz data-s=\"1\".",
+          "infoShopify": "Zamówienia w kasie Shopify nie dostają karty: piksel Shopify działa osobno od stron Twojego sklepu.",
+          "infoPrivacy": "Karta nie wspomina o Ansvisor. Zapisywane są tylko odpowiedź, to, czy przeglądarka przyszła od asystenta AI, cel, wartość i strona: nigdy imię, e-mail, IP ani treść formularza.",
+          "on": "Ankieta jest włączona. Skopiuj ponownie poniższy tag, a pojawi się po następnym zamówieniu lub formularzu.",
+          "off": "Ankieta jest wyłączona. Skopiuj ponownie poniższy tag: do tego czasu skrypt nadal pyta po każdej konwersji."
         },
         "steps": {
           "tag": "Użyj tego tagu",

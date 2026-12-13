@@ -50,6 +50,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
         : undefined,
     conversionsEnabled: brand.conversions_enabled === true,
     conversionsConsent: brand.conversions_consent === 'always' ? 'always' : 'wait',
+    surveyEnabled: brand.survey_enabled === true,
     isActive: brand.is_active === undefined ? true : !!brand.is_active,
     isDemo: brand.is_demo === true,
     demoHiddenAt: (brand.demo_hidden_at as string | null | undefined) ?? null,
@@ -252,6 +253,8 @@ interface UpdateBrandInput {
   /** Conversions from AI visits (CE-017): on or off, and the snippet's consent mode. */
   conversionsEnabled?: boolean;
   conversionsConsent?: ConversionsConsent;
+  /** The thank-you survey after a conversion (00613): on or off. */
+  surveyEnabled?: boolean;
 }
 
 export async function updateBrand(id: string, updates: UpdateBrandInput): Promise<Brand> {
@@ -285,6 +288,7 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
     if (!isConversionsConsent(updates.conversionsConsent)) throw new Error('Unknown consent mode');
     payload.conversions_consent = updates.conversionsConsent;
   }
+  if (updates.surveyEnabled !== undefined) payload.survey_enabled = updates.surveyEnabled === true;
 
   const { data, error } = await supabase
     .from('brands')

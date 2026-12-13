@@ -26,16 +26,20 @@ export const QUEUE_STUB =
  * The snippet's tag for a brand, or null without an API URL or a tracking
  * code. With conversions (the brand's consent mode), it follows AI visitors
  * to conversions, the queue stub on the line above it; without, it is the
- * tag as it always was.
+ * tag as it always was. With the thank-you survey on too (00613), it says
+ * data-s="1": the snippet asks after a conversion only on a tag that says
+ * so, and the survey needs conversions.
  */
 export function trackingSnippetTag(
   apiUrl: string | null | undefined,
   trackingCode: string | null | undefined,
   conversions: ConversionsConsent | null = null,
+  survey = false,
 ): string | null {
   if (!apiUrl || !trackingCode) return null;
   if (!conversions) return `<script src="${apiUrl}/t.js" data-t="${trackingCode}" defer></script>`;
-  return `${QUEUE_STUB}\n<script src="${apiUrl}/t.js" data-t="${trackingCode}" data-c="1" data-consent="${conversions}" defer></script>`;
+  const asks = survey ? ' data-s="1"' : '';
+  return `${QUEUE_STUB}\n<script src="${apiUrl}/t.js" data-t="${trackingCode}" data-c="1"${asks} data-consent="${conversions}" defer></script>`;
 }
 
 /** What the site calls once the visitor agrees (its cookie banner), on every page. */

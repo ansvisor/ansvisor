@@ -14,6 +14,7 @@ import {
 } from '../lib/ai-sources.js';
 import { buildTrackingScript } from '../lib/tracking-script.js';
 import { VISITOR_LIMITS, eventRow } from '../lib/traffic-events.js';
+import { surveyCopy, surveyRow } from '../lib/traffic-survey.js';
 
 const router = Router();
 
@@ -125,6 +126,18 @@ router.post('/track/:trackingCode', trafficLimiter, trackBody, async (req, res) 
     }
     // The snippet sends no visit for a test; one marked as a test isn't counted.
     if (body.test === 1) return res.status(204).end();
+
+    // The thank-you survey (00613): after a conversion the snippet asks
+    // whether to show the card (k: "sq"), and the yes brings its words in
+    // the page's language; a visitor's answer comes as k: "sv".
+    if (body.k === 'sq') {
+      if (!(await surveyOn(brand.id))) return res.status(204).end();
+      return res.status(200).json({ survey: true, copy: surveyCopy(body.l) });
+    }
+    if (body.k === 'sv') {
+      await storeSurveyAnswer(brand.id, body);
+      return res.status(204).end();
+    }
 
     const ip =
       req.headers['cf-connecting-ip'] ||
@@ -295,6 +308,57 @@ async function storeEvent(brandId, body) {
     if (insertError && insertError.code !== '23505') throw new Error(insertError.message);
   } catch (err) {
     logger.error({ err }, 'traffic event store failed');
+  }
+}
+
+/**
+ * Whether the brand asks the thank-you survey (00613): it has the survey on,
+ * and conversions too, whose tag (data-c) the card needs. Read here, not
+ * with the brand above, as the conversions setting is: a server deployed
+ * before 00613 then fails only the survey, never the visits. A read that
+ * fails shows no card.
+ */
+async function surveyOn(brandId) {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('brands')
+      .select('conversions_enabled, survey_enabled')
+      .eq('id', brandId)
+      .single();
+    if (error) throw new Error(error.message);
+    return data?.conversions_enabled === true && data?.survey_enabled === true;
+  } catch (err) {
+    logger.warn({ err }, 'traffic survey setting read failed; no card shown');
+    return false;
+  }
+}
+
+/**
+ * Stores a thank-you survey answer (traffic-survey.js) for a brand that has
+ * the survey on. A visitor id past its day's limit (VISITOR_LIMITS.survey)
+ * stores no more. Best effort: the answer's beacon can't be sent again, so
+ * a failure is logged.
+ */
+async function storeSurveyAnswer(brandId, body) {
+  // What can't be stored needs no look at the brand.
+  const row = surveyRow(brandId, body);
+  if (!row) return;
+  try {
+    if (!(await surveyOn(brandId))) return;
+    const limit = VISITOR_LIMITS.survey;
+    const { data: earlier, error: countError } = await supabaseAdmin
+      .from('ai_survey_answers')
+      .select('id')
+      .eq('brand_id', brandId)
+      .eq('visitor_id', row.visitor_id)
+      .gte('occurred_at', new Date(Date.now() - limit.windowMs).toISOString())
+      .limit(limit.max);
+    if (countError) throw new Error(countError.message);
+    if ((earlier?.length ?? 0) >= limit.max) return;
+    const { error: insertError } = await supabaseAdmin.from('ai_survey_answers').insert(row);
+    if (insertError) throw new Error(insertError.message);
+  } catch (err) {
+    logger.error({ err }, 'traffic survey answer store failed');
   }
 }
 

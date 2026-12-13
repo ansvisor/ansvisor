@@ -221,6 +221,12 @@ describe('updateBrand conversions (CE-017)', () => {
     expect(updates).toEqual([{ conversions_enabled: true }, { conversions_consent: 'always' }]);
   });
 
+  it('saves the thank-you survey on or off (00613)', async () => {
+    await updateBrand('b1', { surveyEnabled: true });
+    await updateBrand('b1', { surveyEnabled: false });
+    expect(updates).toEqual([{ survey_enabled: true }, { survey_enabled: false }]);
+  });
+
   it('refuses a consent mode it doesn’t know, before writing', async () => {
     await expect(
       updateBrand('b1', {

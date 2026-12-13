@@ -40,6 +40,7 @@ import { PagesCard } from './_pages-card';
 import { ConversionsSection } from './_conversions';
 import { AiPipelineSection } from './_ai-pipeline';
 import { RevenueLedgerSection } from './_revenue-ledger';
+import { SurveyCard } from './_survey-card';
 import { TrafficKpis } from './_kpis';
 import { VisitListSourceNote } from './_visit-list-note';
 import { EngagedCell, KeyEventsCell, PlatformValueNote } from './_platform-value';
@@ -910,6 +911,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
           <SnippetDialog
             trackingCode={brand.trackingCode}
             conversions={conversions}
+            survey={brand.surveyEnabled}
             domain={primaryDomain}
             open={codeOpen}
             onOpenChange={setCodeOpen}
@@ -936,6 +938,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                 <SnippetBanner
                   trackingCode={brand.trackingCode}
                   conversions={conversions}
+                  survey={brand.surveyEnabled}
                   check={
                     sources
                       ? {
@@ -1192,6 +1195,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
               {ledgerSection}
               {conversionsSection}
               {pipelineSection}
+              <SurveyCard brand={brand} dateWindow={dateWindow} rangeLabel={rangeSubLabel} />
             </TrafficTabPanel>
           )}
 
