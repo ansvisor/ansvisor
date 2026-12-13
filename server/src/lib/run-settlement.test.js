@@ -62,6 +62,8 @@ vi.mock('./logger.js', () => ({
 }));
 
 const { settleDecision, settleTrackingRun } = await import('./run-settlement.js');
+const { logger } = await import('./logger.js');
+const { noteSentimentResult, resetSentimentFailures } = await import('./sentiment-failures.js');
 
 const run = { brandId: 'b1', runId: 'run-1', startedAt: '2026-09-30T03:09:50Z', plannedTasks: 100 };
 const fast = { pollMs: 1, waitMs: 50 };
@@ -97,6 +99,45 @@ describe('settleDecision', () => {
 
   it('stamps any results when nothing was planned', () => {
     expect(settleDecision({ resultCount: 3, plannedTasks: 0, final: false })).toBe('stamp');
+  });
+});
+
+describe('settleTrackingRun and failed sentiment analyses', () => {
+  const failed = { sentiment: 'neutral', reason: 'Analysis failed', failed: true };
+
+  beforeEach(() => {
+    resetSentimentFailures();
+    logger.error.mockClear();
+  });
+
+  it("logs the brand's answers saved neutral by a failed analysis, once per run", async () => {
+    db.results = 98;
+    noteSentimentResult('b1', failed);
+    noteSentimentResult('b1', { sentiment: 'positive' });
+    noteSentimentResult('b1', failed);
+
+    await settleTrackingRun(run, fast);
+
+    const reports = logger.error.mock.calls.filter(([fields]) => fields?.failed !== undefined);
+    expect(reports).toHaveLength(1);
+    expect(reports[0][0]).toEqual({ brandId: 'b1', runId: 'run-1', failed: 2, lastError: null });
+    // Counted again from zero for the next run.
+    logger.error.mockClear();
+    await settleTrackingRun(run, fast);
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
+  it('logs them for a run removed below the stamp ratio too', async () => {
+    db.results = 20;
+    noteSentimentResult('b1', failed);
+
+    await settleTrackingRun(run, fast);
+
+    expect(db.deleted).toBe(true);
+    expect(logger.error).toHaveBeenCalledWith(
+      { brandId: 'b1', runId: 'run-1', failed: 1, lastError: null },
+      expect.stringContaining('saved as neutral'),
+    );
   });
 });
 

@@ -58,7 +58,15 @@ export function AccountsList({
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
       <StaffTitle title={t('title')}>
-        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t('description')}{' '}
+          <Link
+            href="/dashboard/admin/sentiment"
+            className="text-foreground underline-offset-4 hover:underline"
+          >
+            {t('sentimentLink')}
+          </Link>
+        </p>
       </StaffTitle>
 
       <form

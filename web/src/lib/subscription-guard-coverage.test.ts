@@ -60,6 +60,10 @@ const OPEN_ACTIONS: Record<string, string> = {
     "Ansvisor staff only (STAFF_EMAILS): puts a workspace back on its Stripe subscription's standard plan; nothing that runs or costs",
   'staff-accounts.ts:setAgencyPlans':
     "Ansvisor staff only (STAFF_EMAILS): shows or hides the agency plans on a workspace's Billing (00621); nothing that runs or costs",
+  // The staff Sentiment page (00622): the API analyses again the answers saved
+  // neutral while the sentiment analysis failed, across every workspace.
+  'sentiment-repair.ts:startSentimentRepair':
+    "Ansvisor staff only (STAFF_EMAILS): repairs answers the sentiment outage saved as neutral, in every workspace, never one customer's write",
   'chat-notices.ts:markChatNoticesRead':
     "the person's own record of seeing a notice (00441), nothing that runs or costs",
   'chat-notices.ts:closeChatNotice':
