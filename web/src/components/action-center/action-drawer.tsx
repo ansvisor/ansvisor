@@ -972,7 +972,7 @@ export function ActionDrawer({
                 {/* What its shipped change did (Proof Engine PR 3): the outcome first. */}
                 {detail.proof && (
                   <>
-                    <ProofCard proof={detail.proof} />
+                    <ProofCard proof={detail.proof} revenue={detail.proofRevenue ?? null} />
                     <Separator />
                   </>
                 )}

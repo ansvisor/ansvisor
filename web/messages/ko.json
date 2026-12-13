@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Prompt 아이디어",
-      "inReports": "보고서에서 보기"
+      "inReports": "보고서에서 보기",
+      "revenue": {
+        "line": "이 페이지의 AI 방문은 변경 후 {days, plural, other {#일}} 동안 <b>{after}</b>을(를) 가져왔습니다(이전 30일: {before}).",
+        "nothing": "없음",
+        "link": "매출 원장에서 보기"
+      }
     },
     "tabs": {
       "playbookDone": "모든 단계 완료",
@@ -16979,6 +16984,27 @@
         "openNote": "진행 중인 딜의 금액은 회색으로 표시됩니다. 아직 매출이 아닙니다.",
         "capped": "목록에는 {total}건 중 최신 {shown}건이 표시됩니다. 이전 기록을 보려면 더 짧은 기간을 선택하세요."
       },
+      "changes": {
+        "title": "변경된 페이지의 AI 매출",
+        "info": "최근 90일 동안 게시되었고 페이지에 AI 주문, 양식 또는 딜이 있었던 변경 사항과 그 증거입니다. 각 행은 변경이 게시되기 전 30일과 게시 후 30일(또는 지금까지의 일수) 동안 해당 페이지의 AI 방문이 가져온 결과를 보여줍니다. 페이지의 날짜 범위는 적용되지 않습니다. 통화끼리, 주문과 딜은 절대 합산하지 않습니다.",
+        "columns": {
+          "change": "변경",
+          "proof": "증거",
+          "before": "이전 30일",
+          "after": "이후 30일"
+        },
+        "orders": "{count, plural, other {주문 #건}}",
+        "purchases": "{count, plural, other {GA4 구매 #건}}",
+        "forms": "{count, plural, other {양식 #건}}",
+        "won": "{count, plural, other {수주 딜 #건}}",
+        "open": "{count, plural, other {진행 중 딜 #건}}",
+        "withAmount": "{what}({amount})",
+        "none": "없음",
+        "daysSoFar": "{count, plural, other {현재 #일째}}",
+        "confidence": "{level, select, high {높은 신뢰도} medium {보통 신뢰도} other {낮은 신뢰도}}",
+        "verdict": "판정 {date}",
+        "footer": "매출은 변경된 페이지의 AI 방문이 가져온 것입니다. 차이 전부가 변경 때문이 아닐 수 있습니다. 시즌, 캠페인, 가격도 영향을 줍니다."
+      },
       "empty": {
         "title": "{range} 동안 AI 방문에서 나온 주문, 양식, 딜이 없습니다",
         "setupTitle": "매출 원장 채우기: 5가지 방법, 그중 2가지는 코드 없이",
@@ -17024,10 +17050,10 @@
           },
           "forms": {
             "name": "양식과 전환 호출",
-            "off": "전환을 켜고 사이트의 태그를 새로 고치세요. 이메일 필드가 있는 양식은 자동으로 집계됩니다.",
-            "todo": "전환이 켜져 있습니다. 새 태그를 사이트에 넣으면 이메일 필드가 있는 양식이 자동으로 집계됩니다.",
-            "waiting": "태그가 사이트에 있습니다. AI 방문자의 첫 양식이나 전환 호출을 기다리는 중입니다.",
-            "ready": "이메일 필드가 있는 양식과 사이트의 전환 호출이 들어오는 대로 집계됩니다.",
+            "off": "전환을 켜고 사이트의 태그를 새로 고치세요. 양식, 임베드 양식, 사이트가 Google Analytics로 보내는 구매가 자동으로 집계됩니다.",
+            "todo": "전환이 켜져 있습니다. 새 태그를 사이트에 넣으면 양식, 임베드 양식, 사이트가 Google Analytics로 보내는 구매가 자동으로 집계됩니다.",
+            "waiting": "태그가 사이트에 있습니다. AI 방문자의 첫 양식, 구매 또는 전환 호출을 기다리는 중입니다.",
+            "ready": "양식, 임베드 양식, 사이트가 Google Analytics로 보내는 구매와 사이트의 전환 호출이 들어오는 대로 집계됩니다.",
             "turnOn": "켜고 태그 복사",
             "copyTag": "태그 복사",
             "test": "테스트"
@@ -20743,7 +20769,9 @@
         "revenue": "변경된 페이지의 AI 매출",
         "revenueSub": "{purchases, plural, other {구매 #건}} · {month}: {before}",
         "revenueAbout": "AI 매출 안내",
-        "revenueTip": "이번 달 변경된 페이지에 도착한 AI 방문의 구매 수와 구매 매출입니다(Google Analytics). Analytics 속성의 통화로 표시되며 다른 변경 사항의 영향은 보정하지 않습니다."
+        "revenueTip": "이번 달 변경된 페이지에 도착한 AI 방문의 구매 수와 구매 매출입니다(Google Analytics). Analytics 속성의 통화로 표시되며 다른 변경 사항의 영향은 보정하지 않습니다.",
+        "revenueProof": "{page}에서 가시성 상승이 입증되었습니다. {kind, select, deals {AI 수주 딜은} other {AI 방문은}}{days, plural, =30 {} other { #일 동안}} <b>{amount}</b>을(를) 가져왔습니다(이전 30일: {before}).",
+        "revenueProofTip": "매출 원장 기준: 상승이 입증된 이번 달 변경 중 페이지의 AI 주문이 가장 많았던 변경을 게시 후 30일과 게시 전 30일로 비교합니다. 상승은 입증되었지만 매출 차이는 보여주기만 합니다. 시즌, 캠페인, 가격도 영향을 주기 때문입니다."
       },
       "method": {
         "baseline": "기준선: 적용 14일 전",
@@ -24115,6 +24143,8 @@
           "consentMode": "Google Consent Mode는 자체적으로 작동합니다. 스니펫은 <code>{name}</code>을 따릅니다. Google 태그 관리자 내에 설정된 배너에는 방문자가 선택할 때 실행되는 위의 각 라인에 대한 태그가 필요합니다.",
           "forms": "양식",
           "formsHelp": "이메일 필드가 있는 양식은 가입으로 집계되며, 문의 및 뉴스레터 양식도 마찬가지입니다. 목표 이름을 지정하려면 <code>{goal}</code>(demo, newsletter, booking)을 추가하고, 제외하려면 <code>{off}</code>를 추가하세요. 비밀번호가 있는 로그인은 집계되지 않습니다. 동일한 양식에 대해 자체 코드에서 가입을 중복 호출하지 마세요. 그렇지 않으면 두 번 집계됩니다.",
+          "siteEvents": "스토어 이벤트와 임베드 양식",
+          "siteEventsHelp": "추가할 것이 없습니다. 사이트가 이미 Google Analytics 또는 Tag Manager로 보내는 <code>purchase</code> 이벤트는 <code>transaction_id</code>가 있으면 WooCommerce 및 기타 스토어에서 금액과 함께 주문으로 집계되고, <code>generate_lead</code>는 양식으로 집계됩니다. 제출된 Typeform 또는 HubSpot 양식은 가입으로, Calendly에서 예약된 미팅은 데모로 집계됩니다. 목표를 지정하려면 임베드를 감싸는 요소에 <code>{goal}</code>을, 제외하려면 <code>{off}</code>를 추가하세요. 사이트 자체의 전환 호출이나 Shopify 픽셀이 우선하므로 주문이 두 번 집계되지 않습니다.",
           "calls": "기타 전환",
           "callsHelp": "감사 페이지나 구매 완료 후 자체 코드에서 이를 호출하세요. 태그의 첫 번째 줄이 로드될 때까지 이를 보관합니다.",
           "shopify": "Shopify 스토어",
@@ -24129,7 +24159,7 @@
           "direct": "리퍼러 없이 유입된 AI 방문: 직접 방문(Direct)으로 집계됩니다.",
           "estimate": "Google의 AI Overviews 및 AI Mode(추정치로 유지됨).",
           "domains": "www에서 app 등 한 하위 도메인에서 다른 하위 도메인으로의 여정: 각각 고유한 ID를 유지합니다.",
-          "iframes": "Typeform 또는 Calendly 임베드와 같은 iframe 내부의 양식.",
+          "iframes": "Typeform, HubSpot, Calendly 임베드가 아닌 iframe 내부의 양식.",
           "personal": "전환 데이터에는 이름, 이메일, IP 주소가 저장되지 않습니다."
         }
       },

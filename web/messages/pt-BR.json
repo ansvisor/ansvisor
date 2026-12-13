@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Ideias de prompts",
-      "inReports": "Ver em Relatórios"
+      "inReports": "Ver em Relatórios",
+      "revenue": {
+        "line": "As visitas de IA a esta página trouxeram <b>{after}</b> {days, plural, one {no # dia} other {nos # dias}} após a alteração (30 dias anteriores: {before}).",
+        "nothing": "nada",
+        "link": "Ver no livro de receitas"
+      }
     },
     "tabs": {
       "playbookDone": "Todas as etapas concluídas",
@@ -17009,6 +17014,27 @@
         "openNote": "Os valores dos negócios abertos ficam em cinza: ainda não são receita.",
         "capped": "A lista mostra os {shown} registros mais recentes de {total}. Escolha um período mais curto para ver os mais antigos."
       },
+      "changes": {
+        "title": "Receita de IA nas páginas alteradas",
+        "info": "Alterações publicadas nos últimos 90 dias cuja página teve pedidos, formulários ou negócios de IA, cada uma com sua prova. Cada uma mostra o que as visitas de IA a essa página trouxeram nos 30 dias antes de a alteração ir ao ar e nos 30 dias depois (ou nos dias até agora). Não segue o período da página. Moedas nunca são somadas, nem pedidos com negócios.",
+        "columns": {
+          "change": "Alteração",
+          "proof": "Prova",
+          "before": "30 dias anteriores",
+          "after": "30 dias seguintes"
+        },
+        "orders": "{count, plural, one {# pedido} other {# pedidos}}",
+        "purchases": "{count, plural, one {# compra no GA4} other {# compras no GA4}}",
+        "forms": "{count, plural, one {# formulário} other {# formulários}}",
+        "won": "{count, plural, one {# negócio ganho} other {# negócios ganhos}}",
+        "open": "{count, plural, one {# negócio aberto} other {# negócios abertos}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Nenhum",
+        "daysSoFar": "{count, plural, one {# dia até agora} other {# dias até agora}}",
+        "confidence": "{level, select, high {Confiança alta} medium {Confiança média} other {Confiança baixa}}",
+        "verdict": "Veredito em {date}",
+        "footer": "A receita é o que as visitas de IA à página alterada trouxeram. Nem toda a diferença pode vir da alteração: temporada, campanhas e preços também influenciam."
+      },
       "empty": {
         "title": "Nenhum pedido, formulário ou negócio de visitas de IA em {range}",
         "setupTitle": "Preencha seu livro de receitas: 5 formas, 2 sem código",
@@ -17054,10 +17080,10 @@
           },
           "forms": {
             "name": "Formulários e a chamada de conversão",
-            "off": "Ative as conversões e atualize a tag no seu site: formulários com campo de e-mail se contam sozinhos.",
-            "todo": "As conversões estão ativadas. Coloque a nova tag no seu site: assim formulários com campo de e-mail se contam sozinhos.",
-            "waiting": "A tag está no seu site: aguardando o primeiro formulário ou chamada de conversão de um visitante de IA.",
-            "ready": "Formulários com campo de e-mail e as chamadas de conversão do seu site são contados conforme chegam.",
+            "off": "Ative as conversões e atualize a tag no seu site: formulários, formulários incorporados e as compras que seu site envia ao Google Analytics se contam sozinhos.",
+            "todo": "As conversões estão ativadas. Coloque a nova tag no seu site: assim formulários, formulários incorporados e as compras que seu site envia ao Google Analytics se contam sozinhos.",
+            "waiting": "A tag está no seu site: aguardando o primeiro formulário, compra ou chamada de conversão de um visitante de IA.",
+            "ready": "Formulários, formulários incorporados, as compras que seu site envia ao Google Analytics e as chamadas de conversão do seu site são contados conforme chegam.",
             "turnOn": "Ativar e copiar a tag",
             "copyTag": "Copiar a tag",
             "test": "Testar"
@@ -20773,7 +20799,9 @@
         "revenue": "Receita de IA das páginas alteradas",
         "revenueSub": "{purchases, plural, one {# compra} other {# compras}} · {month}: {before}",
         "revenueAbout": "Sobre a receita de IA",
-        "revenueTip": "Compras e receita de compras de visitas vindas de IA que chegaram às páginas alteradas neste mês, segundo o Google Analytics. Na moeda da sua propriedade do Analytics e sem ajuste por outras mudanças."
+        "revenueTip": "Compras e receita de compras de visitas vindas de IA que chegaram às páginas alteradas neste mês, segundo o Google Analytics. Na moeda da sua propriedade do Analytics e sem ajuste por outras mudanças.",
+        "revenueProof": "A visibilidade subiu com prova em {page}; {kind, select, deals {os negócios de IA ganhos trouxeram} other {a IA trouxe}} <b>{amount}</b>{days, plural, =30 {} one { em # dia} other { em # dias}} (30 dias anteriores: {before}).",
+        "revenueProofTip": "Do livro de receitas: a alteração do mês com aumento comprovado cuja página trouxe mais pedidos de IA, nos 30 dias após ir ao ar comparados aos 30 dias anteriores. O aumento é comprovado; a diferença de receita só é mostrada, pois temporada, campanhas e preços também influenciam."
       },
       "method": {
         "baseline": "Linha de base: 14 dias antes do lançamento",
@@ -24145,6 +24173,8 @@
           "consentMode": "O Google Consent Mode funciona por conta própria: o snippet segue <code>{name}</code>. Um banner configurado no Google Tag Manager precisa de uma tag para cada linha acima, executada quando o visitante fizer a escolha.",
           "forms": "Formulários",
           "formsHelp": "Um formulário com campo de e-mail conta como cadastro, assim como formulários de contato e newsletter: adicione <code>{goal}</code> para definir a meta (demo, newsletter, reserva) ou <code>{off}</code> para deixá-lo de fora. Um login com senha não conta. Não chame um cadastro a partir do seu próprio código para o mesmo formulário, ou ele será contabilizado em duplicidade.",
+          "siteEvents": "Eventos da loja e formulários incorporados",
+          "siteEventsHelp": "Nada a adicionar. Um evento <code>purchase</code> que seu site já envia ao Google Analytics ou ao Tag Manager conta como pedido com o valor, no WooCommerce e em outras lojas, quando tem o seu <code>transaction_id</code>; um <code>generate_lead</code> conta como formulário. Um formulário do Typeform ou do HubSpot enviado conta como cadastro, e uma reunião agendada no Calendly como demo: adicione <code>{goal}</code> ao elemento em volta da integração para definir a meta, ou <code>{off}</code> para deixá-la de fora. Sua própria chamada de conversão ou o pixel do Shopify têm prioridade, então um pedido nunca é contado duas vezes.",
           "calls": "Outras conversões",
           "callsHelp": "Chame estas funções no seu próprio código, em uma página de agradecimento ou após uma compra. A primeira linha da tag as retém até que ela seja carregada.",
           "shopify": "Loja Shopify",
@@ -24159,7 +24189,7 @@
           "direct": "Visitas de IA que chegam sem referenciador: elas são contabilizadas como Direto.",
           "estimate": "AI Overviews e AI Mode do Google, que permanecem como uma estimativa.",
           "domains": "Jornadas de um subdomínio para outro, como de www para app: cada um mantém seu próprio id.",
-          "iframes": "Formulários dentro de um iframe, como integrações do Typeform ou Calendly.",
+          "iframes": "Formulários dentro de um iframe que não seja uma integração do Typeform, HubSpot ou Calendly.",
           "personal": "Nenhum nome, e-mail ou endereço IP é armazenado com uma conversão."
         }
       },

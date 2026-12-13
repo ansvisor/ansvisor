@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Promptideeën",
-      "inReports": "Bekijk in Rapporten"
+      "inReports": "Bekijk in Rapporten",
+      "revenue": {
+        "line": "AI-bezoeken aan deze pagina leverden <b>{after}</b> op in de {days, plural, one {# dag} other {# dagen}} na de wijziging (30 dagen ervoor: {before}).",
+        "nothing": "niets",
+        "link": "Bekijk in het omzetboek"
+      }
     },
     "tabs": {
       "playbookDone": "Alle stappen gedaan",
@@ -17004,6 +17009,27 @@
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
         "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."
       },
+      "changes": {
+        "title": "AI-omzet op gewijzigde pagina's",
+        "info": "Wijzigingen van de laatste 90 dagen waarvan de pagina AI-bestellingen, -formulieren of -deals had, elk met het bewijs. Elke rij toont wat AI-bezoeken aan die pagina opleverden in de 30 dagen voordat de wijziging live ging en in de 30 dagen erna (of de dagen tot nu). Het datumbereik van de pagina geldt hier niet. Valuta worden nooit opgeteld, bestellingen nooit bij deals.",
+        "columns": {
+          "change": "Wijziging",
+          "proof": "Bewijs",
+          "before": "30 dagen ervoor",
+          "after": "30 dagen erna"
+        },
+        "orders": "{count, plural, one {# bestelling} other {# bestellingen}}",
+        "purchases": "{count, plural, one {# GA4-aankoop} other {# GA4-aankopen}}",
+        "forms": "{count, plural, one {# formulier} other {# formulieren}}",
+        "won": "{count, plural, one {# gewonnen deal} other {# gewonnen deals}}",
+        "open": "{count, plural, one {# open deal} other {# open deals}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Geen",
+        "daysSoFar": "{count, plural, one {# dag tot nu} other {# dagen tot nu}}",
+        "confidence": "{level, select, high {Hoge betrouwbaarheid} medium {Gemiddelde betrouwbaarheid} other {Lage betrouwbaarheid}}",
+        "verdict": "Oordeel op {date}",
+        "footer": "De omzet is wat AI-bezoeken aan de gewijzigde pagina opleverden. Niet het hele verschil hoeft van de wijziging te komen: seizoen, campagnes en prijzen spelen ook mee."
+      },
       "empty": {
         "title": "Geen bestellingen, formulieren of deals uit AI-bezoeken in {range}",
         "setupTitle": "Vul uw omzetboek: 5 manieren, 2 zonder code",
@@ -17049,10 +17075,10 @@
           },
           "forms": {
             "name": "Formulieren en de conversie-aanroep",
-            "off": "Zet conversies aan en vernieuw de tag op uw site: formulieren met een e-mailveld tellen zichzelf.",
-            "todo": "Conversies staan aan. Zet de nieuwe tag op uw site: dan tellen formulieren met een e-mailveld zichzelf.",
-            "waiting": "De tag staat op uw site: wachten op het eerste formulier of de eerste conversie-aanroep van een AI-bezoeker.",
-            "ready": "Formulieren met een e-mailveld en de conversie-aanroepen van uw site tellen zodra ze binnenkomen.",
+            "off": "Zet conversies aan en vernieuw de tag op uw site: formulieren, ingesloten formulieren en de aankopen die uw site naar Google Analytics stuurt, tellen zichzelf.",
+            "todo": "Conversies staan aan. Zet de nieuwe tag op uw site: dan tellen formulieren, ingesloten formulieren en de aankopen die uw site naar Google Analytics stuurt zichzelf.",
+            "waiting": "De tag staat op uw site: wachten op het eerste formulier, de eerste aankoop of de eerste conversie-aanroep van een AI-bezoeker.",
+            "ready": "Formulieren, ingesloten formulieren, de aankopen die uw site naar Google Analytics stuurt en de conversie-aanroepen van uw site tellen zodra ze binnenkomen.",
             "turnOn": "Aanzetten en tag kopiëren",
             "copyTag": "Tag kopiëren",
             "test": "Testen"
@@ -20768,7 +20794,9 @@
         "revenue": "AI-omzet via gewijzigde pagina's",
         "revenueSub": "{purchases, plural, one {# aankoop} other {# aankopen}} · {month}: {before}",
         "revenueAbout": "Over AI-omzet",
-        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen."
+        "revenueTip": "Aankopen en aankoopomzet uit AI-bezoeken die deze maand op de gewijzigde pagina's binnenkwamen, uit Google Analytics. In de valuta van je Analytics-property en niet gecorrigeerd voor andere wijzigingen.",
+        "revenueProof": "Zichtbaarheid aantoonbaar gestegen op {page}; {kind, select, deals {gewonnen AI-deals leverden} other {AI leverde}} <b>{amount}</b>{days, plural, =30 {} one { in # dag} other { in # dagen}} op (30 dagen ervoor: {before}).",
+        "revenueProofTip": "Uit het omzetboek: de wijziging van de maand met bewezen stijging waarvan de pagina de meeste AI-bestellingen opleverde, in de 30 dagen nadat ze live ging tegenover de 30 dagen ervoor. De stijging is bewezen; het omzetverschil wordt alleen getoond, omdat seizoen, campagnes en prijzen ook meespelen."
       },
       "method": {
         "baseline": "Nulmeting: 14 dagen voor uitvoering",
@@ -24140,6 +24168,8 @@
           "consentMode": "Google Consent Mode werkt zelfstandig: het fragment volgt <code>{name}</code>. Voor een banner die is ingesteld via Google Tag Manager is voor elke bovenstaande regel een tag nodig, die wordt uitgevoerd wanneer de bezoeker een keuze maakt.",
           "forms": "Formulieren",
           "formsHelp": "Een formulier met een e-mailveld telt als een aanmelding, evenals contact- en nieuwsbrief-formulieren: voeg <code>{goal}</code> toe om het doel te benoemen (demo, nieuwsbrief, boeking), of <code>{off}</code> om het uit te sluiten. Een login met een wachtwoord telt niet mee. Roep voor hetzelfde formulier niet ook een aanmelding aan via uw eigen code, anders telt deze dubbel.",
+          "siteEvents": "Winkelgebeurtenissen en ingesloten formulieren",
+          "siteEventsHelp": "Niets toe te voegen. Een <code>purchase</code>-gebeurtenis die uw site al naar Google Analytics of Tag Manager stuurt, telt bij WooCommerce en andere winkels als bestelling met haar bedrag, als ze haar <code>transaction_id</code> heeft; een <code>generate_lead</code> telt als formulier. Een verzonden Typeform- of HubSpot-formulier telt als aanmelding, een in Calendly geboekte afspraak als demo: voeg <code>{goal}</code> toe aan het element rond een insluiting om het doel te benoemen, of <code>{off}</code> om het weg te laten. Uw eigen conversie-aanroep of de Shopify-pixel gaat voor, zodat een bestelling nooit dubbel telt.",
           "calls": "Andere conversies",
           "callsHelp": "Roep deze aan vanuit uw eigen code, op een bedankpagina of na een aankoop. De eerste regel van de tag bewaart ze totdat deze is geladen.",
           "shopify": "Shopify-winkel",
@@ -24154,7 +24184,7 @@
           "direct": "AI-bezoeken die binnenkomen zonder referrer: deze tellen als Direct.",
           "estimate": "Google's AI Overviews en AI Mode, die een schatting blijven.",
           "domains": "Bezoekerspaden van het ene naar het andere subdomein, bijvoorbeeld van www naar app: elk behoudt zijn eigen id.",
-          "iframes": "Formulieren in een iframe, zoals een ingesloten Typeform of Calendly.",
+          "iframes": "Formulieren in een iframe anders dan een ingesloten Typeform, HubSpot of Calendly.",
           "personal": "Er wordt geen naam, e-mailadres of IP-adres opgeslagen bij een conversie."
         }
       },

@@ -137,6 +137,24 @@ describe('ConversionsCard', () => {
     expect(container.textContent).toContain("What it can't see");
   });
 
+  // 00619: what the tag counts with nothing added.
+  it('says the site’s own purchase and lead events and embedded forms count with no code', async () => {
+    await render({ conversionsEnabled: true });
+    const text = container.textContent ?? '';
+    expect(text).toContain('Store events and embedded forms');
+    expect(text).toContain('Nothing to add.');
+    expect(text).toContain('transaction_id');
+    expect(text).toContain('generate_lead');
+    // How an embed names its goal or stays out, as code; no code to copy for it.
+    const inline = [...container.querySelectorAll('code')].map((c) => c.textContent);
+    expect(inline).toEqual(
+      expect.arrayContaining(['data-ansvisor-goal="booking"', 'data-ansvisor="off"']),
+    );
+    expect(codes()).not.toContainEqual(expect.stringContaining('dataLayer'));
+    // Typeform, HubSpot and Calendly are no longer a limit.
+    expect(text).toContain('Forms in an iframe other than a Typeform, HubSpot or Calendly embed.');
+  });
+
   it('turns nothing on on a read-only workspace: the box opens the upgrade dialog', async () => {
     openUpgrade.mockReset();
     await render({}, true);

@@ -1320,7 +1320,12 @@
         }
       },
       "promptIdeas": "Prompt ideas",
-      "inReports": "See in Reports"
+      "inReports": "See in Reports",
+      "revenue": {
+        "line": "AI visits to this page brought <b>{after}</b> in the {days, plural, one {# day} other {# days}} after the change (previous 30 days: {before}).",
+        "nothing": "nothing",
+        "link": "See in Revenue ledger"
+      }
     },
     "tabs": {
       "playbookDone": "Every step is done",
@@ -16624,6 +16629,27 @@
         "openNote": "Open deals' amounts are gray: they aren't revenue yet.",
         "capped": "The list holds the newest {shown} of {total} records. Choose a shorter range to see older ones."
       },
+      "changes": {
+        "title": "AI revenue on changed pages",
+        "info": "Changes shipped in the last 90 days whose page had AI orders, forms or deals, each with its proof. Each shows what AI visits to that page brought in the 30 days before the change went live and in the 30 days after it, or the days so far. It doesn't follow the page's date range. Currencies are never added together, nor orders to deals.",
+        "columns": {
+          "change": "Change",
+          "proof": "Proof",
+          "before": "Previous 30 days",
+          "after": "Next 30 days"
+        },
+        "orders": "{count, plural, one {# order} other {# orders}}",
+        "purchases": "{count, plural, one {# GA4 purchase} other {# GA4 purchases}}",
+        "forms": "{count, plural, one {# form} other {# forms}}",
+        "won": "{count, plural, one {# won deal} other {# won deals}}",
+        "open": "{count, plural, one {# open deal} other {# open deals}}",
+        "withAmount": "{what} ({amount})",
+        "none": "None",
+        "daysSoFar": "{count, plural, one {# day so far} other {# days so far}}",
+        "confidence": "{level, select, high {High confidence} medium {Medium confidence} other {Low confidence}}",
+        "verdict": "Verdict {date}",
+        "footer": "Revenue is what AI visits to the changed page brought. Not all of the difference may come from the change: seasons, campaigns and prices play a part too."
+      },
       "empty": {
         "title": "No orders, forms or deals from AI visits in {range}",
         "setupTitle": "Fill your revenue ledger: 5 ways, 2 with no code",
@@ -16669,10 +16695,10 @@
           },
           "forms": {
             "name": "Forms and the conversion call",
-            "off": "Turn on conversions and refresh the tag on your site: forms with an email field count themselves.",
-            "todo": "Conversions are on. Put the new tag on your site: forms with an email field then count themselves.",
-            "waiting": "The tag is on your site: waiting for the first form or conversion call from an AI visitor.",
-            "ready": "Forms with an email field and your site's conversion calls count as they come in.",
+            "off": "Turn on conversions and refresh the tag on your site: forms, embedded forms and the purchases your site sends to Google Analytics count themselves.",
+            "todo": "Conversions are on. Put the new tag on your site: forms, embedded forms and the purchases your site sends to Google Analytics then count themselves.",
+            "waiting": "The tag is on your site: waiting for the first form, purchase or conversion call from an AI visitor.",
+            "ready": "Forms, embedded forms, the purchases your site sends to Google Analytics and its conversion calls count as they come in.",
             "turnOn": "Turn on and copy the tag",
             "copyTag": "Copy the tag",
             "test": "Test it"
@@ -20382,7 +20408,9 @@
         "revenue": "AI revenue from changed pages",
         "revenueSub": "{purchases, plural, one {# purchase} other {# purchases}} · {month}: {before}",
         "revenueAbout": "About AI revenue",
-        "revenueTip": "Purchases and purchase revenue from AI visits that landed on this month's changed pages, from Google Analytics. Shown in your Analytics currency and not adjusted for other changes."
+        "revenueTip": "Purchases and purchase revenue from AI visits that landed on this month's changed pages, from Google Analytics. Shown in your Analytics currency and not adjusted for other changes.",
+        "revenueProof": "Visibility rose with proof on {page}; {kind, select, deals {AI-sourced deals won} other {AI brought}} <b>{amount}</b>{days, plural, =30 {} one { in # day} other { in # days}} (previous 30 days: {before}).",
+        "revenueProofTip": "From the Revenue ledger: the month's change with proven lift whose page brought the most AI orders, in the 30 days after it went live against the 30 days before. The lift is proven; the revenue difference is only shown, as seasons, campaigns and prices play a part too."
       },
       "method": {
         "baseline": "Baseline: 14 days before ship",
@@ -23760,6 +23788,8 @@
           "consentMode": "Google Consent Mode works on its own: the snippet follows <code>{name}</code>. A banner set up inside Google Tag Manager needs a tag for each line above, run when the visitor chooses.",
           "forms": "Forms",
           "formsHelp": "A form with an email field counts as a signup, contact and newsletter forms too: add <code>{goal}</code> to name its goal (demo, newsletter, booking), or <code>{off}</code> to leave it out. A login with a password doesn't count. Don't also call a signup from your own code for the same form, or it counts twice.",
+          "siteEvents": "Store events and embedded forms",
+          "siteEventsHelp": "Nothing to add. A <code>purchase</code> event your site already sends to Google Analytics or Tag Manager counts as an order with its amount, on WooCommerce and other stores, when it has its <code>transaction_id</code>; a <code>generate_lead</code> counts as a form. A Typeform or HubSpot form sent counts as a signup, a Calendly meeting booked as a demo: add <code>{goal}</code> to the element around an embed to name its goal, or <code>{off}</code> to leave it out. Your own conversion call or the Shopify pixel wins, so an order is never counted twice.",
           "calls": "Other conversions",
           "callsHelp": "Call these from your own code, on a thank-you page or after a purchase. The tag's first line keeps them until it loads.",
           "shopify": "Shopify store",
@@ -23774,7 +23804,7 @@
           "direct": "AI visits that arrive without a referrer: they count as Direct.",
           "estimate": "Google's AI Overviews and AI Mode, which stay an estimate.",
           "domains": "Journeys from one subdomain to another, www to app for example: each keeps its own id.",
-          "iframes": "Forms inside an iframe, like a Typeform or Calendly embed.",
+          "iframes": "Forms in an iframe other than a Typeform, HubSpot or Calendly embed.",
           "personal": "No name, email or IP address is stored with a conversion."
         }
       },

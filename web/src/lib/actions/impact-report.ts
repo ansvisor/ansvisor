@@ -13,6 +13,14 @@ import {
   type ImpactSummary,
 } from '@/lib/impact/report';
 import { createClient } from '@/lib/supabase/server';
+import {
+  CHANGE_REVENUE_LIMIT,
+  parseChangeRevenue,
+  proofRevenueTieIn,
+  type ProofRevenueTieIn,
+} from '@/lib/ai-ledger-changes';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { hasFeature } from '@/config/plans';
 
 /**
  * Reports › "What Ansvisor did for you" (CHAT-22 feature 2 item 5), for
@@ -32,6 +40,12 @@ export interface ImpactReport {
   summary: ImpactSummary;
   /** Null without Google Analytics data for the brand. */
   traffic: ChangedPagesTraffic | null;
+  /**
+   * The revenue card's proof tie-in (00620): the month's change with proven
+   * lift whose page brought the most AI orders (or won deals) in the 30 days
+   * after it, against the 30 days before; null without one.
+   */
+  proofRevenue?: ProofRevenueTieIn | null;
   generatedAt: string;
   /** The newest measurement among the month's rows; null before any. */
   dataAsOf: string | null;
@@ -228,13 +242,21 @@ export async function readImpactReport(
         logFailure('tell whether the brand shipped', error);
         return true;
       }));
+    const [traffic, proofRevenue] = await Promise.all([
+      changedPagesTraffic(supabase, parsed.data.brandId, rows, days),
+      // Only a month with a measured change can have one with proven lift.
+      rows.some((row) => row.outcome === 'improved')
+        ? readProofRevenue(supabase, parsed.data.brandId, from, to)
+        : null,
+    ]);
     return {
       ok: true,
       report: {
         rows,
         capped: read.length > MONTH_MAX,
         summary: impactSummary(rows, previous.error ? null : (previous.count ?? 0)),
-        traffic: await changedPagesTraffic(supabase, parsed.data.brandId, rows, days),
+        traffic,
+        proofRevenue,
         generatedAt: new Date().toISOString(),
         dataAsOf: measured.at(-1) ?? null,
         everShipped,
@@ -243,6 +265,47 @@ export async function readImpactReport(
   } catch (error) {
     logFailure('read the report', error);
     return { ok: false, failure: 'failed' };
+  }
+}
+
+/**
+ * The revenue card's proof tie-in: the month's changes with their pages' AI
+ * orders, forms and deals 30 days before and after (ai_revenue_by_change,
+ * 00620), read as the person, HubSpot's deals with the brand's plan's
+ * crm_integrations as the Revenue ledger reads them; the one the card says
+ * is lib/ai-ledger-changes.ts's pick. Null when it can't be read: the card
+ * shows as before.
+ */
+async function readProofRevenue(
+  supabase: Supabase,
+  brandId: string,
+  from: string,
+  to: string,
+): Promise<ProofRevenueTieIn | null> {
+  try {
+    // The brand's own workspace's plan, as the ledger reads it: a partner reads a shared brand.
+    const { data: brand, error: brandError } = await supabase
+      .from('brands')
+      .select('organization_id')
+      .eq('id', brandId)
+      .maybeSingle();
+    if (brandError) throw brandError;
+    const organizationId = (brand?.organization_id as string | null | undefined) ?? null;
+    const deals = organizationId
+      ? hasFeature(await getOrgPlan(organizationId, supabase), 'crm_integrations')
+      : false;
+    const { data, error } = await supabase.rpc('ai_revenue_by_change', {
+      p_brand_id: brandId,
+      p_shipped_from: from,
+      p_shipped_until: to,
+      p_deals: deals,
+      p_limit: CHANGE_REVENUE_LIMIT,
+    });
+    if (error) throw error;
+    return proofRevenueTieIn(parseChangeRevenue(data));
+  } catch (error) {
+    logFailure('read the revenue on the changed pages', error);
+    return null;
   }
 }
 

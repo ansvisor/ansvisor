@@ -194,6 +194,10 @@ describe('LedgerSetupCard', () => {
     expect(rowText('thank_you_page', 'way-line')).toBe('1 page counts conversions with no code.');
     expect(rowText('forms', 'way-state')).toBe('Set up');
     expect(row('forms').dataset.state).toBe('ready');
+    // The tag's own events and embedded forms (00619) are stored conversions too.
+    expect(rowText('forms', 'way-line')).toBe(
+      'Forms, embedded forms, the purchases your site sends to Google Analytics and its conversion calls count as they come in.',
+    );
     expect(rowText('shopify', 'way-state')).toBe('Not set up');
     expect(row('shopify').querySelector('a')?.textContent).toBe('Copy the pixel');
     expect(text('[data-slot="ledger-setup-progress"]')).toContain('3 of 5 set up');
@@ -208,6 +212,9 @@ describe('LedgerSetupCard', () => {
       'no key event from an AI session yet',
     );
     expect(rowText('forms', 'way-state')).toBe('Waiting');
+    expect(rowText('forms', 'way-line')).toBe(
+      'The tag is on your site: waiting for the first form, purchase or conversion call from an AI visitor.',
+    );
     expect(row('forms').querySelector('a')?.textContent).toBe('Test it');
     expect(rowText('thank_you_page', 'way-line')).toBe(
       '2 pages are listed: waiting for an AI visitor to reach one.',

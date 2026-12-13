@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Prompt önerileri",
-      "inReports": "Raporlarda gör"
+      "inReports": "Raporlarda gör",
+      "revenue": {
+        "line": "Bu sayfaya AI'dan gelen ziyaretler değişiklikten sonraki {days, plural, other {# günde}} <b>{after}</b> getirdi (önceki 30 gün: {before}).",
+        "nothing": "hiçbir şey",
+        "link": "Gelir defterinde gör"
+      }
     },
     "tabs": {
       "playbookDone": "Tüm adımlar tamamlandı",
@@ -16999,6 +17004,27 @@
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
         "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."
       },
+      "changes": {
+        "title": "Değişikliklerin sayfalarına AI'dan gelen gelir",
+        "info": "Son 90 günde yayına giren ve sayfasına AI'dan sipariş, form ya da fırsat gelen değişiklikler, kanıtlarıyla birlikte. Her biri, o sayfaya AI ziyaretlerinin değişiklik yayına girmeden önceki 30 günde ve sonraki 30 günde (ya da şimdiye kadarki günlerde) getirdiğini gösterir. Sayfanın tarih aralığını izlemez. Para birimleri asla toplanmaz, siparişler de fırsatlarla toplanmaz.",
+        "columns": {
+          "change": "Değişiklik",
+          "proof": "Kanıt",
+          "before": "Önceki 30 gün",
+          "after": "Sonraki 30 gün"
+        },
+        "orders": "{count, plural, other {# sipariş}}",
+        "purchases": "{count, plural, other {# GA4 satın alma}}",
+        "forms": "{count, plural, other {# form}}",
+        "won": "{count, plural, other {# kazanılan fırsat}}",
+        "open": "{count, plural, other {# açık fırsat}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Yok",
+        "daysSoFar": "{count, plural, other {şu ana kadar # gün}}",
+        "confidence": "{level, select, high {Yüksek güven} medium {Orta güven} other {Düşük güven}}",
+        "verdict": "Karar {date}",
+        "footer": "Gelir, değişen sayfaya AI'dan gelen ziyaretlerin getirdiğidir. Farkın tamamı değişiklikten olmayabilir: sezon, kampanya ve fiyat da etkiler."
+      },
       "empty": {
         "title": "{range} içinde yapay zekâ ziyaretlerinden sipariş, form ya da fırsat yok",
         "setupTitle": "Gelir defterini doldurun: 5 yol, ikisi kodsuz",
@@ -17044,10 +17070,10 @@
           },
           "forms": {
             "name": "Formlar ve dönüşüm çağrısı",
-            "off": "Dönüşümleri açıp sitedeki etiketi yenileyin: e-posta alanlı formlar kendiliğinden sayılır.",
-            "todo": "Dönüşümler açık. Yeni etiketi sitenize koyun: e-posta alanlı formlar o zaman kendiliğinden sayılır.",
-            "waiting": "Etiket sitenizde: bir yapay zekâ ziyaretçisinden ilk form ya da dönüşüm çağrısı bekleniyor.",
-            "ready": "E-posta alanlı formlar ve sitenizin dönüşüm çağrıları geldikçe sayılır.",
+            "off": "Dönüşümleri açıp sitedeki etiketi yenileyin: formlar, gömülü formlar ve sitenizin Google Analytics'e gönderdiği satın almalar kendiliğinden sayılır.",
+            "todo": "Dönüşümler açık. Yeni etiketi sitenize koyun: formlar, gömülü formlar ve sitenizin Google Analytics'e gönderdiği satın almalar o zaman kendiliğinden sayılır.",
+            "waiting": "Etiket sitenizde: bir yapay zekâ ziyaretçisinden ilk form, satın alma ya da dönüşüm çağrısı bekleniyor.",
+            "ready": "Formlar, gömülü formlar, sitenizin Google Analytics'e gönderdiği satın almalar ve dönüşüm çağrıları geldikçe sayılır.",
             "turnOn": "Aç ve etiketi kopyala",
             "copyTag": "Etiketi kopyala",
             "test": "Test et"
@@ -20763,7 +20789,9 @@
         "revenue": "Değiştirilen sayfalardan AI geliri",
         "revenueSub": "{purchases, plural, one {# satın alma} other {# satın alma}} · {month}: {before}",
         "revenueAbout": "AI geliri hakkında",
-        "revenueTip": "Bu ay değiştirilen sayfalara gelen AI ziyaretlerinin satın almaları ve satın alma geliri, Google Analytics'ten. Analytics mülkünüzün para biriminde gösterilir; diğer değişikliklere göre düzeltilmez."
+        "revenueTip": "Bu ay değiştirilen sayfalara gelen AI ziyaretlerinin satın almaları ve satın alma geliri, Google Analytics'ten. Analytics mülkünüzün para biriminde gösterilir; diğer değişikliklere göre düzeltilmez.",
+        "revenueProof": "Görünürlüğü kanıtla artan {page} sayfasına {kind, select, deals {AI kaynaklı kazanılan fırsatlardan} other {AI'dan}}{days, plural, =30 {} other { # günde}} <b>{amount}</b> gelir (önceki 30 gün: {before}).",
+        "revenueProofTip": "Gelir defterinden: ayın, artışı kanıtlanan ve sayfasına AI'dan en çok sipariş gelen değişikliği; yayına girdikten sonraki 30 gün, önceki 30 günle yan yana. Artış kanıtlıdır; gelirdeki fark yalnızca gösterilir, çünkü sezon, kampanya ve fiyat da etkiler."
       },
       "method": {
         "baseline": "Temel düzey: Yayınlamadan önceki 14 gün",
@@ -24135,6 +24163,8 @@
           "consentMode": "Google Consent Mode tek başına çalışır: Kod parçacığı <code>{name}</code> kuralını takip eder. Google Tag Manager içinde kurulan bir banner, yukarıdaki her satır için ziyaretçi seçim yaptığında çalışan bir etikete ihtiyaç duyar.",
           "forms": "Formlar",
           "formsHelp": "E-posta alanı içeren bir form kaydolma olarak sayılır, iletişim ve bülten formları da dahildir: hedefini adlandırmak için <code>{goal}</code> (demo, bülten, rezervasyon) veya hariç tutmak için <code>{off}</code> ekleyin. Şifre içeren bir giriş formu sayılmaz. Aynı form için kendi kodunuzdan da kaydolma çağrısı yapmayın, aksi takdirde iki kez sayılır.",
+          "siteEvents": "Mağaza olayları ve gömülü formlar",
+          "siteEventsHelp": "Eklenecek bir şey yok. Sitenizin Google Analytics'e ya da Tag Manager'a zaten gönderdiği <code>purchase</code> olayı, <code>transaction_id</code> değeriyle birlikteyse WooCommerce ve diğer mağazalarda tutarıyla bir sipariş olarak sayılır; <code>generate_lead</code> bir form olarak sayılır. Gönderilen bir Typeform ya da HubSpot formu kaydolma, Calendly'de alınan bir toplantı demo olarak sayılır: hedefini adlandırmak için gömülü formu saran öğeye <code>{goal}</code>, dışarıda bırakmak için <code>{off}</code> ekleyin. Kendi dönüşüm çağrınız ya da Shopify pikseli önceliklidir; bu yüzden bir sipariş asla iki kez sayılmaz.",
           "calls": "Diğer dönüşümler",
           "callsHelp": "Bunları teşekkür sayfasında veya bir satın alma işleminden sonra kendi kodunuzdan çağırın. Etiketin ilk satırı, yüklenene kadar bunları saklar.",
           "shopify": "Shopify mağazası",
@@ -24149,7 +24179,7 @@
           "direct": "Yönlendiren olmadan gelen AI ziyaretleri: Doğrudan olarak sayılırlar.",
           "estimate": "Tahmin olarak kalan Google AI Overviews ve AI Mode.",
           "domains": "Bir alt alan adından diğerine geçen yolculuklar (örneğin www'den app'e): her biri kendi kimliğini korur.",
-          "iframes": "Typeform veya Calendly gibi iframe içindeki formlar.",
+          "iframes": "Typeform, HubSpot ya da Calendly dışındaki iframe içindeki formlar.",
           "personal": "Dönüşümle birlikte hiçbir ad, e-posta veya IP adresi saklanmaz."
         }
       },

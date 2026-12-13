@@ -14,6 +14,12 @@ import { isPlatformSurface, type PlatformSurface } from '@/lib/traffic-platforms
 import { NO_TOPICS } from '@/lib/topics-required';
 import { parseAiValue, type TrafficAiValue } from '@/lib/traffic-ai-value';
 import { LEDGER_LIMIT, markThankYouPages, parseAiLedger, type AiLedger } from '@/lib/ai-ledger';
+import {
+  CHANGE_REVENUE_DAYS,
+  CHANGE_REVENUE_LIMIT,
+  parseChangeRevenue,
+  type AiChangeRevenue,
+} from '@/lib/ai-ledger-changes';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { hasFeature } from '@/config/plans';
 import { coveringDayWindow, deltaDayWindows, type DayWindow } from '@/lib/insights-windows';
@@ -1153,6 +1159,38 @@ export async function getTrafficLedger(
   // Without them the records read as the snippet's, as they are.
   if (pagesError) console.error('[traffic] thank-you page records read failed', pagesError);
   return markThankYouPages(ledger, new Set((pagesError ? [] : (pageRows ?? [])).map((r) => r.id)));
+}
+
+/**
+ * Revenue ledger › AI revenue on changed pages (00620): the changes the
+ * Proof Engine logged with a page address in the last 90 days, each with the
+ * AI orders, forms and deals on its page in the 30 days before it went live
+ * and the 30 days after it (lib/ai-ledger-changes.ts). The page's date range
+ * doesn't apply: the windows are the change's own. HubSpot's deals are the
+ * plan's crm_integrations, as the ledger's. Null for a brand the person
+ * can't see.
+ */
+export async function getTrafficChangeRevenue(brandId: string): Promise<AiChangeRevenue | null> {
+  const supabase = await dbClient();
+  const { data: brand, error: brandError } = await supabase
+    .from('brands')
+    .select('organization_id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (brandError) throw new Error(brandError.message);
+  if (!brand?.organization_id) return null;
+  const deals = hasFeature(
+    await getOrgPlan(brand.organization_id as string, supabase),
+    'crm_integrations',
+  );
+  const { data, error } = await supabase.rpc('ai_revenue_by_change', {
+    p_brand_id: brandId,
+    p_shipped_from: new Date(Date.now() - CHANGE_REVENUE_DAYS * 86_400_000).toISOString(),
+    p_deals: deals,
+    p_limit: CHANGE_REVENUE_LIMIT,
+  });
+  if (error) throw new Error(error.message);
+  return parseChangeRevenue(data);
 }
 
 /** The Revenue ledger's first step: the brand's AI visibility score for the range. */

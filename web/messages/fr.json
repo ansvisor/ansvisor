@@ -1318,7 +1318,12 @@
         }
       },
       "promptIdeas": "Idées de prompts",
-      "inReports": "Voir dans les rapports"
+      "inReports": "Voir dans les rapports",
+      "revenue": {
+        "line": "Les visites IA sur cette page ont apporté <b>{after}</b> dans {days, plural, one {le # jour} other {les # jours}} suivant la modification (30 jours avant : {before}).",
+        "nothing": "rien",
+        "link": "Voir dans le registre des revenus"
+      }
     },
     "tabs": {
       "playbookDone": "Toutes les étapes sont faites",
@@ -17017,6 +17022,27 @@
         "openNote": "Les montants des transactions ouvertes sont en gris : ce n'est pas encore du chiffre d'affaires.",
         "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens."
       },
+      "changes": {
+        "title": "Revenus IA sur les pages modifiées",
+        "info": "Modifications mises en ligne ces 90 derniers jours dont la page a reçu des commandes, formulaires ou transactions issus de l'IA, chacune avec sa preuve. Chacune montre ce que les visites IA sur cette page ont apporté dans les 30 jours avant la mise en ligne et dans les 30 jours après (ou les jours écoulés). La plage de dates de la page ne s'applique pas. Les devises ne sont jamais additionnées, ni les commandes avec les transactions.",
+        "columns": {
+          "change": "Modification",
+          "proof": "Preuve",
+          "before": "30 jours avant",
+          "after": "30 jours après"
+        },
+        "orders": "{count, plural, one {# commande} other {# commandes}}",
+        "purchases": "{count, plural, one {# achat GA4} other {# achats GA4}}",
+        "forms": "{count, plural, one {# formulaire} other {# formulaires}}",
+        "won": "{count, plural, one {# transaction gagnée} other {# transactions gagnées}}",
+        "open": "{count, plural, one {# transaction ouverte} other {# transactions ouvertes}}",
+        "withAmount": "{what} ({amount})",
+        "none": "Aucun",
+        "daysSoFar": "{count, plural, one {# jour pour l'instant} other {# jours pour l'instant}}",
+        "confidence": "{level, select, high {Confiance élevée} medium {Confiance moyenne} other {Confiance faible}}",
+        "verdict": "Verdict le {date}",
+        "footer": "Les revenus correspondent à ce que les visites IA sur la page modifiée ont apporté. Toute la différence ne vient peut-être pas de la modification : la saison, les campagnes et les prix jouent aussi."
+      },
       "empty": {
         "title": "Aucune commande, aucun formulaire ni aucune transaction issus de visites IA sur {range}",
         "setupTitle": "Remplissez votre registre des revenus : 5 moyens, dont 2 sans code",
@@ -17062,10 +17088,10 @@
           },
           "forms": {
             "name": "Formulaires et appel de conversion",
-            "off": "Activez les conversions et mettez à jour la balise sur votre site : les formulaires avec un champ e-mail se comptent d'eux-mêmes.",
-            "todo": "Les conversions sont activées. Placez la nouvelle balise sur votre site : les formulaires avec un champ e-mail se compteront alors d'eux-mêmes.",
-            "waiting": "La balise est sur votre site : en attente du premier formulaire ou appel de conversion d'un visiteur IA.",
-            "ready": "Les formulaires avec un champ e-mail et les appels de conversion de votre site sont comptés à mesure qu'ils arrivent.",
+            "off": "Activez les conversions et mettez à jour la balise sur votre site : les formulaires, les formulaires intégrés et les achats que votre site envoie à Google Analytics se comptent d'eux-mêmes.",
+            "todo": "Les conversions sont activées. Placez la nouvelle balise sur votre site : les formulaires, les formulaires intégrés et les achats que votre site envoie à Google Analytics se compteront alors d'eux-mêmes.",
+            "waiting": "La balise est sur votre site : en attente du premier formulaire, achat ou appel de conversion d'un visiteur IA.",
+            "ready": "Les formulaires, les formulaires intégrés, les achats que votre site envoie à Google Analytics et ses appels de conversion sont comptés à mesure qu'ils arrivent.",
             "turnOn": "Activer et copier la balise",
             "copyTag": "Copier la balise",
             "test": "Tester"
@@ -20781,7 +20807,9 @@
         "revenue": "Revenus IA des pages modifiées",
         "revenueSub": "{purchases, plural, one {# achat} other {# achats}} · {month} : {before}",
         "revenueAbout": "À propos des revenus IA",
-        "revenueTip": "Achats et revenus d'achat des visites IA arrivées sur les pages modifiées ce mois-ci, d'après Google Analytics. Dans la devise de votre propriété Analytics, sans correction des autres changements."
+        "revenueTip": "Achats et revenus d'achat des visites IA arrivées sur les pages modifiées ce mois-ci, d'après Google Analytics. Dans la devise de votre propriété Analytics, sans correction des autres changements.",
+        "revenueProof": "Visibilité en hausse prouvée sur {page} ; {kind, select, deals {les transactions IA gagnées ont apporté} other {l'IA a apporté}} <b>{amount}</b>{days, plural, =30 {} one { en # jour} other { en # jours}} (30 jours avant : {before}).",
+        "revenueProofTip": "Issu du registre des revenus : la modification du mois à la hausse prouvée dont la page a apporté le plus de commandes IA, sur les 30 jours après sa mise en ligne face aux 30 jours avant. La hausse est prouvée ; l'écart de revenus est seulement montré, car la saison, les campagnes et les prix jouent aussi."
       },
       "method": {
         "baseline": "Référence : 14 jours avant le déploiement",
@@ -24153,6 +24181,8 @@
           "consentMode": "Google Consent Mode fonctionne de manière autonome : l'extrait suit <code>{name}</code>. Une bannière configurée dans Google Tag Manager nécessite une balise pour chaque ligne ci-dessus, exécutée selon le choix du visiteur.",
           "forms": "Formulaires",
           "formsHelp": "Un formulaire avec un champ e-mail compte comme une inscription, les formulaires de contact et de newsletter aussi : ajoutez <code>{goal}</code> pour nommer son objectif (démo, newsletter, réservation) ou <code>{off}</code> pour l'exclure. Une connexion avec mot de passe ne compte pas. N'appelez pas non plus une inscription depuis votre propre code pour le même formulaire, sinon elle comptera deux fois.",
+          "siteEvents": "Événements de la boutique et formulaires intégrés",
+          "siteEventsHelp": "Rien à ajouter. Un événement <code>purchase</code> que votre site envoie déjà à Google Analytics ou à Tag Manager compte comme une commande avec son montant, sur WooCommerce et d'autres boutiques, s'il a son <code>transaction_id</code> ; un <code>generate_lead</code> compte comme un formulaire. Un formulaire Typeform ou HubSpot envoyé compte comme une inscription, un rendez-vous réservé sur Calendly comme une démo : ajoutez <code>{goal}</code> à l'élément qui entoure un module intégré pour nommer son objectif, ou <code>{off}</code> pour l'exclure. Votre propre appel de conversion ou le pixel Shopify l'emporte, une commande n'est donc jamais comptée deux fois.",
           "calls": "Autres conversions",
           "callsHelp": "Appelez-les depuis votre propre code, sur une page de remerciement ou après un achat. La première ligne de la balise les conserve jusqu'à son chargement.",
           "shopify": "Boutique Shopify",
@@ -24167,7 +24197,7 @@
           "direct": "Les visites issues de l'IA qui arrivent sans référent : elles comptent comme Direct.",
           "estimate": "Les AI Overviews et le AI Mode de Google, qui restent une estimation.",
           "domains": "Les parcours d'un sous-domaine à un autre, de www à app par exemple : chacun conserve son propre identifiant.",
-          "iframes": "Les formulaires intégrés dans une iframe, comme un module Typeform ou Calendly.",
+          "iframes": "Les formulaires dans une iframe autre qu'un module Typeform, HubSpot ou Calendly.",
           "personal": "Aucun nom, e-mail ou adresse IP n'est stocké avec une conversion."
         }
       },

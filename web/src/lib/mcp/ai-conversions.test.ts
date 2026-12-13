@@ -449,6 +449,37 @@ describe('the tracking setup: each missing piece with its next step', () => {
     expect(item(always, 'conversion_events')!.next_step).not.toContain('consent');
   });
 
+  // 00619: the site's own GA4 events and embedded forms are conversions arriving too.
+  it('counts the site’s own GA4 events and embedded forms as conversions arriving', () => {
+    const items = setup.setupItems(
+      facts({
+        lastConversion: {
+          form: null,
+          call: null,
+          shopify: null,
+          page: null,
+          analytics: '2026-11-16T10:00:00.000Z',
+          embed: '2026-11-15T10:00:00.000Z',
+        },
+      }),
+    );
+    const events = item(items, 'conversion_events')!;
+    expect(events.ok).toBe(true);
+    expect(events.detail).toBe(
+      "Last conversion on 2026-11-16: from a form never, a conversion call never, the Shopify pixel never, a thank-you page never, the site's GA4 events 2026-11-16, an embedded form 2026-11-15.",
+    );
+    // With none yet, the steps say they count with nothing more than the tag.
+    const none = setup.setupItems(
+      facts({ lastConversion: { form: null, call: null, shopify: null } }),
+    );
+    expect(item(none, 'conversion_events')!.next_step).toContain(
+      "Typeform, HubSpot and Calendly embeds and the site's own GA4 purchase and generate_lead events",
+    );
+    expect(
+      item(setup.setupItems(facts({ lastValuedOrderAt: null })), 'orders')!.next_step,
+    ).toContain('GA4 purchase event with its transaction_id');
+  });
+
   it('reads the brand as the page does: snippet, conversions, Analytics and HubSpot behind its plan', async () => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
     db.tables.organizations = () => ({
