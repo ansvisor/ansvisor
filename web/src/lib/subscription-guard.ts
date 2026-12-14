@@ -65,6 +65,33 @@ export class DemoBrandError extends Error {
   }
 }
 
+/**
+ * A brand Ansvisor staff stopped (brands.staff_stopped_at, 00624): it stays
+ * paused, and only staff start it again, so its Resume is refused. Its
+ * data stays readable.
+ */
+export const BRAND_STOPPED = {
+  error: 'brand_stopped',
+  code: 'brand_stopped',
+  message:
+    'Ansvisor stopped this brand, so its tracking can’t be resumed here. Its data stays ' +
+    'readable. Contact Ansvisor to start it again.',
+} as const;
+
+/**
+ * A resume of a brand staff stopped, refused. Its digest is the code, as
+ * DemoBrandError's is, for the browser to say it (lib/server-error.ts).
+ */
+export class BrandStoppedError extends Error {
+  readonly code = BRAND_STOPPED.code;
+  readonly digest = BRAND_STOPPED.code;
+
+  constructor() {
+    super(BRAND_STOPPED.message);
+    this.name = 'BrandStoppedError';
+  }
+}
+
 /** The REST routes' answer to a write while read-only. */
 export function subscriptionInactiveResponse(): NextResponse {
   return NextResponse.json(SUBSCRIPTION_INACTIVE, { status: 402 });

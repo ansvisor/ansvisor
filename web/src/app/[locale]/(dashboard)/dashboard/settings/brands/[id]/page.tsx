@@ -583,6 +583,9 @@ function PauseBrandCard({
 }) {
   const { canAdmin } = useUserRole();
   const paused = !brand.isActive;
+  // Ansvisor staff stopped the brand (00624): it stays paused, and only
+  // Ansvisor starts it again, so there is no Resume here.
+  const stopped = Boolean(brand.staffStoppedAt);
   const [saving, setSaving] = useState(false);
   // A read-only workspace (plan not active): Pause and Resume open the
   // upgrade dialog instead. Nothing runs for it meanwhile: there is no cost
@@ -608,7 +611,10 @@ function PauseBrandCard({
   }
 
   return (
-    <Card id="pause-tracking" className={paused ? 'border-amber-500/40' : undefined}>
+    <Card
+      id="pause-tracking"
+      className={stopped ? 'border-red-500/40' : paused ? 'border-amber-500/40' : undefined}
+    >
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {paused ? (
@@ -617,41 +623,57 @@ function PauseBrandCard({
             <Play className="h-4 w-4" />
           )}
           {tPause('title')}
-          {paused && (
+          {stopped ? (
             <Badge
               variant="secondary"
-              className="gap-1 border-amber-500/30 bg-amber-500/15 text-[10px] text-amber-700 dark:text-amber-400"
+              data-slot="brand-stopped"
+              className="gap-1 border-red-500/30 bg-red-500/10 text-[10px] text-red-700 dark:text-red-400"
             >
-              {tPause('paused')}
+              {tPause('stopped')}
             </Badge>
+          ) : (
+            paused && (
+              <Badge
+                variant="secondary"
+                className="gap-1 border-amber-500/30 bg-amber-500/15 text-[10px] text-amber-700 dark:text-amber-400"
+              >
+                {tPause('paused')}
+              </Badge>
+            )
           )}
         </CardTitle>
         <CardDescription>
-          {paused ? tPause('pausedDescription') : tPause('activeDescription')}
+          {stopped
+            ? tPause('stoppedDescription')
+            : paused
+              ? tPause('pausedDescription')
+              : tPause('activeDescription')}
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="flex items-center gap-3">
-          <Button
-            variant={paused ? 'default' : 'outline'}
-            disabled={saving || !canAdmin}
-            onClick={guard(() => void handleToggle(paused), {
-              action: tActions(paused ? 'resumeBrands' : 'pauseBrands'),
-            })}
-            className="gap-2"
-          >
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : paused ? (
-              <Play className="h-4 w-4" />
-            ) : (
-              <Pause className="h-4 w-4" />
-            )}
-            {paused ? tPause('resume') : tPause('pause')}
-          </Button>
-          {!canAdmin && <p className="text-xs text-muted-foreground">{tPause('adminsOnly')}</p>}
-        </div>
-      </CardContent>
+      {!stopped && (
+        <CardContent>
+          <div className="flex items-center gap-3">
+            <Button
+              variant={paused ? 'default' : 'outline'}
+              disabled={saving || !canAdmin}
+              onClick={guard(() => void handleToggle(paused), {
+                action: tActions(paused ? 'resumeBrands' : 'pauseBrands'),
+              })}
+              className="gap-2"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : paused ? (
+                <Play className="h-4 w-4" />
+              ) : (
+                <Pause className="h-4 w-4" />
+              )}
+              {paused ? tPause('resume') : tPause('pause')}
+            </Button>
+            {!canAdmin && <p className="text-xs text-muted-foreground">{tPause('adminsOnly')}</p>}
+          </div>
+        </CardContent>
+      )}
     </Card>
   );
 }

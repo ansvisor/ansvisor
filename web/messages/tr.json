@@ -86,6 +86,7 @@
     "location_limit": "Planınızdaki Prompt konum hakkı doldu: her Prompt, takip ettiği her konum için bir kez sayılır ve duraklatılan Prompt'lar sayılmaz. Bazılarını kaldırın veya duraklatın ya da planınızı yükseltin.",
     "brand_limit": "Planınızdaki tüm marka hakları kullanımda. Daha fazla eklemek için planınızı yükseltin.",
     "demo_brand": "Bu demo markasıdır: verileri örnek veridir, bu nedenle değiştirilemez veya çalıştırılamaz. Değişikliği kendi markanızda yapın.",
+    "brand_stopped": "Ansvisor bu markayı durdurdu, bu yüzden takibi buradan yeniden başlatılamaz. Yeniden başlatmak için bizimle iletişime geçin.",
     "admin_required": "Bunu yalnızca bir Admin yapabilir. Çalışma alanınızdaki bir Admin ile iletişime geçin.",
     "no_platform": "En az bir platform veya model seçin.",
     "no_location": "En az bir konum seçin.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "{brand} için takip duraklatıldı. Yeni AI yanıtı gelmiyor; rakamlar duraklatıldığı yerde kalıyor.",
     "bannerDated": "{brand} için takip duraklatıldı. Rakamlar {date} tarihindeki son çalıştırmadan.",
+    "stoppedBanner": "Ansvisor, {brand} için takibi durdurdu. Rakamlar takibin durduğu yerde kalıyor. Yeniden başlatmak için bizimle iletişime geçin.",
     "resume": "Takibi sürdür",
     "askAdmin": "Sürdürmek için çalışma alanınızın bir Admin'ine başvurun."
   },
@@ -21218,6 +21220,7 @@
       },
       "tracking": "İzleniyor",
       "paused": "Duraklatıldı",
+      "stopped": "Ansvisor durdurdu",
       "open": "Aç",
       "openLabel": "{name} ayarlarını aç",
       "planLine": "Planınızdaki {max} markanın {count} tanesi kullanılıyor."
@@ -23698,7 +23701,9 @@
       "pause": {
         "title": "Takip",
         "paused": "Duraklatıldı",
+        "stopped": "Ansvisor durdurdu",
         "pausedDescription": "Takip duraklatıldı — geçmiş veriler saklanır ve görüntülenebilir, ancak günlük takip durur ve isteğe bağlı çalıştırmalar engellenir. Devam ettirene kadar kredi harcanmaz.",
+        "stoppedDescription": "Ansvisor bu markanın takibini durdurdu. Verileri görüntülenmeye devam eder ama marka için hiçbir şey çalışmaz ve yalnızca Ansvisor yeniden başlatabilir. Geri açılmasını istiyorsanız bizimle iletişime geçin.",
         "activeDescription": "Günlük takibi ve tüm isteğe bağlı çalıştırmaları durdurmak için bu markayı duraklatın. Geçmiş veriler korunur ve görüntülenebilir; istediğiniz zaman devam ettirip takibi bir sonraki çalıştırmada yeniden başlatabilirsiniz.",
         "resume": "Takibi sürdür",
         "pause": "Takibi duraklat",

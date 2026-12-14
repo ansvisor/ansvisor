@@ -86,6 +86,7 @@
     "location_limit": "Les emplacements de Prompts de votre forfait sont complets : chaque Prompt compte une fois par emplacement suivi, et les Prompts en pause ne comptent pas. Supprimez-en ou mettez-en en pause, ou passez à un forfait supérieur.",
     "brand_limit": "Toutes les marques de votre forfait sont utilisées. Passez à un forfait supérieur pour en ajouter.",
     "demo_brand": "Il s'agit de la marque de démonstration : ses données sont des données d'exemple, elles ne peuvent donc pas être modifiées ni exécutées. Effectuez la modification sur votre propre marque.",
+    "brand_stopped": "Ansvisor a arrêté cette marque : son suivi ne peut pas être repris ici. Contactez-nous pour la relancer.",
     "admin_required": "Seul un Administrateur peut faire cela. Demandez à un Administrateur de votre espace de travail.",
     "no_platform": "Sélectionnez au moins une plateforme ou un modèle.",
     "no_location": "Sélectionnez au moins un lieu.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Le suivi de {brand} est en pause. Aucune nouvelle réponse d'IA n'arrive : les chiffres s'arrêtent au début de la pause.",
     "bannerDated": "Le suivi de {brand} est en pause. Les chiffres proviennent du dernier suivi, le {date}.",
+    "stoppedBanner": "Ansvisor a arrêté le suivi de {brand}. Les chiffres restent tels qu'au moment de l'arrêt. Contactez-nous pour le relancer.",
     "resume": "Reprendre le suivi",
     "askAdmin": "Pour le reprendre, demandez à un Administrateur de votre espace de travail."
   },
@@ -21236,6 +21238,7 @@
       },
       "tracking": "Suivie",
       "paused": "En pause",
+      "stopped": "Arrêtée par Ansvisor",
       "open": "Ouvrir",
       "openLabel": "Ouvrir les paramètres de {name}",
       "planLine": "{count} sur {max, plural, one {# marque} other {# marques}} de votre forfait."
@@ -23716,7 +23719,9 @@
       "pause": {
         "title": "Suivi",
         "paused": "En pause",
+        "stopped": "Arrêtée par Ansvisor",
         "pausedDescription": "Le suivi est en pause : les données historiques sont conservées et restent consultables, mais le suivi quotidien est suspendu et les exécutions à la demande sont bloquées. Aucun crédit n'est dépensé tant que vous ne le reprenez pas.",
+        "stoppedDescription": "Ansvisor a arrêté le suivi de cette marque. Ses données restent consultables, mais plus rien ne s'exécute pour elle, et seul Ansvisor peut la relancer. Contactez-nous si vous souhaitez la réactiver.",
         "activeDescription": "Mettez cette marque en pause pour arrêter le suivi quotidien et toutes les exécutions à la demande. Les données historiques sont conservées et restent consultables ; reprenez quand vous voulez, le suivi repartira à la prochaine exécution.",
         "resume": "Reprendre le suivi",
         "pause": "Mettre le suivi en pause",

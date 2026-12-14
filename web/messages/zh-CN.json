@@ -86,6 +86,7 @@
     "location_limit": "您套餐的 Prompt 位置额度已满:每个 Prompt 在其跟踪的每个位置各计一次,已暂停的 Prompt 不计入。请删除或暂停部分 Prompt,或升级套餐。",
     "brand_limit": "您套餐的品牌额度已全部用完。请升级套餐以添加更多。",
     "demo_brand": "这是演示品牌：其数据为示例数据，因此无法更改或运行。请在您自己的品牌上进行更改。",
+    "brand_stopped": "Ansvisor 已停止此品牌，因此无法在此恢复其追踪。如需重新启动，请联系我们。",
     "admin_required": "只有管理员才能执行此操作。请联系您工作区的管理员。",
     "no_platform": "请至少选择一个平台或模型。",
     "no_location": "请至少选择一个地区。",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "{brand} 的追踪已暂停。不会再收到新的 AI 回答，因此数据停留在暂停开始时。",
     "bannerDated": "{brand} 的追踪已暂停。数据来自 {date} 的最后一次运行。",
+    "stoppedBanner": "Ansvisor 已停止 {brand} 的追踪。数据停留在停止时的状态。如需重新启动，请联系我们。",
     "resume": "恢复追踪",
     "askAdmin": "如需恢复，请联系工作区管理员。"
   },
@@ -21171,6 +21173,7 @@
       },
       "tracking": "跟踪中",
       "paused": "已暂停",
+      "stopped": "已被 Ansvisor 停止",
       "open": "打开",
       "openLabel": "打开 {name} 的设置",
       "planLine": "已使用套餐中 {max} 个品牌里的 {count} 个。"
@@ -23651,7 +23654,9 @@
       "pause": {
         "title": "追踪",
         "paused": "已暂停",
+        "stopped": "已被 Ansvisor 停止",
         "pausedDescription": "追踪已暂停：历史数据会保留并可继续查看，但每日追踪已中止，按需运行也会被阻止。恢复之前不会消耗积分。",
+        "stoppedDescription": "Ansvisor 已停止此品牌的追踪。其数据仍可查看，但不会再为其运行任何内容，只有 Ansvisor 可以重新启动。如需恢复，请联系我们。",
         "activeDescription": "暂停此品牌可停止每日追踪和所有按需运行。历史数据会保留并可继续查看；随时可以恢复，追踪将在下次运行时继续。",
         "resume": "恢复追踪",
         "pause": "暂停追踪",

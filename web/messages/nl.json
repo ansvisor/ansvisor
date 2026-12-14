@@ -86,6 +86,7 @@
     "location_limit": "De Prompt-locaties van uw abonnement zijn vol: elke Prompt telt één keer per locatie die wordt gevolgd, en gepauzeerde Prompts tellen niet mee. Verwijder of pauzeer er een aantal, of upgrade uw abonnement.",
     "brand_limit": "De merken van uw abonnement zijn allemaal in gebruik. Upgrade uw abonnement om er meer toe te voegen.",
     "demo_brand": "Dit is het demomerk: de gegevens zijn voorbeeldgegevens en kunnen niet worden gewijzigd of uitgevoerd. Pas de wijziging toe op uw eigen merk.",
+    "brand_stopped": "Ansvisor heeft dit merk gestopt, dus de tracking kan hier niet worden hervat. Neem contact met ons op om het weer te starten.",
     "admin_required": "Alleen een Beheerder kan dit doen. Vraag een Beheerder van uw workspace.",
     "no_platform": "Kies minstens één platform of model.",
     "no_location": "Kies minstens één locatie.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Tracking voor {brand} is gepauzeerd. Er komen geen nieuwe AI-antwoorden binnen, dus de cijfers stoppen waar de pauze begon.",
     "bannerDated": "Tracking voor {brand} is gepauzeerd. De cijfers komen van de laatste run, op {date}.",
+    "stoppedBanner": "Ansvisor heeft de tracking voor {brand} gestopt. De cijfers blijven staan waar de tracking stopte. Neem contact met ons op om het weer te starten.",
     "resume": "Tracking hervatten",
     "askAdmin": "Vraag een Beheerder van uw werkruimte om het te hervatten."
   },
@@ -21223,6 +21225,7 @@
       },
       "tracking": "Wordt gevolgd",
       "paused": "Gepauzeerd",
+      "stopped": "Gestopt door Ansvisor",
       "open": "Openen",
       "openLabel": "Instellingen van {name} openen",
       "planLine": "{count} van {max, plural, one {# merk} other {# merken}} in je abonnement."
@@ -23703,7 +23706,9 @@
       "pause": {
         "title": "Tracking",
         "paused": "Gepauzeerd",
+        "stopped": "Gestopt door Ansvisor",
         "pausedDescription": "Tracking is gepauzeerd — historische data blijft bewaard en te bekijken, maar de dagelijkse tracking is opgeschort en runs op verzoek zijn geblokkeerd. Er worden geen credits gebruikt tot je hervat.",
+        "stoppedDescription": "Ansvisor heeft de tracking voor dit merk gestopt. De gegevens blijven zichtbaar, maar er draait niets meer voor dit merk en alleen Ansvisor kan het weer starten. Neem contact met ons op als u het terug wilt.",
         "activeDescription": "Pauzeer dit merk om de dagelijkse tracking en alle runs op verzoek te stoppen. Historische data blijft bewaard en te bekijken; hervat wanneer je wilt, dan gaat de tracking bij de volgende run weer verder.",
         "resume": "Tracking hervatten",
         "pause": "Tracking pauzeren",

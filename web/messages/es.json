@@ -86,6 +86,7 @@
     "location_limit": "Las ubicaciones de Prompts de su plan están agotadas: cada Prompt cuenta una vez por cada ubicación que rastrea, y los Prompts en pausa no cuentan. Elimine o pause algunos, o mejore su plan.",
     "brand_limit": "Todas las marcas de su plan están en uso. Mejore su plan para añadir más.",
     "demo_brand": "Esta es la marca de demostración: sus datos son de muestra, por lo que no se pueden modificar ni ejecutar. Realice el cambio en su propia marca.",
+    "brand_stopped": "Ansvisor detuvo esta marca, así que su seguimiento no se puede reanudar aquí. Contáctanos para volver a iniciarla.",
     "admin_required": "Solo un Administrador puede hacer esto. Pídalo a un Administrador de su espacio de trabajo.",
     "no_platform": "Seleccione al menos una plataforma o un modelo.",
     "no_location": "Seleccione al menos una ubicación.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "El seguimiento de {brand} está en pausa. No llegan nuevas respuestas de IA, así que las cifras se detienen donde empezó la pausa.",
     "bannerDated": "El seguimiento de {brand} está en pausa. Las cifras son de la última ejecución, del {date}.",
+    "stoppedBanner": "Ansvisor detuvo el seguimiento de {brand}. Las cifras se quedan donde se detuvo. Contáctanos para volver a iniciarlo.",
     "resume": "Reanudar seguimiento",
     "askAdmin": "Para reanudarlo, pídalo a un Administrador de su espacio de trabajo."
   },
@@ -21227,6 +21229,7 @@
       },
       "tracking": "En seguimiento",
       "paused": "En pausa",
+      "stopped": "Detenida por Ansvisor",
       "open": "Abrir",
       "openLabel": "Abrir la configuración de {name}",
       "planLine": "{count} de {max, plural, one {# marca} other {# marcas}} de tu plan."
@@ -23707,7 +23710,9 @@
       "pause": {
         "title": "Seguimiento",
         "paused": "En pausa",
+        "stopped": "Detenida por Ansvisor",
         "pausedDescription": "El seguimiento está en pausa: los datos históricos se conservan y se pueden consultar, pero el seguimiento diario está suspendido y las ejecuciones a demanda están bloqueadas. No se gastan créditos hasta que lo reanudes.",
+        "stoppedDescription": "Ansvisor detuvo el seguimiento de esta marca. Sus datos siguen visibles, pero ya no se ejecuta nada para ella y solo Ansvisor puede volver a iniciarla. Contáctanos si quieres reactivarla.",
         "activeDescription": "Pon esta marca en pausa para detener el seguimiento diario y todas las ejecuciones a demanda. Los datos históricos se conservan y se pueden consultar; reanuda cuando quieras y el seguimiento continuará en la siguiente ejecución.",
         "resume": "Reanudar seguimiento",
         "pause": "Pausar seguimiento",

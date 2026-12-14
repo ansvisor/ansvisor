@@ -86,6 +86,7 @@
     "location_limit": "Le posizioni dei Prompt del Suo piano sono esaurite: ogni Prompt conta una volta per ogni posizione monitorata e i Prompt in pausa non contano. Ne rimuova o metta in pausa alcuni, oppure passi a un piano superiore.",
     "brand_limit": "I brand del Suo piano sono tutti in uso. Passi a un piano superiore per aggiungerne altri.",
     "demo_brand": "Questo è il brand dimostrativo: i suoi dati sono di esempio, quindi non possono essere modificati o eseguiti. Apporta la modifica sul tuo brand.",
+    "brand_stopped": "Ansvisor ha fermato questo brand, quindi il suo tracciamento non può essere ripreso qui. Contattaci per riavviarlo.",
     "admin_required": "Solo un Amministratore può farlo. Rivolgiti a un Amministratore del tuo spazio di lavoro.",
     "no_platform": "Seleziona almeno una piattaforma o un modello.",
     "no_location": "Seleziona almeno una località.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Il tracciamento di {brand} è in pausa. Non arrivano nuove risposte IA, quindi i numeri si fermano all'inizio della pausa.",
     "bannerDated": "Il tracciamento di {brand} è in pausa. I numeri provengono dall'ultima esecuzione, del {date}.",
+    "stoppedBanner": "Ansvisor ha fermato il tracciamento di {brand}. I numeri restano al momento dello stop. Contattaci per riavviarlo.",
     "resume": "Riprendi il tracciamento",
     "askAdmin": "Per riprenderlo, chiedi a un Amministratore del tuo spazio di lavoro."
   },
@@ -21232,6 +21234,7 @@
       },
       "tracking": "Monitorato",
       "paused": "In pausa",
+      "stopped": "Fermato da Ansvisor",
       "open": "Apri",
       "openLabel": "Apri le impostazioni di {name}",
       "planLine": "{count} di {max, plural, one {# brand} other {# brand}} del tuo piano."
@@ -23712,7 +23715,9 @@
       "pause": {
         "title": "Tracciamento",
         "paused": "In pausa",
+        "stopped": "Fermato da Ansvisor",
         "pausedDescription": "Il tracciamento è in pausa: i dati storici vengono conservati e restano consultabili, ma il tracciamento giornaliero è sospeso e le esecuzioni su richiesta sono bloccate. Non si spendono crediti finché non riprendi.",
+        "stoppedDescription": "Ansvisor ha fermato il tracciamento di questo brand. I suoi dati restano visibili, ma non viene eseguito più nulla e solo Ansvisor può riavviarlo. Contattaci se vuoi riattivarlo.",
         "activeDescription": "Metti in pausa questo brand per fermare il tracciamento giornaliero e tutte le esecuzioni su richiesta. I dati storici vengono conservati e restano consultabili; riprendi quando vuoi e il tracciamento ripartirà all'esecuzione successiva.",
         "resume": "Riprendi il tracciamento",
         "pause": "Metti in pausa il tracciamento",
