@@ -5068,8 +5068,8 @@
       "step": "读取 Prompt 建议"
     },
     "promptVolumes": {
-      "name": "读取 Prompt 搜索量",
-      "step": "读取 Prompt 搜索量"
+      "name": "读取 Prompt 需求",
+      "step": "读取 Prompt 需求"
     },
     "topics": {
       "name": "读取主题",
@@ -5288,8 +5288,8 @@
       "step": "读取 AI 回答"
     },
     "promptInsights": {
-      "name": "读取 Prompt 搜索量",
-      "step": "读取 Prompts · 搜索量"
+      "name": "读取 Prompt 需求",
+      "step": "读取 Prompts · 需求"
     },
     "overviewSummary": {
       "name": "读取品牌概览",
@@ -7176,7 +7176,7 @@
           "storySources": "塑造品牌叙述的来源",
           "storySourcesMessage": "哪些来源塑造了 AI 引擎对我们的评价？",
           "buyerQuestions": "买家疑问",
-          "buyerQuestionsMessage": "/questions 按主题对买家在我们所属类别中向 AI 提出的问题进行分组，并附上搜索量以及 AI 推荐的对象。",
+          "buyerQuestionsMessage": "/questions 按主题对买家在我们所属类别中向 AI 提出的问题进行分组，并附上需求以及 AI 推荐的对象。",
           "howAiCompares": "AI 如何比较我们",
           "howAiComparesMessage": "/features AI 引擎如何逐个功能将我们与各竞品进行比较？引用其中的回答。",
           "unmetNeeds": "未满足的需求",

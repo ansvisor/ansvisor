@@ -176,7 +176,7 @@ export const VISIBILITY_EXTRA_READS = [
     name: 'get_visibility_opportunities',
     class: 'read',
     area: 'visibility',
-    description: `Visibility › Overview's Opportunities card: what to track next, from the stored prompt suggestions, ranked as the card ranks them (fit × demand × gap): each a topic's suggested prompts together or one prompt, with how many prompts tracking it adds, its monthly AI searches (an AI estimate) and who leads its topic in the period. status says why there are none. Track them with add_prompts.${PAGED}`,
+    description: `Visibility › Overview's Opportunities card: what to track next, from the stored prompt suggestions, ranked as the card ranks them (fit × demand × gap): each a topic's suggested prompts together or one prompt, with how many prompts tracking it adds, its demand (High, Medium or Low among them, from a rough AI guess) and who leads its topic in the period. No AI search counts: AI assistants publish none, so never state or guess one. status says why there are none. Track them with add_prompts.${PAGED}`,
     minRole: 'analyst',
     planGate: { platforms: true },
     brandOf: { input: 'brand_id' },

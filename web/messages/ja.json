@@ -5113,8 +5113,8 @@
       "step": "Promptの候補を読み取る"
     },
     "promptVolumes": {
-      "name": "Promptのボリュームを読み取る",
-      "step": "Promptのボリュームを読み取る"
+      "name": "Promptの需要を読み取る",
+      "step": "Promptの需要を読み取る"
     },
     "topics": {
       "name": "トピックを読み取る",
@@ -5333,8 +5333,8 @@
       "step": "AI回答を読み込み中"
     },
     "promptInsights": {
-      "name": "Promptのボリュームを読み取る",
-      "step": "Prompts・ボリュームを読み込み中"
+      "name": "Promptの需要を読み取る",
+      "step": "Prompts・需要を読み込み中"
     },
     "overviewSummary": {
       "name": "ブランド概要を読み取る",
@@ -7227,7 +7227,7 @@
           "storySources": "当社の評価を形成している情報源",
           "storySourcesMessage": "AIエンジンによる当社に関する回答を形成している情報源はどれですか？",
           "buyerQuestions": "購入者の質問",
-          "buyerQuestionsMessage": "/questions 当社カテゴリーで購入者がAIに尋ねている質問をトピック別にグループ化し、検索ボリュームとAIが推奨している対象を表示してください。",
+          "buyerQuestionsMessage": "/questions 当社カテゴリーで購入者がAIに尋ねている質問をトピック別にグループ化し、需要とAIが推奨している対象を表示してください。",
           "howAiCompares": "AIによる当社の比較評価",
           "howAiComparesMessage": "/features AIエンジンは各競合他社と当社を機能ごとにどのように比較していますか？回答を引用してください。",
           "unmetNeeds": "満たされていないニーズ",

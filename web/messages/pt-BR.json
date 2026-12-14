@@ -5122,8 +5122,8 @@
       "step": "Ler sugestões de Prompts"
     },
     "promptVolumes": {
-      "name": "Ler volumes de Prompts",
-      "step": "Ler volumes de Prompts"
+      "name": "Ler demanda de Prompts",
+      "step": "Ler demanda de Prompts"
     },
     "topics": {
       "name": "Ler tópicos",
@@ -5342,8 +5342,8 @@
       "step": "Ler respostas de IA"
     },
     "promptInsights": {
-      "name": "Ler volumes de prompts",
-      "step": "Ler Prompts · Volumes"
+      "name": "Ler demanda de prompts",
+      "step": "Ler Prompts · Demanda"
     },
     "overviewSummary": {
       "name": "Ler a visão geral da marca",
@@ -7233,7 +7233,7 @@
           "storySources": "Fontes que moldam nossa história",
           "storySourcesMessage": "Quais fontes moldam o que os mecanismos de IA dizem sobre nós?",
           "buyerQuestions": "Dúvidas dos compradores",
-          "buyerQuestionsMessage": "/questions Agrupe as perguntas que os compradores fazem à IA em nossa categoria por tópico, com volume de busca e quem a IA recomenda.",
+          "buyerQuestionsMessage": "/questions Agrupe as perguntas que os compradores fazem à IA em nossa categoria por tópico, com a demanda e quem a IA recomenda.",
           "howAiCompares": "Como a IA nos compara",
           "howAiComparesMessage": "/features Como os mecanismos de IA nos comparam com cada concorrente, recurso por recurso? Cite as respostas.",
           "unmetNeeds": "Necessidades não atendidas",

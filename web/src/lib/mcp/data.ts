@@ -70,7 +70,10 @@ import {
   type ActionDismissReason,
 } from '@/lib/action-center/registry';
 import { locationCode, isValidLocation } from '@/lib/region';
-import { promptVolumeEstimate, type EstimateConfidence } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { demandThirds } from '@/lib/prompt-demand-level';
+import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
+import { withoutAiVolumes } from './without-ai-volumes';
 import { readPromptDemand, type PromptDemand } from './prompt-demand';
 import { PAGE_ROWS, pageRows } from './list-page';
 import {
@@ -114,11 +117,6 @@ import {
   filterPromptSuggestionEngines,
   promptSuggestionsAreStale,
 } from './prompt-suggestions-utils';
-import { readQuestionVolume } from '@/lib/content/question-volume-read';
-import {
-  opportunityVolumeForMcp,
-  type OpportunityVolumeForMcp,
-} from '@/lib/content/question-volume';
 import { refreshYears } from '@/lib/content/current-year';
 import type { OpportunitySort } from '@/lib/content/opportunity-list';
 import {
@@ -785,6 +783,37 @@ export async function listPromptSuggestionsFor(
 
   const suggestions = (data ?? []) as unknown as PromptSuggestionRow[];
   return { suggestions, stale: promptSuggestionsAreStale(suggestions) };
+}
+
+/** A pending suggestion as Chat and the MCP hand it on: its Demand level, not a number. */
+export type PromptSuggestionForAgents = Omit<PromptSuggestionRow, 'est_volume'> & {
+  /**
+   * High, Medium or Low among the brand's pending suggestions, from the AI's
+   * guess of their searches; null without a guess. A rough guess until the
+   * prompt is tracked, and never a count of AI searches (owner, 2026-12-14).
+   */
+  demand: DemandLevel | null;
+};
+
+/**
+ * listPromptSuggestionsFor as list_prompt_suggestions returns it: each
+ * suggestion's Demand level among the others in place of its guessed AI
+ * searches, which only rank them.
+ */
+export async function listPromptSuggestionsForAgents(
+  auth: McpAuthContext,
+  brandId: string,
+): Promise<{ suggestions: PromptSuggestionForAgents[]; stale: boolean } | null> {
+  const read = await listPromptSuggestionsFor(auth, brandId);
+  if (!read) return null;
+  const levelOf = demandThirds(read.suggestions.map((s) => s.est_volume ?? 0));
+  return {
+    stale: read.stale,
+    suggestions: read.suggestions.map(({ est_volume, ...s }) => ({
+      ...s,
+      demand: levelOf(est_volume ?? 0),
+    })),
+  };
 }
 
 export interface DismissedPromptSuggestion {
@@ -1455,12 +1484,7 @@ export interface ContentOpportunityDetail {
   status: string;
   prompt_id: string | null;
   prompt_text: string | null;
-  /**
-   * Its estimated AI searches a month, as the Content page shows it: its
-   * question's (prompt_text), one of `of_prompts` it answers
-   * (question-volume.ts). Null when its prompt has no volume.
-   */
-  volume: OpportunityVolumeForMcp | null;
+  /** Without its estimated AI searches (estAiVolume, questionVolume): see withoutAiVolumes. */
   source_data: Record<string, unknown> | null;
   brief: Record<string, unknown> | null;
   created_at: string;
@@ -1953,12 +1977,6 @@ export async function getContentOpportunityFor(
   };
 
   const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-  // The organization is checked above: its prompt is read as the brand's.
-  const question = r.prompt_id
-    ? await readQuestionVolume(supabaseAdmin, r.brand_id, r.prompt_id)
-    : null;
-  const kept = r.source_data?.prompts;
-  const prompts = Array.isArray(kept) ? kept.length : 1;
 
   return {
     id: r.id,
@@ -1971,8 +1989,7 @@ export async function getContentOpportunityFor(
     prompt_id: r.prompt_id,
     // The tracked prompt's own text, as it is tracked.
     prompt_text: prompt?.text ?? null,
-    volume: opportunityVolumeForMcp(question, prompts),
-    source_data: withCurrentYear(r.source_data),
+    source_data: withoutAiVolumes(withCurrentYear(r.source_data)),
     brief: r.brief ?? null,
     created_at: r.created_at ?? '',
     updated_at: r.updated_at ?? '',
@@ -3325,22 +3342,15 @@ export interface PromptVolumeRow {
   prompt_id: string;
   prompt_text: string | null;
   intent: string;
+  /** The short related keywords its demand and competition were read for. */
   keywords: string[];
-  /** `{ keyword: monthly_google_volume }` map. */
-  google_volumes: Record<string, number>;
-  total_google_volume: number;
-  est_ai_volume: number;
   /**
-   * The estimate's likely range (PROMPT-013): from the spread of the measured
-   * keyword volumes, never under half or over twice est_ai_volume.
+   * High, Medium or Low, as Tracked Prompts shows it: its measured demand's
+   * level when it has one, otherwise where it stands among the brand's active
+   * prompts. Null without data yet. Never a count of AI searches: no AI
+   * search volume reaches a user or an agent (owner, 2026-12-14).
    */
-  est_ai_volume_low: number;
-  est_ai_volume_high: number;
-  /** How far the measured keywords agree; one level less after six months. */
-  volume_confidence: EstimateConfidence;
-  /** Always 'estimate': AI engines publish no search volumes. */
-  volume_type: 'estimate';
-  ai_volume_multiplier: number;
+  demand: DemandLevel | null;
   /** Volume-weighted competition index 0-100, or null if unknown. */
   competition_index: number | null;
   /** Bucketed competition label ("LOW" | "MEDIUM" | "HIGH"), or null. */
@@ -3358,12 +3368,12 @@ const PROMPT_VOLUMES_DEFAULT_LIMIT = 100;
 const PROMPT_VOLUMES_MAX_LIMIT = 500;
 
 /**
- * Return per-prompt search-volume + competition rows for a brand, scoped
- * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the demand
- * (`total_google_volume`, the median of the keywords' volumes, and
- * `est_ai_volume`) and competition meter
- * (`competition_index` / `competition`, see #44) so callers can answer
- * "which prompts have the most demand / the least competition?".
+ * Return per-prompt demand + competition rows for a brand, scoped
+ * `brand → prompt_sets → prompts → prompt_volumes`. Surfaces the Demand level
+ * (as Tracked Prompts shows it), the measured demand and the competition
+ * meter (`competition_index` / `competition`, see #44) so callers can answer
+ * "which prompts have the most demand / the least competition?". The
+ * estimated searches behind the level only order the rows.
  *
  * Ownership-check first; wrong-org or missing brand returns null (→ 404
  * upstream) before any volume rows are read. Triggering a fresh volume
@@ -3377,7 +3387,7 @@ export async function getPromptVolumesFor(
   return (await promptVolumesPageFor(auth, params))?.rows ?? null;
 }
 
-/** Per-prompt volumes from `offset`, most AI demand first, with how many there are in all. */
+/** Per-prompt demand from `offset`, most demand first, with how many there are in all. */
 export async function promptVolumesPageFor(
   auth: McpAuthContext,
   params: PromptVolumesParams,
@@ -3399,13 +3409,13 @@ export async function promptVolumesPageFor(
 
   const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
   // prompt_volumes → prompts (1:1) → prompt_sets, filtered to this brand via
-  // the nested inner joins. Sorted by AI demand so the highest-opportunity
-  // prompts come first.
+  // the nested inner joins. Sorted by the estimated searches behind the
+  // Demand level, so the most searched prompts come first.
   const matching = (head = false) =>
     supabaseAdmin
       .from('prompt_volumes')
       .select(
-        'prompt_id, intent, keywords, google_volumes, total_google_volume, est_ai_volume, ai_volume_multiplier, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
+        'prompt_id, intent, keywords, competition_index, competition, fetched_at, prompts!inner(text, prompt_sets!inner(brand_id))',
         { count: 'exact', head },
       )
       .eq('prompts.prompt_sets.brand_id', params.brandId);
@@ -3422,46 +3432,30 @@ export async function promptVolumesPageFor(
       prompt_id: string;
       intent: string;
       keywords: string[] | null;
-      google_volumes: Record<string, number> | null;
-      total_google_volume: number | null;
-      est_ai_volume: number | null;
-      ai_volume_multiplier: number | string | null;
       competition_index: number | null;
       competition: string | null;
       fetched_at: string | null;
       prompts: { text: string } | Array<{ text: string }> | null;
     }> | null) ?? [];
 
-  const demand = await readPromptDemand(
-    params.brandId,
-    rows.map((r) => r.prompt_id),
-  );
-  const now = new Date();
+  const ids = rows.map((r) => r.prompt_id);
+  // The organization and the brand are checked above. Best effort: without
+  // the levels the rows still carry their measured demand and competition.
+  const [demand, levels] = await Promise.all([
+    readPromptDemand(params.brandId, ids),
+    readPromptDemandLevels(supabaseAdmin, params.brandId, ids).catch((err) => {
+      console.error('[mcp] demand levels read failed', err);
+      return new Map<string, DemandLevel>();
+    }),
+  ]);
   const page = rows.map((r) => {
     const prompt = Array.isArray(r.prompts) ? (r.prompts[0] ?? null) : r.prompts;
-    const estimate = promptVolumeEstimate(
-      {
-        estAiVolume: Number(r.est_ai_volume ?? 0),
-        googleVolumes: r.google_volumes ?? {},
-        aiVolumeMultiplier: Number(r.ai_volume_multiplier ?? 0),
-        keywords: r.keywords ?? [],
-        fetchedAt: r.fetched_at as string,
-      },
-      now,
-    );
     return {
       prompt_id: r.prompt_id,
       prompt_text: prompt?.text ?? null,
       intent: r.intent,
       keywords: r.keywords ?? [],
-      google_volumes: r.google_volumes ?? {},
-      total_google_volume: Number(r.total_google_volume ?? 0),
-      est_ai_volume: Number(r.est_ai_volume ?? 0),
-      est_ai_volume_low: estimate.low,
-      est_ai_volume_high: estimate.high,
-      volume_confidence: estimate.confidence,
-      volume_type: 'estimate' as const,
-      ai_volume_multiplier: Number(r.ai_volume_multiplier ?? 0),
+      demand: levels.get(r.prompt_id) ?? null,
       competition_index: r.competition_index,
       competition: r.competition,
       fetched_at: r.fetched_at,
@@ -4469,7 +4463,8 @@ export async function getActionFor(
     // Only while it is dismissed: another status leaves an earlier reason in place.
     dismiss_reason: action.status === 'dismissed' ? dismissReasonOf(action.dismiss_reason) : null,
     // Without the up to a thousand ids a group keeps for its count: `affected` lists them.
-    payload: withoutTargetIds({ payload }).payload,
+    // Nor the estimated AI searches it keeps for ranking (withoutAiVolumes).
+    payload: withoutAiVolumes(withoutTargetIds({ payload }).payload),
     kpi_keys: action.kpi_keys ?? [],
     assignee: action.assignee_id
       ? { id: action.assignee_id, full_name: names.get(action.assignee_id) ?? null }
@@ -4506,8 +4501,10 @@ export async function getActionFor(
     affected: mcpAffected(affected),
     // The join that found them is not part of a signal.
     signals: signalRows.map((row) =>
-      withoutTargetIds(
-        Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'action_signals')),
+      withoutAiVolumes(
+        withoutTargetIds(
+          Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'action_signals')),
+        ),
       ),
     ),
     events: (eventsRes.data ?? []).map((e) => ({
@@ -4629,7 +4626,8 @@ export async function listSignalsFor(
     const used = currentActionFirst(actions.get(row.id) ?? [], row.action_id);
     const signal = known.get(row.id);
     const lean = {
-      ...withoutTargetIds(row as unknown as Record<string, unknown>),
+      // Without the estimated AI searches its targets keep for ranking (withoutAiVolumes).
+      ...withoutAiVolumes(withoutTargetIds(row as unknown as Record<string, unknown>)),
       // "S-03", as the app shows it (00534); null until its brand is numbered.
       code: signalCode({ brandNo: row.brand_no }),
     };

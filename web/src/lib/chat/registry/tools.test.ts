@@ -40,7 +40,7 @@ const pageSources = vi.hoisted((): Record<string, unknown> => {
     'mcp/data.listBrandsFor': [],
     'mcp/data.listTopicsFor': [],
     'mcp/data.listCompetitorsFor': [],
-    'mcp/data.listPromptSuggestionsFor': { suggestions: [], stale: false },
+    'mcp/data.listPromptSuggestionsForAgents': { suggestions: [], stale: false },
     'mcp/data.getPromptPerformanceFor': { total: 0, prompts: [] },
     'mcp/data.listCitationsFor': { totals: { domains: 0, urls: 0 }, top_domains: [], top_urls: [] },
     'mcp/mentions.listMentionsFor': { total: 0, prompts: 0, mentions: [] },

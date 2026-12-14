@@ -5112,8 +5112,8 @@
       "step": "Prompt önerilerini oku"
     },
     "promptVolumes": {
-      "name": "Prompt hacimlerini oku",
-      "step": "Prompt hacimlerini oku"
+      "name": "Prompt talebini oku",
+      "step": "Prompt talebini oku"
     },
     "topics": {
       "name": "Konuları oku",
@@ -5332,8 +5332,8 @@
       "step": "AI yanıtlarını Oku"
     },
     "promptInsights": {
-      "name": "Prompt hacimlerini oku",
-      "step": "Prompts · Hacimleri Oku"
+      "name": "Prompt talebini oku",
+      "step": "Prompts · Talebi Oku"
     },
     "overviewSummary": {
       "name": "Marka genel bakışını oku",
@@ -7220,7 +7220,7 @@
           "storySources": "Hikâyemizi şekillendiren kaynaklar",
           "storySourcesMessage": "Yapay zekâ motorlarının bizim hakkımızda söylediklerini hangi kaynaklar şekillendiriyor?",
           "buyerQuestions": "Alıcı soruları",
-          "buyerQuestionsMessage": "/questions Kategorimizdeki alıcıların yapay zekâya sorduğu soruları arama hacmi ve yapay zekânın kimi önerdiğiyle birlikte konuya göre gruplandırın.",
+          "buyerQuestionsMessage": "/questions Kategorimizdeki alıcıların yapay zekâya sorduğu soruları talep düzeyi ve yapay zekânın kimi önerdiğiyle birlikte konuya göre gruplandırın.",
           "howAiCompares": "Yapay zekâ bizi nasıl kıyaslıyor",
           "howAiComparesMessage": "/features Yapay zekâ motorları bizi her bir rakiple özellik özellik nasıl kıyaslıyor? Yanıtları alıntılayın.",
           "unmetNeeds": "Karşılanmamış ihtiyaçlar",

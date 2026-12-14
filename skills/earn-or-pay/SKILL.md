@@ -19,7 +19,7 @@ Explain whether the brand should earn the AI answer to a buying-intent prompt wi
 ## What to read
 
 1. `get_ads_opportunities` for the brand: each buying-intent prompt the person's plan shows, with its decision and its reasons. Read it again with one prompt's id for its AI answers, fan-outs and keyword seeds, the page that would earn it, any action already covering it, and its saved ad drafts.
-2. `get_prompt_volumes` when the person asks how sure a search number is.
+2. `get_prompt_volumes` when the person asks how much demand a prompt has: its Demand level and the measured signs behind it.
 3. `list_ai_answers` or `get_fanouts` only when the person wants more of the answers or searches.
 
 ## Steps

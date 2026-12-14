@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages show none. **Tracked Prompts**, the Action Center's **Affected** tab and Site Audit show a **Demand** level instead: **High**, **Medium** or **Low**. Ansvisor still estimates AI searches behind the scenes, to rank prompts, suggestions, opportunities and actions. This article explains how.
+AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages, Chat and the MCP server show none. **Tracked Prompts**, the Action Center's **Affected** tab and Site Audit show a **Demand** level instead: **High**, **Medium** or **Low**. Ansvisor still estimates AI searches behind the scenes, to rank prompts, suggestions, opportunities and actions. This article explains how.
 
 ## How it's estimated
 
@@ -38,3 +38,7 @@ A prompt's level comes first from its measured demand: Search Console, Google Tr
 Site Audit's suggestions aren't tracked yet, so each is ranked among the suggestions shown there instead.
 
 A low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them.
+
+## In Chat and the MCP server
+
+Chat and AI tools connected through the MCP server get the same levels and no AI search numbers. Each tracked prompt carries its **Demand** level, as **Tracked Prompts** shows it. Prompt suggestions and Visibility's opportunities are each **High**, **Medium** or **Low** compared with the others. Playbook goals, content opportunities, and the Action Center's actions and signals come without the estimates that rank them. Ads still gives Google's own monthly searches.

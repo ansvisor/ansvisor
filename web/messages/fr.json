@@ -5124,8 +5124,8 @@
       "step": "Lire les suggestions de Prompts"
     },
     "promptVolumes": {
-      "name": "Lire les volumes de Prompts",
-      "step": "Lire les volumes de Prompts"
+      "name": "Lire la demande des Prompts",
+      "step": "Lire la demande des Prompts"
     },
     "topics": {
       "name": "Lire les sujets",
@@ -5344,8 +5344,8 @@
       "step": "Lire les réponses IA"
     },
     "promptInsights": {
-      "name": "Lire les volumes des prompts",
-      "step": "Lire Prompts · Volumes"
+      "name": "Lire la demande des prompts",
+      "step": "Lire Prompts · Demande"
     },
     "overviewSummary": {
       "name": "Lire la vue d'ensemble de la marque",
@@ -7241,7 +7241,7 @@
           "storySources": "Sources façonnant notre image",
           "storySourcesMessage": "Quelles sources façonnent ce que les moteurs d'IA disent sur nous ?",
           "buyerQuestions": "Questions des acheteurs",
-          "buyerQuestionsMessage": "/questions Regrouper par sujet les questions que les acheteurs posent à l'IA dans notre catégorie, avec le volume de recherche et les recommandations de l'IA.",
+          "buyerQuestionsMessage": "/questions Regrouper par sujet les questions que les acheteurs posent à l'IA dans notre catégorie, avec la demande et les recommandations de l'IA.",
           "howAiCompares": "Comment l'IA nous compare",
           "howAiComparesMessage": "/features Comment les moteurs d'IA nous comparent-ils à chaque concurrent, fonctionnalité par fonctionnalité ? Citer les réponses.",
           "unmetNeeds": "Besoins non satisfaits",

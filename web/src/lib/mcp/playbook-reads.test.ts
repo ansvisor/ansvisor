@@ -69,7 +69,7 @@ describe('getPlaybookFor', () => {
       site_type: 'Online store',
       started: true,
       goal: { key: 'shelf', name: 'Get onto AI shopping shelves' },
-      recommended: { key: 'rival', name: 'Beat your rival', search_share: 0.42 },
+      recommended: { key: 'rival', name: 'Beat your rival', from_prompts: true },
       day: 7,
       steps_done: 2,
       steps_total: 16,

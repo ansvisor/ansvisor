@@ -25,6 +25,7 @@ import { parseTrendMarkers } from '@/lib/insights-trend';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { asService, planFactsOf } from './chat-facts';
 import { brandAllowed, listCompetitorsFor, listPromptSuggestionsFor } from './data';
+import { demandThirds } from '@/lib/prompt-demand-level';
 import { sourcesOf } from './google-reads';
 import { PAGE_ROWS, pageOfList, pageWindow, type PageMeta, type PageWords } from './list-page';
 import { LOOKUP_MAX, citedDomainKey, hasWords, searchWords } from './lookup';
@@ -789,6 +790,9 @@ export async function getVisibilityOpportunitiesFor(
     }[result.status];
     return { period, status: result.status, note: why, opportunities: [] };
   }
+  // A Demand level among the opportunities, not the AI's guess of their
+  // searches, which only ranks them (owner, 2026-12-14).
+  const levelOf = demandThirds(result.items.map((item) => item.volume ?? 0));
   return {
     period,
     status: result.status,
@@ -798,7 +802,7 @@ export async function getVisibilityOpportunitiesFor(
         title: item.title,
         topic_id: item.topicId,
         prompts_to_track: item.suggestionIds.length,
-        monthly_ai_searches: item.volume,
+        demand: levelOf(item.volume ?? 0),
         ...standingWords(item.standing),
       })),
       'opportunities',

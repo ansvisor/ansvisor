@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 
 /**
- * get_prompt_volumes (PROMPT-013): each prompt's estimated AI volume comes
- * with its likely range, how sure it is and that it is an estimate, worked out
- * as the dashboard does; and its real demand (PROMPT-014), where it was read.
+ * get_prompt_volumes: each prompt's Demand level as Tracked Prompts shows it,
+ * never an estimated AI search count (owner, 2026-12-14); and its real demand
+ * (PROMPT-014), where it was read.
  */
 
 let rows: Record<string, unknown>[] = [];
@@ -30,6 +30,12 @@ function builder(table: string) {
 
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: { from: (table: string) => builder(table) },
+}));
+
+/** The levels as Tracked Prompts works them out (its own tests cover how). */
+const readPromptDemandLevels = vi.fn();
+vi.mock('@/lib/action-center/prompt-demand', () => ({
+  readPromptDemandLevels: (...args: unknown[]) => readPromptDemandLevels(...args),
 }));
 
 const { getPromptVolumesFor } = await import('./data');
@@ -62,41 +68,42 @@ describe('getPromptVolumesFor', () => {
   beforeEach(() => {
     demandRows = [];
     demandFails = false;
+    readPromptDemandLevels.mockReset();
+    readPromptDemandLevels.mockResolvedValue(new Map([['p1', 'high']]));
   });
 
-  it('adds the range, confidence and type to each prompt', async () => {
-    rows = [
-      row({}),
-      row({
-        prompt_id: 'p2',
-        keywords: ['x'],
-        google_volumes: { x: 2000 },
-        total_google_volume: 2000,
-        est_ai_volume: 900,
-      }),
-    ];
-    const volumes = await getPromptVolumesFor(auth, { brandId: 'b1' });
-    expect(
-      volumes!.map((v) => [
-        v.prompt_id,
-        v.est_ai_volume,
-        v.est_ai_volume_low,
-        v.est_ai_volume_high,
-        v.volume_confidence,
-        v.volume_type,
-      ]),
-    ).toEqual([
-      // Three agreeing keywords: high, ±25%.
-      ['p1', 540, 400, 680, 'high', 'estimate'],
-      // One keyword: low, half to twice.
-      ['p2', 900, 450, 1800, 'low', 'estimate'],
+  it("gives each prompt its Demand level, for the brand, and no AI search counts", async () => {
+    rows = [row({}), row({ prompt_id: 'p2' })];
+    const volumes = (await getPromptVolumesFor(auth, { brandId: 'b1' }))!;
+    expect(volumes).toEqual([
+      {
+        prompt_id: 'p1',
+        prompt_text: 'Best espresso grinder?',
+        intent: 'commercial',
+        keywords: ['a', 'b', 'c'],
+        demand: 'high',
+        competition_index: 40,
+        competition: 'MEDIUM',
+        fetched_at: expect.any(String),
+        measured_demand: null,
+      },
+      // Without data for a level yet.
+      expect.objectContaining({ prompt_id: 'p2', demand: null }),
     ]);
+    expect(readPromptDemandLevels).toHaveBeenCalledWith(expect.anything(), 'b1', ['p1', 'p2']);
+    const text = JSON.stringify(volumes);
+    for (const field of ['est_ai_volume', 'google_volume', 'volume_confidence', 'multiplier']) {
+      expect(text).not.toContain(field);
+    }
   });
 
-  it('counts one level less once the volumes are over six months old', async () => {
-    rows = [row({ fetched_at: '2025-01-01T00:00:00Z' })];
+  it('still answers when the levels read fails', async () => {
+    rows = [row({})];
+    readPromptDemandLevels.mockRejectedValue(new Error('statement timeout'));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const [volume] = (await getPromptVolumesFor(auth, { brandId: 'b1' }))!;
-    expect(volume.volume_confidence).toBe('medium');
+    expect(volume).toMatchObject({ prompt_id: 'p1', demand: null, competition: 'MEDIUM' });
+    error.mockRestore();
   });
 
   it("adds each prompt's real demand where it was read, null where it wasn't", async () => {
@@ -138,12 +145,12 @@ describe('getPromptVolumesFor', () => {
     expect(volumes[1].measured_demand).toBeNull();
   });
 
-  it('still answers the volumes when the demand read fails', async () => {
+  it('still answers the levels when the measured demand read fails', async () => {
     rows = [row({})];
     demandFails = true;
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const [volume] = (await getPromptVolumesFor(auth, { brandId: 'b1' }))!;
-    expect(volume.est_ai_volume).toBe(540);
+    expect(volume.demand).toBe('high');
     expect(volume.measured_demand).toBeNull();
     error.mockRestore();
   });

@@ -26,7 +26,7 @@ import {
   listBrandsFor,
   listCitationsFor,
   listCompetitorsFor,
-  listPromptSuggestionsFor,
+  listPromptSuggestionsForAgents,
   listTopicsFor,
   lookUpCitationsFor,
   lookUpOpportunitiesFor,
@@ -450,7 +450,7 @@ export const READ_TOOLS = [
     name: 'list_prompt_suggestions',
     class: 'read',
     area: 'prompts',
-    description: `The brand's pending prompt suggestions with topic, reason and an estimated volume. The volume is an AI guess, low confidence: say so when quoting it.${PAGED}`,
+    description: `The brand's pending prompt suggestions with topic, reason and demand: High, Medium or Low among them, from a rough AI guess (null without one). No AI search counts: AI assistants publish none, so never state or guess one.${PAGED}`,
     minRole: 'analyst',
     planGate: null,
     brandOf: { input: 'brand_id' },
@@ -461,7 +461,7 @@ export const READ_TOOLS = [
     specRow: '15',
     inputSchema: z.object({ brand_id: brandId, ...pageInput }),
     run: async (ctx, input) => {
-      const read = await listPromptSuggestionsFor(ctx, input.brand_id);
+      const read = await listPromptSuggestionsForAgents(ctx, input.brand_id);
       if (!read) return null;
       const page = listPage(read.suggestions, 'suggestions', input, {
         what: 'pending suggestions',
@@ -475,7 +475,7 @@ export const READ_TOOLS = [
     name: 'get_prompt_volumes',
     class: 'read',
     area: 'prompts',
-    description: `Each tracked prompt's estimated AI searches a month, with its range and confidence, most first. An estimate, not a measurement.${PAGED}`,
+    description: `Each tracked prompt's demand, as Tracked Prompts shows it: High, Medium or Low (null without data yet), with its intent, keywords, competition and the measured signs people ask it (Search Console, Google Trends, People Also Ask, YouTube), most demand first. No AI search counts: AI assistants publish none, so never state or guess one.${PAGED}`,
     minRole: 'analyst',
     planGate: { feature: 'prompt_volumes' },
     brandOf: { input: 'brand_id' },
@@ -490,7 +490,7 @@ export const READ_TOOLS = [
         await promptVolumesPageFor(ctx, { brandId: input.brand_id, ...pageWindow(input) }),
         'volumes',
         input,
-        { what: 'prompts with volumes', order: 'most AI searches first' },
+        { what: 'prompts with demand', order: 'most demand first' },
       ),
     fixture: { input: { brand_id: BRAND } },
   }),

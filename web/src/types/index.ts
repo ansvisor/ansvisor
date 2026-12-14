@@ -273,9 +273,9 @@ export interface ContentOpportunitySourceData {
   };
   windowDays?: number;
   /**
-   * Its question's estimated AI volume when it was made: what its volume
-   * reads as (question-volume.ts). `estAiVolume` is its prompts' sum, which
-   * the score's demand weighs.
+   * Its question's estimated AI volume when it was made. `estAiVolume` is
+   * its prompts' sum, which the score's demand weighs. Internal: no page,
+   * Chat or MCP read shows either (owner, 2026-12-14).
    */
   questionVolume?: number;
   targetPages?: OpportunityPage[];
