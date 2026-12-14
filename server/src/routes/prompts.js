@@ -913,7 +913,7 @@ router.get('/:promptId/demand', async (req, res) => {
       supabaseAdmin.from('prompt_demand').select('*').eq('prompt_id', promptId).maybeSingle(),
       supabaseAdmin
         .from('prompt_volumes')
-        .select('google_volumes, location_code, language_code, fetched_at')
+        .select('google_volumes, prompt_keywords, location_code, language_code, fetched_at')
         .eq('prompt_id', promptId)
         .order('fetched_at', { ascending: false })
         .limit(1)

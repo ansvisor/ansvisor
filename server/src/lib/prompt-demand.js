@@ -215,20 +215,29 @@ async function readGscQueries(brandId, now) {
 
 /**
  * What the paid signals are read for: the analysis's keyword with the most
- * Google searches, and the analysis's location and language. Null without
- * an analysis or a keyword Google has searches for.
+ * Google searches, and the analysis's location and language. One made of
+ * the prompt's own words (prompt_keywords, 00626) comes first, so a broader
+ * search that feeds the prompt isn't read in its place; without one with
+ * searches, any keyword. Null without an analysis or a keyword Google has
+ * searches for.
  *
- * @param {{ keywords?: string[], google_volumes?: Record<string, number>, location_code?: number|null, language_code?: string|null } | null} volume
+ * @param {{ keywords?: string[], prompt_keywords?: string[]|null, google_volumes?: Record<string, number>, location_code?: number|null, language_code?: string|null } | null} volume
  */
 export function topKeyword(volume) {
   if (!volume) return null;
-  let best = null;
-  for (const [keyword, searches] of Object.entries(volume.google_volumes ?? {})) {
-    const n = Number(searches) || 0;
-    if (n > 0 && keyword.trim() && (!best || n > best.searches)) {
-      best = { keyword: keyword.trim(), searches: n };
+  const own = new Set((volume.prompt_keywords ?? []).map((k) => String(k).trim().toLowerCase()));
+  const mostSearched = (only) => {
+    let best = null;
+    for (const [keyword, searches] of Object.entries(volume.google_volumes ?? {})) {
+      const n = Number(searches) || 0;
+      if (only && !only.has(keyword.trim().toLowerCase())) continue;
+      if (n > 0 && keyword.trim() && (!best || n > best.searches)) {
+        best = { keyword: keyword.trim(), searches: n };
+      }
     }
-  }
+    return best;
+  };
+  const best = (own.size > 0 && mostSearched(own)) || mostSearched(null);
   if (!best) return null;
   return {
     keyword: best.keyword,
@@ -780,7 +789,9 @@ async function promptVolumes(promptIds) {
   for (let i = 0; i < promptIds.length; i += ID_CHUNK) {
     const { data, error } = await supabaseAdmin
       .from('prompt_volumes')
-      .select('prompt_id, google_volumes, location_code, language_code, fetched_at')
+      .select(
+        'prompt_id, google_volumes, prompt_keywords, location_code, language_code, fetched_at',
+      )
       .in('prompt_id', promptIds.slice(i, i + ID_CHUNK))
       .order('fetched_at', { ascending: false });
     if (error) throw new Error(`prompt volumes read failed: ${error.message}`);
