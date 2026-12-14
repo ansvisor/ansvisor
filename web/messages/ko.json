@@ -2922,10 +2922,6 @@
         "sentToContent": "콘텐츠로 전송됨",
         "sentToWebhook": "웹훅으로 전송됨",
         "item": "항목",
-        "volume": "검색량",
-        "volumeType": "검색량 유형",
-        "volumeConfidence": "검색량 신뢰도",
-        "estimatedVolume": "{volume} (예상치, 신뢰도: {confidence})",
         "lostPage": "이탈 페이지",
         "citedInstead": "대신 인용됨",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "최초 감지",
         "lastDetected": "최근 감지",
         "date": "날짜",
-        "event": "이벤트"
+        "event": "이벤트",
+        "demand": "수요",
+        "demandValue": "수요: {level}"
       },
       "drawer": {
         "actionId": "액션 ID",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, other {Prompt #개}}",
           "pages": "{count, plural, other {#개 페이지}}",
           "prompt": "Prompt",
-          "volume": "볼륨",
           "lostOn": "손실 일자",
           "platforms": "플랫폼",
           "lostPage": "손실된 내 페이지",
@@ -3003,7 +3000,8 @@
           "competitors": "경쟁사",
           "topics": "주제",
           "more": "{total}개 중 {shown}개 표시 중",
-          "empty": "이 작업에 대해 기록된 항목이 없습니다."
+          "empty": "이 작업에 대해 기록된 항목이 없습니다.",
+          "demand": "수요"
         },
         "targets": {
           "title": "Prompt 및 페이지",
@@ -3037,8 +3035,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label}의 프롬프트",
-            "inTopic": " ({topic})",
-            "volume": " (월간 예상 AI 검색 수 {volume}회)"
+            "inTopic": " ({topic})"
           },
           "noun": {
             "prompts": "{count, plural, other {개 프롬프트}}",
@@ -3449,8 +3446,7 @@
           "plan": "계획",
           "planNew": "새 콘텐츠 작성: 전송 당시 이 토픽을 추적한 Prompt가 없습니다",
           "planExpand": "다루는 영역 확장: 전송 당시 Prompt가 이 토픽을 추적하고 있었습니다",
-          "demand": "전송 당시 추천된 Prompt",
-          "demandValue": "{count, plural, other {Prompt #개}} · <range></range>"
+          "suggested": "전송 당시 추천된 Prompt"
         },
         "contentDraft": {
           "source": "출처",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "이 주제는 {category} 카테고리에 관한 것으로, 재고가 있는 제품이 {inStock, plural, other {#개}} 있지만 아직 게시된 페이지가 없습니다. 이 주제에 대한 구매 가이드를 작성하면 관련 질문에 답하고 카테고리의 베스트셀러로 연결할 수 있습니다.",
         "categoryReason": "이 주제는 {inStock, plural, other {재고 상품 #개}}가 있는 {page} 페이지가 활성화된 {category} 카테고리에 관한 것입니다. 주제의 질문에 맞춰 페이지를 최적화하세요. 구매 경로를 위해 베스트셀러 상품이 선택되었습니다.",
-        "reason": "{of, plural, other {프롬프트 #개}} 중 {prompts, number}개가 {play, select, comparison {옵션 비교를 요청합니다} best_of {최고의 옵션을 요청합니다} guide {방법이나 문제 해결책을 요청합니다} definition {개념 정의를 요청합니다} other {이를 요청합니다}}. 예상 AI 검색량의 {share, number, percent}를 차지합니다.",
+        "reason": "{of, plural, other {프롬프트 #개}} 중 {prompts, number}개가 {play, select, comparison {옵션 비교를 요청합니다} best_of {최고의 옵션을 요청합니다} guide {방법이나 문제 해결책을 요청합니다} definition {개념 정의를 요청합니다} other {이를 요청합니다}}.",
         "also": "함께 진행하면 좋은 작업",
-        "alsoLine": "{name} · AI 검색량의 {share, number, percent}",
+        "alsoLine": "{name} · {of, plural, other {프롬프트 #개}} 중 {prompts, number}개",
         "alsoGuideLine": "{page} 옆의 {name}: 구매자를 {category} 카테고리로 안내하는 페이지가 아직 없습니다. 해당 페이지와 카테고리의 베스트셀러로 연결하세요."
       },
       "newAction": {
@@ -4362,9 +4358,9 @@
         "goal": "해당 토픽을 선점하거나 격차를 대부분 좁힙니다."
       },
       "topic_opportunity": {
-        "title": "{topic}에서 월 {demand}의 예상 AI 수요 확보하기",
+        "title": "{topic}의 AI 수요 확보하기",
         "titleGeneric": "토픽의 AI 수요 확보하기",
-        "description": "가시성에서 전송됨: 월간 AI 수요가 뒷받침되는 귀하의 토픽 중 하나에 대해 제안된 Prompts입니다.",
+        "description": "가시성에서 전송됨: 귀하의 토픽 중 하나에 대해 제안된 Prompts입니다.",
         "goal": "해당 토픽의 추천 Prompts에 대한 AI 답변에 브랜드를 노출시킵니다."
       },
       "mention_review": {
@@ -19233,43 +19229,6 @@
       "estQueries": "예상 쿼리:",
       "share": "점유율:"
     }
-  },
-  "volumeEstimate": {
-    "title": "AI 검색량 추정 방식",
-    "method": "이 Prompt 관련 키워드의 월간 Google 검색량 중앙값 × 현재 AI 답변이 제공되는 Google 검색 비율({rate}%).",
-    "methodTotal": "{count, plural, other {Prompt #개의 추정치}} 합계입니다. 각 추정치는 관련 키워드의 월간 Google 검색량 중앙값 × 현재 AI 답변이 제공되는 Google 검색 비율({rate}%)입니다.",
-    "methodKeyword": "이 키워드의 월간 Google 검색량 × 현재 AI 답변이 제공되는 Google 검색 비율({rate}%). Google 검색량은 측정된 값이며, AI 비율은 추정치이므로 오차 범위는 ±25%입니다.",
-    "methodGuess": "아직 추적하지 않은 Prompt에 대한 AI의 추정치로, 추적 중인 Prompt들의 추정치에 맞춰 조정되었습니다. 키워드의 Google 검색량을 기반으로 추정치를 얻으려면 이 Prompt를 추적하세요.",
-    "methodSnapshot": "이 기회가 생성되었을 당시 질문의 추정치입니다. 현재 추정치를 읽어올 수 없어 최신 정보가 아닐 수 있습니다.",
-    "methodGuessTotal": "아직 추적하지 않은 추천 Prompt들에 대한 AI 추정치의 합계로, 각각 추적 중인 Prompt들의 추정치에 맞춰 조정되었습니다. 키워드의 Google 검색량을 기반으로 한 추정치를 얻으려면 해당 항목들을 추적하세요.",
-    "methodAverage": "{count, plural, other {#개 Prompt의 추정치}} 평균입니다. 각 값은 관련 키워드의 월간 Google 검색량 중앙값에 현재 AI 답변이 제공되는 Google 검색 비율({rate}%)을 곱한 값입니다.",
-    "keywords": "관련 키워드 {keywords}개 중 {measured}개에 Google 검색 데이터가 있습니다.",
-    "noKeywords": "관련 키워드 중 아직 Google 검색 데이터가 있는 키워드가 없습니다.",
-    "rangeSpread": "범위는 중간 50%의 AI 점유율을 반영하며, 추정치의 0.5배에서 2배 사이입니다.",
-    "rangeOne": "기준이 하나뿐이므로 범위는 추정치의 0.5배에서 2배 사이입니다.",
-    "mix": "Prompt별 신뢰도: 높음 {high}개, 보통 {medium}개, 낮음 {low}개.",
-    "sources": "출처: DataForSEO의 Google 검색량({month}) 및 AI 답변 점유율 {rate}%.",
-    "sourcesSnapshot": "출처: 기회 생성 시 유지된 해당 질문의 추정치입니다.",
-    "sourcesGuess": "출처: 추적 중인 Prompt들의 추정치를 기반으로 한 Ansvisor의 AI입니다.",
-    "sourcesUndated": "출처: DataForSEO의 Google 검색량 및 AI 답변 점유율 {rate}%.",
-    "confidence": "신뢰도: {level} · 업데이트: {date}",
-    "confidenceSuggested": "신뢰도: {level} · 제안: {date}",
-    "confidenceUndated": "신뢰도: {level}",
-    "stale": "가져온 지 6개월이 넘어 신뢰도가 한 단계 낮아졌습니다. 최신 추정치를 보려면 검색량을 새로고침하세요.",
-    "lowNote": "낮은 신뢰도: 회색으로 표시되며 단독으로 순위를 매기는 데 사용되지 않습니다.",
-    "lowNoteSnapshot": "낮은 신뢰도: 이전 추정치이며 회색으로 표시됩니다.",
-    "lowNoteGuess": "낮은 신뢰도: AI의 예측값이며 회색으로 표시됩니다.",
-    "measuredNote": "가시성이나 Search Console 클릭수와 같은 측정된 수치에는 이 배지가 표시되지 않습니다.",
-    "level": {
-      "high": "높음",
-      "medium": "보통",
-      "low": "낮음"
-    },
-    "badge": "추정치",
-    "badgeLow": "추정치 · 낮은 신뢰도",
-    "badgeLabel": "추정치, {level} 신뢰도: 산출 방식",
-    "label": "월간 {range}(추정), 신뢰도: {level}",
-    "perMonth": "/월"
   },
   "promptDemand": {
     "title": "수요 · 실제로 검색되는 질문인가요?",

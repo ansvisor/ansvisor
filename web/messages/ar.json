@@ -2922,10 +2922,6 @@
         "sentToContent": "أُرسلت إلى المحتوى",
         "sentToWebhook": "أُرسلت إلى الـ webhook",
         "item": "العنصر",
-        "volume": "الحجم",
-        "volumeType": "نوع الحجم",
-        "volumeConfidence": "مستوى الثقة في الحجم",
-        "estimatedVolume": "{volume} (تقدير، مستوى ثقة {confidence})",
         "lostPage": "الصفحة المفقودة",
         "citedInstead": "المُستشهد به بدلاً منها",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "أول اكتشاف",
         "lastDetected": "آخر اكتشاف",
         "date": "التاريخ",
-        "event": "الحدث"
+        "event": "الحدث",
+        "demand": "الطلب",
+        "demandValue": "الطلب: {level}"
       },
       "drawer": {
         "actionId": "معرف الإجراء",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}",
           "pages": "{count, plural, zero {ولا صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
           "prompt": "Prompt",
-          "volume": "الحجم",
           "lostOn": "فُقد في",
           "platforms": "المنصات",
           "lostPage": "صفحتك المفقودة",
@@ -3003,7 +3000,8 @@
           "competitors": "المنافسون",
           "topics": "المواضيع",
           "more": "يتم عرض {shown} من أصل {total}",
-          "empty": "لا يوجد ما يمكن إدراجه لهذا الإجراء."
+          "empty": "لا يوجد ما يمكن إدراجه لهذا الإجراء.",
+          "demand": "الطلب"
         },
         "targets": {
           "title": "الـ Prompts والصفحات",
@@ -3037,8 +3035,7 @@
             "prompt": "\"{label}\"",
             "page": "{label}",
             "topic": "Prompts في {label}",
-            "inTopic": " في {topic}",
-            "volume": " ({volume} عملية بحث عبر الذكاء الاصطناعي شهرياً، تقريبياً)"
+            "inTopic": " في {topic}"
           },
           "noun": {
             "prompts": "{count, plural, zero {Prompts} one {Prompt} two {Prompts} few {Prompts} many {Prompts} other {Prompts}}",
@@ -3449,8 +3446,7 @@
           "plan": "الخطة",
           "planNew": "كتابة محتوى جديد: لم يتبع أي من الـ Prompts الخاصة بك هذا الموضوع عند إرساله",
           "planExpand": "توسيع ما يغطيه: تتبعت الـ Prompts الخاصة بك هذا الموضوع عند إرساله",
-          "demand": "الـ Prompts المقترحة عند الإرسال",
-          "demandValue": "{count, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} · <range></range>"
+          "suggested": "الـ Prompts المقترحة عند الإرسال"
         },
         "contentDraft": {
           "source": "المصدر",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "يدور الموضوع حول فئة {category} الخاصة بك، مع توفر {inStock, plural, zero {أي منتج} one {منتج واحد} two {منتجين} few {# منتجات} many {# منتجاً} other {# منتج}} في المخزون وبدون صفحة مباشرة حتى الآن. يقدم دليل الشراء الخاص بالموضوع إجابات عن أسئلته ويربط المنتجات الأكثر مبيعاً في الفئة.",
         "categoryReason": "يتعلق الموضوع بفئة {category} الخاصة بك، والتي صفحتها {page} منشورة حاليًا مع {inStock, plural, zero {0 منتج} one {منتج واحد (#)} two {منتجين (#)} few {# منتجات} many {# منتجًا} other {# منتج}} متوفر في المخزون. قم بتحسينها لأسئلة الموضوع؛ حيث تم اختيار المنتجات الأكثر مبيعًا لمسار التسوق الخاص بها.",
-        "reason": "{prompts, number} من أصل {of, plural, zero {0 Prompt} one {Prompt واحد (#)} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} {play, select, comparison {تطلب مقارنة الخيارات} best_of {تطلب أفضل الخيارات} guide {تطلب كيفية القيام بشيء ما أو إصلاح مشكلة} definition {تطلب توضيح ماهية شيء ما} other {تطلب هذا}}: {share, number, percent} من عمليات البحث التقديرية بالذكاء الاصطناعي.",
+        "reason": "{prompts, number} من أصل {of, plural, zero {0 Prompt} one {Prompt واحد (#)} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} {play, select, comparison {تطلب مقارنة الخيارات} best_of {تطلب أفضل الخيارات} guide {تطلب كيفية القيام بشيء ما أو إصلاح مشكلة} definition {تطلب توضيح ماهية شيء ما} other {تطلب هذا}}.",
         "also": "يستحق التنفيذ هنا أيضًا",
-        "alsoLine": "{name} · {share, number, percent} من عمليات البحث بالذكاء الاصطناعي",
+        "alsoLine": "{name} · {prompts, number} من أصل {of, plural, zero {0 Prompt} one {Prompt واحد (#)} two {2 Prompt} few {# Prompts} many {# Prompts} other {# Prompts}}",
         "alsoGuideLine": "{name} بجانب {page}: لا توجد صفحة لديك توجه المتسوقين إلى فئة {category} الخاصة بك حتى الآن. اربطها بتلك الصفحة وبالمنتجات الأكثر مبيعًا في الفئة."
       },
       "newAction": {
@@ -4372,9 +4368,9 @@
         "goal": "تصدر الموضوع، أو سد معظم الفجوة."
       },
       "topic_opportunity": {
-        "title": "اقتناص {demand}/شهرياً من طلب الذكاء الاصطناعي التقديري في {topic}",
+        "title": "اقتناص طلب الذكاء الاصطناعي في {topic}",
         "titleGeneric": "اقتناص طلب الذكاء الاصطناعي في موضوع",
-        "description": "أُرسلت من الظهور: Prompts مقترحة لأحد موضوعاتك، مع حجم طلب الذكاء الاصطناعي الشهري المرتبط بها.",
+        "description": "أُرسلت من الظهور: Prompts مقترحة لأحد موضوعاتك.",
         "goal": "إدراج العلامة التجارية في إجابات الذكاء الاصطناعي للـ Prompts المقترحة في الموضوع."
       },
       "mention_review": {
@@ -19243,43 +19239,6 @@
       "estQueries": "الاستعلامات المقدّرة:",
       "share": "الحصة:"
     }
-  },
-  "volumeEstimate": {
-    "title": "كيف نقدّر حجم البحث عبر الذكاء الاصطناعي",
-    "method": "الوسيط لعمليات بحث Google الشهرية للكلمات الرئيسية ذات الصلة بهذا الـ Prompt × نسبة عمليات بحث Google التي تتلقى الآن إجابة بالذكاء الاصطناعي ({rate}%).",
-    "methodTotal": "مجموع {count, plural, zero {تقديرات Prompts} one {تقدير Prompt واحد} two {تقديري Prompt} few {تقديرات # Prompts} many {تقدير # Prompt} other {تقدير # Prompt}}. يمثل كل منها الوسيط لعمليات بحث Google الشهرية للكلمات الرئيسية ذات الصلة به × نسبة عمليات بحث Google التي تتلقى الآن إجابة بالذكاء الاصطناعي ({rate}%).",
-    "methodKeyword": "عمليات بحث Google الشهرية لهذه الكلمة الرئيسية × نسبة عمليات بحث Google التي تتلقى الآن إجابة بالذكاء الاصطناعي ({rate}%). حجم البحث على Google مُقاس بدقة؛ أما حصة الذكاء الاصطناعي فتقديرية، لذا فإن النطاق يتفاوت بمقدار ±25%.",
-    "methodGuess": "تقدير بواسطة الذكاء الاصطناعي لـ Prompt لا تتابعه بعد، ويُقاس مقارنةً بتقديرات الـ Prompts التي تتابعها. تتبّع الـ Prompt للحصول على تقدير مستند إلى عمليات بحث Google لكلماته الرئيسية.",
-    "methodSnapshot": "تقدير سؤال هذه الفرصة عند إنشائها. تعذرت قراءة تقديره الحالي، لذا قد لا يكون هذا التقدير محدثاً.",
-    "methodGuessTotal": "مجموع تقديرات الذكاء الاصطناعي للـ Prompts المقترحة التي لا تتابعها بعد، ومقاس كل منها مقارنةً بتقديرات الـ Prompts التي تتابعها. تتبّعها للحصول على تقديرات مستندة إلى عمليات بحث Google لكلماتها الرئيسية.",
-    "methodAverage": "متوسط {count, plural, zero {تقديرات # Prompt} one {تقدير Prompt واحد} two {تقديريْ # Prompt} few {تقديرات # Prompts} many {تقديرات # Prompt} other {تقديرات # Prompt}}. كل منها يمثل الوسيط لعمليات بحث Google الشهرية للكلمات المفتاحية ذات الصلة × حصة عمليات بحث Google التي تتلقى الآن إجابة بالذكاء الاصطناعي ({rate}٪).",
-    "keywords": "تتوفر بيانات بحث Google لـ {measured} من إجمالي {keywords} من الكلمات المفتاحية ذات الصلة.",
-    "noKeywords": "لا تتوفر بيانات بحث Google لأي من الكلمات المفتاحية ذات الصلة بعد.",
-    "rangeSpread": "يمثل النطاق حصة الذكاء الاصطناعي للنصف الأوسط منها، بين نصف التقدير إلى ضِعفه.",
-    "rangeOne": "بالاعتماد على عنصر واحد، يكون النطاق بين نصف التقدير إلى ضِعفه.",
-    "mix": "مستوى الثقة حسب الـ Prompt: {high} مرتفع، {medium} متوسط، {low} منخفض.",
-    "sources": "المصادر: حجم بحث Google من DataForSEO ({month}) وحصة إجابات الذكاء الاصطناعي البالغة {rate}٪.",
-    "sourcesSnapshot": "المصدر: تقدير سؤال الفرصة، كما تم حفظه عند إنشائه.",
-    "sourcesGuess": "المصدر: الذكاء الاصطناعي لـ Ansvisor، استناداً إلى تقديرات الـ Prompts التي تتبعها.",
-    "sourcesUndated": "المصادر: حجم بحث Google من DataForSEO وحصة إجابات الذكاء الاصطناعي البالغة {rate}٪.",
-    "confidence": "مستوى الثقة: {level} · تم التحديث في {date}",
-    "confidenceSuggested": "مستوى الثقة: {level} · تم الاقتراح في {date}",
-    "confidenceUndated": "مستوى الثقة: {level}",
-    "stale": "تم الجلب منذ أكثر من ستة أشهر، لذا يقل مستوى التأكد درجة واحدة. يرجى تحديث الأحجام للحصول على تقدير أحدث.",
-    "lowNote": "ثقة منخفضة: تظهر باللون الرمادي، ولا تُستخدم للترتيب بمفردها.",
-    "lowNoteSnapshot": "ثقة منخفضة: تقدير قديم، يظهر باللون الرمادي.",
-    "lowNoteGuess": "ثقة منخفضة: تخمين بالذكاء الاصطناعي، يظهر باللون الرمادي.",
-    "measuredNote": "الأرقام المقاسة، مثل ظهورك أو نقرات Search Console، لا تحمل هذه الشارة أبداً.",
-    "level": {
-      "high": "مرتفع",
-      "medium": "متوسط",
-      "low": "منخفض"
-    },
-    "badge": "تقدير",
-    "badgeLow": "تقدير · ثقة منخفضة",
-    "badgeLabel": "تقدير، مستوى ثقة {level}: كيف تم حسابه",
-    "label": "{range} شهرياً، تقريبي، مستوى ثقة {level}",
-    "perMonth": "/شهر"
   },
   "promptDemand": {
     "title": "الطلب · هل يُطلب هذا فعلياً؟",

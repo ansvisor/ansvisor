@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionItem } from '@/lib/actions/action-center';
 import type { Signal } from '@/lib/signals/map';
 import { parseTaskDetails } from '@/lib/action-center/task-details';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
 import { proofOf } from '@/lib/impact/proof';
 import { parseChangeRevenue } from '@/lib/ai-ledger-changes';
 import { rawChange, rawChangeRevenue, rawWindow } from '@/lib/__fixtures__/ai-ledger-changes';
@@ -217,13 +216,6 @@ describe('ActionDrawer', () => {
         actionId: 'a1',
         where: { platforms: ['chatgpt-web'], regions: [], topics: [] },
       }) as Signal;
-    const estimate = promptVolumeEstimate({
-      estAiVolume: 5500,
-      googleVolumes: { a: 10_000, b: 12_200, c: 14_000 },
-      aiVolumeMultiplier: 0.45,
-      keywords: ['a', 'b', 'c'],
-      fetchedAt: new Date().toISOString(),
-    });
     server.getActionDetail.mockResolvedValue({
       ...emptyDetail,
       // p2 is named by a signal the nightly pass added, never kept by the action.
@@ -235,17 +227,17 @@ describe('ActionDrawer', () => {
         { type: 'prompts', key: 'p1', label: 'Best coffee subscription?', removed: false },
       ],
     });
-    server.getPromptDemand.mockResolvedValue({ p1: estimate, p2: estimate });
+    server.getPromptDemand.mockResolvedValue({ p1: 'high' });
 
     await renderDrawer({ ...action, payload: { targetEntity: 'prompts', targetCount: 1 } });
 
-    expect(server.getPromptDemand).toHaveBeenCalledWith('b1', ['p1', 'p2']);
+    // Levels are read for the Affected rows alone: the kept prompt.
+    expect(server.getPromptDemand).toHaveBeenCalledWith('b1', ['p1']);
     // The kept prompt alone, as the title (1 prompt) and the Affected tab
-    // list it, with its own demand: the sum of the rows below (4,100–6,900).
+    // list it, with no estimated AI searches (owner, 2026-12-14).
     const text = document.body.querySelector('[role="dialog"]')!.textContent;
-    expect(text).toContain(
-      '“Best coffee subscription?” (4,100–6,900 AI searches a month, estimated) lost its citations',
-    );
+    expect(text).toContain('“Best coffee subscription?” lost its citations');
+    expect(text).not.toContain('AI searches');
     expect(text).not.toContain('2 prompts');
   });
 
@@ -686,11 +678,10 @@ describe('ActionDrawer', () => {
         'section[aria-label="What to do for an online store"]',
       )!;
       expect(section.textContent).toContain('Write a best-of list');
-      expect(section.textContent).toContain(
-        '6 of 14 prompts ask for the best options: 52% of their estimated AI searches.',
-      );
+      expect(section.textContent).toContain('6 of 14 prompts ask for the best options.');
       expect(section.textContent).toContain('Also worth doing here');
-      expect(section.textContent).toContain('Write a how-to guide · 20% of the AI searches');
+      expect(section.textContent).toContain('Write a how-to guide · 3 of 14 prompts');
+      expect(section.textContent).not.toContain('%');
       // Start now writes the play's page, inside it.
       expect(section.querySelector('section[aria-label="Start now"]')).not.toBeNull();
     });

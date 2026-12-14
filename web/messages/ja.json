@@ -2922,10 +2922,6 @@
         "sentToContent": "Contentに送信済み",
         "sentToWebhook": "Webhookに送信済み",
         "item": "アイテム",
-        "volume": "ボリューム",
-        "volumeType": "ボリュームタイプ",
-        "volumeConfidence": "ボリュームの信頼度",
-        "estimatedVolume": "{volume}（推定、信頼度: {confidence}）",
         "lostPage": "失われたページ",
         "citedInstead": "代わりに引用されたページ",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "初回検出",
         "lastDetected": "最終検出",
         "date": "日付",
-        "event": "イベント"
+        "event": "イベント",
+        "demand": "需要",
+        "demandValue": "需要：{level}"
       },
       "drawer": {
         "actionId": "アクションID",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, other {# 件のPrompt}}",
           "pages": "{count, plural, other {# ページ}}",
           "prompt": "Prompt",
-          "volume": "ボリューム",
           "lostOn": "失われた日",
           "platforms": "プラットフォーム",
           "lostPage": "失われたページ",
@@ -3003,7 +3000,8 @@
           "competitors": "競合",
           "topics": "トピック",
           "more": "{total}件中{shown}件を表示中",
-          "empty": "このアクションに表示する記録はありません。"
+          "empty": "このアクションに表示する記録はありません。",
+          "demand": "需要"
         },
         "targets": {
           "title": "Promptとページ",
@@ -3037,8 +3035,7 @@
             "prompt": "「{label}」",
             "page": "{label}",
             "topic": "{label}内のPrompts",
-            "inTopic": "（{topic}内）",
-            "volume": "（月間推定AI検索数: {volume}回）"
+            "inTopic": "（{topic}内）"
           },
           "noun": {
             "prompts": "{count, plural, other {件のPrompt}}",
@@ -3449,8 +3446,7 @@
           "plan": "プラン",
           "planNew": "新しいコンテンツを作成：送信時、このトピックを追跡しているPromptはありませんでした",
           "planExpand": "既存のコンテンツを拡充：送信時、Promptsがこのトピックを追跡していました",
-          "demand": "送信時の推奨Prompt",
-          "demandValue": "{count, plural, other {#件のプロンプト}} · <range></range>"
+          "suggested": "送信時の推奨Prompt"
         },
         "contentDraft": {
           "source": "ソース",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "このトピックは{category}カテゴリーに関するもので、{inStock, plural, other {#点の商品}}の在庫がありますが、公開ページはまだありません。このトピックの購入ガイドを作成することで、疑問を解消しカテゴリーのベストセラーへリンクできます。",
         "categoryReason": "このトピックは{category}カテゴリーに関するもので、ページ「{page}」は公開中で{inStock, plural, other {#個の商品}}の在庫があります。トピックの質問に合わせて最適化してください。その購入導線向けにベストセラー商品が選択されています。",
-        "reason": "{of, plural, other {#件のPrompt}}中{prompts, number}件が{play, select, comparison {選択肢の比較を求めています} best_of {最適な選択肢を求めています} guide {手順や問題の解決方法を求めています} definition {概要や定義を求めています} other {これを求めています}}: 推定AI検索数の{share, number, percent}。",
+        "reason": "{of, plural, other {#件のPrompt}}中{prompts, number}件が{play, select, comparison {選択肢の比較を求めています} best_of {最適な選択肢を求めています} guide {手順や問題の解決方法を求めています} definition {概要や定義を求めています} other {これを求めています}}。",
         "also": "こちらもおすすめの施策",
-        "alsoLine": "{name} · AI検索の{share, number, percent}",
+        "alsoLine": "{name} · {of, plural, other {#件のPrompt}}中{prompts, number}件",
         "alsoGuideLine": "{page}に沿った{name}: 購入者を{category}カテゴリーに導くページがまだありません。そのページとカテゴリーのベストセラーにリンクしてください。"
       },
       "newAction": {
@@ -4380,9 +4376,9 @@
         "goal": "トピックで首位に立つか、差の大半を縮めます。"
       },
       "topic_opportunity": {
-        "title": "{topic}で推定{demand}/月のAI需要を獲得",
+        "title": "{topic}のAI需要を獲得",
         "titleGeneric": "トピック内のAI需要を獲得",
-        "description": "Visibilityから送信：トピックの1つに対して提案されたPromptと、その背景にある月間AI需要です。",
+        "description": "Visibilityから送信：トピックの1つに対して提案されたPromptです。",
         "goal": "トピックの提案されたPromptに対するAIの回答で、ブランドが言及されるようにします。"
       },
       "mention_review": {
@@ -19257,43 +19253,6 @@
       "estQueries": "推定クエリ数:",
       "share": "シェア:"
     }
-  },
-  "volumeEstimate": {
-    "title": "AI検索ボリュームの推定方法",
-    "method": "このPromptの関連キーワードにおける月間Google検索数の中央値 × 現在AIによる回答が表示されるGoogle検索の割合（{rate}%）。",
-    "methodTotal": "{count, plural, other {#件のPromptの推定値}}の合計。各推定値は、関連キーワードの月間Google検索数の中央値 × 現在AIによる回答が表示されるGoogle検索の割合（{rate}%）です。",
-    "methodKeyword": "このキーワードの月間Google検索数 × 現在AIによる回答が表示されるGoogle検索の割合（{rate}%）。Googleの検索ボリュームは実測値ですが、AIの割合は推定値であるため、範囲は±25%となります。",
-    "methodGuess": "まだ追跡していないPromptに対するAIの推定値（追跡中のPromptの推定値に合わせて調整）。Promptを追跡すると、関連キーワードのGoogle検索数に基づく推定値を取得できます。",
-    "methodSnapshot": "このオポチュニティ作成時における質問の推定値。現在の推定値を取得できなかったため、最新ではない可能性があります。",
-    "methodGuessTotal": "まだ追跡していない提案されたPromptに対するAIの推定値の合計（追跡中のPromptの推定値に合わせて調整）。追跡すると、各キーワードのGoogle検索数に基づく推定値を取得できます。",
-    "methodAverage": "{count, plural, other {#件のPromptの推定値}}の平均です。それぞれ、関連キーワードの月間Google検索数の中央値 × AI回答が表示されるGoogle検索の割合（{rate}%）で算出されています。",
-    "keywords": "関連キーワード{keywords}件中{measured}件にGoogle検索データがあります。",
-    "noKeywords": "関連キーワードにGoogle検索データがまだありません。",
-    "rangeSpread": "範囲は、中央値周辺の半数におけるAIシェアに基づき、推定値の半分から2倍までの間となります。",
-    "rangeOne": "対象が1件のみのため、範囲は推定値の半分から2倍までとなります。",
-    "mix": "Prompt別の信頼度: 高 {high}件、中 {medium}件、低 {low}件。",
-    "sources": "情報源: DataForSEOのGoogle検索ボリューム（{month}）およびAI回答シェア{rate}%。",
-    "sourcesSnapshot": "情報源: 機会の質問の推定値（作成時の保持データ）。",
-    "sourcesGuess": "情報源: トラッキング中のPromptの推定値に基づくAnsvisorのAI。",
-    "sourcesUndated": "情報源: DataForSEOのGoogle検索ボリュームおよびAI回答シェア{rate}%。",
-    "confidence": "信頼度: {level} · 更新日: {date}",
-    "confidenceSuggested": "信頼度: {level} · 提案日: {date}",
-    "confidenceUndated": "信頼度: {level}",
-    "stale": "6か月以上前に取得されたため、信頼度を1段階下げています。最新の推定値を取得するには検索ボリュームを更新してください。",
-    "lowNote": "低信頼度: グレーで表示され、単独で順位付けに使用されることはありません。",
-    "lowNoteSnapshot": "低信頼度: 過去の推定値です（グレーで表示）。",
-    "lowNoteGuess": "低信頼度: AIによる推測値です（グレーで表示）。",
-    "measuredNote": "可視性やSearch Consoleのクリック数などの実測値には、このバッジは表示されません。",
-    "level": {
-      "high": "高",
-      "medium": "中",
-      "low": "低"
-    },
-    "badge": "推定",
-    "badgeLow": "推定 · 低信頼度",
-    "badgeLabel": "推定、信頼度: {level}（算出方法）",
-    "label": "月間{range}、推定、信頼度: {level}",
-    "perMonth": "/月"
   },
   "promptDemand": {
     "title": "需要 · 実際に検索されていますか？",

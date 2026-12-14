@@ -6,6 +6,8 @@
       "route": "/dashboard/action-center/actions",
       "keywords": [
         "actions",
+        "affected demand",
+        "demand column",
         "filters stay in view",
         "scroll the list",
         "went live",
@@ -106,7 +108,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-12-13",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -194,7 +196,7 @@
         },
         {
           "heading": "Inside an action",
-          "text": "An open action's tabs:\n\n- **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.\n- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's demand.\n- **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.\n- **Signals**: the evidence. Click one to open it on the Signals tab.\n- **History**: every change, from status and assignee changes to tasks updated or sent.\n\nThe title's count, **Why this action?**, the **Goal**'s \"5 of 7 prompts\" and the AI searches a month all count the same prompts as the **Affected** tab, so the monthly searches are the sum of its rows."
+          "text": "An open action's tabs:\n\n- **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.\n- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's **Demand** level, **High**, **Medium** or **Low**, as on **Tracked Prompts**.\n- **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.\n- **Signals**: the evidence. Click one to open it on the Signals tab.\n- **History**: every change, from status and assignee changes to tasks updated or sent.\n\nThe title's count, **Why this action?** and the **Goal**'s \"5 of 7 prompts\" all count the same prompts as the **Affected** tab. No action shows estimated AI searches."
         },
         {
           "heading": "A topic action's prompts and pages",
@@ -226,7 +228,7 @@
         },
         {
           "heading": "Export actions",
-          "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
+          "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history. Each affected prompt carries its **Demand** level."
         },
         {
           "heading": "Copy for Jira, Linear or Notion",
@@ -832,7 +834,7 @@
         "playbook"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -840,7 +842,7 @@
         },
         {
           "heading": "What to do for your kind of site",
-          "text": "When an action asks for new content for prompts or a topic, Ansvisor reads what those prompts ask and picks the page to write. Overview then starts with **What to do for an online store** (or a SaaS, an app, a travel brand) and the page, such as **Write a comparison page**, with why: how many of the prompts ask for it and their share of the estimated AI searches. A page qualifies when at least 15% of the searches ask for it.\n\n**Also worth doing here** lists up to two more pages the same prompts ask for. When the prompts' search intents aren't known yet, nothing is picked.\n\n**Start now** sits under it and writes that kind of page."
+          "text": "When an action asks for new content for prompts or a topic, Ansvisor reads what those prompts ask and picks the page to write. Overview then starts with **What to do for an online store** (or a SaaS, an app, a travel brand) and the page, such as **Write a comparison page**, with why: how many of the prompts ask for it. Ansvisor weighs each prompt by how much it is searched, and a page qualifies when at least 15% of those searches ask for it.\n\n**Also worth doing here** lists up to two more pages the same prompts ask for, with how many of them ask. When the prompts' search intents aren't known yet, nothing is picked.\n\n**Start now** sits under it and writes that kind of page."
         },
         {
           "heading": "A store's category page or buying guide",
@@ -5474,9 +5476,9 @@
         "estimate",
         "confidence",
         "volume range",
-        "estimate badge",
+        "demand level",
+        "why no ai search volume",
         "head terms",
-        "opportunity volume",
         "ai adoption rate"
       ],
       "synonyms": [
@@ -5490,7 +5492,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. The Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts**, a prompt's own page, **Prompt Suggestions**, Visibility's **Opportunities**, content opportunities and Site Audit show no estimate. **Tracked Prompts** shows a **Demand** level instead: **High**, **Medium** or **Low**."
+          "text": "AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages show none. **Tracked Prompts**, the Action Center's **Affected** tab and Site Audit show a **Demand** level instead: **High**, **Medium** or **Low**. Ansvisor still estimates AI searches behind the scenes, to rank prompts, suggestions, opportunities and actions. This article explains how."
         },
         {
           "heading": "How it's estimated",
@@ -5505,20 +5507,8 @@
           "text": "- **High**: at least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other.\n- **Medium**: at least 2 have data, within 15× of each other.\n- **Low**: anything else, including an estimate of 0.\n\nVolumes fetched over six months ago count one level less until the nightly analysis reads them again."
         },
         {
-          "heading": "Low-confidence estimates",
-          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own."
-        },
-        {
-          "heading": "Read a range",
-          "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nRanges under a million are written in full, such as 1,600–6,200.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
-        },
-        {
-          "heading": "Totals and AI guesses",
-          "text": "Some estimates are built differently, and their note says so:\n\n- **Totals** (the Action Center's affected prompts): the sum of the lows to the sum of the highs. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.\n- **An AI's guess** (the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches."
-        },
-        {
-          "heading": "Compare prompts by their ranges",
-          "text": "Read volumes as ranges: compare prompts by their confidence as well as their size, and prefer high-confidence estimates when you decide what to work on first."
+          "heading": "From the estimate to a Demand level",
+          "text": "A prompt's level comes first from its measured demand: Search Console, Google Trends, People Also Ask and YouTube, on the prompt's own page. Without it, Ansvisor ranks the brand's active prompts by their estimates: the top third is **High**, the middle third **Medium**, the rest **Low**, and equal estimates get the same level. A prompt with no estimate yet shows **Not enough data**.\n\nSite Audit's suggestions aren't tracked yet, so each is ranked among the suggestions shown there instead.\n\nA low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them."
         }
       ]
     },

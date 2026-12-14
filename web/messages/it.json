@@ -2922,10 +2922,6 @@
         "sentToContent": "Inviato a Contenuti",
         "sentToWebhook": "Inviato al webhook",
         "item": "Elemento",
-        "volume": "Volume",
-        "volumeType": "Tipo di volume",
-        "volumeConfidence": "Affidabilità del volume",
-        "estimatedVolume": "{volume} (stima, affidabilità {confidence})",
         "lostPage": "Pagina persa",
         "citedInstead": "Citato al suo posto",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "Prima rilevazione",
         "lastDetected": "Ultima rilevazione",
         "date": "Data",
-        "event": "Evento"
+        "event": "Evento",
+        "demand": "Domanda",
+        "demandValue": "Domanda: {level}"
       },
       "drawer": {
         "actionId": "ID azione",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# pagina} other {# pagine}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Perso su",
           "platforms": "Piattaforme",
           "lostPage": "La tua pagina persa",
@@ -3003,7 +3000,8 @@
           "competitors": "Competitor",
           "topics": "Argomenti",
           "more": "Mostrati {shown} di {total}",
-          "empty": "Nessun elemento registrato da mostrare per questa azione."
+          "empty": "Nessun elemento registrato da mostrare per questa azione.",
+          "demand": "Domanda"
         },
         "targets": {
           "title": "Prompt e pagine",
@@ -3037,8 +3035,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompt in {label}",
-            "inTopic": " in {topic}",
-            "volume": " (circa {volume} ricerche IA al mese)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompt}}",
@@ -3449,8 +3446,7 @@
           "plan": "Piano",
           "planNew": "Scrivi nuovi contenuti: nessuno dei tuoi prompt monitorava questo argomento al momento dell'invio",
           "planExpand": "Espandi i contenuti correlati: i tuoi prompt monitoravano questo argomento al momento dell'invio",
-          "demand": "Prompt suggeriti al momento dell'invio",
-          "demandValue": "{count, plural, one {# prompt} other {# prompt}} · <range></range>"
+          "suggested": "Prompt suggeriti al momento dell'invio"
         },
         "contentDraft": {
           "source": "Origine",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "L'argomento riguarda la tua categoria {category}, con {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}} e nessuna pagina ancora pubblicata. Una guida all'acquisto sul tema risponde alle domande e rimanda ai più venduti della categoria.",
         "categoryReason": "L'argomento riguarda la categoria {category}, la cui pagina {page} è online con {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}}. Ottimizzala per le domande sull'argomento; i suoi bestseller sono selezionati per il percorso di acquisto.",
-        "reason": "{prompts, number} su {of, plural, one {# prompt} other {# prompt}} {play, select, comparison {chiedono di confrontare le opzioni} best_of {chiedono le migliori opzioni} guide {chiedono come fare qualcosa o risolvere un problema} definition {chiedono cosa sia qualcosa} other {chiedono questo}}: {share, number, percent} delle loro ricerche IA stimate.",
+        "reason": "{prompts, number} su {of, plural, one {# prompt} other {# prompt}} {play, select, comparison {chiedono di confrontare le opzioni} best_of {chiedono le migliori opzioni} guide {chiedono come fare qualcosa o risolvere un problema} definition {chiedono cosa sia qualcosa} other {chiedono questo}}.",
         "also": "Vale la pena fare anche questo qui",
-        "alsoLine": "{name} · {share, number, percent} delle ricerche IA",
+        "alsoLine": "{name} · {prompts, number} su {of, plural, one {# prompt} other {# prompt}}",
         "alsoGuideLine": "{name} accanto a {page}: nessuna delle tue pagine guida ancora gli acquirenti verso la categoria {category}. Collegala a quella pagina e ai bestseller della categoria."
       },
       "newAction": {
@@ -4387,9 +4383,9 @@
         "goal": "Passa in testa nel topic o colma gran parte del divario."
       },
       "topic_opportunity": {
-        "title": "Acquisisci {demand}/mese della domanda IA stimata in {topic}",
+        "title": "Acquisisci la domanda IA in {topic}",
         "titleGeneric": "Acquisisci la domanda IA in un topic",
-        "description": "Inviato da Visibilità: prompt suggeriti per uno dei tuoi topic, con la relativa domanda IA mensile sottostante.",
+        "description": "Inviato da Visibilità: prompt suggeriti per uno dei tuoi topic.",
         "goal": "Fai entrare il brand nelle risposte dell'IA per i prompt suggeriti del topic."
       },
       "mention_review": {
@@ -19267,43 +19263,6 @@
       "estQueries": "Query stim.:",
       "share": "Quota:"
     }
-  },
-  "volumeEstimate": {
-    "title": "Come stimiamo il volume di ricerca IA",
-    "method": "La mediana delle ricerche mensili su Google per le parole chiave correlate a questo prompt × la quota di ricerche su Google che ora riceve una risposta IA ({rate}%).",
-    "methodTotal": "La somma delle {count, plural, one {stime di # prompt} other {stime di # prompt}}. Ciascuna corrisponde alla mediana delle ricerche mensili su Google per le parole chiave correlate × la quota di ricerche su Google che ora riceve una risposta IA ({rate}%).",
-    "methodKeyword": "Le ricerche mensili su Google per questa parola chiave × la quota di ricerche su Google che ora riceve una risposta IA ({rate}%). Il volume su Google è misurato; la quota IA è una stima, pertanto l'intervallo è del ±25%.",
-    "methodGuess": "La stima generata da un'IA per un prompt che non monitori ancora, parametrata sulle stime dei prompt che monitori. Monitora il prompt per ottenerne una basata sulle ricerche su Google delle sue parole chiave.",
-    "methodSnapshot": "La stima della domanda di questa opportunità al momento della creazione. Non è stato possibile leggere la stima attuale, pertanto questa potrebbe non essere aggiornata.",
-    "methodGuessTotal": "La somma delle stime generate da un'IA per i prompt suggeriti che non monitori ancora, ciascuna parametrata sulle stime dei prompt monitorati. Monitorali per ottenere stime basate sulle ricerche su Google delle relative parole chiave.",
-    "methodAverage": "La media delle {count, plural, one {stime di # prompt} other {stime di # prompt}}. Ciascuna corrisponde alla mediana delle ricerche mensili su Google per le relative parole chiave × la quota di ricerche Google che ora ricevono una risposta da un'IA ({rate}%).",
-    "keywords": "{measured} su {keywords} parole chiave correlate presentano dati di ricerca Google.",
-    "noKeywords": "Nessuna delle relative parole chiave dispone ancora di dati di ricerca Google.",
-    "rangeSpread": "L'intervallo rappresenta la quota IA della metà centrale di essi, compresa tra la metà e il doppio della stima.",
-    "rangeOne": "Con un solo elemento di riferimento, l'intervallo è compreso tra la metà e il doppio della stima.",
-    "mix": "Affidabilità per prompt: {high} alta, {medium} media, {low} bassa.",
-    "sources": "Fonti: volume di ricerca Google da DataForSEO ({month}) e una quota di risposte IA del {rate}%.",
-    "sourcesSnapshot": "Fonte: la stima della domanda dell'opportunità, conservata al momento della creazione.",
-    "sourcesGuess": "Fonte: l'IA di Ansvisor, ricavata dalle stime dei prompt monitorati.",
-    "sourcesUndated": "Fonti: volume di ricerca Google da DataForSEO e una quota di risposte IA del {rate}%.",
-    "confidence": "Affidabilità: {level} · aggiornata il {date}",
-    "confidenceSuggested": "Affidabilità: {level} · suggerita il {date}",
-    "confidenceUndated": "Affidabilità: {level}",
-    "stale": "Recuperata oltre sei mesi fa, quindi con un livello di sicurezza in meno. Aggiorna i volumi per ottenere una stima più recente.",
-    "lowNote": "Affidabilità bassa: mostrata in grigio e non utilizzata per il posizionamento da sola.",
-    "lowNoteSnapshot": "Affidabilità bassa: una stima precedente, mostrata in grigio.",
-    "lowNoteGuess": "Affidabilità bassa: una stima dell'IA, mostrata in grigio.",
-    "measuredNote": "I valori misurati, come la visibilità o i clic di Google Search Console, non mostrano mai questo badge.",
-    "level": {
-      "high": "Alta",
-      "medium": "Media",
-      "low": "Bassa"
-    },
-    "badge": "Stima",
-    "badgeLow": "Stima · affidabilità bassa",
-    "badgeLabel": "Stima, affidabilità {level}: come viene calcolata",
-    "label": "{range} al mese, stimato, affidabilità {level}",
-    "perMonth": "/mese"
   },
   "promptDemand": {
     "title": "Domanda · viene cercato davvero?",

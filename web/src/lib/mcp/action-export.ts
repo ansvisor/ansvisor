@@ -9,7 +9,7 @@ import { SIGNAL_ROW_COLUMNS, mapSignalRows, type SignalRow } from '@/lib/signals
 import { readPromptPlaces } from '@/lib/signals/prompt-places';
 import { OPEN_SIGNAL_STATUSES, type SignalStatus } from '@/lib/signals/registry';
 import { UNCOUNTED_TASK_STATUSES } from '@/lib/action-center/registry';
-import { affectedOf, affectedSignals, demandPromptIds } from '@/lib/action-center/affected';
+import { affectedOf, affectedPromptIds, affectedSignals } from '@/lib/action-center/affected';
 import {
   currentTaskParams,
   readEntityCounts,
@@ -17,7 +17,7 @@ import {
   withEntityCounts,
 } from '@/lib/action-center/entity-counts';
 import { actionStory } from '@/lib/action-center/story';
-import { readPromptDemand } from '@/lib/action-center/prompt-demand';
+import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
 import { actionCsv, actionExportFileName, actionMarkdown } from '@/lib/action-center/export';
 import {
   EXPORT_NAMESPACES,
@@ -295,22 +295,21 @@ export async function exportActionFor(
   // demand, and the Why and Goal in the action's own terms (AC-003).
   const evidence = affectedSignals(detail.signals, action.id);
   const affected = affectedOf(evidence, action.payload ?? {}, kept);
-  // The rows' prompts and those the Why names from the signals, as in the drawer.
-  const promptIds = demandPromptIds(affected, evidence, action.payload ?? {});
-  // Best effort, as in the drawer: without it the Volume column is left out.
-  const volumes = promptIds.length
-    ? await readPromptDemand(supabaseAdmin, brandId, promptIds).catch(() => null)
+  // The rows' Demand levels, as in the drawer. Best effort: without them
+  // the column is empty. The brand is the caller's organization's, checked above.
+  const promptIds = affectedPromptIds(affected);
+  const demand = promptIds.length
+    ? await readPromptDemandLevels(supabaseAdmin, brandId, promptIds).catch(() => null)
     : null;
   const t = translators();
   const format_ = createFormatter({ locale: 'en', timeZone: 'UTC' });
   const story = actionStory(
     {
       signals: evidence,
-      volumes,
       createdAt: action.createdAt,
       dueDate: action.dueDate,
       payload: action.payload ?? {},
-      // As in the drawer: the counts, goal and demand match the Affected rows.
+      // As in the drawer: the counts and goal match the Affected rows.
       affected,
     },
     t.story,
@@ -325,7 +324,7 @@ export async function exportActionFor(
       action,
       detail,
       affected,
-      volumes,
+      demand,
       story,
       sentFrom,
       origin: appOrigin(),

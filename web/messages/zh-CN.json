@@ -2922,10 +2922,6 @@
         "sentToContent": "已发送至内容",
         "sentToWebhook": "已发送至 Webhook",
         "item": "项目",
-        "volume": "搜索量",
-        "volumeType": "搜索量类型",
-        "volumeConfidence": "搜索量置信度",
-        "estimatedVolume": "{volume}（预估，{confidence}置信度）",
         "lostPage": "丢失页面",
         "citedInstead": "替代引用",
         "affectedPrompt": "Prompt",
@@ -2941,7 +2937,9 @@
         "firstDetected": "首次检测到",
         "lastDetected": "上次检测到",
         "date": "日期",
-        "event": "事件"
+        "event": "事件",
+        "demand": "需求",
+        "demandValue": "需求：{level}"
       },
       "drawer": {
         "actionId": "操作 ID",
@@ -2985,7 +2983,6 @@
           "prompts": "{count, plural, other {# 个 Prompt}}",
           "pages": "{count, plural, other {# 个页面}}",
           "prompt": "Prompt",
-          "volume": "搜索量",
           "lostOn": "丢失于",
           "platforms": "平台",
           "lostPage": "您丢失的页面",
@@ -3003,7 +3000,8 @@
           "competitors": "竞争对手",
           "topics": "主题",
           "more": "显示 {shown} / {total}",
-          "empty": "此操作暂无记录可列出。"
+          "empty": "此操作暂无记录可列出。",
+          "demand": "需求"
         },
         "targets": {
           "title": "Prompt 与页面",
@@ -3037,8 +3035,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} 中的 Prompt",
-            "inTopic": "在 {topic} 中",
-            "volume": "（预估每月 {volume} 次 AI 搜索）"
+            "inTopic": "在 {topic} 中"
           },
           "noun": {
             "prompts": "{count, plural, other {Prompt}}",
@@ -3449,8 +3446,7 @@
           "plan": "方案",
           "planNew": "撰写新内容：发送时没有任何 Prompt 跟踪此主题",
           "planExpand": "扩充覆盖内容：发送时已有 Prompt 跟踪此主题",
-          "demand": "发送时的建议 Prompt",
-          "demandValue": "{count, plural, other {# 个 Prompt}} · <range></range>"
+          "suggested": "发送时的建议 Prompt"
         },
         "contentDraft": {
           "source": "来源",
@@ -3638,9 +3634,9 @@
         },
         "buyingGuideReason": "该主题与您的“{category}”类目相关，当前有 {inStock, plural, other {# 件在售商品}}，且尚无已发布页面。为该主题撰写选购指南可以解答相关疑问，并链接到该类目的畅销商品。",
         "categoryReason": "该主题与您的“{category}”类目相关，对应页面 {page} 已发布，且有 {inStock, plural, other {# 件在售商品}}。针对该主题的问题进行优化；其畅销商品已入选购物路径。",
-        "reason": "{of, plural, other {# 个 Prompt}} 中有 {prompts, number} 个 {play, select, comparison {请求对比方案} best_of {寻求最佳方案} guide {询问操作方法或解决方案} definition {询问某物的定义} other {提出此类需求}}：占其预估 AI 搜索量的 {share, number, percent}。",
+        "reason": "{of, plural, other {# 个 Prompt}} 中有 {prompts, number} 个 {play, select, comparison {请求对比方案} best_of {寻求最佳方案} guide {询问操作方法或解决方案} definition {询问某物的定义} other {提出此类需求}}。",
         "also": "此处也建议执行",
-        "alsoLine": "{name} · 占 AI 搜索量的 {share, number, percent}",
+        "alsoLine": "{name} · {of, plural, other {# 个 Prompt}} 中有 {prompts, number} 个",
         "alsoGuideLine": "{name}（配合 {page}）：您目前尚无引导买家前往“{category}”类目的页面。建议将其链接至该页面及该类目的畅销商品。"
       },
       "newAction": {
@@ -4335,9 +4331,9 @@
         "goal": "在该主题中取得领先，或大幅缩小差距。"
       },
       "topic_opportunity": {
-        "title": "在“{topic}”中获取每月预估 {demand} 的 AI 需求",
+        "title": "获取“{topic}”中的 AI 需求",
         "titleGeneric": "获取某个主题中的 AI 需求",
-        "description": "来自“可见度”：为您关注的某个主题推荐的 Prompt 及其背后的月度 AI 需求。",
+        "description": "来自“可见度”：为您关注的某个主题推荐的 Prompt。",
         "goal": "让品牌出现在该主题推荐 Prompt 的 AI 回答中。"
       },
       "mention_review": {
@@ -19206,43 +19202,6 @@
       "estQueries": "预估查询量：",
       "share": "占比："
     }
-  },
-  "volumeEstimate": {
-    "title": "我们如何估算 AI 搜索量",
-    "method": "该 Prompt 相关关键词的月度 Google 搜索量中位数 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。",
-    "methodTotal": "{count, plural, other {# 个 Prompt 估算值}}的总和。每个估算值均为其相关关键词的月度 Google 搜索量中位数 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。",
-    "methodKeyword": "该关键词的月度 Google 搜索量 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。其 Google 搜索量为实测值；AI 比例为估算值，因此范围为 ±25%。",
-    "methodGuess": "AI 对您尚未跟踪的 Prompt 的估算值，已根据您已跟踪 Prompt 的估算值进行校准。跟踪该 Prompt 即可根据其关键词的 Google 搜索量获取估算值。",
-    "methodSnapshot": "该机会对应问题在生成时的估算值。由于无法读取其当前估算值，该数值可能已过时。",
-    "methodGuessTotal": "AI 对您尚未跟踪的推荐 Prompt 的估算值总和，每个均已根据您已跟踪 Prompt 的估算值进行校准。跟踪它们即可根据其关键词的 Google 搜索量获取估算值。",
-    "methodAverage": "{count, plural, other {# 个 Prompt 估算值}}的平均值。每个估算值均为其相关关键词的月度 Google 搜索量中位数 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。",
-    "keywords": "{keywords} 个相关关键词中有 {measured} 个具有 Google 搜索数据。",
-    "noKeywords": "其相关关键词目前均无 Google 搜索数据。",
-    "rangeSpread": "该范围是其中间一半数据的 AI 比例，在估算值的 0.5 倍到 2 倍之间。",
-    "rangeOne": "仅有一条参考数据，范围为估算值的 0.5 倍到 2 倍。",
-    "mix": "按 Prompt 划分的置信度：高 {high} 个，中 {medium} 个，低 {low} 个。",
-    "sources": "数据来源：来自 DataForSEO 的 Google 搜索量（{month}）及 {rate}% 的 AI 回答比例。",
-    "sourcesSnapshot": "数据来源：生成该机会时保留的问题估算值。",
-    "sourcesGuess": "数据来源：Ansvisor 的 AI，根据您已跟踪 Prompt 的估算值生成。",
-    "sourcesUndated": "数据来源：来自 DataForSEO 的 Google 搜索量及 {rate}% 的 AI 回答比例。",
-    "confidence": "置信度：{level} · 更新于 {date}",
-    "confidenceSuggested": "置信度：{level} · 推荐于 {date}",
-    "confidenceUndated": "置信度：{level}",
-    "stale": "获取于 6 个月前，因此置信度降低一级。请刷新搜索量以获取更新的估算值。",
-    "lowNote": "低置信度：显示为灰色，且不单独用于排序。",
-    "lowNoteSnapshot": "低置信度：旧的估算值，显示为灰色。",
-    "lowNoteGuess": "低置信度：AI 预估值，显示为灰色。",
-    "measuredNote": "实测数值（例如您的可见度或 Search Console 点击次数）绝不会带有此徽标。",
-    "level": {
-      "high": "高",
-      "medium": "中",
-      "low": "低"
-    },
-    "badge": "预估",
-    "badgeLow": "预估 · 置信度低",
-    "badgeLabel": "预估，{level}置信度：构建方式",
-    "label": "每月 {range}，预估，{level}置信度",
-    "perMonth": "/月"
   },
   "promptDemand": {
     "title": "需求 · 是否真有人这样提问？",

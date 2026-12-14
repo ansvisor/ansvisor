@@ -115,10 +115,8 @@ const texts: ExportTexts = {
     {
       entity: 'Prompt',
       label: 'Which tools track AI search?',
-      volume: '18,000–32,000',
-      volumeType: 'estimate',
-      volumeConfidence: 'medium',
-      volumeConfidenceLabel: 'Medium',
+      demand: 'high',
+      demandLabel: 'High',
       platforms: ['ChatGPT', 'Gemini'],
       lostPages: ['https://acme.example/blog/best-tools'],
       citedInstead: ['https://profound.com/features'],
@@ -209,7 +207,7 @@ describe('actionMarkdown', () => {
         'link: https://app.example/dashboard/action-center/actions?action=a1',
         '',
         '## affectedHeading(1)',
-        '- Which tools track AI search? · estimatedVolume(18,000–32,000,Medium) · ChatGPT, Gemini · lostPage: https://acme.example/blog/best-tools · citedInstead: https://profound.com/features',
+        '- Which tools track AI search? · demandValue(High) · ChatGPT, Gemini · lostPage: https://acme.example/blog/best-tools · citedInstead: https://profound.com/features',
         '',
         '## tasksHeading(2)',
         '1. Add a 2026 comparison table to /blog/best-tools (Completed)',
@@ -356,8 +354,11 @@ describe('actionCsv', () => {
       'signal,AC-52',
     ]);
     expect(rows[0]).toContain(
-      '"18,000–32,000",estimate,medium,https://acme.example/blog/best-tools,https://profound.com/features,ChatGPT; Gemini',
+      'high,https://acme.example/blog/best-tools,https://profound.com/features,ChatGPT; Gemini',
     );
+    // A Demand level, not estimated AI searches (owner, 2026-12-14).
+    expect(head).toContain(',impact,demand,lost_pages,');
+    expect(head).not.toContain('volume');
     // A cell a spreadsheet would run as a formula is kept as text.
     expect(rows[2]).toContain(`"'=HYPERLINK(""x"")"`);
     expect(rows[3]).toContain('Citation · Lost,Which tools track AI search?');
@@ -427,12 +428,10 @@ describe('actionWorkbook', () => {
       { value: 'Platforms at send time', fontWeight: 'bold' },
       'Gemini · No runs; ChatGPT · Not cited',
     ]);
-    expect(sheets[1].data[1].slice(0, 6)).toEqual([
+    expect(sheets[1].data[1].slice(0, 4)).toEqual([
       'Prompt',
       'Which tools track AI search?',
-      '18,000–32,000',
-      'estimate',
-      'Medium',
+      'High',
       'ChatGPT, Gemini',
     ]);
     expect(sheets[2].data[0][1]).toEqual({ value: 'task', fontWeight: 'bold' });
@@ -479,6 +478,9 @@ describe('the Excel file', () => {
       'Skipped: Done by hand',
     ]);
     expect(sheets[3].data[1][6]).toBe('ChatGPT, Gemini');
+    // The affected prompt's Demand level, in its own column.
+    expect(sheets[1].data[0].slice(0, 4)).toEqual(['type', 'item', 'demand', 'platforms']);
+    expect(sheets[1].data[1][2]).toBe('High');
   });
 });
 

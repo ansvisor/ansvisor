@@ -31,8 +31,8 @@ import {
   affectedSummary,
   type KeptEntity,
 } from '@/lib/action-center/affected';
-import { readPromptDemand } from '@/lib/action-center/prompt-demand';
-import type { VolumeEstimate } from '@/lib/volume-estimate';
+import { readPromptDemandLevels } from '@/lib/action-center/prompt-demand';
+import type { DemandLevel } from '@/lib/prompt-demand';
 import { readAssignees } from '@/lib/action-center/assignees';
 import {
   currentTaskParams,
@@ -1017,16 +1017,16 @@ export async function deleteTask(brandId: string, actionId: string, taskId: stri
 }
 
 /**
- * The estimated monthly AI searches of these prompts, for the Affected tab's
- * Volume column (AC-003); see readPromptDemand.
+ * These prompts' Demand levels, for the Affected tab's Demand column (AC-003)
+ * and the action's exports; see readPromptDemandLevels.
  */
 export async function getPromptDemand(
   brandId: string,
   promptIds: string[],
-): Promise<Record<string, VolumeEstimate>> {
+): Promise<Record<string, DemandLevel>> {
   if (promptIds.length === 0) return {};
   const supabase = await createClient();
-  return Object.fromEntries(await readPromptDemand(supabase, brandId, promptIds));
+  return Object.fromEntries(await readPromptDemandLevels(supabase, brandId, promptIds));
 }
 
 /** Action ids per request, and signal rows per page, for the list's export. */

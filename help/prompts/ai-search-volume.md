@@ -1,7 +1,7 @@
 ---
 title: How estimated AI search volume works
 route: /dashboard/prompts/tracked
-keywords: [ai search volume, estimate, confidence, volume range, estimate badge, head terms, opportunity volume, ai adoption rate]
+keywords: [ai search volume, estimate, confidence, volume range, demand level, why no ai search volume, head terms, ai adoption rate]
 synonyms: [how many people ask, monthly AI searches, AI volume, est. ai volume]
 plan: all
 updated: 2026-12-14
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. The Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts**, a prompt's own page, **Prompt Suggestions**, Visibility's **Opportunities**, content opportunities and Site Audit show no estimate. **Tracked Prompts** shows a **Demand** level instead: **High**, **Medium** or **Low**.
+AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages show none. **Tracked Prompts**, the Action Center's **Affected** tab and Site Audit show a **Demand** level instead: **High**, **Medium** or **Low**. Ansvisor still estimates AI searches behind the scenes, to rank prompts, suggestions, opportunities and actions. This article explains how.
 
 ## How it's estimated
 
@@ -31,25 +31,10 @@ The range is the AI share of the middle half of the keywords, kept within half t
 
 Volumes fetched over six months ago count one level less until the nightly analysis reads them again.
 
-## Low-confidence estimates
+## From the estimate to a Demand level
 
-A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own.
+A prompt's level comes first from its measured demand: Search Console, Google Trends, People Also Ask and YouTube, on the prompt's own page. Without it, Ansvisor ranks the brand's active prompts by their estimates: the top third is **High**, the middle third **Medium**, the rest **Low**, and equal estimates get the same level. A prompt with no estimate yet shows **Not enough data**.
 
-## Read a range
+Site Audit's suggestions aren't tracked yet, so each is ranked among the suggestions shown there instead.
 
-Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.
-
-Ranges under a million are written in full, such as 1,600–6,200.
-
-Measured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated.
-
-## Totals and AI guesses
-
-Some estimates are built differently, and their note says so:
-
-- **Totals** (the Action Center's affected prompts): the sum of the lows to the sum of the highs. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.
-- **An AI's guess** (the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches.
-
-## Compare prompts by their ranges
-
-Read volumes as ranges: compare prompts by their confidence as well as their size, and prefer high-confidence estimates when you decide what to work on first.
+A low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them.

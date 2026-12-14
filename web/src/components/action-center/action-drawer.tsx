@@ -70,7 +70,7 @@ import {
   type ActionTask,
 } from '@/lib/actions/action-center';
 import type { TeamMember } from '@/lib/actions/team';
-import type { VolumeEstimate } from '@/lib/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
 import { DismissReasonDialog } from './dismiss-reason-dialog';
 import {
   ACTION_STATUSES,
@@ -109,7 +109,7 @@ import { AffectedTab } from './affected-tab';
 import { TopicTargetsSummary, useActionTargets } from './topic-targets';
 import { ProofCard } from './proof-card';
 import { affectedCounts, affectedTotal, type Affected } from '@/lib/action-center/affected';
-import { useActionStory } from './use-action-story';
+import { useActionStory, useAffectedDemand } from './use-action-story';
 import { goalDatePassed, type ActionStory } from '@/lib/action-center/story';
 import { ImproveContext } from './improve-context';
 import { TopicGapContext } from './topic-gap-context';
@@ -336,12 +336,14 @@ export function ActionDrawer({
   // A topic action's prompts per topic, their visibility and pages (AC maturity PR 1).
   const targets = useActionTargets(brandId, action);
 
-  const { affected, volumes, story, ready } = useActionStory(
-    brandId,
-    action,
-    detail?.signals ?? null,
-    detail?.entities ?? null,
-  );
+  const {
+    affected,
+    story,
+    ready: storyReady,
+  } = useActionStory(action, detail?.signals ?? null, detail?.entities ?? null);
+  // Each affected prompt's Demand level; the exports wait for it.
+  const { demand, read: demandRead } = useAffectedDemand(brandId, affected);
+  const ready = storyReady && demandRead;
 
   if (!action) return null;
   const texts = actionTexts(shownAction(action), tTexts);
@@ -725,7 +727,7 @@ export function ActionDrawer({
               title={texts.title}
               detail={ready ? detail : null}
               affected={affected}
-              volumes={volumes}
+              demand={demand}
               story={story}
             />
           </div>
@@ -1176,7 +1178,7 @@ export function ActionDrawer({
                 ) : null}
               </>
             ) : tab === 'affected' && affected ? (
-              <AffectedTab affected={affected} volumes={volumes} targets={targets} />
+              <AffectedTab affected={affected} demand={demand} targets={targets} />
             ) : tab === 'tasks' && !tasksBeside ? (
               tasksSection(detail)
             ) : tab === 'signals' ? (
@@ -1598,14 +1600,14 @@ function ActionMoreMenu({
   title,
   detail,
   affected,
-  volumes,
+  demand,
   story,
 }: {
   action: ActionItem;
   title: string;
   detail: ActionDetail | null;
   affected: Affected | null;
-  volumes: Map<string, VolumeEstimate> | null;
+  demand: Map<string, DemandLevel> | null;
   story: ActionStory | null;
 }) {
   const t = useTranslations('actionCenter.actionsPage');
@@ -1617,7 +1619,7 @@ function ActionMoreMenu({
   const [picking, setPicking] = useState(false);
   const pick = useCallback(() => setPicking(true), []);
   const anchor = useRef<HTMLButtonElement>(null);
-  const exports = useActionExport({ action, detail, affected, volumes, story });
+  const exports = useActionExport({ action, detail, affected, demand, story });
   const previous = previousActionCode(action);
 
   return (
