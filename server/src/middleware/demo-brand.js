@@ -27,6 +27,10 @@ import logger from '../lib/logger.js';
  *
  * A row the request names that isn't found (or an id of the wrong shape) is
  * left to the route, which answers 400 or 404 itself.
+ *
+ * A brand Ansvisor staff stopped (brands.staff_stopped_at, 00624) is refused
+ * on the same routes, with 403 brand_stopped: nothing new runs or changes for
+ * it until staff start it again. Its data stays readable.
  */
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -38,6 +42,16 @@ export const DEMO_BRAND = {
   code: 'demo_brand',
   message:
     'This is the demo brand, with sample data to explore. Choose a plan to do this for your own brand.',
+};
+
+/** The answer to a write or a cost on a brand Ansvisor staff stopped (00624). */
+export const BRAND_STOPPED = {
+  success: false,
+  error: 'brand_stopped',
+  code: 'brand_stopped',
+  message:
+    'Ansvisor stopped this brand, so nothing new can run or change for it here. Its data ' +
+    'stays readable. Contact Ansvisor to start it again.',
 };
 
 // ─── Where a request names its brand ────────────────────────────────────────
@@ -513,6 +527,24 @@ export async function isDemoBrand(brandIds) {
   return (data ?? []).some((brand) => brand.is_demo);
 }
 
+/**
+ * Whether any of `brandIds` is a brand Ansvisor staff stopped (00624). Read
+ * every time, never remembered: staff start a brand again. Throws when the
+ * brands can't be read.
+ *
+ * @param {string|string[]} brandIds
+ * @returns {Promise<boolean>}
+ */
+export async function isStoppedBrand(brandIds) {
+  const ids = [...new Set(guids(brandIds))];
+  if (ids.length === 0) return false;
+  const { data, error } = await selectInChunks(ids, (chunk) =>
+    supabaseAdmin.from('brands').select('id').in('id', chunk).not('staff_stopped_at', 'is', null),
+  );
+  if (error) throw new Error(`brands read: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
 /** The brands of the rows of `table` whose ids are `ids`. */
 async function brandsOfRows(table, ids) {
   const owner = OWNERS[table] ?? BRAND_COLUMN;
@@ -571,8 +603,9 @@ export async function brandsNamedBy(req, { entry, match }) {
 
 /**
  * Express middleware: refuses a signed-in person's writes on a demo brand
- * with 402 demo_brand. Runs after decodeToken, before the plan's check, so
- * the demo brand's answer is the same with a plan or without one.
+ * with 402 demo_brand, and on a brand Ansvisor staff stopped with 403
+ * brand_stopped. Runs after decodeToken, before the plan's check, so the
+ * answer is the same with a plan or without one.
  */
 export async function refuseDemoBrandWrites(req, res, next) {
   if (READ_METHODS.has(req.method)) return next();
@@ -580,8 +613,9 @@ export async function refuseDemoBrandWrites(req, res, next) {
   if (!route?.guarded) return next();
   try {
     const brands = await brandsNamedBy(req, route);
-    if (brands.length > 0 && (await isDemoBrand(brands))) {
-      return res.status(402).json(DEMO_BRAND);
+    if (brands.length > 0) {
+      if (await isDemoBrand(brands)) return res.status(402).json(DEMO_BRAND);
+      if (await isStoppedBrand(brands)) return res.status(403).json(BRAND_STOPPED);
     }
     return next();
   } catch (err) {
