@@ -17475,7 +17475,6 @@
       "you": "Vous : {at, select, named {cité} none {non cité} other {#{at}}}{cited, select, true {, avec source} other {}}",
       "notMeasured": "Non mesuré",
       "searchesTip": "{google} recherches Google par mois",
-      "searchesTipAi": "{google} recherches Google par mois. Prompts IA, estimation : {ai} par mois",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

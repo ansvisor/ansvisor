@@ -17467,7 +17467,6 @@
       "you": "Você: {at, select, named {mencionado} none {não mencionado} other {#{at}}}{cited, select, true {, citado} other {}}",
       "notMeasured": "Não medido",
       "searchesTip": "{google} pesquisas no Google por mês",
-      "searchesTipAi": "{google} pesquisas no Google por mês. Prompts de IA, estimados: {ai} por mês",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

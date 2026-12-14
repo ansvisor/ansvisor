@@ -17456,7 +17456,6 @@
       "you": "Ty: {at, select, named {wymieniono} none {nie wymieniono} other {#{at}}}{cited, select, true {, zacytowano} other {}}",
       "notMeasured": "Niemierzone",
       "searchesTip": "{google} wyszukiwań w Google miesięcznie",
-      "searchesTipAi": "{google} wyszukiwań w Google miesięcznie. Szacowana liczba zapytań AI: {ai} miesięcznie",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

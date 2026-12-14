@@ -17447,7 +17447,6 @@
       "you": "أنت: {at, select, named {مذكور} none {غير مذكور} other {#{at}}}{cited, select, true {، تمت الإشارة كمصدر} other {}}",
       "notMeasured": "غير مقاس",
       "searchesTip": "{google} عملية بحث Google شهرياً",
-      "searchesTipAi": "{google} عملية بحث Google شهرياً. Prompts الذكاء الاصطناعي، تقديرياً: {ai} شهرياً",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

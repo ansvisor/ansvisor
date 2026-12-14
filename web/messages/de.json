@@ -17472,7 +17472,6 @@
       "you": "Sie: {at, select, named {genannt} none {nicht genannt} other {#{at}}}{cited, select, true {, zitiert} other {}}",
       "notMeasured": "Nicht gemessen",
       "searchesTip": "{google} Google-Suchanfragen pro Monat",
-      "searchesTipAi": "{google} Google-Suchanfragen pro Monat. KI-Prompts, geschätzt: {ai} pro Monat",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

@@ -83,7 +83,6 @@ const volume = (prompt_id, intent, total_google_volume, fetched_at = '2026-11-01
   prompt_id,
   intent,
   total_google_volume,
-  est_ai_volume: Math.round((total_google_volume ?? 0) * 0.45),
   fetched_at,
 });
 
@@ -157,11 +156,9 @@ describe('readStanding', () => {
     expect(notAnalysed).toBe(1);
     const [p1, p2, p5, p8] = rows;
     // Cited and level with Rival: we lead; the newest intent, the largest volume.
-    expect(p1).toMatchObject({
-      intent: 'best-top',
-      topic: { id: 't1', name: 'CRM' },
-      estAiVolume: 540,
-    });
+    expect(p1).toMatchObject({ intent: 'best-top', topic: { id: 't1', name: 'CRM' } });
+    // Google searches only: no AI prompts a month estimated from them.
+    expect(p1).not.toHaveProperty('estAiVolume');
     expect(p1.standing).toMatchObject({
       weCited: true,
       ourPosition: 2,

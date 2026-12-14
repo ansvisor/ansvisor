@@ -145,8 +145,6 @@ export interface AdsOpportunity {
   weCited: boolean;
   /** Google searches a month (total_google_volume); null when not measured. */
   volume: number | null;
-  /** AI prompts a month, estimated from it (est_ai_volume). */
-  estAiVolume: number | null;
   /** Where ads can show beside the prompt's answers. */
   adChannels: AdsChannel[];
   /** We pay on Google for it (matched search terms); null until a Google account is read. */

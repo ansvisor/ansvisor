@@ -82,7 +82,6 @@ const row = (promptId: string, decision: AdsDecision, over: Partial<AdsOpportuni
   weNamed: false,
   weCited: false,
   volume: 14_000,
-  estAiVolume: 6300,
   adChannels: ['chatgpt', 'google'] as AdsOpportunity['adChannels'],
   wePay: null,
   paid: null,
@@ -235,7 +234,7 @@ describe('AdsOpportunities', () => {
     expect(all('ads.overrideDecision')).toHaveLength(6);
   });
 
-  it('says what the Google searches estimate for AI on hover', async () => {
+  it('gives the exact Google searches on hover, and no AI estimate', async () => {
     await render();
     vi.useFakeTimers();
     const volume = rows()[0].querySelector('[data-slot="ads-searches"] span')!;
@@ -246,7 +245,7 @@ describe('AdsOpportunities', () => {
       vi.advanceTimersByTime(2000);
     });
     expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(
-      '14,000 Google searches a month. AI prompts, estimated: 6,300 a month',
+      '14,000 Google searches a month',
     );
   });
 
