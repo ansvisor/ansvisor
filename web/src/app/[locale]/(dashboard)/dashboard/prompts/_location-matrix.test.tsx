@@ -377,11 +377,18 @@ describe('a prompt with no answers yet, in the Table view', () => {
     region?: string,
     window: { to?: string } = {},
     awaiting = true,
+    trackedNow = false,
   ): Promise<{ shown: string; tip: string | null }> {
     await act(async () => {
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-          <LocationPending prompt={p} region={region} window={window} awaiting={awaiting} />
+          <LocationPending
+            prompt={p}
+            region={region}
+            window={window}
+            awaiting={awaiting}
+            trackedNow={trackedNow}
+          />
         </NextIntlClientProvider>,
       );
     });
@@ -418,6 +425,27 @@ describe('a prompt with no answers yet, in the Table view', () => {
       firstRun.run = null;
     }
     expect((await renderPending(prompt('p1', 'new prompt', ['US']))).shown).toBe('Within 24h');
+  });
+
+  it("says it's arriving while Track now asks it, even an older prompt that wasn't waiting", async () => {
+    const older = await renderPending(
+      prompt('p1', 'older prompt', ['US']),
+      undefined,
+      {},
+      false,
+      true,
+    );
+    expect(older.shown).toBe('Arriving now');
+    expect(older.tip).toBe('Track now is asking this now. Its results show here as they come in.');
+    // Paused stays paused.
+    const paused = await renderPending(
+      prompt('p1', 'paused prompt', ['US'], 'Coffee', { isActive: false }),
+      undefined,
+      {},
+      true,
+      true,
+    );
+    expect(paused.shown).toBe('Paused');
   });
 
   it('says when the prompt is paused', async () => {

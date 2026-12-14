@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [tracked prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-12-14
-last_checked: 2026-12-14
+updated: 2026-12-15
+last_checked: 2026-12-15
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -57,9 +57,9 @@ While prompts wait, a yellow banner says how many, and why; admins and managers 
 
 ## Track new prompts now
 
-A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the table fills in when it ends.
+A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears. During a new brand's first run, the line is hidden; the rows fill in as answers come in.
 
-The line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which counts the answers as they arrive, such as **New answers are arriving (3 of 40)**. Every Visibility tab counts them within a minute. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either.
+The line then says **Tracking N prompts now**. Their rows say **Arriving now** and fill in as answers come in, also after you refresh the page. **See answers** opens **Visibility**, which counts the answers as they arrive. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either.
 
 ## Once a day
 

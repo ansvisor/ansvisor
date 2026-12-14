@@ -43,6 +43,8 @@ import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
 
 /** The platforms the API models' answers are stored under (resolveModelPlatform). */
 const API_MODEL_PLATFORMS = new Set(['claude', 'gemini', 'chatgpt']);
+/** The same, as a PostgREST list for `.not('platform', 'in', …)`. */
+const API_MODEL_PLATFORM_LIST = `(${[...API_MODEL_PLATFORMS].join(',')})`;
 
 function resolveModelPlatform(model) {
   if (model.startsWith('claude-')) return 'claude';
@@ -281,7 +283,9 @@ export async function pollTrackingTask({ taskId, scraperId, legacy, meta }) {
  * `lane` is the run's place in a provider's submit queue (anakin-scraper.js
  * rateLimiter): its job id as `key`, and `priority` for the first run after a
  * sign-up or a payment.
- * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal }, lane?: { priority?: boolean, key?: string } }} opts
+ * `job.releaseSlot`, when given, is called once in webhook mode, when only
+ * the providers' answers are left to wait for (job-runner.js).
+ * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal, releaseSlot?: function }, lane?: { priority?: boolean, key?: string } }} opts
  */
 export async function processTrackingJob(opts) {
   // The answers this run claims (answer-claims.js), released however it ends.
@@ -566,6 +570,12 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   // 5. Shared counters & helper
   let insertedCount = 0;
   let completedTasks = 0;
+  // Webhook tasks the drain counts as done: those answered while it waits,
+  // and all of them once it ends. Apart from completedTasks because in
+  // webhook mode the API models run beside the drain (phase 2), and both
+  // report the run's progress from the same total.
+  let webhookDone = 0;
+  const doneSoFar = () => completedTasks + webhookDone;
 
   const firstRunRollups = progressiveRollups({
     brandId,
@@ -611,6 +621,97 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     return inserted;
   }
 
+  // 5b. Phase 2's tasks: the API models (OpenAI, Anthropic, Google), asked
+  // directly. Defined before phase 1 because in webhook mode they are asked
+  // while the platforms' answers come back (below), not after them.
+  const modelTasks = [];
+  for (const prompt of prompts) {
+    const modelsToRun = allowedModelsFor(prompt);
+
+    for (const modelName of modelsToRun) {
+      for (const region of modelLocations(prompt, modelName)) {
+        modelTasks.push({ prompt, modelName, region });
+      }
+    }
+  }
+
+  async function runModelTasks() {
+    if (modelTasks.length === 0) return;
+    logger.info({ count: modelTasks.length }, 'running ai model tasks concurrently');
+
+    await Promise.allSettled(
+      modelTasks.map(async ({ prompt, modelName, region }) => {
+        if (job) {
+          job.progress({
+            current: doneSoFar(),
+            total: totalTasks,
+            promptText: prompt.text.slice(0, 80),
+            model: modelName,
+            region,
+            platform: resolveModelPlatform(modelName),
+          });
+        }
+
+        try {
+          const aiResponse = await runPrompt(prompt.text, modelName, region);
+
+          const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+          const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
+          const sentimentResult =
+            unanalysed ??
+            (await analyzeSentimentAI(
+              aiResponse.text,
+              brandInfo.brandName,
+              brandInfo.domains,
+              brandInfo.aliases,
+            ));
+          // A failed analysis is saved neutral, and counted (sentiment-failures.js).
+          if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
+          const metrics = parseResponse(
+            aiResponse,
+            brandInfo,
+            sentimentResult.sentiment,
+            competitors,
+          );
+
+          await insertResult({
+            prompt_id: prompt.id,
+            brand_id: brandId,
+            platform: resolveModelPlatform(modelName),
+            response: aiResponse.text,
+            citations: aiResponse.citations,
+            mention_count: metrics.mentionCount,
+            citation_count: metrics.citationCount,
+            sentiment: metrics.sentiment,
+            visibility_score: metrics.visibilityScore,
+            model_used: aiResponse.model,
+            region,
+            competitor_mentions: metrics.competitorMentions,
+            mention_position: metrics.mentionPosition,
+            mentioned_entity_count: metrics.mentionedEntityCount,
+            // The searches the model ran, where its API gives them (OpenAI's web_search).
+            search_queries: Array.isArray(aiResponse.search_queries)
+              ? aiResponse.search_queries
+              : [],
+          });
+        } catch (err) {
+          logger.error({ err, model: modelName, region }, 'ai model task failed');
+        }
+
+        completedTasks++;
+        if (job) {
+          job.progress({
+            current: doneSoFar(),
+            total: totalTasks,
+            promptText: prompt.text.slice(0, 80),
+            model: modelName,
+            platform: resolveModelPlatform(modelName),
+          });
+        }
+      }),
+    );
+  }
+
   // 6. Phase 1: Collect & run all scraper (platform) tasks first. A prompt's
   // ChatGPT answer asks for its fan-out on its day of the week
   // (CLORO_CHATGPT_FANOUT), on the nightly run's first attempt only; the
@@ -632,6 +733,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
   const providerLabel = runProviders.map((p) => p.name).join('+') || providerFor(null).name;
   const webhookUrls = new Map(runProviders.map((p) => [p, p.webhookUrl()]));
   const useWebhooks = runProviders.length > 0 && runProviders.every((p) => webhookUrls.get(p));
+  // Phase 2 once started beside the drain (webhook mode).
+  let modelsDone = null;
 
   if (scraperTasks.length > 0) {
     logger.info(
@@ -739,6 +842,20 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
           'pending cloro tasks recorded; webhook will deliver results',
         );
       }
+
+      // Every task is sent and recorded, so the API models are asked now,
+      // while those answers come back, rather than after the drain. Once
+      // they are done the run gives its slot back (job-runner.js
+      // takeTrackingSlot): all that is left is waiting on
+      // cloro_pending_tasks, a DB poll, and the closing steps, and the next
+      // brand can start sending. Polling mode keeps its slot: its polls are
+      // calls to the provider, under its rate limit.
+      modelsDone = runModelTasks();
+      modelsDone.then(
+        () => job?.releaseSlot?.(),
+        // A failed phase 2 fails the run below, and that frees the slot.
+        () => {},
+      );
 
       // Wait for the webhook handler to drain THIS job's pending tasks. The
       // worker stays alive (cheap DB poll) so the job's `active` status drives
@@ -863,6 +980,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
           pendingAtExit = pending;
           const processed = expectedSubmitted - pending;
           scraperProcessed = processed;
+          webhookDone = processed;
           firstRunRollups.note(landedSoFar());
           const allPendingAreOld = allTasksAreStale(ourRows, ghostTaskAgeMs);
 
@@ -872,13 +990,15 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
           // and when the brand lookup fails — none of which produce a result.
           // A shrinking pending set is therefore not proof that anything
           // arrived, and treating it as proof starts the stall clock against a
-          // run that has received nothing (#714).
+          // run that has received nothing (#714). The API models' answers
+          // are left out: phase 2 stores them while this loop waits.
           if (processed > 0 && firstResultAt === null) {
             const { data: firstRows, error: firstErr } = await supabaseAdmin
               .from('prompt_results')
               .select('id')
               .eq('brand_id', brandId)
               .gte('created_at', drainStartedIso)
+              .not('platform', 'in', API_MODEL_PLATFORM_LIST)
               .limit(1);
             if (!firstErr && (firstRows ?? []).length > 0) {
               firstResultAt = Date.now();
@@ -899,7 +1019,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
             const finishingUp =
               pending > 0 && quietPolls > 0 && pending <= tailRemainder(expectedSubmitted);
             job.progress({
-              current: completedTasks + processed,
+              current: doneSoFar(),
               total: totalTasks,
               promptText:
                 pending === 0
@@ -990,7 +1110,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
         );
       }
 
-      completedTasks += expectedSubmitted;
+      webhookDone = expectedSubmitted;
     } else {
       logger.info(
         { submitted: submitted.length, total: scraperTasks.length },
@@ -1075,93 +1195,9 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job, 
     }
   }
 
-  // 7. Phase 2: Run AI model tasks concurrently
-  const modelTasks = [];
-  for (const prompt of prompts) {
-    const modelsToRun = allowedModelsFor(prompt);
-
-    for (const modelName of modelsToRun) {
-      for (const region of modelLocations(prompt, modelName)) {
-        modelTasks.push({ prompt, modelName, region });
-      }
-    }
-  }
-
-  if (modelTasks.length > 0) {
-    logger.info({ count: modelTasks.length }, 'running ai model tasks concurrently');
-
-    await Promise.allSettled(
-      modelTasks.map(async ({ prompt, modelName, region }) => {
-        if (job) {
-          job.progress({
-            current: completedTasks,
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            region,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
-
-        try {
-          const aiResponse = await runPrompt(prompt.text, modelName, region);
-
-          const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
-          const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
-          const sentimentResult =
-            unanalysed ??
-            (await analyzeSentimentAI(
-              aiResponse.text,
-              brandInfo.brandName,
-              brandInfo.domains,
-              brandInfo.aliases,
-            ));
-          // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-          if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
-          const metrics = parseResponse(
-            aiResponse,
-            brandInfo,
-            sentimentResult.sentiment,
-            competitors,
-          );
-
-          await insertResult({
-            prompt_id: prompt.id,
-            brand_id: brandId,
-            platform: resolveModelPlatform(modelName),
-            response: aiResponse.text,
-            citations: aiResponse.citations,
-            mention_count: metrics.mentionCount,
-            citation_count: metrics.citationCount,
-            sentiment: metrics.sentiment,
-            visibility_score: metrics.visibilityScore,
-            model_used: aiResponse.model,
-            region,
-            competitor_mentions: metrics.competitorMentions,
-            mention_position: metrics.mentionPosition,
-            mentioned_entity_count: metrics.mentionedEntityCount,
-            // The searches the model ran, where its API gives them (OpenAI's web_search).
-            search_queries: Array.isArray(aiResponse.search_queries)
-              ? aiResponse.search_queries
-              : [],
-          });
-        } catch (err) {
-          logger.error({ err, model: modelName, region }, 'ai model task failed');
-        }
-
-        completedTasks++;
-        if (job) {
-          job.progress({
-            current: completedTasks,
-            total: totalTasks,
-            promptText: prompt.text.slice(0, 80),
-            model: modelName,
-            platform: resolveModelPlatform(modelName),
-          });
-        }
-      }),
-    );
-  }
+  // 7. Phase 2: the API models. In webhook mode they were asked beside the
+  // drain (above); polling, or with no platform tasks, they are asked now.
+  await (modelsDone ?? runModelTasks());
 
   logger.info({ brandId, resultCount: insertedCount }, 'tracking results stored');
 
