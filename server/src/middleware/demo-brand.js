@@ -292,6 +292,7 @@ export const DEMO_GUARDED = [
 
   // Prompts (prompts.js).
   guard('POST /prompts/suggestions/:brandId/refresh', brandIn('path')),
+  guard('POST /prompts/suggestions/:brandId/top-up', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/page', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/business-hub', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/keep', brandIn('path')),

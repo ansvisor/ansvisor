@@ -18,6 +18,8 @@ import type { Brand } from '@/types';
 const actions = vi.hoisted(() => ({
   getPromptSuggestions: vi.fn(),
   refreshPromptSuggestions: vi.fn(),
+  // Not due unless a test says otherwise (beforeEach): the list stays as it is.
+  topUpPromptSuggestions: vi.fn(),
   acceptSuggestion: vi.fn(),
   dismissSuggestion: vi.fn(),
   dismissSuggestions: vi.fn(),
@@ -134,6 +136,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   vi.clearAllMocks();
+  actions.topUpPromptSuggestions.mockResolvedValue({ ok: true, refreshed: false });
   isLocked = false;
   viewer.role = 'admin';
 });
@@ -1253,6 +1256,77 @@ describe('the first list', () => {
     await render(0, undefined, { everGenerated: false });
     expect(actions.refreshPromptSuggestions).toHaveBeenCalledTimes(1);
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
+
+/**
+ * The list filled up again as it runs low (owner, 2026-12-14): once adding
+ * leaves fewer than 20, the API is asked once a visit; it writes a new batch
+ * around the ones waiting, at most once a day.
+ */
+describe('SuggestionsCard — the list filled up as it runs low', () => {
+  const addFirst = async () => {
+    actions.acceptSuggestion.mockResolvedValue({ promptId: 'p1' });
+    await act(async () =>
+      rows()[0].querySelector<HTMLButtonElement>('[aria-label="Add to tracked prompts"]')!.click(),
+    );
+  };
+
+  it('asks once adding leaves fewer than 20, and lists the new ones with the ones waiting', async () => {
+    await render(20);
+    expect(actions.topUpPromptSuggestions).not.toHaveBeenCalled();
+    actions.topUpPromptSuggestions.mockResolvedValue({
+      ok: true,
+      refreshed: true,
+      suggestions: [
+        suggestion(101),
+        suggestion(102),
+        ...Array.from({ length: 19 }, (_, i) => suggestion(i + 2)),
+      ],
+    });
+
+    await addFirst();
+
+    expect(actions.topUpPromptSuggestions).toHaveBeenCalledExactlyOnceWith('b1', undefined);
+    expect(rows()).toHaveLength(21);
+    expect(toast.success).toHaveBeenCalledWith('2 new suggestions added to your list');
+  });
+
+  it('asks once a visit, and not before anything is added', async () => {
+    await render(5);
+    expect(actions.topUpPromptSuggestions).not.toHaveBeenCalled();
+
+    await addFirst();
+    await addFirst();
+
+    expect(actions.topUpPromptSuggestions).toHaveBeenCalledTimes(1);
+    // Not due on the server: nothing is said.
+    expect(toast.success).not.toHaveBeenCalledWith(expect.stringContaining('new suggestion'));
+  });
+
+  it('leaves a list of 20 or more after adding as it is', async () => {
+    await render(21);
+    await addFirst();
+    expect(actions.topUpPromptSuggestions).not.toHaveBeenCalled();
+  });
+
+  it('keeps one added while the new ones were written off the list', async () => {
+    await render(3);
+    let finish: (value: unknown) => void = () => {};
+    actions.topUpPromptSuggestions.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await addFirst();
+    expect(actions.topUpPromptSuggestions).toHaveBeenCalledTimes(1);
+    // s2 is added while the API writes; its answer still lists it.
+    await addFirst();
+    await act(async () => {
+      finish({
+        ok: true,
+        refreshed: true,
+        suggestions: [suggestion(101), suggestion(2), suggestion(3)],
+      });
+    });
+    expect([...rows()].map((r) => r.textContent).join()).not.toContain('Prompt 2');
+    expect(rows()).toHaveLength(2);
   });
 });
 

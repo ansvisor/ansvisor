@@ -698,8 +698,11 @@ async function brandTopicIds(brandId, log) {
  * a refresh never removes or rewrites one, a refreshed text one of them has
  * is left out, and they are listed after the batch. One past its 30 days
  * goes with the old batch.
+ *
+ * `keep`: a top-up (suggestion-top-up.js). The old batch stays, listed
+ * after the new rows; a text it has is still refreshed in its row.
  */
-async function replaceNewSuggestions(brandId, generated, log) {
+async function replaceNewSuggestions(brandId, generated, log, { keep = false } = {}) {
   const { data: current, error: currentError } = await supabaseAdmin
     .from('prompt_suggestions')
     .select('*')
@@ -743,7 +746,15 @@ async function replaceNewSuggestions(brandId, generated, log) {
 
   // Only then the rest of the old batch goes; one decided meanwhile stays.
   const refreshed = new Set([...byText.values()].map((row) => row.id));
-  const stale = replaceable.filter((row) => !refreshed.has(row.id)).map((row) => row.id);
+  const rest = replaceable.filter((row) => !refreshed.has(row.id));
+  if (keep) {
+    return [
+      ...new Set(rows.map((row) => byText.get(textKey(row.suggested_text))).filter(Boolean)),
+      ...rest,
+      ...kept,
+    ];
+  }
+  const stale = rest.map((row) => row.id);
   if (stale.length) {
     const { error } = await supabaseAdmin
       .from('prompt_suggestions')
@@ -772,11 +783,19 @@ async function replaceNewSuggestions(brandId, generated, log) {
  *   `stage`: the funnel stage they are written for, or "balanced"
  *   (suggestion-funnel-stage.js); each row then keeps its stage. Without
  *   it, as before: no stage asked, none kept.
+ *   `keeping`: a top-up (suggestion-top-up.js), the undecided suggestions
+ *   the brand has. They all stay, and the batch writes only the rest of
+ *   the plan's list.
  * @returns {Promise<object[]>} the brand's undecided suggestions now
  */
-export async function refreshBrandSuggestions(brandId, { orgId, log, plan, language, stage }) {
+export async function refreshBrandSuggestions(
+  brandId,
+  { orgId, log, plan, language, stage, keeping },
+) {
   // The organization's plan sets the list's size; unread, the full list.
   const orgPlan = plan ?? (await getOrgPlan(orgId).catch(() => null));
+  const keep = typeof keeping === 'number';
+  const fullList = suggestionTarget(orgPlan);
   const {
     suggestions,
     gscCandidates,
@@ -787,7 +806,7 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan, langu
   } = await generateSuggestions(brandId, {
     orgId,
     log,
-    target: suggestionTarget(orgPlan),
+    target: keep ? Math.max(1, fullList - keeping) : fullList,
     language,
     stage,
   });
@@ -901,5 +920,5 @@ export async function refreshBrandSuggestions(brandId, { orgId, log, plan, langu
     });
   }
 
-  return replaceNewSuggestions(brandId, rows, log);
+  return replaceNewSuggestions(brandId, rows, log, { keep });
 }

@@ -18137,6 +18137,7 @@
       "firstListTitle": "最初の提案を作成中",
       "firstListBody": "Ansvisorがブランド、競合、データをもとに最初のリストを作成しています。1分ほどかかります。",
       "firstListReady": "最初の提案ができました",
+      "toppedUp": "{count, plural, other {リストに新しい提案を#件追加しました}}",
       "generate": "提案を生成",
       "source": "ソース",
       "noMatch": "このフィルターに一致する提案はありません。",

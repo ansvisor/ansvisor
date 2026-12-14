@@ -18148,6 +18148,7 @@
       "firstListTitle": "Ihre ersten Vorschläge werden geschrieben",
       "firstListBody": "Ansvisor erstellt Ihre erste Liste aus Ihrer Marke, Ihren Mitbewerbern und Ihren Daten. Das dauert etwa eine Minute.",
       "firstListReady": "Ihre ersten Vorschläge sind fertig",
+      "toppedUp": "{count, plural, one {# neuer Vorschlag zu Ihrer Liste hinzugefügt} other {# neue Vorschläge zu Ihrer Liste hinzugefügt}}",
       "generate": "Vorschläge erzeugen",
       "source": "Quelle",
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",

@@ -18151,6 +18151,7 @@
       "firstListTitle": "Rédaction de vos premières suggestions",
       "firstListBody": "Ansvisor prépare votre première liste à partir de votre marque, de vos concurrents et de vos données. Cela prend environ une minute.",
       "firstListReady": "Vos premières suggestions sont prêtes",
+      "toppedUp": "{count, plural, one {# nouvelle suggestion ajoutée à votre liste} other {# nouvelles suggestions ajoutées à votre liste}}",
       "generate": "Générer des suggestions",
       "source": "Source",
       "noMatch": "Aucune suggestion ne correspond à ce filtre.",

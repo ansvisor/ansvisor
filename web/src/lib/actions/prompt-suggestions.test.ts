@@ -170,6 +170,7 @@ const {
   keepTopicPrompts,
   refreshPromptSuggestions,
   suggestPromptsFromBusinessHub,
+  topUpPromptSuggestions,
   trackPagePrompts,
   trackSuggestions,
 } = await import('./prompt-suggestions');
@@ -727,6 +728,48 @@ describe('refreshPromptSuggestions', () => {
     });
     fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(await refreshPromptSuggestions('b1')).toEqual({
+      ok: false,
+      failure: 'failed',
+      retryable: true,
+    });
+  });
+});
+
+/**
+ * topUpPromptSuggestions (owner, 2026-12-14): the list filled up again as it
+ * runs low. Not due comes back as `refreshed: false`; a failure as a value.
+ */
+describe('topUpPromptSuggestions', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  it('returns the list filled up, in the language picked', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({
+        refreshed: true,
+        suggestions: [{ id: 's9', brand_id: 'b1', suggested_text: 'Best GEO tools?' }],
+      }),
+    );
+    const result = await topUpPromptSuggestions('b1', 'tr');
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.at(-1)![0]).toBe('http://server/api/prompts/suggestions/b1/top-up');
+    expect(JSON.parse(String(calls.at(-1)![1].body))).toEqual({ language: 'tr' });
+    expect(result.ok && result.refreshed && result.suggestions.map((x) => x.id)).toEqual(['s9']);
+  });
+
+  it('says when the list was not due', async () => {
+    fetchMock.mockResolvedValueOnce(json({ refreshed: false }));
+    expect(await topUpPromptSuggestions('b1')).toEqual({ ok: true, refreshed: false });
+  });
+
+  it('returns a failure as a value, never throwing', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'Failed to generate suggestions' }, 500));
+    expect(await topUpPromptSuggestions('b1')).toMatchObject({ ok: false, failure: 'failed' });
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+    expect(await topUpPromptSuggestions('b1')).toEqual({
       ok: false,
       failure: 'failed',
       retryable: true,

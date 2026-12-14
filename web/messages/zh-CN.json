@@ -18086,6 +18086,7 @@
       "firstListTitle": "正在生成您的首批建议",
       "firstListBody": "Ansvisor 正在根据您的品牌、竞争对手和数据生成第一份列表，大约需要一分钟。",
       "firstListReady": "您的首批建议已准备好",
+      "toppedUp": "{count, plural, other {已向您的列表添加 # 条新建议}}",
       "generate": "生成建议",
       "source": "来源",
       "noMatch": "没有符合此筛选条件的建议。",

@@ -60,6 +60,7 @@ import { readUrlChoice, readUrlParam } from '@/lib/url-state';
 import {
   getPromptSuggestions,
   refreshPromptSuggestions,
+  topUpPromptSuggestions,
   acceptSuggestion,
   dismissSuggestion,
   dismissSuggestions,
@@ -365,6 +366,13 @@ interface Props {
 /** The most suggestions trackSuggestions takes in one call. */
 const TRACK_BATCH = 25;
 
+/**
+ * Fewer suggestions left than this once one is added, and the API is asked
+ * to fill the list up again (owner, 2026-12-14); the server's TOP_UP_BELOW
+ * (lib/suggestion-top-up.js), which also keeps it to once a day.
+ */
+const TOP_UP_BELOW = 20;
+
 const SOURCE_NAMES = { gsc: 'Search Console', ga: 'Analytics' } as const;
 
 /** `t` reads prompts.suggestions. */
@@ -442,6 +450,9 @@ export function SuggestionsCard({
   // writes the first list by itself (the owner, 2026-12-01).
   const [everGenerated, setEverGenerated] = useState(true);
   const firstListAsked = useRef(false);
+  // A prompt added from the list this visit, and the top-up asked once since.
+  const addedFromList = useRef(false);
+  const topUpAsked = useRef(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   // The funnel stage the list is narrowed to, offered once a suggestion has one.
@@ -535,6 +546,8 @@ export function SuggestionsCard({
     setSuggestions([]);
     setEverGenerated(true);
     firstListAsked.current = false;
+    addedFromList.current = false;
+    topUpAsked.current = false;
     setError(null);
     setLimitNote(null);
     setEditedTexts({});
@@ -644,6 +657,44 @@ export function SuggestionsCard({
     void runRefresh(true, 'balanced');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, everGenerated, canManage, isLocked]);
+
+  /**
+   * The list filled up again around the ones waiting (owner, 2026-12-14):
+   * the person asked for nothing, so nothing is said unless new ones came.
+   * One added, dismissed or cleared meanwhile stays gone.
+   */
+  const runTopUp = async () => {
+    const before = new Set(suggestions.map((s) => s.id));
+    setRefreshing(true);
+    try {
+      const result = await topUpPromptSuggestions(
+        brandId,
+        language === brandLanguage ? undefined : language,
+      );
+      if (!result.ok || !result.refreshed) return;
+      const added = result.suggestions.filter((s) => !before.has(s.id)).length;
+      setSuggestions((prev) => {
+        const still = new Set(prev.map((s) => s.id));
+        return result.suggestions.filter((s) => !before.has(s.id) || still.has(s.id));
+      });
+      if (added > 0) toast.success(t('toppedUp', { count: added }));
+    } catch {
+      // The request to Next itself failed; New prompts is still there.
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  // Once adding leaves the list short, it is filled up again: once a visit,
+  // for those who may generate suggestions in a workspace that isn't read-only.
+  useEffect(() => {
+    if (!addedFromList.current || topUpAsked.current) return;
+    if (!canManage || isLocked || refreshing || adding) return;
+    if (suggestions.filter((s) => s.source !== 'business_hub').length >= TOP_UP_BELOW) return;
+    topUpAsked.current = true;
+    void runTopUp();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggestions, canManage, isLocked, refreshing, adding]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -769,6 +820,7 @@ export function SuggestionsCard({
     const leaving = new Set([...added, ...gone]);
     if (leaving.size > 0) setSuggestions((prev) => prev.filter((x) => !leaving.has(x.id)));
     if (added.length > 0) {
+      addedFromList.current = true;
       onAccepted?.();
       room.reload();
     }
@@ -803,6 +855,7 @@ export function SuggestionsCard({
           else toast.error(serverError(result, result.error));
           return;
         }
+        addedFromList.current = true;
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
         onAccepted?.();
         room.reload();

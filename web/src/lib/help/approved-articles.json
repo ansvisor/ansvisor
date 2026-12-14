@@ -5762,7 +5762,9 @@
         "bofu",
         "balanced",
         "mixed",
-        "find new prompts"
+        "find new prompts",
+        "list runs low",
+        "fill up suggestions"
       ],
       "synonyms": [
         "prompt ideas",
@@ -5776,7 +5778,9 @@
         "empty topics from suggestions",
         "top of funnel prompts",
         "bottom of funnel prompts",
-        "prompts by buyer stage"
+        "prompts by buyer stage",
+        "more suggestions",
+        "suggestions ran out"
       ],
       "plan": "all",
       "updated": "2026-12-14",
@@ -5828,6 +5832,10 @@
         {
           "heading": "New suggestions on their own",
           "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.\n\nA full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting.\n\nA new brand doesn't wait for the night: its first list comes a few minutes after its first results, and shows under **Opportunities** on **Visibility** too."
+        },
+        {
+          "heading": "When the list runs low",
+          "text": "Once adding prompts leaves fewer than 20 suggestions waiting, Ansvisor fills the list up again, back to its full size: 100, or 50 on a plan that tracks up to 50 prompts. The suggestions still waiting stay, and the new ones join them, written for **Mixed** stages in the language picked on the page. A note says how many came.\n\nIt happens at most once a day for each brand, for admins and managers in a workspace that isn't read-only. **Find New Prompts** is there for more at any time."
         },
         {
           "heading": "Edit a suggestion before adding it",

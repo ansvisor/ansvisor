@@ -18142,6 +18142,7 @@
       "firstListTitle": "Escribiendo sus primeras sugerencias",
       "firstListBody": "Ansvisor está preparando su primera lista a partir de su marca, sus competidores y sus datos. Tarda alrededor de un minuto.",
       "firstListReady": "Sus primeras sugerencias están listas",
+      "toppedUp": "{count, plural, one {Se agregó # sugerencia nueva a su lista} other {Se agregaron # sugerencias nuevas a su lista}}",
       "generate": "Generar sugerencias",
       "source": "Fuente",
       "noMatch": "Ninguna sugerencia coincide con este filtro.",

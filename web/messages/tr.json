@@ -18133,6 +18133,7 @@
       "firstListTitle": "İlk önerileriniz yazılıyor",
       "firstListBody": "Ansvisor markanızdan, rakiplerinizden ve verilerinizden ilk listenizi hazırlıyor. Yaklaşık bir dakika sürer.",
       "firstListReady": "İlk önerileriniz hazır",
+      "toppedUp": "{count, plural, one {Listenize # yeni öneri eklendi} other {Listenize # yeni öneri eklendi}}",
       "generate": "Öneri üret",
       "source": "Kaynak",
       "noMatch": "Bu filtreye uyan öneri yok.",

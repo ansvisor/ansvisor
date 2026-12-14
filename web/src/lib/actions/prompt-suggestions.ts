@@ -212,6 +212,53 @@ export async function refreshPromptSuggestions(
   }
 }
 
+export type TopUpPromptSuggestionsResult =
+  | { ok: true; refreshed: false }
+  | { ok: true; refreshed: true; suggestions: PromptSuggestion[] }
+  | ReadFailure;
+
+/**
+ * The list filled up again as it runs low (owner, 2026-12-14): asked by the
+ * Suggestions tab once adding leaves fewer than 20 waiting. The
+ * API writes a new batch around the ones waiting at most once a day for the
+ * brand, else answers `refreshed: false`. `language`, picked on the page,
+ * as refreshPromptSuggestions'. A failure comes back as a value.
+ */
+export async function topUpPromptSuggestions(
+  brandId: string,
+  language?: string,
+): Promise<TopUpPromptSuggestionsResult> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { ok: false, failure: 'session', retryable: false };
+  try {
+    const res = await fetch(`${AEO_SERVER_URL}/api/prompts/suggestions/${brandId}/top-up`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ language: language || undefined }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      return {
+        ok: false,
+        failure: apiFailure(res.status, body),
+        retryable: isTransientStatus(res.status),
+      };
+    }
+    const data = (await res.json()) as { refreshed: boolean; suggestions?: SuggestionRow[] };
+    if (!data.refreshed) return { ok: true, refreshed: false };
+    return { ok: true, refreshed: true, suggestions: (data.suggestions ?? []).map(mapRow) };
+  } catch {
+    // No answer, or one cut off: a dropped connection.
+    return NO_ANSWER;
+  }
+}
+
 /** What Business Hub's topics gave: the suggestions written, and what was left out. */
 export interface BusinessHubTopicsResult {
   added: number;
