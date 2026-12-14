@@ -110,6 +110,9 @@ describe('BulkActionBar', () => {
     await render(false, { count: 2, onTrackNow });
     expect(trackNow()?.textContent).toBe('Track now');
     expect(trackNow()?.title).toBe('Start tracking the 2 selected prompts with no answers yet');
+    // The bar's main button, dark with the light on hover like Add prompt; the others are outlined.
+    expect(trackNow()?.className).toContain('bg-primary');
+    expect(trackNow()?.className).toContain('glow-shine-hover');
     await act(async () => trackNow()!.click());
     expect(onTrackNow).toHaveBeenCalledOnce();
 
