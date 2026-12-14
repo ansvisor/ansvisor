@@ -265,7 +265,7 @@ answers; no LLM is called.
   score. Filters: `status`, `impact`, `type`. `search` (title words) or
   `ids` read the ones the user names, archived too.
 - **`get_content_opportunity`** — one gap in full, including an
-  existing brief. Its `source_data.estAiVolume` is a kept estimate.
+  existing brief. Its `source_data` has no AI search counts.
 - **`generate_content_brief`** — writes a fresh AI brief, overwriting
   the old one. Costs an LLM call *(write)*.
 - **`update_opportunity_status`** — move a gap through `new`,

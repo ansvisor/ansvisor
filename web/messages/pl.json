@@ -7864,10 +7864,6 @@
             "name": "Uruchom śledzenie teraz lub zatrzymaj uruchomienie",
             "scope": "Aplikacja · korzysta ze śledzenia w planie"
           },
-          "volumes": {
-            "name": "Analizuj wolumeny wyszukiwania",
-            "scope": "Aplikacja · korzysta z analiz w planie"
-          },
           "generate": {
             "name": "Generuj sugestie, szanse, briefy, Ulepsz i zadania",
             "scope": "Aplikacja i Chat · korzysta z limitu AI"

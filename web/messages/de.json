@@ -7880,10 +7880,6 @@
             "name": "Tracking jetzt ausführen oder einen Durchlauf stoppen",
             "scope": "App · nutzt das Tracking des Tarifs"
           },
-          "volumes": {
-            "name": "Suchvolumen analysieren",
-            "scope": "App · nutzt die Analysen des Tarifs"
-          },
           "generate": {
             "name": "Vorschläge, Chancen, Briefings, Optimierungen und Aufgaben generieren",
             "scope": "App und Chat · nutzt das KI-Kontingent"

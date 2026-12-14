@@ -164,7 +164,7 @@ text. They read the stored answers; no LLM is called.
 | Endpoint | Query / body | Returns |
 | --- | --- | --- |
 | `GET /content-opportunities` | `brand_id`, `status`, `impact`, `type`, `limit` | `{ opportunities: [...] }` ranked by score |
-| `GET /content-opportunities/{id}` | — | `{ opportunity }` incl. an existing brief; `source_data.estAiVolume` is a kept estimate |
+| `GET /content-opportunities/{id}` | — | `{ opportunity }` incl. an existing brief; `source_data` has no AI search counts |
 | `POST /content-opportunities/{id}/brief` *(write, LLM call)* | — | a fresh brief, overwriting the old one |
 | `PATCH /content-opportunities/{id}/status` *(write)* | `{ status }`: `new`, `reviewed`, `sent`, `in_progress`, `done`, `dismissed` | the updated row |
 | `GET /site-audits/quota` | — | `{ used, limit, remaining }` (`-1` = unlimited) |

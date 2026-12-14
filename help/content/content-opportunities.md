@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content opportunities, filters stay in view, scroll the list, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions, board view, opportunity status, no new opportunities, allowance used up, preview, ranking firms up, first week, funnel stage, tofu, mofu, bofu]
 synonyms: [content optimization, content gaps, what to write, content suggestions, kanban]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-12
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -132,7 +132,7 @@ New opportunities come from a monthly allowance set by your plan, with a cap on 
 After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:
 
 - **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.
-- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.
+- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most demand whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.
 
 When none can be added, the **(i)** beside **Available** says why: every group has an opportunity, or the month's allowance is used up (amber). Ansvisor then refreshes your prompt suggestions, at most weekly, so new prompts open new groups.
 

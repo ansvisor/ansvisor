@@ -7870,10 +7870,6 @@
             "name": "Tracking nu uitvoeren, of een sessie stoppen",
             "scope": "App · gebruikt de tracking van het abonnement"
           },
-          "volumes": {
-            "name": "Zoekvolumes analyseren",
-            "scope": "App · gebruikt de analyses van het abonnement"
-          },
           "generate": {
             "name": "Suggesties, kansen, briefings, Verbeteren en taken genereren",
             "scope": "App en Chat · gebruikt het AI-tegoed"

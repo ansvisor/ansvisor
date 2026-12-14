@@ -7531,10 +7531,6 @@
             "name": "Run tracking now, or stop a run",
             "scope": "App · uses the plan's tracking"
           },
-          "volumes": {
-            "name": "Analyze search volumes",
-            "scope": "App · uses the plan's analyses"
-          },
           "generate": {
             "name": "Generate suggestions, opportunities, briefs, Improve and tasks",
             "scope": "App and Chat · uses the AI allowance"

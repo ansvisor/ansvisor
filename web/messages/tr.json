@@ -7862,10 +7862,6 @@
             "name": "Taramayı şimdi çalıştırma veya bir çalışmayı durdurma",
             "scope": "Uygulama · planın tarama hakkını kullanır"
           },
-          "volumes": {
-            "name": "Arama hacimlerini analiz etme",
-            "scope": "Uygulama · planın analiz hakkını kullanır"
-          },
           "generate": {
             "name": "Öneriler, fırsatlar, özetler, Geliştir ve görevler oluşturma",
             "scope": "Uygulama ve Chat · AI kullanım hakkını kullanır"

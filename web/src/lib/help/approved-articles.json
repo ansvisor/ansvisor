@@ -4228,7 +4228,7 @@
         "kanban"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -4304,7 +4304,7 @@
         },
         {
           "heading": "Automatic suggestions",
-          "text": "After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:\n\n- **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.\n- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most estimated AI volume whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.\n\nWhen none can be added, the **(i)** beside **Available** says why: every group has an opportunity, or the month's allowance is used up (amber). Ansvisor then refreshes your prompt suggestions, at most weekly, so new prompts open new groups."
+          "text": "After each day's tracking run, Ansvisor writes new opportunities by itself, on a plan with an active subscription:\n\n- **Up to 3 a night**, one per topic, for groups of prompts with tracked answers and no opportunity yet. That's at most 21 a week, but only as many as there are such groups: new groups come when you add prompts.\n- **When no group is left, at most 1 a night** as another angle (at most 7 a week), for the group with the most demand whose opportunity was done 30 days ago and where your brand still shows in fewer than 1 in 5 answers. Often nothing qualifies.\n\nWhen none can be added, the **(i)** beside **Available** says why: every group has an opportunity, or the month's allowance is used up (amber). Ansvisor then refreshes your prompt suggestions, at most weekly, so new prompts open new groups."
         },
         {
           "heading": "While the first tracking runs",
@@ -6203,7 +6203,7 @@
         "stop the emails"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -6235,7 +6235,7 @@
         },
         {
           "heading": "Warnings",
-          "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 points or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt with an estimated AI volume above zero was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
+          "text": "- **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.\n- **Competitor surge**: a competitor's score rose by 15 points or more week over week.\n- **Competitor crossed**: a competitor at or below your score last week is above it this week.\n- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.\n\nA smaller fall shows as **Visibility slipping**, in the email and the webhook alike."
         },
         {
           "heading": "Lost this week, on Weekly",
@@ -7262,7 +7262,7 @@
         "change someone's role"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -7282,7 +7282,7 @@
         },
         {
           "heading": "What admins and managers do",
-          "text": "Admins and Managers also:\n\n- add and change prompts, topics and competitors, and the prompts' locations;\n- run tracking now, and analyze search volumes;\n- generate suggestions, opportunities, briefs, Improve and tasks, which use the plan's AI allowance;\n- send to your webhook and your CMS, and archive or delete;\n- approve brand facts, and change a brand's settings and connections.\n\nThrough Chat, they make changes to the workspace, each after a card they confirm."
+          "text": "Admins and Managers also:\n\n- add and change prompts, topics and competitors, and the prompts' locations;\n- run tracking now;\n- generate suggestions, opportunities, briefs, Improve and tasks, which use the plan's AI allowance;\n- send to your webhook and your CMS, and archive or delete;\n- approve brand facts, and change a brand's settings and connections.\n\nThrough Chat, they make changes to the workspace, each after a card they confirm."
         },
         {
           "heading": "What only admins do",

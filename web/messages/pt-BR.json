@@ -7875,10 +7875,6 @@
             "name": "Executar monitoramento agora ou interromper uma execução",
             "scope": "App · usa o monitoramento do plano"
           },
-          "volumes": {
-            "name": "Analisar volumes de busca",
-            "scope": "App · usa as análises do plano"
-          },
           "generate": {
             "name": "Gerar sugestões, oportunidades, briefings, Melhorar e tarefas",
             "scope": "App e Chat · usa o limite de IA"

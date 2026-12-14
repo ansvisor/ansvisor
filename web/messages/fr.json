@@ -7883,10 +7883,6 @@
             "name": "Lancer le suivi maintenant ou arrêter une exécution",
             "scope": "Application · utilise le suivi du forfait"
           },
-          "volumes": {
-            "name": "Analyser les volumes de recherche",
-            "scope": "Application · utilise les analyses du forfait"
-          },
           "generate": {
             "name": "Générer des suggestions, des opportunités, des briefs, Améliorer et des tâches",
             "scope": "Application et Chat · utilise le quota d'IA"
