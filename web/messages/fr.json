@@ -18638,6 +18638,7 @@
       "promptPendingTip": "Les premiers résultats de ce prompt arriveront lors de la prochaine analyse quotidienne, sous 24 heures.",
       "arriving": "En cours d'arrivée",
       "arrivingTip": "Votre premier suivi interroge actuellement ceci. Ses résultats s'affichent au fur et à mesure, et en totalité une fois terminé.",
+      "trackedNowTip": "Track now l'interroge en ce moment. Ses résultats s'affichent ici dès leur arrivée.",
       "paused": "En pause",
       "pausedTip": "Ce prompt est en pause, il n'est donc exécuté nulle part jusqu'à ce que vous le repreniez.",
       "noEngine": "Aucun moteur ici",
