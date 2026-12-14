@@ -36,6 +36,52 @@ export async function readPromptDemandDetails(
   const wanted = new Set(promptIds);
   if (wanted.size === 0) return new Map();
 
+  const prompts = await readBrandPrompts(client, brandId);
+  if (!prompts.some((p) => wanted.has(p.id))) return new Map();
+  const volumes = await readKeywordVolumes(prompts.map((p) => p.id));
+
+  const details = new Map<string, PromptDemandDetail>();
+  for (const [id, detail] of promptDemandDetails(prompts, volumes)) {
+    if (wanted.has(id)) details.set(id, detail);
+  }
+  return details;
+}
+
+/** A place in readPromptDemandRanking: its Demand, or null without keywords. */
+export interface PromptDemandRank {
+  promptId: string;
+  detail: PromptDemandDetail | null;
+}
+
+/**
+ * The brand's analyzed prompts, most searched first: by the total their
+ * Demand bars rank (the keywords' monthly Google searches added up), then by
+ * id. A prompt whose analysis has no keywords comes last, with no Demand. For
+ * get_prompt_volumes, whose pages list the most demand first, so the order
+ * agrees with the levels it gives. Read as readPromptDemandDetails reads.
+ */
+export async function readPromptDemandRanking(
+  client: SupabaseClient,
+  brandId: string,
+): Promise<PromptDemandRank[]> {
+  const prompts = await readBrandPrompts(client, brandId);
+  if (prompts.length === 0) return [];
+  const volumes = await readKeywordVolumes(prompts.map((p) => p.id));
+  const details = promptDemandDetails(prompts, volumes);
+  return [...volumes.keys()]
+    .map((promptId) => ({ promptId, detail: details.get(promptId) ?? null }))
+    .sort(
+      (a, b) =>
+        (b.detail?.total ?? -1) - (a.detail?.total ?? -1) ||
+        (a.promptId < b.promptId ? -1 : a.promptId > b.promptId ? 1 : 0),
+    );
+}
+
+/** All the brand's prompts, paused ones too, read with `client`. */
+async function readBrandPrompts(
+  client: SupabaseClient,
+  brandId: string,
+): Promise<{ id: string; isActive: boolean }[]> {
   const prompts: { id: string; isActive: boolean }[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await client
@@ -49,9 +95,15 @@ export async function readPromptDemandDetails(
     for (const row of rows) prompts.push({ id: row.id, isActive: row.is_active !== false });
     if (rows.length < PAGE) break;
   }
-  if (!prompts.some((p) => wanted.has(p.id))) return new Map();
+  return prompts;
+}
 
-  const ids = prompts.map((p) => p.id);
+/**
+ * These prompts' keywords and Google searches, with the admin client
+ * (prompt_volumes is server-only): only ids already checked to be the
+ * brand's. A prompt without an analysis has no entry.
+ */
+async function readKeywordVolumes(ids: string[]): Promise<Map<string, PromptKeywordVolumes>> {
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += DEMAND_CHUNK) chunks.push(ids.slice(i, i + DEMAND_CHUNK));
   const reads = await Promise.all(
@@ -72,12 +124,7 @@ export async function readPromptDemandDetails(
   for (const row of reads.flat()) {
     volumes.set(row.prompt_id, { keywords: row.keywords, googleVolumes: row.google_volumes });
   }
-
-  const details = new Map<string, PromptDemandDetail>();
-  for (const [id, detail] of promptDemandDetails(prompts, volumes)) {
-    if (wanted.has(id)) details.set(id, detail);
-  }
-  return details;
+  return volumes;
 }
 
 /** These prompts' Demand levels, for agents and exports (readPromptDemandDetails). */

@@ -9,6 +9,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let brandPrompts: { id: string; is_active: boolean }[];
 let volumes: Record<string, number>;
+/** Prompts analyzed without keywords: a prompt_volumes row, but no Demand. */
+let bare: string[];
 let volumeReads: string[][];
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -43,12 +45,16 @@ vi.mock('@/lib/supabase/admin', () => ({
         then: (resolve: (value: unknown) => unknown) =>
           resolve({
             data: ids
-              .filter((id) => id in volumes)
-              .map((id) => ({
-                prompt_id: id,
-                keywords: [`${id} keyword`],
-                google_volumes: { [`${id} keyword`]: volumes[id] },
-              })),
+              .filter((id) => id in volumes || bare.includes(id))
+              .map((id) =>
+                bare.includes(id)
+                  ? { prompt_id: id, keywords: [], google_volumes: {} }
+                  : {
+                      prompt_id: id,
+                      keywords: [`${id} keyword`],
+                      google_volumes: { [`${id} keyword`]: volumes[id] },
+                    },
+              ),
             error: null,
           }),
       };
@@ -58,6 +64,8 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 const { getPromptDemand } = await import('./action-center');
+const { readPromptDemandRanking } = await import('@/lib/action-center/prompt-demand');
+const { createClient } = await import('@/lib/supabase/server');
 
 beforeEach(() => {
   brandPrompts = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'].map((id) => ({
@@ -65,6 +73,7 @@ beforeEach(() => {
     is_active: true,
   }));
   volumes = { p1: 600, p2: 500, p3: 400, p4: 300, p5: 200, p6: 100 };
+  bare = [];
   volumeReads = [];
 });
 
@@ -108,5 +117,30 @@ describe('getPromptDemand', () => {
 
   it('reads nothing for no prompts', async () => {
     await expect(getPromptDemand('b1', [])).resolves.toEqual({});
+  });
+});
+
+describe('readPromptDemandRanking', () => {
+  it("lists the brand's analyzed prompts by their keywords' searches in all, as the bars rank them", async () => {
+    volumes = { p1: 400, p2: 600, p3: 600, p4: 0 };
+    bare = ['p5'];
+    const ranking = await readPromptDemandRanking(await createClient(), 'b1');
+    // Most searched first, equal totals by id, keywords without searches
+    // after, and an analysis without keywords last, with no Demand. p6 and
+    // p7 have no analysis, so they aren't listed.
+    expect(ranking.map((r) => [r.promptId, r.detail?.total ?? null])).toEqual([
+      ['p2', 600],
+      ['p3', 600],
+      ['p1', 400],
+      ['p4', 0],
+      ['p5', null],
+    ]);
+    expect(ranking[0].detail?.level).toBe('high');
+  });
+
+  it('lists nothing for a brand without prompts', async () => {
+    brandPrompts = [];
+    expect(await readPromptDemandRanking(await createClient(), 'b1')).toEqual([]);
+    expect(volumeReads).toEqual([]);
   });
 });
