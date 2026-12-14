@@ -786,6 +786,7 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hora} other {~# horas}}",
     "fillsIn": "Isso é preenchido quando o rastreamento termina.",
+    "fillsLive": "As linhas são preenchidas conforme as respostas chegam.",
     "ready": "Seus primeiros resultados estão prontos",
     "moreArriving": "Novas respostas estão chegando",
     "moreQueued": "Seu rastreamento começa assim que chegar a vez dele",

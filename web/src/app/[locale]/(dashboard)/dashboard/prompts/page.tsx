@@ -146,7 +146,7 @@ import {
   type PromptPositionCell,
 } from '@/lib/prompt-position-summary';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
+import { FIRST_RUN_ROWS_POLL_MS, onFirstRunFinished, useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -1575,8 +1575,11 @@ export default function PromptsPage() {
   // so a slow read of the old range never overwrites the new one's rows.
   const loadSeq = useRef(0);
 
+  // `quiet`: a read while a first run fills the table in. The rows stay up
+  // (no spinner) and a failed or degraded read says nothing: the next one, or
+  // the read at the run's end, brings them.
   const loadData = useCallback(
-    async (isCancelled?: () => boolean) => {
+    async (isCancelled?: () => boolean, { quiet = false }: { quiet?: boolean } = {}) => {
       const seq = ++loadSeq.current;
       const stale = () => seq !== loadSeq.current || Boolean(isCancelled?.());
       if (!activeBrandId) {
@@ -1590,8 +1593,10 @@ export default function PromptsPage() {
 
       const brandId = activeBrandId;
       const first = firstReadFor.current !== brandId;
-      setLoading(true);
-      setLoadFailed(false);
+      if (!quiet) {
+        setLoading(true);
+        setLoadFailed(false);
+      }
       try {
         // Everything the table shows in one read, run in parallel on the
         // server, through /api/prompts/read: a fetch, so it doesn't wait in
@@ -1620,10 +1625,11 @@ export default function PromptsPage() {
           firstReadFor.current = brandId;
           setColumnViews(page.tableViews ? { brandId, views: page.tableViews } : null);
         }
-        if (page.visibilityDegraded) toast.warning(tPrompts('visibilityDegraded'));
+        if (page.visibilityDegraded && !quiet) toast.warning(tPrompts('visibilityDegraded'));
       } catch (err) {
         if (stale()) return;
         console.error('Failed to load prompt data:', err);
+        if (quiet) return;
         setLoadFailed(true);
         toast.error(tPrompts('page.loadFailed'));
       } finally {
@@ -1732,6 +1738,18 @@ export default function PromptsPage() {
       }),
     [activeBrandId, reloadAfterChange],
   );
+
+  // While that run goes on, its answers show as they land: the table is read
+  // again quietly every FIRST_RUN_ROWS_POLL_MS, so the rows saying "Arriving
+  // now" fill in one by one. Not while a read is under way or the tab is hidden.
+  const filling = Boolean(firstRun && !firstRun.queued && firstRun.brandId === activeBrandId);
+  useEffect(() => {
+    if (!filling || !promptDataWanted || loading) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) void loadData(undefined, { quiet: true });
+    }, FIRST_RUN_ROWS_POLL_MS);
+    return () => clearInterval(timer);
+  }, [filling, promptDataWanted, loading, loadData]);
 
   // The swap dialog is for those who can act, on a plan that hasn't ended.
   const canSwap = canManage && !isLocked;
@@ -2163,7 +2181,7 @@ export default function PromptsPage() {
                   addMore={canSwap && locationQuota?.planId === 'growth'}
                 />
               )}
-              {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} />}
+              {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} live />}
               <AllPromptsTab
                 suggestionCount={listCounts.suggestions}
                 onSuggestPrompts={() => showSection('all', 'suggestions')}

@@ -13,6 +13,13 @@ import { etaParts, minutesLeft, withSample, type ProgressSample } from '@/lib/tr
 export const FIRST_RUN_POLL_MS = 12_000;
 
 /**
+ * How often the Tracked Prompts table is read again while a first run brings
+ * answers in, so its rows fill in as the answers land rather than all at the
+ * end. Each read scans the brand's answers, so it's less often than the count.
+ */
+export const FIRST_RUN_ROWS_POLL_MS = 20_000;
+
+/**
  * After this many reads in a row with no run going (a brand never tracked,
  * or a run that failed before the ledger had it), read only every
  * FIRST_RUN_IDLE_POLL_MS: the pages that show the run are open for long.

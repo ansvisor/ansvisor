@@ -787,6 +787,7 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hour} other {~# hours}}",
     "fillsIn": "This fills in when tracking finishes.",
+    "fillsLive": "Rows fill in as answers come in.",
     "ready": "Your first results are ready",
     "moreArriving": "New answers are arriving",
     "moreQueued": "Your tracking starts as soon as its turn comes",
