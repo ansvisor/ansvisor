@@ -157,6 +157,7 @@ export interface SamePromptChanges {
   competitorChange: (competitorId: string) => number | null;
   mentions: { cur: number; prev: number };
   /** Percentage changes, with the cards' rule: null unless both windows have answers. */
+  answersChange: number | null;
   mentionsChange: number | null;
   citationsChange: number | null;
   /** Positive-sentiment share change in points. */
@@ -201,6 +202,7 @@ export function samePromptChanges(same: SamePromptComparison): SamePromptChanges
       return c === null || p === null ? null : round1(c - p);
     },
     mentions: { cur: cur.total_mentions, prev: prev.total_mentions },
+    answersChange: comparable ? percentageChange(cur.answers, prev.answers) : null,
     mentionsChange: comparable ? percentageChange(cur.total_mentions, prev.total_mentions) : null,
     citationsChange: comparable
       ? percentageChange(cur.total_citations, prev.total_citations)
@@ -236,6 +238,7 @@ export function samePromptChanges(same: SamePromptComparison): SamePromptChanges
 export interface ComparedInsights {
   summary: {
     totalResults: number;
+    answersChange: number | null;
     mentionsChange: number | null;
     citationsChange: number | null;
     sentimentChange: number | null;
@@ -284,6 +287,7 @@ export function withPromptComparison<T extends ComparedInsights>(
       summary.totalResults > 0
         ? {
             ...summary,
+            answersChange: changes.answersChange,
             mentionsChange: changes.mentionsChange,
             citationsChange: changes.citationsChange,
             sentimentChange: changes.sentimentChange,

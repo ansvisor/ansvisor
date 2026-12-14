@@ -15,6 +15,7 @@ import {
   Link2,
   ListOrdered,
   MessageCircle,
+  MessagesSquare,
   PieChart,
   Pin,
   Quote,
@@ -46,7 +47,9 @@ import {
   KPI_PINS_STORAGE_KEY,
   MAX_KPI_PINS,
   normalizeKpiPins,
+  placeTrackedAnswers,
   toggleKpiPin,
+  TRACKED_ANSWERS_PLACED_KEY,
   unpinnedKpis,
   type KpiKey,
 } from '@/lib/insights-kpi-pins';
@@ -57,6 +60,7 @@ import {
   type OpenActionCounts,
 } from '@/lib/insights-kpi-actions';
 import {
+  atLeastCount,
   lowerIsGood,
   signedChange,
   signedValue,
@@ -509,6 +513,7 @@ export function KpiRows({
   const first = isFirstMeasurement({ comparison }) || stale !== null;
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
+  const neutral = (delta: Change | null): Change | null => delta && { ...delta, tone: 'neutral' };
   // A rate's change is in percentage points: "+5 pts", never a bare "+5"
   // that could be read as five prompts.
   const points = (delta: Change | null): Change | null =>
@@ -594,14 +599,24 @@ export function KpiRows({
     series ? series.map((d) => d[key] as number | null) : null;
 
   // The person's row (profiles.kpi_pins), this browser's copy first so the
-  // row doesn't move when the profile answers.
+  // row doesn't move when the profile answers. A row pinned before Tracked
+  // AI answers existed gets it after Tracked prompts, once: this browser
+  // then remembers, so unpinning it sticks. (Another browser that never
+  // placed it places it once more.)
+  const placedBefore = () => {
+    try {
+      return localStorage.getItem(TRACKED_ANSWERS_PLACED_KEY) === '1';
+    } catch {
+      return true;
+    }
+  };
   const [pins, setPins] = useState<KpiKey[]>(() => {
     try {
-      return (
-        normalizeKpiPins(JSON.parse(localStorage.getItem(KPI_PINS_STORAGE_KEY) ?? 'null')) ?? [
-          ...DEFAULT_KPI_PINS,
-        ]
+      const local = normalizeKpiPins(
+        JSON.parse(localStorage.getItem(KPI_PINS_STORAGE_KEY) ?? 'null'),
       );
+      if (!local) return [...DEFAULT_KPI_PINS];
+      return (!placedBefore() && placeTrackedAnswers(local)) || local;
     } catch {
       return [...DEFAULT_KPI_PINS];
     }
@@ -611,10 +626,14 @@ export function KpiRows({
     let live = true;
     void readKpiPins().then((saved) => {
       if (!live || !saved) return;
-      setPins(saved);
+      const placed = placedBefore() ? null : placeTrackedAnswers(saved);
+      const row = placed ?? saved;
+      setPins(row);
       try {
-        localStorage.setItem(KPI_PINS_STORAGE_KEY, JSON.stringify(saved));
+        localStorage.setItem(KPI_PINS_STORAGE_KEY, JSON.stringify(row));
+        localStorage.setItem(TRACKED_ANSWERS_PLACED_KEY, '1');
       } catch {}
+      if (placed) void saveKpiPins(placed);
     });
     return () => {
       live = false;
@@ -654,7 +673,7 @@ export function KpiRows({
     onToggle: () => togglePin(key),
   });
 
-  // The eleven cards, by key; the row and "Show all" place them.
+  // The twelve cards, by key; the row and "Show all" place them.
   const CARDS: Record<
     KpiKey,
     (extra: Pick<MetricCardProps, 'pin' | 'size' | 'openActions'>) => React.ReactElement
@@ -791,6 +810,25 @@ export function KpiRows({
         }
         onClick={() => onNavigate('/dashboard/prompts')}
         clickLabel={t('openPrompts')}
+        {...extra}
+      />
+    ),
+    trackedAnswers: (extra) => (
+      <MetricCard
+        label={t('trackedAnswers')}
+        tooltip={t('trackedAnswersTip')}
+        icon={MessagesSquare}
+        // Never the exact count (owner, 14 Dec 2026): rounded down, such
+        // as "19K+".
+        value={atLeastCount(summary.totalResults, locale)}
+        // More answers come from more prompts or platforms, neither good
+        // nor bad in itself: a neutral change, as Tracked prompts' new ones.
+        delta={changeOf(
+          neutral(upIsGood(summary.answersChange ?? null, { percent: true, locale })),
+        )}
+        sub={vsPrevious(summary.answersChange ?? null) ?? t('trackedAnswersSub')}
+        onClick={() => onBreakdown('visibility', 'answers')}
+        clickLabel={t('openAnswers')}
         {...extra}
       />
     ),

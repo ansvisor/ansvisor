@@ -4,13 +4,21 @@ import {
   KPI_KEYS,
   MAX_KPI_PINS,
   normalizeKpiPins,
+  placeTrackedAnswers,
   toggleKpiPin,
   unpinnedKpis,
 } from './insights-kpi-pins';
 
 describe('the pinned metric cards', () => {
-  it('start with five of the eleven cards', () => {
-    expect(KPI_KEYS).toHaveLength(11);
+  it('start with five of the twelve cards: Tracked prompts, then its AI answers', () => {
+    expect(KPI_KEYS).toHaveLength(12);
+    expect(DEFAULT_KPI_PINS).toEqual([
+      'trackedPrompts',
+      'trackedAnswers',
+      'visibility',
+      'mentions',
+      'citations',
+    ]);
     expect(DEFAULT_KPI_PINS).toHaveLength(MAX_KPI_PINS);
   });
 
@@ -38,9 +46,9 @@ describe('the pinned metric cards', () => {
     const change = toggleKpiPin(DEFAULT_KPI_PINS, 'citationRate');
     expect(change).toEqual({
       kind: 'pinned',
-      pins: ['coverage', 'mentions', 'citations', 'netSentiment', 'citationRate'],
+      pins: ['trackedAnswers', 'visibility', 'mentions', 'citations', 'citationRate'],
       key: 'citationRate',
-      replaced: 'visibility',
+      replaced: 'trackedPrompts',
     });
   });
 
@@ -55,12 +63,38 @@ describe('the pinned metric cards', () => {
 
   it('list the rest in their usual order', () => {
     expect(unpinnedKpis(DEFAULT_KPI_PINS)).toEqual([
-      'trackedPrompts',
+      'netSentiment',
+      'coverage',
       'shareOfVoice',
       'avgPosition',
       'citationRate',
       'firstPlace',
       'citationShare',
     ]);
+  });
+
+  /**
+   * A row pinned before Tracked AI answers existed (owner, 14 Dec 2026):
+   * the card goes right after Tracked prompts, not at the end, where
+   * pinning it would have moved Tracked prompts itself down.
+   */
+  it('place Tracked AI answers right after Tracked prompts in a row pinned before it', () => {
+    expect(
+      placeTrackedAnswers([
+        'trackedPrompts',
+        'visibility',
+        'mentions',
+        'citations',
+        'netSentiment',
+      ]),
+    ).toEqual(['trackedPrompts', 'trackedAnswers', 'visibility', 'mentions', 'citations']);
+    expect(placeTrackedAnswers(['visibility', 'trackedPrompts'])).toEqual([
+      'visibility',
+      'trackedPrompts',
+      'trackedAnswers',
+    ]);
+    // Nothing to place: no Tracked prompts in the row, or the card already in it.
+    expect(placeTrackedAnswers(['visibility', 'mentions'])).toBeNull();
+    expect(placeTrackedAnswers(['trackedAnswers', 'trackedPrompts'])).toBeNull();
   });
 });

@@ -13,6 +13,7 @@ export const KPI_KEYS = [
   'citations',
   'netSentiment',
   'trackedPrompts',
+  'trackedAnswers',
   'coverage',
   'shareOfVoice',
   'avgPosition',
@@ -27,20 +28,42 @@ export type KpiKey = (typeof KPI_KEYS)[number];
 export const MAX_KPI_PINS = 5;
 
 /**
- * Until the person pins: Visibility, then Coverage (in how many prompts you
- * show up, read with the score: owner, 6 Dec 2026), Mentions, Citations and
- * Net sentiment.
+ * Until the person pins: Tracked prompts and the AI answers they brought
+ * (owner, 14 Dec 2026), then Visibility, Mentions and Citations. Coverage and
+ * Net sentiment are under "Show all".
  */
 export const DEFAULT_KPI_PINS: readonly KpiKey[] = [
+  'trackedPrompts',
+  'trackedAnswers',
   'visibility',
-  'coverage',
   'mentions',
   'citations',
-  'netSentiment',
 ];
 
 /** The browser's copy, read before the profile answers so the row doesn't jump. */
 export const KPI_PINS_STORAGE_KEY = 'ansvisor.insights.kpiPins';
+
+/**
+ * Set in this browser once a row has had Tracked AI answers placed in it
+ * (placeTrackedAnswers), so a person who unpins the card keeps it unpinned.
+ */
+export const TRACKED_ANSWERS_PLACED_KEY = 'ansvisor.insights.kpiPins.trackedAnswersPlaced';
+
+/**
+ * A row pinned before Tracked AI answers existed: the card goes right after
+ * Tracked prompts, once (owner, 14 Dec 2026), and a full row's last card
+ * moves down to "Show all". Pinning it would have put it last and moved
+ * the oldest pin, Tracked prompts itself, down. Null when there is nothing
+ * to place: no Tracked prompts in the row, or the card already in it.
+ */
+export function placeTrackedAnswers(pins: readonly KpiKey[]): KpiKey[] | null {
+  const at = pins.indexOf('trackedPrompts');
+  if (at === -1 || pins.includes('trackedAnswers')) return null;
+  return [...pins.slice(0, at + 1), 'trackedAnswers' as const, ...pins.slice(at + 1)].slice(
+    0,
+    MAX_KPI_PINS,
+  );
+}
 
 export function isKpiKey(value: unknown): value is KpiKey {
   return typeof value === 'string' && (KPI_KEYS as readonly string[]).includes(value);
