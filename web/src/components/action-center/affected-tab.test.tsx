@@ -86,6 +86,10 @@ describe('AffectedTab', () => {
                 level: 'high',
                 total: 5300,
                 keywords: [{ keyword: 'ai search tracking', searches: 5300 }],
+                split: false,
+                feeds: [],
+                feedsTotal: 0,
+                locationCode: null,
               },
             ],
           ])

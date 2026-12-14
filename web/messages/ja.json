@@ -19286,7 +19286,18 @@
       "noSearches": "これらのキーワードはGoogle検索数が少なすぎて数えられません。",
       "source": "Google キーワード プランナーのデータ",
       "sourceAndStanding": "Google キーワード プランナーのデータ · {bars, plural, =5 {最もよく検索されているPromptのひとつ} =4 {ほとんどのPromptより多く検索されています} =3 {Promptの中でほぼ真ん中} =2 {ほとんどのPromptより検索が少なめ} other {最も検索が少ないPromptのひとつ}}",
-      "kpiSearches": "月間 {count} 件のGoogle検索"
+      "kpiSearches": "月間 {count} 件のGoogle検索",
+      "own": "あなたのPromptから",
+      "ownChip": "バーを決めます",
+      "ownTotal": "Prompt自体の検索数",
+      "tooFew": "少なすぎて数えられません",
+      "feeds": "それを支えるより広い検索",
+      "feedsChip": "参考",
+      "whyOwn": "Promptの言葉をGoogleで検索する人は、このPromptをAIにも尋ねる可能性が高いです。",
+      "whyFeeds": "より広い検索が、このトピックにより多くの人を呼び込みます。",
+      "feedsNiche": "単独では検索が少なすぎて数えられませんが、月に{count}件の検索がそのトピックを支えています。ニッチな質問です。答えるブランドが少ないため、勝ちやすいことがよくあります。",
+      "searchesIn": "{place}での検索",
+      "searchesWorldwide": "全世界での検索"
     },
     "level": {
       "high": "高",

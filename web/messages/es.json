@@ -19291,7 +19291,18 @@
       "noSearches": "Estas palabras clave tienen muy pocas búsquedas en Google para contarlas.",
       "source": "Datos de Google Keyword Planner",
       "sourceAndStanding": "Datos de Google Keyword Planner · {bars, plural, =5 {entre sus Prompts más buscados} =4 {más buscado que la mayoría de sus Prompts} =3 {hacia la mitad de sus Prompts} =2 {menos buscado que la mayoría de sus Prompts} other {entre sus Prompts menos buscados}}",
-      "kpiSearches": "{count} búsquedas en Google al mes"
+      "kpiSearches": "{count} búsquedas en Google al mes",
+      "own": "De su Prompt",
+      "ownChip": "fija las barras",
+      "ownTotal": "Búsquedas de su Prompt",
+      "tooFew": "muy pocas para contarlas",
+      "feeds": "Búsquedas más amplias que lo alimentan",
+      "feedsChip": "contexto",
+      "whyOwn": "Quienes buscan las palabras de su Prompt en Google probablemente también le hagan este Prompt a la IA.",
+      "whyFeeds": "Las búsquedas más amplias atraen a más personas al tema.",
+      "feedsNiche": "Se busca muy poco por sí solo para contarlo, pero {count} búsquedas al mes alimentan su tema. Una pregunta de nicho: menos marcas la responden, así que suele ser más fácil ganar.",
+      "searchesIn": "Búsquedas en {place}",
+      "searchesWorldwide": "Búsquedas en todo el mundo"
     },
     "level": {
       "high": "Alta",

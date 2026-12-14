@@ -18901,7 +18901,18 @@
       "noSearches": "These keywords have too few Google searches to count.",
       "source": "Google Keyword Planner data",
       "sourceAndStanding": "Google Keyword Planner data · {bars, plural, =5 {among your most searched prompts} =4 {more searched than most of your prompts} =3 {about the middle of your prompts} =2 {less searched than most of your prompts} other {among your least searched prompts}}",
-      "kpiSearches": "{count} Google searches a month"
+      "kpiSearches": "{count} Google searches a month",
+      "own": "From your prompt",
+      "ownChip": "sets the bars",
+      "ownTotal": "Your prompt's searches",
+      "tooFew": "too few to count",
+      "feeds": "Broader searches that feed it",
+      "feedsChip": "context",
+      "whyOwn": "People who search your prompt's words on Google are likely to ask AI this prompt too.",
+      "whyFeeds": "The broader searches bring more people to the topic.",
+      "feedsNiche": "Searched too little on its own to count, but {count} searches a month feed its topic. A niche question: fewer brands answer it, so it's often easier to win.",
+      "searchesIn": "Searches in {place}",
+      "searchesWorldwide": "Searches worldwide"
     },
     "level": {
       "high": "High",

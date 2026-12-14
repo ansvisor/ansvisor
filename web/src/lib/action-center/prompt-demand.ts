@@ -4,6 +4,8 @@ import { promptVolumeEstimate, type VolumeEstimate } from '@/lib/volume-estimate
 import type { DemandLevel } from '@/lib/prompt-demand';
 import {
   promptDemandDetails,
+  promptsNeedingText,
+  type DemandPrompt,
   type PromptDemandDetail,
   type PromptKeywordVolumes,
 } from '@/lib/prompt-demand-level';
@@ -39,6 +41,7 @@ export async function readPromptDemandDetails(
   const prompts = await readBrandPrompts(client, brandId);
   if (!prompts.some((p) => wanted.has(p.id))) return new Map();
   const volumes = await readKeywordVolumes(prompts.map((p) => p.id));
+  await readNeededTexts(client, brandId, prompts, volumes);
 
   const details = new Map<string, PromptDemandDetail>();
   for (const [id, detail] of promptDemandDetails(prompts, volumes)) {
@@ -55,8 +58,8 @@ export interface PromptDemandRank {
 
 /**
  * The brand's analyzed prompts, most searched first: by the total their
- * Demand bars rank (the keywords' monthly Google searches added up), then by
- * id. A prompt whose analysis has no keywords comes last, with no Demand. For
+ * Demand bars rank (their own keywords' Google searches added up, or every
+ * keyword's for a brand analyzed before 00626), then by id. A prompt whose analysis has no keywords comes last, with no Demand. For
  * get_prompt_volumes, whose pages list the most demand first, so the order
  * agrees with the levels it gives. Read as readPromptDemandDetails reads.
  */
@@ -67,6 +70,7 @@ export async function readPromptDemandRanking(
   const prompts = await readBrandPrompts(client, brandId);
   if (prompts.length === 0) return [];
   const volumes = await readKeywordVolumes(prompts.map((p) => p.id));
+  await readNeededTexts(client, brandId, prompts, volumes);
   const details = promptDemandDetails(prompts, volumes);
   return [...volumes.keys()]
     .map((promptId) => ({ promptId, detail: details.get(promptId) ?? null }))
@@ -78,11 +82,8 @@ export async function readPromptDemandRanking(
 }
 
 /** All the brand's prompts, paused ones too, read with `client`. */
-async function readBrandPrompts(
-  client: SupabaseClient,
-  brandId: string,
-): Promise<{ id: string; isActive: boolean }[]> {
-  const prompts: { id: string; isActive: boolean }[] = [];
+async function readBrandPrompts(client: SupabaseClient, brandId: string): Promise<DemandPrompt[]> {
+  const prompts: DemandPrompt[] = [];
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await client
       .from('prompts')
@@ -99,6 +100,37 @@ async function readBrandPrompts(
 }
 
 /**
+ * The text of the prompts whose own keywords it tells apart
+ * (promptsNeedingText: paused ones analyzed before 00626), read with
+ * `client` and kept to the brand, set on `prompts`. Most brands have none.
+ */
+async function readNeededTexts(
+  client: SupabaseClient,
+  brandId: string,
+  prompts: DemandPrompt[],
+  volumes: ReadonlyMap<string, PromptKeywordVolumes>,
+): Promise<void> {
+  const ids = promptsNeedingText(prompts, volumes);
+  if (ids.length === 0) return;
+  const textOf = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += DEMAND_CHUNK) {
+    const { data, error } = await client
+      .from('prompts')
+      .select('id, text, prompt_sets!inner(brand_id)')
+      .eq('prompt_sets.brand_id', brandId)
+      .in('id', ids.slice(i, i + DEMAND_CHUNK));
+    if (error) throw new Error(error.message);
+    for (const row of (data ?? []) as { id: string; text: string | null }[]) {
+      if (row.text) textOf.set(row.id, row.text);
+    }
+  }
+  for (const p of prompts) {
+    const text = textOf.get(p.id);
+    if (text) p.text = text;
+  }
+}
+
+/**
  * These prompts' keywords and Google searches, with the admin client
  * (prompt_volumes is server-only): only ids already checked to be the
  * brand's. A prompt without an analysis has no entry.
@@ -110,19 +142,26 @@ async function readKeywordVolumes(ids: string[]): Promise<Map<string, PromptKeyw
     chunks.map(async (chunk) => {
       const { data, error } = await supabaseAdmin
         .from('prompt_volumes')
-        .select('prompt_id, keywords, google_volumes')
+        .select('prompt_id, keywords, prompt_keywords, google_volumes, location_code')
         .in('prompt_id', chunk);
       if (error) throw new Error(error.message);
       return (data ?? []) as {
         prompt_id: string;
         keywords: string[] | null;
+        prompt_keywords: string[] | null;
         google_volumes: Record<string, number> | null;
+        location_code: number | null;
       }[];
     }),
   );
   const volumes = new Map<string, PromptKeywordVolumes>();
   for (const row of reads.flat()) {
-    volumes.set(row.prompt_id, { keywords: row.keywords, googleVolumes: row.google_volumes });
+    volumes.set(row.prompt_id, {
+      keywords: row.keywords,
+      promptKeywords: row.prompt_keywords,
+      googleVolumes: row.google_volumes,
+      locationCode: row.location_code,
+    });
   }
   return volumes;
 }

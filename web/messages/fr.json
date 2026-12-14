@@ -19300,7 +19300,18 @@
       "noSearches": "Ces mots-clés ont trop peu de recherches Google pour être comptés.",
       "source": "Données Google Keyword Planner",
       "sourceAndStanding": "Données Google Keyword Planner · {bars, plural, =5 {parmi vos Prompts les plus recherchés} =4 {plus recherché que la plupart de vos Prompts} =3 {vers le milieu de vos Prompts} =2 {moins recherché que la plupart de vos Prompts} other {parmi vos Prompts les moins recherchés}}",
-      "kpiSearches": "{count} recherches Google par mois"
+      "kpiSearches": "{count} recherches Google par mois",
+      "own": "De votre Prompt",
+      "ownChip": "fixe les barres",
+      "ownTotal": "Recherches de votre Prompt",
+      "tooFew": "trop peu pour être comptées",
+      "feeds": "Recherches plus larges qui l'alimentent",
+      "feedsChip": "contexte",
+      "whyOwn": "Les personnes qui recherchent les mots de votre Prompt sur Google posent probablement aussi ce Prompt à l'IA.",
+      "whyFeeds": "Les recherches plus larges amènent davantage de personnes vers le sujet.",
+      "feedsNiche": "Trop peu recherché seul pour être compté, mais {count} recherches par mois alimentent son sujet. Une question de niche : moins de marques y répondent, il est donc souvent plus facile de gagner.",
+      "searchesIn": "Recherches en {place}",
+      "searchesWorldwide": "Recherches dans le monde entier"
     },
     "level": {
       "high": "Élevée",

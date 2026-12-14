@@ -181,24 +181,28 @@ Suggestions have a 48-hour TTL. Click **New** to regenerate when you've made con
 
 ## Demand
 
-AI assistants don't publish how often people ask them something, so Ansvisor shows no number of AI searches. **Demand** shows instead how much each prompt's topic is searched on Google, compared with your other prompts, as five green bars: more bars, more searches.
+AI assistants don't publish how often people ask them something, so Ansvisor shows no number of AI searches. **Demand** shows instead how much each prompt is searched on Google, compared with your other prompts, as five green bars: more bars, more searches.
 
-- A prompt's total is the monthly Google searches (Google Keyword Planner data, through DataForSEO) of the short keywords picked when it is [analyzed](#how-prompts-are-analyzed), added up.
+- A prompt's keywords, picked when it is [analyzed](#how-prompts-are-analyzed), come in two groups: its own, made of the prompt's words, and broader searches close to its topic that feed it.
+- A prompt's total is the monthly Google searches (Google Keyword Planner data, through DataForSEO) of its own keywords, added up. The broader searches don't count.
 - Your active prompts are ranked by that total in fifths: the most searched fifth gets 5 bars, the least searched 1. Equal totals get the same bars, and a paused prompt is placed among the active ones.
-- Keywords with too few Google searches leave the bars empty.
+- Own keywords with too few Google searches leave the bars empty: a niche question, often easier to win.
 - A prompt not analyzed yet says **Not enough data**.
+- Searches are read for the brand's country (its region in Brand settings), or worldwide when Ansvisor has no Google data for that region.
+
+Prompts analyzed before 15 December 2026 have one group of keywords, made for the prompt's category. The nightly analysis makes them again, a brand at a time; until all of a brand's active prompts have their own keywords, the brand's bars count every keyword and the card shows one list.
 
 Search Console and the other [real-demand signals](#real-demand) don't change Demand, so it's the same whether or not a brand connects Search Console.
 
 **The keyword card.** Point at the bars, or focus them, for a card with:
 
-- the prompt;
-- the Google keywords people search its topic as, each with its monthly searches;
-- their total a month;
-- a line saying that people who search these on Google are likely to ask AI the prompt too;
-- where the prompt stands among your prompts.
+- the prompt, the words its own keywords are made of marked green;
+- **From your prompt** (*sets the bars*): its own keywords, each with its monthly searches, and **Your prompt's searches** a month;
+- **Broader searches that feed it** (*context*): the broader keywords, in gray, and their total;
+- a line on what the searches mean, or, when its own words are searched too little, how many searches feed its topic;
+- where the prompt stands among your prompts, and the country the searches were read for.
 
-Keywords Google returned no searches for show **—**. Close keywords can share searches, so the total can count some twice.
+Keywords Google returned no searches for show **—**. Close keywords can share searches, so a total can count some twice.
 
 Where a word is needed (Chat, the MCP server and exports), the bars are named as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
@@ -255,8 +259,9 @@ The signal level feeds the [Priority Score](/guides/action-center#the-priority-s
 
 There is nothing to run by hand: every night, Ansvisor analyzes the tracked prompts that need it.
 
-- A tracked prompt with no analysis yet gets one: Ansvisor picks five short Google keywords for its category, reads their monthly Google searches, and sets its **Intent** (Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other) and **Competition**.
+- A tracked prompt with no analysis yet gets one: Ansvisor picks two or three Google searches made of its own words and two or three broader ones close to its topic (a search with a word the prompt doesn't have is moved to the broader ones), reads their monthly Google searches, and sets its **Intent** (Comparison, How-to, What is, Best / Top, vs. / Review, Recommendation, Problem Solving or Other) and **Competition**.
 - When a brand's analyses are over six months old, their Google searches are read again.
+- A prompt analyzed before 15 December 2026 is analyzed again, so its own keywords are told apart. This shares the nightly limit with new prompts, so a large brand may take a few nights.
 
 A prompt you add today usually has its **Demand** the next day; until then it says **Not enough data**. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed.
 

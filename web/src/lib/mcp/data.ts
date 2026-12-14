@@ -3340,12 +3340,22 @@ export interface PromptVolumeRow {
   prompt_id: string;
   prompt_text: string | null;
   intent: string;
-  /** The short related keywords its demand and competition were read for. */
+  /**
+   * Every Google keyword its demand and competition were read for: its own
+   * first, then broader searches close to its topic that feed it.
+   */
   keywords: string[];
   /**
-   * High, Medium or Low, from the bars Tracked Prompts shows: its keywords'
-   * monthly Google searches added up and ranked among the brand's active
-   * prompts (lib/prompt-demand-level.ts). Search Console doesn't change it.
+   * Its own keywords, made of its words: the ones `demand` counts (00626).
+   * Null until the brand's prompts are analyzed with them; until then
+   * `demand` counts every keyword.
+   */
+  prompt_keywords: string[] | null;
+  /**
+   * High, Medium or Low, from the bars Tracked Prompts shows: its own
+   * keywords' monthly Google searches added up and ranked among the brand's
+   * active prompts (lib/prompt-demand-level.ts). The broader searches that
+   * feed it don't move it, and neither does Search Console.
    * Null without data yet. Never a count of AI searches: no AI search volume
    * reaches a user or an agent (owner, 2026-12-14).
    */
@@ -3410,7 +3420,7 @@ export async function promptVolumesPageFor(
 
   const offset = Math.max(Math.trunc(params.offset ?? 0), 0);
   // The brand's analyzed prompts in the order their Demand bars rank them
-  // (the keywords' Google searches added up), so "most demand first" agrees
+  // (their own keywords' Google searches added up), so "most demand first" agrees
   // with the levels. The organization and the brand are checked above.
   const ranking = await readPromptDemandRanking(supabaseAdmin, params.brandId);
   const pageRanking = ranking.slice(offset, offset + limit);
@@ -3458,6 +3468,7 @@ export async function promptVolumesPageFor(
         prompt_text: prompt?.text ?? null,
         intent: r.intent,
         keywords: r.keywords ?? [],
+        prompt_keywords: detail?.split ? detail.keywords.map((k) => k.keyword) : null,
         demand: detail?.level ?? null,
         competition_index: r.competition_index,
         competition: r.competition,

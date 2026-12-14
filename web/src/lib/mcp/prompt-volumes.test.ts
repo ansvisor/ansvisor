@@ -40,9 +40,25 @@ vi.mock('@/lib/action-center/prompt-demand', () => ({
   readPromptDemandRanking: (...args: unknown[]) => readPromptDemandRanking(...args),
 }));
 
-const ranked = (promptId: string, level: 'high' | 'medium' | 'low' | null, total = 0) => ({
+const ranked = (
+  promptId: string,
+  level: 'high' | 'medium' | 'low' | null,
+  total = 0,
+  own: string[] | null = null,
+) => ({
   promptId,
-  detail: level ? { bars: 3, level, total, keywords: [] } : null,
+  detail: level
+    ? {
+        bars: 3,
+        level,
+        total,
+        keywords: (own ?? []).map((keyword) => ({ keyword, searches: 100 })),
+        split: own !== null,
+        feeds: [],
+        feedsTotal: 0,
+        locationCode: 2840,
+      }
+    : null,
 });
 
 const { getPromptVolumesFor, promptVolumesPageFor } = await import('./data');
@@ -88,6 +104,7 @@ describe('getPromptVolumesFor', () => {
         prompt_text: 'Best espresso grinder?',
         intent: 'commercial',
         keywords: ['a', 'b', 'c'],
+        prompt_keywords: null,
         demand: 'high',
         competition_index: 40,
         competition: 'MEDIUM',
@@ -102,6 +119,14 @@ describe('getPromptVolumesFor', () => {
     for (const field of ['est_ai_volume', 'google_volume', 'volume_confidence', 'multiplier']) {
       expect(text).not.toContain(field);
     }
+  });
+
+  // 00626: the keywords its level counts, once the brand's prompts have them.
+  it("names the prompt's own keywords its level counts", async () => {
+    rows = [row({})];
+    readPromptDemandRanking.mockResolvedValue([ranked('p1', 'medium', 900, ['a', 'b'])]);
+    const [volume] = (await getPromptVolumesFor(auth, { brandId: 'b1' }))!;
+    expect(volume).toMatchObject({ keywords: ['a', 'b', 'c'], prompt_keywords: ['a', 'b'] });
   });
 
   it('lists the most searched first, as the Demand bars rank them, a page at a time', async () => {

@@ -19287,7 +19287,18 @@
       "noSearches": "Deze zoekwoorden hebben te weinig Google-zoekopdrachten om mee te tellen.",
       "source": "Gegevens van Google Keyword Planner",
       "sourceAndStanding": "Gegevens van Google Keyword Planner · {bars, plural, =5 {bij je meest gezochte Prompts} =4 {vaker gezocht dan de meeste van je Prompts} =3 {ongeveer in het midden van je Prompts} =2 {minder gezocht dan de meeste van je Prompts} other {bij je minst gezochte Prompts}}",
-      "kpiSearches": "{count} Google-zoekopdrachten per maand"
+      "kpiSearches": "{count} Google-zoekopdrachten per maand",
+      "own": "Uit je Prompt",
+      "ownChip": "bepaalt de balken",
+      "ownTotal": "Zoekopdrachten van je Prompt",
+      "tooFew": "te weinig om mee te tellen",
+      "feeds": "Bredere zoekopdrachten die het voeden",
+      "feedsChip": "context",
+      "whyOwn": "Wie de woorden van je Prompt op Google zoekt, stelt deze Prompt waarschijnlijk ook aan AI.",
+      "whyFeeds": "De bredere zoekopdrachten brengen meer mensen naar het onderwerp.",
+      "feedsNiche": "Op zichzelf te weinig gezocht om mee te tellen, maar {count} zoekopdrachten per maand voeden het onderwerp. Een nichevraag: minder merken beantwoorden hem, dus winnen is vaak makkelijker.",
+      "searchesIn": "Zoekopdrachten in {place}",
+      "searchesWorldwide": "Zoekopdrachten wereldwijd"
     },
     "level": {
       "high": "Hoog",

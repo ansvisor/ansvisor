@@ -19282,7 +19282,18 @@
       "noSearches": "Bu anahtar kelimelerin Google aramaları sayılamayacak kadar az.",
       "source": "Google Keyword Planner verisi",
       "sourceAndStanding": "Google Keyword Planner verisi · {bars, plural, =5 {en çok aranan Prompt'larınız arasında} =4 {Prompt'larınızın çoğundan daha çok aranıyor} =3 {Prompt'larınızın ortalarında} =2 {Prompt'larınızın çoğundan daha az aranıyor} other {en az aranan Prompt'larınız arasında}}",
-      "kpiSearches": "Ayda {count} Google araması"
+      "kpiSearches": "Ayda {count} Google araması",
+      "own": "Prompt'unuzdan",
+      "ownChip": "çubukları belirler",
+      "ownTotal": "Prompt'unuzun aramaları",
+      "tooFew": "sayılamayacak kadar az",
+      "feeds": "Onu besleyen daha geniş aramalar",
+      "feedsChip": "bağlam",
+      "whyOwn": "Prompt'unuzun kelimelerini Google'da arayanların bu Prompt'u AI'a da sorması olası.",
+      "whyFeeds": "Daha geniş aramalar konuya daha çok insan getirir.",
+      "feedsNiche": "Tek başına sayılamayacak kadar az aranıyor, ama konusunu ayda {count} arama besliyor. Niş bir soru: daha az marka yanıtlıyor, bu yüzden kazanmak çoğu zaman daha kolay.",
+      "searchesIn": "{place} aramaları",
+      "searchesWorldwide": "Dünya genelindeki aramalar"
     },
     "level": {
       "high": "Yüksek",

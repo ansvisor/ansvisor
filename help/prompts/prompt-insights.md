@@ -17,7 +17,7 @@ The **Volumes** tab of the **Prompts** page (named **Insights** before) and its 
 
 Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:
 
-- A tracked prompt with no volume gets one: Ansvisor picks its keywords and reads their monthly Google searches.
+- A tracked prompt with no volume gets one: Ansvisor picks its keywords, from its own words and broader ones that feed it, and reads their monthly Google searches.
 - When a brand's volumes are over six months old, their Google searches are read again.
 
 A prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed.
