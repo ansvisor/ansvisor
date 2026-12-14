@@ -46,6 +46,10 @@ import { StageBadge } from '@/components/prompts/stage-badge';
 import { InfoTip } from '@/components/settings/info-tip';
 import { FUNNEL_STAGES, type FunnelStage, type SuggestionStage } from '@/lib/funnel-stages';
 import {
+  readLastSuggestionStage,
+  writeLastSuggestionStage,
+} from '@/lib/prompts/last-suggestion-stage';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -604,7 +608,9 @@ export function SuggestionsCard({
   // `stage`: picked from Find New Prompts' menu, the funnel stage the list
   // is written for, or "balanced", a third of each. Every other way to a new
   // list asks for "balanced" too, so each new suggestion says its stage
-  // (owner, 11 Dec 2026).
+  // (owner, 11 Dec 2026). A list asked for is remembered for the brand, and
+  // the list filled up as it runs low follows it (owner, 2026-12-15); the
+  // one a first visit writes by itself isn't.
   const runRefresh = async (first: boolean, stage?: SuggestionStage) => {
     setRefreshing(true);
     try {
@@ -620,6 +626,7 @@ export function SuggestionsCard({
         return;
       }
       setSuggestions(fresh.suggestions);
+      if (!first && stage) writeLastSuggestionStage(brandId, stage);
       // A new list starts on every stage: the one narrowed to may have none now.
       setStageFilter('all');
       setEverGenerated(true);
@@ -659,9 +666,10 @@ export function SuggestionsCard({
   }, [loaded, everGenerated, canManage, isLocked]);
 
   /**
-   * The list filled up again around the ones waiting (owner, 2026-12-14):
-   * the person asked for nothing, so nothing is said unless new ones came.
-   * One added, dismissed or cleared meanwhile stays gone.
+   * The list filled up again around the ones waiting (owner, 2026-12-14),
+   * for the stage of the list last asked for (owner, 2026-12-15): the person
+   * asked for nothing, so nothing is said unless new ones came. One added,
+   * dismissed or cleared meanwhile stays gone.
    */
   const runTopUp = async () => {
     const before = new Set(suggestions.map((s) => s.id));
@@ -670,6 +678,7 @@ export function SuggestionsCard({
       const result = await topUpPromptSuggestions(
         brandId,
         language === brandLanguage ? undefined : language,
+        readLastSuggestionStage(brandId) ?? undefined,
       );
       if (!result.ok || !result.refreshed) return;
       const added = result.suggestions.filter((s) => !before.has(s.id)).length;

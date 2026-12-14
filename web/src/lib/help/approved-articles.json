@@ -5783,7 +5783,7 @@
         "suggestions ran out"
       ],
       "plan": "all",
-      "updated": "2026-12-14",
+      "updated": "2026-12-15",
       "sections": [
         {
           "heading": null,
@@ -5835,7 +5835,7 @@
         },
         {
           "heading": "When the list runs low",
-          "text": "Once adding prompts leaves fewer than 20 suggestions waiting, Ansvisor fills the list up again, back to its full size: 100, or 50 on a plan that tracks up to 50 prompts. The suggestions still waiting stay, and the new ones join them, written for **Mixed** stages in the language picked on the page. A note says how many came.\n\nIt happens at most once a day for each brand, for admins and managers in a workspace that isn't read-only. **Find New Prompts** is there for more at any time."
+          "text": "Once adding prompts leaves fewer than 20 suggestions waiting, Ansvisor fills the list up again, back to its full size: 100, or 50 on a plan that tracks up to 50 prompts. The suggestions still waiting stay, and the new ones join them, in the language picked on the page. They are written for the stage you last asked **Find New Prompts** for in this browser, such as **Choose · BOFU**, or for **Mixed** if you haven't picked one. A note says how many came.\n\nIt happens at most once a day for each brand, for admins and managers in a workspace that isn't read-only. **Find New Prompts** is there for more at any time."
         },
         {
           "heading": "Edit a suggestion before adding it",
