@@ -1,6 +1,3 @@
-import type { DemandLevel } from '@/lib/prompt-demand';
-import { demandRank } from '@/lib/prompt-demand-level';
-
 export type SortDir = 'asc' | 'desc';
 
 /**
@@ -61,8 +58,11 @@ export interface PromptSortRow {
     lastRunAt: string;
   };
   position?: { avg: number | null };
-  /** The prompt's Demand level (lib/prompt-demand-level.ts); none sorts last. */
-  demand?: DemandLevel | null;
+  /**
+   * The prompt's Demand: its keywords' monthly Google searches added up
+   * (lib/prompt-demand-level.ts), the total its bars rank; none sorts last.
+   */
+  demand?: number | null;
 }
 
 /** A row's value in a column; null when it has none, so it sorts last. */
@@ -78,7 +78,7 @@ export function promptSortValue(key: AllPromptsSortKey, row: PromptSortRow): num
     case 'position':
       return row.position?.avg ?? null;
     case 'volume':
-      return demandRank(row.demand);
+      return row.demand ?? null;
     case 'runs':
       return vis ? vis.runs : null;
     case 'added':

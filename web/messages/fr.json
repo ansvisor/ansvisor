@@ -18587,7 +18587,7 @@
         "mentions": "Fréquence à laquelle les réponses de l'IA ont nommé votre marque sur la période suivante : {range}.",
         "citations": "Fréquence à laquelle les réponses de l'IA ont cité vos pages sur la période suivante : {range}.",
         "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
-        "volume": "La demande indique à quel point le sujet de ce Prompt est recherché, par rapport à vos autres Prompts. Elle repose sur Google : vos requêtes Search Console et Google Trends quand nous les avons, sinon les recherches Google sur des mots-clés associés. Ce n'est pas un nombre de recherches IA.",
+        "volume": "La demande indique à quel point le sujet de ce Prompt est recherché sur Google, par rapport à vos autres Prompts : plus de barres, plus de recherches. Survolez les barres pour voir ses mots-clés Google et leurs recherches mensuelles. Ce n'est pas un nombre de recherches IA.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
         "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
         "added": "Date d'ajout de ce prompt.",
@@ -19289,19 +19289,29 @@
     "title": "Demande · est-ce réellement recherché ?",
     "keyword": "Relevé pour « {keyword} »",
     "loadFailed": "Impossible de charger la demande pour ce prompt.",
-    "measured": "Mesuré",
-    "measuredTitle": "Mesuré à partir de recherches réelles, non estimé.",
-    "kpiTitle": "Demande · {signals} sur {total} signaux",
+    "card": {
+      "title": "Demande",
+      "bars": "Demande : {bars} sur 5",
+      "searchedAs": "Sur Google, les gens recherchent ce sujet ainsi",
+      "together": "Au total",
+      "aMonth": "par mois",
+      "why": "Les personnes qui font ces recherches sur Google posent probablement aussi ce Prompt à l'IA.",
+      "whyNiche": "Un sujet de niche : moins de marques écrivent dessus, il est donc souvent plus facile de gagner dans les réponses de l'IA.",
+      "noSearches": "Ces mots-clés ont trop peu de recherches Google pour être comptés.",
+      "source": "Données Google Keyword Planner",
+      "sourceAndStanding": "Données Google Keyword Planner · {bars, plural, =5 {parmi vos Prompts les plus recherchés} =4 {plus recherché que la plupart de vos Prompts} =3 {vers le milieu de vos Prompts} =2 {moins recherché que la plupart de vos Prompts} other {parmi vos Prompts les moins recherchés}}",
+      "kpiSearches": "{count} recherches Google par mois"
+    },
     "level": {
       "high": "Élevée",
       "medium": "Moyenne",
       "low": "Faible"
     },
     "note": {
-      "high": "Le niveau de demande <b>Élevée</b> augmente le score de priorité des actions du Centre d'actions concernant ce prompt.",
-      "medium": "Le niveau de demande <b>Moyenne</b> augmente légèrement le score de priorité des actions du Centre d'actions concernant ce prompt.",
-      "low": "Le niveau de demande <b>Faible</b> ne modifie pas le score de priorité des actions du Centre d'actions concernant ce prompt.",
-      "none": "Dès qu'un signal est relevé, le niveau de demande alimente le score de priorité des actions du Centre d'actions concernant ce prompt."
+      "high": "Le niveau des signaux <b>Élevée</b> augmente le score de priorité des actions du Centre d'actions concernant ce prompt.",
+      "medium": "Le niveau des signaux <b>Moyenne</b> augmente légèrement le score de priorité des actions du Centre d'actions concernant ce prompt.",
+      "low": "Le niveau des signaux <b>Faible</b> ne modifie pas le score de priorité des actions du Centre d'actions concernant ce prompt.",
+      "none": "Dès qu'un signal est relevé, le niveau des signaux alimente le score de priorité des actions du Centre d'actions concernant ce prompt."
     },
     "readOn": "{source} · relevé le {date}",
     "gsc": {

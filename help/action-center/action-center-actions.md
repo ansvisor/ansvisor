@@ -177,7 +177,7 @@ A title names what the action is about when it can: the region ("Expand AI visib
 An open action's tabs:
 
 - **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.
-- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's **Demand** level, **High**, **Medium** or **Low**, as on **Tracked Prompts**.
+- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's **Demand** bars and Google keywords, as on **Tracked Prompts**.
 - **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.
 - **Signals**: the evidence. Click one to open it on the Signals tab.
 - **History**: every change, from status and assignee changes to tasks updated or sent.
@@ -229,7 +229,7 @@ An action with no one on it belongs to **Everyone** in the workspace until someo
 
 **Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.
 
-Inside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history. Each affected prompt carries its **Demand** level.
+Inside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history. Each affected prompt carries its **Demand** level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
 ## Copy for Jira, Linear or Notion
 

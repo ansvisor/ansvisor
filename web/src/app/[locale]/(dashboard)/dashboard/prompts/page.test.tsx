@@ -19,7 +19,8 @@ import type { FirstRun } from '@/hooks/use-first-run';
  * range, Export CSV, a "…" menu and Add prompt at its right, Location in the
  * table's filter row and a quiet line for the prompts missing volume and
  * competition, a little apart from the filters. The Volume column is the
- * Demand column (2026-12-14): a level, never a number of AI searches.
+ * Demand column (2026-12-14): green bars from Google searches, never a number
+ * of AI searches, and Search Console doesn't move them.
  */
 
 const actions = vi.hoisted(() => ({
@@ -44,7 +45,6 @@ type PageDataMock = {
   quota?: unknown;
   volumesDegraded?: boolean;
   volumeStatus?: unknown;
-  demandLevels?: Record<string, string>;
 };
 const pageReads = vi.hoisted(() => ({
   readPromptsPageData: vi.fn(),
@@ -64,7 +64,6 @@ const volumesFromPageData = async () => {
     volumes: page?.volumes ?? [],
     quota: page?.quota ?? null,
     status: page?.volumeStatus ?? null,
-    demandLevels: page?.demandLevels ?? {},
   };
 };
 vi.mock('@/lib/actions/tracking-countries', () => ({ getTrackingCountries: async () => [] }));
@@ -1721,9 +1720,9 @@ describe('a volume analysis already running', () => {
         '[data-volume-analyzing][aria-label="Analyzing..."]',
       ),
     ).not.toBeNull();
-    // A prompt with its volume keeps its level.
+    // A prompt with its volume keeps its bars.
     expect(cellOf(prompt, 'Demand').querySelector('[data-volume-analyzing]')).toBeNull();
-    expect(cellOf(prompt, 'Demand').textContent).toBe('High');
+    expect(demandIn(prompt)).toBe('5 bars');
     // Nothing to press: it runs on its own.
     expect(container.querySelector('[data-not-analyzed]')).toBeNull();
   });
@@ -2086,6 +2085,13 @@ const cellOf = (p: Prompt, header: string) => {
   return rowOf(p).querySelectorAll('td')[at] as HTMLTableCellElement;
 };
 
+/** A prompt's Demand as the table shows it: its bars, or the cell's text without them. */
+const demandIn = (p: Prompt) => {
+  const cell = cellOf(p, 'Demand');
+  const bars = cell.querySelector('[data-demand-bars]');
+  return bars ? `${bars.getAttribute('data-demand-bars')} bars` : cell.textContent;
+};
+
 describe("Tracked Prompts' first view: one read before the table, none a row (load speed)", () => {
   const many: Prompt[] = Array.from({ length: 30 }, (_, i) => ({
     ...prompt,
@@ -2211,9 +2217,13 @@ describe('Demand and Competition on the first view', () => {
     });
     await render(false);
 
-    // Levels among the brand's prompts, never a number of searches.
-    expect(cellOf(second, 'Demand').textContent).toBe('High');
-    expect(cellOf(prompt, 'Demand').textContent).toBe('Medium');
+    // Bars among the brand's prompts, from their Google searches: no number in
+    // the cell, the searches are in the card the bars open.
+    expect(demandIn(second)).toBe('5 bars');
+    expect(demandIn(prompt)).toBe('3 bars');
+    expect(cellOf(second, 'Demand').querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      'Demand: 5 of 5',
+    );
     for (const p of [prompt, second]) expect(cellOf(p, 'Demand').textContent).not.toMatch(/\d/);
     expect(
       cellOf(prompt, 'Competition').querySelector('[aria-label="Competition 42 of 100"]'),
@@ -2221,7 +2231,7 @@ describe('Demand and Competition on the first view', () => {
     expect(
       cellOf(second, 'Competition').querySelector('[aria-label="Competition 77 of 100"]'),
     ).not.toBeNull();
-    expect(cellOf(third, 'Demand').textContent).toBe('Not enough data');
+    expect(demandIn(third)).toBe('Not enough data');
     expect(pageReads.readPromptVolumes).toHaveBeenCalledOnce();
   });
 
@@ -2235,18 +2245,6 @@ describe('Demand and Competition on the first view', () => {
     const heads = [...container.querySelectorAll('thead th')].map((th) => th.textContent?.trim());
     expect(heads).toContain('Demand');
     expect(heads).not.toContain('Competition');
-  });
-
-  it('takes a measured Demand level before the searches', async () => {
-    actions.getPromptsPageData.mockResolvedValue({
-      ...rowsRead([prompt, second, third]),
-      volumes: [volumeOf(prompt, 400), volumeOf(second, 900)],
-      quota: null,
-      demandLevels: { [second.id]: 'low', [third.id]: 'medium' },
-    });
-    await render(false);
-    expect(cellOf(second, 'Demand').textContent).toBe('Low');
-    expect(cellOf(third, 'Demand').textContent).toBe('Medium');
   });
 
   it('keeps their cells waiting in place while the volumes are on their way', async () => {
@@ -2267,7 +2265,7 @@ describe('Demand and Competition on the first view', () => {
       read.resolve(volumesRead([volumeOf(prompt, 400), volumeOf(second, 900)])),
     );
     expect(container.querySelector('[data-volume-pending]')).toBeNull();
-    expect(cellOf(prompt, 'Demand').textContent).toBe('Medium');
+    expect(demandIn(prompt)).toBe('3 bars');
   });
 
   it('tries a failed volumes read again before saying anything, and shows what it brings', async () => {
@@ -2278,7 +2276,7 @@ describe('Demand and Competition on the first view', () => {
     await render(false);
     expect(pageReads.readPromptVolumes).toHaveBeenCalledTimes(2);
     expect(toast.warning).not.toHaveBeenCalled();
-    expect(cellOf(second, 'Demand').textContent).toBe('High');
+    expect(demandIn(second)).toBe('5 bars');
   });
 
   it('says the volumes are unavailable when the second try fails too', async () => {
@@ -2330,11 +2328,11 @@ describe('Demand and Competition on the first view', () => {
     await act(async () => button('Pause')!.click());
     await act(async () => {});
     expect(pageReads.readPromptVolumes).toHaveBeenCalledTimes(2);
-    expect(cellOf(prompt, 'Demand').textContent).toBe('Medium');
+    expect(demandIn(prompt)).toBe('3 bars');
 
     // The first read, answered late with no volumes, changes nothing.
     await act(async () => older.resolve(volumesRead([])));
-    expect(cellOf(prompt, 'Demand').textContent).toBe('Medium');
+    expect(demandIn(prompt)).toBe('3 bars');
   });
 });
 

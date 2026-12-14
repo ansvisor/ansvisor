@@ -18522,7 +18522,7 @@
         "mentions": "{range} 内 AI 回答提及您品牌的频次。",
         "citations": "{range} 内 AI 回答引用您网页的频次。",
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
-        "volume": "需求表示与你的其他 Prompt 相比，人们搜索此 Prompt 主题的程度。它基于 Google：有 Search Console 查询和 Google Trends 时使用它们，否则使用相关关键词的 Google 搜索量。它不是 AI 搜索次数。",
+        "volume": "需求表示与你的其他 Prompt 相比，此 Prompt 的主题在 Google 上被搜索的程度：条越多，搜索越多。将鼠标悬停在条上，可查看其 Google 关键词及每月搜索量。它不是 AI 搜索次数。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
         "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
@@ -19224,19 +19224,29 @@
     "title": "需求 · 是否真有人这样提问？",
     "keyword": "针对“{keyword}”读取",
     "loadFailed": "无法加载此 Prompt 的需求。",
-    "measured": "实测",
-    "measuredTitle": "来自真实搜索测量，非预估。",
-    "kpiTitle": "需求 · {signals}/{total} 个信号",
+    "card": {
+      "title": "需求",
+      "bars": "需求：{bars}/5",
+      "searchedAs": "在 Google 上，人们这样搜索这个主题",
+      "together": "合计",
+      "aMonth": "/月",
+      "why": "在 Google 上搜索这些词的人，很可能也会向 AI 提出这个 Prompt。",
+      "whyNiche": "小众主题：写它的品牌更少，因此在 AI 回答中通常更容易胜出。",
+      "noSearches": "这些关键词的 Google 搜索量太少，无法计数。",
+      "source": "Google 关键字规划师数据",
+      "sourceAndStanding": "Google 关键字规划师数据 · {bars, plural, =5 {属于你搜索量最高的 Prompt} =4 {比你大多数 Prompt 搜索得多} =3 {在你的 Prompt 中大约居中} =2 {比你大多数 Prompt 搜索得少} other {属于你搜索量最低的 Prompt}}",
+      "kpiSearches": "每月 {count} 次 Google 搜索"
+    },
     "level": {
       "high": "高",
       "medium": "中",
       "low": "低"
     },
     "note": {
-      "high": "需求级别<b>高</b>会提高行动中心中与此 Prompt 相关的操作优先级得分。",
-      "medium": "需求级别<b>中</b>会略微提高行动中心中与此 Prompt 相关的操作优先级得分。",
-      "low": "需求级别<b>低</b>会保持行动中心中与此 Prompt 相关的操作优先级得分不变。",
-      "none": "一旦读取到信号，需求级别就会作用于行动中心中与此 Prompt 相关的操作优先级得分。"
+      "high": "信号级别<b>高</b>会提高行动中心中与此 Prompt 相关的操作优先级得分。",
+      "medium": "信号级别<b>中</b>会略微提高行动中心中与此 Prompt 相关的操作优先级得分。",
+      "low": "信号级别<b>低</b>会保持行动中心中与此 Prompt 相关的操作优先级得分不变。",
+      "none": "一旦读取到信号，信号级别就会作用于行动中心中与此 Prompt 相关的操作优先级得分。"
     },
     "readOn": "{source} · 读取于 {date}",
     "gsc": {
