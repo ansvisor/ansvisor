@@ -18000,6 +18000,7 @@
         "regenerate": "重新生成",
         "dismiss": "忽略",
         "added": "{count, plural, other {已将 # 个 Prompt 添加至跟踪列表}}",
+        "kept": "{count, plural, other {您未勾选的 # 个 Prompt 已保留在建议中}}",
         "addedSkipped": "{count, plural, other {已添加 # 个 Prompt}} · {skipped} 个未添加：已在跟踪列表中",
         "noneAdded": "未添加任何内容：这些 Prompt 已在跟踪列表中。",
         "addFailed": "无法添加 Prompt。请重试。",

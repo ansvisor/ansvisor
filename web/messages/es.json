@@ -18056,6 +18056,7 @@
         "regenerate": "Regenerar",
         "dismiss": "Descartar",
         "added": "{count, plural, one {# Prompt añadido a su lista de seguimiento} other {# Prompts añadidos a su lista de seguimiento}}",
+        "kept": "{count, plural, one {El # Prompt que no marcó se guarda en Sugerencias} other {Los # Prompts que no marcó se guardan en Sugerencias}}",
         "addedSkipped": "{count, plural, one {# Prompt añadido} other {# Prompts añadidos}} · {skipped} no añadidos: ya en seguimiento",
         "noneAdded": "No se añadió nada: estos Prompts ya están en seguimiento.",
         "addFailed": "No se pudieron añadir los Prompts. Inténtelo de nuevo.",

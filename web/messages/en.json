@@ -17666,6 +17666,7 @@
         "regenerate": "Regenerate",
         "dismiss": "Dismiss",
         "added": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
+        "kept": "{count, plural, one {The # prompt you didn't tick is kept in Suggestions} other {The # prompts you didn't tick are kept in Suggestions}}",
         "addedSkipped": "{count, plural, one {# prompt added} other {# prompts added}} · {skipped} not added: already tracked",
         "noneAdded": "Nothing was added: these prompts are already tracked.",
         "addFailed": "Couldn't add the prompts. Try again.",

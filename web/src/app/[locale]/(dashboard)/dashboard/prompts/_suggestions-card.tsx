@@ -581,6 +581,14 @@ export function SuggestionsCard({
     setHubOpen(true);
   }, [canUseHub]);
 
+  /** By topic's unticked prompts join the list at its top (owner, 2026-12-14). */
+  const handleKept = (kept: PromptSuggestion[]) => {
+    const ids = new Set(kept.map((s) => s.id));
+    setSuggestions((prev) => [...kept, ...prev.filter((s) => !ids.has(s.id))]);
+    setLoaded(true);
+    setError(null);
+  };
+
   /** Business Hub's prompts join the list at its top, and the list shows them alone. */
   const handleHubAdded = (result: BusinessHubTopicsResult) => {
     if (result.suggestions.length === 0) return;
@@ -1180,6 +1188,7 @@ export function SuggestionsCard({
             onAccepted?.();
             room.reload();
           }}
+          onKept={handleKept}
           onAddTopic={onAddTopic}
           onNoTopics={topicFirst.show}
         />

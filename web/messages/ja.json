@@ -18051,6 +18051,7 @@
         "regenerate": "再生成",
         "dismiss": "閉じる",
         "added": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
+        "kept": "{count, plural, other {チェックしなかった # 件の Prompt は提案に残しています}}",
         "addedSkipped": "{count, plural, other {# 件の Prompt を追加しました}} · {skipped} 件はすでに追加済みのためスキップされました",
         "noneAdded": "追加されませんでした。これらの Prompt はすでに追跡されています。",
         "addFailed": "Prompt を追加できませんでした。もう一度お試しください。",

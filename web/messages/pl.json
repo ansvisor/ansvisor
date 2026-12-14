@@ -18046,6 +18046,7 @@
         "regenerate": "Wygeneruj ponownie",
         "dismiss": "Odrzuć",
         "added": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
+        "kept": "{count, plural, one {# niezaznaczony prompt pozostaje w sugestiach} few {# niezaznaczone prompty pozostają w sugestiach} many {# niezaznaczonych promptów pozostaje w sugestiach} other {# niezaznaczonego promptu pozostaje w sugestiach}}",
         "addedSkipped": "{count, plural, one {Dodano # prompt} few {Dodano # prompty} many {Dodano # promptów} other {Dodano # promptu}} · Nie dodano {skipped}: już są śledzone",
         "noneAdded": "Nic nie dodano: te Prompty są już śledzone.",
         "addFailed": "Nie udało się dodać promptów. Spróbuj ponownie.",

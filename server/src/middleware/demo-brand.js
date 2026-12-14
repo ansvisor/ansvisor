@@ -295,6 +295,7 @@ export const DEMO_GUARDED = [
   guard('POST /prompts/suggestions/:brandId/top-up', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/page', brandIn('path')),
   guard('POST /prompts/suggestions/:brandId/business-hub', brandIn('path')),
+  guard('POST /prompts/suggestions/:brandId/keep', brandIn('path')),
   guard('POST /prompts/suggestions/:id/dismiss', rowIn('prompt_suggestions', 'path')),
   guard('POST /prompts/suggestions/:id/accept', rowIn('prompt_suggestions', 'path')),
   guard('POST /prompts/:promptId/improve', rowIn('prompts', 'path', 'promptId')),

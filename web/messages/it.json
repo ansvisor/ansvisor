@@ -18061,6 +18061,7 @@
         "regenerate": "Rigenera",
         "dismiss": "Ignora",
         "added": "{count, plural, one {# prompt aggiunto all'elenco dei monitorati} other {# prompt aggiunti all'elenco dei monitorati}}",
+        "kept": "{count, plural, one {Il # prompt che non hai selezionato resta nei suggerimenti} other {I # prompt che non hai selezionato restano nei suggerimenti}}",
         "addedSkipped": "{count, plural, one {# prompt aggiunto} other {# prompt aggiunti}} · {skipped} non aggiunti: già monitorati",
         "noneAdded": "Nessun elemento aggiunto: questi prompt sono già monitorati.",
         "addFailed": "Impossibile aggiungere i prompt. Riprova.",

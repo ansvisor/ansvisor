@@ -167,6 +167,7 @@ const {
   acceptSuggestion,
   dismissSuggestions,
   getPromptSuggestions,
+  keepTopicPrompts,
   refreshPromptSuggestions,
   suggestPromptsFromBusinessHub,
   topUpPromptSuggestions,
@@ -769,6 +770,61 @@ describe('topUpPromptSuggestions', () => {
     expect(await topUpPromptSuggestions('b1')).toMatchObject({ ok: false, failure: 'failed' });
     fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(await topUpPromptSuggestions('b1')).toEqual({
+      ok: false,
+      failure: 'failed',
+      retryable: true,
+    });
+  });
+});
+
+/**
+ * keepTopicPrompts (owner, 2026-12-14): By topic's unticked prompts kept as
+ * suggestions. A failure comes back as a value.
+ */
+describe('keepTopicPrompts', () => {
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+  it('sends the prompts and returns the suggestions kept', async () => {
+    fetchMock.mockResolvedValueOnce(
+      json({
+        added: 1,
+        alreadyTracked: 0,
+        alreadySuggested: 0,
+        suggestions: [
+          {
+            id: 'k1',
+            brand_id: 'b1',
+            suggested_text: 'Best GEO tools?',
+            topic_id: 't1',
+            funnel_stage: 'compare',
+          },
+        ],
+      }),
+    );
+    const prompts = [
+      { text: 'Best GEO tools?', topicId: 't1', topic: 'GEO', stage: 'compare' as const },
+    ];
+    const result = await keepTopicPrompts('b1', prompts);
+    const calls = fetchMock.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.at(-1)![0]).toBe('http://server/api/prompts/suggestions/b1/keep');
+    expect(JSON.parse(String(calls.at(-1)![1].body))).toEqual({ prompts });
+    expect(result).toMatchObject({ ok: true, added: 1 });
+    expect(result.ok && result.suggestions[0]).toMatchObject({
+      id: 'k1',
+      suggestedText: 'Best GEO tools?',
+      funnelStage: 'compare',
+    });
+  });
+
+  it('returns a failure as a value, never throwing', async () => {
+    fetchMock.mockResolvedValueOnce(json({ error: 'Invalid request', code: 'invalid' }, 400));
+    expect(await keepTopicPrompts('b1', [{ text: 'x' }])).toMatchObject({ ok: false });
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+    expect(await keepTopicPrompts('b1', [{ text: 'x' }])).toEqual({
       ok: false,
       failure: 'failed',
       retryable: true,

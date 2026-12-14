@@ -18052,6 +18052,7 @@
         "regenerate": "Opnieuw genereren",
         "dismiss": "Negeren",
         "added": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
+        "kept": "{count, plural, one {De # prompt die u niet hebt aangevinkt, blijft bij de suggesties} other {De # prompts die u niet hebt aangevinkt, blijven bij de suggesties}}",
         "addedSkipped": "{count, plural, one {# prompt toegevoegd} other {# prompts toegevoegd}} · {skipped} niet toegevoegd: wordt al gevolgd",
         "noneAdded": "Er is niets toegevoegd: deze prompts worden al gevolgd.",
         "addFailed": "Kon de prompts niet toevoegen. Probeer het opnieuw.",

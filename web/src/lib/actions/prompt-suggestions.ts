@@ -324,6 +324,61 @@ export async function suggestPromptsFromBusinessHub(
   }
 }
 
+/** A prompt By topic wrote that wasn't ticked, as keepTopicPrompts takes it. */
+export interface KeptTopicPrompt {
+  text: string;
+  /** The brand's topic it was written for; the API checks it is the brand's. */
+  topicId?: string;
+  topic?: string;
+  stage?: FunnelStage | null;
+}
+
+export type KeepTopicPromptsResult =
+  | { ok: true; added: number; suggestions: PromptSuggestion[] }
+  | ReadFailure;
+
+/**
+ * The prompts By topic wrote that weren't ticked, kept as suggestions once
+ * Add selected added the rest (owner, 2026-12-14), so they aren't lost. One
+ * the brand tracks, or one suggested already, is left out by the API. A
+ * failure comes back as a value.
+ */
+export async function keepTopicPrompts(
+  brandId: string,
+  prompts: KeptTopicPrompt[],
+): Promise<KeepTopicPromptsResult> {
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { ok: false, failure: 'session', retryable: false };
+  try {
+    const res = await fetch(
+      `${AEO_SERVER_URL}/api/prompts/suggestions/${encodeURIComponent(brandId)}/keep`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ prompts }),
+      },
+    );
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      return {
+        ok: false,
+        failure: apiFailure(res.status, body),
+        retryable: isTransientStatus(res.status),
+      };
+    }
+    const data = (await res.json()) as { added: number; suggestions: SuggestionRow[] };
+    return { ok: true, added: data.added, suggestions: (data.suggestions ?? []).map(mapRow) };
+  } catch {
+    return NO_ANSWER;
+  }
+}
+
 export async function dismissSuggestion(suggestionId: string): Promise<{ success: boolean }> {
   const session = await getSession();
   const res = await fetch(`${AEO_SERVER_URL}/api/prompts/suggestions/${suggestionId}/dismiss`, {

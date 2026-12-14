@@ -18062,6 +18062,7 @@
         "regenerate": "Neu generieren",
         "dismiss": "Verwerfen",
         "added": "{count, plural, one {# Prompt zu Ihrer Tracking-Liste hinzugefügt} other {# Prompts zu Ihrer Tracking-Liste hinzugefügt}}",
+        "kept": "{count, plural, one {Der # Prompt, den Sie nicht angehakt haben, bleibt in den Vorschlägen} other {Die # Prompts, die Sie nicht angehakt haben, bleiben in den Vorschlägen}}",
         "addedSkipped": "{count, plural, one {# Prompt hinzugefügt} other {# Prompts hinzugefügt}} · {skipped} nicht hinzugefügt: wird bereits getrackt",
         "noneAdded": "Nichts hinzugefügt: Diese Prompts werden bereits getrackt.",
         "addFailed": "Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",

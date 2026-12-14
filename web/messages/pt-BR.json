@@ -18057,6 +18057,7 @@
         "regenerate": "Gerar novamente",
         "dismiss": "Descartar",
         "added": "{count, plural, one {# Prompt adicionado à sua lista monitorada} other {# Prompts adicionados à sua lista monitorada}}",
+        "kept": "{count, plural, one {O # Prompt que você não marcou fica nas Sugestões} other {Os # Prompts que você não marcou ficam nas Sugestões}}",
         "addedSkipped": "{count, plural, one {# Prompt adicionado} other {# Prompts adicionados}} · {skipped} não adicionados: já monitorados",
         "noneAdded": "Nada foi adicionado: estes Prompts já estão sendo monitorados.",
         "addFailed": "Não foi possível adicionar os Prompts. Tente novamente.",
