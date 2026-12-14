@@ -18137,6 +18137,7 @@
       "firstListTitle": "Uw eerste suggesties worden geschreven",
       "firstListBody": "Ansvisor maakt uw eerste lijst op basis van uw merk, uw concurrenten en uw gegevens. Dit duurt ongeveer een minuut.",
       "firstListReady": "Uw eerste suggesties zijn klaar",
+      "toppedUp": "{count, plural, one {# nieuwe suggestie aan uw lijst toegevoegd} other {# nieuwe suggesties aan uw lijst toegevoegd}}",
       "generate": "Suggesties genereren",
       "source": "Bron",
       "noMatch": "Geen suggesties komen overeen met dit filter.",
