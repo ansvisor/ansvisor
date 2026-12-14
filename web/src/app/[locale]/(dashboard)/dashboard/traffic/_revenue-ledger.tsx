@@ -663,6 +663,7 @@ function ChangeCell({ change }: { change: LedgerChange | null }) {
 
 function LedgerRow({ entry }: { entry: LedgerEntry }) {
   const t = useTranslations('traffic.ledger');
+  const tConversions = useTranslations('traffic.conversions');
   const format = useFormatter();
   const at = new Date(entry.occurredAt);
   const thisYear = at.getUTCFullYear() === new Date().getUTCFullYear();
@@ -702,6 +703,15 @@ function LedgerRow({ entry }: { entry: LedgerEntry }) {
             title={entry.landing}
           >
             {entry.landing}
+          </span>
+        ) : entry.kind === 'ga_day' || entry.kind === 'ga_key' ? (
+          // Analytics' records are whole days, with no page: say where the pages are.
+          <span
+            className="text-muted-foreground"
+            data-slot="ledger-landing-by-day"
+            title={t('table.landingByDay', { section: tConversions('title') })}
+          >
+            —
           </span>
         ) : (
           <span className="text-muted-foreground">—</span>

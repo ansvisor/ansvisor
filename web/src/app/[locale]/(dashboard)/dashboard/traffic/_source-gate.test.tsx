@@ -160,6 +160,11 @@ describe('NeedsTag', () => {
     render(<NeedsTag provider="google-search-console" />);
     expect(text()).toBe('Needs Google Search Console');
   });
+
+  it('names where the numbers come from once the source is connected', () => {
+    render(<NeedsTag provider="google-analytics" connected />);
+    expect(text()).toBe('From Google Analytics');
+  });
 });
 
 describe('SourceNoData', () => {

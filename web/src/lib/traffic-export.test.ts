@@ -1062,7 +1062,7 @@ describe('trafficWorkbook', () => {
       'Top landing pages',
       'Revenue ledger',
       'Top converting pages',
-      'Answers that bring buyers',
+      'Topics citing converting pages',
       'Pages by status',
       'Broken AI links',
       'Is AI taking Google clicks',

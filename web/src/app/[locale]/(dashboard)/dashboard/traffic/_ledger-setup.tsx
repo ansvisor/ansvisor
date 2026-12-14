@@ -224,21 +224,22 @@ export function LedgerSetupCard({
             className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
             data-slot="ledger-setup-progress"
           >
-            <span
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={LEDGER_WAYS.length}
-              aria-valuenow={setup.ready}
-              aria-label={t('progress', { ready: setup.ready, total: LEDGER_WAYS.length })}
-              className="h-1.5 w-24 overflow-hidden rounded-full bg-muted"
-            >
+            {/* One way is enough, so once one is set up a bar at 1 of 5 would
+                read as unfinished: it says how many are set up instead. */}
+            {setup.ready === 0 && (
               <span
-                className="block h-full rounded-full bg-emerald-600 dark:bg-emerald-400"
-                style={{ width: `${(setup.ready / LEDGER_WAYS.length) * 100}%` }}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={LEDGER_WAYS.length}
+                aria-valuenow={0}
+                aria-label={t('progress', { ready: 0, total: LEDGER_WAYS.length })}
+                className="h-1.5 w-24 overflow-hidden rounded-full bg-muted"
               />
-            </span>
+            )}
             <span className="font-medium text-foreground">
-              {t('progress', { ready: setup.ready, total: LEDGER_WAYS.length })}
+              {setup.ready === 0
+                ? t('progress', { ready: 0, total: LEDGER_WAYS.length })
+                : t('progressReady', { ready: setup.ready })}
             </span>
             <span>{t('progressNote')}</span>
           </div>

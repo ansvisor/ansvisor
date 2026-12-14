@@ -1155,7 +1155,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -1195,7 +1195,7 @@
         },
         {
           "heading": "Where AI visitors convert",
-          "text": "On the **Revenue ledger** tab, below the ledger, with Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
+          "text": "On the **Revenue ledger** tab, below the ledger, with Google Analytics connected, two tables show what AI visits bring. The tag beside the title says **From Google Analytics**, or **Needs Google Analytics** until it's connected; Search Console sections do the same.\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Topics citing converting pages**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform. A page's key events count in every topic that cites it, so the rows don't add up: the totals are in the pages table.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
         },
         {
           "heading": "Which AI assistants count",
@@ -1360,7 +1360,7 @@
         "orders after a change"
       ],
       "plan": "all",
-      "updated": "2026-12-13",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -1412,11 +1412,11 @@
         },
         {
           "heading": "When the ledger is empty",
-          "text": "With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n- **HubSpot deals**: connect HubSpot, on the Growth plan or above.\n\nEach way shows its state, such as **Set up**, **Waiting** for its first record or **Not set up**, with a button to where it's set up. Under the list, **N of 5 set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons."
+          "text": "With nothing in the range, the **Revenue ledger** tab lists the five ways to fill it, the two with no code first:\n\n- **Google Analytics key events**: connect Google Analytics, with sign-ups or purchases marked as key events.\n- **Thank-you page**: add the page that opens after a form or an order. It needs conversions on.\n- **Forms and the conversion call**: turn conversions on and put the new tag on your site.\n- **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.\n- **HubSpot deals**: connect HubSpot, on the Growth plan or above.\n\nEach way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Under the list, how many are set up, such as **1 way set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons."
         },
         {
           "heading": "Google Analytics key events in the ledger",
-          "text": "With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.\n\nThey're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them."
+          "text": "With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. Google Analytics gives them by day, not by page, so the row has no landing page: the pages are in **Where AI visitors convert**, below the ledger. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.\n\nThey're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them."
         },
         {
           "heading": "Thank-you survey",

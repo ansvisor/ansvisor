@@ -16149,7 +16149,7 @@
         "pages": "Najpopularniejsze strony docelowe",
         "ledger": "Księga przychodów",
         "convertingPages": "Najlepiej konwertujące strony",
-        "buyerAnswers": "Odpowiedzi przyciągające kupujących",
+        "buyerAnswers": "Tematy cytujące konwertujące strony",
         "pageStatus": "Strony według statusu",
         "brokenLinks": "Niedziałające linki z AI",
         "googlePages": "Czy AI odbiera kliknięcia z Google",
@@ -16722,6 +16722,7 @@
     },
     "gate": {
       "needs": "Wymaga: {source}",
+      "from": "Źródło: {source}",
       "notConnectedTitle": "Połącz {source}, aby to zobaczyć",
       "notConnectedGa": "Pokazuje, które wizyty z AI angażują, konwertują i przynoszą przychód. Dostęp tylko do odczytu, zajmuje około minuty.",
       "notConnectedGsc": "Pokazuje kliknięcia z Google oraz wyświetlenia w AI Overviews / AI Mode na stronę. Dostęp tylko do odczytu.",
@@ -16999,6 +17000,7 @@
         "changeHint": "Ostatnia zmiana opublikowana na tej stronie przed wpisem: {title} ({date})",
         "noChange": "Bez znaczącej zmiany",
         "fixedValue": "stała wartość",
+        "landingByDay": "Google Analytics podaje je według dni, a nie stron. Strony są niżej, w sekcji {section}.",
         "noMatch": "Żaden wpis nie pasuje do tych filtrów.",
         "openNote": "Kwoty otwartych szans sprzedaży są szare: to jeszcze nie przychód.",
         "capped": "Lista zawiera {shown} najnowszych z {total} wpisów. Wybierz krótszy okres, aby zobaczyć starsze."
@@ -17032,6 +17034,7 @@
         "readyBody": "To, co skonfigurowano, jest poniżej: wpisy pojawiają się tu, gdy odwiedzający z AI dokonują konwersji. Kolejny sposób może przynieść więcej.",
         "noCode": "Bez kodu",
         "progress": "Skonfigurowano {ready} z {total}",
+        "progressReady": "{ready, plural, one {Skonfigurowano # sposób} few {Skonfigurowano # sposoby} many {Skonfigurowano # sposobów} other {Skonfigurowano # sposobu}}",
         "progressNote": "Wystarczy jeden sposób: kilka nigdy nie liczy tego samego klienta dwa razy.",
         "unknown": "Nie udało się teraz sprawdzić, co jest skonfigurowane.",
         "askManager": "Administratorzy i menedżerowie konfigurują je w ustawieniach marki.",
@@ -17112,8 +17115,8 @@
         "legend": "Wizyty z AI to sesje w Google Analytics pochodzące z asystentów AI. Współczynnik to odsetek wizyt ze zdarzeniem kluczowym, wyświetlany od 30 wizyt."
       },
       "answers": {
-        "title": "Które odpowiedzi przyciągają kupujących",
-        "legend": "Tematy monitorowanych promptów, których odpowiedzi cytują konwertujące strony, według platformy AI, z której przyszli użytkownicy. Pokazuje tematy przynoszące klientów, a nie tylko wizyty."
+        "title": "Tematy cytujące konwertujące strony",
+        "legend": "Tematy monitorowanych promptów, których odpowiedzi cytują konwertujące strony, według platformy AI, z której przyszli użytkownicy. Kluczowe zdarzenia strony liczą się w każdym temacie, który ją cytuje, więc wierszy nie można sumować: sumy są w tabeli stron."
       },
       "columns": {
         "page": "Strona docelowa",

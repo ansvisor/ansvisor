@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [conversions, ai visit conversions, typeform, calendly, hubspot forms, ga4 purchase events, woocommerce orders, embedded forms, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers, revenue ledger, ai orders, ga4 key events, thank-you survey, test conversions, conversion tag status, thank-you pages, conversions without code, no-code conversions, empty revenue ledger, set up the revenue ledger, ai revenue on changed pages, revenue before and after a change]
 synonyms: [count typeform submissions, count calendly bookings, orders without shopify, datalayer purchase, generate lead event, track leads from chatgpt, orders from ai, demo requests from ai, first touch, list of orders from ai, which change brought revenue, key events from ai in the ledger, how did you hear about us, post-purchase survey, is my conversion tracking working, test my tag, count a thank-you page, order confirmation page, track conversions without code, why is my revenue ledger empty, how do I fill the revenue ledger, did my change bring revenue, orders after a change]
 plan: all
-updated: 2026-12-13
+updated: 2026-12-14
 last_checked: 2026-12-13
 owner: Cihan
 app_version: 0.3.0
@@ -115,11 +115,11 @@ With nothing in the range, the **Revenue ledger** tab lists the five ways to fil
 - **Shopify orders**: add the Shopify pixel in Shopify admin as a custom pixel.
 - **HubSpot deals**: connect HubSpot, on the Growth plan or above.
 
-Each way shows its state, such as **Set up**, **Waiting** for its first record or **Not set up**, with a button to where it's set up. Under the list, **N of 5 set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons.
+Each way shows its state (**Set up**, **Waiting** or **Not set up**) and a button to where it's set up. Under the list, how many are set up, such as **1 way set up**. One way is enough: more than one never counts the same customer twice. Admins and managers get the buttons.
 
 ## Google Analytics key events in the ledger
 
-With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
+With Google Analytics connected, the ledger also lists its key events from AI sessions, with nothing to set up: one row per day and AI platform, such as **GA4 · 2 key events**, without an amount. Google Analytics gives them by day, not by page, so the row has no landing page: the pages are in **Where AI visitors convert**, below the ledger. The count leaves purchases out: Google Analytics counts a purchase as a key event, and purchases have rows of their own.
 
 They're listed only when the tracking snippet and the Shopify pixel counted no conversion at all in the range, so the same form is never counted twice. The **Forms** card then counts them and says they're Google Analytics key events, and the **Forms** filter shows them.
 

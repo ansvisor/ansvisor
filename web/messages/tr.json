@@ -16150,7 +16150,7 @@
         "pages": "En iyi açılış sayfaları",
         "ledger": "Gelir defteri",
         "convertingPages": "En çok dönüşüm sağlayan sayfalar",
-        "buyerAnswers": "Alıcı getiren yanıtlar",
+        "buyerAnswers": "Dönüşüm alan sayfaları anan konular",
         "pageStatus": "Duruma göre sayfalar",
         "brokenLinks": "Kırık AI bağlantıları",
         "googlePages": "AI Google tıklamalarını alıyor mu",
@@ -16723,6 +16723,7 @@
     },
     "gate": {
       "needs": "{source} gerekiyor",
+      "from": "Kaynak: {source}",
       "notConnectedTitle": "Bunu görmek için {source} bağlayın",
       "notConnectedGa": "Hangi AI ziyaretlerinin etkileşim kurduğunu, dönüşüm sağladığını ve gelir getirdiğini gösterir. Salt okunur erişim, yaklaşık bir dakika sürer.",
       "notConnectedGsc": "Sayfa başına Google tıklamalarını ve AI Overviews / AI Mode gösterimlerini gösterir. Salt okunur erişim.",
@@ -17000,6 +17001,7 @@
         "changeHint": "Kayıttan önce bu sayfada yayına giren son değişiklik: {title} ({date})",
         "noChange": "Anlamlı değişim yok",
         "fixedValue": "sabit değer",
+        "landingByDay": "Google Analytics bunları sayfa bazında değil gün bazında verir. Sayfalar aşağıda, {section} bölümünde.",
         "noMatch": "Bu filtrelere uyan kayıt yok.",
         "openNote": "Açık fırsatların tutarı gri: henüz gelir değil.",
         "capped": "Liste {total} kaydın en yeni {shown} tanesini gösteriyor. Daha eskileri görmek için daha kısa bir aralık seçin."
@@ -17033,6 +17035,7 @@
         "readyBody": "Kurduklarınız aşağıda: yapay zekâ ziyaretçileri dönüştükçe kayıtlar burada görünür. Başka bir yol daha fazlasını getirebilir.",
         "noCode": "Kod yok",
         "progress": "{ready} / {total} kuruldu",
+        "progressReady": "{ready} yol kuruldu",
         "progressNote": "Bir yol yeter: birden fazlası aynı müşteriyi iki kez saymaz.",
         "unknown": "Neyin kurulu olduğu şu an kontrol edilemedi.",
         "askManager": "Admin'ler ve yöneticiler bunları marka ayarlarında kurar.",
@@ -17113,8 +17116,8 @@
         "legend": "AI ziyaretleri, AI asistanlarından gelen Google Analytics oturumlarıdır. Oran, temel etkinliğe sahip oturumların payıdır ve 30 ziyaretten itibaren gösterilir."
       },
       "answers": {
-        "title": "Alıcı getiren yanıtlar",
-        "legend": "Dönüşüm sağlayan sayfalara atıfta bulunan yanıtların ait olduğu takip edilen prompt'ların konuları (ziyaretçilerin geldiği AI platformuna göre). Yalnızca ziyaretleri değil, hangi konuların alıcı getirdiğini gösterir."
+        "title": "Dönüşüm alan sayfaları anan konular",
+        "legend": "Dönüşüm sağlayan sayfalara atıfta bulunan yanıtların ait olduğu takip edilen prompt'ların konuları (ziyaretçilerin geldiği AI platformuna göre). Bir sayfanın temel etkinlikleri onu anan her konuda sayılır, bu yüzden satırlar toplanmaz: toplamlar sayfalar tablosunda."
       },
       "columns": {
         "page": "Açılış sayfası",

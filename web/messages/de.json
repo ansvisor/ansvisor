@@ -16165,7 +16165,7 @@
         "pages": "Top-Zielseiten",
         "ledger": "Umsatzbuch",
         "convertingPages": "Top-konvertierende Seiten",
-        "buyerAnswers": "Antworten, die Käufer bringen",
+        "buyerAnswers": "Themen, die konvertierende Seiten zitieren",
         "pageStatus": "Seiten nach Status",
         "brokenLinks": "Fehlerhafte KI-Links",
         "googlePages": "Nimmt KI Google-Klicks weg",
@@ -16738,6 +16738,7 @@
     },
     "gate": {
       "needs": "Erfordert {source}",
+      "from": "Quelle: {source}",
       "notConnectedTitle": "Verbinden Sie {source}, um dies zu sehen",
       "notConnectedGa": "Zeigt, welche KI-Besuche Interaktionen, Conversions und Umsatz generieren. Nur Lesezugriff, dauert etwa eine Minute.",
       "notConnectedGsc": "Zeigt Google-Klicks und Impressionen aus AI Overviews / AI Mode pro Seite. Nur Lesezugriff.",
@@ -17015,6 +17016,7 @@
         "changeHint": "Die letzte Änderung, die vor dem Eintrag auf dieser Seite live ging: {title} ({date})",
         "noChange": "Keine signifikante Veränderung",
         "fixedValue": "fester Wert",
+        "landingByDay": "Google Analytics meldet diese pro Tag, nicht pro Seite. Die Seiten stehen unten unter {section}.",
         "noMatch": "Keine Einträge passen zu diesen Filtern.",
         "openNote": "Beträge offener Deals sind grau: Sie sind noch kein Umsatz.",
         "capped": "Die Liste zeigt die neuesten {shown} von {total} Einträgen. Wählen Sie einen kürzeren Zeitraum, um ältere zu sehen."
@@ -17048,6 +17050,7 @@
         "readyBody": "Was Sie eingerichtet haben, steht unten: Einträge erscheinen hier, sobald KI-Besucher konvertieren. Ein weiterer Weg kann mehr bringen.",
         "noCode": "Ohne Code",
         "progress": "{ready} von {total} eingerichtet",
+        "progressReady": "{ready, plural, one {# Weg eingerichtet} other {# Wege eingerichtet}}",
         "progressNote": "Ein Weg genügt: Mehrere zählen denselben Kunden nie doppelt.",
         "unknown": "Der Einrichtungsstand konnte gerade nicht geprüft werden.",
         "askManager": "Admins und Manager richten sie in den Markeneinstellungen ein.",
@@ -17128,8 +17131,8 @@
         "legend": "KI-Besuche sind Google Analytics-Sitzungen von KI-Assistenten. Die Rate ist der Anteil mit einem Schlüsselereignis, angezeigt ab 30 Besuchen."
       },
       "answers": {
-        "title": "Welche Antworten Käufer bringen",
-        "legend": "Themen der getrackten Prompts, deren Antworten die konvertierenden Seiten zitieren, aufgeschlüsselt nach der KI-Plattform, von der die Besucher kamen. Zeigt, welche Themen Käufer bringen, nicht nur Besuche."
+        "title": "Themen, die konvertierende Seiten zitieren",
+        "legend": "Themen der getrackten Prompts, deren Antworten die konvertierenden Seiten zitieren, aufgeschlüsselt nach der KI-Plattform, von der die Besucher kamen. Die Schlüsselereignisse einer Seite zählen in jedem Thema, das sie zitiert, daher lassen sich die Zeilen nicht addieren: Die Summen stehen in der Seitentabelle."
       },
       "columns": {
         "page": "Landingpage",

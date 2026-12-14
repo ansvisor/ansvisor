@@ -16155,7 +16155,7 @@
         "pages": "Beste bestemmingspagina's",
         "ledger": "Omzetboek",
         "convertingPages": "Best converterende pagina's",
-        "buyerAnswers": "Antwoorden die kopers opleveren",
+        "buyerAnswers": "Onderwerpen die converterende pagina's citeren",
         "pageStatus": "Pagina's op status",
         "brokenLinks": "Niet-werkende AI-links",
         "googlePages": "Snoept AI Google-klikken af",
@@ -16728,6 +16728,7 @@
     },
     "gate": {
       "needs": "Vereist {source}",
+      "from": "Bron: {source}",
       "notConnectedTitle": "Koppel {source} om dit te zien",
       "notConnectedGa": "Toont welke AI-bezoeken betrokkenheid tonen, converteren en omzet opleveren. Alleen-lezen toegang, duurt ongeveer een minuut.",
       "notConnectedGsc": "Toont Google-klikken en vertoningen van AI Overviews / AI Mode per pagina. Alleen-lezen toegang.",
@@ -17005,6 +17006,7 @@
         "changeHint": "De laatste wijziging die vóór de registratie op deze pagina live ging: {title} ({date})",
         "noChange": "Geen noemenswaardige verandering",
         "fixedValue": "vaste waarde",
+        "landingByDay": "Google Analytics rapporteert deze per dag, niet per pagina. De pagina's staan hieronder bij {section}.",
         "noMatch": "Geen registraties komen overeen met deze filters.",
         "openNote": "Bedragen van open deals zijn grijs: ze zijn nog geen omzet.",
         "capped": "De lijst toont de nieuwste {shown} van {total} registraties. Kies een kortere periode om oudere te zien."
@@ -17038,6 +17040,7 @@
         "readyBody": "Wat u hebt ingesteld staat hieronder: records verschijnen hier zodra AI-bezoekers converteren. Een andere manier kan meer opleveren.",
         "noCode": "Geen code",
         "progress": "{ready} van {total} ingesteld",
+        "progressReady": "{ready, plural, one {# manier ingesteld} other {# manieren ingesteld}}",
         "progressNote": "Eén manier is genoeg: meerdere tellen dezelfde klant nooit dubbel.",
         "unknown": "Kon nu niet controleren wat er is ingesteld.",
         "askManager": "Beheerders en managers stellen ze in bij de merkinstellingen.",
@@ -17118,8 +17121,8 @@
         "legend": "AI-bezoeken zijn Google Analytics-sessies afkomstig van AI-assistenten. Het percentage is het aandeel met een belangrijk evenement, weergegeven vanaf 30 bezoeken."
       },
       "answers": {
-        "title": "Welke antwoorden kopers opleveren",
-        "legend": "Onderwerpen van de gevolgde prompts waarvan de antwoorden verwijzen naar de converterende pagina's, per AI-platform waar de bezoekers vandaan kwamen. Toont welke onderwerpen daadwerkelijk kopers opleveren en niet alleen bezoeken."
+        "title": "Onderwerpen die converterende pagina's citeren",
+        "legend": "Onderwerpen van de gevolgde prompts waarvan de antwoorden verwijzen naar de converterende pagina's, per AI-platform waar de bezoekers vandaan kwamen. De belangrijke evenementen van een pagina tellen mee in elk onderwerp dat ernaar verwijst, dus de rijen tellen niet op: de totalen staan in de paginatabel."
       },
       "columns": {
         "page": "Bestemmingspagina",
