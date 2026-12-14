@@ -18,7 +18,8 @@ vi.mock('@/lib/supabase/admin', () => ({
 }));
 
 const { createFakeSupabase } = await import('@/lib/chat/testing/fake-supabase');
-const { DemoBrandError, SubscriptionInactiveError } = await import('@/lib/subscription-guard');
+const { BrandStoppedError, DemoBrandError, SubscriptionInactiveError } =
+  await import('@/lib/subscription-guard');
 const { actorOf, assertWritableFor, canAccessBrandFor, isManagerFor } = await import('./access');
 
 const ORG = 'org-1';
@@ -159,6 +160,13 @@ describe('assertWritableFor', () => {
     await expect(assertWritableFor(actor, DEMO)).rejects.toBeInstanceOf(DemoBrandError);
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
     await expect(assertWritableFor(actor, DEMO)).rejects.toBeInstanceOf(DemoBrandError);
+  });
+
+  it('refuses a brand Ansvisor staff stopped, whatever the plan (00624)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    const brand = fake.db.tables.brands.find((row) => row.id === BRAND)!;
+    brand.staff_stopped_at = '2026-12-14T10:00:00Z';
+    await expect(assertWritableFor(actor, BRAND)).rejects.toBeInstanceOf(BrandStoppedError);
   });
 
   it('refuses a brand that isn’t the run’s workspace’s, saying nothing of it', async () => {

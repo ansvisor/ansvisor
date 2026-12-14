@@ -29,7 +29,7 @@ Its figures stay on screen, dated, never as if they were new: the date range's *
 
 ## A brand Ansvisor stopped
 
-Ansvisor can stop a brand's tracking, for example on a trial we set up for you. It is paused like any paused brand: no new AI answers come in, and its data stays on screen. But nobody in your workspace can resume it. Its **Tracking** card says **Stopped by Ansvisor**, with no **Resume tracking**, and so does its status in **Brands**. The band across the top says Ansvisor stopped it. Contact us to start it again. Your other brands go on as before.
+Ansvisor can stop a brand, for example on a trial we set up for you. It is paused like any paused brand: no new AI answers come in, and its data stays on screen. Nothing new runs or changes for it either: no content, briefs, Site Audit, Chat or MCP writes on it. And nobody in your workspace can resume it. Its **Tracking** card says **Stopped by Ansvisor**, with no **Resume tracking**, and so does its status in **Brands**. The band across the top says Ansvisor stopped it. Contact us to start it again. Your other brands go on as before.
 
 ## When no run came in
 

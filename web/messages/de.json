@@ -86,7 +86,7 @@
     "location_limit": "Die Prompt-Standorte Ihres Tarifs sind ausgeschöpft: Jeder Prompt zählt einmal pro verfolgtem Standort, pausierte Prompts zählen nicht. Entfernen oder pausieren Sie einige oder wechseln Sie auf einen höheren Tarif.",
     "brand_limit": "Die Marken Ihres Tarifs sind alle belegt. Wechseln Sie auf einen höheren Tarif, um weitere hinzuzufügen.",
     "demo_brand": "Dies ist die Demo-Marke: Ihre Daten sind Beispieldaten und können nicht geändert oder ausgeführt werden. Nehmen Sie die Änderung an Ihrer eigenen Marke vor.",
-    "brand_stopped": "Ansvisor hat diese Marke gestoppt, daher kann ihr Tracking hier nicht fortgesetzt werden. Kontaktieren Sie uns, um sie wieder zu starten.",
+    "brand_stopped": "Ansvisor hat diese Marke gestoppt, daher kann hier nichts Neues für sie laufen oder geändert werden. Ihre Daten bleiben sichtbar. Kontaktieren Sie uns, um sie wieder zu starten.",
     "admin_required": "Dies kann nur ein Admin tun. Wenden Sie sich an einen Admin Ihres Workspace.",
     "no_platform": "Wählen Sie mindestens eine Plattform oder ein Modell.",
     "no_location": "Wählen Sie mindestens einen Standort.",

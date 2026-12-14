@@ -86,7 +86,7 @@
     "location_limit": "Your plan's prompt locations are full: each prompt counts once per location it tracks, and paused prompts don't count. Remove or pause some, or upgrade your plan.",
     "brand_limit": "Your plan's brands are all in use. Upgrade your plan to add more.",
     "demo_brand": "This is the demo brand: its data is sample data, so it can't be changed or run. Make the change on your own brand.",
-    "brand_stopped": "Ansvisor stopped this brand, so its tracking can't be resumed here. Contact us to start it again.",
+    "brand_stopped": "Ansvisor stopped this brand, so nothing new can run or change for it here. Its data stays viewable. Contact us to start it again.",
     "admin_required": "Only an Admin can do this. Ask an Admin of your workspace.",
     "no_platform": "Select at least one platform or model.",
     "no_location": "Select at least one location.",

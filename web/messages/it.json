@@ -86,7 +86,7 @@
     "location_limit": "Le posizioni dei Prompt del Suo piano sono esaurite: ogni Prompt conta una volta per ogni posizione monitorata e i Prompt in pausa non contano. Ne rimuova o metta in pausa alcuni, oppure passi a un piano superiore.",
     "brand_limit": "I brand del Suo piano sono tutti in uso. Passi a un piano superiore per aggiungerne altri.",
     "demo_brand": "Questo è il brand dimostrativo: i suoi dati sono di esempio, quindi non possono essere modificati o eseguiti. Apporta la modifica sul tuo brand.",
-    "brand_stopped": "Ansvisor ha fermato questo brand, quindi il suo tracciamento non può essere ripreso qui. Contattaci per riavviarlo.",
+    "brand_stopped": "Ansvisor ha fermato questo brand, quindi qui non si può avviare né modificare nulla di nuovo per esso. I suoi dati restano visibili. Contattaci per riavviarlo.",
     "admin_required": "Solo un Amministratore può farlo. Rivolgiti a un Amministratore del tuo spazio di lavoro.",
     "no_platform": "Seleziona almeno una piattaforma o un modello.",
     "no_location": "Seleziona almeno una località.",

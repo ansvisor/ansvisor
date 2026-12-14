@@ -34,7 +34,7 @@ import { API_BASE_URL } from '@/config/api';
 import { ORG_PLAN_COLUMNS, planFromOrgRow, usagePlanFromOrgRow } from '@/lib/guards/plan-guard';
 import { PLANS, type Feature, getMinimumPlanForFeature, hasFeature, isCloud } from '@/config/plans';
 import { assertSubscriptionActive } from '@/lib/mcp/subscription-gate';
-import { DemoBrandError, assertNotDemoBrand, callOnDemoBrand } from '@/lib/mcp/demo-gate';
+import { assertBrandWritable, blockedBrandCall, brandBlockError } from '@/lib/mcp/demo-gate';
 import { MEMBER_ROLES, requireManager, requireRole } from '@/lib/mcp/role-gate';
 import {
   fetchPromptUsageRow,
@@ -1530,15 +1530,12 @@ export async function generateBriefFor(
     .eq('brands.organization_id', auth.organizationId)
     .maybeSingle();
   if (!ownership || !(await mayUseBrand(auth, ownership.brand_id))) return null;
-  // No brief (an LLM call) on the demo brand, nor for a read-only workspace, whoever asks.
-  // Only Ansvisor Cloud has demo brands: self-hosted reads nothing for it.
-  if (
-    await callOnDemoBrand('generate_content_brief', auth.organizationId, {
-      opportunity_id: opportunityId,
-    })
-  ) {
-    throw new DemoBrandError();
-  }
+  // No brief (an LLM call) on the demo brand, a brand Ansvisor stopped, nor for a read-only
+  // workspace, whoever asks. Only Ansvisor Cloud has them: self-hosted reads nothing for it.
+  const briefBlock = await blockedBrandCall('generate_content_brief', auth.organizationId, {
+    opportunity_id: opportunityId,
+  });
+  if (briefBlock) throw brandBlockError(briefBlock);
   await assertSubscriptionActive(auth.organizationId);
 
   const apiUrl = API_BASE_URL;
@@ -1751,8 +1748,9 @@ export async function runSiteAuditFor(
     .eq('organization_id', auth.organizationId)
     .maybeSingle();
   if (!brand || !(await mayUseBrand(auth, brand.id))) return null;
-  // No audit (quota and crawling) on the demo brand, nor for a read-only workspace, whoever asks.
-  await assertNotDemoBrand(auth.organizationId, brandId);
+  // No audit (quota and crawling) on the demo brand, a brand Ansvisor stopped, nor for a
+  // read-only workspace, whoever asks.
+  await assertBrandWritable(auth.organizationId, brandId);
   await assertSubscriptionActive(auth.organizationId);
 
   const cronSecret = process.env.CRON_SECRET;
@@ -4921,15 +4919,12 @@ export async function createImproveActionFor(
     ? (ownership.prompt_sets[0] ?? null)
     : ownership.prompt_sets;
   if (!(await mayUseBrand(auth, promptSet?.brand_id))) return null;
-  // No Improve action (an LLM call) on the demo brand, nor for a read-only workspace, whoever asks.
-  // Only Ansvisor Cloud has demo brands: self-hosted reads nothing for it.
-  if (
-    await callOnDemoBrand('create_improve_action', auth.organizationId, {
-      prompt_id: input.promptId,
-    })
-  ) {
-    throw new DemoBrandError();
-  }
+  // No Improve action (an LLM call) on the demo brand, a brand Ansvisor stopped, nor for a
+  // read-only workspace, whoever asks. Only Ansvisor Cloud has them: self-hosted reads nothing.
+  const improveBlock = await blockedBrandCall('create_improve_action', auth.organizationId, {
+    prompt_id: input.promptId,
+  });
+  if (improveBlock) throw brandBlockError(improveBlock);
   await assertSubscriptionActive(auth.organizationId);
 
   const cronSecret = process.env.CRON_SECRET;

@@ -59,6 +59,7 @@ vi.mock('@/lib/mcp/data', async (importOriginal) => ({
 const { createMcpServer } = await import('./server');
 const { isReadTool } = await import('./subscription-gate');
 const { WRITE_TOOL_BRANDS, DemoBrandError } = await import('./demo-gate');
+const { BrandStoppedError } = await import('@/lib/subscription-guard');
 const { listBrandsFor, generateBriefFor } = await import('./data');
 
 const AUTH = {
@@ -217,6 +218,44 @@ describe('the MCP tools on the demo brand', () => {
     await expect(generateBriefFor(AUTH, 'opportunity-1')).rejects.toBeInstanceOf(DemoBrandError);
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
+  });
+});
+
+// A brand Ansvisor staff stopped (00624): the same tools refuse it, with its own body.
+describe('the MCP tools on a brand Ansvisor stopped', () => {
+  beforeEach(() => {
+    rows.brands['demo-brand'] = {
+      organization_id: ORG,
+      is_demo: false,
+      demo_hidden_at: null,
+      name: 'Acme Two',
+      staff_stopped_at: '2026-12-14T10:00:00Z',
+    };
+  });
+
+  it('refuses each of them with brand_stopped, and runs nothing', async () => {
+    const registered = handlers();
+    for (const [name, args] of Object.entries(ON_DEMO)) {
+      const result = (await registered[name].handler(args, {})) as ToolResult;
+      expect(result.isError, name).toBe(true);
+      expect(body(result), name).toMatchObject({ code: 'brand_stopped' });
+    }
+    expect(data.runSiteAuditFor).not.toHaveBeenCalled();
+  });
+
+  it('refuses a brief on the REST route’s path too', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    await expect(generateBriefFor(AUTH, 'opportunity-1')).rejects.toBeInstanceOf(BrandStoppedError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it('keeps reading it open', async () => {
+    const result = (await handlers().get_visibility_summary.handler(
+      { brand_id: 'demo-brand' },
+      {},
+    )) as ToolResult;
+    expect(result.isError).toBeUndefined();
   });
 });
 
