@@ -24016,7 +24016,7 @@
   "staffAccounts": {
     "badge": "Staff",
     "title": "Accounts",
-    "description": "Find an account to see its plan and link it to its subscription in Stripe.",
+    "description": "Find an account to see its plan, what it used and cost us lately, and link it to its subscription in Stripe.",
     "sentimentLink": "Sentiment",
     "searchLabel": "Search accounts",
     "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
@@ -24024,12 +24024,21 @@
     "searchFirst": "Search by account name, a member’s e-mail, the account ID or the Stripe customer.",
     "noResults": "No account matches “{query}”.",
     "limitNote": "At most {count} results.",
+    "views": {
+      "label": "Accounts to show",
+      "search": "Search",
+      "handMade": "Hand-made Enterprise"
+    },
+    "handMadeIntro": "Enterprise accounts set up by hand, without a contract plan, like the trials we opened for people to try the product. The most costly in the last {days} days first.",
+    "handMadeEmpty": "No account is on an Enterprise plan set up by hand.",
     "columns": {
       "account": "Account",
-      "owner": "Owner",
       "plan": "Plan",
       "status": "Status",
       "brands": "Brands",
+      "answers": "AI answers",
+      "aiUses": "AI uses",
+      "estCost": "Est. cost",
       "stripeCustomer": "Stripe customer",
       "agencyPlans": "Agency plans"
     },
@@ -24138,6 +24147,39 @@
       "no_card_trial": "This customer’s subscription is a free trial without a card, which Stripe cancels when it ends. Set up the contract’s subscription in Stripe first.",
       "non_standard_price": "Change the subscription in Stripe to a Starter or Growth price first.",
       "failed": "Couldn’t save that: {error}"
+    },
+    "usage": {
+      "title": "Usage · last {days} days",
+      "info": "Counted from what the account already did: nothing runs to count it.",
+      "figures": {
+        "answers": "AI answers collected",
+        "aiUses": "AI uses",
+        "contentDrafts": "Content drafts",
+        "opportunities": "Content opportunities",
+        "siteAudits": "Site audits",
+        "estCost": "Est. cost to us"
+      },
+      "estCostInfo": "AI answers × the answer rate set on the server, plus the AI spend we record. A call on the customer’s own key costs us nothing. An estimate.",
+      "note": "Usage in the last {days} days. Est. cost: AI answers × the server’s answer rate, plus the AI spend we record.",
+      "noRate": "No answer rate is set on the server (STAFF_ANSWER_COST_USD), so there’s no estimate.",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "Brands",
+      "subtitle": "Usage in the last {days} days",
+      "empty": "No brands yet.",
+      "columns": {
+        "brand": "Brand",
+        "status": "Status",
+        "answers": "AI answers",
+        "aiUses": "AI uses",
+        "content": "Content drafts",
+        "siteAudits": "Site audits",
+        "estCost": "Est. cost"
+      },
+      "running": "Running",
+      "paused": "Paused by the customer",
+      "notTied": "Not tied to a brand (Chat, briefs)"
     },
     "log": {
       "title": "Staff changes",
