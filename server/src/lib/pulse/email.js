@@ -264,7 +264,7 @@ export function renderPulseEmail({
       ${kpiCell(t('pulse.kpi.citations'), format(kpis.citations), kpis.citationsChange, signedIn)}
     </tr>
     <tr>
-      ${kpiCell(t('pulse.kpi.sentiment'), formatPercentIn(locale, kpis.sentimentPct, 10), kpis.sentimentChange, signedIn)}
+      ${kpis.sentimentPct == null ? '' : kpiCell(t('pulse.kpi.sentiment'), formatPercentIn(locale, kpis.sentimentPct, 10), kpis.sentimentChange, signedIn)}
       ${kpiCell(t('pulse.kpi.prompts'), t('pulse.promptsValue', { visible: format(kpis.visiblePrompts), total: format(kpis.promptCount) }), null, signedIn, { note: t('pulse.promptsNote', { count: kpis.promptCount, total: format(kpis.promptCount), window: windowLabel }) })}
     </tr>
   </table>

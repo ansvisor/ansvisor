@@ -46,6 +46,17 @@ const URLS = {
 const textOf = (blocks) => JSON.stringify(blocks);
 
 describe('pulseMessage', () => {
+  it('leaves Positive sentiment out when staff turned the brand’s sentiment off', () => {
+    const { blocks } = pulseMessage({
+      brandName: 'Northwind',
+      metrics: { ...METRICS, kpis: { ...METRICS.kpis, sentimentPct: null, sentimentChange: null } },
+      ...URLS,
+    });
+    const fields = blocks[2].fields.map((f) => f.text);
+    expect(fields).toHaveLength(5);
+    expect(fields.join('\n')).not.toContain('Positive sentiment');
+  });
+
   it("says the day's numbers, highlights and warnings, with its links", () => {
     const { text, blocks } = pulseMessage({ brandName: 'Northwind', metrics: METRICS, ...URLS });
     expect(text).toBe(

@@ -167,6 +167,21 @@ describe('renderPulseEmail', () => {
     expect(one).toContain('>1 prompt with answers in the last 7 days</div>');
   });
 
+  it('leaves Positive sentiment out when staff turned the brand’s sentiment off', () => {
+    const render = (kpis) =>
+      renderPulseEmail({
+        brandName: 'Acme',
+        metrics: { ...metrics, kpis: { ...metrics.kpis, ...kpis } },
+        insightsUrl: 'https://example.com/insights',
+        settingsUrl: 'https://example.com/settings',
+      }).html;
+
+    expect(render({})).toContain('>Positive sentiment</div>');
+    const off = render({ sentimentPct: null, sentimentChange: null });
+    expect(off).not.toContain('Positive sentiment');
+    expect(off).toContain('>Prompts with a mention</div>');
+  });
+
   it('says the period of every week-on-week highlight and warning', () => {
     const { html } = renderPulseEmail({
       brandName: 'Acme',

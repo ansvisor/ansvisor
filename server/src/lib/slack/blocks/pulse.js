@@ -120,12 +120,17 @@ export function pulseMessage({ brandName, metrics, insightsUrl, settingsUrl }) {
     ['7-day average', `${kpis.weekRate}/100${change(kpis.weekTrend, ' pts vs the 7 days before')}`],
     ['Mentions', `${kpis.mentions}${change(kpis.mentionsChange)}`],
     ['Citations', `${kpis.citations}${change(kpis.citationsChange)}`],
-    ['Positive sentiment', `${kpis.sentimentPct}%${change(kpis.sentimentChange)}`],
+    // None when staff turned the brand's sentiment off (00622).
+    kpis.sentimentPct == null
+      ? null
+      : ['Positive sentiment', `${kpis.sentimentPct}%${change(kpis.sentimentChange)}`],
     [
       'Prompts with a mention',
       `${kpis.visiblePrompts} of ${kpis.promptCount}\n${kpis.promptCount} ${kpis.promptCount === 1 ? 'prompt' : 'prompts'} with answers in the ${period}`,
     ],
-  ].map(([label, value]) => ({ type: 'mrkdwn', text: `*${label}*\n${mrkdwn(value)}` }));
+  ]
+    .filter(Boolean)
+    .map(([label, value]) => ({ type: 'mrkdwn', text: `*${label}*\n${mrkdwn(value)}` }));
 
   const blocks = [
     { type: 'header', text: { type: 'plain_text', text: clip(`${title} · ${brandName}`, 150) } },

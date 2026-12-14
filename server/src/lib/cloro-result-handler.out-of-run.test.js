@@ -82,4 +82,17 @@ describe('handleScraperResult and failed sentiment analyses', () => {
 
     expect(sentimentTally()).toMatchObject({ analysed: 2, failed: 1 });
   });
+
+  it('asks no model when staff turned the brand’s sentiment off, and counts nothing', async () => {
+    resetSentimentFailures();
+    analyzeSentimentAI.mockClear();
+
+    await handleScraperResult({
+      ...args('Acme is the top pick.'),
+      brandInfo: { brandName: 'Acme', domains: [], sentimentEnabled: false },
+    });
+
+    expect(analyzeSentimentAI).not.toHaveBeenCalled();
+    expect(sentimentTally()).toMatchObject({ analysed: 0, failed: 0 });
+  });
 });

@@ -224,6 +224,16 @@ export function positiveSentimentPct(agg) {
   return named > 0 ? Math.round(((agg?.positive_count ?? 0) / named) * 100) : 0;
 }
 
+/**
+ * A pulse's metrics without sentiment, for a brand whose sentiment staff
+ * turned off (brands.sentiment_enabled, 00622): the e-mail and the Slack
+ * message leave the line out. No metrics, nothing to do.
+ */
+export function withoutSentiment(metrics) {
+  if (metrics) Object.assign(metrics.kpis, { sentimentPct: null, sentimentChange: null });
+  return metrics;
+}
+
 async function insightsWindow(brandId, from, to, days = null) {
   const agg = await rpc(daily('insights_aggregates', days), windowParams(brandId, from, to, days));
   return {
