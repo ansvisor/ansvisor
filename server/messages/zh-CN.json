@@ -399,8 +399,7 @@
       "eyebrow": "为 {brand} 准备的 {count} 个灵感",
       "title": "买家向 AI 提出的问题。{brand} 出现在答案中吗？",
       "intro": "我们挑选了 {count} 个人们就与您类似的企业向 ChatGPT、Gemini 和 Google AI 提出的问题。以下是其中 {shown} 个：",
-      "tableHead": "前 {shown} 个（共 {count} 个）· 预估每月 AI 搜索量",
-      "perMonth": "/月",
+      "tableHead": "前 {shown} 个（共 {count} 个）· 按需求从高到低",
       "more": "+ 列表中还有 {more} 个等待您查看",
       "button": "查看全部 {count} 个灵感 →",
       "note": "一键添加您想要的问题。随时刷新列表，发现新的增长机会。"

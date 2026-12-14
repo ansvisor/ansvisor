@@ -399,8 +399,7 @@
       "eyebrow": "{count} idee per {brand}",
       "title": "Le domande che i tuoi clienti fanno all'IA. {brand} è nella risposta?",
       "intro": "Abbiamo scelto {count} domande che le persone fanno a ChatGPT, Gemini e Google AI su aziende come la tua. Eccone {shown}:",
-      "tableHead": "Prime {shown} su {count} · ricerche IA mensili stimate",
-      "perMonth": "/mese",
+      "tableHead": "Prime {shown} su {count} · domanda più alta prima",
       "more": "+ altre {more} in attesa nella tua lista",
       "button": "Vedi tutte le {count} idee →",
       "note": "Aggiungi quelle che vuoi con un clic. Aggiorna la lista quando vuoi per trovare nuove opportunità di crescita."

@@ -51,7 +51,12 @@ describe('the day-2 prompt ideas e-mail', () => {
     expect(subject).toBe('Your 100 AI prompt ideas are ready');
     expect(html).toContain('Questions your buyers ask AI. Is Example Bakery in the answer?');
     expect(html).toContain('Best bread flour for beginners');
-    expect(html).toContain('2.4K');
+    expect(html).toContain('Top 1 of 100 · highest demand first');
+    // The estimate only picks and orders the ideas: no AI searches are shown.
+    expect(html).not.toContain('2.4K');
+    expect(html).not.toContain('2,400');
+    expect(html).not.toContain('/mo');
+    expect(html).not.toMatch(/AI searches/i);
     expect(html).toContain('+ 99 more waiting in your list');
     expect(html).toContain('See all 100 ideas →');
     expect(html).toContain('/dashboard/prompts/suggestions"');

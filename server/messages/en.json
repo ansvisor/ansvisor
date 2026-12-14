@@ -399,8 +399,7 @@
       "eyebrow": "{count} ideas for {brand}",
       "title": "Questions your buyers ask AI. Is {brand} in the answer?",
       "intro": "We picked {count} questions people ask ChatGPT, Gemini and Google AI about businesses like yours. Here are {shown}:",
-      "tableHead": "Top {shown} of {count} · est. monthly AI searches",
-      "perMonth": "/mo",
+      "tableHead": "Top {shown} of {count} · highest demand first",
       "more": "+ {more} more waiting in your list",
       "button": "See all {count} ideas →",
       "note": "Add the ones you want in one click. Refresh the list any time to find new growth opportunities."

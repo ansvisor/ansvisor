@@ -399,8 +399,7 @@
       "eyebrow": "{brand}向けのアイデア{count}件",
       "title": "購入検討者がAIに尋ねる質問。その回答に{brand}は含まれていますか？",
       "intro": "あなたのようなビジネスについて、人々がChatGPT、Gemini、Google AIに尋ねる質問を{count}件選びました。そのうち{shown}件をご紹介します：",
-      "tableHead": "上位{shown}件／全{count}件 · 推定月間AI検索数",
-      "perMonth": "/月",
+      "tableHead": "上位{shown}件／全{count}件 · 需要の高い順",
       "more": "+ リストにさらに{more}件",
       "button": "{count}件のアイデアをすべて見る →",
       "note": "必要なものをワンクリックで追加できます。リストはいつでも更新でき、新たな成長の機会を見つけられます。"
