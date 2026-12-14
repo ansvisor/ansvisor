@@ -195,6 +195,21 @@ export function countBrandMentions(text, brand) {
 }
 
 /**
+ * The sentiment an answer is saved with when no model is asked, or null when
+ * one should be: neutral when the answer doesn't name the brand, or when
+ * Ansvisor staff turned sentiment off for the brand (`sentimentEnabled`
+ * false, from brands.sentiment_enabled, 00622).
+ */
+export function unanalysedSentiment(mentionCount, brand) {
+  if (mentionCount <= 0)
+    return { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+  if (brand?.sentimentEnabled === false) {
+    return { sentiment: 'neutral', confidence: 0, reason: 'Sentiment is off for this brand' };
+  }
+  return null;
+}
+
+/**
  * Where the brand (any of its names or domains) appears in the text, as
  * [start, end) character ranges in order. Same matching as countBrandMentions,
  * but on the text as given, so the ranges index into it.

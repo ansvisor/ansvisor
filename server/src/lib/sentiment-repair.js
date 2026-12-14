@@ -154,6 +154,11 @@ export async function run(opts, { store, analyze, progress, log, now = Date.now 
       if (opts.brandId) log(`  ${brand.id} (${brand.name}): a demo brand, skipped`);
       continue;
     }
+    // Staff turned its sentiment off (00622): its answers stay neutral.
+    if (brand.sentiment_enabled === false) {
+      if (opts.brandId) log(`  ${brand.id} (${brand.name}): sentiment is off, skipped`);
+      continue;
+    }
     const kept = brandProgress(state, brand.id);
     const finished = new Set(kept.done);
     const open = days.filter((day) => !finished.has(day));
@@ -364,7 +369,7 @@ export function supabaseStore(db, { readBrandAliases, refreshBrandDays }) {
       const all = [];
       for (let offset = 0; ; offset += PAGE) {
         const { data } = await withRetry(() => {
-          const query = db.from('brands').select('id, name, is_demo');
+          const query = db.from('brands').select('id, name, is_demo, sentiment_enabled');
           return (brandId ? query.eq('id', brandId) : query)
             .order('id', { ascending: true })
             .range(offset, offset + PAGE - 1);

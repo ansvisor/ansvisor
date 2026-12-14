@@ -18,7 +18,7 @@
 
 import supabaseAdmin from '../config/supabase.js';
 import { analyzeSentimentAI } from './ai-tracker.js';
-import { parseResponse, countBrandMentions } from './response-parser.js';
+import { parseResponse, countBrandMentions, unanalysedSentiment } from './response-parser.js';
 import {
   normalizeShoppingCards,
   normalizeInlineProducts,
@@ -56,18 +56,20 @@ export async function handleScraperResult({
   competitors,
 }) {
   const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+  // Neutral, with no model asked, when the answer doesn't name the brand or
+  // staff turned its sentiment off (response-parser.js).
+  const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
   const sentimentResult =
-    mentionCount > 0
-      ? await analyzeSentimentAI(
-          aiResponse.text,
-          brandInfo.brandName,
-          brandInfo.domains,
-          brandInfo.aliases,
-        )
-      : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+    unanalysed ??
+    (await analyzeSentimentAI(
+      aiResponse.text,
+      brandInfo.brandName,
+      brandInfo.domains,
+      brandInfo.aliases,
+    ));
   // A failed analysis is saved neutral, and counted: the brand's run reports
   // it when it settles (sentiment-failures.js).
-  if (mentionCount > 0) noteSentimentResult(brandId, sentimentResult);
+  if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
 
   const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
 

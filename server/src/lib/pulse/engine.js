@@ -4,7 +4,7 @@ import { isCloud, isSubscriptionActive } from '../../config/plans.js';
 import { brandOutsiders, brandReaders } from '../access.js';
 import { addressesByLanguage } from '../i18n.js';
 import { dispatchBrandWebhook } from '../webhook-dispatch.js';
-import { computePulseMetrics } from './metrics.js';
+import { computePulseMetrics, withoutSentiment } from './metrics.js';
 import { renderPulseEmail, sendPulseEmail } from './email.js';
 import { readLostWeek } from './lost.js';
 import { skipsAsNotNotable } from './send-rules.js';
@@ -208,7 +208,7 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
 
     const { data: brand } = await supabaseAdmin
       .from('brands')
-      .select('id, name, organization_id, is_active, is_demo')
+      .select('id, name, organization_id, is_active, is_demo, sentiment_enabled')
       .eq('id', brandId)
       .single();
     if (!brand?.is_active) return { skipped: 'brand_inactive' };
@@ -273,6 +273,11 @@ export async function generatePulseForBrand(brandId, { pulseDate: pulseDateOverr
       ? await computePulseMetrics(brandId, { windowDays: 7, now: new Date() })
       : null;
     const metricsFor = (f) => (f === 'weekly' ? weekMetrics : dayMetrics);
+    // Staff turned the brand's sentiment off (00622): the pulse leaves it out.
+    if (brand.sentiment_enabled === false) {
+      withoutSentiment(dayMetrics);
+      withoutSentiment(weekMetrics);
+    }
 
     // Skip windows with no fresh tracking results.
     for (const f of [...due]) if (metricsFor(f).kpis.totalResults === 0) due.delete(f);

@@ -83197,3 +83197,59 @@ comment on column public.organizations.agency_plans is
 comment on table public.staff_account_changes is
   'Ansvisor staff''s changes to a workspace from the staff Accounts page: its contract plan, and its agency plans switch. Who, when, what (details: before / after). Service role only, read and insert (00618, 00621).';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00622_brand_sentiment_enabled.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Sentiment analysis, per brand: Ansvisor staff can turn it off for a brand.
+--
+-- 1. `brands.sentiment_enabled` — bool, default true (every brand as today).
+--    Off, tracking asks no model for an answer's sentiment: the answer is
+--    saved neutral, as one that doesn't name the brand, and the app hides
+--    sentiment for the brand. A constant default adds the column without
+--    rewriting the table.
+--
+-- 2. Only the server sets it. The brands UPDATE policy lets an org's admins
+--    and managers rewrite any column, and a policy cannot say "this column may
+--    not change" (WITH CHECK sees only the new row). A BEFORE trigger sees
+--    both rows, as organizations' server columns do (00062): a request with an
+--    end user's JWT can't turn it off, on insert or update; the staff page
+--    writes it with the service role, which bypasses row-level security.
+
+-- ── 1. brands.sentiment_enabled ───────────────────────────────────────────
+ALTER TABLE public.brands
+  ADD COLUMN IF NOT EXISTS sentiment_enabled boolean NOT NULL DEFAULT true;
+
+COMMENT ON COLUMN public.brands.sentiment_enabled IS
+  'Off: tracking analyses no sentiment for the brand (answers saved neutral) and the app hides it. Set by Ansvisor staff only.';
+
+-- ── 2. Guard: server-side only ────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.guard_brand_server_columns()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  -- A role that bypasses row-level security is server-side (the service
+  -- role key, migrations, psql); everything else carries an end user's JWT.
+  IF (SELECT rolbypassrls FROM pg_catalog.pg_roles WHERE rolname = current_user) THEN
+    RETURN NEW;
+  END IF;
+
+  IF (TG_OP = 'INSERT' AND NEW.sentiment_enabled IS DISTINCT FROM true)
+     OR (TG_OP = 'UPDATE' AND NEW.sentiment_enabled IS DISTINCT FROM OLD.sentiment_enabled)
+  THEN
+    RAISE EXCEPTION 'brand column is managed server-side and cannot be set from the client'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS brands_guard_server_columns ON public.brands;
+
+CREATE TRIGGER brands_guard_server_columns
+  BEFORE INSERT OR UPDATE ON public.brands
+  FOR EACH ROW
+  EXECUTE FUNCTION public.guard_brand_server_columns();
+

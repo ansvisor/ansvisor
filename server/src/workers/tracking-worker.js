@@ -10,7 +10,7 @@ import {
   unavailablePlatforms,
 } from '../lib/answer-providers/index.js';
 import { chatgptFanoutDue, chatgptFanoutMode } from '../lib/chatgpt-fanout.js';
-import { parseResponse, countBrandMentions } from '../lib/response-parser.js';
+import { parseResponse, countBrandMentions, unanalysedSentiment } from '../lib/response-parser.js';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
 import { readBrandAliases } from '../lib/brand-aliases-read.js';
@@ -297,7 +297,7 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
     .from('brands')
     // `state` is deliberately not read: it is the default location offered
     // when new prompts are created, not a tracking-time override (#691).
-    .select('id, name, organization_id, shopping_mode_enabled')
+    .select('id, name, organization_id, shopping_mode_enabled, sentiment_enabled')
     .eq('id', brandId)
     .single();
   if (brandErr || !brand) throw new Error(`Brand not found: ${brandId}`);
@@ -312,6 +312,8 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
     brandName: brand.name,
     domains: (domains || []).map((d) => d.domain),
     aliases,
+    // Off (00622): its answers are saved neutral, with no model asked.
+    sentimentEnabled: brand.sentiment_enabled !== false,
   };
 
   // 2. Fetch active prompts
@@ -988,17 +990,17 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
             logger.debug({ taskId, scraperId }, 'scraper task completed, inserting result');
 
             const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+            const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
             const sentimentResult =
-              mentionCount > 0
-                ? await analyzeSentimentAI(
-                    aiResponse.text,
-                    brandInfo.brandName,
-                    brandInfo.domains,
-                    brandInfo.aliases,
-                  )
-                : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+              unanalysed ??
+              (await analyzeSentimentAI(
+                aiResponse.text,
+                brandInfo.brandName,
+                brandInfo.domains,
+                brandInfo.aliases,
+              ));
             // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-            if (mentionCount > 0) noteSentimentResult(brandId, sentimentResult);
+            if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
             const metrics = parseResponse(
               aiResponse,
               brandInfo,
@@ -1089,17 +1091,17 @@ async function trackBrand({ brandId, promptId, promptIds, source, attempt, job }
           const aiResponse = await runPrompt(prompt.text, modelName, region);
 
           const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
+          const unanalysed = unanalysedSentiment(mentionCount, brandInfo);
           const sentimentResult =
-            mentionCount > 0
-              ? await analyzeSentimentAI(
-                  aiResponse.text,
-                  brandInfo.brandName,
-                  brandInfo.domains,
-                  brandInfo.aliases,
-                )
-              : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
+            unanalysed ??
+            (await analyzeSentimentAI(
+              aiResponse.text,
+              brandInfo.brandName,
+              brandInfo.domains,
+              brandInfo.aliases,
+            ));
           // A failed analysis is saved neutral, and counted (sentiment-failures.js).
-          if (mentionCount > 0) noteSentimentResult(brandId, sentimentResult);
+          if (!unanalysed) noteSentimentResult(brandId, sentimentResult);
           const metrics = parseResponse(
             aiResponse,
             brandInfo,

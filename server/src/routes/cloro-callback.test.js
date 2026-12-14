@@ -18,6 +18,9 @@ const PENDING = {
 };
 /** The pending row the delivery finds; a test may swap it. */
 let pending = PENDING;
+/** The brand row it reads; a test may swap it. */
+const BRAND = { id: 'brand-1', name: 'Acme' };
+let brandRow = BRAND;
 
 // What happened, in order: the tables read, the pending rows deleted, the
 // answers handled.
@@ -48,7 +51,7 @@ vi.mock('../config/supabase.js', () => ({
                 ? { text: 'best crm for startups' }
                 : null,
         }),
-        single: async () => ({ data: { id: 'brand-1', name: 'Acme' } }),
+        single: async () => ({ data: brandRow }),
         then: (resolve, reject) => Promise.resolve({ data: [], error: null }).then(resolve, reject),
       };
       return chain;
@@ -104,6 +107,7 @@ afterAll(() => {
 beforeEach(() => {
   events.length = 0;
   pending = PENDING;
+  brandRow = BRAND;
   submitPromptTask.mockReset().mockResolvedValue({
     taskId: 'task-2',
     scraperId: 'chatgpt-web',
@@ -171,7 +175,19 @@ describe('POST /cloro/callback once the plan has ended', () => {
 
     expect(handleScraperResult).toHaveBeenCalledWith(
       expect.objectContaining({
-        brandInfo: { brandName: 'Acme', domains: [], aliases: ['Acme Co'] },
+        brandInfo: { brandName: 'Acme', domains: [], aliases: ['Acme Co'], sentimentEnabled: true },
+      }),
+    );
+  });
+
+  it('says when staff turned the brand’s sentiment off (00622)', async () => {
+    brandRow = { ...BRAND, sentiment_enabled: false };
+    await deliver();
+    await settled();
+
+    expect(handleScraperResult).toHaveBeenCalledWith(
+      expect.objectContaining({
+        brandInfo: expect.objectContaining({ sentimentEnabled: false }),
       }),
     );
   });

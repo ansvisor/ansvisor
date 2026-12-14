@@ -301,6 +301,24 @@ describe('run', () => {
     expect(result.corrected).toBe(1);
   });
 
+  it('skips a brand whose sentiment staff turned off (00622)', async () => {
+    const { store, calls } = fakeStore({
+      brands: [
+        { id: 'off', name: 'Off', is_demo: false, sentiment_enabled: false },
+        { id: 'b1', name: 'Acme', is_demo: false, sentiment_enabled: true },
+      ],
+      answers: [
+        answer('o1', '2026-12-12', 'great', { brand_id: 'off' }),
+        answer('a1', '2026-12-12', 'bad'),
+      ],
+    });
+
+    const { analyze } = await reanalyse({ store });
+
+    expect(analyze).toHaveBeenCalledTimes(1);
+    expect(calls.writes).toEqual([['a1', 'negative', 43]]);
+  });
+
   it('keeps a day open while its rollups did not refresh, and refreshes it when run again', async () => {
     let refreshed = false;
     const { store, calls } = fakeStore({

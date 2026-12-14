@@ -7,6 +7,7 @@ import {
   mentionExcerpt,
   rescoreForSentiment,
   sentimentBonus,
+  unanalysedSentiment,
 } from './response-parser.js';
 
 describe('response-parser', () => {
@@ -46,6 +47,31 @@ describe('response-parser', () => {
       };
       const text = 'Some other text about Globex and globex.com.';
       expect(countBrandMentions(text, brand)).toBe(0);
+    });
+  });
+
+  describe('unanalysedSentiment', () => {
+    const brand = { brandName: 'Acme', domains: [] };
+
+    it('is neutral when the answer doesn’t name the brand', () => {
+      expect(unanalysedSentiment(0, brand)).toEqual({
+        sentiment: 'neutral',
+        confidence: 0,
+        reason: 'Brand not mentioned',
+      });
+    });
+
+    it('is neutral when staff turned the brand’s sentiment off (00622)', () => {
+      expect(unanalysedSentiment(3, { ...brand, sentimentEnabled: false })).toEqual({
+        sentiment: 'neutral',
+        confidence: 0,
+        reason: 'Sentiment is off for this brand',
+      });
+    });
+
+    it('asks for a model when the brand is named and its sentiment is on, or not said', () => {
+      expect(unanalysedSentiment(1, { ...brand, sentimentEnabled: true })).toBeNull();
+      expect(unanalysedSentiment(1, brand)).toBeNull();
     });
   });
 

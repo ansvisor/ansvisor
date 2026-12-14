@@ -13,6 +13,7 @@ import {
   series,
   trailingDayWindows,
   windowParams,
+  withoutSentiment,
 } from './metrics.js';
 
 /**
@@ -239,5 +240,17 @@ describe('degradedPlatforms', () => {
       'perplexity-web': { today: 0, week: 7000 },
     });
     expect(await degradedPlatforms(new Date('2026-11-07T12:00:00Z'))).toEqual([]);
+  });
+});
+
+describe('withoutSentiment', () => {
+  it('leaves sentiment out of a brand’s pulse, and the rest as it is (00622)', () => {
+    const metrics = { kpis: { mentions: 4, sentimentPct: 75, sentimentChange: 5 } };
+    expect(withoutSentiment(metrics).kpis).toEqual({
+      mentions: 4,
+      sentimentPct: null,
+      sentimentChange: null,
+    });
+    expect(withoutSentiment(null)).toBeNull();
   });
 });
