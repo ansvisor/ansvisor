@@ -5488,7 +5488,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A prompt's own page, a content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate."
+          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts** and a prompt's own page show no estimate: they show a **Demand** level, **High**, **Medium** or **Low**, instead."
         },
         {
           "heading": "How it's estimated",
@@ -5504,7 +5504,7 @@
         },
         {
           "heading": "Low-confidence estimates",
-          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. Sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume."
+          "text": "A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own."
         },
         {
           "heading": "Read a range",
@@ -5579,7 +5579,9 @@
         "demand",
         "google trends",
         "people also ask",
-        "search console"
+        "search console",
+        "ai searches a month",
+        "where is the volume"
       ],
       "synonyms": [
         "single prompt view",
@@ -5588,11 +5590,11 @@
         "prompt results"
       ],
       "plan": "all",
-      "updated": "2026-10-31",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
-          "text": "Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). When the prompt has a volume, an **AI searches a month** card shows its estimate. **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it."
+          "text": "Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it."
         },
         {
           "heading": "The four demand signals",
@@ -5600,7 +5602,7 @@
         },
         {
           "heading": "When a signal is missing",
-          "text": "Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's volume analysis, so the prompt needs its volume analyzed first. These weekly reads are off by default, and a self-hosted server can turn them on; until then only the Search Console card shows. A card that already has data keeps it. Search Console is read every night either way.\n\nA card without its signal says why, for example **Connect Search Console to see real clicks** (with a **Connect Search Console** button for admins and managers), the first sync still running, or **Analyze volume first**."
+          "text": "Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's volume analysis, so the prompt needs its volume analyzed first. These weekly reads are off by default, and a self-hosted server can turn them on; until then only the Search Console card shows. A card that already has data keeps it. Search Console is read every night either way.\n\nA card without its signal says why, for example **Connect Search Console to see real clicks** (with a **Connect Search Console** button for admins and managers), the first sync still running, or that it waits for the nightly keyword analysis."
         },
         {
           "heading": "Track a People Also Ask question",
@@ -5608,7 +5610,7 @@
         },
         {
           "heading": "Demand level",
-          "text": "The signals read come to a demand level, shown in the KPI row as **Demand · 3 of 4 signals** with the level, for example **High**. It carries a **Measured** badge, never **Estimate**."
+          "text": "The signals read come to a demand level, shown in the KPI row as **Demand · 3 of 4 signals** with the level, for example **High**. It carries a **Measured** badge, never **Estimate**. The same level shows in the **Demand** column of **Tracked Prompts**.\n\nThe page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked, so Demand is the one measure of how much a prompt is searched."
         },
         {
           "heading": "How the demand level is scored",
@@ -5656,8 +5658,8 @@
           "text": "Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:\n\n- A tracked prompt with no volume gets one: Ansvisor picks its keywords and reads their monthly Google searches.\n- When a brand's volumes are over six months old, their Google searches are read again.\n\nA prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed."
         },
         {
-          "heading": "Where volumes still show",
-          "text": "A prompt's estimated volume still shows in the **Volume** column of **Tracked Prompts**. See how estimated AI search volume works for how it's estimated."
+          "heading": "Where you see it",
+          "text": "A prompt's Google searches set its level in the **Demand** column of **Tracked Prompts**: **High**, **Medium** or **Low**, compared with your other prompts, or **Not enough data** before its first analysis. The column shows no number of AI searches, and neither does a prompt's own page."
         }
       ]
     },
@@ -6060,7 +6062,14 @@
         "stage column",
         "tofu",
         "mofu",
-        "bofu"
+        "bofu",
+        "demand",
+        "demand column",
+        "demand level",
+        "not enough data",
+        "sort by demand",
+        "competition column",
+        "show competition"
       ],
       "synonyms": [
         "prompt list",
@@ -6105,15 +6114,19 @@
         },
         {
           "heading": "Rows without figures",
-          "text": "An active prompt with no volume yet is tracked as usual; only its **Volume** and **Competition** cells stay empty until the nightly volume analysis reaches it, usually by the next day. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
+          "text": "An active prompt with no volume yet is tracked as usual; only its **Demand** and **Competition** cells wait until the nightly volume analysis reaches it, usually by the next day. Until then **Demand** says **Not enough data**. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
           "heading": "Read each prompt in full",
-          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Volume or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
+          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its demand level (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden, as does **Competition**.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "Demand",
+          "text": "**Demand** says how much people search for each prompt's topic, compared with your other prompts: **High**, **Medium** or **Low**. Hover the column's (i) for what it's based on.\n\n- A prompt with a measured demand level, from the demand signals on its own page, shows that level.\n- Otherwise your active prompts are ranked by the Google searches for their related keywords: the top third is **High**, the middle third **Medium** and the rest **Low**. Prompts with the same searches get the same level, and a paused prompt is placed among the active ones.\n- With neither, it says **Not enough data**.\n\nDemand isn't a count of AI searches: AI assistants don't publish how often they're asked. Click **Demand** to sort by it; prompts without a level come last."
         },
         {
           "heading": "See prompts as a board",
@@ -6157,7 +6170,7 @@
         },
         {
           "heading": "Open a prompt or act on it",
-          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
+          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Set work status**, **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts."
         }
       ]
     },

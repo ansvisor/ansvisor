@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu]
+keywords: [tracked prompts, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand level, not enough data, sort by demand, competition column, show competition]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-14
@@ -67,7 +67,7 @@ Each prompt is asked once a day on each platform and location. A run started lat
 
 ## Rows without figures
 
-An active prompt with no volume yet is tracked as usual; only its **Volume** and **Competition** cells stay empty until the nightly volume analysis reaches it, usually by the next day. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.
+An active prompt with no volume yet is tracked as usual; only its **Demand** and **Competition** cells wait until the nightly volume analysis reaches it, usually by the next day. Until then **Demand** says **Not enough data**. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.
 
 A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
 
@@ -75,15 +75,25 @@ A new prompt has no results until it's first asked. Until then, for its first tw
 
 The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.
 
-On a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Volume or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.
+On a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.
 
 Prompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view.
 
 ## Choose your columns
 
-**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Volume** shows its estimated AI search volume, and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden.
+**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its demand level (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden, as does **Competition**.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
+
+## Demand
+
+**Demand** says how much people search for each prompt's topic, compared with your other prompts: **High**, **Medium** or **Low**. Hover the column's (i) for what it's based on.
+
+- A prompt with a measured demand level, from the demand signals on its own page, shows that level.
+- Otherwise your active prompts are ranked by the Google searches for their related keywords: the top third is **High**, the middle third **Medium** and the rest **Low**. Prompts with the same searches get the same level, and a paused prompt is placed among the active ones.
+- With neither, it says **Not enough data**.
+
+Demand isn't a count of AI searches: AI assistants don't publish how often they're asked. Click **Demand** to sort by it; prompts without a level come last.
 
 ## See prompts as a board
 
@@ -160,4 +170,4 @@ Click a prompt's text to open its own page, with its visibility, mentions, citat
 
 When an Improve action sent for a prompt is still being tracked, its **Positions** cell, or its **Work** cell when shown, has a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.
 
-**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts.
+**Export CSV** downloads the list. Its **demand** column has each prompt's demand level, **high**, **medium** or **low**, and is empty for a prompt without enough data. The file has no search counts.

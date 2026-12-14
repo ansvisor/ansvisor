@@ -17920,9 +17920,8 @@
       "retry": "Tekrar Dene"
     },
     "volumeInsights": {
-      "detailTitle": "Aylık AI aramaları",
       "analyzing": "Analiz ediliyor...",
-      "cellAnalyzingHint": "Hacim ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
+      "cellAnalyzingHint": "Talep ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
       "intent": "Niyet"
     },
     "totalVolume": "Toplam Hacim",
@@ -18525,7 +18524,7 @@
         "mentions": "Bahsedilmeler",
         "citations": "Atıflar",
         "positions": "Pozisyonlar",
-        "volume": "Hacim",
+        "volume": "Talep",
         "competition": "Rekabet",
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
@@ -18564,7 +18563,7 @@
         "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",
         "citations": "{range} boyunca AI yanıtlarının sayfalarınıza ne sıklıkla atıfta bulunduğu.",
         "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
-        "volume": "Bu prompt için bir aralık olarak tahmini aylık AI aramaları. Güven düzeyi düşük olduğunda gri görünür; bunlar diğerlerinden sonra sıralanır.",
+        "volume": "Talep, bu Prompt'un konusunun diğer Prompt'larınıza göre ne kadar arandığını gösterir. Google'a dayanır: varsa Search Console sorgularınız ve Google Trends, yoksa ilgili anahtar kelimelerin Google aramaları. Yapay zekâ aramalarının sayısı değildir.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
         "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
         "added": "Bu promptun eklendiği tarih.",
@@ -18578,7 +18577,8 @@
       "runsCell": {
         "even": "{platforms} platform × {times} kez = {runs}",
         "uneven": "{platforms} platformdan {runs} yanıt"
-      }
+      },
+      "demandNone": "Yeterli veri yok"
     },
     "locations": {
       "view": "Görünüm",
@@ -19149,7 +19149,7 @@
     },
     "page": {
       "loadFailed": "Prompt verileri yüklenemedi",
-      "volumesUnavailable": "Hacim verisi geçici olarak kullanılamıyor — Prompt'lar onsuz gösteriliyor.",
+      "volumesUnavailable": "Talep seviyeleri geçici olarak kullanılamıyor — Prompt'lar onlarsız gösteriliyor.",
       "selectBrand": "Prompt'ları görmek için bir marka seçin."
     },
     "intent": {
@@ -19221,7 +19221,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Markanız, takip ettiğiniz prompt'lar ve AI cevaplarında geçen rakipler.",
-        "dataforseo": "Her öneri için arama hacmi ve rekabet.",
+        "dataforseo": "Her önerinin anahtar kelimeleri için Google aramaları ve rekabet.",
         "gsc": "Sitenize gelen aramalardan da yararlanarak konu ve prompt önerisi.",
         "ga": "Sitenize gelen ziyaretlerden de yararlanarak konu ve prompt önerisi.",
         "catalog": "Konusu olmayan kategorilerden konu, en çok satanlardan satın alma soruları."

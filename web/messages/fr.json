@@ -17938,9 +17938,8 @@
       "retry": "Réessayer"
     },
     "volumeInsights": {
-      "detailTitle": "Recherches IA par mois",
       "analyzing": "Analyse...",
-      "cellAnalyzingHint": "Le volume et la concurrence s'affichent dès que l'analyse atteint ce Prompt.",
+      "cellAnalyzingHint": "La demande et la concurrence s'affichent dès que l'analyse atteint ce Prompt.",
       "intent": "Intention"
     },
     "totalVolume": "Volume total",
@@ -18543,7 +18542,7 @@
         "mentions": "Mentions",
         "citations": "Citations",
         "positions": "Positions",
-        "volume": "Volume",
+        "volume": "Demande",
         "competition": "Concurrence",
         "runs": "Exécutions",
         "added": "Ajouté",
@@ -18582,7 +18581,7 @@
         "mentions": "Fréquence à laquelle les réponses de l'IA ont nommé votre marque sur la période suivante : {range}.",
         "citations": "Fréquence à laquelle les réponses de l'IA ont cité vos pages sur la période suivante : {range}.",
         "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
-        "volume": "Nombre estimé de recherches mensuelles par IA pour ce prompt, sous forme de fourchette. En gris lorsque l'indice de confiance est faible ; ces valeurs sont triées après les autres.",
+        "volume": "La demande indique à quel point le sujet de ce Prompt est recherché, par rapport à vos autres Prompts. Elle repose sur Google : vos requêtes Search Console et Google Trends quand nous les avons, sinon les recherches Google sur des mots-clés associés. Ce n'est pas un nombre de recherches IA.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
         "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
         "added": "Date d'ajout de ce prompt.",
@@ -18596,7 +18595,8 @@
       "runsCell": {
         "even": "{platforms, plural, one {# plateforme} other {# plateformes}} × {times} = {runs}",
         "uneven": "{runs, plural, one {# réponse} other {# réponses}} de {platforms, plural, one {# plateforme} other {# plateformes}}"
-      }
+      },
+      "demandNone": "Pas assez de données"
     },
     "locations": {
       "view": "Afficher",
@@ -19167,7 +19167,7 @@
     },
     "page": {
       "loadFailed": "Échec du chargement des données des Prompts",
-      "volumesUnavailable": "Les données de volume sont temporairement indisponibles : Prompts affichés sans elles.",
+      "volumesUnavailable": "Les niveaux de demande sont temporairement indisponibles : Prompts affichés sans eux.",
       "selectBrand": "Sélectionnez une marque pour voir les Prompts."
     },
     "intent": {
@@ -19239,7 +19239,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Votre marque, les Prompts que vous suivez et les concurrents cités dans les réponses IA.",
-        "dataforseo": "Volume de recherche et concurrence pour chaque suggestion.",
+        "dataforseo": "Recherches Google et concurrence pour les mots-clés de chaque suggestion.",
         "gsc": "Des suggestions de sujets et de Prompts tirées aussi des recherches qui mènent à votre site.",
         "ga": "Des suggestions de sujets et de Prompts tirées aussi des pages visitées sur votre site.",
         "catalog": "Des sujets pour les catégories sans sujet, et des questions d'achat sur vos meilleures ventes."

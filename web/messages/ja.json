@@ -17924,9 +17924,8 @@
       "retry": "再試行"
     },
     "volumeInsights": {
-      "detailTitle": "月間AI検索数",
       "analyzing": "分析中...",
-      "cellAnalyzingHint": "分析がこのPromptに到達すると、ボリュームと競合度が表示されます。",
+      "cellAnalyzingHint": "分析がこのPromptに到達すると、需要と競合度が表示されます。",
       "intent": "インテント"
     },
     "totalVolume": "合計ボリューム",
@@ -18529,7 +18528,7 @@
         "mentions": "メンション",
         "citations": "引用",
         "positions": "順位",
-        "volume": "ボリューム",
+        "volume": "需要",
         "competition": "競合",
         "runs": "実行回数",
         "added": "追加日時",
@@ -18568,7 +18567,7 @@
         "mentions": "{range}でAIの回答があなたのブランドに言及した頻度です。",
         "citations": "{range}でAIの回答があなたのページを引用した頻度です。",
         "positions": "{range}でAIの回答があなたのブランドに言及した平均順位です。数字が小さいほど優れています。",
-        "volume": "このPromptの月間推定AI検索数の範囲です。信頼度が低いものはグレー表示され、末尾にソートされます。",
+        "volume": "需要は、このPromptのトピックがほかのPromptと比べてどれだけ検索されているかを示します。Search ConsoleのクエリとGoogle Trendsがある場合はそれらを、ない場合は関連キーワードのGoogle検索数をもとにしています。AI検索の回数ではありません。",
         "competition": "キーワードのGoogle広告の競合度: 低、中、高。",
         "runs": "{range}に集めた回答の数です。プロンプトを1回聞くたびに、AIプラットフォームごとに1件ずつ回答が届きます。5つのプラットフォームを1日1回 = 1日5件。",
         "added": "このPromptが追加された日時です。",
@@ -18582,7 +18581,8 @@
       "runsCell": {
         "even": "{platforms}プラットフォーム × {times}回 = {runs}",
         "uneven": "{platforms}プラットフォームから{runs}件の回答"
-      }
+      },
+      "demandNone": "データ不足"
     },
     "locations": {
       "view": "表示",
@@ -19153,7 +19153,7 @@
     },
     "page": {
       "loadFailed": "Promptデータを読み込めませんでした",
-      "volumesUnavailable": "ボリュームデータは一時的に利用できません。Promptをデータなしで表示しています。",
+      "volumesUnavailable": "需要レベルは一時的に利用できません。Promptをデータなしで表示しています。",
       "selectBrand": "ブランドを選択するとPromptを表示します。"
     },
     "intent": {
@@ -19225,7 +19225,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "ブランド、追跡中のPrompt、AI回答に登場する競合。",
-        "dataforseo": "各提案の検索ボリュームと競合度。",
+        "dataforseo": "各提案のキーワードのGoogle検索と競合度。",
         "gsc": "サイトへの検索からもトピックとPromptを提案します。",
         "ga": "サイトで閲覧されているページからもトピックとPromptを提案します。",
         "catalog": "トピックのないカテゴリからトピックを、売れ筋商品から購入に関する質問を提案します。"
