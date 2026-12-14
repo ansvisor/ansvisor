@@ -18590,7 +18590,9 @@
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
         "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
-        "lastRun": "此 Prompt 上次检查的时间。"
+        "lastRun": "此 Prompt 上次检查的时间。",
+        "prompt": "人们向 AI 提出的问题。",
+        "topic": "人们向 AI 询问的主题。"
       },
       "improving": {
         "label": "{code} · 优化中",

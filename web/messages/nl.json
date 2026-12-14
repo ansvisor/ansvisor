@@ -18642,7 +18642,9 @@
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
         "runs": "Verzamelde antwoorden ({range}): één per AI-platform telkens wanneer de prompt wordt gesteld. 5 platforms één keer per dag = 5 per dag.",
         "added": "Wanneer deze prompt is toegevoegd.",
-        "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd."
+        "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd.",
+        "prompt": "Wat mensen aan AI vragen.",
+        "topic": "Het onderwerp waarover mensen AI vragen stellen."
       },
       "improving": {
         "label": "{code} · Verbeteren",

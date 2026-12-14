@@ -18256,7 +18256,9 @@
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
         "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
-        "lastRun": "When this prompt was last checked."
+        "lastRun": "When this prompt was last checked.",
+        "prompt": "What people ask AI.",
+        "topic": "The subject people ask AI about."
       },
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",

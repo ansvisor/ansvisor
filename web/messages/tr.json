@@ -18637,7 +18637,9 @@
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
         "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
         "added": "Bu promptun eklendiği tarih.",
-        "lastRun": "Bu promptun en son kontrol edildiği tarih."
+        "lastRun": "Bu promptun en son kontrol edildiği tarih.",
+        "prompt": "İnsanların AI'a sorduğu soru.",
+        "topic": "İnsanların AI'a hangi konuda sorduğu."
       },
       "improving": {
         "label": "{code} · İyileştiriliyor",

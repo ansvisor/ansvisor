@@ -18655,7 +18655,9 @@
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
         "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
         "added": "Date d'ajout de ce prompt.",
-        "lastRun": "Date de la dernière vérification de ce prompt."
+        "lastRun": "Date de la dernière vérification de ce prompt.",
+        "prompt": "Ce que les gens demandent à l'IA.",
+        "topic": "Le sujet sur lequel les gens interrogent l'IA."
       },
       "improving": {
         "label": "{code} · En cours d'amélioration",

@@ -18636,7 +18636,9 @@
         "competition": "Konkurencja w Google Ads dla powiązanych słów kluczowych: Niska, Średnia lub Wysoka.",
         "runs": "Zebrane odpowiedzi ({range}): jedna z każdej platformy AI za każdym razem, gdy prompt jest zadawany. 5 platform raz dziennie = 5 dziennie.",
         "added": "Kiedy dodano ten prompt.",
-        "lastRun": "Kiedy ten prompt był ostatnio sprawdzany."
+        "lastRun": "Kiedy ten prompt był ostatnio sprawdzany.",
+        "prompt": "O co ludzie pytają AI.",
+        "topic": "Temat, o który ludzie pytają AI."
       },
       "improving": {
         "label": "{code} · Ulepszanie",
