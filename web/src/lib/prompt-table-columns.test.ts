@@ -46,9 +46,13 @@ describe('readColumnsView', () => {
 });
 
 describe('a view', () => {
-  it('shows every column but Work and Competition, in order, by default, Platforms in its place', () => {
+  it('shows every column but Work, in order, by default, Platforms in its place', () => {
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
-      PROMPT_COLUMNS.filter((id) => id !== 'work' && id !== 'competition'),
+      PROMPT_COLUMNS.filter((id) => id !== 'work'),
+    );
+    // Demand and Competition show without looking for them (owner, 2026-12-14).
+    expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
+      expect.arrayContaining(['volume', 'competition']),
     );
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW).slice(0, 5)).toEqual([
       'topic',
