@@ -18619,6 +18619,7 @@
       "promptPendingTip": "Pierwsze wyniki dla tego Promptu pojawią się przy następnym codziennym uruchomieniu, w ciągu 24 godzin.",
       "arriving": "W trakcie pobierania",
       "arrivingTip": "Twoje pierwsze śledzenie właśnie wysyła zapytanie. Wyniki pojawiają się na bieżąco, a komplet po zakończeniu.",
+      "trackedNowTip": "Track now właśnie o to pyta. Wyniki pojawią się tutaj, gdy tylko nadejdą.",
       "paused": "Wstrzymano",
       "pausedTip": "Ten prompt jest wstrzymany, więc nie jest nigdzie odpytywany, dopóki go nie wznowisz.",
       "noEngine": "Brak silnika w tej lokalizacji",
