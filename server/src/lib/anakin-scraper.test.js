@@ -9,8 +9,10 @@ const {
   buildTaskBody,
   parseScraperResponse,
   pollScraperResult,
+  pollsPerMinute,
   rateLimiter,
   submitPromptTask,
+  submitsPerMinute,
   wrongCountry,
 } = await import('./anakin-scraper.js');
 
@@ -421,6 +423,20 @@ describe('parseScraperResponse', () => {
     expect(answerPayload(job(payload))).toBe(payload);
     expect(answerPayload({ status: 'completed', data: payload })).toBe(payload);
     expect(answerPayload({ result: job(payload) })).toBe(payload);
+  });
+});
+
+describe('the limits a minute', () => {
+  it("send 100 tasks and 600 polls a minute when unset: room below Anakin's 200 and 1,000", () => {
+    vi.stubEnv('ANAKIN_SUBMIT_PER_MIN', '');
+    vi.stubEnv('ANAKIN_POLL_PER_MIN', '');
+    expect([submitsPerMinute(), pollsPerMinute()]).toEqual([100, 600]);
+  });
+
+  it("follow the account's own limits when set, and ignore a value that isn't one", () => {
+    vi.stubEnv('ANAKIN_SUBMIT_PER_MIN', '20');
+    vi.stubEnv('ANAKIN_POLL_PER_MIN', 'lots');
+    expect([submitsPerMinute(), pollsPerMinute()]).toEqual([20, 600]);
   });
 });
 
