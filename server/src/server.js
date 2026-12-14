@@ -31,6 +31,7 @@ import botIngestRoutes from './routes/bot-ingest.js';
 import anakinCallbackRoutes from './routes/anakin-callback.js';
 import cloroCallbackRoutes from './routes/cloro-callback.js';
 import internalTriggerTrackingRoutes from './routes/internal-trigger-tracking.js';
+import internalNewPromptVolumesRoutes from './routes/internal-new-prompt-volumes.js';
 import internalChatBudgetRoutes from './routes/internal-chat-budget.js';
 import internalChatNoticesRoutes from './routes/internal-chat-notices.js';
 import internalChatSchedulesRoutes from './routes/internal-chat-schedules.js';
@@ -60,6 +61,7 @@ import { sweepActionValidation } from './lib/action-center/validate.js';
 import { sweepImproveOutcomes } from './lib/action-center/improve-outcome.js';
 import { sweepBrandFacts } from './lib/brand-facts-sweep.js';
 import { sweepPromptVolumes } from './lib/volume-sweep.js';
+import { sweepNewPromptVolumes } from './lib/new-prompt-volumes.js';
 import { purgeRemovedCatalogProducts } from './lib/catalog/purge.js';
 import { sweepExpiredChatUploads } from './lib/chat-uploads-sweep.js';
 import { sweepAiImageOptions } from './lib/ai-image-options-sweep.js';
@@ -954,6 +956,11 @@ app.post('/api/internal/rematch-shopping-cards', (req, res) => {
 // The first run after a payment, and the brand's volume analysis with it.
 app.use('/api/internal/trigger-tracking', internalTriggerTrackingRoutes);
 
+// --- Internal new-prompt-volumes endpoint (routes/internal-new-prompt-volumes.js) ---
+// Prompts the web app saved: their keyword analysis (funnel stage, Demand)
+// within minutes, not at the nightly sweep.
+app.use('/api/internal/new-prompt-volumes', internalNewPromptVolumesRoutes);
+
 // --- Answer providers' webhook callbacks (routes/cloro-callback.js,
 // routes/anakin-callback.js) ---
 // After the raw body parsers mounted for these paths at the top.
@@ -1062,6 +1069,11 @@ server.listen(PORT, async () => {
     sendAuditAlerts().catch((err) => logger.error({ err }, '[notifications] audit alerts crashed'));
     // Ended agent runs, Right away.
     sendRunAlerts().catch((err) => logger.error({ err }, '[notifications] run alerts crashed'));
+    // Prompts added lately with no keyword analysis (their funnel stage and
+    // Demand), for any way in that didn't ask for one (lib/new-prompt-volumes.js).
+    sweepNewPromptVolumes().catch((err) =>
+      logger.error({ err }, '[volumes] new prompts sweep crashed'),
+    );
   });
 
   // AI usage at 80% and 100% of the month's limit, for Admins: hourly.
