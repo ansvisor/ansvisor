@@ -27,7 +27,7 @@ describe('workspacePageGroups', () => {
   it("lists every area's pages from the menu, in its order", () => {
     const groups = groupsFor();
     expect(pagesOf(groups, 'Prompts')).toEqual(
-      expect.arrayContaining(['Tracked Prompts', 'Topics', 'Query Fan-outs', 'Prompts Insights']),
+      expect.arrayContaining(['Tracked Prompts', 'Topics', 'Query Fan-outs']),
     );
     expect(pagesOf(groups, 'Action Center')).toEqual(
       expect.arrayContaining(['Playbook', 'Today', 'Actions', 'Signals']),

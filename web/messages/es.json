@@ -365,7 +365,6 @@
       "improvePrompt": "Mejorar un Prompt requiere un plan",
       "changeLocations": "Cambiar ubicaciones requiere un plan",
       "setWorkStatus": "Establecer un estado de trabajo requiere un plan",
-      "refreshVolumes": "Actualizar volúmenes requiere un plan",
       "suggestPrompts": "Sugerir Prompts requiere un plan",
       "dismissSuggestions": "Descartar sugerencias requiere un plan",
       "suggestContent": "Sugerir Contenido requiere un plan",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Sugerencias de Prompts",
     "topics": "Temas",
     "queryFanouts": "Query fan-outs",
-    "promptsInsights": "Volúmenes",
     "contentOpportunities": "Oportunidades",
     "contentLibrary": "Biblioteca",
     "contentPlan": "Plan",
@@ -17399,7 +17397,6 @@
       "failed": "No se ha podido leer el Resumen. Recargue la página para intentarlo de nuevo.",
       "notMeasured": "No medido",
       "prompts": "Prompts con intención de compra",
-      "notAnalysed": "No analizados ({count})",
       "covered": "Cubiertos (orgánicos o de pago)",
       "coveredOf": "{covered} de {total} Prompts",
       "coveredEarned": "{covered} de {total} Prompts, solo orgánicos: los de pago aún no se miden",
@@ -17927,70 +17924,15 @@
     "title": "Volúmenes de Prompts",
     "showFullText": "Mostrar texto completo",
     "description": "Descubra volúmenes de consultas y tendencias en plataformas de IA.",
-    "similarTopics": {
-      "aiTitle": "Vol. de IA est.",
-      "aiSub": "búsquedas mensuales con IA, en todos los prompts",
-      "title": "Temas similares",
-      "cardHint": "Grupos de palabras clave más buscados en todos los Prompts",
-      "seeAll": "Ver todos",
-      "keywordIn": "{keyword} (en {count} Prompts)",
-      "noKeywords": "Aún no hay datos de palabras clave",
-      "back": "Volver a Volúmenes",
-      "description": "Grupos de palabras clave agregados de los Prompts analizados.",
-      "clustersTitle": "Grupos de temas",
-      "clustersSub": "palabras clave únicas",
-      "googleTitle": "Volumen de Google",
-      "googleSub": "búsquedas mensuales, entre Prompts",
-      "allTitle": "Todos los temas similares",
-      "search": "Buscar temas...",
-      "googleColumn": "Vol. Google",
-      "topPrompt": "Prompt principal",
-      "empty": "No se encontraron temas similares."
-    },
     "volumesFailed": {
       "title": "No se pudieron cargar los datos de volumen.",
       "retry": "Reintentar"
     },
     "volumeInsights": {
-      "totalTitle": "Vol. de IA est. total",
       "detailTitle": "Búsquedas con IA al mes",
-      "totalSub": "a partir de {google} búsquedas en Google",
-      "averageTitle": "Vol. de IA promedio",
-      "averageSub": "por prompt",
-      "chartCaption": "Total estimado de consultas respondidas por IA en todos los clústeres temáticos (volumen de Google × tasa de adopción de IA de {rate}), desglosado por cuota de motores de respuesta: Google AI Overviews, Google AI Mode y chatbots independientes.",
-      "googleColumn": "Vol. en Google (términos principales)",
-      "googleTip": "Búsquedas mensuales en Google de los términos principales relacionados con el prompt, según DataForSEO: la mediana de aquellos con datos de búsqueda. No son sus palabras exactas: una pregunta larga se busca mucho menos tal como está escrita.",
-      "aiColumn": "Vol. de IA est.",
-      "aiTip": "Estimación de búsquedas mensuales con IA, como un rango: búsquedas en Google de las palabras clave relacionadas × tasa de adopción de IA. En gris cuando la confianza es baja.",
-      "footnote": "* El volumen de IA estimado es una aproximación que se muestra como un rango: la mediana de búsquedas en Google de las palabras clave relacionadas con el prompt × la tasa de adopción de IA. Pase el cursor sobre un rango para ver sus fuentes, nivel de confianza y fecha. Para planificación, no es un recuento medido.",
-      "opportunityVolumeTip": "Búsquedas mensuales estimadas con IA, de mayor a menor. Las estimaciones con baja confianza no se muestran por sí solas.",
-      "opportunityLevelTip": "Nivel de oportunidad a partir del volumen estimado de IA: Alto = {high}+/mes, Medio = {min}–{high}/mes. Una estimación con baja confianza no recibe ningún nivel por sí misma.",
       "analyzing": "Analizando...",
-      "analyzingProgress": "Analizando {done}/{total}...",
       "cellAnalyzingHint": "El volumen y la competencia aparecerán cuando el análisis llegue a este Prompt.",
-      "analysesLeft": "Quedan {remaining}/{limit} análisis",
-      "refreshing": "Actualizando...",
-      "refresh": "Actualizar volúmenes",
-      "reanalyze": "Reanalizar palabras clave",
-      "analyzeNew": "Analizar Prompts nuevos",
-      "emptyTitle": "Aún no hay datos de volumen",
-      "emptyHint": "Haga clic en «Analizar volúmenes» para obtener el volumen de búsqueda de sus Prompts.",
-      "emptyNoPrompts": "Añada primero Prompts a su marca y luego analice sus volúmenes.",
-      "analyze": "Analizar volúmenes",
-      "limitReached": "Se alcanzó el límite mensual de análisis. Se restablece al renovarse su suscripción.",
-      "analysesRemaining": "Quedan {remaining}/{limit} análisis este mes",
-      "analyzedTitle": "Prompts analizados",
-      "analyzedSub": "en {count} palabras clave",
-      "adoptionTitle": "Tasa de adopción de IA",
-      "adoptionSub": "del volumen de búsqueda de Google",
-      "intent": "Intención",
-      "intentTip": "La intención de búsqueda detectada por el análisis de IA. Las distintas intenciones indican cómo formulan sus consultas los usuarios.",
-      "intentTipShort": "La intención de búsqueda detectada.",
-      "opportunitySub": "Prompts con la mayor demanda de búsqueda en IA estimada",
-      "tabOpportunity": "Alta oportunidad",
-      "opportunity": "Oportunidad",
-      "levelHigh": "Alta",
-      "levelMedium": "Media"
+      "intent": "Intención"
     },
     "totalVolume": "Volumen total",
     "trending": "En tendencia",
@@ -18298,8 +18240,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volúmenes"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Añadir Prompt",
       "moreActions": "Más acciones",
@@ -18315,16 +18256,6 @@
       "location": {
         "label": "Ubicación",
         "all": "Todas las ubicaciones"
-      },
-      "notAnalyzed": {
-        "count": "Faltan el volumen y la competencia para {count, plural, one {# Prompt} other {# Prompts}}",
-        "hint": "Ejecute el análisis de volumen para completar su Volumen y competencia.",
-        "limitHint": "Su Volumen y competencia permanecerán vacíos hasta que se analicen. Ha alcanzado su límite mensual de análisis de volumen: mejore su plan para analizar más.",
-        "analyze": "Analizar",
-        "analyzeLabel": "Analizar volumen y competencia",
-        "analyzing": "Analizando…",
-        "analyzingProgress": "Analizando {done}/{total}…",
-        "limitReached": "Límite mensual alcanzado"
       }
     },
     "info": {
@@ -19151,17 +19082,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "No hay Prompts activos para analizar. Primero añada Prompts a una marca.",
-        "startFailed": "No se pudo iniciar el análisis de volumen. Vuelva a intentarlo.",
-        "refreshFailed": "No se pudieron actualizar los volúmenes. Vuelva a intentarlo.",
-        "quotaExceeded": "Se alcanzó el límite mensual de análisis de volumen. Mejore su plan para obtener más.",
-        "notInPlan": "El análisis de volumen no forma parte de su plan actual.",
-        "allHaveData": "Todos los Prompts activos ya tienen datos de volumen.",
-        "analyzing": "{count, plural, one {Analizando # Prompt} other {Analizando # Prompts}}: sigue en segundo plano.",
-        "alreadyRunning": "El análisis de volumen ya se está ejecutando para esta marca.",
-        "finished": "El análisis de volumen ha terminado.",
-        "stillRunning": "Sigue analizando en segundo plano: vuelva a abrir esta página más tarde para ver el resto.",
-        "refreshed": "Volúmenes actualizados para {count, plural, one {# Prompt} other {# Prompts}}"
+        "finished": "El análisis de volumen ha terminado."
       },
       "suggest": {
         "writing": "Escribiendo una sugerencia de contenido…",
@@ -19459,8 +19380,7 @@
     },
     "paid": {
       "pending": "Leyéndose. Listo en un día.",
-      "noVolume": "Analice el volumen primero. Trends, «Otras personas también preguntan» y YouTube se leen para la palabra clave que encuentra el análisis de volumen.",
-      "noVolumeLink": "Abrir Prompts · Volúmenes",
+      "noVolume": "A la espera del análisis de palabras clave, que se ejecuta cada noche. Después, Trends, «Otras personas también preguntan» y YouTube se leen para la palabra clave que encuentre.",
       "noKeyword": "Nada que leer: Google no muestra búsquedas para las palabras clave de este prompt.",
       "off": "Aún no leído. Las lecturas semanales aún no están activadas.",
       "notRead": "Aún no leído. Se lee aproximadamente una vez a la semana."

@@ -1,18 +1,18 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu]
+keywords: [tracked prompts, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-11
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
 
-**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics**, **Fan-outs** and **Volumes**, with the date range at their right. A range you pick carries over to Topics and Fan-outs.
+**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics** and **Fan-outs**, with the date range at their right. A range you pick carries over to Topics and Fan-outs.
 
 ## What a prompt is, and the guide
 
@@ -67,7 +67,7 @@ Each prompt is asked once a day on each platform and location. A run started lat
 
 ## Rows without figures
 
-When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. They are tracked as usual; only these columns wait for a volume check: **Analyze**, for admins and managers, or a new brand's first check. While it runs, their cells say **Analyzing...** until the figures arrive.
+An active prompt with no volume yet is tracked as usual; only its **Volume** and **Competition** cells stay empty until the nightly volume analysis reaches it, usually by the next day. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.
 
 A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
 

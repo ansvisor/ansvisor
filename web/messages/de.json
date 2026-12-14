@@ -365,7 +365,6 @@
       "improvePrompt": "Das Verbessern eines Prompts erfordert einen Plan",
       "changeLocations": "Das Ändern von Standorten erfordert einen Plan",
       "setWorkStatus": "Das Festlegen eines Arbeitsstatus erfordert einen Plan",
-      "refreshVolumes": "Das Aktualisieren von Volumina erfordert einen Plan",
       "suggestPrompts": "Das Vorschlagen von Prompts erfordert einen Plan",
       "dismissSuggestions": "Das Verwerfen von Vorschlägen erfordert einen Plan",
       "suggestContent": "Das Vorschlagen von Inhalten erfordert einen Plan",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Prompt-Vorschläge",
     "topics": "Themen",
     "queryFanouts": "Query-Fan-outs",
-    "promptsInsights": "Volumen",
     "contentOpportunities": "Potenziale",
     "contentLibrary": "Bibliothek",
     "contentPlan": "Plan",
@@ -17405,7 +17403,6 @@
       "failed": "Die Übersicht konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
       "notMeasured": "Nicht gemessen",
       "prompts": "Prompts mit Kaufabsicht",
-      "notAnalysed": "Nicht analysiert ({count})",
       "covered": "Abgedeckt (organisch oder bezahlt)",
       "coveredOf": "{covered} von {total} Prompts",
       "coveredEarned": "{covered} von {total} Prompts, nur organisch: Bezahlt wird noch nicht gemessen",
@@ -17933,70 +17930,15 @@
     "title": "Prompt-Volumen",
     "showFullText": "Vollständigen Text anzeigen",
     "description": "Entdecken Sie Suchvolumen und Trends auf verschiedenen KI-Plattformen.",
-    "similarTopics": {
-      "aiTitle": "Geschätztes KI-Volumen",
-      "aiSub": "monatliche KI-Suchanfragen, über alle Prompts hinweg",
-      "title": "Ähnliche Themen",
-      "cardHint": "Meistgesuchte Keyword-Cluster über alle Prompts",
-      "seeAll": "Alle ansehen",
-      "keywordIn": "{keyword} (in {count} Prompts)",
-      "noKeywords": "Noch keine Keyword-Daten",
-      "back": "Zurück zu Volumen",
-      "description": "Keyword-Cluster, aggregiert über analysierte Prompts.",
-      "clustersTitle": "Themen-Cluster",
-      "clustersSub": "eindeutige Keywords",
-      "googleTitle": "Google-Volumen",
-      "googleSub": "monatliche Suchen, über alle Prompts",
-      "allTitle": "Alle ähnlichen Themen",
-      "search": "Themen suchen...",
-      "googleColumn": "Google-Vol.",
-      "topPrompt": "Top-Prompt",
-      "empty": "Keine ähnlichen Themen gefunden."
-    },
     "volumesFailed": {
       "title": "Volumendaten konnten nicht geladen werden.",
       "retry": "Erneut versuchen"
     },
     "volumeInsights": {
-      "totalTitle": "Geschätztes KI-Gesamtvolumen",
       "detailTitle": "KI-Suchanfragen pro Monat",
-      "totalSub": "aus {google} Google-Suchanfragen",
-      "averageTitle": "Durchschn. KI-Volumen",
-      "averageSub": "pro Prompt",
-      "chartCaption": "Geschätzte Gesamtzahl der von KI beantworteten Anfragen über alle Themencluster hinweg (Google-Volumen × {rate} KI-Adoptionsrate), aufgeteilt nach Anteil der Antwort-Engines: Google AI Overviews, Google AI Mode und eigenständige Chatbots.",
-      "googleColumn": "Google-Vol. (Hauptbegriffe)",
-      "googleTip": "Monatliche Google-Suchanfragen der mit dem Prompt verwandten Hauptbegriffe laut DataForSEO: der Median derjenigen mit Suchdaten. Nicht im exakten Wortlaut: Eine lange Frage wird so, wie sie formuliert ist, weitaus seltener gesucht.",
-      "aiColumn": "Geschätztes KI-Vol.",
-      "aiTip": "Geschätzte monatliche KI-Suchanfragen als Bereich: Google-Suchanfragen der verwandten Keywords × KI-Adoptionsrate. Grau dargestellt bei geringer Konfidenz.",
-      "footnote": "* Das geschätzte KI-Volumen ist eine Schätzung, dargestellt als Bereich: Median der Google-Suchanfragen verwandter Keywords des Prompts × KI-Adoptionsrate. Bewegen Sie den Mauszeiger über einen Bereich, um Quellen, Konfidenz und Datum anzuzeigen. Zur Planung, keine gemessene Zahl.",
-      "opportunityVolumeTip": "Geschätzte monatliche KI-Suchanfragen, höchste zuerst. Schätzungen mit geringer Konfidenz werden nicht einzeln aufgeführt.",
-      "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe.",
       "analyzing": "Analyse läuft...",
-      "analyzingProgress": "Analyse {done}/{total}...",
       "cellAnalyzingHint": "Volumen und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
-      "analysesLeft": "{remaining}/{limit} Analysen übrig",
-      "refreshing": "Wird aktualisiert...",
-      "refresh": "Volumen aktualisieren",
-      "reanalyze": "Keywords neu analysieren",
-      "analyzeNew": "Neue Prompts analysieren",
-      "emptyTitle": "Noch keine Volumendaten",
-      "emptyHint": "Klicken Sie auf „Volumen analysieren“, um Suchvolumen für Ihre Prompts abzurufen.",
-      "emptyNoPrompts": "Fügen Sie Ihrer Marke zuerst Prompts hinzu und analysieren Sie dann deren Volumen.",
-      "analyze": "Volumen analysieren",
-      "limitReached": "Monatliches Analyse-Limit erreicht. Wird bei der Abo-Verlängerung zurückgesetzt.",
-      "analysesRemaining": "{remaining}/{limit} Analysen in diesem Monat übrig",
-      "analyzedTitle": "Analysierte Prompts",
-      "analyzedSub": "über {count} Keywords",
-      "adoptionTitle": "KI-Adoptionsrate",
-      "adoptionSub": "des Google-Suchvolumens",
-      "intent": "Intent",
-      "intentTip": "Die von der KI-Analyse erkannte Suchintention. Verschiedene Intents zeigen, wie Nutzer ihre Anfragen formulieren.",
-      "intentTipShort": "Die erkannte Suchintention.",
-      "opportunitySub": "Prompts mit der höchsten geschätzten KI-Suchnachfrage",
-      "tabOpportunity": "Hohes Potenzial",
-      "opportunity": "Potenzial",
-      "levelHigh": "Hoch",
-      "levelMedium": "Mittel"
+      "intent": "Intent"
     },
     "totalVolume": "Gesamtvolumen",
     "trending": "Im Trend",
@@ -18304,8 +18246,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volumen"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Prompt hinzufügen",
       "moreActions": "Weitere Aktionen",
@@ -18321,16 +18262,6 @@
       "location": {
         "label": "Standort",
         "all": "Alle Standorte"
-      },
-      "notAnalyzed": {
-        "count": "Volumen und Wettbewerb fehlen für {count, plural, one {# Prompt} other {# Prompts}}",
-        "hint": "Führen Sie eine Volumenanalyse durch, um Volumen & Wettbewerb zu ermitteln.",
-        "limitHint": "Volumen & Wettbewerb bleiben bis zur Analyse leer. Ihr monatliches Limit für Volumenanalysen ist erreicht: Führen Sie ein Upgrade Ihres Tarifs durch, um mehr zu analysieren.",
-        "analyze": "Analysieren",
-        "analyzeLabel": "Volumen und Wettbewerb analysieren",
-        "analyzing": "Wird analysiert…",
-        "analyzingProgress": "{done}/{total} werden analysiert…",
-        "limitReached": "Monatliches Limit erreicht"
       }
     },
     "info": {
@@ -19157,17 +19088,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Keine aktiven Prompts zum Analysieren. Fügen Sie zuerst einer Marke Prompts hinzu.",
-        "startFailed": "Die Volumenanalyse konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
-        "refreshFailed": "Die Volumen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
-        "quotaExceeded": "Das monatliche Limit für Volumenanalysen ist erreicht. Upgraden Sie Ihren Plan für mehr.",
-        "notInPlan": "Die Volumenanalyse ist nicht Teil Ihres aktuellen Plans.",
-        "allHaveData": "Jeder aktive Prompt hat bereits Volumendaten.",
-        "analyzing": "{count, plural, one {# Prompt wird analysiert} other {# Prompts werden analysiert}} – das läuft im Hintergrund weiter.",
-        "alreadyRunning": "Die Volumenanalyse läuft für diese Marke bereits.",
-        "finished": "Die Volumenanalyse ist fertig.",
-        "stillRunning": "Die Analyse läuft im Hintergrund weiter – öffnen Sie diese Seite später erneut für den Rest.",
-        "refreshed": "Volumen für {count, plural, one {# Prompt} other {# Prompts}} aktualisiert"
+        "finished": "Die Volumenanalyse ist fertig."
       },
       "suggest": {
         "writing": "Inhaltsvorschlag wird geschrieben…",
@@ -19465,8 +19386,7 @@
     },
     "paid": {
       "pending": "Wird ausgelesen. Bereit innerhalb eines Tages.",
-      "noVolume": "Analysieren Sie zuerst das Volumen. Trends, „Ähnliche Fragen“ und YouTube werden für das Keyword ausgelesen, das die Volumenanalyse ermittelt.",
-      "noVolumeLink": "Prompts · Volumen öffnen",
+      "noVolume": "Wartet auf die Keyword-Analyse, die jede Nacht läuft. Danach werden Trends, „Ähnliche Fragen“ und YouTube für das gefundene Keyword ausgelesen.",
       "noKeyword": "Nichts auszulesen: Google verzeichnet keine Suchanfragen für die Keywords dieses Prompts.",
       "off": "Noch nicht ausgelesen. Wöchentliche Auslesungen sind noch nicht aktiviert.",
       "notRead": "Noch nicht ausgelesen. Es wird etwa einmal pro Woche ausgelesen."

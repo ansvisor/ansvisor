@@ -97,19 +97,8 @@ function PaidState({ demand, signal }: { demand: PromptDemand; signal: PaidDeman
   const t = useTranslations('promptDemand.paid');
   const state = paidSignalState(demand, signal);
   if (state === 'data') return null;
-  if (state === 'noVolume') {
-    return (
-      <>
-        <StateText>{t('noVolume')}</StateText>
-        <Link
-          href="/dashboard/prompts/insights"
-          className="text-xs font-medium text-foreground underline underline-offset-2"
-        >
-          {t('noVolumeLink')}
-        </Link>
-      </>
-    );
-  }
+  // No keyword analysis yet: the nightly one reads it, with nothing to press.
+  if (state === 'noVolume') return <StateText>{t('noVolume')}</StateText>;
   return (
     <StateText>
       {state === 'pending' && <Loader2 className="me-1 inline h-3 w-3 animate-spin" />}

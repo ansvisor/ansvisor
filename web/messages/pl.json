@@ -365,7 +365,6 @@
       "improvePrompt": "Ulepszanie promptu wymaga planu",
       "changeLocations": "Zmiana lokalizacji wymaga planu",
       "setWorkStatus": "Ustawienie statusu pracy wymaga planu",
-      "refreshVolumes": "Odświeżanie wolumenów wymaga planu",
       "suggestPrompts": "Sugerowanie promptów wymaga planu",
       "dismissSuggestions": "Odrzucanie sugestii wymaga planu",
       "suggestContent": "Sugerowanie treści wymaga planu",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Sugestie Promptów",
     "topics": "Tematy",
     "queryFanouts": "Fan-outy zapytań",
-    "promptsInsights": "Wolumeny",
     "contentOpportunities": "Szanse",
     "contentLibrary": "Biblioteka",
     "contentPlan": "Plan",
@@ -17389,7 +17387,6 @@
       "failed": "Nie udało się wczytać Przeglądu. Odśwież stronę, aby spróbować ponownie.",
       "notMeasured": "Niemierzone",
       "prompts": "Prompty z intencją zakupową",
-      "notAnalysed": "Nieprzeanalizowane ({count})",
       "covered": "Pokryte (organiczne lub płatne)",
       "coveredOf": "{covered} z {total} promptów",
       "coveredEarned": "{covered} z {total} promptów, tylko organiczne: wyniki płatne nie są jeszcze mierzone",
@@ -17917,70 +17914,15 @@
     "title": "Wolumeny Promptów",
     "showFullText": "Pokaż pełny tekst",
     "description": "Odkrywaj wolumeny zapytań i trendy na platformach AI.",
-    "similarTopics": {
-      "aiTitle": "Szac. wolumen AI",
-      "aiSub": "wyszukiwań AI miesięcznie, we wszystkich promptach",
-      "title": "Podobne tematy",
-      "cardHint": "Najczęściej wyszukiwane klastry słów kluczowych we wszystkich Promptach",
-      "seeAll": "Zobacz wszystkie",
-      "keywordIn": "{keyword} (w {count} Promptach)",
-      "noKeywords": "Brak danych o słowach kluczowych",
-      "back": "Wróć do Wolumenów",
-      "description": "Klastry słów kluczowych zagregowane ze wszystkich przeanalizowanych Promptów.",
-      "clustersTitle": "Klastry tematów",
-      "clustersSub": "unikalne słowa kluczowe",
-      "googleTitle": "Wolumen Google",
-      "googleSub": "miesięczne wyszukiwania, we wszystkich Promptach",
-      "allTitle": "Wszystkie podobne tematy",
-      "search": "Szukaj tematów...",
-      "googleColumn": "Wol. Google",
-      "topPrompt": "Najlepszy Prompt",
-      "empty": "Nie znaleziono podobnych tematów."
-    },
     "volumesFailed": {
       "title": "Nie udało się załadować danych o wolumenie.",
       "retry": "Ponów próbę"
     },
     "volumeInsights": {
-      "totalTitle": "Łączny szac. wolumen AI",
       "detailTitle": "wyszukiwań AI miesięcznie",
-      "totalSub": "z {google} wyszukiwań w Google",
-      "averageTitle": "Śr. wolumen AI",
-      "averageSub": "na prompt",
-      "chartCaption": "Łączna szacowana liczba zapytań z odpowiedziami AI we wszystkich klastrach tematycznych (wolumen Google × wskaźnik adopcji AI wynoszący {rate}), z podziałem na udziały silników odpowiedzi: Google AI Overviews, Google AI Mode oraz samodzielne chatboty.",
-      "googleColumn": "Wolumen Google (frazy ogólne)",
-      "googleTip": "Miesięczna liczba wyszukiwań w Google powiązanych fraz ogólnych promptu z DataForSEO: mediana tych z danymi wyszukiwania. Nie dotyczy dosłownych słów: długie pytania są wyszukiwane znacznie rzadziej w dokładnie takim brzmieniu.",
-      "aiColumn": "Szac. wolumen AI",
-      "aiTip": "Szacowana miesięczna liczba wyszukiwań AI w postaci przedziału: wyszukiwania powiązanych słów kluczowych w Google × wskaźnik adopcji AI. W kolorze szarym, gdy poziom ufności jest niski.",
-      "footnote": "* Szac. wolumen AI jest wartością szacunkową, prezentowaną w postaci przedziału: mediana wyszukiwań powiązanych słów kluczowych promptu w Google × wskaźnik adopcji AI. Najedź na przedział, aby zobaczyć źródła, poziom ufności i datę. Wartość służy do planowania, nie jest to zmierzona liczba.",
-      "opportunityVolumeTip": "Szacowana miesięczna liczba wyszukiwań AI, od najwyższej. Szacunki o niskim poziomie ufności nie są wyświetlane osobno.",
-      "opportunityLevelTip": "Poziom potencjału na podstawie szacowanego wolumenu AI: Wysoki = {high}+/mies., Średni = {min}–{high}/mies. Szacunek o niskim poziomie ufności sam z siebie nie otrzymuje poziomu.",
       "analyzing": "Analizowanie...",
-      "analyzingProgress": "Analizowanie {done}/{total}...",
       "cellAnalyzingHint": "Wolumen i konkurencja pojawią się, gdy analiza dotrze do tego Promptu.",
-      "analysesLeft": "Pozostało analiz: {remaining}/{limit}",
-      "refreshing": "Odświeżanie...",
-      "refresh": "Odśwież wolumeny",
-      "reanalyze": "Przeanalizuj słowa kluczowe ponownie",
-      "analyzeNew": "Przeanalizuj nowe Prompty",
-      "emptyTitle": "Brak danych o wolumenie",
-      "emptyHint": "Kliknij „Analizuj wolumeny”, aby pobrać dane o wolumenie wyszukiwań dla Twoich Promptów.",
-      "emptyNoPrompts": "Najpierw dodaj Prompty do marki, a potem przeanalizuj ich wolumeny.",
-      "analyze": "Analizuj wolumeny",
-      "limitReached": "Osiągnięto miesięczny limit analiz. Zostanie zresetowany po odnowieniu subskrypcji.",
-      "analysesRemaining": "Pozostało analiz w tym miesiącu: {remaining}/{limit}",
-      "analyzedTitle": "Przeanalizowane Prompty",
-      "analyzedSub": "dla {count} słów kluczowych",
-      "adoptionTitle": "Wskaźnik adopcji AI",
-      "adoptionSub": "wolumenu wyszukiwań Google",
-      "intent": "Intencja",
-      "intentTip": "Intencja wyszukiwania wykryta przez analizę AI. Różne intencje pokazują, jak użytkownicy formułują zapytania.",
-      "intentTipShort": "Wykryta intencja wyszukiwania.",
-      "opportunitySub": "Prompty o najwyższym szacowanym popycie na wyszukiwanie AI",
-      "tabOpportunity": "Duża szansa",
-      "opportunity": "Szansa",
-      "levelHigh": "Wysoka",
-      "levelMedium": "Średnia"
+      "intent": "Intencja"
     },
     "totalVolume": "Łączny wolumen",
     "trending": "Trendy",
@@ -18288,8 +18230,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "fanouts": "Fan-outy",
-        "volumes": "Wolumeny"
+        "fanouts": "Fan-outy"
       },
       "addPrompt": "Dodaj prompt",
       "moreActions": "Więcej działań",
@@ -18305,16 +18246,6 @@
       "location": {
         "label": "Lokalizacja",
         "all": "Wszystkie lokalizacje"
-      },
-      "notAnalyzed": {
-        "count": "Brak wolumenu i konkurencji dla {count, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptu}}",
-        "hint": "Uruchom analizę wolumenu, aby uzupełnić dane o wolumenie i konkurencji.",
-        "limitHint": "Dane o wolumenie i konkurencji pozostaną puste do momentu analizy. Twój miesięczny limit analizy wolumenu został osiągnięty: zmień plan na wyższy, aby analizować więcej.",
-        "analyze": "Analizuj",
-        "analyzeLabel": "Analizuj wolumen i konkurencję",
-        "analyzing": "Analizowanie…",
-        "analyzingProgress": "Analizowanie {done}/{total}…",
-        "limitReached": "Osiągnięto limit miesięczny"
       }
     },
     "info": {
@@ -19141,17 +19072,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Brak aktywnych Promptów do analizy. Najpierw dodaj Prompty do marki.",
-        "startFailed": "Nie udało się uruchomić analizy wolumenu. Spróbuj ponownie.",
-        "refreshFailed": "Nie udało się odświeżyć wolumenów. Spróbuj ponownie.",
-        "quotaExceeded": "Osiągnięto miesięczny limit analiz wolumenu. Ulepsz plan, aby mieć więcej.",
-        "notInPlan": "Analiza wolumenu nie jest częścią Twojego obecnego planu.",
-        "allHaveData": "Każdy aktywny Prompt ma już dane o wolumenie.",
-        "analyzing": "{count, plural, one {Analiza # Promptu} few {Analiza # Promptów} many {Analiza # Promptów} other {Analiza # Promptu}} – działa dalej w tle.",
-        "alreadyRunning": "Analiza wolumenu dla tej marki już trwa.",
-        "finished": "Analiza wolumenu zakończona.",
-        "stillRunning": "Analiza trwa w tle – otwórz tę stronę później, aby zobaczyć resztę.",
-        "refreshed": "Odświeżono wolumeny dla {count, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptu}}"
+        "finished": "Analiza wolumenu zakończona."
       },
       "suggest": {
         "writing": "Piszemy sugestię treści…",
@@ -19449,8 +19370,7 @@
     },
     "paid": {
       "pending": "Trwa odczytywanie. Będzie gotowe w ciągu doby.",
-      "noVolume": "Najpierw przeanalizuj wolumen. Trendy, Podobne pytania i YouTube są odczytywane dla słowa kluczowego znalezionego podczas analizy wolumenu.",
-      "noVolumeLink": "Otwórz Prompts · Wolumeny",
+      "noVolume": "Czeka na analizę słów kluczowych, która działa co noc. Potem Trendy, Podobne pytania i YouTube są odczytywane dla znalezionego słowa kluczowego.",
       "noKeyword": "Brak danych do odczytania: Google nie wyświetla wyszukiwań dla słów kluczowych tego Promptu.",
       "off": "Jeszcze nie odczytano. Cotygodniowe odczyty nie są jeszcze włączone.",
       "notRead": "Jeszcze nie odczytano. Odczyt następuje mniej więcej raz w tygodniu."

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal, Plug } from 'lucide-react';
+import { BarChart3, CreditCard, Download, MoreHorizontal, Plug } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -222,14 +222,14 @@ export interface PromptsTabCounts {
 
 /**
  * The Prompts page's tabs, one row (the owner's mockup, 2026-11-30): Tracked,
- * Suggestions, Topics, Fan-outs and Volumes, each its own route
- * (PROMPT-001), in the menu's order (PROMPTS_SECTIONS). Volumes was named
- * Insights; its address stays /dashboard/prompts/insights, so every link to
- * it still opens it. A click moves the page in place, as the tabs it replaces
- * did; the links' addresses let a new tab open on the same view. Tracked,
+ * Suggestions, Topics and Fan-outs, each its own route (PROMPT-001), in the
+ * menu's order (PROMPTS_SECTIONS). Volumes is gone (2026-12-14): its address,
+ * /dashboard/prompts/insights, opens Tracked. A click moves the page in place,
+ * as the tabs it replaces did; the links' addresses let a new tab open on the
+ * same view. Tracked,
  * Suggestions and Topics carry their counts once known, and each tab the
  * menu's dot for its page (Tracked's green or yellow, Suggestions' yellow).
- * All five are the menu's one Prompts section, so menu access shows or
+ * All four are the menu's one Prompts section, so menu access shows or
  * hides them together, with the Prompts line.
  */
 export function PromptsTabs({
@@ -250,7 +250,6 @@ export function PromptsTabs({
     suggestions: t('view.suggestions'),
     topics: tNav('topics'),
     'fan-outs': t('tabs.fanouts'),
-    insights: t('tabs.volumes'),
   };
   const countOf: Partial<Record<PromptsSection['slug'], number | undefined>> = {
     tracked: counts.tracked,
@@ -465,76 +464,6 @@ export function PlanEndedLine({ planHref }: { planHref?: string }) {
           </Link>
         </>
       )}
-    </p>
-  );
-}
-
-/**
- * "● Volume and competition missing for 2 prompts · Analyze": active prompts
- * without a volume, whose Volume and Competition stay empty until their
- * volume is analyzed. The prompts themselves are tracked (visibility,
- * mentions, citations, positions): only these two columns are missing.
- * Analyze runs the volume analysis for them, as the banner's button did, and
- * says so to a screen reader; it is left out for members, and says so when
- * the month's analyses are used up.
- */
-export function NotAnalyzedLine({
-  count,
-  onAnalyze,
-  analyzing = false,
-  progress = null,
-  limitReached = false,
-}: {
-  count: number;
-  /** Undefined for members, who can't analyze. */
-  onAnalyze?: () => void;
-  analyzing?: boolean;
-  /** The run's own count, once it reports one. */
-  progress?: { done: number; total: number } | null;
-  /** The month's volume analyses are used up. */
-  limitReached?: boolean;
-}) {
-  const t = useTranslations('prompts.header.notAnalyzed');
-  const format = useFormatter();
-  return (
-    <p
-      data-not-analyzed
-      className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
-      title={limitReached ? t('limitHint') : t('hint')}
-    >
-      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-      <span>{t('count', { count })}</span>
-      {onAnalyze && analyzing ? (
-        <>
-          <span aria-hidden>·</span>
-          <span role="status" className="inline-flex items-center gap-1">
-            <Loader2 aria-hidden className="h-3 w-3 animate-spin" />
-            {progress
-              ? t('analyzingProgress', {
-                  done: format.number(progress.done),
-                  total: format.number(progress.total),
-                })
-              : t('analyzing')}
-          </span>
-        </>
-      ) : limitReached ? (
-        <>
-          <span aria-hidden>·</span>
-          <span>{t('limitReached')}</span>
-        </>
-      ) : onAnalyze ? (
-        <>
-          <span aria-hidden>·</span>
-          <button
-            type="button"
-            onClick={onAnalyze}
-            aria-label={t('analyzeLabel', { count })}
-            className="rounded-sm font-medium text-foreground underline underline-offset-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {t('analyze')}
-          </button>
-        </>
-      ) : null}
     </p>
   );
 }

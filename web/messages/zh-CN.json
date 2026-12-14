@@ -365,7 +365,6 @@
       "improvePrompt": "优化 Prompt 需要订阅方案",
       "changeLocations": "更改位置需要订阅方案",
       "setWorkStatus": "设置工作状态需要订阅方案",
-      "refreshVolumes": "刷新搜索量需要订阅方案",
       "suggestPrompts": "推荐 Prompt 需要订阅方案",
       "dismissSuggestions": "忽略建议需要订阅方案",
       "suggestContent": "推荐内容需要订阅方案",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Prompt 建议",
     "topics": "主题",
     "queryFanouts": "查询 fan-out",
-    "promptsInsights": "搜索量",
     "contentOpportunities": "机会",
     "contentLibrary": "内容库",
     "contentPlan": "计划",
@@ -17343,7 +17341,6 @@
       "failed": "无法读取概览。请重新加载页面以重试。",
       "notMeasured": "未测量",
       "prompts": "购买意向 Prompt",
-      "notAnalysed": "未分析（{count}）",
       "covered": "已覆盖（自然或付费）",
       "coveredOf": "{covered} / {total} 个 Prompt",
       "coveredEarned": "{covered} / {total} 个 Prompt，仅限自然：付费效果尚未测量",
@@ -17871,70 +17868,15 @@
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
     "description": "探索各大 AI 平台的查询量与趋势。",
-    "similarTopics": {
-      "aiTitle": "预估 AI 搜索量",
-      "aiSub": "Prompts 的月度 AI 搜索量",
-      "title": "相似主题",
-      "cardHint": "所有 Prompt 中搜索最多的关键词集群",
-      "seeAll": "查看全部",
-      "keywordIn": "{keyword}（出现在 {count} 个 Prompt 中）",
-      "noKeywords": "暂无关键词数据",
-      "back": "返回搜索量",
-      "description": "汇总所有已分析 Prompt 的关键词集群。",
-      "clustersTitle": "主题集群",
-      "clustersSub": "个唯一关键词",
-      "googleTitle": "Google 搜索量",
-      "googleSub": "每月搜索次数，覆盖所有 Prompt",
-      "allTitle": "全部相似主题",
-      "search": "搜索主题…",
-      "googleColumn": "Google 搜索量",
-      "topPrompt": "热门 Prompt",
-      "empty": "未找到相似主题。"
-    },
     "volumesFailed": {
       "title": "无法加载搜索量数据。",
       "retry": "重试"
     },
     "volumeInsights": {
-      "totalTitle": "预估 AI 总搜索量",
       "detailTitle": "每月 AI 搜索次数",
-      "totalSub": "源自 {google} 次 Google 搜索",
-      "averageTitle": "平均 AI 搜索量",
-      "averageSub": "每个 Prompt",
-      "chartCaption": "所有主题集群的预估 AI 回答查询总数（Google 搜索量 × {rate} AI 采用率），按回答引擎份额细分：Google AI Overviews、Google AI Mode 和独立聊天机器人。",
-      "googleColumn": "Google 搜索量（头部词）",
-      "googleTip": "来自 DataForSEO 的该 Prompt 相关头部词的 Google 月度搜索量：取有搜索数据词的中位数。并非其原话字面：冗长的问题按原样被搜索的频次要低得多。",
-      "aiColumn": "预估 AI 搜索量",
-      "aiTip": "预估每月 AI 搜索量（以区间显示）：相关关键词的 Google 搜索量 × AI 采用率。置信度较低时显示为灰色。",
-      "footnote": "* 预估 AI 搜索量为估算值，以区间显示：Prompt 相关关键词的 Google 搜索量中位数 × AI 采用率。悬停在区间上可查看其来源、置信度和日期。仅供规划参考，非实际测量数值。",
-      "opportunityVolumeTip": "预估每月 AI 搜索量，按从高到低排序。低置信度的估算值不会单独列出。",
-      "opportunityLevelTip": "根据预估 AI 搜索量评定的机会等级：高 = 每月 {high}+ 次，中 = 每月 {min}–{high} 次。低置信度的估算值本身不分配等级。",
       "analyzing": "正在分析...",
-      "analyzingProgress": "正在分析 {done}/{total}...",
       "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示搜索量和竞争度。",
-      "analysesLeft": "剩余分析 {remaining}/{limit} 次",
-      "refreshing": "正在刷新...",
-      "refresh": "刷新搜索量",
-      "reanalyze": "重新分析关键词",
-      "analyzeNew": "分析新 Prompt",
-      "emptyTitle": "暂无搜索量数据",
-      "emptyHint": "点击“分析搜索量”以获取您的 Prompt 的搜索量数据。",
-      "emptyNoPrompts": "请先为品牌添加 Prompt，再分析其搜索量。",
-      "analyze": "分析搜索量",
-      "limitReached": "已达每月分析上限。订阅续订时重置。",
-      "analysesRemaining": "本月剩余分析 {remaining}/{limit} 次",
-      "analyzedTitle": "已分析的 Prompt",
-      "analyzedSub": "涵盖 {count} 个关键词",
-      "adoptionTitle": "AI 采用率",
-      "adoptionSub": "占 Google 搜索量",
-      "intent": "意图",
-      "intentTip": "AI 分析检测到的搜索意图。不同意图反映用户提问的方式。",
-      "intentTipShort": "检测到的搜索意图。",
-      "opportunitySub": "预估 AI 搜索需求最高的 Prompt",
-      "tabOpportunity": "高机会",
-      "opportunity": "机会",
-      "levelHigh": "高",
-      "levelMedium": "中"
+      "intent": "意图"
     },
     "totalVolume": "总搜索量",
     "trending": "趋势",
@@ -18242,8 +18184,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "查询 fan-out",
-        "fanouts": "Fan-out",
-        "volumes": "搜索量"
+        "fanouts": "Fan-out"
       },
       "addPrompt": "添加 Prompt",
       "moreActions": "更多操作",
@@ -18259,16 +18200,6 @@
       "location": {
         "label": "位置",
         "all": "所有位置"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, other {# 个 Prompt 缺少搜索量和竞争程度数据}}",
-        "hint": "运行搜索量分析以填充其搜索量与竞争程度。",
-        "limitHint": "在分析之前，其搜索量和竞争程度将保持为空。您本月的搜索量分析额度已用尽：请升级您的方案以分析更多内容。",
-        "analyze": "分析",
-        "analyzeLabel": "分析搜索量和竞争程度",
-        "analyzing": "正在分析…",
-        "analyzingProgress": "正在分析 {done}/{total}…",
-        "limitReached": "已达到月度限额"
       }
     },
     "info": {
@@ -19095,17 +19026,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "没有可分析的启用 Prompt。请先为品牌添加 Prompt。",
-        "startFailed": "无法开始搜索量分析。请重试。",
-        "refreshFailed": "无法刷新搜索量。请重试。",
-        "quotaExceeded": "已达到每月搜索量分析上限。升级套餐即可获得更多。",
-        "notInPlan": "你当前的套餐不包含搜索量分析。",
-        "allHaveData": "所有启用的 Prompt 都已有搜索量数据。",
-        "analyzing": "{count, plural, other {正在分析 # 个 Prompt}}，会在后台继续运行。",
-        "alreadyRunning": "该品牌的搜索量分析已在运行。",
-        "finished": "搜索量分析已完成。",
-        "stillRunning": "仍在后台分析，请稍后重新打开此页面查看其余结果。",
-        "refreshed": "已刷新 {count, plural, other {# 个 Prompt}} 的搜索量"
+        "finished": "搜索量分析已完成。"
       },
       "suggest": {
         "writing": "正在撰写内容建议…",
@@ -19403,8 +19324,7 @@
     },
     "paid": {
       "pending": "正在读取中。预计一天内就绪。",
-      "noVolume": "请先分析搜索量。Trends、“其他用户还搜索了”和 YouTube 将针对搜索量分析找到的关键词进行读取。",
-      "noVolumeLink": "打开 Prompts · 搜索量",
+      "noVolume": "正在等待每晚运行的关键词分析。之后将针对找到的关键词读取 Trends、“其他用户还搜索了”和 YouTube。",
       "noKeyword": "无内容可读取：Google 未显示此 Prompt 关键词的任何搜索。",
       "off": "尚未读取。每周读取功能尚未开启。",
       "notRead": "尚未读取。大约每周读取一次。"

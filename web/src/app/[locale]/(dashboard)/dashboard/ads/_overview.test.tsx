@@ -205,11 +205,10 @@ describe('AdsOverview', () => {
     );
   });
 
-  it('links the prompts not analysed to Prompts Insights’ volumes', async () => {
+  // Volumes is gone (2026-12-14): their analysis runs on its own each night.
+  it('counts the buying-intent prompts with no link to analyse them', async () => {
     await render();
-    expect(kpis()[0]).toBe('Buying-intent prompts12Not analysed (4)');
-    expect(action('ads.openVolumes')?.getAttribute('href')).toBe('/dashboard/prompts/insights');
-    await render({ ...UNPAID, notAnalysed: 0 });
+    expect(kpis()[0]).toBe('Buying-intent prompts12');
     expect(action('ads.openVolumes')).toBeNull();
   });
 

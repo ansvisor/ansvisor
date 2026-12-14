@@ -365,7 +365,6 @@
       "improvePrompt": "Een prompt verbeteren vereist een abonnement",
       "changeLocations": "Locaties wijzigen vereist een abonnement",
       "setWorkStatus": "Een werkstatus instellen vereist een abonnement",
-      "refreshVolumes": "Volumes vernieuwen vereist een abonnement",
       "suggestPrompts": "Voorstellen van prompts vereist een abonnement",
       "dismissSuggestions": "Suggesties negeren vereist een abonnement",
       "suggestContent": "Content voorstellen vereist een abonnement",
@@ -904,7 +903,6 @@
     "promptSuggestions": "Prompt-suggesties",
     "topics": "Onderwerpen",
     "queryFanouts": "Zoekopdracht fan-outs",
-    "promptsInsights": "Volumes",
     "contentOpportunities": "Kansen",
     "contentLibrary": "Bibliotheek",
     "contentPlan": "Planning",
@@ -17395,7 +17393,6 @@
       "failed": "Het overzicht kon niet worden gelezen. Vernieuw de pagina om het opnieuw te proberen.",
       "notMeasured": "Niet gemeten",
       "prompts": "Prompts met koopintentie",
-      "notAnalysed": "Niet geanalyseerd ({count})",
       "covered": "Gedekt (organisch of betaald)",
       "coveredOf": "{covered} van {total} prompts",
       "coveredEarned": "{covered} van {total} prompts, alleen organisch: betaald wordt nog niet gemeten",
@@ -17923,70 +17920,15 @@
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
-    "similarTopics": {
-      "aiTitle": "Geschat AI-volume",
-      "aiSub": "maandelijkse AI-zoekopdrachten, over prompts heen",
-      "title": "Vergelijkbare onderwerpen",
-      "cardHint": "Meest gezochte zoekwoordclusters over alle Prompts",
-      "seeAll": "Alles bekijken",
-      "keywordIn": "{keyword} (in {count} Prompts)",
-      "noKeywords": "Nog geen zoekwoordgegevens",
-      "back": "Terug naar Volumes",
-      "description": "Zoekwoordclusters, samengevoegd over geanalyseerde Prompts.",
-      "clustersTitle": "Onderwerpclusters",
-      "clustersSub": "unieke zoekwoorden",
-      "googleTitle": "Google-volume",
-      "googleSub": "maandelijkse zoekopdrachten, over alle Prompts",
-      "allTitle": "Alle vergelijkbare onderwerpen",
-      "search": "Onderwerpen zoeken...",
-      "googleColumn": "Google-vol.",
-      "topPrompt": "Top-Prompt",
-      "empty": "Geen vergelijkbare onderwerpen gevonden."
-    },
     "volumesFailed": {
       "title": "Volumedata kon niet worden geladen.",
       "retry": "Opnieuw proberen"
     },
     "volumeInsights": {
-      "totalTitle": "Totaal geschat AI-volume",
       "detailTitle": "AI-zoekopdrachten per maand",
-      "totalSub": "uit {google} Google-zoekopdrachten",
-      "averageTitle": "Gem. AI-volume",
-      "averageSub": "per prompt",
-      "chartCaption": "Totaal geschatte zoekopdrachten met AI-antwoorden over alle themaclusters (Google-volume × het AI-adoptiepercentage van {rate}), uitgesplitst naar aandeel van antwoordmachines: Google AI Overviews, Google AI Mode en standalone chatbots.",
-      "googleColumn": "Google-vol. (hoofdtermen)",
-      "googleTip": "Maandelijkse Google-zoekopdrachten naar de gerelateerde hoofdtermen van de prompt, via DataForSEO: de mediaan van de termen met zoekdata. Niet de eigen woorden: een lange vraag wordt veel minder gezocht zoals hij is geschreven.",
-      "aiColumn": "Geschat AI-vol.",
-      "aiTip": "Geschatte maandelijkse AI-zoekopdrachten, als bereik: de Google-zoekopdrachten van de gerelateerde zoekwoorden × het AI-adoptiepercentage. Grijs wanneer de betrouwbaarheid laag is.",
-      "footnote": "* Geschat AI-volume is een schatting, weergegeven als een bereik: de mediane Google-zoekopdrachten van de gerelateerde zoekwoorden van de prompt × het AI-adoptiepercentage. Beweeg de cursor over een bereik voor de bronnen, betrouwbaarheid en datum. Bedoeld voor planning, geen gemeten aantal.",
-      "opportunityVolumeTip": "Geschatte maandelijkse AI-zoekopdrachten, hoogste eerst. Schattingen met een lage betrouwbaarheid worden niet afzonderlijk vermeld.",
-      "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau.",
       "analyzing": "Analyseren...",
-      "analyzingProgress": "Analyseren {done}/{total}...",
       "cellAnalyzingHint": "Volume en concurrentie verschijnen zodra de analyse deze Prompt bereikt.",
-      "analysesLeft": "Nog {remaining}/{limit} analyses",
-      "refreshing": "Vernieuwen...",
-      "refresh": "Volumes vernieuwen",
-      "reanalyze": "Zoekwoorden opnieuw analyseren",
-      "analyzeNew": "Nieuwe Prompts analyseren",
-      "emptyTitle": "Nog geen volumegegevens",
-      "emptyHint": "Klik op \"Volumes analyseren\" om zoekvolumegegevens voor uw Prompts op te halen.",
-      "emptyNoPrompts": "Voeg eerst Prompts aan uw merk toe en analyseer daarna hun volumes.",
-      "analyze": "Volumes analyseren",
-      "limitReached": "Maandelijkse analyselimiet bereikt. Wordt gereset wanneer uw abonnement wordt verlengd.",
-      "analysesRemaining": "Nog {remaining}/{limit} analyses deze maand",
-      "analyzedTitle": "Geanalyseerde Prompts",
-      "analyzedSub": "over {count} zoekwoorden",
-      "adoptionTitle": "AI-adoptiegraad",
-      "adoptionSub": "van het Google-zoekvolume",
-      "intent": "Intentie",
-      "intentTip": "De zoekintentie die door AI-analyse is gedetecteerd. Verschillende intenties laten zien hoe gebruikers hun vragen formuleren.",
-      "intentTipShort": "De gedetecteerde zoekintentie.",
-      "opportunitySub": "Prompts met de hoogste geschatte vraag naar AI-zoekopdrachten",
-      "tabOpportunity": "Hoge kans",
-      "opportunity": "Kans",
-      "levelHigh": "Hoog",
-      "levelMedium": "Gemiddeld"
+      "intent": "Intentie"
     },
     "totalVolume": "Totaal volume",
     "trending": "Trending",
@@ -18294,8 +18236,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volumes"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Prompt toevoegen",
       "moreActions": "Meer acties",
@@ -18311,16 +18252,6 @@
       "location": {
         "label": "Locatie",
         "all": "Alle locaties"
-      },
-      "notAnalyzed": {
-        "count": "Volume en concurrentie ontbreken voor {count, plural, one {# prompt} other {# prompts}}",
-        "hint": "Voer een volume-analyse uit om hun Volume & Concurrentie in te vullen.",
-        "limitHint": "Hun Volume & Concurrentie blijven leeg totdat ze zijn geanalyseerd. Uw maandelijkse limiet voor volume-analyses is bereikt: upgrade uw abonnement om meer te analyseren.",
-        "analyze": "Analyseren",
-        "analyzeLabel": "Volume en concurrentie analyseren",
-        "analyzing": "Analyseren…",
-        "analyzingProgress": "Analyseren {done}/{total}…",
-        "limitReached": "Maandelijkse limiet bereikt"
       }
     },
     "info": {
@@ -19147,17 +19078,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Geen actieve Prompts om te analyseren. Voeg eerst Prompts toe aan een merk.",
-        "startFailed": "De volumeanalyse kon niet worden gestart. Probeer het opnieuw.",
-        "refreshFailed": "De volumes konden niet worden vernieuwd. Probeer het opnieuw.",
-        "quotaExceeded": "Maandelijkse limiet voor volumeanalyses bereikt. Upgrade uw abonnement voor meer.",
-        "notInPlan": "Volumeanalyse zit niet in uw huidige abonnement.",
-        "allHaveData": "Elke actieve Prompt heeft al volumegegevens.",
-        "analyzing": "{count, plural, one {# Prompt wordt geanalyseerd} other {# Prompts worden geanalyseerd}} – dit loopt op de achtergrond door.",
-        "alreadyRunning": "De volumeanalyse loopt al voor dit merk.",
-        "finished": "De volumeanalyse is klaar.",
-        "stillRunning": "Analyse loopt nog op de achtergrond – open deze pagina later opnieuw voor de rest.",
-        "refreshed": "Volumes vernieuwd voor {count, plural, one {# Prompt} other {# Prompts}}"
+        "finished": "De volumeanalyse is klaar."
       },
       "suggest": {
         "writing": "Contentsuggestie wordt geschreven…",
@@ -19455,8 +19376,7 @@
     },
     "paid": {
       "pending": "Wordt gelezen. Binnen een dag klaar.",
-      "noVolume": "Analyseer eerst het volume. Trends, Mensen vragen ook en YouTube worden gelezen voor het zoekwoord dat uit de volumeanalyse komt.",
-      "noVolumeLink": "Open Prompts · Volumes",
+      "noVolume": "Wacht op de zoekwoordanalyse, die elke nacht draait. Daarna worden Trends, Mensen vragen ook en YouTube gelezen voor het gevonden zoekwoord.",
       "noKeyword": "Niets om te lezen: Google toont geen zoekopdrachten voor de zoekwoorden van deze prompt.",
       "off": "Nog niet gelezen. Wekelijks lezen is nog niet ingeschakeld.",
       "notRead": "Nog niet gelezen. Dit wordt ongeveer één keer per week gelezen."

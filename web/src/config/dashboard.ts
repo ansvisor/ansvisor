@@ -180,10 +180,8 @@ export const dashboardNav: NavGroup[] = [
           // Was the Topics page (/dashboard/topics, which redirects here).
           { title: 'Topics', href: '/dashboard/prompts/topics' },
           { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
-          // Named Volumes on the menu and its tab (nav.promptsInsights, the
-          // owner's mockup of 2026-11-30); the title and the address stay, so
-          // its links keep working.
-          { title: 'Prompts Insights', href: '/dashboard/prompts/insights' },
+          // Volumes (/dashboard/prompts/insights) was removed on 2026-12-14:
+          // users see a Demand level on Tracked instead, and its address opens Tracked.
         ],
       },
       // The head-to-head with each competitor, after Visibility and Prompts;

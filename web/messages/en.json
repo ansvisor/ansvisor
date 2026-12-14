@@ -366,7 +366,6 @@
       "improvePrompt": "Improving a prompt needs a plan",
       "changeLocations": "Changing locations needs a plan",
       "setWorkStatus": "Setting a work status needs a plan",
-      "refreshVolumes": "Refreshing volumes needs a plan",
       "suggestPrompts": "Suggesting prompts needs a plan",
       "dismissSuggestions": "Dismissing suggestions needs a plan",
       "suggestContent": "Suggesting content needs a plan",
@@ -905,7 +904,6 @@
     "promptSuggestions": "Prompt Suggestions",
     "topics": "Topics",
     "queryFanouts": "Query Fan-outs",
-    "promptsInsights": "Volumes",
     "contentOpportunities": "Opportunities",
     "contentLibrary": "Library",
     "contentPlan": "Plan",
@@ -17015,7 +17013,6 @@
       "failed": "The Overview couldn't be read. Reload the page to try again.",
       "notMeasured": "Not measured",
       "prompts": "Buying-intent prompts",
-      "notAnalysed": "Not analysed ({count})",
       "covered": "Covered (earned or paid)",
       "coveredOf": "{covered} of {total} prompts",
       "coveredEarned": "{covered} of {total} prompts, earned only: paid isn't measured yet",
@@ -17537,70 +17534,15 @@
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
     "description": "Discover query volumes and trends across AI platforms.",
-    "similarTopics": {
-      "aiTitle": "Est. AI Volume",
-      "aiSub": "monthly AI searches, across prompts",
-      "title": "Similar Topics",
-      "cardHint": "Most-searched keyword clusters across all prompts",
-      "seeAll": "See all",
-      "keywordIn": "{keyword} (in {count} prompts)",
-      "noKeywords": "No keyword data yet",
-      "back": "Back to Volumes",
-      "description": "Keyword clusters aggregated across analyzed prompts.",
-      "clustersTitle": "Topic Clusters",
-      "clustersSub": "unique keywords",
-      "googleTitle": "Google Volume",
-      "googleSub": "monthly searches, across prompts",
-      "allTitle": "All Similar Topics",
-      "search": "Search topics...",
-      "googleColumn": "Google Vol.",
-      "topPrompt": "Top Prompt",
-      "empty": "No similar topics found."
-    },
     "volumesFailed": {
       "title": "Volume data couldn't be loaded.",
       "retry": "Retry"
     },
     "volumeInsights": {
-      "totalTitle": "Total Est. AI Volume",
       "detailTitle": "AI searches a month",
-      "totalSub": "from {google} Google searches",
-      "averageTitle": "Avg. AI Volume",
-      "averageSub": "per prompt",
-      "chartCaption": "Total estimated AI-answered queries across all topic clusters (Google volume × the {rate} AI adoption rate), split by answer-engine share: Google AI Overviews, Google AI Mode and standalone chatbots.",
-      "googleColumn": "Google Vol. (head terms)",
-      "googleTip": "Monthly Google searches of the prompt's related head terms, from DataForSEO: the median of those with search data. Not its own words: a long question is searched far less as it is written.",
-      "aiColumn": "Est. AI Vol.",
-      "aiTip": "Estimated monthly AI searches, as a range: the related keywords' Google searches × the AI adoption rate. Grey when the confidence is low.",
-      "footnote": "* Est. AI Volume is an estimate, shown as a range: the median Google searches of the prompt's related keywords × the AI adoption rate. Hover a range for its sources, confidence and date. For planning, not a measured count.",
-      "opportunityVolumeTip": "Estimated monthly AI searches, highest first. Low-confidence estimates aren't listed on their own.",
-      "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself.",
       "analyzing": "Analyzing...",
-      "analyzingProgress": "Analyzing {done}/{total}...",
       "cellAnalyzingHint": "Volume and competition fill in as the analysis reaches this prompt.",
-      "analysesLeft": "{remaining}/{limit} analyses left",
-      "refreshing": "Refreshing...",
-      "refresh": "Refresh Volumes",
-      "reanalyze": "Re-analyze Keywords",
-      "analyzeNew": "Analyze New Prompts",
-      "emptyTitle": "No volume data yet",
-      "emptyHint": "Click \"Analyze Volumes\" to fetch search volume data for your prompts.",
-      "emptyNoPrompts": "Add prompts to your brand first, then analyze their volumes.",
-      "analyze": "Analyze Volumes",
-      "limitReached": "Monthly analysis limit reached. Resets when your subscription renews.",
-      "analysesRemaining": "{remaining}/{limit} analyses remaining this month",
-      "analyzedTitle": "Prompts Analyzed",
-      "analyzedSub": "across {count} keywords",
-      "adoptionTitle": "AI Adoption Rate",
-      "adoptionSub": "of Google search volume",
-      "intent": "Intent",
-      "intentTip": "The search intent detected by AI analysis. Different intents indicate how users frame their queries.",
-      "intentTipShort": "The detected search intent.",
-      "opportunitySub": "Prompts with highest estimated AI search demand",
-      "tabOpportunity": "High opportunity",
-      "opportunity": "Opportunity",
-      "levelHigh": "High",
-      "levelMedium": "Medium"
+      "intent": "Intent"
     },
     "totalVolume": "Total Volume",
     "trending": "Trending",
@@ -17908,8 +17850,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volumes"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Add prompt",
       "moreActions": "More actions",
@@ -17925,16 +17866,6 @@
       "location": {
         "label": "Location",
         "all": "All Locations"
-      },
-      "notAnalyzed": {
-        "count": "Volume and competition missing for {count, plural, one {# prompt} other {# prompts}}",
-        "hint": "Run volume analysis to fill in their Volume & Competition.",
-        "limitHint": "Their Volume & Competition stay empty until analyzed. Your monthly volume analysis limit is reached: upgrade your plan to analyze more.",
-        "analyze": "Analyze",
-        "analyzeLabel": "Analyze volume and competition",
-        "analyzing": "Analyzing…",
-        "analyzingProgress": "Analyzing {done}/{total}…",
-        "limitReached": "Monthly limit reached"
       }
     },
     "info": {
@@ -18761,17 +18692,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "No active prompts to analyze. Add prompts to a brand first.",
-        "startFailed": "Volume analysis could not be started. Please try again.",
-        "refreshFailed": "Volumes could not be refreshed. Please try again.",
-        "quotaExceeded": "Monthly volume analysis limit reached. Upgrade your plan for more.",
-        "notInPlan": "Volume analysis is not part of your current plan.",
-        "allHaveData": "Every active prompt already has volume data.",
-        "analyzing": "{count, plural, one {Analyzing # prompt} other {Analyzing # prompts}} — this keeps running in the background.",
-        "alreadyRunning": "Volume analysis is already running for this brand.",
-        "finished": "Volume analysis finished.",
-        "stillRunning": "Still analyzing in the background — reopen this page later for the rest.",
-        "refreshed": "Refreshed volumes for {count, plural, one {# prompt} other {# prompts}}"
+        "finished": "Volume analysis finished."
       },
       "suggest": {
         "writing": "Writing a content suggestion…",
@@ -19069,8 +18990,7 @@
     },
     "paid": {
       "pending": "Being read. Ready within a day.",
-      "noVolume": "Analyze volume first. Trends, People Also Ask and YouTube are read for the keyword the volume analysis finds.",
-      "noVolumeLink": "Open Prompts · Volumes",
+      "noVolume": "Waiting for the keyword analysis, which runs every night. Trends, People Also Ask and YouTube are then read for the keyword it finds.",
       "noKeyword": "Nothing to read: Google shows no searches for this prompt's keywords.",
       "off": "Not read yet. Weekly reads aren't turned on yet.",
       "notRead": "Not read yet. It's read about once a week."
