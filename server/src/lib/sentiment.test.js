@@ -134,6 +134,25 @@ describe('analyzeSentimentAI', () => {
     expect(result).toEqual({ sentiment: 'positive', confidence: 0.9, reason: 'Recommended first' });
   });
 
+  it('tells Claude Haiku and Gemini what each answer means, as the decision model is told', async () => {
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.9, reason: 'Listed among the best' },
+    });
+    for (const providers of [['anthropic'], ['google']]) {
+      available = providers;
+      generateObject.mockClear();
+      await analyzeSentimentAI('The best options are Acme Coffee and Crema Club.', 'Acme Coffee');
+      const { system } = generateObject.mock.calls[0][0];
+      // Listing the brand among the best options is positive, not neutral.
+      expect(system).toContain(
+        '- positive: The response recommends the brand, lists or ranks it among the suggested or best options',
+      );
+      expect(system).toContain('- neutral: The response mentions the brand only as a source');
+      expect(system).toContain('- negative: The response criticises the brand');
+      expect(system).toContain('not other brands');
+    }
+  });
+
   it('falls back to Gemini when Claude Haiku fails', async () => {
     available = ['openai', 'anthropic', 'google', 'openrouter'];
     generateObject

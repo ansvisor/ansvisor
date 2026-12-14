@@ -100,8 +100,19 @@ function clampConfidence(value) {
   return Math.max(0, Math.min(1, value));
 }
 
-export const SENTIMENT_SYSTEM_PROMPT =
-  'You are a brand sentiment analyzer. Given an AI-generated response and a brand name, determine the sentiment toward that brand. Base the verdict only on how the response portrays that specific brand, not on its overall tone.';
+/**
+ * The chat models' instructions, with the decision model's meaning of each
+ * answer (SENTIMENT_CRITERIA), so every model draws the line between positive
+ * and neutral in the same place. Without them it moved with the model: after
+ * the move to Claude Haiku (Dec 2026) one brand's positive share fell from
+ * about 90% to 50% overnight, its answers that list the brand among the best
+ * options turned neutral, and no negatives were added.
+ */
+export const SENTIMENT_SYSTEM_PROMPT = [
+  'You are a brand sentiment analyzer. Given an AI-generated response and a brand name, decide how the response treats that brand.',
+  "Judge only how it treats this brand, not other brands or the response's overall tone. Answer with exactly one of:",
+  ...Object.entries(SENTIMENT_CRITERIA).map(([choice, meaning]) => `- ${choice}: ${meaning}`),
+].join('\n');
 
 /**
  * The parts of `text` that talk about the brand, within `budget` characters:
