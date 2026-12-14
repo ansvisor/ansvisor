@@ -72,7 +72,7 @@ describe('getPromptVolumesFor', () => {
     readPromptDemandLevels.mockResolvedValue(new Map([['p1', 'high']]));
   });
 
-  it("gives each prompt its Demand level, for the brand, and no AI search counts", async () => {
+  it('gives each prompt its Demand level, for the brand, and no AI search counts', async () => {
     rows = [row({}), row({ prompt_id: 'p2' })];
     const volumes = (await getPromptVolumesFor(auth, { brandId: 'b1' }))!;
     expect(volumes).toEqual([

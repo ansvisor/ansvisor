@@ -69,6 +69,8 @@ describe('listPromptSuggestionsForAgents', () => {
   });
 
   it('answers null for a brand outside the organization', async () => {
-    expect(await listPromptSuggestionsForAgents({ ...auth, organizationId: null }, 'b1')).toBeNull();
+    expect(
+      await listPromptSuggestionsForAgents({ ...auth, organizationId: null }, 'b1'),
+    ).toBeNull();
   });
 });

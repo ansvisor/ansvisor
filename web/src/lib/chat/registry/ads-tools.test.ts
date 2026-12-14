@@ -107,6 +107,18 @@ describe('get_ads_opportunities', () => {
     expect(read).toHaveProperty('lockedNote', expect.stringContaining('5 more prompts'));
   });
 
+  it('keeps Google searches a month and leaves out the AI estimate, in the list and the drawer', async () => {
+    const searched = { ...row(1), volume: 2400, estAiVolume: 1080 };
+    answer(200, { period: '30d', rows: [searched], total: 1, locked: 0 });
+    const list = await getAdsOpportunitiesFor(auth, { brandId: BRAND });
+    expect((list as { rows: unknown[] }).rows).toEqual([{ ...row(1), volume: 2400 }]);
+    answer(200, { period: '30d', rows: [searched], total: 1, locked: 0 });
+    answer(200, { promptId: 'p1', fanOuts: [] });
+    const one = await getAdsOpportunitiesFor(auth, { brandId: BRAND, promptId: 'p1' });
+    expect(one).toMatchObject({ volume: 2400 });
+    expect(one).not.toHaveProperty('estAiVolume');
+  });
+
   it('gives Chat the rows a page at a time: the rows the plan shows counted, the locked ones apart', async () => {
     const rows = Array.from({ length: 60 }, (_, i) => row(i + 1));
     answer(200, { period: '30d', rows, total: 65, locked: 5 });

@@ -207,8 +207,9 @@ export function getAdsPaidOverlapFor(
  * no AI search volume reaches a user or an agent).
  */
 function withoutAiEstimate<T extends { estAiVolume?: unknown }>(row: T): Omit<T, 'estAiVolume'> {
-  const { estAiVolume: _estimate, ...rest } = row;
-  return rest;
+  const rest: Partial<T> = { ...row };
+  delete rest.estAiVolume;
+  return rest as Omit<T, 'estAiVolume'>;
 }
 
 async function readAds(

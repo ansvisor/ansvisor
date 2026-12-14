@@ -157,7 +157,7 @@ const ANSVISOR_SKILLS: Record<string, { title: string; description: string }> = 
   },
   questions: {
     title: 'Buyer questions',
-    description: 'Groups new buyer questions by topic, with volume and who AI recommends.',
+    description: 'Groups new buyer questions by topic, with demand and who AI recommends.',
   },
   features: {
     title: 'How AI compares us',

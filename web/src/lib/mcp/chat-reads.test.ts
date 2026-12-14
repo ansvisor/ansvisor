@@ -393,7 +393,13 @@ describe('Prompts reads', () => {
           demand: 'high',
           competition: 'LOW',
         },
-        { prompt_id: 'p1', prompt_text: 'a', intent: 'commercial', demand: 'medium', competition: null },
+        {
+          prompt_id: 'p1',
+          prompt_text: 'a',
+          intent: 'commercial',
+          demand: 'medium',
+          competition: null,
+        },
       ],
       data_as_of: '2026-10-28T00:00:00Z',
     });
