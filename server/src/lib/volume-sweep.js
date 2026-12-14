@@ -26,6 +26,11 @@ import {
  *   - the active prompts with no analysis yet get one (a model call each for
  *     the keywords, then one DataForSEO request per brand), up to
  *     NIGHTLY_PROMPT_LIMIT prompts a night, the brand with the most first;
+ *   - so do those analyzed before the prompt's own keywords were (00626,
+ *     owner 2026-12-14): their keywords were the category's, and the Demand
+ *     bars now count the prompt's own. Counted in the same limit, so a
+ *     night's model spend keeps its ceiling, and done brand by brand until
+ *     none is left: the rows still to do are the ones without them;
  *   - a brand whose oldest analysis was fetched over STALE_DAYS ago has its
  *     Google volumes read again (no model call: one request per 1,000
  *     keywords).
@@ -56,7 +61,8 @@ const defaultDeps = {
 
 /**
  * @returns {Promise<{ analyzed: number, refreshed: number, deferred: number, busy: number, failed: number } | { skipped: 'off' }>}
- *   analyzed: prompts given an analysis; refreshed: brands read again;
+ *   analyzed: prompts given an analysis, a new one or one made again;
+ *   refreshed: brands read again;
  *   deferred: brands whose new prompts didn't fit tonight's limit; busy:
  *   brands with a run in flight; failed: brands whose read or run threw.
  */
@@ -81,10 +87,11 @@ export async function sweepPromptVolumes({
   for (const brand of brands) {
     if (!subscribed(brand.organization_id)) continue;
     try {
-      const { total, analyzed } = await deps.progress(brand.id);
+      const { total, analyzed, outdated = 0 } = await deps.progress(brand.id);
       if (total === 0) continue;
-      const missing = Math.max(0, total - analyzed);
-      const oldest = analyzed > 0 ? await deps.oldestFetch(brand.id) : null;
+      // New prompts, and those whose analysis is made again (00626).
+      const missing = Math.max(0, total - analyzed) + outdated;
+      const oldest = analyzed > outdated ? await deps.oldestFetch(brand.id) : null;
       const stale = oldest !== null && Date.parse(oldest) < staleBefore;
       if (missing > 0 || stale) due.push({ id: brand.id, missing, stale });
     } catch (err) {
@@ -120,6 +127,7 @@ export async function sweepPromptVolumes({
         budget -= missing;
         const results = await deps.analyze(brand.id, {
           onlyMissing: true,
+          outdated: true,
           onProgress: (progress) => deps.track(brand.id, progress),
         });
         outcome.analyzed += (results ?? []).filter((r) => !r.error).length;

@@ -36,8 +36,86 @@ const {
   INTENT_ONLY_SYSTEM_PROMPT,
   classifyIntentsByDecider,
   classifyQueryIntents,
+  extractIntentKeywords,
   intentOnlySchema,
+  splitPromptKeywords,
+  usesPromptWords,
 } = await import('./intent-extraction.js');
+
+/**
+ * A prompt's keywords (owner, 2026-12-14): the Demand card showed keywords
+ * the prompt didn't have. Its own are made of its words; the broader ones
+ * that feed it come after.
+ */
+describe('usesPromptWords', () => {
+  it('takes a keyword whose every word is in the prompt, in another form too', () => {
+    const prompt = 'top 10 open-source AEO platforms';
+    expect(usesPromptWords(prompt, 'open source aeo')).toBe(true);
+    expect(usesPromptWords(prompt, 'aeo platform')).toBe(true);
+    expect(
+      usesPromptWords('Which tools help with managing remote teams?', 'remote team management'),
+    ).toBe(true);
+    expect(usesPromptWords('Can I self-host it?', 'self hosted')).toBe(true);
+  });
+
+  it('refuses a word the prompt does not have, and a short word inside a longer one', () => {
+    expect(usesPromptWords('top 10 open-source AEO platforms', 'seo software')).toBe(false);
+    expect(usesPromptWords('best CRM for maintenance teams', 'ai crm')).toBe(false);
+    expect(usesPromptWords('anything', '')).toBe(false);
+  });
+
+  it('reads accents, suffixes and scripts written without spaces', () => {
+    expect(usesPromptWords('En iyi koşu ayakkabıları hangileri?', 'koşu ayakkabısı')).toBe(true);
+    expect(usesPromptWords('おすすめのプロジェクト管理ツールは？', 'プロジェクト管理ツール')).toBe(
+      true,
+    );
+    expect(usesPromptWords('おすすめのプロジェクト管理ツールは？', '会計ソフト')).toBe(false);
+  });
+});
+
+describe('splitPromptKeywords', () => {
+  it("keeps the prompt's own first, moves one with another word to the broader ones, lists each once", () => {
+    expect(
+      splitPromptKeywords(
+        'top 10 open-source AEO platforms',
+        ['Open Source AEO', 'aeo platforms', 'seo software'],
+        ['aeo', 'open source aeo', 'ai seo'],
+      ),
+    ).toEqual({
+      promptKeywords: ['open source aeo', 'aeo platforms'],
+      keywords: ['open source aeo', 'aeo platforms', 'seo software', 'aeo', 'ai seo'],
+    });
+  });
+});
+
+describe('extractIntentKeywords', () => {
+  it("asks for the prompt's own keywords and the broader ones, and checks the first", async () => {
+    generateObject.mockResolvedValueOnce({
+      object: {
+        intent: 'best-top',
+        promptKeywords: ['remote team management', 'remote work software'],
+        relatedKeywords: ['team collaboration tools', 'project management software'],
+      },
+    });
+    const result = await extractIntentKeywords(
+      'What are the best tools for managing remote teams?',
+      'model',
+    );
+    expect(result).toEqual({
+      intent: 'best-top',
+      promptKeywords: ['remote team management'],
+      keywords: [
+        'remote team management',
+        'remote work software',
+        'team collaboration tools',
+        'project management software',
+      ],
+    });
+    const [{ system, prompt }] = generateObject.mock.calls.at(-1);
+    expect(system).toContain('Every word must appear in the prompt');
+    expect(prompt).toContain('"What are the best tools for managing remote teams?"');
+  });
+});
 
 /** A decision model that answers every question with `pick(query)`. */
 const answering = (pick) =>

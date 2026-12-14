@@ -26,6 +26,7 @@ const analyzeBrandVolumes = vi.fn();
 const insert = vi.fn();
 const resolveModel = vi.fn();
 const extractIntentKeywords = vi.fn();
+const fetchAndSaveVolumes = vi.fn();
 
 /**
  * The plan ended: requireFeature refuses with 402 unless the route gave it
@@ -43,6 +44,7 @@ function from(table) {
     select: () => chain,
     eq: () => chain,
     in: () => chain,
+    single: async () => ({ data: rows[table]?.[0] ?? null, error: null }),
     then: (resolve) => resolve({ data: rows[table], error: null }),
   };
   return chain;
@@ -81,7 +83,7 @@ async function startApp() {
     getVolumeProgress,
     analyzeBrandVolumes,
     mapVolumeRow: (r) => r,
-    fetchAndSaveVolumes: vi.fn(),
+    fetchAndSaveVolumes,
   }));
   vi.doMock('../config/supabase.js', () => ({ default: { from } }));
   vi.doMock('../lib/logger.js', () => {
@@ -127,7 +129,12 @@ beforeEach(async () => {
   getVolumeProgress.mockResolvedValue({ total: 100, analyzed: 0 });
   analyzeBrandVolumes.mockResolvedValue([]);
   insert.mockResolvedValue({ error: null });
-  extractIntentKeywords.mockResolvedValue({ intent: 'informational', keywords: ['crm'] });
+  extractIntentKeywords.mockResolvedValue({
+    intent: 'informational',
+    keywords: ['crm', 'sales software'],
+    promptKeywords: ['crm'],
+  });
+  fetchAndSaveVolumes.mockResolvedValue({ prompt_id: 'p1' });
   await startApp();
 });
 
@@ -338,6 +345,49 @@ describe('POST /analyze', () => {
     expect(res.status).toBe(200);
     expect(resolveModel.mock.calls).toEqual([[]]);
     expect(extractIntentKeywords).toHaveBeenCalledTimes(1);
+  });
+
+  const analyze = () =>
+    fetch(`${baseUrl}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        promptId: 'p1',
+        promptText: 'best crm',
+        locationCode: 2840,
+        languageCode: 'en',
+      }),
+    });
+
+  it("reuses an analysis with the prompt's own keywords, and saves which they are", async () => {
+    rows.prompt_volumes = [
+      { intent: 'saved', keywords: ['crm', 'sales software'], prompt_keywords: ['crm'] },
+    ];
+    expect((await analyze()).status).toBe(200);
+    expect(extractIntentKeywords).not.toHaveBeenCalled();
+    expect(fetchAndSaveVolumes).toHaveBeenCalledWith(
+      'p1',
+      ['crm', 'sales software'],
+      'saved',
+      2840,
+      'en',
+      ['crm'],
+    );
+  });
+
+  // 00626 (owner, 2026-12-14): an older analysis has its category's keywords.
+  it('makes the keywords of an analysis from before them again', async () => {
+    rows.prompt_volumes = [{ intent: 'old', keywords: ['category term'], prompt_keywords: null }];
+    expect((await analyze()).status).toBe(200);
+    expect(extractIntentKeywords).toHaveBeenCalledTimes(1);
+    expect(fetchAndSaveVolumes).toHaveBeenCalledWith(
+      'p1',
+      ['crm', 'sales software'],
+      'informational',
+      2840,
+      'en',
+      ['crm'],
+    );
   });
 });
 

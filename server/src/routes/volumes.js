@@ -73,17 +73,20 @@ router.post('/analyze', requireFeature('prompt_volumes'), async (req, res) => {
 
     let intent;
     let keywords;
+    let promptKeywords = null;
 
     if (!force) {
       const { data: existing } = await supabaseAdmin
         .from('prompt_volumes')
-        .select('intent, keywords')
+        .select('intent, keywords, prompt_keywords')
         .eq('prompt_id', promptId)
         .single();
 
-      if (existing?.keywords?.length) {
+      // An analysis from before the prompt's own keywords (00626) is made again.
+      if (existing?.keywords?.length && Array.isArray(existing.prompt_keywords)) {
         intent = existing.intent;
         keywords = existing.keywords;
+        promptKeywords = existing.prompt_keywords;
       }
     }
 
@@ -92,6 +95,7 @@ router.post('/analyze', requireFeature('prompt_volumes'), async (req, res) => {
       const intentResult = await extractIntentKeywords(promptText, aiModel);
       intent = intentResult.intent;
       keywords = intentResult.keywords;
+      promptKeywords = intentResult.promptKeywords;
     }
 
     const saved = await fetchAndSaveVolumes(
@@ -100,6 +104,7 @@ router.post('/analyze', requireFeature('prompt_volumes'), async (req, res) => {
       intent,
       resolvedLocationCode,
       resolvedLanguageCode,
+      promptKeywords,
     );
 
     if (orgId) {
