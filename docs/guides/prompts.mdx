@@ -181,27 +181,41 @@ Suggestions have a 48-hour TTL. Click **New** to regenerate when you've made con
 
 ## Demand
 
-AI assistants don't publish how often people ask them something, so Ansvisor shows no number of AI searches. Each prompt gets a **Demand** level instead: **High**, **Medium** or **Low**, compared with your other prompts.
+AI assistants don't publish how often people ask them something, so Ansvisor shows no number of AI searches. **Demand** shows instead how much each prompt's topic is searched on Google, compared with your other prompts, as five green bars: more bars, more searches.
 
-- A prompt with a measured demand level (see [Real demand](#real-demand)) shows that level.
-- Otherwise your active prompts are ranked by the Google searches for their related keywords: the top third is **High**, the middle third **Medium** and the rest **Low**. Prompts with the same searches get the same level, and a paused prompt is placed among the active ones.
-- With neither, it says **Not enough data**.
+- A prompt's total is the monthly Google searches (Google Keyword Planner data, through DataForSEO) of the short keywords picked when it is [analyzed](#how-prompts-are-analyzed), added up.
+- Your active prompts are ranked by that total in fifths: the most searched fifth gets 5 bars, the least searched 1. Equal totals get the same bars, and a paused prompt is placed among the active ones.
+- Keywords with too few Google searches leave the bars empty.
+- A prompt not analyzed yet says **Not enough data**.
 
-A prompt's Google searches are the median monthly searches of five short keywords for its category, picked when the prompt is [analyzed](#how-prompts-are-analyzed). Keywords Google has no data for are left out.
+Search Console and the other [real-demand signals](#real-demand) don't change Demand, so it's the same whether or not a brand connects Search Console.
+
+**The keyword card.** Point at the bars, or focus them, for a card with:
+
+- the prompt;
+- the Google keywords people search its topic as, each with its monthly searches;
+- their total a month;
+- a line saying that people who search these on Google are likely to ask AI the prompt too;
+- where the prompt stands among your prompts.
+
+Keywords Google returned no searches for show **—**. Close keywords can share searches, so the total can count some twice.
+
+Where a word is needed (Chat, the MCP server and exports), the bars are named as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
 ### Where you see it
 
-- **Tracked Prompts** — the **Demand** column. Click it to sort: High first, prompts without a level last. Its (i) says what it's based on. **Competition** starts hidden; **Columns** shows it.
+- **Tracked Prompts** — the **Demand** column, with the keyword card. Click it to sort by the total: most searched first, prompts without data last. Its (i) says what it's based on. **Competition** starts hidden; **Columns** shows it.
 - **Tracked Prompts → Export CSV** — one `demand` column (`high`, `medium`, `low` or empty), beside `intent`.
-- **The Action Center** — an action's **Affected** tab, and its Copy Data, CSV and Excel exports, give each prompt's level, ranked among all the brand's prompts as Tracked ranks them.
-- **Site Audit** — a page's suggested target prompts aren't tracked yet, so each is ranked among the suggestions shown there.
-- **Chat and the [MCP server](/guides/mcp-server)** — the same levels, and no AI search numbers.
+- **A prompt's page** — the **Demand** card in the KPI row: the same bars, with the prompt's Google searches a month and the keyword card.
+- **The Action Center** — an action's **Affected** tab shows each prompt's bars and keyword card, ranked among all the brand's prompts as Tracked ranks them. Its Copy Data, CSV and Excel exports give the level.
+- **Site Audit** — a page's suggested target prompts aren't tracked yet, so each gets a level ranked among the suggestions shown there.
+- **Chat and the [MCP server](/guides/mcp-server)** — the level, and no AI search numbers.
 
-Ansvisor still estimates AI searches behind the scenes, to order prompts, suggestions, opportunities and actions; the estimate is the prompt's Google searches times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it with `AI_VOLUME_MULTIPLIER`, see [Environment variables](/self-host/env-variables)). No page, export, e-mail, Chat answer or MCP tool shows it.
+Ansvisor still estimates AI searches behind the scenes, to order suggestions, opportunities and actions: the median of a prompt's keyword searches times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it with `AI_VOLUME_MULTIPLIER`, see [Environment variables](/self-host/env-variables)). Demand doesn't use the estimate, and no page, export, e-mail, Chat answer or MCP tool shows it.
 
 ## Real demand
 
-A prompt's page shows whether people really ask it, under **Demand · is this asked for real?**: four measured signals, each with its source and the day it was read.
+A prompt's page shows whether people really ask it, under **Demand · is this asked for real?**: four measured signals, each with its source and the day it was read. They feed the Action Center's [Priority Score](#the-signal-level-and-the-priority-score); they don't change the **Demand** bars.
 
 | Signal | What it shows | Read |
 |---|---|---|
@@ -220,9 +234,9 @@ When a signal isn't there, its card says why: **Connect Search Console to see re
 
 **Track a question.** Each People Also Ask question has a **+ Track** button: one click adds it as a tracked prompt in the prompt's topic, within your plan's prompt limit. A question your brand already tracks, however it's written (case, accents and punctuation aside), shows **Tracked** instead and isn't added twice.
 
-### Demand level
+### Signal level
 
-The signals read come to a **demand level**, shown in the prompt's KPI row as **Demand · High** with how many of the four signals were read, for example **3 of 4 signals**. It carries a **Measured** badge: it is read from real searches, not estimated.
+The signals read come to a **signal level**, **High**, **Medium** or **Low**, named in the note under the signal cards, for example *Signal level High raises the Priority Score of Action Center actions about this prompt.* It is read from real searches, not estimated, and it is separate from the **Demand** bars in the KPI row.
 
 Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherwise:
 
@@ -233,9 +247,9 @@ Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherw
 
 The level is the share of the points the signals read could give: **High** at 60% or more with at least two signals read, **Medium** at 30% or more, **Low** below. A signal that was read and found nothing counts; one never read doesn't.
 
-### Demand and the Priority Score
+### The signal level and the Priority Score
 
-The level feeds the [Priority Score](/guides/action-center#the-priority-score) of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, **Medium** to that of a moderately searched one; **Low** leaves it as it is, because signals that found little don't prove nobody asks. When a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level, for example *measured demand High*. Low isn't named, since it doesn't change the score.
+The signal level feeds the [Priority Score](/guides/action-center#the-priority-score) of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, **Medium** to that of a moderately searched one; **Low** leaves it as it is, because signals that found little don't prove nobody asks. When a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level, for example *measured demand High*. Low isn't named, since it doesn't change the score.
 
 ## How prompts are analyzed
 
@@ -288,7 +302,7 @@ When the Action Center's **Analyze competitor content** has read the pages cited
 
 - Aim for **20–80 active prompts** per brand. Below 20 you miss coverage; above 80 noise drowns insights.
 - Mix prompt types: comparison, how-to, best-of, recommendation, alternative, problem-solving
-- Prioritize by **Demand**, and prefer a measured level from a prompt's real-demand signals when it has one
+- Prioritize by **Demand**, and check a prompt's real-demand signals before a big piece of work
 - Re-evaluate quarterly: archive prompts that consistently score 0 and bring nothing actionable
 
 <Card title="Continue: Citations" icon="arrow-right" href="/guides/citations">
