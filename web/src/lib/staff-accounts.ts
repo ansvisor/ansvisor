@@ -395,7 +395,6 @@ export async function listHandMadeEnterprise(now: Date = new Date()): Promise<Ac
   return accounts.sort((a, b) => byCost(a.usage, b.usage));
 }
 
-/** The workspace's brands, never the demo brand, by name. */
 /** A brand as the account's page reads it. */
 interface StaffBrandRow {
   id: string;
@@ -404,6 +403,7 @@ interface StaffBrandRow {
   staff_stopped_at?: string | null;
 }
 
+/** The workspace's brands, never the demo brand, by name. */
 async function readBrands(orgId: string) {
   const { data, error } = await supabaseAdmin
     .from('brands')
