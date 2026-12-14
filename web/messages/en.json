@@ -24336,6 +24336,16 @@
       "lines": "Log",
       "updated": "Updated {time}"
     },
+    "usage": {
+      "title": "Tokens and cost",
+      "model": "Model",
+      "analyses": "Analyses",
+      "input": "Input tokens",
+      "output": "Output tokens",
+      "cost": "Estimated cost",
+      "perAnswer": "Per answer",
+      "note": "Estimated from the tokens each model reported, at its list price. Output tokens include the model's thinking. Only analyses that got an answer are counted."
+    },
     "history": {
       "title": "Earlier jobs",
       "columns": {

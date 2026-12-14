@@ -14,6 +14,9 @@
  * stayed neutral aren't sent again). A restart (a release) forgets them; a
  * run after it still skips every answer already written, which has left the
  * neutral filter. Who started each job is logged with its summary.
+ *
+ * A run keeps what its analyses cost (`usage`, per model: analyses, input and
+ * output tokens, estimated USD; sentiment-failures.js addSentimentUsage).
  */
 
 import { randomUUID } from 'node:crypto';
@@ -22,6 +25,7 @@ import { readBrandAliases } from './brand-aliases-read.js';
 import { refreshBrandDays } from './insights-rollups.js';
 import { logger } from './logger.js';
 import { analyzeSentimentStrict, failureReason } from './sentiment.js';
+import { addSentimentUsage } from './sentiment-failures.js';
 import { run, supabaseStore } from './sentiment-repair.js';
 
 /** The jobs kept, latest first, the running one included. */
@@ -33,8 +37,8 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 
 /**
  * The jobs, over `deps`: `runRepair` (run, in sentiment-repair.js), `store`
- * (its database), `analyze`, `now` and `log` (a pino logger). The server's
- * one instance is below; tests make their own.
+ * (its database), `analyze(text, brand, { onUsage })`, `now` and `log` (a
+ * pino logger). The server's one instance is below; tests make their own.
  */
 export function sentimentRepairJobs({ runRepair, store, analyze, now = Date.now, log = logger }) {
   /** The jobs, latest first. */
@@ -65,6 +69,7 @@ export function sentimentRepairJobs({ runRepair, store, analyze, now = Date.now,
       updatedAt: iso(),
       finishedAt: null,
       totals: {},
+      usage: {},
       lines: [],
       error: null,
     };
@@ -88,7 +93,8 @@ export function sentimentRepairJobs({ runRepair, store, analyze, now = Date.now,
         { from: job.from, to: job.to, brandId: null, dryRun, maxCalls: job.maxCalls },
         {
           store,
-          analyze,
+          analyze: (text, brand) =>
+            analyze(text, brand, { onUsage: (usage) => addSentimentUsage(job.usage, usage) }),
           now,
           progress: {
             load: async () => state,
@@ -107,7 +113,7 @@ export function sentimentRepairJobs({ runRepair, store, analyze, now = Date.now,
       );
       Object.assign(job, { totals: { ...totals }, status: 'done' });
       log.info(
-        { jobId: job.id, kind: job.kind, startedBy: job.startedBy, ...totals },
+        { jobId: job.id, kind: job.kind, startedBy: job.startedBy, ...totals, usage: job.usage },
         '[sentiment-repair] finished',
       );
     } catch (err) {
@@ -139,8 +145,8 @@ export function sentimentRepair() {
   instance ??= sentimentRepairJobs({
     runRepair: run,
     store: supabaseStore(supabaseAdmin, { readBrandAliases, refreshBrandDays }),
-    analyze: (text, brand) =>
-      analyzeSentimentStrict(text, brand.brandName, brand.domains, brand.aliases),
+    analyze: (text, brand, options) =>
+      analyzeSentimentStrict(text, brand.brandName, brand.domains, brand.aliases, options),
   });
   return instance;
 }

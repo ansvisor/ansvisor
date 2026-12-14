@@ -5,7 +5,9 @@ vi.mock('./logger.js', () => ({ logger, default: logger }));
 
 const {
   TALLY_HOURS,
+  addSentimentUsage,
   noteSentimentResult,
+  noteSentimentUsage,
   reportSentimentFailures,
   resetSentimentFailures,
   sentimentTally,
@@ -88,6 +90,7 @@ describe('sentimentTally', () => {
       lastError: failed.error,
       lastErrorAt: new Date(NOW).toISOString(),
       lastSteps: [STEP],
+      usage: {},
     });
     // A day on, only the last hour's are left.
     expect(sentimentTally(NOW + (TALLY_HOURS - 1) * HOUR)).toMatchObject({
@@ -108,6 +111,7 @@ describe('sentimentTally', () => {
       lastError: null,
       lastErrorAt: null,
       lastSteps: [],
+      usage: {},
     });
   });
 
@@ -119,6 +123,49 @@ describe('sentimentTally', () => {
       lastError: null,
       lastErrorAt: null,
       lastSteps: [],
+      usage: {},
     });
+  });
+});
+
+describe('noteSentimentUsage', () => {
+  const GEMINI = 'google/gemini-3-flash-preview';
+  const HAIKU = 'anthropic/claude-haiku-5-5';
+  const used = (model, inputTokens, outputTokens, costUsd) => ({
+    model,
+    inputTokens,
+    outputTokens,
+    costUsd,
+  });
+
+  it("adds up each model's analyses, tokens and cost over the last day", () => {
+    noteSentimentUsage(used(GEMINI, 900, 300, 0.0009), NOW - (TALLY_HOURS + 1) * HOUR);
+    noteSentimentUsage(used(GEMINI, 1000, 200, 0.0011), NOW - 2 * HOUR);
+    noteSentimentUsage(used(GEMINI, 800, 100, 0.0007), NOW);
+    noteSentimentUsage(used(HAIKU, 1000, 400, 0.0003), NOW);
+
+    expect(sentimentTally(NOW).usage).toEqual({
+      [GEMINI]: {
+        analyses: 2,
+        inputTokens: 1800,
+        outputTokens: 300,
+        costUsd: expect.closeTo(0.0018, 10),
+      },
+      [HAIKU]: { analyses: 1, inputTokens: 1000, outputTokens: 400, costUsd: 0.0003 },
+    });
+  });
+
+  it("doesn't count an analysis toward the answers analysed, only its usage", () => {
+    noteSentimentUsage(used(GEMINI, 1000, 200, 0.0011), NOW);
+    expect(sentimentTally(NOW)).toMatchObject({ analysed: 0, failed: 0 });
+  });
+});
+
+describe('addSentimentUsage', () => {
+  it('ignores a usage without a model', () => {
+    const byModel = {};
+    addSentimentUsage(byModel, undefined);
+    addSentimentUsage(byModel, { inputTokens: 5 });
+    expect(byModel).toEqual({});
   });
 });

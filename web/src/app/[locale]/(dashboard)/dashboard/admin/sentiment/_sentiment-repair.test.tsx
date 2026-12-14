@@ -247,6 +247,52 @@ describe('SentimentRepair', () => {
     expect(text).toContain('388 to analyse');
   });
 
+  it('shows what the analyses cost, per model, over the day and for a run', () => {
+    const text = draw(
+      status({
+        tally: tally({
+          analysed: 2000,
+          usage: {
+            'google/gemini-3-flash-preview': {
+              analyses: 2000,
+              inputTokens: 1_900_000,
+              outputTokens: 420_000,
+              costUsd: 2.21,
+            },
+          },
+        }),
+        jobs: [
+          job({
+            usage: {
+              'anthropic/claude-haiku-5-5': {
+                analyses: 5,
+                inputTokens: 4600,
+                outputTokens: 1500,
+                costUsd: 0.0012,
+              },
+            },
+          }),
+        ],
+      }),
+    );
+
+    const tables = document.querySelectorAll('[data-testid="sentiment-usage"]');
+    expect(tables).toHaveLength(2);
+    expect(tables[0].textContent).toContain('google/gemini-3-flash-preview');
+    for (const part of ['2,000', '1,900,000', '420,000', '$2.21', '$0.0011']) {
+      expect(tables[0].textContent).toContain(part);
+    }
+    expect(tables[1].textContent).toContain('anthropic/claude-haiku-5-5');
+    expect(tables[1].textContent).toContain('$0.0012');
+    expect(tables[1].textContent).toContain('$0.00024');
+    expect(text).toContain('Tokens and cost');
+  });
+
+  it('shows no cost without usage, as from a server before the counter', () => {
+    draw(status({ tally: tally({ analysed: 40 }), jobs: [job()] }));
+    expect(document.querySelector('[data-testid="sentiment-usage"]')).toBeNull();
+  });
+
   it('says a run stopped because the models still fail, and when some answers failed', () => {
     expect(
       draw(
