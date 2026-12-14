@@ -347,28 +347,26 @@ function UsageTable({ usage }: { usage: SentimentUsage | undefined }) {
         <TableHeader>
           <TableRow>
             <TableHead>{t('usage.model')}</TableHead>
-            <TableHead className="text-right">{t('usage.analyses')}</TableHead>
-            <TableHead className="text-right">{t('usage.input')}</TableHead>
-            <TableHead className="text-right">{t('usage.output')}</TableHead>
-            <TableHead className="text-right">{t('usage.cost')}</TableHead>
-            <TableHead className="text-right">{t('usage.perAnswer')}</TableHead>
+            <TableHead className="text-end">{t('usage.analyses')}</TableHead>
+            <TableHead className="text-end">{t('usage.input')}</TableHead>
+            <TableHead className="text-end">{t('usage.output')}</TableHead>
+            <TableHead className="text-end">{t('usage.cost')}</TableHead>
+            <TableHead className="text-end">{t('usage.perAnswer')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map(([model, used]) => (
             <TableRow key={model}>
               <TableCell className="font-mono text-xs">{model}</TableCell>
-              <TableCell className="text-right tabular-nums">
-                {formatNumber(used.analyses)}
-              </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="text-end tabular-nums">{formatNumber(used.analyses)}</TableCell>
+              <TableCell className="text-end tabular-nums">
                 {formatNumber(used.inputTokens)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="text-end tabular-nums">
                 {formatNumber(used.outputTokens)}
               </TableCell>
-              <TableCell className="text-right tabular-nums">{usd(used.costUsd)}</TableCell>
-              <TableCell className="text-right tabular-nums">
+              <TableCell className="text-end tabular-nums">{usd(used.costUsd)}</TableCell>
+              <TableCell className="text-end tabular-nums">
                 {usd(used.costUsd / used.analyses)}
               </TableCell>
             </TableRow>
