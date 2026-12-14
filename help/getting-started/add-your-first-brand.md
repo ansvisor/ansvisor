@@ -132,9 +132,9 @@ When you add a brand with **Add Brand**, **Select all** and **Clear** above the 
 
 ## Step 5: Competitors
 
-On **Who do you want to beat in AI answers?**, Ansvisor suggests competitors for your brand: the best-known brands of your category and your local rivals. While it looks, grey rows hold the list's place. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, then **Add**; use the name as it appears in AI answers rather than the website address.
+On **Who do you want to beat in AI answers?**, Ansvisor suggests competitors for your brand: the best-known brands of your category and your local rivals. It starts looking when you leave **Market**, beside your topics, so they're usually ready here, with a green line saying how many it found. Otherwise grey rows hold the list's place. Uncheck or remove any that aren't comparable. Add your own with a name, as AI answers write it, and a domain.
 
-Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The **(i)** in the bar says your plan, or free trial, is active: the first answers arrive within minutes. Competitor tracking is on every plan.
+Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. The **(i)** in the bar says your plan, or free trial, is active: the first answers arrive within minutes.
 
 If your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings.
 

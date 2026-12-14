@@ -567,6 +567,8 @@
       "tip3Body": "Im nächsten Schritt schlägt Ansvisor fünf Prompts pro Thema vor und hakt einige für Sie an.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere Vorschläge warten auf der Seite Prompts.",
       "competitorsIntro": "KI-Antworten nennen oft mehrere Marken. Wir tracken, wie oft jeder Wettbewerber neben Ihnen oder statt Ihnen erscheint – so sehen Sie, wo Sie vorn liegen und wo Sie aufholen müssen.",
       "topicsIntro": "Wählen Sie die Themen, zu denen potenzielle Kunden KI befragen. Im nächsten Schritt sammeln wir die Fragen, die sie zu jedem Thema stellen.",
+      "competitorsFoundEarly": "Gefunden, während Sie Ihre Themen gewählt haben: {count, plural, one {# Wettbewerber} other {# Wettbewerber}} in Ihrem Markt ({country}).",
+      "addCompetitorToContinue": "Fügen Sie einen Mitbewerber hinzu, um fortzufahren",
       "noPrompts": "Noch keine Prompts generiert.",
       "topicSuggestFailed": "Themenvorschläge konnten gerade nicht geladen werden – fügen Sie oben Ihre eigenen hinzu.",
       "promptSuggestFailed": "Prompt-Vorschläge konnten gerade nicht generiert werden – fügen Sie unten zu jedem Thema eigene hinzu, um fortzufahren.",

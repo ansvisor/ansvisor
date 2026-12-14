@@ -567,6 +567,8 @@
       "tip3Body": "W następnym kroku Ansvisor zaproponuje pięć Promptów dla każdego tematu i zaznaczy kilka za Ciebie.{limit, select, known { Twój plan śledzi maksymalnie {prompts} Promptów.} other {}} Więcej sugestii czeka na stronie Prompts.",
       "competitorsIntro": "Odpowiedzi AI często wymieniają kilka marek. Śledzimy, jak często każdy konkurent pojawia się obok Ciebie lub zamiast Ciebie, dzięki czemu widzisz, gdzie prowadzisz, a gdzie musisz nadrobić.",
       "topicsIntro": "Wybierz tematy, w których potencjalni klienci radzą się AI. Potem zbierzemy pytania, które zadają w każdym z nich.",
+      "competitorsFoundEarly": "Znalezione podczas wybierania tematów: konkurenci na Twoim rynku ({country}): {count}.",
+      "addCompetitorToContinue": "Dodaj konkurenta, aby kontynuować",
       "noPrompts": "Nie wygenerowano jeszcze żadnych Prompts.",
       "topicSuggestFailed": "Nie udało się teraz pobrać sugestii tematów — dodaj własne powyżej.",
       "promptSuggestFailed": "Nie udało się teraz wygenerować sugestii Prompts — dodaj własne do każdego tematu poniżej, aby kontynuować.",

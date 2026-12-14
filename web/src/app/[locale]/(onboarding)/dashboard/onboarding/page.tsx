@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -36,6 +36,7 @@ import { ensureMyOrganization, markMyOnboardingCompleted } from '@/lib/actions/o
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { getFaviconUrl } from '@/lib/favicon';
 import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
+import { regionLabel } from '@/lib/region';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
   REGIONS,
@@ -210,6 +211,7 @@ export default function OnboardingPage() {
   const tPrompts = useTranslations('onboarding.prompts');
   const tSetup = useTranslations('onboarding');
   const tBar = useTranslations('onboarding.setupBar');
+  const locale = useLocale();
   const tStart = useTranslations('onboarding.start');
   const tExplore = useTranslations('demo.explore');
   const caughtError = useCaughtErrorText();
@@ -294,6 +296,18 @@ export default function OnboardingPage() {
   const [competitorSuggestError, setCompetitorSuggestError] = useState<SuggestFailure | null>(null);
   const [ecommerceDetected, setEcommerceDetected] = useState(false);
   const ecommerceSetup = useRef<Promise<void> | null>(null);
+  // Rivals are looked for from Market's Continue on, beside the topics, so
+  // they're ready by the last step (owner, 14 Dec 2026). The brand and market
+  // they were asked for: asked again only when one of them changes.
+  const competitorsAskedFor = useRef<string | null>(null);
+  // The domains the last search suggested: dropped when the market changes.
+  const competitorsSuggested = useRef<Set<string>>(new Set());
+  // The search found an online store: Product Visibility goes on once the
+  // prompts are saved, since it updates them one by one.
+  const [ecommerceFound, setEcommerceFound] = useState(false);
+  // How many rivals were ready before the last step: its green line.
+  const [competitorsFoundEarly, setCompetitorsFoundEarly] = useState(0);
+  const stepNow = useRef(step);
   const [competitorName, setCompetitorName] = useState('');
   const [competitorDomain, setCompetitorDomain] = useState('');
   const [savingCompetitors, setSavingCompetitors] = useState(false);
@@ -582,19 +596,34 @@ export default function OnboardingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, initialLoading]);
 
-  // Auto-fetch competitor suggestions when arriving at step 5 with none loaded
+  // Competitor suggestions for a setup resumed on Topics, Prompts or
+  // Competitors with none loaded: Market's Continue starts its own search,
+  // which this sees asked for already.
   useEffect(() => {
+    stepNow.current = step;
     if (
-      step === 5 &&
+      step >= 3 &&
+      step <= 5 &&
       !initialLoading &&
       !loadingCompetitors &&
       suggestedCompetitors.length === 0 &&
+      competitorsAskedFor.current !== competitorsKey() &&
       createdBrand
     ) {
       fetchCompetitorSuggestions();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, initialLoading]);
+
+  // An online store: Product Visibility goes on once the prompts are saved
+  // (step 5), whenever the search that found it ends.
+  useEffect(() => {
+    if (step === 5 && ecommerceFound && !ecommerceSetup.current) {
+      // Kept, so Finish waits for it: it updates the prompts one by one.
+      ecommerceSetup.current = turnOnProductVisibility();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, ecommerceFound]);
 
   // Know the plan's prompt cap while reviewing, so the step can warn and
   // disable Continue instead of failing the save afterwards.
@@ -976,6 +1005,14 @@ export default function OnboardingPage() {
       if (askTopics) {
         fetchTopicSuggestions();
       }
+      // And look for rivals now, side by side, unless they were asked for
+      // this brand and market already.
+      if (competitorsAskedFor.current !== competitorsKey()) {
+        // Another market's suggestions go; competitors typed in stay.
+        const old = competitorsSuggested.current;
+        setSuggestedCompetitors((prev) => prev.filter((c) => !old.has(c.domain)));
+        fetchCompetitorSuggestions();
+      }
     } catch (err) {
       toast.error(caughtError(err, tSetup('setup.createBrandFailed')));
     } finally {
@@ -1171,7 +1208,9 @@ export default function OnboardingPage() {
       });
 
       setStep(5);
-      fetchCompetitorSuggestions();
+      // Asked for at Market's Continue: shown as they come. Asked again
+      // after a failure.
+      if (competitorsAskedFor.current !== competitorsKey()) fetchCompetitorSuggestions();
     } catch {
       setSaveError(tSetup('setup.savePromptsFailed'));
     } finally {
@@ -1181,9 +1220,15 @@ export default function OnboardingPage() {
 
   // ── Competitor suggestion ──
 
+  /** The brand and market a competitor search is for. */
+  const competitorsKey = () => [brandName.trim(), domain, language, region].join('|');
+
   const fetchCompetitorSuggestions = async () => {
+    const key = competitorsKey();
+    competitorsAskedFor.current = key;
     setLoadingCompetitors(true);
     setCompetitorSuggestError(null);
+    setCompetitorsFoundEarly(0);
     try {
       const { competitors, isEcommerce } = await suggestCompetitors({
         brandName: brandName.trim(),
@@ -1192,14 +1237,24 @@ export default function OnboardingPage() {
         language,
         region,
       });
+      // A newer search, for another market, replaced this one.
+      if (competitorsAskedFor.current !== key) return;
+      competitorsSuggested.current = new Set(
+        mergeCompetitorSuggestions([], competitors).map((c) => c.domain),
+      );
       setSuggestedCompetitors((prev) => mergeCompetitorSuggestions(prev, competitors));
-      // Kept, so Finish waits for it: it updates the prompts one by one.
-      if (isEcommerce) ecommerceSetup.current = turnOnProductVisibility();
+      if (stepNow.current < 5) setCompetitorsFoundEarly(competitors.length);
+      if (isEcommerce) setEcommerceFound(true);
     } catch (err) {
+      if (competitorsAskedFor.current !== key) return;
       console.error('Competitor suggestion error:', err);
       setCompetitorSuggestError(suggestFailure(err));
+      // Asked again on the way to the last step, or with Try again.
+      competitorsAskedFor.current = null;
     } finally {
-      setLoadingCompetitors(false);
+      if (competitorsAskedFor.current === key || competitorsAskedFor.current === null) {
+        setLoadingCompetitors(false);
+      }
     }
   };
 
@@ -2176,7 +2231,7 @@ export default function OnboardingPage() {
                     <ArrowRight data-icon="inline-end" />
                   </>
                 ) : (
-                  'Add a competitor to continue'
+                  tSetup('setup.addCompetitorToContinue')
                 )}
               </Button>
             )
@@ -2189,6 +2244,19 @@ export default function OnboardingPage() {
               <p className="text-sm text-muted-foreground mt-1">
                 {tSetup('setup.competitorsIntro')}
               </p>
+              {/* Ready before this step: found side by side with the topics. */}
+              {competitorsFoundEarly > 0 && !loadingCompetitors && (
+                <p
+                  data-slot="competitors-found-early"
+                  className="mt-2 flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400"
+                >
+                  <Check className="size-3.5 shrink-0" />
+                  {tSetup('setup.competitorsFoundEarly', {
+                    count: competitorsFoundEarly,
+                    country: regionLabel(region, locale),
+                  })}
+                </p>
+              )}
             </div>
 
             {ecommerceDetected && <EcommerceNote brandName={brandName.trim()} />}
@@ -2234,13 +2302,9 @@ export default function OnboardingPage() {
                 {competitorSuggestError && (
                   <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
                     <span>
-                      {competitorSuggestError === 'dailyLimit' ? (
-                        tWizard('suggestionsUsedUp')
-                      ) : (
-                        <>
-                          Couldn&apos;t fetch competitor suggestions right now — add your own above.
-                        </>
-                      )}
+                      {competitorSuggestError === 'dailyLimit'
+                        ? tWizard('suggestionsUsedUp')
+                        : tNewBrand('step5.suggestError')}
                     </span>
                     {competitorSuggestError !== 'dailyLimit' && (
                       <Button variant="outline" size="sm" onClick={fetchCompetitorSuggestions}>

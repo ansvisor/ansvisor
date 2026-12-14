@@ -796,6 +796,171 @@ describe('topic suggestions', () => {
   });
 });
 
+/**
+ * Rivals are looked for from Market's Continue on, beside the topics, so the
+ * last step has them ready instead of a wait (owner, 14 Dec 2026).
+ */
+describe('competitor suggestions, found early', () => {
+  async function type(id: string, value: string) {
+    const input = container.querySelector<HTMLInputElement>(`#${id}`)!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  const brand = {
+    id: 'b1',
+    organizationId: 'org-1',
+    name: 'Acme',
+    slug: 'acme',
+    region: 'US',
+    language: 'en',
+    domains: [{ id: 'd1', brandId: 'b1', domain: 'acme.com', isPrimary: true }],
+  };
+  const rivals = {
+    competitors: [
+      { name: 'Rival One', domain: 'rivalone.com' },
+      { name: 'Rival Two', domain: 'rivaltwo.com' },
+    ],
+    isEcommerce: false,
+  };
+  const foundEarly = () =>
+    container.querySelector('[data-slot="competitors-found-early"]')?.textContent;
+
+  beforeEach(async () => {
+    db.ownBrand = false;
+    createBrand.mockResolvedValueOnce({ brand });
+    setup.suggestTopics.mockResolvedValue({ topics: ['Espresso'] });
+    setup.generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Espresso', prompts: ['Best espresso beans?'] }],
+    });
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    vi.mocked(savePromptSet).mockResolvedValue({} as never);
+  });
+
+  /** Brand and Market filled in, then on to Topics. */
+  async function toTopics() {
+    await render();
+    await type('brandName', 'Acme');
+    await type('website', 'acme.com');
+    await act(async () => button('Continue')!.click());
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(text()).toContain('Find the topics your customers ask AI about');
+  }
+  /** Topics and Prompts done: the last step. */
+  async function toCompetitors() {
+    await act(async () => button(TOPICS_NEXT)!.click());
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    await act(async () => {});
+    expect(text()).toContain('Who do you want to beat in AI answers?');
+  }
+
+  it("are asked for at Market's Continue, and ready on the last step with no second search", async () => {
+    setup.suggestCompetitors.mockResolvedValue(rivals);
+    await toTopics();
+    expect(setup.suggestCompetitors).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        brandName: 'Acme',
+        website: 'acme.com',
+        language: 'en',
+        region: 'US',
+      }),
+    );
+    expect(setup.suggestTopics).toHaveBeenCalledOnce();
+
+    await toCompetitors();
+    expect(setup.suggestCompetitors).toHaveBeenCalledOnce();
+    expect(foundEarly()).toBe(
+      'Found while you set up your topics: 2 rivals in your market (United States).',
+    );
+    expect(text()).toContain('Rival One');
+    expect(text()).toContain('Rival Two');
+    expect(container.querySelector('[data-slot="setup-competitor-count"]')?.textContent).toBe(
+      '2 competitors selected',
+    );
+  });
+
+  it('are asked for again only when the brand or market changes, the old ones dropped', async () => {
+    setup.suggestCompetitors.mockResolvedValue(rivals);
+    updateBrand.mockResolvedValue(brand);
+    await toTopics();
+    // Back → Continue with nothing changed: no second search.
+    await act(async () => button('Back')!.click());
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(setup.suggestCompetitors).toHaveBeenCalledOnce();
+
+    // A new brand name: asked again, and the first search's rivals go.
+    setup.suggestCompetitors.mockResolvedValue({
+      competitors: [{ name: 'Rival Three', domain: 'rivalthree.com' }],
+      isEcommerce: false,
+    });
+    updateBrand.mockResolvedValue({ ...brand, name: 'Acme Coffee' });
+    await act(async () => button('Back')!.click());
+    await act(async () => button('Back')!.click());
+    await type('brandName', 'Acme Coffee');
+    await act(async () => button('Continue')!.click());
+    await act(async () => button('Continue')!.click());
+    await act(async () => {});
+    expect(setup.suggestCompetitors).toHaveBeenCalledTimes(2);
+    expect(setup.suggestCompetitors).toHaveBeenLastCalledWith(
+      expect.objectContaining({ brandName: 'Acme Coffee' }),
+    );
+
+    await toCompetitors();
+    expect(text()).toContain('Rival Three');
+    expect(text()).not.toContain('Rival One');
+  });
+
+  it('are asked for again after a failed search, with nothing said about it', async () => {
+    setup.suggestCompetitors
+      .mockRejectedValueOnce(new Error('Server error: 500'))
+      .mockResolvedValue(rivals);
+    await toTopics();
+    await toCompetitors();
+    expect(setup.suggestCompetitors).toHaveBeenCalledTimes(2);
+    expect(text()).toContain('Rival One');
+    expect(text()).not.toContain("Couldn't fetch competitor suggestions");
+  });
+
+  it('still out on the last step: no rows or Start until they come, and no "found" line', async () => {
+    let answer!: (value: typeof rivals) => void;
+    setup.suggestCompetitors.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await toTopics();
+    await toCompetitors();
+    expect(text()).not.toContain('Rival One');
+    expect(button(/^Start tracking/)).toBeUndefined();
+
+    await act(async () => answer(rivals));
+    expect(setup.suggestCompetitors).toHaveBeenCalledOnce();
+    expect(text()).toContain('Rival One');
+    expect(button('Start tracking with 2 competitors')).toBeDefined();
+    expect(foundEarly()).toBeUndefined();
+  });
+
+  it('turn on Product Visibility for an online store only once the prompts are saved', async () => {
+    const { markBrandAsEcommerce } = await import('@/lib/actions/brand');
+    const { savePromptSet } = await import('@/lib/actions/prompt');
+    setup.suggestCompetitors.mockResolvedValue({ ...rivals, isEcommerce: true });
+    await toTopics();
+    await act(async () => button(TOPICS_NEXT)!.click());
+    // It updates the prompts one by one: none are saved yet.
+    expect(markBrandAsEcommerce).not.toHaveBeenCalled();
+
+    await act(async () => button(PROMPTS_NEXT)!.click());
+    await act(async () => {});
+    expect(markBrandAsEcommerce).toHaveBeenCalledExactlyOnceWith('b1');
+    expect(vi.mocked(savePromptSet).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(markBrandAsEcommerce).mock.invocationCallOrder[0],
+    );
+  });
+});
+
 describe('the plan step', () => {
   // The trial check, the first-month code's check, and Checkout's answer.
   const trialAvailable = { value: true };
