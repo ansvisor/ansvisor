@@ -374,9 +374,9 @@ describe('the prompts step', () => {
     });
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
-    expect(text()).toContain('Choose your prompts');
+    expect(text()).toContain('What do your customers ask AI?');
     expect(text()).toContain(
-      'Tick the questions to track. Ansvisor asks them on the AI platforms every day.',
+      'Tick the questions potential customers ask AI before they buy. Ansvisor asks them every day and shows where you appear, so you can grow your visibility, traffic and revenue.',
     );
     // No meter or list title above the list (owner, 12 Dec 2026): the bar
     // under the step counts the ticked prompts against the plan's room.
@@ -530,7 +530,7 @@ describe('going back to Topics', () => {
   /** On the prompts step, then Back to the topics. */
   async function backToTopics() {
     await act(async () => button('Back')!.click());
-    expect(text()).toContain('Choose topics to monitor');
+    expect(text()).toContain('Find the topics your customers ask AI about');
   }
 
   beforeEach(() => {
@@ -548,13 +548,13 @@ describe('going back to Topics', () => {
   it('keeps the prompts as they are on the same topics, with no second generation', async () => {
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
-    expect(text()).toContain('Choose your prompts');
+    expect(text()).toContain('What do your customers ask AI?');
     // The first topic is open: its first prompt unticked, and one typed in.
     await act(async () => boxes()[0].click());
     await enter('Enter new prompt...', 'My own question about beans');
     await backToTopics();
     await act(async () => button(TOPICS_NEXT)!.click());
-    expect(text()).toContain('Choose your prompts');
+    expect(text()).toContain('What do your customers ask AI?');
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
     // The topics saved already aren't saved again.
     expect(createTopics).toHaveBeenCalledOnce();
@@ -592,7 +592,7 @@ describe('going back to Topics', () => {
     await backToTopics();
     await act(async () => button('Brewing')!.click());
     await act(async () => button(TOPICS_NEXT)!.click());
-    expect(text()).toContain('Choose your prompts');
+    expect(text()).toContain('What do your customers ask AI?');
     expect(setup.generatePromptsFromTopics).toHaveBeenCalledOnce();
     expect(createTopics).toHaveBeenLastCalledWith('b1', ['Beans']);
     expect(text()).not.toContain('Brewing');
@@ -639,7 +639,7 @@ describe('topic suggestions', () => {
     getTopics.mockResolvedValueOnce([]);
     const answer = suggestLater();
     await render();
-    expect(text()).toContain('Choose topics to monitor');
+    expect(text()).toContain('Find the topics your customers ask AI about');
     expect(text()).toContain('Researching topics for your brand...');
     await answer();
     expect(setup.suggestTopics).toHaveBeenCalledOnce();
@@ -666,6 +666,10 @@ describe('topic suggestions', () => {
     expect(container.querySelector('[data-slot="tracking-plan"]')).toBeNull();
     expect(container.querySelector('[data-slot="setup-topic-count"]')?.textContent).toMatch(
       /^\d+ of 10 topics selected$/,
+    );
+    // Under the title: what topics are for, and that prompts come next.
+    expect(container.querySelector('h1 + p')?.textContent).toBe(
+      "Pick the themes potential customers ask AI about. Next, we'll gather the questions they ask under each one.",
     );
     expect(text()).toContain('Prompts sit under topics');
     expect(text()).toContain('Pick topics for a quick start');
@@ -736,7 +740,7 @@ describe('topic suggestions', () => {
     );
     await act(async () => button('Continue')!.click());
     await act(async () => {});
-    expect(text()).toContain('Choose topics to monitor');
+    expect(text()).toContain('Find the topics your customers ask AI about');
     expect(text()).toContain('Researching topics for your brand...');
     await answer();
     expect(createBrand).toHaveBeenCalledOnce();
@@ -764,7 +768,7 @@ describe('topic suggestions', () => {
     await act(async () => button('Continue')!.click());
     await act(async () => button('Continue')!.click());
     await act(async () => {});
-    expect(text()).toContain('Choose topics to monitor');
+    expect(text()).toContain('Find the topics your customers ask AI about');
 
     await act(async () => button('Back')!.click());
     expect(text()).toContain('Select your target market');
@@ -786,7 +790,7 @@ describe('topic suggestions', () => {
   it('are not fetched on coming back with topics saved', async () => {
     await render();
     await act(async () => {});
-    expect(text()).toContain('Choose topics to monitor');
+    expect(text()).toContain('Find the topics your customers ask AI about');
     expect(setup.suggestTopics).not.toHaveBeenCalled();
     expect(topicRows()).toEqual(['Coffee']);
   });
@@ -1549,7 +1553,7 @@ describe('the plan step', () => {
         isEcommerce: false,
       });
       await render();
-      expect(text()).toContain('Add your competitors');
+      expect(text()).toContain('Who do you want to beat in AI answers?');
       expect(button('Continue with 1 competitor')).toBeDefined();
       expect(text()).not.toContain('How do you want to start?');
     });
@@ -1639,7 +1643,7 @@ describe('setup after purchase', () => {
     act(() => root.unmount());
     root = createRoot(container);
     await render();
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     footer = container.querySelector('[data-slot="setup-footer"]')!;
     expect(buttons(footer)).toEqual(['Back', 'Start tracking with 1 competitor']);
   });
@@ -1689,12 +1693,12 @@ describe('setup after purchase', () => {
     expectSameCard('Select your target market');
     await act(async () => button('Continue')!.click());
     await act(async () => {});
-    expectSameCard('Choose topics to monitor');
+    expectSameCard('Find the topics your customers ask AI about');
     await act(async () => button(TOPICS_NEXT)!.click());
-    expectSameCard('Choose your prompts');
+    expectSameCard('What do your customers ask AI?');
     await act(async () => button(PROMPTS_NEXT)!.click());
     await act(async () => {});
-    expectSameCard('Add your competitors');
+    expectSameCard('Who do you want to beat in AI answers?');
   });
 
   it('opens at the website step, never the plan step, with five steps', async () => {
@@ -1741,9 +1745,9 @@ describe('setup after purchase', () => {
     await act(async () => {});
     // Onboarding stays as it is: left half-way, setup resumes from the brand's own data.
     expect(db.log).toEqual(['createBrand']);
-    expect(text()).toContain('Choose topics to monitor');
+    expect(text()).toContain('Find the topics your customers ask AI about');
     await act(async () => button(TOPICS_NEXT)!.click());
-    expect(text()).toContain('Choose your prompts');
+    expect(text()).toContain('What do your customers ask AI?');
     // No free trial meter above the list (owner, 12 Dec 2026): the bar counts
     // the prompt against the trial's room.
     expect(container.querySelector('[data-slot="prompt-meter"]')).toBeNull();
@@ -1756,9 +1760,9 @@ describe('setup after purchase', () => {
     expect(vi.mocked(savePromptSet).mock.calls[0][0].prompts[0].platforms.length).toBeGreaterThan(
       2,
     );
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     expect(text()).toContain(
-      "We'll track how often competitors appear alongside your brand in AI answers. You can also add competitors manually here.",
+      "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
     );
     expect(stepDots()).toHaveLength(5);
     expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
@@ -1869,7 +1873,7 @@ describe('setup after purchase', () => {
     const push = vi.spyOn(stable.router, 'push');
     await render();
     expect(push).not.toHaveBeenCalled();
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     expect(stepDots()).toHaveLength(5);
     expect(track).toHaveBeenCalledWith('onboarding_step_viewed', {
       step: 5,
@@ -1890,7 +1894,7 @@ describe('setup after purchase', () => {
     db.orgBrandCount = 1;
     db.promptSets = [{ id: 's1' }];
     await render();
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     vi.stubGlobal('location', { href: '' });
     await act(async () => button('Start tracking with 1 competitor')!.click());
     expect(finishSetup).toHaveBeenCalledWith('b1');
@@ -1902,7 +1906,7 @@ describe('setup after purchase', () => {
     db.ownBrand = true;
     db.promptSets = [{ id: 's1' }];
     await render();
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     expect(stepDots()).toHaveLength(5);
   });
 
@@ -1933,7 +1937,7 @@ describe('setup after purchase', () => {
       const push = vi.spyOn(stable.router, 'push');
       await render();
       expect(push).toHaveBeenCalledWith('/dashboard');
-      expect(text()).not.toContain('Add your competitors');
+      expect(text()).not.toContain('Who do you want to beat in AI answers?');
     });
 
     it('writes nothing at Finish: Billing opens for its admin, saying why', async () => {
@@ -1941,7 +1945,7 @@ describe('setup after purchase', () => {
       db.orgBrandCount = 1;
       db.promptSets = [{ id: 's1' }];
       await render();
-      expect(text()).toContain('Add your competitors');
+      expect(text()).toContain('Who do you want to beat in AI answers?');
       lapse();
       vi.stubGlobal('location', { href: '' });
       await act(async () => button('Start tracking with 1 competitor')!.click());
@@ -1972,7 +1976,7 @@ describe('setup after purchase', () => {
       db.ownBrand = true;
       db.orgBrandCount = 1;
       await render();
-      expect(text()).toContain('Choose topics to monitor');
+      expect(text()).toContain('Find the topics your customers ask AI about');
       lapse();
       vi.stubGlobal('location', { href: '' });
       await act(async () => button(TOPICS_NEXT)!.click());
@@ -2024,7 +2028,7 @@ describe('setup after purchase', () => {
     await render();
     await act(async () => button('Start tracking with 1 competitor')!.click());
     expect(toast.error).toHaveBeenCalledWith("We couldn't finish setup. Please try again.");
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     expect(button('Start tracking with 1 competitor')!.disabled).toBe(false);
     expect(db.log).toEqual([]);
 
@@ -2039,7 +2043,7 @@ describe('setup after purchase', () => {
     db.ownBrand = true;
     db.promptSets = [{ id: 's1' }];
     await render();
-    expect(text()).toContain('Add your competitors');
+    expect(text()).toContain('Who do you want to beat in AI answers?');
     expect(container.querySelector('[data-slot="tracking-starts"]')?.textContent).toBe(
       'Your plan is active. Tracking starts as soon as you finish, and the first answers arrive within minutes.',
     );
@@ -2085,7 +2089,7 @@ describe('setup after purchase', () => {
       db.ownBrand = true;
       db.promptSets = [{ id: 's1' }];
       await render();
-      expect(text()).toContain('Add your competitors');
+      expect(text()).toContain('Who do you want to beat in AI answers?');
       expect(link()?.textContent).toBe('Manage your plan');
     });
 
@@ -2152,7 +2156,7 @@ describe('setup after purchase', () => {
 
     it('lands on the dashboard with the run at Finish, the last of five steps', async () => {
       await render();
-      expect(text()).toContain('Add your competitors');
+      expect(text()).toContain('Who do you want to beat in AI answers?');
       expect(stepDots()).toHaveLength(5);
       expect(stepDots().findIndex((li) => li.getAttribute('aria-current') === 'step')).toBe(4);
       vi.stubGlobal('location', { href: '' });
@@ -2185,7 +2189,7 @@ describe('setup after purchase', () => {
       const push = vi.spyOn(stable.router, 'push');
       await render();
       expect(push).toHaveBeenCalledWith('/dashboard');
-      expect(text()).not.toContain('Add your competitors');
+      expect(text()).not.toContain('Who do you want to beat in AI answers?');
       expect(container.querySelector('pre')).toBeNull();
     });
 

@@ -1897,6 +1897,8 @@ export default function OnboardingPage() {
                   ]}
                 />
               </h1>
+              {/* What topics are for, and what comes next (owner, 14 Dec 2026). */}
+              <p className="mt-1 text-sm text-muted-foreground">{tSetup('setup.topicsIntro')}</p>
               <div className="flex items-center gap-2 mt-3">
                 <span className="text-sm text-muted-foreground">
                   {tNewBrand('step3.selectUpTo')}
