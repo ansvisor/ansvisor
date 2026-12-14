@@ -10,8 +10,9 @@
  *
  * Routing now goes through resolveModel(), so SENTIMENT_MODEL accepts any
  * configured provider: "anthropic/claude-haiku-4-5", "google/gemini-3-flash",
- * "openrouter/…". The default is DEFAULT_SENTIMENT_MODEL, and a
- * SENTIMENT_MODEL that fails falls back to it (sentimentChatModels).
+ * "openrouter/…". Unset, it is Claude Haiku on a server with an Anthropic key
+ * (SENTIMENT_CLAUDE), else DEFAULT_SENTIMENT_MODEL; a model that fails falls
+ * back to the next of those (sentimentChatModels).
  *
  * With a decision provider configured (DECIDER_PROVIDER, decider.js) and no
  * SENTIMENT_MODEL, a decision model answers instead (#987): sentiment is a
@@ -29,6 +30,7 @@ import { decide, deciderProvider, isDeciderConfigured } from './decider.js';
 import { brandMentionRanges } from './response-parser.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { logger } from './logger.js';
+import { objectOptions } from './structured-output.js';
 
 /**
  * The chat model when SENTIMENT_MODEL is unset, and the one a failing
@@ -38,6 +40,21 @@ import { logger } from './logger.js';
  * analysis failed and every answer naming a brand was saved neutral.
  */
 export const DEFAULT_SENTIMENT_MODEL = 'google/gemini-3-flash-preview';
+
+/**
+ * The chat model when SENTIMENT_MODEL is unset on a server with an Anthropic
+ * key: Claude Haiku 5.5, the Content Editor's reading model (content-brief.js),
+ * which gives the same three-way verdict for far less per analysis than
+ * Gemini 3 Flash. A server without the key runs DEFAULT_SENTIMENT_MODEL.
+ */
+export const SENTIMENT_CLAUDE = 'anthropic/claude-haiku-5-5';
+
+/**
+ * The most a Claude analysis may answer with (structured-output.js): Claude
+ * 5.5 thinks by default and its thinking counts toward it; the verdict itself
+ * is a few dozen tokens.
+ */
+const CLAUDE_MAX_TOKENS = 8_000;
 
 /** Providers whose models OpenRouter serves under the same names. */
 const SAME_NAMES_ON_OPENROUTER = ['openai', 'google'];
@@ -176,24 +193,39 @@ function reachable(model, available) {
   return model;
 }
 
-/**
- * The chat model, as "provider/model": SENTIMENT_MODEL, or the default, as
- * this server can reach it (reachable): a server keeping its analysis keys on
- * OpenRouter failed every answer here once the decision model failed too.
- */
-export function sentimentChatModel(available = getAvailableProviders()) {
-  return reachable(process.env.SENTIMENT_MODEL || DEFAULT_SENTIMENT_MODEL, available);
+/** The model an analysis runs without SENTIMENT_MODEL: Claude Haiku with an Anthropic key. */
+function unpinnedModel(available) {
+  return available.includes('anthropic')
+    ? SENTIMENT_CLAUDE
+    : reachable(DEFAULT_SENTIMENT_MODEL, available);
 }
 
 /**
- * The chat models an analysis tries, in turn: sentimentChatModel, then the
- * default when SENTIMENT_MODEL names another one. A SENTIMENT_MODEL pinned to
- * a model its provider has since retired (as openai/gpt-5-mini was in Dec
- * 2026) no longer fails every answer while someone finds the setting.
+ * The chat model, as "provider/model": SENTIMENT_MODEL, else Claude Haiku on a
+ * server with an Anthropic key, else the default, as this server can reach it
+ * (reachable): a server keeping its analysis keys on OpenRouter failed every
+ * answer here once the decision model failed too.
+ */
+export function sentimentChatModel(available = getAvailableProviders()) {
+  return process.env.SENTIMENT_MODEL
+    ? reachable(process.env.SENTIMENT_MODEL, available)
+    : unpinnedModel(available);
+}
+
+/**
+ * The chat models an analysis tries, in turn: sentimentChatModel, then Claude
+ * Haiku (with an Anthropic key), then DEFAULT_SENTIMENT_MODEL. A
+ * SENTIMENT_MODEL pinned to a model its provider has since retired (as
+ * openai/gpt-5-mini was in Dec 2026) no longer fails every answer while
+ * someone finds the setting, and a Claude outage falls back to Gemini.
  */
 export function sentimentChatModels(available = getAvailableProviders()) {
   return [
-    ...new Set([sentimentChatModel(available), reachable(DEFAULT_SENTIMENT_MODEL, available)]),
+    ...new Set([
+      sentimentChatModel(available),
+      unpinnedModel(available),
+      reachable(DEFAULT_SENTIMENT_MODEL, available),
+    ]),
   ];
 }
 
@@ -262,9 +294,11 @@ async function sentimentByChatModel(responseText, brand, modelName) {
   const model = resolveModel(modelName);
   const providerOptions = sentimentProviderOptions(modelName);
 
+  // Claude takes the schema as its structured output and a token limit; any
+  // other model gets the schema as it is (structured-output.js).
   const { object } = await generateObject({
     model,
-    schema: sentimentSchema,
+    ...objectOptions(modelName, sentimentSchema, { maxOutputTokens: CLAUDE_MAX_TOKENS }),
     system: SENTIMENT_SYSTEM_PROMPT,
     prompt: `Brand: ${brandLabel(brand)}\n\nAI Response:\n${brandExcerpt(responseText, brand, MAX_RESPONSE_CHARS)}`,
     ...(providerOptions ? { providerOptions } : {}),
