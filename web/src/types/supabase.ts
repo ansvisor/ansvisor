@@ -1299,6 +1299,7 @@ export type Database = {
           organization_id: string
           owner_id: string | null
           region: string | null
+          sentiment_enabled: boolean
           shopping_mode_enabled: boolean
           site_type: string | null
           site_type_detected_at: string | null
@@ -1353,6 +1354,7 @@ export type Database = {
           organization_id: string
           owner_id?: string | null
           region?: string | null
+          sentiment_enabled?: boolean
           shopping_mode_enabled?: boolean
           site_type?: string | null
           site_type_detected_at?: string | null
@@ -1407,6 +1409,7 @@ export type Database = {
           organization_id?: string
           owner_id?: string | null
           region?: string | null
+          sentiment_enabled?: boolean
           shopping_mode_enabled?: boolean
           site_type?: string | null
           site_type_detected_at?: string | null

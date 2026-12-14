@@ -60,6 +60,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { formatRegionDisplay } from '@/lib/region';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 const CITED_IN_PAGE_SIZE = 10;
 const DATE_PRESET_VALUES: CitationsDatePreset[] = ['24h', '7d', '30d', '90d', 'all', 'custom'];
@@ -188,6 +189,8 @@ export default function CitationUrlDetailPage() {
   // filters; the panel adds its address (?u=), which it holds open, from the URL.
   const tChatPanel = useTranslations('chatPanel');
   const t = useTranslations('citations.url');
+  // No sentiment column when staff turned the brand's sentiment off (00622).
+  const sentimentShown = useSentimentShown();
   useChatPageContext(
     brand && targetUrl
       ? {
@@ -455,7 +458,9 @@ export default function CitationUrlDetailPage() {
                     <TableHead className="ps-6 text-xs">{t('columns.date')}</TableHead>
                     <TableHead className="text-xs">{t('columns.platform')}</TableHead>
                     <TableHead className="text-xs">{t('columns.prompt')}</TableHead>
-                    <TableHead className="text-xs">{t('columns.sentiment')}</TableHead>
+                    {sentimentShown && (
+                      <TableHead className="text-xs">{t('columns.sentiment')}</TableHead>
+                    )}
                     <TableHead className="text-xs">{t('columns.brandMentioned')}</TableHead>
                     <TableHead className="pe-6 text-xs">{t('columns.position')}</TableHead>
                   </TableRow>
@@ -478,9 +483,11 @@ export default function CitationUrlDetailPage() {
                           {o.promptText}
                         </Link>
                       </TableCell>
-                      <TableCell>
-                        <SentimentBadge sentiment={o.sentiment} />
-                      </TableCell>
+                      {sentimentShown && (
+                        <TableCell>
+                          <SentimentBadge sentiment={o.sentiment} />
+                        </TableCell>
+                      )}
                       <TableCell>
                         {o.brandMentioned ? (
                           <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />

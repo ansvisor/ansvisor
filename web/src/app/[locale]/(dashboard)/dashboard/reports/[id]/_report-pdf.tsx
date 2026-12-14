@@ -341,11 +341,16 @@ export function ReportPdfDocument({
               ? payload.insights.totalCitations
               : undefined,
         },
-        {
-          label: 'Positive Sentiment',
-          value: `${payload.insights.positiveSentimentPct}%`,
-          change: payload.insights.sentimentChange,
-        },
+        // Not when staff had turned the brand's sentiment off (00622).
+        ...(payload.sentimentOff
+          ? []
+          : [
+              {
+                label: 'Positive Sentiment',
+                value: `${payload.insights.positiveSentimentPct}%`,
+                change: payload.insights.sentimentChange,
+              },
+            ]),
       ]
     : [];
   // Reports generated before #492 stored competitor entries without these

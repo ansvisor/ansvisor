@@ -88,6 +88,7 @@ import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 
 // ─── Date range (kept in sync with the insights page filter bar) ─────────────
 
@@ -212,6 +213,8 @@ function formatTimestamp(iso: string, locale = 'en-US'): string {
 
 function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'negative' }) {
   const t = useTranslations('prompts.detail');
+  // None when staff turned the brand's sentiment off (00622).
+  if (!useSentimentShown()) return null;
   return (
     <Badge
       variant="outline"

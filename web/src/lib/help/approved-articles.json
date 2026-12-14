@@ -5367,7 +5367,7 @@
         },
         {
           "heading": "When sentiment is off for a brand",
-          "text": "Ansvisor's team can turn sentiment analysis off for one brand while your other brands keep theirs, for example when a brand's answers are hard to judge. While it is off, this tab shows no sentiment for that brand: the summary line leaves out net sentiment, the **Net sentiment** card and the platform table's sentiment columns are gone, the trend draws mentions only, and **Answers** has no **Sentiment** column, filter or correction. **Copy summary** and **Export CSV** leave sentiment out too. On **Visibility**, the **Net sentiment** card is hidden. New answers for that brand are not analysed and count as neutral; answers analysed before keep their sentiment. To turn it off or back on, contact Ansvisor support."
+          "text": "Ansvisor's team can turn sentiment analysis off for one brand while your other brands keep theirs, for example when a brand's answers are hard to judge. New answers for that brand are then not analysed and count as neutral; answers analysed before keep their sentiment. The app shows no sentiment for that brand. On this tab, the summary line, cards, platform table, trend and **Answers** leave it out, and so do **Copy summary** and **Export CSV**. Elsewhere, Visibility's **Net sentiment** card, the Action Center's **Positive sentiment** KPI, the prompt, topic and cited page details, Competitors' head-to-head answers, and reports generated while it is off show none either. To turn it off or back on, contact Ansvisor support."
         },
         {
           "heading": "Copy summary and Export CSV",

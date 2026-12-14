@@ -463,6 +463,16 @@ describe('ReportDetailPage › KPIs and leaderboard (RP-01, RP-02)', () => {
     expect(container.textContent).not.toContain('2.3%');
   });
 
+  it('shows no Positive Sentiment when the brand’s sentiment was off (00622)', async () => {
+    getReport.mockResolvedValue({
+      ...report,
+      payload: { ...report.payload, insights, sentimentOff: true },
+    });
+    await render();
+    expect(container.textContent).toContain('Brand Citations');
+    expect(container.textContent).not.toContain('Positive Sentiment');
+  });
+
   it('names the leaderboard’s column for the score, and shows the score’s change', async () => {
     getReport.mockResolvedValue({
       ...report,

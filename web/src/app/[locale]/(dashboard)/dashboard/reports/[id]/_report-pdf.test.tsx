@@ -94,6 +94,25 @@ async function draw(branding: ReportBranding | null, drawn: Report = report) {
 }
 
 describe('ReportPdfDocument', () => {
+  it('draws no Positive Sentiment when the brand’s sentiment was off (00622)', async () => {
+    const insights = {
+      totalMentions: 120,
+      mentionsChange: null,
+      totalCitations: 40,
+      citationsChange: null,
+      positiveSentimentPct: 60,
+      sentimentChange: null,
+    };
+    const withInsights = (extra: object): Report => ({
+      ...report,
+      payload: { ...report.payload, insights, ...extra } as Report['payload'],
+    });
+    expect((await draw(null, withInsights({}))).textContent).toContain('Positive Sentiment');
+    const off = await draw(null, withInsights({ sentimentOff: true }));
+    expect(off.textContent).toContain('Brand Citations');
+    expect(off.textContent).not.toContain('Positive Sentiment');
+  });
+
   it('stays Ansvisor’s without a kit', async () => {
     const pdf = await draw(null);
     const doc = pdf.firstElementChild!;

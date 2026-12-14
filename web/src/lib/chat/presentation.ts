@@ -138,10 +138,13 @@ export function presentationSlides(report: PresentationReport): PresentationSlid
       label: 'Citations',
       value: String(p.insights.totalCitations) + changeText(p.insights.citationsChange),
     });
-    cells.push({
-      label: 'Positive sentiment',
-      value: pct(p.insights.positiveSentimentPct),
-    });
+    // None for a report made while staff had the brand's sentiment off (00622).
+    if (!p.sentimentOff) {
+      cells.push({
+        label: 'Positive sentiment',
+        value: pct(p.insights.positiveSentimentPct),
+      });
+    }
   }
   if (p.shareOfVoice) {
     cells.push({
