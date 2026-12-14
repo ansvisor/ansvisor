@@ -403,7 +403,7 @@ describe('no redirect loop, and Billing always opens', () => {
         profile: { organization_id: 'org1', onboarding_completed: onboarded, role: 'admin' },
       });
       expect((await visit('/dashboard')).at).toBe('onboarding');
-      expect(text()).toContain('Add your competitors');
+      expect(text()).toContain('Who do you want to beat in AI answers?');
       // Billing too, until setup is put off.
       expect((await visit(BILLING)).at).toBe('onboarding');
     },

@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "Set up your brand",
-      "brandIntro": "See how AI platforms talk about you. Add your first brand to get started.",
+      "brandIntro": "See how AI platforms talk about you. Start by typing your brand below.",
       "descriptionPlaceholder": "A brief description helps us generate better suggestions.",
       "customTopicPlaceholder": "Add custom topic...",
       "marketTitle": "Select your target market",
@@ -566,7 +566,10 @@
       "tip2Body": "The suggested topics come ticked: keep them, untick any that don't fit or add your own. You can change them later on the Prompts page.",
       "tip3Title": "Prompt suggestions come next",
       "tip3Body": "Next, Ansvisor suggests five prompts for each topic and ticks some for you.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More suggestions wait on the Prompts page.",
-      "competitorsIntro": "We'll track how often competitors appear alongside your brand in AI answers. You can also add competitors manually here.",
+      "competitorsIntro": "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
+      "topicsIntro": "Pick the themes potential customers ask AI about. Next, we'll gather the questions they ask under each one.",
+      "competitorsFoundEarly": "Found while you set up your topics: {count, plural, one {# rival} other {# rivals}} in your market ({country}).",
+      "addCompetitorToContinue": "Add a competitor to continue",
       "noPrompts": "No prompts generated yet.",
       "topicSuggestFailed": "Couldn't fetch topic suggestions right now — add your own above.",
       "promptSuggestFailed": "Couldn't generate prompt suggestions right now — add your own to each topic below to continue.",
@@ -604,8 +607,8 @@
       "stagesLine": "Each topic's prompts cover the three steps before people buy:",
       "removeTopic": "Remove topic",
       "newPromptPlaceholder": "Enter new prompt...",
-      "title": "Choose your prompts",
-      "intro": "Tick the questions to track. Ansvisor asks them on the AI platforms every day.",
+      "title": "What do your customers ask AI?",
+      "intro": "Tick the questions potential customers ask AI before they buy. Ansvisor asks them every day and shows where you appear, so you can grow your visibility, traffic and revenue.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
       "continue": "Continue with {count, plural, one {# prompt} other {# prompts}}",
       "topicCount": "{picked} of {total} ticked",
@@ -625,17 +628,6 @@
     "finishFailed": "We couldn't finish setup. Please try again.",
     "planLapsed": "Your plan isn't active any more, so setup is paused. Choose a plan in Billing, then set up your brand.",
     "managePlan": "Manage your plan",
-    "trackingPlan": {
-      "title": "Your tracking plan",
-      "subtitle": "Builds as you go",
-      "promptsOf": "{count} of {cap}",
-      "next": "Next",
-      "upTo": "up to {cap}",
-      "ready": "Ready",
-      "firstAnswers": "First answers arrive within minutes of finishing.",
-      "platforms": "AI platforms",
-      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day."
-    },
     "steps": {
       "label": "Step {current} of {total}",
       "brand": "Brand",
@@ -644,6 +636,26 @@
       "prompts": "Prompts",
       "competitors": "Competitors",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Start here",
+      "describeBrand": "Describe your brand",
+      "optional": "(optional)",
+      "brandNeeded": "Add your brand name and website to continue",
+      "brandReady": "Ready: next, pick your market",
+      "topicsSelected": "<b>{count}</b> of {max} topics selected",
+      "topicsSaveFailed": "Couldn't save your topics. Please try again.",
+      "promptsTicked": "<b>{count}</b> of {cap} prompts ticked",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} ticked",
+      "askedDaily": "asked daily on {count, plural, one {# AI platform} other {# AI platforms}}",
+      "platformsLabel": "Where your prompts are asked",
+      "platformsTip": "Asked every day on {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {competitor} other {competitors}} selected",
+      "trackingLabel": "When tracking starts",
+      "addYourOwn": "Add your own",
+      "add": "Add",
+      "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
+      "firstAnswers": "First answers arrive within minutes of finishing."
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -23081,7 +23093,7 @@
       "continue": "Continue",
       "back": "Back",
       "step3": {
-        "title": "Choose topics to monitor",
+        "title": "Find the topics your customers ask AI about",
         "selectUpTo": "Select up to 10 topics",
         "suggestError": "Couldn't fetch topic suggestions right now — add your own above.",
         "customPlaceholder": "Add custom topic...",
@@ -23107,8 +23119,8 @@
         "saving": "Saving prompts..."
       },
       "step5": {
-        "title": "Add your competitors",
-        "subtitle": "We'll track how often competitors appear alongside your brand in AI responses.",
+        "title": "Who do you want to beat in AI answers?",
+        "subtitle": "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
         "manualPrompt": "Know your competitors? Add them here.",
         "namePlaceholder": "Company name",
         "domainPlaceholder": "domain.com",
@@ -24004,7 +24016,7 @@
   "staffAccounts": {
     "badge": "Staff",
     "title": "Accounts",
-    "description": "Find an account to see its plan and link it to its subscription in Stripe.",
+    "description": "Find an account to see its plan, what it used and cost us lately, and link it to its subscription in Stripe.",
     "sentimentLink": "Sentiment",
     "searchLabel": "Search accounts",
     "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
@@ -24012,12 +24024,21 @@
     "searchFirst": "Search by account name, a member’s e-mail, the account ID or the Stripe customer.",
     "noResults": "No account matches “{query}”.",
     "limitNote": "At most {count} results.",
+    "views": {
+      "label": "Accounts to show",
+      "search": "Search",
+      "handMade": "Hand-made Enterprise"
+    },
+    "handMadeIntro": "Enterprise accounts set up by hand, without a contract plan, like the trials we opened for people to try the product. The most costly in the last {days} days first.",
+    "handMadeEmpty": "No account is on an Enterprise plan set up by hand.",
     "columns": {
       "account": "Account",
-      "owner": "Owner",
       "plan": "Plan",
       "status": "Status",
       "brands": "Brands",
+      "answers": "AI answers",
+      "aiUses": "AI uses",
+      "estCost": "Est. cost",
       "stripeCustomer": "Stripe customer",
       "agencyPlans": "Agency plans"
     },
@@ -24126,6 +24147,39 @@
       "no_card_trial": "This customer’s subscription is a free trial without a card, which Stripe cancels when it ends. Set up the contract’s subscription in Stripe first.",
       "non_standard_price": "Change the subscription in Stripe to a Starter or Growth price first.",
       "failed": "Couldn’t save that: {error}"
+    },
+    "usage": {
+      "title": "Usage · last {days} days",
+      "info": "Counted from what the account already did: nothing runs to count it.",
+      "figures": {
+        "answers": "AI answers collected",
+        "aiUses": "AI uses",
+        "contentDrafts": "Content drafts",
+        "opportunities": "Content opportunities",
+        "siteAudits": "Site audits",
+        "estCost": "Est. cost to us"
+      },
+      "estCostInfo": "AI answers × the answer rate set on the server, plus the AI spend we record. A call on the customer’s own key costs us nothing. An estimate.",
+      "note": "Usage in the last {days} days. Est. cost: AI answers × the server’s answer rate, plus the AI spend we record.",
+      "noRate": "No answer rate is set on the server (STAFF_ANSWER_COST_USD), so there’s no estimate.",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "Brands",
+      "subtitle": "Usage in the last {days} days",
+      "empty": "No brands yet.",
+      "columns": {
+        "brand": "Brand",
+        "status": "Status",
+        "answers": "AI answers",
+        "aiUses": "AI uses",
+        "content": "Content drafts",
+        "siteAudits": "Site audits",
+        "estCost": "Est. cost"
+      },
+      "running": "Running",
+      "paused": "Paused by the customer",
+      "notTied": "Not tied to a brand (Chat, briefs)"
     },
     "log": {
       "title": "Staff changes",

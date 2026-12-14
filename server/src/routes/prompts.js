@@ -544,12 +544,13 @@ IMPORTANT: All prompts MUST be written in ${langName}.`;
 
 /**
  * POST /api/prompts/suggest
- * Body: { brandName, industry, description?, model? }
+ * Body: { brandName, industry, description?, language? }. Any `model` is ignored:
+ * this call isn't on the workspace's AI budget, so the server picks the model.
  * Returns: { prompts: [{ text, category }] }
  */
 router.post('/suggest', requireFeature('prompt_suggestions'), async (req, res) => {
   try {
-    const { brandName, industry, description, model, language } = req.body;
+    const { brandName, industry, description, language } = req.body;
     const langName = getLanguageName(language);
 
     if (!brandName) {
@@ -565,7 +566,7 @@ Language: ${langName} — write ALL prompts in this language.
 Based on this brand's industry and context, generate 10 short, generic search prompts (each 30-100 characters, aim for 40-80) that potential customers would type into AI search engines. These prompts should be queries where this brand COULD naturally appear in AI responses — but the prompts themselves must NOT contain any brand names.`;
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
-    const aiModel = resolveModel(model || promptModel);
+    const aiModel = resolveModel(promptModel);
 
     // #379 — bounded retry so one transient failure or schema miss doesn't
     // drop the whole suggestion step.

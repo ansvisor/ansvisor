@@ -10,6 +10,9 @@ import express from 'express';
  * analyst or an agency partner is refused before anything is generated,
  * queued or sent. Writing in the
  * Content Editor and running a Site Audit stay open (their own routes).
+ *
+ * None of these takes a model from the request (2026-12-14): the ones off the
+ * workspace's AI budget would let a caller pick any configured model.
  */
 
 let role;
@@ -17,6 +20,7 @@ let server;
 let baseUrl;
 const generateObject = vi.fn();
 const createJob = vi.fn();
+const resolveModel = vi.fn();
 const assertBrandAccess = vi.fn();
 const assertOpportunityAccess = vi.fn();
 const assertPromptAccess = vi.fn();
@@ -75,7 +79,7 @@ async function startApp() {
     assertPromptAccess,
   }));
   vi.doMock('ai', () => ({ generateObject, NoObjectGeneratedError: class extends Error {} }));
-  vi.doMock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn() }));
+  vi.doMock('../lib/ai-provider.js', () => ({ resolveModel }));
   vi.doMock('../lib/job-manager.js', () => ({ createJob, getJob: vi.fn() }));
   vi.doMock('../lib/job-runner.js', () => ({ runContentJob: vi.fn() }));
   vi.doMock('../lib/gsc-suggestions.js', () => ({ getGscSuggestionCandidates: vi.fn() }));
@@ -251,6 +255,30 @@ describe('the costly AI routes', () => {
       expect(res.status, path).not.toBe(403);
       expect(JSON.stringify(await res.json().catch(() => null)), path).not.toContain(message);
     }
+  });
+});
+
+describe('a model named in the request', () => {
+  const asked = 'openai/gpt-5';
+
+  it('is ignored by /prompts/suggest, which runs the server model', async () => {
+    role = 'manager';
+    await post('/prompts/suggest', { ...setup, model: asked });
+    expect(resolveModel).toHaveBeenCalled();
+    expect(resolveModel.mock.calls.flat()).not.toContain(asked);
+  });
+
+  it('is not queued by /content/generate', async () => {
+    role = 'manager';
+    await post('/content/generate', { brandId: 'b1', model: asked });
+    expect(createJob).toHaveBeenCalledTimes(1);
+    expect(createJob.mock.calls[0][0].data).toEqual({ brandId: 'b1', model: null });
+  });
+
+  it('is ignored by /content/:id/brief', async () => {
+    role = 'manager';
+    await post('/content/o1/brief', { model: asked });
+    expect(resolveModel.mock.calls.flat()).not.toContain(asked);
   });
 });
 

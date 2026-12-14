@@ -21,7 +21,8 @@ export function OnboardingFrame({
   /**
    * Sized to the step's own content column, so no step floats in empty card.
    * 'wide' is setup's steps 1-5: one size on each, height too, so the card
-   * doesn't jump from step to step (owner, 12 Dec 2026).
+   * doesn't jump from step to step (owner, 12 Dec 2026); a longer step
+   * scrolls inside it.
    */
   width: 'narrow' | 'medium' | 'wide';
   children: React.ReactNode;
@@ -49,10 +50,11 @@ export function OnboardingFrame({
           className={cn(
             // The outline is stronger in dark, where the default one is lost on the backdrop.
             'm-auto flex w-full flex-col bg-background md:rounded-2xl md:border md:shadow-2xl dark:border-white/20',
-            // About the Topics step's height, kept inside the screen (6rem: the
-            // padding above and below): a shorter step grows (flex-1) to it,
-            // its footer on the card's bottom; a longer one grows the card.
-            width === 'wide' && 'md:max-w-5xl md:min-h-[min(46rem,calc(100svh-6rem))]',
+            // One height on every step, kept inside the screen (6rem: the
+            // padding above and below). The step scrolls inside it (SetupStep),
+            // so its bar and main button always show (owner, 14 Dec 2026).
+            width === 'wide' &&
+              'md:h-[min(46rem,calc(100svh-6rem))] md:max-w-5xl md:overflow-hidden',
             width === 'medium' && 'md:max-w-3xl',
             width === 'narrow' && 'md:max-w-xl',
           )}
