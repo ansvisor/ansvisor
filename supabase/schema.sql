@@ -83412,3 +83412,265 @@ grant execute on function public.staff_account_usage(uuid[], timestamptz) to ser
 comment on function public.staff_account_usage(uuid[], timestamptz) is
   'What each workspace and its brands used since a time (AI answers, metered AI calls and their cost to us, content drafts, opportunities, site audits), for Ansvisor staff''s Accounts page. A row with no brand holds what is not tied to one. Service role only (00623).';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00624_brand_staff_stop.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Stopped by Ansvisor, per brand: staff stop a brand from the staff Accounts
+-- page, so nothing that costs runs for it, and only staff start it again.
+--
+-- 1. `brands.staff_stopped_at` — when staff stopped the brand; null while it
+--    isn't. A nullable column with no default is added without rewriting the
+--    table.
+--
+-- 2. Stopping also pauses the brand (`is_active = false`, the customer's own
+--    pause, 00020): the daily tracking and every background job already skip
+--    a paused brand, and the on-demand tracking refuses it. A check keeps it
+--    paused while it is stopped, so no write (the brand's Resume, an API
+--    call, a bulk change) can start it again; staff clear the column and
+--    resume it in one update. Added NOT VALID, then validated: brands is a
+--    small table, and no brand is stopped yet.
+--
+-- 3. Only the server sets the column. guard_brand_server_columns (00622)
+--    refuses `sentiment_enabled` from an end user's JWT; it now refuses
+--    `staff_stopped_at` too, on insert and update. The staff page writes
+--    with the service role, which bypasses row-level security.
+--
+-- 4. The staff's log (staff_account_changes, 00618) takes the two new
+--    actions, 'brand_stopped' and 'brand_started', as 00622 added its own.
+--
+-- Schema only (CLAUDE.md rule 2): no backfill; every brand stays as it is.
+
+-- ── 1. brands.staff_stopped_at ────────────────────────────────────────────
+ALTER TABLE public.brands
+  ADD COLUMN IF NOT EXISTS staff_stopped_at timestamptz;
+
+COMMENT ON COLUMN public.brands.staff_stopped_at IS
+  'When Ansvisor staff stopped the brand (nothing that costs runs for it, and it stays paused); null while it is not. Set by Ansvisor staff only (00624).';
+
+-- ── 2. A stopped brand stays paused ───────────────────────────────────────
+ALTER TABLE public.brands
+  DROP CONSTRAINT IF EXISTS brands_staff_stopped_paused;
+
+ALTER TABLE public.brands
+  ADD CONSTRAINT brands_staff_stopped_paused
+  CHECK (staff_stopped_at IS NULL OR is_active = false) NOT VALID;
+
+ALTER TABLE public.brands
+  VALIDATE CONSTRAINT brands_staff_stopped_paused;
+
+-- ── 3. Guard: server-side only ────────────────────────────────────────────
+CREATE OR REPLACE FUNCTION public.guard_brand_server_columns()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+  -- A role that bypasses row-level security is server-side (the service
+  -- role key, migrations, psql); everything else carries an end user's JWT.
+  IF (SELECT rolbypassrls FROM pg_catalog.pg_roles WHERE rolname = current_user) THEN
+    RETURN NEW;
+  END IF;
+
+  IF (TG_OP = 'INSERT' AND (NEW.sentiment_enabled IS DISTINCT FROM true
+                            OR NEW.staff_stopped_at IS NOT NULL))
+     OR (TG_OP = 'UPDATE' AND (NEW.sentiment_enabled IS DISTINCT FROM OLD.sentiment_enabled
+                               OR NEW.staff_stopped_at IS DISTINCT FROM OLD.staff_stopped_at))
+  THEN
+    RAISE EXCEPTION 'brand column is managed server-side and cannot be set from the client'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+-- ── 4. The staff's log ────────────────────────────────────────────────────
+ALTER TABLE public.staff_account_changes
+  DROP CONSTRAINT IF EXISTS staff_account_changes_action_check;
+
+ALTER TABLE public.staff_account_changes
+  ADD CONSTRAINT staff_account_changes_action_check
+  CHECK (action IN (
+    'contract_plan_assigned',
+    'contract_plan_changed',
+    'contract_plan_removed',
+    'agency_plans_turned_on',
+    'agency_plans_turned_off',
+    'brand_sentiment_turned_off',
+    'brand_sentiment_turned_on',
+    'brand_stopped',
+    'brand_started'
+  )) NOT VALID;
+
+ALTER TABLE public.staff_account_changes
+  VALIDATE CONSTRAINT staff_account_changes_action_check;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00625_account_staff_stop.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Stopped by Ansvisor, per account: staff stop a whole workspace from the
+-- staff Accounts page, so nothing that costs runs for it, and start it
+-- again. For an account no Stripe subscription runs for (an Enterprise set
+-- up by hand): one Stripe bills is stopped in Stripe instead.
+--
+-- 1. Stopping sets the workspace's subscription_status to 'canceled', the
+--    read-only workspace every check already knows (isSubscriptionActive):
+--    no tracking, AI, agent or paid nightly work, its data still readable,
+--    and its people are offered a plan. Two columns say staff did it, and
+--    what it was before:
+--    - `organizations.staff_stopped_at` — when staff stopped it; null
+--      while they haven't.
+--    - `organizations.staff_stopped_status` — its subscription_status
+--      before ('active' or 'trialing'), which starting again puts back.
+--    Nullable columns with no default are added without rewriting the
+--    table.
+--
+-- 2. A check keeps the two set together, and the status one of the two a
+--    stop is taken from. Added NOT VALID, then validated: organizations is
+--    a small table, and no account is stopped yet.
+--
+-- 3. Only the server sets the columns. guard_organization_server_columns
+--    (00618) refuses them from an end user's JWT too, on insert and update.
+--    The staff page writes with the service role, which bypasses row-level
+--    security.
+--
+-- 4. The staff's log (staff_account_changes, 00618) takes the two new
+--    actions, 'account_stopped' and 'account_started', as 00624 added its
+--    own.
+--
+-- Schema only (CLAUDE.md rule 2): no backfill; every account stays as it is.
+
+-- ── 1. organizations.staff_stopped_at, staff_stopped_status ───────────────
+ALTER TABLE public.organizations
+  ADD COLUMN IF NOT EXISTS staff_stopped_at timestamptz,
+  ADD COLUMN IF NOT EXISTS staff_stopped_status text;
+
+COMMENT ON COLUMN public.organizations.staff_stopped_at IS
+  'When Ansvisor staff stopped the account (its subscription_status set to canceled: read-only, nothing that costs runs); null while it is not. Set by Ansvisor staff only (00625).';
+
+COMMENT ON COLUMN public.organizations.staff_stopped_status IS
+  'The subscription_status the account had when Ansvisor staff stopped it, put back when they start it again; null while it is not stopped (00625).';
+
+-- ── 2. Set together, from a running status ────────────────────────────────
+ALTER TABLE public.organizations
+  DROP CONSTRAINT IF EXISTS organizations_staff_stopped_check;
+
+ALTER TABLE public.organizations
+  ADD CONSTRAINT organizations_staff_stopped_check
+  CHECK (
+    (staff_stopped_at IS NULL AND staff_stopped_status IS NULL)
+    -- IS NOT NULL first: a NULL status would make IN unknown, which a check lets through.
+    OR (staff_stopped_at IS NOT NULL
+        AND staff_stopped_status IS NOT NULL
+        AND staff_stopped_status IN ('active', 'trialing'))
+  ) NOT VALID;
+
+ALTER TABLE public.organizations
+  VALIDATE CONSTRAINT organizations_staff_stopped_check;
+
+-- ── 3. Guard: server-side only ────────────────────────────────────────────
+create or replace function public.guard_organization_server_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.plan is distinct from 'free'
+       or new.plan_overrides is not null
+       or new.subscription_status is distinct from 'incomplete'
+       or new.subscription_ends_at is not null
+       or new.stripe_customer_id is not null
+       or new.stripe_subscription_id is not null
+       or new.anthropic_api_key_encrypted is not null
+       or new.anthropic_api_key_last4 is not null
+       or new.anthropic_api_key_set_at is not null
+       or new.anthropic_api_key_set_by is not null
+       or new.legacy_key_grandfathered is distinct from false
+       or new.legacy_key_until is not null
+       or new.agency_plans is distinct from false
+       or new.contract_plan is not null
+       or new.staff_stopped_at is not null
+       or new.staff_stopped_status is not null
+    then
+      raise exception 'organization column is managed server-side and cannot be set from the client'
+        using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  if new.plan is distinct from old.plan
+     or new.plan_overrides is distinct from old.plan_overrides
+     or new.subscription_status is distinct from old.subscription_status
+     or new.subscription_ends_at is distinct from old.subscription_ends_at
+     or new.stripe_customer_id is distinct from old.stripe_customer_id
+     or new.stripe_subscription_id is distinct from old.stripe_subscription_id
+     or new.anthropic_api_key_encrypted is distinct from old.anthropic_api_key_encrypted
+     or new.anthropic_api_key_last4 is distinct from old.anthropic_api_key_last4
+     or new.anthropic_api_key_set_at is distinct from old.anthropic_api_key_set_at
+     or new.anthropic_api_key_set_by is distinct from old.anthropic_api_key_set_by
+     or new.legacy_key_grandfathered is distinct from old.legacy_key_grandfathered
+     or new.legacy_key_until is distinct from old.legacy_key_until
+     or new.agency_plans is distinct from old.agency_plans
+     or new.contract_plan is distinct from old.contract_plan
+     or new.staff_stopped_at is distinct from old.staff_stopped_at
+     or new.staff_stopped_status is distinct from old.staff_stopped_status
+  then
+    raise exception 'organization column is managed server-side and cannot be set from the client'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- ── 4. The staff's log ────────────────────────────────────────────────────
+ALTER TABLE public.staff_account_changes
+  DROP CONSTRAINT IF EXISTS staff_account_changes_action_check;
+
+ALTER TABLE public.staff_account_changes
+  ADD CONSTRAINT staff_account_changes_action_check
+  CHECK (action IN (
+    'contract_plan_assigned',
+    'contract_plan_changed',
+    'contract_plan_removed',
+    'agency_plans_turned_on',
+    'agency_plans_turned_off',
+    'brand_sentiment_turned_off',
+    'brand_sentiment_turned_on',
+    'brand_stopped',
+    'brand_started',
+    'account_stopped',
+    'account_started'
+  )) NOT VALID;
+
+ALTER TABLE public.staff_account_changes
+  VALIDATE CONSTRAINT staff_account_changes_action_check;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00626_prompt_volume_prompt_keywords.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Which of a prompt's keywords are made of its own words (owner, 2026-12-14).
+--
+-- The Demand card showed a prompt's keywords, and they weren't the prompt's:
+-- the analysis asked for five broad head terms of its category, so two
+-- near-identical prompts could get 1 and 4 bars from whichever broad term
+-- the model happened to pick. The analysis now gives two or three searches
+-- made of the prompt's own words, which the Demand bars count, and two or
+-- three broader searches close to its topic, shown as what feeds it.
+--
+-- prompt_volumes.keywords keeps every keyword, the prompt's own first, so
+-- each older reader is unchanged. prompt_keywords says which of them are
+-- the prompt's own. NULL: analyzed before this, so the nightly volume sweep
+-- analyzes the prompt again (server/src/lib/volume-sweep.js), within its
+-- nightly limit, brand by brand. Schema only: no row is written here.
+
+ALTER TABLE public.prompt_volumes ADD COLUMN IF NOT EXISTS prompt_keywords text[];
+
+COMMENT ON COLUMN public.prompt_volumes.prompt_keywords IS
+  'The keywords made of the prompt''s own words, which the Demand bars count; the rest of keywords are broader searches that feed it. NULL: analyzed before 2026-12-14, analyzed again by the nightly volume sweep.';
+

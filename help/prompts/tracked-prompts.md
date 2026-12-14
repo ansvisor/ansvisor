@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand level, not enough data, sort by demand, competition column, show competition]
+keywords: [tracked prompts, what is a topic, prompt column tip, topic column tip, search prompts, where is search, suggest prompts, get prompt suggestions, prompt ideas, runs column, what runs means, prompts tabs, prompt locations left, left on your plan, positions panel, claude api, full text, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, volume analysis, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide, board, board view, kanban, prompts by work status, move a prompt to in progress, scroll sideways, hidden columns, platforms column, which platforms a prompt runs on, platform logos, set work status, work column hidden, funnel stage, stage filter, stage column, tofu, mofu, bofu, demand, demand column, demand bars, demand level, google keywords, keyword planner, monthly searches, not enough data, sort by demand, competition column, show competition]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-14
@@ -67,7 +67,7 @@ Each prompt is asked once a day on each platform and location. A run started lat
 
 ## Rows without figures
 
-An active prompt with no volume yet is tracked as usual; only its **Demand** and **Competition** cells wait until the nightly volume analysis reaches it, usually by the next day. Until then **Demand** says **Not enough data**. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.
+An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.
 
 A new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today.
 
@@ -81,19 +81,22 @@ Prompts show in full, wrapping onto as many lines as they need, in the table and
 
 ## Choose your columns
 
-**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its demand level (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden, as does **Competition**.
+**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden, as does **Competition**.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
 
 ## Demand
 
-**Demand** says how much people search for each prompt's topic, compared with your other prompts: **High**, **Medium** or **Low**. Hover the column's (i) for what it's based on.
+**Demand** shows how much each prompt is searched on Google, compared with your other prompts, as five green bars. Search Console doesn't move it.
 
-- A prompt with a measured demand level, from the demand signals on its own page, shows that level.
-- Otherwise your active prompts are ranked by the Google searches for their related keywords: the top third is **High**, the middle third **Medium** and the rest **Low**. Prompts with the same searches get the same level, and a paused prompt is placed among the active ones.
-- With neither, it says **Not enough data**.
+Point at the bars for its Google keywords and their monthly searches from Google Keyword Planner, in your brand's country:
 
-Demand isn't a count of AI searches: AI assistants don't publish how often they're asked. Click **Demand** to sort by it; prompts without a level come last.
+- **From your prompt**: searches made of the prompt's own words, marked green in it. They set the bars.
+- **Broader searches that feed it**: wider searches on its topic. They don't move the bars.
+
+Active prompts are ranked by their own searches in fifths: the most searched fifth gets 5 bars, the least 1, and a paused prompt is placed among the active ones. Own words searched too little leave them empty: a niche question. Before its analysis it says **Not enough data**. An older analysis shows one list, all counted, until it's redone at night.
+
+Demand isn't a count of AI searches. Click it to sort.
 
 ## See prompts as a board
 
@@ -136,7 +139,7 @@ Each prompt falls into a funnel stage by its intent, as on **Visibility**:
 
 The stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.
 
-A prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions.
+A prompt gets its stage from its intent when its volume is analyzed, within minutes of adding it. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions.
 
 ## Platforms in the positions panel
 

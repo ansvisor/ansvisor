@@ -34,6 +34,11 @@ vi.mock('@/lib/guards/plan-guard', () => ({
 }));
 const FULL = PLANS.growth.limits.maxPrompts;
 
+const askNewPromptVolumes = vi.hoisted(() =>
+  vi.fn<(brandId: string) => Promise<void>>(async () => {}),
+);
+vi.mock('@/lib/new-prompt-volumes', () => ({ askNewPromptVolumes }));
+
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
     rpc: async () => ({ data: usage, error: null }),
@@ -159,11 +164,14 @@ describe('acceptPromptSuggestionFor', () => {
 
   it('adds the prompt once the brand has a topic', async () => {
     topic = { id: 't1' };
+    askNewPromptVolumes.mockClear();
     expect(await acceptPromptSuggestionFor(auth, 's1')).toMatchObject({
       prompt_id: 'p1',
       status: 'added',
     });
     expect(inserts).toEqual(['prompts']);
+    // Its keyword analysis (funnel stage, Demand) at once, not tonight.
+    expect(askNewPromptVolumes).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the category a catalog suggestion came from with its prompt (00525)', async () => {

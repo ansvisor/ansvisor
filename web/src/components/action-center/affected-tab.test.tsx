@@ -77,13 +77,35 @@ describe('AffectedTab', () => {
             },
           ],
         }}
-        demand={new Map([['p1', 'high']])}
+        demand={
+          new Map([
+            [
+              'p1',
+              {
+                bars: 4,
+                level: 'high',
+                total: 5300,
+                keywords: [{ keyword: 'ai search tracking', searches: 5300 }],
+                split: false,
+                feeds: [],
+                feedsTotal: 0,
+                locationCode: null,
+              },
+            ],
+          ])
+        }
       />,
     );
-    // Its Demand level, not estimated AI searches (owner, 2026-12-14).
+    // Its Demand bars, as on Tracked Prompts, not estimated AI searches
+    // (owner, 2026-12-14): the Google searches wait in the card they open.
     expect(headers()).toEqual(['Prompt', 'Demand', 'Lost on', 'Your lost page', 'Cited instead']);
     const cells = [...container.querySelectorAll('td')].map((td) => td.textContent);
-    expect(cells[1]).toBe('High');
+    expect(cells[1]).toBe('');
+    expect(
+      container
+        .querySelector('td[data-demand="high"] [data-demand-bars="4"]')
+        ?.getAttribute('aria-label'),
+    ).toBe('Demand: 4 of 5');
     expect(container.textContent).not.toMatch(/\d+[,–]\d+|AI searches|Estimate/);
     expect(cells[3]).toContain('/blog/best-tools');
     expect(cells[4]).toContain('profound.com');

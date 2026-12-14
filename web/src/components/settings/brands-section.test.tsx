@@ -119,6 +119,18 @@ describe('Settings › Brands', () => {
     expect(links[1].getAttribute('aria-label')).toBe("Open Acme's settings");
   });
 
+  it('says Stopped by Ansvisor for a brand staff stopped (00624)', async () => {
+    await render({
+      brands: [
+        brand('b1', 'Acme'),
+        brand('b2', 'Globex', { isActive: false, staffStoppedAt: '2026-12-14T10:00:00Z' }),
+      ],
+    });
+    expect(cells('b1')).toContain('Tracking');
+    expect(cells('b2')).toContain('Stopped by Ansvisor');
+    expect(cells('b2')).not.toContain('Paused');
+  });
+
   it('picks the brand it opens, and keeps the list in the app', async () => {
     await render();
     expect(store.setBrands).toHaveBeenCalledWith(base.brands);

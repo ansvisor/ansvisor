@@ -1635,6 +1635,16 @@ describe('brand access (Selected brands)', () => {
     ).toEqual(['Brand A', 'Brand B']);
   });
 
+  it('queues nothing on a brand Ansvisor staff stopped (00624)', async () => {
+    const ctx = await ctxOf(PEOPLE.manager);
+    db.tables.brands.find((b) => b.id === BRAND_2)!.staff_stopped_at = '2026-12-14T10:00:00Z';
+    expect(
+      (await agents.runnableBrands(ORG, { all_brands: true }, ctx.viewer.brandAccess)).map(
+        (b) => b.name,
+      ),
+    ).toEqual(['Brand A']);
+  });
+
   it('reads All brands as all of theirs, and refuses a brand not shared as one not found', async () => {
     narrow(PEOPLE.manager, BRAND);
     const ctx = await ctxOf(PEOPLE.manager);

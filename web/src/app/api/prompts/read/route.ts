@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { getPromptsPageData } from '@/lib/actions/prompt';
 import { getPromptVolumes, getVolumeAnalysisStatus } from '@/lib/actions/volumes';
-import { readMeasuredDemandLevels } from '@/lib/prompt-demand-levels-read';
 
 /**
  * POST /api/prompts/read — one of Tracked Prompts' reads, by name, with the
@@ -76,16 +75,14 @@ export async function POST(req: Request) {
           : undefined,
       );
   } else {
-    // The volumes, whether an analysis is running for the brand (null when
-    // that can't be read: the page's "Analyzing…" on arrival) and each
-    // prompt's measured Demand level ({} when that can't be read), side by side.
+    // The volumes and whether an analysis is running for the brand (null
+    // when that can't be read: the page's "Analyzing…" on arrival), side by side.
     run = async () => {
-      const [read, status, demandLevels] = await Promise.all([
+      const [read, status] = await Promise.all([
         getPromptVolumes(brandId),
         getVolumeAnalysisStatus(brandId).catch(() => null),
-        readMeasuredDemandLevels(supabase, brandId),
       ]);
-      return { ...read, status, demandLevels };
+      return { ...read, status };
     };
   }
 

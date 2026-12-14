@@ -1,11 +1,11 @@
 ---
 title: Manage your brands in Settings
 route: /dashboard/settings/brands
-keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand]
-synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear]
+keywords: [brands, brand settings, content language, suggestions in the wrong language, all brands, add brand, switch brand, brand list, edit brand, stopped by ansvisor, brand stopped]
+synonyms: [my brands, where are brand settings, show my all brands, brand page, brand gear, can't resume tracking, resume button missing]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-12
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -26,6 +26,10 @@ A brand opens with **Brands › its name** at the top. Click **Brands** to go ba
 On a brand's **General** tab, admins pause and resume its tracking in the **Tracking** card. While a brand is paused, no new AI answers come in, and a band across the top of every page says so, with the day of the last run its numbers are from. Admins see **Resume tracking** on the band, which opens that card; others are asked to contact an admin.
 
 Its figures stay on screen, dated, never as if they were new: the date range's **24h** reads **Last data:** and that day, and no change, "since yesterday" or next goal is shown. **Prompts** counts all its prompts, with **tracking paused**. **Today** shows **Paused** under **Prompts** instead of a count, and **Data health** says no answers are expected while the brand is paused.
+
+## A brand Ansvisor stopped
+
+Ansvisor can stop a brand, for example on a trial we set up for you. It is paused like any paused brand: no new AI answers come in, and its data stays on screen. Nothing new runs or changes for it either: no content, briefs, Site Audit, Chat or MCP writes on it. And nobody in your workspace can resume it. Its **Tracking** card says **Stopped by Ansvisor**, with no **Resume tracking**, and so does its status in **Brands**. The band across the top says Ansvisor stopped it. Contact us to start it again. Your other brands go on as before.
 
 ## When no run came in
 

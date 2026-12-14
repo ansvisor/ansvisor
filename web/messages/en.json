@@ -86,6 +86,7 @@
     "location_limit": "Your plan's prompt locations are full: each prompt counts once per location it tracks, and paused prompts don't count. Remove or pause some, or upgrade your plan.",
     "brand_limit": "Your plan's brands are all in use. Upgrade your plan to add more.",
     "demo_brand": "This is the demo brand: its data is sample data, so it can't be changed or run. Make the change on your own brand.",
+    "brand_stopped": "Ansvisor stopped this brand, so nothing new can run or change for it here. Its data stays viewable. Contact us to start it again.",
     "admin_required": "Only an Admin can do this. Ask an Admin of your workspace.",
     "no_platform": "Select at least one platform or model.",
     "no_location": "Select at least one location.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Tracking is paused for {brand}. No new AI answers come in, so the numbers stop where the pause began.",
     "bannerDated": "Tracking is paused for {brand}. Its numbers are from the last run, on {date}.",
+    "stoppedBanner": "Ansvisor stopped tracking for {brand}. Its numbers stay where tracking stopped. Contact us to start it again.",
     "resume": "Resume tracking",
     "askAdmin": "To resume it, ask an admin of your workspace."
   },
@@ -11453,6 +11455,7 @@
       "viewBreakdown": "{metric}: view breakdown",
       "howCalculated": "{metric}: how is this calculated?",
       "openPrompts": "Tracked prompts: open Prompts",
+      "openAnswers": "Tracked AI answers: open the answers",
       "openCitations": "Citations: open Citations",
       "openCitationShare": "Citation share: open Citations",
       "openMentions": "Mentions: open Mentions",
@@ -11465,6 +11468,9 @@
       "trackingPaused": "Tracking paused",
       "trackedPromptsTip": "Prompts answered in this period. The bar is your plan: {used} of {limit} prompt locations in use, shared by every brand in your workspace. A prompt counts once per location it tracks; paused prompts don't count.",
       "trackedPromptsTipUnlimited": "Prompts answered in this period. Your plan has no prompt location limit.",
+      "trackedAnswers": "Tracked AI answers",
+      "trackedAnswersTip": "AI answers to your tracked prompts in this period, across platforms and locations, rounded down. The change is against the previous period.",
+      "trackedAnswersSub": "AI answers in this period",
       "slotsLeft": "{count, plural, one {# prompt/location left to add} other {# prompts/locations left to add}}",
       "limitReached": "Plan limit reached",
       "overLimit": "{count, plural, other {# over your plan limit}}",
@@ -18186,7 +18192,7 @@
         "mentions": "How often AI answers named your brand over the {range}.",
         "citations": "How often AI answers cited your pages over the {range}.",
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
-        "volume": "Demand shows how much people search for this prompt's topic, compared with your other prompts. It's based on Google: your Search Console queries and Google Trends when we have them, otherwise Google searches for related keywords. It isn't a count of AI searches.",
+        "volume": "Demand shows how much this prompt's topic is searched on Google, compared with your other prompts: more bars, more searches. Hover the bars to see its Google keywords and their monthly searches. It isn't a count of AI searches.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
         "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
@@ -18888,19 +18894,40 @@
     "title": "Demand · is this asked for real?",
     "keyword": "Read for “{keyword}”",
     "loadFailed": "Couldn't load this prompt's demand.",
-    "measured": "Measured",
-    "measuredTitle": "Measured from real searches, not estimated.",
-    "kpiTitle": "Demand · {signals} of {total} signals",
+    "card": {
+      "title": "Demand",
+      "bars": "Demand: {bars} of 5",
+      "searchedAs": "On Google, people search this topic as",
+      "together": "Together",
+      "aMonth": "a month",
+      "why": "People who search these on Google are likely to ask AI this prompt too.",
+      "whyNiche": "A niche topic: fewer brands write about it, so it is often easier to win in AI answers.",
+      "noSearches": "These keywords have too few Google searches to count.",
+      "source": "Google Keyword Planner data",
+      "sourceAndStanding": "Google Keyword Planner data · {bars, plural, =5 {among your most searched prompts} =4 {more searched than most of your prompts} =3 {about the middle of your prompts} =2 {less searched than most of your prompts} other {among your least searched prompts}}",
+      "kpiSearches": "{count} Google searches a month",
+      "own": "From your prompt",
+      "ownChip": "sets the bars",
+      "ownTotal": "Your prompt's searches",
+      "tooFew": "too few to count",
+      "feeds": "Broader searches that feed it",
+      "feedsChip": "context",
+      "whyOwn": "People who search your prompt's words on Google are likely to ask AI this prompt too.",
+      "whyFeeds": "The broader searches bring more people to the topic.",
+      "feedsNiche": "Searched too little on its own to count, but {count} searches a month feed its topic. A niche question: fewer brands answer it, so it's often easier to win.",
+      "searchesIn": "Searches in {place}",
+      "searchesWorldwide": "Searches worldwide"
+    },
     "level": {
       "high": "High",
       "medium": "Medium",
       "low": "Low"
     },
     "note": {
-      "high": "Demand level <b>High</b> raises the Priority Score of Action Center actions about this prompt.",
-      "medium": "Demand level <b>Medium</b> raises the Priority Score of Action Center actions about this prompt a little.",
-      "low": "Demand level <b>Low</b> leaves the Priority Score of Action Center actions about this prompt as it is.",
-      "none": "Once a signal is read, the demand level feeds the Priority Score of Action Center actions about this prompt."
+      "high": "Signal level <b>High</b> raises the Priority Score of Action Center actions about this prompt.",
+      "medium": "Signal level <b>Medium</b> raises the Priority Score of Action Center actions about this prompt a little.",
+      "low": "Signal level <b>Low</b> leaves the Priority Score of Action Center actions about this prompt as it is.",
+      "none": "Once a signal is read, the signal level feeds the Priority Score of Action Center actions about this prompt."
     },
     "readOn": "{source} · read {date}",
     "gsc": {
@@ -20838,6 +20865,7 @@
       },
       "tracking": "Tracking",
       "paused": "Paused",
+      "stopped": "Stopped by Ansvisor",
       "open": "Open",
       "openLabel": "Open {name}'s settings",
       "planLine": "{count} of {max, plural, one {# brand} other {# brands}} on your plan."
@@ -23324,7 +23352,9 @@
       "pause": {
         "title": "Tracking",
         "paused": "Paused",
+        "stopped": "Stopped by Ansvisor",
         "pausedDescription": "Tracking is paused — historical data is kept and stays viewable, but daily tracking is suspended and on-demand runs are blocked. No credits are spent until you resume.",
+        "stoppedDescription": "Ansvisor stopped tracking for this brand. Its data stays viewable, but nothing runs for it, and only Ansvisor can start it again. Contact us if you want it back.",
         "activeDescription": "Pause this brand to stop daily tracking and all on-demand runs. Historical data is preserved and stays viewable; resume any time to pick tracking back up on the next run.",
         "resume": "Resume tracking",
         "pause": "Pause tracking",
@@ -24030,10 +24060,30 @@
     "views": {
       "label": "Accounts to show",
       "search": "Search",
-      "handMade": "Hand-made Enterprise"
+      "handMade": "Hand-made Enterprise",
+      "starter": "Starter",
+      "growth": "Growth",
+      "trial": "Free trial"
     },
     "handMadeIntro": "Enterprise accounts set up by hand, without a contract plan, like the trials we opened for people to try the product. The most costly in the last {days} days first.",
     "handMadeEmpty": "No account is on an Enterprise plan set up by hand.",
+    "planTabs": {
+      "intro": {
+        "starter": "Every account on Starter, and every sign-up that hasn’t picked a plan yet, the newest first, with its brands. Accounts still in their free trial are under Free trial.",
+        "growth": "Every account on Growth, the newest first, with its brands. Accounts still in their free trial are under Free trial.",
+        "trial": "Every account in its free trial, on Starter or Growth, the newest first, with its brands."
+      },
+      "empty": {
+        "starter": "No account is on Starter.",
+        "growth": "No account is on Growth.",
+        "trial": "No account is in a free trial."
+      },
+      "total": "{count, plural, one {# account.} other {# accounts.}}",
+      "pages": "Pages",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "columns": {
       "account": "Account",
       "plan": "Plan",
@@ -24050,6 +24100,7 @@
     "none": "—",
     "unlimited": "Unlimited",
     "usedOfLimit": "{used} / {limit}",
+    "noCard": "No card",
     "status": {
       "active": "Active",
       "trialing": "Trial",
@@ -24057,6 +24108,7 @@
       "past_due": "Payment failed",
       "canceled": "Ended",
       "incomplete": "Not started",
+      "stopped": "Stopped by Ansvisor",
       "other": "{status}"
     },
     "back": "Accounts",
@@ -24112,6 +24164,14 @@
       "changeTo": "Change to {plan}",
       "remove": "Remove contract plan"
     },
+    "accountStop": {
+      "title": "Stop this account",
+      "description": "Stops everything that costs us for this account: tracking, AI, agents and nightly work. Its data stays visible, and its people are offered a plan. Only for an account Stripe doesn’t bill, like an Enterprise set up by hand.",
+      "stop": "Stop this account",
+      "stopped": "Stopped by Ansvisor on {date}. The account is read-only: nothing that costs runs for it, its data stays visible, and its people are offered a plan. A plan they buy starts it again.",
+      "start": "Start again",
+      "readOnly": "This account is read-only already, so nothing that costs runs for it."
+    },
     "confirm": {
       "assignTitle": "Assign {plan} to {name}?",
       "assignBody": "The account moves to a contract plan with {plan}’s limits, linked to Stripe customer {customer}. Nothing is charged here: make sure the customer’s {plan} subscription is set up in Stripe.",
@@ -24125,6 +24185,12 @@
       "assign": "Assign plan",
       "change": "Change plan",
       "remove": "Remove contract plan",
+      "stopTitle": "Stop {name}?",
+      "stopBody": "The account becomes read-only at once: tracking, AI, agents and nightly work stop for all its brands. Nothing is deleted, and Start again puts it back as it was.",
+      "stop": "Stop account",
+      "startTitle": "Start {name} again?",
+      "startBody": "The account goes back to how it was before the stop, and its tracking and AI run again.",
+      "start": "Start again",
       "working": "Saving…"
     },
     "done": {
@@ -24132,7 +24198,9 @@
       "changed": "Changed to {plan}.",
       "removed": "Contract plan removed.",
       "agencyPlansOn": "Agency plans are shown on this account’s Billing.",
-      "agencyPlansOff": "Agency plans are hidden on this account’s Billing."
+      "agencyPlansOff": "Agency plans are hidden on this account’s Billing.",
+      "accountStopped": "Account stopped. It is read-only now.",
+      "accountStarted": "Account started again."
     },
     "errors": {
       "invalid": "Something in the request isn’t right. Reload the page and try again.",
@@ -24149,6 +24217,9 @@
       "several_subscriptions": "This customer has more than one active or trialing subscription in Stripe. Keep only the contract’s, then try again.",
       "no_card_trial": "This customer’s subscription is a free trial without a card, which Stripe cancels when it ends. Set up the contract’s subscription in Stripe first.",
       "non_standard_price": "Change the subscription in Stripe to a Starter or Growth price first.",
+      "not_running": "This account is read-only already, so there is nothing to stop.",
+      "stripe_subscription": "Stripe bills this account. Cancel its subscription in Stripe instead, or Stripe would open it again.",
+      "not_stopped": "This account isn’t stopped.",
       "failed": "Couldn’t save that: {error}"
     },
     "usage": {
@@ -24182,7 +24253,20 @@
       },
       "running": "Running",
       "paused": "Paused by the customer",
-      "notTied": "Not tied to a brand (Chat, briefs)"
+      "notTied": "Not tied to a brand (Chat, briefs)",
+      "stopped": "Stopped by Ansvisor",
+      "actionsLabel": "Stop or start",
+      "stop": "Stop",
+      "start": "Start again",
+      "stopTitle": "Stop {brand}?",
+      "stopBody": "Nothing that costs runs for it any more: daily tracking, background jobs and Run now stop. Its data stays readable. The customer can’t resume it: their settings say Ansvisor stopped it. The account’s other brands go on.",
+      "startTitle": "Start {brand} again?",
+      "startBody": "Its tracking resumes with the next daily run, and the customer can pause and resume it again.",
+      "confirmStop": "Stop brand",
+      "confirmStart": "Start again",
+      "doneStopped": "{brand} is stopped.",
+      "doneStarted": "{brand} runs again.",
+      "notFound": "This brand isn’t in this account any more."
     },
     "log": {
       "title": "Staff changes",
@@ -24193,7 +24277,11 @@
       "agencyPlansOn": "Turned agency plans on",
       "agencyPlansOff": "Turned agency plans off",
       "brandSentimentOff": "Turned sentiment off for {brand}",
-      "brandSentimentOn": "Turned sentiment on for {brand}"
+      "brandSentimentOn": "Turned sentiment on for {brand}",
+      "brandStopped": "Stopped {brand}",
+      "brandStarted": "Started {brand} again",
+      "accountStopped": "Stopped the account (was {status})",
+      "accountStarted": "Started the account again ({status})"
     }
   },
   "staffSentiment": {

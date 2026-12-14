@@ -11,7 +11,7 @@ import type { Brand, BrandDomain, Industry } from '@/types';
 import { MAX_PINNED_COMPETITORS } from '@/lib/insights-trend';
 import { isSiteType, type SiteType } from '@/lib/content/page-types';
 import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-tracking';
-import { assertWritable } from '@/lib/subscription-guard';
+import { BrandStoppedError, assertWritable } from '@/lib/subscription-guard';
 import { recordActivity, sessionActorId } from '@/lib/activity-log/record';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
@@ -53,6 +53,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     conversionsConsent: brand.conversions_consent === 'always' ? 'always' : 'wait',
     surveyEnabled: brand.survey_enabled === true,
     isActive: brand.is_active === undefined ? true : !!brand.is_active,
+    staffStoppedAt: (brand.staff_stopped_at as string | null | undefined) ?? null,
     isDemo: brand.is_demo === true,
     demoHiddenAt: (brand.demo_hidden_at as string | null | undefined) ?? null,
     domains: domains.map(mapDomainRow),
@@ -568,11 +569,25 @@ export async function recountBrandMentions(
  * the next cron run picks tracking up again.
  *
  * RLS gates this — the calling user must already have write access to the
- * brand via their org membership.
+ * brand via their org membership. A brand Ansvisor staff stopped can't be
+ * resumed here (BrandStoppedError).
  */
 export async function setBrandActive(brandId: string, isActive: boolean): Promise<void> {
   await assertWritable({ brandId });
   const supabase = await createClient();
+
+  // A brand Ansvisor staff stopped (00624) stays paused: only staff start it
+  // again. The database refuses the write too (brands_staff_stopped_paused);
+  // this says why first.
+  if (isActive) {
+    const { data: stopped, error: stoppedError } = await supabase
+      .from('brands')
+      .select('staff_stopped_at')
+      .eq('id', brandId)
+      .maybeSingle();
+    if (stoppedError) throw new Error(stoppedError.message);
+    if (stopped?.staff_stopped_at) throw new BrandStoppedError();
+  }
 
   // Return the updated row so a no-op (invalid id, or RLS silently denying the
   // write) surfaces as an error instead of a false success — `update().eq()`

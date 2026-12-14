@@ -117,6 +117,23 @@ describe('brandUsageOf', () => {
     ]);
     expect(rows[0].usage.estCostUsd).toBe(52);
     expect(rows[2].usage.answers).toBe(0);
+    expect(rows.every((row) => row.stoppedAt === null)).toBe(true);
+  });
+
+  it('says when staff stopped a brand (00624)', () => {
+    const stopped = brandUsageOf(
+      [
+        {
+          id: 'b-stopped',
+          name: 'Stopped',
+          is_active: false,
+          staff_stopped_at: '2026-12-14T10:00:00Z',
+        },
+      ],
+      undefined,
+      null,
+    );
+    expect(stopped[0]).toMatchObject({ active: false, stoppedAt: '2026-12-14T10:00:00Z' });
   });
 
   it('adds what isn’t tied to a brand last, only when it used anything', () => {

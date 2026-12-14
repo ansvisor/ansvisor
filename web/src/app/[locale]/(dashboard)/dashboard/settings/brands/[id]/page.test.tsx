@@ -640,6 +640,21 @@ describe('brand settings on a read-only workspace', () => {
     await act(async () => root.unmount());
   });
 
+  it('says Ansvisor stopped the brand, with no Pause or Resume (00624)', async () => {
+    Object.assign(brand, { isActive: false, staffStoppedAt: '2026-12-14T10:00:00Z' });
+    try {
+      const { root, button } = await render(false);
+      const card = document.getElementById('pause-tracking')!;
+      expect(card.querySelector('[data-slot="brand-stopped"]')?.textContent).toBe('stopped');
+      expect(card.textContent).toContain('stoppedDescription');
+      expect(button('resume')).toBeUndefined();
+      expect(button('pause')).toBeUndefined();
+      await act(async () => root.unmount());
+    } finally {
+      Object.assign(brand, { isActive: true, staffStoppedAt: null });
+    }
+  });
+
   it('pauses the brand on an active plan', async () => {
     openUpgrade.mockReset();
     setBrandActive.mockResolvedValue(undefined);

@@ -19,8 +19,8 @@ const state = vi.hoisted(() => ({
   chat: null as { brand_id: string } | null,
   /** The run's row, as the demo check of a card reads its chat. */
   run: null as { conversation_id: string } | null,
-  /** The brand's row, as readBrandIsDemo reads it. */
-  brand: { is_demo: false },
+  /** The brand's row, as readBrandIsDemo and the stopped check read it. */
+  brand: { is_demo: false } as { is_demo: boolean; staff_stopped_at?: string | null },
   /** The run's first event is still far off (reads, planning, a model call). */
   slow: false,
 }));
@@ -200,6 +200,20 @@ describe('the run routes', () => {
     });
     expect((await POST(post({ message: 'Hi', brandId: 'own-brand' }))).status).toBe(404);
     expect(engine.startChatRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuse a chat on a brand Ansvisor staff stopped, before anything runs (00624)', async () => {
+    state.chat = null;
+    state.brand = { is_demo: false, staff_stopped_at: '2026-12-14T10:00:00Z' };
+    const res = await POST(post({ message: 'Hi', brandId: 'stopped-brand' }));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      ok: false,
+      failure: 'failed',
+      code: 'brand_stopped',
+      error: expect.stringContaining('Ansvisor stopped this brand'),
+    });
+    expect(engine.startChatRun).not.toHaveBeenCalled();
   });
 
   it("answer a card of a run on the demo brand with the server's 402 body, the run left waiting", async () => {

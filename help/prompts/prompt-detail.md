@@ -1,7 +1,7 @@
 ---
 title: A prompt's own page and its real demand
 route: /dashboard/prompts/tracked
-keywords: [prompt page, prompt detail, demand, google trends, people also ask, search console, ai searches a month, where is the volume]
+keywords: [prompt page, prompt detail, demand, demand bars, google keywords, google searches a month, signal level, google trends, people also ask, search console, ai searches a month, where is the volume]
 synonyms: [single prompt view, is this asked for real, real demand, prompt results]
 plan: all
 updated: 2026-12-14
@@ -34,13 +34,13 @@ A card without its signal says why, for example **Connect Search Console to see 
 
 Each People Also Ask question has a **+ Track** button for admins and managers. One click adds it as a tracked prompt in the prompt's topic, within your plan's prompt limit. A question your brand already tracks, even with different capitals, accents or punctuation, shows **Tracked** instead and isn't added twice.
 
-## Demand level
+## Demand
 
-The signals read come to a demand level, shown in the KPI row as **Demand · 3 of 4 signals** with the level, for example **High**. It carries a **Measured** badge, never **Estimate**. The same level shows in the **Demand** column of **Tracked Prompts**.
+The KPI row's **Demand** card shows the same green bars as **Tracked Prompts**, with the prompt's Google searches a month. Point at it for its Google keywords and each one's monthly searches, in your brand's country: the ones made of the prompt's own words, which set the bars, and the broader searches that feed its topic. Search Console and the signals below don't change it.
 
-The page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked, so Demand is the one measure of how much a prompt is searched.
+The page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked.
 
-## How the demand level is scored
+## How the signal level is scored
 
 Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherwise:
 
@@ -49,10 +49,10 @@ Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherw
 - **People Also Ask**: 4 questions or more is strong, 1 or more is some.
 - **YouTube**: 100,000 views or more is strong, 5,000 or more is some.
 
-The level is **High** at 60% of the possible points or more with at least two signals read, **Medium** at 30% or more, and **Low** below. A signal that was read and found nothing counts; one never read doesn't.
+The signals' level is **High** at 60% of the possible points or more with at least two signals read, **Medium** at 30% or more, and **Low** below. A signal that was read and found nothing counts; one never read doesn't.
 
-## Demand and the Priority Score
+## The signal level and the Priority Score
 
-The demand level feeds the Priority Score of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, and **Medium** to that of a moderately searched one. **Low** leaves it as it is, because signals that found little don't prove nobody asks.
+The signals' level, shown under the cards, feeds the Priority Score of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, and **Medium** to that of a moderately searched one. **Low** leaves it as it is, because signals that found little don't prove nobody asks.
 
 When a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level.

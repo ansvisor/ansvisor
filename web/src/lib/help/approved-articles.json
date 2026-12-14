@@ -196,7 +196,7 @@
         },
         {
           "heading": "Inside an action",
-          "text": "An open action's tabs:\n\n- **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.\n- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's **Demand** level, **High**, **Medium** or **Low**, as on **Tracked Prompts**.\n- **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.\n- **Signals**: the evidence. Click one to open it on the Signals tab.\n- **History**: every change, from status and assignee changes to tasks updated or sent.\n\nThe title's count, **Why this action?** and the **Goal**'s \"5 of 7 prompts\" all count the same prompts as the **Affected** tab. No action shows estimated AI searches."
+          "text": "An open action's tabs:\n\n- **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.\n- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's **Demand** bars and Google keywords, as on **Tracked Prompts**.\n- **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.\n- **Signals**: the evidence. Click one to open it on the Signals tab.\n- **History**: every change, from status and assignee changes to tasks updated or sent.\n\nThe title's count, **Why this action?** and the **Goal**'s \"5 of 7 prompts\" all count the same prompts as the **Affected** tab. No action shows estimated AI searches."
         },
         {
           "heading": "A topic action's prompts and pages",
@@ -228,7 +228,7 @@
         },
         {
           "heading": "Export actions",
-          "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history. Each affected prompt carries its **Demand** level."
+          "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history. Each affected prompt carries its **Demand** level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**."
         },
         {
           "heading": "Copy for Jira, Linear or Notion",
@@ -5478,6 +5478,8 @@
         "confidence",
         "volume range",
         "demand level",
+        "demand bars",
+        "google searches",
         "why no ai search volume",
         "head terms",
         "ai adoption rate"
@@ -5493,11 +5495,11 @@
       "sections": [
         {
           "heading": null,
-          "text": "AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages, Chat and the MCP server show none. **Tracked Prompts**, the Action Center's **Affected** tab and Site Audit show a **Demand** level instead: **High**, **Medium** or **Low**. Ansvisor still estimates AI searches behind the scenes, to rank prompts, suggestions, opportunities and actions. This article explains how."
+          "text": "AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages, Chat and the MCP server show none. **Tracked Prompts**, the Action Center's **Affected** tab and each prompt's page show **Demand** instead: green bars from Google searches, with each keyword's monthly searches when you point at them. Site Audit shows a **High**, **Medium** or **Low** level. Ansvisor still estimates AI searches behind the scenes, to rank suggestions, opportunities and actions. This article explains how."
         },
         {
           "heading": "How it's estimated",
-          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nEvery night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks five short Google keywords for each prompt's category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume."
+          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the AI adoption rate: the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nEvery night, Ansvisor analyzes the tracked prompts that have no volume yet: it picks two or three Google searches made of each prompt's own words and two or three broader ones close to its topic, and reads their monthly Google searches in the brand's country. Keywords Google has no data for are left out, and the median of the rest is the prompt's Google volume."
         },
         {
           "heading": "How the range is set",
@@ -5508,12 +5510,12 @@
           "text": "- **High**: at least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other.\n- **Medium**: at least 2 have data, within 15× of each other.\n- **Low**: anything else, including an estimate of 0.\n\nVolumes fetched over six months ago count one level less until the nightly analysis reads them again."
         },
         {
-          "heading": "From the estimate to a Demand level",
-          "text": "A prompt's level comes first from its measured demand: Search Console, Google Trends, People Also Ask and YouTube, on the prompt's own page. Without it, Ansvisor ranks the brand's active prompts by their estimates: the top third is **High**, the middle third **Medium**, the rest **Low**, and equal estimates get the same level. A prompt with no estimate yet shows **Not enough data**.\n\nSite Audit's suggestions aren't tracked yet, so each is ranked among the suggestions shown there instead.\n\nA low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them."
+          "heading": "How Demand is set",
+          "text": "Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's own keywords, the ones made of its words, and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. The broader searches that feed it show beside them and don't count. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.\n\nSite Audit's suggestions aren't tracked yet, so each is ranked by its estimate among the suggestions shown there instead.\n\nA low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them."
         },
         {
           "heading": "In Chat and the MCP server",
-          "text": "Chat and AI tools connected through the MCP server get the same levels and no AI search numbers. Each tracked prompt carries its **Demand** level, as **Tracked Prompts** shows it. Prompt suggestions and Visibility's opportunities are each **High**, **Medium** or **Low** compared with the others. Playbook goals, content opportunities, and the Action Center's actions and signals come without the estimates that rank them. Ads still gives Google's own monthly searches."
+          "text": "Chat and AI tools connected through the MCP server get the same levels and no AI search numbers. Each tracked prompt carries its **Demand** level, from the same bars as **Tracked Prompts**. Prompt suggestions and Visibility's opportunities are each **High**, **Medium** or **Low** compared with the others. Playbook goals, content opportunities, and the Action Center's actions and signals come without the estimates that rank them. Ads still gives Google's own monthly searches."
         }
       ]
     },
@@ -5570,6 +5572,10 @@
         "prompt page",
         "prompt detail",
         "demand",
+        "demand bars",
+        "google keywords",
+        "google searches a month",
+        "signal level",
         "google trends",
         "people also ask",
         "search console",
@@ -5602,16 +5608,16 @@
           "text": "Each People Also Ask question has a **+ Track** button for admins and managers. One click adds it as a tracked prompt in the prompt's topic, within your plan's prompt limit. A question your brand already tracks, even with different capitals, accents or punctuation, shows **Tracked** instead and isn't added twice."
         },
         {
-          "heading": "Demand level",
-          "text": "The signals read come to a demand level, shown in the KPI row as **Demand · 3 of 4 signals** with the level, for example **High**. It carries a **Measured** badge, never **Estimate**. The same level shows in the **Demand** column of **Tracked Prompts**.\n\nThe page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked, so Demand is the one measure of how much a prompt is searched."
+          "heading": "Demand",
+          "text": "The KPI row's **Demand** card shows the same green bars as **Tracked Prompts**, with the prompt's Google searches a month. Point at it for its Google keywords and each one's monthly searches, in your brand's country: the ones made of the prompt's own words, which set the bars, and the broader searches that feed its topic. Search Console and the signals below don't change it.\n\nThe page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked."
         },
         {
-          "heading": "How the demand level is scored",
-          "text": "Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherwise:\n\n- **Search Console**: 1,000 impressions or more is strong, 100 or more is some.\n- **Google Trends**: rising is strong, steady is some.\n- **People Also Ask**: 4 questions or more is strong, 1 or more is some.\n- **YouTube**: 100,000 views or more is strong, 5,000 or more is some.\n\nThe level is **High** at 60% of the possible points or more with at least two signals read, **Medium** at 30% or more, and **Low** below. A signal that was read and found nothing counts; one never read doesn't."
+          "heading": "How the signal level is scored",
+          "text": "Each signal read gives 2 points when it's strong, 1 when there is some, 0 otherwise:\n\n- **Search Console**: 1,000 impressions or more is strong, 100 or more is some.\n- **Google Trends**: rising is strong, steady is some.\n- **People Also Ask**: 4 questions or more is strong, 1 or more is some.\n- **YouTube**: 100,000 views or more is strong, 5,000 or more is some.\n\nThe signals' level is **High** at 60% of the possible points or more with at least two signals read, **Medium** at 30% or more, and **Low** below. A signal that was read and found nothing counts; one never read doesn't."
         },
         {
-          "heading": "Demand and the Priority Score",
-          "text": "The demand level feeds the Priority Score of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, and **Medium** to that of a moderately searched one. **Low** leaves it as it is, because signals that found little don't prove nobody asks.\n\nWhen a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level."
+          "heading": "The signal level and the Priority Score",
+          "text": "The signals' level, shown under the cards, feeds the Priority Score of the Action Center's actions about the prompt. **High** raises the score's demand part to at least that of a much-searched prompt, and **Medium** to that of a moderately searched one. **Low** leaves it as it is, because signals that found little don't prove nobody asks.\n\nWhen a prompt's level changes, the brand's open actions are scored again that night, and **Why this priority?** names a High or Medium level."
         }
       ]
     },
@@ -5648,7 +5654,7 @@
         },
         {
           "heading": "Nothing to analyze by hand",
-          "text": "Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:\n\n- A tracked prompt with no volume gets one: Ansvisor picks its keywords and reads their monthly Google searches.\n- When a brand's volumes are over six months old, their Google searches are read again.\n\nA prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed."
+          "text": "Volume analysis now runs on its own every night, so there is no **Analyze Volumes**, **Analyze New Prompts**, **Refresh Volumes** or **Re-analyze Keywords** button any more:\n\n- A tracked prompt with no volume gets one: Ansvisor picks its keywords, from its own words and broader ones that feed it, and reads their monthly Google searches.\n- When a brand's volumes are over six months old, their Google searches are read again.\n\nA prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed."
         },
         {
           "heading": "Where you see it",
@@ -6061,7 +6067,11 @@
         "bofu",
         "demand",
         "demand column",
+        "demand bars",
         "demand level",
+        "google keywords",
+        "keyword planner",
+        "monthly searches",
         "not enough data",
         "sort by demand",
         "competition column",
@@ -6110,7 +6120,7 @@
         },
         {
           "heading": "Rows without figures",
-          "text": "An active prompt with no volume yet is tracked as usual; only its **Demand** and **Competition** cells wait until the nightly volume analysis reaches it, usually by the next day. Until then **Demand** says **Not enough data**. While an analysis runs, such as a new brand's first one, those cells say **Analyzing...** until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
+          "text": "An active prompt with no volume yet is tracked as usual; only its **Stage**, **Demand** and **Competition** cells wait for its volume analysis, which runs within minutes of adding it, however you add it. Until then **Demand** says **Not enough data**. While it runs, those cells say **Analyzing...**, a spinner under **Stage**, until the figures arrive.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
           "heading": "Read each prompt in full",
@@ -6118,11 +6128,11 @@
         },
         {
           "heading": "Choose your columns",
-          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its demand level (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden, as does **Competition**.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, after the filters, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. **Added** shows when each prompt was added; click it to sort. **Demand** shows its Google searches (see below), and **Stage** its funnel stage: **TOFU**, **MOFU** or **BOFU**. The **Platforms** column shows the AI platforms each prompt is tracked on: up to three logos, then **+2 more** or so; hover for their names. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status. It starts hidden, as does **Competition**.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "Demand",
-          "text": "**Demand** says how much people search for each prompt's topic, compared with your other prompts: **High**, **Medium** or **Low**. Hover the column's (i) for what it's based on.\n\n- A prompt with a measured demand level, from the demand signals on its own page, shows that level.\n- Otherwise your active prompts are ranked by the Google searches for their related keywords: the top third is **High**, the middle third **Medium** and the rest **Low**. Prompts with the same searches get the same level, and a paused prompt is placed among the active ones.\n- With neither, it says **Not enough data**.\n\nDemand isn't a count of AI searches: AI assistants don't publish how often they're asked. Click **Demand** to sort by it; prompts without a level come last."
+          "text": "**Demand** shows how much each prompt is searched on Google, compared with your other prompts, as five green bars. Search Console doesn't move it.\n\nPoint at the bars for its Google keywords and their monthly searches from Google Keyword Planner, in your brand's country:\n\n- **From your prompt**: searches made of the prompt's own words, marked green in it. They set the bars.\n- **Broader searches that feed it**: wider searches on its topic. They don't move the bars.\n\nActive prompts are ranked by their own searches in fifths: the most searched fifth gets 5 bars, the least 1, and a paused prompt is placed among the active ones. Own words searched too little leave them empty: a niche question. Before its analysis it says **Not enough data**. An older analysis shows one list, all counted, until it's redone at night.\n\nDemand isn't a count of AI searches. Click it to sort."
         },
         {
           "heading": "See prompts as a board",
@@ -6146,7 +6156,7 @@
         },
         {
           "heading": "Filter by funnel stage",
-          "text": "Each prompt falls into a funnel stage by its intent, as on **Visibility**:\n\n- **Learn · TOFU**: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**: comparisons and X vs Y questions.\n- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.\n\nThe stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.\n\nA prompt gets its stage from its intent when its volume is analyzed. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions."
+          "text": "Each prompt falls into a funnel stage by its intent, as on **Visibility**:\n\n- **Learn · TOFU**: how-to, what-is and problem-solving questions.\n- **Compare · MOFU**: comparisons and X vs Y questions.\n- **Choose · BOFU**: best-of and recommendation questions, the closest to a purchase.\n\nThe stage filter (**All stages**), beside **Performance**, shows one stage. Its menu gives each stage its prompts and their average visibility, so you can see where you're strong. The two filters work together: pick **Choose · BOFU** and **Missing** to see the buying questions where AI doesn't name you.\n\nA prompt gets its stage from its intent when its volume is analyzed, within minutes of adding it. Until then, one added from a suggestion, **By topic** or setup shows the stage it was written for. Others sit under **No stage yet**, with a dash. Hover a stage code for its questions."
         },
         {
           "heading": "Platforms in the positions panel",
@@ -8026,6 +8036,9 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "tracked ai answers",
+        "how many ai answers",
+        "answer count",
         "coming back to visibility",
         "keep date range",
         "remember filters",
@@ -8127,11 +8140,11 @@
         },
         {
           "heading": "The key metric cards",
-          "text": "Nine cards, most with their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Coverage**, **Share of voice**, **Avg. position**, **Citation rate**, **Named first** and **Citation share**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "Twelve cards, most with their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. It opens the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open their tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens **Mentions**.\n- **Tracked prompts**: the prompts answered in the period; on plans with a limit, a bar shows the prompt locations in use. It opens Prompts.\n- **Tracked AI answers**: the AI answers your prompts got, rounded down, such as **19K+**.\n- **Coverage**, **Share of voice**, **Avg. position**, **Citation rate**, **Named first** and **Citation share**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
           "heading": "Pin the cards you watch",
-          "text": "One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 11 metrics** opens the other six below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand."
+          "text": "One row shows five cards: at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations. **Show all 12 metrics** opens the other seven below it. A row you pinned before Tracked AI answers existed gets it once, right after Tracked prompts; if the row was full, its last card moves down. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",

@@ -1,4 +1,4 @@
-import { PLANS, type PlanId, type PlanLimits } from '@/config/plans';
+import { PLANS, isSubscriptionActive, type PlanId, type PlanLimits } from '@/config/plans';
 import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
 import { readMemberEmails } from '@/lib/member-emails';
@@ -9,8 +9,9 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 /**
  * What Ansvisor staff's Accounts page reads (/dashboard/admin/accounts,
  * 00618): finding a workspace, its subscription and limits, what it and its
- * brands used lately and what that cost us (00623), and the staff's changes
- * to it. Read with the service role, so only after the page has checked the
+ * brands used lately and what that cost us (00623), the staff's changes to
+ * it, and every account on a plan, a tab each (Starter, Growth, Free trial).
+ * Read with the service role, so only after the page has checked the
  * person is staff (lib/chat/staff.ts). The writes are
  * lib/actions/staff-accounts.ts. Server only; plain module.
  */
@@ -19,6 +20,27 @@ export const ACCOUNT_SEARCH_LIMIT = 20;
 export const STAFF_CHANGES_LIMIT = 50;
 /** The hand-made Enterprise accounts listed at most. */
 export const HAND_MADE_LIMIT = 100;
+/** The accounts a plan's tab lists a page. */
+export const PLAN_TAB_PAGE_SIZE = 50;
+
+/**
+ * The tabs that list every account on a plan: Starter (and a sign-up that
+ * has no plan yet, which the app reads as Starter), Growth, and every
+ * account in its free trial, which only that tab lists.
+ */
+export const PLAN_TABS = ['starter', 'growth', 'trial'] as const;
+export type PlanTab = (typeof PLAN_TABS)[number];
+
+/** A ?view= read as a plan's tab; null for any other. */
+export function planTabOf(raw: string | null | undefined): PlanTab | null {
+  return (PLAN_TABS as readonly string[]).includes(raw ?? '') ? (raw as PlanTab) : null;
+}
+
+/** A ?page= read: a whole number from 1, else 1. */
+export function pageOf(raw: string | null | undefined): number {
+  const page = Number(raw);
+  return Number.isInteger(page) && page > 0 ? page : 1;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STRIPE_CUSTOMER = /^cus_[A-Za-z0-9]+$/;
@@ -54,7 +76,7 @@ export function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-const ACCOUNT_COLUMNS = `id, name, stripe_customer_id, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, agency_plans, ${ORG_PLAN_COLUMNS}`;
+const ACCOUNT_COLUMNS = `id, name, stripe_customer_id, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, agency_plans, staff_stopped_at, ${ORG_PLAN_COLUMNS}`;
 
 /** An organization row as the page reads it. */
 interface AccountRow {
@@ -74,6 +96,7 @@ interface AccountRow {
   subscription_ends_at: string | null;
   cancel_at_period_end: boolean | null;
   agency_plans: boolean | null;
+  staff_stopped_at?: string | null;
 }
 
 /** What a workspace or a brand used in the last USAGE_DAYS days (00623). */
@@ -95,9 +118,21 @@ export interface UsageFigures {
 export interface BrandUsage {
   id: string | null;
   name: string | null;
-  /** brands.is_active: false while the customer has paused it. */
+  /** brands.is_active: false while the customer has paused it, or staff stopped it. */
   active: boolean;
+  /** When Ansvisor staff stopped it (00624): it stays paused until staff start it again. */
+  stoppedAt: string | null;
   usage: UsageFigures;
+}
+
+/** One of an account's brands as its list row names it. */
+export interface BrandState {
+  id: string;
+  name: string;
+  /** brands.is_active: false while the customer has paused it, or staff stopped it. */
+  active: boolean;
+  /** When Ansvisor staff stopped it (00624). */
+  stoppedAt: string | null;
 }
 
 /** One account in the list. */
@@ -113,11 +148,20 @@ export interface AccountSummary {
   /** On Enterprise without a contract plan: a contract set up by hand. */
   handMadeEnterprise: boolean;
   status: string | null;
+  /**
+   * When Ansvisor staff stopped the whole account (00625), while it stays
+   * read-only; null otherwise, and once a plan bought since runs again.
+   */
+  stoppedAt: string | null;
   subscriptionEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
   /** The brands the plan counts (never the demo brand), and its limit (-1: none). */
   brandsUsed: number;
   brandLimit: number;
+  /** Those brands by name, each running, paused or stopped. */
+  brandStates: BrandState[];
+  /** In a free trial without a card (00582). */
+  noCardTrial: boolean;
   stripeCustomerId: string | null;
   agencyPlans: boolean;
   /** What it used in the last USAGE_DAYS days. */
@@ -148,7 +192,13 @@ export interface StaffChange {
     | 'agency_plans_turned_off'
     // From the staff Sentiment page (00622): before and after name the brand.
     | 'brand_sentiment_turned_off'
-    | 'brand_sentiment_turned_on';
+    | 'brand_sentiment_turned_on'
+    // A brand stopped or started again from its account's page (00624): before and after name it.
+    | 'brand_stopped'
+    | 'brand_started'
+    // The whole account stopped or started again (00625): before and after give its status.
+    | 'account_stopped'
+    | 'account_started';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
@@ -258,7 +308,7 @@ const totalOf = (brands: Map<string | null, Counts> | undefined): Counts =>
 function summaryOf(
   row: AccountRow,
   ownerEmail: string | null,
-  brandsUsed: number,
+  brands: StaffBrandRow[],
   usage: UsageFigures,
 ): AccountSummary {
   const planId = toPlanIdOf(row.plan);
@@ -271,10 +321,21 @@ function summaryOf(
     contractPlan,
     handMadeEnterprise: planId === 'enterprise' && !contractPlan,
     status: row.subscription_status,
+    stoppedAt:
+      row.staff_stopped_at && !isSubscriptionActive(row.subscription_status)
+        ? row.staff_stopped_at
+        : null,
     subscriptionEndsAt: row.subscription_ends_at,
     cancelAtPeriodEnd: row.cancel_at_period_end === true,
-    brandsUsed,
+    brandsUsed: brands.length,
     brandLimit: usagePlanFromOrgRow(row).plan.limits.maxBrands,
+    brandStates: brands.map((brand) => ({
+      id: brand.id,
+      name: brand.name,
+      active: brand.is_active !== false,
+      stoppedAt: brand.staff_stopped_at ?? null,
+    })),
+    noCardTrial: row.trial_without_card === true,
     stripeCustomerId: row.stripe_customer_id,
     agencyPlans: row.agency_plans === true,
     usage,
@@ -306,20 +367,34 @@ async function ownerEmails(orgIds: string[]): Promise<Map<string, string>> {
   return owners;
 }
 
-/** The brands each organization's plan counts: every one but the demo brand (00380). */
-async function brandCounts(orgIds: string[]): Promise<Map<string, number>> {
-  const counts = new Map<string, number>();
-  if (orgIds.length === 0) return counts;
+/** A brand as the staff pages read it. */
+interface StaffBrandRow {
+  organization_id?: string;
+  id: string;
+  name: string;
+  is_active: boolean | null;
+  staff_stopped_at?: string | null;
+}
+
+/**
+ * The brands each organization's plan counts, by name: every one but the
+ * demo brand (00380).
+ */
+async function brandsOf(orgIds: string[]): Promise<Map<string, StaffBrandRow[]>> {
+  const brands = new Map<string, StaffBrandRow[]>();
+  if (orgIds.length === 0) return brands;
   const { data, error } = await supabaseAdmin
     .from('brands')
-    .select('organization_id')
+    .select('organization_id, id, name, is_active, staff_stopped_at')
     .in('organization_id', orgIds)
-    .eq('is_demo', false);
+    .eq('is_demo', false)
+    .order('name');
   if (error) throw new Error(error.message);
-  for (const row of data ?? []) {
-    counts.set(row.organization_id, (counts.get(row.organization_id) ?? 0) + 1);
+  for (const row of (data ?? []) as StaffBrandRow[]) {
+    const orgId = row.organization_id as string;
+    brands.set(orgId, [...(brands.get(orgId) ?? []), row]);
   }
-  return counts;
+  return brands;
 }
 
 /** The organization ids a query names: by id, Stripe customer, a person's e-mail or name. */
@@ -348,7 +423,7 @@ async function summariesOf(rows: AccountRow[], now: Date): Promise<AccountSummar
   const ids = rows.map((row) => row.id);
   const [owners, brands, usage] = await Promise.all([
     ownerEmails(ids),
-    brandCounts(ids),
+    brandsOf(ids),
     readUsage(ids, now),
   ]);
   const rate = answerCostUsd();
@@ -356,7 +431,7 @@ async function summariesOf(rows: AccountRow[], now: Date): Promise<AccountSummar
     summaryOf(
       row,
       owners.get(row.id) ?? null,
-      brands.get(row.id) ?? 0,
+      brands.get(row.id) ?? [],
       withEstimate(totalOf(usage.get(row.id)), rate),
     ),
   );
@@ -390,16 +465,42 @@ export async function listHandMadeEnterprise(now: Date = new Date()): Promise<Ac
   return accounts.sort((a, b) => byCost(a.usage, b.usage));
 }
 
-/** The workspace's brands, never the demo brand, by name. */
-async function readBrands(orgId: string) {
-  const { data, error } = await supabaseAdmin
-    .from('brands')
-    .select('id, name, is_active')
-    .eq('organization_id', orgId)
-    .eq('is_demo', false)
-    .order('name');
+/** A page of a plan's tab, and how many accounts the tab has in all. */
+export interface PlanTabPage {
+  accounts: AccountSummary[];
+  total: number;
+  page: number;
+}
+
+/**
+ * Every account of a plan's tab, the newest first, PLAN_TAB_PAGE_SIZE a
+ * page: Starter's (a sign-up with no plan yet too) and Growth's out of
+ * their trial, or every account in its free trial. Each with its brands
+ * and what it used in the last USAGE_DAYS days.
+ */
+export async function listPlanTab(
+  tab: PlanTab,
+  page: number,
+  now: Date = new Date(),
+): Promise<PlanTabPage> {
+  const from = (page - 1) * PLAN_TAB_PAGE_SIZE;
+  let select = supabaseAdmin.from('organizations').select(ACCOUNT_COLUMNS, { count: 'exact' });
+  if (tab === 'trial') select = select.eq('subscription_status', 'trialing');
+  else {
+    select = select
+      .in('plan', tab === 'starter' ? ['starter', 'free'] : [tab])
+      .neq('subscription_status', 'trialing');
+  }
+  const { data, error, count } = await select
+    .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, from + PLAN_TAB_PAGE_SIZE - 1);
   if (error) throw new Error(error.message);
-  return (data ?? []) as { id: string; name: string; is_active: boolean | null }[];
+  return {
+    accounts: await summariesOf((data ?? []) as unknown as AccountRow[], now),
+    total: count ?? 0,
+    page,
+  };
 }
 
 /**
@@ -407,7 +508,7 @@ async function readBrands(orgId: string) {
  * a brand when it used anything (Chat, briefs, an AI call whose brand is gone).
  */
 export function brandUsageOf(
-  brands: { id: string; name: string; is_active: boolean | null }[],
+  brands: StaffBrandRow[],
   usage: Map<string | null, Counts> | undefined,
   rate: number | null,
 ): BrandUsage[] {
@@ -416,6 +517,7 @@ export function brandUsageOf(
       id: brand.id,
       name: brand.name,
       active: brand.is_active !== false,
+      stoppedAt: brand.staff_stopped_at ?? null,
       usage: withEstimate(usage?.get(brand.id) ?? NO_COUNTS, rate),
     }))
     .sort((a, b) => byCost(a.usage, b.usage));
@@ -428,7 +530,13 @@ export function brandUsageOf(
       loose.opportunities ||
       loose.siteAudits)
   ) {
-    rows.push({ id: null, name: null, active: true, usage: withEstimate(loose, rate) });
+    rows.push({
+      id: null,
+      name: null,
+      active: true,
+      stoppedAt: null,
+      usage: withEstimate(loose, rate),
+    });
   }
   return rows;
 }
@@ -447,9 +555,9 @@ export async function loadAccount(
   if (error) throw new Error(error.message);
   if (!data) return null;
   const row = data as unknown as AccountRow;
-  const [owners, brands, members, prompts, brandRows, usage] = await Promise.all([
+  const [owners, brands, members, prompts, usage] = await Promise.all([
     ownerEmails([row.id]),
-    brandCounts([row.id]),
+    brandsOf([row.id]),
     supabaseAdmin
       .from('profiles')
       .select('id', { count: 'exact', head: true })
@@ -458,20 +566,15 @@ export async function loadAccount(
       supabaseAdmin as unknown as Parameters<typeof getOrgLocationUsage>[0],
       row.id,
     ),
-    readBrands(row.id),
     readUsage([row.id], now),
   ]);
   if (members.error) throw new Error(members.error.message);
   const limits = usagePlanFromOrgRow(row).plan.limits;
   const rate = answerCostUsd();
   const orgUsage = usage.get(row.id);
+  const brandRows = brands.get(row.id) ?? [];
   return {
-    ...summaryOf(
-      row,
-      owners.get(row.id) ?? null,
-      brands.get(row.id) ?? 0,
-      withEstimate(totalOf(orgUsage), rate),
-    ),
+    ...summaryOf(row, owners.get(row.id) ?? null, brandRows, withEstimate(totalOf(orgUsage), rate)),
     memberCount: members.count ?? 0,
     promptsUsed: prompts.total,
     promptLimit: limits.maxPrompts,

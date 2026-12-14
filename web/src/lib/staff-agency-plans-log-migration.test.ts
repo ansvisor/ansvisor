@@ -61,7 +61,7 @@ describe('00621 staff actions', () => {
     );
   });
 
-  it('names every action the staff actions log', async () => {
+  it('names every action the staff actions log, in the latest migration that lists them', async () => {
     // The actions' own list (lib/actions/staff-accounts.ts StaffChangeAction).
     const source = readFileSync(
       fileURLToPath(new URL('./actions/staff-accounts.ts', import.meta.url)),
@@ -70,9 +70,14 @@ describe('00621 staff actions', () => {
     const union = source.match(/type StaffChangeAction =([^;]+);/)?.[1] ?? '';
     const actions = [...union.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
     expect(actions.length).toBeGreaterThan(0);
-    const check = STATEMENTS.find((s) =>
-      s.includes('add constraint staff_account_changes_action_check'),
-    );
+    // A later migration (00622, 00624, 00625…) lists them again with its own.
+    const latest = readdirSync(dir)
+      .filter((name) => name.endsWith('.sql'))
+      .sort()
+      .map((name) => oneLine(readFileSync(`${dir}/${name}`, 'utf8')))
+      .filter((sql) => sql.includes('add constraint staff_account_changes_action_check'))
+      .at(-1)!;
+    const check = latest.slice(latest.indexOf('add constraint staff_account_changes_action_check'));
     for (const action of actions) expect(check).toContain(`'${action}'`);
   });
 

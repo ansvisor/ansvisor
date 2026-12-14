@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
+keywords: [brand visibility, tracked ai answers, how many ai answers, answer count, coming back to visibility, keep date range, remember filters, open actions on a card, kpi actions, prompts with a mention or citation, pin metrics, named first, citation share, win rate, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, completed actions on the trend, action markers, share of funnel, funnel share change, funnel stages, funnel stage filter, learn compare choose, tofu, mofu, bofu, top of the funnel, lost this week tab, opportunities, how opportunities are ordered, opportunity volume, first suggestions, writing your first suggestions, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-14
@@ -60,19 +60,20 @@ Under your goal, one line says what moved **Since yesterday**, or since the week
 
 ## The key metric cards
 
-Nine cards, most with their change **vs previous period** and a small daily line:
+Twelve cards, most with their change **vs previous period** and a small daily line:
 
-- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.
-- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.
-- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.
-- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
+- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. It opens the **Visibility Breakdown** panel.
+- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open their tabs.
+- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens **Mentions**.
+- **Tracked prompts**: the prompts answered in the period; on plans with a limit, a bar shows the prompt locations in use. It opens Prompts.
+- **Tracked AI answers**: the AI answers your prompts got, rounded down, such as **19K+**.
 - **Coverage**, **Share of voice**, **Avg. position**, **Citation rate**, **Named first** and **Citation share**.
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
 ## Pin the cards you watch
 
-One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 11 metrics** opens the other six below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand.
+One row shows five cards: at first Tracked prompts, Tracked AI answers, Visibility, Mentions and Citations. **Show all 12 metrics** opens the other seven below it. A row you pinned before Tracked AI answers existed gets it once, right after Tracked prompts; if the row was full, its last card moves down. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand.
 
 ## Coverage and the rates
 

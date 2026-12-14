@@ -3,7 +3,8 @@ import type { McpAuthContext } from '@/lib/mcp-auth';
 
 /**
  * get_prompt_volumes: each prompt's Demand level as Tracked Prompts shows it,
- * never an estimated AI search count (owner, 2026-12-14); and its real demand
+ * never an estimated AI search count (owner, 2026-12-14), most searched
+ * first in the order the Demand bars rank them; and its real demand
  * (PROMPT-014), where it was read.
  */
 
@@ -16,13 +17,14 @@ function builder(table: string) {
   const chain = {
     select: () => chain,
     eq: () => chain,
-    in: async (_column: string, ids: string[]) =>
-      demandFails
+    in: async (_column: string, ids: string[]) => {
+      if (table === 'prompt_volumes') {
+        return { data: rows.filter((r) => ids.includes(r.prompt_id as string)), error: null };
+      }
+      return demandFails
         ? { data: null, error: { message: 'statement timeout' } }
-        : { data: demandRows.filter((r) => ids.includes(r.prompt_id as string)), error: null },
-    order: () => chain,
-    limit: async () => ({ data: rows, error: null }),
-    range: async () => ({ data: rows, count: rows.length, error: null }),
+        : { data: demandRows.filter((r) => ids.includes(r.prompt_id as string)), error: null };
+    },
     maybeSingle: async () => ({ data: table === 'brands' ? { id: 'b1' } : null, error: null }),
   };
   return chain;
@@ -32,13 +34,34 @@ vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: { from: (table: string) => builder(table) },
 }));
 
-/** The levels as Tracked Prompts works them out (its own tests cover how). */
-const readPromptDemandLevels = vi.fn();
+/** The order and levels as Tracked Prompts works them out (its own tests cover how). */
+const readPromptDemandRanking = vi.fn();
 vi.mock('@/lib/action-center/prompt-demand', () => ({
-  readPromptDemandLevels: (...args: unknown[]) => readPromptDemandLevels(...args),
+  readPromptDemandRanking: (...args: unknown[]) => readPromptDemandRanking(...args),
 }));
 
-const { getPromptVolumesFor } = await import('./data');
+const ranked = (
+  promptId: string,
+  level: 'high' | 'medium' | 'low' | null,
+  total = 0,
+  own: string[] | null = null,
+) => ({
+  promptId,
+  detail: level
+    ? {
+        bars: 3,
+        level,
+        total,
+        keywords: (own ?? []).map((keyword) => ({ keyword, searches: 100 })),
+        split: own !== null,
+        feeds: [],
+        feedsTotal: 0,
+        locationCode: 2840,
+      }
+    : null,
+});
+
+const { getPromptVolumesFor, promptVolumesPageFor } = await import('./data');
 
 const auth: McpAuthContext = {
   userId: 'user-1',
@@ -68,8 +91,8 @@ describe('getPromptVolumesFor', () => {
   beforeEach(() => {
     demandRows = [];
     demandFails = false;
-    readPromptDemandLevels.mockReset();
-    readPromptDemandLevels.mockResolvedValue(new Map([['p1', 'high']]));
+    readPromptDemandRanking.mockReset();
+    readPromptDemandRanking.mockResolvedValue([ranked('p1', 'high', 3700), ranked('p2', null)]);
   });
 
   it('gives each prompt its Demand level, for the brand, and no AI search counts', async () => {
@@ -81,6 +104,7 @@ describe('getPromptVolumesFor', () => {
         prompt_text: 'Best espresso grinder?',
         intent: 'commercial',
         keywords: ['a', 'b', 'c'],
+        prompt_keywords: null,
         demand: 'high',
         competition_index: 40,
         competition: 'MEDIUM',
@@ -90,20 +114,55 @@ describe('getPromptVolumesFor', () => {
       // Without data for a level yet.
       expect.objectContaining({ prompt_id: 'p2', demand: null }),
     ]);
-    expect(readPromptDemandLevels).toHaveBeenCalledWith(expect.anything(), 'b1', ['p1', 'p2']);
+    expect(readPromptDemandRanking).toHaveBeenCalledWith(expect.anything(), 'b1');
     const text = JSON.stringify(volumes);
     for (const field of ['est_ai_volume', 'google_volume', 'volume_confidence', 'multiplier']) {
       expect(text).not.toContain(field);
     }
   });
 
-  it('still answers when the levels read fails', async () => {
+  // 00626: the keywords its level counts, once the brand's prompts have them.
+  it("names the prompt's own keywords its level counts", async () => {
     rows = [row({})];
-    readPromptDemandLevels.mockRejectedValue(new Error('statement timeout'));
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    readPromptDemandRanking.mockResolvedValue([ranked('p1', 'medium', 900, ['a', 'b'])]);
     const [volume] = (await getPromptVolumesFor(auth, { brandId: 'b1' }))!;
-    expect(volume).toMatchObject({ prompt_id: 'p1', demand: null, competition: 'MEDIUM' });
-    error.mockRestore();
+    expect(volume).toMatchObject({ keywords: ['a', 'b', 'c'], prompt_keywords: ['a', 'b'] });
+  });
+
+  it('lists the most searched first, as the Demand bars rank them, a page at a time', async () => {
+    // p3's estimate is the highest, but p2's keywords are searched the most
+    // in all: the order follows the total, so it agrees with the levels.
+    rows = [
+      row({ prompt_id: 'p1' }),
+      row({ prompt_id: 'p2', est_ai_volume: 300 }),
+      row({ prompt_id: 'p3', est_ai_volume: 900 }),
+      row({ prompt_id: 'p4' }),
+    ];
+    readPromptDemandRanking.mockResolvedValue([
+      ranked('p2', 'high', 9000),
+      ranked('p3', 'medium', 4000),
+      ranked('p1', 'low', 500),
+      ranked('p4', null),
+    ]);
+    const first = (await promptVolumesPageFor(auth, { brandId: 'b1', limit: 2 }))!;
+    expect(first.total).toBe(4);
+    expect(first.rows.map((r) => [r.prompt_id, r.demand])).toEqual([
+      ['p2', 'high'],
+      ['p3', 'medium'],
+    ]);
+    const next = (await promptVolumesPageFor(auth, { brandId: 'b1', limit: 2, offset: 2 }))!;
+    expect(next.rows.map((r) => [r.prompt_id, r.demand])).toEqual([
+      ['p1', 'low'],
+      ['p4', null],
+    ]);
+    const past = (await promptVolumesPageFor(auth, { brandId: 'b1', offset: 10 }))!;
+    expect(past).toEqual({ rows: [], total: 4 });
+  });
+
+  it('fails when the ranking read fails, like any other read', async () => {
+    rows = [row({})];
+    readPromptDemandRanking.mockRejectedValue(new Error('statement timeout'));
+    await expect(getPromptVolumesFor(auth, { brandId: 'b1' })).rejects.toThrow('statement timeout');
   });
 
   it("adds each prompt's real demand where it was read, null where it wasn't", async () => {

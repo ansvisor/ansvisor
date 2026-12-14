@@ -23,7 +23,7 @@ const DAY = 86_400_000;
 const daysAgo = (n) => new Date(NOW - n * DAY).toISOString();
 
 /**
- * Brands as the sweep reads them: `{ id, org, total, analyzed, oldest }`.
+ * Brands as the sweep reads them: `{ id, org, total, analyzed, outdated, oldest }`.
  * Every call lands in `calls`, in order.
  */
 function deps(brands, { subscribed = () => true, busy = [], fail = [] } = {}) {
@@ -40,13 +40,18 @@ function deps(brands, { subscribed = () => true, busy = [], fail = [] } = {}) {
         error: null,
       }),
       activeOrgs: async () => subscribed,
-      progress: async (id) => ({ total: byId.get(id).total, analyzed: byId.get(id).analyzed }),
+      progress: async (id) => ({
+        total: byId.get(id).total,
+        analyzed: byId.get(id).analyzed,
+        outdated: byId.get(id).outdated ?? 0,
+      }),
       oldestFetch: async (id) => (calls.push(['oldest', id]), byId.get(id).oldest ?? null),
       analyze: async (id, options) => {
-        calls.push(['analyze', id, options.onlyMissing]);
+        calls.push(['analyze', id, options.onlyMissing, options.outdated]);
         if (fail.includes(id)) throw new Error('model down');
         const b = byId.get(id);
-        return Array.from({ length: b.total - b.analyzed }, (_, i) => ({ promptId: `${id}-${i}` }));
+        const work = b.total - b.analyzed + (b.outdated ?? 0);
+        return Array.from({ length: work }, (_, i) => ({ promptId: `${id}-${i}` }));
       },
       refresh: async (id) => (calls.push(['refresh', id]), []),
       claim: (id) => {
@@ -86,7 +91,7 @@ describe('sweepPromptVolumes', () => {
     const outcome = await sweepPromptVolumes({ now: NOW, deps: d });
 
     expect(outcome).toEqual({ analyzed: 3, refreshed: 0, deferred: 0, busy: 0, failed: 0 });
-    expect(calls.filter(([op]) => op === 'analyze')).toEqual([['analyze', 'new', true]]);
+    expect(calls.filter(([op]) => op === 'analyze')).toEqual([['analyze', 'new', true, true]]);
     expect(calls.some(([, id]) => id === 'unpaid' || id === 'empty')).toBe(false);
     expect(held.size).toBe(0);
   });
@@ -132,6 +137,30 @@ describe('sweepPromptVolumes', () => {
     expect(calls.filter(([op]) => op === 'analyze').map(([, id]) => id)).toEqual(['large']);
     expect(calls.some(([op, id]) => op === 'refresh' && id === 'middle')).toBe(true);
     expect(outcome).toMatchObject({ analyzed: 8, refreshed: 1, deferred: 2 });
+  });
+
+  // 00626 (owner, 2026-12-14): prompts analyzed before their own keywords
+  // were are analyzed again, brand by brand, within the same nightly limit.
+  it('analyzes again the prompts analyzed before their own keywords, within the limit', async () => {
+    const { deps: d, calls } = deps([
+      { id: 'old', total: 6, analyzed: 6, outdated: 6, oldest: daysAgo(STALE_DAYS + 5) },
+      { id: 'mixed', total: 4, analyzed: 3, outdated: 2, oldest: daysAgo(10) },
+      { id: 'big', total: 9, analyzed: 9, outdated: 9, oldest: daysAgo(10) },
+      { id: 'done', total: 3, analyzed: 3, outdated: 0, oldest: daysAgo(10) },
+    ]);
+
+    const outcome = await sweepPromptVolumes({ now: NOW, limit: 12, deps: d });
+
+    // big (9) first, mixed (1 new + 2 old) fits the 3 left, old (6) waits
+    // for another night; a brand with every analysis old isn't read again
+    // first, since all of it is analyzed anew.
+    expect(calls.filter(([op]) => op === 'analyze')).toEqual([
+      ['analyze', 'big', true, true],
+      ['analyze', 'mixed', true, true],
+    ]);
+    expect(calls.some(([op, id]) => op === 'oldest' && id === 'old')).toBe(false);
+    expect(calls.some(([op, id]) => op === 'analyze' && id === 'done')).toBe(false);
+    expect(outcome).toMatchObject({ analyzed: 12, refreshed: 0, deferred: 1 });
   });
 
   it('leaves a brand with a run in flight, and releases a brand whose run failed', async () => {

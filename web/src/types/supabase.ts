@@ -1307,6 +1307,7 @@ export type Database = {
           slug: string
           snippet_checked_at: string | null
           snippet_found_at: string | null
+          staff_stopped_at: string | null
           state: string | null
           survey_enabled: boolean
           tracking_code: string
@@ -1362,6 +1363,7 @@ export type Database = {
           slug: string
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
+          staff_stopped_at?: string | null
           state?: string | null
           survey_enabled?: boolean
           tracking_code?: string
@@ -1417,6 +1419,7 @@ export type Database = {
           slug?: string
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
+          staff_stopped_at?: string | null
           state?: string | null
           survey_enabled?: boolean
           tracking_code?: string
@@ -8343,6 +8346,7 @@ export type Database = {
           language_code: string | null
           location_code: number | null
           prompt_id: string
+          prompt_keywords: string[] | null
           total_google_volume: number
         }
         Insert: {
@@ -8359,6 +8363,7 @@ export type Database = {
           language_code?: string | null
           location_code?: number | null
           prompt_id: string
+          prompt_keywords?: string[] | null
           total_google_volume: number
         }
         Update: {
@@ -8375,6 +8380,7 @@ export type Database = {
           language_code?: string | null
           location_code?: number | null
           prompt_id?: string
+          prompt_keywords?: string[] | null
           total_google_volume?: number
         }
         Relationships: [

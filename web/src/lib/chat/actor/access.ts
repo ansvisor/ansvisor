@@ -3,7 +3,11 @@ import { canAccessBrand } from '@/lib/brand-access';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 import { MANAGER_ROLES } from '@/lib/mcp/role-gate';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { DemoBrandError, SubscriptionInactiveError } from '@/lib/subscription-guard';
+import {
+  BrandStoppedError,
+  DemoBrandError,
+  SubscriptionInactiveError,
+} from '@/lib/subscription-guard';
 
 /**
  * What a Chat run with no session behind it (a schedule's or a signal's
@@ -56,7 +60,8 @@ export async function isManagerFor(actor: RunActor, organizationId: string): Pro
 
 /**
  * Refuse a write on the brand as assertWritable refuses the session's: the
- * demo brand (DemoBrandError), and on the cloud a workspace whose plan isn't
+ * demo brand (DemoBrandError), a brand Ansvisor staff stopped
+ * (BrandStoppedError, 00624), and on the cloud a workspace whose plan isn't
  * active, its trial over or canceled (SubscriptionInactiveError); a plan or
  * brand that can't be read refuses too, and a brand that isn't the run's
  * workspace's ('not_found'). The demo brand is refused off the
@@ -68,7 +73,7 @@ export async function assertWritableFor(actor: RunActor, brandId: string): Promi
   const [brand, org] = await Promise.all([
     supabaseAdmin
       .from('brands')
-      .select('is_demo')
+      .select('is_demo, staff_stopped_at')
       .eq('id', brandId)
       .eq('organization_id', actor.organizationId)
       .maybeSingle(),
@@ -84,6 +89,7 @@ export async function assertWritableFor(actor: RunActor, brandId: string): Promi
   // Not the run's workspace's brand: nothing to write, and nothing said about it (its demo flag).
   if (!brand.data) throw new Error('not_found');
   if (brand.data.is_demo) throw new DemoBrandError();
+  if (brand.data.staff_stopped_at) throw new BrandStoppedError();
   if (!org) return;
   if (org.error) throw new Error(`Could not read the workspace's plan: ${org.error.message}`);
   if (!isSubscriptionActive(org.data?.subscription_status)) throw new SubscriptionInactiveError();

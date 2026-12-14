@@ -342,7 +342,7 @@ export function ActionDrawer({
     ready: storyReady,
   } = useActionStory(action, detail?.signals ?? null, detail?.entities ?? null);
   // Each affected prompt's Demand level; the exports wait for it.
-  const { demand, read: demandRead } = useAffectedDemand(brandId, affected);
+  const { demand, details: demandDetails, read: demandRead } = useAffectedDemand(brandId, affected);
   const ready = storyReady && demandRead;
 
   if (!action) return null;
@@ -1178,7 +1178,7 @@ export function ActionDrawer({
                 ) : null}
               </>
             ) : tab === 'affected' && affected ? (
-              <AffectedTab affected={affected} demand={demand} targets={targets} />
+              <AffectedTab affected={affected} demand={demandDetails} targets={targets} />
             ) : tab === 'tasks' && !tasksBeside ? (
               tasksSection(detail)
             ) : tab === 'signals' ? (
