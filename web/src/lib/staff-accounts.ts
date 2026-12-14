@@ -1,4 +1,4 @@
-import { PLANS, type PlanId, type PlanLimits } from '@/config/plans';
+import { PLANS, isSubscriptionActive, type PlanId, type PlanLimits } from '@/config/plans';
 import { contractPlanOf, type ContractPlanId } from '@/lib/agency-plans';
 import { ORG_PLAN_COLUMNS, usagePlanFromOrgRow } from '@/lib/guards/plan-row';
 import { readMemberEmails } from '@/lib/member-emails';
@@ -54,7 +54,7 @@ export function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-const ACCOUNT_COLUMNS = `id, name, stripe_customer_id, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, agency_plans, ${ORG_PLAN_COLUMNS}`;
+const ACCOUNT_COLUMNS = `id, name, stripe_customer_id, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, agency_plans, staff_stopped_at, ${ORG_PLAN_COLUMNS}`;
 
 /** An organization row as the page reads it. */
 interface AccountRow {
@@ -74,6 +74,7 @@ interface AccountRow {
   subscription_ends_at: string | null;
   cancel_at_period_end: boolean | null;
   agency_plans: boolean | null;
+  staff_stopped_at?: string | null;
 }
 
 /** What a workspace or a brand used in the last USAGE_DAYS days (00623). */
@@ -115,6 +116,11 @@ export interface AccountSummary {
   /** On Enterprise without a contract plan: a contract set up by hand. */
   handMadeEnterprise: boolean;
   status: string | null;
+  /**
+   * When Ansvisor staff stopped the whole account (00625), while it stays
+   * read-only; null otherwise, and once a plan bought since runs again.
+   */
+  stoppedAt: string | null;
   subscriptionEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
   /** The brands the plan counts (never the demo brand), and its limit (-1: none). */
@@ -153,7 +159,10 @@ export interface StaffChange {
     | 'brand_sentiment_turned_on'
     // A brand stopped or started again from its account's page (00624): before and after name it.
     | 'brand_stopped'
-    | 'brand_started';
+    | 'brand_started'
+    // The whole account stopped or started again (00625): before and after give its status.
+    | 'account_stopped'
+    | 'account_started';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
@@ -276,6 +285,10 @@ function summaryOf(
     contractPlan,
     handMadeEnterprise: planId === 'enterprise' && !contractPlan,
     status: row.subscription_status,
+    stoppedAt:
+      row.staff_stopped_at && !isSubscriptionActive(row.subscription_status)
+        ? row.staff_stopped_at
+        : null,
     subscriptionEndsAt: row.subscription_ends_at,
     cancelAtPeriodEnd: row.cancel_at_period_end === true,
     brandsUsed,
