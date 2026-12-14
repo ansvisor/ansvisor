@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { Link } from '@/i18n/navigation';
 import { readAdsOverview, type AdsOverview as Overview } from '@/lib/ads/api';
 import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { spendAmount, spendText } from '@/lib/ads/spend';
@@ -26,7 +25,15 @@ const PARTS = [
 const LINK =
   'text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground';
 
-function Kpi({ label, value, children }: { label: string; value: ReactNode; children: ReactNode }) {
+function Kpi({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <Card size="sm" data-slot="ads-kpi">
       <CardContent className="space-y-1">
@@ -120,13 +127,7 @@ export function AdsOverview({
           GOOGLE_ADS_LIVE ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
         )}
       >
-        <Kpi label={t('prompts')} value={o.total}>
-          {o.notAnalysed > 0 && (
-            <Link href="/dashboard/prompts/insights" data-action="ads.openVolumes" className={LINK}>
-              {t('notAnalysed', { count: o.notAnalysed })}
-            </Link>
-          )}
-        </Kpi>
+        <Kpi label={t('prompts')} value={o.total} />
         <Kpi
           label={t('covered')}
           value={o.total ? `${Math.round((covered / o.total) * 100)}%` : '—'}

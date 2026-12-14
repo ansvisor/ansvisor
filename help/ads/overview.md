@@ -1,11 +1,11 @@
 ---
 title: Ads Overview: buying-intent prompts and the earn-or-pay bar
 route: /dashboard/ads
-keywords: [ads overview, buying-intent prompts, covered prompts, earn or pay bar, earned, neither, paid not measured, open prompts, chatgpt ads spend, ai-assisted signups, cost per ai-assisted signup, not analysed]
+keywords: [ads overview, buying-intent prompts, covered prompts, earn or pay bar, earned, neither, paid not measured, open prompts, chatgpt ads spend, ai-assisted signups, cost per ai-assisted signup, intent not analysed]
 synonyms: [ads summary, ads kpis, earned vs paid, buying prompts, cost per signup]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -15,9 +15,9 @@ The **Overview** tab of **Ads** sums up your brand's buying-intent prompts for t
 
 ## Buying-intent prompts
 
-A buying-intent prompt is a tracked prompt where people compare and choose. By default, it's a prompt whose intent is **Comparison**, **Best / Top**, **vs. / Review** or **Recommendation**, as the **Volumes** tab of **Prompts** shows it. Admins can move this line with **Thresholds** on **Opportunities**.
+A buying-intent prompt is a tracked prompt where people compare and choose. By default, it's a prompt whose intent is **Comparison**, **Best / Top**, **vs. / Review** or **Recommendation**. Ansvisor reads a prompt's intent when it analyzes its volume. Admins can move this line with **Thresholds** on **Opportunities**.
 
-A prompt whose intent isn't analysed yet is never guessed. **Not analysed**, under the count, says how many there are and opens the **Volumes** tab of **Prompts**, where Admins and Managers run the volume analysis.
+A prompt whose intent isn't analysed yet is never guessed, and isn't counted. New prompts are analysed overnight, so they usually count from the next day.
 
 ## Covered (earned or paid)
 

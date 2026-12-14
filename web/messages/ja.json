@@ -365,7 +365,6 @@
       "improvePrompt": "Promptの改善にはプランが必要です",
       "changeLocations": "地域の変更にはプランが必要です",
       "setWorkStatus": "作業ステータスの設定にはプランが必要です",
-      "refreshVolumes": "検索ボリュームの更新にはプランが必要です",
       "suggestPrompts": "Promptの提案にはプランが必要です",
       "dismissSuggestions": "提案の却下にはプランが必要です",
       "suggestContent": "コンテンツの提案にはプランが必要です",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "ブランドの設定",
-      "brandIntro": "AIプラットフォームでどのように言及されているか確認しましょう。まずは最初のブランドを追加してください。",
+      "brandIntro": "AIプラットフォームでどのように言及されているか確認しましょう。まずは下にブランド名を入力してください。",
       "descriptionPlaceholder": "簡単な説明を入力すると、より適切な提案を生成できます。",
       "customTopicPlaceholder": "カスタムトピックを追加...",
       "marketTitle": "ターゲット市場の選択",
@@ -566,7 +565,10 @@
       "tip2Body": "提案されたトピックはチェック済みです。そのまま使うか、合わないものを外すか、独自のトピックを追加してください。あとからPromptsページで変更できます。",
       "tip3Title": "次はPromptの提案です",
       "tip3Body": "次のステップでは、Ansvisorがトピックごとに5つのPromptを提案し、いくつかをチェックしておきます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}さらに多くの提案がPromptsページにあります。",
-      "competitorsIntro": "AIの回答で、競合があなたのブランドと一緒にどれくらい登場するかを追跡します。ここで競合を手動で追加することもできます。",
+      "competitorsIntro": "AIの回答では、複数のブランドが並んで挙げられることがよくあります。各競合があなたと一緒に、またはあなたの代わりにどれくらい登場するかを追跡し、リードしている点と追いつくべき点がわかります。",
+      "topicsIntro": "見込み顧客がAIに相談しているテーマを選んでください。次のステップで、各テーマについて顧客が尋ねる質問を集めます。",
+      "competitorsFoundEarly": "トピックを選んでいる間に見つかりました：あなたの市場（{country}）の競合{count}社。",
+      "addCompetitorToContinue": "続行するには競合を追加してください",
       "noPrompts": "生成されたPromptはまだありません。",
       "topicSuggestFailed": "現在トピックの提案を取得できません。上記から独自に追加してください。",
       "promptSuggestFailed": "現在Promptの提案を生成できません。続行するには、以下の各トピックに独自に追加してください。",
@@ -604,8 +606,8 @@
       "stagesLine": "各トピックのPromptは、購入前の3つのステップをカバーします：",
       "removeTopic": "トピックを削除",
       "newPromptPlaceholder": "新しいPromptを入力...",
-      "title": "Promptを選択",
-      "intro": "追跡する質問にチェックを入れてください。Ansvisorが毎日AIプラットフォーム上で質問します。",
+      "title": "顧客はAIに何を尋ねていますか？",
+      "intro": "見込み顧客が購入前にAIに尋ねる質問にチェックを入れてください。Ansvisorが毎日質問し、あなたがどこに表示されるかを示します。可視性、トラフィック、売上の拡大に役立ちます。",
       "count": "{total, plural, other {#件のPrompt}}中{picked}件選択済み",
       "continue": "{count, plural, other {#件のPrompt}}で続ける",
       "topicCount": "{total}件中{picked}件選択済み",
@@ -625,17 +627,6 @@
     "finishFailed": "設定を完了できませんでした。もう一度お試しください。",
     "planLapsed": "プランが無効になっているため、設定は一時停止しています。「請求」でプランを選択してから、ブランドを設定してください。",
     "managePlan": "プランを管理",
-    "trackingPlan": {
-      "title": "トラッキングプラン",
-      "subtitle": "ステップごとに完成します",
-      "promptsOf": "{count}/{cap}",
-      "next": "次へ",
-      "upTo": "最大{cap}件",
-      "ready": "準備完了",
-      "firstAnswers": "完了後、数分で最初の回答が届きます。",
-      "platforms": "AIプラットフォーム",
-      "answers": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。"
-    },
     "steps": {
       "label": "ステップ {current}/{total}",
       "brand": "ブランド",
@@ -644,6 +635,26 @@
       "prompts": "Prompt",
       "competitors": "競合",
       "plan": "プラン"
+    },
+    "setupBar": {
+      "startHere": "ここから開始",
+      "describeBrand": "ブランドの説明",
+      "optional": "（任意）",
+      "brandNeeded": "続けるにはブランド名とウェブサイトを入力してください",
+      "brandReady": "準備完了：次は市場を選びます",
+      "topicsSelected": "{max}件中<b>{count}</b>件のトピックを選択",
+      "topicsSaveFailed": "トピックを保存できませんでした。もう一度お試しください。",
+      "promptsTicked": "{cap}件中<b>{count}</b>件のPromptを選択",
+      "promptsTickedNoCap": "<b>{count}</b>件のPromptを選択",
+      "askedDaily": "{count, plural, other {#つのAIプラットフォーム}}で毎日質問",
+      "platformsLabel": "Promptが質問される場所",
+      "platformsTip": "毎日質問されるプラットフォーム：{names}。",
+      "competitorsSelected": "<b>{count}</b>社の競合他社を選択",
+      "trackingLabel": "追跡の開始時期",
+      "addYourOwn": "自分で追加",
+      "add": "追加",
+      "answersADay": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。",
+      "firstAnswers": "完了後、数分で最初の回答が届きます。"
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Promptの提案",
     "topics": "トピック",
     "queryFanouts": "クエリ fan-out",
-    "promptsInsights": "ボリューム",
     "contentOpportunities": "オポチュニティ",
     "contentLibrary": "ライブラリ",
     "contentPlan": "プラン",
@@ -2924,10 +2934,6 @@
         "sentToContent": "Contentに送信済み",
         "sentToWebhook": "Webhookに送信済み",
         "item": "アイテム",
-        "volume": "ボリューム",
-        "volumeType": "ボリュームタイプ",
-        "volumeConfidence": "ボリュームの信頼度",
-        "estimatedVolume": "{volume}（推定、信頼度: {confidence}）",
         "lostPage": "失われたページ",
         "citedInstead": "代わりに引用されたページ",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "初回検出",
         "lastDetected": "最終検出",
         "date": "日付",
-        "event": "イベント"
+        "event": "イベント",
+        "demand": "需要",
+        "demandValue": "需要：{level}"
       },
       "drawer": {
         "actionId": "アクションID",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, other {# 件のPrompt}}",
           "pages": "{count, plural, other {# ページ}}",
           "prompt": "Prompt",
-          "volume": "ボリューム",
           "lostOn": "失われた日",
           "platforms": "プラットフォーム",
           "lostPage": "失われたページ",
@@ -3005,7 +3012,8 @@
           "competitors": "競合",
           "topics": "トピック",
           "more": "{total}件中{shown}件を表示中",
-          "empty": "このアクションに表示する記録はありません。"
+          "empty": "このアクションに表示する記録はありません。",
+          "demand": "需要"
         },
         "targets": {
           "title": "Promptとページ",
@@ -3039,8 +3047,7 @@
             "prompt": "「{label}」",
             "page": "{label}",
             "topic": "{label}内のPrompts",
-            "inTopic": "（{topic}内）",
-            "volume": "（月間推定AI検索数: {volume}回）"
+            "inTopic": "（{topic}内）"
           },
           "noun": {
             "prompts": "{count, plural, other {件のPrompt}}",
@@ -3451,8 +3458,7 @@
           "plan": "プラン",
           "planNew": "新しいコンテンツを作成：送信時、このトピックを追跡しているPromptはありませんでした",
           "planExpand": "既存のコンテンツを拡充：送信時、Promptsがこのトピックを追跡していました",
-          "demand": "送信時の推奨Prompt",
-          "demandValue": "{count, plural, other {#件のプロンプト}} · <range></range>"
+          "suggested": "送信時の推奨Prompt"
         },
         "contentDraft": {
           "source": "ソース",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "このトピックは{category}カテゴリーに関するもので、{inStock, plural, other {#点の商品}}の在庫がありますが、公開ページはまだありません。このトピックの購入ガイドを作成することで、疑問を解消しカテゴリーのベストセラーへリンクできます。",
         "categoryReason": "このトピックは{category}カテゴリーに関するもので、ページ「{page}」は公開中で{inStock, plural, other {#個の商品}}の在庫があります。トピックの質問に合わせて最適化してください。その購入導線向けにベストセラー商品が選択されています。",
-        "reason": "{of, plural, other {#件のPrompt}}中{prompts, number}件が{play, select, comparison {選択肢の比較を求めています} best_of {最適な選択肢を求めています} guide {手順や問題の解決方法を求めています} definition {概要や定義を求めています} other {これを求めています}}: 推定AI検索数の{share, number, percent}。",
+        "reason": "{of, plural, other {#件のPrompt}}中{prompts, number}件が{play, select, comparison {選択肢の比較を求めています} best_of {最適な選択肢を求めています} guide {手順や問題の解決方法を求めています} definition {概要や定義を求めています} other {これを求めています}}。",
         "also": "こちらもおすすめの施策",
-        "alsoLine": "{name} · AI検索の{share, number, percent}",
+        "alsoLine": "{name} · {of, plural, other {#件のPrompt}}中{prompts, number}件",
         "alsoGuideLine": "{page}に沿った{name}: 購入者を{category}カテゴリーに導くページがまだありません。そのページとカテゴリーのベストセラーにリンクしてください。"
       },
       "newAction": {
@@ -4382,9 +4388,9 @@
         "goal": "トピックで首位に立つか、差の大半を縮めます。"
       },
       "topic_opportunity": {
-        "title": "{topic}で推定{demand}/月のAI需要を獲得",
+        "title": "{topic}のAI需要を獲得",
         "titleGeneric": "トピック内のAI需要を獲得",
-        "description": "Visibilityから送信：トピックの1つに対して提案されたPromptと、その背景にある月間AI需要です。",
+        "description": "Visibilityから送信：トピックの1つに対して提案されたPromptです。",
         "goal": "トピックの提案されたPromptに対するAIの回答で、ブランドが言及されるようにします。"
       },
       "mention_review": {
@@ -11057,9 +11063,9 @@
       "suggested": {
         "heading": "提案 · まだ追跡していない",
         "why": "このページの理由",
-        "demand": "月間需要",
-        "demandLabel": "月間需要について",
-        "demandInfo": "わかっている場合の、Promptの推定月間検索数。",
+        "demand": "需要",
+        "demandLabel": "需要について",
+        "demandInfo": "このPromptのトピックが、ここにあるほかの提案と比べてどれだけ検索されていそうかを示します（高・中・低）。Promptを追跡するまではおおまかな推定で、AI検索の回数ではありません。",
         "track": "追跡",
         "trackLabel": "追跡について",
         "trackInfo": "追跡すると、Promptが追跡中のPromptに追加され、このページにリンクされます。プランのPrompt上限に含まれ、プランが満杯の場合は空きを待ちます。",
@@ -15870,11 +15876,6 @@
       },
       "sourceData": "ソースデータ",
       "relatedPrompt": "関連するPrompt",
-      "estAiVolume": "推定AI検索ボリューム",
-      "volumeOfQuestion": "{count, plural, other {「{question}」（全#件のPromptの1つ）}}",
-      "volumeOfPrompts": "{count, plural, other {対象の質問（全#件のPromptの1つ）}}",
-      "volumeHeadTerms": "主要検索語から算出。最も近い測定対象フレーズ: 「{phrase}」、<range></range>",
-      "volumeHeadTermsOnly": "主要検索語から算出: 質問内の語句自体は測定されていません。",
       "visibility": "現在の可視性",
       "competitorGap": "競合とのギャップ",
       "intent": "検索意図",
@@ -17394,7 +17395,6 @@
       "failed": "概要を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
       "notMeasured": "未測定",
       "prompts": "購買意図Prompts",
-      "notAnalysed": "未分析（{count}）",
       "covered": "カバー済み（獲得またはペイド）",
       "coveredOf": "{total}件中{covered}件のPrompts",
       "coveredEarned": "{total}件中{covered}件のPrompts（獲得のみ：ペイドはまだ測定されていません）",
@@ -17922,70 +17922,14 @@
     "title": "Promptの検索ボリューム",
     "showFullText": "全文を表示",
     "description": "AIプラットフォーム全体のクエリボリュームとトレンドを把握できます。",
-    "similarTopics": {
-      "aiTitle": "推定AIボリューム",
-      "aiSub": "月間AI検索数（Prompt全体）",
-      "title": "類似トピック",
-      "cardHint": "全Promptで最も検索されているキーワードクラスター",
-      "seeAll": "すべて表示",
-      "keywordIn": "{keyword}（{count}件のPromptに含まれる）",
-      "noKeywords": "キーワードデータはまだありません",
-      "back": "ボリュームに戻る",
-      "description": "分析済みPrompt全体で集計したキーワードクラスター。",
-      "clustersTitle": "トピッククラスター",
-      "clustersSub": "ユニークなキーワード",
-      "googleTitle": "Google検索ボリューム",
-      "googleSub": "月間検索数（Prompt全体）",
-      "allTitle": "すべての類似トピック",
-      "search": "トピックを検索…",
-      "googleColumn": "Google検索数",
-      "topPrompt": "トップPrompt",
-      "empty": "類似トピックが見つかりません。"
-    },
     "volumesFailed": {
       "title": "ボリュームデータを読み込めませんでした。",
       "retry": "再試行"
     },
     "volumeInsights": {
-      "totalTitle": "合計推定AIボリューム",
-      "detailTitle": "月間AI検索数",
-      "totalSub": "Google検索{google}回から",
-      "averageTitle": "平均AIボリューム",
-      "averageSub": "Promptあたり",
-      "chartCaption": "すべてのトピッククラスターにおける推定AI回答クエリの合計（Googleボリューム × AI採用率{rate}）。回答エンジンのシェア別に分類：Google AI Overviews、Google AI Mode、スタンドアロンチャットボット。",
-      "googleColumn": "Googleボリューム（主要キーワード）",
-      "googleTip": "DataForSEOに基づく、Promptに関連する主要キーワードの月間Google検索数（検索データがあるものの中央値）。Prompt自体の文言ではありません。長い質問がそのまま検索されることははるかに少ないためです。",
-      "aiColumn": "推定AIボリューム",
-      "aiTip": "推定月間AI検索数（範囲表示）：関連キーワードのGoogle検索数 × AI採用率。信頼度が低い場合はグレーで表示されます。",
-      "footnote": "* 推定AIボリュームは推定値であり、範囲で表示されます（Promptの関連キーワードのGoogle検索数中央値 × AI採用率）。範囲にカーソルを合わせると、情報ソース、信頼度、日付を確認できます。計画用の指標であり、実測値ではありません。",
-      "opportunityVolumeTip": "推定月間AI検索数（降順）。信頼度の低い推定値は単独でリストアップされません。",
-      "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。",
       "analyzing": "分析中...",
-      "analyzingProgress": "分析中 {done}/{total}...",
-      "cellAnalyzingHint": "分析がこのPromptに到達すると、ボリュームと競合度が表示されます。",
-      "analysesLeft": "残り分析 {remaining}/{limit}回",
-      "refreshing": "更新中...",
-      "refresh": "ボリュームを更新",
-      "reanalyze": "キーワードを再分析",
-      "analyzeNew": "新しいPromptを分析",
-      "emptyTitle": "ボリュームデータはまだありません",
-      "emptyHint": "「ボリュームを分析」をクリックすると、Promptの検索ボリュームデータを取得します。",
-      "emptyNoPrompts": "まずブランドにPromptを追加してから、ボリュームを分析してください。",
-      "analyze": "ボリュームを分析",
-      "limitReached": "月間の分析上限に達しました。サブスクリプションの更新時にリセットされます。",
-      "analysesRemaining": "今月の残り分析 {remaining}/{limit}回",
-      "analyzedTitle": "分析済みPrompt",
-      "analyzedSub": "{count}個のキーワードにわたる",
-      "adoptionTitle": "AI採用率",
-      "adoptionSub": "Google検索ボリュームに対する割合",
-      "intent": "インテント",
-      "intentTip": "AI分析で検出された検索インテント。インテントの違いは、ユーザーが検索をどう表現するかを示します。",
-      "intentTipShort": "検出された検索インテント。",
-      "opportunitySub": "推定AI検索需要が最も高いPrompt",
-      "tabOpportunity": "高オポチュニティ",
-      "opportunity": "オポチュニティ",
-      "levelHigh": "高",
-      "levelMedium": "中"
+      "cellAnalyzingHint": "分析がこのPromptに到達すると、需要と競合度が表示されます。",
+      "intent": "インテント"
     },
     "totalVolume": "合計ボリューム",
     "trending": "急上昇",
@@ -18293,8 +18237,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "クエリ fan-out",
-        "fanouts": "Fan-out",
-        "volumes": "ボリューム"
+        "fanouts": "Fan-out"
       },
       "addPrompt": "Prompt を追加",
       "moreActions": "その他の操作",
@@ -18310,16 +18253,6 @@
       "location": {
         "label": "地域",
         "all": "すべての地域"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, other {#件のPrompt}}のボリュームと競合性が未取得です",
-        "hint": "ボリューム分析を実行して、ボリュームと競合性を入力してください。",
-        "limitHint": "分析が完了するまでボリュームと競合性は空白のままです。月間のボリューム分析上限に達しました。さらに分析するにはプランをアップグレードしてください。",
-        "analyze": "分析",
-        "analyzeLabel": "ボリュームと競合性を分析",
-        "analyzing": "分析中…",
-        "analyzingProgress": "{done}/{total}件を分析中…",
-        "limitReached": "月間上限に達しました"
       }
     },
     "info": {
@@ -18598,7 +18531,7 @@
         "mentions": "メンション",
         "citations": "引用",
         "positions": "順位",
-        "volume": "ボリューム",
+        "volume": "需要",
         "competition": "競合",
         "runs": "実行回数",
         "added": "追加日時",
@@ -18637,7 +18570,7 @@
         "mentions": "{range}でAIの回答があなたのブランドに言及した頻度です。",
         "citations": "{range}でAIの回答があなたのページを引用した頻度です。",
         "positions": "{range}でAIの回答があなたのブランドに言及した平均順位です。数字が小さいほど優れています。",
-        "volume": "このPromptの月間推定AI検索数の範囲です。信頼度が低いものはグレー表示され、末尾にソートされます。",
+        "volume": "需要は、このPromptのトピックがほかのPromptと比べてどれだけ検索されているかを示します。Search ConsoleのクエリとGoogle Trendsがある場合はそれらを、ない場合は関連キーワードのGoogle検索数をもとにしています。AI検索の回数ではありません。",
         "competition": "キーワードのGoogle広告の競合度: 低、中、高。",
         "runs": "{range}に集めた回答の数です。プロンプトを1回聞くたびに、AIプラットフォームごとに1件ずつ回答が届きます。5つのプラットフォームを1日1回 = 1日5件。",
         "added": "このPromptが追加された日時です。",
@@ -18651,7 +18584,8 @@
       "runsCell": {
         "even": "{platforms}プラットフォーム × {times}回 = {runs}",
         "uneven": "{platforms}プラットフォームから{runs}件の回答"
-      }
+      },
+      "demandNone": "データ不足"
     },
     "locations": {
       "view": "表示",
@@ -19146,17 +19080,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "分析できる有効な Prompt がありません。先にブランドに Prompt を追加してください。",
-        "startFailed": "ボリューム分析を開始できませんでした。もう一度お試しください。",
-        "refreshFailed": "ボリュームを更新できませんでした。もう一度お試しください。",
-        "quotaExceeded": "今月のボリューム分析の上限に達しました。さらに使うにはプランをアップグレードしてください。",
-        "notInPlan": "ボリューム分析は現在のプランに含まれていません。",
-        "allHaveData": "有効な Prompt にはすべてボリュームデータがあります。",
-        "analyzing": "{count, plural, other {# 件の Prompt を分析中}}。バックグラウンドで続行します。",
-        "alreadyRunning": "このブランドのボリューム分析はすでに実行中です。",
-        "finished": "ボリューム分析が完了しました。",
-        "stillRunning": "バックグラウンドで分析を続けています。残りは後でこのページを開き直してください。",
-        "refreshed": "{count, plural, other {# 件の Prompt のボリュームを更新しました}}"
+        "finished": "ボリューム分析が完了しました。"
       },
       "suggest": {
         "writing": "コンテンツ提案を作成中…",
@@ -19232,7 +19156,7 @@
     },
     "page": {
       "loadFailed": "Promptデータを読み込めませんでした",
-      "volumesUnavailable": "ボリュームデータは一時的に利用できません。Promptをデータなしで表示しています。",
+      "volumesUnavailable": "需要レベルは一時的に利用できません。Promptをデータなしで表示しています。",
       "selectBrand": "ブランドを選択するとPromptを表示します。"
     },
     "intent": {
@@ -19304,7 +19228,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "ブランド、追跡中のPrompt、AI回答に登場する競合。",
-        "dataforseo": "各提案の検索ボリュームと競合度。",
+        "dataforseo": "各提案のキーワードのGoogle検索と競合度。",
         "gsc": "サイトへの検索からもトピックとPromptを提案します。",
         "ga": "サイトで閲覧されているページからもトピックとPromptを提案します。",
         "catalog": "トピックのないカテゴリからトピックを、売れ筋商品から購入に関する質問を提案します。"
@@ -19341,43 +19265,6 @@
       "estQueries": "推定クエリ数:",
       "share": "シェア:"
     }
-  },
-  "volumeEstimate": {
-    "title": "AI検索ボリュームの推定方法",
-    "method": "このPromptの関連キーワードにおける月間Google検索数の中央値 × 現在AIによる回答が表示されるGoogle検索の割合（{rate}%）。",
-    "methodTotal": "{count, plural, other {#件のPromptの推定値}}の合計。各推定値は、関連キーワードの月間Google検索数の中央値 × 現在AIによる回答が表示されるGoogle検索の割合（{rate}%）です。",
-    "methodKeyword": "このキーワードの月間Google検索数 × 現在AIによる回答が表示されるGoogle検索の割合（{rate}%）。Googleの検索ボリュームは実測値ですが、AIの割合は推定値であるため、範囲は±25%となります。",
-    "methodGuess": "まだ追跡していないPromptに対するAIの推定値（追跡中のPromptの推定値に合わせて調整）。Promptを追跡すると、関連キーワードのGoogle検索数に基づく推定値を取得できます。",
-    "methodSnapshot": "このオポチュニティ作成時における質問の推定値。現在の推定値を取得できなかったため、最新ではない可能性があります。",
-    "methodGuessTotal": "まだ追跡していない提案されたPromptに対するAIの推定値の合計（追跡中のPromptの推定値に合わせて調整）。追跡すると、各キーワードのGoogle検索数に基づく推定値を取得できます。",
-    "methodAverage": "{count, plural, other {#件のPromptの推定値}}の平均です。それぞれ、関連キーワードの月間Google検索数の中央値 × AI回答が表示されるGoogle検索の割合（{rate}%）で算出されています。",
-    "keywords": "関連キーワード{keywords}件中{measured}件にGoogle検索データがあります。",
-    "noKeywords": "関連キーワードにGoogle検索データがまだありません。",
-    "rangeSpread": "範囲は、中央値周辺の半数におけるAIシェアに基づき、推定値の半分から2倍までの間となります。",
-    "rangeOne": "対象が1件のみのため、範囲は推定値の半分から2倍までとなります。",
-    "mix": "Prompt別の信頼度: 高 {high}件、中 {medium}件、低 {low}件。",
-    "sources": "情報源: DataForSEOのGoogle検索ボリューム（{month}）およびAI回答シェア{rate}%。",
-    "sourcesSnapshot": "情報源: 機会の質問の推定値（作成時の保持データ）。",
-    "sourcesGuess": "情報源: トラッキング中のPromptの推定値に基づくAnsvisorのAI。",
-    "sourcesUndated": "情報源: DataForSEOのGoogle検索ボリュームおよびAI回答シェア{rate}%。",
-    "confidence": "信頼度: {level} · 更新日: {date}",
-    "confidenceSuggested": "信頼度: {level} · 提案日: {date}",
-    "confidenceUndated": "信頼度: {level}",
-    "stale": "6か月以上前に取得されたため、信頼度を1段階下げています。最新の推定値を取得するには検索ボリュームを更新してください。",
-    "lowNote": "低信頼度: グレーで表示され、単独で順位付けに使用されることはありません。",
-    "lowNoteSnapshot": "低信頼度: 過去の推定値です（グレーで表示）。",
-    "lowNoteGuess": "低信頼度: AIによる推測値です（グレーで表示）。",
-    "measuredNote": "可視性やSearch Consoleのクリック数などの実測値には、このバッジは表示されません。",
-    "level": {
-      "high": "高",
-      "medium": "中",
-      "low": "低"
-    },
-    "badge": "推定",
-    "badgeLow": "推定 · 低信頼度",
-    "badgeLabel": "推定、信頼度: {level}（算出方法）",
-    "label": "月間{range}、推定、信頼度: {level}",
-    "perMonth": "/月"
   },
   "promptDemand": {
     "title": "需要 · 実際に検索されていますか？",
@@ -19454,8 +19341,7 @@
     },
     "paid": {
       "pending": "読み取り中。1日以内に準備が完了します。",
-      "noVolume": "まずボリュームを分析してください。ボリューム分析で特定されたキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
-      "noVolumeLink": "Prompts・ボリュームを開く",
+      "noVolume": "毎晩実行されるキーワード分析を待っています。その後、見つかったキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
       "noKeyword": "読み取るデータがありません: このPromptのキーワードに関するGoogle検索はありません。",
       "off": "まだ読み取られていません。週次での読み取りが有効になっていません。",
       "notRead": "まだ読み取られていません。週に1回程度読み取られます。"
@@ -23585,7 +23471,7 @@
       "continue": "続ける",
       "back": "戻る",
       "step3": {
-        "title": "モニタリングするトピックの選択",
+        "title": "顧客がAIに相談しているトピックを見つけましょう",
         "selectUpTo": "トピックを最大10個選択",
         "suggestError": "現在トピックの候補を取得できませんでした。上記から独自に追加してください。",
         "customPlaceholder": "カスタムトピックを追加...",
@@ -23611,8 +23497,8 @@
         "saving": "Promptを保存中..."
       },
       "step5": {
-        "title": "競合他社の追加",
-        "subtitle": "AIの回答において、競合他社がお客様のブランドと並んで表示される頻度を追跡します。",
+        "title": "AIの回答で、どの競合に勝ちたいですか？",
+        "subtitle": "AIの回答では、複数のブランドが並んで挙げられることがよくあります。各競合があなたと一緒に、またはあなたの代わりにどれくらい登場するかを追跡し、リードしている点と追いつくべき点がわかります。",
         "manualPrompt": "競合他社がわかっている場合は、ここに追加してください。",
         "namePlaceholder": "会社名",
         "domainPlaceholder": "domain.com",
@@ -24925,18 +24811,18 @@
       "prompts_added": "{value}/{target}件の新しいPrompts"
     },
     "reasons": {
-      "shelf": "Promptsの背後にあるAI検索の{share}%は、何を買うか選んでいる人たちです。",
-      "category": "Promptsの背後にあるAI検索の{share}%は、購入前に情報を集めている人たちです。",
-      "rival": "Promptsの背後にあるAI検索の{share}%は、ブランドを比較しています。",
-      "compare": "Promptsの背後にあるAI検索の{share}%は、ツールの比較や代替案を探しています。",
-      "lists": "Promptsの背後にあるAI検索の{share}%は、最良の選択肢を尋ねています。",
-      "demand": "Promptsの背後にあるAI検索の{share}%は、情報を集めている人たちです。訪問を需要につなげましょう。",
-      "recommend": "Promptsの背後にあるAI検索の{share}%は、誰を選ぶべきかを尋ねています。",
-      "trust": "Promptsの背後にあるAI検索の{share}%は、レビューを求めています。",
-      "consumer_rival": "Promptsの背後にあるAI検索の{share}%は、ブランドを比較しています。",
-      "best": "Promptsの背後にあるAI検索の{share}%は、最高のアプリを尋ねています。",
-      "features": "Promptsの背後にあるAI検索の{share}%は、仕組みを尋ねています。",
-      "alt": "Promptsの背後にあるAI検索の{share}%は、アプリの比較や代替案を探しています。",
+      "shelf": "Promptsの背後にある検索で最も大きな割合は、何を買うか選んでいる人たちです。",
+      "category": "Promptsの背後にある検索で最も大きな割合は、購入前に情報を集めている人たちです。",
+      "rival": "Promptsの背後にある検索で最も大きな割合は、ブランドを比較しています。",
+      "compare": "Promptsの背後にある検索で最も大きな割合は、ツールの比較や代替案を探しています。",
+      "lists": "Promptsの背後にある検索で最も大きな割合は、最良の選択肢を尋ねています。",
+      "demand": "Promptsの背後にある検索で最も大きな割合は、情報を集めている人たちです。訪問を需要につなげましょう。",
+      "recommend": "Promptsの背後にある検索で最も大きな割合は、誰を選ぶべきかを尋ねています。",
+      "trust": "Promptsの背後にある検索で最も大きな割合は、レビューを求めています。",
+      "consumer_rival": "Promptsの背後にある検索で最も大きな割合は、ブランドを比較しています。",
+      "best": "Promptsの背後にある検索で最も大きな割合は、最高のアプリを尋ねています。",
+      "features": "Promptsの背後にある検索で最も大きな割合は、仕組みを尋ねています。",
+      "alt": "Promptsの背後にある検索で最も大きな割合は、アプリの比較や代替案を探しています。",
       "default": "まず選ぶならこちらがおすすめです。Promptsの検索データが集まったら、そのデータをもとにおすすめします。"
     },
     "page": {

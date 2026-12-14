@@ -45,3 +45,90 @@ describe('ids', () => {
     expect(isStripeCustomerId(null)).toBe(false);
   });
 });
+
+/** What the staff Accounts page says an account and its brands used, and cost us (00623). */
+
+const counts = (over: Partial<Record<string, number>> = {}) => ({
+  answers: 0,
+  aiUses: 0,
+  aiCostUsd: 0,
+  contentDrafts: 0,
+  opportunities: 0,
+  siteAudits: 0,
+  ...over,
+});
+
+const { answerCostUsd, brandUsageOf, byCost, withEstimate } = await import('./staff-accounts');
+
+describe('answerCostUsd', () => {
+  it('reads the server’s rate, and has none when it is unset or not a number', () => {
+    expect(answerCostUsd('0.25')).toBe(0.25);
+    expect(answerCostUsd(' 1 ')).toBe(1);
+    expect(answerCostUsd('0')).toBe(0);
+    expect(answerCostUsd(undefined)).toBeNull();
+    expect(answerCostUsd('')).toBeNull();
+    expect(answerCostUsd('  ')).toBeNull();
+    expect(answerCostUsd('abc')).toBeNull();
+    expect(answerCostUsd('-1')).toBeNull();
+  });
+});
+
+describe('withEstimate', () => {
+  it('is the answers at the rate plus the AI spend recorded', () => {
+    expect(withEstimate(counts({ answers: 1000, aiCostUsd: 3.5 }), 0.5).estCostUsd).toBe(503.5);
+  });
+
+  it('has no estimate without a rate, but keeps the counts', () => {
+    const figures = withEstimate(counts({ answers: 10, aiUses: 2 }), null);
+    expect(figures.estCostUsd).toBeNull();
+    expect(figures.answers).toBe(10);
+    expect(figures.aiUses).toBe(2);
+  });
+});
+
+describe('byCost', () => {
+  it('puts the most costly first; without a rate, the most answers', () => {
+    const cheap = withEstimate(counts({ answers: 10 }), 1);
+    const dear = withEstimate(counts({ answers: 100 }), 1);
+    expect([cheap, dear].sort(byCost)).toEqual([dear, cheap]);
+    const few = withEstimate(counts({ answers: 1 }), null);
+    const many = withEstimate(counts({ answers: 9 }), null);
+    expect([few, many].sort(byCost)).toEqual([many, few]);
+  });
+});
+
+describe('brandUsageOf', () => {
+  const brands = [
+    { id: 'b-quiet', name: 'Quiet', is_active: false },
+    { id: 'b-busy', name: 'Busy', is_active: true },
+    { id: 'b-new', name: 'New', is_active: null },
+  ];
+
+  it('lists every brand, the most costly first, paused or not', () => {
+    const usage = new Map<string | null, ReturnType<typeof counts>>([
+      ['b-busy', counts({ answers: 500, aiCostUsd: 2 })],
+      ['b-quiet', counts({ answers: 20 })],
+    ]);
+    const rows = brandUsageOf(brands, usage, 0.1);
+    expect(rows.map((row) => [row.id, row.active])).toEqual([
+      ['b-busy', true],
+      ['b-quiet', false],
+      ['b-new', true],
+    ]);
+    expect(rows[0].usage.estCostUsd).toBe(52);
+    expect(rows[2].usage.answers).toBe(0);
+  });
+
+  it('adds what isn’t tied to a brand last, only when it used anything', () => {
+    const loose = brandUsageOf(
+      brands,
+      new Map([[null, counts({ aiUses: 4, aiCostUsd: 1.2 })]]),
+      0.1,
+    );
+    expect(loose.at(-1)).toMatchObject({ id: null, name: null });
+    expect(loose.at(-1)?.usage.estCostUsd).toBeCloseTo(1.2);
+    const none = brandUsageOf(brands, new Map([[null, counts()]]), 0.1);
+    expect(none.some((row) => row.id === null)).toBe(false);
+    expect(brandUsageOf(brands, undefined, null)).toHaveLength(3);
+  });
+});

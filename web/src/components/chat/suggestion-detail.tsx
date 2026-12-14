@@ -457,7 +457,7 @@ export function ChatSuggestion({
     }),
     [action],
   );
-  const { story, ready } = useActionStory(brandId, storyAction, signals);
+  const { story, ready } = useActionStory(storyAction, signals);
   const why = ready ? (story?.why ?? actionTexts(action, tTexts).description) : null;
 
   const chips = useMemo<ComposerChip[]>(

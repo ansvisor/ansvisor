@@ -71,8 +71,8 @@ const suggestion = (id: string, topic: string | null, estVolume: number) => ({
   relevance: 0.9,
 });
 
-describe('Opportunities — estimated volume (PROMPT-013)', () => {
-  it("shows the suggestions' AI-guessed volume as a grey range, never a bare number", async () => {
+describe('Opportunities — no guessed AI searches (owner, 2026-12-14)', () => {
+  it("ranks by the suggestions' guessed searches without showing them", async () => {
     await act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -92,14 +92,14 @@ describe('Opportunities — estimated volume (PROMPT-013)', () => {
         </NextIntlClientProvider>,
       ),
     );
-    const ranges = [
-      ...container.querySelectorAll<HTMLButtonElement>('button[aria-label*="a month, estimated"]'),
-    ];
-    // The topic's 1,200 and the lone prompt's 350, each half to twice, low.
-    expect(ranges.map((r) => r.textContent)).toEqual(['600–2,400/mo', '170–700/mo']);
-    expect(ranges.every((r) => r.className.includes('text-muted-foreground'))).toBe(true);
-    expect(container.textContent).toContain('2 prompts\u00a0·\u00a0600–2,400/mo');
+    expect(container.querySelector('button[aria-label*="a month, estimated"]')).toBeNull();
+    expect(container.textContent).toContain('2 prompts');
+    expect(container.textContent).not.toContain('/mo');
     expect(container.textContent).not.toContain('~');
+    // The topic, with the bigger guess, still comes first.
+    expect(container.textContent!.indexOf('Espresso')).toBeLessThan(
+      container.textContent!.indexOf('Prompt s3'),
+    );
   });
 });
 
@@ -344,9 +344,9 @@ describe('Opportunities — review a topic before tracking it', () => {
     expect(review.getAttribute('aria-expanded')).toBe('true');
     expect(title.getAttribute('aria-expanded')).toBe('true');
     expect(title.getAttribute('aria-controls')).toBe(panelId);
-    // Each prompt with its own volume range, as the card formats it.
+    // Each prompt by its text alone, with no guessed searches.
     expect(document.getElementById(panelId)!.textContent).toContain('Prompt s1');
-    expect(document.getElementById(panelId)!.textContent).toContain('400–1,600/mo');
+    expect(document.getElementById(panelId)!.textContent).not.toContain('/mo');
 
     await act(async () => title.click());
     expect(document.getElementById(panelId)).toBeNull();

@@ -46,9 +46,9 @@ describe('readColumnsView', () => {
 });
 
 describe('a view', () => {
-  it('shows every column but Work, in order, by default, Platforms in its place', () => {
+  it('shows every column but Work and Competition, in order, by default, Platforms in its place', () => {
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW)).toEqual(
-      PROMPT_COLUMNS.filter((id) => id !== 'work'),
+      PROMPT_COLUMNS.filter((id) => id !== 'work' && id !== 'competition'),
     );
     expect(visibleColumns(DEFAULT_COLUMNS_VIEW).slice(0, 5)).toEqual([
       'topic',
@@ -74,9 +74,9 @@ describe('a view', () => {
   });
 
   it('hides and shows a column', () => {
-    const hidden = toggleColumn(DEFAULT_COLUMNS_VIEW, 'competition', false);
-    expect(visibleColumns(hidden)).not.toContain('competition');
-    expect(sameView(toggleColumn(hidden, 'competition', true), DEFAULT_COLUMNS_VIEW)).toBe(true);
+    const hidden = toggleColumn(DEFAULT_COLUMNS_VIEW, 'runs', false);
+    expect(visibleColumns(hidden)).not.toContain('runs');
+    expect(sameView(toggleColumn(hidden, 'runs', true), DEFAULT_COLUMNS_VIEW)).toBe(true);
   });
 
   it('moves a column a step, or to where it was dropped', () => {

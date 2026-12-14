@@ -59,17 +59,18 @@ describe('OnboardingFrame', () => {
     expect(container.textContent).toContain('Step');
   });
 
-  it("gives setup's wide card the Topics step's height, inside the screen, as a column", () => {
+  it("gives setup's wide card one height inside the screen, its step scrolling within", () => {
     const classes = cardClasses('wide');
     expect(classes).toContain('md:max-w-5xl');
-    expect(classes).toContain('md:min-h-[min(46rem,calc(100svh-6rem))]');
-    // A column, so a shorter step grows to the card and its footer sits on the bottom.
+    expect(classes).toContain('md:h-[min(46rem,calc(100svh-6rem))]');
+    expect(classes).toContain('md:overflow-hidden');
+    // A column, so the step fills the card and its bar sits on the bottom.
     expect(classes).toEqual(expect.arrayContaining(['flex', 'flex-col']));
   });
 
   it('keeps the other widths to their content height', () => {
     for (const width of ['narrow', 'medium'] as const) {
-      expect(cardClasses(width).some((c) => c.includes('min-h-'))).toBe(false);
+      expect(cardClasses(width).some((c) => /(^|:)(min-)?h-/.test(c))).toBe(false);
     }
   });
 });

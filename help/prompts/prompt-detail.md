@@ -1,17 +1,17 @@
 ---
 title: A prompt's own page and its real demand
 route: /dashboard/prompts/tracked
-keywords: [prompt page, prompt detail, demand, google trends, people also ask, search console]
+keywords: [prompt page, prompt detail, demand, google trends, people also ask, search console, ai searches a month, where is the volume]
 synonyms: [single prompt view, is this asked for real, real demand, prompt results]
 plan: all
-updated: 2026-10-31
-last_checked: 2026-10-31
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). When the prompt has a volume, an **AI searches a month** card shows its estimate. **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it.
+Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it.
 
 ## The four demand signals
 
@@ -28,7 +28,7 @@ A query matches a prompt when at least half of its words are in the prompt, and 
 
 Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's volume analysis, so the prompt needs its volume analyzed first. These weekly reads are off by default, and a self-hosted server can turn them on; until then only the Search Console card shows. A card that already has data keeps it. Search Console is read every night either way.
 
-A card without its signal says why, for example **Connect Search Console to see real clicks** (with a **Connect Search Console** button for admins and managers), the first sync still running, or **Analyze volume first**.
+A card without its signal says why, for example **Connect Search Console to see real clicks** (with a **Connect Search Console** button for admins and managers), the first sync still running, or that it waits for the nightly keyword analysis.
 
 ## Track a People Also Ask question
 
@@ -36,7 +36,9 @@ Each People Also Ask question has a **+ Track** button for admins and managers. 
 
 ## Demand level
 
-The signals read come to a demand level, shown in the KPI row as **Demand · 3 of 4 signals** with the level, for example **High**. It carries a **Measured** badge, never **Estimate**.
+The signals read come to a demand level, shown in the KPI row as **Demand · 3 of 4 signals** with the level, for example **High**. It carries a **Measured** badge, never **Estimate**. The same level shows in the **Demand** column of **Tracked Prompts**.
+
+The page no longer shows an **AI searches a month** card (removed 14 December 2026): AI assistants don't publish how often they're asked, so Demand is the one measure of how much a prompt is searched.
 
 ## How the demand level is scored
 

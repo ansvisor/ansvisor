@@ -7,7 +7,6 @@ import { apiFailure, type ApiFailure } from '@/lib/api-failure';
 import type { ContentUsage } from '@/lib/content-usage';
 import { assertWritable } from '@/lib/subscription-guard';
 import type { NoPlanMark } from '@/lib/billing/no-plan';
-import type { QuestionVolume } from '@/lib/content/question-volume';
 import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
 import type { OpportunityMaturity } from '@/lib/content/maturity';
 import type { OpportunityStageCounts } from '@/lib/content/opportunity-stage';
@@ -473,21 +472,6 @@ export async function getOpportunityBasket(id: string): Promise<OpportunityBaske
   }
 
   return res.json();
-}
-
-/**
- * An opportunity's volume: its question's, the prompt it is shown with
- * (question-volume.ts). Null when the prompt isn't the brand's or has none.
- */
-export async function getQuestionVolume(
-  brandId: string,
-  promptId: string,
-): Promise<QuestionVolume | null> {
-  const supabase = await createClient();
-  // Imported here: the admin client is created at module load and needs the
-  // service-role env, which only this read uses (as tracking.ts does).
-  const { readQuestionVolume } = await import('@/lib/content/question-volume-read');
-  return readQuestionVolume(supabase, brandId, promptId);
 }
 
 export interface BriefQuota extends NoPlanMark {

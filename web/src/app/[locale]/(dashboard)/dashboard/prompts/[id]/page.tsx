@@ -39,11 +39,7 @@ import {
   MessageSquareText,
   Quote,
   RotateCw,
-  TrendingUp,
 } from 'lucide-react';
-import { getPromptVolume, type PromptVolumeEstimateRow } from '@/lib/actions/prompt-volume';
-import { promptVolumeEstimate } from '@/lib/volume-estimate';
-import { EstimateBadge, EstimateRange } from '@/components/prompts/volume-estimate';
 import { DemandLevelValue, DemandSection } from '@/components/prompts/demand-card';
 import { getPromptDemandSignals } from '@/lib/actions/prompt-demand-signals';
 import { getSuggestionSourceStates } from '@/lib/actions/integrations';
@@ -711,8 +707,6 @@ export default function PromptDetailPage() {
   const [targetUrls, setTargetUrls] = useState<PromptTargetUrl[]>([]);
   const [error, setError] = useState<string | null>(null);
   // The prompt's estimated AI searches (PROMPT-013); no card without one.
-  const [volume, setVolume] = useState<PromptVolumeEstimateRow | null>(null);
-  const tVolumes = useTranslations('prompts.volumeInsights');
   // Its real demand (PROMPT-014): read by the server every night.
   const [demand, setDemand] = useState<PromptDemand | null>(null);
   const [demandFailed, setDemandFailed] = useState(false);
@@ -740,20 +734,9 @@ export default function PromptDetailPage() {
     };
   }, [promptId]);
 
-  // Like the workflow, the volume doesn't depend on the date window.
-  useEffect(() => {
-    let cancelled = false;
-    getPromptVolume(promptId)
-      .then((row) => {
-        if (!cancelled) setVolume(row);
-      })
-      .catch((err) => console.error('Failed to load prompt volume:', err));
-    return () => {
-      cancelled = true;
-    };
-  }, [promptId]);
-
-  // Like the volume, the demand doesn't depend on the date window.
+  // Like the workflow, the demand doesn't depend on the date window. No
+  // estimate of AI searches beside it (owner, 2026-12-14): Demand is the one
+  // measure of how much a prompt is searched.
   useEffect(() => {
     let cancelled = false;
     setDemand(null);
@@ -1068,12 +1051,7 @@ export default function PromptDetailPage() {
           </div>
         )}
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
-          <div
-            className={cn(
-              'grid gap-4',
-              kpiGridColumns(3 + (volume ? 1 : 0) + (demand?.level ? 1 : 0)),
-            )}
-          >
+          <div className={cn('grid gap-4', kpiGridColumns(3 + (demand?.level ? 1 : 0)))}>
             <KpiCard
               title={t('kpi.visibility', {
                 mentioned: data.summary.mentionAnswers,
@@ -1093,18 +1071,6 @@ export default function PromptDetailPage() {
               value={formatNumber(data.summary.totalCitations)}
               icon={Quote}
             />
-            {volume && (
-              <KpiCard
-                title={tVolumes('detailTitle')}
-                value={
-                  <span className="flex flex-col items-start gap-1">
-                    <EstimateRange estimate={promptVolumeEstimate(volume)} />
-                    <EstimateBadge estimate={promptVolumeEstimate(volume)} />
-                  </span>
-                }
-                icon={TrendingUp}
-              />
-            )}
             {demand?.level && (
               <KpiCard
                 title={tDemand('kpiTitle', {

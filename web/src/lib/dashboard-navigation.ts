@@ -21,7 +21,6 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Prompt Suggestions': 'promptSuggestions',
   Topics: 'topics',
   'Query Fan-outs': 'queryFanouts',
-  'Prompts Insights': 'promptsInsights',
   Content: 'content',
   Plan: 'contentPlan',
   Editor: 'contentEditor',

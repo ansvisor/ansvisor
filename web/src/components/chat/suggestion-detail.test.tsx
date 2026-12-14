@@ -75,9 +75,8 @@ const story = vi.hoisted(() => ({
   why: 'Five of your pages come up in 14 prompts.' as string | null,
 }));
 vi.mock('@/components/action-center/use-action-story', () => ({
-  useActionStory: (_brand: string, _action: unknown, signals: unknown[] | null) => ({
+  useActionStory: (_action: unknown, signals: unknown[] | null) => ({
     affected: null,
-    volumes: null,
     story: signals && story.why ? { family: 'gap', why: story.why, goal: '' } : null,
     ready: signals !== null,
   }),

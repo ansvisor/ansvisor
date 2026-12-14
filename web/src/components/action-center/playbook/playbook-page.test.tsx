@@ -262,7 +262,8 @@ describe('PlaybookPage', () => {
     expect(cards[0].className).not.toContain('border-2');
     expect(cards[1].className).not.toContain('border-gold');
     expect(cards[0].querySelector('[data-reason]')?.textContent).toBe(
-      '42% of the AI searches behind your prompts compare brands.',
+      // The share picks the goal; no share of searches is shown (owner, 2026-12-14).
+      'The biggest share of the searches behind your prompts compares brands.',
     );
     expect(cards[1].textContent).toContain('Alternative');
     expect(cards[1].querySelector('[data-reason]')).toBeNull();
@@ -422,7 +423,7 @@ describe('PlaybookPage', () => {
     const about = (key: string) =>
       q(`#${q(`[data-goal-option="${key}"]`)!.getAttribute('aria-describedby')}`)!;
     expect(about('rival').querySelector('[data-reason]')?.textContent).toBe(
-      'We recommend "Beat your rival": 42% of the AI searches behind your prompts compare brands.',
+      'We recommend "Beat your rival": The biggest share of the searches behind your prompts compares brands.',
     );
     expect(about('rival').textContent).toContain("The steps you've done are kept.");
     expect(about('shelf').textContent).toContain('Get onto AI shopping shelves');

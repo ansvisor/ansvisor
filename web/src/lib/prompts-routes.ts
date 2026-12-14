@@ -1,16 +1,18 @@
 /**
- * The Prompts area's five views and their routes (PROMPT-001). The sidebar's
+ * The Prompts area's four views and their routes (PROMPT-001). The sidebar's
  * Prompts submenu links to them, and the page's own tabs keep the URL on the
  * matching route, so the two always show the same view. Topics used to be
- * its own page at /dashboard/topics, which redirects here.
+ * its own page at /dashboard/topics, which redirects here. Volumes
+ * (/dashboard/prompts/insights) and Similar Topics were removed on 2026-12-14:
+ * their addresses open Tracked.
  */
 
-export type PromptsTab = 'all' | 'topics' | 'fanout' | 'insights';
+export type PromptsTab = 'all' | 'topics' | 'fanout';
 export type PromptsListView = 'tracked' | 'suggestions';
 
 export interface PromptsSection {
   /** The route's last segment. */
-  slug: 'tracked' | 'suggestions' | 'topics' | 'fan-outs' | 'insights';
+  slug: 'tracked' | 'suggestions' | 'topics' | 'fan-outs';
   href: string;
   tab: PromptsTab;
   /** The Tracked / Suggestions switch; only meaningful on the Prompts tab. */
@@ -27,10 +29,9 @@ export const PROMPTS_SECTIONS: readonly PromptsSection[] = [
   { slug: 'suggestions', href: `${PROMPTS_BASE}/suggestions`, tab: 'all', view: 'suggestions' },
   { slug: 'topics', href: `${PROMPTS_BASE}/topics`, tab: 'topics', view: 'tracked' },
   { slug: 'fan-outs', href: `${PROMPTS_BASE}/fan-outs`, tab: 'fanout', view: 'tracked' },
-  { slug: 'insights', href: `${PROMPTS_BASE}/insights`, tab: 'insights', view: 'tracked' },
 ];
 
-/** The section a pathname (without locale prefix) is on; null off the five routes. */
+/** The section a pathname (without locale prefix) is on; null off the four routes. */
 export function sectionFromPath(pathname: string): PromptsSection | null {
   const path = pathname.replace(/\/+$/, '');
   return PROMPTS_SECTIONS.find((s) => s.href === path) ?? null;
@@ -41,12 +42,11 @@ export function sectionFor(tab: PromptsTab, view: PromptsListView): PromptsSecti
   const bySlug = (slug: PromptsSection['slug']) => PROMPTS_SECTIONS.find((s) => s.slug === slug)!;
   if (tab === 'topics') return bySlug('topics');
   if (tab === 'fanout') return bySlug('fan-outs');
-  if (tab === 'insights') return bySlug('insights');
   return bySlug(view === 'suggestions' ? 'suggestions' : 'tracked');
 }
 
 /**
- * Query params that carry over when moving between the five sections — the
+ * Query params that carry over when moving between the four sections — the
  * date range and location stay; the tab and view are in the path now, and a
  * prompt-specific panel or sort belongs to the table it was opened from.
  */

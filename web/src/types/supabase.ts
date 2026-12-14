@@ -11168,6 +11168,19 @@ export type Database = {
         Args: { p_brand_id: string }
         Returns: number
       }
+      staff_account_usage: {
+        Args: { p_org_ids: string[]; p_since: string }
+        Returns: {
+          ai_cost_usd: number
+          ai_uses: number
+          answers: number
+          brand_id: string | null
+          content_drafts: number
+          opportunities: number
+          organization_id: string
+          site_audits: number
+        }[]
+      }
       staff_organizations_by_email: { Args: { p_email: string }; Returns: string[] }
       thank_you_page_counts: {
         Args: { p_brand_id: string; p_days?: number }

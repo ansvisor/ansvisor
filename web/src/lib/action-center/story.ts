@@ -3,7 +3,6 @@ import { OPEN_ACTION_STATUSES } from './registry';
 import { signalWhereValue } from '@/lib/signals/detail';
 import { SIGNAL_KINDS, isSignalKind } from '@/lib/signals/registry';
 import { platformName } from '@/lib/signals/names';
-import { formatEstimateRange, sumEstimates, type VolumeEstimate } from '@/lib/volume-estimate';
 import { affectedOf, bareUrl, hostOf, type Affected } from './affected';
 import { removedOnly } from './entity-counts';
 
@@ -228,7 +227,6 @@ export function goalDatePassed(
 export function actionStory(
   {
     signals,
-    volumes,
     createdAt,
     dueDate,
     payload = {},
@@ -236,8 +234,6 @@ export function actionStory(
   }: {
     /** The signals the Affected list was built from. */
     signals: Signal[];
-    /** Estimated monthly AI searches per prompt id, when read (PROMPT-013). */
-    volumes: Map<string, VolumeEstimate> | null;
     createdAt: string;
     dueDate: string | null;
     /** The action as it reads now (AC-009): what was removed since isn't told. */
@@ -245,7 +241,7 @@ export function actionStory(
     /**
      * The Affected tab's set (affectedOf over every evidence signal, the
      * action's kept rows and its removals). Given, the counts, the goal's
-     * "N of M" and the demand are told from it, so they match the tab and the
+     * "N of M" are told from it, so they match the tab and the
      * title (UX audit AC-20, AC-23); without it, from the lead family alone.
      */
     affected?: Affected;
@@ -261,10 +257,9 @@ export function actionStory(
   const affected = shown ?? affectedOf(mine, removedOnly(payload));
   const subject = subjectOf(affected, family, mine);
 
-  // The subject: "7 prompts in AI Rank Tracker (28–42k AI searches a month, estimated)".
-  // The goal names the same items without their demand.
+  // The subject: "7 prompts in AI Rank Tracker". No estimated AI searches
+  // (owner, 2026-12-14): the Affected tab gives each prompt's Demand level.
   let named = '';
-  let demand = '';
   if (subject?.entity === 'topics') {
     named = subject.label
       ? t('subject.topic', { label: subject.label })
@@ -291,17 +286,6 @@ export function actionStory(
       shared ??
       (affected.prompts.length === 0 && affected.topics.length === 1 ? affected.topics[0] : null);
     if (topic) named += t('subject.inTopic', { topic });
-    // Only when every prompt is listed: a sum over the first 50 would undercount.
-    if (volumes && affected.prompts.length === affected.promptTotal) {
-      // An estimate, so a range: the prompts' lows to their highs.
-      const total = sumEstimates(
-        affected.prompts.flatMap((row) => {
-          const estimate = row.id ? volumes.get(row.id) : undefined;
-          return estimate ? [estimate] : [];
-        }),
-      );
-      if (total.value > 0) demand = t('subject.volume', { volume: formatEstimateRange(total) });
-    }
   }
 
   // Where: the engines, and the brand's domain for a lost citation.
@@ -366,7 +350,7 @@ export function actionStory(
     : new Date(new Date(createdAt).getTime() + GOAL_DAYS * 86_400_000);
 
   const values = {
-    subject: named + demand,
+    subject: named,
     // Verb agreement: topics read as "prompts in …", plural.
     count: subject ? (subject.entity === 'topics' ? 2 : subject.count) : 0,
     entity: subject?.entity ?? 'prompts',
