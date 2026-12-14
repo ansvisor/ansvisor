@@ -86,7 +86,6 @@ const ROW: AdsOpportunity = {
   weNamed: false,
   weCited: false,
   volume: 14_000,
-  estAiVolume: 6300,
   adChannels: ['chatgpt'],
   wePay: null,
   paid: null,

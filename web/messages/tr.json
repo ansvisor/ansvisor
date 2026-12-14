@@ -17463,7 +17463,6 @@
       "you": "Siz: {at, select, named {adınız geçti} none {adınız geçmedi} other {#{at}}}{cited, select, true {, atıf yapıldı} other {}}",
       "notMeasured": "Ölçülmedi",
       "searchesTip": "Ayda {google} Google araması",
-      "searchesTipAi": "Ayda {google} Google araması. Tahmini AI prompt sayısı: ayda {ai}",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

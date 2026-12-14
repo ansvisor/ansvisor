@@ -4,8 +4,8 @@ route: /dashboard/ads
 keywords: [ads opportunities, earn, pay, earn + pay, decision, change decision, back to the recommendation, thresholds, who ai picks, google searches, ad channels, chatgpt ads, opportunity drawer, what ai answers today, send to action center, do both, google ads editor, /earn-or-pay]
 synonyms: [earn or pay, buying prompts list, override decision, which prompts to pay for, fix the answer]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -18,7 +18,7 @@ sources: [web/messages/en.json, web/src/lib/ads/channels.ts, web/src/app/[locale
 - **Prompt**, with its topic under it.
 - **Decision**: the decision in force. When someone changed it, **Recommended:** under it gives the rule's.
 - **Who AI picks**: **You**, the competitor AI names first, or **No clear leader**. Under it, where AI names you, such as **You: #2, cited**, or **You: not named**.
-- **Google searches/mo**: point at the number for the exact count and, where there is one, the AI estimate. **Not measured** when the prompt has no search volume yet.
+- **Google searches/mo**: point at the number for the exact count. It's measured from Google; AI assistants publish no search counts, so Ads shows none. **Not measured** when the prompt has no search volume yet.
 - **Channels**: where an ad could show beside the AI answers you track. Ads works with **ChatGPT** for now; Google and Microsoft come later. A dash means the decision needs no ad.
 
 ## How the decision is made

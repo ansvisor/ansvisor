@@ -17088,7 +17088,6 @@
       "you": "You: {at, select, named {named} none {not named} other {#{at}}}{cited, select, true {, cited} other {}}",
       "notMeasured": "Not measured",
       "searchesTip": "{google} Google searches a month",
-      "searchesTipAi": "{google} Google searches a month. AI prompts, estimated: {ai} a month",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

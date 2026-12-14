@@ -401,10 +401,7 @@ export function AdsOpportunities({
                         {formatCompactNumber(r.volume)}
                       </TooltipTrigger>
                       <TooltipContent>
-                        {t(r.estAiVolume === null ? 'searchesTip' : 'searchesTipAi', {
-                          google: formatNumber(r.volume),
-                          ai: formatNumber(r.estAiVolume ?? 0),
-                        })}
+                        {t('searchesTip', { google: formatNumber(r.volume) })}
                       </TooltipContent>
                     </Tooltip>
                   )}

@@ -17467,7 +17467,6 @@
       "you": "自社: {at, select, named {言及あり} none {言及なし} other {#{at}}}{cited, select, true {、引用あり} other {}}",
       "notMeasured": "未計測",
       "searchesTip": "月間 {google} 回の Google 検索",
-      "searchesTipAi": "月間 {google} 回の Google 検索。推定 AI Prompts: 月間 {ai} 回",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

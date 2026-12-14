@@ -17443,7 +17443,6 @@
       "you": "귀사: {at, select, named {언급됨} none {언급되지 않음} other {#{at}}}{cited, select, true {, 인용됨} other {}}",
       "notMeasured": "측정되지 않음",
       "searchesTip": "월간 Google 검색 {google}회",
-      "searchesTipAi": "월간 Google 검색 {google}회. 월간 예상 AI Prompts: {ai}회",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

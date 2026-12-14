@@ -17416,7 +17416,6 @@
       "you": "您：{at, select, named {已提及} none {未提及} other {第 #{at} 位}}{cited, select, true {，已引用} other {}}",
       "notMeasured": "未测量",
       "searchesTip": "每月 {google} 次 Google 搜索",
-      "searchesTipAi": "每月 {google} 次 Google 搜索。预估 AI Prompts：每月 {ai} 次",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

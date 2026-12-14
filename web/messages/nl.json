@@ -17468,7 +17468,6 @@
       "you": "U: {at, select, named {genoemd} none {niet genoemd} other {#{at}}}{cited, select, true {, geciteerd} other {}}",
       "notMeasured": "Niet gemeten",
       "searchesTip": "{google} Google-zoekopdrachten per maand",
-      "searchesTipAi": "{google} Google-zoekopdrachten per maand. AI-prompts, geschat: {ai} per maand",
       "channels": {
         "chatgpt": "ChatGPT",
         "google": "Google",

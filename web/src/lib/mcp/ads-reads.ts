@@ -204,12 +204,13 @@ export function getAdsPaidOverlapFor(
 /**
  * A row as Chat hands it on: its Google searches a month (`volume`, measured)
  * stay, the AI prompts a month estimated from them don't (owner, 2026-12-14:
- * no AI search volume reaches a user or an agent).
+ * no AI search volume reaches a user or an agent). The server stopped sending
+ * `estAiVolume` the same day; this drops it from one that still does.
  */
-function withoutAiEstimate<T extends { estAiVolume?: unknown }>(row: T): Omit<T, 'estAiVolume'> {
-  const rest: Partial<T> = { ...row };
+function withoutAiEstimate<T extends object>(row: T): T {
+  const rest: T & { estAiVolume?: unknown } = { ...row };
   delete rest.estAiVolume;
-  return rest as Omit<T, 'estAiVolume'>;
+  return rest;
 }
 
 async function readAds(
