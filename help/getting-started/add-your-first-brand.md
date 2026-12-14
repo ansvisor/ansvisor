@@ -86,17 +86,17 @@ What topics and prompts are sits behind the **(i)** beside the Topics title.
 
 ## Step 3: Topics
 
-On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. Grey rows hold their place while it looks. All five come checked.
+On **Find the topics your customers ask AI about**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.
 
-Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 5 topics** moves on.
+Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 6 topics** moves on.
 
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands.
 
-With five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
+With six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
 
 ## Step 4: Prompts
 
-On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:
+On **What do your customers ask AI?**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 18 ticked, within your plan's room:
 
 - untick the ones that don't fit; only ticked prompts are saved;
 - remove a whole topic from its **…** menu with **Remove topic**;

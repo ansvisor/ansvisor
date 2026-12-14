@@ -430,7 +430,7 @@ export default function NewBrandPage() {
         siteType: setupSiteType(createdBrand?.siteType),
       });
       setSuggestedTopics(topics);
-      // All five come ticked: untick the ones you don't want.
+      // All six come ticked: untick the ones you don't want.
       setSelectedTopics(new Set(topics));
     } catch (err) {
       // Inline banner + Try again instead of a transient toast (#447) — a

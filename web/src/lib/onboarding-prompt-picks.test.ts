@@ -22,15 +22,15 @@ const tickedPerTopic = (groups: ReturnType<typeof withDefaultPicks>) =>
   groups.map((g) => g.prompts.filter((p) => p.picked).length);
 
 describe('withDefaultPicks', () => {
-  it('ticks 15 a topic at a time, so every topic starts with some', () => {
+  it('ticks 18 a topic at a time, so every topic starts with some', () => {
     const picks = withDefaultPicks(Array.from({ length: 7 }, (_, i) => group(`t${i}`, 5)));
-    expect(tickedPerTopic(picks)).toEqual([3, 2, 2, 2, 2, 2, 2]);
-    expect(pickedCount(picks)).toBe(15);
+    expect(tickedPerTopic(picks)).toEqual([3, 3, 3, 3, 2, 2, 2]);
+    expect(pickedCount(picks)).toBe(18);
     // The first prompts of each topic, in order.
-    expect(picks[1].prompts.map((p) => p.picked)).toEqual([true, true, false, false, false]);
+    expect(picks[4].prompts.map((p) => p.picked)).toEqual([true, true, false, false, false]);
   });
 
-  it('ticks everything when there are fewer than 15', () => {
+  it('ticks everything when there are fewer than 18', () => {
     const picks = withDefaultPicks([group('a', 5), group('b', 3), group('c', 0)]);
     expect(tickedPerTopic(picks)).toEqual([5, 3, 0]);
     expect(pickedCount(picks)).toBe(8);
@@ -44,16 +44,16 @@ describe('withDefaultPicks', () => {
 });
 
 describe('the default ticks and the plan', () => {
-  it('ticks 15, or the room left on the plan when it is less', () => {
-    expect(defaultPickCount(promptRoom({ maxPrompts: 50, used: 0 }))).toBe(15);
+  it('ticks 18, or the room left on the plan when it is less', () => {
+    expect(defaultPickCount(promptRoom({ maxPrompts: 50, used: 0 }))).toBe(18);
     expect(defaultPickCount(promptRoom({ maxPrompts: 50, used: 40 }))).toBe(10);
     expect(defaultPickCount(promptRoom({ maxPrompts: 50, used: 60 }))).toBe(0);
   });
 
-  it('ticks 15 when the room is unknown or unlimited', () => {
+  it('ticks 18 when the room is unknown or unlimited', () => {
     expect(promptRoom(null)).toBeNull();
     expect(promptRoom({ maxPrompts: -1, used: 300 })).toBeNull();
-    expect(defaultPickCount(null)).toBe(15);
+    expect(defaultPickCount(null)).toBe(18);
   });
 
   it('spreads a capped count across the topics too', () => {
@@ -217,31 +217,31 @@ describe('prompts written for funnel stages', () => {
  * already stay as they are, and only topics with none yet get new ones.
  */
 describe('going back to Topics', () => {
-  const five = ['a', 'b', 'c', 'd', 'e'];
-  /** The step as first made: five topics of five prompts, 15 ticked. */
-  const made = () => withDefaultPicks(five.map((t) => group(t, 5)));
+  const six = ['a', 'b', 'c', 'd', 'e', 'f'];
+  /** The step as first made: six topics of five prompts, 18 ticked. */
+  const made = () => withDefaultPicks(six.map((t) => group(t, 5)));
 
   it('writes prompts only for topics with none on the step, an empty group included', () => {
     const groups = [...made().slice(0, 2), { topic: 'c', prompts: [] }];
-    expect(topicsWithoutPrompts(groups, ['a', 'b', 'c', 'f'])).toEqual(['c', 'f']);
-    expect(topicsWithoutPrompts(made(), five)).toEqual([]);
+    expect(topicsWithoutPrompts(groups, ['a', 'b', 'c', 'g'])).toEqual(['c', 'g']);
+    expect(topicsWithoutPrompts(made(), six)).toEqual([]);
   });
 
   it('saves the topics again only when they changed', () => {
-    expect(sameTopics(null, five)).toBe(false);
-    expect(sameTopics(five, [...five].reverse())).toBe(true);
-    expect(sameTopics(five, five.slice(1))).toBe(false);
-    expect(sameTopics(five, [...five.slice(1), 'f'])).toBe(false);
+    expect(sameTopics(null, six)).toBe(false);
+    expect(sameTopics(six, [...six].reverse())).toBe(true);
+    expect(sameTopics(six, six.slice(1))).toBe(false);
+    expect(sameTopics(six, [...six.slice(1), 'g'])).toBe(false);
   });
 
   it('keeps the same topics as they are: ticks and prompts typed in', () => {
     const groups = made();
     groups[0].prompts[0].picked = false;
     groups[1].prompts.push({ text: 'my own', picked: true });
-    const kept = keepTopicPrompts(groups, five);
+    const kept = keepTopicPrompts(groups, six);
     expect(kept).toEqual(groups);
     expect(kept[0]).toBe(groups[0]);
-    expect(pickedCount(kept)).toBe(15);
+    expect(pickedCount(kept)).toBe(18);
   });
 
   it('drops the groups of topics no longer selected, and follows the order selected', () => {
@@ -251,31 +251,31 @@ describe('going back to Topics', () => {
   });
 
   it('adds a new topic in its place, ticked as its share of the first ticks', () => {
-    const kept = keepTopicPrompts(made(), [...five, 'f'], [group('f', 5)], 50);
-    expect(kept.map((g) => g.topic)).toEqual([...five, 'f']);
-    // 15 spread over six topics: three each for the first three, two for the rest.
-    expect(tickedPerTopic(kept)).toEqual([3, 3, 3, 3, 3, 2]);
-    // Two kept: 15 spread over three topics is five each, so the new one gets five.
-    const between = keepTopicPrompts(made(), ['a', 'f', 'b'], [group('f', 5)], 50);
-    expect(between.map((g) => g.topic)).toEqual(['a', 'f', 'b']);
+    const kept = keepTopicPrompts(made(), [...six, 'g'], [group('g', 5)], 50);
+    expect(kept.map((g) => g.topic)).toEqual([...six, 'g']);
+    // 18 spread over seven topics: three each for the first four, two for the rest.
+    expect(tickedPerTopic(kept)).toEqual([3, 3, 3, 3, 3, 3, 2]);
+    // Two kept: 18 spread over three topics of five is five each, so the new one gets five.
+    const between = keepTopicPrompts(made(), ['a', 'g', 'b'], [group('g', 5)], 50);
+    expect(between.map((g) => g.topic)).toEqual(['a', 'g', 'b']);
     expect(tickedPerTopic(between)).toEqual([3, 5, 3]);
   });
 
   it("ticks no new prompt past the plan's room", () => {
-    expect(tickedPerTopic(keepTopicPrompts(made(), [...five, 'f'], [group('f', 5)], 16))).toEqual([
-      3, 3, 3, 3, 3, 1,
+    expect(tickedPerTopic(keepTopicPrompts(made(), [...six, 'g'], [group('g', 5)], 19))).toEqual([
+      3, 3, 3, 3, 3, 3, 1,
     ]);
-    expect(tickedPerTopic(keepTopicPrompts(made(), [...five, 'f'], [group('f', 5)], 10))).toEqual([
-      3, 3, 3, 3, 3, 0,
+    expect(tickedPerTopic(keepTopicPrompts(made(), [...six, 'g'], [group('g', 5)], 10))).toEqual([
+      3, 3, 3, 3, 3, 3, 0,
     ]);
   });
 
   it('ticks as at first when nothing was made yet', () => {
-    const written = five.map((t) => group(t, 5));
-    expect(keepTopicPrompts([], five, written, 10)).toEqual(
+    const written = six.map((t) => group(t, 5));
+    expect(keepTopicPrompts([], six, written, 10)).toEqual(
       withDefaultPicks(written, defaultPickCount(10)),
     );
-    expect(keepTopicPrompts([], five, written, null)).toEqual(withDefaultPicks(written));
+    expect(keepTopicPrompts([], six, written, null)).toEqual(withDefaultPicks(written));
   });
 
   it('takes a group written under another name in its turn, and any extra after the rest', () => {
@@ -284,8 +284,8 @@ describe('going back to Topics', () => {
   });
 
   it('gives a new topic an empty group when none was written, keeping the rest', () => {
-    const kept = keepTopicPrompts(made(), ['a', 'f']);
-    expect(kept.map((g) => g.topic)).toEqual(['a', 'f']);
+    const kept = keepTopicPrompts(made(), ['a', 'g']);
+    expect(kept.map((g) => g.topic)).toEqual(['a', 'g']);
     expect(kept[1].prompts).toEqual([]);
     expect(tickedPerTopic(kept)).toEqual([3, 0]);
   });

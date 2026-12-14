@@ -1033,7 +1033,7 @@ export default function OnboardingPage() {
         language,
       });
       setSuggestedTopics(topics);
-      // All five come ticked: untick the ones you don't want.
+      // All six come ticked: untick the ones you don't want.
       setSelectedTopics(new Set(topics));
     } catch (err) {
       console.error('Topic suggestion error:', err);
