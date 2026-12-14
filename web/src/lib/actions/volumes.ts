@@ -13,58 +13,6 @@ export interface VolumeQuota extends NoPlanMark {
 
 const AEO_SERVER_URL = API_BASE_URL;
 
-/**
- * Analyze a single prompt's volume via the aeo-server API.
- * On first call: LLM extracts intent + keywords, then fetches volumes.
- * On subsequent calls: reuses saved keywords, only refreshes volumes.
- * Pass force=true to re-generate keywords via LLM.
- */
-export async function analyzePromptVolume(
-  promptId: string,
-  promptText: string,
-  locationCode?: number,
-  languageCode?: string,
-  force?: boolean,
-): Promise<PromptVolume> {
-  const supabase = await createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) throw new Error('Not authenticated');
-
-  const res = await fetch(`${AEO_SERVER_URL}/api/volumes/analyze`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ promptId, promptText, locationCode, languageCode, force }),
-  });
-
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(body.error || `Server error: ${res.status}`);
-  }
-
-  return res.json();
-}
-
-/**
- * Failure codes the page can phrase for itself.
- *
- * The server's own text is diagnostic — DataForSEO status lines, Postgres
- * messages, argument validation — and none of it belongs in front of a
- * customer. Next.js also redacts thrown server-action messages in production,
- * so a caller reading `err.message` gets whatever the platform substituted
- * rather than the reason. A small closed set of codes survives both, and the
- * wording stays in the UI where it can be written for a person.
- */
-export type VolumeErrorCode = 'quota_exceeded' | 'plan_limit' | 'subscription_inactive' | 'failed';
-
-export type StartVolumeAnalysisResult =
-  | { ok: true; started: number; running: boolean; remaining?: number }
-  | { ok: false; code: VolumeErrorCode };
-
 export interface VolumeAnalysisStatus {
   running: boolean;
   total: number;
@@ -81,73 +29,23 @@ export interface VolumeAnalysisStatus {
   done: number | null;
 }
 
-async function toErrorCode(res: Response): Promise<VolumeErrorCode> {
-  const body: { error?: string; code?: string } = await res.json().catch(() => ({}));
-  // The workspace's plan isn't active (an ended trial, a canceled plan): the
-  // server's 402 subscription_inactive, or plan-guard's 402 for no active
-  // subscription. Its body says plan_limit too, but nothing is missing from
-  // the plan: there is no plan.
-  if (body.code === 'subscription_inactive' || res.status === 402) return 'subscription_inactive';
-  if (body.error === 'quota_exceeded') return 'quota_exceeded';
-  if (body.error === 'plan_limit') return 'plan_limit';
-  console.error('Volume analysis request failed', res.status, body.error);
-  return 'failed';
-}
-
-/**
- * Start volume analysis for a brand.
- *
- * The run outlives this request — a 100-prompt brand takes about eleven
- * minutes, since every prompt costs an LLM call plus a DataForSEO call and
- * they run in order. The server answers as soon as the work is queued;
- * `getVolumeAnalysisStatus` reports how far it has got.
- *
- * force=true re-generates keywords for every active prompt; the default fills
- * in only the prompts that have no volumes yet.
- */
-export async function startPromptVolumeAnalysis(
-  brandId: string,
-  force?: boolean,
-): Promise<StartVolumeAnalysisResult> {
-  const supabase = await createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) return { ok: false, code: 'failed' };
-
-  const res = await fetch(`${AEO_SERVER_URL}/api/volumes/analyze-batch`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ brandId, force }),
-  });
-
-  if (!res.ok) return { ok: false, code: await toErrorCode(res) };
-
-  const body = await res.json();
-  return {
-    ok: true,
-    started: body.started ?? 0,
-    running: Boolean(body.running),
-    remaining: body.remaining,
-  };
-}
-
 /**
  * Start the free run a brand gets once its setup finishes.
  *
  * Setup already kicks off tracking, so Cloro scrapes while the user watches.
  * This does the other half — keyword volumes and competition from DataForSEO —
- * so the Prompts page has its numbers by the time anyone opens it, without
- * anybody pressing Analyze.
+ * so the Prompts page has its Demand levels by the time anyone opens it.
  *
  * Never throws and never reports. The brand exists and its tracking has
  * started; a volume run that could not be reached is not a reason to put an
- * error in front of someone who just finished setting up, and the Analyze
- * button is still there. The server declines a brand that already has volumes,
- * so calling this twice costs nothing.
+ * error in front of someone who just finished setting up, and the nightly
+ * analysis picks the brand's prompts up anyway. The server declines a brand
+ * that already has volumes, so calling this twice costs nothing.
+ *
+ * Nobody starts or refreshes an analysis by hand (2026-12-14): the server
+ * analyzes new prompts and refreshes old ones every night, so the actions
+ * that did (analyzePromptVolume, startPromptVolumeAnalysis, refreshVolumes)
+ * are gone.
  */
 export async function bootstrapBrandVolumes(brandId: string): Promise<void> {
   try {
@@ -204,38 +102,6 @@ export async function getVolumeAnalysisStatus(
     analyzed: body.analyzed ?? 0,
     done: typeof body.done === 'number' ? body.done : null,
   };
-}
-
-/**
- * Refresh Google volumes for all prompts that already have saved keywords.
- * Does NOT call LLM — only re-fetches DataForSEO volumes using existing keywords.
- */
-export async function refreshVolumes(
-  brandId: string,
-  locationCode?: number,
-  languageCode?: string,
-): Promise<
-  { ok: true; refreshed: number; remaining?: number } | { ok: false; code: VolumeErrorCode }
-> {
-  const supabase = await createClient();
-  const {
-    data: { session },
-  } = await supabase.auth.getSession();
-  if (!session) return { ok: false, code: 'failed' };
-
-  const res = await fetch(`${AEO_SERVER_URL}/api/volumes/refresh`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ brandId, locationCode, languageCode }),
-  });
-
-  if (!res.ok) return { ok: false, code: await toErrorCode(res) };
-
-  const body = await res.json();
-  return { ok: true, refreshed: body.refreshed ?? 0, remaining: body.remaining };
 }
 
 /**
