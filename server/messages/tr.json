@@ -399,8 +399,7 @@
       "eyebrow": "{brand} için {count} fikir",
       "title": "Alıcılarınızın AI'a sorduğu sorular. {brand} yanıtta yer alıyor mu?",
       "intro": "İnsanların sizinki gibi işletmeler hakkında ChatGPT, Gemini ve Google AI'a sorduğu {count} soruyu seçtik. İşte {shown} tanesi:",
-      "tableHead": "{count} fikirden ilk {shown} · tahmini aylık AI araması",
-      "perMonth": "/ay",
+      "tableHead": "{count} fikirden ilk {shown} · en yüksek talep önce",
       "more": "+ listenizde bekleyen {more} fikir daha",
       "button": "{count} fikrin tümünü görün →",
       "note": "İstediklerinizi tek tıkla ekleyin. Yeni büyüme fırsatları bulmak için listeyi istediğiniz zaman yenileyin."

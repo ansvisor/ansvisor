@@ -399,8 +399,7 @@
       "eyebrow": "{brand}용 아이디어 {count}개",
       "title": "구매자가 AI에 묻는 질문들. {brand}이(가) 답변에 나오나요?",
       "intro": "회원님과 같은 비즈니스에 대해 사람들이 ChatGPT, Gemini, Google AI에 묻는 질문 {count}개를 골랐습니다. 그중 {shown}개를 소개합니다:",
-      "tableHead": "{count}개 중 상위 {shown}개 · 예상 월간 AI 검색 수",
-      "perMonth": "/월",
+      "tableHead": "{count}개 중 상위 {shown}개 · 수요가 높은 순",
       "more": "+ 목록에 {more}개가 더 기다리고 있습니다",
       "button": "아이디어 {count}개 모두 보기 →",
       "note": "원하는 항목을 클릭 한 번으로 추가하세요. 언제든 목록을 새로고침하여 새로운 성장 기회를 찾아보세요."
