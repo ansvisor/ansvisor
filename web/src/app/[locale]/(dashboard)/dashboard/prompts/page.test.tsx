@@ -1696,8 +1696,11 @@ describe('the tabs, in one row', () => {
 // when the page opens (PR: volumes analysed in the background, 2026-12-14).
 describe('a volume analysis already running', () => {
   const second: Prompt = { ...prompt, id: 'p2', text: 'Best espresso beans?' };
-  // Competition starts hidden: this view shows it.
-  const withCompetition = { mine: { order: ['volume', 'competition'], hidden: [] }, brand: null };
+  // Competition starts hidden: this view shows it, beside Stage.
+  const withCompetition = {
+    mine: { order: ['stage', 'volume', 'competition'], hidden: [] },
+    brand: null,
+  };
 
   it('shows the cells it is filling in as on their way, not a dash', async () => {
     actions.getPromptsPageData.mockResolvedValue({
@@ -1720,11 +1723,56 @@ describe('a volume analysis already running', () => {
         '[data-volume-analyzing][aria-label="Analyzing..."]',
       ),
     ).not.toBeNull();
+    // Its funnel stage comes from the same analysis.
+    expect(
+      cellOf(second, 'Stage').querySelector('[data-stage-analyzing][aria-label="Analyzing..."]'),
+    ).not.toBeNull();
     // A prompt with its volume keeps its bars.
     expect(cellOf(prompt, 'Demand').querySelector('[data-volume-analyzing]')).toBeNull();
+    expect(cellOf(prompt, 'Stage').querySelector('[data-stage-analyzing]')).toBeNull();
     expect(demandIn(prompt)).toBe('5 bars');
     // Nothing to press: it runs on its own.
     expect(container.querySelector('[data-not-analyzed]')).toBeNull();
+  });
+
+  it('follows the analysis the API starts for prompts just added, without a reload', async () => {
+    const page = {
+      volumes: [volumeOf(prompt, 400)],
+      quota: null,
+      promptSets: [{ prompts: [prompt] }],
+      visibility: {},
+      positions: {},
+      volumeStatus: null,
+      tableViews: withCompetition,
+    };
+    actions.getPromptsPageData.mockResolvedValue(page);
+    await render(false);
+    expect(container.querySelector('[data-stage-analyzing]')).toBeNull();
+
+    // Saved: the API holds the brand for the new prompt's keyword analysis
+    // (lib/new-prompt-volumes.ts).
+    actions.importPrompts.mockResolvedValue({
+      importedIdx: [0],
+      promptIds: [second.id],
+      analysisStarted: false,
+    });
+    actions.getPromptsPageData.mockResolvedValue({
+      ...page,
+      promptSets: [{ prompts: [prompt, second] }],
+      volumeStatus: { running: true, total: 2, analyzed: 1, done: 1 },
+    });
+    await act(async () => button('Add prompt')!.click());
+    const input = dialog()!.querySelector<HTMLInputElement>('input')!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(input, second.text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => button('Save & close')!.click());
+    await act(async () => {});
+
+    expect(cellOf(second, 'Stage').querySelector('[data-stage-analyzing]')).not.toBeNull();
+    expect(cellOf(second, 'Demand').querySelector('[data-volume-analyzing]')).not.toBeNull();
   });
 });
 

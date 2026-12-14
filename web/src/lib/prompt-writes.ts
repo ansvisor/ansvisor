@@ -8,6 +8,7 @@ import { brandSetIds } from '@/lib/prompt-pause';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
 import type { Plan } from '@/config/plans';
 import { parseFunnelStage, type FunnelStage } from '@/lib/funnel-stages';
+import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
 
 /**
  * Saving new prompts for a brand (PROMPT-005's import, Chat's and MCP's
@@ -239,6 +240,8 @@ export async function importPromptRowsWith(
 
   // Platforms past their tracking slots wait before the first run.
   await settleOrgSlots(orgId, plan);
+  // Their keyword analysis (funnel stage, Demand) within minutes.
+  if (inserted?.length) await askNewPromptVolumes(brandId);
   return { imported: (inserted ?? []) as ImportedPromptRow[] };
 }
 

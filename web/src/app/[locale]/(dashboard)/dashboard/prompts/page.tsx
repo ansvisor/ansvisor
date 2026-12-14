@@ -1657,8 +1657,14 @@ export default function PromptsPage() {
     brandId: string;
     status: VolumeAnalysisStatus | null;
   } | null>(null);
+  // Set when prompts were added: the next read follows an analysis it finds
+  // running, the one the API starts for new prompts (lib/new-prompt-volumes.ts)
+  // included, so their stages and Demand fill in without a reload.
+  const watchNextReadRef = useRef(false);
   const loadVolumes = useCallback(async () => {
     const seq = ++volumesSeq.current;
+    const watch = watchNextReadRef.current;
+    watchNextReadRef.current = false;
     const stale = () => seq !== volumesSeq.current;
     if (!activeBrandId) return;
     const brandId = activeBrandId;
@@ -1672,7 +1678,9 @@ export default function PromptsPage() {
         setVolumes(read.volumes);
         setVolumesState('ready');
         setArrivalStatus((prev) =>
-          prev?.brandId === brandId ? prev : { brandId, status: read.status ?? null },
+          prev?.brandId === brandId && !(watch && read.status?.running)
+            ? prev
+            : { brandId, status: read.status ?? null },
         );
         return;
       } catch (err) {
@@ -1710,6 +1718,7 @@ export default function PromptsPage() {
   const reloadAfterChange = useCallback(() => {
     clearLocationMatrixCache();
     setUsageVersion((v) => v + 1);
+    watchNextReadRef.current = true;
     void loadVolumes();
     return loadData();
   }, [loadData, loadVolumes]);
@@ -4397,6 +4406,17 @@ function AllPromptsTab({
                     <TableCell key="stage" className="text-center">
                       {volumesPending ? (
                         <Skeleton data-volume-pending className="mx-auto h-4 w-10" />
+                      ) : !stage && volumeOnItsWay(p) ? (
+                        // Read from the prompt's intent by the analysis on its way.
+                        <span
+                          data-stage-analyzing
+                          role="img"
+                          aria-label={tVolumes('analyzing')}
+                          title={tVolumes('analyzing')}
+                          className="inline-flex text-muted-foreground"
+                        >
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        </span>
                       ) : stage ? (
                         <span
                           className="text-xs font-medium text-muted-foreground"

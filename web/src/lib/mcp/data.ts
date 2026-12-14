@@ -127,6 +127,7 @@ import { readPageComparison, type RangedAuditRow } from '@/lib/audit/page-trend'
 import type { ScoreRange } from '@/lib/audit/score-range';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { signalCode } from '@/lib/signals/signal-code';
+import { askNewPromptVolumes } from '@/lib/new-prompt-volumes';
 
 /**
  * Pure data-fetch functions shared by the MCP route and the parallel REST
@@ -1062,6 +1063,8 @@ export async function acceptPromptSuggestionFor(
       name: topic.category,
     });
   }
+  // Its keyword analysis (funnel stage, Demand) within minutes.
+  await askNewPromptVolumes(brand.id);
 
   return {
     suggestion_id: suggestionId,

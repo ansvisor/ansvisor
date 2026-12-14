@@ -22,6 +22,10 @@ vi.mock('@/lib/guards/plan-guard', async (importOriginal) => {
   };
 });
 vi.mock('@/lib/prompt-capacity', () => ({ settleSlots: vi.fn(async () => {}) }));
+const askNewPromptVolumes = vi.hoisted(() =>
+  vi.fn<(brandId: string) => Promise<void>>(async () => {}),
+);
+vi.mock('@/lib/new-prompt-volumes', () => ({ askNewPromptVolumes }));
 
 const { createFakeSupabase } = await import('@/lib/chat/testing/fake-supabase');
 const { addTopicPromptsWith } = await import('./prompt-writes');
@@ -169,5 +173,22 @@ describe('importPromptRowsWith', () => {
     ]);
     expect('imported' in result && result.imported).toHaveLength(3);
     expect(sent.map((r) => r.funnel_stage)).toEqual(['choose', '', '']);
+  });
+
+  it('asks for the saved prompts’ keyword analysis (funnel stage, Demand) at once', async () => {
+    const { importPromptRowsWith } = await import('./prompt-writes');
+    plan.maxPrompts = 10;
+    askNewPromptVolumes.mockClear();
+    await importPromptRowsWith(client(), BRAND, [
+      {
+        idx: 0,
+        text: 'Best CRM for a team of five',
+        topic: 'Pricing',
+        platforms: ['chatgpt-web'],
+        models: [],
+        regions: ['US'],
+      },
+    ]);
+    expect(askNewPromptVolumes).toHaveBeenCalledWith(BRAND);
   });
 });

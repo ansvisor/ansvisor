@@ -24,6 +24,10 @@ vi.mock('@/lib/guards/plan-guard', () => ({
 vi.mock('@/lib/actions/volumes', () => ({ getPromptVolumes: vi.fn() }));
 vi.mock('@/lib/prompt-capacity', () => ({ settleSlots: vi.fn(async () => {}) }));
 vi.mock('@/lib/actions/tracking', () => ({ getPromptVisibilitySummaries: vi.fn() }));
+const askNewPromptVolumes = vi.hoisted(() =>
+  vi.fn<(brandId: string) => Promise<void>>(async () => {}),
+);
+vi.mock('@/lib/new-prompt-volumes', () => ({ askNewPromptVolumes }));
 
 const answers: Record<string, unknown> = {
   prompt_sets: { brand_id: 'b1', id: 's1', name: 'Onboarding Prompts' },
@@ -159,5 +163,27 @@ describe('savePromptSet', () => {
       ['learn', 'compare', undefined],
       [undefined, undefined, undefined],
     ]);
+  });
+});
+
+/**
+ * A prompt saved here has no keyword analysis yet: the API is asked for one
+ * at once, so its funnel stage and Demand show within minutes, not after
+ * the nightly sweep (lib/new-prompt-volumes.ts).
+ */
+describe('the saved prompts’ keyword analysis', () => {
+  it('is asked for at once, for the brand, when a prompt or a setup is saved', async () => {
+    askNewPromptVolumes.mockClear();
+    await addPromptToSet({
+      promptSetId: 's1',
+      text: 'best crm for small teams',
+      platforms: ['chatgpt-web'],
+    });
+    await savePromptSet({
+      brandId: 'b1',
+      name: 'Onboarding Prompts',
+      prompts: [{ text: 'my own crm question', category: 'CRM', platforms: ['chatgpt-web'] }],
+    });
+    expect(askNewPromptVolumes.mock.calls).toEqual([['b1'], ['b1']]);
   });
 });
