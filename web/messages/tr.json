@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "Markanızı ayarlayın",
-      "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için ilk markanızı ekleyin.",
+      "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için markanızı aşağıya yazın.",
       "descriptionPlaceholder": "Kısa bir açıklama daha iyi öneriler üretmemize yardımcı olur.",
       "customTopicPlaceholder": "Özel konu ekle...",
       "marketTitle": "Hedef pazarınızı seçin",
@@ -625,17 +625,6 @@
     "finishFailed": "Kurulum tamamlanamadı. Lütfen tekrar deneyin.",
     "planLapsed": "Planınız artık aktif değil, bu nedenle kurulum duraklatıldı. Faturalandırma bölümünden bir plan seçin, ardından markanızı kurun.",
     "managePlan": "Planınızı yönetin",
-    "trackingPlan": {
-      "title": "Takip planınız",
-      "subtitle": "Adım adım oluşuyor",
-      "promptsOf": "{count}/{cap}",
-      "next": "Sıradaki",
-      "upTo": "en fazla {cap}",
-      "ready": "Hazır",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
-      "platforms": "AI platformları",
-      "answers": "{prompts} Prompt × {platforms} platform: günde {answers} cevap."
-    },
     "steps": {
       "label": "Adım {current}/{total}",
       "brand": "Marka",
@@ -644,6 +633,26 @@
       "prompts": "Prompt'lar",
       "competitors": "Rakipler",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Buradan başlayın",
+      "describeBrand": "Markanızı anlatın",
+      "optional": "(isteğe bağlı)",
+      "brandNeeded": "Devam etmek için marka adını ve web sitesini girin",
+      "brandReady": "Hazır: sırada pazarınızı seçmek var",
+      "topicsSelected": "{max} konudan <b>{count}</b> tanesi seçili",
+      "topicsSaveFailed": "Konularınız kaydedilemedi. Lütfen tekrar deneyin.",
+      "promptsTicked": "{cap} prompttan <b>{count}</b> tanesi işaretli",
+      "promptsTickedNoCap": "<b>{count}</b> prompt işaretli",
+      "askedDaily": "her gün {count, plural, one {# AI platformunda} other {# AI platformunda}} soruluyor",
+      "platformsLabel": "Promptlarınızın sorulduğu yerler",
+      "platformsTip": "Her gün şu platformlarda soruluyor: {names}.",
+      "competitorsSelected": "<b>{count}</b> rakip seçili",
+      "trackingLabel": "Takip ne zaman başlar",
+      "addYourOwn": "Kendi rakiplerinizi ekleyin",
+      "add": "Ekle",
+      "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",

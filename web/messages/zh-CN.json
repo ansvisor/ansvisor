@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "设置您的品牌",
-      "brandIntro": "了解各大 AI 平台如何评价您。添加您的第一个品牌以开始使用。",
+      "brandIntro": "了解各大 AI 平台如何评价您。请先在下方输入您的品牌。",
       "descriptionPlaceholder": "简短的描述有助于我们生成更好的建议。",
       "customTopicPlaceholder": "添加自定义主题...",
       "marketTitle": "选择您的目标市场",
@@ -625,17 +625,6 @@
     "finishFailed": "未能完成设置。请重试。",
     "planLapsed": "您的方案已失效，设置已暂停。请在“账单”中选择一个方案，然后设置您的品牌。",
     "managePlan": "管理您的方案",
-    "trackingPlan": {
-      "title": "您的跟踪计划",
-      "subtitle": "随步骤逐步完成",
-      "promptsOf": "{count}/{cap}",
-      "next": "下一步",
-      "upTo": "最多 {cap} 个",
-      "ready": "已就绪",
-      "firstAnswers": "完成后几分钟内即可收到首批回答。",
-      "platforms": "AI 平台",
-      "answers": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。"
-    },
     "steps": {
       "label": "第 {current} 步，共 {total} 步",
       "brand": "品牌",
@@ -644,6 +633,26 @@
       "prompts": "Prompt",
       "competitors": "竞争对手",
       "plan": "方案"
+    },
+    "setupBar": {
+      "startHere": "从这里开始",
+      "describeBrand": "描述您的品牌",
+      "optional": "（可选）",
+      "brandNeeded": "请输入品牌名称和网站以继续",
+      "brandReady": "已就绪：下一步选择您的市场",
+      "topicsSelected": "已选择 <b>{count}</b>/{max} 个主题",
+      "topicsSaveFailed": "无法保存您的主题，请重试。",
+      "promptsTicked": "已勾选 <b>{count}</b>/{cap} 个 Prompt",
+      "promptsTickedNoCap": "已勾选 <b>{count}</b> 个 Prompt",
+      "askedDaily": "每天在 {count, plural, other {# 个 AI 平台}}上提问",
+      "platformsLabel": "您的 Prompt 在哪里被提问",
+      "platformsTip": "每天在以下平台提问：{names}。",
+      "competitorsSelected": "已选择 <b>{count}</b> 个竞争对手",
+      "trackingLabel": "何时开始跟踪",
+      "addYourOwn": "自行添加",
+      "add": "添加",
+      "answersADay": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。",
+      "firstAnswers": "完成后几分钟内即可收到首批回答。"
     },
     "badge": {
       "trial": "{days} 天免费试用",

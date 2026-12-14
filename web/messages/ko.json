@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "브랜드 설정하기",
-      "brandIntro": "AI 플랫폼이 내 브랜드를 어떻게 언급하는지 확인해 보세요. 시작하려면 첫 브랜드를 추가하세요.",
+      "brandIntro": "AI 플랫폼이 내 브랜드를 어떻게 언급하는지 확인해 보세요. 먼저 아래에 브랜드를 입력하세요.",
       "descriptionPlaceholder": "간단한 설명을 입력하면 더 나은 추천을 생성하는 데 도움이 됩니다.",
       "customTopicPlaceholder": "맞춤 토픽 추가...",
       "marketTitle": "타깃 시장 선택",
@@ -625,17 +625,6 @@
     "finishFailed": "설정을 완료하지 못했습니다. 다시 시도해 주세요.",
     "planLapsed": "플랜이 더 이상 활성 상태가 아니므로 설정이 일시 중지되었습니다. 결제에서 플랜을 선택한 후 브랜드를 설정하세요.",
     "managePlan": "플랜 관리",
-    "trackingPlan": {
-      "title": "추적 플랜",
-      "subtitle": "단계마다 채워집니다",
-      "promptsOf": "{count}/{cap}",
-      "next": "다음",
-      "upTo": "최대 {cap}개",
-      "ready": "준비 완료",
-      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다.",
-      "platforms": "AI 플랫폼",
-      "answers": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개."
-    },
     "steps": {
       "label": "{total}단계 중 {current}단계",
       "brand": "브랜드",
@@ -644,6 +633,26 @@
       "prompts": "Prompt",
       "competitors": "경쟁사",
       "plan": "플랜"
+    },
+    "setupBar": {
+      "startHere": "여기서 시작",
+      "describeBrand": "브랜드 설명",
+      "optional": "(선택 사항)",
+      "brandNeeded": "계속하려면 브랜드 이름과 웹사이트를 입력하세요",
+      "brandReady": "준비 완료: 다음으로 시장을 선택하세요",
+      "topicsSelected": "{max}개 중 <b>{count}</b>개 주제 선택됨",
+      "topicsSaveFailed": "주제를 저장하지 못했습니다. 다시 시도하세요.",
+      "promptsTicked": "{cap}개 중 <b>{count}</b>개 Prompt 선택됨",
+      "promptsTickedNoCap": "<b>{count}</b>개 Prompt 선택됨",
+      "askedDaily": "{count, plural, other {AI 플랫폼 #곳}}에서 매일 질문",
+      "platformsLabel": "Prompt가 질문되는 곳",
+      "platformsTip": "매일 질문되는 곳: {names}.",
+      "competitorsSelected": "경쟁사 <b>{count}</b>곳 선택됨",
+      "trackingLabel": "추적 시작 시점",
+      "addYourOwn": "직접 추가",
+      "add": "추가",
+      "answersADay": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개.",
+      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다."
     },
     "badge": {
       "trial": "{days}일 무료 체험",

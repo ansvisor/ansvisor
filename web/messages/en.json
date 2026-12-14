@@ -550,7 +550,7 @@
     },
     "setup": {
       "brandTitle": "Set up your brand",
-      "brandIntro": "See how AI platforms talk about you. Add your first brand to get started.",
+      "brandIntro": "See how AI platforms talk about you. Start by typing your brand below.",
       "descriptionPlaceholder": "A brief description helps us generate better suggestions.",
       "customTopicPlaceholder": "Add custom topic...",
       "marketTitle": "Select your target market",
@@ -626,17 +626,6 @@
     "finishFailed": "We couldn't finish setup. Please try again.",
     "planLapsed": "Your plan isn't active any more, so setup is paused. Choose a plan in Billing, then set up your brand.",
     "managePlan": "Manage your plan",
-    "trackingPlan": {
-      "title": "Your tracking plan",
-      "subtitle": "Builds as you go",
-      "promptsOf": "{count} of {cap}",
-      "next": "Next",
-      "upTo": "up to {cap}",
-      "ready": "Ready",
-      "firstAnswers": "First answers arrive within minutes of finishing.",
-      "platforms": "AI platforms",
-      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day."
-    },
     "steps": {
       "label": "Step {current} of {total}",
       "brand": "Brand",
@@ -645,6 +634,26 @@
       "prompts": "Prompts",
       "competitors": "Competitors",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Start here",
+      "describeBrand": "Describe your brand",
+      "optional": "(optional)",
+      "brandNeeded": "Add your brand name and website to continue",
+      "brandReady": "Ready: next, pick your market",
+      "topicsSelected": "<b>{count}</b> of {max} topics selected",
+      "topicsSaveFailed": "Couldn't save your topics. Please try again.",
+      "promptsTicked": "<b>{count}</b> of {cap} prompts ticked",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} ticked",
+      "askedDaily": "asked daily on {count, plural, one {# AI platform} other {# AI platforms}}",
+      "platformsLabel": "Where your prompts are asked",
+      "platformsTip": "Asked every day on {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {competitor} other {competitors}} selected",
+      "trackingLabel": "When tracking starts",
+      "addYourOwn": "Add your own",
+      "add": "Add",
+      "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
+      "firstAnswers": "First answers arrive within minutes of finishing."
     },
     "badge": {
       "trial": "{days}-day free trial",

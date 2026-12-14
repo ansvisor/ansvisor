@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "Skonfiguruj swoją markę",
-      "brandIntro": "Zobacz, jak platformy AI mówią o Tobie. Dodaj swoją pierwszą markę, aby zacząć.",
+      "brandIntro": "Zobacz, jak platformy AI mówią o Tobie. Zacznij od wpisania nazwy marki poniżej.",
       "descriptionPlaceholder": "Krótki opis pomoże nam wygenerować lepsze sugestie.",
       "customTopicPlaceholder": "Dodaj własny temat...",
       "marketTitle": "Wybierz rynek docelowy",
@@ -625,17 +625,6 @@
     "finishFailed": "Nie udało się dokończyć konfiguracji. Spróbuj ponownie.",
     "planLapsed": "Twój plan nie jest już aktywny, więc konfiguracja została wstrzymana. Wybierz plan w sekcji Płatności, a następnie skonfiguruj swoją markę.",
     "managePlan": "Zarządzaj swoim planem",
-    "trackingPlan": {
-      "title": "Twój plan śledzenia",
-      "subtitle": "Uzupełnia się krok po kroku",
-      "promptsOf": "{count} z {cap}",
-      "next": "Dalej",
-      "upTo": "do {cap}",
-      "ready": "Gotowy",
-      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu.",
-      "platforms": "Platformy AI",
-      "answers": "Prompty: {prompts} × platformy: {platforms} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} dziennie."
-    },
     "steps": {
       "label": "Krok {current} z {total}",
       "brand": "Marka",
@@ -644,6 +633,26 @@
       "prompts": "Prompty",
       "competitors": "Konkurenci",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Zacznij tutaj",
+      "describeBrand": "Opisz swoją markę",
+      "optional": "(opcjonalnie)",
+      "brandNeeded": "Podaj nazwę marki i stronę internetową, aby kontynuować",
+      "brandReady": "Gotowe: teraz wybierz swój rynek",
+      "topicsSelected": "Wybrano <b>{count}</b> z {max} tematów",
+      "topicsSaveFailed": "Nie udało się zapisać tematów. Spróbuj ponownie.",
+      "promptsTicked": "Zaznaczono <b>{count}</b> z {cap} promptów",
+      "promptsTickedNoCap": "Zaznaczono <b>{count}</b> {count, plural, one {prompt} few {prompty} many {promptów} other {promptu}}",
+      "askedDaily": "zadawane codziennie na {count, plural, one {# platformie AI} other {# platformach AI}}",
+      "platformsLabel": "Gdzie zadawane są Twoje prompty",
+      "platformsTip": "Zadawane codziennie na: {names}.",
+      "competitorsSelected": "Wybrano <b>{count}</b> {count, plural, one {konkurenta} few {konkurentów} many {konkurentów} other {konkurenta}}",
+      "trackingLabel": "Kiedy zaczyna się śledzenie",
+      "addYourOwn": "Dodaj własnych",
+      "add": "Dodaj",
+      "answersADay": "Prompty: {prompts} × platformy: {platforms} = {answers, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} dziennie.",
+      "firstAnswers": "Pierwsze odpowiedzi pojawią się kilka minut po zakończeniu."
     },
     "badge": {
       "trial": "Bezpłatny okres próbny: {days} dni",

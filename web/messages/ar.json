@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "إعداد علامتك التجارية",
-      "brandIntro": "تعرّف على كيفية تحدث منصات الذكاء الاصطناعي عنك. أضف علامتك التجارية الأولى للبدء.",
+      "brandIntro": "تعرّف على كيفية تحدث منصات الذكاء الاصطناعي عنك. ابدأ بكتابة علامتك التجارية أدناه.",
       "descriptionPlaceholder": "يساعدنا الوصف الموجز في إنشاء اقتراحات أفضل.",
       "customTopicPlaceholder": "إضافة موضوع مخصص...",
       "marketTitle": "حدد سوقك المستهدف",
@@ -625,17 +625,6 @@
     "finishFailed": "تعذر علينا إكمال الإعداد. يُرجى المحاولة مرة أخرى.",
     "planLapsed": "خطتك لم تعد نشطة، لذا تم إيقاف الإعداد مؤقتًا. اختر خطة في الفوترة، ثم قم بإعداد علامتك التجارية.",
     "managePlan": "إدارة خطتك",
-    "trackingPlan": {
-      "title": "خطة التتبع",
-      "subtitle": "تكتمل خطوة بخطوة",
-      "promptsOf": "{count} من {cap}",
-      "next": "التالي",
-      "upTo": "حتى {cap}",
-      "ready": "جاهزة",
-      "firstAnswers": "تصل الإجابات الأولى خلال دقائق من الانتهاء.",
-      "platforms": "منصات الذكاء الاصطناعي",
-      "answers": "{prompts} Prompt × {platforms} منصة: {answers} إجابة يوميًا."
-    },
     "steps": {
       "label": "الخطوة {current} من {total}",
       "brand": "العلامة التجارية",
@@ -644,6 +633,26 @@
       "prompts": "Prompt",
       "competitors": "المنافسون",
       "plan": "الخطة"
+    },
+    "setupBar": {
+      "startHere": "ابدأ من هنا",
+      "describeBrand": "صِف علامتك التجارية",
+      "optional": "(اختياري)",
+      "brandNeeded": "أضف اسم علامتك التجارية وموقعك الإلكتروني للمتابعة",
+      "brandReady": "جاهز: الخطوة التالية اختيار سوقك",
+      "topicsSelected": "تم اختيار <b>{count}</b> من {max} مواضيع",
+      "topicsSaveFailed": "تعذّر حفظ مواضيعك. يُرجى المحاولة مرة أخرى.",
+      "promptsTicked": "تم تحديد <b>{count}</b> من {cap} Prompt",
+      "promptsTickedNoCap": "تم تحديد <b>{count}</b> Prompt",
+      "askedDaily": "تُطرح يوميًا على {count, plural, one {منصة ذكاء اصطناعي واحدة} two {منصتَي ذكاء اصطناعي} few {# منصات ذكاء اصطناعي} many {# منصة ذكاء اصطناعي} other {# منصة ذكاء اصطناعي}}",
+      "platformsLabel": "أين تُطرح Prompts الخاصة بك",
+      "platformsTip": "تُطرح كل يوم على {names}.",
+      "competitorsSelected": "تم اختيار <b>{count}</b> من المنافسين",
+      "trackingLabel": "متى يبدأ التتبع",
+      "addYourOwn": "أضف منافسيك",
+      "add": "إضافة",
+      "answersADay": "{prompts} Prompt × {platforms} منصة: {answers} إجابة يوميًا.",
+      "firstAnswers": "تصل الإجابات الأولى خلال دقائق من الانتهاء."
     },
     "badge": {
       "trial": "تجربة مجانية لمدة {days} أيام",

@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "ブランドの設定",
-      "brandIntro": "AIプラットフォームでどのように言及されているか確認しましょう。まずは最初のブランドを追加してください。",
+      "brandIntro": "AIプラットフォームでどのように言及されているか確認しましょう。まずは下にブランド名を入力してください。",
       "descriptionPlaceholder": "簡単な説明を入力すると、より適切な提案を生成できます。",
       "customTopicPlaceholder": "カスタムトピックを追加...",
       "marketTitle": "ターゲット市場の選択",
@@ -625,17 +625,6 @@
     "finishFailed": "設定を完了できませんでした。もう一度お試しください。",
     "planLapsed": "プランが無効になっているため、設定は一時停止しています。「請求」でプランを選択してから、ブランドを設定してください。",
     "managePlan": "プランを管理",
-    "trackingPlan": {
-      "title": "トラッキングプラン",
-      "subtitle": "ステップごとに完成します",
-      "promptsOf": "{count}/{cap}",
-      "next": "次へ",
-      "upTo": "最大{cap}件",
-      "ready": "準備完了",
-      "firstAnswers": "完了後、数分で最初の回答が届きます。",
-      "platforms": "AIプラットフォーム",
-      "answers": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。"
-    },
     "steps": {
       "label": "ステップ {current}/{total}",
       "brand": "ブランド",
@@ -644,6 +633,26 @@
       "prompts": "Prompt",
       "competitors": "競合",
       "plan": "プラン"
+    },
+    "setupBar": {
+      "startHere": "ここから開始",
+      "describeBrand": "ブランドの説明",
+      "optional": "（任意）",
+      "brandNeeded": "続けるにはブランド名とウェブサイトを入力してください",
+      "brandReady": "準備完了：次は市場を選びます",
+      "topicsSelected": "{max}件中<b>{count}</b>件のトピックを選択",
+      "topicsSaveFailed": "トピックを保存できませんでした。もう一度お試しください。",
+      "promptsTicked": "{cap}件中<b>{count}</b>件のPromptを選択",
+      "promptsTickedNoCap": "<b>{count}</b>件のPromptを選択",
+      "askedDaily": "{count, plural, other {#つのAIプラットフォーム}}で毎日質問",
+      "platformsLabel": "Promptが質問される場所",
+      "platformsTip": "毎日質問されるプラットフォーム：{names}。",
+      "competitorsSelected": "<b>{count}</b>社の競合他社を選択",
+      "trackingLabel": "追跡の開始時期",
+      "addYourOwn": "自分で追加",
+      "add": "追加",
+      "answersADay": "{prompts}件のPrompt × {platforms}プラットフォーム：1日{answers}件の回答。",
+      "firstAnswers": "完了後、数分で最初の回答が届きます。"
     },
     "badge": {
       "trial": "{days}日間の無料トライアル",

@@ -549,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "Configure su marca",
-      "brandIntro": "Descubra cómo hablan de usted las plataformas de IA. Añada su primera marca para empezar.",
+      "brandIntro": "Descubra cómo hablan de usted las plataformas de IA. Empiece escribiendo su marca abajo.",
       "descriptionPlaceholder": "Una breve descripción nos ayuda a generar mejores sugerencias.",
       "customTopicPlaceholder": "Añadir tema personalizado...",
       "marketTitle": "Seleccione su mercado objetivo",
@@ -625,17 +625,6 @@
     "finishFailed": "No pudimos finalizar la configuración. Inténtelo de nuevo.",
     "planLapsed": "Su plan ya no está activo, por lo que la configuración se ha pausado. Elija un plan en Facturación y, a continuación, configure su marca.",
     "managePlan": "Gestionar su plan",
-    "trackingPlan": {
-      "title": "Su plan de seguimiento",
-      "subtitle": "Se completa paso a paso",
-      "promptsOf": "{count} de {cap}",
-      "next": "Siguiente",
-      "upTo": "hasta {cap}",
-      "ready": "Listo",
-      "firstAnswers": "Las primeras respuestas llegan pocos minutos después de terminar.",
-      "platforms": "Plataformas de IA",
-      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# respuesta} other {# respuestas}} al día."
-    },
     "steps": {
       "label": "Paso {current} de {total}",
       "brand": "Marca",
@@ -644,6 +633,26 @@
       "prompts": "Prompts",
       "competitors": "Competidores",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Empiece aquí",
+      "describeBrand": "Describa su marca",
+      "optional": "(opcional)",
+      "brandNeeded": "Añada el nombre de su marca y su sitio web para continuar",
+      "brandReady": "Listo: ahora elija su mercado",
+      "topicsSelected": "<b>{count}</b> de {max} temas seleccionados",
+      "topicsSaveFailed": "No se pudieron guardar sus temas. Inténtelo de nuevo.",
+      "promptsTicked": "<b>{count}</b> de {cap} prompts marcados",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {prompt marcado} other {prompts marcados}}",
+      "askedDaily": "preguntados a diario en {count, plural, one {# plataforma de IA} other {# plataformas de IA}}",
+      "platformsLabel": "Dónde se preguntan sus prompts",
+      "platformsTip": "Se preguntan cada día en {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {competidor seleccionado} other {competidores seleccionados}}",
+      "trackingLabel": "Cuándo empieza el seguimiento",
+      "addYourOwn": "Añada los suyos",
+      "add": "Añadir",
+      "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# plataforma} other {# plataformas}}: {answers, plural, one {# respuesta} other {# respuestas}} al día.",
+      "firstAnswers": "Las primeras respuestas llegan pocos minutos después de terminar."
     },
     "badge": {
       "trial": "Prueba gratuita de {days} días",

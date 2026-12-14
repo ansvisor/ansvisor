@@ -378,14 +378,14 @@ describe('the prompts step', () => {
     expect(text()).toContain(
       'Tick the questions to track. Ansvisor asks them on the AI platforms every day.',
     );
-    // No meter or list title above the list (owner, 12 Dec 2026): Your
-    // tracking plan counts the ticked prompts against the plan's room.
+    // No meter or list title above the list (owner, 12 Dec 2026): the bar
+    // under the step counts the ticked prompts against the plan's room.
     expect(container.querySelector('[data-slot="prompt-meter"]')).toBeNull();
     expect(container.querySelector('[data-slot="prompt-count"]')).toBeNull();
     expect(text()).not.toContain('Your prompt list');
     expect(text()).not.toContain('free trial');
-    const prompts = () => container.querySelector<HTMLElement>('[data-row="prompts"]')!;
-    expect(prompts().textContent).toBe('Prompts15 of 50');
+    const prompts = () => container.querySelector<HTMLElement>('[data-slot="setup-prompt-count"]')!;
+    expect(prompts().textContent).toBe('15 of 50 prompts ticked');
     // No empty "Topic" header row.
     expect([...container.querySelectorAll('span')].some((el) => el.textContent === 'Topic')).toBe(
       false,
@@ -403,7 +403,7 @@ describe('the prompts step', () => {
       'false',
     ]);
     await act(async () => boxes()[0].click());
-    expect(prompts().textContent).toBe('Prompts14 of 50');
+    expect(prompts().textContent).toBe('14 of 50 prompts ticked');
     const { savePromptSet } = await import('@/lib/actions/prompt');
     await act(async () => button(PROMPTS_NEXT)!.click());
     const saved = vi.mocked(savePromptSet).mock.calls[0][0].prompts.map((p) => p.text);
@@ -483,9 +483,9 @@ describe('the prompts step', () => {
     });
     await render();
     await act(async () => button(TOPICS_NEXT)!.click());
-    // Your tracking plan's count, amber once past the plan's room.
-    const count = () => container.querySelector('[data-row="prompts"] span:last-child')!;
-    expect(count().textContent).toBe('10 of 10');
+    // The bar's count, amber once past the plan's room.
+    const count = () => container.querySelector('[data-slot="setup-prompt-count"]')!;
+    expect(count().textContent).toBe('10 of 10 prompts ticked');
     expect(count().className).not.toContain('amber');
     expect(text()).not.toContain('saved as waiting');
     const unticked = container.querySelector<HTMLButtonElement>(
@@ -493,7 +493,7 @@ describe('the prompts step', () => {
     )!;
     await act(async () => unticked.click());
     expect(text()).toContain('Your plan can track 10 more prompts: the other 1 will be saved');
-    expect(count().textContent).toBe('11 of 10');
+    expect(count().textContent).toBe('11 of 10 prompts ticked');
     expect(count().className).toContain('text-amber-700 dark:text-amber-400');
   });
 });
@@ -658,13 +658,14 @@ describe('topic suggestions', () => {
     const answer = suggestLater();
     await render();
     await answer();
-    // The tips sit behind (i) beside the title; the right side shows the
-    // tracking plan instead.
+    // The tips sit behind (i) beside the title; the bar under the step counts
+    // the topics, where the tracking plan stood (owner, 14 Dec 2026).
     expect(container.querySelector('h1 [data-slot="info-tip"]')?.getAttribute('aria-label')).toBe(
       'How it works',
     );
-    expect(container.querySelector('[data-slot="tracking-plan"]')?.textContent).toContain(
-      'Your tracking plan',
+    expect(container.querySelector('[data-slot="tracking-plan"]')).toBeNull();
+    expect(container.querySelector('[data-slot="setup-topic-count"]')?.textContent).toMatch(
+      /^\d+ of 10 topics selected$/,
     );
     expect(text()).toContain('Prompts sit under topics');
     expect(text()).toContain('Pick topics for a quick start');
@@ -692,7 +693,7 @@ describe('topic suggestions', () => {
     setup.suggestTopics.mockResolvedValueOnce({ topics: five });
     await render();
     await act(async () => {});
-    const ticked = (topic: string) => button(topic)!.className.includes('bg-primary/5');
+    const ticked = (topic: string) => button(topic)!.getAttribute('aria-pressed') === 'true';
     expect(five.filter(ticked)).toEqual(five);
     await act(async () => button('Decaf')!.click());
     expect(five.filter(ticked)).toEqual(['Espresso', 'Cold brew', 'Oat milk', 'Grinders']);
@@ -714,20 +715,24 @@ describe('topic suggestions', () => {
     const answer = suggestLater();
     await render();
     expect(text()).toContain('Set up your brand');
+    // The first empty field says where to start, and the bar why Continue
+    // waits; no tracking plan beside the form (owner, 14 Dec 2026).
+    const summary = () => container.querySelector('[data-slot="setup-summary"]')?.textContent;
+    const current = () =>
+      container.querySelector('[data-slot="setup-field"][data-state="current"] label')?.textContent;
+    expect(container.querySelector('[data-slot="tracking-plan"]')).toBeNull();
+    expect(current()).toBe('1Brand nameStart here');
+    expect(summary()).toBe('Add your brand name and website to continue');
     await type('brandName', 'Acme');
+    expect(current()).toBe('2WebsiteStart here');
     await type('website', 'acme.com');
-    // The tracking plan sits beside every step, from the first (mockup, 11 Dec 2026).
-    const plan = () => container.querySelector('[data-slot="tracking-plan"]');
-    expect(plan()?.querySelector('[data-row="brand"]')?.textContent).toBe('BrandAcme');
-    expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe('MarketNext');
+    expect(current()).toBeUndefined();
+    expect(summary()).toBe('Ready: next, pick your market');
     await act(async () => button('Continue')!.click());
     expect(text()).toContain('Select your target market');
     // Under Language: the prompts' language, not the app's (owner, 12 Dec 2026).
     expect(text()).toContain(
       'The language your prompts are asked in. Pick the one your customers use with AI.',
-    );
-    expect(plan()?.querySelector('[data-row="market"]')?.textContent).toBe(
-      'MarketUnited States · EN',
     );
     await act(async () => button('Continue')!.click());
     await act(async () => {});
@@ -1621,9 +1626,12 @@ describe('setup after purchase', () => {
   it("keeps each step's main button in the footer, right of Back", async () => {
     await render();
     expect(text()).toContain('Set up your brand');
-    // The first step: no Back, its button alone on the footer's right.
+    // The first step: no Back, its button alone on the footer's right. The
+    // (i) beside a count in the bar is no step button.
+    const buttons = (el: Element) =>
+      [...el.querySelectorAll('button:not([data-slot="info-tip"])')].map((b) => b.textContent);
     let footer = container.querySelector('[data-slot="setup-footer"]')!;
-    expect([...footer.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Continue']);
+    expect(buttons(footer)).toEqual(['Continue']);
 
     db.onboarded = false;
     db.ownBrand = true;
@@ -1633,10 +1641,7 @@ describe('setup after purchase', () => {
     await render();
     expect(text()).toContain('Add your competitors');
     footer = container.querySelector('[data-slot="setup-footer"]')!;
-    expect([...footer.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
-      'Back',
-      'Start tracking with 1 competitor',
-    ]);
+    expect(buttons(footer)).toEqual(['Back', 'Start tracking with 1 competitor']);
   });
 
   it('shows every step in the same wide card, its footer on the bottom', async () => {
@@ -1739,11 +1744,11 @@ describe('setup after purchase', () => {
     expect(text()).toContain('Choose topics to monitor');
     await act(async () => button(TOPICS_NEXT)!.click());
     expect(text()).toContain('Choose your prompts');
-    // No free trial meter above the list (owner, 12 Dec 2026): Your tracking
-    // plan counts the prompt against the trial's room.
+    // No free trial meter above the list (owner, 12 Dec 2026): the bar counts
+    // the prompt against the trial's room.
     expect(container.querySelector('[data-slot="prompt-meter"]')).toBeNull();
-    expect(container.querySelector('[data-row="prompts"]')?.textContent).toMatch(
-      /^Prompts1 of \d+$/,
+    expect(container.querySelector('[data-slot="setup-prompt-count"]')?.textContent).toMatch(
+      /^1 of \d+ prompts? ticked$/,
     );
     // The prompts are made for the plan's engines (Growth's), as the alignment leaves them.
     await act(async () => button(PROMPTS_NEXT)!.click());
