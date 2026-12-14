@@ -4,8 +4,8 @@ route: /dashboard/settings/notifications
 keywords: [daily pulse, digest, notifications, email summary, highlights, warnings, lost this week, lost spots, weekly pulse]
 synonyms: [daily email, weekly email, brand digest, visibility alerts, stop the emails]
 plan: all
-updated: 2026-12-08
-last_checked: 2026-11-20
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -50,7 +50,7 @@ The KPIs are the **Visibility score** (out of 100, not a percentage), the **7-da
 - **Sharp drop**: your visibility score fell week over week by at least 3 points and at least 30% of last week's score, for brands with 10 or more tracked prompts.
 - **Competitor surge**: a competitor's score rose by 15 points or more week over week.
 - **Competitor crossed**: a competitor at or below your score last week is above it this week.
-- **Lost citations**: a prompt with an estimated AI volume above zero was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
+- **Lost citations**: a prompt whose keywords have Google searches was cited on at least 60% of its result days in the last 14 days, then not at all on its 3 most recent.
 
 A smaller fall shows as **Visibility slipping**, in the email and the webhook alike.
 

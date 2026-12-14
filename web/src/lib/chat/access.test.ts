@@ -44,7 +44,7 @@ describe('ROLE_MATRIX', () => {
       'dailyWork',
     );
     expect(Object.values(row('dailyWork')!.cells)).toEqual(['yes', 'yes', 'yes', 'yes']);
-    for (const key of ['tracking', 'volumes', 'generate']) {
+    for (const key of ['tracking', 'generate']) {
       expect(row(key)?.cells, key).toEqual({
         admin: 'yes',
         manager: 'yes',

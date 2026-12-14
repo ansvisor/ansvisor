@@ -4,8 +4,8 @@ route: /dashboard/settings/roles-access
 keywords: [roles, who can do what, admin, manager, analyst, agency partner, permissions, roles and access, team and access, team, invite member, pending invitations, remove member, admin switches, requests]
 synonyms: [user roles, team permissions, why is a button missing, read-only role, access levels, change someone's role]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -42,7 +42,7 @@ Agency partners can do what Analysts can.
 Admins and Managers also:
 
 - add and change prompts, topics and competitors, and the prompts' locations;
-- run tracking now, and analyze search volumes;
+- run tracking now;
 - generate suggestions, opportunities, briefs, Improve and tasks, which use the plan's AI allowance;
 - send to your webhook and your CMS, and archive or delete;
 - approve brand facts, and change a brand's settings and connections.

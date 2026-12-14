@@ -7872,10 +7872,6 @@
             "name": "Ejecutar seguimiento ahora o detener una ejecución",
             "scope": "App · utiliza el seguimiento del plan"
           },
-          "volumes": {
-            "name": "Analizar volúmenes de búsqueda",
-            "scope": "App · utiliza los análisis del plan"
-          },
           "generate": {
             "name": "Generar sugerencias, oportunidades, briefs, Mejorar y tareas",
             "scope": "App y Chat · utiliza la asignación de IA"

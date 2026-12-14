@@ -7877,10 +7877,6 @@
             "name": "Esegui il monitoraggio ora o interrompi un'esecuzione",
             "scope": "App · usa il monitoraggio del piano"
           },
-          "volumes": {
-            "name": "Analizza i volumi di ricerca",
-            "scope": "App · usa le analisi del piano"
-          },
           "generate": {
             "name": "Genera suggerimenti, opportunità, brief, Migliora e attività",
             "scope": "App e Chat · usa la quota IA"
