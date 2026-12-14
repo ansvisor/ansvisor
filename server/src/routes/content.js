@@ -131,7 +131,9 @@ const GENERATE_BRIEF_REFUSAL = 'Only admins and managers can generate briefs.';
  */
 router.post('/generate', requireFeature('content_optimization'), async (req, res) => {
   try {
-    const { brandId, model } = req.body;
+    // No model from the request: a caller could pick any configured model, and
+    // generating isn't on the workspace's AI budget, so the server's default runs.
+    const { brandId } = req.body;
 
     if (!brandId) {
       return res.status(400).json({ error: 'brandId is required' });
@@ -143,7 +145,7 @@ router.post('/generate', requireFeature('content_optimization'), async (req, res
     const job = await createJob({
       type: 'content',
       brandId,
-      data: { brandId, model: model || null },
+      data: { brandId, model: null },
       maxAttempts: 2,
     });
 
@@ -1750,7 +1752,6 @@ router.get('/usage', async (req, res) => {
 router.post('/:id/brief', async (req, res) => {
   try {
     const { id } = req.params;
-    const { model } = req.body;
 
     // Ownership check — the quota is charged to the opportunity's org, so
     // only members of that org may trigger generation.
@@ -1769,7 +1770,9 @@ router.post('/:id/brief', async (req, res) => {
     const { orgId: userOrgId } = await assertBrandAccess(opp.brand_id, req.user.id);
     await assertRole(req.user.id, MANAGER_ROLES, GENERATE_BRIEF_REFUSAL);
 
-    const result = await generateBriefForOpportunity(id, { model });
+    // No model from the request: a brief isn't on the workspace's AI budget
+    // (its count is), so the server's default runs, whatever a caller sends.
+    const result = await generateBriefForOpportunity(id);
     const quota = await getBriefQuotaStatus(userOrgId);
     return res.json({ brief: result.brief, quota, regenerated: result.regenerated });
   } catch (error) {

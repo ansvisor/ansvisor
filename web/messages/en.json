@@ -366,7 +366,6 @@
       "improvePrompt": "Improving a prompt needs a plan",
       "changeLocations": "Changing locations needs a plan",
       "setWorkStatus": "Setting a work status needs a plan",
-      "refreshVolumes": "Refreshing volumes needs a plan",
       "suggestPrompts": "Suggesting prompts needs a plan",
       "dismissSuggestions": "Dismissing suggestions needs a plan",
       "suggestContent": "Suggesting content needs a plan",
@@ -550,7 +549,7 @@
     },
     "setup": {
       "brandTitle": "Set up your brand",
-      "brandIntro": "See how AI platforms talk about you. Add your first brand to get started.",
+      "brandIntro": "See how AI platforms talk about you. Start by typing your brand below.",
       "descriptionPlaceholder": "A brief description helps us generate better suggestions.",
       "customTopicPlaceholder": "Add custom topic...",
       "marketTitle": "Select your target market",
@@ -567,7 +566,10 @@
       "tip2Body": "The suggested topics come ticked: keep them, untick any that don't fit or add your own. You can change them later on the Prompts page.",
       "tip3Title": "Prompt suggestions come next",
       "tip3Body": "Next, Ansvisor suggests five prompts for each topic and ticks some for you.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More suggestions wait on the Prompts page.",
-      "competitorsIntro": "We'll track how often competitors appear alongside your brand in AI answers. You can also add competitors manually here.",
+      "competitorsIntro": "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
+      "topicsIntro": "Pick the themes potential customers ask AI about. Next, we'll gather the questions they ask under each one.",
+      "competitorsFoundEarly": "Found while you set up your topics: {count, plural, one {# rival} other {# rivals}} in your market ({country}).",
+      "addCompetitorToContinue": "Add a competitor to continue",
       "noPrompts": "No prompts generated yet.",
       "topicSuggestFailed": "Couldn't fetch topic suggestions right now — add your own above.",
       "promptSuggestFailed": "Couldn't generate prompt suggestions right now — add your own to each topic below to continue.",
@@ -605,8 +607,8 @@
       "stagesLine": "Each topic's prompts cover the three steps before people buy:",
       "removeTopic": "Remove topic",
       "newPromptPlaceholder": "Enter new prompt...",
-      "title": "Choose your prompts",
-      "intro": "Tick the questions to track. Ansvisor asks them on the AI platforms every day.",
+      "title": "What do your customers ask AI?",
+      "intro": "Tick the questions potential customers ask AI before they buy. Ansvisor asks them every day and shows where you appear, so you can grow your visibility, traffic and revenue.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
       "continue": "Continue with {count, plural, one {# prompt} other {# prompts}}",
       "topicCount": "{picked} of {total} ticked",
@@ -626,17 +628,6 @@
     "finishFailed": "We couldn't finish setup. Please try again.",
     "planLapsed": "Your plan isn't active any more, so setup is paused. Choose a plan in Billing, then set up your brand.",
     "managePlan": "Manage your plan",
-    "trackingPlan": {
-      "title": "Your tracking plan",
-      "subtitle": "Builds as you go",
-      "promptsOf": "{count} of {cap}",
-      "next": "Next",
-      "upTo": "up to {cap}",
-      "ready": "Ready",
-      "firstAnswers": "First answers arrive within minutes of finishing.",
-      "platforms": "AI platforms",
-      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day."
-    },
     "steps": {
       "label": "Step {current} of {total}",
       "brand": "Brand",
@@ -645,6 +636,26 @@
       "prompts": "Prompts",
       "competitors": "Competitors",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Start here",
+      "describeBrand": "Describe your brand",
+      "optional": "(optional)",
+      "brandNeeded": "Add your brand name and website to continue",
+      "brandReady": "Ready: next, pick your market",
+      "topicsSelected": "<b>{count}</b> of {max} topics selected",
+      "topicsSaveFailed": "Couldn't save your topics. Please try again.",
+      "promptsTicked": "<b>{count}</b> of {cap} prompts ticked",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} ticked",
+      "askedDaily": "asked daily on {count, plural, one {# AI platform} other {# AI platforms}}",
+      "platformsLabel": "Where your prompts are asked",
+      "platformsTip": "Asked every day on {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {competitor} other {competitors}} selected",
+      "trackingLabel": "When tracking starts",
+      "addYourOwn": "Add your own",
+      "add": "Add",
+      "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# answer} other {# answers}} a day.",
+      "firstAnswers": "First answers arrive within minutes of finishing."
     },
     "badge": {
       "trial": "{days}-day free trial",
@@ -905,7 +916,6 @@
     "promptSuggestions": "Prompt Suggestions",
     "topics": "Topics",
     "queryFanouts": "Query Fan-outs",
-    "promptsInsights": "Volumes",
     "contentOpportunities": "Opportunities",
     "contentLibrary": "Library",
     "contentPlan": "Plan",
@@ -2926,10 +2936,6 @@
         "sentToContent": "Sent to Content",
         "sentToWebhook": "Sent to the webhook",
         "item": "Item",
-        "volume": "Volume",
-        "volumeType": "Volume type",
-        "volumeConfidence": "Volume confidence",
-        "estimatedVolume": "{volume} (estimate, {confidence} confidence)",
         "lostPage": "Lost page",
         "citedInstead": "Cited instead",
         "affectedPrompt": "Prompt",
@@ -2945,7 +2951,9 @@
         "firstDetected": "First detected",
         "lastDetected": "Last detected",
         "date": "Date",
-        "event": "Event"
+        "event": "Event",
+        "demand": "Demand",
+        "demandValue": "Demand: {level}"
       },
       "drawer": {
         "actionId": "Action ID",
@@ -2989,7 +2997,6 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Lost on",
           "platforms": "Platforms",
           "lostPage": "Your lost page",
@@ -3007,7 +3014,8 @@
           "competitors": "Competitors",
           "topics": "Topics",
           "more": "Showing {shown} of {total}",
-          "empty": "Nothing recorded to list for this action."
+          "empty": "Nothing recorded to list for this action.",
+          "demand": "Demand"
         },
         "targets": {
           "title": "Prompts and pages",
@@ -3041,8 +3049,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
-            "inTopic": " in {topic}",
-            "volume": " ({volume} AI searches a month, estimated)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
@@ -3453,8 +3460,7 @@
           "plan": "Plan",
           "planNew": "Write new content: none of your prompts tracked this topic when it was sent",
           "planExpand": "Grow what covers it: your prompts tracked this topic when it was sent",
-          "demand": "Suggested prompts when sent",
-          "demandValue": "{count, plural, one {# prompt} other {# prompts}} · <range></range>"
+          "suggested": "Suggested prompts when sent"
         },
         "contentDraft": {
           "source": "Source",
@@ -3642,9 +3648,9 @@
         },
         "buyingGuideReason": "The topic is about your {category} category, with {inStock, plural, one {# product} other {# products}} in stock and no live page yet. A buying guide for the topic answers its questions and links the category’s best sellers.",
         "categoryReason": "The topic is about your {category} category, whose page {page} is live with {inStock, plural, one {# product} other {# products}} in stock. Optimize it for the topic’s questions; its best sellers are picked for its shopping path.",
-        "reason": "{prompts, number} of {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {ask to compare options} best_of {ask for the best options} guide {ask how to do something or fix a problem} definition {ask what something is} other {ask for this}}: {share, number, percent} of their estimated AI searches.",
+        "reason": "{prompts, number} of {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {ask to compare options} best_of {ask for the best options} guide {ask how to do something or fix a problem} definition {ask what something is} other {ask for this}}.",
         "also": "Also worth doing here",
-        "alsoLine": "{name} · {share, number, percent} of the AI searches",
+        "alsoLine": "{name} · {prompts, number} of {of, plural, one {# prompt} other {# prompts}}",
         "alsoGuideLine": "{name} next to {page}: no page of yours guides shoppers to your {category} category yet. Link it to that page and the category’s best sellers."
       },
       "newAction": {
@@ -4370,9 +4376,9 @@
         "goal": "Lead the topic, or close most of the gap."
       },
       "topic_opportunity": {
-        "title": "Capture {demand}/mo of estimated AI demand in {topic}",
+        "title": "Capture the AI demand in {topic}",
         "titleGeneric": "Capture the AI demand in a topic",
-        "description": "Sent from Visibility: prompts suggested for one of your topics, with the monthly AI demand behind them.",
+        "description": "Sent from Visibility: prompts suggested for one of your topics.",
         "goal": "Get the brand into AI answers for the topic's suggested prompts."
       },
       "mention_review": {
@@ -10697,9 +10703,9 @@
       "suggested": {
         "heading": "Suggested · not tracked yet",
         "why": "Why this page",
-        "demand": "Monthly demand",
-        "demandLabel": "About monthly demand",
-        "demandInfo": "The prompt's estimated monthly searches, when known.",
+        "demand": "Demand",
+        "demandLabel": "About demand",
+        "demandInfo": "How much people likely search for this prompt's topic, compared with the other suggestions here: High, Medium or Low. It's a rough guess until you track the prompt, and it isn't a count of AI searches.",
         "track": "Track",
         "trackLabel": "About Track",
         "trackInfo": "Track adds the prompt to your tracked prompts and links it to this page. It counts toward your plan's prompt limit; when the plan is full, it waits for a spot.",
@@ -15491,11 +15497,6 @@
       },
       "sourceData": "Source Data",
       "relatedPrompt": "Related Prompt",
-      "estAiVolume": "Est. AI Volume",
-      "volumeOfQuestion": "{count, plural, one {For “{question}”} other {For “{question}”, one of # prompts}}",
-      "volumeOfPrompts": "{count, plural, one {For its prompt} other {For its question, one of # prompts}}",
-      "volumeHeadTerms": "From head terms. Closest measured phrase: “{phrase}”, <range></range>",
-      "volumeHeadTermsOnly": "From head terms: the question's own words aren't measured.",
       "visibility": "Current Visibility",
       "competitorGap": "Competitor Gap",
       "intent": "Search Intent",
@@ -17015,7 +17016,6 @@
       "failed": "The Overview couldn't be read. Reload the page to try again.",
       "notMeasured": "Not measured",
       "prompts": "Buying-intent prompts",
-      "notAnalysed": "Not analysed ({count})",
       "covered": "Covered (earned or paid)",
       "coveredOf": "{covered} of {total} prompts",
       "coveredEarned": "{covered} of {total} prompts, earned only: paid isn't measured yet",
@@ -17537,70 +17537,14 @@
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
     "description": "Discover query volumes and trends across AI platforms.",
-    "similarTopics": {
-      "aiTitle": "Est. AI Volume",
-      "aiSub": "monthly AI searches, across prompts",
-      "title": "Similar Topics",
-      "cardHint": "Most-searched keyword clusters across all prompts",
-      "seeAll": "See all",
-      "keywordIn": "{keyword} (in {count} prompts)",
-      "noKeywords": "No keyword data yet",
-      "back": "Back to Volumes",
-      "description": "Keyword clusters aggregated across analyzed prompts.",
-      "clustersTitle": "Topic Clusters",
-      "clustersSub": "unique keywords",
-      "googleTitle": "Google Volume",
-      "googleSub": "monthly searches, across prompts",
-      "allTitle": "All Similar Topics",
-      "search": "Search topics...",
-      "googleColumn": "Google Vol.",
-      "topPrompt": "Top Prompt",
-      "empty": "No similar topics found."
-    },
     "volumesFailed": {
       "title": "Volume data couldn't be loaded.",
       "retry": "Retry"
     },
     "volumeInsights": {
-      "totalTitle": "Total Est. AI Volume",
-      "detailTitle": "AI searches a month",
-      "totalSub": "from {google} Google searches",
-      "averageTitle": "Avg. AI Volume",
-      "averageSub": "per prompt",
-      "chartCaption": "Total estimated AI-answered queries across all topic clusters (Google volume × the {rate} AI adoption rate), split by answer-engine share: Google AI Overviews, Google AI Mode and standalone chatbots.",
-      "googleColumn": "Google Vol. (head terms)",
-      "googleTip": "Monthly Google searches of the prompt's related head terms, from DataForSEO: the median of those with search data. Not its own words: a long question is searched far less as it is written.",
-      "aiColumn": "Est. AI Vol.",
-      "aiTip": "Estimated monthly AI searches, as a range: the related keywords' Google searches × the AI adoption rate. Grey when the confidence is low.",
-      "footnote": "* Est. AI Volume is an estimate, shown as a range: the median Google searches of the prompt's related keywords × the AI adoption rate. Hover a range for its sources, confidence and date. For planning, not a measured count.",
-      "opportunityVolumeTip": "Estimated monthly AI searches, highest first. Low-confidence estimates aren't listed on their own.",
-      "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself.",
       "analyzing": "Analyzing...",
-      "analyzingProgress": "Analyzing {done}/{total}...",
-      "cellAnalyzingHint": "Volume and competition fill in as the analysis reaches this prompt.",
-      "analysesLeft": "{remaining}/{limit} analyses left",
-      "refreshing": "Refreshing...",
-      "refresh": "Refresh Volumes",
-      "reanalyze": "Re-analyze Keywords",
-      "analyzeNew": "Analyze New Prompts",
-      "emptyTitle": "No volume data yet",
-      "emptyHint": "Click \"Analyze Volumes\" to fetch search volume data for your prompts.",
-      "emptyNoPrompts": "Add prompts to your brand first, then analyze their volumes.",
-      "analyze": "Analyze Volumes",
-      "limitReached": "Monthly analysis limit reached. Resets when your subscription renews.",
-      "analysesRemaining": "{remaining}/{limit} analyses remaining this month",
-      "analyzedTitle": "Prompts Analyzed",
-      "analyzedSub": "across {count} keywords",
-      "adoptionTitle": "AI Adoption Rate",
-      "adoptionSub": "of Google search volume",
-      "intent": "Intent",
-      "intentTip": "The search intent detected by AI analysis. Different intents indicate how users frame their queries.",
-      "intentTipShort": "The detected search intent.",
-      "opportunitySub": "Prompts with highest estimated AI search demand",
-      "tabOpportunity": "High opportunity",
-      "opportunity": "Opportunity",
-      "levelHigh": "High",
-      "levelMedium": "Medium"
+      "cellAnalyzingHint": "Demand and competition fill in as the analysis reaches this prompt.",
+      "intent": "Intent"
     },
     "totalVolume": "Total Volume",
     "trending": "Trending",
@@ -17908,8 +17852,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volumes"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Add prompt",
       "moreActions": "More actions",
@@ -17925,16 +17868,6 @@
       "location": {
         "label": "Location",
         "all": "All Locations"
-      },
-      "notAnalyzed": {
-        "count": "Volume and competition missing for {count, plural, one {# prompt} other {# prompts}}",
-        "hint": "Run volume analysis to fill in their Volume & Competition.",
-        "limitHint": "Their Volume & Competition stay empty until analyzed. Your monthly volume analysis limit is reached: upgrade your plan to analyze more.",
-        "analyze": "Analyze",
-        "analyzeLabel": "Analyze volume and competition",
-        "analyzing": "Analyzing…",
-        "analyzingProgress": "Analyzing {done}/{total}…",
-        "limitReached": "Monthly limit reached"
       }
     },
     "info": {
@@ -18213,7 +18146,7 @@
         "mentions": "Mentions",
         "citations": "Citations",
         "positions": "Positions",
-        "volume": "Volume",
+        "volume": "Demand",
         "competition": "Competition",
         "runs": "Runs",
         "added": "Added",
@@ -18252,7 +18185,7 @@
         "mentions": "How often AI answers named your brand over the {range}.",
         "citations": "How often AI answers cited your pages over the {range}.",
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
-        "volume": "Estimated monthly AI searches for this prompt, as a range. Grey when the confidence is low; those sort after the rest.",
+        "volume": "Demand shows how much people search for this prompt's topic, compared with your other prompts. It's based on Google: your Search Console queries and Google Trends when we have them, otherwise Google searches for related keywords. It isn't a count of AI searches.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
         "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
@@ -18268,7 +18201,8 @@
         "label": "{code} · Improving",
         "title": "Open the Improve tab · {code} is still being tracked",
         "aria": "{code} · Improving: open the Improve tab"
-      }
+      },
+      "demandNone": "Not enough data"
     },
     "locations": {
       "view": "View",
@@ -18763,17 +18697,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "No active prompts to analyze. Add prompts to a brand first.",
-        "startFailed": "Volume analysis could not be started. Please try again.",
-        "refreshFailed": "Volumes could not be refreshed. Please try again.",
-        "quotaExceeded": "Monthly volume analysis limit reached. Upgrade your plan for more.",
-        "notInPlan": "Volume analysis is not part of your current plan.",
-        "allHaveData": "Every active prompt already has volume data.",
-        "analyzing": "{count, plural, one {Analyzing # prompt} other {Analyzing # prompts}} — this keeps running in the background.",
-        "alreadyRunning": "Volume analysis is already running for this brand.",
-        "finished": "Volume analysis finished.",
-        "stillRunning": "Still analyzing in the background — reopen this page later for the rest.",
-        "refreshed": "Refreshed volumes for {count, plural, one {# prompt} other {# prompts}}"
+        "finished": "Volume analysis finished."
       },
       "suggest": {
         "writing": "Writing a content suggestion…",
@@ -18849,7 +18773,7 @@
     },
     "page": {
       "loadFailed": "Failed to load prompt data",
-      "volumesUnavailable": "Volume data is temporarily unavailable — showing prompts without it.",
+      "volumesUnavailable": "Demand levels are temporarily unavailable — showing prompts without them.",
       "selectBrand": "Select a brand to view prompts."
     },
     "intent": {
@@ -18921,7 +18845,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Your brand, the prompts you track and the competitors in AI answers.",
-        "dataforseo": "Search volume and competition for each suggestion.",
+        "dataforseo": "Google searches and competition for each suggestion's keywords.",
         "gsc": "Topic and prompt suggestions from the searches that bring people to your site, too.",
         "ga": "Topic and prompt suggestions from the pages people visit on your site, too.",
         "catalog": "Topics from categories no topic covers, and buying questions about your best sellers."
@@ -18958,43 +18882,6 @@
       "estQueries": "Est. queries:",
       "share": "Share:"
     }
-  },
-  "volumeEstimate": {
-    "title": "How we estimate AI search volume",
-    "method": "The median monthly Google searches for this prompt's related keywords × the share of Google searches that now get an AI answer ({rate}%).",
-    "methodTotal": "The sum of {count, plural, one {# prompt's estimate} other {# prompts' estimates}}. Each is the median monthly Google searches for its related keywords × the share of Google searches that now get an AI answer ({rate}%).",
-    "methodKeyword": "This keyword's monthly Google searches × the share of Google searches that now get an AI answer ({rate}%). Its Google volume is measured; the AI share is an estimate, so the range is ±25%.",
-    "methodGuess": "An AI's estimate for a prompt you don't track yet, scaled to your tracked prompts' estimates. Track the prompt to get one from its keywords' Google searches.",
-    "methodSnapshot": "This opportunity's question's estimate when it was made. Its current estimate couldn't be read, so this one may be out of date.",
-    "methodGuessTotal": "The sum of an AI's estimates for suggested prompts you don't track yet, each scaled to your tracked prompts' estimates. Track them to get estimates from their keywords' Google searches.",
-    "methodAverage": "The average of {count, plural, one {# prompt's estimate} other {# prompts' estimates}}. Each is the median monthly Google searches for its related keywords × the share of Google searches that now get an AI answer ({rate}%).",
-    "keywords": "{measured} of {keywords} related keywords have Google search data.",
-    "noKeywords": "None of its related keywords has Google search data yet.",
-    "rangeSpread": "The range is the AI share of the middle half of them, within half to twice the estimate.",
-    "rangeOne": "With one to go by, the range is half to twice the estimate.",
-    "mix": "Confidence by prompt: {high} high, {medium} medium, {low} low.",
-    "sources": "Sources: Google search volume from DataForSEO ({month}) and an AI answer share of {rate}%.",
-    "sourcesSnapshot": "Source: the opportunity's question's estimate, kept when it was made.",
-    "sourcesGuess": "Source: Ansvisor's AI, from your tracked prompts' estimates.",
-    "sourcesUndated": "Sources: Google search volume from DataForSEO and an AI answer share of {rate}%.",
-    "confidence": "Confidence: {level} · updated {date}",
-    "confidenceSuggested": "Confidence: {level} · suggested {date}",
-    "confidenceUndated": "Confidence: {level}",
-    "stale": "Fetched over six months ago, so one level less sure. Refresh volumes for a newer estimate.",
-    "lowNote": "Low confidence: shown in grey, and not used to rank on its own.",
-    "lowNoteSnapshot": "Low confidence: an old estimate, shown in grey.",
-    "lowNoteGuess": "Low confidence: an AI's guess, shown in grey.",
-    "measuredNote": "Measured numbers, such as your visibility or Search Console clicks, never carry this badge.",
-    "level": {
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
-    },
-    "badge": "Estimate",
-    "badgeLow": "Estimate · low confidence",
-    "badgeLabel": "Estimate, {level} confidence: how it's built",
-    "label": "{range} a month, estimated, {level} confidence",
-    "perMonth": "/mo"
   },
   "promptDemand": {
     "title": "Demand · is this asked for real?",
@@ -19071,8 +18958,7 @@
     },
     "paid": {
       "pending": "Being read. Ready within a day.",
-      "noVolume": "Analyze volume first. Trends, People Also Ask and YouTube are read for the keyword the volume analysis finds.",
-      "noVolumeLink": "Open Prompts · Volumes",
+      "noVolume": "Waiting for the keyword analysis, which runs every night. Trends, People Also Ask and YouTube are then read for the keyword it finds.",
       "noKeyword": "Nothing to read: Google shows no searches for this prompt's keywords.",
       "off": "Not read yet. Weekly reads aren't turned on yet.",
       "notRead": "Not read yet. It's read about once a week."
@@ -23209,7 +23095,7 @@
       "continue": "Continue",
       "back": "Back",
       "step3": {
-        "title": "Choose topics to monitor",
+        "title": "Find the topics your customers ask AI about",
         "selectUpTo": "Select up to 10 topics",
         "suggestError": "Couldn't fetch topic suggestions right now — add your own above.",
         "customPlaceholder": "Add custom topic...",
@@ -23235,8 +23121,8 @@
         "saving": "Saving prompts..."
       },
       "step5": {
-        "title": "Add your competitors",
-        "subtitle": "We'll track how often competitors appear alongside your brand in AI responses.",
+        "title": "Who do you want to beat in AI answers?",
+        "subtitle": "AI answers often name several brands. We'll track how often each rival shows up next to you or instead of you, so you see where you lead and where to catch up.",
         "manualPrompt": "Know your competitors? Add them here.",
         "namePlaceholder": "Company name",
         "domainPlaceholder": "domain.com",
@@ -24132,7 +24018,7 @@
   "staffAccounts": {
     "badge": "Staff",
     "title": "Accounts",
-    "description": "Find an account to see its plan and link it to its subscription in Stripe.",
+    "description": "Find an account to see its plan, what it used and cost us lately, and link it to its subscription in Stripe.",
     "sentimentLink": "Sentiment",
     "searchLabel": "Search accounts",
     "searchPlaceholder": "Account name, e-mail, account ID or Stripe customer (cus_…)",
@@ -24140,12 +24026,21 @@
     "searchFirst": "Search by account name, a member’s e-mail, the account ID or the Stripe customer.",
     "noResults": "No account matches “{query}”.",
     "limitNote": "At most {count} results.",
+    "views": {
+      "label": "Accounts to show",
+      "search": "Search",
+      "handMade": "Hand-made Enterprise"
+    },
+    "handMadeIntro": "Enterprise accounts set up by hand, without a contract plan, like the trials we opened for people to try the product. The most costly in the last {days} days first.",
+    "handMadeEmpty": "No account is on an Enterprise plan set up by hand.",
     "columns": {
       "account": "Account",
-      "owner": "Owner",
       "plan": "Plan",
       "status": "Status",
       "brands": "Brands",
+      "answers": "AI answers",
+      "aiUses": "AI uses",
+      "estCost": "Est. cost",
       "stripeCustomer": "Stripe customer",
       "agencyPlans": "Agency plans"
     },
@@ -24254,6 +24149,39 @@
       "no_card_trial": "This customer’s subscription is a free trial without a card, which Stripe cancels when it ends. Set up the contract’s subscription in Stripe first.",
       "non_standard_price": "Change the subscription in Stripe to a Starter or Growth price first.",
       "failed": "Couldn’t save that: {error}"
+    },
+    "usage": {
+      "title": "Usage · last {days} days",
+      "info": "Counted from what the account already did: nothing runs to count it.",
+      "figures": {
+        "answers": "AI answers collected",
+        "aiUses": "AI uses",
+        "contentDrafts": "Content drafts",
+        "opportunities": "Content opportunities",
+        "siteAudits": "Site audits",
+        "estCost": "Est. cost to us"
+      },
+      "estCostInfo": "AI answers × the answer rate set on the server, plus the AI spend we record. A call on the customer’s own key costs us nothing. An estimate.",
+      "note": "Usage in the last {days} days. Est. cost: AI answers × the server’s answer rate, plus the AI spend we record.",
+      "noRate": "No answer rate is set on the server (STAFF_ANSWER_COST_USD), so there’s no estimate.",
+      "lessThanOneDollar": "<$1"
+    },
+    "brands": {
+      "title": "Brands",
+      "subtitle": "Usage in the last {days} days",
+      "empty": "No brands yet.",
+      "columns": {
+        "brand": "Brand",
+        "status": "Status",
+        "answers": "AI answers",
+        "aiUses": "AI uses",
+        "content": "Content drafts",
+        "siteAudits": "Site audits",
+        "estCost": "Est. cost"
+      },
+      "running": "Running",
+      "paused": "Paused by the customer",
+      "notTied": "Not tied to a brand (Chat, briefs)"
     },
     "log": {
       "title": "Staff changes",
@@ -24812,18 +24740,18 @@
       "prompts_added": "{value} of {target} new prompts"
     },
     "reasons": {
-      "shelf": "{share}% of the AI searches behind your prompts are people choosing what to buy.",
-      "category": "{share}% of the AI searches behind your prompts are people learning before they buy.",
-      "rival": "{share}% of the AI searches behind your prompts compare brands.",
-      "compare": "{share}% of the AI searches behind your prompts compare tools or ask for alternatives.",
-      "lists": "{share}% of the AI searches behind your prompts ask for the best options.",
-      "demand": "{share}% of the AI searches behind your prompts are people learning: visits to turn into demand.",
-      "recommend": "{share}% of the AI searches behind your prompts ask who to choose.",
-      "trust": "{share}% of the AI searches behind your prompts ask for reviews.",
-      "consumer_rival": "{share}% of the AI searches behind your prompts compare brands.",
-      "best": "{share}% of the AI searches behind your prompts ask for the best apps.",
-      "features": "{share}% of the AI searches behind your prompts ask how things work.",
-      "alt": "{share}% of the AI searches behind your prompts compare apps or ask for alternatives.",
+      "shelf": "The biggest share of the searches behind your prompts is people choosing what to buy.",
+      "category": "The biggest share of the searches behind your prompts is people learning before they buy.",
+      "rival": "The biggest share of the searches behind your prompts compares brands.",
+      "compare": "The biggest share of the searches behind your prompts compares tools or asks for alternatives.",
+      "lists": "The biggest share of the searches behind your prompts asks for the best options.",
+      "demand": "The biggest share of the searches behind your prompts is people learning: visits to turn into demand.",
+      "recommend": "The biggest share of the searches behind your prompts asks who to choose.",
+      "trust": "The biggest share of the searches behind your prompts asks for reviews.",
+      "consumer_rival": "The biggest share of the searches behind your prompts compares brands.",
+      "best": "The biggest share of the searches behind your prompts asks for the best apps.",
+      "features": "The biggest share of the searches behind your prompts asks how things work.",
+      "alt": "The biggest share of the searches behind your prompts compares apps or asks for alternatives.",
       "default": "Our pick to start with. Once your prompts' search data is in, we recommend from it."
     },
     "page": {

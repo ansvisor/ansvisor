@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { ContentBrief, ContentOpportunity } from '@/types';
-import { sumEstimates, keywordVolumeEstimate } from '@/lib/volume-estimate';
 import { opportunityToMarkdown } from './opportunity-markdown';
 
 const base: ContentOpportunity = {
@@ -83,34 +82,19 @@ describe('opportunityToMarkdown', () => {
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 
     expect(md).toContain('- Flat feet shoe comparison (Comparison page, Owned, Expand)');
-    // No current estimate given: its question's volume kept on it, half to twice.
-    expect(md).toContain(
-      '- Est. AI volume: 9,300–38,000/mo\n- Volume type: Estimate, kept when it was made or last updated\n- Volume confidence: Low\n- Volume of: Its related prompt, one of 2 prompts',
-    );
+    // No estimated AI searches, kept or current (owner, 2026-12-14).
+    expect(md).not.toContain('Est. AI volume');
+    expect(md).not.toContain('Volume');
+    expect(md).not.toContain('/mo');
     expect(md).not.toContain('18,660');
     expect(md).toContain('- Visibility: 0%');
     expect(md).toContain('1. What flat feet need\n   - Arch support\n   - Stability\n2. The shoes');
   });
 
-  it("keeps no volume for a group that kept only its prompts' sum", () => {
-    const sd = { ...base.sourceData, questionVolume: undefined };
-    const md = opportunityToMarkdown({ ...base, sourceData: sd }, brief);
-    expect(md).not.toContain('Est. AI volume');
-    // A single prompt's sum is that prompt's own.
-    const single = opportunityToMarkdown({ ...base, clusterId: null, sourceData: sd }, brief);
-    expect(single).toContain('- Est. AI volume: 18,000–75,000/mo');
-  });
-
-  it("writes its question's current estimate when the page has it (PROMPT-013)", () => {
-    const now = new Date('2026-10-20T00:00:00Z');
-    const volume = sumEstimates([
-      keywordVolumeEstimate(10000, 0.5, '2026-10-01T00:00:00Z', now),
-      keywordVolumeEstimate(6000, 0.5, '2026-10-01T00:00:00Z', now),
-    ]);
-    const md = opportunityToMarkdown(base, brief, [], undefined, volume);
-    expect(md).toContain(
-      '- Est. AI volume: 5,900–10,100/mo\n- Volume type: Estimate\n- Volume confidence: Medium',
-    );
+  it("writes no AI volume for a single prompt's opportunity either", () => {
+    const single = opportunityToMarkdown({ ...base, clusterId: null }, brief);
+    expect(single).not.toContain('Est. AI volume');
+    expect(single).not.toContain('/mo');
   });
 
   it("names each asset's type as the page does", () => {

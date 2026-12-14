@@ -109,7 +109,8 @@ export const PROMPTS_READS = [
     brandOf: { input: 'brand_id' },
     costClass: 'C1',
     labelKey: 'promptInsights',
-    route: '/dashboard/prompts/insights',
+    // Volumes, its page, was removed on 2026-12-14: Tracked shows each prompt's Demand.
+    route: '/dashboard/prompts/tracked',
     mcpTool: null,
     specRow: '16',
     inputSchema: z.object({

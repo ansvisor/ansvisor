@@ -59,11 +59,13 @@ export function isLocationColumn(id: string): id is LocationColumnId {
 /**
  * Work starts hidden (owner, 2026-12-11): few teams track content work in the
  * table, so Platforms takes its place; the row menu and the positions panel
- * set the work status, and Columns shows Work again.
+ * set the work status, and Columns shows Work again. Competition (Google
+ * Ads competition for the prompt's keywords) starts hidden too, beside the
+ * Demand level (owner, 2026-12-14); Columns shows it again.
  */
 export const DEFAULT_COLUMNS_VIEW: PromptColumnsView = {
   order: [...PROMPT_COLUMNS],
-  hidden: ['work'],
+  hidden: ['work', 'competition'],
 };
 
 const KNOWN = new Set<string>(PROMPT_COLUMNS);

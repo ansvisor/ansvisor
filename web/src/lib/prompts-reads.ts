@@ -1,6 +1,7 @@
 import type * as prompt from '@/lib/actions/prompt';
 import type * as volumes from '@/lib/actions/volumes';
 import type { VolumeAnalysisStatus } from '@/lib/actions/volumes';
+import type { DemandLevel } from '@/lib/prompt-demand';
 
 /**
  * Tracked Prompts' reads, from the browser, through one route
@@ -37,6 +38,8 @@ export const readPromptsPageData = (
 /** The brand's volumes and quota, and whether an analysis is running (null when unread). */
 export type PromptVolumesRead = Awaited<ReturnType<typeof volumes.getPromptVolumes>> & {
   status: VolumeAnalysisStatus | null;
+  /** Each prompt's measured Demand level, by id; prompts with none are left out. */
+  demandLevels?: Record<string, DemandLevel>;
 };
 
 export const readPromptVolumes = (
@@ -46,7 +49,7 @@ export const readPromptVolumes = (
 /**
  * How many times a failed volumes read is tried again, at once, before the
  * page says the volumes are unavailable: a first read that hits a blip
- * otherwise left every Volume cell empty and every prompt "not analyzed"
- * until the range was changed. Tracked Prompts, Insights and Similar Topics.
+ * otherwise left every Demand cell empty until the range was changed.
+ * Tracked Prompts.
  */
 export const VOLUME_READ_RETRIES = 1;

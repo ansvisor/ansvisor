@@ -407,7 +407,7 @@ describe('SuggestionsCard — Clear All', () => {
 });
 
 describe('SuggestionsCard — estimated volume', () => {
-  it("shows an AI's guess as a grey range, never a bare number", async () => {
+  it("shows no AI's guess of the searches, as a range or a number (owner, 2026-12-14)", async () => {
     actions.getPromptSuggestions.mockResolvedValue({
       ok: true,
       suggestions: [{ ...suggestion(1), estVolume: 1200 }],
@@ -420,11 +420,10 @@ describe('SuggestionsCard — estimated volume', () => {
         </NextIntlClientProvider>,
       );
     });
-    const range = container.querySelector<HTMLButtonElement>('button[aria-label*="a month"]')!;
-    expect(range.textContent).toBe('600–2,400/mo');
-    expect(range.getAttribute('aria-label')).toBe('600–2,400 a month, estimated, Low confidence');
-    expect(range.className).toContain('text-muted-foreground');
-    expect(container.textContent).not.toContain('~1,200');
+    expect(container.textContent).toContain(suggestion(1).suggestedText);
+    expect(container.querySelector('button[aria-label*="a month"]')).toBeNull();
+    expect(container.textContent).not.toContain('/mo');
+    expect(container.textContent).not.toMatch(/1,200|2,400/);
   });
 });
 
@@ -832,13 +831,12 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(chip?.textContent).toBe('Bags > Hiking backpacks');
   });
 
-  it('shows the product a buyer question is about, with its topic and estimated volume', async () => {
+  it('shows the product a buyer question is about, with its topic', async () => {
     await show('', [fromProduct]);
     const product = rows()[2];
     const chip = product.querySelector('[title="Product from your catalog: Atmos AG 65"]');
     expect(chip?.textContent).toBe('Atmos AG 65');
     expect(product.textContent).toContain('Hiking backpacks');
-    expect(product.textContent).toContain('/mo');
     expect(product.textContent).toContain('Product catalog');
     // Its category isn't shown as well: the product says more.
     expect(product.querySelector('[title^="Category from your catalog"]')).toBeNull();

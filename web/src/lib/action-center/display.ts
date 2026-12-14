@@ -1,7 +1,6 @@
 import type { ActionEvent, ActionItem } from '@/lib/actions/action-center';
 import { OPEN_ACTION_STATUSES, isActionKind } from '@/lib/action-center/registry';
 import { pagePath } from '@/lib/content/overlap';
-import { formatEstimateRange, guessedVolumeEstimate } from '@/lib/volume-estimate';
 import { refreshYears } from '@/lib/content/current-year';
 
 /**
@@ -273,19 +272,11 @@ export function actionTexts(
       description: t(`${action.kind}.description`),
     };
   }
-  // An Opportunities topic sent from Insights (VIS-011) names the topic and
-  // the demand it was sent with.
-  if (
-    action.kind === 'topic_opportunity' &&
-    typeof p.topicName === 'string' &&
-    typeof p.demand === 'number'
-  ) {
+  // An Opportunities topic sent from Insights (VIS-011) names the topic. Not
+  // the AI searches it was sent with (owner, 2026-12-14): only a guess.
+  if (action.kind === 'topic_opportunity' && typeof p.topicName === 'string') {
     return {
-      title: t(`${action.kind}.title`, {
-        // The suggestions' AI-guessed demand: a range, not a count (PROMPT-013).
-        demand: formatEstimateRange(guessedVolumeEstimate(p.demand, null)),
-        topic: p.topicName,
-      }),
+      title: t(`${action.kind}.title`, { topic: p.topicName }),
       description: t(`${action.kind}.description`),
     };
   }

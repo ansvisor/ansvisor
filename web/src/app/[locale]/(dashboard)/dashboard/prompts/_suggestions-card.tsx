@@ -56,12 +56,6 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { LABEL_ICON, LABEL_TONE } from '@/lib/label-tones';
-import { guessedVolumeEstimate } from '@/lib/volume-estimate';
-import {
-  EstimateNoteTooltip,
-  EstimateRange,
-  createEstimateNoteHandle,
-} from '@/components/prompts/volume-estimate';
 import { readUrlChoice, readUrlParam } from '@/lib/url-state';
 import {
   getPromptSuggestions,
@@ -439,8 +433,6 @@ export function SuggestionsCard({
   const canDismiss = canManage || role === 'analyst';
   // Generating suggestions costs AI: admins and managers start it.
   const tManagers = useTranslations('managersOnly');
-  // One method note for the list's volume ranges (PROMPT-013).
-  const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
   const [suggestions, setSuggestions] = useState<PromptSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -1367,9 +1359,8 @@ export function SuggestionsCard({
                               </Badge>
                             )
                           )}
-                          {/* Measured rows carry real figures — showing the
-                              modelled estimate beside measured data reads as a
-                              contradiction. */}
+                          {/* Measured figures only: a suggestion's guessed AI
+                              searches don't show (owner, 2026-12-14). */}
                           {gsc ? (
                             <Badge
                               variant="outline"
@@ -1388,23 +1379,7 @@ export function SuggestionsCard({
                                 {gaEvidence(ga, tEvidence).label}
                               </Badge>
                             </HoverTip>
-                          ) : (
-                            s.estVolume != null &&
-                            s.estVolume > 0 && (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 text-xs font-normal tabular-nums"
-                              >
-                                <TrendingUp className="h-3 w-3" />
-                                {/* An AI's guess: a range, always low confidence (PROMPT-013). */}
-                                <EstimateRange
-                                  estimate={guessedVolumeEstimate(s.estVolume, s.generatedAt)}
-                                  handle={volumeNote}
-                                  perMonth
-                                />
-                              </Badge>
-                            )
-                          )}
+                          ) : null}
                           {gsc?.badge && (
                             <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
                               <Badge variant="outline" className="text-xs font-normal">
@@ -1466,7 +1441,6 @@ export function SuggestionsCard({
             )}
           </div>
         )}
-        <EstimateNoteTooltip handle={volumeNote} />
         {topicFirst.dialog}
         {canUseHub && (
           <BusinessHubTopicsDialog

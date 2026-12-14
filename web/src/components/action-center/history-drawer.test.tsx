@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { ActionHistoryItem } from '@/lib/action-center/history';
 import type { Signal } from '@/lib/signals/map';
-import { guessedVolumeEstimate } from '@/lib/volume-estimate';
 
 /**
  * The History drawer's goal and what happened, told from the action's own
@@ -113,7 +112,6 @@ describe('HistoryDrawer', () => {
   it("tells the goal and what happened from the action's signals once they are read", async () => {
     let answer: (value: unknown) => void = () => {};
     getActionSignals.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    getPromptDemand.mockResolvedValue({ p1: guessedVolumeEstimate(5500, null) });
     render(<HistoryDrawer brandId="b1" item={item} onOpenChange={() => {}} />);
 
     // Placeholders while reading, not the general sentences.
@@ -123,7 +121,9 @@ describe('HistoryDrawer', () => {
     await act(async () => answer([signal]));
     const happened = under('What happened?');
     expect(happened).toContain('Best coffee subscription?');
-    expect(happened).toContain('2,700–11,000 AI searches a month, estimated');
+    // No estimated AI searches (owner, 2026-12-14), and no read for them.
+    expect(happened).not.toContain('AI searches');
+    expect(getPromptDemand).not.toHaveBeenCalled();
     expect(happened).toContain('Oct 9');
     // The goal is dated by the action's due date.
     expect(under('What was the goal?')).toContain('Nov 9');

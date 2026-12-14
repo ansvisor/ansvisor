@@ -11,10 +11,6 @@ import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes'
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const PlatformVolumeChart = dynamic(() => import('./_charts').then((m) => m.PlatformVolumeChart), {
-  ssr: false,
-  loading: () => <Skeleton className="h-64 w-full" />,
-});
 import { QueryFanoutTab } from './_fanout-tab';
 // The Topics tab loads as its own chunk, only when it is shown, so it
 // adds nothing to the other tabs' first load.
@@ -41,14 +37,12 @@ import {
   LocationFilter,
   LocationsWarningLine,
   PlanEndedLine,
-  NotAnalyzedLine,
   PromptsExportButton,
   PromptsMoreMenu,
   PromptsSummaryLine,
   PromptsTabs,
   usePromptListCounts,
 } from './_prompts-header';
-import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -113,10 +107,8 @@ import {
   AlertCircle,
   BarChart3,
   Layers,
-  Eye,
   HelpCircle,
   Loader2,
-  RefreshCw,
   Pencil,
   Plus,
   ChevronUp,
@@ -160,14 +152,7 @@ import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
-import {
-  startPromptVolumeAnalysis,
-  getVolumeAnalysisStatus,
-  refreshVolumes,
-  type VolumeAnalysisStatus,
-  type VolumeQuota,
-  type VolumeErrorCode,
-} from '@/lib/actions/volumes';
+import { getVolumeAnalysisStatus, type VolumeAnalysisStatus } from '@/lib/actions/volumes';
 import {
   deletePrompt,
   deletePrompts,
@@ -200,18 +185,11 @@ import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
 import { showDataSources } from './_data-sources-panel';
-import { VolumesFailedCard } from './_volumes-failed';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
 import { TrackNowLine, useTrackNow } from './_track-now';
 import { getPromptUsage, isPromptLimitReached } from '@/lib/prompt-usage';
 import { getTopics } from '@/lib/actions/topic';
 import type { PromptVisibilitySummary } from '@/lib/actions/tracking';
-import { aggregatePromptVolumeClusters } from '@/lib/prompt-volume-clusters';
-import {
-  OPPORTUNITY_HIGH_VOLUME,
-  OPPORTUNITY_MIN_VOLUME,
-  opportunityLevel,
-} from '@/lib/prompt-volume-opportunity';
 import type { PromptVolume, Prompt, Topic } from '@/types';
 import { toast } from 'sonner';
 import {
@@ -281,22 +259,11 @@ import {
   metricValue,
   type PromptLocationMatrix,
 } from '@/lib/prompt-location-matrix';
-import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { readUrlChoice } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
-import { formatCompactNumber, formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
-import {
-  AI_ADOPTION_RATE,
-  averageEstimate,
-  promptVolumeEstimate,
-  sumEstimates,
-  type VolumeEstimate,
-} from '@/lib/volume-estimate';
-import {
-  EstimateBadge,
-  EstimateNoteTooltip,
-  EstimateRange,
-  createEstimateNoteHandle,
-} from '@/components/prompts/volume-estimate';
+import { formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { promptDemandLevels } from '@/lib/prompt-demand-level';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
 import { isRowOwnClick } from '@/lib/row-click';
@@ -446,14 +413,9 @@ const promptExportHeaders = (suffix: string) => [
   'regions',
   'is_active',
   'created_at',
-  'est_ai_volume',
-  // PROMPT-013: the AI volume is an estimate; these say how sure it is.
-  'volume_type',
-  'volume_confidence',
-  'est_ai_volume_low',
-  'est_ai_volume_high',
-  'volume_date',
-  'total_google_volume',
+  // High, medium or low (lib/prompt-demand-level.ts): no AI volume number
+  // leaves the app (owner, 2026-12-14).
+  'demand',
   'intent',
   `ai_visibility_score_${suffix}`,
   `visibility_rate_${suffix}`,
@@ -467,7 +429,7 @@ const promptExportHeaders = (suffix: string) => [
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const VALID_TABS = ['all', 'topics', 'fanout', 'insights'] as const;
+const VALID_TABS = ['all', 'topics', 'fanout'] as const;
 
 /** Today's columns: no view of the person's or the brand's (PROMPT-015a). */
 const NO_TABLE_VIEWS: PromptTableViews = { mine: null, brand: null };
@@ -486,8 +448,8 @@ type TabId = (typeof VALID_TABS)[number];
 
 /**
  * Whether a tab reads the Location filter: only All Prompts' table does.
- * Topics and Query Fan-out read every location and Insights' volumes carry
- * none, so the filter and Chat's location chip are left off there.
+ * Topics and Query Fan-out read every location, so the filter and Chat's
+ * location chip are left off there.
  */
 function tabUsesLocation(tab: TabId): boolean {
   return tab === 'all';
@@ -1336,58 +1298,6 @@ function EditPromptDialog({
 }
 
 /**
- * The Prompt Volumes card's lists: High opportunity first, All a click away
- * (the user, 2026-12-09). Kept in the URL as ?volumes=all: ?view is the
- * Prompts tab's own.
- */
-const VOLUMES_VIEWS = ['opportunity', 'all'] as const;
-type VolumesView = (typeof VOLUMES_VIEWS)[number];
-
-function TabCount({ count }: { count: number }) {
-  return (
-    <span className="rounded-full bg-muted px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground">
-      {formatNumber(count)}
-    </span>
-  );
-}
-
-function KpiCard({
-  title,
-  icon: Icon,
-  value,
-  sub,
-  subPositive,
-}: {
-  title: string;
-  icon: React.ElementType;
-  value: React.ReactNode;
-  sub: React.ReactNode;
-  subPositive?: boolean;
-}) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1">
-        <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          {title}
-        </CardTitle>
-        <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className="text-3xl font-bold">{value}</div>
-        <p
-          className={cn(
-            'text-xs mt-1 flex items-center gap-0.5',
-            subPositive ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground',
-          )}
-        >
-          {sub}
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
-/**
  * A volume run is polled, not awaited — the server keeps going regardless. At
  * the measured 6.4s per prompt a ten-second tick still shows steady movement,
  * without turning a quarter-hour run into hundreds of round-trips.
@@ -1401,39 +1311,12 @@ const VOLUME_POLL_MS = 10_000;
  */
 const VOLUME_WATCH_MS = 30 * 60_000;
 
-/**
- * Wording for the closed set of failure codes. Server text never reaches a
- * customer: it names batch sizes, upstream APIs and Postgres columns, none of
- * which mean anything to the person reading the toast.
- */
-function volumeErrorMessage(
-  code: VolumeErrorCode,
-  fallback: string,
-  t: (key: 'quotaExceeded' | 'notInPlan') => string,
-): string {
-  switch (code) {
-    case 'quota_exceeded':
-      return t('quotaExceeded');
-    case 'plan_limit':
-      return t('notInPlan');
-    default:
-      return fallback;
-  }
-}
-
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function PromptsPage() {
-  const [search, setSearch] = useState('');
-  const [volumesView, setVolumesView] = useState<VolumesView>('opportunity');
-  useEffect(() => {
-    setVolumesView(readUrlChoice('volumes', VOLUMES_VIEWS, 'opportunity'));
-  }, []);
-  const changeVolumesView = (next: VolumesView) => {
-    setVolumesView(next);
-    writeUrlParams({ volumes: next }, { volumes: 'opportunity' });
-  };
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
+  // Each prompt's measured Demand level, read with the volumes; prompts with none left out.
+  const [measuredDemand, setMeasuredDemand] = useState<Record<string, DemandLevel>>({});
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
   const [visibility, setVisibility] = useState<Record<string, PromptVisibilitySummary>>({});
   const [positions, setPositions] = useState<Record<string, PromptPositionCell>>({});
@@ -1441,15 +1324,9 @@ export default function PromptsPage() {
   // The last read failed: the table says so, rather than that there are no prompts.
   const [loadFailed, setLoadFailed] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysisProgress, setAnalysisProgress] = useState<{
-    done: number;
-    total: number;
-  } | null>(null);
   // Bumped whenever a run is superseded or the brand changes, so a poll that is
   // still in flight cannot write progress for a brand no longer on screen.
   const analysisGenRef = useRef(0);
-  const [refreshing, setRefreshing] = useState(false);
-  const [quota, setQuota] = useState<VolumeQuota | null>(null);
   const [addPromptOpen, setAddPromptOpen] = useState(false);
   // The usage cards (PROMPT-012), opened from the "…" menu's Show usage:
   // folded whenever the page opens, so the table sits right under the controls.
@@ -1464,8 +1341,6 @@ export default function PromptsPage() {
   // runs open the upgrade dialog instead.
   const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
-  const tReadOnly = useTranslations('readOnly');
-  const failureToast = useFailureToast();
   const openAddPrompt = guard(() => setAddPromptOpen(true), { action: tActions('addPrompts') });
 
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
@@ -1476,19 +1351,10 @@ export default function PromptsPage() {
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
   const tPrompts = useTranslations('prompts');
-  const tVolumes = useTranslations('prompts.volumeInsights');
   const locale = useLocale();
   const tCommon = useTranslations('common');
-  const tIntent = useTranslations('prompts.intent');
-  // An intent the taxonomy doesn't know shows as it came.
-  const intentLabel = (intent: string) => (INTENT_LABELS[intent] ? tIntent(intent) : intent);
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
-  // One method note per table: these tables list every analyzed prompt.
-  const volumeTableNote = useMemo(() => createEstimateNoteHandle(), []);
-  const opportunityTableNote = useMemo(() => createEstimateNoteHandle(), []);
-  // The All tab cuts long prompts to one line, with "…": one tooltip shows them in full.
-  const volumePromptText = useMemo(() => createClampedTextHandle(), []);
   const activeBrand = useBrandStore(
     (s) => s.brands.find((brand) => brand.id === s.activeBrandId) ?? null,
   );
@@ -1513,7 +1379,7 @@ export default function PromptsPage() {
   );
   const swapAsked = useRef(searchParams.get('swap') === '1');
   const [swapFor, setSwapFor] = useState<string | null>(null);
-  // On /dashboard/prompts/{tracked,suggestions,topics,fan-outs,insights} the route
+  // On /dashboard/prompts/{tracked,suggestions,topics,fan-outs} the route
   // names the view (PROMPT-001); ?tab= / ?view= are the older links' shape.
   const section = sectionFromPath(usePathname());
 
@@ -1596,7 +1462,7 @@ export default function PromptsPage() {
   // the URL with no server request; Next's router syncs with the History API.
   //
   // The tab and view live in the path (PROMPT-001): /dashboard/prompts/tracked,
-  // /suggestions, /topics, /fan-outs, /insights — the routes the sidebar's
+  // /suggestions, /topics, /fan-outs — the routes the sidebar's
   // Prompts submenu links to, so the sidebar and these tabs always agree. The
   // path is rewritten in place under any locale prefix.
   const writeUrl = useCallback(
@@ -1683,16 +1549,6 @@ export default function PromptsPage() {
     setAddTopicPending(true);
     showSection('topics', view);
   }, [showSection, view]);
-
-  // Deep link from the Insights Recommendations row (#459): the target card
-  // only exists once the Insights tab's volume data has rendered, so a bare
-  // anchor never scrolls on its own — re-apply the hash after loading ends.
-  useEffect(() => {
-    if (tab !== 'insights' || loading) return;
-    if (window.location.hash === '#topic-opportunities') {
-      document.getElementById('topic-opportunities')?.scrollIntoView();
-    }
-  }, [tab, loading]);
 
   // The table's column views (PROMPT-015a), read with the brand's first rows
   // so the table opens on its own columns; Columns' changes land here too.
@@ -1784,13 +1640,12 @@ export default function PromptsPage() {
     };
   }, [loadData, promptDataWanted]);
 
-  // The volumes (and the quota), read beside the rows. They have no date, so
-  // a range or location change doesn't read them again. 'loading' until the
-  // brand's are in: the Volume and Competition cells wait in place, and
-  // neither the not-analyzed line nor Insights' "No volume data yet" is said
-  // before the volumes are known. A failed read is tried once more before the
-  // page says so ('failed'). A read-only workspace's volumes are refused
-  // (402): their columns stay empty, without a warning that something broke.
+  // The volumes, read beside the rows. They have no date, so a range or
+  // location change doesn't read them again. 'loading' until the brand's are
+  // in: the Volume and Competition cells wait in place. A failed read is tried
+  // once more before the page says so ('failed'). A read-only workspace's
+  // volumes are refused (402): their columns stay empty, without a warning
+  // that something broke.
   const [volumesState, setVolumesState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const volumesSeq = useRef(0);
   // The brand whose volumes are on screen: read again, they stay up meanwhile.
@@ -1813,7 +1668,7 @@ export default function PromptsPage() {
         if (stale()) return;
         volumesFor.current = brandId;
         setVolumes(read.volumes);
-        if (read.quota) setQuota(read.quota);
+        setMeasuredDemand(read.demandLevels ?? {});
         setVolumesState('ready');
         setArrivalStatus((prev) =>
           prev?.brandId === brandId ? prev : { brandId, status: read.status ?? null },
@@ -1824,6 +1679,7 @@ export default function PromptsPage() {
         if (isLocked) {
           volumesFor.current = brandId;
           setVolumes([]);
+          setMeasuredDemand({});
           setVolumesState('ready');
           return;
         }
@@ -1833,6 +1689,7 @@ export default function PromptsPage() {
         // A failed re-read keeps the volumes already shown.
         if (!shown) {
           setVolumes([]);
+          setMeasuredDemand({});
           setVolumesState('failed');
         }
         return;
@@ -1955,7 +1812,6 @@ export default function PromptsPage() {
       if (analysisGenRef.current !== gen) return { finished: false, superseded: true };
 
       if (!status) break;
-      setAnalysisProgress(status.done === null ? null : { done: status.done, total: status.total });
       if (!status.running) {
         finished = true;
         break;
@@ -1980,17 +1836,15 @@ export default function PromptsPage() {
   const arrival = arrivalStatus?.brandId === activeBrandId ? arrivalStatus : null;
   useEffect(() => {
     if (!arrival?.status?.running) return undefined;
-    const { brandId, status } = arrival;
+    const { brandId } = arrival;
     const gen = ++analysisGenRef.current;
     setAnalyzing(true);
-    setAnalysisProgress(status.done === null ? null : { done: status.done, total: status.total });
 
     (async () => {
       const { finished, superseded } = await watchVolumeAnalysis(brandId, gen);
       if (superseded || analysisGenRef.current !== gen) return;
 
       setAnalyzing(false);
-      setAnalysisProgress(null);
       if (finished) {
         await loadVolumesRef.current();
         toast.success(tVolumeOutcome('finished'));
@@ -2000,7 +1854,6 @@ export default function PromptsPage() {
     return () => {
       analysisGenRef.current += 1;
       setAnalyzing(false);
-      setAnalysisProgress(null);
     };
   }, [arrival, watchVolumeAnalysis, tVolumeOutcome]);
 
@@ -2009,176 +1862,9 @@ export default function PromptsPage() {
     () => () => {
       analysisGenRef.current += 1;
       setAnalyzing(false);
-      setAnalysisProgress(null);
     },
     [activeBrandId],
   );
-
-  /**
-   * Start a run, then follow it to the end.
-   *
-   * The work outlives the request that starts it: every prompt costs an LLM
-   * call plus a DataForSEO call and they run in order, which measures at a 6.4s
-   * median — about eleven minutes for a 100-prompt brand. Holding the request
-   * open for that would be cut by the platform long before the run finished,
-   * and the old shape sent the prompts inline and was refused outright past 50
-   * of them. So the server answers as soon as the work is queued and
-   * this polls its count; each prompt is saved on its own row as it lands, so
-   * whatever finished is kept even if this page goes away.
-   */
-  const runVolumeAnalysis = async (force: boolean) => {
-    if (!activeBrandId) return;
-
-    if (!allPrompts.some((p) => p.isActive)) {
-      toast.error(tVolumeOutcome('noActive'));
-      return;
-    }
-
-    const gen = ++analysisGenRef.current;
-    setAnalyzing(true);
-    setAnalysisProgress(null);
-
-    try {
-      const started = await startPromptVolumeAnalysis(activeBrandId, force);
-
-      if (!started.ok) {
-        // The plan ended meanwhile: the upgrade dialog, not "not in your plan".
-        if (started.code === 'subscription_inactive') {
-          failureToast('subscription');
-        } else {
-          toast.error(
-            volumeErrorMessage(started.code, tVolumeOutcome('startFailed'), tVolumeOutcome),
-          );
-        }
-        return;
-      }
-
-      if (!started.running && started.started === 0) {
-        toast.success(tVolumeOutcome('allHaveData'));
-        return;
-      }
-
-      if (started.remaining !== undefined && quota) {
-        setQuota({
-          ...quota,
-          remaining: started.remaining,
-          used: quota.limit === -1 ? 0 : quota.limit - started.remaining,
-        });
-      }
-
-      toast.success(
-        started.started > 0
-          ? tVolumeOutcome('analyzing', { count: started.started })
-          : tVolumeOutcome('alreadyRunning'),
-      );
-
-      const { finished, superseded } = await watchVolumeAnalysis(activeBrandId, gen);
-      if (superseded) return;
-
-      await loadVolumes();
-      if (analysisGenRef.current === gen) {
-        toast.success(finished ? tVolumeOutcome('finished') : tVolumeOutcome('stillRunning'));
-      }
-    } catch (err) {
-      console.error('Volume analysis failed:', err);
-      toast.error(tVolumeOutcome('startFailed'));
-    } finally {
-      if (analysisGenRef.current === gen) {
-        setAnalyzing(false);
-        setAnalysisProgress(null);
-      }
-    }
-  };
-
-  const handleAnalyzeNew = guard(() => runVolumeAnalysis(false), {
-    action: tActions('analyzePrompts'),
-  });
-
-  const handleRefreshVolumes = async () => {
-    if (!activeBrandId || volumes.length === 0) return;
-
-    setRefreshing(true);
-    try {
-      const result = await refreshVolumes(activeBrandId);
-      if (!result.ok) {
-        if (result.code === 'subscription_inactive') {
-          failureToast('subscription');
-        } else {
-          toast.error(
-            volumeErrorMessage(result.code, tVolumeOutcome('refreshFailed'), tVolumeOutcome),
-          );
-        }
-        return;
-      }
-      if (result.remaining !== undefined && quota) {
-        setQuota({
-          ...quota,
-          remaining: result.remaining,
-          used: quota.limit === -1 ? 0 : quota.limit - result.remaining,
-        });
-      }
-      toast.success(tVolumeOutcome('refreshed', { count: result.refreshed }));
-      await loadVolumes();
-    } catch (err: unknown) {
-      console.error('Volume refresh failed:', err);
-      toast.error(tVolumeOutcome('refreshFailed'));
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  // Volumes are bought per prompt: admins and managers analyze them (2026-11-03); the buttons below follow.
-  const handleReanalyzeAll = guard(() => runVolumeAnalysis(true), {
-    action: tActions('analyzePrompts'),
-  });
-
-  // Each volume as an estimate: a range and how sure it is (PROMPT-013).
-  const estimateByPromptId = useMemo(() => {
-    const m = new Map<string, VolumeEstimate>();
-    for (const v of volumes) m.set(v.promptId, promptVolumeEstimate(v));
-    return m;
-  }, [volumes]);
-  const totalGoogleVol = volumes.reduce((s, v) => s + v.totalGoogleVolume, 0);
-  const totalAiVol = volumes.reduce((s, v) => s + v.estAiVolume, 0);
-  const totalEstimate = sumEstimates(volumes.map((v) => estimateByPromptId.get(v.promptId)!));
-  const averagePerPrompt = averageEstimate(totalEstimate);
-  // The rate the volumes were estimated with, as the AI Adoption Rate card
-  // and the Prompt Volumes caption both say it.
-  const adoptionRate = `${((volumes[0]?.aiVolumeMultiplier ?? AI_ADOPTION_RATE) * 100).toFixed(0)}%`;
-  const estimateOf = (v: PromptVolume) => estimateByPromptId.get(v.promptId)!;
-  // High Opportunity Prompts: a low-confidence estimate isn't listed on its own.
-  const opportunityRows = volumes
-    .filter((v) => opportunityLevel(v.estAiVolume, estimateOf(v).confidence))
-    .sort((a, b) => b.estAiVolume - a.estAiVolume);
-  // Distinct keywords: prompts share many, as Similar Topics counts them.
-  const totalKeywords = new Set(
-    volumes.flatMap((v) => v.keywords.map((k) => k.trim().toLowerCase())),
-  ).size;
-
-  const matchesSearch = (v: PromptVolume) =>
-    v.promptText.toLowerCase().includes(search.toLowerCase()) ||
-    v.intent.toLowerCase().includes(search.toLowerCase());
-  const filtered = volumes.filter(matchesSearch);
-  // The search reads both lists of the Prompt Volumes card.
-  const filteredOpportunities = opportunityRows.filter(matchesSearch);
-  // With no prompt on the High opportunity list, the card shows All alone.
-  const shownVolumesView: VolumesView = opportunityRows.length > 0 ? volumesView : 'all';
-
-  // Without an active plan the quota reads 0 of 0: not used up. The analyses
-  // stay clickable, and open the plan dialog.
-  const noPlan = isNoPlan(quota, isLocked);
-  const quotaExhausted = !noPlan && quota !== null && quota.limit !== -1 && quota.remaining <= 0;
-
-  // Reads "Analyzing 32/100..." once the first poll lands, so a run measured in
-  // minutes shows movement instead of an indefinite spinner. A count is only
-  // shown while it is one: a server that does not report live progress leaves
-  // it out rather than parking on 0/100, which says less than no number at all.
-  const analyzingLabel = analysisProgress
-    ? tVolumes('analyzingProgress', {
-        done: analysisProgress.done,
-        total: analysisProgress.total,
-      })
-    : tVolumes('analyzing');
 
   // Join prompts with their volume + visibility summaries once, reused by the
   // All Prompts table.
@@ -2187,12 +1873,12 @@ export default function PromptsPage() {
     for (const v of volumes) m.set(v.promptId, v);
     return m;
   }, [volumes]);
-
-  // Active prompts that have no volume row yet — their Volume/Competition cells
-  // render blank. Drives the "unanalyzed keywords" banner + one-click Analyze.
-  const unanalyzedCount = useMemo(
-    () => allPrompts.filter((p) => p.isActive && !volumeByPromptId.has(p.id)).length,
-    [allPrompts, volumeByPromptId],
+  // Each prompt's Demand level, in place of an estimated AI volume (owner,
+  // 2026-12-14): its measured level, else where its Google searches stand
+  // among the brand's active prompts. None: not enough data yet.
+  const demandByPromptId = useMemo(
+    () => promptDemandLevels(allPrompts, volumeByPromptId, measuredDemand),
+    [allPrompts, volumeByPromptId, measuredDemand],
   );
 
   // Track now (moved from the brand's Manage prompts page): the active
@@ -2243,13 +1929,7 @@ export default function PromptsPage() {
       regions: p.regions.join(', '),
       is_active: p.isActive,
       created_at: p.createdAt,
-      est_ai_volume: volumeByPromptId.get(p.id)?.estAiVolume ?? '',
-      volume_type: estimateByPromptId.has(p.id) ? 'estimate' : '',
-      volume_confidence: estimateByPromptId.get(p.id)?.confidence ?? '',
-      est_ai_volume_low: estimateByPromptId.get(p.id)?.low ?? '',
-      est_ai_volume_high: estimateByPromptId.get(p.id)?.high ?? '',
-      volume_date: volumeByPromptId.get(p.id)?.fetchedAt ?? '',
-      total_google_volume: volumeByPromptId.get(p.id)?.totalGoogleVolume ?? '',
+      demand: demandByPromptId.get(p.id) ?? '',
       intent: volumeByPromptId.get(p.id)?.intent ?? '',
       [`ai_visibility_score_${rangeSuffix}`]: visibility[p.id]?.score ?? '',
       [`visibility_rate_${rangeSuffix}`]: visibility[p.id]?.visibilityRate ?? '',
@@ -2279,7 +1959,7 @@ export default function PromptsPage() {
     allPrompts,
     visibility,
     volumeByPromptId,
-    estimateByPromptId,
+    demandByPromptId,
     rangePreset,
   ]);
 
@@ -2486,7 +2166,7 @@ export default function PromptsPage() {
                 prompts={allPrompts}
                 activeBrandId={activeBrandId}
                 volumeByPromptId={volumeByPromptId}
-                estimateByPromptId={estimateByPromptId}
+                demandByPromptId={demandByPromptId}
                 visibility={visibility}
                 positions={positions}
                 rangeLabel={rangeLabel}
@@ -2518,24 +2198,13 @@ export default function PromptsPage() {
                 }
                 // The status line's quiet notes: the plan's prompt locations
                 // near the limit, kept in sight with the usage cards folded;
-                // active prompts with no volume yet, whose Volume and
-                // Competition cells are blank until Analyze fills them in; and
-                // active prompts with no answers yet, which Track now runs.
+                // and active prompts with no answers yet, which Track now runs.
                 notices={
                   <>
                     {usageWarning && (
                       <LocationsWarningLine warning={usageWarning} planHref={planHref} />
                     )}
                     {planEnded(usageState) && <PlanEndedLine planHref={planHref} />}
-                    {!loading && volumesState === 'ready' && unanalyzedCount > 0 && (
-                      <NotAnalyzedLine
-                        count={unanalyzedCount}
-                        onAnalyze={canManage ? handleAnalyzeNew : undefined}
-                        analyzing={analyzing}
-                        progress={analysisProgress}
-                        limitReached={quotaExhausted}
-                      />
-                    )}
                     {/* Not while the first run asks them: their answers are coming. */}
                     {!loading && canManage && !firstRun && (
                       <TrackNowLine
@@ -2604,405 +2273,6 @@ export default function PromptsPage() {
             />
           )}
         </TabPanel>
-
-        {/* ─── Volumes tab (its route: insights) ───────────────────────── */}
-        <TabPanel open={tab === 'insights'} className="mt-4">
-          {/* Action toolbar */}
-          <div className="flex items-center justify-end gap-2 flex-wrap mb-4">
-            {quota && quota.limit !== -1 && (
-              <span
-                className={cn(
-                  'text-xs tabular-nums',
-                  quotaExhausted ? 'text-red-500' : 'text-muted-foreground',
-                )}
-              >
-                {noPlan
-                  ? tReadOnly('noPlan')
-                  : tVolumes('analysesLeft', { remaining: quota.remaining, limit: quota.limit })}
-              </span>
-            )}
-            {volumes.length > 0 && canManage && (
-              <>
-                <Button
-                  onClick={guard(handleRefreshVolumes, { action: tActions('refreshVolumes') })}
-                  disabled={refreshing || analyzing || loading || quotaExhausted}
-                  size="sm"
-                  variant="outline"
-                  className="gap-2"
-                >
-                  {refreshing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4" />
-                  )}
-                  {refreshing ? tVolumes('refreshing') : tVolumes('refresh')}
-                </Button>
-                <Button
-                  onClick={handleReanalyzeAll}
-                  disabled={analyzing || refreshing || loading || quotaExhausted}
-                  size="sm"
-                  variant="outline"
-                  className="gap-2"
-                >
-                  {analyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <BarChart3 className="h-4 w-4" />
-                  )}
-                  {analyzing ? analyzingLabel : tVolumes('reanalyze')}
-                </Button>
-              </>
-            )}
-            {volumes.length > 0 &&
-              canManage &&
-              allPrompts.filter((p) => p.isActive && !volumes.find((v) => v.promptId === p.id))
-                .length > 0 && (
-                <Button
-                  onClick={handleAnalyzeNew}
-                  disabled={analyzing || refreshing || loading || quotaExhausted}
-                  size="sm"
-                  className="gap-2"
-                >
-                  {analyzing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <BarChart3 className="h-4 w-4" />
-                  )}
-                  {analyzing ? analyzingLabel : tVolumes('analyzeNew')}
-                </Button>
-              )}
-          </div>
-
-          {/* "No volume data yet" only once the read has said so: while the
-              volumes are on their way, their cards and chart wait in place. */}
-          {loading || volumesState === 'loading' ? (
-            <InsightsSkeleton />
-          ) : volumesState === 'failed' ? (
-            <VolumesFailedCard onRetry={() => void loadVolumes()} />
-          ) : volumes.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center justify-center py-16 gap-4">
-                <BarChart3 className="h-12 w-12 text-muted-foreground/40" />
-                <div className="text-center space-y-1">
-                  <p className="text-sm font-medium">{tVolumes('emptyTitle')}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {allPrompts.length > 0 ? tVolumes('emptyHint') : tVolumes('emptyNoPrompts')}
-                  </p>
-                </div>
-                {allPrompts.length > 0 && canManage && (
-                  <>
-                    <Button
-                      onClick={handleAnalyzeNew}
-                      disabled={analyzing || quotaExhausted}
-                      size="sm"
-                      className="gap-2"
-                    >
-                      {analyzing ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <BarChart3 className="h-4 w-4" />
-                      )}
-                      {analyzing ? analyzingLabel : tVolumes('analyze')}
-                    </Button>
-                    {quotaExhausted && (
-                      <p className="text-xs text-red-500">{tVolumes('limitReached')}</p>
-                    )}
-                    {quota && quota.limit !== -1 && !quotaExhausted && (
-                      <p className="text-xs text-muted-foreground">
-                        {noPlan
-                          ? tReadOnly('noPlan')
-                          : tVolumes('analysesRemaining', {
-                              remaining: quota.remaining,
-                              limit: quota.limit,
-                            })}
-                      </p>
-                    )}
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-6">
-              {/* KPI Cards */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                <KpiCard
-                  title={tVolumes('analyzedTitle')}
-                  icon={Layers}
-                  value={volumes.length}
-                  sub={tVolumes('analyzedSub', { count: totalKeywords })}
-                />
-                <KpiCard
-                  title={tVolumes('totalTitle')}
-                  icon={BarChart3}
-                  value={
-                    // The range, then its Estimate badge beneath (PROMPT-013 mockup).
-                    <span className="flex flex-col items-start gap-1">
-                      <EstimateRange
-                        estimate={totalEstimate}
-                        kind="total"
-                        compact
-                        className="text-2xl"
-                      />
-                      <EstimateBadge estimate={totalEstimate} kind="total" />
-                    </span>
-                  }
-                  sub={tVolumes('totalSub', { google: formatCompactNumber(totalGoogleVol) })}
-                />
-                <KpiCard
-                  title={tVolumes('adoptionTitle')}
-                  icon={TrendingUp}
-                  value={adoptionRate}
-                  sub={tVolumes('adoptionSub')}
-                />
-                <KpiCard
-                  title={tVolumes('averageTitle')}
-                  icon={BarChart3}
-                  value={
-                    <span className="flex flex-col items-start gap-1">
-                      <EstimateRange
-                        estimate={averagePerPrompt}
-                        kind="average"
-                        compact
-                        className="text-2xl"
-                      />
-                      <EstimateBadge estimate={averagePerPrompt} kind="average" />
-                    </span>
-                  }
-                  sub={tVolumes('averageSub')}
-                />
-              </div>
-
-              {/* Charts row */}
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <Card className="lg:col-span-2">
-                  <CardHeader className="pb-2">
-                    {/* The chart splits the total estimate: the same badge and note as its card. */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <CardTitle className="text-sm font-medium">{tPrompts('title')}</CardTitle>
-                      {totalAiVol > 0 && <EstimateBadge estimate={totalEstimate} kind="total" />}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {tVolumes('chartCaption', { rate: adoptionRate })}
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <PlatformVolumeChart totalVolume={totalAiVol} totalRange={totalEstimate} />
-                  </CardContent>
-                </Card>
-
-                <Card id="topic-opportunities">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-sm font-medium">
-                          {tPrompts('similarTopics.title')}
-                        </CardTitle>
-                        <p className="text-xs text-muted-foreground">
-                          {tPrompts('similarTopics.cardHint')}
-                        </p>
-                      </div>
-                      <Link
-                        href="/dashboard/prompts/similar-topics"
-                        className="shrink-0 text-xs font-medium text-primary underline-offset-2 hover:underline"
-                      >
-                        {tPrompts('similarTopics.seeAll')}
-                      </Link>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <SimilarTopicsList volumes={volumes} />
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Prompt Volumes: High opportunity first, All a click away (the user, 2026-12-09). */}
-              <Card>
-                <CardHeader className="pb-2">
-                  <div className="flex items-center justify-between gap-4 flex-wrap">
-                    <CardTitle className="text-sm font-medium">{tPrompts('title')}</CardTitle>
-                    <div className="relative w-60">
-                      <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                      <Input
-                        placeholder={tCommon('searchPrompts')}
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="ps-8 h-8 text-xs"
-                      />
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <Tabs
-                    value={shownVolumesView}
-                    onValueChange={(v) => changeVolumesView(v as VolumesView)}
-                    className="gap-0"
-                  >
-                    {opportunityRows.length > 0 && (
-                      <div className="px-6 pb-2">
-                        <TabsList variant="line" aria-label={tPrompts('title')}>
-                          <TabsTrigger value="opportunity">
-                            <Eye className="size-3.5 text-emerald-500" />
-                            {tVolumes('tabOpportunity')}
-                            <TabCount count={filteredOpportunities.length} />
-                          </TabsTrigger>
-                          <TabsTrigger value="all">
-                            {tCommon('all')}
-                            <TabCount count={filtered.length} />
-                          </TabsTrigger>
-                        </TabsList>
-                      </div>
-                    )}
-                    <TabsContent value="opportunity">
-                      <p className="px-6 pb-1 text-xs text-muted-foreground">
-                        {tVolumes('opportunitySub')}
-                      </p>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="ps-6">{tCommon('prompt')}</TableHead>
-                            <ColHead
-                              className="text-end"
-                              tooltip={tVolumes('opportunityVolumeTip')}
-                            >
-                              {tPrompts('similarTopics.aiTitle')}
-                            </ColHead>
-                            <ColHead className="text-center" tooltip={tVolumes('intentTipShort')}>
-                              {tVolumes('intent')}
-                            </ColHead>
-                            <ColHead
-                              className="text-end pe-6"
-                              tooltip={tVolumes('opportunityLevelTip', {
-                                high: formatCompactNumber(OPPORTUNITY_HIGH_VOLUME),
-                                min: formatCompactNumber(OPPORTUNITY_MIN_VOLUME),
-                              })}
-                            >
-                              {tVolumes('opportunity')}
-                            </ColHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredOpportunities.map((row) => (
-                            <TableRow key={row.id} className="hover:bg-muted/50">
-                              <TableCell className="ps-6 font-medium text-sm">
-                                {row.promptText}
-                              </TableCell>
-                              <TableCell className="text-end">
-                                <EstimateRange
-                                  estimate={estimateOf(row)}
-                                  handle={opportunityTableNote}
-                                  compact
-                                  className="text-sm font-semibold"
-                                />
-                              </TableCell>
-                              <TableCell className="text-center">
-                                <Badge
-                                  variant="outline"
-                                  className={cn('text-xs', INTENT_COLORS[row.intent] || '')}
-                                >
-                                  {intentLabel(row.intent)}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="text-end pe-6">
-                                <Badge
-                                  variant="outline"
-                                  className={cn(
-                                    'text-xs',
-                                    opportunityLevel(
-                                      row.estAiVolume,
-                                      estimateOf(row).confidence,
-                                    ) === 'high'
-                                      ? 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
-                                      : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-                                  )}
-                                >
-                                  {opportunityLevel(row.estAiVolume, estimateOf(row).confidence) ===
-                                  'high'
-                                    ? tVolumes('levelHigh')
-                                    : tVolumes('levelMedium')}
-                                </Badge>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                      <EstimateNoteTooltip handle={opportunityTableNote} />
-                      {filteredOpportunities.length === 0 && (
-                        <div className="py-10 text-center text-sm text-muted-foreground">
-                          {tPrompts('noSearchMatch')}
-                        </div>
-                      )}
-                    </TabsContent>
-                    <TabsContent value="all">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="ps-6">{tCommon('prompt')}</TableHead>
-
-                            <ColHead className="text-end" tooltip={tVolumes('googleTip')}>
-                              {tVolumes('googleColumn')}
-                            </ColHead>
-                            <ColHead className="text-end" tooltip={tVolumes('aiTip')}>
-                              {tVolumes('aiColumn')}
-                            </ColHead>
-                            <ColHead className="text-center" tooltip={tVolumes('intentTip')}>
-                              {tVolumes('intent')}
-                            </ColHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filtered.map((row) => (
-                            <TableRow key={row.id} className="hover:bg-muted/50">
-                              <TableCell className="ps-6 font-medium text-sm max-w-[280px]">
-                                <ClampedText
-                                  handle={volumePromptText}
-                                  text={row.promptText}
-                                  render={<span className="block truncate" />}
-                                />
-                              </TableCell>
-
-                              <TableCell className="text-end tabular-nums text-sm text-muted-foreground">
-                                {formatNumber(row.totalGoogleVolume)}
-                              </TableCell>
-                              <TableCell className="text-end">
-                                <EstimateRange
-                                  estimate={estimateOf(row)}
-                                  handle={volumeTableNote}
-                                  compact
-                                  className="text-sm font-semibold"
-                                />
-                              </TableCell>
-                              <TableCell className="text-center">
-                                <Badge
-                                  variant="outline"
-                                  className={cn(
-                                    'text-xs whitespace-nowrap',
-                                    INTENT_COLORS[row.intent] || '',
-                                  )}
-                                >
-                                  {intentLabel(row.intent)}
-                                </Badge>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                      <EstimateNoteTooltip handle={volumeTableNote} />
-                      <ClampedTextTooltip handle={volumePromptText} />
-                      {filtered.length === 0 && (
-                        <div className="py-10 text-center text-sm text-muted-foreground">
-                          {tPrompts('noSearchMatch')}
-                        </div>
-                      )}
-                    </TabsContent>
-                  </Tabs>
-                  <div className="px-6 py-2 border-t">
-                    <p className="text-xs text-muted-foreground">{tVolumes('footnote')}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-        </TabPanel>
       </div>
 
       {activeBrandId && (
@@ -3036,20 +2306,6 @@ export default function PromptsPage() {
           onDone={reloadAfterChange}
         />
       )}
-    </div>
-  );
-}
-
-/** Insights while its volumes load: the KPI cards and the chart, in place. */
-function InsightsSkeleton() {
-  return (
-    <div data-insights-loading className="space-y-6" aria-busy="true">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-72 w-full rounded-xl" />
     </div>
   );
 }
@@ -3483,6 +2739,13 @@ function PromptCellText({
   );
 }
 
+/** The dot before a Demand level: green for High, amber for Medium, grey for Low. */
+const DEMAND_DOT: Record<DemandLevel, string> = {
+  high: 'bg-emerald-500',
+  medium: 'bg-amber-500',
+  low: 'bg-muted-foreground/40',
+};
+
 function AllPromptsTab({
   loading,
   failed,
@@ -3490,7 +2753,7 @@ function AllPromptsTab({
   prompts: allRows,
   activeBrandId,
   volumeByPromptId,
-  estimateByPromptId,
+  demandByPromptId,
   visibility,
   positions,
   rangeLabel,
@@ -3528,8 +2791,8 @@ function AllPromptsTab({
   prompts: Prompt[];
   activeBrandId: string;
   volumeByPromptId: Map<string, PromptVolume>;
-  /** Each volume as an estimate, keyed like volumeByPromptId (PROMPT-013). */
-  estimateByPromptId: Map<string, VolumeEstimate>;
+  /** Each prompt's Demand level; a prompt with none has not enough data yet. */
+  demandByPromptId: Map<string, DemandLevel>;
   visibility: Record<string, PromptVisibilitySummary>;
   /** The Positions column per prompt id. */
   positions: Record<string, PromptPositionCell>;
@@ -3551,7 +2814,7 @@ function AllPromptsTab({
   /** The volumes aren't in yet: Volume and Competition wait in their cells. */
   volumesPending: boolean;
   /**
-   * A volume analysis is running (Analyze, or a new brand's first check):
+   * A volume analysis is running (the nightly one, or a new brand's first):
    * the cells it is filling in say their figures are on their way.
    */
   volumesAnalyzing?: boolean;
@@ -3609,7 +2872,7 @@ function AllPromptsTab({
     volumesAnalyzing && p.isActive && !volumeByPromptId.has(p.id);
   // One tooltip for every prompt and topic the table cuts short.
   const fullText = useMemo(() => createClampedTextHandle(), []);
-  const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
+  const tDemandLevel = useTranslations('promptDemand.level');
   const tUsage = useTranslations('prompts.usage');
   const format = useFormatter();
   const locale = intlLocaleOf(useLocale());
@@ -4409,18 +3672,12 @@ function AllPromptsTab({
       );
     }
 
-    const rowOf = (p: Prompt) => {
-      const volume = volumeByPromptId.get(p.id);
-      return {
-        createdAt: p.createdAt,
-        visibility: visibility[p.id],
-        position: positions[p.id],
-        volume: volume && {
-          estAiVolume: volume.estAiVolume,
-          confidence: estimateByPromptId.get(p.id)?.confidence,
-        },
-      };
-    };
+    const rowOf = (p: Prompt) => ({
+      createdAt: p.createdAt,
+      visibility: visibility[p.id],
+      position: positions[p.id],
+      demand: demandByPromptId.get(p.id) ?? null,
+    });
 
     const sorted = list.sort((a, b) => comparePromptSortRows(activeSort, rowOf(a), rowOf(b), dir));
     // Until a column is picked, prompts added within the last day lead: Track
@@ -4435,8 +3692,7 @@ function AllPromptsTab({
     dir,
     visibility,
     positions,
-    volumeByPromptId,
-    estimateByPromptId,
+    demandByPromptId,
     now,
   ]);
 
@@ -4650,7 +3906,6 @@ function AllPromptsTab({
     volume: (
       <SortableHead
         key="volume"
-        className="text-end"
         tooltip={tTips('volume')}
         sortKey="volume"
         activeSort={latenessOrder ? null : activeSort}
@@ -4709,8 +3964,8 @@ function AllPromptsTab({
   return (
     <Card data-tour="positions">
       {/* The filters first, then what they show: the count, the status
-          filter's note and, at the right, the prompts missing volume and
-          competition. The line sits apart from the filters, with the table. */}
+          filter's note and, at the right, the quiet notes. The line sits
+          apart from the filters, with the table. */}
       <CardHeader className="gap-2 pb-2">
         {/* 6px apart, so the filters, Columns and Prompt öner fit one line at
             1440px with the menu open (owner, 12 Dec 2026). */}
@@ -5095,6 +4350,7 @@ function AllPromptsTab({
             <TableBody>
               {pageRows.map((p) => {
                 const vol = volumeByPromptId.get(p.id);
+                const demand = demandByPromptId.get(p.id);
                 const stage = stageOf(p);
                 const vis = visibility[p.id];
                 const status = promptStatus(p, now);
@@ -5318,15 +4574,20 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   volume: (
-                    <TableCell key="volume" className="text-end">
+                    <TableCell key="volume">
                       {volumesPending ? (
-                        <Skeleton data-volume-pending className="ms-auto h-4 w-16" />
-                      ) : vol ? (
-                        <EstimateRange
-                          estimate={estimateByPromptId.get(p.id)!}
-                          handle={volumeNote}
-                          className="text-sm font-semibold"
-                        />
+                        <Skeleton data-volume-pending className="h-4 w-16" />
+                      ) : demand ? (
+                        <span
+                          data-demand={demand}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium"
+                        >
+                          <span
+                            aria-hidden
+                            className={cn('h-1.5 w-1.5 rounded-full', DEMAND_DOT[demand])}
+                          />
+                          {tDemandLevel(demand)}
+                        </span>
                       ) : volumeOnItsWay(p) ? (
                         <span
                           data-volume-analyzing
@@ -5337,7 +4598,9 @@ function AllPromptsTab({
                           {tVolumes('analyzing')}
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span data-demand-none className="text-xs text-muted-foreground">
+                          {tColumns('demandNone')}
+                        </span>
                       )}
                     </TableCell>
                   ),
@@ -5537,7 +4800,6 @@ function AllPromptsTab({
           </Table>
         )}
         <ClampedTextTooltip handle={fullText} />
-        <EstimateNoteTooltip handle={volumeNote} />
         {!board && (
           <TablePager
             page={promptsPager.page}
@@ -5707,50 +4969,3 @@ function AllPromptsTab({
 }
 
 // ─── Similar Topics List ──────────────────────────────────────────────────────
-
-/**
- * Aggregates related keyword clusters across all prompts. Keywords can appear
- * in multiple prompts (e.g. "most reliable luxury cars"), so we sum their
- * volumes and keep a unique row per normalised keyword to avoid duplicate
- * React keys and double-counted totals.
- */
-function SimilarTopicsList({ volumes }: { volumes: PromptVolume[] }) {
-  const t = useTranslations('prompts.similarTopics');
-  const sorted = aggregatePromptVolumeClusters(volumes).slice(0, 8);
-
-  const maxVol = sorted[0]?.volume || 1;
-
-  return (
-    <div className="w-full space-y-2">
-      {sorted.map((item) => {
-        const key = item.keyword.trim().toLowerCase();
-        return (
-          <div key={key} className="flex items-center gap-2 text-xs">
-            <span
-              className="w-32 shrink-0 text-muted-foreground truncate"
-              title={
-                item.occurrences > 1
-                  ? t('keywordIn', { keyword: item.keyword, count: item.occurrences })
-                  : item.keyword
-              }
-            >
-              {item.keyword}
-            </span>
-            <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full rounded-full bg-foreground/60 transition-all"
-                style={{ width: `${(item.volume / maxVol) * 100}%` }}
-              />
-            </div>
-            <span className="w-12 text-end font-medium tabular-nums text-foreground">
-              {formatCompactNumber(item.volume)}
-            </span>
-          </div>
-        );
-      })}
-      {sorted.length === 0 && (
-        <p className="text-xs text-muted-foreground text-center py-4">{t('noKeywords')}</p>
-      )}
-    </div>
-  );
-}

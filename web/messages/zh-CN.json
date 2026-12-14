@@ -365,7 +365,6 @@
       "improvePrompt": "优化 Prompt 需要订阅方案",
       "changeLocations": "更改位置需要订阅方案",
       "setWorkStatus": "设置工作状态需要订阅方案",
-      "refreshVolumes": "刷新搜索量需要订阅方案",
       "suggestPrompts": "推荐 Prompt 需要订阅方案",
       "dismissSuggestions": "忽略建议需要订阅方案",
       "suggestContent": "推荐内容需要订阅方案",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "设置您的品牌",
-      "brandIntro": "了解各大 AI 平台如何评价您。添加您的第一个品牌以开始使用。",
+      "brandIntro": "了解各大 AI 平台如何评价您。请先在下方输入您的品牌。",
       "descriptionPlaceholder": "简短的描述有助于我们生成更好的建议。",
       "customTopicPlaceholder": "添加自定义主题...",
       "marketTitle": "选择您的目标市场",
@@ -566,7 +565,10 @@
       "tip2Body": "建议的主题已默认勾选：可以保留，取消不合适的，或添加您自己的主题。之后可在 Prompts 页面更改。",
       "tip3Title": "接下来是 Prompt 建议",
       "tip3Body": "下一步，Ansvisor 会为每个主题建议 5 个 Prompt，并为您勾选其中一部分。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}更多建议可在 Prompts 页面查看。",
-      "competitorsIntro": "我们会跟踪竞争对手在 AI 回答中与您的品牌一同出现的频率。您也可以在此手动添加竞争对手。",
+      "competitorsIntro": "AI 回答常常会同时提到多个品牌。我们会跟踪每个竞争对手与您一同出现或取代您出现的频率，让您看到自己在哪里领先、在哪里需要追赶。",
+      "topicsIntro": "选择潜在客户向 AI 咨询的主题。下一步，我们会收集他们在每个主题下提出的问题。",
+      "competitorsFoundEarly": "在您选择主题时已找到：您所在市场（{country}）的 {count} 个竞争对手。",
+      "addCompetitorToContinue": "添加一个竞争对手以继续",
       "noPrompts": "尚未生成 Prompt。",
       "topicSuggestFailed": "目前无法获取主题建议——请在上方自行添加。",
       "promptSuggestFailed": "目前无法生成 Prompt 建议——请在下方为每个主题自行添加以继续。",
@@ -604,8 +606,8 @@
       "stagesLine": "每个主题的 Prompt 覆盖购买前的三个步骤：",
       "removeTopic": "移除主题",
       "newPromptPlaceholder": "输入新 Prompt...",
-      "title": "选择您的 Prompt",
-      "intro": "勾选您想要跟踪的问题。Ansvisor 每天在各大 AI 平台上提问这些问题。",
+      "title": "您的客户向 AI 问什么？",
+      "intro": "勾选潜在客户在购买前向 AI 提出的问题。Ansvisor 每天提问这些问题，并显示您出现在哪里，帮助您提升可见度、流量和收入。",
       "count": "已勾选 {picked} / {total, plural, other {# 个 Prompt}}",
       "continue": "包含 {count, plural, other {# 个 Prompt}}并继续",
       "topicCount": "已勾选 {picked} / {total} 个",
@@ -625,17 +627,6 @@
     "finishFailed": "未能完成设置。请重试。",
     "planLapsed": "您的方案已失效，设置已暂停。请在“账单”中选择一个方案，然后设置您的品牌。",
     "managePlan": "管理您的方案",
-    "trackingPlan": {
-      "title": "您的跟踪计划",
-      "subtitle": "随步骤逐步完成",
-      "promptsOf": "{count}/{cap}",
-      "next": "下一步",
-      "upTo": "最多 {cap} 个",
-      "ready": "已就绪",
-      "firstAnswers": "完成后几分钟内即可收到首批回答。",
-      "platforms": "AI 平台",
-      "answers": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。"
-    },
     "steps": {
       "label": "第 {current} 步，共 {total} 步",
       "brand": "品牌",
@@ -644,6 +635,26 @@
       "prompts": "Prompt",
       "competitors": "竞争对手",
       "plan": "方案"
+    },
+    "setupBar": {
+      "startHere": "从这里开始",
+      "describeBrand": "描述您的品牌",
+      "optional": "（可选）",
+      "brandNeeded": "请输入品牌名称和网站以继续",
+      "brandReady": "已就绪：下一步选择您的市场",
+      "topicsSelected": "已选择 <b>{count}</b>/{max} 个主题",
+      "topicsSaveFailed": "无法保存您的主题，请重试。",
+      "promptsTicked": "已勾选 <b>{count}</b>/{cap} 个 Prompt",
+      "promptsTickedNoCap": "已勾选 <b>{count}</b> 个 Prompt",
+      "askedDaily": "每天在 {count, plural, other {# 个 AI 平台}}上提问",
+      "platformsLabel": "您的 Prompt 在哪里被提问",
+      "platformsTip": "每天在以下平台提问：{names}。",
+      "competitorsSelected": "已选择 <b>{count}</b> 个竞争对手",
+      "trackingLabel": "何时开始跟踪",
+      "addYourOwn": "自行添加",
+      "add": "添加",
+      "answersADay": "{prompts} 个 Prompt × {platforms} 个平台：每天 {answers} 条回答。",
+      "firstAnswers": "完成后几分钟内即可收到首批回答。"
     },
     "badge": {
       "trial": "{days} 天免费试用",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Prompt 建议",
     "topics": "主题",
     "queryFanouts": "查询 fan-out",
-    "promptsInsights": "搜索量",
     "contentOpportunities": "机会",
     "contentLibrary": "内容库",
     "contentPlan": "计划",
@@ -2924,10 +2934,6 @@
         "sentToContent": "已发送至内容",
         "sentToWebhook": "已发送至 Webhook",
         "item": "项目",
-        "volume": "搜索量",
-        "volumeType": "搜索量类型",
-        "volumeConfidence": "搜索量置信度",
-        "estimatedVolume": "{volume}（预估，{confidence}置信度）",
         "lostPage": "丢失页面",
         "citedInstead": "替代引用",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "首次检测到",
         "lastDetected": "上次检测到",
         "date": "日期",
-        "event": "事件"
+        "event": "事件",
+        "demand": "需求",
+        "demandValue": "需求：{level}"
       },
       "drawer": {
         "actionId": "操作 ID",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, other {# 个 Prompt}}",
           "pages": "{count, plural, other {# 个页面}}",
           "prompt": "Prompt",
-          "volume": "搜索量",
           "lostOn": "丢失于",
           "platforms": "平台",
           "lostPage": "您丢失的页面",
@@ -3005,7 +3012,8 @@
           "competitors": "竞争对手",
           "topics": "主题",
           "more": "显示 {shown} / {total}",
-          "empty": "此操作暂无记录可列出。"
+          "empty": "此操作暂无记录可列出。",
+          "demand": "需求"
         },
         "targets": {
           "title": "Prompt 与页面",
@@ -3039,8 +3047,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} 中的 Prompt",
-            "inTopic": "在 {topic} 中",
-            "volume": "（预估每月 {volume} 次 AI 搜索）"
+            "inTopic": "在 {topic} 中"
           },
           "noun": {
             "prompts": "{count, plural, other {Prompt}}",
@@ -3451,8 +3458,7 @@
           "plan": "方案",
           "planNew": "撰写新内容：发送时没有任何 Prompt 跟踪此主题",
           "planExpand": "扩充覆盖内容：发送时已有 Prompt 跟踪此主题",
-          "demand": "发送时的建议 Prompt",
-          "demandValue": "{count, plural, other {# 个 Prompt}} · <range></range>"
+          "suggested": "发送时的建议 Prompt"
         },
         "contentDraft": {
           "source": "来源",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "该主题与您的“{category}”类目相关，当前有 {inStock, plural, other {# 件在售商品}}，且尚无已发布页面。为该主题撰写选购指南可以解答相关疑问，并链接到该类目的畅销商品。",
         "categoryReason": "该主题与您的“{category}”类目相关，对应页面 {page} 已发布，且有 {inStock, plural, other {# 件在售商品}}。针对该主题的问题进行优化；其畅销商品已入选购物路径。",
-        "reason": "{of, plural, other {# 个 Prompt}} 中有 {prompts, number} 个 {play, select, comparison {请求对比方案} best_of {寻求最佳方案} guide {询问操作方法或解决方案} definition {询问某物的定义} other {提出此类需求}}：占其预估 AI 搜索量的 {share, number, percent}。",
+        "reason": "{of, plural, other {# 个 Prompt}} 中有 {prompts, number} 个 {play, select, comparison {请求对比方案} best_of {寻求最佳方案} guide {询问操作方法或解决方案} definition {询问某物的定义} other {提出此类需求}}。",
         "also": "此处也建议执行",
-        "alsoLine": "{name} · 占 AI 搜索量的 {share, number, percent}",
+        "alsoLine": "{name} · {of, plural, other {# 个 Prompt}} 中有 {prompts, number} 个",
         "alsoGuideLine": "{name}（配合 {page}）：您目前尚无引导买家前往“{category}”类目的页面。建议将其链接至该页面及该类目的畅销商品。"
       },
       "newAction": {
@@ -4337,9 +4343,9 @@
         "goal": "在该主题中取得领先，或大幅缩小差距。"
       },
       "topic_opportunity": {
-        "title": "在“{topic}”中获取每月预估 {demand} 的 AI 需求",
+        "title": "获取“{topic}”中的 AI 需求",
         "titleGeneric": "获取某个主题中的 AI 需求",
-        "description": "来自“可见度”：为您关注的某个主题推荐的 Prompt 及其背后的月度 AI 需求。",
+        "description": "来自“可见度”：为您关注的某个主题推荐的 Prompt。",
         "goal": "让品牌出现在该主题推荐 Prompt 的 AI 回答中。"
       },
       "mention_review": {
@@ -11006,9 +11012,9 @@
       "suggested": {
         "heading": "建议 · 尚未跟踪",
         "why": "为什么是本页面",
-        "demand": "月需求",
-        "demandLabel": "关于月需求",
-        "demandInfo": "已知时，该 Prompt 的估计月搜索量。",
+        "demand": "需求",
+        "demandLabel": "关于需求",
+        "demandInfo": "与这里的其他建议相比，人们可能搜索此 Prompt 主题的程度：高、中或低。在你跟踪该 Prompt 之前，这只是粗略估计，也不是 AI 搜索次数。",
         "track": "跟踪",
         "trackLabel": "关于跟踪",
         "trackInfo": "跟踪会将该 Prompt 添加到您已跟踪的 Prompt 中，并链接到本页面。它计入您方案的 Prompt 上限；方案已满时，它会等待空位。",
@@ -15819,11 +15825,6 @@
       },
       "sourceData": "源数据",
       "relatedPrompt": "相关 Prompt",
-      "estAiVolume": "预估 AI 搜索量",
-      "volumeOfQuestion": "{count, plural, other {针对“{question}”（# 个 Prompt 之一）}}",
-      "volumeOfPrompts": "{count, plural, other {针对其问题（# 个 Prompt 之一）}}",
-      "volumeHeadTerms": "来自头部关键词。最接近的测定短语：“{phrase}”，<range></range>",
-      "volumeHeadTermsOnly": "来自头部关键词：未测定该问题本身的用词。",
       "visibility": "当前可见度",
       "competitorGap": "竞争对手差距",
       "intent": "搜索意图",
@@ -17343,7 +17344,6 @@
       "failed": "无法读取概览。请重新加载页面以重试。",
       "notMeasured": "未测量",
       "prompts": "购买意向 Prompt",
-      "notAnalysed": "未分析（{count}）",
       "covered": "已覆盖（自然或付费）",
       "coveredOf": "{covered} / {total} 个 Prompt",
       "coveredEarned": "{covered} / {total} 个 Prompt，仅限自然：付费效果尚未测量",
@@ -17871,70 +17871,14 @@
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
     "description": "探索各大 AI 平台的查询量与趋势。",
-    "similarTopics": {
-      "aiTitle": "预估 AI 搜索量",
-      "aiSub": "Prompts 的月度 AI 搜索量",
-      "title": "相似主题",
-      "cardHint": "所有 Prompt 中搜索最多的关键词集群",
-      "seeAll": "查看全部",
-      "keywordIn": "{keyword}（出现在 {count} 个 Prompt 中）",
-      "noKeywords": "暂无关键词数据",
-      "back": "返回搜索量",
-      "description": "汇总所有已分析 Prompt 的关键词集群。",
-      "clustersTitle": "主题集群",
-      "clustersSub": "个唯一关键词",
-      "googleTitle": "Google 搜索量",
-      "googleSub": "每月搜索次数，覆盖所有 Prompt",
-      "allTitle": "全部相似主题",
-      "search": "搜索主题…",
-      "googleColumn": "Google 搜索量",
-      "topPrompt": "热门 Prompt",
-      "empty": "未找到相似主题。"
-    },
     "volumesFailed": {
       "title": "无法加载搜索量数据。",
       "retry": "重试"
     },
     "volumeInsights": {
-      "totalTitle": "预估 AI 总搜索量",
-      "detailTitle": "每月 AI 搜索次数",
-      "totalSub": "源自 {google} 次 Google 搜索",
-      "averageTitle": "平均 AI 搜索量",
-      "averageSub": "每个 Prompt",
-      "chartCaption": "所有主题集群的预估 AI 回答查询总数（Google 搜索量 × {rate} AI 采用率），按回答引擎份额细分：Google AI Overviews、Google AI Mode 和独立聊天机器人。",
-      "googleColumn": "Google 搜索量（头部词）",
-      "googleTip": "来自 DataForSEO 的该 Prompt 相关头部词的 Google 月度搜索量：取有搜索数据词的中位数。并非其原话字面：冗长的问题按原样被搜索的频次要低得多。",
-      "aiColumn": "预估 AI 搜索量",
-      "aiTip": "预估每月 AI 搜索量（以区间显示）：相关关键词的 Google 搜索量 × AI 采用率。置信度较低时显示为灰色。",
-      "footnote": "* 预估 AI 搜索量为估算值，以区间显示：Prompt 相关关键词的 Google 搜索量中位数 × AI 采用率。悬停在区间上可查看其来源、置信度和日期。仅供规划参考，非实际测量数值。",
-      "opportunityVolumeTip": "预估每月 AI 搜索量，按从高到低排序。低置信度的估算值不会单独列出。",
-      "opportunityLevelTip": "根据预估 AI 搜索量评定的机会等级：高 = 每月 {high}+ 次，中 = 每月 {min}–{high} 次。低置信度的估算值本身不分配等级。",
       "analyzing": "正在分析...",
-      "analyzingProgress": "正在分析 {done}/{total}...",
-      "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示搜索量和竞争度。",
-      "analysesLeft": "剩余分析 {remaining}/{limit} 次",
-      "refreshing": "正在刷新...",
-      "refresh": "刷新搜索量",
-      "reanalyze": "重新分析关键词",
-      "analyzeNew": "分析新 Prompt",
-      "emptyTitle": "暂无搜索量数据",
-      "emptyHint": "点击“分析搜索量”以获取您的 Prompt 的搜索量数据。",
-      "emptyNoPrompts": "请先为品牌添加 Prompt，再分析其搜索量。",
-      "analyze": "分析搜索量",
-      "limitReached": "已达每月分析上限。订阅续订时重置。",
-      "analysesRemaining": "本月剩余分析 {remaining}/{limit} 次",
-      "analyzedTitle": "已分析的 Prompt",
-      "analyzedSub": "涵盖 {count} 个关键词",
-      "adoptionTitle": "AI 采用率",
-      "adoptionSub": "占 Google 搜索量",
-      "intent": "意图",
-      "intentTip": "AI 分析检测到的搜索意图。不同意图反映用户提问的方式。",
-      "intentTipShort": "检测到的搜索意图。",
-      "opportunitySub": "预估 AI 搜索需求最高的 Prompt",
-      "tabOpportunity": "高机会",
-      "opportunity": "机会",
-      "levelHigh": "高",
-      "levelMedium": "中"
+      "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示需求和竞争度。",
+      "intent": "意图"
     },
     "totalVolume": "总搜索量",
     "trending": "趋势",
@@ -18242,8 +18186,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "查询 fan-out",
-        "fanouts": "Fan-out",
-        "volumes": "搜索量"
+        "fanouts": "Fan-out"
       },
       "addPrompt": "添加 Prompt",
       "moreActions": "更多操作",
@@ -18259,16 +18202,6 @@
       "location": {
         "label": "位置",
         "all": "所有位置"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, other {# 个 Prompt 缺少搜索量和竞争程度数据}}",
-        "hint": "运行搜索量分析以填充其搜索量与竞争程度。",
-        "limitHint": "在分析之前，其搜索量和竞争程度将保持为空。您本月的搜索量分析额度已用尽：请升级您的方案以分析更多内容。",
-        "analyze": "分析",
-        "analyzeLabel": "分析搜索量和竞争程度",
-        "analyzing": "正在分析…",
-        "analyzingProgress": "正在分析 {done}/{total}…",
-        "limitReached": "已达到月度限额"
       }
     },
     "info": {
@@ -18547,7 +18480,7 @@
         "mentions": "提及次数",
         "citations": "引用次数",
         "positions": "排名位置",
-        "volume": "搜索量",
+        "volume": "需求",
         "competition": "竞争度",
         "runs": "运行次数",
         "added": "添加时间",
@@ -18586,7 +18519,7 @@
         "mentions": "{range} 内 AI 回答提及您品牌的频次。",
         "citations": "{range} 内 AI 回答引用您网页的频次。",
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
-        "volume": "此 Prompt 的预估每月 AI 搜索量（区间范围）。置信度低时显示为灰色，排序时排在其他项之后。",
+        "volume": "需求表示与你的其他 Prompt 相比，人们搜索此 Prompt 主题的程度。它基于 Google：有 Search Console 查询和 Google Trends 时使用它们，否则使用相关关键词的 Google 搜索量。它不是 AI 搜索次数。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
         "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
@@ -18602,7 +18535,8 @@
       "runsCell": {
         "even": "{platforms} 个平台 × {times} 次 = {runs}",
         "uneven": "来自 {platforms} 个平台的 {runs} 个回答"
-      }
+      },
+      "demandNone": "数据不足"
     },
     "locations": {
       "view": "视图",
@@ -19097,17 +19031,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "没有可分析的启用 Prompt。请先为品牌添加 Prompt。",
-        "startFailed": "无法开始搜索量分析。请重试。",
-        "refreshFailed": "无法刷新搜索量。请重试。",
-        "quotaExceeded": "已达到每月搜索量分析上限。升级套餐即可获得更多。",
-        "notInPlan": "你当前的套餐不包含搜索量分析。",
-        "allHaveData": "所有启用的 Prompt 都已有搜索量数据。",
-        "analyzing": "{count, plural, other {正在分析 # 个 Prompt}}，会在后台继续运行。",
-        "alreadyRunning": "该品牌的搜索量分析已在运行。",
-        "finished": "搜索量分析已完成。",
-        "stillRunning": "仍在后台分析，请稍后重新打开此页面查看其余结果。",
-        "refreshed": "已刷新 {count, plural, other {# 个 Prompt}} 的搜索量"
+        "finished": "搜索量分析已完成。"
       },
       "suggest": {
         "writing": "正在撰写内容建议…",
@@ -19183,7 +19107,7 @@
     },
     "page": {
       "loadFailed": "加载 Prompt 数据失败",
-      "volumesUnavailable": "搜索量数据暂时不可用——正在显示不含该数据的 Prompt。",
+      "volumesUnavailable": "需求级别暂时不可用——正在显示不含该数据的 Prompt。",
       "selectBrand": "请选择品牌以查看 Prompt。"
     },
     "intent": {
@@ -19255,7 +19179,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "你的品牌、你跟踪的 Prompt，以及 AI 回答中出现的竞争对手。",
-        "dataforseo": "每条建议的搜索量和竞争程度。",
+        "dataforseo": "每条建议关键词的 Google 搜索与竞争程度。",
         "gsc": "也根据带人来到你网站的搜索推荐主题和 Prompt。",
         "ga": "也根据人们在你网站上访问的页面推荐主题和 Prompt。",
         "catalog": "为尚无主题的类目推荐主题，并针对畅销商品推荐购买类问题。"
@@ -19292,43 +19216,6 @@
       "estQueries": "预估查询量：",
       "share": "占比："
     }
-  },
-  "volumeEstimate": {
-    "title": "我们如何估算 AI 搜索量",
-    "method": "该 Prompt 相关关键词的月度 Google 搜索量中位数 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。",
-    "methodTotal": "{count, plural, other {# 个 Prompt 估算值}}的总和。每个估算值均为其相关关键词的月度 Google 搜索量中位数 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。",
-    "methodKeyword": "该关键词的月度 Google 搜索量 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。其 Google 搜索量为实测值；AI 比例为估算值，因此范围为 ±25%。",
-    "methodGuess": "AI 对您尚未跟踪的 Prompt 的估算值，已根据您已跟踪 Prompt 的估算值进行校准。跟踪该 Prompt 即可根据其关键词的 Google 搜索量获取估算值。",
-    "methodSnapshot": "该机会对应问题在生成时的估算值。由于无法读取其当前估算值，该数值可能已过时。",
-    "methodGuessTotal": "AI 对您尚未跟踪的推荐 Prompt 的估算值总和，每个均已根据您已跟踪 Prompt 的估算值进行校准。跟踪它们即可根据其关键词的 Google 搜索量获取估算值。",
-    "methodAverage": "{count, plural, other {# 个 Prompt 估算值}}的平均值。每个估算值均为其相关关键词的月度 Google 搜索量中位数 × 当前获得 AI 回答的 Google 搜索比例（{rate}%）。",
-    "keywords": "{keywords} 个相关关键词中有 {measured} 个具有 Google 搜索数据。",
-    "noKeywords": "其相关关键词目前均无 Google 搜索数据。",
-    "rangeSpread": "该范围是其中间一半数据的 AI 比例，在估算值的 0.5 倍到 2 倍之间。",
-    "rangeOne": "仅有一条参考数据，范围为估算值的 0.5 倍到 2 倍。",
-    "mix": "按 Prompt 划分的置信度：高 {high} 个，中 {medium} 个，低 {low} 个。",
-    "sources": "数据来源：来自 DataForSEO 的 Google 搜索量（{month}）及 {rate}% 的 AI 回答比例。",
-    "sourcesSnapshot": "数据来源：生成该机会时保留的问题估算值。",
-    "sourcesGuess": "数据来源：Ansvisor 的 AI，根据您已跟踪 Prompt 的估算值生成。",
-    "sourcesUndated": "数据来源：来自 DataForSEO 的 Google 搜索量及 {rate}% 的 AI 回答比例。",
-    "confidence": "置信度：{level} · 更新于 {date}",
-    "confidenceSuggested": "置信度：{level} · 推荐于 {date}",
-    "confidenceUndated": "置信度：{level}",
-    "stale": "获取于 6 个月前，因此置信度降低一级。请刷新搜索量以获取更新的估算值。",
-    "lowNote": "低置信度：显示为灰色，且不单独用于排序。",
-    "lowNoteSnapshot": "低置信度：旧的估算值，显示为灰色。",
-    "lowNoteGuess": "低置信度：AI 预估值，显示为灰色。",
-    "measuredNote": "实测数值（例如您的可见度或 Search Console 点击次数）绝不会带有此徽标。",
-    "level": {
-      "high": "高",
-      "medium": "中",
-      "low": "低"
-    },
-    "badge": "预估",
-    "badgeLow": "预估 · 置信度低",
-    "badgeLabel": "预估，{level}置信度：构建方式",
-    "label": "每月 {range}，预估，{level}置信度",
-    "perMonth": "/月"
   },
   "promptDemand": {
     "title": "需求 · 是否真有人这样提问？",
@@ -19405,8 +19292,7 @@
     },
     "paid": {
       "pending": "正在读取中。预计一天内就绪。",
-      "noVolume": "请先分析搜索量。Trends、“其他用户还搜索了”和 YouTube 将针对搜索量分析找到的关键词进行读取。",
-      "noVolumeLink": "打开 Prompts · 搜索量",
+      "noVolume": "正在等待每晚运行的关键词分析。之后将针对找到的关键词读取 Trends、“其他用户还搜索了”和 YouTube。",
       "noKeyword": "无内容可读取：Google 未显示此 Prompt 关键词的任何搜索。",
       "off": "尚未读取。每周读取功能尚未开启。",
       "notRead": "尚未读取。大约每周读取一次。"
@@ -23536,7 +23422,7 @@
       "continue": "继续",
       "back": "返回",
       "step3": {
-        "title": "选择要监控的主题",
+        "title": "发现客户向 AI 咨询的主题",
         "selectUpTo": "最多选择 10 个主题",
         "suggestError": "暂时无法获取主题建议 — 请在上方添加您自己的主题。",
         "customPlaceholder": "添加自定义主题...",
@@ -23562,8 +23448,8 @@
         "saving": "正在保存 Prompt..."
       },
       "step5": {
-        "title": "添加您的竞争对手",
-        "subtitle": "我们将追踪竞争对手在 AI 回答中与您的品牌一同出现的频率。",
+        "title": "您想在 AI 回答中超越谁？",
+        "subtitle": "AI 回答常常会同时提到多个品牌。我们会跟踪每个竞争对手与您一同出现或取代您出现的频率，让您看到自己在哪里领先、在哪里需要追赶。",
         "manualPrompt": "知道您的竞争对手是谁？在此处添加。",
         "namePlaceholder": "公司名称",
         "domainPlaceholder": "domain.com",
@@ -24876,18 +24762,18 @@
       "prompts_added": "{value}/{target} 个新 Prompts"
     },
     "reasons": {
-      "shelf": "在您的 Prompts 背后的 AI 搜索中，有 {share}%是在挑选要买什么的人。",
-      "category": "在您的 Prompts 背后的 AI 搜索中，有 {share}%是在购买前先了解信息的人。",
-      "rival": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较品牌。",
-      "compare": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较工具或寻找替代品。",
-      "lists": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问最佳选择。",
-      "demand": "在您的 Prompts 背后的 AI 搜索中，有 {share}%是在了解信息的人：可以把这些访问转化为需求。",
-      "recommend": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问该选谁。",
-      "trust": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在查找评价。",
-      "consumer_rival": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较品牌。",
-      "best": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问最好的应用。",
-      "features": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问事物是如何运作的。",
-      "alt": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较应用或寻找替代品。",
+      "shelf": "在您的 Prompts 背后的搜索中，占比最大的部分是在挑选要买什么的人。",
+      "category": "在您的 Prompts 背后的搜索中，占比最大的部分是在购买前先了解信息的人。",
+      "rival": "在您的 Prompts 背后的搜索中，占比最大的部分在比较品牌。",
+      "compare": "在您的 Prompts 背后的搜索中，占比最大的部分在比较工具或寻找替代品。",
+      "lists": "在您的 Prompts 背后的搜索中，占比最大的部分在询问最佳选择。",
+      "demand": "在您的 Prompts 背后的搜索中，占比最大的部分是在了解信息的人：可以把这些访问转化为需求。",
+      "recommend": "在您的 Prompts 背后的搜索中，占比最大的部分在询问该选谁。",
+      "trust": "在您的 Prompts 背后的搜索中，占比最大的部分在查找评价。",
+      "consumer_rival": "在您的 Prompts 背后的搜索中，占比最大的部分在比较品牌。",
+      "best": "在您的 Prompts 背后的搜索中，占比最大的部分在询问最好的应用。",
+      "features": "在您的 Prompts 背后的搜索中，占比最大的部分在询问事物是如何运作的。",
+      "alt": "在您的 Prompts 背后的搜索中，占比最大的部分在比较应用或寻找替代品。",
       "default": "我们推荐的起点。等您的 Prompts 的搜索数据汇入后，我们会据此推荐。"
     },
     "page": {

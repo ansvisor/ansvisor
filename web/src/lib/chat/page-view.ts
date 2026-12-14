@@ -145,7 +145,6 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   '/dashboard/prompts/suggestions': PROMPTS_KEYS,
   '/dashboard/prompts/topics': PROMPTS_KEYS,
   '/dashboard/prompts/fan-outs': PROMPTS_KEYS,
-  '/dashboard/prompts/insights': PROMPTS_KEYS,
   '/dashboard/mentions': [
     'tab',
     'range',

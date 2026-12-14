@@ -365,7 +365,6 @@
       "improvePrompt": "Per migliorare un prompt è necessario un piano",
       "changeLocations": "Per modificare le località è necessario un piano",
       "setWorkStatus": "Per impostare uno stato di lavoro è necessario un piano",
-      "refreshVolumes": "Per aggiornare i volumi è necessario un piano",
       "suggestPrompts": "Per suggerire prompt è necessario un piano",
       "dismissSuggestions": "Per ignorare i suggerimenti è necessario un piano",
       "suggestContent": "Per suggerire contenuti è necessario un piano",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "Configura il tuo brand",
-      "brandIntro": "Scopri come le piattaforme di IA parlano di te. Aggiungi il tuo primo brand per iniziare.",
+      "brandIntro": "Scopri come le piattaforme di IA parlano di te. Inizia scrivendo qui sotto il tuo brand.",
       "descriptionPlaceholder": "Una breve descrizione ci aiuta a generare suggerimenti migliori.",
       "customTopicPlaceholder": "Aggiungi argomento personalizzato...",
       "marketTitle": "Seleziona il tuo mercato di riferimento",
@@ -566,7 +565,10 @@
       "tip2Body": "Gli argomenti suggeriti sono già selezionati: tienili, deseleziona quelli che non c'entrano o aggiungine di tuoi. Potrai cambiarli più tardi nella pagina Prompts.",
       "tip3Title": "Poi arrivano i suggerimenti di Prompt",
       "tip3Body": "Nel passaggio successivo, Ansvisor suggerisce cinque Prompt per argomento e ne seleziona alcuni per te.{limit, select, known { Il tuo piano monitora fino a {prompts} Prompt.} other {}} Altri suggerimenti ti aspettano nella pagina Prompts.",
-      "competitorsIntro": "Monitoreremo quanto spesso i concorrenti compaiono accanto al tuo brand nelle risposte dell'IA. Puoi anche aggiungere i concorrenti manualmente qui.",
+      "competitorsIntro": "Le risposte dell'IA citano spesso più brand. Monitoreremo quanto spesso ogni concorrente compare accanto a te o al tuo posto, così vedi dove sei in vantaggio e dove recuperare.",
+      "topicsIntro": "Scegli i temi su cui i potenziali clienti consultano l'IA. Poi raccoglieremo le domande che fanno su ciascuno.",
+      "competitorsFoundEarly": "Trovati mentre sceglievi gli argomenti: {count, plural, one {# concorrente} other {# concorrenti}} nel tuo mercato ({country}).",
+      "addCompetitorToContinue": "Aggiungi un concorrente per continuare",
       "noPrompts": "Nessun Prompt generato finora.",
       "topicSuggestFailed": "Impossibile recuperare i suggerimenti di argomenti al momento: aggiungi i tuoi qui sopra.",
       "promptSuggestFailed": "Impossibile generare suggerimenti di Prompt al momento: aggiungi i tuoi a ciascun argomento qui sotto per continuare.",
@@ -604,8 +606,8 @@
       "stagesLine": "I prompt di ogni argomento coprono i tre passi prima di un acquisto:",
       "removeTopic": "Rimuovi argomento",
       "newPromptPlaceholder": "Inserisci un nuovo prompt...",
-      "title": "Scegli i tuoi prompt",
-      "intro": "Seleziona le domande da monitorare. Ansvisor le pone ogni giorno sulle piattaforme IA.",
+      "title": "Cosa chiedono i tuoi clienti all'IA?",
+      "intro": "Seleziona le domande che i potenziali clienti fanno all'IA prima di acquistare. Ansvisor le pone ogni giorno e ti mostra dove compari, così puoi far crescere visibilità, traffico e ricavi.",
       "count": "{picked} di {total, plural, one {# prompt} other {# prompt}} selezionati",
       "continue": "Continua con {count, plural, one {# prompt} other {# prompt}}",
       "topicCount": "{picked} di {total} selezionati",
@@ -625,17 +627,6 @@
     "finishFailed": "Impossibile completare la configurazione. Riprova.",
     "planLapsed": "Il tuo piano non è più attivo, quindi la configurazione è in pausa. Scegli un piano in Fatturazione, poi configura il tuo brand.",
     "managePlan": "Gestisci il tuo piano",
-    "trackingPlan": {
-      "title": "Il tuo piano di monitoraggio",
-      "subtitle": "Si completa passo dopo passo",
-      "promptsOf": "{count} di {cap}",
-      "next": "Prossimo",
-      "upTo": "fino a {cap}",
-      "ready": "Pronto",
-      "firstAnswers": "Le prime risposte arrivano pochi minuti dopo aver finito.",
-      "platforms": "Piattaforme IA",
-      "answers": "{prompts, plural, one {# prompt} other {# prompt}} × {platforms, plural, one {# piattaforma} other {# piattaforme}}: {answers, plural, one {# risposta} other {# risposte}} al giorno."
-    },
     "steps": {
       "label": "Passo {current} di {total}",
       "brand": "Brand",
@@ -644,6 +635,26 @@
       "prompts": "Prompt",
       "competitors": "Concorrenti",
       "plan": "Piano"
+    },
+    "setupBar": {
+      "startHere": "Inizia qui",
+      "describeBrand": "Descrivi il tuo brand",
+      "optional": "(facoltativo)",
+      "brandNeeded": "Inserisci il nome del brand e il sito web per continuare",
+      "brandReady": "Pronto: ora scegli il tuo mercato",
+      "topicsSelected": "<b>{count}</b> di {max} argomenti selezionati",
+      "topicsSaveFailed": "Impossibile salvare i tuoi argomenti. Riprova.",
+      "promptsTicked": "<b>{count}</b> di {cap} prompt selezionati",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {prompt selezionato} other {prompt selezionati}}",
+      "askedDaily": "chiesti ogni giorno su {count, plural, one {# piattaforma di IA} other {# piattaforme di IA}}",
+      "platformsLabel": "Dove vengono chiesti i tuoi prompt",
+      "platformsTip": "Chiesti ogni giorno su {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {concorrente selezionato} other {concorrenti selezionati}}",
+      "trackingLabel": "Quando inizia il monitoraggio",
+      "addYourOwn": "Aggiungi i tuoi",
+      "add": "Aggiungi",
+      "answersADay": "{prompts, plural, one {# prompt} other {# prompt}} × {platforms, plural, one {# piattaforma} other {# piattaforme}}: {answers, plural, one {# risposta} other {# risposte}} al giorno.",
+      "firstAnswers": "Le prime risposte arrivano pochi minuti dopo aver finito."
     },
     "badge": {
       "trial": "Prova gratuita di {days} giorni",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Suggerimenti di Prompt",
     "topics": "Argomenti",
     "queryFanouts": "Query fan-out",
-    "promptsInsights": "Volumi",
     "contentOpportunities": "Opportunità",
     "contentLibrary": "Libreria",
     "contentPlan": "Piano",
@@ -2924,10 +2934,6 @@
         "sentToContent": "Inviato a Contenuti",
         "sentToWebhook": "Inviato al webhook",
         "item": "Elemento",
-        "volume": "Volume",
-        "volumeType": "Tipo di volume",
-        "volumeConfidence": "Affidabilità del volume",
-        "estimatedVolume": "{volume} (stima, affidabilità {confidence})",
         "lostPage": "Pagina persa",
         "citedInstead": "Citato al suo posto",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "Prima rilevazione",
         "lastDetected": "Ultima rilevazione",
         "date": "Data",
-        "event": "Evento"
+        "event": "Evento",
+        "demand": "Domanda",
+        "demandValue": "Domanda: {level}"
       },
       "drawer": {
         "actionId": "ID azione",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# pagina} other {# pagine}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Perso su",
           "platforms": "Piattaforme",
           "lostPage": "La tua pagina persa",
@@ -3005,7 +3012,8 @@
           "competitors": "Competitor",
           "topics": "Argomenti",
           "more": "Mostrati {shown} di {total}",
-          "empty": "Nessun elemento registrato da mostrare per questa azione."
+          "empty": "Nessun elemento registrato da mostrare per questa azione.",
+          "demand": "Domanda"
         },
         "targets": {
           "title": "Prompt e pagine",
@@ -3039,8 +3047,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompt in {label}",
-            "inTopic": " in {topic}",
-            "volume": " (circa {volume} ricerche IA al mese)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompt}}",
@@ -3451,8 +3458,7 @@
           "plan": "Piano",
           "planNew": "Scrivi nuovi contenuti: nessuno dei tuoi prompt monitorava questo argomento al momento dell'invio",
           "planExpand": "Espandi i contenuti correlati: i tuoi prompt monitoravano questo argomento al momento dell'invio",
-          "demand": "Prompt suggeriti al momento dell'invio",
-          "demandValue": "{count, plural, one {# prompt} other {# prompt}} · <range></range>"
+          "suggested": "Prompt suggeriti al momento dell'invio"
         },
         "contentDraft": {
           "source": "Origine",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "L'argomento riguarda la tua categoria {category}, con {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}} e nessuna pagina ancora pubblicata. Una guida all'acquisto sul tema risponde alle domande e rimanda ai più venduti della categoria.",
         "categoryReason": "L'argomento riguarda la categoria {category}, la cui pagina {page} è online con {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}}. Ottimizzala per le domande sull'argomento; i suoi bestseller sono selezionati per il percorso di acquisto.",
-        "reason": "{prompts, number} su {of, plural, one {# prompt} other {# prompt}} {play, select, comparison {chiedono di confrontare le opzioni} best_of {chiedono le migliori opzioni} guide {chiedono come fare qualcosa o risolvere un problema} definition {chiedono cosa sia qualcosa} other {chiedono questo}}: {share, number, percent} delle loro ricerche IA stimate.",
+        "reason": "{prompts, number} su {of, plural, one {# prompt} other {# prompt}} {play, select, comparison {chiedono di confrontare le opzioni} best_of {chiedono le migliori opzioni} guide {chiedono come fare qualcosa o risolvere un problema} definition {chiedono cosa sia qualcosa} other {chiedono questo}}.",
         "also": "Vale la pena fare anche questo qui",
-        "alsoLine": "{name} · {share, number, percent} delle ricerche IA",
+        "alsoLine": "{name} · {prompts, number} su {of, plural, one {# prompt} other {# prompt}}",
         "alsoGuideLine": "{name} accanto a {page}: nessuna delle tue pagine guida ancora gli acquirenti verso la categoria {category}. Collegala a quella pagina e ai bestseller della categoria."
       },
       "newAction": {
@@ -4389,9 +4395,9 @@
         "goal": "Passa in testa nel topic o colma gran parte del divario."
       },
       "topic_opportunity": {
-        "title": "Acquisisci {demand}/mese della domanda IA stimata in {topic}",
+        "title": "Acquisisci la domanda IA in {topic}",
         "titleGeneric": "Acquisisci la domanda IA in un topic",
-        "description": "Inviato da Visibilità: prompt suggeriti per uno dei tuoi topic, con la relativa domanda IA mensile sottostante.",
+        "description": "Inviato da Visibilità: prompt suggeriti per uno dei tuoi topic.",
         "goal": "Fai entrare il brand nelle risposte dell'IA per i prompt suggeriti del topic."
       },
       "mention_review": {
@@ -11067,9 +11073,9 @@
       "suggested": {
         "heading": "Suggeriti · non ancora monitorati",
         "why": "Perché questa pagina",
-        "demand": "Domanda mensile",
-        "demandLabel": "Informazioni sulla domanda mensile",
-        "demandInfo": "Le ricerche mensili stimate del Prompt, quando note.",
+        "demand": "Domanda",
+        "demandLabel": "Informazioni sulla domanda",
+        "demandInfo": "Quanto viene probabilmente cercato l'argomento di questo Prompt, rispetto agli altri suggerimenti qui: Alta, Media o Bassa. È una stima approssimativa finché non monitori il Prompt, e non è un conteggio delle ricerche IA.",
         "track": "Monitora",
         "trackLabel": "Informazioni su Monitora",
         "trackInfo": "Monitora aggiunge il Prompt ai tuoi Prompt monitorati e lo collega a questa pagina. Conta nel limite di Prompt del tuo piano; se il piano è pieno, attende un posto libero.",
@@ -15880,11 +15886,6 @@
       },
       "sourceData": "Dati di origine",
       "relatedPrompt": "Prompt correlato",
-      "estAiVolume": "Volume IA stimato",
-      "volumeOfQuestion": "{count, plural, one {Per “{question}”} other {Per “{question}”, uno dei # prompt}}",
-      "volumeOfPrompts": "{count, plural, one {Per il suo prompt} other {Per la sua domanda, uno dei # prompt}}",
-      "volumeHeadTerms": "Dai termini principali. Frase misurata più vicina: “{phrase}”, <range></range>",
-      "volumeHeadTermsOnly": "Dai termini principali: le parole specifiche della domanda non sono misurate.",
       "visibility": "Visibilità attuale",
       "competitorGap": "Gap rispetto ai competitor",
       "intent": "Intento di ricerca",
@@ -17404,7 +17405,6 @@
       "failed": "Impossibile leggere la Panoramica. Ricarica la pagina per riprovare.",
       "notMeasured": "Non misurato",
       "prompts": "Prompt con intenzione d'acquisto",
-      "notAnalysed": "Non analizzati ({count})",
       "covered": "Coperti (organici o a pagamento)",
       "coveredOf": "{covered} su {total} prompt",
       "coveredEarned": "{covered} su {total} prompt, solo organici: i dati a pagamento non sono ancora misurati",
@@ -17932,70 +17932,14 @@
     "title": "Volumi dei Prompt",
     "showFullText": "Mostra testo completo",
     "description": "Scopri i volumi di ricerca e le tendenze sulle piattaforme di IA.",
-    "similarTopics": {
-      "aiTitle": "Vol. IA stimato",
-      "aiSub": "ricerche IA mensili, tra i prompt",
-      "title": "Argomenti simili",
-      "cardHint": "Cluster di parole chiave più cercati in tutti i Prompt",
-      "seeAll": "Vedi tutti",
-      "keywordIn": "{keyword} (in {count} Prompt)",
-      "noKeywords": "Ancora nessun dato sulle parole chiave",
-      "back": "Torna a Volumi",
-      "description": "Cluster di parole chiave aggregati sui Prompt analizzati.",
-      "clustersTitle": "Cluster di argomenti",
-      "clustersSub": "parole chiave uniche",
-      "googleTitle": "Volume Google",
-      "googleSub": "ricerche mensili, tra i Prompt",
-      "allTitle": "Tutti gli argomenti simili",
-      "search": "Cerca argomenti...",
-      "googleColumn": "Vol. Google",
-      "topPrompt": "Prompt principale",
-      "empty": "Nessun argomento simile trovato."
-    },
     "volumesFailed": {
       "title": "Impossibile caricare i dati sui volumi.",
       "retry": "Riprova"
     },
     "volumeInsights": {
-      "totalTitle": "Vol. IA stimato totale",
-      "detailTitle": "Ricerche IA al mese",
-      "totalSub": "da {google} ricerche Google",
-      "averageTitle": "Vol. IA medio",
-      "averageSub": "per prompt",
-      "chartCaption": "Totale stimato delle query con risposta tramite IA in tutti i cluster di argomenti (volume Google × tasso di adozione dell'IA del {rate}), suddiviso per quota di motore di risposta: Google AI Overviews, Google AI Mode e chatbot autonomi.",
-      "googleColumn": "Vol. Google (termini principali)",
-      "googleTip": "Ricerche mensili su Google dei termini principali correlati al prompt, da DataForSEO: la mediana di quelli con dati di ricerca. Non le parole esatte: una domanda lunga viene cercata molto meno così come è scritta.",
-      "aiColumn": "Vol. IA stimato",
-      "aiTip": "Ricerche IA mensili stimate, espresse come intervallo: ricerche su Google delle parole chiave correlate × tasso di adozione dell'IA. In grigio quando il livello di affidabilità è basso.",
-      "footnote": "* Il Vol. IA stimato è una stima mostrata come intervallo: la mediana delle ricerche su Google delle parole chiave correlate al prompt × tasso di adozione dell'IA. Passa il cursore su un intervallo per visualizzare fonti, affidabilità e data. Destinato alla pianificazione, non è un conteggio misurato.",
-      "opportunityVolumeTip": "Ricerche IA mensili stimate, in ordine decrescente. Le stime con bassa affidabilità non sono elencate singolarmente.",
-      "opportunityLevelTip": "Livello di opportunità basato sul volume stimato di IA: Alto = {high}+/mese, Medio = {min}–{high}/mese. Una stima con bassa affidabilità non riceve un livello di per sé.",
       "analyzing": "Analisi...",
-      "analyzingProgress": "Analisi {done}/{total}...",
-      "cellAnalyzingHint": "Volume e concorrenza compaiono quando l'analisi raggiunge questo Prompt.",
-      "analysesLeft": "{remaining}/{limit} analisi rimaste",
-      "refreshing": "Aggiornamento...",
-      "refresh": "Aggiorna volumi",
-      "reanalyze": "Rianalizza parole chiave",
-      "analyzeNew": "Analizza nuovi Prompt",
-      "emptyTitle": "Ancora nessun dato sui volumi",
-      "emptyHint": "Clicca su «Analizza volumi» per ottenere il volume di ricerca dei tuoi Prompt.",
-      "emptyNoPrompts": "Aggiungi prima dei Prompt al tuo brand, poi analizzane i volumi.",
-      "analyze": "Analizza volumi",
-      "limitReached": "Limite mensile di analisi raggiunto. Si azzera al rinnovo dell'abbonamento.",
-      "analysesRemaining": "{remaining}/{limit} analisi rimaste questo mese",
-      "analyzedTitle": "Prompt analizzati",
-      "analyzedSub": "su {count} parole chiave",
-      "adoptionTitle": "Tasso di adozione dell'IA",
-      "adoptionSub": "del volume di ricerca Google",
-      "intent": "Intento",
-      "intentTip": "L'intento di ricerca rilevato dall'analisi IA. Intenti diversi indicano come gli utenti formulano le query.",
-      "intentTipShort": "L'intento di ricerca rilevato.",
-      "opportunitySub": "Prompt con la più alta domanda di ricerca IA stimata",
-      "tabOpportunity": "Alta opportunità",
-      "opportunity": "Opportunità",
-      "levelHigh": "Alta",
-      "levelMedium": "Media"
+      "cellAnalyzingHint": "Domanda e concorrenza compaiono quando l'analisi raggiunge questo Prompt.",
+      "intent": "Intento"
     },
     "totalVolume": "Volume totale",
     "trending": "Di tendenza",
@@ -18303,8 +18247,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "fanouts": "Fan-out",
-        "volumes": "Volumi"
+        "fanouts": "Fan-out"
       },
       "addPrompt": "Aggiungi prompt",
       "moreActions": "Altre azioni",
@@ -18320,16 +18263,6 @@
       "location": {
         "label": "Località",
         "all": "Tutte le località"
-      },
-      "notAnalyzed": {
-        "count": "Volume e concorrenza mancanti per {count, plural, one {# prompt} other {# prompt}}",
-        "hint": "Esegui l'analisi del volume per compilare Volume e Concorrenza.",
-        "limitHint": "I relativi campi Volume e Concorrenza rimarranno vuoti finché non verranno analizzati. Hai raggiunto il limite mensile di analisi del volume: passa a un piano superiore per analizzarne di più.",
-        "analyze": "Analizza",
-        "analyzeLabel": "Analizza volume e concorrenza",
-        "analyzing": "Analisi in corso…",
-        "analyzingProgress": "Analisi di {done}/{total} in corso…",
-        "limitReached": "Limite mensile raggiunto"
       }
     },
     "info": {
@@ -18608,7 +18541,7 @@
         "mentions": "Menzioni",
         "citations": "Citazioni",
         "positions": "Posizioni",
-        "volume": "Volume",
+        "volume": "Domanda",
         "competition": "Concorrenza",
         "runs": "Esecuzioni",
         "added": "Aggiunto",
@@ -18647,7 +18580,7 @@
         "mentions": "Frequenza con cui le risposte dell'IA hanno menzionato il tuo brand nell'intervallo {range}.",
         "citations": "Frequenza con cui le risposte dell'IA hanno citato le tue pagine nell'intervallo {range}.",
         "positions": "Posizione media in cui le risposte dell'IA menzionano il tuo brand nell'intervallo {range}. Più bassa è, meglio è.",
-        "volume": "Ricerche IA mensili stimate per questo prompt, espresse come intervallo. In grigio quando l'affidabilità è bassa; queste vengono ordinate dopo le altre.",
+        "volume": "La domanda indica quanto le persone cercano l'argomento di questo Prompt, rispetto agli altri tuoi Prompt. Si basa su Google: le query di Search Console e Google Trends quando disponibili, altrimenti le ricerche Google per parole chiave correlate. Non è un conteggio delle ricerche IA.",
         "competition": "Concorrenza di Google Ads per le relative parole chiave: Bassa, Media o Alta.",
         "runs": "Risposte raccolte ({range}): una per piattaforma di IA ogni volta che il prompt viene posto. 5 piattaforme una volta al giorno = 5 al giorno.",
         "added": "Data di aggiunta di questo prompt.",
@@ -18663,7 +18596,8 @@
       "runsCell": {
         "even": "{platforms, plural, one {# piattaforma} other {# piattaforme}} × {times} = {runs}",
         "uneven": "{runs, plural, one {# risposta} other {# risposte}} da {platforms, plural, one {# piattaforma} other {# piattaforme}}"
-      }
+      },
+      "demandNone": "Dati insufficienti"
     },
     "locations": {
       "view": "Visualizza",
@@ -19158,17 +19092,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Nessun Prompt attivo da analizzare. Aggiungi prima dei Prompt a un brand.",
-        "startFailed": "Impossibile avviare l’analisi dei volumi. Riprova.",
-        "refreshFailed": "Impossibile aggiornare i volumi. Riprova.",
-        "quotaExceeded": "Limite mensile di analisi dei volumi raggiunto. Passa a un piano superiore per averne di più.",
-        "notInPlan": "L’analisi dei volumi non fa parte del tuo piano attuale.",
-        "allHaveData": "Ogni Prompt attivo ha già i dati di volume.",
-        "analyzing": "{count, plural, one {Analisi di # Prompt} other {Analisi di # Prompt}}: continua in background.",
-        "alreadyRunning": "L’analisi dei volumi è già in corso per questo brand.",
-        "finished": "Analisi dei volumi completata.",
-        "stillRunning": "L’analisi continua in background: riapri questa pagina più tardi per il resto.",
-        "refreshed": "Volumi aggiornati per {count, plural, one {# Prompt} other {# Prompt}}"
+        "finished": "Analisi dei volumi completata."
       },
       "suggest": {
         "writing": "Scrittura di un suggerimento di contenuto…",
@@ -19244,7 +19168,7 @@
     },
     "page": {
       "loadFailed": "Impossibile caricare i dati dei Prompt",
-      "volumesUnavailable": "I dati sui volumi non sono temporaneamente disponibili: i Prompt sono mostrati senza.",
+      "volumesUnavailable": "I livelli di domanda non sono temporaneamente disponibili: i Prompt sono mostrati senza.",
       "selectBrand": "Seleziona un brand per vedere i Prompt."
     },
     "intent": {
@@ -19316,7 +19240,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Il tuo brand, i prompt che monitori e i concorrenti nelle risposte IA.",
-        "dataforseo": "Volume di ricerca e concorrenza per ogni suggerimento.",
+        "dataforseo": "Ricerche Google e concorrenza per le parole chiave di ogni suggerimento.",
         "gsc": "Suggerimenti di argomenti e prompt anche dalle ricerche che portano le persone al tuo sito.",
         "ga": "Suggerimenti di argomenti e prompt anche dalle pagine che le persone visitano sul tuo sito.",
         "catalog": "Argomenti dalle categorie senza argomento e domande d'acquisto sui tuoi best seller."
@@ -19353,43 +19277,6 @@
       "estQueries": "Query stim.:",
       "share": "Quota:"
     }
-  },
-  "volumeEstimate": {
-    "title": "Come stimiamo il volume di ricerca IA",
-    "method": "La mediana delle ricerche mensili su Google per le parole chiave correlate a questo prompt × la quota di ricerche su Google che ora riceve una risposta IA ({rate}%).",
-    "methodTotal": "La somma delle {count, plural, one {stime di # prompt} other {stime di # prompt}}. Ciascuna corrisponde alla mediana delle ricerche mensili su Google per le parole chiave correlate × la quota di ricerche su Google che ora riceve una risposta IA ({rate}%).",
-    "methodKeyword": "Le ricerche mensili su Google per questa parola chiave × la quota di ricerche su Google che ora riceve una risposta IA ({rate}%). Il volume su Google è misurato; la quota IA è una stima, pertanto l'intervallo è del ±25%.",
-    "methodGuess": "La stima generata da un'IA per un prompt che non monitori ancora, parametrata sulle stime dei prompt che monitori. Monitora il prompt per ottenerne una basata sulle ricerche su Google delle sue parole chiave.",
-    "methodSnapshot": "La stima della domanda di questa opportunità al momento della creazione. Non è stato possibile leggere la stima attuale, pertanto questa potrebbe non essere aggiornata.",
-    "methodGuessTotal": "La somma delle stime generate da un'IA per i prompt suggeriti che non monitori ancora, ciascuna parametrata sulle stime dei prompt monitorati. Monitorali per ottenere stime basate sulle ricerche su Google delle relative parole chiave.",
-    "methodAverage": "La media delle {count, plural, one {stime di # prompt} other {stime di # prompt}}. Ciascuna corrisponde alla mediana delle ricerche mensili su Google per le relative parole chiave × la quota di ricerche Google che ora ricevono una risposta da un'IA ({rate}%).",
-    "keywords": "{measured} su {keywords} parole chiave correlate presentano dati di ricerca Google.",
-    "noKeywords": "Nessuna delle relative parole chiave dispone ancora di dati di ricerca Google.",
-    "rangeSpread": "L'intervallo rappresenta la quota IA della metà centrale di essi, compresa tra la metà e il doppio della stima.",
-    "rangeOne": "Con un solo elemento di riferimento, l'intervallo è compreso tra la metà e il doppio della stima.",
-    "mix": "Affidabilità per prompt: {high} alta, {medium} media, {low} bassa.",
-    "sources": "Fonti: volume di ricerca Google da DataForSEO ({month}) e una quota di risposte IA del {rate}%.",
-    "sourcesSnapshot": "Fonte: la stima della domanda dell'opportunità, conservata al momento della creazione.",
-    "sourcesGuess": "Fonte: l'IA di Ansvisor, ricavata dalle stime dei prompt monitorati.",
-    "sourcesUndated": "Fonti: volume di ricerca Google da DataForSEO e una quota di risposte IA del {rate}%.",
-    "confidence": "Affidabilità: {level} · aggiornata il {date}",
-    "confidenceSuggested": "Affidabilità: {level} · suggerita il {date}",
-    "confidenceUndated": "Affidabilità: {level}",
-    "stale": "Recuperata oltre sei mesi fa, quindi con un livello di sicurezza in meno. Aggiorna i volumi per ottenere una stima più recente.",
-    "lowNote": "Affidabilità bassa: mostrata in grigio e non utilizzata per il posizionamento da sola.",
-    "lowNoteSnapshot": "Affidabilità bassa: una stima precedente, mostrata in grigio.",
-    "lowNoteGuess": "Affidabilità bassa: una stima dell'IA, mostrata in grigio.",
-    "measuredNote": "I valori misurati, come la visibilità o i clic di Google Search Console, non mostrano mai questo badge.",
-    "level": {
-      "high": "Alta",
-      "medium": "Media",
-      "low": "Bassa"
-    },
-    "badge": "Stima",
-    "badgeLow": "Stima · affidabilità bassa",
-    "badgeLabel": "Stima, affidabilità {level}: come viene calcolata",
-    "label": "{range} al mese, stimato, affidabilità {level}",
-    "perMonth": "/mese"
   },
   "promptDemand": {
     "title": "Domanda · viene cercato davvero?",
@@ -19466,8 +19353,7 @@
     },
     "paid": {
       "pending": "In lettura. Pronto entro un giorno.",
-      "noVolume": "Analizza prima il volume. Trends, \"Le persone hanno chiesto anche\" e YouTube vengono letti per la parola chiave individuata dall'analisi del volume.",
-      "noVolumeLink": "Apri Prompts · Volumi",
+      "noVolume": "In attesa dell'analisi delle parole chiave, che viene eseguita ogni notte. Poi Trends, \"Le persone hanno chiesto anche\" e YouTube vengono letti per la parola chiave individuata.",
       "noKeyword": "Nulla da leggere: Google non mostra ricerche per le parole chiave di questo prompt.",
       "off": "Non ancora letto. Le letture settimanali non sono ancora attivate.",
       "notRead": "Non ancora letto. Viene letto circa una volta a settimana."
@@ -23597,7 +23483,7 @@
       "continue": "Continua",
       "back": "Indietro",
       "step3": {
-        "title": "Scegli gli argomenti da monitorare",
+        "title": "Scopri gli argomenti su cui i tuoi clienti interrogano l'IA",
         "selectUpTo": "Seleziona fino a 10 argomenti",
         "suggestError": "Impossibile recuperare i suggerimenti di argomenti al momento — aggiungi i tuoi qui sopra.",
         "customPlaceholder": "Aggiungi argomento personalizzato...",
@@ -23623,8 +23509,8 @@
         "saving": "Salvataggio dei prompt in corso..."
       },
       "step5": {
-        "title": "Aggiungi i tuoi concorrenti",
-        "subtitle": "Monitoreremo la frequenza con cui i concorrenti compaiono insieme al tuo brand nelle risposte dell'IA.",
+        "title": "Chi vuoi battere nelle risposte dell'IA?",
+        "subtitle": "Le risposte dell'IA citano spesso più brand. Monitoreremo quanto spesso ogni concorrente compare accanto a te o al tuo posto, così vedi dove sei in vantaggio e dove recuperare.",
         "manualPrompt": "Conosci i tuoi concorrenti? Aggiungili qui.",
         "namePlaceholder": "Nome azienda",
         "domainPlaceholder": "dominio.com",
@@ -24937,18 +24823,18 @@
       "prompts_added": "{value} di {target} nuovi prompt"
     },
     "reasons": {
-      "shelf": "Il {share}% delle ricerche IA dietro i tuoi prompt è fatto di persone che scelgono cosa comprare.",
-      "category": "Il {share}% delle ricerche IA dietro i tuoi prompt è fatto di persone che si informano prima di comprare.",
-      "rival": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta i marchi.",
-      "compare": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta strumenti o chiede alternative.",
-      "lists": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede le opzioni migliori.",
-      "demand": "Il {share}% delle ricerche IA dietro i tuoi prompt è fatto di persone che si informano: visite da trasformare in domanda.",
-      "recommend": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede chi scegliere.",
-      "trust": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede recensioni.",
-      "consumer_rival": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta i marchi.",
-      "best": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede le app migliori.",
-      "features": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede come funzionano le cose.",
-      "alt": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta app o chiede alternative.",
+      "shelf": "La parte più grande delle ricerche dietro i tuoi prompt è fatta di persone che scelgono cosa comprare.",
+      "category": "La parte più grande delle ricerche dietro i tuoi prompt è fatta di persone che si informano prima di comprare.",
+      "rival": "La parte più grande delle ricerche dietro i tuoi prompt confronta i marchi.",
+      "compare": "La parte più grande delle ricerche dietro i tuoi prompt confronta strumenti o chiede alternative.",
+      "lists": "La parte più grande delle ricerche dietro i tuoi prompt chiede le opzioni migliori.",
+      "demand": "La parte più grande delle ricerche dietro i tuoi prompt è fatta di persone che si informano: visite da trasformare in domanda.",
+      "recommend": "La parte più grande delle ricerche dietro i tuoi prompt chiede chi scegliere.",
+      "trust": "La parte più grande delle ricerche dietro i tuoi prompt chiede recensioni.",
+      "consumer_rival": "La parte più grande delle ricerche dietro i tuoi prompt confronta i marchi.",
+      "best": "La parte più grande delle ricerche dietro i tuoi prompt chiede le app migliori.",
+      "features": "La parte più grande delle ricerche dietro i tuoi prompt chiede come funzionano le cose.",
+      "alt": "La parte più grande delle ricerche dietro i tuoi prompt confronta app o chiede alternative.",
       "default": "La nostra scelta da cui iniziare. Quando arriveranno i dati di ricerca dei tuoi prompt, consiglieremo in base a quelli."
     },
     "page": {

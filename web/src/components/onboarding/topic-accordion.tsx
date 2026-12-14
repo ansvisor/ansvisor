@@ -117,7 +117,8 @@ export function TopicAccordion({
               data-slot="prompt-pick"
               className={cn(
                 'flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2',
-                p.picked ? 'bg-muted/30' : 'text-muted-foreground',
+                // A ticked prompt white with a darker edge, an unticked one faint.
+                p.picked ? 'border-foreground/25 bg-card' : 'text-muted-foreground',
               )}
             >
               <Checkbox checked={p.picked} onCheckedChange={() => onTogglePrompt(idx)} />

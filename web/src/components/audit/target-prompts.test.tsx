@@ -91,13 +91,13 @@ const targets = (over: Partial<TargetPrompts> = {}): TargetPrompts => ({
       suggestionId: 's1',
       text: 'cushioned running shoes for long runs',
       reason: { kind: 'category', label: 'Running shoes' },
-      estVolume: 1900,
+      demand: 'high' as const,
     },
     {
       suggestionId: 's2',
       text: 'how to choose running shoes',
       reason: { kind: 'heading', level: 2, heading: 'How to choose' },
-      estVolume: null,
+      demand: null,
     },
   ],
   suggestedTotal: 2,
@@ -193,14 +193,14 @@ describe('TargetPromptsSection', () => {
     expect(aimed.textContent).toContain(copy.fix.ecommerce);
   });
 
-  it('shows suggestions with why the page fits them and their monthly demand', async () => {
+  it('shows suggestions with why the page fits them and their Demand level', async () => {
     await render();
     const [, suggested] = tables();
     expect(rows(suggested)).toEqual([
       [
         'cushioned running shoes for long runs',
         'Catalog category “Running shoes”',
-        '1,900',
+        'High',
         'Track',
       ],
       ['how to choose running shoes', 'Heading “How to choose”', '—', 'Track'],
@@ -273,7 +273,7 @@ describe('TargetPromptsSection', () => {
     expect(rows(tables()[1])[0]).toEqual([
       'cushioned running shoes for long runs',
       'Catalog category “Running shoes”',
-      '1,900',
+      'High',
       '',
     ]);
   });
@@ -300,7 +300,7 @@ describe('TargetPromptsSection', () => {
       suggestionId: `s${i}`,
       text: `prompt ${i}`,
       reason: { kind: 'title' as const },
-      estVolume: 100 - i,
+      demand: 'medium' as const,
     }));
     getAuditTargetPrompts.mockResolvedValue(ok({ suggested, suggestedTotal: 7 }));
     await render();

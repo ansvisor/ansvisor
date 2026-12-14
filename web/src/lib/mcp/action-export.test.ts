@@ -47,6 +47,7 @@ function table(name: string) {
     order: () => chain,
     limit: () => chain,
     is: () => chain,
+    not: () => chain,
     range: (from: number, to: number) => {
       range = [from, to];
       return chain;
@@ -193,7 +194,7 @@ afterEach(() => {
 });
 
 describe('exportActionFor', () => {
-  it('writes the action as Copy Data does: every tab, the Affected list with its demand', async () => {
+  it('writes the action as Copy Data does: every tab, the Affected list with its Demand level', async () => {
     const exported = await exportActionFor(auth, 'a1', 'markdown');
     expect(exported?.fileName).toBe('action-AC-52.md');
     const md = exported!.body;
@@ -205,8 +206,9 @@ describe('exportActionFor', () => {
     expect(md).toContain('Link: https://app.example.com/dashboard/action-center/actions?action=a1');
     expect(md).toContain('## Affected (1)');
     expect(md).toContain('Best coffee subscription?');
-    // An estimate: its range and how sure (PROMPT-013).
-    expect(md).toContain('4,100–6,900 (estimate, High confidence)');
+    // Its Demand level, as Tracked Prompts ranks it: no estimated AI searches (owner, 2026-12-14).
+    expect(md).toContain('Best coffee subscription? · Demand: High');
+    expect(md).not.toMatch(/\d,\d{3}–\d|AI searches|estimate/);
     expect(md).toContain('## Tasks (1)\n1. Add a 2026 table to /pricing (To Do)');
     expect(md).toContain('## Signals (1)');
     // The Why in the action's own terms, from its signal, with the day in UTC.
@@ -241,12 +243,10 @@ describe('exportActionFor', () => {
 
     const md = (await exportActionFor(auth, 'a1', 'markdown'))!.body;
     // The list is what it kept…
-    expect(md).toContain('## Affected (1)\n- Best coffee subscription? · 4,100–6,900');
+    expect(md).toContain('## Affected (1)\n- Best coffee subscription? · Demand: High');
     expect(md).not.toMatch(/^- Coffee delivery near me/m);
-    // …and the Why tells the same prompt, with the same demand.
-    expect(md).toMatch(
-      /^Why: “Best coffee subscription\?” \(4,100–6,900 AI searches a month, estimated\)/m,
-    );
+    // …and the Why tells the same prompt.
+    expect(md).toMatch(/^Why: “Best coffee subscription\?” lost/m);
     expect(md).not.toMatch(/^Why: 2 prompts/m);
   });
 
@@ -254,7 +254,7 @@ describe('exportActionFor', () => {
     failing.add('prompt_volumes');
     const md = (await exportActionFor(auth, 'a1', 'markdown'))!.body;
     expect(md).toContain('Best coffee subscription?');
-    expect(md).not.toContain('(estimate,');
+    expect(md).not.toContain('Demand:');
   });
 
   it('dates the goal by its due date on a server east of UTC', async () => {

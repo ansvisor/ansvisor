@@ -127,7 +127,6 @@ export function HistoryDrawer({
     [item],
   );
   const { story, ready } = useActionStory(
-    brandId,
     storyAction,
     read && read.id === itemId ? read.signals : null,
   );

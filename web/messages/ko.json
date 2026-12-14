@@ -365,7 +365,6 @@
       "improvePrompt": "Prompt 개선에는 플랜이 필요합니다",
       "changeLocations": "위치 변경에는 플랜이 필요합니다",
       "setWorkStatus": "작업 상태 설정에는 플랜이 필요합니다",
-      "refreshVolumes": "검색량 새로고침에는 플랜이 필요합니다",
       "suggestPrompts": "Prompts 제안에는 플랜이 필요합니다",
       "dismissSuggestions": "제안 무시에는 플랜이 필요합니다",
       "suggestContent": "콘텐츠 제안에는 플랜이 필요합니다",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "브랜드 설정하기",
-      "brandIntro": "AI 플랫폼이 내 브랜드를 어떻게 언급하는지 확인해 보세요. 시작하려면 첫 브랜드를 추가하세요.",
+      "brandIntro": "AI 플랫폼이 내 브랜드를 어떻게 언급하는지 확인해 보세요. 먼저 아래에 브랜드를 입력하세요.",
       "descriptionPlaceholder": "간단한 설명을 입력하면 더 나은 추천을 생성하는 데 도움이 됩니다.",
       "customTopicPlaceholder": "맞춤 토픽 추가...",
       "marketTitle": "타깃 시장 선택",
@@ -566,7 +565,10 @@
       "tip2Body": "제안된 토픽은 이미 선택되어 있습니다. 그대로 두거나, 맞지 않는 것은 해제하거나, 직접 추가하세요. 나중에 Prompts 페이지에서 바꿀 수 있습니다.",
       "tip3Title": "다음은 Prompt 제안입니다",
       "tip3Body": "다음 단계에서 Ansvisor가 토픽마다 Prompt 5개를 제안하고 일부를 미리 선택해 둡니다.{limit, select, known { 플랜에서 Prompt를 최대 {prompts}개까지 추적합니다.} other {}} 더 많은 제안은 Prompts 페이지에서 볼 수 있습니다.",
-      "competitorsIntro": "AI 답변에서 경쟁사가 내 브랜드와 함께 얼마나 자주 등장하는지 추적합니다. 여기에서 경쟁사를 직접 추가할 수도 있습니다.",
+      "competitorsIntro": "AI 답변은 여러 브랜드를 함께 언급하는 경우가 많습니다. 각 경쟁사가 내 브랜드 옆에 또는 대신 얼마나 자주 등장하는지 추적해, 앞서는 곳과 따라잡아야 할 곳을 보여 드립니다.",
+      "topicsIntro": "잠재 고객이 AI에 상담하는 주제를 선택하세요. 다음 단계에서 주제별로 고객이 묻는 질문을 모아 드립니다.",
+      "competitorsFoundEarly": "주제를 고르는 동안 찾았습니다: 내 시장({country})의 경쟁사 {count}곳.",
+      "addCompetitorToContinue": "계속하려면 경쟁사를 추가하세요",
       "noPrompts": "아직 생성된 Prompt가 없습니다.",
       "topicSuggestFailed": "지금은 토픽 추천을 가져올 수 없습니다. 위에서 직접 추가해 주세요.",
       "promptSuggestFailed": "지금은 Prompt 추천을 생성할 수 없습니다. 계속하려면 아래 각 토픽에 직접 추가해 주세요.",
@@ -604,8 +606,8 @@
       "stagesLine": "각 토픽의 Prompt는 구매 전 세 단계를 모두 다룹니다:",
       "removeTopic": "주제 삭제",
       "newPromptPlaceholder": "새 Prompt 입력...",
-      "title": "Prompt 선택",
-      "intro": "추적할 질문을 선택하세요. Ansvisor가 매일 AI 플랫폼에서 이 질문들을 물어봅니다.",
+      "title": "고객은 AI에 무엇을 묻나요?",
+      "intro": "잠재 고객이 구매 전에 AI에 묻는 질문을 선택하세요. Ansvisor가 매일 이 질문을 묻고 내 브랜드가 어디에 나오는지 보여 주므로 가시성, 트래픽, 매출을 키울 수 있습니다.",
       "count": "선택됨: {total, plural, other {#개 Prompt}} 중 {picked}개",
       "continue": "{count, plural, other {Prompt #개}}로 계속하기",
       "topicCount": "선택됨: {total}개 중 {picked}개",
@@ -625,17 +627,6 @@
     "finishFailed": "설정을 완료하지 못했습니다. 다시 시도해 주세요.",
     "planLapsed": "플랜이 더 이상 활성 상태가 아니므로 설정이 일시 중지되었습니다. 결제에서 플랜을 선택한 후 브랜드를 설정하세요.",
     "managePlan": "플랜 관리",
-    "trackingPlan": {
-      "title": "추적 플랜",
-      "subtitle": "단계마다 채워집니다",
-      "promptsOf": "{count}/{cap}",
-      "next": "다음",
-      "upTo": "최대 {cap}개",
-      "ready": "준비 완료",
-      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다.",
-      "platforms": "AI 플랫폼",
-      "answers": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개."
-    },
     "steps": {
       "label": "{total}단계 중 {current}단계",
       "brand": "브랜드",
@@ -644,6 +635,26 @@
       "prompts": "Prompt",
       "competitors": "경쟁사",
       "plan": "플랜"
+    },
+    "setupBar": {
+      "startHere": "여기서 시작",
+      "describeBrand": "브랜드 설명",
+      "optional": "(선택 사항)",
+      "brandNeeded": "계속하려면 브랜드 이름과 웹사이트를 입력하세요",
+      "brandReady": "준비 완료: 다음으로 시장을 선택하세요",
+      "topicsSelected": "{max}개 중 <b>{count}</b>개 주제 선택됨",
+      "topicsSaveFailed": "주제를 저장하지 못했습니다. 다시 시도하세요.",
+      "promptsTicked": "{cap}개 중 <b>{count}</b>개 Prompt 선택됨",
+      "promptsTickedNoCap": "<b>{count}</b>개 Prompt 선택됨",
+      "askedDaily": "{count, plural, other {AI 플랫폼 #곳}}에서 매일 질문",
+      "platformsLabel": "Prompt가 질문되는 곳",
+      "platformsTip": "매일 질문되는 곳: {names}.",
+      "competitorsSelected": "경쟁사 <b>{count}</b>곳 선택됨",
+      "trackingLabel": "추적 시작 시점",
+      "addYourOwn": "직접 추가",
+      "add": "추가",
+      "answersADay": "Prompt {prompts}개 × 플랫폼 {platforms}개: 하루 답변 {answers}개.",
+      "firstAnswers": "완료 후 몇 분 안에 첫 답변이 도착합니다."
     },
     "badge": {
       "trial": "{days}일 무료 체험",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Prompt 추천",
     "topics": "주제",
     "queryFanouts": "쿼리 fan-out",
-    "promptsInsights": "검색량",
     "contentOpportunities": "기회",
     "contentLibrary": "라이브러리",
     "contentPlan": "플랜",
@@ -2924,10 +2934,6 @@
         "sentToContent": "콘텐츠로 전송됨",
         "sentToWebhook": "웹훅으로 전송됨",
         "item": "항목",
-        "volume": "검색량",
-        "volumeType": "검색량 유형",
-        "volumeConfidence": "검색량 신뢰도",
-        "estimatedVolume": "{volume} (예상치, 신뢰도: {confidence})",
         "lostPage": "이탈 페이지",
         "citedInstead": "대신 인용됨",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "최초 감지",
         "lastDetected": "최근 감지",
         "date": "날짜",
-        "event": "이벤트"
+        "event": "이벤트",
+        "demand": "수요",
+        "demandValue": "수요: {level}"
       },
       "drawer": {
         "actionId": "액션 ID",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, other {Prompt #개}}",
           "pages": "{count, plural, other {#개 페이지}}",
           "prompt": "Prompt",
-          "volume": "볼륨",
           "lostOn": "손실 일자",
           "platforms": "플랫폼",
           "lostPage": "손실된 내 페이지",
@@ -3005,7 +3012,8 @@
           "competitors": "경쟁사",
           "topics": "주제",
           "more": "{total}개 중 {shown}개 표시 중",
-          "empty": "이 작업에 대해 기록된 항목이 없습니다."
+          "empty": "이 작업에 대해 기록된 항목이 없습니다.",
+          "demand": "수요"
         },
         "targets": {
           "title": "Prompt 및 페이지",
@@ -3039,8 +3047,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label}의 프롬프트",
-            "inTopic": " ({topic})",
-            "volume": " (월간 예상 AI 검색 수 {volume}회)"
+            "inTopic": " ({topic})"
           },
           "noun": {
             "prompts": "{count, plural, other {개 프롬프트}}",
@@ -3451,8 +3458,7 @@
           "plan": "계획",
           "planNew": "새 콘텐츠 작성: 전송 당시 이 토픽을 추적한 Prompt가 없습니다",
           "planExpand": "다루는 영역 확장: 전송 당시 Prompt가 이 토픽을 추적하고 있었습니다",
-          "demand": "전송 당시 추천된 Prompt",
-          "demandValue": "{count, plural, other {Prompt #개}} · <range></range>"
+          "suggested": "전송 당시 추천된 Prompt"
         },
         "contentDraft": {
           "source": "출처",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "이 주제는 {category} 카테고리에 관한 것으로, 재고가 있는 제품이 {inStock, plural, other {#개}} 있지만 아직 게시된 페이지가 없습니다. 이 주제에 대한 구매 가이드를 작성하면 관련 질문에 답하고 카테고리의 베스트셀러로 연결할 수 있습니다.",
         "categoryReason": "이 주제는 {inStock, plural, other {재고 상품 #개}}가 있는 {page} 페이지가 활성화된 {category} 카테고리에 관한 것입니다. 주제의 질문에 맞춰 페이지를 최적화하세요. 구매 경로를 위해 베스트셀러 상품이 선택되었습니다.",
-        "reason": "{of, plural, other {프롬프트 #개}} 중 {prompts, number}개가 {play, select, comparison {옵션 비교를 요청합니다} best_of {최고의 옵션을 요청합니다} guide {방법이나 문제 해결책을 요청합니다} definition {개념 정의를 요청합니다} other {이를 요청합니다}}. 예상 AI 검색량의 {share, number, percent}를 차지합니다.",
+        "reason": "{of, plural, other {프롬프트 #개}} 중 {prompts, number}개가 {play, select, comparison {옵션 비교를 요청합니다} best_of {최고의 옵션을 요청합니다} guide {방법이나 문제 해결책을 요청합니다} definition {개념 정의를 요청합니다} other {이를 요청합니다}}.",
         "also": "함께 진행하면 좋은 작업",
-        "alsoLine": "{name} · AI 검색량의 {share, number, percent}",
+        "alsoLine": "{name} · {of, plural, other {프롬프트 #개}} 중 {prompts, number}개",
         "alsoGuideLine": "{page} 옆의 {name}: 구매자를 {category} 카테고리로 안내하는 페이지가 아직 없습니다. 해당 페이지와 카테고리의 베스트셀러로 연결하세요."
       },
       "newAction": {
@@ -4364,9 +4370,9 @@
         "goal": "해당 토픽을 선점하거나 격차를 대부분 좁힙니다."
       },
       "topic_opportunity": {
-        "title": "{topic}에서 월 {demand}의 예상 AI 수요 확보하기",
+        "title": "{topic}의 AI 수요 확보하기",
         "titleGeneric": "토픽의 AI 수요 확보하기",
-        "description": "가시성에서 전송됨: 월간 AI 수요가 뒷받침되는 귀하의 토픽 중 하나에 대해 제안된 Prompts입니다.",
+        "description": "가시성에서 전송됨: 귀하의 토픽 중 하나에 대해 제안된 Prompts입니다.",
         "goal": "해당 토픽의 추천 Prompts에 대한 AI 답변에 브랜드를 노출시킵니다."
       },
       "mention_review": {
@@ -11033,9 +11039,9 @@
       "suggested": {
         "heading": "제안 · 아직 추적 안 함",
         "why": "이 페이지인 이유",
-        "demand": "월간 수요",
-        "demandLabel": "월간 수요 정보",
-        "demandInfo": "알려진 경우 Prompt의 예상 월간 검색 수입니다.",
+        "demand": "수요",
+        "demandLabel": "수요 정보",
+        "demandInfo": "이 Prompt의 주제가 여기 있는 다른 제안에 비해 얼마나 검색될 것 같은지 보여줍니다: 높음, 보통 또는 낮음. Prompt를 추적하기 전까지는 대략적인 추정이며, AI 검색 횟수가 아닙니다.",
         "track": "추적",
         "trackLabel": "추적 정보",
         "trackInfo": "추적하면 Prompt가 추적 중인 Prompts에 추가되고 이 페이지에 연결됩니다. 플랜의 Prompt 한도에 포함되며, 플랜이 가득 차면 자리가 나기를 기다립니다.",
@@ -15846,11 +15852,6 @@
       },
       "sourceData": "소스 데이터",
       "relatedPrompt": "관련 Prompt",
-      "estAiVolume": "예상 AI 검색량",
-      "volumeOfQuestion": "{count, plural, other {“{question}” 기준 (#개 Prompt 중 하나)}}",
-      "volumeOfPrompts": "{count, plural, other {해당 질문 기준 (#개 Prompt 중 하나)}}",
-      "volumeHeadTerms": "헤드 텀 기준. 가장 가까운 측정 구문: “{phrase}”, <range></range>",
-      "volumeHeadTermsOnly": "헤드 텀 기준: 질문 자체의 단어는 측정되지 않았습니다.",
       "visibility": "현재 가시성",
       "competitorGap": "경쟁사 격차",
       "intent": "검색 의도",
@@ -17370,7 +17371,6 @@
       "failed": "개요를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도해 주세요.",
       "notMeasured": "측정되지 않음",
       "prompts": "구매 의도 Prompt",
-      "notAnalysed": "미분석({count})",
       "covered": "도달됨(오가닉 또는 유료)",
       "coveredOf": "총 {total}개 Prompt 중 {covered}개",
       "coveredEarned": "총 {total}개 Prompt 중 {covered}개, 오가닉만 해당: 유료는 아직 측정되지 않음",
@@ -17898,70 +17898,14 @@
     "title": "Prompt 검색량",
     "showFullText": "전체 텍스트 보기",
     "description": "AI 플랫폼 전반의 쿼리 검색량과 트렌드를 확인해 보세요.",
-    "similarTopics": {
-      "aiTitle": "예상 AI 검색량",
-      "aiSub": "월간 AI 검색량(Prompt 전체)",
-      "title": "유사 주제",
-      "cardHint": "모든 Prompt에서 가장 많이 검색된 키워드 클러스터",
-      "seeAll": "모두 보기",
-      "keywordIn": "{keyword} (Prompt {count}개에 포함)",
-      "noKeywords": "아직 키워드 데이터가 없습니다",
-      "back": "검색량으로 돌아가기",
-      "description": "분석된 Prompt 전체에서 집계한 키워드 클러스터.",
-      "clustersTitle": "주제 클러스터",
-      "clustersSub": "고유 키워드",
-      "googleTitle": "Google 검색량",
-      "googleSub": "월간 검색 수(Prompt 전체)",
-      "allTitle": "모든 유사 주제",
-      "search": "주제 검색...",
-      "googleColumn": "Google 검색량",
-      "topPrompt": "상위 Prompt",
-      "empty": "유사 주제를 찾을 수 없습니다."
-    },
     "volumesFailed": {
       "title": "검색량 데이터를 불러오지 못했습니다.",
       "retry": "다시 시도"
     },
     "volumeInsights": {
-      "totalTitle": "총 예상 AI 검색량",
-      "detailTitle": "월간 AI 검색 횟수",
-      "totalSub": "Google 검색 {google}건 기준",
-      "averageTitle": "평균 AI 검색량",
-      "averageSub": "Prompt당",
-      "chartCaption": "모든 주제 클러스터의 총 예상 AI 응답 쿼리 수(Google 검색량 × {rate} AI 도입률)를 응답 엔진 점유율(Google AI Overviews, Google AI Mode, 독립형 챗봇)별로 분류한 수치입니다.",
-      "googleColumn": "Google 검색량(주요 검색어)",
-      "googleTip": "DataForSEO 기준 해당 Prompt와 관련된 주요 검색어의 월간 Google 검색량으로, 검색 데이터가 있는 검색어들의 중앙값입니다. 입력된 문장 그대로의 검색량이 아닙니다. 긴 질문은 작성된 형태 그대로 검색되는 경우가 훨씬 적습니다.",
-      "aiColumn": "예상 AI 검색량",
-      "aiTip": "예상 월간 AI 검색량 범위: 관련 키워드의 Google 검색량 × AI 도입률. 신뢰도가 낮으면 회색으로 표시됩니다.",
-      "footnote": "* 예상 AI 검색량은 추정치이며 범위로 표시됩니다: Prompt 관련 키워드의 Google 검색량 중앙값 × AI 도입률. 범위 위에 마우스를 올리면 출처, 신뢰도, 기준 날짜를 확인할 수 있습니다. 기획용 참고 자료이며 실제 측정된 수가 아닙니다.",
-      "opportunityVolumeTip": "예상 월간 AI 검색량(높은 순). 신뢰도가 낮은 추정치는 단독으로 표시되지 않습니다.",
-      "opportunityLevelTip": "예상 AI 검색량에 따른 기회 수준: 높음 = 월 {high}건 이상, 보통 = 월 {min}–{high}건. 신뢰도가 낮은 추정치에는 자체 등급이 부여되지 않습니다.",
       "analyzing": "분석 중...",
-      "analyzingProgress": "분석 중 {done}/{total}...",
-      "cellAnalyzingHint": "분석이 이 Prompt에 도달하면 검색량과 경쟁도가 표시됩니다.",
-      "analysesLeft": "분석 {remaining}/{limit}회 남음",
-      "refreshing": "새로 고치는 중...",
-      "refresh": "검색량 새로 고침",
-      "reanalyze": "키워드 다시 분석",
-      "analyzeNew": "새 Prompt 분석",
-      "emptyTitle": "아직 검색량 데이터가 없습니다",
-      "emptyHint": "\"검색량 분석\"을 클릭하면 Prompt의 검색량 데이터를 가져옵니다.",
-      "emptyNoPrompts": "먼저 브랜드에 Prompt를 추가한 뒤 검색량을 분석하세요.",
-      "analyze": "검색량 분석",
-      "limitReached": "월간 분석 한도에 도달했습니다. 구독이 갱신되면 초기화됩니다.",
-      "analysesRemaining": "이번 달 분석 {remaining}/{limit}회 남음",
-      "analyzedTitle": "분석된 Prompt",
-      "analyzedSub": "키워드 {count}개 기준",
-      "adoptionTitle": "AI 도입률",
-      "adoptionSub": "Google 검색량 대비",
-      "intent": "의도",
-      "intentTip": "AI 분석으로 감지한 검색 의도입니다. 의도에 따라 사용자가 질문을 표현하는 방식이 다릅니다.",
-      "intentTipShort": "감지된 검색 의도.",
-      "opportunitySub": "예상 AI 검색 수요가 가장 높은 Prompt",
-      "tabOpportunity": "큰 기회",
-      "opportunity": "기회",
-      "levelHigh": "높음",
-      "levelMedium": "중간"
+      "cellAnalyzingHint": "분석이 이 Prompt에 도달하면 수요와 경쟁도가 표시됩니다.",
+      "intent": "의도"
     },
     "totalVolume": "총 검색량",
     "trending": "트렌딩",
@@ -18269,8 +18213,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "쿼리 fan-out",
-        "fanouts": "Fan-out",
-        "volumes": "검색량"
+        "fanouts": "Fan-out"
       },
       "addPrompt": "Prompt 추가",
       "moreActions": "추가 작업",
@@ -18286,16 +18229,6 @@
       "location": {
         "label": "위치",
         "all": "모든 위치"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, other {#개 Prompt의 검색량 및 경쟁 지수 누락}}",
-        "hint": "검색량 분석을 실행하여 검색량 및 경쟁 지수를 채우세요.",
-        "limitHint": "분석하기 전까지 검색량 및 경쟁 지수가 비어 있습니다. 월간 검색량 분석 한도에 도달했습니다. 더 많이 분석하려면 플랜을 업그레이드하세요.",
-        "analyze": "분석",
-        "analyzeLabel": "검색량 및 경쟁 지수 분석",
-        "analyzing": "분석 중…",
-        "analyzingProgress": "{done}/{total}개 분석 중…",
-        "limitReached": "월간 한도 도달"
       }
     },
     "info": {
@@ -18574,7 +18507,7 @@
         "mentions": "언급",
         "citations": "인용",
         "positions": "순위",
-        "volume": "검색량",
+        "volume": "수요",
         "competition": "경쟁",
         "runs": "실행 수",
         "added": "추가됨",
@@ -18613,7 +18546,7 @@
         "mentions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 빈도입니다.",
         "citations": "{range} 동안 AI 답변에서 내 페이지가 인용된 빈도입니다.",
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
-        "volume": "이 프롬프트의 월간 예상 AI 검색량 범위입니다. 신뢰도가 낮으면 회색으로 표시되며, 다른 항목 뒤에 정렬됩니다.",
+        "volume": "수요는 이 Prompt의 주제가 다른 Prompt에 비해 얼마나 검색되는지 보여줍니다. Search Console 검색어와 Google Trends가 있으면 이를, 없으면 관련 키워드의 Google 검색량을 기준으로 합니다. AI 검색 횟수가 아닙니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
         "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
         "added": "이 프롬프트가 추가된 시점입니다.",
@@ -18629,7 +18562,8 @@
       "runsCell": {
         "even": "플랫폼 {platforms}개 × {times}회 = {runs}",
         "uneven": "플랫폼 {platforms}개에서 답변 {runs}개"
-      }
+      },
+      "demandNone": "데이터 부족"
     },
     "locations": {
       "view": "보기",
@@ -19124,17 +19058,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "분석할 활성 Prompt가 없습니다. 먼저 브랜드에 Prompt를 추가하세요.",
-        "startFailed": "볼륨 분석을 시작하지 못했습니다. 다시 시도하세요.",
-        "refreshFailed": "볼륨을 새로 고치지 못했습니다. 다시 시도하세요.",
-        "quotaExceeded": "월간 볼륨 분석 한도에 도달했습니다. 더 사용하려면 요금제를 업그레이드하세요.",
-        "notInPlan": "볼륨 분석은 현재 요금제에 포함되어 있지 않습니다.",
-        "allHaveData": "모든 활성 Prompt에 이미 볼륨 데이터가 있습니다.",
-        "analyzing": "{count, plural, other {Prompt #개 분석 중}}. 백그라운드에서 계속 실행됩니다.",
-        "alreadyRunning": "이 브랜드의 볼륨 분석이 이미 실행 중입니다.",
-        "finished": "볼륨 분석이 완료되었습니다.",
-        "stillRunning": "백그라운드에서 계속 분석 중입니다. 나머지는 나중에 이 페이지를 다시 여세요.",
-        "refreshed": "{count, plural, other {Prompt #개의 볼륨을 새로 고쳤습니다}}"
+        "finished": "볼륨 분석이 완료되었습니다."
       },
       "suggest": {
         "writing": "콘텐츠 제안 작성 중…",
@@ -19210,7 +19134,7 @@
     },
     "page": {
       "loadFailed": "Prompt 데이터를 불러오지 못했습니다",
-      "volumesUnavailable": "검색량 데이터를 일시적으로 사용할 수 없어 Prompt만 표시합니다.",
+      "volumesUnavailable": "수요 수준을 일시적으로 사용할 수 없어 Prompt만 표시합니다.",
       "selectBrand": "브랜드를 선택하면 Prompt를 볼 수 있습니다."
     },
     "intent": {
@@ -19282,7 +19206,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "브랜드, 추적 중인 Prompt, AI 답변에 나오는 경쟁사.",
-        "dataforseo": "각 제안의 검색량과 경쟁도.",
+        "dataforseo": "각 제안 키워드의 Google 검색과 경쟁도.",
         "gsc": "사이트로 유입되는 검색에서도 주제와 Prompt를 제안합니다.",
         "ga": "사이트에서 방문하는 페이지에서도 주제와 Prompt를 제안합니다.",
         "catalog": "주제가 없는 카테고리에서 주제를, 베스트셀러에서 구매 질문을 제안합니다."
@@ -19319,43 +19243,6 @@
       "estQueries": "예상 쿼리:",
       "share": "점유율:"
     }
-  },
-  "volumeEstimate": {
-    "title": "AI 검색량 추정 방식",
-    "method": "이 Prompt 관련 키워드의 월간 Google 검색량 중앙값 × 현재 AI 답변이 제공되는 Google 검색 비율({rate}%).",
-    "methodTotal": "{count, plural, other {Prompt #개의 추정치}} 합계입니다. 각 추정치는 관련 키워드의 월간 Google 검색량 중앙값 × 현재 AI 답변이 제공되는 Google 검색 비율({rate}%)입니다.",
-    "methodKeyword": "이 키워드의 월간 Google 검색량 × 현재 AI 답변이 제공되는 Google 검색 비율({rate}%). Google 검색량은 측정된 값이며, AI 비율은 추정치이므로 오차 범위는 ±25%입니다.",
-    "methodGuess": "아직 추적하지 않은 Prompt에 대한 AI의 추정치로, 추적 중인 Prompt들의 추정치에 맞춰 조정되었습니다. 키워드의 Google 검색량을 기반으로 추정치를 얻으려면 이 Prompt를 추적하세요.",
-    "methodSnapshot": "이 기회가 생성되었을 당시 질문의 추정치입니다. 현재 추정치를 읽어올 수 없어 최신 정보가 아닐 수 있습니다.",
-    "methodGuessTotal": "아직 추적하지 않은 추천 Prompt들에 대한 AI 추정치의 합계로, 각각 추적 중인 Prompt들의 추정치에 맞춰 조정되었습니다. 키워드의 Google 검색량을 기반으로 한 추정치를 얻으려면 해당 항목들을 추적하세요.",
-    "methodAverage": "{count, plural, other {#개 Prompt의 추정치}} 평균입니다. 각 값은 관련 키워드의 월간 Google 검색량 중앙값에 현재 AI 답변이 제공되는 Google 검색 비율({rate}%)을 곱한 값입니다.",
-    "keywords": "관련 키워드 {keywords}개 중 {measured}개에 Google 검색 데이터가 있습니다.",
-    "noKeywords": "관련 키워드 중 아직 Google 검색 데이터가 있는 키워드가 없습니다.",
-    "rangeSpread": "범위는 중간 50%의 AI 점유율을 반영하며, 추정치의 0.5배에서 2배 사이입니다.",
-    "rangeOne": "기준이 하나뿐이므로 범위는 추정치의 0.5배에서 2배 사이입니다.",
-    "mix": "Prompt별 신뢰도: 높음 {high}개, 보통 {medium}개, 낮음 {low}개.",
-    "sources": "출처: DataForSEO의 Google 검색량({month}) 및 AI 답변 점유율 {rate}%.",
-    "sourcesSnapshot": "출처: 기회 생성 시 유지된 해당 질문의 추정치입니다.",
-    "sourcesGuess": "출처: 추적 중인 Prompt들의 추정치를 기반으로 한 Ansvisor의 AI입니다.",
-    "sourcesUndated": "출처: DataForSEO의 Google 검색량 및 AI 답변 점유율 {rate}%.",
-    "confidence": "신뢰도: {level} · 업데이트: {date}",
-    "confidenceSuggested": "신뢰도: {level} · 제안: {date}",
-    "confidenceUndated": "신뢰도: {level}",
-    "stale": "가져온 지 6개월이 넘어 신뢰도가 한 단계 낮아졌습니다. 최신 추정치를 보려면 검색량을 새로고침하세요.",
-    "lowNote": "낮은 신뢰도: 회색으로 표시되며 단독으로 순위를 매기는 데 사용되지 않습니다.",
-    "lowNoteSnapshot": "낮은 신뢰도: 이전 추정치이며 회색으로 표시됩니다.",
-    "lowNoteGuess": "낮은 신뢰도: AI의 예측값이며 회색으로 표시됩니다.",
-    "measuredNote": "가시성이나 Search Console 클릭수와 같은 측정된 수치에는 이 배지가 표시되지 않습니다.",
-    "level": {
-      "high": "높음",
-      "medium": "보통",
-      "low": "낮음"
-    },
-    "badge": "추정치",
-    "badgeLow": "추정치 · 낮은 신뢰도",
-    "badgeLabel": "추정치, {level} 신뢰도: 산출 방식",
-    "label": "월간 {range}(추정), 신뢰도: {level}",
-    "perMonth": "/월"
   },
   "promptDemand": {
     "title": "수요 · 실제로 검색되는 질문인가요?",
@@ -19432,8 +19319,7 @@
     },
     "paid": {
       "pending": "조회 중입니다. 하루 내에 준비됩니다.",
-      "noVolume": "먼저 검색량을 분석하세요. 검색량 분석에서 발견된 키워드에 대해 트렌드, 다른 사용자가 함께 찾은 검색어 및 YouTube를 조회합니다.",
-      "noVolumeLink": "Prompts · 검색량 열기",
+      "noVolume": "매일 밤 실행되는 키워드 분석을 기다리는 중입니다. 분석이 끝나면 발견된 키워드에 대해 트렌드, 다른 사용자가 함께 찾은 검색어 및 YouTube를 조회합니다.",
       "noKeyword": "조회할 데이터가 없습니다: 이 Prompt의 키워드에 대해 Google 검색 결과가 없습니다.",
       "off": "아직 조회되지 않았습니다. 주간 조회가 아직 켜지지 않았습니다.",
       "notRead": "아직 조회되지 않았습니다. 약 주 1회 조회됩니다."
@@ -23563,7 +23449,7 @@
       "continue": "계속",
       "back": "뒤로",
       "step3": {
-        "title": "모니터링할 주제 선택",
+        "title": "고객이 AI에 묻는 주제를 찾아보세요",
         "selectUpTo": "최대 10개 주제 선택",
         "suggestError": "지금은 추천 주제를 불러올 수 없습니다. 위에서 직접 추가해 주세요.",
         "customPlaceholder": "맞춤 주제 추가...",
@@ -23589,8 +23475,8 @@
         "saving": "Prompt 저장 중..."
       },
       "step5": {
-        "title": "경쟁사 추가",
-        "subtitle": "AI 응답에서 귀사의 브랜드와 함께 경쟁사가 얼마나 자주 언급되는지 추적합니다.",
+        "title": "AI 답변에서 누구를 이기고 싶으신가요?",
+        "subtitle": "AI 답변은 여러 브랜드를 함께 언급하는 경우가 많습니다. 각 경쟁사가 내 브랜드 옆에 또는 대신 얼마나 자주 등장하는지 추적해, 앞서는 곳과 따라잡아야 할 곳을 보여 드립니다.",
         "manualPrompt": "경쟁사를 알고 계신가요? 여기에 추가해 주세요.",
         "namePlaceholder": "회사 이름",
         "domainPlaceholder": "domain.com",
@@ -24903,18 +24789,18 @@
       "prompts_added": "새 Prompts {value}/{target}개"
     },
     "reasons": {
-      "shelf": "Prompts 뒤에 있는 AI 검색의 {share}%는 무엇을 살지 고르는 사람들입니다.",
-      "category": "Prompts 뒤에 있는 AI 검색의 {share}%는 구매 전에 알아보는 사람들입니다.",
-      "rival": "Prompts 뒤에 있는 AI 검색의 {share}%는 브랜드를 비교합니다.",
-      "compare": "Prompts 뒤에 있는 AI 검색의 {share}%는 도구를 비교하거나 대안을 찾습니다.",
-      "lists": "Prompts 뒤에 있는 AI 검색의 {share}%는 최고의 옵션을 묻습니다.",
-      "demand": "Prompts 뒤에 있는 AI 검색의 {share}%는 알아보는 사람들입니다. 방문을 수요로 바꿀 수 있습니다.",
-      "recommend": "Prompts 뒤에 있는 AI 검색의 {share}%는 누구를 고를지 묻습니다.",
-      "trust": "Prompts 뒤에 있는 AI 검색의 {share}%는 리뷰를 찾습니다.",
-      "consumer_rival": "Prompts 뒤에 있는 AI 검색의 {share}%는 브랜드를 비교합니다.",
-      "best": "Prompts 뒤에 있는 AI 검색의 {share}%는 최고의 앱을 묻습니다.",
-      "features": "Prompts 뒤에 있는 AI 검색의 {share}%는 어떻게 작동하는지 묻습니다.",
-      "alt": "Prompts 뒤에 있는 AI 검색의 {share}%는 앱을 비교하거나 대안을 찾습니다.",
+      "shelf": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 무엇을 살지 고르는 사람들입니다.",
+      "category": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 구매 전에 알아보는 사람들입니다.",
+      "rival": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 브랜드를 비교합니다.",
+      "compare": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 도구를 비교하거나 대안을 찾습니다.",
+      "lists": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 최고의 옵션을 묻습니다.",
+      "demand": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 알아보는 사람들입니다. 방문을 수요로 바꿀 수 있습니다.",
+      "recommend": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 누구를 고를지 묻습니다.",
+      "trust": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 리뷰를 찾습니다.",
+      "consumer_rival": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 브랜드를 비교합니다.",
+      "best": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 최고의 앱을 묻습니다.",
+      "features": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 어떻게 작동하는지 묻습니다.",
+      "alt": "Prompts 뒤에 있는 검색 중 가장 큰 비중은 앱을 비교하거나 대안을 찾습니다.",
       "default": "시작하기 좋은 추천입니다. Prompts의 검색 데이터가 모이면 그 데이터를 바탕으로 추천해 드립니다."
     },
     "page": {

@@ -365,7 +365,6 @@
       "improvePrompt": "Bir prompt'u iyileştirmek bir plan gerektirir",
       "changeLocations": "Konumları değiştirmek bir plan gerektirir",
       "setWorkStatus": "Çalışma durumu ayarlamak bir plan gerektirir",
-      "refreshVolumes": "Hacimleri yenilemek bir plan gerektirir",
       "suggestPrompts": "Prompt önermek bir plan gerektirir",
       "dismissSuggestions": "Önerileri yok saymak bir plan gerektirir",
       "suggestContent": "İçerik önermek bir plan gerektirir",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "Markanızı ayarlayın",
-      "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için ilk markanızı ekleyin.",
+      "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için markanızı aşağıya yazın.",
       "descriptionPlaceholder": "Kısa bir açıklama daha iyi öneriler üretmemize yardımcı olur.",
       "customTopicPlaceholder": "Özel konu ekle...",
       "marketTitle": "Hedef pazarınızı seçin",
@@ -566,7 +565,10 @@
       "tip2Body": "Önerilen konular işaretli gelir: tutun, uymayanların işaretini kaldırın ya da kendi konunuzu ekleyin. Konuları sonra Prompts sayfasında değiştirebilirsiniz.",
       "tip3Title": "Sonra Prompt önerileri gelir",
       "tip3Body": "Sonraki adımda Ansvisor her konu için beş Prompt önerir ve bazılarını sizin için işaretler.{limit, select, known { Planınız en fazla {prompts} Prompt takip eder.} other {}} Daha fazla öneri Prompts sayfasında sizi bekler.",
-      "competitorsIntro": "Rakiplerin yapay zekâ cevaplarında markanızla birlikte ne sıklıkla geçtiğini takip edeceğiz. Rakiplerinizi buraya kendiniz de ekleyebilirsiniz.",
+      "competitorsIntro": "AI cevapları çoğu zaman birkaç markayı birlikte önerir. Her rakibin yanınızda ya da yerinize ne sıklıkla geçtiğini takip ederiz; nerede önde olduğunuzu, nerede yetişmeniz gerektiğini görürsünüz.",
+      "topicsIntro": "Potansiyel müşterilerinizin AI'a danıştığı konuları seçin. Sonraki adımda her konunun altında sordukları soruları toplayacağız.",
+      "competitorsFoundEarly": "Konularınızı seçerken bulundu: pazarınızda {count, plural, other {# rakip}} ({country}).",
+      "addCompetitorToContinue": "Devam etmek için bir rakip ekleyin",
       "noPrompts": "Henüz Prompt oluşturulmadı.",
       "topicSuggestFailed": "Şu anda konu önerileri alınamadı — yukarıdan kendinizinkileri ekleyin.",
       "promptSuggestFailed": "Şu anda Prompt önerileri oluşturulamadı — devam etmek için aşağıdaki her konuya kendinizinkileri ekleyin.",
@@ -604,8 +606,8 @@
       "stagesLine": "Her konunun promptları, insanların satın almadan önceki üç adımını kapsar:",
       "removeTopic": "Konuyu kaldır",
       "newPromptPlaceholder": "Yeni prompt girin...",
-      "title": "Prompt'larınızı seçin",
-      "intro": "Takip etmek istediğiniz soruları işaretleyin. Ansvisor bu soruları her gün AI platformlarında sorar.",
+      "title": "Müşterileriniz AI'a ne soruyor?",
+      "intro": "Potansiyel müşterilerinizin satın almadan önce AI'a sorduğu soruları işaretleyin. Ansvisor bunları her gün sorar ve nerede göründüğünüzü gösterir; böylece görünürlüğünüzü, trafiğinizi ve gelirinizi büyütebilirsiniz.",
       "count": "{picked} / {total, plural, one {# prompt} other {# prompt}} işaretlendi",
       "continue": "{count, plural, one {# prompt} other {# prompt}} ile devam et",
       "topicCount": "{picked} / {total} işaretlendi",
@@ -625,17 +627,6 @@
     "finishFailed": "Kurulum tamamlanamadı. Lütfen tekrar deneyin.",
     "planLapsed": "Planınız artık aktif değil, bu nedenle kurulum duraklatıldı. Faturalandırma bölümünden bir plan seçin, ardından markanızı kurun.",
     "managePlan": "Planınızı yönetin",
-    "trackingPlan": {
-      "title": "Takip planınız",
-      "subtitle": "Adım adım oluşuyor",
-      "promptsOf": "{count}/{cap}",
-      "next": "Sıradaki",
-      "upTo": "en fazla {cap}",
-      "ready": "Hazır",
-      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir.",
-      "platforms": "AI platformları",
-      "answers": "{prompts} Prompt × {platforms} platform: günde {answers} cevap."
-    },
     "steps": {
       "label": "Adım {current}/{total}",
       "brand": "Marka",
@@ -644,6 +635,26 @@
       "prompts": "Prompt'lar",
       "competitors": "Rakipler",
       "plan": "Plan"
+    },
+    "setupBar": {
+      "startHere": "Buradan başlayın",
+      "describeBrand": "Markanızı anlatın",
+      "optional": "(isteğe bağlı)",
+      "brandNeeded": "Devam etmek için marka adını ve web sitesini girin",
+      "brandReady": "Hazır: sırada pazarınızı seçmek var",
+      "topicsSelected": "{max} konudan <b>{count}</b> tanesi seçili",
+      "topicsSaveFailed": "Konularınız kaydedilemedi. Lütfen tekrar deneyin.",
+      "promptsTicked": "{cap} prompttan <b>{count}</b> tanesi işaretli",
+      "promptsTickedNoCap": "<b>{count}</b> prompt işaretli",
+      "askedDaily": "her gün {count, plural, one {# AI platformunda} other {# AI platformunda}} soruluyor",
+      "platformsLabel": "Promptlarınızın sorulduğu yerler",
+      "platformsTip": "Her gün şu platformlarda soruluyor: {names}.",
+      "competitorsSelected": "<b>{count}</b> rakip seçili",
+      "trackingLabel": "Takip ne zaman başlar",
+      "addYourOwn": "Kendi rakiplerinizi ekleyin",
+      "add": "Ekle",
+      "answersADay": "{prompts} Prompt × {platforms} platform: günde {answers} cevap.",
+      "firstAnswers": "İlk cevaplar, bitirdikten birkaç dakika sonra gelir."
     },
     "badge": {
       "trial": "{days} günlük ücretsiz deneme",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Prompt Önerileri",
     "topics": "Konular",
     "queryFanouts": "Sorgu Fan-out'ları",
-    "promptsInsights": "Hacimler",
     "contentOpportunities": "Fırsatlar",
     "contentLibrary": "Kütüphane",
     "contentPlan": "Plan",
@@ -2924,10 +2934,6 @@
         "sentToContent": "İçerik'e gönderildi",
         "sentToWebhook": "Webhook'a gönderildi",
         "item": "Öğe",
-        "volume": "Hacim",
-        "volumeType": "Hacim türü",
-        "volumeConfidence": "Hacim güvenilirliği",
-        "estimatedVolume": "{volume} (tahmin, {confidence} güvenilirlik)",
         "lostPage": "Kaybedilen sayfa",
         "citedInstead": "Bunun yerine atıf yapılan",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "İlk tespit edilme",
         "lastDetected": "Son tespit edilme",
         "date": "Tarih",
-        "event": "Olay"
+        "event": "Olay",
+        "demand": "Talep",
+        "demandValue": "Talep: {level}"
       },
       "drawer": {
         "actionId": "Aksiyon Kimliği",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, one {# prompt} other {# prompt}}",
           "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
           "prompt": "Prompt",
-          "volume": "Hacim",
           "lostOn": "Kaybedildiği tarih",
           "platforms": "Platformlar",
           "lostPage": "Kaybedilen sayfanız",
@@ -3005,7 +3012,8 @@
           "competitors": "Rakipler",
           "topics": "Konular",
           "more": "{total} değerden {shown} kadarı gösteriliyor",
-          "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi."
+          "empty": "Bu aksiyon için listelenecek hiçbir şey kaydedilmedi.",
+          "demand": "Talep"
         },
         "targets": {
           "title": "Promptlar ve sayfalar",
@@ -3039,8 +3047,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "{label} konusundaki promptlar",
-            "inTopic": " {topic} içinde",
-            "volume": " (ayda tahmini {volume} AI araması)"
+            "inTopic": " {topic} içinde"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompt}}",
@@ -3451,8 +3458,7 @@
           "plan": "Plan",
           "planNew": "Yeni İçerik yazın: Gönderildiğinde prompt'larınızdan hiçbiri bu konuyu takip etmiyordu",
           "planExpand": "Kapsayanı genişletin: Gönderildiğinde prompt'larınız bu konuyu takip ediyordu",
-          "demand": "Gönderildiğinde önerilen prompt'lar",
-          "demandValue": "{count, plural, one {# prompt} other {# prompt}} · <range></range>"
+          "suggested": "Gönderildiğinde önerilen prompt'lar"
         },
         "contentDraft": {
           "source": "Kaynak",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "Bu konu, stokta {inStock, plural, one {# ürün} other {# ürün}} bulunan ve henüz yayında bir sayfası olmayan {category} kategorinizle ilgilidir. Konuya ilişkin bir satın alma rehberi, soruları yanıtlar ve kategorinin en çok satanlarına bağlantı verir.",
         "categoryReason": "Bu konu, {inStock, plural, one {# ürün} other {# ürün}} stoğuyla {page} sayfası yayında olan {category} kategorinizle ilgilidir. Sayfayı konunun soruları için optimize edin; en çok satan ürünleri alışveriş akışı için belirlendi.",
-        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}: Tahmini AI aramalarının {share, number, percent} kadarı.",
+        "reason": "{of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi {play, select, comparison {seçenekleri karşılaştırmayı istiyor} best_of {en iyi seçenekleri istiyor} guide {bir şeyin nasıl yapılacağını veya bir sorunun nasıl çözüleceğini soruyor} definition {bir şeyin ne olduğunu soruyor} other {bunu soruyor}}.",
         "also": "Burada yapmaya değer diğer işlemler",
-        "alsoLine": "{name} · AI aramalarının {share, number, percent} kadarı",
+        "alsoLine": "{name} · {of, plural, one {# Prompt} other {# Prompt}} arasından {prompts, number} tanesi",
         "alsoGuideLine": "{page} yanındaki {name}: Henüz hiçbir sayfanız alışveriş yapanları {category} kategorinize yönlendirmiyor. Bu sayfaya ve kategorinin en çok satanlarına bağlantı verin."
       },
       "newAction": {
@@ -4381,9 +4387,9 @@
         "goal": "Konuda liderliği alın veya farkın büyük kısmını kapatın."
       },
       "topic_opportunity": {
-        "title": "{topic} konusunda aylık tahmini {demand} AI talebini yakalayın",
+        "title": "{topic} konusundaki AI talebini yakalayın",
         "titleGeneric": "Bir konudaki AI talebini yakalayın",
-        "description": "Görünürlük üzerinden gönderildi: Konularınızdan biri için önerilen Prompt'lar ve arkalarındaki aylık AI talebi.",
+        "description": "Görünürlük üzerinden gönderildi: Konularınızdan biri için önerilen Prompt'lar.",
         "goal": "Markanın, konunun önerilen Prompt'ları için verilen AI yanıtlarında yer almasını sağlayın."
       },
       "mention_review": {
@@ -11050,9 +11056,9 @@
       "suggested": {
         "heading": "Önerilen · henüz takip edilmiyor",
         "why": "Neden bu sayfa",
-        "demand": "Aylık talep",
-        "demandLabel": "Aylık talep hakkında",
-        "demandInfo": "Biliniyorsa, Prompt'un tahmini aylık arama sayısı.",
+        "demand": "Talep",
+        "demandLabel": "Talep hakkında",
+        "demandInfo": "Bu Prompt'un konusunun buradaki diğer önerilere göre ne kadar arandığı: Yüksek, Orta veya Düşük. Prompt'u takip edene kadar kaba bir tahmindir ve yapay zekâ aramalarının sayısı değildir.",
         "track": "Takip et",
         "trackLabel": "Takip et hakkında",
         "trackInfo": "Takip et, Prompt'u takip ettiğiniz Prompt'lara ekler ve bu sayfaya bağlar. Planınızın Prompt sınırından sayılır; plan doluysa bir yer açılmasını bekler.",
@@ -15866,11 +15872,6 @@
       },
       "sourceData": "Kaynak Verileri",
       "relatedPrompt": "İlgili Prompt",
-      "estAiVolume": "Tahmini AI Hacmi",
-      "volumeOfQuestion": "{count, plural, one {“{question}” için} other {“{question}” için (# prompttan biri)}}",
-      "volumeOfPrompts": "{count, plural, one {Kendi promptu için} other {Kendi sorusu için (# prompttan biri)}}",
-      "volumeHeadTerms": "Ana terimlerden. Ölçülen en yakın ifade: “{phrase}”, <range></range>",
-      "volumeHeadTermsOnly": "Ana terimlerden: Sorunun kendi kelimeleri ölçülmedi.",
       "visibility": "Mevcut Görünürlük",
       "competitorGap": "Rakip Açığı",
       "intent": "Arama Niyeti",
@@ -17390,7 +17391,6 @@
       "failed": "Genel Bakış okunamadı. Tekrar denemek için sayfayı yeniden yükleyin.",
       "notMeasured": "Ölçülmedi",
       "prompts": "Satın alma amaçlı promptlar",
-      "notAnalysed": "Analiz edilmedi ({count})",
       "covered": "Kapsanan (organik veya ücretli)",
       "coveredOf": "{total} promptun {covered} tanesi",
       "coveredEarned": "{total} promptun {covered} tanesi, yalnızca organik: Ücretli henüz ölçülmüyor",
@@ -17918,70 +17918,14 @@
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
-    "similarTopics": {
-      "aiTitle": "Tahmini AI Hacmi",
-      "aiSub": "Promptlar genelinde aylık AI aramaları",
-      "title": "Benzer konular",
-      "cardHint": "En çok aranan anahtar kelime kümeleri (tüm Prompt'larda)",
-      "seeAll": "Tümünü gör",
-      "keywordIn": "{keyword} ({count} Prompt'ta)",
-      "noKeywords": "Henüz anahtar kelime verisi yok",
-      "back": "Hacimlere dön",
-      "description": "Analiz edilen Prompt'lar genelinde toplanmış anahtar kelime kümeleri.",
-      "clustersTitle": "Konu kümeleri",
-      "clustersSub": "benzersiz anahtar kelime",
-      "googleTitle": "Google hacmi",
-      "googleSub": "Prompt'lar genelinde aylık arama",
-      "allTitle": "Tüm benzer konular",
-      "search": "Konu ara...",
-      "googleColumn": "Google hacmi",
-      "topPrompt": "En iyi Prompt",
-      "empty": "Benzer konu bulunamadı."
-    },
     "volumesFailed": {
       "title": "Hacim verileri yüklenemedi.",
       "retry": "Tekrar Dene"
     },
     "volumeInsights": {
-      "totalTitle": "Toplam Tahmini AI Hacmi",
-      "detailTitle": "Aylık AI aramaları",
-      "totalSub": "{google} Google aramasından",
-      "averageTitle": "Ort. AI Hacmi",
-      "averageSub": "Prompt başına",
-      "chartCaption": "Tüm konu kümeleri genelinde tahmini toplam AI yanıtlı sorgular (Google hacmi × {rate} AI benimseme oranı); yanıt motoru payına göre dağıtılmıştır: Google AI Overviews, Google AI Mode ve bağımsız sohbet botları.",
-      "googleColumn": "Google Hacmi (ana terimler)",
-      "googleTip": "DataForSEO'dan alınan, prompt ile ilgili ana terimlerin aylık Google aramaları: arama verisi olanların medyanı. Kendi kelimeleri değil: uzun bir soru yazıldığı haliyle çok daha az aranır.",
-      "aiColumn": "Tahmini AI Hacmi",
-      "aiTip": "Bir aralık olarak tahmini aylık AI aramaları: ilgili anahtar kelimelerin Google aramaları × AI benimseme oranı. Güvenilirlik düşük olduğunda gri renkte gösterilir.",
-      "footnote": "* Tahmini AI Hacmi bir tahmindir ve bir aralık olarak gösterilir: prompt ile ilgili anahtar kelimelerin medyan Google aramaları × AI benimseme oranı. Kaynakları, güvenilirliği ve tarihi görmek için aralığın üzerine gelin. Ölçülen bir sayı değil, planlama amaçlıdır.",
-      "opportunityVolumeTip": "En yüksekten başlayarak tahmini aylık AI aramaları. Düşük güvenilirlikli tahminler tek başlarına listelenmez.",
-      "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz.",
       "analyzing": "Analiz ediliyor...",
-      "analyzingProgress": "Analiz ediliyor {done}/{total}...",
-      "cellAnalyzingHint": "Hacim ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
-      "analysesLeft": "{remaining}/{limit} analiz kaldı",
-      "refreshing": "Yenileniyor...",
-      "refresh": "Hacimleri yenile",
-      "reanalyze": "Anahtar kelimeleri yeniden analiz et",
-      "analyzeNew": "Yeni Prompt'ları analiz et",
-      "emptyTitle": "Henüz hacim verisi yok",
-      "emptyHint": "Prompt'larınızın arama hacmi verisini almak için \"Hacimleri analiz et\"e tıklayın.",
-      "emptyNoPrompts": "Önce markanıza Prompt ekleyin, sonra hacimlerini analiz edin.",
-      "analyze": "Hacimleri analiz et",
-      "limitReached": "Aylık analiz limitine ulaşıldı. Aboneliğiniz yenilendiğinde sıfırlanır.",
-      "analysesRemaining": "Bu ay {remaining}/{limit} analiz kaldı",
-      "analyzedTitle": "Analiz edilen Prompt'lar",
-      "analyzedSub": "{count} anahtar kelime genelinde",
-      "adoptionTitle": "AI benimseme oranı",
-      "adoptionSub": "Google arama hacminin",
-      "intent": "Niyet",
-      "intentTip": "AI analizinin tespit ettiği arama niyeti. Farklı niyetler, kullanıcıların sorgularını nasıl kurduğunu gösterir.",
-      "intentTipShort": "Tespit edilen arama niyeti.",
-      "opportunitySub": "Tahmini AI arama talebi en yüksek Prompt'lar",
-      "tabOpportunity": "Yüksek fırsat",
-      "opportunity": "Fırsat",
-      "levelHigh": "Yüksek",
-      "levelMedium": "Orta"
+      "cellAnalyzingHint": "Talep ve rekabet, analiz bu Prompt'a ulaştığında dolar.",
+      "intent": "Niyet"
     },
     "totalVolume": "Toplam Hacim",
     "trending": "Trend Olanlar",
@@ -18289,8 +18233,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",
-        "fanouts": "Fan-out'lar",
-        "volumes": "Hacimler"
+        "fanouts": "Fan-out'lar"
       },
       "addPrompt": "Prompt ekle",
       "moreActions": "Diğer işlemler",
@@ -18306,16 +18249,6 @@
       "location": {
         "label": "Konum",
         "all": "Tüm Konumlar"
-      },
-      "notAnalyzed": {
-        "count": "{count, plural, one {# prompt} other {# prompt}} için hacim ve rekabet bilgisi eksik",
-        "hint": "Hacim ve Rekabet verilerini doldurmak için hacim analizi çalıştırın.",
-        "limitHint": "Hacim ve Rekabet verileri analiz edilene kadar boş kalır. Aylık hacim analizi sınırınıza ulaşıldı: daha fazlasını analiz etmek için planınızı yükseltin.",
-        "analyze": "Analiz Et",
-        "analyzeLabel": "Hacim ve rekabeti analiz et",
-        "analyzing": "Analiz ediliyor…",
-        "analyzingProgress": "{done}/{total} analiz ediliyor…",
-        "limitReached": "Aylık sınıra ulaşıldı"
       }
     },
     "info": {
@@ -18594,7 +18527,7 @@
         "mentions": "Bahsedilmeler",
         "citations": "Atıflar",
         "positions": "Pozisyonlar",
-        "volume": "Hacim",
+        "volume": "Talep",
         "competition": "Rekabet",
         "runs": "Çalıştırmalar",
         "added": "Eklendi",
@@ -18633,7 +18566,7 @@
         "mentions": "{range} boyunca AI yanıtlarının markanızdan ne sıklıkla bahsettiği.",
         "citations": "{range} boyunca AI yanıtlarının sayfalarınıza ne sıklıkla atıfta bulunduğu.",
         "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
-        "volume": "Bu prompt için bir aralık olarak tahmini aylık AI aramaları. Güven düzeyi düşük olduğunda gri görünür; bunlar diğerlerinden sonra sıralanır.",
+        "volume": "Talep, bu Prompt'un konusunun diğer Prompt'larınıza göre ne kadar arandığını gösterir. Google'a dayanır: varsa Search Console sorgularınız ve Google Trends, yoksa ilgili anahtar kelimelerin Google aramaları. Yapay zekâ aramalarının sayısı değildir.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
         "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
         "added": "Bu promptun eklendiği tarih.",
@@ -18649,7 +18582,8 @@
       "runsCell": {
         "even": "{platforms} platform × {times} kez = {runs}",
         "uneven": "{platforms} platformdan {runs} yanıt"
-      }
+      },
+      "demandNone": "Yeterli veri yok"
     },
     "locations": {
       "view": "Görünüm",
@@ -19144,17 +19078,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Analiz edilecek aktif Prompt yok. Önce bir markaya Prompt ekleyin.",
-        "startFailed": "Hacim analizi başlatılamadı. Lütfen tekrar deneyin.",
-        "refreshFailed": "Hacimler yenilenemedi. Lütfen tekrar deneyin.",
-        "quotaExceeded": "Aylık hacim analizi limitine ulaşıldı. Daha fazlası için planınızı yükseltin.",
-        "notInPlan": "Hacim analizi mevcut planınıza dahil değil.",
-        "allHaveData": "Her aktif Prompt'un zaten hacim verisi var.",
-        "analyzing": "{count, plural, one {# Prompt analiz ediliyor} other {# Prompt analiz ediliyor}}; arka planda devam eder.",
-        "alreadyRunning": "Bu marka için hacim analizi zaten çalışıyor.",
-        "finished": "Hacim analizi tamamlandı.",
-        "stillRunning": "Arka planda analiz sürüyor; kalanlar için bu sayfayı daha sonra yeniden açın.",
-        "refreshed": "{count, plural, one {# Prompt için hacimler yenilendi} other {# Prompt için hacimler yenilendi}}"
+        "finished": "Hacim analizi tamamlandı."
       },
       "suggest": {
         "writing": "İçerik önerisi yazılıyor…",
@@ -19230,7 +19154,7 @@
     },
     "page": {
       "loadFailed": "Prompt verileri yüklenemedi",
-      "volumesUnavailable": "Hacim verisi geçici olarak kullanılamıyor — Prompt'lar onsuz gösteriliyor.",
+      "volumesUnavailable": "Talep seviyeleri geçici olarak kullanılamıyor — Prompt'lar onlarsız gösteriliyor.",
       "selectBrand": "Prompt'ları görmek için bir marka seçin."
     },
     "intent": {
@@ -19302,7 +19226,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Markanız, takip ettiğiniz prompt'lar ve AI cevaplarında geçen rakipler.",
-        "dataforseo": "Her öneri için arama hacmi ve rekabet.",
+        "dataforseo": "Her önerinin anahtar kelimeleri için Google aramaları ve rekabet.",
         "gsc": "Sitenize gelen aramalardan da yararlanarak konu ve prompt önerisi.",
         "ga": "Sitenize gelen ziyaretlerden de yararlanarak konu ve prompt önerisi.",
         "catalog": "Konusu olmayan kategorilerden konu, en çok satanlardan satın alma soruları."
@@ -19339,43 +19263,6 @@
       "estQueries": "Tahm. sorgu:",
       "share": "Pay:"
     }
-  },
-  "volumeEstimate": {
-    "title": "AI arama hacmini nasıl tahmin ediyoruz?",
-    "method": "Bu prompt'un ilgili anahtar kelimelerinin aylık medyan Google aramaları × artık bir AI yanıtı alan Google aramalarının payı (%{rate}).",
-    "methodTotal": "{count, plural, one {# prompt tahmininin} other {# prompt tahmininin}} toplamı. Her biri, ilgili anahtar kelimelerinin aylık medyan Google aramaları × artık bir AI yanıtı alan Google aramalarının payıdır (%{rate}).",
-    "methodKeyword": "Bu anahtar kelimenin aylık Google aramaları × artık bir AI yanıtı alan Google aramalarının payı (%{rate}). Google hacmi ölçülmüştür; AI payı bir tahmindir, bu nedenle aralık ±%25'tir.",
-    "methodGuess": "Henüz izlemediğiniz bir prompt için izlenen prompt'larınızın tahminlerine göre ölçeklendirilmiş bir AI tahmini. Anahtar kelimelerinin Google aramalarından bir tahmin almak için prompt'u izleyin.",
-    "methodSnapshot": "Bu fırsat sorusunun oluşturulduğu andaki tahmini. Güncel tahmini okunamadı, bu nedenle güncelliğini yitirmiş olabilir.",
-    "methodGuessTotal": "Henüz izlemediğiniz önerilen prompt'lar için her biri izlenen prompt'larınızın tahminlerine göre ölçeklendirilmiş AI tahminlerinin toplamı. Anahtar kelimelerinin Google aramalarından tahminler almak için bunları izleyin.",
-    "methodAverage": "{count, plural, one {# prompt tahmininin} other {# prompt tahmininin}} ortalaması. Her biri, ilgili anahtar kelimelerinin aylık medyan Google aramaları × artık bir AI yanıtı alan Google aramalarının payıdır (%{rate}).",
-    "keywords": "{keywords} ilgili anahtar kelimeden {measured} tanesi Google arama verisine sahip.",
-    "noKeywords": "İlgili anahtar kelimelerinin hiçbirinde henüz Google arama verisi yok.",
-    "rangeSpread": "Aralık, bunların orta yarısının AI payı olup tahminin yarısı ile iki katı arasındadır.",
-    "rangeOne": "Referans alınacak tek bir veri olduğunda aralık, tahminin yarısı ile iki katı arasındadır.",
-    "mix": "Prompt bazında güvenilirlik: {high} yüksek, {medium} orta, {low} düşük.",
-    "sources": "Kaynaklar: DataForSEO kaynaklı Google arama hacmi ({month}) ve %{rate} oranında AI yanıt payı.",
-    "sourcesSnapshot": "Kaynak: Fırsat sorusunun oluşturulduğu andaki tahmini.",
-    "sourcesGuess": "Kaynak: Takip edilen prompt'larınızın tahminlerine dayalı Ansvisor AI.",
-    "sourcesUndated": "Kaynaklar: DataForSEO kaynaklı Google arama hacmi ve %{rate} oranında AI yanıt payı.",
-    "confidence": "Güvenilirlik: {level} · güncellendi: {date}",
-    "confidenceSuggested": "Güvenilirlik: {level} · önerildi: {date}",
-    "confidenceUndated": "Güvenilirlik: {level}",
-    "stale": "Altı aydan daha uzun süre önce alındığından güven düzeyi bir kademe düşürüldü. Daha güncel bir tahmin için hacimleri yenileyin.",
-    "lowNote": "Düşük güvenilirlik: gri renkle gösterilir ve tek başına sıralamada kullanılmaz.",
-    "lowNoteSnapshot": "Düşük güvenilirlik: eski bir tahmin, gri renkle gösterilir.",
-    "lowNoteGuess": "Düşük güvenilirlik: bir AI tahmini, gri renkle gösterilir.",
-    "measuredNote": "Görünürlük veya Search Console tıklamaları gibi ölçülen sayılar hiçbir zaman bu rozeti taşımaz.",
-    "level": {
-      "high": "Yüksek",
-      "medium": "Orta",
-      "low": "Düşük"
-    },
-    "badge": "Tahmin",
-    "badgeLow": "Tahmin · düşük güvenilirlik",
-    "badgeLabel": "Tahmin, {level} güvenilirlik: nasıl oluşturuldu",
-    "label": "Ayda {range}, tahmini, {level} güvenilirlik",
-    "perMonth": "/ay"
   },
   "promptDemand": {
     "title": "Talep · bu gerçekten soruluyor mu?",
@@ -19452,8 +19339,7 @@
     },
     "paid": {
       "pending": "Okunuyor. Bir gün içinde hazır olur.",
-      "noVolume": "Önce hacmi analiz edin. Trends, People Also Ask ve YouTube, hacim analizinin bulduğu anahtar kelime için okunur.",
-      "noVolumeLink": "Prompts · Hacimler'i açın",
+      "noVolume": "Her gece çalışan anahtar kelime analizi bekleniyor. Ardından Trends, People Also Ask ve YouTube, bulunan anahtar kelime için okunur.",
       "noKeyword": "Okunacak bir şey yok: Google bu prompt'un anahtar kelimeleri için hiçbir arama göstermiyor.",
       "off": "Henüz okunmadı. Haftalık okumalar henüz etkinleştirilmedi.",
       "notRead": "Henüz okunmadı. Yaklaşık haftada bir okunur."
@@ -23583,7 +23469,7 @@
       "continue": "Devam Et",
       "back": "Geri",
       "step3": {
-        "title": "İzlenecek konuları seçin",
+        "title": "Müşterilerinizin AI'a danıştığı konuları keşfedin",
         "selectUpTo": "En fazla 10 konu seçin",
         "suggestError": "Şu anda konu önerileri alınamadı — yukarıdan kendiniz ekleyin.",
         "customPlaceholder": "Özel konu ekle...",
@@ -23609,8 +23495,8 @@
         "saving": "Prompt'lar kaydediliyor..."
       },
       "step5": {
-        "title": "Rakiplerinizi ekleyin",
-        "subtitle": "Rakiplerinizin yapay zeka yanıtlarında markanızla birlikte ne sıklıkla göründüğünü takip edeceğiz.",
+        "title": "AI cevaplarında kimi geçmek istiyorsunuz?",
+        "subtitle": "AI cevapları çoğu zaman birkaç markayı birlikte önerir. Her rakibin yanınızda ya da yerinize ne sıklıkla geçtiğini takip ederiz; nerede önde olduğunuzu, nerede yetişmeniz gerektiğini görürsünüz.",
         "manualPrompt": "Rakiplerinizi biliyor musunuz? Buradan ekleyin.",
         "namePlaceholder": "Şirket adı",
         "domainPlaceholder": "domain.com",
@@ -24923,18 +24809,18 @@
       "prompts_added": "{value} / {target} yeni prompt"
     },
     "reasons": {
-      "shelf": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} ne alacağını seçen insanlardan oluşuyor.",
-      "category": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} satın almadan önce öğrenen insanlardan oluşuyor.",
-      "rival": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} markaları karşılaştırıyor.",
-      "compare": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} araçları karşılaştırıyor veya alternatif soruyor.",
-      "lists": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} en iyi seçenekleri soruyor.",
-      "demand": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} öğrenen insanlardan oluşuyor: talebe çevrilecek ziyaretler.",
-      "recommend": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} kimi seçeceğini soruyor.",
-      "trust": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} yorumları soruyor.",
-      "consumer_rival": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} markaları karşılaştırıyor.",
-      "best": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} en iyi uygulamaları soruyor.",
-      "features": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} işlerin nasıl çalıştığını soruyor.",
-      "alt": "Prompt’larınızın arkasındaki yapay zekâ aramalarının %{share} uygulamaları karşılaştırıyor veya alternatif soruyor.",
+      "shelf": "Prompt’larınızın arkasındaki aramaların en büyük kısmı ne alacağını seçen insanlardan oluşuyor.",
+      "category": "Prompt’larınızın arkasındaki aramaların en büyük kısmı satın almadan önce öğrenen insanlardan oluşuyor.",
+      "rival": "Prompt’larınızın arkasındaki aramaların en büyük kısmı markaları karşılaştırıyor.",
+      "compare": "Prompt’larınızın arkasındaki aramaların en büyük kısmı araçları karşılaştırıyor veya alternatif soruyor.",
+      "lists": "Prompt’larınızın arkasındaki aramaların en büyük kısmı en iyi seçenekleri soruyor.",
+      "demand": "Prompt’larınızın arkasındaki aramaların en büyük kısmı öğrenen insanlardan oluşuyor: talebe çevrilecek ziyaretler.",
+      "recommend": "Prompt’larınızın arkasındaki aramaların en büyük kısmı kimi seçeceğini soruyor.",
+      "trust": "Prompt’larınızın arkasındaki aramaların en büyük kısmı yorumları soruyor.",
+      "consumer_rival": "Prompt’larınızın arkasındaki aramaların en büyük kısmı markaları karşılaştırıyor.",
+      "best": "Prompt’larınızın arkasındaki aramaların en büyük kısmı en iyi uygulamaları soruyor.",
+      "features": "Prompt’larınızın arkasındaki aramaların en büyük kısmı işlerin nasıl çalıştığını soruyor.",
+      "alt": "Prompt’larınızın arkasındaki aramaların en büyük kısmı uygulamaları karşılaştırıyor veya alternatif soruyor.",
       "default": "Başlamak için seçimimiz. Prompt’larınızın arama verisi geldikten sonra öneriyi buna göre yaparız."
     },
     "page": {

@@ -365,7 +365,6 @@
       "improvePrompt": "Een prompt verbeteren vereist een abonnement",
       "changeLocations": "Locaties wijzigen vereist een abonnement",
       "setWorkStatus": "Een werkstatus instellen vereist een abonnement",
-      "refreshVolumes": "Volumes vernieuwen vereist een abonnement",
       "suggestPrompts": "Voorstellen van prompts vereist een abonnement",
       "dismissSuggestions": "Suggesties negeren vereist een abonnement",
       "suggestContent": "Content voorstellen vereist een abonnement",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "Stel uw merk in",
-      "brandIntro": "Ontdek hoe AI-platforms over u praten. Voeg uw eerste merk toe om aan de slag te gaan.",
+      "brandIntro": "Ontdek hoe AI-platforms over u praten. Begin hieronder met uw merknaam.",
       "descriptionPlaceholder": "Een korte beschrijving helpt ons betere suggesties te genereren.",
       "customTopicPlaceholder": "Aangepast onderwerp toevoegen...",
       "marketTitle": "Selecteer uw doelmarkt",
@@ -566,7 +565,10 @@
       "tip2Body": "De voorgestelde onderwerpen zijn al aangevinkt: houd ze, vink uit wat niet past of voeg uw eigen toe. U kunt ze later wijzigen op de pagina Prompts.",
       "tip3Title": "Daarna: voorgestelde Prompts",
       "tip3Body": "In de volgende stap stelt Ansvisor vijf Prompts per onderwerp voor en vinkt er een paar voor u aan.{limit, select, known { Uw abonnement volgt maximaal {prompts} Prompts.} other {}} Meer suggesties wachten op de pagina Prompts.",
-      "competitorsIntro": "We volgen hoe vaak concurrenten naast uw merk verschijnen in AI-antwoorden. U kunt concurrenten hier ook zelf toevoegen.",
+      "competitorsIntro": "AI-antwoorden noemen vaak meerdere merken. We volgen hoe vaak elke concurrent naast u of in uw plaats verschijnt, zodat u ziet waar u voorligt en waar u moet inhalen.",
+      "topicsIntro": "Kies de thema's waarover potentiële klanten AI raadplegen. Daarna verzamelen we per thema de vragen die ze stellen.",
+      "competitorsFoundEarly": "Gevonden terwijl u uw onderwerpen koos: {count, plural, one {# concurrent} other {# concurrenten}} in uw markt ({country}).",
+      "addCompetitorToContinue": "Voeg een concurrent toe om door te gaan",
       "noPrompts": "Nog geen prompts gegenereerd.",
       "topicSuggestFailed": "Kon op dit moment geen onderwerpsuggesties ophalen — voeg hierboven uw eigen onderwerpen toe.",
       "promptSuggestFailed": "Kon op dit moment geen promptsuggesties genereren — voeg hieronder uw eigen prompts toe aan elk onderwerp om door te gaan.",
@@ -604,8 +606,8 @@
       "stagesLine": "De prompts van elk onderwerp dekken de drie stappen vóór een aankoop:",
       "removeTopic": "Onderwerp verwijderen",
       "newPromptPlaceholder": "Voer nieuwe prompt in...",
-      "title": "Kies uw prompts",
-      "intro": "Vink de vragen aan die u wilt volgen. Ansvisor stelt ze dagelijks op de AI-platforms.",
+      "title": "Wat vragen uw klanten aan AI?",
+      "intro": "Vink de vragen aan die potentiële klanten aan AI stellen voordat ze kopen. Ansvisor stelt ze elke dag en laat zien waar u verschijnt, zodat u uw zichtbaarheid, verkeer en omzet kunt laten groeien.",
       "count": "{picked} van {total, plural, one {# prompt} other {# prompts}} aangevinkt",
       "continue": "Doorgaan met {count, plural, one {# prompt} other {# prompts}}",
       "topicCount": "{picked} van {total} aangevinkt",
@@ -625,17 +627,6 @@
     "finishFailed": "We konden de configuratie niet afronden. Probeer het opnieuw.",
     "planLapsed": "Uw abonnement is niet meer actief, waardoor de configuratie is gepauzeerd. Kies een abonnement onder Facturatie en stel vervolgens uw merk in.",
     "managePlan": "Uw abonnement beheren",
-    "trackingPlan": {
-      "title": "Uw trackingplan",
-      "subtitle": "Vult zich stap voor stap",
-      "promptsOf": "{count} van {cap}",
-      "next": "Volgende",
-      "upTo": "tot {cap}",
-      "ready": "Klaar",
-      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden.",
-      "platforms": "AI-platforms",
-      "answers": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag."
-    },
     "steps": {
       "label": "Stap {current} van {total}",
       "brand": "Merk",
@@ -644,6 +635,26 @@
       "prompts": "Prompts",
       "competitors": "Concurrenten",
       "plan": "Abonnement"
+    },
+    "setupBar": {
+      "startHere": "Begin hier",
+      "describeBrand": "Beschrijf uw merk",
+      "optional": "(optioneel)",
+      "brandNeeded": "Vul uw merknaam en website in om door te gaan",
+      "brandReady": "Klaar: kies hierna uw markt",
+      "topicsSelected": "<b>{count}</b> van {max} onderwerpen geselecteerd",
+      "topicsSaveFailed": "Uw onderwerpen konden niet worden opgeslagen. Probeer het opnieuw.",
+      "promptsTicked": "<b>{count}</b> van {cap} prompts aangevinkt",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {prompt} other {prompts}} aangevinkt",
+      "askedDaily": "dagelijks gesteld op {count, plural, one {# AI-platform} other {# AI-platforms}}",
+      "platformsLabel": "Waar uw prompts worden gesteld",
+      "platformsTip": "Elke dag gesteld op {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {concurrent} other {concurrenten}} geselecteerd",
+      "trackingLabel": "Wanneer het volgen begint",
+      "addYourOwn": "Voeg uw eigen toe",
+      "add": "Toevoegen",
+      "answersADay": "{prompts, plural, one {# prompt} other {# prompts}} × {platforms, plural, one {# platform} other {# platforms}}: {answers, plural, one {# antwoord} other {# antwoorden}} per dag.",
+      "firstAnswers": "De eerste antwoorden komen binnen enkele minuten na het afronden."
     },
     "badge": {
       "trial": "Gratis proefperiode van {days} dagen",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Prompt-suggesties",
     "topics": "Onderwerpen",
     "queryFanouts": "Zoekopdracht fan-outs",
-    "promptsInsights": "Volumes",
     "contentOpportunities": "Kansen",
     "contentLibrary": "Bibliotheek",
     "contentPlan": "Planning",
@@ -2924,10 +2934,6 @@
         "sentToContent": "Verzonden naar Content",
         "sentToWebhook": "Verzonden naar de webhook",
         "item": "Item",
-        "volume": "Volume",
-        "volumeType": "Volumetype",
-        "volumeConfidence": "Betrouwbaarheid van volume",
-        "estimatedVolume": "{volume} (schatting, {confidence} betrouwbaarheid)",
         "lostPage": "Verloren pagina",
         "citedInstead": "In plaats daarvan geciteerd",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "Eerst gedetecteerd",
         "lastDetected": "Laatst gedetecteerd",
         "date": "Datum",
-        "event": "Gebeurtenis"
+        "event": "Gebeurtenis",
+        "demand": "Vraag",
+        "demandValue": "Vraag: {level}"
       },
       "drawer": {
         "actionId": "Actie-ID",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# pagina} other {# pagina's}}",
           "prompt": "Prompt",
-          "volume": "Volume",
           "lostOn": "Verloren op",
           "platforms": "Platforms",
           "lostPage": "Uw verloren pagina",
@@ -3005,7 +3012,8 @@
           "competitors": "Concurrenten",
           "topics": "Onderwerpen",
           "more": "{shown} van {total} weergegeven",
-          "empty": "Niets geregistreerd om weer te geven voor deze actie."
+          "empty": "Niets geregistreerd om weer te geven voor deze actie.",
+          "demand": "Vraag"
         },
         "targets": {
           "title": "Prompts en pagina's",
@@ -3039,8 +3047,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "prompts in {label}",
-            "inTopic": " in {topic}",
-            "volume": " (geschat {volume} AI-zoekopdrachten per maand)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {prompt} other {prompts}}",
@@ -3451,8 +3458,7 @@
           "plan": "Plan",
           "planNew": "Nieuwe content schrijven: geen van uw prompts volgde dit onderwerp op het moment van verzenden",
           "planExpand": "Bestaande dekking uitbreiden: uw prompts volgden dit onderwerp op het moment van verzenden",
-          "demand": "Voorgestelde prompts bij verzending",
-          "demandValue": "{count, plural, one {# prompt} other {# prompts}} · <range></range>"
+          "suggested": "Voorgestelde prompts bij verzending"
         },
         "contentDraft": {
           "source": "Bron",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "Het onderwerp gaat over uw categorie {category}, met {inStock, plural, one {# product} other {# producten}} op voorraad en nog geen live pagina. Een koopgids voor het onderwerp beantwoordt de vragen hierover en linkt naar de bestsellers van de categorie.",
         "categoryReason": "Het onderwerp gaat over uw categorie {category}, waarvan de pagina {page} live is met {inStock, plural, one {# product} other {# producten}} op voorraad. Optimaliseer deze voor de vragen binnen het onderwerp; de bestsellers zijn geselecteerd voor het kooppad.",
-        "reason": "{prompts, number} van de {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {vragen om opties te vergelijken} best_of {vragen naar de beste opties} guide {vragen hoe je iets doet of een probleem oplost} definition {vragen wat iets is} other {vragen hiernaar}}: {share, number, percent} van hun geschatte AI-zoekopdrachten.",
+        "reason": "{prompts, number} van de {of, plural, one {# prompt} other {# prompts}} {play, select, comparison {vragen om opties te vergelijken} best_of {vragen naar de beste opties} guide {vragen hoe je iets doet of een probleem oplost} definition {vragen wat iets is} other {vragen hiernaar}}.",
         "also": "Hier ook de moeite waard",
-        "alsoLine": "{name} · {share, number, percent} van de AI-zoekopdrachten",
+        "alsoLine": "{name} · {prompts, number} van de {of, plural, one {# prompt} other {# prompts}}",
         "alsoGuideLine": "{name} naast {page}: er is nog geen pagina van u die shoppers naar uw categorie {category} leidt. Koppel deze aan die pagina en de bestsellers van de categorie."
       },
       "newAction": {
@@ -4389,9 +4395,9 @@
         "goal": "Neem de leiding in het onderwerp of dicht het grootste deel van de kloof."
       },
       "topic_opportunity": {
-        "title": "Benut {demand}/mnd aan geschatte AI-vraag in {topic}",
+        "title": "Benut de AI-vraag in {topic}",
         "titleGeneric": "Benut de AI-vraag in een onderwerp",
-        "description": "Verzonden vanuit Zichtbaarheid: voorgestelde prompts voor een van uw onderwerpen, met de bijbehorende maandelijkse AI-vraag.",
+        "description": "Verzonden vanuit Zichtbaarheid: voorgestelde prompts voor een van uw onderwerpen.",
         "goal": "Zorg dat het merk wordt opgenomen in AI-antwoorden voor de voorgestelde prompts van het onderwerp."
       },
       "mention_review": {
@@ -11058,9 +11064,9 @@
       "suggested": {
         "heading": "Voorgesteld · nog niet gevolgd",
         "why": "Waarom deze pagina",
-        "demand": "Maandelijkse vraag",
-        "demandLabel": "Over maandelijkse vraag",
-        "demandInfo": "De geschatte maandelijkse zoekopdrachten van de Prompt, indien bekend.",
+        "demand": "Vraag",
+        "demandLabel": "Over vraag",
+        "demandInfo": "Hoeveel mensen waarschijnlijk zoeken naar het onderwerp van deze Prompt, vergeleken met de andere suggesties hier: Hoog, Gemiddeld of Laag. Het is een ruwe schatting totdat je de Prompt volgt, en het is geen aantal AI-zoekopdrachten.",
         "track": "Volgen",
         "trackLabel": "Over Volgen",
         "trackInfo": "Volgen voegt de Prompt toe aan uw gevolgde Prompts en koppelt hem aan deze pagina. Hij telt mee voor de Prompt-limiet van uw abonnement; is het abonnement vol, dan wacht hij op een plek.",
@@ -15871,11 +15877,6 @@
       },
       "sourceData": "Brongegevens",
       "relatedPrompt": "Gerelateerde Prompt",
-      "estAiVolume": "Geschat AI-volume",
-      "volumeOfQuestion": "{count, plural, one {Voor “{question}”} other {Voor “{question}”, een van # prompts}}",
-      "volumeOfPrompts": "{count, plural, one {Voor de bijbehorende prompt} other {Voor de bijbehorende vraag, een van # prompts}}",
-      "volumeHeadTerms": "Op basis van hoofdzinnen. Meest overeenkomende gemeten woordgroep: “{phrase}”, <range></range>",
-      "volumeHeadTermsOnly": "Op basis van hoofdzinnen: de eigen woorden van de vraag worden niet gemeten.",
       "visibility": "Huidige zichtbaarheid",
       "competitorGap": "Concurrentiekloof",
       "intent": "Zoekintentie",
@@ -17395,7 +17396,6 @@
       "failed": "Het overzicht kon niet worden gelezen. Vernieuw de pagina om het opnieuw te proberen.",
       "notMeasured": "Niet gemeten",
       "prompts": "Prompts met koopintentie",
-      "notAnalysed": "Niet geanalyseerd ({count})",
       "covered": "Gedekt (organisch of betaald)",
       "coveredOf": "{covered} van {total} prompts",
       "coveredEarned": "{covered} van {total} prompts, alleen organisch: betaald wordt nog niet gemeten",
@@ -17923,70 +17923,14 @@
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
-    "similarTopics": {
-      "aiTitle": "Geschat AI-volume",
-      "aiSub": "maandelijkse AI-zoekopdrachten, over prompts heen",
-      "title": "Vergelijkbare onderwerpen",
-      "cardHint": "Meest gezochte zoekwoordclusters over alle Prompts",
-      "seeAll": "Alles bekijken",
-      "keywordIn": "{keyword} (in {count} Prompts)",
-      "noKeywords": "Nog geen zoekwoordgegevens",
-      "back": "Terug naar Volumes",
-      "description": "Zoekwoordclusters, samengevoegd over geanalyseerde Prompts.",
-      "clustersTitle": "Onderwerpclusters",
-      "clustersSub": "unieke zoekwoorden",
-      "googleTitle": "Google-volume",
-      "googleSub": "maandelijkse zoekopdrachten, over alle Prompts",
-      "allTitle": "Alle vergelijkbare onderwerpen",
-      "search": "Onderwerpen zoeken...",
-      "googleColumn": "Google-vol.",
-      "topPrompt": "Top-Prompt",
-      "empty": "Geen vergelijkbare onderwerpen gevonden."
-    },
     "volumesFailed": {
       "title": "Volumedata kon niet worden geladen.",
       "retry": "Opnieuw proberen"
     },
     "volumeInsights": {
-      "totalTitle": "Totaal geschat AI-volume",
-      "detailTitle": "AI-zoekopdrachten per maand",
-      "totalSub": "uit {google} Google-zoekopdrachten",
-      "averageTitle": "Gem. AI-volume",
-      "averageSub": "per prompt",
-      "chartCaption": "Totaal geschatte zoekopdrachten met AI-antwoorden over alle themaclusters (Google-volume × het AI-adoptiepercentage van {rate}), uitgesplitst naar aandeel van antwoordmachines: Google AI Overviews, Google AI Mode en standalone chatbots.",
-      "googleColumn": "Google-vol. (hoofdtermen)",
-      "googleTip": "Maandelijkse Google-zoekopdrachten naar de gerelateerde hoofdtermen van de prompt, via DataForSEO: de mediaan van de termen met zoekdata. Niet de eigen woorden: een lange vraag wordt veel minder gezocht zoals hij is geschreven.",
-      "aiColumn": "Geschat AI-vol.",
-      "aiTip": "Geschatte maandelijkse AI-zoekopdrachten, als bereik: de Google-zoekopdrachten van de gerelateerde zoekwoorden × het AI-adoptiepercentage. Grijs wanneer de betrouwbaarheid laag is.",
-      "footnote": "* Geschat AI-volume is een schatting, weergegeven als een bereik: de mediane Google-zoekopdrachten van de gerelateerde zoekwoorden van de prompt × het AI-adoptiepercentage. Beweeg de cursor over een bereik voor de bronnen, betrouwbaarheid en datum. Bedoeld voor planning, geen gemeten aantal.",
-      "opportunityVolumeTip": "Geschatte maandelijkse AI-zoekopdrachten, hoogste eerst. Schattingen met een lage betrouwbaarheid worden niet afzonderlijk vermeld.",
-      "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau.",
       "analyzing": "Analyseren...",
-      "analyzingProgress": "Analyseren {done}/{total}...",
-      "cellAnalyzingHint": "Volume en concurrentie verschijnen zodra de analyse deze Prompt bereikt.",
-      "analysesLeft": "Nog {remaining}/{limit} analyses",
-      "refreshing": "Vernieuwen...",
-      "refresh": "Volumes vernieuwen",
-      "reanalyze": "Zoekwoorden opnieuw analyseren",
-      "analyzeNew": "Nieuwe Prompts analyseren",
-      "emptyTitle": "Nog geen volumegegevens",
-      "emptyHint": "Klik op \"Volumes analyseren\" om zoekvolumegegevens voor uw Prompts op te halen.",
-      "emptyNoPrompts": "Voeg eerst Prompts aan uw merk toe en analyseer daarna hun volumes.",
-      "analyze": "Volumes analyseren",
-      "limitReached": "Maandelijkse analyselimiet bereikt. Wordt gereset wanneer uw abonnement wordt verlengd.",
-      "analysesRemaining": "Nog {remaining}/{limit} analyses deze maand",
-      "analyzedTitle": "Geanalyseerde Prompts",
-      "analyzedSub": "over {count} zoekwoorden",
-      "adoptionTitle": "AI-adoptiegraad",
-      "adoptionSub": "van het Google-zoekvolume",
-      "intent": "Intentie",
-      "intentTip": "De zoekintentie die door AI-analyse is gedetecteerd. Verschillende intenties laten zien hoe gebruikers hun vragen formuleren.",
-      "intentTipShort": "De gedetecteerde zoekintentie.",
-      "opportunitySub": "Prompts met de hoogste geschatte vraag naar AI-zoekopdrachten",
-      "tabOpportunity": "Hoge kans",
-      "opportunity": "Kans",
-      "levelHigh": "Hoog",
-      "levelMedium": "Gemiddeld"
+      "cellAnalyzingHint": "Vraag en concurrentie verschijnen zodra de analyse deze Prompt bereikt.",
+      "intent": "Intentie"
     },
     "totalVolume": "Totaal volume",
     "trending": "Trending",
@@ -18294,8 +18238,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volumes"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Prompt toevoegen",
       "moreActions": "Meer acties",
@@ -18311,16 +18254,6 @@
       "location": {
         "label": "Locatie",
         "all": "Alle locaties"
-      },
-      "notAnalyzed": {
-        "count": "Volume en concurrentie ontbreken voor {count, plural, one {# prompt} other {# prompts}}",
-        "hint": "Voer een volume-analyse uit om hun Volume & Concurrentie in te vullen.",
-        "limitHint": "Hun Volume & Concurrentie blijven leeg totdat ze zijn geanalyseerd. Uw maandelijkse limiet voor volume-analyses is bereikt: upgrade uw abonnement om meer te analyseren.",
-        "analyze": "Analyseren",
-        "analyzeLabel": "Volume en concurrentie analyseren",
-        "analyzing": "Analyseren…",
-        "analyzingProgress": "Analyseren {done}/{total}…",
-        "limitReached": "Maandelijkse limiet bereikt"
       }
     },
     "info": {
@@ -18599,7 +18532,7 @@
         "mentions": "Vermeldingen",
         "citations": "Citaties",
         "positions": "Posities",
-        "volume": "Volume",
+        "volume": "Vraag",
         "competition": "Concurrentie",
         "runs": "Runs",
         "added": "Toegevoegd",
@@ -18638,7 +18571,7 @@
         "mentions": "Hoe vaak AI-antwoorden uw merk noemden over het {range}.",
         "citations": "Hoe vaak AI-antwoorden uw pagina's citeerden over het {range}.",
         "positions": "Waar AI-antwoorden uw merk gemiddeld noemen over het {range}. Lager is beter.",
-        "volume": "Geschatte maandelijkse AI-zoekopdrachten voor deze prompt, als bereik. Grijs wanneer de betrouwbaarheid laag is; deze worden na de rest gesorteerd.",
+        "volume": "Vraag laat zien hoeveel mensen zoeken naar het onderwerp van deze Prompt, vergeleken met je andere Prompts. Het is gebaseerd op Google: je Search Console-zoekopdrachten en Google Trends als we die hebben, anders Google-zoekopdrachten voor verwante zoekwoorden. Het is geen aantal AI-zoekopdrachten.",
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
         "runs": "Verzamelde antwoorden ({range}): één per AI-platform telkens wanneer de prompt wordt gesteld. 5 platforms één keer per dag = 5 per dag.",
         "added": "Wanneer deze prompt is toegevoegd.",
@@ -18654,7 +18587,8 @@
       "runsCell": {
         "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
         "uneven": "{runs, plural, one {# antwoord} other {# antwoorden}} van {platforms, plural, one {# platform} other {# platforms}}"
-      }
+      },
+      "demandNone": "Te weinig gegevens"
     },
     "locations": {
       "view": "Weergave",
@@ -19149,17 +19083,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Geen actieve Prompts om te analyseren. Voeg eerst Prompts toe aan een merk.",
-        "startFailed": "De volumeanalyse kon niet worden gestart. Probeer het opnieuw.",
-        "refreshFailed": "De volumes konden niet worden vernieuwd. Probeer het opnieuw.",
-        "quotaExceeded": "Maandelijkse limiet voor volumeanalyses bereikt. Upgrade uw abonnement voor meer.",
-        "notInPlan": "Volumeanalyse zit niet in uw huidige abonnement.",
-        "allHaveData": "Elke actieve Prompt heeft al volumegegevens.",
-        "analyzing": "{count, plural, one {# Prompt wordt geanalyseerd} other {# Prompts worden geanalyseerd}} – dit loopt op de achtergrond door.",
-        "alreadyRunning": "De volumeanalyse loopt al voor dit merk.",
-        "finished": "De volumeanalyse is klaar.",
-        "stillRunning": "Analyse loopt nog op de achtergrond – open deze pagina later opnieuw voor de rest.",
-        "refreshed": "Volumes vernieuwd voor {count, plural, one {# Prompt} other {# Prompts}}"
+        "finished": "De volumeanalyse is klaar."
       },
       "suggest": {
         "writing": "Contentsuggestie wordt geschreven…",
@@ -19235,7 +19159,7 @@
     },
     "page": {
       "loadFailed": "Promptgegevens laden mislukt",
-      "volumesUnavailable": "Volumegegevens zijn tijdelijk niet beschikbaar — Prompts worden zonder getoond.",
+      "volumesUnavailable": "Vraagniveaus zijn tijdelijk niet beschikbaar — Prompts worden zonder getoond.",
       "selectBrand": "Selecteer een merk om Prompts te bekijken."
     },
     "intent": {
@@ -19307,7 +19231,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Je merk, de prompts die je volgt en de concurrenten in AI-antwoorden.",
-        "dataforseo": "Zoekvolume en concurrentie voor elke suggestie.",
+        "dataforseo": "Google-zoekopdrachten en concurrentie voor de zoekwoorden van elke suggestie.",
         "gsc": "Onderwerp- en promptsuggesties ook uit de zoekopdrachten die mensen naar je site brengen.",
         "ga": "Onderwerp- en promptsuggesties ook uit de pagina's die mensen op je site bezoeken.",
         "catalog": "Onderwerpen uit categorieën zonder onderwerp, en koopvragen over je bestsellers."
@@ -19344,43 +19268,6 @@
       "estQueries": "Gesch. zoekopdrachten:",
       "share": "Aandeel:"
     }
-  },
-  "volumeEstimate": {
-    "title": "Hoe we het AI-zoekvolume schatten",
-    "method": "De mediane maandelijkse Google-zoekopdrachten voor de gerelateerde zoekwoorden van deze prompt × het aandeel van Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%).",
-    "methodTotal": "De som van de schattingen van {count, plural, one {# prompt} other {# prompts}}. Elk is de mediane maandelijkse Google-zoekopdrachten voor de gerelateerde zoekwoorden × het aandeel van Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%).",
-    "methodKeyword": "De maandelijkse Google-zoekopdrachten voor dit zoekwoord × het aandeel van Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%). Het Google-volume is gemeten; het AI-aandeel is een schatting, waardoor de marge ±25% is.",
-    "methodGuess": "Een schatting van een AI voor een prompt die u nog niet volgt, geschaald naar de schattingen van uw gevolgde prompts. Volg de prompt om een schatting te krijgen op basis van de Google-zoekopdrachten van de zoekwoorden.",
-    "methodSnapshot": "De schatting van de vraag van deze kans op het moment dat deze werd aangemaakt. De huidige schatting kon niet worden gelezen, dus deze kan verouderd zijn.",
-    "methodGuessTotal": "De som van de AI-schattingen voor voorgestelde prompts die u nog niet volgt, elk geschaald naar de schattingen van uw gevolgde prompts. Volg ze om schattingen te krijgen op basis van de Google-zoekopdrachten van hun zoekwoorden.",
-    "methodAverage": "Het gemiddelde van {count, plural, one {de schatting van # prompt} other {de schattingen van # prompts}}. Elk is de mediane maandelijkse Google-zoekopdrachten voor de gerelateerde zoekwoorden × het aandeel Google-zoekopdrachten dat nu een AI-antwoord krijgt ({rate}%).",
-    "keywords": "{measured} van {keywords} gerelateerde zoekwoorden hebben Google-zoekgegevens.",
-    "noKeywords": "Geen van de gerelateerde zoekwoorden heeft nog Google-zoekgegevens.",
-    "rangeSpread": "Het bereik is het AI-aandeel van de middelste helft daarvan, binnen de helft tot het dubbele van de schatting.",
-    "rangeOne": "Met slechts één om op af te gaan, is het bereik de helft tot het dubbele van de schatting.",
-    "mix": "Betrouwbaarheid per prompt: {high} hoog, {medium} gemiddeld, {low} laag.",
-    "sources": "Bronnen: Google-zoekvolume van DataForSEO ({month}) en een AI-antwoordpercentage van {rate}%.",
-    "sourcesSnapshot": "Bron: de schatting van de vraag van de kans, bewaard toen deze werd gemaakt.",
-    "sourcesGuess": "Bron: AI van Ansvisor, op basis van de schattingen van uw gevolgde prompts.",
-    "sourcesUndated": "Bronnen: Google-zoekvolume van DataForSEO en een AI-antwoordpercentage van {rate}%.",
-    "confidence": "Betrouwbaarheid: {level} · bijgewerkt op {date}",
-    "confidenceSuggested": "Betrouwbaarheid: {level} · voorgesteld op {date}",
-    "confidenceUndated": "Betrouwbaarheid: {level}",
-    "stale": "Meer dan zes maanden geleden opgehaald, dus één niveau minder zeker. Vernieuw volumes voor een recentere schatting.",
-    "lowNote": "Lage betrouwbaarheid: grijs weergegeven en niet op zichzelf gebruikt voor de rangschikking.",
-    "lowNoteSnapshot": "Lage betrouwbaarheid: een oude schatting, grijs weergegeven.",
-    "lowNoteGuess": "Lage betrouwbaarheid: een schatting van een AI, grijs weergegeven.",
-    "measuredNote": "Gemeten getallen, zoals uw zichtbaarheid of Search Console-klikken, hebben nooit deze badge.",
-    "level": {
-      "high": "Hoog",
-      "medium": "Gemiddeld",
-      "low": "Laag"
-    },
-    "badge": "Schatting",
-    "badgeLow": "Schatting · lage betrouwbaarheid",
-    "badgeLabel": "Schatting, {level} betrouwbaarheid: hoe deze is opgebouwd",
-    "label": "{range} per maand, geschat, {level} betrouwbaarheid",
-    "perMonth": "/mnd"
   },
   "promptDemand": {
     "title": "Vraag · wordt dit daadwerkelijk gevraagd?",
@@ -19457,8 +19344,7 @@
     },
     "paid": {
       "pending": "Wordt gelezen. Binnen een dag klaar.",
-      "noVolume": "Analyseer eerst het volume. Trends, Mensen vragen ook en YouTube worden gelezen voor het zoekwoord dat uit de volumeanalyse komt.",
-      "noVolumeLink": "Open Prompts · Volumes",
+      "noVolume": "Wacht op de zoekwoordanalyse, die elke nacht draait. Daarna worden Trends, Mensen vragen ook en YouTube gelezen voor het gevonden zoekwoord.",
       "noKeyword": "Niets om te lezen: Google toont geen zoekopdrachten voor de zoekwoorden van deze prompt.",
       "off": "Nog niet gelezen. Wekelijks lezen is nog niet ingeschakeld.",
       "notRead": "Nog niet gelezen. Dit wordt ongeveer één keer per week gelezen."
@@ -23588,7 +23474,7 @@
       "continue": "Doorgaan",
       "back": "Terug",
       "step3": {
-        "title": "Kies onderwerpen om te monitoren",
+        "title": "Ontdek de onderwerpen waarover uw klanten AI raadplegen",
         "selectUpTo": "Selecteer maximaal 10 onderwerpen",
         "suggestError": "Kon op dit moment geen onderwerpsuggesties ophalen — voeg hierboven uw eigen onderwerpen toe.",
         "customPlaceholder": "Aangepast onderwerp toevoegen...",
@@ -23614,8 +23500,8 @@
         "saving": "Prompts opslaan..."
       },
       "step5": {
-        "title": "Voeg uw concurrenten toe",
-        "subtitle": "We volgen hoe vaak concurrenten naast uw merk verschijnen in AI-antwoorden.",
+        "title": "Wie wilt u verslaan in AI-antwoorden?",
+        "subtitle": "AI-antwoorden noemen vaak meerdere merken. We volgen hoe vaak elke concurrent naast u of in uw plaats verschijnt, zodat u ziet waar u voorligt en waar u moet inhalen.",
         "manualPrompt": "Kent u uw concurrenten? Voeg ze hier toe.",
         "namePlaceholder": "Bedrijfsnaam",
         "domainPlaceholder": "domein.nl",
@@ -24928,18 +24814,18 @@
       "prompts_added": "{value} van {target} nieuwe prompts"
     },
     "reasons": {
-      "shelf": "{share}% van de AI-zoekopdrachten achter uw prompts is van mensen die kiezen wat ze kopen.",
-      "category": "{share}% van de AI-zoekopdrachten achter uw prompts is van mensen die zich oriënteren voordat ze kopen.",
-      "rival": "{share}% van de AI-zoekopdrachten achter uw prompts vergelijkt merken.",
-      "compare": "{share}% van de AI-zoekopdrachten achter uw prompts vergelijkt tools of vraagt om alternatieven.",
-      "lists": "{share}% van de AI-zoekopdrachten achter uw prompts vraagt om de beste opties.",
-      "demand": "{share}% van de AI-zoekopdrachten achter uw prompts is van mensen die zich oriënteren: bezoeken om om te zetten in vraag.",
-      "recommend": "{share}% van de AI-zoekopdrachten achter uw prompts vraagt wie ze moeten kiezen.",
-      "trust": "{share}% van de AI-zoekopdrachten achter uw prompts vraagt om reviews.",
-      "consumer_rival": "{share}% van de AI-zoekopdrachten achter uw prompts vergelijkt merken.",
-      "best": "{share}% van de AI-zoekopdrachten achter uw prompts vraagt om de beste apps.",
-      "features": "{share}% van de AI-zoekopdrachten achter uw prompts vraagt hoe dingen werken.",
-      "alt": "{share}% van de AI-zoekopdrachten achter uw prompts vergelijkt apps of vraagt om alternatieven.",
+      "shelf": "Het grootste deel van de zoekopdrachten achter uw prompts is van mensen die kiezen wat ze kopen.",
+      "category": "Het grootste deel van de zoekopdrachten achter uw prompts is van mensen die zich oriënteren voordat ze kopen.",
+      "rival": "Het grootste deel van de zoekopdrachten achter uw prompts vergelijkt merken.",
+      "compare": "Het grootste deel van de zoekopdrachten achter uw prompts vergelijkt tools of vraagt om alternatieven.",
+      "lists": "Het grootste deel van de zoekopdrachten achter uw prompts vraagt om de beste opties.",
+      "demand": "Het grootste deel van de zoekopdrachten achter uw prompts is van mensen die zich oriënteren: bezoeken om om te zetten in vraag.",
+      "recommend": "Het grootste deel van de zoekopdrachten achter uw prompts vraagt wie ze moeten kiezen.",
+      "trust": "Het grootste deel van de zoekopdrachten achter uw prompts vraagt om reviews.",
+      "consumer_rival": "Het grootste deel van de zoekopdrachten achter uw prompts vergelijkt merken.",
+      "best": "Het grootste deel van de zoekopdrachten achter uw prompts vraagt om de beste apps.",
+      "features": "Het grootste deel van de zoekopdrachten achter uw prompts vraagt hoe dingen werken.",
+      "alt": "Het grootste deel van de zoekopdrachten achter uw prompts vergelijkt apps of vraagt om alternatieven.",
       "default": "Onze keuze om mee te beginnen. Zodra de zoekdata van uw prompts binnen is, adviseren we op basis daarvan."
     },
     "page": {

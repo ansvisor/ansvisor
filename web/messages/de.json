@@ -365,7 +365,6 @@
       "improvePrompt": "Das Verbessern eines Prompts erfordert einen Plan",
       "changeLocations": "Das Ändern von Standorten erfordert einen Plan",
       "setWorkStatus": "Das Festlegen eines Arbeitsstatus erfordert einen Plan",
-      "refreshVolumes": "Das Aktualisieren von Volumina erfordert einen Plan",
       "suggestPrompts": "Das Vorschlagen von Prompts erfordert einen Plan",
       "dismissSuggestions": "Das Verwerfen von Vorschlägen erfordert einen Plan",
       "suggestContent": "Das Vorschlagen von Inhalten erfordert einen Plan",
@@ -549,7 +548,7 @@
     },
     "setup": {
       "brandTitle": "Richten Sie Ihre Marke ein",
-      "brandIntro": "Erfahren Sie, wie KI-Plattformen über Sie sprechen. Fügen Sie Ihre erste Marke hinzu, um loszulegen.",
+      "brandIntro": "Erfahren Sie, wie KI-Plattformen über Sie sprechen. Geben Sie zuerst unten Ihre Marke ein.",
       "descriptionPlaceholder": "Eine kurze Beschreibung hilft uns, bessere Vorschläge zu generieren.",
       "customTopicPlaceholder": "Eigenes Thema hinzufügen...",
       "marketTitle": "Wählen Sie Ihren Zielmarkt",
@@ -566,7 +565,10 @@
       "tip2Body": "Die vorgeschlagenen Themen sind schon angehakt: Behalten Sie sie, entfernen Sie unpassende oder fügen Sie eigene hinzu. Auf der Seite Prompts können Sie sie später ändern.",
       "tip3Title": "Als Nächstes: Prompt-Vorschläge",
       "tip3Body": "Im nächsten Schritt schlägt Ansvisor fünf Prompts pro Thema vor und hakt einige für Sie an.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere Vorschläge warten auf der Seite Prompts.",
-      "competitorsIntro": "Wir tracken, wie oft Wettbewerber in KI-Antworten neben Ihrer Marke erscheinen. Sie können Wettbewerber hier auch selbst hinzufügen.",
+      "competitorsIntro": "KI-Antworten nennen oft mehrere Marken. Wir tracken, wie oft jeder Wettbewerber neben Ihnen oder statt Ihnen erscheint – so sehen Sie, wo Sie vorn liegen und wo Sie aufholen müssen.",
+      "topicsIntro": "Wählen Sie die Themen, zu denen potenzielle Kunden KI befragen. Im nächsten Schritt sammeln wir die Fragen, die sie zu jedem Thema stellen.",
+      "competitorsFoundEarly": "Gefunden, während Sie Ihre Themen gewählt haben: {count, plural, one {# Wettbewerber} other {# Wettbewerber}} in Ihrem Markt ({country}).",
+      "addCompetitorToContinue": "Fügen Sie einen Mitbewerber hinzu, um fortzufahren",
       "noPrompts": "Noch keine Prompts generiert.",
       "topicSuggestFailed": "Themenvorschläge konnten gerade nicht geladen werden – fügen Sie oben Ihre eigenen hinzu.",
       "promptSuggestFailed": "Prompt-Vorschläge konnten gerade nicht generiert werden – fügen Sie unten zu jedem Thema eigene hinzu, um fortzufahren.",
@@ -604,8 +606,8 @@
       "stagesLine": "Die Prompts jedes Themas decken die drei Schritte vor einem Kauf ab:",
       "removeTopic": "Thema entfernen",
       "newPromptPlaceholder": "Neuen Prompt eingeben...",
-      "title": "Wählen Sie Ihre Prompts",
-      "intro": "Markieren Sie die Fragen, die Sie erfassen möchten. Ansvisor stellt sie täglich auf den KI-Plattformen.",
+      "title": "Was fragen Ihre Kunden die KI?",
+      "intro": "Markieren Sie die Fragen, die potenzielle Kunden der KI vor dem Kauf stellen. Ansvisor stellt sie jeden Tag und zeigt, wo Sie erscheinen – so steigern Sie Ihre Sichtbarkeit, Ihren Traffic und Ihren Umsatz.",
       "count": "{picked} von {total, plural, one {# Prompt} other {# Prompts}} ausgewählt",
       "continue": "Mit {count, plural, one {# Prompt} other {# Prompts}} fortfahren",
       "topicCount": "{picked} von {total} ausgewählt",
@@ -625,17 +627,6 @@
     "finishFailed": "Die Einrichtung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
     "planLapsed": "Ihr Paket ist nicht mehr aktiv, daher ist die Einrichtung pausiert. Wählen Sie unter „Abrechnung“ ein Paket aus und richten Sie dann Ihre Marke ein.",
     "managePlan": "Ihr Paket verwalten",
-    "trackingPlan": {
-      "title": "Ihr Tracking-Plan",
-      "subtitle": "Entsteht Schritt für Schritt",
-      "promptsOf": "{count} von {cap}",
-      "next": "Als Nächstes",
-      "upTo": "bis zu {cap}",
-      "ready": "Bereit",
-      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss.",
-      "platforms": "KI-Plattformen",
-      "answers": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}}: {answers, plural, one {# Antwort} other {# Antworten}} pro Tag."
-    },
     "steps": {
       "label": "Schritt {current} von {total}",
       "brand": "Marke",
@@ -644,6 +635,26 @@
       "prompts": "Prompts",
       "competitors": "Wettbewerber",
       "plan": "Tarif"
+    },
+    "setupBar": {
+      "startHere": "Hier beginnen",
+      "describeBrand": "Beschreiben Sie Ihre Marke",
+      "optional": "(optional)",
+      "brandNeeded": "Geben Sie Markennamen und Website ein, um fortzufahren",
+      "brandReady": "Fertig: Als Nächstes wählen Sie Ihren Markt",
+      "topicsSelected": "<b>{count}</b> von {max} Themen ausgewählt",
+      "topicsSaveFailed": "Ihre Themen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "promptsTicked": "<b>{count}</b> von {cap} Prompts ausgewählt",
+      "promptsTickedNoCap": "<b>{count}</b> {count, plural, one {Prompt} other {Prompts}} ausgewählt",
+      "askedDaily": "täglich auf {count, plural, one {# KI-Plattform} other {# KI-Plattformen}} gestellt",
+      "platformsLabel": "Wo Ihre Prompts gestellt werden",
+      "platformsTip": "Jeden Tag gestellt auf {names}.",
+      "competitorsSelected": "<b>{count}</b> {count, plural, one {Mitbewerber} other {Mitbewerber}} ausgewählt",
+      "trackingLabel": "Wann das Tracking startet",
+      "addYourOwn": "Eigene hinzufügen",
+      "add": "Hinzufügen",
+      "answersADay": "{prompts, plural, one {# Prompt} other {# Prompts}} × {platforms, plural, one {# Plattform} other {# Plattformen}}: {answers, plural, one {# Antwort} other {# Antworten}} pro Tag.",
+      "firstAnswers": "Die ersten Antworten kommen wenige Minuten nach dem Abschluss."
     },
     "badge": {
       "trial": "{days}-tägige kostenlose Testversion",
@@ -904,7 +915,6 @@
     "promptSuggestions": "Prompt-Vorschläge",
     "topics": "Themen",
     "queryFanouts": "Query-Fan-outs",
-    "promptsInsights": "Volumen",
     "contentOpportunities": "Potenziale",
     "contentLibrary": "Bibliothek",
     "contentPlan": "Plan",
@@ -2924,10 +2934,6 @@
         "sentToContent": "An Inhalte gesendet",
         "sentToWebhook": "An den Webhook gesendet",
         "item": "Element",
-        "volume": "Volumen",
-        "volumeType": "Volumentyp",
-        "volumeConfidence": "Volumen-Konfidenz",
-        "estimatedVolume": "{volume} (Schätzung, {confidence} Konfidenz)",
         "lostPage": "Verlorene Seite",
         "citedInstead": "Stattdessen zitiert",
         "affectedPrompt": "Prompt",
@@ -2943,7 +2949,9 @@
         "firstDetected": "Zuerst erkannt",
         "lastDetected": "Zuletzt erkannt",
         "date": "Datum",
-        "event": "Ereignis"
+        "event": "Ereignis",
+        "demand": "Nachfrage",
+        "demandValue": "Nachfrage: {level}"
       },
       "drawer": {
         "actionId": "Aktions-ID",
@@ -2987,7 +2995,6 @@
           "prompts": "{count, plural, one {# Prompt} other {# Prompts}}",
           "pages": "{count, plural, one {# Seite} other {# Seiten}}",
           "prompt": "Prompt",
-          "volume": "Volumen",
           "lostOn": "Verloren am",
           "platforms": "Plattformen",
           "lostPage": "Ihre verlorene Seite",
@@ -3005,7 +3012,8 @@
           "competitors": "Mitbewerber",
           "topics": "Themen",
           "more": "{shown} von {total} angezeigt",
-          "empty": "Für diese Aktion wurden keine Einträge erfasst."
+          "empty": "Für diese Aktion wurden keine Einträge erfasst.",
+          "demand": "Nachfrage"
         },
         "targets": {
           "title": "Prompts und Seiten",
@@ -3039,8 +3047,7 @@
             "prompt": "“{label}”",
             "page": "{label}",
             "topic": "Prompts in {label}",
-            "inTopic": " in {topic}",
-            "volume": " (geschätzt {volume} KI-Suchen pro Monat)"
+            "inTopic": " in {topic}"
           },
           "noun": {
             "prompts": "{count, plural, one {Prompt} other {Prompts}}",
@@ -3451,8 +3458,7 @@
           "plan": "Plan",
           "planNew": "Neue Inhalte verfassen: Keiner Ihrer Prompts hat dieses Thema beim Senden erfasst",
           "planExpand": "Vorhandene Abdeckung ausbauen: Ihre Prompts haben dieses Thema beim Senden erfasst",
-          "demand": "Vorgeschlagene Prompts beim Senden",
-          "demandValue": "{count, plural, one {# Prompt} other {# Prompts}} · <range></range>"
+          "suggested": "Vorgeschlagene Prompts beim Senden"
         },
         "contentDraft": {
           "source": "Quelle",
@@ -3640,9 +3646,9 @@
         },
         "buyingGuideReason": "Das Thema betrifft Ihre Kategorie {category} mit {inStock, plural, one {# Produkt} other {# Produkten}} auf Lager und bisher ohne Live-Seite. Ein Kaufberater zu diesem Thema beantwortet die dazugehörigen Fragen und verlinkt die Bestseller der Kategorie.",
         "categoryReason": "Das Thema betrifft Ihre Kategorie {category}, deren Seite {page} mit {inStock, plural, one {# Produkt} other {# Produkten}} auf Lager online ist. Optimieren Sie sie für die Fragen des Themas; ihre Bestseller sind für ihren Shopping-Pfad ausgewählt.",
-        "reason": "{prompts, number} von {of, plural, one {# Prompt} other {# Prompts}} {play, select, comparison {fragen nach einem Vergleich von Optionen} best_of {fragen nach den besten Optionen} guide {fragen, wie man etwas tut oder ein Problem behebt} definition {fragen, was etwas ist} other {fragen danach}}: {share, number, percent} ihrer geschätzten KI-Suchen.",
+        "reason": "{prompts, number} von {of, plural, one {# Prompt} other {# Prompts}} {play, select, comparison {fragen nach einem Vergleich von Optionen} best_of {fragen nach den besten Optionen} guide {fragen, wie man etwas tut oder ein Problem behebt} definition {fragen, was etwas ist} other {fragen danach}}.",
         "also": "Hier ebenfalls empfehlenswert",
-        "alsoLine": "{name} · {share, number, percent} der KI-Suchen",
+        "alsoLine": "{name} · {prompts, number} von {of, plural, one {# Prompt} other {# Prompts}}",
         "alsoGuideLine": "{name} neben {page}: Noch keine Ihrer Seiten führt Käufer zu Ihrer Kategorie {category}. Verlinken Sie sie mit dieser Seite und den Bestsellern der Kategorie."
       },
       "newAction": {
@@ -4393,9 +4399,9 @@
         "goal": "Führen Sie das Thema an oder schließen Sie den Großteil des Abstands."
       },
       "topic_opportunity": {
-        "title": "Erfassen Sie geschätzte {demand}/Monat an KI-Nachfrage bei {topic}",
+        "title": "KI-Nachfrage bei {topic} erfassen",
         "titleGeneric": "KI-Nachfrage bei einem Thema erfassen",
-        "description": "Gesendet von Sichtbarkeit: vorgeschlagene Prompts für eines Ihrer Themen, mit der monatlichen KI-Nachfrage dahinter.",
+        "description": "Gesendet von Sichtbarkeit: vorgeschlagene Prompts für eines Ihrer Themen.",
         "goal": "Bringen Sie die Marke in KI-Antworten für die vorgeschlagenen Prompts des Themas."
       },
       "mention_review": {
@@ -11068,9 +11074,9 @@
       "suggested": {
         "heading": "Vorgeschlagen · noch nicht getrackt",
         "why": "Warum diese Seite",
-        "demand": "Monatliche Nachfrage",
-        "demandLabel": "Über die monatliche Nachfrage",
-        "demandInfo": "Die geschätzten monatlichen Suchanfragen des Prompts, sofern bekannt.",
+        "demand": "Nachfrage",
+        "demandLabel": "Über die Nachfrage",
+        "demandInfo": "Wie oft Menschen vermutlich nach dem Thema dieses Prompts suchen, verglichen mit den anderen Vorschlägen hier: Hoch, Mittel oder Niedrig. Bis Sie den Prompt tracken, ist es eine grobe Schätzung, und es ist keine Zahl von KI-Suchen.",
         "track": "Tracken",
         "trackLabel": "Über Tracken",
         "trackInfo": "Tracken fügt den Prompt Ihren getrackten Prompts hinzu und verknüpft ihn mit dieser Seite. Er zählt zum Prompt-Limit Ihres Plans; ist der Plan voll, wartet er auf einen freien Platz.",
@@ -15881,11 +15887,6 @@
       },
       "sourceData": "Quelldaten",
       "relatedPrompt": "Zugehöriger Prompt",
-      "estAiVolume": "Geschätztes KI-Volumen",
-      "volumeOfQuestion": "{count, plural, one {Für „{question}“} other {Für „{question}“, einer von # Prompts}}",
-      "volumeOfPrompts": "{count, plural, one {Für dessen Prompt} other {Für dessen Frage, einer von # Prompts}}",
-      "volumeHeadTerms": "Aus Head-Terms. Ähnlichste gemessene Phrase: „{phrase}“, <range></range>",
-      "volumeHeadTermsOnly": "Aus Head-Terms: Die genauen Worte der Frage werden nicht gemessen.",
       "visibility": "Aktuelle Sichtbarkeit",
       "competitorGap": "Mitbewerberlücke",
       "intent": "Suchabsicht",
@@ -17405,7 +17406,6 @@
       "failed": "Die Übersicht konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
       "notMeasured": "Nicht gemessen",
       "prompts": "Prompts mit Kaufabsicht",
-      "notAnalysed": "Nicht analysiert ({count})",
       "covered": "Abgedeckt (organisch oder bezahlt)",
       "coveredOf": "{covered} von {total} Prompts",
       "coveredEarned": "{covered} von {total} Prompts, nur organisch: Bezahlt wird noch nicht gemessen",
@@ -17933,70 +17933,14 @@
     "title": "Prompt-Volumen",
     "showFullText": "Vollständigen Text anzeigen",
     "description": "Entdecken Sie Suchvolumen und Trends auf verschiedenen KI-Plattformen.",
-    "similarTopics": {
-      "aiTitle": "Geschätztes KI-Volumen",
-      "aiSub": "monatliche KI-Suchanfragen, über alle Prompts hinweg",
-      "title": "Ähnliche Themen",
-      "cardHint": "Meistgesuchte Keyword-Cluster über alle Prompts",
-      "seeAll": "Alle ansehen",
-      "keywordIn": "{keyword} (in {count} Prompts)",
-      "noKeywords": "Noch keine Keyword-Daten",
-      "back": "Zurück zu Volumen",
-      "description": "Keyword-Cluster, aggregiert über analysierte Prompts.",
-      "clustersTitle": "Themen-Cluster",
-      "clustersSub": "eindeutige Keywords",
-      "googleTitle": "Google-Volumen",
-      "googleSub": "monatliche Suchen, über alle Prompts",
-      "allTitle": "Alle ähnlichen Themen",
-      "search": "Themen suchen...",
-      "googleColumn": "Google-Vol.",
-      "topPrompt": "Top-Prompt",
-      "empty": "Keine ähnlichen Themen gefunden."
-    },
     "volumesFailed": {
       "title": "Volumendaten konnten nicht geladen werden.",
       "retry": "Erneut versuchen"
     },
     "volumeInsights": {
-      "totalTitle": "Geschätztes KI-Gesamtvolumen",
-      "detailTitle": "KI-Suchanfragen pro Monat",
-      "totalSub": "aus {google} Google-Suchanfragen",
-      "averageTitle": "Durchschn. KI-Volumen",
-      "averageSub": "pro Prompt",
-      "chartCaption": "Geschätzte Gesamtzahl der von KI beantworteten Anfragen über alle Themencluster hinweg (Google-Volumen × {rate} KI-Adoptionsrate), aufgeteilt nach Anteil der Antwort-Engines: Google AI Overviews, Google AI Mode und eigenständige Chatbots.",
-      "googleColumn": "Google-Vol. (Hauptbegriffe)",
-      "googleTip": "Monatliche Google-Suchanfragen der mit dem Prompt verwandten Hauptbegriffe laut DataForSEO: der Median derjenigen mit Suchdaten. Nicht im exakten Wortlaut: Eine lange Frage wird so, wie sie formuliert ist, weitaus seltener gesucht.",
-      "aiColumn": "Geschätztes KI-Vol.",
-      "aiTip": "Geschätzte monatliche KI-Suchanfragen als Bereich: Google-Suchanfragen der verwandten Keywords × KI-Adoptionsrate. Grau dargestellt bei geringer Konfidenz.",
-      "footnote": "* Das geschätzte KI-Volumen ist eine Schätzung, dargestellt als Bereich: Median der Google-Suchanfragen verwandter Keywords des Prompts × KI-Adoptionsrate. Bewegen Sie den Mauszeiger über einen Bereich, um Quellen, Konfidenz und Datum anzuzeigen. Zur Planung, keine gemessene Zahl.",
-      "opportunityVolumeTip": "Geschätzte monatliche KI-Suchanfragen, höchste zuerst. Schätzungen mit geringer Konfidenz werden nicht einzeln aufgeführt.",
-      "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe.",
       "analyzing": "Analyse läuft...",
-      "analyzingProgress": "Analyse {done}/{total}...",
-      "cellAnalyzingHint": "Volumen und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
-      "analysesLeft": "{remaining}/{limit} Analysen übrig",
-      "refreshing": "Wird aktualisiert...",
-      "refresh": "Volumen aktualisieren",
-      "reanalyze": "Keywords neu analysieren",
-      "analyzeNew": "Neue Prompts analysieren",
-      "emptyTitle": "Noch keine Volumendaten",
-      "emptyHint": "Klicken Sie auf „Volumen analysieren“, um Suchvolumen für Ihre Prompts abzurufen.",
-      "emptyNoPrompts": "Fügen Sie Ihrer Marke zuerst Prompts hinzu und analysieren Sie dann deren Volumen.",
-      "analyze": "Volumen analysieren",
-      "limitReached": "Monatliches Analyse-Limit erreicht. Wird bei der Abo-Verlängerung zurückgesetzt.",
-      "analysesRemaining": "{remaining}/{limit} Analysen in diesem Monat übrig",
-      "analyzedTitle": "Analysierte Prompts",
-      "analyzedSub": "über {count} Keywords",
-      "adoptionTitle": "KI-Adoptionsrate",
-      "adoptionSub": "des Google-Suchvolumens",
-      "intent": "Intent",
-      "intentTip": "Die von der KI-Analyse erkannte Suchintention. Verschiedene Intents zeigen, wie Nutzer ihre Anfragen formulieren.",
-      "intentTipShort": "Die erkannte Suchintention.",
-      "opportunitySub": "Prompts mit der höchsten geschätzten KI-Suchnachfrage",
-      "tabOpportunity": "Hohes Potenzial",
-      "opportunity": "Potenzial",
-      "levelHigh": "Hoch",
-      "levelMedium": "Mittel"
+      "cellAnalyzingHint": "Nachfrage und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
+      "intent": "Intent"
     },
     "totalVolume": "Gesamtvolumen",
     "trending": "Im Trend",
@@ -18304,8 +18248,7 @@
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "fanouts": "Fan-outs",
-        "volumes": "Volumen"
+        "fanouts": "Fan-outs"
       },
       "addPrompt": "Prompt hinzufügen",
       "moreActions": "Weitere Aktionen",
@@ -18321,16 +18264,6 @@
       "location": {
         "label": "Standort",
         "all": "Alle Standorte"
-      },
-      "notAnalyzed": {
-        "count": "Volumen und Wettbewerb fehlen für {count, plural, one {# Prompt} other {# Prompts}}",
-        "hint": "Führen Sie eine Volumenanalyse durch, um Volumen & Wettbewerb zu ermitteln.",
-        "limitHint": "Volumen & Wettbewerb bleiben bis zur Analyse leer. Ihr monatliches Limit für Volumenanalysen ist erreicht: Führen Sie ein Upgrade Ihres Tarifs durch, um mehr zu analysieren.",
-        "analyze": "Analysieren",
-        "analyzeLabel": "Volumen und Wettbewerb analysieren",
-        "analyzing": "Wird analysiert…",
-        "analyzingProgress": "{done}/{total} werden analysiert…",
-        "limitReached": "Monatliches Limit erreicht"
       }
     },
     "info": {
@@ -18609,7 +18542,7 @@
         "mentions": "Erwähnungen",
         "citations": "Zitierungen",
         "positions": "Positionen",
-        "volume": "Volumen",
+        "volume": "Nachfrage",
         "competition": "Wettbewerb",
         "runs": "Durchläufe",
         "added": "Hinzugefügt",
@@ -18648,7 +18581,7 @@
         "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",
         "citations": "Wie oft KI-Antworten Ihre Seiten über den {range} zitiert haben.",
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
-        "volume": "Geschätzte monatliche KI-Suchanfragen für diesen Prompt als Spanne. Grau bei geringer Konfidenz; diese werden nach den übrigen sortiert.",
+        "volume": "Nachfrage zeigt, wie oft Menschen nach dem Thema dieses Prompts suchen, verglichen mit Ihren anderen Prompts. Grundlage ist Google: Ihre Search Console-Suchanfragen und Google Trends, wenn verfügbar, sonst Google-Suchen nach verwandten Keywords. Es ist keine Zahl von KI-Suchen.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
         "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
@@ -18664,7 +18597,8 @@
       "runsCell": {
         "even": "{platforms, plural, one {# Plattform} other {# Plattformen}} × {times} = {runs}",
         "uneven": "{runs, plural, one {# Antwort} other {# Antworten}} von {platforms, plural, one {# Plattform} other {# Plattformen}}"
-      }
+      },
+      "demandNone": "Nicht genug Daten"
     },
     "locations": {
       "view": "Ansicht",
@@ -19159,17 +19093,7 @@
     },
     "outcomes": {
       "volumes": {
-        "noActive": "Keine aktiven Prompts zum Analysieren. Fügen Sie zuerst einer Marke Prompts hinzu.",
-        "startFailed": "Die Volumenanalyse konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
-        "refreshFailed": "Die Volumen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
-        "quotaExceeded": "Das monatliche Limit für Volumenanalysen ist erreicht. Upgraden Sie Ihren Plan für mehr.",
-        "notInPlan": "Die Volumenanalyse ist nicht Teil Ihres aktuellen Plans.",
-        "allHaveData": "Jeder aktive Prompt hat bereits Volumendaten.",
-        "analyzing": "{count, plural, one {# Prompt wird analysiert} other {# Prompts werden analysiert}} – das läuft im Hintergrund weiter.",
-        "alreadyRunning": "Die Volumenanalyse läuft für diese Marke bereits.",
-        "finished": "Die Volumenanalyse ist fertig.",
-        "stillRunning": "Die Analyse läuft im Hintergrund weiter – öffnen Sie diese Seite später erneut für den Rest.",
-        "refreshed": "Volumen für {count, plural, one {# Prompt} other {# Prompts}} aktualisiert"
+        "finished": "Die Volumenanalyse ist fertig."
       },
       "suggest": {
         "writing": "Inhaltsvorschlag wird geschrieben…",
@@ -19245,7 +19169,7 @@
     },
     "page": {
       "loadFailed": "Prompt-Daten konnten nicht geladen werden",
-      "volumesUnavailable": "Volumendaten sind vorübergehend nicht verfügbar — Prompts werden ohne sie angezeigt.",
+      "volumesUnavailable": "Nachfragestufen sind vorübergehend nicht verfügbar — Prompts werden ohne sie angezeigt.",
       "selectBrand": "Wählen Sie eine Marke, um Prompts zu sehen."
     },
     "intent": {
@@ -19317,7 +19241,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Ihre Marke, die Prompts, die Sie verfolgen, und die Wettbewerber in KI-Antworten.",
-        "dataforseo": "Suchvolumen und Wettbewerb für jeden Vorschlag.",
+        "dataforseo": "Google-Suchen und Wettbewerb für die Keywords jedes Vorschlags.",
         "gsc": "Themen- und Prompt-Vorschläge auch aus den Suchen, über die Menschen auf Ihre Website kommen.",
         "ga": "Themen- und Prompt-Vorschläge auch aus den Seiten, die Menschen auf Ihrer Website besuchen.",
         "catalog": "Themen aus Kategorien ohne Thema und Kauffragen zu Ihren Bestsellern."
@@ -19354,43 +19278,6 @@
       "estQueries": "Gesch. Anfragen:",
       "share": "Anteil:"
     }
-  },
-  "volumeEstimate": {
-    "title": "So schätzen wir das KI-Suchvolumen",
-    "method": "Der Median der monatlichen Google-Suchanfragen für themenverwandte Keywords dieses Prompts × der Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate}%).",
-    "methodTotal": "Die Summe der Schätzungen von {count, plural, one {# Prompt} other {# Prompts}}. Jede Schätzung basiert auf dem Median der monatlichen Google-Suchanfragen für zugehörige Keywords × dem Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate}%).",
-    "methodKeyword": "Die monatlichen Google-Suchanfragen dieses Keywords × der Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate}%). Das Google-Volumen ist gemessen; der KI-Anteil ist geschätzt, daher liegt die Spanne bei ±25%.",
-    "methodGuess": "Eine KI-Schätzung für einen Prompt, den Sie noch nicht tracken, skaliert anhand der Schätzungen Ihrer getrackten Prompts. Tracken Sie den Prompt, um einen Wert basierend auf den Google-Suchanfragen seiner Keywords zu erhalten.",
-    "methodSnapshot": "Die Schätzung für die Frage dieser Opportunity zum Zeitpunkt ihrer Erstellung. Die aktuelle Schätzung konnte nicht abgerufen werden, daher ist diese möglicherweise veraltet.",
-    "methodGuessTotal": "Die Summe der KI-Schätzungen für vorgeschlagene Prompts, die Sie noch nicht tracken, jeweils skaliert anhand der Schätzungen Ihrer getrackten Prompts. Tracken Sie sie, um Schätzungen basierend auf den Google-Suchanfragen ihrer Keywords zu erhalten.",
-    "methodAverage": "Der Durchschnitt {count, plural, one {der Schätzung von # Prompt} other {der Schätzungen von # Prompts}}. Jede entspricht dem Median der monatlichen Google-Suchanfragen für ihre zugehörigen Keywords × dem Anteil der Google-Suchanfragen, die jetzt eine KI-Antwort erhalten ({rate} %).",
-    "keywords": "{measured} von {keywords} zugehörigen Keywords verfügen über Google-Suchdaten.",
-    "noKeywords": "Keines der zugehörigen Keywords verfügt bisher über Google-Suchdaten.",
-    "rangeSpread": "Die Spanne ist der KI-Anteil der mittleren Hälfte von ihnen, zwischen der Hälfte und dem Doppelten der Schätzung.",
-    "rangeOne": "Da nur ein Wert vorliegt, liegt die Spanne zwischen der Hälfte und dem Doppelten der Schätzung.",
-    "mix": "Konfidenz nach Prompt: {high} hoch, {medium} mittel, {low} niedrig.",
-    "sources": "Quellen: Google-Suchvolumen von DataForSEO ({month}) und ein KI-Antwortanteil von {rate} %.",
-    "sourcesSnapshot": "Quelle: Schätzung zur Frage der Opportunity, gespeichert bei der Erstellung.",
-    "sourcesGuess": "Quelle: KI von Ansvisor, basierend auf den Schätzungen Ihrer getrackten Prompts.",
-    "sourcesUndated": "Quellen: Google-Suchvolumen von DataForSEO und ein KI-Antwortanteil von {rate} %.",
-    "confidence": "Konfidenz: {level} · Aktualisiert {date}",
-    "confidenceSuggested": "Konfidenz: {level} · Vorgeschlagen {date}",
-    "confidenceUndated": "Konfidenz: {level}",
-    "stale": "Vor über sechs Monaten abgerufen, daher eine Stufe weniger sicher. Aktualisieren Sie die Volumina für eine neuere Schätzung.",
-    "lowNote": "Niedrige Konfidenz: grau dargestellt und alleinstehend nicht für das Ranking verwendet.",
-    "lowNoteSnapshot": "Niedrige Konfidenz: eine alte Schätzung, grau dargestellt.",
-    "lowNoteGuess": "Niedrige Konfidenz: Vermutung einer KI, grau dargestellt.",
-    "measuredNote": "Gemessene Zahlen wie Ihre Sichtbarkeit oder Klicks in der Search Console tragen diesen Badge nie.",
-    "level": {
-      "high": "Hoch",
-      "medium": "Mittel",
-      "low": "Niedrig"
-    },
-    "badge": "Schätzung",
-    "badgeLow": "Schätzung · niedrige Konfidenz",
-    "badgeLabel": "Schätzung, Konfidenz: {level}: Zusammensetzung",
-    "label": "{range} im Monat, geschätzt, Konfidenz: {level}",
-    "perMonth": "/Monat"
   },
   "promptDemand": {
     "title": "Nachfrage · Wird das wirklich gefragt?",
@@ -19467,8 +19354,7 @@
     },
     "paid": {
       "pending": "Wird ausgelesen. Bereit innerhalb eines Tages.",
-      "noVolume": "Analysieren Sie zuerst das Volumen. Trends, „Ähnliche Fragen“ und YouTube werden für das Keyword ausgelesen, das die Volumenanalyse ermittelt.",
-      "noVolumeLink": "Prompts · Volumen öffnen",
+      "noVolume": "Wartet auf die Keyword-Analyse, die jede Nacht läuft. Danach werden Trends, „Ähnliche Fragen“ und YouTube für das gefundene Keyword ausgelesen.",
       "noKeyword": "Nichts auszulesen: Google verzeichnet keine Suchanfragen für die Keywords dieses Prompts.",
       "off": "Noch nicht ausgelesen. Wöchentliche Auslesungen sind noch nicht aktiviert.",
       "notRead": "Noch nicht ausgelesen. Es wird etwa einmal pro Woche ausgelesen."
@@ -23598,7 +23484,7 @@
       "continue": "Weiter",
       "back": "Zurück",
       "step3": {
-        "title": "Themen zur Überwachung auswählen",
+        "title": "Finden Sie die Themen, zu denen Ihre Kunden KI befragen",
         "selectUpTo": "Wählen Sie bis zu 10 Themen aus",
         "suggestError": "Themenvorschläge konnten derzeit nicht abgerufen werden – fügen Sie oben eigene hinzu.",
         "customPlaceholder": "Eigenes Thema hinzufügen...",
@@ -23624,8 +23510,8 @@
         "saving": "Prompts werden gespeichert..."
       },
       "step5": {
-        "title": "Fügen Sie Ihre Mitbewerber hinzu",
-        "subtitle": "Wir erfassen, wie oft Mitbewerber zusammen mit Ihrer Marke in KI-Antworten erscheinen.",
+        "title": "Wen wollen Sie in KI-Antworten schlagen?",
+        "subtitle": "KI-Antworten nennen oft mehrere Marken. Wir tracken, wie oft jeder Wettbewerber neben Ihnen oder statt Ihnen erscheint – so sehen Sie, wo Sie vorn liegen und wo Sie aufholen müssen.",
         "manualPrompt": "Kennen Sie Ihre Mitbewerber? Fügen Sie sie hier hinzu.",
         "namePlaceholder": "Unternehmensname",
         "domainPlaceholder": "domain.de",
@@ -24938,18 +24824,18 @@
       "prompts_added": "{value} von {target} neuen Prompts"
     },
     "reasons": {
-      "shelf": "{share} % der KI-Suchen hinter Ihren Prompts sind Menschen, die sich für einen Kauf entscheiden.",
-      "category": "{share} % der KI-Suchen hinter Ihren Prompts sind Menschen, die sich vor dem Kauf informieren.",
-      "rival": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Marken.",
-      "compare": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Tools oder fragen nach Alternativen.",
-      "lists": "{share} % der KI-Suchen hinter Ihren Prompts fragen nach den besten Optionen.",
-      "demand": "{share} % der KI-Suchen hinter Ihren Prompts sind Menschen, die sich informieren: Besuche, die Sie in Nachfrage verwandeln können.",
-      "recommend": "{share} % der KI-Suchen hinter Ihren Prompts fragen, wen sie wählen sollen.",
-      "trust": "{share} % der KI-Suchen hinter Ihren Prompts fragen nach Bewertungen.",
-      "consumer_rival": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Marken.",
-      "best": "{share} % der KI-Suchen hinter Ihren Prompts fragen nach den besten Apps.",
-      "features": "{share} % der KI-Suchen hinter Ihren Prompts fragen, wie etwas funktioniert.",
-      "alt": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Apps oder fragen nach Alternativen.",
+      "shelf": "Der größte Teil der Suchen hinter Ihren Prompts kommt von Menschen, die sich für einen Kauf entscheiden.",
+      "category": "Der größte Teil der Suchen hinter Ihren Prompts kommt von Menschen, die sich vor dem Kauf informieren.",
+      "rival": "Der größte Teil der Suchen hinter Ihren Prompts vergleicht Marken.",
+      "compare": "Der größte Teil der Suchen hinter Ihren Prompts vergleicht Tools oder fragen nach Alternativen.",
+      "lists": "Der größte Teil der Suchen hinter Ihren Prompts fragt nach den besten Optionen.",
+      "demand": "Der größte Teil der Suchen hinter Ihren Prompts kommt von Menschen, die sich informieren: Besuche, die Sie in Nachfrage verwandeln können.",
+      "recommend": "Der größte Teil der Suchen hinter Ihren Prompts fragt, wen sie wählen sollen.",
+      "trust": "Der größte Teil der Suchen hinter Ihren Prompts fragt nach Bewertungen.",
+      "consumer_rival": "Der größte Teil der Suchen hinter Ihren Prompts vergleicht Marken.",
+      "best": "Der größte Teil der Suchen hinter Ihren Prompts fragt nach den besten Apps.",
+      "features": "Der größte Teil der Suchen hinter Ihren Prompts fragt, wie etwas funktioniert.",
+      "alt": "Der größte Teil der Suchen hinter Ihren Prompts vergleicht Apps oder fragen nach Alternativen.",
       "default": "Unsere Empfehlung für den Start. Sobald die Suchdaten Ihrer Prompts vorliegen, empfehlen wir auf deren Basis."
     },
     "page": {
