@@ -15,6 +15,8 @@ import { Headline } from './_headline';
 import { MentionsOverviewTab } from './_overview';
 import { OverviewKpis } from './_overview-kpis';
 import { PlatformTable } from './_platform-table';
+import { useBrandStore } from '@/stores/use-brand-store';
+import type { Brand } from '@/types';
 
 const getMentionsOverview = vi.fn();
 vi.mock('@/lib/visibility-reads', () => ({
@@ -366,6 +368,39 @@ describe('PlatformTable', () => {
     // Claude's 10 mentions are too few to judge: no colour, no change.
     expect(rows[2].textContent).toContain('+50Low sample');
     expect(container.textContent).toContain('Platforms disagree: ChatGPT is +54 but Gemini is −6.');
+  });
+});
+
+describe('a brand whose sentiment staff turned off (00622)', () => {
+  beforeEach(() => {
+    useBrandStore.setState({
+      brands: [{ id: 'b1', name: 'Ansvisor', sentimentEnabled: false } as Brand],
+      activeBrandId: 'b1',
+    });
+  });
+  afterEach(() => {
+    useBrandStore.setState({ brands: [], activeBrandId: null });
+  });
+
+  it('leaves Net sentiment and the platform behind its change out of the summary', () => {
+    render(<Headline overview={overview} brand="Ansvisor" />);
+    const [summary] = container.querySelectorAll('p');
+    expect(summary.textContent).toBe('AI usually names Ansvisor next to Profound and Peec AI.');
+  });
+
+  it('shows no Net sentiment card', () => {
+    render(<OverviewKpis overview={overview} brand="Ansvisor" />);
+    expect(container.textContent).not.toContain('Net sentiment');
+    expect(container.textContent).toContain('260+30%');
+  });
+
+  it('lists the platforms without sentiment, tint or note', () => {
+    render(<PlatformTable rows={overview.platforms} />);
+    const rows = [...container.querySelectorAll('tbody tr')];
+    expect(container.querySelectorAll('thead th')).toHaveLength(3);
+    expect(rows[1].className).not.toContain('bg-red-50');
+    expect(rows[1].textContent).not.toContain('negative net sentiment');
+    expect(container.textContent).not.toContain('Platforms disagree');
   });
 });
 

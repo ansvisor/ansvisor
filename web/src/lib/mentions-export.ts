@@ -51,10 +51,21 @@ function exportRow(row: MentionRow): Record<string, string | number | null> {
   };
 }
 
-/** The file: the facts, a blank line, then the rows under their header. */
-export function mentionsCsv(facts: ExportFact[], rows: MentionRow[]): string {
+/**
+ * The file: the facts, a blank line, then the rows under their header.
+ * Without the sentiment column when staff turned the brand's sentiment off
+ * (00622): every answer is saved neutral then.
+ */
+export function mentionsCsv(
+  facts: ExportFact[],
+  rows: MentionRow[],
+  { sentiment = true }: { sentiment?: boolean } = {},
+): string {
   const head = facts.map((fact) => csvLine([fact.label, fact.value]));
-  return [...head, '', toCsv(rows.map(exportRow), MENTION_EXPORT_HEADERS)].join('\n');
+  const headers = sentiment
+    ? MENTION_EXPORT_HEADERS
+    : MENTION_EXPORT_HEADERS.filter((header) => header !== 'sentiment');
+  return [...head, '', toCsv(rows.map(exportRow), headers)].join('\n');
 }
 
 /**

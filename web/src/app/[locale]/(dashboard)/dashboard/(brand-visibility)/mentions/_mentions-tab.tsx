@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { TablePager, usePagination } from '@/components/table-pager';
@@ -84,7 +85,14 @@ export function MentionsListTab({
   const query = useMemo(() => mentionsQuery(filters), [filters]);
 
   // The table's controls, read from the URL once after mount.
-  const [table, setTable] = useState<MentionsTableState>(DEFAULT_MENTIONS_TABLE);
+  const [chosen, setTable] = useState<MentionsTableState>(DEFAULT_MENTIONS_TABLE);
+  // Staff turned the brand's sentiment off (00622): no sentiment filter, even
+  // one a link carries, and no sentiment column or correction.
+  const sentimentShown = useSentimentShown();
+  const table = useMemo(
+    () => (sentimentShown || !chosen.sentiment ? chosen : { ...chosen, sentiment: '' as const }),
+    [chosen, sentimentShown],
+  );
   const [urlRead, setUrlRead] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one read of the URL after mount
@@ -250,17 +258,19 @@ export function MentionsListTab({
   // The table's own choices, compact as the filters above (the redesign): "Sort: Newest".
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
-      <FilterSelect
-        label={t('sentiment')}
-        value={table.sentiment}
-        allLabel={t('allSentiments')}
-        options={[
-          { value: 'positive', label: tSentiment('positive') },
-          { value: 'neutral', label: tSentiment('neutral') },
-          { value: 'negative', label: tSentiment('negative') },
-        ]}
-        onChange={(v) => patch({ sentiment: v as MentionsTableState['sentiment'] })}
-      />
+      {sentimentShown && (
+        <FilterSelect
+          label={t('sentiment')}
+          value={table.sentiment}
+          allLabel={t('allSentiments')}
+          options={[
+            { value: 'positive', label: tSentiment('positive') },
+            { value: 'neutral', label: tSentiment('neutral') },
+            { value: 'negative', label: tSentiment('negative') },
+          ]}
+          onChange={(v) => patch({ sentiment: v as MentionsTableState['sentiment'] })}
+        />
+      )}
       <FilterSelect
         label={t('coMentioned')}
         value={table.competitor}

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -27,6 +28,8 @@ import { SentimentSplitBar } from './_sentiment-split';
  * with negative net sentiment is tinted, and a note says when platforms
  * disagree. Fewer than 20 mentions is a "Low sample": no change, no tint.
  * A brand whose figures are old (`stale`, lib/brand-freshness) shows no change.
+ * Without the sentiment columns, tint and note when staff turned the brand's
+ * sentiment off (00622).
  */
 export function PlatformTable({
   rows,
@@ -40,9 +43,10 @@ export function PlatformTable({
   const t = useTranslations('mentions.overview.platforms');
   const locale = useLocale();
   const f = numberFormat(locale);
+  const sentimentShown = useSentimentShown();
   // Platforms answered only in the window before have nothing to show now.
   const shown = rows.filter((r) => r.answers > 0);
-  const disagreement = platformDisagreement(shown);
+  const disagreement = sentimentShown ? platformDisagreement(shown) : null;
 
   return (
     <Card className={className}>
@@ -59,8 +63,12 @@ export function PlatformTable({
               <th className="py-2 pe-3 text-start font-medium">{t('platform')}</th>
               <th className="w-20 px-2 py-2 text-end font-medium">{t('mentions')}</th>
               <th className="w-16 px-2 py-2 text-end font-medium">{t('rate')}</th>
-              <th className="w-[30%] px-2 py-2 text-start font-medium">{t('sentiment')}</th>
-              <th className="w-24 py-2 ps-2 text-end font-medium">{t('net')}</th>
+              {sentimentShown && (
+                <>
+                  <th className="w-[30%] px-2 py-2 text-start font-medium">{t('sentiment')}</th>
+                  <th className="w-24 py-2 ps-2 text-end font-medium">{t('net')}</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -70,7 +78,7 @@ export function PlatformTable({
               const net = wholeNet(row);
               const low = isLowSample(row);
               const change = stale ? null : arrowChange(platformNetChange(row), locale);
-              const negative = !low && net !== null && net < 0;
+              const negative = sentimentShown && !low && net !== null && net < 0;
               return (
                 <tr
                   key={row.platform}
@@ -94,43 +102,50 @@ export function PlatformTable({
                   <td className="px-2 py-2.5 text-end tabular-nums">
                     {rate === null ? '—' : f.percent(rate, 0)}
                   </td>
-                  <td className="px-2 py-2.5">
-                    {split ? (
-                      <SentimentSplitBar split={split} />
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </td>
-                  <td className="py-2.5 ps-2 text-end tabular-nums">
-                    {net === null ? (
-                      <span className="text-muted-foreground">—</span>
-                    ) : (
-                      <span className="inline-flex flex-col items-end leading-tight">
-                        <span
-                          className={cn(
-                            'font-semibold',
-                            low
-                              ? 'text-muted-foreground'
-                              : TONE_TEXT[net > 0 ? 'good' : net < 0 ? 'bad' : 'neutral'],
-                          )}
-                        >
-                          {signedValue(net, locale)}
-                          {change && (
+                  {sentimentShown && (
+                    <>
+                      <td className="px-2 py-2.5">
+                        {split ? (
+                          <SentimentSplitBar split={split} />
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 ps-2 text-end tabular-nums">
+                        {net === null ? (
+                          <span className="text-muted-foreground">—</span>
+                        ) : (
+                          <span className="inline-flex flex-col items-end leading-tight">
                             <span
-                              className={cn('ms-1 text-[11px] font-medium', TONE_TEXT[change.tone])}
+                              className={cn(
+                                'font-semibold',
+                                low
+                                  ? 'text-muted-foreground'
+                                  : TONE_TEXT[net > 0 ? 'good' : net < 0 ? 'bad' : 'neutral'],
+                              )}
                             >
-                              {change.text}
+                              {signedValue(net, locale)}
+                              {change && (
+                                <span
+                                  className={cn(
+                                    'ms-1 text-[11px] font-medium',
+                                    TONE_TEXT[change.tone],
+                                  )}
+                                >
+                                  {change.text}
+                                </span>
+                              )}
                             </span>
-                          )}
-                        </span>
-                        {low && (
-                          <span className="whitespace-nowrap text-[11px] text-muted-foreground">
-                            {t('lowSample')}
+                            {low && (
+                              <span className="whitespace-nowrap text-[11px] text-muted-foreground">
+                                {t('lowSample')}
+                              </span>
+                            )}
                           </span>
                         )}
-                      </span>
-                    )}
-                  </td>
+                      </td>
+                    </>
+                  )}
                 </tr>
               );
             })}

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Layers, MessageCircle, Percent, Smile } from 'lucide-react';
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { numberFormat } from '@/lib/number-format';
 import { wholeNet } from '@/lib/mentions-headline';
 import {
@@ -16,6 +17,7 @@ import {
 } from '@/lib/mentions-overview';
 import { MetricCard } from '../insights/_kpi-cards';
 import { signedValue, upIsGood } from '../insights/kpi-format';
+import { cn } from '@/lib/utils';
 import { SentimentLegend, SentimentSplitBar } from './_sentiment-split';
 
 /** A share as a bar where the Insights cards draw their sparkline. */
@@ -38,6 +40,7 @@ function ShareBar({ value, label }: { value: number; label: string }) {
  * change is against the window of the same length before; a rate taken over
  * fewer than 20 responses is a "Low sample" and shows no change. A brand
  * whose figures are old (`stale`, lib/brand-freshness) shows none either.
+ * Without Net sentiment when staff turned the brand's sentiment off (00622).
  */
 export function OverviewKpis({
   overview,
@@ -50,6 +53,7 @@ export function OverviewKpis({
 }) {
   const t = useTranslations('mentions.overview.kpi');
   const locale = useLocale();
+  const sentimentShown = useSentimentShown();
   const f = numberFormat(locale);
   const { current: cur } = overview;
   // Every change is taken on the prompts both windows answered, as Insights
@@ -78,7 +82,9 @@ export function OverviewKpis({
   const promptShare = cur.prompts > 0 ? (cur.promptsWithMentions * 100) / cur.prompts : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <div
+      className={cn('grid grid-cols-2 gap-3', sentimentShown ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}
+    >
       <MetricCard
         main
         label={t('totalMentions')}
@@ -133,30 +139,36 @@ export function OverviewKpis({
           />
         }
       />
-      <MetricCard
-        label={t('netSentiment')}
-        tooltip={`${t('netSentimentTip', { brand })} ${t('sampleTipNamed', {
-          count: cur.mentions,
-          brand,
-        })}`}
-        icon={Smile}
-        value={net === null ? '—' : signedValue(net, locale)}
-        delta={
-          netChangeLow || net === null || baseNet === null || prevNet === null
-            ? null
-            : changeOf(upIsGood(baseNet - prevNet, { locale }))
-        }
-        sub={
-          split === null ? null : isLowSample(cur) ? (
-            t('lowSample', { count: cur.mentions })
-          ) : (
-            <SentimentLegend split={split} />
-          )
-        }
-        footer={
-          split ? <SentimentSplitBar split={split} className="my-[9px]" /> : <div className="h-6" />
-        }
-      />
+      {sentimentShown && (
+        <MetricCard
+          label={t('netSentiment')}
+          tooltip={`${t('netSentimentTip', { brand })} ${t('sampleTipNamed', {
+            count: cur.mentions,
+            brand,
+          })}`}
+          icon={Smile}
+          value={net === null ? '—' : signedValue(net, locale)}
+          delta={
+            netChangeLow || net === null || baseNet === null || prevNet === null
+              ? null
+              : changeOf(upIsGood(baseNet - prevNet, { locale }))
+          }
+          sub={
+            split === null ? null : isLowSample(cur) ? (
+              t('lowSample', { count: cur.mentions })
+            ) : (
+              <SentimentLegend split={split} />
+            )
+          }
+          footer={
+            split ? (
+              <SentimentSplitBar split={split} className="my-[9px]" />
+            ) : (
+              <div className="h-6" />
+            )
+          }
+        />
+      )}
     </div>
   );
 }

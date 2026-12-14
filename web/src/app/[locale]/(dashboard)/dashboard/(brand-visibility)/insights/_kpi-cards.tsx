@@ -1,5 +1,6 @@
 'use client';
 
+import { useSentimentShown } from '@/components/brand-visibility/use-sentiment-shown';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
@@ -619,7 +620,12 @@ export function KpiRows({
       live = false;
     };
   }, []);
-  const rest = unpinnedKpis(pins);
+  // No Net sentiment card, pinned or not, when staff turned the brand's
+  // sentiment off (00622): every answer is saved neutral then.
+  const sentimentShown = useSentimentShown();
+  const hidden = (key: KpiKey) => !sentimentShown && key === 'netSentiment';
+  const shownPins = pins.filter((key) => !hidden(key));
+  const rest = unpinnedKpis(pins).filter((key) => !hidden(key));
   const togglePin = (key: KpiKey) => {
     const change = toggleKpiPin(pins, key);
     const name = t(key);
@@ -902,7 +908,7 @@ export function KpiRows({
         data-slot="kpi-row-main"
         className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
       >
-        {pins.map((key, index) => (
+        {shownPins.map((key, index) => (
           <Fragment key={key}>
             {CARDS[key]({
               pin: pinFor(key, true, showAll ? index + 1 : undefined),
@@ -919,7 +925,9 @@ export function KpiRows({
           onClick={() => setShowAll((open) => !open)}
           className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {showAll ? t('showLess') : t('showAll', { count: KPI_KEYS.length })}
+          {showAll
+            ? t('showLess')
+            : t('showAll', { count: KPI_KEYS.filter((key) => !hidden(key)).length })}
           <ChevronDown
             className={cn('h-3 w-3 transition-transform', showAll && 'rotate-180')}
             aria-hidden

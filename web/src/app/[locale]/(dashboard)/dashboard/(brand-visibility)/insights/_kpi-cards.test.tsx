@@ -6,6 +6,8 @@ import messages from '../../../../../../../messages/en.json';
 import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import type { OpenActionCounts } from '@/lib/insights-kpi-actions';
+import { useBrandStore } from '@/stores/use-brand-store';
+import type { Brand } from '@/types';
 import { InfoTip, KpiRows } from './_kpi-cards';
 
 // The person's pinned cards (00586): none saved, so the defaults; what's saved is kept here.
@@ -134,6 +136,22 @@ describe('the two rows', () => {
     expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe(
       'Show all 11 metrics',
     );
+  });
+
+  it('show no Net sentiment card when staff turned the brand’s sentiment off (00622)', () => {
+    useBrandStore.setState({
+      brands: [{ id: 'b1', name: 'Acme', sentimentEnabled: false } as Brand],
+      activeBrandId: 'b1',
+    });
+    try {
+      render(plan(47, 50));
+      const shown = [...cards('kpi-row-main'), ...cards('kpi-row-more')].map(label);
+      expect(shown).not.toContain('Net sentiment');
+      expect(shown).toHaveLength(10);
+      expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe('Show less');
+    } finally {
+      useBrandStore.setState({ brands: [], activeBrandId: null });
+    }
   });
 
   it('list the other six, smaller, under Show all', () => {

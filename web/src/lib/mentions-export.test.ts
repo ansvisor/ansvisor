@@ -63,6 +63,17 @@ describe('mentionsCsv', () => {
   });
 });
 
+describe('mentionsCsv for a brand whose sentiment staff turned off (00622)', () => {
+  it('leaves the sentiment column out', () => {
+    const csv = mentionsCsv([], [row()], { sentiment: false });
+    const [header, line] = csv.split('\n').slice(1);
+    expect(header).toBe(
+      'date_utc,prompt,topic,platform,model,country,times_named,position,brands_named,co_mentioned,excerpt',
+    );
+    expect(line).not.toContain('negative');
+  });
+});
+
 describe('mentionsExportFileName', () => {
   it("names the file after the brand and the day, as the other pages' exports", () => {
     const day = new Date('2026-10-17T09:00:00Z');

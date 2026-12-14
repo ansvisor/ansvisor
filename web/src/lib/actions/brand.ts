@@ -43,6 +43,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     language: (brand.language as string | null) ?? undefined,
     trackingCode: (brand.tracking_code as string | null) ?? undefined,
     shoppingModeEnabled: !!brand.shopping_mode_enabled,
+    sentimentEnabled: brand.sentiment_enabled !== false,
     siteType: (brand.site_type as string | null) ?? undefined,
     siteTypeSource:
       brand.site_type_source === 'auto' || brand.site_type_source === 'manual'
