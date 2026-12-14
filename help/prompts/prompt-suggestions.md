@@ -4,8 +4,8 @@ route: /dashboard/prompts/suggestions
 keywords: [from ai searches, prompt suggestions, data sources, suggestions ready, connect gsc and ga4, first suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts, suggestion language, discover new areas, new topics, find new topics, new prompts, get prompt ideas, funnel stage, tofu, mofu, bofu, balanced, mixed, find new prompts]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic, suggestions in the wrong language, prompts in turkish, empty topics from suggestions, top of funnel prompts, bottom of funnel prompts, prompts by buyer stage]
 plan: all
-updated: 2026-12-11
-last_checked: 2026-12-11
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -17,7 +17,7 @@ sources: [docs/guides/prompts.mdx, web/src/lib/label-tones.ts, web/src/lib/actio
 
 Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:
 
-- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.
+- **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches: the AI's guess isn't a measurement. Track one to see its **Demand** level on **Tracked Prompts**.
 - **Google Search Console**: queries people already search, with their impressions over the last 28 days.
 - **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.
 - **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
@@ -26,7 +26,7 @@ When Search Console or Analytics is connected, a share of each refresh is drawn 
 
 ## Label colours
 
-Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents**, the volume and the goal labels, such as **Capture demand**, stay plain.
+Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain.
 
 ## Your data sources
 

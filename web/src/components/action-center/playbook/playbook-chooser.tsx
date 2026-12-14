@@ -10,20 +10,18 @@ import type { PlaybookRecommendation } from '@/lib/playbooks/recommend';
 import type { SiteType } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
 
-/** The reason a recommendation shows: the measured share, or that the data didn't pick it yet. */
+/**
+ * The reason a recommendation shows: what the biggest share of the prompts'
+ * searches asks, or that the data didn't pick it yet. The share itself picks
+ * the goal and isn't shown (owner, 2026-12-14: no AI search figures to a user).
+ */
 export function RecommendationReason({
   recommendation,
 }: {
   recommendation: PlaybookRecommendation;
 }) {
   const t = useTranslations('playbooks.reasons');
-  return (
-    <>
-      {recommendation.share === null
-        ? t('default')
-        : t(recommendation.option, { share: Math.round(recommendation.share * 100) })}
-    </>
-  );
+  return <>{t(recommendation.share === null ? 'default' : recommendation.option)}</>;
 }
 
 /**

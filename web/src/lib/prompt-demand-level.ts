@@ -19,28 +19,31 @@ export function promptDemandLevels(
   volumes: ReadonlyMap<string, { estAiVolume: number }>,
   measured: Readonly<Record<string, DemandLevel>>,
 ): Map<string, DemandLevel> {
-  const ranked = prompts
-    .filter((p) => p.isActive)
-    .map((p) => volumes.get(p.id)?.estAiVolume ?? 0)
-    .filter((volume) => volume > 0)
-    .sort((a, b) => b - a);
-  const n = ranked.length;
-  // The lowest volume in the top third, and in the top two thirds.
-  const highFloor = n > 0 ? ranked[Math.ceil(n / 3) - 1] : Infinity;
-  const mediumFloor = n > 0 ? ranked[Math.ceil((2 * n) / 3) - 1] : Infinity;
-
+  const levelOf = demandThirds(
+    prompts.filter((p) => p.isActive).map((p) => volumes.get(p.id)?.estAiVolume ?? 0),
+  );
   const levels = new Map<string, DemandLevel>();
   for (const p of prompts) {
-    const own = measured[p.id];
-    if (own) {
-      levels.set(p.id, own);
-      continue;
-    }
-    const volume = volumes.get(p.id)?.estAiVolume ?? 0;
-    if (volume <= 0 || n === 0) continue;
-    levels.set(p.id, volume >= highFloor ? 'high' : volume >= mediumFloor ? 'medium' : 'low');
+    const level = measured[p.id] ?? levelOf(volumes.get(p.id)?.estAiVolume ?? 0);
+    if (level) levels.set(p.id, level);
   }
   return levels;
+}
+
+/**
+ * Where a value stands among `values`: the top third High, the middle third
+ * Medium, the rest Low. Equal values get the same level; a value of 0 or
+ * less, or any value when none of `values` is above 0, has none.
+ */
+export function demandThirds(values: readonly number[]): (value: number) => DemandLevel | null {
+  const ranked = values.filter((v) => v > 0).sort((a, b) => b - a);
+  const n = ranked.length;
+  if (n === 0) return () => null;
+  // The lowest value in the top third, and in the top two thirds.
+  const highFloor = ranked[Math.ceil(n / 3) - 1];
+  const mediumFloor = ranked[Math.ceil((2 * n) / 3) - 1];
+  return (value) =>
+    value <= 0 ? null : value >= highFloor ? 'high' : value >= mediumFloor ? 'medium' : 'low';
 }
 
 /** A level's place in a sort: High first when descending. */

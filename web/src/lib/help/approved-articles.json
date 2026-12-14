@@ -4500,6 +4500,8 @@
       "keywords": [
         "opportunity details",
         "source data",
+        "est. ai volume",
+        "ai searches",
         "why this score",
         "pages considered",
         "another angle",
@@ -4518,7 +4520,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-12-08",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -4526,7 +4528,7 @@
         },
         {
           "heading": "What it rests on",
-          "text": "**Source Data** shows the related prompt, **Est. AI Volume**, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
+          "text": "**Source Data** shows the related prompt, your **Current Visibility**, the **Competitor Gap** in points (the strongest competitor's visibility minus yours), the **Strongest Competitor**, the **Search Intent**, the keywords, the searches AI engines ran for the prompt, and the competitors cited. The description says why the opportunity matters in words; its numbers are the ones shown here. No estimated AI volume shows here or in **Copy All Data** and its exports.\n\nAn opportunity sent from an Action Center task shows that task instead: where, why, how, and when it's done.\n\n**Results** lists the Action Center actions sent from the opportunity, with what changed once their work is complete and measured.\n\nAn opportunity on one of your pages (optimize, expand, refresh and the like) shows that page under **Your Site**, with its AI citations and sessions over 30 days, as **Write this** opens it."
         },
         {
           "heading": "For a group of prompts",
@@ -5488,7 +5490,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts** and a prompt's own page show no estimate: they show a **Demand** level, **High**, **Medium** or **Low**, instead."
+          "text": "AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. The Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts**, a prompt's own page, **Prompt Suggestions**, Visibility's **Opportunities**, content opportunities and Site Audit show no estimate. **Tracked Prompts** shows a **Demand** level instead: **High**, **Medium** or **Low**."
         },
         {
           "heading": "How it's estimated",
@@ -5511,12 +5513,8 @@
           "text": "Hover or focus a range or its badge to open the method note. It says how the estimate was built, how many of the related keywords have Google search data, the sources and their month, and the confidence with its date.\n\nRanges under a million are written in full, such as 1,600–6,200.\n\nMeasured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated."
         },
         {
-          "heading": "Totals, single phrases and AI guesses",
-          "text": "Some estimates are built differently, and their note says so:\n\n- **Totals** (the Action Center's affected prompts): the sum of the lows to the sum of the highs. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.\n- **One phrase** (the closest measured phrase of a content opportunity): only the AI share is assumed, so it is Medium with a ±25% range, or Low when it has no volume or is over six months old.\n- **An AI's guess** (suggestions from Ansvisor Agents, Opportunities on Visibility's Overview, and the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches."
-        },
-        {
-          "heading": "A content opportunity's volume",
-          "text": "A content opportunity shows the estimate of its question, the prompt it is shown with, and says it is one of the prompts it answers; it isn't their sum. Its score still weighs all of them.\n\nA long question's estimate comes from short head terms for its category, not its own words, so it says **From head terms** and names the closest measured phrase with that phrase's own estimate, often far lower."
+          "heading": "Totals and AI guesses",
+          "text": "Some estimates are built differently, and their note says so:\n\n- **Totals** (the Action Center's affected prompts): the sum of the lows to the sum of the highs. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.\n- **An AI's guess** (the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches."
         },
         {
           "heading": "Compare prompts by their ranges",
@@ -5773,7 +5771,7 @@
         "prompts by buyer stage"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -5781,11 +5779,11 @@
         },
         {
           "heading": "Where suggestions come from",
-          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. They show no estimated AI searches: the AI's guess isn't a measurement. Track one to see its **Demand** level on **Tracked Prompts**.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
         },
         {
           "heading": "Label colours",
-          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents**, the volume and the goal labels, such as **Capture demand**, stay plain."
+          "text": "Each source's label has its own colour: **Google Search Console** green, **Google Analytics (GA4)** orange, **DataForSEO** purple and **Business Hub** teal. Your own topic labels and **Product catalog** labels are gold. **Ansvisor Agents** and the goal labels, such as **Capture demand**, stay plain."
         },
         {
           "heading": "Your data sources",
@@ -7757,7 +7755,7 @@
         "lastmod"
       ],
       "plan": "all",
-      "updated": "2026-12-10",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -7781,7 +7779,7 @@
         },
         {
           "heading": "Track a suggestion or aim a prompt",
-          "text": "**Suggested · not tracked yet** lists suggestions from **Prompt Suggestions** that fit the page's headings or title, or for a store its catalog labels, with **Why this page** and **Monthly demand**. **Track** adds one to your tracked prompts and links it to the page; it counts toward your plan's prompt limit, and when the plan is full it waits for a spot. **Aim at this page** links one of your other tracked prompts to the page. Admins and managers can track and aim; members see the lists."
+          "text": "**Suggested · not tracked yet** lists suggestions from **Prompt Suggestions** that fit the page's headings or title, or for a store its catalog labels, with **Why this page** and **Demand**: **High**, **Medium** or **Low**, compared with the other suggestions there. It's a rough guess until you track the prompt. **Track** adds one to your tracked prompts and links it to the page; it counts toward your plan's prompt limit, and when the plan is full it waits for a spot. **Aim at this page** links one of your other tracked prompts to the page. Admins and managers can track and aim; members see the lists."
         },
         {
           "heading": "How the score is worked out",
@@ -8074,6 +8072,8 @@
         "top of the funnel",
         "lost this week tab",
         "opportunities",
+        "how opportunities are ordered",
+        "opportunity volume",
         "first suggestions",
         "writing your first suggestions",
         "filters",
@@ -8089,7 +8089,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-12",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -8185,15 +8185,15 @@
         },
         {
           "heading": "Opportunities",
-          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit show **Waiting · plan full**. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
+          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its most searched prompts are ticked. Prompts ticked past the limit show **Waiting · plan full**. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
         },
         {
           "heading": "Your first suggestions",
           "text": "You don't need to ask for them. A few minutes after your brand's first results come in, Ansvisor writes its first prompt suggestions by itself. Until they're ready, **Opportunities** says **Writing your first suggestions**, and they show on the card without reloading the page. A read-only workspace and the demo brand don't write any."
         },
         {
-          "heading": "Volumes on Opportunities",
-          "text": "The volumes shown with these suggestions are an AI's guess, since no keyword behind them is measured yet. They are always low confidence: grey, from half to twice the guess. Track a prompt to get an estimate from its keywords' Google searches."
+          "heading": "How Opportunities are ordered",
+          "text": "Opportunities come first when they fit your brand best, are likely searched most and where competitors lead you. How much each is searched is an AI's guess, since no keyword behind a suggestion is measured yet, so it only orders the list and isn't shown. Track a prompt to see its **Demand** level on **Tracked Prompts**."
         },
         {
           "heading": "Create content and its draft",

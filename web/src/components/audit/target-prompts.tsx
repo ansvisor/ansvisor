@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Crosshair, Loader2, Plus, RefreshCw } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -46,7 +46,6 @@ import {
   targetCopyKind,
   visibilityText,
 } from '@/lib/audit/target-prompts';
-import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 const SUGGESTIONS_HREF = '/dashboard/prompts/suggestions';
@@ -201,7 +200,7 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
   const t = useTranslations('audit.targetPrompts');
   const tFailure = useTranslations('apiFailure');
   const tActions = useTranslations('readOnly.actions');
-  const locale = useLocale();
+  const tDemandLevel = useTranslations('promptDemand.level');
   const serverError = useServerErrorText();
   const reasonText = useReasonText();
   const { guard } = useUpgradeGate();
@@ -444,10 +443,10 @@ export function TargetPromptsSection({ auditId, brandId }: { auditId: string; br
                             {reasonText(row.reason)}
                           </TableCell>
                           <TableCell className="text-end align-top tabular-nums">
-                            {row.estVolume === null ? (
+                            {row.demand === null ? (
                               <span className="text-muted-foreground">—</span>
                             ) : (
-                              formatNumber(row.estVolume, locale)
+                              tDemandLevel(row.demand)
                             )}
                           </TableCell>
                           <TableCell className="text-end align-top">

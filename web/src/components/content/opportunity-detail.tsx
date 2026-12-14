@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   ArrowLeft,
-  TrendingUp,
   Eye,
   Users,
   Search,
@@ -38,8 +37,6 @@ import {
   getGenerationJobStatus,
   type BriefQuota,
 } from '@/lib/actions/content';
-import { EstimateBadge, EstimateRange } from '@/components/prompts/volume-estimate';
-import { Skeleton } from '@/components/ui/skeleton';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import {
   AlternativeDialog,
@@ -56,8 +53,7 @@ import {
   TargetPagesCard,
 } from '@/components/content/opportunity-basket';
 import { opportunityDocument, opportunityToMarkdown } from '@/lib/content/opportunity-markdown';
-import { useOpportunityVolume } from '@/hooks/use-opportunity-volume';
-import type { QuestionVolume } from '@/lib/content/question-volume';
+import { useOpportunityBasket } from '@/hooks/use-opportunity-basket';
 import {
   opportunityCsv,
   opportunityDocx,
@@ -108,40 +104,6 @@ const INTENT_KEYS: Record<string, string> = {
   'problem-solving': 'problemSolving',
   other: 'other',
 };
-
-/**
- * What the volume is of: the question the opportunity is shown with, one of
- * its prompts, and for a long question, that it is read from head terms, with
- * the measured phrase closest to its words.
- */
-function QuestionVolumeNote({
-  question,
-  prompts,
-}: {
-  question: QuestionVolume | null;
-  prompts: number;
-}) {
-  const t = useTranslations('content.detail');
-  return (
-    <span className="block max-w-72 space-y-0.5 text-xs font-normal text-muted-foreground">
-      <span className="block">
-        {question
-          ? t('volumeOfQuestion', { question: question.question, count: prompts })
-          : t('volumeOfPrompts', { count: prompts })}
-      </span>
-      {question?.fromHeadTerms && (
-        <span className="block">
-          {question.closest
-            ? t.rich('volumeHeadTerms', {
-                phrase: question.closest.phrase,
-                range: () => <EstimateRange estimate={question.closest!.estimate} perMonth />,
-              })
-            : t('volumeHeadTermsOnly')}
-        </span>
-      )}
-    </span>
-  );
-}
 
 function StatCard({
   icon: Icon,
@@ -230,7 +192,7 @@ export function OpportunityDetail({
   const [brief, setBrief] = useState<ContentBrief | null>(null);
   const [quota, setQuota] = useState<BriefQuota | null>(null);
   const [fanoutQueries, setFanoutQueries] = useState<FanoutSubQuery[]>([]);
-  const { basket, basketFailed, volume, question, prompts } = useOpportunityVolume(opportunity);
+  const { basket, basketFailed } = useOpportunityBasket(opportunity);
   const router = useRouter();
   // Start's page types are the opportunity's brand's, which may not be the
   // active one (/dashboard/content/[id] opens any of the org's brands).
@@ -549,7 +511,7 @@ export function OpportunityDetail({
 
   // Export (the user's spec): what Copy All Data copies, as a file.
   const handleExport = async (format: OpportunityExportFormat) => {
-    const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel, volume);
+    const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel);
     try {
       const fileName = opportunityExportFileName(doc, format, await exportFileWord());
       if (format === 'csv') {
@@ -572,7 +534,7 @@ export function OpportunityDetail({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(
-        opportunityToMarkdown(opportunity, brief, fanoutQueries, assetTypeLabel, volume),
+        opportunityToMarkdown(opportunity, brief, fanoutQueries, assetTypeLabel),
       );
       toast.success(t('copiedToast'));
     } catch {
@@ -878,26 +840,6 @@ export function OpportunityDetail({
               )}
 
               <div className="grid grid-cols-2 gap-3">
-                {(sd.estAiVolume !== undefined || volume !== null) && (
-                  <StatCard
-                    icon={TrendingUp}
-                    label={t('detail.estAiVolume')}
-                    value={
-                      volume === undefined ? (
-                        <Skeleton className="h-6 w-24" />
-                      ) : volume === null ? (
-                        '—'
-                      ) : (
-                        // Its question's estimate, one of its prompts (question-volume.ts).
-                        <span className="flex flex-col items-start gap-1">
-                          <EstimateRange estimate={volume} perMonth />
-                          <EstimateBadge estimate={volume} />
-                          <QuestionVolumeNote question={question} prompts={prompts} />
-                        </span>
-                      )
-                    }
-                  />
-                )}
                 {sd.visibilityScore !== undefined && (
                   <StatCard
                     icon={Eye}

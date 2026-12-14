@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts** and a prompt's own page show no estimate: they show a **Demand** level, **High**, **Medium** or **Low**, instead.
+AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. The Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts**, a prompt's own page, **Prompt Suggestions**, Visibility's **Opportunities**, content opportunities and Site Audit show no estimate. **Tracked Prompts** shows a **Demand** level instead: **High**, **Medium** or **Low**.
 
 ## How it's estimated
 
@@ -43,19 +43,12 @@ Ranges under a million are written in full, such as 1,600–6,200.
 
 Measured numbers never carry the badge: your visibility, mentions and citations, Search Console clicks and impressions, or a suggestion's Analytics sessions. A range is always an estimate, with or without the badge; a single number without a range was counted, not estimated.
 
-## Totals, single phrases and AI guesses
+## Totals and AI guesses
 
 Some estimates are built differently, and their note says so:
 
 - **Totals** (the Action Center's affected prompts): the sum of the lows to the sum of the highs. A total is high-confidence when at least 80% of its volume is, low when more than half is low-confidence, and medium otherwise. The note gives the mix.
-- **One phrase** (the closest measured phrase of a content opportunity): only the AI share is assumed, so it is Medium with a ±25% range, or Low when it has no volume or is over six months old.
-- **An AI's guess** (suggestions from Ansvisor Agents, Opportunities on Visibility's Overview, and the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches.
-
-## A content opportunity's volume
-
-A content opportunity shows the estimate of its question, the prompt it is shown with, and says it is one of the prompts it answers; it isn't their sum. Its score still weighs all of them.
-
-A long question's estimate comes from short head terms for its category, not its own words, so it says **From head terms** and names the closest measured phrase with that phrase's own estimate, often far lower.
+- **An AI's guess** (the Action Center's topic opportunities): always Low, from half to twice the guess. Track the prompt to get an estimate from its keywords' Google searches.
 
 ## Compare prompts by their ranges
 
