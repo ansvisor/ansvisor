@@ -18584,7 +18584,9 @@
         "competition": "Concorrenza di Google Ads per le relative parole chiave: Bassa, Media o Alta.",
         "runs": "Risposte raccolte ({range}): una per piattaforma di IA ogni volta che il prompt viene posto. 5 piattaforme una volta al giorno = 5 al giorno.",
         "added": "Data di aggiunta di questo prompt.",
-        "lastRun": "Data dell'ultima verifica di questo prompt."
+        "lastRun": "Data dell'ultima verifica di questo prompt.",
+        "prompt": "Ciò che le persone chiedono all'IA.",
+        "topic": "L'argomento su cui le persone interrogano l'IA."
       },
       "improving": {
         "label": "{code} · In miglioramento",

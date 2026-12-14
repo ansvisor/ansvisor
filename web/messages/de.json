@@ -18585,7 +18585,9 @@
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
         "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
-        "lastRun": "Wann dieser Prompt zuletzt überprüft wurde."
+        "lastRun": "Wann dieser Prompt zuletzt überprüft wurde.",
+        "prompt": "Was Menschen KI fragen.",
+        "topic": "Worüber Menschen KI fragen."
       },
       "improving": {
         "label": "{code} · Verbessern",

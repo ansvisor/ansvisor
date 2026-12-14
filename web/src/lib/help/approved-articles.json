@@ -5993,6 +5993,9 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "what is a topic",
+        "prompt column tip",
+        "topic column tip",
         "search prompts",
         "where is search",
         "suggest prompts",
@@ -6107,7 +6110,7 @@
         },
         {
           "heading": "Read each prompt in full",
-          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
+          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways. Its **(i)** says what a prompt is: what people ask AI. The **(i)** beside **Topic** says what a topic is: the subject they ask about.\n\nOn a narrower screen, such as a laptop, the table is wider than its box. A thin scrollbar under it stays in view, and a soft fade on the right edge shows more columns are there, such as Demand or Last run. Scroll or swipe sideways to see them; the fade goes once you reach the table's end.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
         },
         {
           "heading": "Choose your columns",

@@ -3826,7 +3826,11 @@ function AllPromptsTab({
 
   // The columns, by id, in today's order; the view picks and orders them (PROMPT-015a).
   const headCells: Record<PromptColumnId, React.ReactNode> = {
-    topic: <TableHead key="topic">{tColumns('labels.topic')}</TableHead>,
+    topic: (
+      <ColHead key="topic" tooltip={tTips('topic')}>
+        {tColumns('labels.topic')}
+      </ColHead>
+    ),
     stage: (
       <ColHead key="stage" className="text-center" tooltip={tTips('stage')}>
         {tColumns('labels.stage')}
@@ -4311,10 +4315,16 @@ function AllPromptsTab({
                         onCheckedChange={() => setSelectedIds(toggleAll(pageIds, selectedIds))}
                         aria-label={tPrompts('table.selectPage')}
                       />
-                      {tCommon('prompt')}
+                      <span className="inline-flex items-center gap-1">
+                        {tCommon('prompt')}
+                        <InfoTip content={tTips('prompt')} />
+                      </span>
                     </div>
                   ) : (
-                    tCommon('prompt')
+                    <span className="inline-flex items-center gap-1">
+                      {tCommon('prompt')}
+                      <InfoTip content={tTips('prompt')} />
+                    </span>
                   )}
                 </TableHead>
                 {columns.map((id) => {

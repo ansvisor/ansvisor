@@ -18580,7 +18580,9 @@
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
         "runs": "Respostas coletadas ({range}): uma por plataforma de IA a cada vez que o prompt é feito. 5 plataformas uma vez por dia = 5 por dia.",
         "added": "Quando este prompt foi adicionado.",
-        "lastRun": "Quando este prompt foi verificado pela última vez."
+        "lastRun": "Quando este prompt foi verificado pela última vez.",
+        "prompt": "O que as pessoas perguntam à IA.",
+        "topic": "O assunto sobre o qual as pessoas perguntam à IA."
       },
       "improving": {
         "label": "{code} · Otimizando",

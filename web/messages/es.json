@@ -18579,7 +18579,9 @@
         "competition": "Competencia en Google Ads para sus palabras clave: Baja, Media o Alta.",
         "runs": "Respuestas recogidas ({range}): una por plataforma de IA cada vez que se hace el prompt. 5 plataformas una vez al día = 5 al día.",
         "added": "Cuándo se añadió este prompt.",
-        "lastRun": "Cuándo se comprobó este prompt por última vez."
+        "lastRun": "Cuándo se comprobó este prompt por última vez.",
+        "prompt": "Lo que la gente pregunta a la IA.",
+        "topic": "El tema sobre el que la gente pregunta a la IA."
       },
       "improving": {
         "label": "{code} · Mejorando",
