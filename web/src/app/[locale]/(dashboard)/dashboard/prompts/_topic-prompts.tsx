@@ -26,6 +26,7 @@ import { StageBadge } from '@/components/prompts/stage-badge';
 import { FUNNEL_STAGES, type SuggestionStage } from '@/lib/funnel-stages';
 import { getPromptCountByTopic, getTopics } from '@/lib/actions/topic';
 import { importPrompts } from '@/lib/actions/prompt';
+import { keepTopicPrompts, type PromptSuggestion } from '@/lib/actions/prompt-suggestions';
 import {
   SetupDailyLimitError,
   generatePromptsFromTopics,
@@ -53,13 +54,18 @@ import {
  * 2026-12-11). They are listed for review at the top of the suggestions,
  * grouped by topic, each ticked and editable; Add selected saves the ticked
  * ones under their topic, Regenerate writes them again, Dismiss drops them.
- * Nothing is saved until Add selected. For admins and managers, as the API
- * allows; a plan that isn't active opens the upgrade dialog instead.
+ * Nothing is saved until Add selected; then the ones left unticked join the
+ * suggestions instead of being lost (owner, 2026-12-14). For admins and
+ * managers, as the API allows; a plan that isn't active opens the upgrade
+ * dialog instead.
  *
  * A funnel stage is picked too (owner, 2026-12-11): Mixed, the start, a
  * third of each, or Learn, Compare or Choose alone. Each prompt written then
  * wears its stage on review.
  */
+
+/** The most unticked prompts one keepTopicPrompts call takes (the API's KEPT_PROMPTS_MAX). */
+const KEEP_BATCH = 200;
 
 /** The stages as the picker lists them: Mixed, the start, then each alone. */
 const MIXED_FIRST: readonly SuggestionStage[] = ['balanced', ...FUNNEL_STAGES];
@@ -93,6 +99,7 @@ export function GenerateByTopic({
   onOpenChange,
   roomLeft = null,
   onAdded,
+  onKept,
   onAddTopic,
   onNoTopics,
 }: {
@@ -108,6 +115,8 @@ export function GenerateByTopic({
   roomLeft?: number | null;
   /** Prompts were added: the page reads its prompts and usage again. */
   onAdded?: () => void;
+  /** The ones left unticked were kept as suggestions: the card lists them. */
+  onKept?: (suggestions: PromptSuggestion[]) => void;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
   /** The save came back `no_topics` (the topics were removed meanwhile): the card asks for one. */
@@ -233,6 +242,31 @@ export function GenerateByTopic({
   const selected = generated?.items.filter((item) => item.on) ?? [];
 
   /**
+   * Keep the ones left unticked as suggestions, under the topic each was
+   * written for and with its stage. Nothing is said when they can't be
+   * kept: they were added to nothing, as before.
+   */
+  const keepUnticked = async (items: TopicPromptItem[]) => {
+    const kept: PromptSuggestion[] = [];
+    for (let i = 0; i < items.length; i += KEEP_BATCH) {
+      const result = await keepTopicPrompts(
+        brandId,
+        items.slice(i, i + KEEP_BATCH).map((item) => ({
+          text: item.text,
+          topicId: item.topicId,
+          topic: item.topic,
+          ...(item.stage ? { stage: item.stage } : {}),
+        })),
+      );
+      if (!result.ok) break;
+      kept.push(...result.suggestions);
+    }
+    if (kept.length === 0) return;
+    onKept?.(kept);
+    toast.info(t('kept', { count: kept.length }));
+  };
+
+  /**
    * Save the ticked prompts in one call, the way Add prompt's list does: each
    * under the topic it was written for, by its id (a topic renamed since
    * keeps them; its name only without one), with every engine the plan
@@ -270,6 +304,7 @@ export function GenerateByTopic({
       }
       const waiting = result.waitingIdx?.length ?? 0;
       const skipped = selected.length - added;
+      const unticked = generated?.items.filter((item) => !item.on) ?? [];
       setGenerated(null);
       onAdded?.();
       if (!showWaiting('generate_topics', added - waiting, waiting)) {
@@ -278,6 +313,7 @@ export function GenerateByTopic({
           { description: result.analysisStarted ? t('trackingNow') : t('trackingNext') },
         );
       }
+      if (unticked.length > 0) await keepUnticked(unticked);
     } catch {
       toast.error(t('addFailed'));
     } finally {

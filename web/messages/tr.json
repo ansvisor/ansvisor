@@ -18047,6 +18047,7 @@
         "regenerate": "Yeniden oluştur",
         "dismiss": "Kapat",
         "added": "{count, plural, one {# prompt takip listenize eklendi} other {# prompt takip listenize eklendi}}",
+        "kept": "{count, plural, one {İşaretlemediğiniz # prompt Öneriler'de duruyor} other {İşaretlemediğiniz # prompt Öneriler'de duruyor}}",
         "addedSkipped": "{count, plural, one {# prompt eklendi} other {# prompt eklendi}} · {skipped} eklenmedi: zaten takip ediliyor",
         "noneAdded": "Hiçbir şey eklenmedi: bu prompt'lar zaten takip ediliyor.",
         "addFailed": "Prompt'lar eklenemedi. Tekrar deneyin.",

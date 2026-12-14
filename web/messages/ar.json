@@ -18037,6 +18037,7 @@
         "regenerate": "إعادة إنشاء",
         "dismiss": "تجاهل",
         "added": "{count, plural, zero {لم تتم إضافة أي Prompt إلى قائمتك المتتبعة} one {تمت إضافة Prompt واحد إلى قائمتك المتتبعة} two {تمت إضافة اثنين من الـ Prompts إلى قائمتك المتتبعة} few {تمت إضافة # Prompts إلى قائمتك المتتبعة} many {تمت إضافة # Prompt إلى قائمتك المتتبعة} other {تمت إضافة # Prompt إلى قائمتك المتتبعة}}",
+        "kept": "{count, plural, zero {لا توجد Prompts غير محددة} one {بقي Prompt واحد لم تحدده في الاقتراحات} two {بقي اثنان من الـ Prompts لم تحددهما في الاقتراحات} few {بقيت # Prompts لم تحددها في الاقتراحات} many {بقي # Prompt لم تحددها في الاقتراحات} other {بقي # Prompt لم تحددها في الاقتراحات}}",
         "addedSkipped": "{count, plural, zero {لم تتم إضافة أي Prompt} one {تمت إضافة Prompt واحد} two {تمت إضافة اثنين من الـ Prompts} few {تمت إضافة # Prompts} many {تمت إضافة # Prompt} other {تمت إضافة # Prompt}} · لم تتم إضافة {skipped}: قيد التتبع بالفعل",
         "noneAdded": "لم تتم إضافة أي شيء: هذه الـ Prompts قيد التتبع بالفعل.",
         "addFailed": "تعذرت إضافة الـ Prompts. حاول مجددًا.",

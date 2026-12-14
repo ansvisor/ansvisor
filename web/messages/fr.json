@@ -18065,6 +18065,7 @@
         "regenerate": "Régénérer",
         "dismiss": "Ignorer",
         "added": "{count, plural, one {# prompt ajouté à votre liste suivie} other {# prompts ajoutés à votre liste suivie}}",
+        "kept": "{count, plural, one {Le # prompt que vous n'avez pas coché est conservé dans les suggestions} other {Les # prompts que vous n'avez pas cochés sont conservés dans les suggestions}}",
         "addedSkipped": "{count, plural, one {# prompt ajouté} other {# prompts ajoutés}} · {skipped} non ajoutés : déjà suivis",
         "noneAdded": "Rien n'a été ajouté : ces prompts sont déjà suivis.",
         "addFailed": "Impossible d'ajouter les prompts. Veuillez réessayer.",

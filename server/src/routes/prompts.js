@@ -21,6 +21,11 @@ import {
   loadSuggestionContext,
   refreshBrandSuggestions,
 } from '../lib/prompt-suggestion-refresh.js';
+import {
+  insertSuggestionRows,
+  keepTopicPrompts,
+  keepTopicPromptsBody,
+} from '../lib/kept-topic-prompts.js';
 import { UNTRACKED_QUERY_SCAN, untrackedGoogleQueries } from '../lib/untracked-queries.js';
 import {
   ACTIONABLE_STATES,
@@ -146,6 +151,38 @@ router.post(
   },
 );
 
+/**
+ * POST /api/prompts/suggestions/:brandId/keep
+ * Body: { prompts: { text, topicId?, topic?, stage? }[1..200] }
+ *
+ * The prompts By topic wrote that weren't ticked, kept as suggestions once
+ * Add selected added the rest (lib/kept-topic-prompts.js). A prompt the
+ * brand tracks, or one suggested already, is left out and counted.
+ */
+router.post(
+  '/suggestions/:brandId/keep',
+  requireFeature('prompt_suggestions'),
+  async (req, res) => {
+    try {
+      const { brand } = await assertBrandAccess(req.params.brandId, req.user.id);
+      await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL);
+      const body = keepTopicPromptsBody.safeParse(req.body ?? {});
+      if (!body.success) return res.status(400).json({ error: 'Invalid request', code: 'invalid' });
+      const result = await keepTopicPrompts(req.params.brandId, {
+        orgId: brand.organization_id,
+        prompts: body.data.prompts,
+      });
+      return res.json(result);
+    } catch (error) {
+      const status = error.status || 500;
+      req.log.error({ err: error }, 'prompt-suggestions keep error');
+      return res
+        .status(status)
+        .json({ error: error.message || 'Failed to keep suggestions', code: error.code });
+    }
+  },
+);
+
 const pageSuggestionsSchema = z.object({
   // A path, as the AI Traffic page's Pages section lists it.
   page: z.string().min(1).max(2048).startsWith('/'),
@@ -213,21 +250,6 @@ async function writeTopicPrompts({ brand, topicNames, trackedTexts, topics }) {
     { attempts: BUSINESS_HUB_ATTEMPTS, baseDelayMs: 500, label: 'business-hub-topics' },
   );
   return object;
-}
-
-/** Inserts the rows; a text written meanwhile by a refresh (23505) leaves only that one out. */
-async function insertBusinessHubRows(rows) {
-  if (rows.length === 0) return [];
-  const { data, error } = await supabaseAdmin.from('prompt_suggestions').insert(rows).select();
-  if (!error) return data ?? [];
-  if (error.code !== '23505') throw error;
-  const inserted = [];
-  for (const row of rows) {
-    const one = await supabaseAdmin.from('prompt_suggestions').insert(row).select().maybeSingle();
-    if (one.error && one.error.code !== '23505') throw one.error;
-    if (one.data) inserted.push(one.data);
-  }
-  return inserted;
 }
 
 /**
@@ -315,7 +337,7 @@ router.post(
         periodEnd: parsed.data.periodEnd ?? null,
         now,
       });
-      const suggestions = await insertBusinessHubRows(result.rows);
+      const suggestions = await insertSuggestionRows(result.rows);
       // Fewer only when a refresh wrote one of the texts meanwhile: suggested already.
       const addedTo = (topic) => suggestions.filter((r) => r.source_data?.topic === topic).length;
       return res.json({

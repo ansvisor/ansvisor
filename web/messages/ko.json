@@ -18027,6 +18027,7 @@
         "regenerate": "다시 생성",
         "dismiss": "닫기",
         "added": "{count, plural, other {#개의 Prompt가 추적 목록에 추가되었습니다}}",
+        "kept": "{count, plural, other {선택하지 않은 #개의 Prompt는 제안에 남겨 두었어요}}",
         "addedSkipped": "{count, plural, other {#개 Prompt 추가됨}} · {skipped}개 추가되지 않음: 이미 추적 중",
         "noneAdded": "추가된 항목이 없습니다. 이 Prompt들은 이미 추적 중입니다.",
         "addFailed": "Prompt를 추가할 수 없습니다. 다시 시도해 주세요.",

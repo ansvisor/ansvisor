@@ -12,14 +12,17 @@ import type { Brand, Topic } from '@/types';
  * how many prompts it tracks; 5, 10 or 25 prompts a topic, for the brand
  * (the API writes other angles than its tracked prompts); the prompts
  * listed by topic, ticked and editable; Add selected saves the ticked ones
- * under their topic, with the plan's engines and the brand's location;
- * Regenerate and Dismiss. For admins and managers only.
+ * under their topic, with the plan's engines and the brand's location, and
+ * keeps the unticked ones as suggestions; Regenerate and Dismiss. For
+ * admins and managers only.
  */
 
 const topicActions = vi.hoisted(() => ({ getTopics: vi.fn(), getPromptCountByTopic: vi.fn() }));
 vi.mock('@/lib/actions/topic', () => topicActions);
 const promptActions = vi.hoisted(() => ({ importPrompts: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);
+const suggestionActions = vi.hoisted(() => ({ keepTopicPrompts: vi.fn() }));
+vi.mock('@/lib/actions/prompt-suggestions', () => suggestionActions);
 const setup = vi.hoisted(() => {
   class SetupDailyLimitError extends Error {}
   return { generatePromptsFromTopics: vi.fn(), SetupDailyLimitError };
@@ -98,6 +101,7 @@ let root: Root;
 let isLocked = false;
 const openUpgrade = vi.fn();
 const onAdded = vi.fn();
+const onKept = vi.fn();
 const onNoTopics = vi.fn();
 // The plan's prompt locations left, as the Suggestions card reads them.
 let roomLeft: number | null = null;
@@ -116,6 +120,7 @@ function Harness() {
         onOpenChange={setOpen}
         roomLeft={roomLeft}
         onAdded={onAdded}
+        onKept={onKept}
         onNoTopics={onNoTopics}
       />
     </>
@@ -184,6 +189,14 @@ beforeEach(() => {
     promptIds: rows.map((_, i) => `p${i}`),
     analysisStarted: true,
   }));
+  // Each kept as a suggestion of its own.
+  suggestionActions.keepTopicPrompts.mockImplementation(
+    async (_brandId: string, prompts: { text: string }[]) => ({
+      ok: true,
+      added: prompts.length,
+      suggestions: prompts.map((p, i) => ({ id: `k${i}`, suggestedText: p.text })),
+    }),
+  );
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -495,6 +508,67 @@ describe('Generate by topic — reviewing what was written', () => {
     });
   });
 
+  it('keeps the ones left unticked as suggestions, under their topic and with their stage', async () => {
+    setup.generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [
+        { topic: 'Coffee', prompts: ['best coffee idea 1', 'best coffee idea 2'] },
+        { topic: 'Tea', prompts: ['best tea idea 1'], stages: ['choose'] },
+        { topic: 'Mugs', prompts: ['best mug idea 1'] },
+      ],
+    });
+    await generate();
+    // Untick Coffee's second and Tea's only one.
+    await act(async () => reviewBoxes()[1].click());
+    await act(async () => reviewBoxes()[2].click());
+
+    await act(async () => button('Add selected (2)')!.click());
+
+    expect(suggestionActions.keepTopicPrompts).toHaveBeenCalledExactlyOnceWith('b1', [
+      { text: 'best coffee idea 2', topicId: 't1', topic: 'Coffee' },
+      { text: 'best tea idea 1', topicId: 't2', topic: 'Tea', stage: 'choose' },
+    ]);
+    expect(onKept).toHaveBeenCalledExactlyOnceWith([
+      { id: 'k0', suggestedText: 'best coffee idea 2' },
+      { id: 'k1', suggestedText: 'best tea idea 1' },
+    ]);
+    expect(toast.info).toHaveBeenCalledWith(
+      "The 2 prompts you didn't tick are kept in Suggestions",
+    );
+  });
+
+  it('keeps nothing when every one is ticked', async () => {
+    await generate();
+    await act(async () => button('Add selected (15)')!.click());
+    expect(suggestionActions.keepTopicPrompts).not.toHaveBeenCalled();
+  });
+
+  it('keeps nothing when nothing could be added: the list stays as it was', async () => {
+    promptActions.importPrompts.mockResolvedValue({
+      importedIdx: [],
+      promptIds: [],
+      analysisStarted: false,
+    });
+    await generate();
+    await act(async () => reviewBoxes()[0].click());
+    await act(async () => button('Add selected (14)')!.click());
+    expect(suggestionActions.keepTopicPrompts).not.toHaveBeenCalled();
+  });
+
+  it('says nothing more when the unticked ones could not be kept', async () => {
+    suggestionActions.keepTopicPrompts.mockResolvedValue({
+      ok: false,
+      failure: 'failed',
+      retryable: true,
+    });
+    await generate();
+    await act(async () => reviewBoxes()[0].click());
+    await act(async () => button('Add selected (14)')!.click());
+    expect(suggestionActions.keepTopicPrompts).toHaveBeenCalledOnce();
+    expect(onKept).not.toHaveBeenCalled();
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalled();
+  });
+
   it('names each prompt’s topic by its id, so a topic renamed since generating keeps them', async () => {
     await generate();
     // Coffee is renamed Espresso, and Tea renamed Coffee, while the list waits.
@@ -607,9 +681,11 @@ describe('Generate by topic — reviewing what was written', () => {
 
   it('Dismiss drops the list, saving nothing', async () => {
     await generate();
+    await act(async () => reviewBoxes()[0].click());
     await act(async () => button('Dismiss')!.click());
     expect(review()).toBeNull();
     expect(promptActions.importPrompts).not.toHaveBeenCalled();
+    expect(suggestionActions.keepTopicPrompts).not.toHaveBeenCalled();
   });
 
   it('keeps a topic’s prompts under it when the API spells the topic its own way', async () => {
