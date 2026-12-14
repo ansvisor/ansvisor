@@ -125,9 +125,9 @@ export function BulkActionBar({
       </span>
       {progress}
       <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
+        {/* The bar's main action, dark like Add prompt: asking now is what selecting new prompts is for. */}
         {onTrackNow && trackNowCount > 0 && (
           <Button
-            variant="outline"
             size="sm"
             className="h-7 gap-1.5 text-xs"
             onClick={onTrackNow}
