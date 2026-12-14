@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
@@ -154,11 +155,16 @@ import {
 // ── Brand header (Steps 2-4) ───────────────────────────────────────────────────
 
 function BrandHeader({ name, domain }: { name: string; domain: string }) {
+  // The light over your logo: when it first shows, and when the pointer comes
+  // onto your brand's line.
+  const { onPointerEnter, ...shine } = useBrandShine('onboarding', Boolean(domain));
   return (
-    <div className="flex items-center gap-2.5 mb-8">
+    <div className="flex items-center gap-2.5 mb-8" onPointerEnter={onPointerEnter}>
       {domain && (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={getFaviconUrl(domain, 32)} alt="" className="h-6 w-6 rounded" />
+        <span className="brand-shine brand-shine-over inline-flex shrink-0 rounded" {...shine}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={getFaviconUrl(domain, 32)} alt="" className="h-6 w-6 rounded" />
+        </span>
       )}
       <span className="text-sm font-medium">{name}</span>
       {domain && <span className="text-sm text-muted-foreground">{domain}</span>}

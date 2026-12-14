@@ -5101,6 +5101,9 @@
         "pop-up"
       ],
       "synonyms": [
+        "light across my brand",
+        "shiny brand",
+        "my brand shines",
         "which one is selected",
         "selected filter",
         "list or board selected",
@@ -5124,7 +5127,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-12-11",
+      "updated": "2026-12-14",
       "sections": [
         {
           "heading": null,
@@ -5137,6 +5140,10 @@
         {
           "heading": "The colours",
           "text": "Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page, an off-white menu a shade lighter, and white cards on top; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
+        },
+        {
+          "heading": "Your own brand",
+          "text": "A white light with gold edges crosses your own brand the first time you see it in a session, and again each time you point at it: the brand switcher at the top of the menu, your row on the **Leaderboard**, your card on **Competitors**, and your logo in setup. If your device is set to reduce motion, it doesn't move."
         },
         {
           "heading": "Dark mode's work area",

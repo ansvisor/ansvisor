@@ -42,7 +42,7 @@ afterEach(() => {
   container.remove();
 });
 
-async function render(chatAgentic: boolean, ads = false, brandName = 'Acme Coffee') {
+async function render(chatAgentic: boolean, ads = false, brandName = 'Acme Coffee', domain = '') {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
@@ -50,7 +50,7 @@ async function render(chatAgentic: boolean, ads = false, brandName = 'Acme Coffe
           <AdsProvider enabled={ads}>
             <DashboardPreview
               brandName={brandName}
-              domain=""
+              domain={domain}
               topics={[]}
               promptCount={0}
               competitors={[]}
@@ -129,6 +129,18 @@ describe('DashboardPreview', () => {
     expect(hint?.textContent).toBe('Track · measure · discover');
     expect(classes(hint)).toEqual(expect.arrayContaining(NAV_GROUP_HINT.split(' ')));
     expect(container.querySelector('aside [data-preview-mcp]')?.textContent).toBe('MCP');
+  });
+
+  it("lights the brand, as the menu's switcher does, once its website is in", async () => {
+    const row = () => container.querySelector('aside [data-preview-brand] > div')!;
+    await render(true);
+    expect(row().classList).toContain('brand-shine');
+    await act(async () => row().dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+    expect(row().getAttribute('data-brand-shine')).toBeNull();
+
+    await render(true, false, 'Acme Coffee', 'acme.example');
+    await act(async () => row().dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+    expect(row().getAttribute('data-brand-shine')).toBe('play');
   });
 
   it('shows the logo alone and the brand switcher with no outline, as today', async () => {

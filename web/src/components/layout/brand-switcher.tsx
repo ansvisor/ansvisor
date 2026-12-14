@@ -9,6 +9,7 @@ import { PORTFOLIO_PATH, accountBrands, hasPortfolio } from '@/lib/portfolio';
 import type { Brand } from '@/types';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useUserRole } from '@/hooks/use-user-role';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { usePlanContext } from '@/components/providers/plan-provider';
@@ -69,6 +70,8 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
   const activeBrand = brands.find((b) => b.id === activeBrandId) ?? null;
   const portfolio = hasPortfolio(brands);
   const onPortfolio = portfolio && pathname === PORTFOLIO_PATH;
+  // Your brand, not Portfolio's "All brands", gets the light.
+  const shine = useBrandShine('sidebar', Boolean(activeBrand) && !onPortfolio);
 
   const go = (href: string) => {
     onNavigate?.();
@@ -171,10 +174,11 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
       <DropdownMenu onOpenChange={onOpenChange}>
         <DropdownMenuTrigger
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none',
+            'brand-shine flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-2 text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none',
             collapsed && 'justify-center px-0',
           )}
           aria-label={t('switchBrand')}
+          {...shine}
         >
           {onPortfolio ? (
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border bg-background">

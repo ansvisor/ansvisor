@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUp } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useBrandShine } from '@/hooks/use-brand-shine';
 import type { CompetitorComparisonEntry, ProviderComparisonRow } from '@/lib/actions/tracking';
 import { coverage } from '@/lib/insights-kpis';
 import { numberFormat } from '@/lib/number-format';
@@ -65,10 +66,10 @@ export function Leaderboard({
   const [expandedFor, setExpandedFor] = useState<CompetitorComparisonEntry[] | null>(null);
   const expanded = expandedFor === brands;
 
-  const { items, hidden } = leaderboardLines(
-    brands.length,
-    brands.findIndex((b) => b.isOwnBrand),
-  );
+  const ownIndex = brands.findIndex((b) => b.isOwnBrand);
+  const { items, hidden } = leaderboardLines(brands.length, ownIndex);
+  // The light across your row: once a session, and when the pointer comes on it.
+  const shine = useBrandShine('leaderboard', ownIndex >= 0);
   const lines: LeaderboardItem[] = expanded
     ? brands.map((_, index) => ({ kind: 'brand', index }))
     : items;
@@ -125,8 +126,9 @@ export function Leaderboard({
                 <div
                   className={cn(
                     'flex items-center gap-2.5 rounded-lg border px-3 py-2',
-                    entry.isOwnBrand && 'border-foreground/20 bg-muted',
+                    entry.isOwnBrand && 'brand-shine border-foreground/20 bg-muted',
                   )}
+                  {...(entry.isOwnBrand ? shine : {})}
                 >
                   <span className="w-5 shrink-0 text-center text-xs font-semibold tabular-nums text-muted-foreground">
                     {f.number(line.index + 1)}

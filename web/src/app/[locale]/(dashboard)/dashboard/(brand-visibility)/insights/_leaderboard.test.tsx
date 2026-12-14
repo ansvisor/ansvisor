@@ -90,4 +90,27 @@ describe('the leaderboard', () => {
     expect(container.textContent).not.toContain('↓');
     expect(container.textContent).toContain('Rival');
   });
+
+  it('lights your row, and only yours, when the pointer comes onto it', async () => {
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Leaderboard
+            brands={[
+              brand({ name: 'Rival', competitorId: 'c1', score: 30 }),
+              brand({ name: 'Mine', isOwnBrand: true, score: 8 }),
+            ]}
+            providerRows={[]}
+            platforms={null}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    const rows = [...container.querySelectorAll('li > div')];
+    expect(rows.map((row) => row.classList.contains('brand-shine'))).toEqual([false, true]);
+    await act(async () => rows[1].dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+    expect(rows[1].getAttribute('data-brand-shine')).toBe('play');
+    await act(async () => rows[0].dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
+    expect(rows[0].getAttribute('data-brand-shine')).toBeNull();
+  });
 });
