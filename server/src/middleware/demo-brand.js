@@ -300,10 +300,7 @@ export const DEMO_GUARDED = [
   guard('POST /tracking/analyze-new', brandIn('body')),
 
   // Volumes (volumes.js): DataForSEO and the model.
-  guard('POST /volumes/analyze', rowIn('prompts', 'body', 'promptId')),
-  guard('POST /volumes/analyze-batch', brandIn('body')),
   guard('POST /volumes/bootstrap', brandIn('body')),
-  guard('POST /volumes/refresh', brandIn('body')),
 ];
 
 /** The write routes left open on a demo brand, and why. */

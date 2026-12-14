@@ -273,50 +273,6 @@ export async function enforceLimit(userId, limitKey, currentCount) {
 }
 
 /**
- * Enforce monthly volume analysis quota.
- * Returns { plan, remaining, orgId } on success, throws PlanLimitError if quota exceeded.
- */
-export async function enforceVolumeQuota(userId) {
-  const plan = await resolveOrgPlan(userId);
-  const maxAnalyses = plan.limits.maxVolumeAnalyses;
-  if (maxAnalyses === -1) {
-    const { data: profile } = await supabaseAdmin
-      .from('profiles')
-      .select('organization_id')
-      .eq('id', userId)
-      .single();
-    return { plan, remaining: -1, orgId: profile?.organization_id };
-  }
-
-  const { data: profile } = await supabaseAdmin
-    .from('profiles')
-    .select('organization_id')
-    .eq('id', userId)
-    .single();
-
-  if (!profile?.organization_id) {
-    throw new PlanLimitError('No organization found for user.', 400);
-  }
-
-  const periodStart = await quotaPeriodStart(profile.organization_id);
-
-  const { count } = await supabaseAdmin
-    .from('volume_usage')
-    .select('*', { count: 'exact', head: true })
-    .eq('organization_id', profile.organization_id)
-    .gte('used_at', periodStart.toISOString());
-
-  const used = count || 0;
-  if (used >= maxAnalyses) {
-    throw new PlanLimitError(
-      `Monthly volume analysis limit reached (${used}/${maxAnalyses}). Resets when your subscription renews.`,
-    );
-  }
-
-  return { plan, remaining: maxAnalyses - used, orgId: profile.organization_id };
-}
-
-/**
  * Get current volume quota status without enforcing.
  * Returns { used, limit, remaining }. `readOnly`: without an active plan,
  * limit and remaining 0 and `noPlan: true`, rather than a 402.

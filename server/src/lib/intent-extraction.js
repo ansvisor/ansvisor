@@ -64,8 +64,9 @@ Notice: NO "best", NO "2026", NO "for travel". Strip modifiers, keep the categor
 
 /**
  * Extract search intent + 5 Google head keywords from an AI search prompt.
- * Single source of truth for the volumes routes — both `/analyze` and
- * `/analyze-batch` call this so the prompt/schema can never drift apart.
+ * Single source of truth for the volume analysis (analyzeBrandVolumes, which
+ * the setup run and the nightly sweep use), so the prompt/schema can never
+ * drift apart.
  *
  * @param {string} promptText - The AI search prompt to analyze.
  * @param {import('ai').LanguageModel} aiModel - A resolved AI SDK model (from `resolveModel`).
