@@ -86,6 +86,7 @@
     "location_limit": "Limit lokalizacji Prompts w Twoim planie został wyczerpany: każdy Prompt jest liczony raz dla każdej śledzonej lokalizacji, a wstrzymane Prompts nie są liczone. Usuń lub wstrzymaj część z nich albo przejdź na wyższy plan.",
     "brand_limit": "Wszystkie marki w Twoim planie są już wykorzystane. Przejdź na wyższy plan, aby dodać więcej.",
     "demo_brand": "To jest marka demonstracyjna: jej dane są przykładowe, więc nie można ich zmieniać ani uruchamiać. Wprowadź zmiany na własnej marce.",
+    "brand_stopped": "Ansvisor zatrzymał tę markę, więc jej śledzenia nie można tu wznowić. Skontaktuj się z nami, aby ją ponownie uruchomić.",
     "admin_required": "Tylko Administrator może to zrobić. Poproś Administratora swojego obszaru roboczego.",
     "no_platform": "Wybierz co najmniej jedną platformę lub model.",
     "no_location": "Wybierz co najmniej jedną lokalizację.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Śledzenie marki {brand} jest wstrzymane. Nie napływają nowe odpowiedzi AI, więc liczby kończą się w chwili wstrzymania.",
     "bannerDated": "Śledzenie marki {brand} jest wstrzymane. Liczby pochodzą z ostatniego uruchomienia z {date}.",
+    "stoppedBanner": "Ansvisor zatrzymał śledzenie marki {brand}. Liczby zostają w chwili zatrzymania śledzenia. Skontaktuj się z nami, aby je wznowić.",
     "resume": "Wznów śledzenie",
     "askAdmin": "Aby je wznowić, poproś Administratora swojego obszaru roboczego."
   },
@@ -21217,6 +21219,7 @@
       },
       "tracking": "Śledzona",
       "paused": "Wstrzymano",
+      "stopped": "Zatrzymana przez Ansvisor",
       "open": "Otwórz",
       "openLabel": "Otwórz ustawienia marki {name}",
       "planLine": "{count} z {max, plural, one {# marki} few {# marek} many {# marek} other {# marki}} w Twoim planie."
@@ -23697,7 +23700,9 @@
       "pause": {
         "title": "Śledzenie",
         "paused": "Wstrzymano",
+        "stopped": "Zatrzymana przez Ansvisor",
         "pausedDescription": "Śledzenie jest wstrzymane — dane historyczne są zachowane i dostępne do przeglądania, ale codzienne śledzenie jest zawieszone, a uruchomienia na żądanie są zablokowane. Kredyty nie są zużywane do czasu wznowienia.",
+        "stoppedDescription": "Ansvisor zatrzymał śledzenie tej marki. Jej dane pozostają widoczne, ale nic już dla niej nie działa i tylko Ansvisor może ją ponownie uruchomić. Skontaktuj się z nami, jeśli chcesz ją przywrócić.",
         "activeDescription": "Wstrzymaj tę markę, aby zatrzymać codzienne śledzenie i wszystkie uruchomienia na żądanie. Dane historyczne są zachowane i dostępne do przeglądania; wznów w dowolnym momencie, a śledzenie ruszy przy następnym uruchomieniu.",
         "resume": "Wznów śledzenie",
         "pause": "Wstrzymaj śledzenie",

@@ -95,8 +95,10 @@ export interface UsageFigures {
 export interface BrandUsage {
   id: string | null;
   name: string | null;
-  /** brands.is_active: false while the customer has paused it. */
+  /** brands.is_active: false while the customer has paused it, or staff stopped it. */
   active: boolean;
+  /** When Ansvisor staff stopped it (00624): it stays paused until staff start it again. */
+  stoppedAt: string | null;
   usage: UsageFigures;
 }
 
@@ -148,7 +150,10 @@ export interface StaffChange {
     | 'agency_plans_turned_off'
     // From the staff Sentiment page (00622): before and after name the brand.
     | 'brand_sentiment_turned_off'
-    | 'brand_sentiment_turned_on';
+    | 'brand_sentiment_turned_on'
+    // A brand stopped or started again from its account's page (00624): before and after name it.
+    | 'brand_stopped'
+    | 'brand_started';
   details: {
     before?: Record<string, unknown>;
     after?: Record<string, unknown>;
@@ -391,15 +396,23 @@ export async function listHandMadeEnterprise(now: Date = new Date()): Promise<Ac
 }
 
 /** The workspace's brands, never the demo brand, by name. */
+/** A brand as the account's page reads it. */
+interface StaffBrandRow {
+  id: string;
+  name: string;
+  is_active: boolean | null;
+  staff_stopped_at?: string | null;
+}
+
 async function readBrands(orgId: string) {
   const { data, error } = await supabaseAdmin
     .from('brands')
-    .select('id, name, is_active')
+    .select('id, name, is_active, staff_stopped_at')
     .eq('organization_id', orgId)
     .eq('is_demo', false)
     .order('name');
   if (error) throw new Error(error.message);
-  return (data ?? []) as { id: string; name: string; is_active: boolean | null }[];
+  return (data ?? []) as StaffBrandRow[];
 }
 
 /**
@@ -407,7 +420,7 @@ async function readBrands(orgId: string) {
  * a brand when it used anything (Chat, briefs, an AI call whose brand is gone).
  */
 export function brandUsageOf(
-  brands: { id: string; name: string; is_active: boolean | null }[],
+  brands: StaffBrandRow[],
   usage: Map<string | null, Counts> | undefined,
   rate: number | null,
 ): BrandUsage[] {
@@ -416,6 +429,7 @@ export function brandUsageOf(
       id: brand.id,
       name: brand.name,
       active: brand.is_active !== false,
+      stoppedAt: brand.staff_stopped_at ?? null,
       usage: withEstimate(usage?.get(brand.id) ?? NO_COUNTS, rate),
     }))
     .sort((a, b) => byCost(a.usage, b.usage));
@@ -428,7 +442,13 @@ export function brandUsageOf(
       loose.opportunities ||
       loose.siteAudits)
   ) {
-    rows.push({ id: null, name: null, active: true, usage: withEstimate(loose, rate) });
+    rows.push({
+      id: null,
+      name: null,
+      active: true,
+      stoppedAt: null,
+      usage: withEstimate(loose, rate),
+    });
   }
   return rows;
 }

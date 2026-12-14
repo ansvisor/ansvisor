@@ -86,6 +86,7 @@
     "location_limit": "Die Prompt-Standorte Ihres Tarifs sind ausgeschöpft: Jeder Prompt zählt einmal pro verfolgtem Standort, pausierte Prompts zählen nicht. Entfernen oder pausieren Sie einige oder wechseln Sie auf einen höheren Tarif.",
     "brand_limit": "Die Marken Ihres Tarifs sind alle belegt. Wechseln Sie auf einen höheren Tarif, um weitere hinzuzufügen.",
     "demo_brand": "Dies ist die Demo-Marke: Ihre Daten sind Beispieldaten und können nicht geändert oder ausgeführt werden. Nehmen Sie die Änderung an Ihrer eigenen Marke vor.",
+    "brand_stopped": "Ansvisor hat diese Marke gestoppt, daher kann ihr Tracking hier nicht fortgesetzt werden. Kontaktieren Sie uns, um sie wieder zu starten.",
     "admin_required": "Dies kann nur ein Admin tun. Wenden Sie sich an einen Admin Ihres Workspace.",
     "no_platform": "Wählen Sie mindestens eine Plattform oder ein Modell.",
     "no_location": "Wählen Sie mindestens einen Standort.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Das Tracking für {brand} ist pausiert. Es kommen keine neuen KI-Antworten herein, daher enden die Zahlen mit Beginn der Pause.",
     "bannerDated": "Das Tracking für {brand} ist pausiert. Die Zahlen stammen aus dem letzten Durchlauf am {date}.",
+    "stoppedBanner": "Ansvisor hat das Tracking für {brand} gestoppt. Die Zahlen bleiben auf dem Stand, an dem es gestoppt wurde. Kontaktieren Sie uns, um es wieder zu starten.",
     "resume": "Tracking fortsetzen",
     "askAdmin": "Wenden Sie sich an einen Admin Ihres Workspace, um es fortzusetzen."
   },
@@ -21233,6 +21235,7 @@
       },
       "tracking": "Wird verfolgt",
       "paused": "Pausiert",
+      "stopped": "Von Ansvisor gestoppt",
       "open": "Öffnen",
       "openLabel": "Einstellungen von {name} öffnen",
       "planLine": "{count} von {max, plural, one {# Marke} other {# Marken}} in Ihrem Plan."
@@ -23713,7 +23716,9 @@
       "pause": {
         "title": "Tracking",
         "paused": "Pausiert",
+        "stopped": "Von Ansvisor gestoppt",
         "pausedDescription": "Das Tracking ist pausiert – Verlaufsdaten bleiben erhalten und einsehbar, das tägliche Tracking ist jedoch ausgesetzt und Abrufe auf Anfrage sind gesperrt. Bis zur Fortsetzung werden keine Credits verbraucht.",
+        "stoppedDescription": "Ansvisor hat das Tracking für diese Marke gestoppt. Ihre Daten bleiben sichtbar, aber für sie läuft nichts mehr, und nur Ansvisor kann sie wieder starten. Kontaktieren Sie uns, wenn Sie sie zurückhaben möchten.",
         "activeDescription": "Pausieren Sie diese Marke, um das tägliche Tracking und alle Abrufe auf Anfrage zu stoppen. Verlaufsdaten bleiben erhalten und einsehbar; setzen Sie das Tracking jederzeit fort, es läuft dann beim nächsten Durchlauf weiter.",
         "resume": "Tracking fortsetzen",
         "pause": "Tracking pausieren",

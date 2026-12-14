@@ -1307,6 +1307,7 @@ export type Database = {
           slug: string
           snippet_checked_at: string | null
           snippet_found_at: string | null
+          staff_stopped_at: string | null
           state: string | null
           survey_enabled: boolean
           tracking_code: string
@@ -1362,6 +1363,7 @@ export type Database = {
           slug: string
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
+          staff_stopped_at?: string | null
           state?: string | null
           survey_enabled?: boolean
           tracking_code?: string
@@ -1417,6 +1419,7 @@ export type Database = {
           slug?: string
           snippet_checked_at?: string | null
           snippet_found_at?: string | null
+          staff_stopped_at?: string | null
           state?: string | null
           survey_enabled?: boolean
           tracking_code?: string

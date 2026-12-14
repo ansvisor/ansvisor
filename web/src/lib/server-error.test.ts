@@ -58,6 +58,8 @@ describe('serverErrorKey (LOC-008)', () => {
         'serverErrors.brand_limit',
       ],
       [{ code: 'not_allowed' }, 'serverErrors.forbidden'],
+      // A brand Ansvisor staff stopped (00624): its Resume refused, the digest all production keeps.
+      [{ digest: 'brand_stopped' }, 'serverErrors.brand_stopped'],
       [{ code: 'forbidden_role' }, 'serverErrors.forbidden'],
       [{ code: 'role_required' }, 'serverErrors.forbidden'],
       // An Admin-only change: requireAdmin's digest, the plan routes' admin_only.

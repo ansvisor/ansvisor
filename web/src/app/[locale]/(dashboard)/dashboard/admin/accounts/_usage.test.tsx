@@ -18,6 +18,8 @@ vi.mock('@/lib/actions/staff-accounts', () => ({
   removeContractPlan: vi.fn(),
   setAgencyPlans: vi.fn(),
 }));
+const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
+vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -68,15 +70,23 @@ const DETAIL: AccountDetail = {
       id: '22222222-2222-4222-8222-222222222222',
       name: 'Brand One',
       active: true,
+      stoppedAt: null,
       usage: usage({ answers: 12000, aiUses: 300, contentDrafts: 4, estCostUsd: 1200 }),
     },
     {
       id: '33333333-3333-4333-8333-333333333333',
       name: 'Brand Two',
       active: false,
+      stoppedAt: null,
       usage: usage({ answers: 480, siteAudits: 1, estCostUsd: 0.4 }),
     },
-    { id: null, name: null, active: true, usage: usage({ aiUses: 12, estCostUsd: 34 }) },
+    {
+      id: null,
+      name: null,
+      active: true,
+      stoppedAt: null,
+      usage: usage({ aiUses: 12, estCostUsd: 34 }),
+    },
   ],
 };
 
@@ -162,7 +172,15 @@ describe('AccountDetailView', () => {
       'Brand Two',
       'Not tied to a brand (Chat, briefs)',
     ]);
-    expect(cells(rows[0]).slice(1)).toEqual(['Running', '12,000', '300', '4', '0', '$1,200']);
+    expect(cells(rows[0]).slice(1)).toEqual([
+      'Running',
+      '12,000',
+      '300',
+      '4',
+      '0',
+      '$1,200',
+      'Stop',
+    ]);
     expect(cells(rows[1]).slice(1)).toEqual([
       'Paused by the customer',
       '480',
@@ -170,7 +188,59 @@ describe('AccountDetailView', () => {
       '0',
       '1',
       '<$1',
+      'Stop',
     ]);
+    // What isn't tied to a brand has no state and nothing to stop.
     expect(cells(rows[2])[1]).toBe('');
+    expect(cells(rows[2]).at(-1)).toBe('');
+  });
+
+  it('stops a brand after one question, and starts a stopped one again (00624)', async () => {
+    stopBrand.mockClear();
+    const stopped = {
+      ...DETAIL,
+      brands: [DETAIL.brands[0], { ...DETAIL.brands[1], stoppedAt: '2026-12-14T10:00:00Z' }],
+    };
+    await render(<AccountDetailView account={stopped} changes={[]} />);
+    const rows = $$('[data-slot="staff-brands"] tbody tr');
+    expect(cells(rows[1])[1]).toBe('Stopped by Ansvisor');
+    expect(cells(rows[1]).at(-1)).toBe('Start again');
+
+    await act(async () => rows[0].querySelector<HTMLButtonElement>('button')!.click());
+    const dialog = () =>
+      document.querySelector<HTMLElement>('[data-slot="staff-brand-stop-dialog"]');
+    expect(dialog()?.textContent).toContain('Stop Brand One?');
+    expect(dialog()?.textContent).toContain('The customer can’t resume it');
+    const confirm = [...dialog()!.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Stop brand',
+    )!;
+    await act(async () => confirm.click());
+    expect(stopBrand).toHaveBeenCalledWith(DETAIL.id, DETAIL.brands[0].id, true);
+
+    await act(async () => rows[1].querySelector<HTMLButtonElement>('button')!.click());
+    expect(dialog()?.textContent).toContain('Start Brand Two again?');
+    const start = [...dialog()!.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Start again',
+    )!;
+    await act(async () => start.click());
+    expect(stopBrand).toHaveBeenLastCalledWith(DETAIL.id, DETAIL.brands[1].id, false);
+  });
+
+  it('logs a brand stopped and started again', async () => {
+    const change = (action: 'brand_stopped' | 'brand_started') => ({
+      id: action,
+      staffEmail: 'staff@ansvisor.example',
+      action,
+      details: { after: { brand_name: 'Brand Two' } },
+      createdAt: '2026-12-14T10:00:00Z',
+    });
+    await render(
+      <AccountDetailView
+        account={DETAIL}
+        changes={[change('brand_stopped'), change('brand_started')]}
+      />,
+    );
+    expect(container.textContent).toContain('Stopped Brand Two');
+    expect(container.textContent).toContain('Started Brand Two again');
   });
 });

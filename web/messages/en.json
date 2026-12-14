@@ -86,6 +86,7 @@
     "location_limit": "Your plan's prompt locations are full: each prompt counts once per location it tracks, and paused prompts don't count. Remove or pause some, or upgrade your plan.",
     "brand_limit": "Your plan's brands are all in use. Upgrade your plan to add more.",
     "demo_brand": "This is the demo brand: its data is sample data, so it can't be changed or run. Make the change on your own brand.",
+    "brand_stopped": "Ansvisor stopped this brand, so its tracking can't be resumed here. Contact us to start it again.",
     "admin_required": "Only an Admin can do this. Ask an Admin of your workspace.",
     "no_platform": "Select at least one platform or model.",
     "no_location": "Select at least one location.",
@@ -237,6 +238,7 @@
   "pausedBrand": {
     "banner": "Tracking is paused for {brand}. No new AI answers come in, so the numbers stop where the pause began.",
     "bannerDated": "Tracking is paused for {brand}. Its numbers are from the last run, on {date}.",
+    "stoppedBanner": "Ansvisor stopped tracking for {brand}. Its numbers stay where tracking stopped. Contact us to start it again.",
     "resume": "Resume tracking",
     "askAdmin": "To resume it, ask an admin of your workspace."
   },
@@ -20838,6 +20840,7 @@
       },
       "tracking": "Tracking",
       "paused": "Paused",
+      "stopped": "Stopped by Ansvisor",
       "open": "Open",
       "openLabel": "Open {name}'s settings",
       "planLine": "{count} of {max, plural, one {# brand} other {# brands}} on your plan."
@@ -23324,7 +23327,9 @@
       "pause": {
         "title": "Tracking",
         "paused": "Paused",
+        "stopped": "Stopped by Ansvisor",
         "pausedDescription": "Tracking is paused — historical data is kept and stays viewable, but daily tracking is suspended and on-demand runs are blocked. No credits are spent until you resume.",
+        "stoppedDescription": "Ansvisor stopped tracking for this brand. Its data stays viewable, but nothing runs for it, and only Ansvisor can start it again. Contact us if you want it back.",
         "activeDescription": "Pause this brand to stop daily tracking and all on-demand runs. Historical data is preserved and stays viewable; resume any time to pick tracking back up on the next run.",
         "resume": "Resume tracking",
         "pause": "Pause tracking",
@@ -24182,7 +24187,20 @@
       },
       "running": "Running",
       "paused": "Paused by the customer",
-      "notTied": "Not tied to a brand (Chat, briefs)"
+      "notTied": "Not tied to a brand (Chat, briefs)",
+      "stopped": "Stopped by Ansvisor",
+      "actionsLabel": "Stop or start",
+      "stop": "Stop",
+      "start": "Start again",
+      "stopTitle": "Stop {brand}?",
+      "stopBody": "Nothing that costs runs for it any more: daily tracking, background jobs and Run now stop. Its data stays readable. The customer can’t resume it: their settings say Ansvisor stopped it. The account’s other brands go on.",
+      "startTitle": "Start {brand} again?",
+      "startBody": "Its tracking resumes with the next daily run, and the customer can pause and resume it again.",
+      "confirmStop": "Stop brand",
+      "confirmStart": "Start again",
+      "doneStopped": "{brand} is stopped.",
+      "doneStarted": "{brand} runs again.",
+      "notFound": "This brand isn’t in this account any more."
     },
     "log": {
       "title": "Staff changes",
@@ -24193,7 +24211,9 @@
       "agencyPlansOn": "Turned agency plans on",
       "agencyPlansOff": "Turned agency plans off",
       "brandSentimentOff": "Turned sentiment off for {brand}",
-      "brandSentimentOn": "Turned sentiment on for {brand}"
+      "brandSentimentOn": "Turned sentiment on for {brand}",
+      "brandStopped": "Stopped {brand}",
+      "brandStarted": "Started {brand} again"
     }
   },
   "staffSentiment": {

@@ -136,7 +136,15 @@ export function BrandsSection(props: BrandsSectionData) {
                       {prompts === undefined ? '—' : prompts}
                     </TableCell>
                     <TableCell>
-                      {brand.isActive ? (
+                      {brand.staffStoppedAt ? (
+                        <Badge
+                          variant="outline"
+                          data-slot="brand-stopped"
+                          className="border-red-500/40 text-red-700 dark:border-red-400/40 dark:text-red-400"
+                        >
+                          {t('stopped')}
+                        </Badge>
+                      ) : brand.isActive ? (
                         <Badge
                           variant="outline"
                           className="border-emerald-600/40 text-emerald-700 dark:border-emerald-400/40 dark:text-emerald-400"

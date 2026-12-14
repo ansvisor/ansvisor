@@ -43,7 +43,8 @@ import {
   type StaffAccountResult,
 } from '@/lib/actions/staff-accounts';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
-import type { AccountDetail, StaffChange } from '@/lib/staff-accounts';
+import { setBrandStopped } from '@/lib/actions/staff-brand-stop';
+import type { AccountDetail, BrandUsage, StaffChange } from '@/lib/staff-accounts';
 import { USAGE_DAYS } from '@/lib/staff-usage';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from '../_account-status';
@@ -590,8 +591,40 @@ function UsageCard({ account }: { account: AccountDetail }) {
 }
 
 /** Each brand with its state and usage; what isn't tied to a brand last. */
+/**
+ * The account's brands with their usage, each one's state, and Stop / Start
+ * again (00624): a stopped brand runs nothing that costs, and only staff
+ * start it again. One question before either.
+ */
 function BrandsCard({ account }: { account: AccountDetail }) {
   const t = useTranslations('staffAccounts.brands');
+  const tConfirm = useTranslations('staffAccounts.confirm');
+  const tErrors = useTranslations('staffAccounts.errors');
+  const router = useRouter();
+  const [pending, setPending] = useState<{ brand: BrandUsage; stop: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function confirmStop() {
+    const brandId = pending?.brand.id;
+    if (!pending || !brandId) return;
+    const { brand, stop } = pending;
+    setBusy(true);
+    try {
+      const result = await setBrandStopped(account.id, brandId, stop);
+      if (!result.ok) {
+        toast.error(result.reason === 'not_found' ? t('notFound') : tErrors('invalid'));
+        return;
+      }
+      toast.success(t(stop ? 'doneStopped' : 'doneStarted', { brand: brand.name ?? '' }));
+      setPending(null);
+      router.refresh();
+    } catch (err) {
+      toast.error(tErrors('failed', { error: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Card data-slot="staff-brands">
       <CardHeader>
@@ -616,6 +649,9 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                 <TableHead className="text-end">{t('columns.content')}</TableHead>
                 <TableHead className="text-end">{t('columns.siteAudits')}</TableHead>
                 <TableHead className="text-end">{t('columns.estCost')}</TableHead>
+                <TableHead>
+                  <span className="sr-only">{t('actionsLabel')}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -631,10 +667,10 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                   <TableCell>
                     {brand.id !== null && (
                       <DotBadge
-                        tone={brand.active ? 'green' : 'muted'}
+                        tone={brand.stoppedAt ? 'red' : brand.active ? 'green' : 'muted'}
                         data-slot="staff-brand-state"
                       >
-                        {brand.active ? t('running') : t('paused')}
+                        {brand.stoppedAt ? t('stopped') : brand.active ? t('running') : t('paused')}
                       </DotBadge>
                     )}
                   </TableCell>
@@ -653,12 +689,53 @@ function BrandsCard({ account }: { account: AccountDetail }) {
                   <TableCell className="text-end">
                     <EstCost value={brand.usage.estCostUsd} />
                   </TableCell>
+                  <TableCell className="text-end">
+                    {brand.id !== null && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        data-action={brand.stoppedAt ? 'staff-brand.start' : 'staff-brand.stop'}
+                        onClick={() => setPending({ brand, stop: !brand.stoppedAt })}
+                      >
+                        {brand.stoppedAt ? t('start') : t('stop')}
+                      </Button>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         )}
       </CardContent>
+      <Dialog open={pending !== null} onOpenChange={(open) => !open && !busy && setPending(null)}>
+        <DialogContent data-slot="staff-brand-stop-dialog">
+          <DialogHeader>
+            <DialogTitle>
+              {t(pending?.stop ? 'stopTitle' : 'startTitle', { brand: pending?.brand.name ?? '' })}
+            </DialogTitle>
+            <DialogDescription>{t(pending?.stop ? 'stopBody' : 'startBody')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setPending(null)}
+            >
+              {tConfirm('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant={pending?.stop ? 'destructive' : 'default'}
+              disabled={busy}
+              onClick={() => void confirmStop()}
+            >
+              {busy ? tConfirm('working') : t(pending?.stop ? 'confirmStop' : 'confirmStart')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
@@ -687,6 +764,12 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'brand_sentiment_turned_on') {
     return t('brandSentimentOn', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'brand_stopped') {
+    return t('brandStopped', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'brand_started') {
+    return t('brandStarted', { brand: String(after.brand_name ?? '—') });
   }
   if (change.action === 'contract_plan_changed') {
     return t('changed', {

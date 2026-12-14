@@ -10,13 +10,19 @@ import { RoleProvider, type TeamRole } from '@/components/providers/role-provide
  * stop where the pause began, with the day of its last run once read,
  * Resume tracking for an admin (to the brand's Tracking card), a note for
  * others, and nothing for an active or demo brand, nor beside the read-only
- * band.
+ * band. A brand Ansvisor staff stopped (00624) says so, with no Resume.
  */
 
 const brands = vi.hoisted(() => ({
   loaded: true,
   activeBrandId: 'b1',
-  brands: [{ id: 'b1', name: 'Acme', isActive: false, isDemo: false }],
+  brands: [{ id: 'b1', name: 'Acme', isActive: false, isDemo: false }] as {
+    id: string;
+    name: string;
+    isActive: boolean;
+    isDemo: boolean;
+    staffStoppedAt?: string | null;
+  }[],
 }));
 vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (selector: (state: typeof brands) => unknown) => selector(brands),
@@ -115,6 +121,28 @@ describe('PausedBrandBanner', () => {
     render('analyst');
     expect(resume()).toBeNull();
     expect(band()?.textContent).toContain('To resume it, ask an admin of your workspace.');
+  });
+
+  it('says Ansvisor stopped the brand, with no way to resume it here (00624)', () => {
+    brands.brands = [
+      {
+        id: 'b1',
+        name: 'Acme',
+        isActive: false,
+        isDemo: false,
+        staffStoppedAt: '2026-12-14T10:00:00Z',
+      },
+    ];
+    state.lastDataAt = '2026-10-08T12:00:00Z';
+    render('admin');
+    expect(band()?.textContent).toContain(
+      'Ansvisor stopped tracking for Acme. Its numbers stay where tracking stopped. Contact us to start it again.',
+    );
+    expect(band()?.getAttribute('data-stopped')).toBe('true');
+    expect(resume()).toBeNull();
+
+    render('analyst');
+    expect(band()?.textContent).not.toContain('ask an admin');
   });
 
   it('shows nothing for an active brand, the demo brand or before brands load', () => {

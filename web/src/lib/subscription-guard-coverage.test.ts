@@ -67,6 +67,9 @@ const OPEN_ACTIONS: Record<string, string> = {
   // The same page (00622): staff turn one brand's sentiment analysis off or on.
   'staff-brand-sentiment.ts:setBrandSentiment':
     'Ansvisor staff only (STAFF_EMAILS): turns a brand’s sentiment analysis off or on, a column the client may not write; nothing that runs or costs',
+  // A brand's page on the staff Accounts page (00624): staff stop a brand, or start it again.
+  'staff-brand-stop.ts:setBrandStopped':
+    'Ansvisor staff only (STAFF_EMAILS): stops a brand so nothing that costs runs for it, or starts it again; a column the client may not write',
   'chat-notices.ts:markChatNoticesRead':
     "the person's own record of seeing a notice (00441), nothing that runs or costs",
   'chat-notices.ts:closeChatNotice':
