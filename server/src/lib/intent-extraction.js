@@ -148,8 +148,9 @@ export function splitPromptKeywords(promptText, promptKeywords, relatedKeywords)
  * Extract search intent and Google keywords from an AI search prompt: the
  * prompt's own (promptKeywords, which the Demand bars count) and the broader
  * ones that feed it, all in `keywords`. Single source of truth for the
- * volumes routes and the nightly analysis, so the prompt/schema can never
- * drift apart.
+ * volume analysis (analyzeBrandVolumes, which the setup run, the nightly
+ * sweep and newly added prompts use), so the prompt/schema can never drift
+ * apart.
  *
  * @param {string} promptText - The AI search prompt to analyze.
  * @param {import('ai').LanguageModel} aiModel - A resolved AI SDK model (from `resolveModel`).

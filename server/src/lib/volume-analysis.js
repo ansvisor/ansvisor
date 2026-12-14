@@ -186,28 +186,6 @@ async function saveVolumeRow(
 }
 
 /**
- * Single-prompt path (POST /api/volumes/analyze). One prompt is one request
- * either way, so there is nothing to batch here.
- */
-export async function fetchAndSaveVolumes(
-  promptId,
-  keywords,
-  intent,
-  locationCode,
-  languageCode,
-  promptKeywords = null,
-) {
-  const { volumes } = await fetchVolumesForKeywords(keywords, { locationCode, languageCode });
-  return saveVolumeRow(
-    promptId,
-    { intent, keywords, promptKeywords },
-    summarizeVolumes(keywords, volumes),
-    locationCode,
-    languageCode,
-  );
-}
-
-/**
  * Look the whole set up at once, then write each prompt's slice of the answer.
  *
  * A failed lookup fails every prompt it covered — that is the cost of asking
