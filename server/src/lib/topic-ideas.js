@@ -103,10 +103,11 @@ function formatFanoutSearches(searches) {
 }
 
 /**
- * How many topics brand setup suggests: five, all ticked, so the step stays
- * short and each topic starts with 3 of the 15 ticked prompts (2026-12-11).
+ * How many topics brand setup suggests: six, all ticked, so the step stays
+ * short and each topic starts with 3 of the 18 ticked prompts (owner,
+ * 14 Dec 2026; five before).
  */
-export const SETUP_TOPIC_COUNT = 5;
+export const SETUP_TOPIC_COUNT = 6;
 
 /**
  * How many topic suggestions a refresh writes at most (the owner,

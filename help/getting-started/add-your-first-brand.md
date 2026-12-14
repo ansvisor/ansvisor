@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [back to topics, funnel stage, tofu, mofu, bofu, learn compare choose, prompt bar, prompt count, prompts left, your tracking plan, answers a day, continue button, back button, setup steps, step names, where am i in setup, what the trial includes, trial limits during setup, plan badge, add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, tracking snippet after setup, trial starts by itself]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, does setup ask for the tracking code, connect your site, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-12
-last_checked: 2026-12-12
+updated: 2026-12-14
+last_checked: 2026-12-14
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -79,17 +79,17 @@ Beside every setup step, **Your tracking plan** sums up what you are setting up:
 
 ## Step 3: Topics
 
-On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest five topics: themes your customers care about. Grey rows hold their place while it looks. All five come checked.
+On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest six topics: themes your customers care about. Grey rows hold their place while it looks. All six come checked.
 
-Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 5 topics** moves on.
+Uncheck any that don't apply. Add your own with **+**, up to 10 topics. If suggestions can't be fetched, add your own. **Continue with 6 topics** moves on.
 
 Topics are short categories of one to three words, such as **Running shoes**. For an online store, at least a third are product categories it sells. With **Add Brand**, two of each topic's five prompts are buying questions whose answers compare brands, such as the best brands for a product.
 
-With five topics, each starts with three of the 15 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
+With six topics, each starts with three of the 18 prompts ticked in the next step, enough to read how it does. Add more only for themes that matter to you: too many is noisy.
 
 ## Step 4: Prompts
 
-On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:
+On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 18 ticked, within your plan's room:
 
 - untick the ones that don't fit; only ticked prompts are saved;
 - remove a whole topic from its **…** menu with **Remove topic**;

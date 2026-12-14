@@ -1,7 +1,7 @@
 import { FUNNEL_STAGES, type FunnelStage } from '@/lib/funnel-stages';
 
 /** How many of the suggested prompts the onboarding prompts step ticks at first. */
-export const DEFAULT_PICKED_PROMPTS = 15;
+export const DEFAULT_PICKED_PROMPTS = 18;
 
 export interface PromptPick {
   text: string;
@@ -91,8 +91,9 @@ export function promptRoom(
 }
 
 /**
- * How many prompts the step ticks at first: 15, or the plan's room when it
- * has less, so nothing starts out waiting for a spot.
+ * How many prompts the step ticks at first: 18 (three for each of the six
+ * suggested topics), or the plan's room when it has less, so nothing starts
+ * out waiting for a spot.
  */
 export function defaultPickCount(room: number | null): number {
   return room === null ? DEFAULT_PICKED_PROMPTS : Math.min(DEFAULT_PICKED_PROMPTS, room);

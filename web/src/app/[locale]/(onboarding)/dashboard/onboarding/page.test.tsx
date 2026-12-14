@@ -364,7 +364,7 @@ describe('setup suggestions used up for the day', () => {
 });
 
 describe('the prompts step', () => {
-  it('offers the suggested prompts as a checklist, 15 ticked, and saves only the ticked ones', async () => {
+  it('offers the suggested prompts as a checklist, 18 ticked, and saves only the ticked ones', async () => {
     const topics = ['Beans', 'Brewing', 'Grinders', 'Gifts'];
     setup.generatePromptsFromTopics.mockResolvedValue({
       topicPrompts: topics.map((topic) => ({
@@ -385,32 +385,28 @@ describe('the prompts step', () => {
     expect(text()).not.toContain('Your prompt list');
     expect(text()).not.toContain('free trial');
     const prompts = () => container.querySelector<HTMLElement>('[data-row="prompts"]')!;
-    expect(prompts().textContent).toBe('Prompts15 of 50');
+    expect(prompts().textContent).toBe('Prompts18 of 50');
     // No empty "Topic" header row.
     expect([...container.querySelectorAll('span')].some((el) => el.textContent === 'Topic')).toBe(
       false,
     );
-    expect(button(PROMPTS_NEXT)?.textContent).toBe('Continue with 15 prompts');
+    expect(button(PROMPTS_NEXT)?.textContent).toBe('Continue with 18 prompts');
+    // 18 over four topics of five: 5, 5, 4 and 4.
+    expect(text()).toContain('5 of 5 ticked');
     expect(text()).toContain('4 of 5 ticked');
-    expect(text()).toContain('3 of 5 ticked');
-    // The first topic is open: its first four ticked, its fifth not.
+    // The first topic is open: all five ticked.
     const boxes = () => [...container.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')];
-    expect(boxes().map((b) => b.getAttribute('aria-checked'))).toEqual([
-      'true',
-      'true',
-      'true',
-      'true',
-      'false',
-    ]);
+    expect(boxes().map((b) => b.getAttribute('aria-checked'))).toEqual(Array(5).fill('true'));
     await act(async () => boxes()[0].click());
-    expect(prompts().textContent).toBe('Prompts14 of 50');
+    expect(prompts().textContent).toBe('Prompts17 of 50');
     const { savePromptSet } = await import('@/lib/actions/prompt');
     await act(async () => button(PROMPTS_NEXT)!.click());
     const saved = vi.mocked(savePromptSet).mock.calls[0][0].prompts.map((p) => p.text);
-    expect(saved).toHaveLength(14);
+    expect(saved).toHaveLength(17);
     expect(saved).not.toContain('Best beans question 1');
-    expect(saved).not.toContain('Best beans question 5');
-    expect(saved).toContain('Best gifts question 3');
+    expect(saved).toContain('Best beans question 5');
+    expect(saved).toContain('Best gifts question 4');
+    expect(saved).not.toContain('Best gifts question 5');
   });
   it('asks for prompts Mixed by funnel stage, and labels each with its stage (owner, 11 Dec 2026)', async () => {
     setup.generatePromptsFromTopics.mockResolvedValue({
@@ -576,7 +572,7 @@ describe('going back to Topics', () => {
     expect(setup.generatePromptsFromTopics.mock.calls[1][1]).toEqual(['Gifts']);
     expect(createTopics).toHaveBeenLastCalledWith('b1', ['Beans', 'Brewing', 'Gifts']);
     expect(boxes()[0].getAttribute('aria-checked')).toBe('false');
-    // The first 15 spread over three topics of five: all five of the new one.
+    // The first 18 spread over three topics of five: all five of the new one.
     const prompts = await saved();
     expect(prompts.map(([topic]) => topic)).toEqual([
       ...Array(4).fill('Beans'),
