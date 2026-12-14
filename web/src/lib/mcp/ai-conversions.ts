@@ -322,7 +322,7 @@ export async function getAiConversionsFor(auth: McpAuthContext, params: Paged) {
 
 const GA_OFF =
   "Not measured: Google Analytics isn't connected for this brand, so key events and revenue from AI sessions aren't read.";
-/** "Which answers bring buyers": the page's card shows ten. */
+/** "Topics citing converting pages": the page's card shows ten. */
 const BUYER_ANSWERS_SHOWN = 10;
 
 /** A row's rate as the page shows it: a percent from 30 AI visits, else why there is none. */
@@ -402,11 +402,11 @@ export async function getAiConvertingPagesFor(auth: McpAuthContext, params: Page
   };
 }
 
-/** The page's "Which answers bring buyers" card: platform and topic. */
+/** The page's "Topics citing converting pages" card: platform and topic. */
 function buyerAnswers(result: TrafficConversions, money: boolean) {
   return {
     buyer_answers_note:
-      'Topics of the tracked prompts whose answers cite the converting pages, by the assistant the visitors came from: an association, not which prompt brought a buyer.',
+      "Topics of the tracked prompts whose answers cite the converting pages, by the assistant the visitors came from: an association, not which prompt brought a buyer. A page's key events count in every topic that cites it, so never add the rows up: the totals are the pages'.",
     buyer_answers_total: result.answerCount,
     buyer_answers: result.answers.slice(0, BUYER_ANSWERS_SHOWN).map((row) => ({
       assistant: getPlatformName(row.platform),

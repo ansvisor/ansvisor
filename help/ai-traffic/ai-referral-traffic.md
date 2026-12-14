@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-12-12
+updated: 2026-12-14
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -86,10 +86,10 @@ AI Overviews and AI Mode clicks are part of Google organic clicks, and Google do
 
 ## Where AI visitors convert
 
-On the **Revenue ledger** tab, below the ledger, with Google Analytics connected, two tables show what AI visits bring:
+On the **Revenue ledger** tab, below the ledger, with Google Analytics connected, two tables show what AI visits bring. The tag beside the title says **From Google Analytics**, or **Needs Google Analytics** until it's connected; Search Console sections do the same.
 
 - **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.
-- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.
+- **Topics citing converting pages**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform. A page's key events count in every topic that cites it, so the rows don't add up: the totals are in the pages table.
 
 A range with fewer than 30 AI visits uses the last 30 days here, and says so.
 

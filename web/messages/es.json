@@ -16159,7 +16159,7 @@
         "pages": "Páginas de aterrizaje principales",
         "ledger": "Libro de ingresos",
         "convertingPages": "Páginas principales con conversiones",
-        "buyerAnswers": "Respuestas que atraen compradores",
+        "buyerAnswers": "Temas que citan páginas con conversiones",
         "pageStatus": "Páginas por estado",
         "brokenLinks": "Enlaces rotos de IA",
         "googlePages": "¿La IA se está llevando clics de Google?",
@@ -16732,6 +16732,7 @@
     },
     "gate": {
       "needs": "Requiere {source}",
+      "from": "Fuente: {source}",
       "notConnectedTitle": "Conecte {source} para ver esto",
       "notConnectedGa": "Muestra qué visitas de IA interactúan, convierten y generan ingresos. Acceso de solo lectura, tarda aproximadamente un minuto.",
       "notConnectedGsc": "Muestra los clics de Google y las impresiones de AI Overviews / AI Mode por página. Acceso de solo lectura.",
@@ -17009,6 +17010,7 @@
         "changeHint": "El último cambio publicado en esta página antes del registro: {title} ({date})",
         "noChange": "Sin cambios significativos",
         "fixedValue": "valor fijo",
+        "landingByDay": "Google Analytics los registra por día, no por página. Las páginas están abajo, en {section}.",
         "noMatch": "Ningún registro coincide con estos filtros.",
         "openNote": "Los importes de los negocios abiertos están en gris: aún no son ingresos.",
         "capped": "La lista muestra los {shown} registros más recientes de {total}. Elija un periodo más corto para ver los anteriores."
@@ -17042,6 +17044,7 @@
         "readyBody": "Lo que ha configurado está abajo: los registros aparecen aquí a medida que los visitantes de IA convierten. Otra forma puede traer más.",
         "noCode": "Sin código",
         "progress": "{ready} de {total} configuradas",
+        "progressReady": "{ready, plural, one {# forma configurada} other {# formas configuradas}}",
         "progressNote": "Una forma basta: varias nunca cuentan dos veces al mismo cliente.",
         "unknown": "No se pudo comprobar qué está configurado en este momento.",
         "askManager": "Los administradores y gestores las configuran en la configuración de la marca.",
@@ -17122,8 +17125,8 @@
         "legend": "Las visitas de IA son sesiones de Google Analytics procedentes de asistentes de IA. La tasa es el porcentaje con un evento clave, mostrado a partir de 30 visitas."
       },
       "answers": {
-        "title": "Qué respuestas atraen compradores",
-        "legend": "Temas de los Prompts seguidos cuyas respuestas citan las páginas de conversión, según la plataforma de IA de la que proceden los visitantes. Muestra qué temas atraen compradores, no solo visitas."
+        "title": "Temas que citan páginas con conversiones",
+        "legend": "Temas de los Prompts seguidos cuyas respuestas citan las páginas de conversión, según la plataforma de IA de la que proceden los visitantes. Los eventos clave de una página cuentan en cada tema que la cita, así que las filas no se suman: los totales están en la tabla de páginas."
       },
       "columns": {
         "page": "Página de destino",

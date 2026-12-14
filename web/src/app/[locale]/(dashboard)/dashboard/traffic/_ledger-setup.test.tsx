@@ -200,8 +200,20 @@ describe('LedgerSetupCard', () => {
     );
     expect(rowText('shopify', 'way-state')).toBe('Not set up');
     expect(row('shopify').querySelector('a')?.textContent).toBe('Copy the pixel');
-    expect(text('[data-slot="ledger-setup-progress"]')).toContain('3 of 5 set up');
-    expect(($('[role="progressbar"] span') as HTMLElement | null)?.style.width).toBe('60%');
+    // One way is enough: no bar at 3 of 5 that reads as unfinished.
+    expect(text('[data-slot="ledger-setup-progress"]')).toBe(
+      '3 ways set upOne way is enough: more than one never counts the same customer twice.',
+    );
+    expect($('[role="progressbar"]')).toBeNull();
+  });
+
+  it('says one way is set up, with no bar at 1 of 5', async () => {
+    getLedgerSetup.mockResolvedValue(read({ facts: facts({ google_analytics: true }) }));
+    await render({ ga: CONNECTED });
+    expect(text('[data-slot="ledger-setup-progress"]')).toBe(
+      '1 way set upOne way is enough: more than one never counts the same customer twice.',
+    );
+    expect($('[role="progressbar"]')).toBeNull();
   });
 
   it('says when the tag is on the site and waits for the first form', async () => {
@@ -281,6 +293,5 @@ describe('LedgerSetupCard', () => {
     // Colored states carry their dark-theme color.
     expect(text('[data-slot="no-code"]')).toBe('No code');
     expect($('[data-slot="no-code"]')?.className).toContain('dark:text-emerald-400');
-    expect($('[role="progressbar"] span')?.className).toContain('dark:bg-emerald-400');
   });
 });

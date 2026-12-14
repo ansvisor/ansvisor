@@ -16168,7 +16168,7 @@
         "pages": "Meilleures pages de destination",
         "ledger": "Registre des revenus",
         "convertingPages": "Meilleures pages de conversion",
-        "buyerAnswers": "Réponses qui attirent des acheteurs",
+        "buyerAnswers": "Sujets citant les pages qui convertissent",
         "pageStatus": "Pages par statut",
         "brokenLinks": "Liens IA cassés",
         "googlePages": "L'IA prend-elle des clics Google",
@@ -16741,6 +16741,7 @@
     },
     "gate": {
       "needs": "Nécessite {source}",
+      "from": "Source : {source}",
       "notConnectedTitle": "Connectez {source} pour voir ceci",
       "notConnectedGa": "Montre quelles visites IA s'engagent, convertissent et génèrent des revenus. Accès en lecture seule, prend environ une minute.",
       "notConnectedGsc": "Affiche les clics Google et les impressions AI Overviews / AI Mode par page. Accès en lecture seule.",
@@ -17018,6 +17019,7 @@
         "changeHint": "Dernier changement publié sur cette page avant l'enregistrement : {title} ({date})",
         "noChange": "Aucun changement significatif",
         "fixedValue": "valeur fixe",
+        "landingByDay": "Google Analytics les fournit par jour, pas par page. Les pages sont plus bas, dans {section}.",
         "noMatch": "Aucun enregistrement ne correspond à ces filtres.",
         "openNote": "Les montants des transactions ouvertes sont en gris : ce n'est pas encore du chiffre d'affaires.",
         "capped": "La liste contient les {shown} enregistrements les plus récents sur {total}. Choisissez une période plus courte pour voir les plus anciens."
@@ -17051,6 +17053,7 @@
         "readyBody": "Ce que vous avez configuré figure ci-dessous : les enregistrements apparaissent ici à mesure que les visiteurs IA convertissent. Un autre moyen peut en apporter davantage.",
         "noCode": "Sans code",
         "progress": "{ready} sur {total} configurés",
+        "progressReady": "{ready, plural, one {# moyen configuré} other {# moyens configurés}}",
         "progressNote": "Un seul moyen suffit : plusieurs ne comptent jamais deux fois le même client.",
         "unknown": "Impossible de vérifier la configuration pour le moment.",
         "askManager": "Les administrateurs et les gestionnaires les configurent dans les paramètres de la marque.",
@@ -17131,8 +17134,8 @@
         "legend": "Les visites de l'IA sont les sessions Google Analytics provenant d'assistants IA. Le taux correspond à la part avec un événement clé, affiché à partir de 30 visites."
       },
       "answers": {
-        "title": "Quelles réponses attirent des acheteurs",
-        "legend": "Sujets des prompts suivis dont les réponses citent les pages de conversion, par plateforme d'IA d'origine des visiteurs. Montre les sujets qui attirent des acheteurs, pas seulement des visites."
+        "title": "Sujets citant les pages qui convertissent",
+        "legend": "Sujets des prompts suivis dont les réponses citent les pages de conversion, par plateforme d'IA d'origine des visiteurs. Les événements clés d'une page comptent dans chaque sujet qui la cite : les lignes ne s'additionnent pas, les totaux sont dans le tableau des pages."
       },
       "columns": {
         "page": "Page de destination",

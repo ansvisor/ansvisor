@@ -16103,7 +16103,7 @@
         "pages": "热门着陆页",
         "ledger": "收入台账",
         "convertingPages": "高转化率页面",
-        "buyerAnswers": "带来买家的答案",
+        "buyerAnswers": "引用转化页面的主题",
         "pageStatus": "按状态划分的页面",
         "brokenLinks": "失效的 AI 链接",
         "googlePages": "AI 是否在抢占 Google 点击量",
@@ -16676,6 +16676,7 @@
     },
     "gate": {
       "needs": "需要 {source}",
+      "from": "来源：{source}",
       "notConnectedTitle": "连接 {source} 即可查看此内容",
       "notConnectedGa": "展示哪些 AI 访问带来了互动、转化和收入。只读权限，设置约需 1 分钟。",
       "notConnectedGsc": "展示各页面的 Google 点击次数以及 AI Overviews / AI Mode 展示次数。只读权限。",
@@ -16953,6 +16954,7 @@
         "changeHint": "记录之前该页面上线的最后一次变更：{title}（{date}）",
         "noChange": "无明显变化",
         "fixedValue": "固定价值",
+        "landingByDay": "Google Analytics 按天而非按页面报告这些数据。页面见下方的“{section}”。",
         "noMatch": "没有符合这些筛选条件的记录。",
         "openNote": "进行中交易的金额显示为灰色：它们还不是收入。",
         "capped": "列表显示 {total} 条记录中最新的 {shown} 条。选择更短的时段以查看更早的记录。"
@@ -16986,6 +16988,7 @@
         "readyBody": "您已设置的方式见下方：AI 访客转化后，记录会显示在这里。再添加一种方式可能带来更多记录。",
         "noCode": "无需代码",
         "progress": "已设置 {ready}/{total}",
+        "progressReady": "已设置 {ready} 种方式",
         "progressNote": "一种方式就够了：多种方式也不会把同一位客户计算两次。",
         "unknown": "暂时无法检查设置情况。",
         "askManager": "管理员和经理可在品牌设置中进行设置。",
@@ -17066,8 +17069,8 @@
         "legend": "AI 访问是指来自 AI 助手的 Google Analytics 会话。转化率是指触发关键事件的访问占比（满 30 次访问才显示）。"
       },
       "answers": {
-        "title": "哪些回答带来了购买者",
-        "legend": "引用了转化页面的已跟踪 Prompt 回答的主题，按访客来源的 AI 平台细分。显示哪些主题带来了实际买家，而不仅仅是访问量。"
+        "title": "引用转化页面的主题",
+        "legend": "引用了转化页面的已跟踪 Prompt 回答的主题，按访客来源的 AI 平台细分。一个页面的关键事件会计入引用它的每个主题，因此各行不能相加：总数见页面表。"
       },
       "columns": {
         "page": "着陆页",

@@ -16164,7 +16164,7 @@
         "pages": "Pagine di destinazione principali",
         "ledger": "Registro dei ricavi",
         "convertingPages": "Pagine con più conversioni",
-        "buyerAnswers": "Risposte che portano acquirenti",
+        "buyerAnswers": "Argomenti che citano pagine con conversioni",
         "pageStatus": "Pagine per stato",
         "brokenLinks": "Link IA non funzionanti",
         "googlePages": "L'IA sta sottraendo clic a Google",
@@ -16737,6 +16737,7 @@
     },
     "gate": {
       "needs": "Richiede {source}",
+      "from": "Fonte: {source}",
       "notConnectedTitle": "Collega {source} per visualizzarlo",
       "notConnectedGa": "Mostra quali visite IA generano coinvolgimento, convertono e producono entrate. Accesso di sola lettura, richiede circa un minuto.",
       "notConnectedGsc": "Mostra i clic di Google e le impressioni di AI Overviews / AI Mode per pagina. Accesso di sola lettura.",
@@ -17014,6 +17015,7 @@
         "changeHint": "L'ultima modifica pubblicata su questa pagina prima della registrazione: {title} ({date})",
         "noChange": "Nessuna variazione significativa",
         "fixedValue": "valore fisso",
+        "landingByDay": "Google Analytics li riporta per giorno, non per pagina. Le pagine sono più in basso, in {section}.",
         "noMatch": "Nessuna registrazione corrisponde a questi filtri.",
         "openNote": "Gli importi delle trattative aperte sono in grigio: non sono ancora ricavi.",
         "capped": "L'elenco contiene le {shown} registrazioni più recenti su {total}. Scegli un periodo più breve per vedere quelle più vecchie."
@@ -17047,6 +17049,7 @@
         "readyBody": "Quello che hai configurato è qui sotto: i record compaiono qui man mano che i visitatori IA convertono. Un altro modo può portarne di più.",
         "noCode": "Senza codice",
         "progress": "{ready} su {total} configurati",
+        "progressReady": "{ready, plural, one {# modo configurato} other {# modi configurati}}",
         "progressNote": "Basta un modo: più modi non contano mai due volte lo stesso cliente.",
         "unknown": "Al momento non è stato possibile verificare cosa è configurato.",
         "askManager": "Amministratori e gestori li configurano nelle impostazioni del brand.",
@@ -17127,8 +17130,8 @@
         "legend": "Le visite IA sono sessioni di Google Analytics provenienti da assistenti IA. Il tasso rappresenta la quota con un evento chiave, mostrata a partire da 30 visite."
       },
       "answers": {
-        "title": "Quali risposte portano acquirenti",
-        "legend": "Argomenti dei prompt monitorati le cui risposte citano le pagine con conversioni, suddivisi per la piattaforma IA di provenienza dei visitatori. Mostra quali argomenti portano acquirenti e non solo visite."
+        "title": "Argomenti che citano pagine con conversioni",
+        "legend": "Argomenti dei prompt monitorati le cui risposte citano le pagine con conversioni, suddivisi per la piattaforma IA di provenienza dei visitatori. Gli eventi chiave di una pagina contano in ogni argomento che la cita, quindi le righe non si sommano: i totali sono nella tabella delle pagine."
       },
       "columns": {
         "page": "Pagina di destinazione",

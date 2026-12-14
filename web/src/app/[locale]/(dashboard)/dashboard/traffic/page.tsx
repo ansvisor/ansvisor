@@ -982,7 +982,13 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                           <div className="flex items-center gap-2">
                             <CardTitle className="font-medium text-sm">{trendTitle}</CardTitle>
                             {trendView === 'google' && (
-                              <NeedsTag provider="google-search-console" />
+                              <NeedsTag
+                                provider="google-search-console"
+                                connected={
+                                  sources !== null &&
+                                  googleSourceStatus(sources.gsc) === 'connected'
+                                }
+                              />
                             )}
                           </div>
                           {/* By platform, or AI visits against Google clicks (AT-008, spec §3.3). */}

@@ -16130,7 +16130,7 @@
         "pages": "인기 랜딩 페이지",
         "ledger": "매출 원장",
         "convertingPages": "인기 전환 페이지",
-        "buyerAnswers": "구매자를 유도한 답변",
+        "buyerAnswers": "전환 페이지를 인용한 주제",
         "pageStatus": "상태별 페이지",
         "brokenLinks": "끊어진 AI 링크",
         "googlePages": "AI가 Google 클릭을 잠식하고 있는지 여부",
@@ -16703,6 +16703,7 @@
     },
     "gate": {
       "needs": "{source} 필요",
+      "from": "출처: {source}",
       "notConnectedTitle": "이 항목을 보려면 {source} 연동",
       "notConnectedGa": "어떤 AI 방문이 참여하고 전환되며 수익을 창출하는지 보여줍니다. 읽기 전용 액세스이며 1분 정도 소요됩니다.",
       "notConnectedGsc": "페이지별 Google 클릭 수와 AI Overviews / AI Mode 노출 수를 보여줍니다. 읽기 전용 액세스입니다.",
@@ -16980,6 +16981,7 @@
         "changeHint": "기록 전에 이 페이지에 배포된 마지막 변경: {title} ({date})",
         "noChange": "유의미한 변화 없음",
         "fixedValue": "고정 값",
+        "landingByDay": "Google Analytics는 이를 페이지별이 아닌 일별로 보고합니다. 페이지는 아래 {section}에 있습니다.",
         "noMatch": "이 필터에 맞는 기록이 없습니다.",
         "openNote": "진행 중인 딜의 금액은 회색으로 표시됩니다. 아직 매출이 아닙니다.",
         "capped": "목록에는 {total}건 중 최신 {shown}건이 표시됩니다. 이전 기록을 보려면 더 짧은 기간을 선택하세요."
@@ -17013,6 +17015,7 @@
         "readyBody": "설정한 방법은 아래에 있습니다. AI 방문자가 전환하면 여기에 기록이 나타납니다. 다른 방법을 추가하면 더 많이 잡을 수 있습니다.",
         "noCode": "코드 없음",
         "progress": "{total}개 중 {ready}개 설정됨",
+        "progressReady": "{ready}개 설정됨",
         "progressNote": "방법 하나면 충분합니다. 여러 개여도 같은 고객을 두 번 세지 않습니다.",
         "unknown": "지금은 설정 상태를 확인할 수 없습니다.",
         "askManager": "관리자와 매니저가 브랜드 설정에서 설정합니다.",
@@ -17093,8 +17096,8 @@
         "legend": "AI 방문은 AI 어시스턴트를 통한 Google Analytics 세션입니다. 전환율은 주요 이벤트가 발생한 비율이며, 방문 30회 이상부터 표시됩니다."
       },
       "answers": {
-        "title": "구매자를 유치한 답변",
-        "legend": "전환 페이지를 인용한 추적 Prompt 답변의 주제를 방문자 유입 AI 플랫폼별로 분류한 것입니다. 단순 방문이 아닌 실제 구매자를 유치한 주제를 보여줍니다."
+        "title": "전환 페이지를 인용한 주제",
+        "legend": "전환 페이지를 인용한 추적 Prompt 답변의 주제를 방문자 유입 AI 플랫폼별로 분류한 것입니다. 한 페이지의 주요 이벤트는 그 페이지를 인용한 모든 주제에서 집계되므로 행을 합산할 수 없습니다. 합계는 페이지 표에 있습니다."
       },
       "columns": {
         "page": "랜딩 페이지",

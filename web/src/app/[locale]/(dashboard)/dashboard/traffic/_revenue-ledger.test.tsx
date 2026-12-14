@@ -247,6 +247,12 @@ describe('RevenueLedgerSection', () => {
     expect(rows[0].textContent).toBe('Dec 10GA4 · 3 key eventsChatGPT——Google Analytics—');
     expect(rows[1].textContent).toContain('GA4 · 2 key eventsPerplexity');
     expect(rows[0].querySelector('[data-slot="ledger-amount"]')?.textContent).toBe('—');
+    // The missing page says why, and where the pages are.
+    expect(
+      rows[0].querySelector('[data-slot="ledger-landing-by-day"]')?.getAttribute('title'),
+    ).toBe(
+      'Google Analytics reports these by day, not by page. The pages are in Where AI visitors convert, below.',
+    );
 
     // Filed under Forms, with their count.
     expect($$('[data-kind-filter]').map((b) => b.textContent)).toEqual([
