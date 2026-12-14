@@ -11552,6 +11552,7 @@
     "magicLink": "Sihirli bağlantı gönder",
     "magicLinkSent": "Giriş bağlantısı için e-postanızı kontrol edin.",
     "verificationEmailSent": "Size bir doğrulama e-postası gönderdik. Hesabınızı onaylamak için gelen kutunuzu kontrol edin.",
+    "emailAlreadyRegistered": "Bu e-postayla zaten bir hesap var, bu yüzden yeni bir e-posta göndermedik. <login>Giriş yapın</login> ya da şifrenizi unuttuysanız <reset>sıfırlayın</reset>.",
     "verificationPending": "E-posta kutunuza bir doğrulama e-postası gönderdik. Giriş yapmadan önce hesabınızı doğrulamak için bağlantıya tıklayın.",
     "forgotPasswordTitle": "Şifrenizi sıfırlayın",
     "forgotPasswordSubtitle": "E-postanızı girin, size şifrenizi sıfırlamanız için bir bağlantı gönderelim.",

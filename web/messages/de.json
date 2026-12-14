@@ -11567,6 +11567,7 @@
     "magicLink": "Magic Link senden",
     "magicLinkSent": "Überprüfen Sie Ihre E-Mails auf den Anmeldelink.",
     "verificationEmailSent": "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Prüfen Sie Ihren Posteingang, um Ihr Konto zu bestätigen.",
+    "emailAlreadyRegistered": "Für diese E-Mail-Adresse gibt es bereits ein Konto, daher haben wir keine neue E-Mail gesendet. <login>Melden Sie sich an</login> oder <reset>setzen Sie Ihr Passwort zurück</reset>, falls Sie es vergessen haben.",
     "verificationPending": "Wir haben eine Bestätigungs-E-Mail an Ihr Postfach gesendet. Klicken Sie auf den Link, um Ihr Konto zu bestätigen, bevor Sie sich anmelden.",
     "forgotPasswordTitle": "Passwort zurücksetzen",
     "forgotPasswordSubtitle": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.",

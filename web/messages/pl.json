@@ -11551,6 +11551,7 @@
     "magicLink": "Wyślij magiczny link",
     "magicLinkSent": "Sprawdź skrzynkę e-mail, aby odebrać link do logowania.",
     "verificationEmailSent": "Wysłaliśmy e-mail weryfikacyjny. Sprawdź skrzynkę odbiorczą, aby potwierdzić konto.",
+    "emailAlreadyRegistered": "Ten adres e-mail ma już konto, więc nie wysłaliśmy nowej wiadomości. <login>Zaloguj się</login> lub <reset>zresetuj hasło</reset>, jeśli go nie pamiętasz.",
     "verificationPending": "Wysłaliśmy e-mail weryfikacyjny na Twoją skrzynkę. Kliknij link, aby zweryfikować konto przed zalogowaniem.",
     "forgotPasswordTitle": "Zresetuj hasło",
     "forgotPasswordSubtitle": "Wpisz swój adres e-mail, a wyślemy Ci link do zresetowania hasła.",

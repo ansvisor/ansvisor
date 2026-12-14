@@ -11199,6 +11199,7 @@
     "magicLink": "Send magic link",
     "magicLinkSent": "Check your email for the sign-in link.",
     "verificationEmailSent": "We sent you a verification email. Check your inbox to confirm your account.",
+    "emailAlreadyRegistered": "This email already has an account, so we didn't send a new email. <login>Log in</login>, or <reset>reset your password</reset> if you forgot it.",
     "verificationPending": "We sent a verification email to your inbox. Please click the link to verify your account before logging in.",
     "forgotPasswordTitle": "Reset your password",
     "forgotPasswordSubtitle": "Enter your email and we'll send you a link to reset your password.",
