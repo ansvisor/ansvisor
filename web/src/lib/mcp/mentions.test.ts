@@ -689,3 +689,84 @@ describe('a Selected-brands key (BRAND-ACCESS)', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe('a brand whose sentiment staff turned off (00622)', () => {
+  const offBrand = { data: { ...brand.data, sentiment_enabled: false }, error: null };
+
+  it('gives the summary with no sentiment anywhere, and says why', async () => {
+    tables = { brands: offBrand };
+    rpc.mockResolvedValue({ data: overview, error: null });
+    const summary = await getMentionsSummaryFor(auth, { brandId: 'b1', dateTo: '2026-10-17' });
+
+    expect(summary).toMatchObject({
+      sentimentOff: true,
+      sentimentNote: expect.stringContaining('Sentiment analysis is off'),
+      current: { mentions: 100, sentiment: null },
+      previous: { sentiment: null },
+      changes: { netSentimentPoints: null },
+      headline: { mover: null },
+    });
+    expect(summary!.platforms.every((p) => p.netSentiment === null)).toBe(true);
+    expect(summary!.daily.every((d) => d.netSentiment === null)).toBe(true);
+  });
+
+  it('lists the answers without their sentiment, and filters by none', async () => {
+    tables = { brands: offBrand };
+    rpc.mockResolvedValue({
+      data: {
+        total: 1,
+        prompts: 1,
+        rows: [
+          {
+            id: 'r1',
+            created_at: '2026-10-16T11:28:06Z',
+            prompt_id: 'p1',
+            prompt_text: 'Best espresso beans?',
+            platform: 'gemini-web',
+            sentiment: 'negative',
+            mention_count: 1,
+            response: 'Acme Coffee is pricier.',
+          },
+        ],
+      },
+      error: null,
+    });
+    const list = await listMentionsFor(auth, { brandId: 'b1', sentiment: 'negative' });
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_sentiment: undefined });
+    expect(list).toMatchObject({ sentimentOff: true, total: 1 });
+    expect(list!.mentions[0].sentiment).toBeNull();
+  });
+
+  it('gives an answer without its sentiment or correction, and refuses to correct it', async () => {
+    tables = {
+      prompt_results: {
+        data: {
+          id: 'r1',
+          brand_id: 'b1',
+          created_at: '2026-10-16T11:28:06Z',
+          platform: 'gemini-web',
+          sentiment: 'negative',
+          competitor_mentions: [],
+          response: 'Acme Coffee is pricier.',
+          brands: { organization_id: 'org-1', sentiment_enabled: false },
+        },
+        error: null,
+      },
+      sentiment_overrides: {
+        data: { sentiment: 'neutral', previous_sentiment: 'negative', created_at: '2026-10-17' },
+        error: null,
+      },
+    };
+    expect(await getMentionFor(auth, 'r1')).toMatchObject({
+      sentimentOff: true,
+      sentiment: null,
+      sentimentOverride: null,
+    });
+
+    expect(await overrideMentionSentimentFor(auth, 'r1', 'neutral')).toEqual({
+      error: 'invalid',
+      message: expect.stringContaining('Sentiment analysis is off'),
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});

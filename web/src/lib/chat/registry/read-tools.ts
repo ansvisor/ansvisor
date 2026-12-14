@@ -519,7 +519,7 @@ export const READ_TOOLS = [
     class: 'read',
     area: 'mentions',
     description:
-      'How often AI answers name the brand and how they speak of it, against the period before: mention rate, net sentiment (−100…+100) and the sentiment split. Mentions, as the app counts them, are timesNamed: quote it for "how many mentions". mentions is the answers naming the brand at least once, the rate\'s base. Under 20 of those it is a low sample: say so.',
+      'How often AI answers name the brand and how they speak of it, against the period before: mention rate, net sentiment (−100…+100) and the sentiment split. Mentions, as the app counts them, are timesNamed: quote it for "how many mentions". mentions is the answers naming the brand at least once, the rate\'s base. Under 20 of those it is a low sample: say so. With sentimentOff: true, sentiment analysis is off for the brand: give no tone and say it is off.',
     minRole: 'analyst',
     planGate: null,
     brandOf: { input: 'brand_id' },
