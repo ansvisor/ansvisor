@@ -11827,7 +11827,7 @@
       "trackedPromptsTip": "Prompts beantwoord in deze periode. De balk toont uw abonnement: {used} van {limit} promptlocaties in gebruik, gedeeld door elk merk in uw werkruimte. Een prompt telt één keer per gevolgde locatie; gepauzeerde prompts tellen niet mee.",
       "trackedPromptsTipUnlimited": "Prompts beantwoord in deze periode. Uw abonnement heeft geen limiet voor promptlocaties.",
       "trackedAnswers": "Gevolgde AI-antwoorden",
-      "trackedAnswersTip": "Alle AI-antwoorden op uw gevolgde prompts in deze periode, op alle platforms en locaties: {count}. De verandering is ten opzichte van de vorige periode.",
+      "trackedAnswersTip": "AI-antwoorden op uw gevolgde prompts in deze periode, op alle platforms en locaties, naar beneden afgerond. De verandering is ten opzichte van de vorige periode.",
       "trackedAnswersSub": "AI-antwoorden in deze periode",
       "slotsLeft": "{count, plural, one {Nog # prompt/locatie toe te voegen} other {Nog # prompts/locaties toe te voegen}}",
       "limitReached": "Abonnementslimiet bereikt",

@@ -11469,7 +11469,7 @@
       "trackedPromptsTip": "Prompts answered in this period. The bar is your plan: {used} of {limit} prompt locations in use, shared by every brand in your workspace. A prompt counts once per location it tracks; paused prompts don't count.",
       "trackedPromptsTipUnlimited": "Prompts answered in this period. Your plan has no prompt location limit.",
       "trackedAnswers": "Tracked AI answers",
-      "trackedAnswersTip": "Every AI answer to your tracked prompts in this period, across platforms and locations: {count}. The change is against the previous period.",
+      "trackedAnswersTip": "AI answers to your tracked prompts in this period, across platforms and locations, rounded down. The change is against the previous period.",
       "trackedAnswersSub": "AI answers in this period",
       "slotsLeft": "{count, plural, one {# prompt/location left to add} other {# prompts/locations left to add}}",
       "limitReached": "Plan limit reached",

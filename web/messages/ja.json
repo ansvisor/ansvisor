@@ -11826,7 +11826,7 @@
       "trackedPromptsTip": "この期間に回答されたPromptです。バーはプランの使用状況を示します。ワークスペース内の全ブランドで共有されている{limit}件中{used}件のPromptロケーションを使用中です。Promptは追跡するロケーションごとに1回カウントされます。一時停止中のPromptはカウントされません。",
       "trackedPromptsTipUnlimited": "この期間に回答されたPromptです。ご利用のプランにはPromptロケーションの上限がありません。",
       "trackedAnswers": "追跡中のAI回答",
-      "trackedAnswersTip": "この期間に追跡中のPromptへ返ってきたAI回答（全プラットフォーム・全ロケーション）: {count}。変化は前期比です。",
+      "trackedAnswersTip": "この期間に追跡中のPromptへ返ってきたAI回答（全プラットフォーム・全ロケーション、切り捨て）。変化は前期比です。",
       "trackedAnswersSub": "この期間のAI回答",
       "slotsLeft": "{count, plural, other {追加可能なPrompt/ロケーションの残り: #件}}",
       "limitReached": "プランの上限に達しました",

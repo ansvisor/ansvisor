@@ -11821,7 +11821,7 @@
       "trackedPromptsTip": "Prompty z odpowiedziami w tym okresie. Pasek przedstawia Twój plan: {used} z {limit} wykorzystanych lokalizacji Promptów, współdzielonych przez wszystkie marki w Twoim obszarze roboczym. Prompt liczy się raz dla każdej śledzonej lokalizacji; wstrzymane Prompty nie są wliczane.",
       "trackedPromptsTipUnlimited": "Prompty z odpowiedziami w tym okresie. Twój plan nie ma limitu lokalizacji Promptów.",
       "trackedAnswers": "Śledzone odpowiedzi AI",
-      "trackedAnswersTip": "Wszystkie odpowiedzi AI na Twoje śledzone Prompty w tym okresie, na wszystkich platformach i we wszystkich lokalizacjach: {count}. Zmiana jest w porównaniu z poprzednim okresem.",
+      "trackedAnswersTip": "Odpowiedzi AI na Twoje śledzone Prompty w tym okresie, na wszystkich platformach i we wszystkich lokalizacjach, zaokrąglone w dół. Zmiana jest w porównaniu z poprzednim okresem.",
       "trackedAnswersSub": "Odpowiedzi AI w tym okresie",
       "slotsLeft": "{count, plural, one {Pozostała # lokalizacja Promptu do dodania} few {Pozostały # lokalizacje Promptów do dodania} many {Pozostało # lokalizacji Promptów do dodania} other {Pozostało # lokalizacji Promptów do dodania}}",
       "limitReached": "Osiągnięto limit planu",

@@ -33,6 +33,19 @@ export function signedChange(n: number, locale = 'en'): string {
   return numberFormat(locale).signed(n);
 }
 
+/**
+ * A count given only as "at least" (owner, 14 Dec 2026: Tracked AI
+ * answers is never an exact number): rounded down to two figures, short,
+ * with "+" when anything was cut: 19,200 → "19K+", 1,672 → "1.6K+",
+ * 337 → "330+". Under 100, and a count that is already round, as it is.
+ */
+export function atLeastCount(n: number, locale = 'en'): string {
+  const step = n < 100 ? 1 : 10 ** (Math.floor(Math.log10(n)) - 1);
+  const shown = Math.floor(n / step) * step;
+  const text = numberFormat(locale).compact(shown);
+  return shown < n ? `${text}+` : text;
+}
+
 /** A value that can be negative, like Net sentiment: "+34", "−6", "0". */
 export function signedValue(n: number, locale = 'en'): string {
   return n === 0 ? numberFormat(locale).number(0) : signedChange(n, locale);

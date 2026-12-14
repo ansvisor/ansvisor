@@ -11831,7 +11831,7 @@
       "trackedPromptsTip": "Prompts respondidos en este periodo. La barra representa su plan: {used} de {limit} ubicaciones de prompt en uso, compartidas entre todas las marcas de su espacio de trabajo. Un prompt cuenta una vez por cada ubicación que monitoriza; los prompts pausados no cuentan.",
       "trackedPromptsTipUnlimited": "Prompts respondidos en este periodo. Su plan no tiene límite de ubicaciones de prompt.",
       "trackedAnswers": "Respuestas de IA monitorizadas",
-      "trackedAnswersTip": "Todas las respuestas de IA a sus prompts monitorizados en este periodo, en todas las plataformas y ubicaciones: {count}. El cambio es respecto al periodo anterior.",
+      "trackedAnswersTip": "Respuestas de IA a sus prompts monitorizados en este periodo, en todas las plataformas y ubicaciones, redondeadas a la baja. El cambio es respecto al periodo anterior.",
       "trackedAnswersSub": "Respuestas de IA en este periodo",
       "slotsLeft": "{count, plural, one {Queda # prompt/ubicación por añadir} other {Quedan # prompts/ubicaciones por añadir}}",
       "limitReached": "Límite del plan alcanzado",

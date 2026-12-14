@@ -60,6 +60,7 @@ import {
   type OpenActionCounts,
 } from '@/lib/insights-kpi-actions';
 import {
+  atLeastCount,
   lowerIsGood,
   signedChange,
   signedValue,
@@ -815,16 +816,11 @@ export function KpiRows({
     trackedAnswers: (extra) => (
       <MetricCard
         label={t('trackedAnswers')}
-        tooltip={t('trackedAnswersTip', { count: f.number(summary.totalResults) })}
+        tooltip={t('trackedAnswersTip')}
         icon={MessagesSquare}
-        // Short, two figures at most ("1.7K", "24K", "250K"), the exact
-        // count on hover (owner, 14 Dec 2026). No "+": in this row a sign
-        // marks a change against the previous period.
-        value={
-          <span title={f.number(summary.totalResults)}>
-            {new Intl.NumberFormat(locale, { notation: 'compact' }).format(summary.totalResults)}
-          </span>
-        }
+        // Never the exact count (owner, 14 Dec 2026): rounded down, such
+        // as "19K+".
+        value={atLeastCount(summary.totalResults, locale)}
         // More answers come from more prompts or platforms, neither good
         // nor bad in itself: a neutral change, as Tracked prompts' new ones.
         delta={changeOf(

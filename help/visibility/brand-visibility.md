@@ -66,7 +66,7 @@ Twelve cards, most with their change **vs previous period** and a small daily li
 - **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open their tabs.
 - **Net sentiment**: the positive minus the negative share of the answers that name you. It opens **Mentions**.
 - **Tracked prompts**: the prompts answered in the period; on plans with a limit, a bar shows the prompt locations in use. It opens Prompts.
-- **Tracked AI answers**: the AI answers your prompts got, such as **24K**; point at it for the exact count.
+- **Tracked AI answers**: the AI answers your prompts got, rounded down, such as **19K+**.
 - **Coverage**, **Share of voice**, **Avg. position**, **Citation rate**, **Named first** and **Citation share**.
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.

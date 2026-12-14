@@ -11802,7 +11802,7 @@
       "trackedPromptsTip": "이 기간에 답변된 Prompts입니다. 진행률 표시줄은 플랜 사용량을 나타냅니다. 워크스페이스의 모든 브랜드가 공유하는 프롬프트 위치 한도 {limit}개 중 {used}개를 사용 중입니다. 프롬프트는 추적하는 위치당 1회씩 집계되며, 일시중지된 프롬프트는 포함되지 않습니다.",
       "trackedPromptsTipUnlimited": "이 기간에 답변된 Prompts입니다. 현재 플랜에는 프롬프트 위치 한도가 없습니다.",
       "trackedAnswers": "추적 중인 AI 답변",
-      "trackedAnswersTip": "이 기간에 추적 중인 프롬프트에 대해 모든 플랫폼과 위치에서 받은 AI 답변: {count}. 변화는 이전 기간 대비입니다.",
+      "trackedAnswersTip": "이 기간에 추적 중인 프롬프트에 대해 모든 플랫폼과 위치에서 받은 AI 답변(내림)입니다. 변화는 이전 기간 대비입니다.",
       "trackedAnswersSub": "이 기간의 AI 답변",
       "slotsLeft": "{count, plural, other {추가 가능한 프롬프트/위치 #개 남음}}",
       "limitReached": "플랜 한도 도달",

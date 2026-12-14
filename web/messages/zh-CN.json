@@ -11775,7 +11775,7 @@
       "trackedPromptsTip": "在此周期内得到回答的 Prompt。进度条显示您的套餐用量：正在使用 {used}/{limit} 个 Prompt 地区，由工作空间中的所有品牌共享。Prompt 每跟踪一个地区计为一次；已暂停的 Prompt 不计入。",
       "trackedPromptsTipUnlimited": "在此周期内得到回答的 Prompt。您的套餐没有 Prompt 地区限制。",
       "trackedAnswers": "已跟踪 AI 回答",
-      "trackedAnswersTip": "此周期内已跟踪 Prompt 在所有平台和地区获得的 AI 回答：{count}。变化对比上一周期。",
+      "trackedAnswersTip": "此周期内已跟踪 Prompt 在所有平台和地区获得的 AI 回答（向下取整）。变化对比上一周期。",
       "trackedAnswersSub": "此周期内的 AI 回答",
       "slotsLeft": "{count, plural, other {还可添加 # 个 Prompt/地区}}",
       "limitReached": "已达套餐上限",

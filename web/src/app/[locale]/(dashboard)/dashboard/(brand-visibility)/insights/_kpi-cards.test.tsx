@@ -583,17 +583,19 @@ describe('the Tracked AI answers card', () => {
       (el) => el.querySelector('span[title]')?.getAttribute('title') === 'Tracked AI answers',
     )!;
 
-  it('shows the answers in short, two figures at most, with the exact count on hover', () => {
-    render(plan(47, 50), { totalResults: 24_310 });
-    const value = card().querySelector('span[title="24,310"]');
-    expect(value?.textContent).toBe('24K');
+  /** Never the exact count, not even on hover (owner, 14 Dec 2026). */
+  it('shows the answers rounded down, such as 19K+, and nowhere the exact count', () => {
+    render(plan(47, 50), { totalResults: 19_200 });
+    expect(card().textContent).toContain('19K+');
+    expect(card().outerHTML).not.toMatch(/19,200|19200/);
     render(plan(47, 50), { totalResults: 250_412 });
-    expect(card().querySelector('span[title="250,412"]')?.textContent).toBe('250K');
+    expect(card().textContent).toContain('250K+');
+    expect(card().outerHTML).not.toMatch(/250,412|250412/);
     render(plan(47, 50), { totalResults: 1_672 });
-    expect(card().querySelector('span[title="1,672"]')?.textContent).toBe('1.7K');
+    expect(card().textContent).toContain('1.6K+');
   });
 
-  it('gives its change against the previous period, neither good nor bad, and no "+" on the count', () => {
+  it('gives its change against the previous period, neither good nor bad', () => {
     render(
       plan(47, 50),
       { totalResults: 1_672, answersChange: 25 },
@@ -601,9 +603,9 @@ describe('the Tracked AI answers card', () => {
         comparison: { basis: 'same', samePrompts: 10, newPrompts: 0, droppedPrompts: 0 },
       },
     );
-    expect(card().textContent).toContain('+25%');
+    const change = [...card().querySelectorAll('span')].find((el) => el.textContent === '+25%');
+    expect(change?.className).toContain('text-muted-foreground');
     expect(card().textContent).toContain('vs previous period');
-    expect(card().textContent).not.toContain('+1.7K');
   });
 
   it('says what it counts without a change, and opens the answers', () => {
