@@ -474,6 +474,7 @@
       "saveBrandSettings": "브랜드 설정을 저장하려면 플랜이 필요합니다",
       "saveDomains": "도메인을 저장하려면 플랜이 필요합니다",
       "changeShoppingMode": "쇼핑 모드를 변경하려면 플랜이 필요합니다",
+      "changeTrackingTime": "일일 트래킹 시간을 변경하려면 플랜이 필요합니다",
       "pauseBrands": "브랜드를 일시 중지하려면 플랜이 필요합니다",
       "resumeBrands": "브랜드를 재개하려면 플랜이 필요합니다",
       "changeConversions": "전환 추적을 변경하려면 플랜이 필요합니다",
@@ -23712,6 +23713,18 @@
         "resumedToast": "트래킹이 재개되었습니다",
         "pausedToast": "트래킹이 일시중지되었습니다",
         "adminsOnly": "관리자만 이 설정을 변경할 수 있습니다."
+      },
+      "trackingTime": {
+        "title": "일일 트래킹 시간",
+        "description": "Ansvisor는 {brand}을(를) 매일 밤 한 번, 이 시간대의 오전 3시경에 트래킹하므로 아침이면 새로운 답변이 준비됩니다.",
+        "label": "시간대",
+        "notSet": "설정 안 됨 (UTC 오전 2시)",
+        "hint": "변경 사항은 다음 날 밤부터 적용됩니다. 그날 이미 트래킹된 브랜드는 다시 트래킹되지 않습니다.",
+        "search": "시간대 검색",
+        "empty": "일치하는 시간대가 없습니다.",
+        "saved": "일일 트래킹 시간이 저장되었습니다",
+        "saveFailed": "일일 트래킹 시간을 저장하지 못했습니다. 다시 시도해 주세요.",
+        "managersOnly": "관리자와 매니저만 이 설정을 변경할 수 있습니다."
       },
       "competitors": {
         "title": "경쟁사",

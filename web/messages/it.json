@@ -474,6 +474,7 @@
       "saveBrandSettings": "Per salvare le impostazioni del brand è necessario un piano",
       "saveDomains": "Per salvare i domini è necessario un piano",
       "changeShoppingMode": "Per modificare la modalità shopping è necessario un piano",
+      "changeTrackingTime": "Per modificare l'orario del tracciamento giornaliero è necessario un piano",
       "pauseBrands": "Per mettere in pausa un brand è necessario un piano",
       "resumeBrands": "Per riattivare un brand è necessario un piano",
       "changeConversions": "Per modificare il monitoraggio delle conversioni è necessario un piano",
@@ -23746,6 +23747,18 @@
         "resumedToast": "Tracciamento ripreso",
         "pausedToast": "Tracciamento in pausa",
         "adminsOnly": "Solo gli amministratori possono modificare questa impostazione."
+      },
+      "trackingTime": {
+        "title": "Orario del tracciamento giornaliero",
+        "description": "Ansvisor traccia {brand} una volta a notte, verso le 3:00 in questo fuso orario, così le risposte aggiornate sono pronte al mattino.",
+        "label": "Fuso orario",
+        "notSet": "Non impostato (2:00 UTC)",
+        "hint": "Una modifica vale dalla notte successiva. Un brand già tracciato quel giorno non viene tracciato di nuovo.",
+        "search": "Cerca fusi orari",
+        "empty": "Nessun fuso orario corrispondente.",
+        "saved": "Orario del tracciamento giornaliero salvato",
+        "saveFailed": "Impossibile salvare l'orario del tracciamento giornaliero. Riprova.",
+        "managersOnly": "Solo gli amministratori e i gestori possono modificare questa impostazione."
       },
       "competitors": {
         "title": "Concorrenti",

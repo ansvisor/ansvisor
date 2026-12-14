@@ -79,6 +79,7 @@ import { BrandFactsTab } from './_brand-facts-tab';
 import { ContentRulesCard } from './_content-rules-card';
 import { ConversionsCard } from './_conversions-card';
 import { ClientLogoCard } from './_client-logo-card';
+import { TrackingTimeCard } from './_tracking-time-card';
 import { PeopleTab } from './_people-tab';
 import { IntegrationsTab } from '@/components/integrations/brand-google-integrations';
 import { BrandSettingsHeader } from './_brand-settings-header';
@@ -165,6 +166,10 @@ export default function BrandSettingsPage({ params, searchParams }: PageProps) {
             onUpdate={(updated) => updateBrandStore(brand.id, updated)}
           />
           <ContentRulesCard brandId={brand.id} />
+          <TrackingTimeCard
+            brand={brand}
+            onUpdate={(updated) => updateBrandStore(brand.id, updated)}
+          />
           <PauseBrandCard
             brand={brand}
             onUpdate={(updated) => updateBrandStore(brand.id, updated)}

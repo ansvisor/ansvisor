@@ -474,6 +474,7 @@
       "saveBrandSettings": "Enregistrer les paramètres de la marque nécessite un forfait",
       "saveDomains": "Enregistrer les domaines nécessite un forfait",
       "changeShoppingMode": "Modifier le mode shopping nécessite un forfait",
+      "changeTrackingTime": "Modifier l'heure du suivi quotidien nécessite un forfait",
       "pauseBrands": "Mettre une marque en pause nécessite un forfait",
       "resumeBrands": "Reprendre une marque nécessite un forfait",
       "changeConversions": "Modifier le suivi des conversions nécessite un forfait",
@@ -23750,6 +23751,18 @@
         "resumedToast": "Suivi repris",
         "pausedToast": "Suivi mis en pause",
         "adminsOnly": "Seuls les administrateurs peuvent modifier ce paramètre."
+      },
+      "trackingTime": {
+        "title": "Heure du suivi quotidien",
+        "description": "Ansvisor suit {brand} une fois par nuit, vers 3 h du matin dans ce fuseau horaire, pour que des réponses fraîches soient prêtes le matin.",
+        "label": "Fuseau horaire",
+        "notSet": "Non défini (2 h UTC)",
+        "hint": "Un changement s'applique à partir de la nuit suivante. Une marque déjà suivie ce jour-là ne l'est pas une seconde fois.",
+        "search": "Rechercher un fuseau horaire",
+        "empty": "Aucun fuseau horaire correspondant.",
+        "saved": "Heure du suivi quotidien enregistrée",
+        "saveFailed": "Impossible d'enregistrer l'heure du suivi quotidien. Réessayez.",
+        "managersOnly": "Seuls les administrateurs et les gestionnaires peuvent modifier ce paramètre."
       },
       "competitors": {
         "title": "Concurrents",

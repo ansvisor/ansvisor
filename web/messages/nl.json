@@ -474,6 +474,7 @@
       "saveBrandSettings": "Merkinstellingen opslaan vereist een abonnement",
       "saveDomains": "Domeinen opslaan vereist een abonnement",
       "changeShoppingMode": "De shoppingmodus wijzigen vereist een abonnement",
+      "changeTrackingTime": "De tijd van dagelijkse tracking wijzigen vereist een abonnement",
       "pauseBrands": "Een merk pauzeren vereist een abonnement",
       "resumeBrands": "Een merk hervatten vereist een abonnement",
       "changeConversions": "Conversies bijhouden wijzigen vereist een abonnement",
@@ -23737,6 +23738,18 @@
         "resumedToast": "Tracking hervat",
         "pausedToast": "Tracking gepauzeerd",
         "adminsOnly": "Alleen beheerders kunnen deze instelling wijzigen."
+      },
+      "trackingTime": {
+        "title": "Tijd van dagelijkse tracking",
+        "description": "Ansvisor trackt {brand} één keer per nacht, rond 3:00 uur in deze tijdzone, zodat er ’s ochtends verse antwoorden klaarstaan.",
+        "label": "Tijdzone",
+        "notSet": "Niet ingesteld (2:00 uur UTC)",
+        "hint": "Een wijziging geldt vanaf de volgende nacht. Een merk dat die dag al is getrackt, wordt niet nog eens getrackt.",
+        "search": "Tijdzones zoeken",
+        "empty": "Geen overeenkomende tijdzones gevonden.",
+        "saved": "Tijd van dagelijkse tracking opgeslagen",
+        "saveFailed": "Kan de tijd van dagelijkse tracking niet opslaan. Probeer het opnieuw.",
+        "managersOnly": "Alleen beheerders en managers kunnen deze instelling wijzigen."
       },
       "competitors": {
         "title": "Concurrenten",

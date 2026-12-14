@@ -474,6 +474,7 @@
       "saveBrandSettings": "Marka ayarlarını kaydetmek için bir plan gerekir",
       "saveDomains": "Alan adlarını kaydetmek için bir plan gerekir",
       "changeShoppingMode": "Alışveriş modunu değiştirmek için bir plan gerekir",
+      "changeTrackingTime": "Günlük takip saatini değiştirmek için bir plan gerekir",
       "pauseBrands": "Bir markayı duraklatmak için bir plan gerekir",
       "resumeBrands": "Bir markayı devam ettirmek için bir plan gerekir",
       "changeConversions": "Dönüşüm takibini değiştirmek için bir plan gerekir",
@@ -23732,6 +23733,18 @@
         "resumedToast": "Takip sürdürüldü",
         "pausedToast": "Takip duraklatıldı",
         "adminsOnly": "Bu ayarı yalnızca yöneticiler değiştirebilir."
+      },
+      "trackingTime": {
+        "title": "Günlük takip saati",
+        "description": "Ansvisor, {brand} markasını her gece bir kez, bu saat diliminde 03:00 civarında takip eder; böylece yeni cevaplar sabaha hazır olur.",
+        "label": "Saat dilimi",
+        "notSet": "Ayarlanmadı (02:00 UTC)",
+        "hint": "Değişiklik bir sonraki geceden itibaren geçerli olur. O gün zaten takip edilmiş bir marka yeniden takip edilmez.",
+        "search": "Saat dilimi ara",
+        "empty": "Eşleşen saat dilimi bulunamadı.",
+        "saved": "Günlük takip saati kaydedildi",
+        "saveFailed": "Günlük takip saati kaydedilemedi. Tekrar deneyin.",
+        "managersOnly": "Bu ayarı yalnızca yöneticiler ve müdürler değiştirebilir."
       },
       "competitors": {
         "title": "Rakipler",

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { createBrand, markBrandAsEcommerce, updateBrand } from '@/lib/actions/brand';
+import { viewerTimeZone } from '@/lib/time-zone';
 import { TopicAccordion } from '@/components/onboarding/topic-accordion';
 import { EcommerceNote } from '@/components/onboarding/ecommerce-note';
 import { PromptStagesLine } from '@/components/onboarding/prompt-stages-line';
@@ -388,6 +389,7 @@ export default function NewBrandPage() {
           state: region === 'US' ? usState || undefined : undefined,
           language,
           domains: domain ? [{ domain, isPrimary: true }] : [],
+          browserTimeZone: viewerTimeZone(),
         });
         if ('error' in result) {
           BRAND_ADD.failed(result.code);

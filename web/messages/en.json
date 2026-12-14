@@ -475,6 +475,7 @@
       "saveBrandSettings": "Saving brand settings needs a plan",
       "saveDomains": "Saving domains needs a plan",
       "changeShoppingMode": "Changing the shopping mode needs a plan",
+      "changeTrackingTime": "Changing the daily tracking time needs a plan",
       "pauseBrands": "Pausing a brand needs a plan",
       "resumeBrands": "Resuming a brand needs a plan",
       "changeConversions": "Changing conversion tracking needs a plan",
@@ -23358,6 +23359,18 @@
         "resumedToast": "Tracking resumed",
         "pausedToast": "Tracking paused",
         "adminsOnly": "Only admins can change this setting."
+      },
+      "trackingTime": {
+        "title": "Daily tracking time",
+        "description": "Ansvisor tracks {brand} once a night, at about 3:00 AM in this time zone, so fresh answers are ready by morning.",
+        "label": "Time zone",
+        "notSet": "Not set (2:00 AM UTC)",
+        "hint": "A change applies from the next night. A brand already tracked that day isn’t tracked again.",
+        "search": "Search time zones",
+        "empty": "No time zone matches.",
+        "saved": "Daily tracking time saved",
+        "saveFailed": "Couldn’t save the daily tracking time. Try again.",
+        "managersOnly": "Only admins and managers can change this setting."
       },
       "competitors": {
         "title": "Competitors",

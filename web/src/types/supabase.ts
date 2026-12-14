@@ -1273,6 +1273,7 @@ export type Database = {
           conversions_consent: string
           conversions_enabled: boolean
           created_at: string
+          daily_tracking_at: string | null
           demo_built_at: string | null
           demo_hidden_at: string | null
           demo_version: number | null
@@ -1311,6 +1312,7 @@ export type Database = {
           state: string | null
           survey_enabled: boolean
           tracking_code: string
+          tracking_time_zone: string | null
           trusted_sources: string[]
           updated_at: string
         }
@@ -1329,6 +1331,7 @@ export type Database = {
           conversions_consent?: string
           conversions_enabled?: boolean
           created_at?: string
+          daily_tracking_at?: string | null
           demo_built_at?: string | null
           demo_hidden_at?: string | null
           demo_version?: number | null
@@ -1367,6 +1370,7 @@ export type Database = {
           state?: string | null
           survey_enabled?: boolean
           tracking_code?: string
+          tracking_time_zone?: string | null
           trusted_sources?: string[]
           updated_at?: string
         }
@@ -1385,6 +1389,7 @@ export type Database = {
           conversions_consent?: string
           conversions_enabled?: boolean
           created_at?: string
+          daily_tracking_at?: string | null
           demo_built_at?: string | null
           demo_hidden_at?: string | null
           demo_version?: number | null
@@ -1423,6 +1428,7 @@ export type Database = {
           state?: string | null
           survey_enabled?: boolean
           tracking_code?: string
+          tracking_time_zone?: string | null
           trusted_sources?: string[]
           updated_at?: string
         }
