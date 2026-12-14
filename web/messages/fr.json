@@ -11576,6 +11576,7 @@
     "magicLink": "Envoyer un lien magique",
     "magicLinkSent": "Consultez vos e-mails pour trouver le lien de connexion.",
     "verificationEmailSent": "Nous vous avons envoyé un e-mail de vérification. Consultez votre boîte de réception pour confirmer votre compte.",
+    "emailAlreadyRegistered": "Cette adresse e-mail a déjà un compte, nous n'avons donc pas envoyé de nouvel e-mail. <login>Connectez-vous</login> ou <reset>réinitialisez votre mot de passe</reset> si vous l'avez oublié.",
     "verificationPending": "Nous avons envoyé un e-mail de vérification dans votre boîte de réception. Cliquez sur le lien pour vérifier votre compte avant de vous connecter.",
     "forgotPasswordTitle": "Réinitialisez votre mot de passe",
     "forgotPasswordSubtitle": "Saisissez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",

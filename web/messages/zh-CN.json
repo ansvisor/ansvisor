@@ -11511,6 +11511,7 @@
     "magicLink": "发送登录链接",
     "magicLinkSent": "请查收包含登录链接的邮件。",
     "verificationEmailSent": "我们已向您发送了一封验证邮件。请查看收件箱以确认您的账号。",
+    "emailAlreadyRegistered": "此邮箱已有账户，因此我们没有发送新邮件。请<login>登录</login>，如果忘记密码，可以<reset>重置密码</reset>。",
     "verificationPending": "我们已向您的邮箱发送了验证邮件。登录前请点击链接验证账户。",
     "forgotPasswordTitle": "重置密码",
     "forgotPasswordSubtitle": "输入您的邮箱，我们将向您发送重置密码的链接。",

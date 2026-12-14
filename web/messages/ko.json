@@ -11538,6 +11538,7 @@
     "magicLink": "매직 링크 보내기",
     "magicLinkSent": "이메일로 전송된 로그인 링크를 확인해 주세요.",
     "verificationEmailSent": "인증 이메일을 보내드렸습니다. 받은편지함을 확인하여 계정을 인증해 주세요.",
+    "emailAlreadyRegistered": "이 이메일로 이미 계정이 있어 새 이메일을 보내지 않았습니다. <login>로그인</login>하거나, 비밀번호를 잊으셨다면 <reset>비밀번호를 재설정</reset>하세요.",
     "verificationPending": "인증 이메일을 보내드렸습니다. 로그인하기 전에 링크를 클릭해 계정을 인증해 주세요.",
     "forgotPasswordTitle": "비밀번호 재설정",
     "forgotPasswordSubtitle": "이메일을 입력하시면 비밀번호를 재설정할 수 있는 링크를 보내드립니다.",

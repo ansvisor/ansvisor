@@ -11563,6 +11563,7 @@
     "magicLink": "Magische link verzenden",
     "magicLinkSent": "Controleer uw e-mail voor de inloglink.",
     "verificationEmailSent": "We hebben u een verificatiemail gestuurd. Controleer uw inbox om uw account te bevestigen.",
+    "emailAlreadyRegistered": "Dit e-mailadres heeft al een account, dus we hebben geen nieuwe e-mail gestuurd. <login>Log in</login> of <reset>stel uw wachtwoord opnieuw in</reset> als u het bent vergeten.",
     "verificationPending": "We hebben een verificatie-e-mail naar uw inbox gestuurd. Klik op de link om uw account te verifiëren voordat u inlogt.",
     "forgotPasswordTitle": "Stel uw wachtwoord opnieuw in",
     "forgotPasswordSubtitle": "Voer uw e-mailadres in en we sturen u een link om uw wachtwoord opnieuw in te stellen.",

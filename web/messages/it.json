@@ -11572,6 +11572,7 @@
     "magicLink": "Invia magic link",
     "magicLinkSent": "Controlla la tua email per il link di accesso.",
     "verificationEmailSent": "Ti abbiamo inviato un'email di verifica. Controlla la tua casella di posta per confermare l'account.",
+    "emailAlreadyRegistered": "Questa email ha già un account, quindi non abbiamo inviato una nuova email. <login>Accedi</login> oppure <reset>reimposta la password</reset> se l'hai dimenticata.",
     "verificationPending": "Abbiamo inviato un'email di verifica alla tua casella. Clicca sul link per verificare il tuo account prima di accedere.",
     "forgotPasswordTitle": "Reimposta la password",
     "forgotPasswordSubtitle": "Inserisci la tua email e ti invieremo un link per reimpostare la password.",

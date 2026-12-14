@@ -11568,6 +11568,7 @@
     "magicLink": "Enviar link mágico",
     "magicLinkSent": "Verifique seu e-mail para acessar o link de login.",
     "verificationEmailSent": "Enviamos um e-mail de verificação. Verifique sua caixa de entrada para confirmar sua conta.",
+    "emailAlreadyRegistered": "Este e-mail já tem uma conta, então não enviamos um novo e-mail. <login>Entre</login> ou <reset>redefina sua senha</reset> se você a esqueceu.",
     "verificationPending": "Enviamos um e-mail de verificação para sua caixa de entrada. Clique no link para verificar sua conta antes de entrar.",
     "forgotPasswordTitle": "Redefinir sua senha",
     "forgotPasswordSubtitle": "Digite seu e-mail e enviaremos um link para redefinir sua senha.",

@@ -11567,6 +11567,7 @@
     "magicLink": "Enviar enlace mágico",
     "magicLinkSent": "Revise su correo para ver el enlace de inicio de sesión.",
     "verificationEmailSent": "Le hemos enviado un correo de verificación. Revise su bandeja de entrada para confirmar su cuenta.",
+    "emailAlreadyRegistered": "Este correo ya tiene una cuenta, así que no le hemos enviado un nuevo correo. <login>Inicie sesión</login> o <reset>restablezca su contraseña</reset> si la ha olvidado.",
     "verificationPending": "Hemos enviado un correo de verificación a su bandeja de entrada. Haga clic en el enlace para verificar su cuenta antes de iniciar sesión.",
     "forgotPasswordTitle": "Restablecer su contraseña",
     "forgotPasswordSubtitle": "Introduzca su correo electrónico y le enviaremos un enlace para restablecer su contraseña.",
