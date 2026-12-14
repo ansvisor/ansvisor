@@ -18131,6 +18131,7 @@
       "firstListTitle": "Piszemy Twoje pierwsze sugestie",
       "firstListBody": "Ansvisor przygotowuje Twoją pierwszą listę na podstawie Twojej marki, konkurentów i danych. Zajmuje to około minuty.",
       "firstListReady": "Twoje pierwsze sugestie są gotowe",
+      "toppedUp": "{count, plural, one {Do Twojej listy dodano # nową sugestię} few {Do Twojej listy dodano # nowe sugestie} many {Do Twojej listy dodano # nowych sugestii} other {Do Twojej listy dodano # nowej sugestii}}",
       "generate": "Generuj sugestie",
       "source": "Źródło",
       "noMatch": "Żadne sugestie nie pasują do tego filtra.",
