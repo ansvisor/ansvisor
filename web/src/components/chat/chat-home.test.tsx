@@ -735,7 +735,7 @@ describe('Home by focus (CHAT-24 §4)', () => {
       ['Which competitors moved in AI answers this week, and on which prompts?', 'analyze'],
       ['Which sources do AI engines cite for our competitors but not for us?', 'opportunities'],
       [
-        '/questions Group the questions buyers ask AI in our category by topic, with search volume and who AI recommends.',
+        '/questions Group the questions buyers ask AI in our category by topic, with demand and who AI recommends.',
         undefined,
       ],
     ]);
