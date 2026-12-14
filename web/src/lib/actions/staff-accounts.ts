@@ -35,6 +35,9 @@ import { createClient } from '@/lib/supabase/server';
  * the workspace, and logs who did it (staff_account_changes). Nothing is
  * charged, refunded or deleted in Stripe or the app.
  *
+ * And stopping a whole account, or starting it again (00625): see
+ * stopAccount.
+ *
  * A refusal comes back as a reason the page words; an error from Stripe or
  * the database is thrown.
  */
@@ -54,7 +57,10 @@ export type StaffAccountRefusal =
   | 'no_subscription'
   | 'several_subscriptions'
   | 'no_card_trial'
-  | 'non_standard_price';
+  | 'non_standard_price'
+  | 'not_running'
+  | 'stripe_subscription'
+  | 'not_stopped';
 
 export type StaffAccountResult = { ok: true } | { ok: false; reason: StaffAccountRefusal };
 
@@ -63,10 +69,12 @@ type StaffChangeAction =
   | 'contract_plan_changed'
   | 'contract_plan_removed'
   | 'agency_plans_turned_on'
-  | 'agency_plans_turned_off';
+  | 'agency_plans_turned_off'
+  | 'account_stopped'
+  | 'account_started';
 
 const ORG_COLUMNS =
-  'id, name, plan, contract_plan, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id';
+  'id, name, plan, contract_plan, agency_plans, subscription_status, stripe_customer_id, stripe_subscription_id, staff_stopped_at, staff_stopped_status';
 
 interface OrgRow {
   id: string;
@@ -77,6 +85,8 @@ interface OrgRow {
   subscription_status: string | null;
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
+  staff_stopped_at: string | null;
+  staff_stopped_status: string | null;
 }
 
 const refuse = (reason: StaffAccountRefusal): StaffAccountResult => ({ ok: false, reason });
@@ -430,6 +440,97 @@ export async function setAgencyPlans(orgId: string, on: boolean): Promise<StaffA
     { agency_plans: before },
     { agency_plans: on },
   );
+  revalidate(org.id);
+  return { ok: true };
+}
+
+/** The account's stop as the log keeps it, before and after a change. */
+const stopSnapshot = (status: string | null, stoppedAt: string | null) => ({
+  subscription_status: status,
+  staff_stopped_at: stoppedAt,
+});
+
+/**
+ * Stops a whole workspace (00625), so nothing that costs runs for it: its
+ * subscription_status becomes 'canceled', the read-only workspace every
+ * check already knows (no tracking, AI, agent or paid nightly work; its data
+ * stays readable, and its people are offered a plan). The status it had is
+ * kept, for startAccount to put back. Asks for the account's name.
+ *
+ * Only an account no Stripe subscription runs for (an Enterprise set up by
+ * hand): one Stripe bills, a free trial without a card included, is stopped
+ * in Stripe, or Stripe's next event would open it again. An account that is
+ * read-only already has nothing to stop. A paid invoice, or a plan the
+ * customer buys, opens it again, as for any read-only workspace.
+ */
+export async function stopAccount(orgId: string, confirmName: string): Promise<StaffAccountResult> {
+  const email = await staffEmail();
+  if (!isUuid(orgId)) return refuse('invalid');
+
+  const org = await readOrg(orgId);
+  if (!org) return refuse('not_found');
+  if (!nameMatches(org, confirmName)) return refuse('name_mismatch');
+  if (!isSubscriptionActive(org.subscription_status)) {
+    return org.staff_stopped_at ? { ok: true } : refuse('not_running');
+  }
+  if (org.stripe_customer_id) {
+    const { stripe } = await loadStripeLib();
+    const found = await runningSubscription(stripe, org.stripe_customer_id);
+    const runs =
+      !('reason' in found) ||
+      found.reason === 'no_card_trial' ||
+      found.reason === 'several_subscriptions';
+    if (runs) return refuse('stripe_subscription');
+  }
+
+  // As it was, before anything is written.
+  const before = stopSnapshot(org.subscription_status, null);
+  const stoppedAt = new Date().toISOString();
+  const { error } = await supabaseAdmin
+    .from('organizations')
+    .update({
+      subscription_status: 'canceled',
+      staff_stopped_at: stoppedAt,
+      staff_stopped_status: org.subscription_status,
+    })
+    .eq('id', org.id)
+    // Only from the status read: a change in between is left as it is.
+    .eq('subscription_status', org.subscription_status as string);
+  if (error) throw new Error(error.message);
+
+  await logChange(org.id, email, 'account_stopped', before, stopSnapshot('canceled', stoppedAt));
+  revalidate(org.id);
+  return { ok: true };
+}
+
+/**
+ * Starts a workspace staff stopped again (00625): the status it had before
+ * (active, or trialing) comes back, and the stop is cleared. One that runs
+ * again already (a plan bought since) only has its stop cleared.
+ */
+export async function startAccount(orgId: string): Promise<StaffAccountResult> {
+  const email = await staffEmail();
+  if (!isUuid(orgId)) return refuse('invalid');
+
+  const org = await readOrg(orgId);
+  if (!org) return refuse('not_found');
+  if (!org.staff_stopped_at) return refuse('not_stopped');
+
+  // As it was, before anything is written.
+  const before = stopSnapshot(org.subscription_status, org.staff_stopped_at);
+  const running = isSubscriptionActive(org.subscription_status);
+  const status = running
+    ? org.subscription_status
+    : isSubscriptionActive(org.staff_stopped_status)
+      ? org.staff_stopped_status
+      : 'active';
+  const { error } = await supabaseAdmin
+    .from('organizations')
+    .update({ subscription_status: status, staff_stopped_at: null, staff_stopped_status: null })
+    .eq('id', org.id);
+  if (error) throw new Error(error.message);
+
+  await logChange(org.id, email, 'account_started', before, stopSnapshot(status, null));
   revalidate(org.id);
   return { ok: true };
 }

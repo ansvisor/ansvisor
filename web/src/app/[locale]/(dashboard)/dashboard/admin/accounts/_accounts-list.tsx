@@ -183,6 +183,7 @@ export function AccountsList({
                     <AccountStatusBadge
                       status={account.status}
                       endsAt={account.subscriptionEndsAt}
+                      stoppedAt={account.stoppedAt}
                     />
                   </TableCell>
                   <TableCell className="text-end tabular-nums">

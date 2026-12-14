@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PLANS, type PlanId, type PlanLimits } from '@/config/plans';
+import { PLANS, isSubscriptionActive, type PlanId, type PlanLimits } from '@/config/plans';
 import { Link, useRouter } from '@/i18n/navigation';
 import {
   CONTRACT_PLAN_IDS,
@@ -40,6 +40,8 @@ import {
   changeContractPlan,
   removeContractPlan,
   setAgencyPlans,
+  startAccount,
+  stopAccount,
   type StaffAccountResult,
 } from '@/lib/actions/staff-accounts';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
@@ -67,7 +69,18 @@ const LIMIT_ROWS = [
 /** AI usage as the billing cards say it: a multiple of Starter's allowance. */
 const aiMultiple = (usd: number) => Math.round(usd / PLANS.starter.limits.improveMonthlyBudgetUsd);
 
-type Pending = { mode: 'assign' | 'change'; preset: ContractPlanId } | { mode: 'remove' };
+type Pending =
+  | { mode: 'assign' | 'change'; preset: ContractPlanId }
+  | { mode: 'remove' | 'stop' | 'start' };
+
+/** The confirm window's words and button for each change. */
+const CONFIRM_BUTTON = {
+  assign: 'confirm.assign',
+  change: 'confirm.change',
+  remove: 'confirm.remove',
+  stop: 'confirm.stop',
+  start: 'confirm.start',
+} as const;
 
 /**
  * One workspace on the staff's Accounts page (00618), as the approved
@@ -76,6 +89,8 @@ type Pending = { mode: 'assign' | 'change'; preset: ContractPlanId } | { mode: '
  * us (00623), the contract plan, the staff's changes at the bottom. Assigning,
  * changing and removing a contract plan each ask for the account's name;
  * the agency plans switch (00621) changes at a click, as it charges nothing.
+ * Stopping the whole account (00625) asks for its name too; starting it
+ * again only to confirm.
  */
 export function AccountDetailView({
   account,
@@ -153,6 +168,10 @@ export function AccountDetailView({
         result = await assignContractPlan(account.id, pending.preset, customerId.trim(), typed);
       } else if (pending.mode === 'change') {
         result = await changeContractPlan(account.id, pending.preset, typed);
+      } else if (pending.mode === 'stop') {
+        result = await stopAccount(account.id, typed);
+      } else if (pending.mode === 'start') {
+        result = await startAccount(account.id);
       } else {
         result = await removeContractPlan(account.id, typed);
       }
@@ -161,11 +180,17 @@ export function AccountDetailView({
         return;
       }
       toast.success(
-        pending.mode === 'remove'
-          ? t('done.removed')
-          : t(pending.mode === 'assign' ? 'done.assigned' : 'done.changed', {
+        pending.mode === 'assign' || pending.mode === 'change'
+          ? t(pending.mode === 'assign' ? 'done.assigned' : 'done.changed', {
               plan: tContract(pending.preset),
-            }),
+            })
+          : t(
+              pending.mode === 'stop'
+                ? 'done.accountStopped'
+                : pending.mode === 'start'
+                  ? 'done.accountStarted'
+                  : 'done.removed',
+            ),
       );
       setPending(null);
       router.refresh();
@@ -187,6 +212,8 @@ export function AccountDetailView({
     : null;
 
   const nameTyped = typed.trim() !== '' && typed.trim() === account.name.trim();
+  // Starting a stopped account again asks for no name: it only gives back what it had.
+  const asksName = pending?.mode !== 'start';
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5 p-6">
@@ -219,7 +246,11 @@ export function AccountDetailView({
               <dd>{planName(account.planId, account.contractPlan)}</dd>
               <dt className="text-muted-foreground">{t('subscription.status')}</dt>
               <dd className="flex flex-wrap items-center gap-2">
-                <AccountStatusBadge status={account.status} endsAt={account.subscriptionEndsAt} />
+                <AccountStatusBadge
+                  status={account.status}
+                  endsAt={account.subscriptionEndsAt}
+                  stoppedAt={account.stoppedAt}
+                />
                 {statusDate && <span className="text-muted-foreground">{statusDate}</span>}
               </dd>
               <dt className="text-muted-foreground">{t('subscription.stripeCustomer')}</dt>
@@ -440,6 +471,49 @@ export function AccountDetailView({
         </CardContent>
       </Card>
 
+      <Card data-slot="staff-account-stop">
+        <CardHeader>
+          <CardTitle>{t('accountStop.title')}</CardTitle>
+          {!account.stoppedAt && isSubscriptionActive(account.status) && (
+            <p className="text-sm text-muted-foreground">{t('accountStop.description')}</p>
+          )}
+        </CardHeader>
+        <CardContent>
+          {account.stoppedAt ? (
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <p
+                data-slot="staff-account-stopped-note"
+                className="max-w-2xl rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
+              >
+                {t('accountStop.stopped', { date: formatDate(account.stoppedAt) })}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                data-action="staff-account.start"
+                onClick={() => open({ mode: 'start' })}
+              >
+                {t('accountStop.start')}
+              </Button>
+            </div>
+          ) : isSubscriptionActive(account.status) ? (
+            <div className="flex justify-end">
+              <Button
+                variant="outline"
+                size="sm"
+                data-action="staff-account.stop"
+                className="text-destructive hover:text-destructive"
+                onClick={() => open({ mode: 'stop' })}
+              >
+                {t('accountStop.stop')}
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t('accountStop.readOnly')}</p>
+          )}
+        </CardContent>
+      </Card>
+
       <Card data-slot="staff-changes">
         <CardHeader>
           <CardTitle>{t('log.title')}</CardTitle>
@@ -471,41 +545,58 @@ export function AccountDetailView({
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>
-                {pending.mode === 'remove'
-                  ? t('confirm.removeTitle', { name: account.name })
-                  : pending.mode === 'assign'
-                    ? t('confirm.assignTitle', {
+                {pending.mode === 'assign'
+                  ? t('confirm.assignTitle', {
+                      plan: tContract(pending.preset),
+                      name: account.name,
+                    })
+                  : pending.mode === 'change'
+                    ? t('confirm.changeTitle', {
                         plan: tContract(pending.preset),
                         name: account.name,
                       })
-                    : t('confirm.changeTitle', {
-                        plan: tContract(pending.preset),
-                        name: account.name,
-                      })}
+                    : t(
+                        pending.mode === 'stop'
+                          ? 'confirm.stopTitle'
+                          : pending.mode === 'start'
+                            ? 'confirm.startTitle'
+                            : 'confirm.removeTitle',
+                        { name: account.name },
+                      )}
               </DialogTitle>
               <DialogDescription>
-                {pending.mode === 'remove'
-                  ? t('confirm.removeBody')
-                  : pending.mode === 'assign'
-                    ? t('confirm.assignBody', {
-                        plan: tContract(pending.preset),
-                        customer: customerId.trim() || t('none'),
-                      })
-                    : t('confirm.changeBody', { plan: tContract(pending.preset) })}
+                {pending.mode === 'assign'
+                  ? t('confirm.assignBody', {
+                      plan: tContract(pending.preset),
+                      customer: customerId.trim() || t('none'),
+                    })
+                  : pending.mode === 'change'
+                    ? t('confirm.changeBody', { plan: tContract(pending.preset) })
+                    : t(
+                        pending.mode === 'stop'
+                          ? 'confirm.stopBody'
+                          : pending.mode === 'start'
+                            ? 'confirm.startBody'
+                            : 'confirm.removeBody',
+                      )}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
-              <Label htmlFor="staff-confirm-name" className="text-sm text-muted-foreground">
-                {t('confirm.typeName')}
-              </Label>
-              <Input
-                id="staff-confirm-name"
-                value={typed}
-                onChange={(event) => setTyped(event.target.value)}
-                placeholder={account.name}
-                aria-label={t('confirm.nameLabel')}
-                autoComplete="off"
-              />
+              {asksName && (
+                <>
+                  <Label htmlFor="staff-confirm-name" className="text-sm text-muted-foreground">
+                    {t('confirm.typeName')}
+                  </Label>
+                  <Input
+                    id="staff-confirm-name"
+                    value={typed}
+                    onChange={(event) => setTyped(event.target.value)}
+                    placeholder={account.name}
+                    aria-label={t('confirm.nameLabel')}
+                    autoComplete="off"
+                  />
+                </>
+              )}
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {error}
@@ -517,19 +608,13 @@ export function AccountDetailView({
                 {t('confirm.cancel')}
               </Button>
               <Button
-                variant={pending.mode === 'remove' ? 'destructive' : 'default'}
-                disabled={!nameTyped || busy}
+                variant={
+                  pending.mode === 'remove' || pending.mode === 'stop' ? 'destructive' : 'default'
+                }
+                disabled={(asksName && !nameTyped) || busy}
                 onClick={() => void confirm()}
               >
-                {busy
-                  ? t('confirm.working')
-                  : t(
-                      pending.mode === 'assign'
-                        ? 'confirm.assign'
-                        : pending.mode === 'change'
-                          ? 'confirm.change'
-                          : 'confirm.remove',
-                    )}
+                {busy ? t('confirm.working') : t(CONFIRM_BUTTON[pending.mode])}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -770,6 +855,12 @@ function ChangeLine({ change }: { change: StaffChange }) {
   }
   if (change.action === 'brand_started') {
     return t('brandStarted', { brand: String(after.brand_name ?? '—') });
+  }
+  if (change.action === 'account_stopped') {
+    return t('accountStopped', { status: String(before.subscription_status ?? '—') });
+  }
+  if (change.action === 'account_started') {
+    return t('accountStarted', { status: String(after.subscription_status ?? '—') });
   }
   if (change.action === 'contract_plan_changed') {
     return t('changed', {

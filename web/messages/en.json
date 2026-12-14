@@ -24062,6 +24062,7 @@
       "past_due": "Payment failed",
       "canceled": "Ended",
       "incomplete": "Not started",
+      "stopped": "Stopped by Ansvisor",
       "other": "{status}"
     },
     "back": "Accounts",
@@ -24117,6 +24118,14 @@
       "changeTo": "Change to {plan}",
       "remove": "Remove contract plan"
     },
+    "accountStop": {
+      "title": "Stop this account",
+      "description": "Stops everything that costs us for this account: tracking, AI, agents and nightly work. Its data stays visible, and its people are offered a plan. Only for an account Stripe doesn’t bill, like an Enterprise set up by hand.",
+      "stop": "Stop this account",
+      "stopped": "Stopped by Ansvisor on {date}. The account is read-only: nothing that costs runs for it, its data stays visible, and its people are offered a plan. A plan they buy starts it again.",
+      "start": "Start again",
+      "readOnly": "This account is read-only already, so nothing that costs runs for it."
+    },
     "confirm": {
       "assignTitle": "Assign {plan} to {name}?",
       "assignBody": "The account moves to a contract plan with {plan}’s limits, linked to Stripe customer {customer}. Nothing is charged here: make sure the customer’s {plan} subscription is set up in Stripe.",
@@ -24130,6 +24139,12 @@
       "assign": "Assign plan",
       "change": "Change plan",
       "remove": "Remove contract plan",
+      "stopTitle": "Stop {name}?",
+      "stopBody": "The account becomes read-only at once: tracking, AI, agents and nightly work stop for all its brands. Nothing is deleted, and Start again puts it back as it was.",
+      "stop": "Stop account",
+      "startTitle": "Start {name} again?",
+      "startBody": "The account goes back to how it was before the stop, and its tracking and AI run again.",
+      "start": "Start again",
       "working": "Saving…"
     },
     "done": {
@@ -24137,7 +24152,9 @@
       "changed": "Changed to {plan}.",
       "removed": "Contract plan removed.",
       "agencyPlansOn": "Agency plans are shown on this account’s Billing.",
-      "agencyPlansOff": "Agency plans are hidden on this account’s Billing."
+      "agencyPlansOff": "Agency plans are hidden on this account’s Billing.",
+      "accountStopped": "Account stopped. It is read-only now.",
+      "accountStarted": "Account started again."
     },
     "errors": {
       "invalid": "Something in the request isn’t right. Reload the page and try again.",
@@ -24154,6 +24171,9 @@
       "several_subscriptions": "This customer has more than one active or trialing subscription in Stripe. Keep only the contract’s, then try again.",
       "no_card_trial": "This customer’s subscription is a free trial without a card, which Stripe cancels when it ends. Set up the contract’s subscription in Stripe first.",
       "non_standard_price": "Change the subscription in Stripe to a Starter or Growth price first.",
+      "not_running": "This account is read-only already, so there is nothing to stop.",
+      "stripe_subscription": "Stripe bills this account. Cancel its subscription in Stripe instead, or Stripe would open it again.",
+      "not_stopped": "This account isn’t stopped.",
       "failed": "Couldn’t save that: {error}"
     },
     "usage": {
@@ -24213,7 +24233,9 @@
       "brandSentimentOff": "Turned sentiment off for {brand}",
       "brandSentimentOn": "Turned sentiment on for {brand}",
       "brandStopped": "Stopped {brand}",
-      "brandStarted": "Started {brand} again"
+      "brandStarted": "Started {brand} again",
+      "accountStopped": "Stopped the account (was {status})",
+      "accountStarted": "Started the account again ({status})"
     }
   },
   "staffSentiment": {

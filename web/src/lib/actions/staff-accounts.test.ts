@@ -83,8 +83,14 @@ function from(table: string) {
 }
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { from } }));
 
-const { assignContractPlan, changeContractPlan, removeContractPlan, setAgencyPlans } =
-  await import('./staff-accounts');
+const {
+  assignContractPlan,
+  changeContractPlan,
+  removeContractPlan,
+  setAgencyPlans,
+  startAccount,
+  stopAccount,
+} = await import('./staff-accounts');
 
 const STAFF = { email: 'staff@ansvisor.example', email_confirmed_at: '2026-01-01T00:00:00Z' };
 
@@ -425,6 +431,167 @@ describe('setAgencyPlans', () => {
       reason: 'invalid',
     });
     expect(await setAgencyPlans(OTHER_ORG, true)).toEqual({ ok: false, reason: 'not_found' });
+    expect(state.updates).toEqual([]);
+  });
+});
+
+describe('stopAccount (00625)', () => {
+  /** An Enterprise set up by hand: no Stripe customer, nothing Stripe bills. */
+  const handMade = (overrides: Row = {}) =>
+    org({
+      plan: 'enterprise',
+      stripe_customer_id: null,
+      stripe_subscription_id: null,
+      ...overrides,
+    });
+
+  it('tells anyone but staff nothing is there, and changes nothing', async () => {
+    state.user = { email: 'admin@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' };
+    await expect(stopAccount(ORG, 'Example Agency')).rejects.toThrow('Not found');
+    await expect(startAccount(ORG)).rejects.toThrow('Not found');
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('makes a hand-made account read-only, keeping its status, with one log row', async () => {
+    state.orgs = [handMade()];
+    expect(await stopAccount(ORG, ' Example Agency ')).toEqual({ ok: true });
+    const [{ payload, filters }] = state.updates;
+    expect(payload).toEqual({
+      subscription_status: 'canceled',
+      staff_stopped_at: expect.any(String),
+      staff_stopped_status: 'active',
+    });
+    // Only from the status read.
+    expect(filters).toEqual([
+      ['eq', 'id', ORG],
+      ['eq', 'subscription_status', 'active'],
+    ]);
+    expect(state.inserts).toEqual([
+      {
+        table: 'staff_account_changes',
+        payload: {
+          organization_id: ORG,
+          staff_email: 'staff@ansvisor.example',
+          action: 'account_stopped',
+          details: {
+            before: { subscription_status: 'active', staff_stopped_at: null },
+            after: { subscription_status: 'canceled', staff_stopped_at: payload.staff_stopped_at },
+          },
+        },
+      },
+    ]);
+    expect(stripeMock.customers.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('refuses an account Stripe bills, a free trial without a card included', async () => {
+    for (const subscriptions of [
+      [subscription()],
+      [subscription({ status: 'trialing', metadata: { no_card_trial: 'true' } })],
+      [subscription(), subscription({ id: 'sub_two' })],
+    ]) {
+      stripeMock.subscriptions.list.mockResolvedValueOnce({ data: subscriptions });
+      expect(await stopAccount(ORG, 'Example Agency')).toEqual({
+        ok: false,
+        reason: 'stripe_subscription',
+      });
+    }
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+
+  it('stops a Stripe customer nothing runs for, or one Stripe deleted', async () => {
+    stripeMock.subscriptions.list.mockResolvedValueOnce({
+      data: [subscription({ status: 'canceled' })],
+    });
+    expect(await stopAccount(ORG, 'Example Agency')).toEqual({ ok: true });
+    state.orgs = [org()];
+    stripeMock.customers.retrieve.mockResolvedValueOnce({ id: CUSTOMER, deleted: true });
+    expect(await stopAccount(ORG, 'Example Agency')).toEqual({ ok: true });
+    expect(state.updates).toHaveLength(2);
+  });
+
+  it('refuses the wrong name, a bad id and a workspace that isn’t there', async () => {
+    state.orgs = [handMade()];
+    expect(await stopAccount(ORG, 'Example')).toEqual({ ok: false, reason: 'name_mismatch' });
+    expect(await stopAccount('not-a-uuid', 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+    expect(await stopAccount(OTHER_ORG, 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
+    expect(state.updates).toEqual([]);
+  });
+
+  it('has nothing to stop on a read-only account, and stops a stopped one only once', async () => {
+    state.orgs = [handMade({ subscription_status: 'canceled' })];
+    expect(await stopAccount(ORG, 'Example Agency')).toEqual({
+      ok: false,
+      reason: 'not_running',
+    });
+    state.orgs = [
+      handMade({
+        subscription_status: 'canceled',
+        staff_stopped_at: '2026-12-14T10:00:00Z',
+        staff_stopped_status: 'active',
+      }),
+    ];
+    expect(await stopAccount(ORG, 'Example Agency')).toEqual({ ok: true });
+    expect(state.updates).toEqual([]);
+    expect(state.inserts).toEqual([]);
+  });
+});
+
+describe('startAccount (00625)', () => {
+  const stopped = (overrides: Row = {}) =>
+    org({
+      plan: 'enterprise',
+      stripe_customer_id: null,
+      subscription_status: 'canceled',
+      staff_stopped_at: '2026-12-14T10:00:00Z',
+      staff_stopped_status: 'trialing',
+      ...overrides,
+    });
+
+  it('puts back the status it had, clears the stop, with one log row', async () => {
+    state.orgs = [stopped()];
+    expect(await startAccount(ORG)).toEqual({ ok: true });
+    expect(state.updates).toEqual([
+      {
+        table: 'organizations',
+        payload: {
+          subscription_status: 'trialing',
+          staff_stopped_at: null,
+          staff_stopped_status: null,
+        },
+        filters: [['eq', 'id', ORG]],
+      },
+    ]);
+    expect(state.inserts[0].payload).toMatchObject({
+      action: 'account_started',
+      details: {
+        before: { subscription_status: 'canceled', staff_stopped_at: '2026-12-14T10:00:00Z' },
+        after: { subscription_status: 'trialing', staff_stopped_at: null },
+      },
+    });
+  });
+
+  it('only clears the stop of an account that runs again (a plan bought since)', async () => {
+    state.orgs = [stopped({ subscription_status: 'active' })];
+    expect(await startAccount(ORG)).toEqual({ ok: true });
+    expect(state.updates[0].payload).toEqual({
+      subscription_status: 'active',
+      staff_stopped_at: null,
+      staff_stopped_status: null,
+    });
+  });
+
+  it('refuses an account that isn’t stopped, a bad id and one that isn’t there', async () => {
+    expect(await startAccount(ORG)).toEqual({ ok: false, reason: 'not_stopped' });
+    expect(await startAccount('not-a-uuid')).toEqual({ ok: false, reason: 'invalid' });
+    expect(await startAccount(OTHER_ORG)).toEqual({ ok: false, reason: 'not_found' });
     expect(state.updates).toEqual([]);
   });
 });
