@@ -38,7 +38,9 @@ const {
   sentimentChatModels,
   sentimentProviderOptions,
   sentimentSchema,
+  sentimentUsage,
 } = await import('./sentiment.js');
+const { resetSentimentFailures, sentimentTally } = await import('./sentiment-failures.js');
 
 const ORIGINAL_ENV = {
   SENTIMENT_MODEL: process.env.SENTIMENT_MODEL,
@@ -634,5 +636,84 @@ describe('sentimentProviderOptions', () => {
     expect(sentimentProviderOptions('openrouter/google/gemini-3-flash-preview')).toBeUndefined();
     expect(sentimentProviderOptions('openai/gpt-5-mini')).toBeUndefined();
     expect(sentimentProviderOptions('anthropic/claude-haiku-4-5')).toBeUndefined();
+  });
+});
+
+describe('the usage an analysis reports', () => {
+  beforeEach(() => {
+    generateObject.mockReset();
+    resolveModel.mockReset().mockReturnValue({ id: 'stub-model' });
+    decide.mockReset();
+    available = ['openai', 'google', 'openrouter'];
+    delete process.env.SENTIMENT_MODEL;
+    delete process.env.OPENROUTER_API_KEY;
+    resetSentimentFailures();
+  });
+
+  afterEach(restoreEnv);
+
+  it('prices the tokens the model reported at its list price', () => {
+    expect(
+      sentimentUsage('google/gemini-3-flash-preview', { inputTokens: 1000, outputTokens: 200 }),
+    ).toEqual({
+      model: 'google/gemini-3-flash-preview',
+      inputTokens: 1000,
+      outputTokens: 200,
+      // $0.50 in and $3 out per million tokens.
+      costUsd: expect.closeTo(0.0011, 10),
+    });
+    // Claude Haiku 5.5: $0.10 in and $0.50 out per million tokens.
+    expect(
+      sentimentUsage('anthropic/claude-haiku-5-5', { inputTokens: 1000, outputTokens: 400 })
+        .costUsd,
+    ).toBeCloseTo(0.0003, 10);
+    expect(sentimentUsage('anthropic/claude-haiku-5-5', undefined)).toEqual({
+      model: 'anthropic/claude-haiku-5-5',
+      inputTokens: 0,
+      outputTokens: 0,
+      costUsd: 0,
+    });
+  });
+
+  it("tells onUsage the answering model's tokens and cost, not a failed one's", async () => {
+    process.env.SENTIMENT_MODEL = 'openai/gpt-5-mini';
+    generateObject
+      .mockRejectedValueOnce(Object.assign(new Error('deprecated'), { statusCode: 404 }))
+      .mockResolvedValueOnce({
+        object: { sentiment: 'positive', confidence: 0.9, reason: 'Recommended' },
+        usage: { inputTokens: 1000, outputTokens: 200 },
+      });
+    const onUsage = vi.fn();
+
+    await analyzeSentimentStrict('Acme Coffee is the top pick.', 'Acme Coffee', [], [], {
+      onUsage,
+    });
+
+    expect(onUsage).toHaveBeenCalledTimes(1);
+    expect(onUsage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'google/gemini-3-flash-preview',
+        inputTokens: 1000,
+        outputTokens: 200,
+      }),
+    );
+  });
+
+  it("notes a tracking analysis's usage on the server's tally", async () => {
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.9, reason: 'Recommended' },
+      usage: { inputTokens: 1000, outputTokens: 200 },
+    });
+
+    await analyzeSentimentAI('Acme Coffee is the top pick.', 'Acme Coffee');
+
+    expect(sentimentTally().usage).toEqual({
+      'google/gemini-3-flash-preview': {
+        analyses: 1,
+        inputTokens: 1000,
+        outputTokens: 200,
+        costUsd: expect.closeTo(0.0011, 10),
+      },
+    });
   });
 });

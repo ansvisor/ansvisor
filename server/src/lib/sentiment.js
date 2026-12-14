@@ -30,6 +30,8 @@ import { decide, deciderProvider, isDeciderConfigured } from './decider.js';
 import { brandMentionRanges } from './response-parser.js';
 import { ownBrandNames } from './brand-aliases.js';
 import { logger } from './logger.js';
+import { generationCostUsd } from './improve-cost.js';
+import { noteSentimentUsage } from './sentiment-failures.js';
 import { objectOptions } from './structured-output.js';
 
 /**
@@ -290,13 +292,30 @@ export function sentimentProviderOptions(modelName) {
     : undefined;
 }
 
-async function sentimentByChatModel(responseText, brand, modelName) {
+/**
+ * One analysis's tokens and estimated cost, from the usage its model
+ * reported: input and output tokens (a Gemini or Claude model's thinking is
+ * in its output) and their USD at list price (improve-cost.js). For the
+ * staff's Sentiment page (sentiment-failures.js, sentiment-repair-job.js).
+ */
+export function sentimentUsage(modelName, usage) {
+  const inputTokens = Number(usage?.inputTokens) || 0;
+  const outputTokens = Number(usage?.outputTokens) || 0;
+  return {
+    model: modelName,
+    inputTokens,
+    outputTokens,
+    costUsd: generationCostUsd(modelName, { inputTokens, outputTokens }),
+  };
+}
+
+async function sentimentByChatModel(responseText, brand, modelName, onUsage) {
   const model = resolveModel(modelName);
   const providerOptions = sentimentProviderOptions(modelName);
 
   // Claude takes the schema as its structured output and a token limit; any
   // other model gets the schema as it is (structured-output.js).
-  const { object } = await generateObject({
+  const { object, usage } = await generateObject({
     model,
     ...objectOptions(modelName, sentimentSchema, { maxOutputTokens: CLAUDE_MAX_TOKENS }),
     system: SENTIMENT_SYSTEM_PROMPT,
@@ -304,6 +323,7 @@ async function sentimentByChatModel(responseText, brand, modelName) {
     ...(providerOptions ? { providerOptions } : {}),
   });
 
+  onUsage?.(sentimentUsage(modelName, usage));
   return { ...object, confidence: clampConfidence(object.confidence) };
 }
 
@@ -322,9 +342,17 @@ async function sentimentByChatModel(responseText, brand, modelName) {
  * @param {string} brandName - The brand name to analyze sentiment for
  * @param {string[]} [domains] - The brand's domains, which also count as mentions
  * @param {string[]} [aliases] - The brand's other names (00575), which also count as mentions
+ * @param {{ onUsage?: (usage: ReturnType<typeof sentimentUsage>) => void }} [options] - `onUsage`
+ *   hears each chat model's answer's tokens and cost (sentimentUsage)
  * @returns {Promise<{ sentiment: 'positive'|'neutral'|'negative', confidence: number, reason: string }>}
  */
-export async function analyzeSentimentStrict(responseText, brandName, domains = [], aliases = []) {
+export async function analyzeSentimentStrict(
+  responseText,
+  brandName,
+  domains = [],
+  aliases = [],
+  { onUsage } = {},
+) {
   const brand = { brandName, domains, aliases };
 
   const steps = [];
@@ -342,7 +370,7 @@ export async function analyzeSentimentStrict(responseText, brandName, domains = 
   let lastError;
   for (const [i, chatModel] of chatModels.entries()) {
     try {
-      return await sentimentByChatModel(responseText, brand, chatModel);
+      return await sentimentByChatModel(responseText, brand, chatModel, onUsage);
     } catch (err) {
       lastError = err;
       steps.push(failureStep('chat', chatModel, err));
@@ -379,7 +407,10 @@ export async function analyzeSentimentStrict(responseText, brandName, domains = 
  */
 export async function analyzeSentimentAI(responseText, brandName, domains = [], aliases = []) {
   try {
-    return await analyzeSentimentStrict(responseText, brandName, domains, aliases);
+    // Each answer's tokens and cost go to the server's tally (sentiment-failures.js).
+    return await analyzeSentimentStrict(responseText, brandName, domains, aliases, {
+      onUsage: (usage) => noteSentimentUsage(usage),
+    });
   } catch (err) {
     logger.error({ err }, '[sentiment-ai] failed, falling back to neutral');
     return {

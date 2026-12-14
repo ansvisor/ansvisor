@@ -478,6 +478,7 @@ describe('sentiment analysis', () => {
       lastError: 'chat model (openai/gpt-5-mini): 401',
       lastErrorAt: new Date(NOW).toISOString(),
       lastSteps: [],
+      usage: {},
     });
   });
 

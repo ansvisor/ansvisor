@@ -78,6 +78,41 @@ beforeEach(() => {
 });
 
 describe('sentimentRepairJobs', () => {
+  it("keeps what a run's analyses cost, per model", async () => {
+    const analyze = vi.fn(async (_text, _brand, { onUsage }) => {
+      onUsage({
+        model: 'google/gemini-3-flash-preview',
+        inputTokens: 1000,
+        outputTokens: 200,
+        costUsd: 0.0011,
+      });
+      return { sentiment: 'positive', confidence: 0.9, reason: '' };
+    });
+    const runRepair = vi.fn(async (_opts, deps) => {
+      await deps.analyze('first', { brandName: 'Acme' });
+      await deps.analyze('second', { brandName: 'Acme' });
+      return { checked: 2, positive: 2, stopped: null };
+    });
+    const jobs = sentimentRepairJobs({ runRepair, store: {}, analyze, now: () => NOW, log });
+
+    jobs.start('run', range());
+    await jobs.running();
+
+    expect(jobs.jobs()[0].usage).toEqual({
+      'google/gemini-3-flash-preview': {
+        analyses: 2,
+        inputTokens: 2000,
+        outputTokens: 400,
+        costUsd: expect.closeTo(0.0022, 10),
+      },
+    });
+    expect(analyze).toHaveBeenCalledWith(
+      'first',
+      { brandName: 'Acme' },
+      { onUsage: expect.any(Function) },
+    );
+  });
+
   it('starts a run in the background and logs who started it with the summary', async () => {
     const { runRepair, release } = heldRun();
     const jobs = jobsOver(runRepair);

@@ -42,6 +42,20 @@ export interface FailureStep {
   message: string;
 }
 
+/**
+ * One model's analyses, the tokens it reported (its thinking in the output)
+ * and their estimated USD at list price (server: addSentimentUsage).
+ */
+export interface ModelUsage {
+  analyses: number;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+}
+
+/** Each model's usage, by "provider/model". */
+export type SentimentUsage = Record<string, ModelUsage>;
+
 /** The API server's last day of analyses (server: sentimentTally). */
 export interface SentimentTally {
   analysed: number;
@@ -50,6 +64,8 @@ export interface SentimentTally {
   lastError: string | null;
   lastErrorAt: string | null;
   lastSteps: FailureStep[];
+  /** Absent from a server on a release before the cost counter. */
+  usage?: SentimentUsage;
 }
 
 /** A job's totals as the server keeps them (sentiment-repair.js run()). */
@@ -79,6 +95,8 @@ export interface RepairJob {
   to: string;
   maxCalls: number;
   totals: RepairTotals;
+  /** What a run's analyses cost; absent from a server before the cost counter. */
+  usage?: SentimentUsage;
   lines: string[];
   error: string | null;
   startedAt: string;

@@ -37,18 +37,28 @@ import {
   type RepairJob,
   type SentimentRepairStatus,
   type SentimentTally,
+  type SentimentUsage,
 } from '@/lib/sentiment-repair';
 import { StaffTitle } from '../accounts/_accounts-list';
 
 /** How often the page reads the job again while it runs. */
 export const POLL_MS = 3_000;
 
+/** A cost in dollars to three significant digits: "$2.15", "$0.000923". */
+const usd = (value: number) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumSignificantDigits: 3,
+  }).format(value);
+
 const WARNING =
   'rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200';
 
 /**
  * The staff's Sentiment page, from the API server's memory: its last day of
- * analyses and failures, with the last failure's steps and who must fix it;
+ * analyses and failures, with the last failure's steps and who must fix it,
+ * and what they cost per model;
  * the repair form, Count (a dry run) and Run, after a confirmation; the
  * latest job, read again every POLL_MS while it runs; and the earlier jobs.
  * `status` null: the API didn't answer.
@@ -298,6 +308,7 @@ function TallyCard({
           <p className="text-muted-foreground">{t('failures.nothingYet')}</p>
         )}
         {tally.analysed > 0 && tally.failed === 0 && <p>{t('failures.working')}</p>}
+        <UsageTable usage={tally.usage} />
         {tally.failed > 0 && tally.lastErrorAt && (
           <div className="space-y-1.5">
             <p className="text-muted-foreground">
@@ -318,6 +329,52 @@ function TallyCard({
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Each model's analyses, tokens and estimated cost, in all and per answer:
+ * the real cost of an analysis, and which model runs. Nothing without usage.
+ */
+function UsageTable({ usage }: { usage: SentimentUsage | undefined }) {
+  const t = useTranslations('staffSentiment');
+  const rows = Object.entries(usage ?? {}).filter(([, used]) => used.analyses > 0);
+  if (rows.length === 0) return null;
+  return (
+    <div className="space-y-1.5" data-testid="sentiment-usage">
+      <p className="font-medium">{t('usage.title')}</p>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t('usage.model')}</TableHead>
+            <TableHead className="text-end">{t('usage.analyses')}</TableHead>
+            <TableHead className="text-end">{t('usage.input')}</TableHead>
+            <TableHead className="text-end">{t('usage.output')}</TableHead>
+            <TableHead className="text-end">{t('usage.cost')}</TableHead>
+            <TableHead className="text-end">{t('usage.perAnswer')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(([model, used]) => (
+            <TableRow key={model}>
+              <TableCell className="font-mono text-xs">{model}</TableCell>
+              <TableCell className="text-end tabular-nums">{formatNumber(used.analyses)}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                {formatNumber(used.inputTokens)}
+              </TableCell>
+              <TableCell className="text-end tabular-nums">
+                {formatNumber(used.outputTokens)}
+              </TableCell>
+              <TableCell className="text-end tabular-nums">{usd(used.costUsd)}</TableCell>
+              <TableCell className="text-end tabular-nums">
+                {usd(used.costUsd / used.analyses)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <p className="text-xs text-muted-foreground">{t('usage.note')}</p>
+    </div>
   );
 }
 
@@ -351,7 +408,7 @@ function StatusBadge({ job }: { job: RepairJob }) {
   return <Badge variant={variant}>{t(`job.status.${job.status}`)}</Badge>;
 }
 
-/** The latest job: who and what, its counts, why it stopped, and its last lines. */
+/** The latest job: who and what, its counts and cost, why it stopped, and its last lines. */
 function JobView({ job }: { job: RepairJob }) {
   const t = useTranslations('staffSentiment');
   const n = (value: number | undefined) => formatNumber(value ?? 0);
@@ -393,6 +450,7 @@ function JobView({ job }: { job: RepairJob }) {
           </div>
         ))}
       </dl>
+      {job.kind === 'run' && <UsageTable usage={job.usage} />}
       {totals.stopped === 'failing' && (
         <p className={WARNING}>
           {t('job.stoppedFailing', { error: totals.lastError ?? t('failures.noReason') })}
