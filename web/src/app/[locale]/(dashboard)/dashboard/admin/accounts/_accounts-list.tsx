@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { DOT_CLASS } from '@/components/ui/dot-badge';
 import { Input } from '@/components/ui/input';
 import { SEGMENT_OFF, SEGMENT_ON } from '@/components/ui/segmented';
 import {
@@ -17,7 +19,7 @@ import {
 } from '@/components/ui/table';
 import { Link, useRouter } from '@/i18n/navigation';
 import { formatNumber } from '@/lib/format';
-import type { AccountSummary } from '@/lib/staff-accounts';
+import type { AccountSummary, BrandState, PlanTab } from '@/lib/staff-accounts';
 import { USAGE_DAYS } from '@/lib/staff-usage';
 import { cn } from '@/lib/utils';
 import { AccountStatusBadge, usePlanName } from './_account-status';
@@ -39,12 +41,65 @@ export function StaffTitle({ title, children }: { title: string; children?: Reac
   );
 }
 
+/** The list's views, each a tab, and the address it opens. */
+const VIEWS = [
+  ['search', '/dashboard/admin/accounts'],
+  ['handMade', '/dashboard/admin/accounts?view=hand-made'],
+  ['starter', '/dashboard/admin/accounts?view=starter'],
+  ['growth', '/dashboard/admin/accounts?view=growth'],
+  ['trial', '/dashboard/admin/accounts?view=trial'],
+] as const;
+
+type View = (typeof VIEWS)[number][0];
+
+const isPlanTab = (view: View): view is PlanTab =>
+  view === 'starter' || view === 'growth' || view === 'trial';
+
+/** A plan tab's page of accounts: which page, of how many accounts in all. */
+export interface Paging {
+  page: number;
+  total: number;
+  pageSize: number;
+}
+
+/** An account's brands by name, each with a dot: running, paused or stopped. */
+function BrandNames({ brands }: { brands: BrandState[] }) {
+  const t = useTranslations('staffAccounts.brands');
+  if (brands.length === 0) return null;
+  return (
+    <ul className="mt-1 flex max-w-64 flex-wrap gap-x-2.5 gap-y-0.5" data-slot="staff-brand-names">
+      {brands.map((brand) => {
+        const state = brand.stoppedAt ? 'stopped' : brand.active ? 'running' : 'paused';
+        return (
+          <li
+            key={brand.id}
+            data-state={state}
+            title={t(state)}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground"
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'size-1.5 shrink-0 rounded-full',
+                DOT_CLASS[state === 'stopped' ? 'red' : state === 'running' ? 'green' : 'muted'],
+              )}
+            />
+            {brand.name}
+            <span className="sr-only">: {t(state)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
  * The staff's account search (00618): the box, then at most `limit`
  * accounts, each opening its page. Before a search, a line on what it finds.
  * Or the Enterprise accounts set up by hand, the most costly first (00623).
- * Each row says what the account used in the last USAGE_DAYS days and what
- * that cost us.
+ * Or every account on Starter, on Growth or in its free trial, the newest
+ * first, a page at a time. Each row names the account's brands and says
+ * what it used in the last USAGE_DAYS days and what that cost us.
  */
 export function AccountsList({
   view,
@@ -52,13 +107,16 @@ export function AccountsList({
   accounts,
   limit,
   hasRate,
+  paging,
 }: {
-  view: 'search' | 'handMade';
+  view: View;
   query: string;
   accounts: AccountSummary[] | null;
   limit: number;
   /** Whether the server has an answer rate, so each row has an estimate. */
   hasRate: boolean;
+  /** A plan tab's page. */
+  paging?: Paging;
 }) {
   const t = useTranslations('staffAccounts');
   const planName = usePlanName();
@@ -86,12 +144,7 @@ export function AccountsList({
         className="inline-flex w-fit gap-1 rounded-lg bg-transparent p-0.5 dark:bg-muted/40"
         data-slot="staff-account-views"
       >
-        {(
-          [
-            ['search', '/dashboard/admin/accounts'],
-            ['handMade', '/dashboard/admin/accounts?view=hand-made'],
-          ] as const
-        ).map(([id, href]) => (
+        {VIEWS.map(([id, href]) => (
           <Link
             key={id}
             href={href}
@@ -108,6 +161,11 @@ export function AccountsList({
 
       {view === 'handMade' ? (
         <p className="text-sm text-muted-foreground">{t('handMadeIntro', { days: USAGE_DAYS })}</p>
+      ) : isPlanTab(view) ? (
+        <p className="text-sm text-muted-foreground" data-slot="staff-plan-tab-intro">
+          {t(`planTabs.intro.${view}`)}
+          {paging && paging.total > 0 && <> {t('planTabs.total', { count: paging.total })}</>}
+        </p>
       ) : (
         <form
           role="search"
@@ -146,7 +204,11 @@ export function AccountsList({
         <p className="text-sm text-muted-foreground">{t('searchFirst')}</p>
       ) : accounts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          {view === 'handMade' ? t('handMadeEmpty') : t('noResults', { query })}
+          {view === 'handMade'
+            ? t('handMadeEmpty')
+            : isPlanTab(view)
+              ? t(`planTabs.empty.${view}`)
+              : t('noResults', { query })}
         </p>
       ) : (
         <>
@@ -156,7 +218,7 @@ export function AccountsList({
                 <TableHead>{t('columns.account')}</TableHead>
                 <TableHead>{t('columns.plan')}</TableHead>
                 <TableHead>{t('columns.status')}</TableHead>
-                <TableHead className="text-end">{t('columns.brands')}</TableHead>
+                <TableHead>{t('columns.brands')}</TableHead>
                 <TableHead className="text-end">{t('columns.answers')}</TableHead>
                 <TableHead className="text-end">{t('columns.aiUses')}</TableHead>
                 <TableHead className="text-end">{t('columns.estCost')}</TableHead>
@@ -180,16 +242,26 @@ export function AccountsList({
                   </TableCell>
                   <TableCell>{planName(account.planId, account.contractPlan)}</TableCell>
                   <TableCell>
-                    <AccountStatusBadge
-                      status={account.status}
-                      endsAt={account.subscriptionEndsAt}
-                    />
+                    <span className="inline-flex flex-wrap items-center gap-1">
+                      <AccountStatusBadge
+                        status={account.status}
+                        endsAt={account.subscriptionEndsAt}
+                      />
+                      {account.noCardTrial && (
+                        <Badge variant="outline" data-slot="staff-no-card">
+                          {t('noCard')}
+                        </Badge>
+                      )}
+                    </span>
                   </TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    {t('usedOfLimit', {
-                      used: formatNumber(account.brandsUsed),
-                      limit: limitText(account.brandLimit),
-                    })}
+                  <TableCell>
+                    <span className="tabular-nums">
+                      {t('usedOfLimit', {
+                        used: formatNumber(account.brandsUsed),
+                        limit: limitText(account.brandLimit),
+                      })}
+                    </span>
+                    <BrandNames brands={account.brandStates} />
                   </TableCell>
                   <TableCell className="text-end">
                     <Count value={account.usage.answers} />
@@ -216,10 +288,57 @@ export function AccountsList({
           </Table>
           <p className="text-xs text-muted-foreground">
             {t('usage.note', { days: USAGE_DAYS })} {!hasRate && t('usage.noRate')}{' '}
-            {t('limitNote', { count: limit })}
+            {!paging && t('limitNote', { count: limit })}
           </p>
         </>
       )}
+
+      {paging && isPlanTab(view) && <PlanTabPages view={view} paging={paging} />}
     </div>
+  );
+}
+
+/** A plan tab's pages: which accounts this one shows, of all, and the way to the others. */
+function PlanTabPages({ view, paging }: { view: PlanTab; paging: Paging }) {
+  const t = useTranslations('staffAccounts.planTabs');
+  const { page, total, pageSize } = paging;
+  if (total <= pageSize && page === 1) return null;
+  const from = Math.min(total, (page - 1) * pageSize + 1);
+  const to = Math.min(total, page * pageSize);
+  const href = (n: number) => `/dashboard/admin/accounts?view=${view}&page=${n}`;
+  return (
+    <nav
+      aria-label={t('pages')}
+      className="flex items-center justify-between gap-3 text-sm"
+      data-slot="staff-plan-tab-pages"
+    >
+      <span className="text-muted-foreground tabular-nums">
+        {t('range', {
+          from: formatNumber(from),
+          to: formatNumber(to),
+          total: formatNumber(total),
+        })}
+      </span>
+      <span className="flex gap-2">
+        {page > 1 && (
+          <Link
+            href={href(page - 1)}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            data-action="staff-plan-tab.previous"
+          >
+            {t('previous')}
+          </Link>
+        )}
+        {page * pageSize < total && (
+          <Link
+            href={href(page + 1)}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            data-action="staff-plan-tab.next"
+          >
+            {t('next')}
+          </Link>
+        )}
+      </span>
+    </nav>
   );
 }

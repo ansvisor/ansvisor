@@ -24035,10 +24035,30 @@
     "views": {
       "label": "Accounts to show",
       "search": "Search",
-      "handMade": "Hand-made Enterprise"
+      "handMade": "Hand-made Enterprise",
+      "starter": "Starter",
+      "growth": "Growth",
+      "trial": "Free trial"
     },
     "handMadeIntro": "Enterprise accounts set up by hand, without a contract plan, like the trials we opened for people to try the product. The most costly in the last {days} days first.",
     "handMadeEmpty": "No account is on an Enterprise plan set up by hand.",
+    "planTabs": {
+      "intro": {
+        "starter": "Every account on Starter, and every sign-up that hasn’t picked a plan yet, the newest first, with its brands. Accounts still in their free trial are under Free trial.",
+        "growth": "Every account on Growth, the newest first, with its brands. Accounts still in their free trial are under Free trial.",
+        "trial": "Every account in its free trial, on Starter or Growth, the newest first, with its brands."
+      },
+      "empty": {
+        "starter": "No account is on Starter.",
+        "growth": "No account is on Growth.",
+        "trial": "No account is in a free trial."
+      },
+      "total": "{count, plural, one {# account.} other {# accounts.}}",
+      "pages": "Pages",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "columns": {
       "account": "Account",
       "plan": "Plan",
@@ -24055,6 +24075,7 @@
     "none": "—",
     "unlimited": "Unlimited",
     "usedOfLimit": "{used} / {limit}",
+    "noCard": "No card",
     "status": {
       "active": "Active",
       "trialing": "Trial",
