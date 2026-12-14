@@ -15,7 +15,7 @@ let profileError: { message: string } | null;
 /** The profile's organization, as the embed reads it (null when RLS hides it). */
 let org: { subscription_status: string | null; stripe_subscription_id: string | null } | null;
 /** The brand an action names, as the person's session reads it (null when RLS hides it). */
-let brand: { is_demo: boolean } | null;
+let brand: { is_demo: boolean; staff_stopped_at?: string | null } | null;
 let brandError: { message: string } | null;
 let reads: string[];
 
@@ -50,6 +50,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 const {
   assertWritable,
+  BrandStoppedError,
   DemoBrandError,
   SubscriptionInactiveError,
   failedCallResponse,
@@ -166,7 +167,7 @@ describe('assertWritable and the demo brand', () => {
     await expect(assertWritable({ brandId: 'brand-1' })).resolves.toBeUndefined();
     expect(reads).toEqual([
       'profiles: organization_id, organizations!profiles_organization_id_fkey(subscription_status, stripe_subscription_id)',
-      'brands: is_demo',
+      'brands: is_demo, staff_stopped_at',
       'brands: id = brand-1',
     ]);
   });
@@ -195,6 +196,17 @@ describe('assertWritable and the demo brand', () => {
     brand = { is_demo: true };
     await expect(assertWritable({ brandId: 'demo-1' })).resolves.toBeUndefined();
     expect(reads).toEqual([]);
+  });
+
+  it('refuses a brand Ansvisor staff stopped, whatever the plan (00624)', async () => {
+    brand = { is_demo: false, staff_stopped_at: '2026-12-14T10:00:00Z' };
+    const refused = assertWritable({ brandId: 'brand-1' });
+    await expect(refused).rejects.toBeInstanceOf(BrandStoppedError);
+    await expect(refused).rejects.toMatchObject({ digest: 'brand_stopped' });
+
+    const res = failedCallResponse(new BrandStoppedError());
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ error: 'brand_stopped', code: 'brand_stopped' });
   });
 
   it("answers a route's refusal with 402 demo_brand", async () => {

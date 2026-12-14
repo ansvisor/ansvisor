@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowUpRight, BarChart3 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -22,7 +23,12 @@ import {
   type AffectedPrompt,
 } from '@/lib/action-center/affected';
 import { getPlatformName } from '@/lib/traffic-platforms';
-import type { DemandLevel } from '@/lib/prompt-demand';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
+import {
+  DemandCardTooltip,
+  DemandCell,
+  createDemandCardHandle,
+} from '@/components/prompts/demand-bars';
 import type { ActionTargets } from '@/lib/action-center/topic-targets';
 import { SignalWhereLine } from './signal-table';
 import { TopicTargets } from './topic-targets';
@@ -41,8 +47,8 @@ export function AffectedTab({
   targets = null,
 }: {
   affected: Affected;
-  /** Each prompt's Demand level, by id; null until read, or when it can't be. */
-  demand: Map<string, DemandLevel> | null;
+  /** Each prompt's Demand, by id; null until read, or when it can't be. */
+  demand: Map<string, PromptDemandDetail> | null;
   /** A topic action's prompts per topic; null until read, and for other actions. */
   targets?: ActionTargets | null;
 }) {
@@ -82,12 +88,13 @@ function PromptsTable({
 }: {
   rows: AffectedPrompt[];
   total: number;
-  demand: Map<string, DemandLevel> | null;
+  demand: Map<string, PromptDemandDetail> | null;
 }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.affected');
-  const tLevel = useTranslations('promptDemand.level');
-  // The level Tracked Prompts shows, not estimated AI searches (owner, 2026-12-14).
+  // The bars Tracked Prompts shows, with the same card of Google keywords,
+  // not estimated AI searches (owner, 2026-12-14).
   const levelOf = (row: AffectedPrompt) => (row.id ? (demand?.get(row.id) ?? null) : null);
+  const demandCard = useMemo(() => createDemandCardHandle(), []);
   const show = {
     demand: rows.some((row) => levelOf(row) !== null),
     platforms: rows.some((row) => row.platforms.length > 0),
@@ -152,8 +159,12 @@ function PromptsTable({
                     </div>
                   </TableCell>
                   {show.demand && (
-                    <TableCell className="align-top text-xs" data-demand={level ?? 'none'}>
-                      {level !== null ? tLevel(level) : '—'}
+                    <TableCell className="align-top text-xs" data-demand={level?.level ?? 'none'}>
+                      {level !== null ? (
+                        <DemandCell handle={demandCard} prompt={row.text} detail={level} />
+                      ) : (
+                        '—'
+                      )}
                     </TableCell>
                   )}
                   {show.platforms && (
@@ -194,6 +205,7 @@ function PromptsTable({
           </TableBody>
         </Table>
       </div>
+      <DemandCardTooltip handle={demandCard} side="right" />
     </section>
   );
 }

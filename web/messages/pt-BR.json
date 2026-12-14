@@ -86,7 +86,7 @@
     "location_limit": "Os locais de Prompts do seu plano estão esgotados: cada Prompt conta uma vez por local que ele monitora, e Prompts pausados não contam. Remova ou pause alguns, ou faça upgrade do seu plano.",
     "brand_limit": "Todas as marcas do seu plano estão em uso. Faça upgrade do seu plano para adicionar mais.",
     "demo_brand": "Esta é a marca de demonstração: seus dados são dados de exemplo, portanto não podem ser alterados ou executados. Faça a alteração em sua própria marca.",
-    "brand_stopped": "A Ansvisor parou esta marca, então o rastreamento dela não pode ser retomado aqui. Fale com a gente para reiniciá-la.",
+    "brand_stopped": "A Ansvisor parou esta marca, então nada novo pode ser executado ou alterado para ela aqui. Os dados continuam visíveis. Fale conosco para reativá-la.",
     "admin_required": "Apenas um Administrador pode fazer isso. Peça a um Administrador do seu espaço de trabalho.",
     "no_platform": "Selecione pelo menos uma plataforma ou um modelo.",
     "no_location": "Selecione pelo menos um local.",
@@ -18579,7 +18579,7 @@
         "mentions": "Com que frequência as respostas de IA mencionaram sua marca durante o {range}.",
         "citations": "Com que frequência as respostas de IA citaram suas páginas durante o {range}.",
         "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
-        "volume": "A demanda mostra o quanto as pessoas buscam o tema deste Prompt, em comparação com seus outros Prompts. Ela se baseia no Google: suas consultas do Search Console e o Google Trends quando os temos; caso contrário, as buscas no Google por palavras-chave relacionadas. Não é uma contagem de buscas em IA.",
+        "volume": "A demanda mostra o quanto o tema deste Prompt é buscado no Google, em comparação com seus outros Prompts: mais barras, mais buscas. Passe o mouse sobre as barras para ver as palavras-chave do Google e suas buscas mensais. Não é uma contagem de buscas com IA.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
         "runs": "Respostas coletadas ({range}): uma por plataforma de IA a cada vez que o prompt é feito. 5 plataformas uma vez por dia = 5 por dia.",
         "added": "Quando este prompt foi adicionado.",
@@ -19281,19 +19281,29 @@
     "title": "Demanda · isso é buscado de verdade?",
     "keyword": "Lido para “{keyword}”",
     "loadFailed": "Não foi possível carregar a demanda deste Prompt.",
-    "measured": "Medido",
-    "measuredTitle": "Medido a partir de buscas reais, não estimado.",
-    "kpiTitle": "Demanda · {signals} de {total} sinais",
+    "card": {
+      "title": "Demanda",
+      "bars": "Demanda: {bars} de 5",
+      "searchedAs": "No Google, as pessoas buscam este tema como",
+      "together": "No total",
+      "aMonth": "por mês",
+      "why": "Quem busca isso no Google provavelmente também faz este Prompt à IA.",
+      "whyNiche": "Um tema de nicho: menos marcas escrevem sobre ele, então costuma ser mais fácil ganhar nas respostas de IA.",
+      "noSearches": "Estas palavras-chave têm pouquíssimas buscas no Google para serem contadas.",
+      "source": "Dados do Planejador de palavras-chave do Google",
+      "sourceAndStanding": "Dados do Planejador de palavras-chave do Google · {bars, plural, =5 {entre seus Prompts mais buscados} =4 {mais buscado que a maioria dos seus Prompts} =3 {mais ou menos no meio dos seus Prompts} =2 {menos buscado que a maioria dos seus Prompts} other {entre seus Prompts menos buscados}}",
+      "kpiSearches": "{count} buscas no Google por mês"
+    },
     "level": {
       "high": "Alta",
       "medium": "Média",
       "low": "Baixa"
     },
     "note": {
-      "high": "O nível de demanda <b>Alto</b> aumenta a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt.",
-      "medium": "O nível de demanda <b>Médio</b> aumenta um pouco a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt.",
-      "low": "O nível de demanda <b>Baixo</b> mantém a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt como está.",
-      "none": "Assim que um sinal é lido, o nível de demanda alimenta a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt."
+      "high": "O nível dos sinais <b>Alto</b> aumenta a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt.",
+      "medium": "O nível dos sinais <b>Médio</b> aumenta um pouco a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt.",
+      "low": "O nível dos sinais <b>Baixo</b> mantém a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt como está.",
+      "none": "Assim que um sinal é lido, o nível dos sinais alimenta a pontuação de prioridade das ações da Central de ações relacionadas a este Prompt."
     },
     "readOn": "{source} · lido em {date}",
     "gsc": {

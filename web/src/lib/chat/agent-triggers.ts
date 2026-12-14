@@ -608,6 +608,14 @@ function count(counts: FireCounts, outcome: FireOutcome) {
   else counts.skipped += 1;
 }
 
+/** A brand an event fires on, as its trigger reads it. */
+interface BrandRow {
+  id: string;
+  organization_id: string;
+  is_demo: boolean;
+  staff_stopped_at: string | null;
+}
+
 // ─── Schedules ───────────────────────────────────────────────────────────────
 
 /**
@@ -823,12 +831,13 @@ export async function fireSignals(
   const counts = noFires();
   const { data: brand, error } = await supabaseAdmin
     .from('brands')
-    .select('id, organization_id, is_demo')
+    .select('id, organization_id, is_demo, staff_stopped_at')
     .eq('id', batch.brandId)
     .maybeSingle();
   if (error) throw new Error(`Could not read the brand: ${error.message}`);
-  const brandRow = brand as { id: string; organization_id: string; is_demo: boolean } | null;
-  if (!brandRow || brandRow.is_demo) return counts;
+  const brandRow = brand as BrandRow | null;
+  // Nothing fires on the demo brand, nor on a brand Ansvisor staff stopped (00624).
+  if (!brandRow || brandRow.is_demo || brandRow.staff_stopped_at) return counts;
   const org = (await readArmedOrgs([brandRow.organization_id])).get(brandRow.organization_id);
   if (!org) return counts;
 
@@ -950,12 +959,13 @@ export async function fireBrandAdded(
   const counts = noFires();
   const { data: brand, error } = await supabaseAdmin
     .from('brands')
-    .select('id, organization_id, is_demo')
+    .select('id, organization_id, is_demo, staff_stopped_at')
     .eq('id', brandId)
     .maybeSingle();
   if (error) throw new Error(`Could not read the brand: ${error.message}`);
-  const brandRow = brand as { id: string; organization_id: string; is_demo: boolean } | null;
-  if (!brandRow || brandRow.is_demo) return counts;
+  const brandRow = brand as BrandRow | null;
+  // Nothing fires on the demo brand, nor on a brand Ansvisor staff stopped (00624).
+  if (!brandRow || brandRow.is_demo || brandRow.staff_stopped_at) return counts;
   const org = (await readArmedOrgs([brandRow.organization_id])).get(brandRow.organization_id);
   if (!org) return counts;
 
@@ -1062,12 +1072,13 @@ export async function fireBrandEvent(
   const counts = noFires();
   const { data: brand, error } = await supabaseAdmin
     .from('brands')
-    .select('id, organization_id, is_demo')
+    .select('id, organization_id, is_demo, staff_stopped_at')
     .eq('id', event.brandId)
     .maybeSingle();
   if (error) throw new Error(`Could not read the brand: ${error.message}`);
-  const brandRow = brand as { id: string; organization_id: string; is_demo: boolean } | null;
-  if (!brandRow || brandRow.is_demo) return counts;
+  const brandRow = brand as BrandRow | null;
+  // Nothing fires on the demo brand, nor on a brand Ansvisor staff stopped (00624).
+  if (!brandRow || brandRow.is_demo || brandRow.staff_stopped_at) return counts;
   const org = (await readArmedOrgs([brandRow.organization_id])).get(brandRow.organization_id);
   if (!org) return counts;
 

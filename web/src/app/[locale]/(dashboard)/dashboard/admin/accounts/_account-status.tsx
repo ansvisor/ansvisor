@@ -16,15 +16,27 @@ const VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline
 
 const KNOWN = new Set(['active', 'trialing', 'past_due', 'canceled', 'incomplete']);
 
-/** A workspace's subscription status; a trial says how many days are left. */
+/**
+ * A workspace's subscription status; a trial says how many days are left.
+ * One Ansvisor staff stopped (00625) says so, rather than that it ended.
+ */
 export function AccountStatusBadge({
   status,
   endsAt,
+  stoppedAt = null,
 }: {
   status: string | null;
   endsAt: string | null;
+  stoppedAt?: string | null;
 }) {
   const t = useTranslations('staffAccounts.status');
+  if (stoppedAt) {
+    return (
+      <Badge variant="destructive" data-slot="staff-account-stopped">
+        {t('stopped')}
+      </Badge>
+    );
+  }
   const value = status ?? 'incomplete';
   const label =
     value === 'trialing' && endsAt

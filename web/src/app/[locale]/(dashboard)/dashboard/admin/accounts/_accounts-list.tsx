@@ -246,6 +246,7 @@ export function AccountsList({
                       <AccountStatusBadge
                         status={account.status}
                         endsAt={account.subscriptionEndsAt}
+                        stoppedAt={account.stoppedAt}
                       />
                       {account.noCardTrial && (
                         <Badge variant="outline" data-slot="staff-no-card">

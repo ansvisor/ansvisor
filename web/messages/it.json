@@ -86,7 +86,7 @@
     "location_limit": "Le posizioni dei Prompt del Suo piano sono esaurite: ogni Prompt conta una volta per ogni posizione monitorata e i Prompt in pausa non contano. Ne rimuova o metta in pausa alcuni, oppure passi a un piano superiore.",
     "brand_limit": "I brand del Suo piano sono tutti in uso. Passi a un piano superiore per aggiungerne altri.",
     "demo_brand": "Questo è il brand dimostrativo: i suoi dati sono di esempio, quindi non possono essere modificati o eseguiti. Apporta la modifica sul tuo brand.",
-    "brand_stopped": "Ansvisor ha fermato questo brand, quindi il suo tracciamento non può essere ripreso qui. Contattaci per riavviarlo.",
+    "brand_stopped": "Ansvisor ha fermato questo brand, quindi qui non si può avviare né modificare nulla di nuovo per esso. I suoi dati restano visibili. Contattaci per riavviarlo.",
     "admin_required": "Solo un Amministratore può farlo. Rivolgiti a un Amministratore del tuo spazio di lavoro.",
     "no_platform": "Seleziona almeno una piattaforma o un modello.",
     "no_location": "Seleziona almeno una località.",
@@ -18583,7 +18583,7 @@
         "mentions": "Frequenza con cui le risposte dell'IA hanno menzionato il tuo brand nell'intervallo {range}.",
         "citations": "Frequenza con cui le risposte dell'IA hanno citato le tue pagine nell'intervallo {range}.",
         "positions": "Posizione media in cui le risposte dell'IA menzionano il tuo brand nell'intervallo {range}. Più bassa è, meglio è.",
-        "volume": "La domanda indica quanto le persone cercano l'argomento di questo Prompt, rispetto agli altri tuoi Prompt. Si basa su Google: le query di Search Console e Google Trends quando disponibili, altrimenti le ricerche Google per parole chiave correlate. Non è un conteggio delle ricerche IA.",
+        "volume": "La domanda indica quanto l'argomento di questo Prompt viene cercato su Google, rispetto agli altri tuoi Prompt: più barre, più ricerche. Passa sopra le barre per vedere le sue parole chiave Google e le ricerche mensili. Non è un conteggio di ricerche con l'AI.",
         "competition": "Concorrenza di Google Ads per le relative parole chiave: Bassa, Media o Alta.",
         "runs": "Risposte raccolte ({range}): una per piattaforma di IA ogni volta che il prompt viene posto. 5 piattaforme una volta al giorno = 5 al giorno.",
         "added": "Data di aggiunta di questo prompt.",
@@ -19285,19 +19285,29 @@
     "title": "Domanda · viene cercato davvero?",
     "keyword": "Rilevato per \"{keyword}\"",
     "loadFailed": "Impossibile caricare la domanda di questo prompt.",
-    "measured": "Misurato",
-    "measuredTitle": "Misurato da ricerche reali, non stimato.",
-    "kpiTitle": "Domanda · {signals} di {total} segnali",
+    "card": {
+      "title": "Domanda",
+      "bars": "Domanda: {bars} su 5",
+      "searchedAs": "Su Google, le persone cercano questo argomento così",
+      "together": "In totale",
+      "aMonth": "al mese",
+      "why": "Chi cerca queste parole su Google probabilmente fa anche questo Prompt all'AI.",
+      "whyNiche": "Un argomento di nicchia: meno brand ne scrivono, quindi spesso è più facile vincere nelle risposte dell'AI.",
+      "noSearches": "Queste parole chiave hanno troppe poche ricerche su Google per essere contate.",
+      "source": "Dati di Google Keyword Planner",
+      "sourceAndStanding": "Dati di Google Keyword Planner · {bars, plural, =5 {tra i tuoi Prompt più cercati} =4 {più cercato della maggior parte dei tuoi Prompt} =3 {a metà tra i tuoi Prompt} =2 {meno cercato della maggior parte dei tuoi Prompt} other {tra i tuoi Prompt meno cercati}}",
+      "kpiSearches": "{count} ricerche su Google al mese"
+    },
     "level": {
       "high": "Alta",
       "medium": "Media",
       "low": "Bassa"
     },
     "note": {
-      "high": "Il livello di domanda <b>Alta</b> aumenta il punteggio di priorità delle azioni del Centro azioni relative a questo prompt.",
-      "medium": "Il livello di domanda <b>Media</b> aumenta leggermente il punteggio di priorità delle azioni del Centro azioni relative a questo prompt.",
-      "low": "Il livello di domanda <b>Bassa</b> lascia invariato il punteggio di priorità delle azioni del Centro azioni relative a questo prompt.",
-      "none": "Una volta letto un segnale, il livello di domanda alimenta il punteggio di priorità delle azioni del Centro azioni relative a questo prompt."
+      "high": "Il livello dei segnali <b>Alta</b> aumenta il punteggio di priorità delle azioni del Centro azioni relative a questo prompt.",
+      "medium": "Il livello dei segnali <b>Media</b> aumenta leggermente il punteggio di priorità delle azioni del Centro azioni relative a questo prompt.",
+      "low": "Il livello dei segnali <b>Bassa</b> lascia invariato il punteggio di priorità delle azioni del Centro azioni relative a questo prompt.",
+      "none": "Una volta letto un segnale, il livello dei segnali alimenta il punteggio di priorità delle azioni del Centro azioni relative a questo prompt."
     },
     "readOn": "{source} · letto il {date}",
     "gsc": {

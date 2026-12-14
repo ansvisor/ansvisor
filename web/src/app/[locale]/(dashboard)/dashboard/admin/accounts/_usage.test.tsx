@@ -10,14 +10,21 @@ import type { AccountDetail, AccountSummary, UsageFigures } from '@/lib/staff-ac
  * The staff Accounts page's usage (00623): each account's AI answers, AI
  * uses and estimated cost in the list, the hand-made Enterprise view, the
  * Starter, Growth and Free trial tabs with each account's brands, and on an
- * account's page the usage card and each brand's row.
+ * account's page the usage card and each brand's row. And stopping the
+ * whole account, or starting it again (00625).
  */
 
+const accountStop = vi.hoisted(() => ({
+  stop: vi.fn(async () => ({ ok: true as const })),
+  start: vi.fn(async () => ({ ok: true as const })),
+}));
 vi.mock('@/lib/actions/staff-accounts', () => ({
   assignContractPlan: vi.fn(),
   changeContractPlan: vi.fn(),
   removeContractPlan: vi.fn(),
   setAgencyPlans: vi.fn(),
+  stopAccount: accountStop.stop,
+  startAccount: accountStop.start,
 }));
 const stopBrand = vi.hoisted(() => vi.fn(async () => ({ ok: true as const })));
 vi.mock('@/lib/actions/staff-brand-stop', () => ({ setBrandStopped: stopBrand }));
@@ -51,6 +58,7 @@ const SUMMARY: AccountSummary = {
   contractPlan: null,
   handMadeEnterprise: true,
   status: 'active',
+  stoppedAt: null,
   subscriptionEndsAt: null,
   cancelAtPeriodEnd: false,
   brandsUsed: 2,
@@ -331,5 +339,95 @@ describe('AccountDetailView', () => {
     );
     expect(container.textContent).toContain('Stopped Brand Two');
     expect(container.textContent).toContain('Started Brand Two again');
+  });
+});
+
+describe('stopping the whole account (00625)', () => {
+  const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+  const button = (label: string) =>
+    [...dialog()!.querySelectorAll('button')].find((b) => b.textContent === label)!;
+
+  async function type(text: string) {
+    const input = document.querySelector<HTMLInputElement>('#staff-confirm-name')!;
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  it('stops a running account once its name is typed', async () => {
+    accountStop.stop.mockClear();
+    await render(<AccountDetailView account={DETAIL} changes={[]} />);
+    const card = $('[data-slot="staff-account-stop"]')!;
+    expect(card.textContent).toContain('Only for an account Stripe doesn’t bill');
+
+    await act(async () => $('[data-action="staff-account.stop"]')!.click());
+    expect(dialog()?.textContent).toContain('Stop Example Trial?');
+    expect(dialog()?.textContent).toContain('The account becomes read-only at once');
+    expect(button('Stop account').disabled).toBe(true);
+    await type('Example Trial');
+    expect(button('Stop account').disabled).toBe(false);
+    await act(async () => button('Stop account').click());
+    expect(accountStop.stop).toHaveBeenCalledWith(DETAIL.id, 'Example Trial');
+  });
+
+  it('says a stopped account is stopped, and starts it again without its name', async () => {
+    accountStop.start.mockClear();
+    const stopped = { ...DETAIL, status: 'canceled', stoppedAt: '2026-12-14T10:00:00Z' };
+    await render(<AccountDetailView account={stopped} changes={[]} />);
+    expect(
+      $('[data-slot="staff-subscription"] [data-slot="staff-account-stopped"]')?.textContent,
+    ).toBe('Stopped by Ansvisor');
+    expect($('[data-slot="staff-account-stopped-note"]')?.textContent).toContain(
+      'Stopped by Ansvisor on Dec 14, 2026.',
+    );
+    expect($('[data-action="staff-account.stop"]')).toBeNull();
+
+    await act(async () => $('[data-action="staff-account.start"]')!.click());
+    expect(dialog()?.textContent).toContain('Start Example Trial again?');
+    expect(document.querySelector('#staff-confirm-name')).toBeNull();
+    await act(async () => button('Start again').click());
+    expect(accountStop.start).toHaveBeenCalledWith(DETAIL.id);
+  });
+
+  it('offers no stop on an account that is read-only already', async () => {
+    await render(<AccountDetailView account={{ ...DETAIL, status: 'canceled' }} changes={[]} />);
+    expect($('[data-action="staff-account.stop"]')).toBeNull();
+    expect($('[data-slot="staff-account-stop"]')?.textContent).toContain(
+      'This account is read-only already',
+    );
+  });
+
+  it('marks a stopped account in the list, and logs the stop and the start', async () => {
+    await render(
+      <AccountsList
+        view="handMade"
+        query=""
+        accounts={[{ ...SUMMARY, status: 'canceled', stoppedAt: '2026-12-14T10:00:00Z' }]}
+        limit={20}
+        hasRate
+      />,
+    );
+    expect($('[data-slot="staff-account-stopped"]')?.textContent).toBe('Stopped by Ansvisor');
+
+    const change = (action: 'account_stopped' | 'account_started', status: string) => ({
+      id: action,
+      staffEmail: 'staff@ansvisor.example',
+      action,
+      details: {
+        before: { subscription_status: action === 'account_stopped' ? status : 'canceled' },
+        after: { subscription_status: action === 'account_stopped' ? 'canceled' : status },
+      },
+      createdAt: '2026-12-14T10:00:00Z',
+    });
+    await render(
+      <AccountDetailView
+        account={DETAIL}
+        changes={[change('account_stopped', 'active'), change('account_started', 'active')]}
+      />,
+    );
+    expect(container.textContent).toContain('Stopped the account (was active)');
+    expect(container.textContent).toContain('Started the account again (active)');
   });
 });

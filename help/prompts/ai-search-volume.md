@@ -1,7 +1,7 @@
 ---
 title: How estimated AI search volume works
 route: /dashboard/prompts/tracked
-keywords: [ai search volume, estimate, confidence, volume range, demand level, why no ai search volume, head terms, ai adoption rate]
+keywords: [ai search volume, estimate, confidence, volume range, demand level, demand bars, google searches, why no ai search volume, head terms, ai adoption rate]
 synonyms: [how many people ask, monthly AI searches, AI volume, est. ai volume]
 plan: all
 updated: 2026-12-14
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages, Chat and the MCP server show none. **Tracked Prompts**, the Action Center's **Affected** tab and Site Audit show a **Demand** level instead: **High**, **Medium** or **Low**. Ansvisor still estimates AI searches behind the scenes, to rank prompts, suggestions, opportunities and actions. This article explains how.
+AI assistants don't publish how often people ask them something, so every AI search volume would be an estimate. Since 14 December 2026, Ansvisor's pages, Chat and the MCP server show none. **Tracked Prompts**, the Action Center's **Affected** tab and each prompt's page show **Demand** instead: green bars from Google searches, with each keyword's monthly searches when you point at them. Site Audit shows a **High**, **Medium** or **Low** level. Ansvisor still estimates AI searches behind the scenes, to rank suggestions, opportunities and actions. This article explains how.
 
 ## How it's estimated
 
@@ -31,14 +31,14 @@ The range is the AI share of the middle half of the keywords, kept within half t
 
 Volumes fetched over six months ago count one level less until the nightly analysis reads them again.
 
-## From the estimate to a Demand level
+## How Demand is set
 
-A prompt's level comes first from its measured demand: Search Console, Google Trends, People Also Ask and YouTube, on the prompt's own page. Without it, Ansvisor ranks the brand's active prompts by their estimates: the top third is **High**, the middle third **Medium**, the rest **Low**, and equal estimates get the same level. A prompt with no estimate yet shows **Not enough data**.
+Demand uses neither the AI estimate nor Search Console. It adds up the monthly Google searches of the prompt's keywords and ranks the brand's active prompts by that total in fifths, from 5 bars down to 1; equal totals get the same bars. A prompt whose keywords aren't analyzed yet shows **Not enough data**. Chat, the MCP server and exports name the bars as a level: 4 or 5 bars are **High**, 2 or 3 **Medium**, fewer **Low**.
 
-Site Audit's suggestions aren't tracked yet, so each is ranked among the suggestions shown there instead.
+Site Audit's suggestions aren't tracked yet, so each is ranked by its estimate among the suggestions shown there instead.
 
 A low-confidence estimate isn't used to rank on its own, and suggestions written by AI rank by the AI's guess until you track them.
 
 ## In Chat and the MCP server
 
-Chat and AI tools connected through the MCP server get the same levels and no AI search numbers. Each tracked prompt carries its **Demand** level, as **Tracked Prompts** shows it. Prompt suggestions and Visibility's opportunities are each **High**, **Medium** or **Low** compared with the others. Playbook goals, content opportunities, and the Action Center's actions and signals come without the estimates that rank them. Ads still gives Google's own monthly searches.
+Chat and AI tools connected through the MCP server get the same levels and no AI search numbers. Each tracked prompt carries its **Demand** level, from the same bars as **Tracked Prompts**. Prompt suggestions and Visibility's opportunities are each **High**, **Medium** or **Low** compared with the others. Playbook goals, content opportunities, and the Action Center's actions and signals come without the estimates that rank them. Ads still gives Google's own monthly searches.

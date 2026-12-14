@@ -4,7 +4,9 @@ import { readFile, readdir } from 'node:fs/promises';
 /**
  * The demo brand is read-only (00380): a signed-in person's writes that name
  * a demo brand are refused with 402 demo_brand, whatever the plan; every
- * write route under /api is either guarded or open with a reason.
+ * write route under /api is either guarded or open with a reason. A brand
+ * Ansvisor staff stopped (00624) is refused on the same routes with 403
+ * brand_stopped.
  */
 
 const reads = [];
@@ -25,12 +27,20 @@ vi.mock('../config/supabase.js', () => ({
           read.wanted = new Set(ids);
           return chain;
         },
+        // `.not(column, 'is', null)`: the rows where the column is set.
+        not: (column) => {
+          read.notNull = column;
+          return chain;
+        },
         then: (resolve, reject) =>
           Promise.resolve(
             failWith
               ? { data: null, error: { message: failWith } }
               : {
-                  data: (rows[table] ?? []).filter((row) => read.wanted.has(row.id)),
+                  data: (rows[table] ?? []).filter(
+                    (row) =>
+                      read.wanted.has(row.id) && (!read.notNull || row[read.notNull] != null),
+                  ),
                   error: null,
                 },
           ).then(resolve, reject),
@@ -44,6 +54,7 @@ vi.mock('../lib/logger.js', () => ({
 }));
 
 const {
+  BRAND_STOPPED,
   DEMO_BRAND,
   DEMO_GUARDED,
   DEMO_OPEN,
@@ -53,6 +64,7 @@ const {
   demoRouteFor,
   isDemoBrand,
   isDemoBrandRow,
+  isStoppedBrand,
   refuseDemoBrandWrites,
 } = await import('./demo-brand.js');
 
@@ -310,6 +322,71 @@ describe('refuseDemoBrandWrites', () => {
       error: 'invalid',
       message: 'Invalid path',
     });
+  });
+});
+
+describe('a brand Ansvisor staff stopped (00624)', () => {
+  const STOPPED = '44444444-4444-4444-4444-444444444444';
+  const STOPPED_OPP = '44444444-4444-4444-4444-4444444444b1';
+
+  beforeEach(() => {
+    rows.brands.push({ id: STOPPED, is_demo: false, staff_stopped_at: '2026-12-14T10:00:00Z' });
+    rows.content_opportunities.push({ id: STOPPED_OPP, brand_id: STOPPED });
+  });
+
+  function expectStopped({ res, next }, label) {
+    expect(next, label).not.toHaveBeenCalled();
+    expect(res.status, label).toHaveBeenCalledWith(403);
+    expect(res.json, label).toHaveBeenCalledWith(BRAND_STOPPED);
+  }
+
+  it('refuses a write naming it, or a row of it, with 403 brand_stopped', async () => {
+    expectStopped(await run({ path: `/prompts/suggestions/${STOPPED}/refresh` }), 'path');
+    expectStopped(await run({ path: '/tracking/check', body: { brandId: STOPPED } }), 'body');
+    expectStopped(
+      await run({ method: 'PATCH', path: `/content/${STOPPED_OPP}/status` }),
+      'opportunity',
+    );
+    expect(BRAND_STOPPED).toMatchObject({
+      success: false,
+      error: 'brand_stopped',
+      code: 'brand_stopped',
+    });
+  });
+
+  it('reads it every time: staff start it again, and the next write goes on', async () => {
+    expectStopped(await run({ path: '/tracking/check', body: { brandId: STOPPED } }), 'stopped');
+    rows.brands.find((brand) => brand.id === STOPPED).staff_stopped_at = null;
+    expectPassed(await run({ path: '/tracking/check', body: { brandId: STOPPED } }), 'started');
+  });
+
+  it('answers the demo brand first, and lets other brands and reads through', async () => {
+    expectRefused(
+      await run({ path: '/content/bulk/status', body: { ids: [DEMO_OPP, STOPPED_OPP] } }),
+      'demo and stopped',
+    );
+    expectPassed(await run({ path: '/tracking/check', body: { brandId: REAL } }), 'real');
+    expectPassed(
+      await run({ method: 'GET', path: '/tracking/check', body: { brandId: STOPPED } }),
+      'read',
+    );
+  });
+
+  it('tells whether any brand is stopped, reading nothing for no ids', async () => {
+    expect(await isStoppedBrand([REAL, STOPPED])).toBe(true);
+    expect(await isStoppedBrand(REAL)).toBe(false);
+    reads.length = 0;
+    expect(await isStoppedBrand([null, 'x'])).toBe(false);
+    expect(reads).toEqual([]);
+  });
+
+  it('answers 500 when the brand can’t be read', async () => {
+    // The demo check remembered it; the stopped read fails.
+    await isDemoBrand(STOPPED);
+    failWith = 'timeout';
+    const { res, next } = await run({ path: '/tracking/check', body: { brandId: STOPPED } });
+    expect(next).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(500);
   });
 });
 

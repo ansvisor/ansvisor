@@ -13,6 +13,7 @@ import {
 } from '@/lib/action-center/affected';
 import { actionStory, type ActionStory } from '@/lib/action-center/story';
 import type { DemandLevel } from '@/lib/prompt-demand';
+import type { PromptDemandDetail } from '@/lib/prompt-demand-level';
 
 /** What the story reads of an action. */
 export interface StoryAction {
@@ -88,12 +89,16 @@ export function useActionStory(
 export function useAffectedDemand(
   brandId: string,
   affected: Affected | null,
-): { demand: Map<string, DemandLevel> | null; read: boolean } {
+): {
+  demand: Map<string, DemandLevel> | null;
+  details: Map<string, PromptDemandDetail> | null;
+  read: boolean;
+} {
   const idsKey = useMemo(() => (affected ? affectedPromptIds(affected).join(',') : ''), [affected]);
   const key = `${brandId}:${idsKey}`;
   const [levels, setLevels] = useState<{
     key: string;
-    demand: Map<string, DemandLevel> | null;
+    demand: Map<string, PromptDemandDetail> | null;
   } | null>(null);
   useEffect(() => {
     if (!idsKey) return;
@@ -112,5 +117,10 @@ export function useAffectedDemand(
     };
   }, [brandId, idsKey]);
   const here = levels?.key === key;
-  return { demand: idsKey && here ? levels.demand : null, read: !idsKey || here };
+  const details = idsKey && here ? levels.demand : null;
+  const demand = useMemo(
+    () => (details ? new Map([...details].map(([id, d]) => [id, d.level] as const)) : null),
+    [details],
+  );
+  return { demand, details, read: !idsKey || here };
 }

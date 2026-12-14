@@ -60,6 +60,11 @@ const OPEN_ACTIONS: Record<string, string> = {
     "Ansvisor staff only (STAFF_EMAILS): puts a workspace back on its Stripe subscription's standard plan; nothing that runs or costs",
   'staff-accounts.ts:setAgencyPlans':
     "Ansvisor staff only (STAFF_EMAILS): shows or hides the agency plans on a workspace's Billing (00621); nothing that runs or costs",
+  // The staff Accounts page (00625): staff stop a whole account, or start it again.
+  'staff-accounts.ts:stopAccount':
+    'Ansvisor staff only (STAFF_EMAILS): makes a workspace read-only so nothing that costs runs for it; columns the client may not write',
+  'staff-accounts.ts:startAccount':
+    'Ansvisor staff only (STAFF_EMAILS): puts back the status a workspace staff stopped had; columns the client may not write',
   // The staff Sentiment page (00622): the API analyses again the answers saved
   // neutral while the sentiment analysis failed, across every workspace.
   'sentiment-repair.ts:startSentimentRepair':

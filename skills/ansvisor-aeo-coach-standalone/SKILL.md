@@ -102,11 +102,12 @@ Hold it in execution memory for the session.
 
 **Demand** (from `GET /prompt-volumes`):
 
-- Each prompt's `demand` is **High**, **Medium** or **Low**, as the
-  dashboard's Tracked Prompts shows it: its measured demand's level when
-  it has one (`measured_demand`: Search Console, Google Trends, People
-  Also Ask, YouTube), otherwise where the prompt stands among the
-  brand's active prompts. `null` means not enough data yet.
+- Each prompt's `demand` is **High**, **Medium** or **Low**, from the
+  bars the dashboard's Tracked Prompts shows: its keywords' monthly
+  Google searches added up and ranked among the brand's active prompts
+  in fifths (4 or 5 bars High, 2 or 3 Medium, fewer Low).
+  `measured_demand` (Search Console, Google Trends, People Also Ask,
+  YouTube) doesn't change it. `null` means not enough data yet.
 - AI engines publish no search volumes, so there is no number of AI
   searches to quote: never state, estimate or work one out. Say "High
   demand", never "5,400 searches".
