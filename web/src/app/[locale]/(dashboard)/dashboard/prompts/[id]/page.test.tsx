@@ -21,7 +21,6 @@ vi.mock('@/i18n/navigation', () => ({
 vi.mock('@/components/citations/filter-bar', () => ({ buildCitationDetailHref: () => '#' }));
 const getPromptDetail = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/tracking', () => ({ getPromptDetail }));
-vi.mock('@/lib/actions/prompt-volume', () => ({ getPromptVolume: vi.fn(async () => null) }));
 vi.mock('@/lib/actions/prompt-demand-signals', () => ({
   getPromptDemandSignals: vi.fn(async () => ({ unavailable: true })),
 }));

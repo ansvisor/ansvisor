@@ -79,26 +79,29 @@ afterEach(() => {
 });
 
 describe('ColumnsPanel', () => {
-  it('shows every column but Work on by default, and saves a hidden one for the person', async () => {
+  it('shows every column but Work and Competition on by default, and saves a hidden one for the person', async () => {
     await open();
-    expect(container.textContent).toContain('Columns · 13');
+    expect(container.textContent).toContain('Columns · 12');
     const work = item('Work').querySelector('[role="checkbox"]') as HTMLElement;
     expect(work.getAttribute('aria-checked')).toBe('false');
     expect(item('Platforms').querySelector('[role="checkbox"]')!.getAttribute('aria-checked')).toBe(
       'true',
     );
     expect(document.body.textContent).toContain('Saved for you only.');
-    const competition = item('Competition').querySelector('[role="checkbox"]') as HTMLElement;
-    expect(competition.getAttribute('aria-checked')).toBe('true');
-    await act(async () => competition.click());
-    expect(views.mine?.hidden).toEqual(['work', 'competition']);
-    expect(container.textContent).toContain('Columns · 12');
+    expect(
+      item('Competition').querySelector('[role="checkbox"]')!.getAttribute('aria-checked'),
+    ).toBe('false');
+    const runs = item('Runs').querySelector('[role="checkbox"]') as HTMLElement;
+    expect(runs.getAttribute('aria-checked')).toBe('true');
+    await act(async () => runs.click());
+    expect(views.mine?.hidden).toEqual(['work', 'competition', 'runs']);
+    expect(container.textContent).toContain('Columns · 11');
     // Saved once, a moment after the last change.
     expect(actions.savePromptTableView).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'competition'] },
+      { order: DEFAULT_COLUMNS_VIEW.order, hidden: ['work', 'competition', 'runs'] },
       'mine',
     );
   });
@@ -166,14 +169,12 @@ describe('ColumnsPanel', () => {
     views = { mine: null, brand };
     await open();
     expect(document.body.textContent).toContain('Showing the view shared on Northwind Coffee.');
-    await act(async () =>
-      (item('Competition').querySelector('[role="checkbox"]') as HTMLElement).click(),
-    );
-    expect(views).toEqual({ mine: toggleColumn(brand, 'competition', false), brand });
+    await act(async () => (item('Runs').querySelector('[role="checkbox"]') as HTMLElement).click());
+    expect(views).toEqual({ mine: toggleColumn(brand, 'runs', false), brand });
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      toggleColumn(brand, 'competition', false),
+      toggleColumn(brand, 'runs', false),
       'mine',
     );
     expect(toast.error).not.toHaveBeenCalled();
@@ -185,14 +186,12 @@ describe('ColumnsPanel', () => {
     await open();
     const share = document.getElementById('prompt-columns-share') as HTMLElement;
     expect(share.getAttribute('aria-checked')).toBe('false');
-    await act(async () =>
-      (item('Competition').querySelector('[role="checkbox"]') as HTMLElement).click(),
-    );
+    await act(async () => (item('Runs').querySelector('[role="checkbox"]') as HTMLElement).click());
     expect(views.brand).toEqual(brand);
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledExactlyOnceWith(
       BRAND,
-      toggleColumn(brand, 'competition', false),
+      toggleColumn(brand, 'runs', false),
       'mine',
     );
   });
@@ -205,10 +204,8 @@ describe('ColumnsPanel', () => {
     expect(actions.savePromptTableView).toHaveBeenCalledWith(BRAND, DEFAULT_COLUMNS_VIEW, 'mine');
     expect(document.body.textContent).toContain('your changes also update the brand');
     actions.savePromptTableView.mockClear();
-    await act(async () =>
-      (item('Competition').querySelector('[role="checkbox"]') as HTMLElement).click(),
-    );
-    const next = toggleColumn(DEFAULT_COLUMNS_VIEW, 'competition', false);
+    await act(async () => (item('Runs').querySelector('[role="checkbox"]') as HTMLElement).click());
+    const next = toggleColumn(DEFAULT_COLUMNS_VIEW, 'runs', false);
     expect(views).toEqual({ mine: next, brand: next });
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.savePromptTableView).toHaveBeenCalledWith(BRAND, next, 'mine');

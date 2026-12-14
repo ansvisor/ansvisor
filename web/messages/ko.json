@@ -17900,9 +17900,8 @@
       "retry": "다시 시도"
     },
     "volumeInsights": {
-      "detailTitle": "월간 AI 검색 횟수",
       "analyzing": "분석 중...",
-      "cellAnalyzingHint": "분석이 이 Prompt에 도달하면 검색량과 경쟁도가 표시됩니다.",
+      "cellAnalyzingHint": "분석이 이 Prompt에 도달하면 수요와 경쟁도가 표시됩니다.",
       "intent": "의도"
     },
     "totalVolume": "총 검색량",
@@ -18505,7 +18504,7 @@
         "mentions": "언급",
         "citations": "인용",
         "positions": "순위",
-        "volume": "검색량",
+        "volume": "수요",
         "competition": "경쟁",
         "runs": "실행 수",
         "added": "추가됨",
@@ -18544,7 +18543,7 @@
         "mentions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 빈도입니다.",
         "citations": "{range} 동안 AI 답변에서 내 페이지가 인용된 빈도입니다.",
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
-        "volume": "이 프롬프트의 월간 예상 AI 검색량 범위입니다. 신뢰도가 낮으면 회색으로 표시되며, 다른 항목 뒤에 정렬됩니다.",
+        "volume": "수요는 이 Prompt의 주제가 다른 Prompt에 비해 얼마나 검색되는지 보여줍니다. Search Console 검색어와 Google Trends가 있으면 이를, 없으면 관련 키워드의 Google 검색량을 기준으로 합니다. AI 검색 횟수가 아닙니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
         "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
         "added": "이 프롬프트가 추가된 시점입니다.",
@@ -18558,7 +18557,8 @@
       "runsCell": {
         "even": "플랫폼 {platforms}개 × {times}회 = {runs}",
         "uneven": "플랫폼 {platforms}개에서 답변 {runs}개"
-      }
+      },
+      "demandNone": "데이터 부족"
     },
     "locations": {
       "view": "보기",
@@ -19129,7 +19129,7 @@
     },
     "page": {
       "loadFailed": "Prompt 데이터를 불러오지 못했습니다",
-      "volumesUnavailable": "검색량 데이터를 일시적으로 사용할 수 없어 Prompt만 표시합니다.",
+      "volumesUnavailable": "수요 수준을 일시적으로 사용할 수 없어 Prompt만 표시합니다.",
       "selectBrand": "브랜드를 선택하면 Prompt를 볼 수 있습니다."
     },
     "intent": {
@@ -19201,7 +19201,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "브랜드, 추적 중인 Prompt, AI 답변에 나오는 경쟁사.",
-        "dataforseo": "각 제안의 검색량과 경쟁도.",
+        "dataforseo": "각 제안 키워드의 Google 검색과 경쟁도.",
         "gsc": "사이트로 유입되는 검색에서도 주제와 Prompt를 제안합니다.",
         "ga": "사이트에서 방문하는 페이지에서도 주제와 Prompt를 제안합니다.",
         "catalog": "주제가 없는 카테고리에서 주제를, 베스트셀러에서 구매 질문을 제안합니다."

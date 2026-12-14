@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A prompt's own page, a content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate.
+AI assistants don't publish how often people ask them something, so every AI search volume in Ansvisor is an estimate. It is shown as a range, such as 540–2k, never as a single number. A content opportunity and the Action Center's volumes add a dashed **Estimate** badge; in other tables the range alone marks an estimate. **Tracked Prompts** and a prompt's own page show no estimate: they show a **Demand** level, **High**, **Medium** or **Low**, instead.
 
 ## How it's estimated
 
@@ -33,7 +33,7 @@ Volumes fetched over six months ago count one level less until the nightly analy
 
 ## Low-confidence estimates
 
-A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own. Sorting **Tracked Prompts** by **Volume** puts it after the confident estimates, before prompts with no volume.
+A low-confidence estimate is grey, its badge reads **Estimate · low confidence**, and it isn't used to rank on its own.
 
 ## Read a range
 

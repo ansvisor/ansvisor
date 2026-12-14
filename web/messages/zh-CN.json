@@ -17873,9 +17873,8 @@
       "retry": "重试"
     },
     "volumeInsights": {
-      "detailTitle": "每月 AI 搜索次数",
       "analyzing": "正在分析...",
-      "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示搜索量和竞争度。",
+      "cellAnalyzingHint": "分析进行到此 Prompt 时，将显示需求和竞争度。",
       "intent": "意图"
     },
     "totalVolume": "总搜索量",
@@ -18478,7 +18477,7 @@
         "mentions": "提及次数",
         "citations": "引用次数",
         "positions": "排名位置",
-        "volume": "搜索量",
+        "volume": "需求",
         "competition": "竞争度",
         "runs": "运行次数",
         "added": "添加时间",
@@ -18517,7 +18516,7 @@
         "mentions": "{range} 内 AI 回答提及您品牌的频次。",
         "citations": "{range} 内 AI 回答引用您网页的频次。",
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
-        "volume": "此 Prompt 的预估每月 AI 搜索量（区间范围）。置信度低时显示为灰色，排序时排在其他项之后。",
+        "volume": "需求表示与你的其他 Prompt 相比，人们搜索此 Prompt 主题的程度。它基于 Google：有 Search Console 查询和 Google Trends 时使用它们，否则使用相关关键词的 Google 搜索量。它不是 AI 搜索次数。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
         "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
@@ -18531,7 +18530,8 @@
       "runsCell": {
         "even": "{platforms} 个平台 × {times} 次 = {runs}",
         "uneven": "来自 {platforms} 个平台的 {runs} 个回答"
-      }
+      },
+      "demandNone": "数据不足"
     },
     "locations": {
       "view": "视图",
@@ -19102,7 +19102,7 @@
     },
     "page": {
       "loadFailed": "加载 Prompt 数据失败",
-      "volumesUnavailable": "搜索量数据暂时不可用——正在显示不含该数据的 Prompt。",
+      "volumesUnavailable": "需求级别暂时不可用——正在显示不含该数据的 Prompt。",
       "selectBrand": "请选择品牌以查看 Prompt。"
     },
     "intent": {
@@ -19174,7 +19174,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "你的品牌、你跟踪的 Prompt，以及 AI 回答中出现的竞争对手。",
-        "dataforseo": "每条建议的搜索量和竞争程度。",
+        "dataforseo": "每条建议关键词的 Google 搜索与竞争程度。",
         "gsc": "也根据带人来到你网站的搜索推荐主题和 Prompt。",
         "ga": "也根据人们在你网站上访问的页面推荐主题和 Prompt。",
         "catalog": "为尚无主题的类目推荐主题，并针对畅销商品推荐购买类问题。"

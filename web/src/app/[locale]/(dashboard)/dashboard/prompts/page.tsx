@@ -262,12 +262,8 @@ import {
 import { readUrlChoice } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
 import { formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
-import { promptVolumeEstimate, type VolumeEstimate } from '@/lib/volume-estimate';
-import {
-  EstimateNoteTooltip,
-  EstimateRange,
-  createEstimateNoteHandle,
-} from '@/components/prompts/volume-estimate';
+import type { DemandLevel } from '@/lib/prompt-demand';
+import { promptDemandLevels } from '@/lib/prompt-demand-level';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
 import { isRowOwnClick } from '@/lib/row-click';
@@ -417,14 +413,9 @@ const promptExportHeaders = (suffix: string) => [
   'regions',
   'is_active',
   'created_at',
-  'est_ai_volume',
-  // PROMPT-013: the AI volume is an estimate; these say how sure it is.
-  'volume_type',
-  'volume_confidence',
-  'est_ai_volume_low',
-  'est_ai_volume_high',
-  'volume_date',
-  'total_google_volume',
+  // High, medium or low (lib/prompt-demand-level.ts): no AI volume number
+  // leaves the app (owner, 2026-12-14).
+  'demand',
   'intent',
   `ai_visibility_score_${suffix}`,
   `visibility_rate_${suffix}`,
@@ -1324,6 +1315,8 @@ const VOLUME_WATCH_MS = 30 * 60_000;
 
 export default function PromptsPage() {
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
+  // Each prompt's measured Demand level, read with the volumes; prompts with none left out.
+  const [measuredDemand, setMeasuredDemand] = useState<Record<string, DemandLevel>>({});
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
   const [visibility, setVisibility] = useState<Record<string, PromptVisibilitySummary>>({});
   const [positions, setPositions] = useState<Record<string, PromptPositionCell>>({});
@@ -1675,6 +1668,7 @@ export default function PromptsPage() {
         if (stale()) return;
         volumesFor.current = brandId;
         setVolumes(read.volumes);
+        setMeasuredDemand(read.demandLevels ?? {});
         setVolumesState('ready');
         setArrivalStatus((prev) =>
           prev?.brandId === brandId ? prev : { brandId, status: read.status ?? null },
@@ -1685,6 +1679,7 @@ export default function PromptsPage() {
         if (isLocked) {
           volumesFor.current = brandId;
           setVolumes([]);
+          setMeasuredDemand({});
           setVolumesState('ready');
           return;
         }
@@ -1694,6 +1689,7 @@ export default function PromptsPage() {
         // A failed re-read keeps the volumes already shown.
         if (!shown) {
           setVolumes([]);
+          setMeasuredDemand({});
           setVolumesState('failed');
         }
         return;
@@ -1870,12 +1866,6 @@ export default function PromptsPage() {
     [activeBrandId],
   );
 
-  // Each volume as an estimate: a range and how sure it is (PROMPT-013).
-  const estimateByPromptId = useMemo(() => {
-    const m = new Map<string, VolumeEstimate>();
-    for (const v of volumes) m.set(v.promptId, promptVolumeEstimate(v));
-    return m;
-  }, [volumes]);
   // Join prompts with their volume + visibility summaries once, reused by the
   // All Prompts table.
   const volumeByPromptId = useMemo(() => {
@@ -1883,6 +1873,13 @@ export default function PromptsPage() {
     for (const v of volumes) m.set(v.promptId, v);
     return m;
   }, [volumes]);
+  // Each prompt's Demand level, in place of an estimated AI volume (owner,
+  // 2026-12-14): its measured level, else where its Google searches stand
+  // among the brand's active prompts. None: not enough data yet.
+  const demandByPromptId = useMemo(
+    () => promptDemandLevels(allPrompts, volumeByPromptId, measuredDemand),
+    [allPrompts, volumeByPromptId, measuredDemand],
+  );
 
   // Track now (moved from the brand's Manage prompts page): the active
   // prompts with no answers yet, for admins and managers, who can track them
@@ -1932,13 +1929,7 @@ export default function PromptsPage() {
       regions: p.regions.join(', '),
       is_active: p.isActive,
       created_at: p.createdAt,
-      est_ai_volume: volumeByPromptId.get(p.id)?.estAiVolume ?? '',
-      volume_type: estimateByPromptId.has(p.id) ? 'estimate' : '',
-      volume_confidence: estimateByPromptId.get(p.id)?.confidence ?? '',
-      est_ai_volume_low: estimateByPromptId.get(p.id)?.low ?? '',
-      est_ai_volume_high: estimateByPromptId.get(p.id)?.high ?? '',
-      volume_date: volumeByPromptId.get(p.id)?.fetchedAt ?? '',
-      total_google_volume: volumeByPromptId.get(p.id)?.totalGoogleVolume ?? '',
+      demand: demandByPromptId.get(p.id) ?? '',
       intent: volumeByPromptId.get(p.id)?.intent ?? '',
       [`ai_visibility_score_${rangeSuffix}`]: visibility[p.id]?.score ?? '',
       [`visibility_rate_${rangeSuffix}`]: visibility[p.id]?.visibilityRate ?? '',
@@ -1968,7 +1959,7 @@ export default function PromptsPage() {
     allPrompts,
     visibility,
     volumeByPromptId,
-    estimateByPromptId,
+    demandByPromptId,
     rangePreset,
   ]);
 
@@ -2175,7 +2166,7 @@ export default function PromptsPage() {
                 prompts={allPrompts}
                 activeBrandId={activeBrandId}
                 volumeByPromptId={volumeByPromptId}
-                estimateByPromptId={estimateByPromptId}
+                demandByPromptId={demandByPromptId}
                 visibility={visibility}
                 positions={positions}
                 rangeLabel={rangeLabel}
@@ -2748,6 +2739,13 @@ function PromptCellText({
   );
 }
 
+/** The dot before a Demand level: green for High, amber for Medium, grey for Low. */
+const DEMAND_DOT: Record<DemandLevel, string> = {
+  high: 'bg-emerald-500',
+  medium: 'bg-amber-500',
+  low: 'bg-muted-foreground/40',
+};
+
 function AllPromptsTab({
   loading,
   failed,
@@ -2755,7 +2753,7 @@ function AllPromptsTab({
   prompts: allRows,
   activeBrandId,
   volumeByPromptId,
-  estimateByPromptId,
+  demandByPromptId,
   visibility,
   positions,
   rangeLabel,
@@ -2793,8 +2791,8 @@ function AllPromptsTab({
   prompts: Prompt[];
   activeBrandId: string;
   volumeByPromptId: Map<string, PromptVolume>;
-  /** Each volume as an estimate, keyed like volumeByPromptId (PROMPT-013). */
-  estimateByPromptId: Map<string, VolumeEstimate>;
+  /** Each prompt's Demand level; a prompt with none has not enough data yet. */
+  demandByPromptId: Map<string, DemandLevel>;
   visibility: Record<string, PromptVisibilitySummary>;
   /** The Positions column per prompt id. */
   positions: Record<string, PromptPositionCell>;
@@ -2874,7 +2872,7 @@ function AllPromptsTab({
     volumesAnalyzing && p.isActive && !volumeByPromptId.has(p.id);
   // One tooltip for every prompt and topic the table cuts short.
   const fullText = useMemo(() => createClampedTextHandle(), []);
-  const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
+  const tDemandLevel = useTranslations('promptDemand.level');
   const tUsage = useTranslations('prompts.usage');
   const format = useFormatter();
   const locale = intlLocaleOf(useLocale());
@@ -3674,18 +3672,12 @@ function AllPromptsTab({
       );
     }
 
-    const rowOf = (p: Prompt) => {
-      const volume = volumeByPromptId.get(p.id);
-      return {
-        createdAt: p.createdAt,
-        visibility: visibility[p.id],
-        position: positions[p.id],
-        volume: volume && {
-          estAiVolume: volume.estAiVolume,
-          confidence: estimateByPromptId.get(p.id)?.confidence,
-        },
-      };
-    };
+    const rowOf = (p: Prompt) => ({
+      createdAt: p.createdAt,
+      visibility: visibility[p.id],
+      position: positions[p.id],
+      demand: demandByPromptId.get(p.id) ?? null,
+    });
 
     const sorted = list.sort((a, b) => comparePromptSortRows(activeSort, rowOf(a), rowOf(b), dir));
     // Until a column is picked, prompts added within the last day lead: Track
@@ -3700,8 +3692,7 @@ function AllPromptsTab({
     dir,
     visibility,
     positions,
-    volumeByPromptId,
-    estimateByPromptId,
+    demandByPromptId,
     now,
   ]);
 
@@ -3911,7 +3902,6 @@ function AllPromptsTab({
     volume: (
       <SortableHead
         key="volume"
-        className="text-end"
         tooltip={tTips('volume')}
         sortKey="volume"
         activeSort={latenessOrder ? null : activeSort}
@@ -4350,6 +4340,7 @@ function AllPromptsTab({
             <TableBody>
               {pageRows.map((p) => {
                 const vol = volumeByPromptId.get(p.id);
+                const demand = demandByPromptId.get(p.id);
                 const stage = stageOf(p);
                 const vis = visibility[p.id];
                 const status = promptStatus(p, now);
@@ -4573,15 +4564,20 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   volume: (
-                    <TableCell key="volume" className="text-end">
+                    <TableCell key="volume">
                       {volumesPending ? (
-                        <Skeleton data-volume-pending className="ms-auto h-4 w-16" />
-                      ) : vol ? (
-                        <EstimateRange
-                          estimate={estimateByPromptId.get(p.id)!}
-                          handle={volumeNote}
-                          className="text-sm font-semibold"
-                        />
+                        <Skeleton data-volume-pending className="h-4 w-16" />
+                      ) : demand ? (
+                        <span
+                          data-demand={demand}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium"
+                        >
+                          <span
+                            aria-hidden
+                            className={cn('h-1.5 w-1.5 rounded-full', DEMAND_DOT[demand])}
+                          />
+                          {tDemandLevel(demand)}
+                        </span>
                       ) : volumeOnItsWay(p) ? (
                         <span
                           data-volume-analyzing
@@ -4592,7 +4588,9 @@ function AllPromptsTab({
                           {tVolumes('analyzing')}
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span data-demand-none className="text-xs text-muted-foreground">
+                          {tColumns('demandNone')}
+                        </span>
                       )}
                     </TableCell>
                   ),
@@ -4792,7 +4790,6 @@ function AllPromptsTab({
           </Table>
         )}
         <ClampedTextTooltip handle={fullText} />
-        <EstimateNoteTooltip handle={volumeNote} />
         {!board && (
           <TablePager
             page={promptsPager.page}

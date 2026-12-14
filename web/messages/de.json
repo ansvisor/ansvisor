@@ -17935,9 +17935,8 @@
       "retry": "Erneut versuchen"
     },
     "volumeInsights": {
-      "detailTitle": "KI-Suchanfragen pro Monat",
       "analyzing": "Analyse läuft...",
-      "cellAnalyzingHint": "Volumen und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
+      "cellAnalyzingHint": "Nachfrage und Wettbewerb erscheinen, sobald die Analyse diesen Prompt erreicht.",
       "intent": "Intent"
     },
     "totalVolume": "Gesamtvolumen",
@@ -18540,7 +18539,7 @@
         "mentions": "Erwähnungen",
         "citations": "Zitierungen",
         "positions": "Positionen",
-        "volume": "Volumen",
+        "volume": "Nachfrage",
         "competition": "Wettbewerb",
         "runs": "Durchläufe",
         "added": "Hinzugefügt",
@@ -18579,7 +18578,7 @@
         "mentions": "Wie oft KI-Antworten Ihre Marke über den {range} genannt haben.",
         "citations": "Wie oft KI-Antworten Ihre Seiten über den {range} zitiert haben.",
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
-        "volume": "Geschätzte monatliche KI-Suchanfragen für diesen Prompt als Spanne. Grau bei geringer Konfidenz; diese werden nach den übrigen sortiert.",
+        "volume": "Nachfrage zeigt, wie oft Menschen nach dem Thema dieses Prompts suchen, verglichen mit Ihren anderen Prompts. Grundlage ist Google: Ihre Search Console-Suchanfragen und Google Trends, wenn verfügbar, sonst Google-Suchen nach verwandten Keywords. Es ist keine Zahl von KI-Suchen.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
         "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
@@ -18593,7 +18592,8 @@
       "runsCell": {
         "even": "{platforms, plural, one {# Plattform} other {# Plattformen}} × {times} = {runs}",
         "uneven": "{runs, plural, one {# Antwort} other {# Antworten}} von {platforms, plural, one {# Plattform} other {# Plattformen}}"
-      }
+      },
+      "demandNone": "Nicht genug Daten"
     },
     "locations": {
       "view": "Ansicht",
@@ -19164,7 +19164,7 @@
     },
     "page": {
       "loadFailed": "Prompt-Daten konnten nicht geladen werden",
-      "volumesUnavailable": "Volumendaten sind vorübergehend nicht verfügbar — Prompts werden ohne sie angezeigt.",
+      "volumesUnavailable": "Nachfragestufen sind vorübergehend nicht verfügbar — Prompts werden ohne sie angezeigt.",
       "selectBrand": "Wählen Sie eine Marke, um Prompts zu sehen."
     },
     "intent": {
@@ -19236,7 +19236,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Ihre Marke, die Prompts, die Sie verfolgen, und die Wettbewerber in KI-Antworten.",
-        "dataforseo": "Suchvolumen und Wettbewerb für jeden Vorschlag.",
+        "dataforseo": "Google-Suchen und Wettbewerb für die Keywords jedes Vorschlags.",
         "gsc": "Themen- und Prompt-Vorschläge auch aus den Suchen, über die Menschen auf Ihre Website kommen.",
         "ga": "Themen- und Prompt-Vorschläge auch aus den Seiten, die Menschen auf Ihrer Website besuchen.",
         "catalog": "Themen aus Kategorien ohne Thema und Kauffragen zu Ihren Bestsellern."

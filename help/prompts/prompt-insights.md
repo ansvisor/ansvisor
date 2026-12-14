@@ -22,6 +22,6 @@ Volume analysis now runs on its own every night, so there is no **Analyze Volume
 
 A prompt you add today usually has its volume the next day. A brand that adds a very large number of prompts at once may wait more than one night. Paused prompts aren't analyzed.
 
-## Where volumes still show
+## Where you see it
 
-A prompt's estimated volume still shows in the **Volume** column of **Tracked Prompts**. See how estimated AI search volume works for how it's estimated.
+A prompt's Google searches set its level in the **Demand** column of **Tracked Prompts**: **High**, **Medium** or **Low**, compared with your other prompts, or **Not enough data** before its first analysis. The column shows no number of AI searches, and neither does a prompt's own page.

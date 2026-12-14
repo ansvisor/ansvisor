@@ -17539,9 +17539,8 @@
       "retry": "Retry"
     },
     "volumeInsights": {
-      "detailTitle": "AI searches a month",
       "analyzing": "Analyzing...",
-      "cellAnalyzingHint": "Volume and competition fill in as the analysis reaches this prompt.",
+      "cellAnalyzingHint": "Demand and competition fill in as the analysis reaches this prompt.",
       "intent": "Intent"
     },
     "totalVolume": "Total Volume",
@@ -18144,7 +18143,7 @@
         "mentions": "Mentions",
         "citations": "Citations",
         "positions": "Positions",
-        "volume": "Volume",
+        "volume": "Demand",
         "competition": "Competition",
         "runs": "Runs",
         "added": "Added",
@@ -18183,7 +18182,7 @@
         "mentions": "How often AI answers named your brand over the {range}.",
         "citations": "How often AI answers cited your pages over the {range}.",
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
-        "volume": "Estimated monthly AI searches for this prompt, as a range. Grey when the confidence is low; those sort after the rest.",
+        "volume": "Demand shows how much people search for this prompt's topic, compared with your other prompts. It's based on Google: your Search Console queries and Google Trends when we have them, otherwise Google searches for related keywords. It isn't a count of AI searches.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
         "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
@@ -18197,7 +18196,8 @@
         "label": "{code} · Improving",
         "title": "Open the Improve tab · {code} is still being tracked",
         "aria": "{code} · Improving: open the Improve tab"
-      }
+      },
+      "demandNone": "Not enough data"
     },
     "locations": {
       "view": "View",
@@ -18768,7 +18768,7 @@
     },
     "page": {
       "loadFailed": "Failed to load prompt data",
-      "volumesUnavailable": "Volume data is temporarily unavailable — showing prompts without it.",
+      "volumesUnavailable": "Demand levels are temporarily unavailable — showing prompts without them.",
       "selectBrand": "Select a brand to view prompts."
     },
     "intent": {
@@ -18840,7 +18840,7 @@
     "dataSources": {
       "blurbs": {
         "answers": "Your brand, the prompts you track and the competitors in AI answers.",
-        "dataforseo": "Search volume and competition for each suggestion.",
+        "dataforseo": "Google searches and competition for each suggestion's keywords.",
         "gsc": "Topic and prompt suggestions from the searches that bring people to your site, too.",
         "ga": "Topic and prompt suggestions from the pages people visit on your site, too.",
         "catalog": "Topics from categories no topic covers, and buying questions about your best sellers."
