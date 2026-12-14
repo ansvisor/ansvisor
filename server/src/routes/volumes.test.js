@@ -24,6 +24,8 @@ const assertBrandAccess = vi.fn();
 const getVolumeProgress = vi.fn();
 const analyzeBrandVolumes = vi.fn();
 const insert = vi.fn();
+const resolveModel = vi.fn();
+const extractIntentKeywords = vi.fn();
 
 /**
  * The plan ended: requireFeature refuses with 402 unless the route gave it
@@ -86,7 +88,8 @@ async function startApp() {
     const logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), fatal: vi.fn() };
     return { default: logger, logger };
   });
-  vi.doMock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn() }));
+  vi.doMock('../lib/ai-provider.js', () => ({ resolveModel }));
+  vi.doMock('../lib/intent-extraction.js', () => ({ extractIntentKeywords }));
   vi.doMock('../lib/dataforseo-codes.js', () => ({
     regionToLocationCode: vi.fn(),
     languageToCode: vi.fn(),
@@ -124,6 +127,7 @@ beforeEach(async () => {
   getVolumeProgress.mockResolvedValue({ total: 100, analyzed: 0 });
   analyzeBrandVolumes.mockResolvedValue([]);
   insert.mockResolvedValue({ error: null });
+  extractIntentKeywords.mockResolvedValue({ intent: 'informational', keywords: ['crm'] });
   await startApp();
 });
 
@@ -316,6 +320,27 @@ describe('POST /analyze-batch', () => {
  * What makes it safe to give away is the refusal below: a brand with volumes
  * has had its run, so this cannot be called in a loop for free analyses.
  */
+describe('POST /analyze', () => {
+  it("reads the keywords with the server's model, not one named in the request", async () => {
+    // The analysis isn't on the workspace's AI budget (only its count is).
+    const res = await fetch(`${baseUrl}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        promptId: 'p1',
+        promptText: 'best crm',
+        locationCode: 2840,
+        languageCode: 'en',
+        force: true,
+        model: 'openai/gpt-5',
+      }),
+    });
+    expect(res.status).toBe(200);
+    expect(resolveModel.mock.calls).toEqual([[]]);
+    expect(extractIntentKeywords).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('POST /bootstrap', () => {
   const bootstrap = (body) =>
     fetch(`${baseUrl}/bootstrap`, {
